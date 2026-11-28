@@ -2780,8 +2780,10 @@ export function handleRoute(req, host) {
     if (!hasFullPersonas && isText(entries["settings.json"])) {
       try {
         const st = JSON.parse(entries["settings.json"]);
-        const descs = st && typeof st.persona_descriptions === "object" && st.persona_descriptions ? st.persona_descriptions : {};
-        const namesMap = st && typeof st.personas === "object" && st.personas ? st.personas : null;
+        // SillyTavern keeps both maps under `power_user`; other tools at the top level
+        const from = st && st.power_user && typeof st.power_user.personas === "object" && st.power_user.personas ? st.power_user : st;
+        const descs = from && typeof from.persona_descriptions === "object" && from.persona_descriptions ? from.persona_descriptions : {};
+        const namesMap = from && typeof from.personas === "object" && from.personas ? from.personas : null;
         for (const [avatarKey, pname] of Object.entries(namesMap ?? {})) {
           const d = descs[avatarKey];
           writePersona(String(pname || avatarKey), String((d && d.description) || ""));

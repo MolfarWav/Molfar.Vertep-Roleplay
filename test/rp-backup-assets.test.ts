@@ -166,3 +166,76 @@ describe("a library zip cut into requests the bridge accepts", () => {
     expect(parts.map((p) => names(p.zip))).toEqual([["chats/A/huge.jsonl"], ["chats/A/small.jsonl"]]);
   });
 });
+
+// SillyTavern's own "Download Backup" is the whole user folder: chat backups, vector indexes, installed extensions and
+// more beside the library (Molfar Vertep issue #519).
+describe("a SillyTavern Download Backup zip", () => {
+  const noise = (n: number) => new Uint8Array(randomBytes(n));
+  const listed = (parts: { zip: Uint8Array }[]) => parts.flatMap((p) => Object.keys(unzipSync(p.zip))).sort();
+
+  it("what the import never reads does not travel, and no part is over the budget", () => {
+    const zip = zipSync({
+      "characters/Ann.png": noise(300),
+      "chats/Ann/talk.jsonl": noise(300),
+      "worlds/book.json": strToU8("{}"),
+      "settings.json": strToU8("{}"),
+      "extensions/regex/trim.json": strToU8("{}"),
+      "backups/chat_ann_20261101.jsonl": noise(3000),
+      "backups/settings_20261101.json": noise(3000),
+      "vectors/transformers/Ann/index.json": noise(3000),
+      "extensions/third-party/Thing/index.js": noise(3000),
+      "extensions/third-party/Thing/presets/p.json": strToU8("{}"),
+      "user/files/notes.txt": noise(3000),
+      "thumbnails/avatar/Ann.json": strToU8("{}"),
+      "group chats/1730000000.jsonl": noise(3000),
+      "secrets.json": strToU8('{"api_key":"x"}'),
+      "stats.json": strToU8("{}"),
+    }, { level: 0 });
+    const out = splitLibrary(zip, 1000);
+    expect(listed(out.parts)).toEqual(["characters/Ann.png", "chats/Ann/talk.jsonl", "extensions/regex/trim.json", "settings.json", "worlds/book.json"]);
+    expect(out.dropped).toBe(10);
+    for (const p of out.parts) expect(p.zip.length).toBeLessThan(1600);
+  });
+
+  it("a wrapper folder with the name of a skipped one does not hide the library", () => {
+    const zip = zipSync({
+      "Backups/characters/Ann.json": strToU8("{}"),
+      "Backups/chats/Ann/talk.jsonl": strToU8("{}\n"),
+      "Backups/backups/chat_old.jsonl": strToU8("{}\n"),
+    }, { level: 0 });
+    expect(listed(splitLibrary(zip).parts)).toEqual(["Backups/characters/Ann.json", "Backups/chats/Ann/talk.jsonl"]);
+  });
+
+  it("characters and chats named like a skipped folder stay", () => {
+    const zip = zipSync({
+      "characters/User.png": new Uint8Array([1]),
+      "chats/Backups/a.jsonl": strToU8("{}\n"),
+      "chats/Vectors/b.jsonl": strToU8("{}\n"),
+    }, { level: 0 });
+    const out = splitLibrary(zip);
+    expect(out.dropped).toBe(0);
+    expect(out.parts[0]!.zip).toBe(zip);
+  });
+
+  it("many books and presets are cut into parts in the order the import needs", () => {
+    const zip = zipSync({
+      "groups/g.json": noise(400),
+      "settings.json": noise(300),
+      "personas/me.json": noise(300),
+      "OpenAI Settings/p.json": noise(600),
+      "worlds/a.json": noise(600),
+      "worlds/b.json": noise(600),
+      "chats/Ann/talk.jsonl": noise(200),
+    }, { level: 0 });
+    const { parts } = splitLibrary(zip, 1000);
+    const order = parts.flatMap((p) => Object.keys(unzipSync(p.zip)));
+    const at = (n: string) => order.indexOf(n);
+    expect(at("worlds/b.json")).toBeLessThan(at("OpenAI Settings/p.json"));
+    expect(at("OpenAI Settings/p.json")).toBeLessThan(at("settings.json"));
+    expect(at("personas/me.json")).toBeLessThan(at("groups/g.json"));
+    expect(at("groups/g.json")).toBeLessThan(at("chats/Ann/talk.jsonl"));
+    // personas and the settings file that also lists them stay in one request, or each would be imported twice
+    expect(parts.findIndex((p) => "settings.json" in unzipSync(p.zip))).toBe(parts.findIndex((p) => "personas/me.json" in unzipSync(p.zip)));
+    for (const p of parts) expect(p.zip.length).toBeLessThan(1600);
+  });
+});

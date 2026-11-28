@@ -2352,6 +2352,21 @@ describe("rp studio: scoped regex + extended samplers + v3 cards", () => {
     expect((r.json.notes as string[]).some((n) => /Seraphina: 2 sprites attached/.test(n))).toBe(true);
   }, 30_000);
 
+  it("a SillyTavern settings.json keeps its personas under power_user (Molfar.Vertep#519)", async () => {
+    const entries: Record<string, unknown> = {
+      "settings.json": JSON.stringify({ power_user: { personas: { "me.png": "Wayfarer" }, persona_descriptions: { "me.png": { description: "On the road." } } } }),
+    };
+    const m = mockHost();
+    (m.host as { zip: unknown }).zip = { entries: () => entries, list: () => 1 };
+    const r = await drive(stUrl, { method: "POST", path: "/import/zip", body: { zipBase64: "x" } }, m);
+    expect(r.json.errors).toEqual([]);
+    const ids = r.json.personas as string[];
+    expect(ids).toHaveLength(1);
+    const dir = path.join(root, "personas");
+    const saved = JSON.parse(fs.readFileSync(path.join(dir, fs.readdirSync(dir).find((f) => f.startsWith(ids[0]!))!), "utf8"));
+    expect(saved).toMatchObject({ name: "Wayfarer", description: "On the road." });
+  }, 30_000);
+
   it("library zip: sprite pictures that reach the plugin are counted in one note, not listed as failed cards", async () => {
     const entries: Record<string, unknown> = {
       "characters/Ann.json": JSON.stringify({ spec: "chara_card_v2", data: { name: "Ann", description: "d" } }),
