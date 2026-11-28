@@ -796,7 +796,7 @@ function peopleList(ctx, raw, what, { min }) {
   return { ok: true, ids };
 }
 
-function cleanEffect(ctx, raw, involved, knowers) {
+function cleanEffect(ctx, raw, knowers) {
   if (!isObj(raw) || !EFFECT_TYPES.includes(raw.type)) return bad("effect: type not in the list");
   const type = raw.type;
   if (type === "front_clock") {
@@ -833,7 +833,8 @@ function cleanEffect(ctx, raw, involved, knowers) {
   }
   const who = personRef(ctx, raw.who, "effect who");
   if (!who.ok) return who;
-  if (!involved.includes(who.id)) return bad("effect: " + who.id + " is not in who");
+  // a witness counts too, as the prompt says: "the herbalist sets his leg, seen by him" is an event about both
+  if (!knowers.includes(who.id)) return bad("effect: " + who.id + " is not in who or witnesses");
   if (type === "injury_healed") return { ok: true, effect: { type, who: who.id } };
   const to = str(raw.to);
   const pl = PLACE_ID.test(to) ? ctx.index.resolve(to) : null;
@@ -869,7 +870,7 @@ export function cleanEvent(raw, ctx) {
   if (effectsRaw.length > EFFECTS_MAX) return bad("too many effects");
   const effects = [];
   for (const e of effectsRaw) {
-    const r = cleanEffect(ctx, e, who.ids, knowers);
+    const r = cleanEffect(ctx, e, knowers);
     if (!r.ok) return r;
     effects.push(r.effect);
   }
@@ -1002,14 +1003,14 @@ const SYSTEM = [
   "You write what happens off screen in an ongoing story: what people who are NOT in the current scene do while time passes.",
   "You get the people (each with where they stand now, when known), the story's open threads, the fronts (factions with a goal and a clock), the places and the time that passed. Propose up to {K} small, concrete events that carry these people forward over that time. An event may be quiet: a visit, a purchase, a quarrel, a journey, a lie told, a secret kept, a message sent, a question asked.",
   "Rules:",
-  "- Use only the ids given. `who` are the people the event happens to (1 to 4); `witnesses` are other people who saw or heard it (0 to 4).",
+  "- Use only the ids given. `who` are the people the event happens to (1 to 4), also the one it is done to (the patient being treated, the person taken somewhere); `witnesses` are other people who saw or heard it (0 to 4).",
   "- Nobody who is in the scene may appear, and never the player's character.",
   "- Move people on. The time that passed is real: someone who was left in a bad moment has since been treated, moved, questioned, or has done something about it; show where they have got to and what it changed. Never replay the moment they were left in.",
   "- Prefer events that touch an open thread, a front or a person's `now` line, in a way the scene's people could learn of later. A person with nothing to do stays out: an empty list is a good answer.",
   "- Do not decide what the player's character does or feels. Do not resolve a front's goal; it may only move closer.",
   "- `what` is one or two sentences (12 to 280 characters) in the language the story is told in; so are `where` (a place id from the list, or a few words) and `when` (a few words, or empty).",
   "- `visibility`: secret (only who and witnesses ever learn it), local (people nearby will hear of it), public (the whole place will).",
-  "- `effects` (at most 3, usually none) are proposals from this list only: {\"type\":\"front_clock\",\"front\":\"f1\"}, {\"type\":\"relation\",\"a\":\"p1\",\"b\":\"p2\",\"change\":\"closer|cooler|break\"}, {\"type\":\"item_moved\",\"item\":\"o1\",\"to\":\"p1 or l1\"}, {\"type\":\"npc_moved\",\"who\":\"p1\",\"to\":\"l1\"}, {\"type\":\"injury_healed\",\"who\":\"p1\"}. A person in an effect must be in who or witnesses.",
+  "- `effects` (at most 3, usually none) are proposals from this list only: {\"type\":\"front_clock\",\"front\":\"f1\"}, {\"type\":\"relation\",\"a\":\"p1\",\"b\":\"p2\",\"change\":\"closer|cooler|break\"}, {\"type\":\"npc_moved\",\"who\":\"p1\",\"to\":\"l1\"}, {\"type\":\"injury_healed\",\"who\":\"p1\"}. A person in an effect must be in who or witnesses.",
   "- Do not repeat the recent events, not even reworded: an event is a step beyond them (a decision, a move, a meeting, a message), never the same moment again. If nothing fits, answer with an empty list.",
   "Answer with one JSON object and nothing else: {\"events\":[{\"who\":[\"p1\"],\"what\":\"...\",\"where\":\"l1\",\"when\":\"...\",\"witnesses\":[],\"visibility\":\"secret\",\"effects\":[]}]}",
 ].join("\n");
@@ -1311,6 +1312,8 @@ function runRoute(req, host) {
   if (r.error) return fail("error", String(r.error).split("\n")[0].slice(0, 300));
   if (!str(r.text)) return fail("empty", thinkingOnly(r) ? "the model spent its whole limit thinking" : "the model returned nothing");
   const raw = parseEvents(r.text);
+  // a model that thinks before it answers can run out in the middle of the JSON: ask once more with the larger limit
+  if (!raw && !retry && (str(r.reasoning) || str(r.text).includes("{"))) return again(RETRY_TOKENS);
   if (!raw) return fail("bad-reply", "no events list in the answer");
   const built = buildEvents(raw, g.ctx, { k: cfg.k, afterKey: due.to, next: state.next, now, earlier: state.events.filter((e) => e.status === "active") });
   let st = recordPass(state, { events: built.events, next: built.next, key: due.to, at: now, reason: due.reason });

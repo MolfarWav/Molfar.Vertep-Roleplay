@@ -306,7 +306,7 @@ describe("prompt board: keys, board list, history filter", () => {
       { v: 1, history: { thinking: false } },
       [
         { role: "user", content: "User one" },
-        { role: "char", content: "Before <think>secret stuff\nmore</think> After <THINKING>also secret</THINKING>" },
+        { role: "char", content: "Before <think>zanzibar stuff\nmore</think> After <THINKING>also zanzibar</THINKING>" },
         { role: "user", content: "User two" },
         { role: "char", content: "Char two" },
       ]
@@ -314,7 +314,7 @@ describe("prompt board: keys, board list, history filter", () => {
     const p = preview(chatId, "User three");
     const text = allText(p);
     expect(text).toMatch(/Before\s+After/);
-    expect(text).not.toContain("secret");
+    expect(text).not.toContain("zanzibar");
     expect(text).not.toContain("<think");
     // no omitted row for stripped thinking
     const omitted = p.sources.omitted.find((x) => x.key === "history");
