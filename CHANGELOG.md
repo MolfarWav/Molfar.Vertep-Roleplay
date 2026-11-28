@@ -4,6 +4,9 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+## 4.168.0 (2026-11-28)
+
+- Fixed: **lorebook entries keep their settings on the way out and back (Molfar.Vertep#550).** After a backup was restored, an entry limited to a character still pointed at the old card, so it never fired; the filter now follows the card by name. One book file taken out of a backup zip and imported by hand, and the book inside an exported card, no longer lose settings such as "stays on", regex keys, folders or secrets. The part of the backup other apps read now has the speaker filter, the reply kinds and every position.
 - Added: **more conditions on a lorebook entry (Molfar.Vertep#547).** Besides the secondary keys an entry takes up to four more key blocks ("Add condition"), all of which must hold. A new group, **Only in this scene**, limits an entry to a place (a room counts as part of its building), to who is in the scene, to a time of day and to weather, read from the Dashboard. "What fired" says which condition held an entry back, and the keyword test lets you state the scene by hand.
 
 ## 4.167.0 (2026-11-28)
