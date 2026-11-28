@@ -4,6 +4,8 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Fixed: **the zip from SillyTavern's own "Download Backup" imports (Molfar.Vertep#519).** Chat backups, vector indexes and installed extensions went into one request too big to send, and the import ended in "Connection lost". What Roleplay never reads is now left out (keys among it), and a large set of books and presets is sent in several requests. Personas kept in SillyTavern's settings come in too. Group chats are still not imported.
+
 ## 4.168.0 (2026-11-28)
 
 - Fixed: **lorebook entries keep their settings on the way out and back (Molfar.Vertep#550).** After a backup was restored, an entry limited to a character still pointed at the old card, so it never fired; the filter now follows the card by name. One book file taken out of a backup zip and imported by hand, and the book inside an exported card, no longer lose settings such as "stays on", regex keys, folders or secrets. The part of the backup other apps read now has the speaker filter, the reply kinds and every position.

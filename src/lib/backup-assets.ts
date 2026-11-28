@@ -169,11 +169,51 @@ export const PART_BUDGET = 18 * 1024 * 1024
 
 export type LibraryPart = { zip: Uint8Array; names: string[] }
 
-/** A library zip cut into requests the bridge accepts, in the order the plugin needs: character cards first,
- *  then everything that is not a chat (books, presets, personas, settings: small, kept in one part so the names
- *  they point at resolve), then the chats, each with its sidecars. Media the plugin does not read is dropped
- *  (`dropped` counts them). A zip that fits comes back as one part. A single file over the budget gets a part
- *  of its own. */
+/** SillyTavern's "Download Backup" is the whole user folder. These parts of it are never imported, and they can be far
+ *  bigger than the library itself (Molfar.Vertep#519); `secrets.json` also holds keys. */
+const SKIPPED_DIRS = new Set(['backups', 'vectors', 'thumbnails', 'user', 'group chats'])
+const SKIPPED_FILES = new Set(['secrets.json', 'stats.json'])
+/** What shows where the user folder starts inside a zip (it may sit in a wrapper folder). */
+const ROOT_MARKER = /(?:^|\/)(?:(?:characters|chats|worlds)\/|settings\.json$)/i
+
+/** The prefixes under which the user folders of a zip start, outermost first. A marker found inside a folder of
+ *  another root (an installed extension with its own `worlds/`) does not start one. */
+function libraryRoots(names: string[]): string[] {
+  const found = new Set<string>()
+  for (const n of names) {
+    const m = ROOT_MARKER.exec(n)
+    if (m) found.add(n.slice(0, m.index === 0 ? 0 : m.index + 1))
+  }
+  const roots: string[] = []
+  for (const r of [...found].sort((a, b) => a.length - b.length)) {
+    if (!roots.some((a) => r.startsWith(a) && isSkipped(r.slice(a.length)))) roots.push(r)
+  }
+  return roots
+}
+
+/** Whether a path inside a user folder is one the import never reads. Of `extensions/` only `regex/` is read. */
+function isSkipped(rel: string): boolean {
+  const [first, second] = rel.toLowerCase().split('/') as [string, string?]
+  if (second === undefined) return SKIPPED_FILES.has(first)
+  return SKIPPED_DIRS.has(first) || (first === 'extensions' && second !== '' && second !== 'regex')
+}
+
+/** The order the plugin needs when the files that are not cards or chats take more than one request: a persona or a
+ *  group names books and presets that have to exist by then. */
+const KINDS: [RegExp, number][] = [
+  [/^(?:worlds|lorebooks)\//, 0],
+  [/^(?:presets|openai settings|textgen settings)\//, 1],
+  [/^(?:regex|extensions)\//, 2],
+  [/^(?:personas\/|user settings\/|(?:personas|settings|library|card|meta)\.json$)/, 3],
+  [/^groups\//, 4],
+]
+const PEOPLE = 3
+const kindOf = (rel: string): number => KINDS.find(([re]) => re.test(rel.toLowerCase()))?.[1] ?? 5
+
+/** A library zip cut into requests the bridge accepts, in the order the plugin needs: character cards first, then
+ *  books, presets, regex, personas, groups and the rest, then the chats, each with its sidecars. The personas and the
+ *  settings files that also list them stay in one request. What the plugin does not read is dropped (`dropped` counts
+ *  the files). A zip that fits comes back as one part. A single file over the budget gets a part of its own. */
 export function splitLibrary(zip: Uint8Array, budget = PART_BUDGET): { parts: LibraryPart[]; dropped: number } {
   let files: Record<string, Uint8Array>
   try {
@@ -184,9 +224,13 @@ export function splitLibrary(zip: Uint8Array, budget = PART_BUDGET): { parts: Li
   let dropped = 0
   type Unit = { names: string[]; size: number }
   const cards: Unit[] = []
-  const small: Unit = { names: [], size: 0 }
+  const others: (Unit & { kind: number })[] = []
+  const people: Unit & { kind: number } = { names: [], size: 0, kind: PEOPLE }
   const chats = new Map<string, Unit>()
+  const roots = libraryRoots(Object.keys(files))
   for (const [name, data] of Object.entries(files)) {
+    const under = roots.filter((r) => name.startsWith(r))
+    if (under.some((r) => isSkipped(name.slice(r.length)))) { dropped++; continue }
     if (MEDIA.test(name) && !CARD_ENTRY.test(name)) { dropped++; continue }
     // text compresses; a part is measured as the zip will hold it
     const size = TEXT_ENTRY_ANY.test(name) && data.length > 4096 ? deflateSync(data).length : data.length
@@ -196,10 +240,16 @@ export function splitLibrary(zip: Uint8Array, budget = PART_BUDGET): { parts: Li
       const u = chats.get(stem) ?? { names: [], size: 0 }
       u.names.push(name); u.size += size
       chats.set(stem, u)
-    } else { small.names.push(name); small.size += size }
+    } else {
+      const kind = kindOf(name.slice(under[under.length - 1]?.length ?? 0))
+      if (kind === PEOPLE) { people.names.push(name); people.size += size }
+      else others.push({ names: [name], size, kind })
+    }
   }
   cards.sort((a, b) => (a.names[0]! < b.names[0]! ? -1 : 1))
-  const units = [...cards, ...(small.names.length ? [small] : []), ...[...chats.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([, u]) => u)]
+  if (people.names.length) others.push(people)
+  others.sort((a, b) => a.kind - b.kind || (a.names[0]! < b.names[0]! ? -1 : 1))
+  const units = [...cards, ...others, ...[...chats.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([, u]) => u)]
   const groups: string[][] = []
   let cur: string[] = []
   let used = 0
