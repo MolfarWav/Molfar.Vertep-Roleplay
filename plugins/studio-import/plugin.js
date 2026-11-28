@@ -1050,6 +1050,11 @@ function embeddedBookToWorld(raw) {
       ...(x.molfar_secret && typeof x.molfar_secret === "object" && !Array.isArray(x.molfar_secret) ? { molfarSecret: x.molfar_secret } : {}),
       ...(Array.isArray(x.molfar_more_keys) ? { molfarMoreKeys: x.molfar_more_keys } : {}),
       ...(x.molfar_scene && typeof x.molfar_scene === "object" && !Array.isArray(x.molfar_scene) ? { molfarScene: x.molfar_scene } : {}),
+      ...(x.molfar_latch === true ? { molfarLatch: true } : {}),
+      ...(x.molfar_keys_regex === true ? { molfarKeysRegex: true } : {}),
+      ...(typeof x.molfar_word_forms === "boolean" ? { molfarWordForms: x.molfar_word_forms } : {}),
+      ...(typeof x.molfar_folder === "string" ? { molfarFolder: x.molfar_folder } : {}),
+      ...(typeof x.molfar_memo === "string" ? { molfarMemo: x.molfar_memo } : {}),
     };
   });
   return { entries };
@@ -1088,7 +1093,11 @@ function normalizeBook(raw, fallbackName) {
     entries.push({
       uid: typeof e.uid === "number" ? e.uid : undefined,
       title: comment || "Entry " + (entries.length + 1),
-      memo: comment,
+      memo: typeof e.molfarMemo === "string" ? e.molfarMemo : comment,
+      ...(e.molfarLatch === true ? { latch: true } : {}),
+      ...(e.molfarKeysRegex === true ? { keysRegex: true } : {}),
+      ...(typeof e.molfarWordForms === "boolean" ? { wordFormsOverride: e.molfarWordForms } : {}),
+      ...(typeof e.molfarFolder === "string" && e.molfarFolder ? { folder: e.molfarFolder } : {}),
       keys: keyList(e.key), secondaryKeys: keyList(e.keysecondary),
       ...(typeof e.selectiveLogic === "number" && LOGIC[e.selectiveLogic] ? { selectiveLogic: LOGIC[e.selectiveLogic] } : {}),
       content, enabled: e.disable !== true,
@@ -2483,6 +2492,13 @@ export function handleRoute(req, host) {
     // our own backups carry the app's file: every field survives
     if (studio && studio.native && typeof studio.native === "object" && Array.isArray(studio.native.entries)) {
       n = { ...studio.native, name: n.name || studio.native.name };
+      // speaker filters name cards by id: point them at the cards of this install, or at the name (the scan takes both)
+      const names = studio._filterNames && typeof studio._filterNames === "object" ? studio._filterNames : null;
+      if (names) {
+        const here = charIdByName();
+        const move = (x) => (Object.prototype.hasOwnProperty.call(names, x) ? here.get(lower(names[x])) || names[x] : x);
+        n.entries = n.entries.map((e) => (e && Array.isArray(e.characterFilter) ? { ...e, characterFilter: e.characterFilter.map(move) } : e));
+      }
     }
     const id = uid(slug(n.name || fallback || "book"), "lorebooks");
     // book-level knobs an export carries alongside the public entry list:
@@ -2637,7 +2653,10 @@ export function handleRoute(req, host) {
     }
     for (const w of b.worldInfo || []) {
       // world files carry no name — the UI passes the file name as `name`
-      try { writeBook(normalizeBook(w, "imported-book"), "imported-book"); } catch { summary.errors.push("world info failed"); }
+      // one book file taken out of a backup zip still carries the app's own file: its entries come from there. The
+      // book's switches and card links stay behind, as for any file imported by hand.
+      const own = w && w._studio && w._studio.native ? { native: w._studio.native, _filterNames: w._studio._filterNames } : undefined;
+      try { writeBook(normalizeBook(w, "imported-book"), "imported-book", own); } catch { summary.errors.push("world info failed"); }
     }
     for (const p of b.presets || []) {
       try { writePreset(restorePreset(p)); } catch { summary.errors.push("preset failed"); }

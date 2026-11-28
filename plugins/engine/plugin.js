@@ -7898,7 +7898,7 @@ export function handleRoute(req, host) {
             content: entry.content || "", constant: isConstantEntry(entry), selective: false,
             vectorized: entry.status === "vectorized",
             selectiveLogic: { AND_ANY: 0, NOT_ALL: 1, NOT_ANY: 2, AND_ALL: 3 }[entry.selectiveLogic] ?? 0,
-            order: entry.order ?? 100, position: { before_char: 0, after_char: 1, at_depth: 4 }[entry.position] ?? 1,
+            order: entry.order ?? 100, position: { before_char: 0, after_char: 1, before_an: 2, after_an: 3, at_depth: 4, before_em: 5, after_em: 6, before_examples: 5, after_examples: 6 }[entry.position] ?? 1,
             depth: entry.depth ?? 4, role: { system: 0, user: 1, assistant: 2 }[entry.role] ?? 0,
             disable: entry.enabled === false,
             probability: entry.probability != null ? entry.probability : 100,
@@ -7916,6 +7916,11 @@ export function handleRoute(req, host) {
             matchCharacterPersonality: ms.personality === true,
             matchScenario: ms.scenario === true,
             matchPersonaDescription: ms.persona === true,
+            // the speaker filter by NAME: another app knows nothing of this install's card ids
+            ...((entry.characterFilter || []).length || (entry.tagFilter || []).length
+              ? { characterFilter: { isExclude: entry.characterFilterExclude === true, names: (entry.characterFilter || []).map((x) => idToName.get(x) || x), tags: entry.tagFilter || [] } }
+              : {}),
+            ...((entry.triggerFilters || []).length ? { triggers: entry.triggerFilters } : {}),
             ...(Array.isArray(entry.moreKeys) && entry.moreKeys.length ? { molfarMoreKeys: entry.moreKeys } : {}),
             ...(entry.sceneFilter ? { molfarScene: entry.sceneFilter } : {}),
           };
@@ -7936,6 +7941,8 @@ export function handleRoute(req, host) {
               folderId: book.folderId ?? null,
               // the app's own file, so a restore here loses nothing the public shape cannot carry
               native: { ...book, id: undefined, linkedCharacterIds: undefined },
+              // speaker filters name cards by id, and a restore mints new ids
+              _filterNames: Object.fromEntries((book.entries || []).flatMap((e) => (e && Array.isArray(e.characterFilter) ? e.characterFilter : [])).filter((x) => idToName.has(x)).map((x) => [x, idToName.get(x)])),
               // the cards that use the book (the card side is where links live)
               _linkedNames: chars.filter((c) => c.links.linked.includes(book.id)).map((c) => c.name),
               _embeddedFor: chars.filter((c) => c.links.embedded === book.id).map((c) => c.name),
