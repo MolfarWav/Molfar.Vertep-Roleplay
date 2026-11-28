@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.167.0'
+export const APP_VERSION = '4.168.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.lore-conditions',
+    since: '4.168.0',
+    help: 'world',
+    keywords: { en: 'lorebook entry condition secondary keys add place location who is there time of day weather scene dashboard backup', uk: 'лорбук запис умова додаткові ключі місце локація хто присутній час доби погода сцена дашборд резервна копія' },
+    title: { en: 'Lorebooks: more conditions', uk: 'Лорбуки: більше умов' },
+    body: {
+      en: 'An entry can now ask for several key rules at once (Only when…, Add condition) and fire only in a given scene (Only in this scene): a place the World knows, who is there, the time of day, the weather. Also: speaker filters now survive a backup restore.',
+      uk: 'Запис тепер може вимагати кілька правил ключів одразу (Лише коли…, «Додати умову») і спрацьовувати лише в певній сцені («Лише в такій сцені»): місце, яке знає World, хто присутній, час доби, погода. Також: фільтри за мовцем тепер переживають відновлення з резервної копії.',
+    },
+  },
   {
     id: 'new.world-secrets',
     since: '4.167.0',

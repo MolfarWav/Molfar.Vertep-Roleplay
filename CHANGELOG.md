@@ -4,6 +4,11 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+## 4.168.0 (2026-11-28)
+
+- Fixed: **lorebook entries keep their settings on the way out and back (Molfar.Vertep#550).** After a backup was restored, an entry limited to a character still pointed at the old card, so it never fired; the filter now follows the card by name. One book file taken out of a backup zip and imported by hand, and the book inside an exported card, no longer lose settings such as "stays on", regex keys, folders or secrets. The part of the backup other apps read now has the speaker filter, the reply kinds and every position.
+- Added: **more conditions on a lorebook entry (Molfar.Vertep#547).** Besides the secondary keys an entry takes up to four more key blocks ("Add condition"), all of which must hold. A new group, **Only in this scene**, limits an entry to a place (a room counts as part of its building), to who is in the scene, to a time of day and to weather, read from the Dashboard. "What fired" says which condition held an entry back, and the keyword test lets you state the scene by hand.
+
 ## 4.167.0 (2026-11-28)
 
 - New: **the World DM can keep secret threads (Molfar.Vertep#545).** Up to three hidden through-lines the DM creates and plays, switched on per chat (World panel, card **Secret threads**, levels above Chronicler). The writing model never gets a thread, only an event dealt for one (at most one in three) and a quiet hint on a timer of its own (every 6 replies by default). Behind **Show (spoilers)**: the threads, edit, drop, "send the hint next" and a log of what was sent or held and why. Tried on a few small models with a synthetic story: results depend on the DM model; one that spends its whole answer on thinking cannot run the DM at all, and a small one may still write a thread into the book.
