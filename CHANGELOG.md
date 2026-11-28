@@ -4,6 +4,8 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Fixed: **Meanwhile no longer throws away an event over who it happened to (Molfar.Vertep#449).** Run on real models over several passes: "the herbalist sets his leg" was dropped whole when the patient was only listed as seeing it, on every model; a witness now counts. The prompt says to list the one it is done to, and no longer offers an item effect it could not fill (it lists no things, so the id was made up and the event dropped). An answer cut off in the middle (a model that thinks spends the limit) is asked once more with more room, instead of failing the pass.
+
 ## 4.168.1 (2026-11-28)
 
 - Fixed: **the zip from SillyTavern's own "Download Backup" imports (Molfar.Vertep#519).** Chat backups, vector indexes and installed extensions went into one request too big to send, and the import ended in "Connection lost". What Roleplay never reads is now left out (keys among it), and a large set of books and presets is sent in several requests. Personas kept in SillyTavern's settings come in too. Group chats are still not imported.

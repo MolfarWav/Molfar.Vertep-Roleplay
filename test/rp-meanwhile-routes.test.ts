@@ -195,6 +195,15 @@ describe("the routes", () => {
     enable(g);
     expect(run(g, [{ error: "HTTP 429 rate limit" }, good()]).json.ok).toBe(true);
     expect(g.asked[1]!.req.presetParams.max_tokens).toBe(1500);
+    // cut off in the middle of the list: once more with the larger limit, and a second cut is the failure
+    const cutOff = good().slice(0, 60);
+    const c = makeHost(world());
+    enable(c);
+    expect(run(c, [cutOff, good()]).json.ok).toBe(true);
+    expect(c.asked[1]!.req.presetParams.max_tokens).toBe(6000);
+    const d = makeHost(world());
+    enable(d);
+    expect(run(d, [cutOff, cutOff]).json).toMatchObject({ ok: false, reason: "bad-reply" });
   });
 
   it("a failure is logged, the cursor stays, the next pass waits (a cooldown) unless it is forced", () => {

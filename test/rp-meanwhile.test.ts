@@ -85,6 +85,9 @@ describe("cleanEvent", () => {
     expect(only({ type: "npc_moved", who: "p3", to: "l1" }).ok).toBe(false);
     expect(only({ type: "npc_moved", who: "p1", to: "Rome" }).ok).toBe(false);
     expect(only({ type: "injury_healed", who: "p2" }).ok).toBe(true);
+    // the patient who only sees it happen counts; somebody the event does not name does not
+    expect(clean(ev({ who: ["p1"], witnesses: ["p2"], effects: [{ type: "injury_healed", who: "p2" }] })).ok).toBe(true);
+    expect(clean(ev({ who: ["p1"], witnesses: [], effects: [{ type: "injury_healed", who: "p2" }] })).reason).toMatch(/not in who or witnesses/);
     expect(only({ type: "item_moved", item: "o1", to: "l2" }).ok).toBe(true);
     expect(only({ type: "item_moved", item: "o1", to: "p2" }).ok).toBe(true);
     expect(only({ type: "item_moved", item: "o1", to: "p3" }).ok).toBe(false);
