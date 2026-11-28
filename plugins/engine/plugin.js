@@ -691,15 +691,22 @@ function messageDirections(m) {
   return m.directions.filter((d) => typeof d === "string" && d.trim()).map((d) => d.trim().slice(0, DIRECTION_MAX_CHARS)).slice(0, DIRECTIONS_MAX);
 }
 /**
- * The persona text as the prompt carries it: the text is the player's character sheet, known to the narrator, and the other
- * characters know of it only what the story has shown them. Without this line a model reads the sheet as common knowledge of
- * the scene and has strangers mention what only the sheet says (what the player's character made, owns, did). ~45 tokens.
+ * The persona text as the prompt carries it: the text is the player's character sheet, known to the narrator, and a character
+ * knows of it only what the story or its own card says it has. Without this a model reads the sheet as common knowledge of the
+ * scene and has strangers mention what only the sheet says (what the player's character made, owns, did). Measured on real
+ * models (#398, `.fork/bench/persona-frame.ts` in the engine repo): this frame and `personaReminder` together halve the replies
+ * that use the sheet. The wording names what is forbidden (guessing, hinting, inventing a sign) because a softer one was ignored.
  */
 export function personaFrame(name, text) {
   const t = String(text == null ? "" : text);
   if (!t.trim()) return t;
   const who = String(name || "").trim();
-  return "[" + (who ? who + " is" : "This is") + " the player's character. This sheet is known to you, the narrator. The other characters know of it only what they have seen, heard or been told in the story; one who has not met " + (who || "them") + " knows none of it and does not guess it.]\n" + t;
+  return "[" + (who ? who + " is" : "This is") + " the player's character. PRIVATE SHEET, known to you, the narrator; the characters have never read it. A character knows of " + (who || "them") + " only what the story or their own description says they have seen, heard or been told. Beyond that they notice what is plainly visible now and nothing more: they never name, guess or hint at the past, secrets, skills, family or hidden belongings written here, and never invent a sign of them.]\n" + t;
+}
+/** The same rule once more, after the history: a model reads the last instruction best, and the sheet lies far above it. */
+export function personaReminder(name) {
+  const who = String(name || "").trim() || "the player's character";
+  return "[Before you write: no character has read " + who + "'s sheet. They use only what they saw or were told, in the story or in their own description; no guess that happens to match the sheet.]";
 }
 /** How the directions reach the prompt. `role` is the preset's choice: "system" (default) or "user". */
 export function stageDirectionsBlock(directions, role) {
@@ -5746,6 +5753,7 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   // rows collect first so CONSECUTIVE same-group sections can merge into one
   // wrapped block; at-depth (absolute) sections never group
   const rows = [];
+  let personaFramed = false;
   for (const { p, enabled } of orderedPrompts(preset)) {
     const secName = p.name || p.identifier;
     const secKey = "section:" + p.identifier;
@@ -5788,6 +5796,8 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
     const t = isWIMarker ? subWI(raw) : sub(raw);
     if (!t.trim()) continue;
     recordPresetSources(p, t, secName, bagSec);
+    // the sheet went out with its frame (a preset's own text in the marker replaces both), so the reminder follows below
+    if (p.identifier === "personaDescription" && p.marker && !String(p.content || "").trim()) personaFramed = true;
     if (p.injection_position === "absolute" && typeof p.injection_depth === "number") {
       depthInj.push({ depth: Math.max(0, Math.floor(p.injection_depth)), role: normRole(p.role), content: t });
     } else {
@@ -6155,6 +6165,12 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
     const nudgeContent = sub(groupNudgeTxt).replace(/\{\{name\}\}/g, charName);
     depthInj.push({ depth: 0, role: "system", content: nudgeContent });
     addPart("group", "Group nudge", nudgeContent);
+  }
+  // Only for a reply: an impersonation writes the player's own line, which may use the whole sheet.
+  if (personaFramed && (!opts || opts.gen !== "impersonate")) {
+    const reminder = personaReminder(userName);
+    depthInj.push({ depth: 0, role: "system", content: reminder });
+    addPart("persona", "Persona · who knows it", reminder);
   }
   // Stage directions: the [[...]] the player wrote in the newest message, for the reply to it (and its swipes).
   // Pushed before the hint, so a hint typed at a regenerate is still read last. A player's impersonation is not a reply.

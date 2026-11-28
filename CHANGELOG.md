@@ -4,6 +4,7 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Changed: **strangers use details only your Persona card holds much less often (Molfar.Vertep#398).** Tried on six real models: with the old line before the sheet, most replies to a stranger still guessed the player's past from it. The line now says what is forbidden (naming, guessing, hinting, inventing a sign), and a short reminder follows the chat history. On six models, replies that used the sheet went from 62% to 34% (82% with no line at all); some models still do it often. A character whose own card or the story says they know you keeps that knowledge. About 150 tokens a reply.
 - Fixed: **Meanwhile no longer throws away an event over who it happened to (Molfar.Vertep#449).** Run on real models over several passes: "the herbalist sets his leg" was dropped whole when the patient was only listed as seeing it, on every model; a witness now counts. The prompt says to list the one it is done to, and no longer offers an item effect it could not fill (it lists no things, so the id was made up and the event dropped). An answer cut off in the middle (a model that thinks spends the limit) is asked once more with more room, instead of failing the pass.
 
 ## 4.168.1 (2026-11-28)

@@ -262,11 +262,11 @@ Date: 2026-11-05.
 - **Trap:** a reader who sees "skipped: budget" on a short entry next to a long one that did not fit may think the budget is not spent; it is.
 
 ### The persona text carries a knowledge frame (handbook findings 2)
-- **Touches:** `personaFrame` and the `personaDescription` marker in `plugins/engine/plugin.js` `assemble`; `PERSONA_MEMORY_RULE` in `plugins/litopys`; the presets' own line "Card, persona and lore details are known to you, not to them" (Vertep Lite, Medium, Molfar).
-- **Must stay true:** whatever preset places the persona section, its text starts with one bracketed line that says the sheet is the narrator's knowledge and other characters know only what the story showed; an empty persona adds nothing. The macro `{{persona}}` and every helper request that reads the persona description get the sheet without the frame.
+- **Touches:** `personaFrame`, `personaReminder` and the `personaDescription` marker in `plugins/engine/plugin.js` `assemble`; `PERSONA_MEMORY_RULE` in `plugins/litopys`; the presets' own line "Card, persona and lore details are known to you, not to them" (Vertep Lite, Medium, Molfar).
+- **Must stay true:** whatever preset places the persona section, its text starts with one bracketed frame (the sheet is the narrator's knowledge; a character knows only what the story or its own description says, and does not guess or hint at the rest), and `personaReminder` says it again after the history for a reply, never for an impersonation. Neither is sent when the section is off, the persona is empty, or the preset's own text stands in the marker. The macro `{{persona}}` and every helper request that reads the persona description get the sheet without them.
 - **Fails in:** `test/rp-persona-frame.test.ts`.
-- **Why / history:** the owner's report, 2026-11-12: strangers kept mentioning a detail only the Persona card holds. Not tried on a real model.
-- **Trap:** a preset that wraps the persona section in its own text now shows the frame inside it; about 45 tokens more per request, for every preset.
+- **Why / history:** the owner's report, 2026-11-12: strangers kept mentioning a detail only the Persona card holds. On real models (#398, engine repo `.fork/bench/persona-frame.ts`) the first one-line frame still let 62% of replies use the sheet (82% with none); this frame with the reminder, 34%. A model can still leak: it is a rule in the prompt, not a filter.
+- **Trap:** about 150 tokens more per reply, for every preset with a persona. A friend or relative of the player's character knows only what the card and the story say, not what only the sheet says; that is meant.
 
 ### Card and lorebook formats
 - **Touches:** `docs/DATA-FORMATS.md` (sections "Characters", "Lorebooks", "Presets"); `.skills/edit-large-card/SKILL.md` (Roleplay); its engine copy `.fork/app-skills/roleplay/edit-large-card/SKILL.md`; the workspace task for the built-in agent (in the engine repo, `.fork/handoff/`); `src/lib/types.ts`; `src/lib/engine.ts` (`characterToCard`, `lorebookToEngine`).
