@@ -4,7 +4,10 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+## 4.168.1 (2026-11-28)
+
 - Fixed: **the zip from SillyTavern's own "Download Backup" imports (Molfar.Vertep#519).** Chat backups, vector indexes and installed extensions went into one request too big to send, and the import ended in "Connection lost". What Roleplay never reads is now left out (keys among it), and a large set of books and presets is sent in several requests. Personas kept in SillyTavern's settings come in too. Group chats are still not imported.
+- Changed: **the Tool Calling help says when a roll was made up (Molfar.Vertep#274).** Some models write a roll as text and invent the number; only the row under the reply means the dice were rolled.
 
 ## 4.168.0 (2026-11-28)
 
