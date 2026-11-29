@@ -144,6 +144,8 @@ export interface LitFact {
   knownBy: string[] | 'all'
   /** #416: names that only suspect the fact (never also in knownBy) */
   suspectedBy?: string[]
+  /** #449: names that hold proof (a letter, a photo, a witness); each also knows the fact */
+  provenBy?: string[]
   /** #416: those who know keep it from the others */
   secret?: boolean
   type: LitFactType
@@ -474,6 +476,7 @@ export interface LitFactFields {
   subject?: string
   knownBy?: string[] | 'all'
   suspectedBy?: string[]
+  provenBy?: string[]
   secret?: boolean
   type?: LitFactType
   weight?: LitFactWeight

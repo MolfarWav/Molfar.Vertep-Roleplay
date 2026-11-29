@@ -317,6 +317,7 @@ function FactEditor({
     fact && Array.isArray(fact.knownBy) ? fact.knownBy.map(knownEditorName).join(', ') : ''
   )
   const [suspectInput, setSuspectInput] = useState((fact?.suspectedBy ?? []).join(', '))
+  const [proofInput, setProofInput] = useState((fact?.provenBy ?? []).join(', '))
   const [secret, setSecret] = useState(fact?.secret === true)
   const [type, setType] = useState<LitFactType>(fact?.type ?? 'event')
   const [weight, setWeight] = useState<LitFactWeight>(fact?.weight ?? 'everyday')
@@ -332,6 +333,8 @@ function FactEditor({
   if (!fact || !sameKnown(normKnown, fact.knownBy)) patch.knownBy = normKnown
   const suspects = parseNameList(suspectInput)
   if (!sameNames(suspects, fact?.suspectedBy ?? [])) patch.suspectedBy = suspects
+  const provers = parseNameList(proofInput)
+  if (!sameNames(provers, fact?.provenBy ?? [])) patch.provenBy = provers
   if (secret !== (fact?.secret === true)) patch.secret = secret
   if (!fact || type !== fact.type) patch.type = type
   if (!fact || weight !== fact.weight) patch.weight = weight
@@ -423,6 +426,19 @@ function FactEditor({
             className="text-sm"
           />
           <p className="text-xs text-muted-foreground">{t('lit.suspectedByHint')}</p>
+        </div>
+
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${listId}-proof`} className="text-xs text-muted-foreground">{t('lit.f.provenBy')}</label>
+          <Input
+            id={`${listId}-proof`}
+            value={proofInput}
+            onChange={(e) => setProofInput(e.target.value)}
+            placeholder={t('lit.provenByPlaceholder')}
+            className="text-sm"
+            data-testid="fact-proof-input"
+          />
+          <p className="text-xs text-muted-foreground">{t('lit.provenByHint')}</p>
         </div>
 
         <div className="flex flex-col gap-1">
@@ -656,6 +672,9 @@ export function FactItem({ fact, ctl, compact = false, slot = '' }: { fact: LitF
             </Badge>
             {fact.suspectedBy && fact.suspectedBy.length > 0 && (
               <span className="text-[11px] text-muted-foreground" data-testid="fact-suspects">{t('lit.suspects', { names: fact.suspectedBy.join(', ') })}</span>
+            )}
+            {fact.provenBy && fact.provenBy.length > 0 && (
+              <span className="text-[11px] text-muted-foreground" data-testid="fact-proof">{t('lit.proven', { names: fact.provenBy.join(', ') })}</span>
             )}
             {fact.secret === true && (
               <span className="flex items-center text-muted-foreground" title={t('lit.secretFact')} aria-label={t('lit.secretFact')} data-testid="fact-secret">

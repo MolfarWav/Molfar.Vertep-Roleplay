@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 // the app code reads location when it loads (it runs in a frame); a test has none
 (globalThis as any).location ??= { pathname: "/app/u/roleplay/", origin: "http://localhost", href: "http://localhost/app/u/roleplay/", search: "", hash: "" };
 const { triggerMeanwhile, saveMeanwhileConfig, resetMeanwhileCache } = await import("../src/lib/meanwhile");
-const { eventLine, logLine, dueText } = await import("../src/components/world/world-meanwhile");
+const { eventLine, logLine, dueText, rumourLogLine, rumoursSummary, rumourLine, carrierLine } = await import("../src/components/world/world-meanwhile");
 const { DICTIONARIES } = await import("../src/lib/i18n");
 
 const realFetch = globalThis.fetch;
@@ -106,6 +106,66 @@ describe("the card's lines", () => {
     for (const reason of ["off", "combat", "no-dashboard", "few", "quiet", "cooldown", "nobody", "no-model", "error", "empty", "bad-reply", "no-chat", "no-plugin"]) expect(keys).toContain("world.mw.why." + reason);
     for (const reason of ["scene", "clock", "manual"]) expect(keys).toContain("world.mw.reason." + reason);
     for (const reason of ["scene", "clock", "few", "quiet", "no-dashboard", "combat"]) expect(keys).toContain("world.mw.due." + reason);
+  });
+});
+
+const tUk = (key: string, vars?: Record<string, string | number>) => (DICTIONARIES.uk as Record<string, string>)[key]!.replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? ""));
+
+describe("rumours (#449 round 2)", () => {
+  const log = {
+    rolls: [
+      { kind: "spread", rumour: "r1", who: "Ada", need: 45, got: 12, hit: true },
+      { kind: "twist", rumour: "r1", who: "Bram", need: 30, got: 50, hit: false },
+      { kind: "spread", rumour: "r2", who: "Cora", need: 25, got: 20, hit: true, none: true },
+      { kind: "truth", rumour: "new", need: 100, got: 61, hit: true, truth: "twisted" },
+      { kind: "birth", need: 35, got: 7, hit: true },
+    ],
+    born: "r3",
+    notes: ["r1: the changed version was not written"],
+  };
+  const base = { at: 1, reason: "scene", model: "m", ms: 5, offered: 3, kept: 2, dropped: [] };
+
+  it("the rolls as one short sentence, with their numbers", () => {
+    expect(rumourLogLine(t as any, { rolls: log.rolls.slice(0, 2), born: "r1" })).toBe("Rumours: spread Ada 12/45 hit, twist Bram 50/30 miss, born r1.");
+    // hints and Nothing: four rolls, the rest counted; a roll without a name has none
+    expect(rumourLogLine(t as any, log, "hints")).toBe("Rumours: spread Ada 12/45 hit, twist Bram 50/30 miss, spread Cora 20/25 hit (no one to tell), truth garbled (61), +1 more, born r3.");
+    expect(rumourLogLine(t as any, { rolls: [{ kind: "spread", need: 45, got: 80, hit: false }] }, "none")).toBe("Rumours: spread 80/45 miss.");
+    // Everything: every roll and what was left out
+    expect(rumourLogLine(t as any, log, "all")).toBe("Rumours: spread Ada 12/45 hit, twist Bram 50/30 miss, spread Cora 20/25 hit (no one to tell), truth garbled (61), birth 7/35 hit, born r3. Left out: r1: the changed version was not written.");
+    expect(rumourLogLine(t as any, { rolls: [] })).toBe("");
+  });
+
+  it("a log line gains the sentence only when asked and only when the pass rolled", () => {
+    expect(logLine(t as any, { ...base, rumours: log })).toBe("Scene closed: 2 of 3 events kept.");
+    expect(logLine(t as any, { ...base, rumours: { rolls: log.rolls.slice(0, 1) } }, "hints")).toBe("Scene closed: 2 of 3 events kept. Rumours: spread Ada 12/45 hit.");
+    expect(logLine(t as any, base, "all")).toBe("Scene closed: 2 of 3 events kept.");
+  });
+
+  it("the fold's summary: counts, none yet, off", () => {
+    const r = (id: string, heard: number, status: "active" | "faded" = "active") => ({ id, status, about: "Ada", aboutId: "m1", heard });
+    expect(rumoursSummary(t as any, [r("r1", 3), r("r2", 4), r("r3", 9, "faded")], true)).toBe("2 going round · 7 heard");
+    expect(rumoursSummary(t as any, [r("r3", 9, "faded")], true)).toBe("None yet");
+    expect(rumoursSummary(t as any, [], true)).toBe("None yet");
+    expect(rumoursSummary(t as any, [r("r1", 3)], false)).toBe("Off");
+    expect(rumoursSummary(tUk as any, [r("r1", 3)], true)).toBe("чуток: 1 · почули: 3");
+  });
+
+  it("a row by the spoiler setting, and the carriers in order", () => {
+    expect(rumourLine(t as any, { id: "r1", status: "active", about: "Ada", aboutId: "m1", heard: 3 })).toBe("A rumour about Ada is going round · 3 heard it");
+    expect(rumourLine(t as any, { id: "r1", status: "active", about: "", aboutId: "f2", heard: 1 })).toBe("A rumour is going round · 1 heard it");
+    expect(rumourLine(t as any, { id: "r1", status: "active", about: "Ada", aboutId: "m1", heard: 3, text: "Ada hid something." })).toBe("Ada hid something.");
+    expect(carrierLine(t as any, { who: "Bram", from: "Ada", text: "Ada hid gold." })).toBe("Ada → Bram: Ada hid gold.");
+    expect(carrierLine(t as any, { who: "Ada", from: "", text: "I hid it." })).toBe("Ada: I hid it.");
+    expect(carrierLine(t as any, { who: "Bram", from: "Ada", text: "Ada hid gold." }, "Ada hid gold.")).toBe("Ada → Bram");
+    expect(carrierLine(t as any, { who: "Ada", from: "", text: "I hid it." }, "I hid it.")).toBe("Ada");
+    expect(rumourLine(tUk as any, { id: "r1", status: "active", about: "Ада", aboutId: "m1", heard: 2 })).toBe("Ходить чутка про Ада · почули: 2");
+  });
+
+  it("every rumour key exists in both languages, and the truth words are words", () => {
+    const keys = Object.keys(DICTIONARIES.en).filter((k) => k.startsWith("world.mw.rumour") || k.startsWith("world.mw.rl."));
+    expect(keys.length).toBeGreaterThan(20);
+    for (const k of keys) expect((DICTIONARIES.uk as Record<string, string>)[k]).toBeTruthy();
+    for (const w of ["true", "twisted", "false"]) expect(keys).toContain("world.mw.rumour.truth." + w);
   });
 });
 
