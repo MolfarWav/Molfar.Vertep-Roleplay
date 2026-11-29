@@ -1397,7 +1397,7 @@ export function reconcileRumours(rumours, lineKeys) {
  * heard it, `all` the source's words, the truth and each carrier with the version they heard.
  */
 export function rumourView(r, mode, nameOf) {
-  const base = { id: r.id, status: r.status, about: nameOf(r.subject) || "", heard: r.carriers.length };
+  const base = { id: r.id, status: r.status, about: nameOf(r.subject) || "", aboutId: r.about, heard: r.carriers.length };
   if (mode === "hints") return base;
   return { ...base, text: r.carriers[0].text, truth: r.truth, source: nameOf(r.source), carriers: r.carriers.map((c) => ({ who: nameOf(c.who), from: c.from ? nameOf(c.from) : "", text: c.text, truth: c.truth })) };
 }

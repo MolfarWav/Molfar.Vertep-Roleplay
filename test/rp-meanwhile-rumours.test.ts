@@ -166,7 +166,7 @@ describe("the model's texts and the state", () => {
 
   it("shows who it is about and how many heard it under Hints, the words and the truth under Everything", () => {
     const r = rumour()!;
-    expect(mw.rumourView(r, "hints", nameOf)).toEqual({ id: "r1", status: "active", about: "Ada", heard: 1 });
+    expect(mw.rumourView(r, "hints", nameOf)).toEqual({ id: "r1", status: "active", about: "Ada", aboutId: "m1", heard: 1 });
     expect(mw.rumourView(r, "all", nameOf)).toMatchObject({ text: "They say Ada hid something at the chapel.", truth: "true", source: "Ada", carriers: [{ who: "Ada", from: "" }] });
   });
 
