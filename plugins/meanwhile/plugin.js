@@ -1607,7 +1607,13 @@ export function gatherInput(fsx, chatId, state, cfg, due) {
   const lit = readJson(fsx, "litopys/chats/" + chatId + ".json", null);
   const facts = factCandidates(isObj(lit) ? lit.facts : [], index);
   const active = state.events.filter((e) => e.status === "active");
-  const ties = tiesOf([...active.map((e) => [...e.who, ...e.witnesses]), ...facts.map((x) => x.knowers)]);
+  // people seen at the same place (an event's place id, or its words) are tied too: on a real bench that doubled who could tell anyone
+  const byPlace = new Map();
+  for (const e of active) {
+    const w = str(e.where).toLowerCase();
+    if (w) byPlace.set(w, [...(byPlace.get(w) || []), ...e.who, ...e.witnesses]);
+  }
+  const ties = tiesOf([...active.map((e) => [...e.who, ...e.witnesses]), ...byPlace.values(), ...facts.map((x) => x.knowers)]);
   return { input, ctx: { index, present, fronts: fronts.map((x) => str(x.id)) }, people: npcs.length + absent.length, facts, ties };
 }
 
