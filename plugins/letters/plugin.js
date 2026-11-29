@@ -8,7 +8,8 @@
  *
  * Routes (under /v1/apps/roleplay/):
  *  GET    /letters                   {letters, config, cards, today}  unread letters, newest first
- *  POST   /letters/write {characterId, chatId?, why, lang?}  why = idle | unplayed | nosoul. {ok, letter} or {ok:false, reason}
+ *  POST   /letters/write {characterId, chatId?, why, ref?, lang?}  why = idle | unplayed | nosoul | meanwhile (with chatId and ref:
+ *         an event "m3" or a rumour "r1" of that chat's Meanwhile, #449 M3). {ok, letter} or {ok:false, reason}
  *         reason: off | muted | cooldown | daily | waiting | no-card | has-soul | no-chat | no-model | bad-reply | error
  *  POST   /letters/dismiss {ids}     delete letters (the card's cooldown stays)
  *  PUT    /letters/config {enabled?, idleDays?, perDay?, perCardDays?, model?}
@@ -655,7 +656,7 @@ const CARDS_DIR = "letters/cards/";
 const DAY_FILE = "letters/day.json";
 const ID = /^[A-Za-z0-9_-]{1,120}$/;
 const MODEL_REF = /^[^\s]{1,200}$/;
-const WHYS = ["idle", "unplayed", "nosoul"];
+const WHYS = ["idle", "unplayed", "nosoul", "meanwhile"];
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LETTER_MAX = 700;
 const LETTER_MIN = 12;
@@ -795,9 +796,36 @@ export function expandNames(text, userName, charName) {
   return out;
 }
 
-export function buildLetterRequest({ why, card, recent, summary, lang, model, names = {} }) {
+/**
+ * #449 M3: what a card took part in off screen, or the rumour it carries, read from Meanwhile's file (read only). null when the
+ * item is gone, already told, secret, or the card is not part of it. { kind: "event" | "rumour", text, by (registry id) }.
+ */
+export function newsItem(fsx, chatId, ref, characterId) {
+  const st = readJson(fsx, "meanwhile/state/" + chatId + ".json", null);
+  const reg = readJson(fsx, "registry/" + chatId.replace(/[^\w-]/g, "_") + ".json", null);
+  if (!isObj(st) || !isObj(reg)) return null;
+  const mine = new Set(
+    (Array.isArray(reg.entities) ? reg.entities : []).filter((e) => isObj(e) && e.kind === "person" && e.src === "card" && str(e.card) === characterId && !str(e.merged)).map((e) => str(e.id)),
+  );
+  if (!mine.size) return null;
+  if (/^m\d{1,6}$/.test(ref)) {
+    const e = (Array.isArray(st.events) ? st.events : []).find((x) => isObj(x) && x.id === ref);
+    if (!e || e.status !== "active" || e.toldUser || (e.visibility !== "local" && e.visibility !== "public")) return null;
+    const by = [...(Array.isArray(e.who) ? e.who : []), ...(Array.isArray(e.witnesses) ? e.witnesses : [])].find((id) => mine.has(id));
+    return by ? { kind: "event", text: cut(str(e.what), 300), by } : null;
+  }
+  const r = (Array.isArray(st.rumours) ? st.rumours : []).find((x) => isObj(x) && x.id === ref);
+  if (!r || r.status !== "active" || r.toldUser) return null;
+  const c = (Array.isArray(r.carriers) ? r.carriers : []).find((x) => isObj(x) && mine.has(str(x.who)));
+  return c ? { kind: "rumour", text: cut(str(c.text), 300), by: str(c.who) } : null;
+}
+
+export function buildLetterRequest({ why, card, recent, summary, lang, model, names = {}, news = null }) {
   const parts = ["Character card\n" + cardText(card)];
-  if (why === "idle") {
+  if (why === "meanwhile" && news) {
+    if (news.kind === "rumour") parts.push("What you heard while the reader was away (a rumour; you do not know if it is true)\n" + news.text, "Pass it on to the reader as gossip you heard, in your own words, without claiming it is true.");
+    else parts.push("What happened to you while the reader was away\n" + news.text, "Tell the reader about it, in your own words, as news from your side. Add nothing that is not in the material.");
+  } else if (why === "idle") {
     if (summary) parts.push("Where the story stands (a summary)\n" + cut(summary, SUMMARY_CHARS));
     if (recent.length) parts.push("The last messages\n" + recent.join("\n"));
     parts.push("The reader has not written in a long time. Remind them, and say where the story stopped.");
@@ -851,6 +879,8 @@ function writeRoute(req, host) {
   const chatId = str(b.chatId);
   if (!ID.test(characterId) || !WHYS.includes(why) || (chatId && !ID.test(chatId))) return ok({ error: "characterId and why required" }, 400);
   if (why === "idle" && !chatId) return ok({ error: "an idle letter needs the chat" }, 400);
+  const ref = str(b.ref);
+  if (why === "meanwhile" && (!chatId || !/^[mr]\d{1,6}$/.test(ref))) return ok({ error: "a news letter needs the chat and the ref" }, 400);
   const now = Date.now();
   const r = host.llm.results.letter;
   const config = readConfig(fsx);
@@ -868,6 +898,13 @@ function writeRoute(req, host) {
     let summary = "";
     // {{char}} is this card's name; a letter from a group chat leaves it raw. {{user}}: the chat's persona name, idle letters only
     let names = { user: "", char: str(src.name) };
+    let news = null;
+    if (why === "meanwhile") {
+      news = newsItem(fsx, chatId, ref, characterId);
+      if (!news) return ok({ ok: false, reason: "no-news" });
+      const meta = readJson(fsx, "chats/" + chatId + ".meta.json", null);
+      names = { user: isObj(meta) ? str(meta.userName) : "", char: names.char };
+    }
     if (why === "idle") {
       const meta = readJson(fsx, "chats/" + chatId + ".meta.json", null);
       if (!isObj(meta) || str(meta.characterId) !== characterId) return ok({ ok: false, reason: "no-chat" });
@@ -880,14 +917,14 @@ function writeRoute(req, host) {
     }
     const model = letterModel(fsx, config);
     if (!model) return ok({ ok: false, reason: "no-model" });
-    host.llm.request("letter", buildLetterRequest({ why, card: src, recent, summary, lang: str(b.lang), model, names }));
-    return { __llmPending: true, stash: { model } };
+    host.llm.request("letter", buildLetterRequest({ why, card: src, recent, summary, lang: str(b.lang), model, names, news }));
+    return { __llmPending: true, stash: { model, ...(news ? { by: news.by } : {}) } };
   }
   if (r.error) return ok({ ok: false, reason: "error", message: cut(str(r.error), 200) });
   const text = parseLetter(r.text);
   if (!text) return ok({ ok: false, reason: "bad-reply" });
   const id = characterId + "-" + now.toString(36);
-  const letter = { v: 1, id, characterId, ...(chatId ? { chatId } : {}), why, text, at: now, model: str(r.model) || str(isObj(req.stash) ? req.stash.model : "") };
+  const letter = { v: 1, id, characterId, ...(chatId ? { chatId } : {}), why, ...(why === "meanwhile" ? { ref, by: str(isObj(req.stash) ? req.stash.by : "") } : {}), text, at: now, model: str(r.model) || str(isObj(req.stash) ? req.stash.model : "") };
   fsx.write(INBOX_DIR + id + ".json", JSON.stringify(letter, null, 2));
   writeCardState(fsx, characterId, { ...readCardState(fsx, characterId), lastAt: now, lastWhy: why, ...(why === "nosoul" ? { soulAskedAt: now } : {}) });
   fsx.write(DAY_FILE, JSON.stringify({ day: dayOf(now), n: readDay(fsx, now) + 1 }));

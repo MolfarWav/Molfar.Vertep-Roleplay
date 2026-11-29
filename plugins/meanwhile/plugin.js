@@ -1205,6 +1205,8 @@ export function cleanRumour(raw) {
     carriers,
     quiet: num(raw.quiet, 0, 1000, 0),
     status: raw.status === "faded" ? "faded" : "active",
+    // M3: a letter told the player; `by` is the carrier who wrote it
+    ...(isObj(raw.toldUser) && str(raw.toldUser.letter) ? { toldUser: { letter: str(raw.toldUser.letter), by: str(raw.toldUser.by) } } : {}),
   };
 }
 
@@ -1400,6 +1402,52 @@ export function rumourView(r, mode, nameOf) {
   const base = { id: r.id, status: r.status, about: nameOf(r.subject) || "", aboutId: r.about, heard: r.carriers.length };
   if (mode === "hints") return base;
   return { ...base, text: r.carriers[0].text, truth: r.truth, source: nameOf(r.source), carriers: r.carriers.map((c) => ({ who: nameOf(c.who), from: c.from ? nameOf(c.from) : "", text: c.text, truth: c.truth })) };
+}
+
+// ---------- letters (M3) ----------
+// A card character who is away and took part in a local or public event, or carries a rumour, may write the player a letter about
+// it (the Letters plugin writes it, read only from here). Once written, the item is marked `toldUser` so it is not written twice, and
+// Litopys counts the player among those who know it. A secret event is never news.
+
+export const NEWS_MAX = 10;
+
+/**
+ * The news of one chat: [{ characterId, ref, kind: "event" | "rumour", at }], newest first, one item per card. `present` is the
+ * Set of ids in the scene now: someone there is not away. Only people the registry ties to a card can write.
+ */
+export function newsOf(state, index, present) {
+  const out = [];
+  const cardOf = (id) => {
+    const e = index.resolve(id);
+    return e && e.kind === "person" && e.src === "card" && str(e.card) && !present.has(str(e.id)) ? str(e.card) : "";
+  };
+  for (const e of arr(state.events)) {
+    if (e.status !== "active" || e.toldUser || (e.visibility !== "local" && e.visibility !== "public")) continue;
+    for (const id of unique([...arr(e.who), ...arr(e.witnesses)])) {
+      const card = cardOf(id);
+      if (card) out.push({ characterId: card, ref: e.id, kind: "event", at: Number(e.at) || 0, by: id });
+    }
+  }
+  for (const r of arr(state.rumours)) {
+    if (r.status !== "active" || r.toldUser) continue;
+    for (const c of r.carriers) {
+      const card = cardOf(c.who);
+      if (card) out.push({ characterId: card, ref: r.id, kind: "rumour", at: Number(c.at) || 0, by: c.who });
+    }
+  }
+  const seen = new Set();
+  return out.sort((a, b) => b.at - a.at).filter((x) => !seen.has(x.characterId) && seen.add(x.characterId)).slice(0, NEWS_MAX);
+}
+
+/** Marks an event or a rumour as told to the player by a letter. Returns the new state, or null when there is no such item. */
+export function markTold(state, ref, letterId, by) {
+  const hit = (x) => x.id === ref && x.status === "active" && !x.toldUser;
+  if (/^m\d+$/.test(ref)) {
+    if (!state.events.some(hit)) return null;
+    return { ...state, events: state.events.map((e) => (hit(e) ? { ...e, toldUser: letterId } : e)) };
+  }
+  if (!arr(state.rumours).some(hit)) return null;
+  return { ...state, rumours: state.rumours.map((r) => (hit(r) ? { ...r, toldUser: { letter: letterId, by: str(by) } } : r)) };
 }
 
 // ---------- routes (M1b) ----------
@@ -1642,6 +1690,46 @@ function stateRoute(req, host) {
   });
 }
 
+/** GET /meanwhile/news: what the cards that are away could write to the player about, across the chats. */
+function newsRoute(req, host) {
+  const fsx = host.fs;
+  const cfg = readConfig(fsx);
+  if (!cfg.enabled) return ok({ news: [] });
+  let files = [];
+  try {
+    files = fsx.list(STATE_DIR.replace(/\/$/, ""));
+  } catch {}
+  const news = [];
+  for (const name of files) {
+    const chatId = name.endsWith(".json") ? name.slice(0, -5) : "";
+    if (!ID.test(chatId)) continue;
+    const state = loadState(fsx, chatId);
+    if (!state.events.length && !state.rumours.length) continue;
+    const index = registryOf(fsx, chatId);
+    const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
+    const snaps = isObj(dash) && isObj(dash.snapshots) ? Object.values(dash.snapshots).filter(isObj) : [];
+    const last = snaps.length ? snaps[snaps.length - 1] : {};
+    const present = presentIds(index, arr(last.present).map(str), isObj(dash) ? dash.personIds : null);
+    for (const n of newsOf(state, index, present)) news.push({ chatId, ...n });
+  }
+  const seen = new Set();
+  return ok({ news: news.sort((a, b) => b.at - a.at).filter((x) => !seen.has(x.characterId) && seen.add(x.characterId)).slice(0, NEWS_MAX) });
+}
+
+/** POST /meanwhile/told {chatId, ref, letterId, by?}: a letter told the player this event or rumour. */
+function toldRoute(req, host) {
+  const fsx = host.fs;
+  const b = isObj(req.body) ? req.body : {};
+  const chatId = str(b.chatId);
+  const ref = str(b.ref);
+  const letterId = str(b.letterId);
+  if (!ID.test(chatId) || !/^[mr]\d{1,6}$/.test(ref) || !ID.test(letterId)) return ok({ error: "chatId, ref and letterId required" }, 400);
+  const next = markTold(loadState(fsx, chatId), ref, letterId, b.by);
+  if (!next) return ok({ ok: false, reason: "gone" });
+  saveState(fsx, next);
+  return ok({ ok: true });
+}
+
 function configRoute(req, host) {
   const fsx = host.fs;
   if (req.method === "GET") {
@@ -1659,5 +1747,7 @@ export function handleRoute(req, host) {
   if (path === "/meanwhile/state" && req.method === "GET") return stateRoute(req, host);
   if (path === "/meanwhile/config" && (req.method === "GET" || req.method === "PUT")) return configRoute(req, host);
   if (path === "/meanwhile/run" && req.method === "POST") return runRoute(req, host);
+  if (path === "/meanwhile/news" && req.method === "GET") return newsRoute(req, host);
+  if (path === "/meanwhile/told" && req.method === "POST") return toldRoute(req, host);
   return ok({ error: "not found" }, 404);
 }

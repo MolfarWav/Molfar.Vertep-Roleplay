@@ -3575,6 +3575,11 @@ export function meanwhileFacts(fsx, chatId, canon, opts) {
     : [];
   if (!events.length) return [];
   const reg = regLoad(fsx, chatId);
+  // M3: a letter told the player; then the player's character knows it too
+  const userName = (() => {
+    const u = regGet(reg, "user");
+    return u && str(u.name) ? str(u.name) : "";
+  })();
   const out = [];
   for (const e of events) {
     const names = [];
@@ -3585,6 +3590,7 @@ export function meanwhileFacts(fsx, chatId, canon, opts) {
       if (!names.some((x) => x.toLowerCase() === n.toLowerCase())) names.push(n);
     }
     if (!names.length) continue;
+    if (str(e.toldUser) && userName && !names.some((x) => x.toLowerCase() === userName.toLowerCase())) names.push(userName);
     const at = Number(e.at) || 0;
     const to = str(e.afterKey).split("#")[0];
     out.push({
@@ -3643,9 +3649,17 @@ export function meanwhileRumours(fsx, chatId, canon, opts) {
       if (!v.names.some((x) => x.toLowerCase() === n.toLowerCase())) v.names.push(n);
       v.tellers.add(nameOf(c.from));
     }
+    // M3: the version a letter passed on reaches the player too
+    const told = isObj(r.toldUser) ? str(r.toldUser.by) : "";
+    const toldName = told ? nameOf(told) : "";
+    const user = (() => {
+      const u = regGet(reg, "user");
+      return u && str(u.name) ? str(u.name) : "";
+    })();
     let i = 0;
     for (const v of versions.values()) {
       if (!v.names.length) continue;
+      if (toldName && user && v.names.some((x) => x.toLowerCase() === toldName.toLowerCase()) && !v.names.some((x) => x.toLowerCase() === user.toLowerCase())) v.names.push(user);
       facts.push({ id: "mr:" + str(r.id) + ":" + ++i, text: v.text, subject: nameOf(r.subject) || v.names[0], knownBy: v.names, type: "event", weight: "everyday", pinned: false, status: "active", rumour: true, truth: v.truth, ...(v.tellers.size === 1 && [...v.tellers][0] ? { told: [...v.tellers][0] } : {}), origin: "meanwhile", src: { from: null, to: null }, at: v.at, updatedAt: v.at });
       if (v.truth === "true") {
         const about = str(r.about);

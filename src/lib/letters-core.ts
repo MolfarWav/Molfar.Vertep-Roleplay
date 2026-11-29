@@ -3,7 +3,7 @@
 import type { Character, Chat } from '@/lib/types'
 import { cardTypeOf } from '@/lib/soul'
 
-export type LetterWhy = 'idle' | 'unplayed' | 'nosoul'
+export type LetterWhy = 'idle' | 'unplayed' | 'nosoul' | 'meanwhile'
 
 /** One unread letter, as GET /letters lists it. */
 export interface Letter {
@@ -11,6 +11,9 @@ export interface Letter {
   characterId: string
   chatId?: string
   why: LetterWhy
+  /** a news letter (#449 M3): the Meanwhile event ("m3") or rumour ("r1") it tells, and the registry id of who wrote it */
+  ref?: string
+  by?: string
   text: string
   at: number
   model?: string
@@ -34,11 +37,34 @@ export function showLettersOffer(s: { available: boolean; enabled: boolean; dism
   return s.available && !s.enabled && !s.dismissed
 }
 
-/** One card the pass may ask the plugin about; `chatId` is set for an idle chat. */
+/** One card the pass may ask the plugin about; `chatId` is set for an idle chat and for news, `ref` for news. */
 export interface LetterCandidate {
   characterId: string
   chatId?: string
   why: LetterWhy
+  ref?: string
+}
+
+/** One item of GET /meanwhile/news (#449 M3): a card that is away and took part in something, or heard a rumour. */
+export interface MeanwhileNews {
+  chatId: string
+  characterId: string
+  ref: string
+  kind: 'event' | 'rumour'
+  at: number
+}
+
+/** Tolerant read of GET /meanwhile/news: anything unusable is dropped. */
+export function newsOf(body: unknown): MeanwhileNews[] {
+  const list = (body as { news?: unknown } | null)?.news
+  if (!Array.isArray(list)) return []
+  const out: MeanwhileNews[] = []
+  for (const n of list) {
+    const r = n as Partial<MeanwhileNews> | null
+    if (!r || typeof r.chatId !== 'string' || typeof r.characterId !== 'string' || typeof r.ref !== 'string' || !/^[mr]\d{1,6}$/.test(r.ref)) continue
+    out.push({ chatId: r.chatId, characterId: r.characterId, ref: r.ref, kind: r.kind === 'rumour' ? 'rumour' : 'event', at: Number(r.at) || 0 })
+  }
+  return out
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -55,8 +81,8 @@ export function lettersOf(body: unknown): Letter[] {
   for (const l of list) {
     const r = l as Partial<Letter> | null
     if (!r || typeof r.id !== 'string' || typeof r.characterId !== 'string' || typeof r.text !== 'string' || !r.text.trim()) continue
-    const why: LetterWhy = r.why === 'unplayed' || r.why === 'nosoul' ? r.why : 'idle'
-    out.push({ id: r.id, characterId: r.characterId, ...(typeof r.chatId === 'string' && r.chatId ? { chatId: r.chatId } : {}), why, text: r.text.trim(), at: Number(r.at) || 0, ...(typeof r.model === 'string' ? { model: r.model } : {}) })
+    const why: LetterWhy = r.why === 'unplayed' || r.why === 'nosoul' || r.why === 'meanwhile' ? r.why : 'idle'
+    out.push({ id: r.id, characterId: r.characterId, ...(typeof r.chatId === 'string' && r.chatId ? { chatId: r.chatId } : {}), why, ...(typeof r.ref === 'string' && r.ref ? { ref: r.ref } : {}), ...(typeof r.by === 'string' && r.by ? { by: r.by } : {}), text: r.text.trim(), at: Number(r.at) || 0, ...(typeof r.model === 'string' ? { model: r.model } : {}) })
   }
   return out.sort((a, b) => b.at - a.at)
 }
@@ -70,6 +96,8 @@ export interface PassInput {
   skip: ReadonlySet<string>
   /** true when the app already knows the card has a Soul (a card the list holds only as a summary says false: the plugin checks) */
   hasSoul?: (characterId: string) => boolean
+  /** what cards that are away could tell (Meanwhile, #449 M3); asked after the idle chats */
+  news?: MeanwhileNews[]
 }
 
 /**
@@ -99,7 +127,14 @@ export function candidatesFor(input: PassInput): LetterCandidate[] {
     }
   }
   const oldest = (a: { at: number }, b: { at: number }) => a.at - b.at
-  return [...idle.sort(oldest), ...unplayed.sort(oldest), ...nosoul.sort(oldest)].map((x) => x.cand)
+  // news (#449 M3): a card that writes about what happened off screen, newest first, one per card, after the idle chats
+  const writers = new Set(input.characters.filter((c) => isWriter(c) && !input.skip.has(c.id)).map((c) => c.id))
+  const asked = new Set(idle.map((x) => x.cand.characterId))
+  const news = (input.news ?? []).filter((n) => writers.has(n.characterId) && !asked.has(n.characterId)).sort((a, b) => b.at - a.at)
+  const newsCands: LetterCandidate[] = []
+  for (const n of news) if (!newsCands.some((c) => c.characterId === n.characterId)) newsCands.push({ characterId: n.characterId, chatId: n.chatId, why: 'meanwhile', ref: n.ref })
+  const taken = new Set([...asked, ...newsCands.map((c) => c.characterId)])
+  return [...idle.sort(oldest).map((x) => x.cand), ...newsCands, ...[...unplayed.sort(oldest), ...nosoul.sort(oldest)].filter((x) => !taken.has(x.cand.characterId)).map((x) => x.cand)]
 }
 
 /** A refusal that ends the pass (every other card would be refused the same way). */

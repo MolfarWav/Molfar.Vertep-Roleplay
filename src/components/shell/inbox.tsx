@@ -119,7 +119,7 @@ function openLetter(row: Extract<InboxRow, { kind: 'letter' }>) {
   const { letter } = row
   const app = useApp.getState()
   void dismissLetters([letter.id])
-  if (letter.why === 'idle' && letter.chatId && app.chats.some((c) => c.id === letter.chatId)) app.openChat(letter.chatId)
+  if ((letter.why === 'idle' || letter.why === 'meanwhile') && letter.chatId && app.chats.some((c) => c.id === letter.chatId)) app.openChat(letter.chatId)
   else if (letter.why === 'nosoul') app.openCharacterOnTab(letter.characterId, 'soul')
   else void app.startChatAndOpen(letter.characterId)
 }
