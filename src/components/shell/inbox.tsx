@@ -181,7 +181,7 @@ export function InboxItem({ row, phone, selecting, selected, onToggle }: { row: 
   const style = row.kind === 'proposal' ? PROPOSAL_STYLE[row.what] : KIND_STYLE[row.kind]
   const Icon = style.icon
   const name = row.name || '…'
-  const kindLabel = t(row.kind === 'failed' ? 'inbox.kind.failed' : row.kind === 'litopys' ? 'inbox.kind.litopys' : row.kind === 'letter' ? 'inbox.kind.letter' : row.kind === 'proposal' ? (`inbox.kind.${row.what}` as const) : 'inbox.kind.soul')
+  const kindLabel = t(row.kind === 'failed' ? 'inbox.kind.failed' : row.kind === 'litopys' ? 'inbox.kind.litopys' : row.kind === 'letter' ? (row.letter.why === 'meanwhile' ? 'inbox.kind.news' : 'inbox.kind.letter') : row.kind === 'proposal' ? (`inbox.kind.${row.what}` as const) : 'inbox.kind.soul')
   const what = row.kind === 'failed' ? row.reason : row.kind === 'litopys' ? t('inbox.lit', { n: row.count }) : row.kind === 'letter' ? row.letter.text : row.kind === 'proposal' ? t('inbox.waitingN', { n: row.count }) : t('inbox.soul', { n: row.count })
   // why the suggestions wait (#184 P5): a line of its own, so a phone can read all of it
   const whyText = row.kind === 'litopys' && row.why ? t('lit.whyWaits', { text: t(whyKey(row.why)) }) : ''
