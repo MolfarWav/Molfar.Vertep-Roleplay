@@ -1,4 +1,4 @@
-<!-- source: c984b25780e9 -->
+<!-- source: 985b66102de1 -->
 # Nel frattempo: la vita fuori scena
 
 Nel frattempo permette a chi non è nella scena di fare cose mentre la storia va avanti: Bram vende un cavallo al porto, Ada nasconde il registro, un fronte si avvicina di un passo al suo obiettivo. È una versione di prova, disattivata per impostazione predefinita.
@@ -29,8 +29,24 @@ Se disattivi Nel frattempo, gli eventi smettono subito di arrivare alle risposte
 
 Nel Dashboard largo, il **Journal** di un personaggio ha una sezione **Off screen (Meanwhile)** con gli eventi capitati a quel personaggio, dal più recente, per quanto l'impostazione della scheda lascia loro mostrare: solo dove e quando sotto Hints, il testo sotto Everything, e nulla sotto Nothing. Legge solo il file di Nel frattempo; non scrive nulla nel Dashboard, quindi se ne va con uno swipe e non richiede impostazioni extra. Sul telefono il Journal non viene mostrato.
 
+## Voci
+
+Mentre Nel frattempo è attivo, le persone passano anche ciò che hanno sentito. Una voce nasce da un evento fuori scena o da un fatto che alcuni custodiscono (un segreto nel registro della storia), raccontata da qualcuno che lo sa e non è nella scena. Può essere vera, distorta (un dettaglio cambiato) o falsa. A ogni passaggio una persona che porta una voce può raccontarla a qualcuno a cui è legata (sono stati insieme in un evento, oppure conoscono lo stesso fatto), e lungo il cammino può cambiare. Una voce che nessuno passa per un po' svanisce. L'interruttore **Rumours spread** sotto l'interruttore Meanwhile lo disattiva; è attivo mentre Meanwhile è attivo.
+
+Non costa nessuna chiamata extra: l'app tira i dadi per ogni passo (i numeri sono nel log) e la stessa chiamata al modello del passaggio scrive le parole. Se il modello omette le parole richieste da un tiro, quel passo viene lasciato fuori e il log lo dice.
+
+La lista **Rumours** della scheda segue la stessa impostazione degli eventi: Hints mostra di chi è una voce e quante persone l'hanno sentita; Everything mostra le parole, se è vera, distorta o falsa, chi l'ha raccontata a chi e cosa ciascuno ha sentito. Una voce arriva a una risposta come sentito dire per le persone che la portano ("sentita come una voce, non si sa se sia vera"); la risposta di un narratore viene raccontata anche quando è distorta o falsa. Chi ha sentito una voce vera su un segreto ora lo sospetta (vedi [[litopys]] "Sospetti e segreti").
+
+## Lettere con notizie
+
+Con **Letters from cards** attivo (Characters > More), un personaggio che è via e ha preso parte a un evento locale o pubblico, o porta una voce, può scriverti una breve lettera al riguardo, con la propria voce (una voce come pettegolezzo). Valgono i soliti limiti delle lettere. Un evento segreto non viene mai scritto. Una volta scritta la lettera, il tuo personaggio conta come se lo sapesse in quella chat. Aprire la lettera apre la chat.
+
+## Notizie in Social
+
+L'app Social può permettere a un personaggio creato da una delle tue schede Roleplay di raccontare al suo forum qualcosa che gli è capitato fuori scena, o una voce che ha sentito: Social, la scheda **Life** del profilo, **Hears news from Roleplay**. Roleplay tiene per esso una breve lista di notizie locali e pubbliche (mai un segreto); Social la legge quando gli permetti di leggere Roleplay.
+
 ## Swipe ed eliminazioni
 
-Un evento appartiene alla risposta dopo la quale è successo. Se rigeneri quella risposta, la nuova versione viene scritta senza l'evento; se fai swipe o elimini quella risposta, se ne vanno anche gli eventi di quel passaggio, dalla storia pure, e il passaggio successivo rilegge la storia dall'ultima risposta che c'è ancora.
+Un evento, un nuovo pettegolezzo e ogni fase di un pettegolezzo appartengono alla risposta dopo la quale sono successi. Se rigeneri quella risposta, la nuova versione viene scritta senza l'evento; se fai swipe o elimini quella risposta, se ne vanno anche gli eventi di quel passaggio, dalla storia pure, e il passaggio successivo rilegge la storia dall'ultima risposta che c'è ancora.
 
 Correlati: [[world-dm]], [[dashboard]], [[litopys]]. Vedi [[litopys]] "Who knows" per come vengono mostrati i segreti.

@@ -1,4 +1,4 @@
-<!-- source: c984b25780e9 -->
+<!-- source: 985b66102de1 -->
 # Tymczasem: życie poza ekranem
 
 Tymczasem pozwala osobom, które nie są w scenie, robić rzeczy, gdy historia toczy się dalej: Bram sprzedaje konia w porcie, Ada ukrywa księgę, front zbliża się o krok do celu. To wersja testowa, domyślnie wyłączona.
@@ -29,8 +29,24 @@ Jeśli wyłączysz Meanwhile, zdarzenia natychmiast przestają docierać do odpo
 
 W szerokim Dashboard **Journal** postaci ma sekcję **Off screen (Meanwhile)** ze zdarzeniami, które przydarzyły się tej postaci, od najnowszych, tak jak pozwala na to ustawienie karty: tylko gdzie i kiedy przy Hints, tekst przy Everything, a nic przy Nothing. Czyta tylko plik Meanwhile; nic nie zapisuje do Dashboard, więc odchodzi ze swipe'em i nie wymaga dodatkowego ustawienia. Na telefonie Journal nie jest pokazywany.
 
+## Plotki
+
+Gdy Meanwhile jest włączone, ludzie przekazują też to, co usłyszeli. Plotka zaczyna się od zdarzenia poza ekranem albo od faktu, który niektórzy znają (tajemnica w zapisie historii), opowiedzianego przez kogoś, kto go zna i nie jest w scenie. Może być prawdziwa, przekręcona (zmieniony jeden szczegół) albo fałszywa. Przy każdym przekazaniu osoba nosząca plotkę może opowiedzieć ją komuś, z kim jest związana (byli razem w zdarzeniu albo znają ten sam fakt), a po drodze może się ona zmienić. Plotka, której nikt przez jakiś czas nie przekazuje, blaknie. Przełącznik **Rumours spread** pod przełącznikiem Meanwhile to wyłącza; jest włączony, dopóki Meanwhile jest włączone.
+
+Nie kosztuje to dodatkowego wywołania: aplikacja rzuca kośćmi przy każdym kroku (liczby są w logu), a to samo wywołanie modelu w danym przekazaniu zapisuje słowa. Jeśli model pominie słowa, o które prosił rzut, ten krok zostaje pominięty, a log to odnotowuje.
+
+Lista **Rumours** na karcie działa według tego samego ustawienia co zdarzenia: Hints pokazuje, kogo dotyczy plotka i ile osób ją usłyszało; Everything pokazuje słowa, czy jest prawdziwa, przekręcona czy fałszywa, kto komu powiedział i co każdy usłyszał. Plotka dociera do odpowiedzi jako zasłyszana wieść dla osób, które ją noszą („usłyszane jako plotka, nie wiadomo, czy prawdziwe”); odpowiedź narratora jest też podawana, gdy plotka jest przekręcona lub fałszywa. Ktoś, kto usłyszał prawdziwą plotkę o tajemnicy, teraz ją podejrzewa (zobacz [[litopys]] „Podejrzenia i tajemnice”).
+
+## Listy z nowinami
+
+Gdy **Letters from cards** jest włączone (Characters > More), postać, która jest nieobecna i brała udział w lokalnym lub publicznym zdarzeniu albo nosi plotkę, może napisać do ciebie krótki list o tym, własnym głosem (plotka jako pogłoska). Obowiązują zwykłe ograniczenia listów. O zdarzeniu tajnym nigdy się nie pisze. Gdy list zostanie napisany, twoja postać liczy się jako znająca to w tym czacie. Otwarcie listu otwiera czat.
+
+## Nowiny w Social
+
+Aplikacja Social może pozwolić postaci stworzonej z jednej z twoich kart Roleplay opowiedzieć swojemu forum o czymś, co przydarzyło się jej poza ekranem, albo o plotce, którą usłyszała: Social, zakładka profilu **Life**, **Hears news from Roleplay**. Roleplay prowadzi dla niej krótką listę lokalnych i publicznych nowin (nigdy tajnych); Social czyta ją, gdy pozwolisz mu czytać Roleplay.
+
 ## Swipe'y i usuwanie
 
-Zdarzenie należy do odpowiedzi, po której się stało. Jeśli wygenerujesz tę odpowiedź ponownie, nowa wersja jest zapisywana bez zdarzenia; jeśli zrobisz swipe lub usuniesz tę odpowiedź, zdarzenia tego przebiegu też odchodzą, również z historii, a następny przebieg czyta historię od nowa od ostatniej odpowiedzi, która wciąż tam jest.
+Zdarzenie, nowa plotka i każdy krok plotki należą do odpowiedzi, po której się stały. Jeśli wygenerujesz tę odpowiedź ponownie, nowa wersja jest zapisywana bez zdarzenia; jeśli zrobisz swipe lub usuniesz tę odpowiedź, zdarzenia tego przebiegu też odchodzą, również z historii, a następny przebieg czyta historię od nowa od ostatniej odpowiedzi, która wciąż tam jest.
 
 Powiązane: [[world-dm]], [[dashboard]], [[litopys]]. Jak pokazywane są sekrety, zobacz [[litopys]] "Who knows".

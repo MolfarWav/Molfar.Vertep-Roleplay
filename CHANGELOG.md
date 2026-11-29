@@ -4,6 +4,13 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+## 4.171.0 (2026-11-30)
+
+- Added: **rumours spread off screen (Molfar.Vertep#449).** While Meanwhile is on, a rumour may start from an off-screen event or from a fact some people keep, told by someone who knows it and is not in the scene; it may be true, garbled or false. At each pass a person who carries one may tell it to someone tied to them (in an event together, at the same place, or knowing the same fact), and it may change on the way; one nobody passes on fades. Still one model call a pass: the app rolls the dice (the numbers are in the log) and the model writes the words. A rumour reaches a carrier's reply as hearsay, a narrator is told when it is garbled or false, and someone who heard a true rumour about a secret now suspects it. The Meanwhile card has the switch **Rumours spread** and a **Rumours** list that follows its spoiler setting. Tried on three real models over 10 passes each: the model wrote the words for every new rumour; tying people by place took the spread from about 0.2 to 1.3 steps a rumour.
+- Added: **who can prove a fact (Molfar.Vertep#449).** A story-record fact can say who can prove it (a letter, a photo, a witness); they count as knowing it, the fact line and the "who knows what" note say so, the chapter model fills it, the Library's fact editor has **Can prove it**, and the **Who knows** map marks a prover with a seal and someone who only heard a rumour with a tilde.
+- Added: **letters with news (Molfar.Vertep#449).** With Letters from cards on, a character who is away and took part in a local or public off-screen event, or carries a rumour, may write you about it in their own voice (a rumour as gossip); never about a secret. Once it is written your character counts as knowing it. The inbox calls it a letter with news and opening it opens the chat.
+- Added: **news for Social (Molfar.Vertep#449).** Meanwhile keeps a short list of local and public news (never a secret) that the Social app can read, so a character made from one of your cards can tell its forum about it.
+
 ## 4.170.0 (2026-11-29)
 
 - Added: **a group's New chat dialog sets how they talk (Molfar.Vertep#405).** Under Generation mode, **How they talk** (closed, "group default" until you change something) has the same Interruptions, Own goals and Draw in quiet members as the group's Turns tab; a change goes into this chat only. Tried on four real models: Interruptions follows the dial on Gemma 4, DeepSeek V4.1 Flash and (at Should only) Mistral Small; Llama 4 Scout ignores it; Should stayed at about one interruption a reply, not a shouting match. The picked choice of these dials is easier to see on the dark theme.

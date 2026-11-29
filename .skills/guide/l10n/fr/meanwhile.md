@@ -1,4 +1,4 @@
-<!-- source: c984b25780e9 -->
+<!-- source: 985b66102de1 -->
 # Meanwhile : la vie hors écran
 
 Meanwhile permet aux personnes qui ne sont pas dans la scène de faire des choses pendant que l'histoire continue : Bram vend un cheval au port, Ada cache le grand livre, un front se rapproche d'un pas de son objectif. C'est une version de test, désactivée par défaut.
@@ -29,8 +29,24 @@ Si vous désactivez Meanwhile, les événements cessent immédiatement d'atteind
 
 Dans le Dashboard en grand, le **Journal** d'un personnage a une section **Off screen (Meanwhile)** avec les événements arrivés à ce personnage, du plus récent au plus ancien, dans la mesure où le réglage de la carte les laisse apparaître : seulement où et quand sous Hints, le texte sous Everything, et rien sous Nothing. Il ne lit que le fichier Meanwhile ; il n'écrit rien dans le Dashboard, donc il part avec un swipe et ne demande aucun réglage supplémentaire. Sur téléphone, le Journal n'est pas affiché.
 
+## Rumeurs
+
+Pendant que Meanwhile est activé, les gens se transmettent aussi ce qu'ils ont entendu. Une rumeur part d'un événement hors écran ou d'un fait que certaines personnes gardent (un secret dans l'historique de l'histoire), raconté par quelqu'un qui le connaît et qui n'est pas dans la scène. Elle peut être vraie, déformée (un détail changé) ou fausse. À chaque transmission, une personne qui porte une rumeur peut la raconter à quelqu'un à qui elle est liée (elles ont participé à un même événement, ou elles connaissent le même fait), et en chemin elle peut changer. Une rumeur que personne ne transmet pendant un moment s'estompe. Le réglage **Rumours spread** sous le réglage Meanwhile désactive ceci ; il est activé tant que Meanwhile est activé.
+
+Cela ne coûte aucun appel supplémentaire : l'app lance les dés pour chaque étape (les nombres sont dans le log) et le même appel au modèle de la transmission écrit les mots. Si le modèle omet les mots qu'un lancer demandait, cette étape est laissée de côté et le log le signale.
+
+La liste **Rumours** de la carte suit le même réglage que les événements : Hints montre de qui une rumeur parle et combien de personnes l'ont entendue ; Everything montre les mots, si elle est vraie, déformée ou fausse, qui l'a racontée à qui et ce que chacun a entendu. Une rumeur parvient à une réponse comme ouï-dire pour les personnes qui la portent (« heard as a rumour, not sure it is true ») ; la réponse d'un narrateur est aussi racontée quand elle est déformée ou fausse. Quelqu'un qui a entendu une rumeur vraie à propos d'un secret le soupçonne désormais (voir [[litopys]] « Suspicions and secrets »).
+
+## Lettres avec des nouvelles
+
+Avec **Letters from cards** activé (Characters > More), un personnage qui est absent et a pris part à un événement local ou public, ou porte une rumeur, peut vous écrire une courte lettre à ce sujet, de sa propre voix (une rumeur comme commérage). Les limites habituelles des lettres s'appliquent. Un événement secret n'est jamais raconté. Une fois la lettre écrite, votre personnage est considéré comme le sachant dans ce chat. Ouvrir la lettre ouvre le chat.
+
+## Nouvelles dans Social
+
+L'app Social peut permettre à un personnage créé à partir d'une de vos cartes Roleplay de raconter à son forum quelque chose qui lui est arrivé hors écran, ou une rumeur qu'il a entendue : Social, l'onglet **Life** du profil, **Hears news from Roleplay**. Roleplay garde une courte liste de nouvelles locales et publiques pour lui (jamais un secret) ; Social la lit quand vous l'autorisez à lire Roleplay.
+
 ## Swipes et suppressions
 
-Un événement appartient à la réponse après laquelle il s'est produit. Si vous régénérez cette réponse, la nouvelle version est écrite sans l'événement ; si vous swipez ou supprimez cette réponse, les événements de cette passe partent aussi, de l'histoire également, et la passe suivante relit l'histoire depuis la dernière réponse encore présente.
+Un événement, une nouvelle rumeur et chaque étape d'une rumeur appartiennent à la réponse après laquelle ils se sont produits. Si vous régénérez cette réponse, la nouvelle version est écrite sans l'événement ; si vous swipez ou supprimez cette réponse, les événements de cette passe partent aussi, de l'histoire également, et la passe suivante relit l'histoire depuis la dernière réponse encore présente.
 
 Lié : [[world-dm]], [[dashboard]], [[litopys]]. Voir [[litopys]] "Who knows" pour la façon dont les secrets sont montrés.
