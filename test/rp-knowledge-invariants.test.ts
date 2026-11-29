@@ -164,3 +164,33 @@ describe("invariants of who knows", () => {
     expect(L.witnessed({ id: "c1", cast: ["Lia"] }, new Set(["aria"]), (n: string) => n.toLowerCase())).toBe(false);
   });
 });
+
+describe("#449 S2 who can prove it", () => {
+  const msgs = [U("m1", "Vlad watches Bram pour something into the well."), C("m2", "Aria", "Aria pockets the empty vial.")];
+  const work = { scene: { from: "m1", to: "m2", fromIdx: 0, toIdx: 1, count: 2, kind: "scene", label: "" }, replaces: null };
+  const apply = (st: any, reply: unknown) => L.applyWorkerResult(st, work, L.parseWorkerReply(JSON.stringify(reply)), { now: 1, line: L.activeLine(msgs), sources: [], cardRules: [], witnesses: ["Vlad", "Aria", "Bram"] });
+
+  it("a prover is a knower; everyone knowing leaves no provers", () => {
+    expect(L.proversOf(["Aria", "aria", "Bram"], ["Bram"])).toEqual({ provenBy: ["Aria", "Bram"], learn: ["Aria"] });
+    expect(L.proversOf(["Aria"], "all")).toEqual({ provenBy: [], learn: [] });
+  });
+  it("the worker keeps provers on a new fact and adds them to the knowers; the knows op adds proof later", () => {
+    const st = L.emptyChat("c1");
+    apply(st, { chapter: { label: "Well", text: "Bram poisoned the well." }, facts: [{ op: "add", text: "Bram poisoned the well.", subject: "Bram", knownBy: ["Bram"], provenBy: ["Aria"], type: "event" }] });
+    expect(st.facts[0].knownBy).toEqual(["Bram", "Aria"]);
+    expect(st.facts[0].provenBy).toEqual(["Aria"]);
+    apply(st, { chapter: { label: "Copy", text: "Vlad copies the letter." }, facts: [{ op: "knows", id: st.facts[0].id, provenBy: ["Vlad"] }] });
+    expect(st.facts[0].knownBy).toEqual(["Bram", "Aria", "Vlad"]);
+    expect(st.facts[0].provenBy).toEqual(["Aria", "Vlad"]);
+  });
+  it("the line and the brief say who can prove it", () => {
+    const f = { id: "f1", text: "Bram poisoned the well.", subject: "Bram", knownBy: ["Bram", "Aria"], provenBy: ["Aria"], status: "active", type: "event" };
+    expect(L.factLineOf(f, true, null)).toBe("- Bram poisoned the well. (known to: Bram, Aria; can be proven by: Aria)");
+    const b = L.castKnowledgeFor({ st: { facts: [f] }, line: L.activeLine([C("m1", "Aria", "x"), C("m2", "Bram", "y"), C("m3", "Lia", "z")]), dash: null, meta: { userName: "Jude" }, speakerName: "" });
+    expect(b.text).toContain("Only Aria and Bram know (Aria can prove it): Bram poisoned the well.");
+  });
+  it("the worker is asked for proof", () => {
+    expect(L.KNOWING_RULE).toContain("provenBy");
+    expect(L.KNOWS_OP_SHAPE).toContain("provenBy");
+  });
+});

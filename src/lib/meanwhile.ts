@@ -15,6 +15,8 @@ export interface MeanwhileConfig {
   minReplies: number
   spoilers: MeanwhileSpoilers
   offCards: string[]
+  /** S3: people pass on what they heard (default on; missing from an older plugin) */
+  rumours?: boolean
 }
 
 /** An event as the panel may see it: `none` has no names, `hints` no text, `all` everything. */
@@ -27,6 +29,48 @@ export interface MeanwhileEvent {
   when?: string
   what?: string
   witnesses?: string[]
+}
+
+export type RumourTruth = 'true' | 'twisted' | 'false'
+
+/** One roll of a pass (S3): the dice and what they decided. `who` is a name and is absent under "Nothing". */
+export interface RumourRoll {
+  kind: 'spread' | 'twist' | 'birth' | 'truth' | string
+  rumour?: string
+  who?: string
+  need: number
+  got: number
+  hit: boolean
+  none?: boolean
+  truth?: RumourTruth
+}
+
+/** What a pass did to the rumours: every roll with its number, a birth, hops, and what was left out. */
+export interface MeanwhileRumourLog {
+  rolls: RumourRoll[]
+  born?: string
+  hops?: number
+  notes?: string[]
+}
+
+export interface RumourCarrier {
+  who: string
+  from: string
+  text: string
+  truth: RumourTruth
+}
+
+/** A rumour as the panel may see it: hints give who it is about and how many heard it, `all` also the words, the truth and the carriers. */
+export interface MeanwhileRumour {
+  id: string
+  status: 'active' | 'faded'
+  about: string
+  aboutId: string
+  heard: number
+  text?: string
+  truth?: RumourTruth
+  source?: string
+  carriers?: RumourCarrier[]
 }
 
 export interface MeanwhileLogEntry {
@@ -43,6 +87,7 @@ export interface MeanwhileLogEntry {
   error?: string
   /** the reply the pass read was swiped or deleted: its events went, the line stays */
   undone?: boolean
+  rumours?: MeanwhileRumourLog
 }
 
 export interface MeanwhileState {
@@ -50,6 +95,8 @@ export interface MeanwhileState {
   model: { model: string; from: MeanwhileModelFrom }
   due: { due: boolean; reason: string; replies: number; spanMinutes: number }
   events: MeanwhileEvent[]
+  /** S3: [] under "Nothing"; missing from an older plugin */
+  rumours?: MeanwhileRumour[]
   log: MeanwhileLogEntry[]
   usage: { input: number; output: number; cost: number; runs: number }
 }

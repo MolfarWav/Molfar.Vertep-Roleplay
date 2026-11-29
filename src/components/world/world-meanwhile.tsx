@@ -5,12 +5,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Hourglass } from '@phosphor-icons/react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Fold } from '@/components/ui/fold'
 import { Section } from '@/components/ui/section'
 import { Segmented, SettingRow } from '@/components/ui/setting-row'
 import { Switch } from '@/components/ui/switch'
 import { useRelativeTime, useT } from '@/hooks/use-t'
+import { cn } from '@/lib/utils'
 import type { MsgKey } from '@/lib/i18n'
 import {
   loadMeanwhile,
@@ -19,6 +21,8 @@ import {
   useMeanwhileLive,
   type MeanwhileEvent,
   type MeanwhileLogEntry,
+  type MeanwhileRumour,
+  type MeanwhileRumourLog,
   type MeanwhileSpoilers,
   type MeanwhileState,
 } from '@/lib/meanwhile'
@@ -33,13 +37,80 @@ export function eventLine(t: T, e: MeanwhileEvent): string {
   return t('world.mw.event.hint', { who: e.who.join(', '), where: [e.where, e.when].filter(Boolean).join(', ') || '…', vis })
 }
 
-/** One pass of the log: why it ran, how many events the model offered and the rules kept, why the rest went, or the error. */
-export function logLine(t: T, l: MeanwhileLogEntry): string {
+/** The rolls of one pass as a short sentence: "Rumours: spread Ada 12/45 hit, twist 50/30 miss, born r1". Under "Everything" every roll and what was left out; else the first four. */
+export function rumourLogLine(t: T, r: MeanwhileRumourLog, spoilers: MeanwhileSpoilers = 'hints'): string {
+  const all = spoilers === 'all'
+  const rolls = r.rolls.filter((o) => o.kind !== 'truth' || o.truth)
+  const shown = all ? rolls : rolls.slice(0, 4)
+  const parts = shown.map((o) => {
+    const kind = t(`world.mw.rl.${o.kind}` as MsgKey)
+    if (o.kind === 'truth') return t('world.mw.rl.truth', { word: t(`world.mw.rumour.truth.${o.truth}` as MsgKey), got: o.got })
+    const base = `${kind}${o.who ? ` ${o.who}` : ''} ${o.got}/${o.need} ${t(o.hit ? 'world.mw.rl.hit' : 'world.mw.rl.miss')}`
+    return o.none ? `${base} (${t('world.mw.rl.nobody')})` : base
+  })
+  if (shown.length < rolls.length) parts.push(t('world.mw.rl.more', { n: rolls.length - shown.length }))
+  if (r.born) parts.push(t('world.mw.rl.born', { id: r.born }))
+  if (!parts.length && !r.notes?.length) return ''
+  const line = t('world.mw.rl.line', { rolls: parts.join(', ') })
+  return all && r.notes?.length ? `${line} ${t('world.mw.rl.notes', { notes: r.notes.join('; ') })}` : line
+}
+
+/** One pass of the log: why it ran, how many events the model offered and the rules kept, why the rest went, or the error. With `spoilers` the rumour rolls follow. */
+export function logLine(t: T, l: MeanwhileLogEntry, spoilers?: MeanwhileSpoilers): string {
   const why = t(`world.mw.reason.${l.reason}` as MsgKey)
   if (l.error) return t('world.mw.log.failed', { why, error: l.error })
   const base = t('world.mw.log.line', { why, kept: l.kept, offered: l.offered })
   const line = l.dropped.length ? `${base} ${t('world.mw.log.dropped', { reasons: l.dropped.join('; ') })}` : base
-  return l.undone ? `${line} ${t('world.mw.log.undone')}` : line
+  const undone = l.undone ? `${line} ${t('world.mw.log.undone')}` : line
+  const rum = spoilers && l.rumours ? rumourLogLine(t, l.rumours, spoilers) : ''
+  return rum ? `${undone} ${rum}` : undone
+}
+
+/** The closed fold's summary: how many go round and how many heard, "None yet", or "Off" when the switch is off. */
+export function rumoursSummary(t: T, rumours: MeanwhileRumour[], on: boolean): string {
+  if (!on) return t('world.mw.rumours.off')
+  const live = rumours.filter((r) => r.status === 'active')
+  if (!live.length) return t('world.mw.rumours.none')
+  return t('world.mw.rumours.summary', { n: live.length, m: live.reduce((a, r) => a + r.heard, 0) })
+}
+
+/** The first line of a rumour row: the words under "Everything", else who it is about and how many heard it. */
+export function rumourLine(t: T, r: MeanwhileRumour): string {
+  if (r.text) return r.text
+  return r.about ? t('world.mw.rumour.hint', { about: r.about, n: r.heard }) : t('world.mw.rumour.hintNoName', { n: r.heard })
+}
+
+/** One carrier under "Everything": who told whom, and the version they heard. A version that is the words above is not said again. */
+export function carrierLine(t: T, c: { who: string; from: string; text: string }, said?: string): string {
+  if (c.text === said) return c.from ? t('world.mw.rumour.carrierSame', { from: c.from, who: c.who }) : c.who
+  return c.from ? t('world.mw.rumour.carrier', { from: c.from, who: c.who, text: c.text }) : t('world.mw.rumour.carrier0', { who: c.who, text: c.text })
+}
+
+const TRUTH_TONE = {
+  true: 'text-emerald-700 dark:text-emerald-400',
+  twisted: 'text-amber-700 dark:text-amber-400',
+  false: 'text-rose-700 dark:text-rose-400',
+} as const
+
+function RumourRow({ r }: { r: MeanwhileRumour }) {
+  const t = useT()
+  const faded = r.status === 'faded'
+  return (
+    <li className={cn('flex min-w-0 flex-col gap-1 break-words border-b border-border pb-2 last:border-b-0 last:pb-0', faded ? 'text-muted-foreground' : 'text-foreground')} data-testid="mw-rumour">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="min-w-0 break-words">{rumourLine(t, r)}</span>
+        {r.truth && <Badge variant="outline" className={cn('h-auto py-0.5', TRUTH_TONE[r.truth])} data-testid="mw-rumour-truth">{t(`world.mw.rumour.truth.${r.truth}` as MsgKey)}</Badge>}
+        {faded && <Badge variant="outline" className="h-auto py-0.5 text-muted-foreground">{t('world.mw.rumour.faded')}</Badge>}
+      </div>
+      {r.source && <span className="text-muted-foreground">{t('world.mw.rumour.from', { who: r.source })}</span>}
+      {r.carriers && r.carriers.length > 1 && (
+        <ul className="flex flex-col gap-0.5 text-muted-foreground" data-testid="mw-carriers">
+          {/* the teller is the "from" line above: the chain starts at the first hop */}
+          {r.carriers.slice(1).map((c, i) => <li key={i} className="break-words">{carrierLine(t, c, r.text)}</li>)}
+        </ul>
+      )}
+    </li>
+  )
 }
 
 /** What the next pass waits for, in words. */
@@ -87,6 +158,10 @@ export function MeanwhileCard({ chatId }: { chatId: string }) {
   }
   const events = state.events
   const log = state.log
+  // an older plugin has no rumours: no switch, no fold
+  const hasRumours = state.rumours !== undefined
+  const rumours = state.rumours ?? []
+  const rumoursOn = cfg.rumours !== false
   const model = state.model.model ? t('world.mw.model', { model: state.model.model, from: t(FROM_KEY[state.model.from]) }) : t('world.mw.model.none')
   return (
     <Section variant="tinted" tone="pink" icon={Hourglass} id="meanwhile" title={t('world.mw.title')}>
@@ -103,6 +178,11 @@ export function MeanwhileCard({ chatId }: { chatId: string }) {
               onChange={(v) => void save({ spoilers: v })}
             />
           </SettingRow>
+          {hasRumours && (
+            <SettingRow label={t('world.mw.rumours.switch')} info={t('world.mw.rumours.switch.hint')}>
+              <Switch checked={rumoursOn} onCheckedChange={(v) => void save({ rumours: v })} aria-label={t('world.mw.rumours.switch')} data-testid="mw-rumours-switch" />
+            </SettingRow>
+          )}
           <div className="flex flex-col gap-2 px-4 py-3" data-testid="mw-status">
             <p className="text-caption text-muted-foreground" aria-live="polite" data-testid="mw-due">{dueText(t, state.due, cfg.clockHours)}</p>
             <p className="text-caption text-muted-foreground" data-testid="mw-model">{model}</p>
@@ -124,6 +204,20 @@ export function MeanwhileCard({ chatId }: { chatId: string }) {
               </div>
             </Fold>
           </div>
+          {hasRumours && cfg.spoilers !== 'none' && (
+            <div data-testid="mw-rumours">
+              <Fold id="mw-rumours" title={t('world.mw.rumours')} summary={rumoursSummary(t, rumours, rumoursOn)} flat>
+                <div className="flex flex-col gap-1 px-4 py-2">
+                  {rumours.length === 0 && <p className="text-caption text-muted-foreground">{t('world.mw.rumours.empty')}</p>}
+                  {rumours.length > 0 && (
+                    <ul className="flex flex-col gap-2 text-caption">
+                      {rumours.slice(0, 30).map((r) => <RumourRow key={r.id} r={r} />)}
+                    </ul>
+                  )}
+                </div>
+              </Fold>
+            </div>
+          )}
           <div data-testid="mw-log">
             <Fold id="mw-log" title={t('world.mw.log')} summary={log.length ? logLine(t, log[0]!) : t('world.mw.log.empty')} flat>
               <div className="flex flex-col gap-1 px-4 py-2">
@@ -132,7 +226,7 @@ export function MeanwhileCard({ chatId }: { chatId: string }) {
                   <ul className="flex flex-col gap-1.5 text-caption">
                     {log.slice(0, 30).map((l) => (
                       <li key={l.at} className="break-words text-foreground">
-                        {logLine(t, l)} <span className="text-muted-foreground">· {relativeTime(l.at)}</span>
+                        {logLine(t, l, cfg.spoilers)} <span className="text-muted-foreground">· {relativeTime(l.at)}</span>
                       </li>
                     ))}
                   </ul>

@@ -654,7 +654,7 @@ function chatRemove(fsx, id) {
 }
 // ==== END GENERATED: chat-store ====
 
-export const DEFAULT_CONFIG = { enabled: false, model: "", k: 3, clockHours: 6, minReplies: 2, spoilers: "hints", offCards: [] };
+export const DEFAULT_CONFIG = { enabled: false, model: "", k: 3, clockHours: 6, minReplies: 2, spoilers: "hints", offCards: [], rumours: true };
 
 const VISIBILITY = ["secret", "local", "public"];
 const SPOILERS = ["none", "hints", "all"];
@@ -701,11 +701,13 @@ export function cleanConfig(raw) {
     spoilers: SPOILERS.includes(r.spoilers) ? r.spoilers : DEFAULT_CONFIG.spoilers,
     // card ids whose character must not act off screen (the per-card switch)
     offCards: unique(arr(r.offCards).filter((c) => typeof c === "string" && ID.test(c))).slice(0, OFF_CARDS_MAX),
+    // rumours (S3): on unless switched off; Meanwhile itself is off by default
+    rumours: r.rumours !== false,
   };
 }
 
 export function emptyState(chatId) {
-  return { v: 1, chatId, cursor: "", next: 1, passes: [], events: [], log: [], usage: { input: 0, output: 0, cost: 0, runs: 0 }, lastFailAt: 0 };
+  return { v: 1, chatId, cursor: "", next: 1, passes: [], events: [], log: [], usage: { input: 0, output: 0, cost: 0, runs: 0 }, lastFailAt: 0, rumours: [], nextRumour: 1 };
 }
 
 /** A loaded file made safe: wrong shapes become empty, unknown statuses become active. */
@@ -726,6 +728,8 @@ export function cleanState(raw, chatId) {
     log: arr(raw.log).filter(isObj).slice(-LOG_KEEP),
     usage: { ...base.usage, ...(isObj(raw.usage) ? Object.fromEntries(Object.entries(raw.usage).filter(([k, v]) => k in base.usage && Number.isFinite(v))) : {}) },
     lastFailAt: Number.isFinite(raw.lastFailAt) ? raw.lastFailAt : 0,
+    rumours: arr(raw.rumours).map(cleanRumour).filter(Boolean),
+    nextRumour: num(raw.nextRumour, 1, 1e9, arr(raw.rumours).length + 1),
   };
 }
 
@@ -745,7 +749,15 @@ export function registryIndex(entities) {
     for (let hops = 0; e && str(e.merged) && hops < 8; hops++) e = byId.get(str(e.merged));
     return e && !str(e.merged) ? e : null;
   };
-  return { byId, resolve };
+  // a name or an alias in plain lower case -> the entity it resolves to (the first one wins)
+  const names = new Map();
+  for (const [id] of byId) {
+    const e = resolve(id);
+    if (!e) continue;
+    for (const n of [str(e.name), ...arr(e.aliases).map((a) => str(isObj(a) ? a.text : a))].filter(Boolean)) if (!names.has(n.toLowerCase())) names.set(n.toLowerCase(), e);
+  }
+  const byName = (name) => names.get(str(name).toLowerCase()) || null;
+  return { byId, resolve, byName };
 }
 
 const namesOf = (e) => [str(e.name), ...arr(e.aliases).map((a) => str(isObj(a) ? a.text : a))].filter(Boolean);
@@ -1043,6 +1055,8 @@ export function buildPrompt(input) {
   if (places.length) out.push("Places:\n" + places.map((p) => line(p.id, p.name)).join("\n"));
   const recent = arr(input.recent).slice(-6);
   if (recent.length) out.push("Recent events (do not repeat):\n" + recent.map((t) => "- " + cut(str(t), 160)).join("\n"));
+  // S3: the rumour texts the code's rolls asked for (rumourTasks), "" when none
+  if (str(input.rumourTasks)) out.push(String(input.rumourTasks));
   const system = SYSTEM.replace("{K}", String(k));
   const user = out.join("\n\n");
   return { system, user, tokens: Math.ceil((system.length + user.length) / 4) };
@@ -1073,6 +1087,17 @@ function firstObject(s, from) {
  * wins (a thinking model may write braces before the answer); code fences, a thinking block and trailing commas are ignored.
  */
 export function parseEvents(text) {
+  const v = answerObject(text);
+  return v ? v.events : null;
+}
+
+/** The `rumours` list of the same answer object (S3), [] when there is none. */
+export function parseRumours(text) {
+  const v = answerObject(text);
+  return v && Array.isArray(v.rumours) ? v.rumours : [];
+}
+
+function answerObject(text) {
   const s = String(text || "").replace(/^\s*<(think|thinking|reasoning)>[\s\S]*?<\/\1>/i, "").replace(/```(?:json)?/gi, " ").trim();
   let best = null;
   for (let from = 0; ; ) {
@@ -1084,7 +1109,7 @@ export function parseEvents(text) {
       v = JSON.parse(body.replace(/,\s*([}\]])/g, "$1"));
     } catch {}
     if (isObj(v) && Array.isArray(v.events)) {
-      best = v.events;
+      best = v;
       from = at + body.length;
     } else from = at + 1;
   }
@@ -1132,6 +1157,353 @@ export function spoilerView(event, mode, index) {
   const hint = { ...base, who: event.who.map(nameOf), where: event.whereName || event.where, when: event.when };
   if (mode === "hints") return hint;
   return { ...hint, what: event.what, witnesses: event.witnesses.map(nameOf), effects: event.effects };
+}
+
+// ---------- rumours (S3, #449 round 2) ----------
+// A rumour is what someone passes on about an off-screen event (`m#`) or a Litopys fact (`f#`, read only). It is born, it
+// spreads between people who are tied (seen together in an event, or knowing the same fact) and it may change on the way.
+// Code rolls every step (the numbers go into the log); the model only writes the words a roll asked for, in the same one call
+// of the pass. A carrier keeps the version they heard; a swipe takes back every birth and hop tied to a reply that is gone.
+// Design: .fork/handoff/meanwhile-449/DESIGN-2.md of the engine repo.
+
+export const RUMOURS_MAX = 6;
+export const CARRIERS_MAX = 12;
+export const HOPS_PER_PASS = 2;
+export const FADE_AFTER = 4;
+/** Chance (of 100) that one carrier passes a rumour on in one pass, by how widely its subject is known. */
+export const SPREAD = { public: 60, local: 45, secret: 25 };
+export const TWIST = 30;
+export const BIRTH = 35;
+/** The truth of a new rumour: rolled, then the model writes words that fit it. */
+export const TRUTHS = [
+  ["true", 55],
+  ["twisted", 30],
+  ["false", 15],
+];
+const RUMOUR_TEXT_MIN = 12;
+const RUMOUR_TEXT_MAX = 200;
+const RUMOUR_ID = /^r\d{1,6}$/;
+const ABOUT_ID = /^[mf]\d{1,6}$/;
+const TRUTH_SET = ["true", "twisted", "false"];
+
+/** One stored rumour made safe, or null. */
+export function cleanRumour(raw) {
+  if (!isObj(raw) || !RUMOUR_ID.test(str(raw.id)) || !ABOUT_ID.test(str(raw.about))) return null;
+  const carriers = arr(raw.carriers)
+    .filter((c) => isObj(c) && str(c.who) && str(c.text))
+    .map((c) => ({ who: str(c.who), from: str(c.from), text: cut(str(c.text), RUMOUR_TEXT_MAX), truth: TRUTH_SET.includes(c.truth) ? c.truth : "true", key: str(c.key), at: Number(c.at) || 0 }))
+    .slice(0, CARRIERS_MAX);
+  if (!carriers.length) return null;
+  return {
+    id: str(raw.id),
+    about: str(raw.about),
+    aboutText: cut(str(raw.aboutText), WHAT_MAX),
+    visibility: VISIBILITY.includes(raw.visibility) ? raw.visibility : "local",
+    subject: str(raw.subject),
+    source: carriers[0].who,
+    truth: carriers[0].truth,
+    carriers,
+    quiet: num(raw.quiet, 0, 1000, 0),
+    status: raw.status === "faded" ? "faded" : "active",
+    // M3: a letter told the player; `by` is the carrier who wrote it
+    ...(isObj(raw.toldUser) && str(raw.toldUser.letter) ? { toldUser: { letter: str(raw.toldUser.letter), by: str(raw.toldUser.by) } } : {}),
+  };
+}
+
+/**
+ * Who may pass a rumour to whom: people who appear together in an active event (who and witnesses), and the knowers of one
+ * fact. `groups` is a list of id lists. Returns Map(id -> Set of ids), never the player's character.
+ */
+export function tiesOf(groups) {
+  const ties = new Map();
+  for (const g of arr(groups)) {
+    const ids = unique(arr(g).filter((x) => typeof x === "string" && x && x !== "user"));
+    for (const a of ids) for (const b of ids) if (a !== b) (ties.get(a) || ties.set(a, new Set()).get(a)).add(b);
+  }
+  return ties;
+}
+
+/**
+ * The Litopys facts a rumour may be born about: active, not told to everyone, with at least one knower the registry knows.
+ * `facts` is the chat record's `facts`; names go through `index` (registry). Returns [{ id, text, knowers: [ids], visibility, subject }].
+ */
+export function factCandidates(facts, index) {
+  const out = [];
+  for (const f of arr(facts)) {
+    if (!isObj(f) || f.status !== "active" || !/^f\d{1,6}$/.test(str(f.id)) || !str(f.text) || f.type === "belief" || f.origin === "meanwhile") continue;
+    if (!Array.isArray(f.knownBy) || !f.knownBy.length) continue;
+    const knowers = unique(f.knownBy.map((n) => index.byName(str(n))).filter((e) => e && e.kind === "person" && e.id !== "user").map((e) => str(e.id)));
+    if (!knowers.length) continue;
+    const subj = index.byName(str(f.subject));
+    out.push({ id: str(f.id), text: cut(str(f.text), WHAT_MAX), knowers, visibility: f.secret === true ? "secret" : "local", subject: subj && subj.kind === "person" ? str(subj.id) : "" });
+  }
+  return out;
+}
+
+const roll = (random) => Math.floor((typeof random === "function" ? random() : Math.random()) * 100);
+const pickOne = (list, random) => list[Math.min(list.length - 1, Math.floor((typeof random === "function" ? random() : Math.random()) * list.length))];
+
+/**
+ * What the code decides before the model is asked: which carriers pass a rumour on and whether a hop twists, whether a rumour is
+ * born (about what, told by whom, how true), which rumours fade. Nothing is written; `rolls` is the log of every roll.
+ * `rumours` the chat's active rumours, `events` its active events, `facts` from `factCandidates`, `ties` from `tiesOf`,
+ * `present` a Set of ids in the scene. A carrier in the scene does not spread (they are busy in the story).
+ */
+export function planRumours({ rumours, events, facts, ties, present, random, on = true }) {
+  const plan = { hops: [], birth: null, fades: [], rolls: [] };
+  if (!on) return plan;
+  const here = present instanceof Set ? present : new Set();
+  const live = arr(rumours).filter((r) => isObj(r) && r.status === "active");
+  for (const r of live) {
+    const heard = new Set(r.carriers.map((c) => c.who));
+    const need = SPREAD[r.visibility] ?? SPREAD.local;
+    let hops = 0;
+    for (const c of r.carriers) {
+      if (hops >= HOPS_PER_PASS || heard.size >= CARRIERS_MAX) break;
+      if (here.has(c.who)) continue;
+      const got = roll(random);
+      const hit = got < need;
+      const can = [...(ties.get(c.who) || [])].filter((p) => !heard.has(p) && !here.has(p));
+      plan.rolls.push({ kind: "spread", rumour: r.id, who: c.who, need, got, hit, ...(hit && !can.length ? { none: true } : {}) });
+      if (!hit || !can.length) continue;
+      const to = pickOne(can, random);
+      const tg = roll(random);
+      const twist = tg < TWIST;
+      plan.rolls.push({ kind: "twist", rumour: r.id, who: to, need: TWIST, got: tg, hit: twist });
+      plan.hops.push({ rumour: r.id, from: c.who, to, twist, text: c.text, truth: c.truth });
+      heard.add(to);
+      hops++;
+    }
+    if (!hops && r.quiet + 1 >= FADE_AFTER) plan.fades.push(r.id);
+  }
+  if (live.length - plan.fades.length < RUMOURS_MAX) {
+    const taken = new Set(live.map((r) => r.about));
+    const cands = [
+      ...arr(events)
+        .filter((e) => isObj(e) && e.status === "active" && !taken.has(e.id))
+        .map((e) => ({ id: e.id, text: e.what, knowers: unique([...arr(e.who), ...arr(e.witnesses)]), visibility: e.visibility, subject: arr(e.who)[0] || "" })),
+      ...arr(facts).filter((f) => !taken.has(f.id)),
+    ]
+      .map((c) => ({ ...c, tellers: c.knowers.filter((k) => k !== "user" && !here.has(k)) }))
+      .filter((c) => c.tellers.length);
+    if (cands.length) {
+      const got = roll(random);
+      const hit = got < BIRTH;
+      plan.rolls.push({ kind: "birth", need: BIRTH, got, hit });
+      if (hit) {
+        const c = pickOne(cands, random);
+        const source = pickOne(c.tellers, random);
+        const tr = roll(random);
+        let acc = 0;
+        const truth = (TRUTHS.find(([, w]) => tr < (acc += w)) || TRUTHS[0])[0];
+        plan.rolls.push({ kind: "truth", rumour: "new", need: 100, got: tr, hit: true, truth });
+        plan.birth = { about: c.id, aboutText: c.text, visibility: c.visibility, subject: c.subject, source, truth };
+      }
+    }
+  }
+  return plan;
+}
+
+/** The plan's lines for the prompt: what the model must write in `rumours`. "" when nothing is asked. */
+export function rumourTasks(plan, nameOf) {
+  const lines = [];
+  const b = plan.birth;
+  if (b) {
+    const how = {
+      true: "It is TRUE: pass on what happened, as hearsay.",
+      twisted: "It is GARBLED: keep the people but change one important detail (who did it, where, or what).",
+      false: "It is FALSE: something that did not happen, about the same people, that sounds believable.",
+    }[b.truth];
+    lines.push('- new: about ' + b.about + ' ("' + cut(b.aboutText, 160) + '"), told by ' + nameOf(b.source) + ". " + how);
+  }
+  for (const h of plan.hops.filter((x) => x.twist)) lines.push("- " + h.rumour + ": " + nameOf(h.from) + ' passes on "' + cut(h.text, 160) + '" to ' + nameOf(h.to) + "; write what " + nameOf(h.to) + " heard, with one detail changed.");
+  if (!lines.length) return "";
+  return [
+    "Rumours to write (one short sentence each, 12 to 200 characters, in the story's language, as people say it: \"they say...\", \"I heard...\"):",
+    ...lines,
+    'Add them to your answer as "rumours":[{"id":"new","text":"..."},{"id":"r1","text":"..."}] next to "events".',
+  ].join("\n");
+}
+
+/** The `rumours` texts of the answer: Map(id -> text), only texts of a fair length. */
+export function rumourTexts(list) {
+  const out = new Map();
+  for (const x of arr(list)) {
+    if (!isObj(x)) continue;
+    const id = str(x.id);
+    const text = str(x.text);
+    if ((id === "new" || RUMOUR_ID.test(id)) && text.length >= RUMOUR_TEXT_MIN && text.length <= RUMOUR_TEXT_MAX * 2 && !out.has(id)) out.set(id, cut(text, RUMOUR_TEXT_MAX));
+  }
+  return out;
+}
+
+/**
+ * The plan and the model's texts put into the state. A hop that twists and a birth both need their text: without it they are
+ * left out (and said in `notes`); a plain hop passes the teller's own version. Returns { rumours, nextRumour, notes, born, hops }.
+ */
+export function applyRumours(state, plan, texts, { key, at }) {
+  const notes = [];
+  let next = num(state.nextRumour, 1, 1e9, 1);
+  const byId = new Map(arr(state.rumours).map((r) => [r.id, { ...r, carriers: [...r.carriers] }]));
+  const hopped = new Set();
+  let hops = 0;
+  for (const h of plan.hops) {
+    const r = byId.get(h.rumour);
+    if (!r || r.status !== "active" || r.carriers.some((c) => c.who === h.to)) continue;
+    const text = h.twist ? texts.get(h.rumour) : h.text;
+    if (!text) {
+      notes.push(h.rumour + ": the changed version was not written, the hop to " + h.to + " is left out");
+      continue;
+    }
+    r.carriers.push({ who: h.to, from: h.from, text, truth: h.twist && h.truth === "true" ? "twisted" : h.truth, key, at });
+    hopped.add(r.id);
+    hops++;
+  }
+  for (const r of byId.values()) {
+    if (r.status !== "active") continue;
+    if (hopped.has(r.id)) r.quiet = 0;
+    else if (plan.fades.includes(r.id)) r.status = "faded";
+    else r.quiet = (r.quiet || 0) + 1;
+  }
+  let born = null;
+  if (plan.birth) {
+    const text = texts.get("new");
+    if (!text) notes.push("the new rumour about " + plan.birth.about + " was not written");
+    else {
+      const b = plan.birth;
+      born = { id: "r" + next++, about: b.about, aboutText: b.aboutText, visibility: b.visibility, subject: b.subject, source: b.source, truth: b.truth, carriers: [{ who: b.source, from: "", text, truth: b.truth, key, at }], quiet: 0, status: "active" };
+      byId.set(born.id, born);
+    }
+  }
+  return { rumours: [...byId.values()], nextRumour: next, notes, born, hops };
+}
+
+/** A swipe or delete takes back the births and hops tied to a reply that is gone; a rumour whose source went is gone. */
+export function reconcileRumours(rumours, lineKeys) {
+  const out = [];
+  let changed = false;
+  for (const r of arr(rumours)) {
+    const carriers = r.carriers.filter((c) => !c.key || lineKeys.has(c.key));
+    if (carriers.length !== r.carriers.length) changed = true;
+    if (!carriers.length || carriers[0].who !== r.carriers[0].who) {
+      changed = true;
+      continue;
+    }
+    out.push(carriers.length === r.carriers.length ? r : { ...r, carriers });
+  }
+  return { rumours: out, changed };
+}
+
+/**
+ * What the panel may show of a rumour: `none` nothing (the caller leaves the list out), `hints` who it is about and how many
+ * heard it, `all` the source's words, the truth and each carrier with the version they heard.
+ */
+export function rumourView(r, mode, nameOf) {
+  const base = { id: r.id, status: r.status, about: nameOf(r.subject) || "", aboutId: r.about, heard: r.carriers.length };
+  if (mode === "hints") return base;
+  return { ...base, text: r.carriers[0].text, truth: r.truth, source: nameOf(r.source), carriers: r.carriers.map((c) => ({ who: nameOf(c.who), from: c.from ? nameOf(c.from) : "", text: c.text, truth: c.truth })) };
+}
+
+// ---------- letters (M3) ----------
+// A card character who is away and took part in a local or public event, or carries a rumour, may write the player a letter about
+// it (the Letters plugin writes it, read only from here). Once written, the item is marked `toldUser` so it is not written twice, and
+// Litopys counts the player among those who know it. A secret event is never news.
+
+export const NEWS_MAX = 10;
+
+/**
+ * The news of one chat: [{ characterId, ref, kind: "event" | "rumour", at }], newest first, one item per card. `present` is the
+ * Set of ids in the scene now: someone there is not away. Only people the registry ties to a card can write.
+ */
+export function newsOf(state, index, present) {
+  const out = [];
+  const cardOf = (id) => {
+    const e = index.resolve(id);
+    return e && e.kind === "person" && e.src === "card" && str(e.card) && !present.has(str(e.id)) ? str(e.card) : "";
+  };
+  for (const e of arr(state.events)) {
+    if (e.status !== "active" || e.toldUser || (e.visibility !== "local" && e.visibility !== "public")) continue;
+    for (const id of unique([...arr(e.who), ...arr(e.witnesses)])) {
+      const card = cardOf(id);
+      if (card) out.push({ characterId: card, ref: e.id, kind: "event", at: Number(e.at) || 0, by: id });
+    }
+  }
+  for (const r of arr(state.rumours)) {
+    if (r.status !== "active" || r.toldUser) continue;
+    for (const c of r.carriers) {
+      const card = cardOf(c.who);
+      if (card) out.push({ characterId: card, ref: r.id, kind: "rumour", at: Number(c.at) || 0, by: c.who });
+    }
+  }
+  const seen = new Set();
+  return out.sort((a, b) => b.at - a.at).filter((x) => !seen.has(x.characterId) && seen.add(x.characterId)).slice(0, NEWS_MAX);
+}
+
+/** Marks an event or a rumour as told to the player by a letter. Returns the new state, or null when there is no such item. */
+export function markTold(state, ref, letterId, by) {
+  const hit = (x) => x.id === ref && x.status === "active" && !x.toldUser;
+  if (/^m\d+$/.test(ref)) {
+    if (!state.events.some(hit)) return null;
+    return { ...state, events: state.events.map((e) => (hit(e) ? { ...e, toldUser: letterId } : e)) };
+  }
+  if (!arr(state.rumours).some(hit)) return null;
+  return { ...state, rumours: state.rumours.map((r) => (hit(r) ? { ...r, toldUser: { letter: letterId, by: str(by) } } : r)) };
+}
+
+// ---------- the feed for Social (M4) ----------
+// `meanwhile/feed.json`: the newest local and public events and rumours of every chat with Meanwhile on, for the Social app to read
+// (through its manifest's `reads`, after the user allowed it). Never a secret event, never a rumour about one, never an undone item.
+// Social keeps its own world: it only lets a profile that is one of these cards tell its forum about one item.
+
+export const FEED_FILE = "meanwhile/feed.json";
+export const FEED_MAX = 50;
+
+/** The feed items of one chat: [{ id, chatId, ref, kind, at, text, people: [names], cardIds: [ids], visibility }]. */
+export function feedOf(chatId, state, index) {
+  const nameOf = (id) => {
+    const e = index.resolve(id);
+    return e && e.kind === "person" && str(e.name) && e.id !== "user" ? str(e.name) : "";
+  };
+  const cardOf = (id) => {
+    const e = index.resolve(id);
+    return e && e.kind === "person" && e.src === "card" && str(e.card) ? str(e.card) : "";
+  };
+  const out = [];
+  for (const e of arr(state.events)) {
+    if (e.status !== "active" || (e.visibility !== "local" && e.visibility !== "public")) continue;
+    const ids = unique([...arr(e.who), ...arr(e.witnesses)]);
+    out.push({ id: chatId + "-" + e.id, chatId, ref: e.id, kind: "event", at: Number(e.at) || 0, text: e.what, people: ids.map(nameOf).filter(Boolean), cardIds: unique(ids.map(cardOf).filter(Boolean)), visibility: e.visibility });
+  }
+  for (const r of arr(state.rumours)) {
+    if (r.status !== "active" || r.visibility === "secret") continue;
+    const ids = r.carriers.map((c) => c.who);
+    out.push({ id: chatId + "-" + r.id, chatId, ref: r.id, kind: "rumour", at: Math.max(...r.carriers.map((c) => Number(c.at) || 0)), text: r.carriers[0].text, people: unique(ids.map(nameOf).filter(Boolean)), cardIds: unique(ids.map(cardOf).filter(Boolean)), visibility: r.visibility });
+  }
+  return out;
+}
+
+/** Rewrites the feed from every chat's state (a pass or a rollback changed one). Nothing while Meanwhile is off. */
+export function writeFeed(fsx) {
+  const cfg = readConfig(fsx);
+  let items = [];
+  if (cfg.enabled) {
+    let files = [];
+    try {
+      files = fsx.list(STATE_DIR.replace(/\/$/, ""));
+    } catch {}
+    for (const name of files) {
+      const chatId = name.endsWith(".json") ? name.slice(0, -5) : "";
+      if (!ID.test(chatId)) continue;
+      items.push(...feedOf(chatId, loadState(fsx, chatId), registryOf(fsx, chatId)));
+    }
+  }
+  items = items.sort((a, b) => b.at - a.at).slice(0, FEED_MAX);
+  const text = JSON.stringify({ v: 1, at: Date.now(), items }, null, 2);
+  const was = readJson(fsx, FEED_FILE, null);
+  // the same items: no write (the file's `at` alone would wake every reader)
+  if (isObj(was) && JSON.stringify(was.items) === JSON.stringify(items)) return false;
+  fsx.write(FEED_FILE, text);
+  return true;
 }
 
 // ---------- routes (M1b) ----------
@@ -1231,8 +1603,24 @@ export function gatherInput(fsx, chatId, state, cfg, due) {
     places: places.slice(0, 12),
     recent: state.events.filter((e) => e.status === "active").slice(-6).map((e) => e.what),
   };
-  return { input, ctx: { index, present, fronts: fronts.map((x) => str(x.id)) }, people: npcs.length + absent.length };
+  // S3: the Litopys facts a rumour may be about (read only) and who may pass one to whom
+  const lit = readJson(fsx, "litopys/chats/" + chatId + ".json", null);
+  const facts = factCandidates(isObj(lit) ? lit.facts : [], index);
+  const active = state.events.filter((e) => e.status === "active");
+  // people seen at the same place (an event's place id, or its words) are tied too: on a real bench that doubled who could tell anyone
+  const byPlace = new Map();
+  for (const e of active) {
+    const w = str(e.where).toLowerCase();
+    if (w) byPlace.set(w, [...(byPlace.get(w) || []), ...e.who, ...e.witnesses]);
+  }
+  const ties = tiesOf([...active.map((e) => [...e.who, ...e.witnesses]), ...byPlace.values(), ...facts.map((x) => x.knowers)]);
+  return { input, ctx: { index, present, fronts: fronts.map((x) => str(x.id)) }, people: npcs.length + absent.length, facts, ties };
 }
+
+const nameIn = (index) => (id) => {
+  const e = id ? index.resolve(id) : null;
+  return e && str(e.name) ? str(e.name) : str(id);
+};
 
 const requestFor = (input, model, maxTokens) => {
   const p = buildPrompt(input);
@@ -1242,14 +1630,21 @@ const requestFor = (input, model, maxTokens) => {
 
 /** Takes back what a swipe or a delete removed. M2a will retire the events' Litopys facts first; until then there are none. */
 function settle(fsx, state, msgs) {
+  const lineKeys = new Set(arr(msgs).map(keyOf));
+  const rr = reconcileRumours(state.rumours, lineKeys);
+  if (rr.changed) state = { ...state, rumours: rr.rumours };
   const r = reconcile(state, msgs);
   // a log line of a pass whose reply is gone stays (it says what happened) but is marked, so it does not contradict the events
   const line = new Set(arr(msgs).map(keyOf));
   const marked = r.state.log.map((l) => (l.to && !l.undone && !line.has(l.to) ? { ...l, undone: true } : l));
   const logChanged = marked.some((l, i) => l !== r.state.log[i]);
-  if (!r.undone.length && !logChanged && r.state.cursor === state.cursor && r.state.passes.length === state.passes.length) return state;
+  if (!r.undone.length && !logChanged && !rr.changed && r.state.cursor === state.cursor && r.state.passes.length === state.passes.length) return state;
   const next = { ...dropUndone(r.state, r.undone.map((e) => e.id)), log: marked };
   saveState(fsx, next);
+  // M4: an undone item leaves the feed too
+  try {
+    writeFeed(fsx);
+  } catch {}
   return next;
 }
 
@@ -1286,16 +1681,20 @@ function runRoute(req, host) {
     if (!g.people) return ok({ ok: false, reason: "nobody" });
     const pick = modelFor(fsx, cfg, chat.meta);
     if (!pick.model) return ok({ ok: false, reason: "no-model" });
-    host.llm.request("meanwhile", requestFor(g.input, pick.model, MAX_TOKENS));
-    return { __llmPending: true, stash: { due, model: pick.model, started: now, retry: false } };
+    // S3: the code rolls the rumours first; the model only writes the words a roll asked for
+    const plan = planRumours({ rumours: state.rumours, events: state.events, facts: g.facts, ties: g.ties, present: g.ctx.present, on: cfg.rumours, random: typeof host.random === "function" ? host.random : undefined });
+    const input = { ...g.input, rumourTasks: rumourTasks(plan, nameIn(g.ctx.index)) };
+    host.llm.request("meanwhile", requestFor(input, pick.model, MAX_TOKENS));
+    return { __llmPending: true, stash: { due, model: pick.model, started: now, retry: false, plan } };
   }
   // the answer: the pass is pinned to the message it was started at
   const due = isObj(stash.due) ? stash.due : null;
   if (!due || !due.to) return ok({ ok: false, reason: "error", message: "the pass lost its start" });
   const g = gatherInput(fsx, chatId, state, cfg, due);
+  const plan = isObj(stash.plan) ? { hops: arr(stash.plan.hops), birth: isObj(stash.plan.birth) ? stash.plan.birth : null, fades: arr(stash.plan.fades), rolls: arr(stash.plan.rolls) } : { hops: [], birth: null, fades: [], rolls: [] };
   const retry = stash.retry === true;
   const again = (maxTokens) => {
-    host.llm.request("meanwhile_retry", requestFor(g.input, stash.model, maxTokens));
+    host.llm.request("meanwhile_retry", requestFor({ ...g.input, rumourTasks: rumourTasks(plan, nameIn(g.ctx.index)) }, stash.model, maxTokens));
     return { __llmPending: true, stash: { ...stash, retry: true } };
   };
   if (!retry && r.error && isRateLimit(r)) return again(MAX_TOKENS);
@@ -1317,8 +1716,16 @@ function runRoute(req, host) {
   if (!raw) return fail("bad-reply", "no events list in the answer");
   const built = buildEvents(raw, g.ctx, { k: cfg.k, afterKey: due.to, next: state.next, now, earlier: state.events.filter((e) => e.status === "active") });
   let st = recordPass(state, { events: built.events, next: built.next, key: due.to, at: now, reason: due.reason });
-  st = count({ ...st, lastFailAt: 0, log: [...st.log, { ...base, offered: raw.length, kept: built.events.length, dropped: built.dropped.map((d) => d.reason).slice(0, 10), events: built.events.map((e) => ({ id: e.id, who: e.who, visibility: e.visibility })) }].slice(-LOG_KEEP) });
+  // S3: the rumours the rolls asked for, with the texts the model wrote (a missing text leaves that step out)
+  const rum = applyRumours(st, plan, rumourTexts(parseRumours(r.text)), { key: due.to, at: now });
+  st = { ...st, rumours: rum.rumours, nextRumour: rum.nextRumour };
+  const rumLog = plan.rolls.length ? { rolls: plan.rolls.slice(0, 20), ...(rum.born ? { born: rum.born.id } : {}), ...(rum.hops ? { hops: rum.hops } : {}), ...(rum.notes.length ? { notes: rum.notes.slice(0, 6) } : {}) } : null;
+  st = count({ ...st, lastFailAt: 0, log: [...st.log, { ...base, offered: raw.length, kept: built.events.length, dropped: built.dropped.map((d) => d.reason).slice(0, 10), events: built.events.map((e) => ({ id: e.id, who: e.who, visibility: e.visibility })), ...(rumLog ? { rumours: rumLog } : {}) }].slice(-LOG_KEEP) });
   saveState(fsx, st);
+  // M4: the feed Social may read
+  try {
+    writeFeed(fsx);
+  } catch {}
   return ok({ ok: true, kept: built.events.length, offered: raw.length, dropped: built.dropped.length, events: built.events.map((e) => spoilerView(e, cfg.spoilers, g.ctx.index)) });
 }
 
@@ -1338,15 +1745,59 @@ function stateRoute(req, host) {
   const due = dueFor(state, cfg, chat, fsx, chatId, false);
   // a dropped reason names registry ids ("p3 is in the scene"): say the names
   const named = (text) => String(text).replace(/\b[plo]\d{1,6}\b/g, (id) => nameOf(id));
-  const log = state.log.slice().reverse().map((l) => ({ ...l, dropped: arr(l.dropped).map(named), events: arr(l.events).map((e) => (cfg.spoilers === "none" ? { id: e.id, visibility: e.visibility } : { ...e, who: arr(e.who).map(nameOf) })) }));
+  // a rumour roll names a person by id: the name, and under "Nothing" no names at all
+  const rollsOf = (x) => (isObj(x) ? { ...x, rolls: arr(x.rolls).map((o) => (cfg.spoilers === "none" ? { kind: o.kind, need: o.need, got: o.got, hit: o.hit } : { ...o, ...(o.who ? { who: nameOf(o.who) } : {}) })), notes: arr(x.notes).map(named) } : undefined);
+  const log = state.log.slice().reverse().map((l) => ({ ...l, dropped: arr(l.dropped).map(named), events: arr(l.events).map((e) => (cfg.spoilers === "none" ? { id: e.id, visibility: e.visibility } : { ...e, who: arr(e.who).map(nameOf) })), ...(l.rumours ? { rumours: rollsOf(l.rumours) } : {}) }));
   return ok({
     config: cfg,
     model: modelFor(fsx, cfg, chat.meta),
     due: { due: due.due, reason: due.reason, replies: due.replies || 0, spanMinutes: due.spanMinutes || 0 },
     events: state.events.filter((e) => e.status === "active").reverse().map((e) => spoilerView(e, cfg.spoilers, index)),
+    // S3: what the spoiler setting allows (Nothing: none), active first, newest first
+    rumours: cfg.spoilers === "none" ? [] : state.rumours.slice().reverse().sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1)).map((x) => rumourView(x, cfg.spoilers, nameOf)),
     log,
     usage: state.usage,
   });
+}
+
+/** GET /meanwhile/news: what the cards that are away could write to the player about, across the chats. */
+function newsRoute(req, host) {
+  const fsx = host.fs;
+  const cfg = readConfig(fsx);
+  if (!cfg.enabled) return ok({ news: [] });
+  let files = [];
+  try {
+    files = fsx.list(STATE_DIR.replace(/\/$/, ""));
+  } catch {}
+  const news = [];
+  for (const name of files) {
+    const chatId = name.endsWith(".json") ? name.slice(0, -5) : "";
+    if (!ID.test(chatId)) continue;
+    const state = loadState(fsx, chatId);
+    if (!state.events.length && !state.rumours.length) continue;
+    const index = registryOf(fsx, chatId);
+    const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
+    const snaps = isObj(dash) && isObj(dash.snapshots) ? Object.values(dash.snapshots).filter(isObj) : [];
+    const last = snaps.length ? snaps[snaps.length - 1] : {};
+    const present = presentIds(index, arr(last.present).map(str), isObj(dash) ? dash.personIds : null);
+    for (const n of newsOf(state, index, present)) news.push({ chatId, ...n });
+  }
+  const seen = new Set();
+  return ok({ news: news.sort((a, b) => b.at - a.at).filter((x) => !seen.has(x.characterId) && seen.add(x.characterId)).slice(0, NEWS_MAX) });
+}
+
+/** POST /meanwhile/told {chatId, ref, letterId, by?}: a letter told the player this event or rumour. */
+function toldRoute(req, host) {
+  const fsx = host.fs;
+  const b = isObj(req.body) ? req.body : {};
+  const chatId = str(b.chatId);
+  const ref = str(b.ref);
+  const letterId = str(b.letterId);
+  if (!ID.test(chatId) || !/^[mr]\d{1,6}$/.test(ref) || !ID.test(letterId)) return ok({ error: "chatId, ref and letterId required" }, 400);
+  const next = markTold(loadState(fsx, chatId), ref, letterId, b.by);
+  if (!next) return ok({ ok: false, reason: "gone" });
+  saveState(fsx, next);
+  return ok({ ok: true });
 }
 
 function configRoute(req, host) {
@@ -1357,6 +1808,10 @@ function configRoute(req, host) {
   }
   const next = cleanConfig({ ...readConfig(fsx), ...(isObj(req.body) ? req.body : {}) });
   fsx.write(CONFIG_FILE, JSON.stringify({ v: 1, ...next }, null, 2));
+  // M4: switching Meanwhile off empties the feed; on fills it again
+  try {
+    writeFeed(fsx);
+  } catch {}
   return ok({ config: next, model: modelFor(fsx, next, null) });
 }
 
@@ -1366,5 +1821,7 @@ export function handleRoute(req, host) {
   if (path === "/meanwhile/state" && req.method === "GET") return stateRoute(req, host);
   if (path === "/meanwhile/config" && (req.method === "GET" || req.method === "PUT")) return configRoute(req, host);
   if (path === "/meanwhile/run" && req.method === "POST") return runRoute(req, host);
+  if (path === "/meanwhile/news" && req.method === "GET") return newsRoute(req, host);
+  if (path === "/meanwhile/told" && req.method === "POST") return toldRoute(req, host);
   return ok({ error: "not found" }, 404);
 }

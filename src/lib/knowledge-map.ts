@@ -3,8 +3,9 @@
 // people know than the cast holds. Facts told to "all" are never secrets.
 import { isGroupToken, groupWords } from '@/lib/known-by'
 import type { LitChat, LitFact } from '@/components/library/litopys-api'
+import type { MeanwhileRumour } from '@/lib/meanwhile'
 
-export type KnowState = 'knows' | 'suspects' | 'none'
+export type KnowState = 'proves' | 'knows' | 'suspects' | 'heard' | 'none'
 
 export interface KnowPerson {
   /** lower-cased key (a group keeps its raw token, lower-cased) */
@@ -26,6 +27,10 @@ export interface KnowRow {
   /** person keys that know / only suspect */
   knows: string[]
   suspects: string[]
+  /** the knowers who hold proof (a subset of `knows`) */
+  proves: string[]
+  /** people who only heard a rumour about it (#449 round 2; only when the panel shows the carriers) */
+  heard: string[]
   /** nobody is named: it is known to whoever was in the scene */
   unnamed: boolean
   updatedAt: number
@@ -45,7 +50,7 @@ function nameOf(n: string): string {
 }
 
 /** The map of one chat. `rows` are ordered: marked first, then the fewest knowers, then the newest. */
-export function knowledgeMap(chat: Pick<LitChat, 'facts' | 'chapters'>): KnowMap {
+export function knowledgeMap(chat: Pick<LitChat, 'facts' | 'chapters'>, rumours: MeanwhileRumour[] = []): KnowMap {
   const first = new Map<string, KnowPerson>()
   const see = (n: string): string => {
     const key = keyOf(n)
@@ -57,6 +62,7 @@ export function knowledgeMap(chat: Pick<LitChat, 'facts' | 'chapters'>): KnowMap
   for (const f of live) {
     if (Array.isArray(f.knownBy)) for (const n of f.knownBy) see(n)
     for (const n of f.suspectedBy ?? []) see(n)
+    for (const n of f.provenBy ?? []) see(n)
   }
   for (const c of chat.chapters) for (const v of c.views ?? []) see(v.who)
 
@@ -69,7 +75,9 @@ export function knowledgeMap(chat: Pick<LitChat, 'facts' | 'chapters'>): KnowMap
       open++
       continue
     }
-    const knows = [...new Set((Array.isArray(f.knownBy) ? f.knownBy : []).map(keyOf).filter(Boolean))]
+    const proves = [...new Set((f.provenBy ?? []).map(keyOf).filter(Boolean))]
+    // someone who can prove it knows it
+    const knows = [...new Set([...(Array.isArray(f.knownBy) ? f.knownBy : []).map(keyOf), ...proves].filter(Boolean))]
     const suspects = [...new Set((f.suspectedBy ?? []).map(keyOf).filter((k) => k && !knows.includes(k)))]
     // a belief is a lie its holder takes as true, not a secret, unless the reader marked it
     if (!marked && (f.type === 'belief' || knows.length >= castSize)) {
@@ -84,13 +92,27 @@ export function knowledgeMap(chat: Pick<LitChat, 'facts' | 'chapters'>): KnowMap
       marked,
       knows,
       suspects,
+      proves,
+      heard: [],
       unnamed: knows.length === 0,
       updatedAt: f.updatedAt,
     })
   }
+  // a rumour about a fact reaches people who do not know it: a "~" in their cell, only where the panel names the carriers
+  for (const r of rows) {
+    const keys: string[] = []
+    for (const m of rumours) {
+      if (m.aboutId !== r.id) continue
+      for (const c of m.carriers ?? []) {
+        const k = see(c.who)
+        if (k && !r.knows.includes(k) && !r.suspects.includes(k) && !keys.includes(k)) keys.push(k)
+      }
+    }
+    r.heard = keys
+  }
   rows.sort((a, b) => Number(b.marked) - Number(a.marked) || a.knows.length - b.knows.length || b.updatedAt - a.updatedAt)
 
-  for (const r of rows) for (const k of [...r.knows, ...r.suspects]) {
+  for (const r of rows) for (const k of [...r.knows, ...r.suspects, ...r.heard]) {
     const p = first.get(k)
     if (p) p.involved++
   }
@@ -103,7 +125,9 @@ export function knowledgeMap(chat: Pick<LitChat, 'facts' | 'chapters'>): KnowMap
 
 /** What one person knows of one secret. */
 export function stateOf(row: KnowRow, personKey: string): KnowState {
+  if (row.proves.includes(personKey)) return 'proves'
   if (row.knows.includes(personKey)) return 'knows'
   if (row.suspects.includes(personKey)) return 'suspects'
+  if (row.heard.includes(personKey)) return 'heard'
   return 'none'
 }
