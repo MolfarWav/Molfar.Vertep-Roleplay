@@ -1,4 +1,4 @@
-<!-- source: c984b25780e9 -->
+<!-- source: 985b66102de1 -->
 # Bu arada: ekran dışındaki hayat
 
 Meanwhile, sahnede olmayan kişilerin hikâye devam ederken bir şeyler yapmasını sağlar: Bram limanda bir at satar, Ada defteri saklar, bir cephe hedefine bir adım daha yaklaşır. Bu bir test sürümüdür, varsayılan olarak kapalıdır.
@@ -29,8 +29,24 @@ Meanwhile'ı kapatırsanız, olaylar anında yanıtlara ulaşmayı bırakır.
 
 Geniş Dashboard'da, bir karakterin **Journal**'ında, o karaktere olan olayları içeren bir **Off screen (Meanwhile)** bölümü vardır, en yeniden eskiye, kartın ayarının göstermesine izin verdiği ölçüde: Hints altında yalnızca nerede ve ne zaman, Everything altında metin ve Nothing altında hiçbir şey. Yalnızca Meanwhile dosyasını okur; Dashboard'a hiçbir şey yazmaz, böylece kaydırmayla gider ve ekstra ayar gerektirmez. Telefonda Journal gösterilmez.
 
+## Söylentiler
+
+Meanwhile açıkken, insanlar duyduklarını da aktarır. Bir söylenti, ekran dışı bir olaydan ya da bazı kişilerin sakladığı bir gerçekten (hikâye kaydındaki bir sır) doğar; bunu bilen ve sahnede olmayan biri tarafından anlatılır. Doğru, bozulmuş (bir ayrıntısı değişmiş) ya da yanlış olabilir. Her aktarımda, bir söylentiyi taşıyan kişi onu bağlı olduğu birine (birlikte bir olayda bulunmuşlar ya da aynı gerçeği biliyorlar) anlatabilir ve yolda değişebilir. Bir süre kimsenin aktarmadığı bir söylenti kaybolur. Meanwhile anahtarının altındaki **Rumours spread** anahtarı bunu kapatır; Meanwhile açıkken açıktır.
+
+Ekstra bir çağrı gerektirmez: uygulama her adım için zar atar (sayılar günlükte) ve aynı geçişin model çağrısı sözcükleri yazar. Model, bir zarın istediği sözcükleri atlarsa o adım atlanır ve günlük bunu söyler.
+
+Kartın **Rumours** listesi, olaylarla aynı ayarı izler: Hints, bir söylentinin kimin hakkında olduğunu ve kaç kişinin duyduğunu gösterir; Everything, sözcükleri, doğru mu, bozulmuş mu yoksa yanlış mı olduğunu, kimin kime söylediğini ve her birinin ne duyduğunu gösterir. Bir söylenti, onu taşıyanlar için bir yanıt olarak kulaktan dolma olarak ulaşır ("söylenti olarak duyuldu, doğru olduğundan emin değil"); bir anlatıcının yanıtı da bozulmuş ya da yanlış olduğunda söylenir. Bir sır hakkında doğru bir söylenti duyan biri artık ondan şüphelenir (bkz. [[litopys]] "Suspicions and secrets").
+
+## Haberli mektuplar
+
+**Letters from cards** açıkken (Characters > More), uzakta olan ve yerel ya da kamusal bir olaya katılmış ya da bir söylenti taşıyan bir karakter, bununla ilgili size kendi sesiyle kısa bir mektup yazabilir (bir söylenti dedikodu olarak). Mektupların olağan sınırları geçerlidir. Gizli bir olay asla yazılmaz. Mektup yazıldığında, karakteriniz o sohbette bunu biliyor sayılır. Mektubu açmak sohbeti açar.
+
+## Social'da haberler
+
+Social uygulaması, Roleplay kartlarınızdan biriyle oluşturulmuş bir karakterin, ekran dışında başına gelen bir şeyi ya da duyduğu bir söylentiyi forumunda anlatmasına izin verebilir: Social, profilin **Life** sekmesi, **Hears news from Roleplay**. Roleplay bunun için kısa bir yerel ve kamusal haber listesi tutar (asla bir sır değil); Social, Roleplay'i okumasına izin verdiğinizde bunu okur.
+
 ## Kaydırmalar ve silmeler
 
-Bir olay, gerçekleştiği yanıta aittir. O yanıtı yeniden oluşturursanız, yeni sürüm olay olmadan yazılır; o yanıtı kaydırır veya silerseniz, o geçişin olayları da hikâyeden gider ve sonraki geçiş hikâyeyi hâlâ orada olan son yanıttan yeniden okur.
+Bir olay, yeni bir söylenti ve bir söylentinin her adımı, gerçekleştiği yanıta aittir. O yanıtı yeniden oluşturursanız, yeni sürüm olay olmadan yazılır; o yanıtı kaydırır veya silerseniz, o geçişin olayları da hikâyeden gider ve sonraki geçiş hikâyeyi hâlâ orada olan son yanıttan yeniden okur.
 
 İlgili: [[world-dm]], [[dashboard]], [[litopys]]. Sırların nasıl gösterildiği için [[litopys]] "Who knows" bölümüne bakın.

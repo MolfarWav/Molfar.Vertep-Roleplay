@@ -102,6 +102,43 @@ describe("knowledge map", () => {
   });
 });
 
+describe("proof and rumours (#449 round 2)", () => {
+  it("a prover also knows, and the cell says so before anything else", () => {
+    const m = map([fact("f1", { knownBy: ["Ada"], provenBy: ["Bram"], suspectedBy: ["Cora"] })]);
+    const row = m.rows[0]!;
+    expect(row.knows).toEqual(["ada", "bram"]);
+    expect(stateOf(row, "bram")).toBe("proves");
+    expect(stateOf(row, "ada")).toBe("knows");
+    expect(stateOf(row, "cora")).toBe("suspects");
+    expect(m.people.map((p) => p.key).sort()).toEqual(["ada", "bram", "cora"]);
+  });
+
+  it("a rumour carrier who only heard gets a ~ cell, a knower or suspect keeps their own", () => {
+    const rumours = [
+      { id: "r1", status: "active", about: "Ada", aboutId: "f1", heard: 3, carriers: [{ who: "Dov", from: "", text: "x", truth: "true" }, { who: "Ada", from: "Dov", text: "x", truth: "true" }, { who: "Cora", from: "Dov", text: "x", truth: "true" }] },
+      { id: "r2", status: "active", about: "Ada", aboutId: "m1", heard: 1, carriers: [{ who: "Eve", from: "", text: "y", truth: "true" }] },
+      { id: "r3", status: "active", about: "Ada", aboutId: "f1", heard: 1 },
+    ] as never;
+    const m = knowledgeMap({ facts: [fact("f1", { knownBy: ["Ada", "Bram"], suspectedBy: ["Cora"] }), fact("f2", { knownBy: ["Bram"] })], chapters: [] as never }, rumours);
+    const f1 = m.rows.find((r) => r.id === "f1")!;
+    expect(f1.heard).toEqual(["dov"]);
+    expect(stateOf(f1, "dov")).toBe("heard");
+    expect(stateOf(f1, "ada")).toBe("knows");
+    expect(stateOf(f1, "cora")).toBe("suspects");
+    expect(m.rows.find((r) => r.id === "f2")!.heard).toEqual([]);
+    // Eve heard of something that is not a row: no column
+    expect(m.people.map((p) => p.key)).toContain("dov");
+    expect(m.people.map((p) => p.key)).not.toContain("eve");
+  });
+
+  it("the new marks have words in both languages", () => {
+    for (const k of ["lit.kn.proves", "lit.kn.heard", "lit.f.provenBy", "lit.provenByHint", "lit.provenByPlaceholder", "lit.proven"] as MsgKey[]) {
+      expect(DICTIONARIES.en[k]).toBeTruthy();
+      expect(DICTIONARIES.uk[k]).toBeTruthy();
+    }
+  });
+});
+
 describe("knowledge map strings", () => {
   it("every kn.* key exists in both languages", () => {
     const keys = Object.keys(DICTIONARIES.en).filter((k) => k.startsWith("lit.kn.")) as MsgKey[];

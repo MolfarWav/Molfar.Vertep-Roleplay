@@ -28,8 +28,24 @@ If you switch Meanwhile off, the events stop reaching replies at once.
 
 In the wide Dashboard, a character's **Journal** has an **Off screen (Meanwhile)** section with the events that happened to that character, newest first, as far as the card's setting lets them show: only where and when under Hints, the text under Everything, and nothing under Nothing. It only reads the Meanwhile file; it writes nothing into the Dashboard, so it goes with a swipe and needs no extra setting. On a phone the Journal is not shown.
 
+## Rumours
+
+While Meanwhile is on, people also pass on what they heard. A rumour starts from an off-screen event or from a fact some people keep (a secret in the story record), told by someone who knows it and is not in the scene. It may be true, garbled (one detail changed) or false. At each pass a person who carries a rumour may tell it to someone they are tied to (they were in an event together, or they know the same fact), and on the way it may change. A rumour nobody passes on for a while fades. The switch **Rumours spread** under the Meanwhile switch turns this off; it is on while Meanwhile is on.
+
+It costs no extra call: the app rolls the dice for every step (the numbers are in the log) and the same model call of the pass writes the words. If the model leaves out the words a roll asked for, that step is left out and the log says so.
+
+The card's **Rumours** list follows the same setting as the events: Hints shows who a rumour is about and how many heard it; Everything shows the words, whether it is true, garbled or false, who told whom and what each one heard. A rumour reaches a reply as hearsay for the people who carry it ("heard as a rumour, not sure it is true"); a narrator's reply is also told when it is garbled or false. Someone who heard a true rumour about a secret now suspects it (see [[litopys]] "Suspicions and secrets").
+
+## Letters with news
+
+With **Letters from cards** on (Characters > More), a character who is away and took part in a local or public event, or carries a rumour, may write you a short letter about it, in their own voice (a rumour as gossip). The usual limits of letters apply. A secret event is never written about. Once the letter is written, your character counts as knowing it in that chat. Opening the letter opens the chat.
+
+## News in Social
+
+The Social app can let a character made from one of your Roleplay cards tell its forum about something that happened to it off screen, or a rumour it heard: Social, the profile's **Life** tab, **Hears news from Roleplay**. Roleplay keeps a short list of local and public news for it (never a secret); Social reads it when you allow it to read Roleplay.
+
 ## Swipes and deletes
 
-An event belongs to the reply after which it happened. If you regenerate that reply, the new version is written without the event; if you swipe or delete that reply, the events of that pass go too, from the story as well, and the next pass reads the story again from the last reply that is still there.
+An event, a new rumour and each step of a rumour belong to the reply after which they happened. If you regenerate that reply, the new version is written without the event; if you swipe or delete that reply, the events of that pass go too, from the story as well, and the next pass reads the story again from the last reply that is still there.
 
 Related: [[world-dm]], [[dashboard]], [[litopys]]. See [[litopys]] "Who knows" for how secrets are shown.

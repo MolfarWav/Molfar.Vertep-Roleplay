@@ -1,4 +1,4 @@
-<!-- source: c984b25780e9 -->
+<!-- source: 985b66102de1 -->
 # Währenddessen: Das Leben abseits des Bildschirms
 
 Währenddessen lässt die Menschen, die nicht in der Szene sind, Dinge tun, während die Geschichte weitergeht: Bram verkauft am Hafen ein Pferd, Ada versteckt das Hauptbuch, eine Front rückt ihrem Ziel einen Schritt näher. Es ist eine Testversion, standardmäßig aus.
@@ -29,8 +29,24 @@ Wenn du Währenddessen ausschaltest, erreichen die Ereignisse die Antworten sofo
 
 Im breiten Dashboard hat das **Journal** eines Charakters einen Abschnitt **Off screen (Meanwhile)** mit den Ereignissen, die diesem Charakter widerfahren sind, neueste zuerst, soweit die Einstellung der Karte sie zeigen lässt: unter Hints nur wo und wann, unter Everything den Text, und unter Nothing nichts. Es liest nur die Währenddessen-Datei; es schreibt nichts ins Dashboard, geht also mit einem Swipe und braucht keine zusätzliche Einstellung. Auf einem Handy wird das Journal nicht angezeigt.
 
+## Gerüchte
+
+Während Meanwhile an ist, geben die Leute auch weiter, was sie gehört haben. Ein Gerücht entsteht aus einem Ereignis außerhalb des Bildschirms oder aus einer Tatsache, die manche Leute kennen (ein Geheimnis im Story-Record), erzählt von jemandem, der es weiß und nicht in der Szene ist. Es kann wahr, verfälscht (ein Detail geändert) oder falsch sein. Bei jeder Weitergabe kann eine Person, die ein Gerücht trägt, es jemandem erzählen, mit dem sie verbunden ist (sie waren zusammen in einem Ereignis, oder sie kennen dieselbe Tatsache), und unterwegs kann es sich ändern. Ein Gerücht, das eine Weile von niemandem weitergegeben wird, verblasst. Der Schalter **Rumours spread** unter dem Meanwhile-Schalter schaltet dies aus; er ist an, solange Meanwhile an ist.
+
+Es kostet keinen zusätzlichen Call: Die App würfelt für jeden Schritt (die Zahlen stehen im Log) und derselbe Model-Call der Weitergabe schreibt die Worte. Wenn das Modell die Worte weglässt, die ein Wurf verlangt hat, wird dieser Schritt ausgelassen und das Log sagt es.
+
+Die **Rumours**-Liste der Karte folgt derselben Einstellung wie die Ereignisse: Hints zeigt, um wen ein Gerücht geht und wie viele es gehört haben; Everything zeigt die Worte, ob es wahr, verfälscht oder falsch ist, wer wem erzählt hat und was jeder Einzelne gehört hat. Ein Gerücht erreicht eine Antwort als Hörensagen für die Personen, die es tragen („als Gerücht gehört, nicht sicher, ob es wahr ist“); eine Antwort eines Erzählers wird auch erzählt, wenn es verfälscht oder falsch ist. Wer ein wahres Gerücht über ein Geheimnis gehört hat, ahnt es nun (siehe [[litopys]] „Suspicions and secrets“).
+
+## Briefe mit Neuigkeiten
+
+Mit **Letters from cards** an (Characters > More) kann ein Charakter, der fort ist und an einem lokalen oder öffentlichen Ereignis teilgenommen hat oder ein Gerücht trägt, dir einen kurzen Brief darüber schreiben, in seiner eigenen Stimme (ein Gerücht als Klatsch). Die üblichen Grenzen von Briefen gelten. Über ein geheimes Ereignis wird nie geschrieben. Sobald der Brief geschrieben ist, gilt dein Charakter in diesem Chat als wissend. Das Öffnen des Briefes öffnet den Chat.
+
+## Neuigkeiten in Social
+
+Die Social-App kann einen Charakter, der aus einer deiner Roleplay-Karten erstellt wurde, in seinem Forum von etwas erzählen lassen, das ihm außerhalb des Bildschirms widerfahren ist, oder von einem Gerücht, das er gehört hat: Social, der **Life**-Tab des Profils, **Hears news from Roleplay**. Roleplay führt eine kurze Liste lokaler und öffentlicher Neuigkeiten für ihn (nie ein Geheimnis); Social liest sie, wenn du es Roleplay lesen lässt.
+
 ## Swipes und Löschungen
 
-Ein Ereignis gehört zu der Antwort, nach der es passiert ist. Wenn du diese Antwort neu generierst, wird die neue Version ohne das Ereignis geschrieben; wenn du diese Antwort swipest oder löschst, gehen die Ereignisse dieses Durchlaufs mit, auch aus der Geschichte, und der nächste Durchlauf liest die Geschichte wieder ab der letzten Antwort, die noch da ist.
+Ein Ereignis, ein neues Gerücht und jeder Schritt eines Gerüchts gehören zu der Antwort, nach der sie passiert sind. Wenn du diese Antwort neu generierst, wird die neue Version ohne das Ereignis geschrieben; wenn du diese Antwort swipest oder löschst, gehen die Ereignisse dieses Durchlaufs mit, auch aus der Geschichte, und der nächste Durchlauf liest die Geschichte wieder ab der letzten Antwort, die noch da ist.
 
 Verwandt: [[world-dm]], [[dashboard]], [[litopys]]. Siehe [[litopys]] "Who knows", um zu erfahren, wie Geheimnisse gezeigt werden.

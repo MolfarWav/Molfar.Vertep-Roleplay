@@ -1890,10 +1890,11 @@ export const KNOWING_RULE = [
   "Suspicions and secrets (optional, usually none):",
   "- suspectedBy: names who only suspect a fact (a hint, a clue, a guess) without knowing it. Never a name that is in knownBy.",
   "- secret: true when those who know keep the fact hidden from the others (an affair, a crime, a hidden plan).",
-  '- When someone in the scene came to know or to suspect a Known fact, give {op:"knows", id, knownBy:[names]} or {op:"knows", id, suspectedBy:[names]}: only the new names.',
+  "- provenBy: names of knowers who hold proof they could show (a letter, a photo, a record, a witness they can bring). Only when the messages show the proof.",
+  '- When someone in the scene came to know or to suspect a Known fact, or got proof of it, give {op:"knows", id, knownBy:[names]}, {op:"knows", id, suspectedBy:[names]} or {op:"knows", id, provenBy:[names]}: only the new names.',
 ].join("\n");
-export const KNOWING_SHAPE = ',"suspectedBy":["names"]?,"secret":true?';
-export const KNOWS_OP_SHAPE = ',{"op":"knows","id":"f5","knownBy":["names"]?,"suspectedBy":["names"]?}';
+export const KNOWING_SHAPE = ',"suspectedBy":["names"]?,"provenBy":["names"]?,"secret":true?';
+export const KNOWS_OP_SHAPE = ',{"op":"knows","id":"f5","knownBy":["names"]?,"suspectedBy":["names"]?,"provenBy":["names"]?}';
 
 /**
  * Added to the chapter prompt while search words are on (#184). The record is searched by words, and a question seldom uses the
@@ -3574,6 +3575,11 @@ export function meanwhileFacts(fsx, chatId, canon, opts) {
     : [];
   if (!events.length) return [];
   const reg = regLoad(fsx, chatId);
+  // M3: a letter told the player; then the player's character knows it too
+  const userName = (() => {
+    const u = regGet(reg, "user");
+    return u && str(u.name) ? str(u.name) : "";
+  })();
   const out = [];
   for (const e of events) {
     const names = [];
@@ -3584,6 +3590,7 @@ export function meanwhileFacts(fsx, chatId, canon, opts) {
       if (!names.some((x) => x.toLowerCase() === n.toLowerCase())) names.push(n);
     }
     if (!names.length) continue;
+    if (str(e.toldUser) && userName && !names.some((x) => x.toLowerCase() === userName.toLowerCase())) names.push(userName);
     const at = Number(e.at) || 0;
     const to = str(e.afterKey).split("#")[0];
     out.push({
@@ -3605,14 +3612,85 @@ export function meanwhileFacts(fsx, chatId, canon, opts) {
   return out;
 }
 
-/** The chat's record with the Meanwhile events laid over its facts (the record itself is not touched). */
+const RUMOUR_FACTS_MAX = 12;
+
+/**
+ * Meanwhile's rumours (#449 S3) as facts for the reply and the suspicion they bring. Each version a group of carriers heard
+ * becomes one fact `mr:<rumour id>:<n>` with `rumour: true` and `truth`, known to those carriers (never the player's character).
+ * A carrier of a TRUE version suspects the thing it is about: `suspects` maps that fact's id (`mw:m3` or `f12`) to their names.
+ * `opts` as for `meanwhileFacts` (a carrier tied to a reply being replaced or not on the line is left out).
+ */
+export function meanwhileRumours(fsx, chatId, canon, opts) {
+  const none = { facts: [], suspects: new Map() };
+  const cfg = readJson(fsx, "meanwhile/config.json", null);
+  if (!isObj(cfg) || cfg.enabled !== true || cfg.rumours === false) return none;
+  const raw = readJson(fsx, "meanwhile/state/" + chatId + ".json", null);
+  const o = isObj(opts) ? opts : {};
+  const list = isObj(raw) ? arr(raw.rumours).filter((r) => isObj(r) && r.status !== "faded" && str(r.id) && arr(r.carriers).length).slice(-RUMOUR_FACTS_MAX) : [];
+  if (!list.length) return none;
+  const reg = regLoad(fsx, chatId);
+  const nameOf = (id) => {
+    const p = typeof id === "string" && id && id !== "user" ? regGet(reg, id) : null;
+    if (!p || p.kind !== "person" || !str(p.name)) return "";
+    return typeof canon === "function" ? str(canon(str(p.name))) || str(p.name) : str(p.name);
+  };
+  const facts = [];
+  const suspects = new Map();
+  for (const r of list) {
+    const carriers = arr(r.carriers).filter((c) => isObj(c) && str(c.text) && (!(o.keys instanceof Set) || !str(c.key) || o.keys.has(str(c.key))) && !(o.replacing && str(c.key) === o.replacing));
+    if (!carriers.length) continue;
+    const versions = new Map();
+    for (const c of carriers) {
+      const n = nameOf(c.who);
+      if (!n) continue;
+      const k = str(c.text);
+      if (!versions.has(k)) versions.set(k, { text: k, truth: ["true", "twisted", "false"].includes(c.truth) ? c.truth : "true", names: [], tellers: new Set(), at: Number(c.at) || 0 });
+      const v = versions.get(k);
+      if (!v.names.some((x) => x.toLowerCase() === n.toLowerCase())) v.names.push(n);
+      v.tellers.add(nameOf(c.from));
+    }
+    // M3: the version a letter passed on reaches the player too
+    const told = isObj(r.toldUser) ? str(r.toldUser.by) : "";
+    const toldName = told ? nameOf(told) : "";
+    const user = (() => {
+      const u = regGet(reg, "user");
+      return u && str(u.name) ? str(u.name) : "";
+    })();
+    let i = 0;
+    for (const v of versions.values()) {
+      if (!v.names.length) continue;
+      if (toldName && user && v.names.some((x) => x.toLowerCase() === toldName.toLowerCase()) && !v.names.some((x) => x.toLowerCase() === user.toLowerCase())) v.names.push(user);
+      facts.push({ id: "mr:" + str(r.id) + ":" + ++i, text: v.text, subject: nameOf(r.subject) || v.names[0], knownBy: v.names, type: "event", weight: "everyday", pinned: false, status: "active", rumour: true, truth: v.truth, ...(v.tellers.size === 1 && [...v.tellers][0] ? { told: [...v.tellers][0] } : {}), origin: "meanwhile", src: { from: null, to: null }, at: v.at, updatedAt: v.at });
+      if (v.truth === "true") {
+        const about = str(r.about);
+        const id = /^m\d+$/.test(about) ? "mw:" + about : about;
+        suspects.set(id, [...(suspects.get(id) || []), ...v.names]);
+      }
+    }
+  }
+  return { facts, suspects };
+}
+
+/** The chat's record with the Meanwhile events and rumours laid over its facts (the record itself is not touched). */
 export function withMeanwhile(st, fsx, chatId, meta, opts) {
   if (!st) return st;
   const cfg = readJson(fsx, "meanwhile/config.json", null);
   if (!isObj(cfg) || cfg.enabled !== true) return st;
   try {
-    const extra = meanwhileFacts(fsx, chatId, litCanon(fsx, chatId, meta), opts);
-    return extra.length ? { ...st, facts: [...arr(st.facts), ...extra] } : st;
+    const canon = litCanon(fsx, chatId, meta);
+    const extra = meanwhileFacts(fsx, chatId, canon, opts);
+    const rum = meanwhileRumours(fsx, chatId, canon, opts);
+    if (!extra.length && !rum.facts.length) return st;
+    // a carrier of a true rumour suspects what it is about, unless they know it already
+    const withSus = (f) => {
+      const names = rum.suspects.get(str(f.id));
+      if (!names || !isObj(f) || f.knownBy === "all") return f;
+      const known = new Set(arr(f.knownBy).map((n) => str(n).toLowerCase()));
+      const sus = [...arr(f.suspectedBy)];
+      for (const n of names) if (!known.has(n.toLowerCase()) && !sus.some((x) => str(x).toLowerCase() === n.toLowerCase())) sus.push(n);
+      return sus.length === arr(f.suspectedBy).length ? f : { ...f, suspectedBy: sus };
+    };
+    return { ...st, facts: [...arr(st.facts), ...extra, ...rum.facts].map(withSus) };
   } catch {
     return st;
   }
@@ -3634,7 +3712,7 @@ export function castKnowledgeFor({ st, line, dash, meta, speakerName, notCast = 
   const groupsOf = canon && canon.groups ? canon.groups : null;
   const groups = new Map();
   for (const f of arr(st.facts)) {
-    if (!isObj(f) || f.status !== "active" || !str(f.text) || !Array.isArray(f.knownBy)) continue;
+    if (!isObj(f) || f.status !== "active" || !str(f.text) || !Array.isArray(f.knownBy) || f.rumour === true) continue;
     const by = new Set();
     for (const k of f.knownBy) {
       // a group token means each of its members (#184 P7)
@@ -3649,14 +3727,17 @@ export function castKnowledgeFor({ st, line, dash, meta, speakerName, notCast = 
     const susBy = new Set(arr(f.suspectedBy).map((k) => kf(k)));
     const sus = people.filter((n) => !by.has(kf(n)) && susBy.has(kf(n)));
     const secret = f.secret === true && who.length > 0;
-    const key = who.join("\u0000") + "\u0001" + sus.join("\u0000") + (secret ? "\u0002" : "");
-    if (!groups.has(key)) groups.set(key, { who, sus, secret, texts: [] });
+    // #449 S2: a knower here who can prove it
+    const pr = new Set(arr(f.provenBy).map((k) => kf(k)));
+    const proof = who.filter((n) => pr.has(kf(n)));
+    const key = who.join("\u0000") + "\u0001" + sus.join("\u0000") + "\u0003" + proof.join("\u0000") + (secret ? "\u0002" : "");
+    if (!groups.has(key)) groups.set(key, { who, sus, proof, secret, texts: [] });
     groups.get(key).texts.push(cut(str(f.text), 100));
   }
   if (!groups.size) return null;
   const head = "[Who knows what (Litopys): a character acts only on what they know. Never let one use what only another knows; a suspect may hint or probe, never act as if certain.]";
   const extra = (g) => {
-    const bits = [...(g.sus.length ? [g.sus.join(" and ") + (g.sus.length > 1 ? " suspect" : " suspects")] : []), ...(g.secret ? [(g.who.length > 1 ? "they keep" : "keeps") + " it secret"] : [])];
+    const bits = [...(g.sus.length ? [g.sus.join(" and ") + (g.sus.length > 1 ? " suspect" : " suspects")] : []), ...(g.proof && g.proof.length ? [g.proof.join(" and ") + " can prove it"] : []), ...(g.secret ? [(g.who.length > 1 ? "they keep" : "keeps") + " it secret"] : [])];
     return bits.length ? " (" + bits.join("; ") + ")" : "";
   };
   const lineOf = (g) => (g.who.length ? "Only " + g.who.join(" and ") + (g.who.length > 1 ? " know" : " knows") : "None of them here knows, it is said elsewhere") + extra(g) + ": " + g.texts.slice(-4).join("; ");
@@ -3694,6 +3775,13 @@ const TRACE_OUT = 15;
  * own reply (`solo`) it is plain, since the holder takes it as true; a reply that voices several says it is untrue.
  */
 export function factLineOf(f, solo, groups, suspicion) {
+  // #449 S3: a rumour is hearsay to those who carry it; a reply that voices several is told when it is not true
+  if (isObj(f) && f.rumour === true) {
+    const who = arr(f.knownBy).map(str).filter(Boolean);
+    const from = str(f.told) ? " from " + str(f.told) : "";
+    const truth = solo ? "" : f.truth === "false" ? " (untrue)" : f.truth === "twisted" ? " (garbled)" : "";
+    return "- " + (solo ? "Heard as a rumour" + from + ", not sure it is true: " : (who.join(", ") || "Someone") + " heard a rumour" + from + ": ") + str(f.text) + truth;
+  }
   if (isObj(f) && f.type === "belief") {
     const holder = str(f.holder);
     const from = str(isObj(f.prov) && isObj(f.prov[holder]) ? f.prov[holder].from : "");
@@ -3702,7 +3790,8 @@ export function factLineOf(f, solo, groups, suspicion) {
   // #416: who only suspects it, and whether it is kept secret, ride in the same bracket
   const known = Array.isArray(f.knownBy) && f.knownBy.length ? ["known to: " + f.knownBy.map((k) => groupLabel(k, groups)).join(", ")] : [];
   const sus = arr(f.suspectedBy).filter((n) => str(n));
-  const tail = [...known, ...(sus.length ? ["suspected by: " + sus.join(", ")] : []), ...(f.secret === true && known.length ? ["kept secret"] : [])];
+  const proof = arr(f.provenBy).filter((n) => str(n));
+  const tail = [...known, ...(sus.length ? ["suspected by: " + sus.join(", ")] : []), ...(proof.length ? ["can be proven by: " + proof.join(", ")] : []), ...(f.secret === true && known.length ? ["kept secret"] : [])];
   return "- " + (suspicion ? "(only a suspicion, not known for sure) " : "") + str(f.text) + (tail.length ? " (" + tail.join("; ") + ")" : "");
 }
 
@@ -4964,6 +5053,25 @@ function undoProposal(st, p, now) {
 // ---------- applying the worker result ----------
 /** Models drop "op" on new facts or say "new": no id means add. */
 /** #416: the suspects of a fact, canonical, without its knowers (a knower knows, so does not merely suspect); at most 12. */
+/**
+ * #449 S2: who can prove a fact, cleaned: names (no group token), at most 12, each one a knower. A name that is not a knower yet
+ * is returned in `learn` so the caller adds it to `knownBy` (holding proof means knowing). A fact everyone knows has no provers.
+ */
+export function proversOf(v, knownBy, canon) {
+  const c = typeof canon === "function" ? canon : (x) => x;
+  if (knownBy === "all") return { provenBy: [], learn: [] };
+  const knowers = Array.isArray(knownBy) ? knownBy : [];
+  const provenBy = [];
+  const learn = [];
+  for (const raw of Array.isArray(v) ? v : []) {
+    const n = str(c(str(raw)));
+    if (!n || isGroupToken(n) || provenBy.some((x) => sameName(x, n))) continue;
+    provenBy.push(n);
+    if (!knowers.some((k) => sameName(k, n))) learn.push(n);
+  }
+  return { provenBy: provenBy.slice(0, 12), learn: learn.slice(0, 12) };
+}
+
 export function suspectsOf(v, knownBy, canon) {
   const c = typeof canon === "function" ? canon : (x) => x;
   const knowers = Array.isArray(knownBy) ? knownBy : [];
@@ -5081,6 +5189,9 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       // a character knows what is about them; models often list only the others
       if (Array.isArray(knownBy) && subject.toLowerCase() !== "world" && !knownBy.some((k) => k.toLowerCase() === subject.toLowerCase())) knownBy = [subject, ...knownBy];
       // #416: who only suspects it (never a knower), and whether its knowers keep it secret
+      // #449 S2: who can prove it (each a knower)
+      const proof = proversOf(op.provenBy, knownBy, canon);
+      if (proof.learn.length && Array.isArray(knownBy)) knownBy = [...knownBy, ...proof.learn];
       const suspectedBy = knownBy === "all" ? [] : suspectsOf(op.suspectedBy, knownBy, canon);
       const secret = op.secret === true && knownBy !== "all";
       const typeMap = ["event", "trait", "change", "relation", "world", "plan"];
@@ -5120,6 +5231,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         subject,
         knownBy,
         ...(suspectedBy.length ? { suspectedBy } : {}),
+        ...(proof.provenBy.length ? { provenBy: proof.provenBy } : {}),
         ...(secret ? { secret: true } : {}),
         type,
         weight,
@@ -5148,7 +5260,9 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       }
       const leaked = new Set(arr(ctx.held).filter((h) => h.texts.some((t) => saysHeld(target.text, t))).map((h) => canon(h.who).toLowerCase()));
       const fresh = (v) => (Array.isArray(v) ? dedupeNames(v.map((x) => str(x)).filter(Boolean).map(canon)) : []).filter((n) => !leaked.has(n.toLowerCase()) && !isGroupToken(n));
-      const learn = fresh(op.knownBy);
+      // #449 S2: holding proof means knowing: a prover joins the knowers
+      const proofIn = target.knownBy === "all" ? [] : fresh(op.provenBy);
+      const learn = [...fresh(op.knownBy), ...proofIn];
       let changed = false;
       if (learn.length && target.knownBy !== "all") {
         const was = arr(target.knownBy);
@@ -5168,6 +5282,13 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       } else if (target.suspectedBy) {
         delete target.suspectedBy;
         changed = true;
+      }
+      if (proofIn.length) {
+        const proof = proversOf([...arr(target.provenBy), ...proofIn], target.knownBy, canon).provenBy;
+        if (proof.length !== arr(target.provenBy).length) {
+          target.provenBy = proof;
+          changed = true;
+        }
       }
       if (changed) target.updatedAt = now;
       else skip("same", op, target.id);
@@ -9366,13 +9487,17 @@ export function factRoute(fsx, body) {
       const weight = b.weight === undefined ? "everyday" : str(b.weight);
       if (!FACT_WEIGHTS.includes(weight)) return bad("unknown weight");
       // #416: who only suspects it (never a knower) and whether its knowers keep it secret
-      const suspectedBy = knownBy === "all" ? [] : suspectsOf(b.suspectedBy, knownBy);
+      if (b.provenBy !== undefined && !Array.isArray(b.provenBy)) return bad("provenBy must be a list of names");
+      const proof = proversOf(b.provenBy, knownBy);
+      const knownTo = proof.learn.length && Array.isArray(knownBy) ? [...knownBy, ...proof.learn] : knownBy;
+      const suspectedBy = knownTo === "all" ? [] : suspectsOf(b.suspectedBy, knownTo);
       const fact = {
         id: "f" + ++st.counters.fact,
         text,
         subject: cut(str(b.subject), 80) || "world",
-        knownBy,
+        knownBy: knownTo,
         ...(suspectedBy.length ? { suspectedBy } : {}),
+        ...(proof.provenBy.length ? { provenBy: proof.provenBy } : {}),
         ...(b.secret === true && knownBy !== "all" ? { secret: true } : {}),
         type,
         weight,
@@ -9413,10 +9538,12 @@ export function factRoute(fsx, body) {
         if (!FACT_WEIGHTS.includes(next.weight)) return bad("unknown weight");
       }
       if (b.suspectedBy !== undefined && !Array.isArray(b.suspectedBy)) return bad("suspectedBy must be a list of names");
+      if (b.provenBy !== undefined && !Array.isArray(b.provenBy)) return bad("provenBy must be a list of names");
       if (b.secret !== undefined && typeof b.secret !== "boolean") return bad("secret must be true or false");
       const susIn = b.suspectedBy !== undefined;
+      const proofIn = b.provenBy !== undefined;
       const secIn = b.secret !== undefined;
-      if (!Object.keys(next).length && !susIn && !secIn) return bad("nothing to change");
+      if (!Object.keys(next).length && !susIn && !secIn && !proofIn) return bad("nothing to change");
       // a pinned fact moved to another subject must fit that subject's pins
       if (next.subject && fact.pinned === true && fact.status === "active" && !sameName(next.subject, fact.subject)) {
         const pinMax = withChatConfig(cfg, st).pinLimit;
@@ -9425,6 +9552,11 @@ export function factRoute(fsx, body) {
         }
       }
       Object.assign(fact, next);
+      // #449 S2: who can prove it; a prover is a knower
+      const proof = proversOf(proofIn ? b.provenBy : fact.provenBy, fact.knownBy);
+      if (proof.learn.length && Array.isArray(fact.knownBy)) fact.knownBy = [...fact.knownBy, ...proof.learn];
+      if (proof.provenBy.length) fact.provenBy = proof.provenBy;
+      else delete fact.provenBy;
       // #416: the suspects follow the knowers (a knower is no suspect; a fact everyone knows has none, and no secret)
       const sus = fact.knownBy === "all" ? [] : suspectsOf(susIn ? b.suspectedBy : fact.suspectedBy, fact.knownBy);
       if (sus.length) fact.suspectedBy = sus;

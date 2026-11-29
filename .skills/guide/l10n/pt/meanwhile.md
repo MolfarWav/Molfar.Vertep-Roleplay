@@ -1,4 +1,4 @@
-<!-- source: c984b25780e9 -->
+<!-- source: 985b66102de1 -->
 # Enquanto isso: a vida fora da tela
 
 O Enquanto isso deixa as pessoas que não estão na cena fazerem coisas enquanto a história continua: Bram vende um cavalo no porto, Ada esconde o livro-caixa, uma frente avança um passo rumo ao seu objetivo. É uma versão de teste, desligada por padrão.
@@ -29,8 +29,24 @@ Se você desligar o Meanwhile, os eventos param de chegar às respostas na hora.
 
 No Dashboard amplo, o **Journal** de um personagem tem uma seção **Off screen (Meanwhile)** com os eventos que aconteceram com aquele personagem, do mais novo para o mais antigo, conforme a configuração do cartão deixa mostrar: só onde e quando em Hints, o texto em Everything, e nada em Nothing. Ele só lê o arquivo do Meanwhile; não escreve nada no Dashboard, então vai embora com um swipe e não precisa de configuração extra. No celular o Journal não é mostrado.
 
+## Rumores
+
+Enquanto o Meanwhile está ligado, as pessoas também repassam o que ouviram. Um rumor começa a partir de um evento fora da tela ou de um fato que algumas pessoas guardam (um segredo no registro da história), contado por alguém que o conhece e não está na cena. Ele pode ser verdadeiro, deturpado (um detalhe alterado) ou falso. A cada repasse, uma pessoa que carrega um rumor pode contá-lo a alguém com quem tem vínculo (estiveram juntos em um evento, ou conhecem o mesmo fato), e no caminho ele pode mudar. Um rumor que ninguém repassa por um tempo se desvanece. A opção **Rumours spread** sob a opção Meanwhile desliga isso; ela fica ligada enquanto o Meanwhile está ligado.
+
+Não custa nenhuma chamada extra: o app rola os dados para cada passo (os números estão no log) e a mesma chamada de modelo do repasse escreve as palavras. Se o modelo omitir as palavras que uma rolagem pediu, esse passo é deixado de fora e o log diz isso.
+
+A lista **Rumours** do cartão segue a mesma configuração dos eventos: Hints mostra sobre quem é um rumor e quantos o ouviram; Everything mostra as palavras, se é verdadeiro, deturpado ou falso, quem contou a quem e o que cada um ouviu. Um rumor chega a uma resposta como boato para as pessoas que o carregam ("ouvido como um rumor, não sei se é verdade"); a resposta de um narrador também é contada quando ele é deturpado ou falso. Alguém que ouviu um rumor verdadeiro sobre um segredo agora suspeita dele (veja [[litopys]] "Suspicions and secrets").
+
+## Letters with news
+
+Com **Letters from cards** ligado (Characters > More), um personagem que está ausente e participou de um evento local ou público, ou carrega um rumor, pode lhe escrever uma carta curta sobre isso, com a própria voz (um rumor como fofoca). Aplicam-se os limites habituais das cartas. Um evento secreto nunca é escrito. Depois que a carta é escrita, seu personagem conta como sabendo disso naquele chat. Abrir a carta abre o chat.
+
+## News in Social
+
+O app Social pode deixar um personagem criado a partir de um dos seus cartões de Roleplay contar ao seu fórum algo que aconteceu com ele fora da tela, ou um rumor que ouviu: Social, a aba **Life** do perfil, **Hears news from Roleplay**. O Roleplay mantém uma lista curta de notícias locais e públicas para ele (nunca um segredo); o Social a lê quando você permite que ele leia o Roleplay.
+
 ## Swipes e exclusões
 
-Um evento pertence à resposta depois da qual aconteceu. Se você regenerar essa resposta, a nova versão é escrita sem o evento; se você fizer swipe ou excluir essa resposta, os eventos daquela passagem vão junto, da história também, e a próxima passagem lê a história de novo a partir da última resposta que ainda está lá.
+Um evento, um novo boato e cada passo de um boato pertencem à resposta depois da qual aconteceram. Se você regenerar essa resposta, a nova versão é escrita sem o evento; se você fizer swipe ou excluir essa resposta, os eventos daquela passagem vão junto, da história também, e a próxima passagem lê a história de novo a partir da última resposta que ainda está lá.
 
 Relacionado: [[world-dm]], [[dashboard]], [[litopys]]. Veja [[litopys]] "Who knows" para saber como os segredos são mostrados.

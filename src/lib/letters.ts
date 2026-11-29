@@ -10,7 +10,7 @@ import { useApp } from '@/lib/store'
 import { announceFailures, setFailed, useInbox } from '@/lib/attention'
 import { soulsOf } from '@/lib/soul'
 import {
-  candidatesFor, CARD_REFUSALS, DEFAULT_LETTERS_CONFIG, isFailing, lettersOf, MODEL_FAILURES, nextStreak, NO_STREAK, PASS_MAX_ASKS, STOPS_PASS,
+  candidatesFor, CARD_REFUSALS, DEFAULT_LETTERS_CONFIG, isFailing, lettersOf, MODEL_FAILURES, newsOf, nextStreak, NO_STREAK, PASS_MAX_ASKS, STOPS_PASS,
   type FailStreak, type Letter, type LettersConfig,
 } from '@/lib/letters-core'
 
@@ -183,7 +183,9 @@ export async function runLettersPass(now = Date.now()): Promise<Letter | null> {
     const app = useApp.getState()
     const noask = readNoask()
     const skip = new Set<string>([...muted, ...letters.map((l) => l.characterId), ...Object.keys(noask).filter((id) => (noask[id] ?? 0) > now)])
-    const list = candidatesFor({ characters: app.characters, chats: app.chats, now, config, skip, hasSoul: (id) => { const c = app.characters.find((x) => x.id === id); return !!c && Object.keys(soulsOf(c)).length > 0 } })
+    // what cards that are away could tell (Meanwhile, #449 M3); an app without it answers nothing
+    const news = await j('/meanwhile/news').then(newsOf).catch(() => [])
+    const list = candidatesFor({ characters: app.characters, chats: app.chats, now, config, skip, news, hasSoul: (id) => { const c = app.characters.find((x) => x.id === id); return !!c && Object.keys(soulsOf(c)).length > 0 } })
     const lang = resolveLanguage(app.settings.language)
     let asks = 0
     let failure: { code: string; message: string } | null = null
@@ -201,6 +203,10 @@ export async function runLettersPass(now = Date.now()): Promise<Letter | null> {
         break
       }
       if (r.ok && r.letter) {
+        // a news letter told the player: Meanwhile marks the item so it is not told twice, and the player's character knows it
+        if (cand.why === 'meanwhile' && cand.chatId && cand.ref) {
+          await j('/meanwhile/told', { method: 'POST', body: JSON.stringify({ chatId: cand.chatId, ref: cand.ref, letterId: r.letter.id, by: r.letter.by ?? '' }) }).catch(() => undefined)
+        }
         settle(true)
         await loadLetters()
         const name = useApp.getState().characters.find((c) => c.id === cand.characterId)?.name ?? '…'
