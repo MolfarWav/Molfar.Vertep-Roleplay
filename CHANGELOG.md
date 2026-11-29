@@ -4,6 +4,9 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Fixed: **a short events deck can be built again right away (Molfar.Vertep#388).** When the model sent fewer than the 8 events it was asked for, the warning said to build a new deck, but the Start tab only showed the number of cards left and the **New deck** button came back only when the deck ran out. The warning now has **Build again**, and **New deck** stays beside the count on the Start tab (a new deck replaces the cards left; each build is one model call, nothing is retried by itself). Strings en and uk; guide page World DM.
+- Docs: the guide page Memory describes **Continue from someone's view** (the + menu), which only a line in Litopys mentioned.
+
 ## 4.169.0 (2026-11-29)
 
 - Changed: **strangers use details only your Persona card holds much less often (Molfar.Vertep#398).** Tried on six real models: with the old line before the sheet, most replies to a stranger still guessed the player's past from it. The line now says what is forbidden (naming, guessing, hinting, inventing a sign), and a short reminder follows the chat history. On six models, replies that used the sheet went from 62% to 34% (82% with no line at all); some models still do it often. A character whose own card or the story says they know you keeps that knowledge. About 150 tokens a reply.

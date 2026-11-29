@@ -25,7 +25,7 @@ It costs one extra model call whenever it is due, on the "DM model (all chats)";
 
 The DM is shown every record by name, but only those the new messages touch in full: the ones they name, the scene's place and what lies there, the people in the scene, pinned records and people who are about to come back. That keeps a book of many records cheap. The DM can still change or retire any record.
 
-A profile that plays from an events deck shows "New deck" when the deck is used up. The model is asked for 8 to 12 events; if fewer come back, the deck is kept as it came and a warning says it came back short, so you can build it again.
+A profile that plays from an events deck shows "New deck" on the chat's Start tab, beside the number of cards left or when the deck is used up; a new deck replaces the cards that are left. The model is asked for 8 to 12 events; if fewer come back, the deck is kept as it came and a warning says it came back short, with "Build again" on it. Each build is one model call.
 
 ## People coming back
 
