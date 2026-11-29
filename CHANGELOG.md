@@ -4,6 +4,12 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+## 4.172.0 (2026-11-30)
+
+- Added: **each block of "How they changed" says what it costs and which sentence of the card it replaces.** Beside its tags a block shows about how many tokens it takes (a proposal: once accepted), and one left out for lack of room is marked. A block that updates the card shows the card's line with the replaced sentence marked; blocks written before can look it up with **Find it in the card** (one model request). Only a sentence the card really has, word for word, is ever marked.
+- Changed: **a replaced sentence of the card is now left out of the prompt** while its block is accepted, on and sent, in the chats where it acts. A switch on the block keeps the sentence in. The card itself is not changed. The "Character growth" agent 2.2.0 asks for the sentence; an installed older one keeps its short note until you install the new one.
+- Fixed: **an update no longer lands as a second block beside the one it updates.** A proposal with the same title in the same section (also over a "Something new" block) is a revision: accepting it leaves one block, with the old text kept to go back to.
+
 ## 4.171.0 (2026-11-30)
 
 - Added: **rumours spread off screen (Molfar.Vertep#449).** While Meanwhile is on, a rumour may start from an off-screen event or from a fact some people keep, told by someone who knows it and is not in the scene; it may be true, garbled or false. At each pass a person who carries one may tell it to someone tied to them (in an event together, at the same place, or knowing the same fact), and it may change on the way; one nobody passes on fades. Still one model call a pass: the app rolls the dice (the numbers are in the log) and the model writes the words. A rumour reaches a carrier's reply as hearsay, a narrator is told when it is garbled or false, and someone who heard a true rumour about a secret now suspects it. The Meanwhile card has the switch **Rumours spread** and a **Rumours** list that follows its spoiler setting. Tried on three real models over 10 passes each: the model wrote the words for every new rumour; tying people by place took the spread from about 0.2 to 1.3 steps a rumour.
