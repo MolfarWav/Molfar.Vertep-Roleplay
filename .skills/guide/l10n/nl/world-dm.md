@@ -1,4 +1,4 @@
-<!-- source: 644b4edb5ba9 -->
+<!-- source: abcd3f4c2cca -->
 # Wereld-DM
 
 De Wereld-DM is een spelleider voor de wereld van één chat. Na antwoorden leest hij het verhaal en houdt hij de mensen, plaatsen en dingen die hij tegenkomt bij in het eigen lorebook van de chat, het wereldboek genoemd. Op hogere niveaus beweegt hij ook de wereld en stuurt hij gebeurtenissen de scène in. Gebruik hem wanneer je wilt dat de wereld levend en consistent aanvoelt.
@@ -26,7 +26,7 @@ Het kost één extra modelaanroep wanneer het aan de beurt is, op "DM model (all
 
 De DM ziet elk record bij naam, maar alleen de records die de nieuwe berichten volledig raken, worden helemaal meegestuurd: de records die ze noemen, de plaats van de scène en wat daar ligt, de mensen in de scène, vastgepinde records en mensen die op het punt staan terug te komen. Dat houdt een boek met veel records goedkoop. De DM kan nog steeds elk record wijzigen of afsluiten.
 
-Een profiel dat speelt uit een gebeurtenissendek toont "New deck" wanneer het deck op is. Het model wordt gevraagd om 8 tot 12 gebeurtenissen. Komen er minder terug, dan wordt het deck bewaard zoals het kwam en waarschuwt een melding dat het te kort was, zodat je het opnieuw kunt opbouwen.
+Een profiel dat speelt uit een gebeurtenissendek toont "New deck" op het Start-tabblad van de chat, naast het aantal resterende kaarten of wanneer het deck op is; een nieuw deck vervangt de kaarten die er nog zijn. Het model wordt gevraagd om 8 tot 12 gebeurtenissen. Komen er minder terug, dan wordt het deck bewaard zoals het kwam en waarschuwt een melding dat het te kort was, met "Build again" erop. Elke opbouw is één modelaanroep.
 
 ## Mensen die terugkomen
 

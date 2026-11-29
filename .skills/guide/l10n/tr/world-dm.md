@@ -1,4 +1,4 @@
-<!-- source: 644b4edb5ba9 -->
+<!-- source: abcd3f4c2cca -->
 # Dünya DM'i
 
 Dünya DM'i, bir sohbetin dünyası için bir oyun yöneticisidir. Yanıtlardan sonra hikâyeyi okur ve karşılaştığı kişileri, yerleri ve şeyleri sohbetin kendi bilgi kitabında, yani dünya kitabında tutar. Daha yüksek seviyelerde dünyayı da hareket ettirir ve sahneye olaylar gönderir. Dünyanın canlı ve tutarlı hissettirmesini istediğinde kullan.
@@ -26,7 +26,7 @@ Sırası geldiğinde bir ekstra model çağrısına mal olur, "DM model (all cha
 
 DM'e her kayıt adıyla gösterilir, ama yalnızca yeni mesajların dokunduğu kayıtlar tam olarak gösterilir: adlandırdıkları, sahnenin yeri ve orada bulunanlar, sahnedeki kişiler, sabitlenmiş kayıtlar ve geri dönmek üzere olan kişiler. Bu, çok kayıtlı bir kitabı ucuz tutar. DM yine de herhangi bir kaydı değiştirebilir ya da emekliye ayırabilir.
 
-Bir olay destesinden oynayan bir profil, deste bittiğinde "New deck" gösterir. Modelden 8 ila 12 olay istenir; daha azı dönerse deste geldiği gibi tutulur ve kısa döndüğünü söyleyen bir uyarı çıkar, böylece yeniden kurabilirsin.
+Bir olay destesinden oynayan bir profil, sohbetin Start sekmesinde, kalan kart sayısının yanında ya da deste bittiğinde "New deck" gösterir; yeni bir deste kalan kartların yerini alır. Modelden 8 ila 12 olay istenir; daha azı dönerse deste geldiği gibi tutulur ve kısa döndüğünü söyleyen, üzerinde "Build again" yazan bir uyarı çıkar. Her kurulum bir model çağrısıdır.
 
 ## Geri dönen kişiler
 

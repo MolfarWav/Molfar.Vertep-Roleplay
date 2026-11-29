@@ -41,7 +41,7 @@ function useRecipeText(): (r: WorldRecipe) => { name: string; description: strin
     : { name: r.name, description: r.description })
 }
 
-/** "Deck: N cards left" in Overview, or "used up" + a button to build a new one, for a profile that uses a deck. */
+/** "Deck: N cards left" in Overview; on the Start tab the count or "used up", with a button to build a new deck, for a profile that uses a deck. */
 export function DeckLine({ chatId, view, where = 'start' }: { chatId: string; view: WorldView; where?: 'start' | 'overview' }) {
   const t = useT()
   const profiles = useWorldProfiles((s) => s.list)
@@ -49,14 +49,19 @@ export function DeckLine({ chatId, view, where = 'start' }: { chatId: string; vi
   const lang = resolveLanguage(useApp((s) => s.settings.language))
   const [busy, setBusy] = useState(false)
   const useDeck = !!profile?.options.deck
-  if (view.deck > 0) return <p className="text-sm text-muted-foreground" data-testid="deck-left">{t('world.deck.left', { n: view.deck })}</p>
-  if (!useDeck || where === 'overview') return null
+  // (#388) On the Start tab "New deck" stays beside the count: a short deck (the model sent fewer than it was asked for) used
+  // to hide the button until the deck ran out, while the toast told the user to build a new one. The toast carries the same
+  // action. No automatic second call: a rebuild costs a model call, so the user presses it.
+  const button = useDeck && where === 'start'
   const make = async () => {
     setBusy(true)
     try {
       const r = await newWorldDeck(chatId, LANG_ENGLISH[lang])
-      if (r.ok && r.short) toast.warning(t(r.deck ? 'world.deck.short' : 'world.deck.none', { n: r.deck ?? 0, min: r.min ?? 0 }))
-      else if (r.ok) toast.success(t('world.deck.made', { n: r.deck ?? 0 }))
+      if (r.ok && r.short) {
+        toast.warning(t(r.deck ? 'world.deck.short' : 'world.deck.none', { n: r.deck ?? 0, min: r.min ?? 0 }), {
+          action: { label: t('world.deck.again'), onClick: () => void make() },
+        })
+      } else if (r.ok) toast.success(t('world.deck.made', { n: r.deck ?? 0 }))
       else toast.error(r.error || t('world.failed'))
     } catch (e) {
       toast.error(errText(e))
@@ -64,10 +69,25 @@ export function DeckLine({ chatId, view, where = 'start' }: { chatId: string; vi
       setBusy(false)
     }
   }
+  const newDeck = (
+    <Button variant="outline" size="sm" className="max-md:h-10" disabled={busy} onClick={() => void make()} data-testid="deck-new">
+      {t('world.deck.new')}
+    </Button>
+  )
+  if (view.deck > 0) {
+    if (!button) return <p className="text-sm text-muted-foreground" data-testid="deck-left">{t('world.deck.left', { n: view.deck })}</p>
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="min-w-0 flex-1 text-sm text-muted-foreground" data-testid="deck-left">{t('world.deck.left', { n: view.deck })}</span>
+        {newDeck}
+      </div>
+    )
+  }
+  if (!button) return null
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-card p-3 text-sm" data-testid="deck-used">
       <span className="min-w-0 flex-1">{t('world.deck.used')}</span>
-      <Button variant="outline" size="sm" className="max-md:h-10" disabled={busy} onClick={() => void make()}>{t('world.deck.new')}</Button>
+      {newDeck}
     </div>
   )
 }

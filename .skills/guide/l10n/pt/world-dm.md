@@ -1,4 +1,4 @@
-<!-- source: 644b4edb5ba9 -->
+<!-- source: abcd3f4c2cca -->
 # Mestre do Mundo
 
 O Mestre do Mundo é um mestre de jogo para o mundo de um chat. Depois das respostas, ele lê a história e mantém as pessoas, lugares e coisas que encontra no livro de tradições do próprio chat, chamado livro do mundo. Em níveis mais altos, ele também move o mundo e envia eventos para a cena. Use-o quando quiser que o mundo pareça vivo e consistente.
@@ -26,7 +26,7 @@ Custa uma chamada extra ao modelo sempre que for devido, no "DM model (all chats
 
 O Mestre vê todo registro pelo nome, mas só aqueles que as novas mensagens tocam por completo são enviados inteiros: os que elas nomeiam, o lugar da cena e o que há lá, as pessoas na cena, registros fixados e pessoas que estão prestes a voltar. Isso mantém um livro com muitos registros barato. O Mestre ainda pode mudar ou aposentar qualquer registro.
 
-Um perfil que joga a partir de um baralho de eventos mostra "New deck" quando o baralho acaba. O modelo é solicitado a gerar de 8 a 12 eventos. Se vierem menos, o baralho é mantido como veio e um aviso diz que veio curto, para que você possa montá-lo de novo.
+Um perfil que joga a partir de um baralho de eventos mostra "New deck" na aba Start do chat, ao lado do número de cards restantes ou quando o baralho acaba; um novo baralho substitui os cards que restam. O modelo é solicitado a gerar de 8 a 12 eventos. Se vierem menos, o baralho é mantido como veio e um aviso diz que veio curto, com "Build again". Cada montagem é uma chamada ao modelo.
 
 ## Pessoas voltando
 

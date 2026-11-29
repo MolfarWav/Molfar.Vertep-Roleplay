@@ -1,4 +1,4 @@
-<!-- source: 644b4edb5ba9 -->
+<!-- source: abcd3f4c2cca -->
 # Mistrz Świata
 
 Mistrz Świata (World DM) to mistrz gry dla świata jednego czatu. Po odpowiedziach czyta historię i zapisuje osoby, miejsca i rzeczy, które spotyka, w lorebooku czatu, zwanym księgą świata. Na wyższych poziomach porusza też światem i wysyła wydarzenia do sceny. Użyj go, gdy chcesz, aby świat wydawał się żywy i spójny.
@@ -26,7 +26,7 @@ Kosztuje jedno dodatkowe wywołanie modelu, za każdym razem, gdy wypada, na "DM
 
 Mistrz widzi każdy rekord po nazwie, ale w całości tylko te, których dotyczą nowe wiadomości: te, które wymieniają, miejsce sceny i to, co tam leży, osoby w scenie, przypięte rekordy oraz osoby, które wkrótce wrócą. Dzięki temu księga z wieloma rekordami jest tania. Mistrz nadal może zmienić lub wycofać dowolny rekord.
 
-Profil, który gra z talii wydarzeń, pokazuje "New deck", gdy talia się skończy. Model jest proszony o 8 do 12 wydarzeń. Jeśli wróci mniej, talia zostaje taka, jaka przyszła, a ostrzeżenie mówi, że była za krótka, żebyś mógł ją zbudować od nowa.
+Profil, który gra z talii wydarzeń, pokazuje "New deck" na zakładce Start czatu, obok liczby pozostałych kart lub gdy talia się skończy; nowa talia zastępuje pozostałe karty. Model jest proszony o 8 do 12 wydarzeń; jeśli wróci mniej, talia zostaje taka, jaka przyszła, a ostrzeżenie mówi, że była za krótka, z przyciskiem "Build again". Każde budowanie to jedno wywołanie modelu.
 
 ## Osoby, które wracają
 

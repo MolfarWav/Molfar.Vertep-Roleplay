@@ -1,4 +1,4 @@
-<!-- source: 644b4edb5ba9 -->
+<!-- source: abcd3f4c2cca -->
 # DM del Mondo
 
 Il DM del Mondo è un game master per il mondo di una chat. Dopo le risposte legge la storia e conserva le persone, i luoghi e le cose che incontra nel lorebook della chat stessa, chiamato world book. Ai livelli più alti muove anche il mondo e manda eventi nella scena. Usalo quando vuoi che il mondo sembri vivo e coerente.
@@ -26,7 +26,7 @@ Costa una chiamata extra al modello ogni volta che è dovuto, sul "DM model (all
 
 Al DM è mostrato ogni record per nome, ma solo quelli che i nuovi messaggi toccano per intero: quelli che nominano, il luogo della scena e ciò che vi si trova, le persone nella scena, i record fissati e le persone che stanno per tornare. Questo mantiene economico un libro con molti record. Il DM può comunque cambiare o ritirare qualsiasi record.
 
-Un profilo che gioca da un mazzo di eventi mostra "New deck" quando il mazzo è esaurito. Al modello vengono chiesti da 8 a 12 eventi; se ne tornano meno, il mazzo è tenuto come è arrivato e un avviso dice che è tornato scarso, così puoi costruirlo di nuovo.
+Un profilo che gioca da un mazzo di eventi mostra "New deck" nella scheda Start della chat, accanto al numero di carte rimaste o quando il mazzo è esaurito; un nuovo mazzo sostituisce le carte che restano. Al modello vengono chiesti da 8 a 12 eventi; se ne tornano meno, il mazzo è tenuto come è arrivato e un avviso dice che è tornato scarso, con sopra "Build again". Ogni costruzione è una chiamata al modello.
 
 ## Persone che tornano
 
