@@ -1,4 +1,4 @@
-<!-- source: 644b4edb5ba9 -->
+<!-- source: abcd3f4c2cca -->
 # MJ du monde
 
 Le MJ du monde est un maître de jeu pour le monde d'un seul chat. Après les réponses, il lit l'histoire et conserve les personnes, les lieux et les choses qu'il rencontre dans le livre de lore propre au chat, appelé livre du monde. Aux niveaux plus élevés, il fait aussi bouger le monde et envoie des événements dans la scène. Utilisez-le quand vous voulez que le monde paraisse vivant et cohérent.
@@ -26,7 +26,7 @@ Cela coûte un appel de modèle supplémentaire chaque fois que c'est dû, sur l
 
 Le MJ voit chaque fiche par son nom, mais seulement celles que les nouveaux messages touchent en entier : celles qu'ils nomment, le lieu de la scène et ce qui s'y trouve, les personnes présentes dans la scène, les fiches épinglées et les personnes sur le point de revenir. Cela garde un livre de nombreuses fiches peu coûteux. Le MJ peut quand même modifier ou retirer n'importe quelle fiche.
 
-Un profil qui joue à partir d'un paquet d'événements affiche "New deck" quand le paquet est épuisé. On demande au modèle 8 à 12 événements ; s'il en revient moins, le paquet est gardé tel quel et un avertissement signale qu'il est revenu court, pour que vous puissiez le reconstruire.
+Un profil qui joue à partir d'un paquet d'événements affiche "New deck" sur l'onglet Start du chat, à côté du nombre de cartes restantes ou quand le paquet est épuisé ; un nouveau paquet remplace les cartes qui restent. On demande au modèle 8 à 12 événements ; s'il en revient moins, le paquet est gardé tel quel et un avertissement signale qu'il est revenu court, avec "Build again" dessus. Chaque construction coûte un appel de modèle.
 
 ## Les personnes qui reviennent
 

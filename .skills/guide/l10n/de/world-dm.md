@@ -1,4 +1,4 @@
-<!-- source: 644b4edb5ba9 -->
+<!-- source: abcd3f4c2cca -->
 # Welt-DM
 
 Der Welt-DM ist ein Spielleiter für die Welt eines Chats. Nach den Antworten liest er die Geschichte und behält die Personen, Orte und Dinge, die ihm begegnen, im eigenen Lorebook des Chats, dem Weltbuch. Auf höheren Stufen bewegt er außerdem die Welt und schickt Ereignisse in die Szene. Nutze ihn, wenn sich die Welt lebendig und stimmig anfühlen soll.
@@ -26,7 +26,7 @@ Er kostet einen zusätzlichen Modellaufruf, wann immer er fällig ist, beim "DM 
 
 Dem DM wird jeder Eintrag mit Namen gezeigt, aber nur die, die die neuen Nachrichten berühren, in voller Länge: die, die sie nennen, der Ort der Szene und was dort liegt, die Personen in der Szene, angepinnte Einträge und Personen, die gerade zurückkommen. Das hält ein Buch mit vielen Einträgen günstig. Der DM kann trotzdem jeden Eintrag ändern oder zurückziehen.
 
-Ein Profil, das aus einem Ereignis-Deck spielt, zeigt "New deck", wenn das Deck aufgebraucht ist. Das Modell wird um 8 bis 12 Ereignisse gebeten; kommen weniger zurück, bleibt das Deck so, wie es kam, und eine Warnung sagt, dass es zu kurz zurückkam, damit du es neu bauen kannst.
+Ein Profil, das aus einem Ereignis-Deck spielt, zeigt "New deck" auf dem Start-Tab des Chats, neben der Zahl der noch übrigen Karten oder wenn das Deck aufgebraucht ist; ein neues Deck ersetzt die Karten, die übrig sind. Das Modell wird um 8 bis 12 Ereignisse gebeten; kommen weniger zurück, bleibt das Deck so, wie es kam, und eine Warnung sagt, dass es zu kurz zurückkam, mit "Build again" darauf. Jedes Bauen ist ein Modellaufruf.
 
 ## Personen, die zurückkommen
 

@@ -4,6 +4,8 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+## 4.169.1 (2026-11-29)
+
 - Fixed: **a short events deck can be built again right away (Molfar.Vertep#388).** When the model sent fewer than the 8 events it was asked for, the warning said to build a new deck, but the Start tab only showed the number of cards left and the **New deck** button came back only when the deck ran out. The warning now has **Build again**, and **New deck** stays beside the count on the Start tab (a new deck replaces the cards left; each build is one model call, nothing is retried by itself). Strings en and uk; guide page World DM.
 - Docs: the guide page Memory describes **Continue from someone's view** (the + menu), which only a line in Litopys mentioned.
 
