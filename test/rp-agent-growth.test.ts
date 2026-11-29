@@ -259,11 +259,11 @@ describe("what the user decides, and what goes into the prompt (#396)", () => {
     expect(call("PUT", "/agents/growth", { cardId: "aria", op: "inject", maxTokens: 9000 }).status).toBe(400);
     expect(call("PUT", "/agents/growth", { cardId: "aria", op: "accept", id: "g99" }).status).toBe(404);
     expect(call("PUT", "/agents/growth", { cardId: "aria", op: "nonsense" }).status).toBe(400);
-    put({ op: "add", section: "goals", text: "x".repeat(2000), title: "t".repeat(300), basis: "b".repeat(300) });
+    put({ op: "add", section: "goals", text: "x".repeat(2000), title: "t".repeat(300), basis: "b".repeat(900) });
     const e = growthOf().entries[0];
     expect(e.text.length).toBe(1200);
     expect(e.title.length).toBe(80);
-    expect(e.basis.length).toBe(120);
+    expect(e.basis.length).toBe(500);
     put({ op: "edit", id: "g1", text: "Short.", section: "background", kind: "added", title: "" });
     expect(growthOf().entries[0]).toMatchObject({ text: "Short.", section: "background", kind: "added" });
     expect(growthOf().entries[0].title).toBeUndefined();

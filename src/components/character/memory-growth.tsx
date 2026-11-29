@@ -31,10 +31,12 @@ import {
   growthActs,
   growthReach,
   loadGrowth,
+  locateGrowth,
   putGrowth,
   updateGrowthFromStory,
 } from './memory-api'
 import { AddButton, Block } from './memory-block'
+import { type FindInCard, GrowthCiteBox } from './memory-growth-cite'
 import { type CardChat, WhereChip, WhereDialog } from './memory-growth-where'
 import { TokenField } from './memory-token-field'
 
@@ -187,6 +189,18 @@ export function GrowthBlock({ card }: { card: Character }) {
     }
   }
 
+  const findInCard: FindInCard = async (id) => {
+    try {
+      const v = await locateGrowth(card.id, id, chatId ?? undefined)
+      if (alive.current) setData(v)
+      if (v.found) toast.success(t('mem.grow.cite.found'))
+      return v.found
+    } catch (e) {
+      toast.error(e instanceof Error && e.message ? e.message : String(e))
+      return null
+    }
+  }
+
   // the hand button reads the chosen chat, else the newest chat this card is in: alone, or in a group (the blocks are about this card only)
   const storyChat = chosen ?? ofCard[0] ?? null
   const [reading, setReading] = useState(false)
@@ -241,11 +255,11 @@ export function GrowthBlock({ card }: { card: Character }) {
         onOnlyWith: (on) => { setOnlyWith(on); keepOnlyWith(on) },
       }
     : undefined
-  return <GrowthBody card={card} data={data} t={t} act={act} busy={busy > 0} chats={cardChats} view={view} story={{ title: storyChat ? storyChat.title || t('mem.untitled') : null, reading, onRead: () => void readStory(), chosen: !!chosen }} />
+  return <GrowthBody card={card} data={data} t={t} act={act} onFind={findInCard} busy={busy > 0} chats={cardChats} view={view} story={{ title: storyChat ? storyChat.title || t('mem.untitled') : null, reading, onRead: () => void readStory(), chosen: !!chosen }} />
 }
 
 /** The block itself, from a loaded list. Split from `GrowthBlock` so it renders without a server. */
-export function GrowthBody({ card, data, t, act, busy, story, chats = [], view }: { card: Pick<Character, 'id' | 'name'>; data: GrowthView; t: T; act: Act; busy: boolean; story?: StoryRead; chats?: CardChat[]; view?: ChatView }) {
+export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, onFind }: { card: Pick<Character, 'id' | 'name'>; data: GrowthView; t: T; act: Act; busy: boolean; story?: StoryRead; chats?: CardChat[]; view?: ChatView; onFind?: FindInCard }) {
   const [confirm, confirmDialog] = useConfirm()
   // the block whose "Where it acts" dialog is open (read again from the list, so it shows what is saved)
   const [whereId, setWhereId] = useState<string | null>(null)
@@ -277,6 +291,10 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view }
   const byOf = ofs.map((o) => ({ of: o, groups: groupBySection(accepted.filter((e) => (e.of ?? '') === o), data.sections?.length ? data.sections : SECTION_ORDER) }))
   const named = byOf.some((o) => o.of !== '')
   const none = entries.length === 0
+
+  // "does not fit" is only true of a real prompt: one chat picked, or a card with no chats to tell apart
+  const leftOut = new Set(growth.inject.enabled && (here || !view) ? (data.left ?? []) : [])
+  const cutOf = (e: GrowthEntry) => (cut: boolean) => void act({ op: 'cut', id: e.id, cut })
 
   const setOn = (e: GrowthEntry, on: boolean) => {
     setPending((p) => ({ ...p, [e.id]: on }))
@@ -346,10 +364,14 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view }
               const target = revisedBlock(e, entries)
               return (
                 <li key={e.id} className="flex flex-col gap-2 rounded-md border border-border bg-card p-2.5" data-testid="mem-grow-proposal">
-                  <Chips e={e} t={t} section />
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <Chips e={e} t={t} section />
+                    <Cost n={data.cost?.[e.id]} t={t} proposed />
+                  </div>
                   {e.title && <span className="break-words text-body font-medium">{e.title}</span>}
                   <FoldText text={e.text} t={t} />
                   {e.basis && <p className="break-words text-caption text-muted-foreground">{t('mem.grow.replaces', { basis: e.basis })}</p>}
+                  <GrowthCiteBox e={e} cite={data.cites?.[e.id]} t={t} busy={busy} onCut={cutOf(e)} onFind={onFind} />
                   {target && (
                     <div className="flex flex-col gap-1 rounded-md border border-dashed border-border bg-muted/40 p-2" data-testid="mem-grow-current">
                       <span className="text-caption font-medium text-muted-foreground">{t('mem.grow.current')}</span>
@@ -397,8 +419,12 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view }
                         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                           {e.title && <span className={`break-words text-body font-medium${on ? '' : ' text-muted-foreground'}`}>{e.title}</span>}
                           <Chips e={e} t={t} />
+                          <Cost n={data.cost?.[e.id]} t={t} />
                         </div>
                         <FoldText text={e.text} t={t} muted={!on} />
+                        {leftOut.has(e.id) && <Badge variant="outline" className="w-fit border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300" data-testid="mem-grow-left">{t('mem.grow.left')}</Badge>}
+                        {e.basis && <p className="break-words text-caption text-muted-foreground">{t('mem.grow.replaces', { basis: e.basis })}</p>}
+                        <GrowthCiteBox e={{ ...e, on }} cite={data.cites?.[e.id]} t={t} busy={busy} onCut={cutOf(e)} onFind={onFind} />
                         <span className="break-words text-caption text-muted-foreground">{origin(e, t, fromWhen(e))}</span>
                         <WhereChip entry={e} name={card.name} label={growthLabel(e)} t={t} onOpen={() => setWhereId(e.id)} />
                       </div>
@@ -491,7 +517,7 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view }
               t={t}
               sections={data.sections}
               bare
-              cast={data.cast} initial={{ section: editing.section, kind: editing.kind, title: editing.title ?? '', text: editing.text, basis: editing.basis ?? '', of: editing.of ?? '' }}
+              cast={data.cast} initial={{ section: editing.section, kind: editing.kind, title: editing.title ?? '', text: editing.text, basis: editing.quote ?? editing.basis ?? '', of: editing.of ?? '' }}
               submitLabel={t('mem.grow.form.save')}
               acceptLabel={editing.state === 'proposed' ? t(revisedBlock(editing, entries) ? 'mem.grow.form.saveUpdate' : 'mem.grow.form.saveAccept') : undefined}
               onCancel={() => setEditing(null)}
@@ -516,6 +542,12 @@ const origin = (e: GrowthEntry, t: T, when = '') => {
   const story = e.state === 'proposed' && e.scope === 'story'
   if (when) return t(story ? 'mem.grow.from.chat.storyDate' : 'mem.grow.from.chatDate', { title: e.from.title, date: when })
   return t(story ? 'mem.grow.from.chat.story' : 'mem.grow.from.chat', { title: e.from.title })
+}
+
+/** What one block takes of the room, beside its tags. */
+function Cost({ n, t, proposed }: { n?: number; t: T; proposed?: boolean }) {
+  if (n === undefined) return null
+  return <span className="whitespace-nowrap text-caption tabular-nums text-muted-foreground" data-testid="mem-grow-cost-block">{t(proposed ? 'mem.grow.cost.proposed' : 'mem.grow.cost.block', { n })}</span>
 }
 
 /** The small tags of a block: its section (in a proposal, where no section heading is above it) and whether it updates the card or adds to it. */
@@ -635,6 +667,7 @@ export function GrowthForm({ t, sections, cast, initial, submitLabel, acceptLabe
       <div className="flex flex-col gap-1">
         <label htmlFor={`${uid}-basis`} className="text-caption font-medium">{t('mem.grow.form.basis')}</label>
         <Input id={`${uid}-basis`} value={v.basis ?? ''} maxLength={GROWTH_BASIS_MAX} placeholder={t('mem.grow.form.basis.ph')} className="max-md:h-10" onChange={(e) => setV({ ...v, basis: e.target.value })} onKeyDown={(e) => keys(e, false)} />
+        {v.kind === 'changed' && <span className="text-caption text-muted-foreground">{t('mem.grow.form.basis.hint')}</span>}
       </div>
       {where && (where.chatTitle !== null ? (
         <fieldset className="flex flex-col gap-2" data-testid="mem-grow-form-where">

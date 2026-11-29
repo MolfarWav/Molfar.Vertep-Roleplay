@@ -159,8 +159,11 @@ export interface GrowthEntry {
   kind: GrowthKind
   title?: string
   text: string
-  /** A few words: what in the card this replaces. */
+  /** A few words: what in the card this replaces (when the card does not say them word for word). */
   basis?: string
+  /** The card's own sentences this block replaces; they are left out of the prompt unless `cut` is false. */
+  quote?: string
+  cut?: false
   /** A card that voices several characters keeps a portrait of each: the one this block is about. None = the card as a whole (#450). */
   of?: string
   /** Older texts of this block, newest first (up to 3). */
@@ -186,7 +189,16 @@ export interface GrowthEntry {
 /** Why a block acts in a chat, or not (#450). */
 export type GrowthReach = 'card' | 'source' | 'continues' | 'chosen' | 'skipped' | 'none'
 
+/** Where the card says what a block quotes: the field, the words around it on the same line, and what the quote costs. */
+export interface GrowthCite { field: 'description' | 'personality' | 'scenario'; before: string; quote: string; after: string; tokens: number }
+
 export interface GrowthView {
+  /** What each block takes of the room, by block id. */
+  cost?: Record<string, number>
+  /** Accepted blocks that are on but do not fit the room. */
+  left?: string[]
+  /** The card around each block's quote; a block with a quote and none here: the card no longer says it. */
+  cites?: Record<string, GrowthCite>
   growth: { v: 2; next: number; entries: GrowthEntry[]; inject: { enabled: boolean; maxTokens: number; remind?: boolean } }
   /** The section names in the order the portrait shows them. */
   sections: GrowthSection[]
@@ -211,13 +223,14 @@ export type GrowthPatch =
   | { op: 'on'; id: string; on: boolean }
   | { op: 'delete'; id: string }
   | { op: 'revert'; id: string }
+  | { op: 'cut'; id: string; cut: boolean }
   | { op: 'scope'; id: string; scope: 'card' | 'story' }
   | { op: 'chat'; id: string; chatId: string; apply: boolean }
   | { op: 'inject'; enabled?: boolean; maxTokens?: number; remind?: boolean }
 
 export const GROWTH_TEXT_MAX = 1200
 export const GROWTH_TITLE_MAX = 80
-export const GROWTH_BASIS_MAX = 120
+export const GROWTH_BASIS_MAX = 500
 export const GROWTH_MIN_TOKENS = 100
 export const GROWTH_MAX_TOKENS = 8000
 
@@ -237,6 +250,10 @@ export function growthReach(e: Pick<GrowthEntry, 'scope' | 'from' | 'chats' | 's
   return 'none'
 }
 export const growthActs = (r: GrowthReach) => r !== 'skipped' && r !== 'none'
+
+/** One model call: which sentence of the card the block replaces. `found` false when the card says no such thing. */
+export const locateGrowth = (cardId: string, id: string, forChat?: string) =>
+  j<GrowthView & { found: boolean }>('/agents/growth/locate', { method: 'POST', body: JSON.stringify({ cardId, id, ...(forChat ? { forChat } : {}) }) })
 
 /** The hand button: one bigger look at a chat of this card; up to 4 blocks come back as proposals. `added` is how many were stored. */
 export const updateGrowthFromStory = (cardId: string, chatId: string) =>

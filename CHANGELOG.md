@@ -4,6 +4,10 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Added: **each block of "How they changed" says what it costs and which sentence of the card it replaces.** Beside its tags a block shows about how many tokens it takes (a proposal: once accepted), and one left out for lack of room is marked. A block that updates the card shows the card's line with the replaced sentence marked; blocks written before can look it up with **Find it in the card** (one model request). Only a sentence the card really has, word for word, is ever marked.
+- Changed: **a replaced sentence of the card is now left out of the prompt** while its block is accepted, on and sent, in the chats where it acts. A switch on the block keeps the sentence in. The card itself is not changed. The "Character growth" agent 2.2.0 asks for the sentence; an installed older one keeps its short note until you install the new one.
+- Fixed: **an update no longer lands as a second block beside the one it updates.** A proposal with the same title in the same section (also over a "Something new" block) is a revision: accepting it leaves one block, with the old text kept to go back to.
+
 ## 4.170.0 (2026-11-29)
 
 - Added: **a group's New chat dialog sets how they talk (Molfar.Vertep#405).** Under Generation mode, **How they talk** (closed, "group default" until you change something) has the same Interruptions, Own goals and Draw in quiet members as the group's Turns tab; a change goes into this chat only. Tried on four real models: Interruptions follows the dial on Gemma 4, DeepSeek V4.1 Flash and (at Should only) Mistral Small; Llama 4 Scout ignores it; Should stayed at about one interruption a reply, not a shouting match. The picked choice of these dials is easier to see on the dark theme.
