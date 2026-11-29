@@ -16,6 +16,7 @@ import { PluginsTab } from '@/components/extensions/plugins-tab'
 import { McpTab } from '@/components/extensions/mcp-tab'
 import { PluginPanelView, type PluginPanelDescriptor } from '@/components/extensions/plugin-panel'
 import { SectionPage, PaneTitle, useSectionHost } from '@/components/shell/section-page'
+import { onExtensionsTab, takeExtensionsTab } from '@/lib/extensions-tab'
 
 // plugin-chosen icons resolve through this map; unknown names fall back
 const PANEL_ICONS: Record<string, typeof DiceFive> = {
@@ -38,7 +39,9 @@ const TRIGGER_CLS = "flex-none gap-1.5"
 const LIST_CLS = "h-auto min-w-0 flex-wrap justify-start group-data-horizontal/tabs:h-auto"
 
 export function ExtensionsView() {
-  const [tab, setTab] = useState('regex')
+  // a "set it up" button elsewhere may ask for a tab (openExtensionsAt)
+  const [asked] = useState(takeExtensionsTab)
+  const [tab, setTab] = useState(asked ?? 'regex')
   // panels are PLUGIN-provided UI: every app plugin may export a uiPanel hook
   // (label, icon, items, fields); no plugin → no tabs
   const [panels, setPanels] = useState<PluginPanelDescriptor[]>([])
@@ -46,7 +49,8 @@ export function ExtensionsView() {
   // first makes plugin tabs PREPEND a frame later and yank the selection —
   // the visible "Regex flashes then jumps to Tool Calling" glitch
   const [ready, setReady] = useState(false)
-  const pickedTab = useRef(false)
+  const pickedTab = useRef(asked !== null)
+  useEffect(() => onExtensionsTab((t) => { pickedTab.current = true; setTab(t) }), [])
   const reloadPanels = () => j<{ panels: PluginPanelDescriptor[] }>('/__panels')
     .then((r) => { setPanels(Array.isArray(r.panels) ? r.panels : []); setReady(true) })
     .catch(() => { setPanels([]); setReady(true) })

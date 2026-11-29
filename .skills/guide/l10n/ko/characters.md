@@ -1,4 +1,4 @@
-<!-- source: 59593d4e7cf8 -->
+<!-- source: 3a8d8fb394df -->
 # 캐릭터, 페르소나 및 그룹
 
 플레이하는 모든 것은 네 개의 섹션에 있습니다: Characters, Groups, Personas, Marketplace. 이 페이지는 각각의 용도를 설명합니다. 세부 사항은 도움말 문서 *Your characters*, *The card editor tabs*, *Groups of characters*에 있습니다.
@@ -40,7 +40,7 @@ Identity와 Notes를 제외한 모든 섹션에는 "In chats" 스위치가 있�
 
 그룹은 여러 캐릭터를 하나의 채팅에 넣습니다. "New group"은 선택기를 열고(검색, 즐겨찾기, 태그, 말하기 순서), "Next"는 그룹을 만들고 편집기를 열며, "Start chat"은 첫 번째 채팅을 시작합니다. 편집기에는 Overview, Members, Scene, Turns, Direction, Lore, Chats가 있습니다. Direction 탭과 그룹 채팅의 막대는 [[direction]]에 설명되어 있습니다. Turns 탭은 누가 응답할지 결정합니다: Narrator(한 번의 응답으로 모든 사람의 목소리를 냄) 또는 Each in turn. 새 그룹은 Narrator로 시작합니다.
 
-Turns 탭에는 **How they talk**도 있습니다: **Interruptions**(멤버들이 끼어들고, 서로 말을 겹치거나, 캐릭터에 맞을 때 질문을 무시), **Own goals**(계획이 자신의 정체성에 어긋날 때 멤버들이 반대하거나, 협상하거나, 거부하며, 당신과 긴장이 생기더라도), **Draw in quiet members**(한동안 조용했던 사람이 답할 기회를 더 많이 받고, 내레이션된 장면에서 그들을 끌어들이도록 요청). 처음 두 가지는 Off, Can, Should입니다: Can은 장면에 맞을 때 허용하고, Should는 기대하며, 모든 답변이 논쟁이 되면 Can으로 돌아가세요. 새 그룹은 Can과 Draw in이 켜진 상태로 시작하고, 기존 그룹은 켜기 전까지 모든 것이 꺼져 있습니다. 채팅 자체의 Turns 버튼으로 한 채팅에만 변경할 수 있습니다. Members 탭에서 멤버의 "In this group" 섹션을 열어 이 그룹만 사용하는 **voice**를 부여하세요: 최대 두 개의 말하기 습관(단편적으로 말함, 질문을 하지 않음)과 최대 다섯 개의 예시 대사. 몇 개의 대사가 형용사보다 리듬을 더 잘 가르치며, 서로 다른 캐릭터는 같은 소식에 다르게 답해야 합니다.
+Turns 탭에는 **How they talk**도 있습니다: **Interruptions**(멤버들이 끼어들고, 서로 말을 겹치거나, 캐릭터에 맞을 때 질문을 무시), **Own goals**(계획이 자신의 정체성에 어긋날 때 멤버들이 반대하거나, 협상하거나, 거부하며, 당신과 긴장이 생기더라도), **Draw in quiet members**(한동안 조용했던 사람이 답할 기회를 더 많이 받고, 내레이션된 장면에서 그들을 끌어들이도록 요청). 처음 두 가지는 Off, Can, Should입니다: Can은 장면에 맞을 때 허용하고, Should는 기대하며, 모든 답변이 논쟁이 되면 Can으로 돌아가세요. 새 그룹은 Can과 Draw in이 켜진 상태로 시작하고, 기존 그룹은 켜기 전까지 모든 것이 꺼져 있습니다. 채팅 자체의 Turns 버튼으로 한 채팅에만 변경할 수 있고, 그룹의 New chat 대화 상자에도 **How they talk** 아래에 같은 세 가지가 있습니다(하나를 변경하기 전까지 "group default"를 표시하며 닫혀 있음). 따라서 채팅은 자체 설정으로 시작할 수 있습니다. Members 탭에서 멤버의 "In this group" 섹션을 열어 이 그룹만 사용하는 **voice**를 부여하세요: 최대 두 개의 말하기 습관(단편적으로 말함, 질문을 하지 않음)과 최대 다섯 개의 예시 대사. 몇 개의 대사가 형용사보다 리듬을 더 잘 가르치며, 서로 다른 캐릭터는 같은 소식에 다르게 답해야 합니다.
 
 그룹은 카드가 아닙니다: 그룹을 삭제하면 그 채팅이 삭제되며, 멤버는 절대 삭제되지 않습니다. 자체 색상이 없는 멤버는 자동으로 다른 색상을 받습니다.
 
@@ -61,7 +61,7 @@ Turns 탭에는 **How they talk**도 있습니다: **Interruptions**(멤버들�
 
 자체 그림이 없는 카드(아무것도 없거나 기본 아바타)는 그려질 수 있습니다. **한 카드:** 카드 편집기에서 초상화 아래의 "Draw"가 대화상자를 엽니다: 이미지 모델을 선택하면 텍스트 모델(Card tasks 모델)이 카드 설명을 작성하고, 이를 편집할 수 있으며, 이미지 모델이 그림을 그립니다. 그림은 즉시 카드의 Gallery로 가고 "Use as portrait"가 아바타로 만듭니다. **여러 카드:** Characters, More, "Draw missing portraits (N)"이 모델을 묻고 진행 카드를 통해 하나씩 그립니다. Cancel은 카드 사이에서 중지하고, 실패한 카드는 이유와 함께 나열됩니다.
 
-"Draw with"는 Settings > Images의 이미지 모델을 나열합니다: API 모델 옆의 로컬 ComfyUI 또는 Forge. 첫 번째 선택은 앱 자체의 이미지 모델(Extensions > Image generation)입니다. 여기서의 선택은 초상화에만 기억됩니다. 태그로 훈련된 모델은 태그 한 줄을, API 모델은 문단을 받습니다. 이름만 있는 카드는 설명할 것이 없으며 대화상자가 그렇게 알려줍니다. 이미지 생성이 켜져 있어야 합니다(Extensions). 대화상자가 그렇게 알리고 대신 켜줍니다.
+"Draw with"는 Settings > Images의 이미지 모델을 나열합니다: API 모델 옆의 로컬 ComfyUI 또는 Forge. 첫 번째 선택은 앱 자체의 이미지 모델(Extensions > Image generation)입니다. 여기서의 선택은 초상화에만 기억되며, 페르소나의 "Generate image"(Personas, 페르소나의 초상화)도 같은 "Draw with"를 제공하고 그 선택을 공유합니다. 태그로 훈련된 모델은 태그 한 줄을, API 모델은 문단을 받습니다. 이름만 있는 카드는 설명할 것이 없으며 대화상자가 그렇게 알려줍니다. 이미지 생성이 켜져 있어야 합니다(Extensions). 대화상자가 그렇게 알리고 대신 Extensions의 Image Generation 탭을 열어줍니다.
 
 ## 카드가 보유하지 않는 것
 

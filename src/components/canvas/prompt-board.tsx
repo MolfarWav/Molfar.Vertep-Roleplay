@@ -41,6 +41,7 @@ import {
   type PromptSourceSpan
 } from '@/lib/engine'
 import { requestOrder } from '@/lib/prompt-order'
+import { partLabel } from '@/lib/prompt-part-label'
 import { clearOpenMemory, wantsMemory } from '@/lib/memory-trace-open'
 import { useApp, useChat } from '@/lib/store'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
@@ -532,7 +533,7 @@ export function PromptBoard({ chatId, chats, onPickChat, editable, phoneList }: 
     return itemsWithMeta.filter(m => {
       if (m.item.label.toLowerCase().includes(query) || boardName(m.item, t).toLowerCase().includes(query)) return true
       if (m.item.kind.toLowerCase().includes(query)) return true
-      return m.parts.some(p => (p.label ?? '').toLowerCase().includes(query))
+      return m.parts.some(p => (p.label ?? '').toLowerCase().includes(query) || partLabel(p.label ?? '').toLowerCase().includes(query))
     })
   }, [itemsWithMeta, query, t])
 
@@ -1138,7 +1139,7 @@ function PhoneDetails({ item, t, showText, setShowText }: {
           <div className="flex flex-col gap-1">
             {item.parts.map((p, i) => (
               <div key={i} className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 flex-1 truncate">{p.label}</span>
+                <span className="min-w-0 flex-1 truncate">{partLabel(p.label)}</span>
                 <span className="text-xs text-muted-foreground">{formatTokens(estimateTokens(p.text))}</span>
               </div>
             ))}
@@ -1236,7 +1237,7 @@ function DetailsPanel({ item, t, showText, setShowText, history, setHistory, edi
             <div className="flex flex-col gap-1">
               {item.parts.map((p, i) => (
                 <div key={i} className="flex items-baseline justify-between gap-2">
-                  <span className="min-w-0 flex-1 truncate">{p.label}</span>
+                  <span className="min-w-0 flex-1 truncate">{partLabel(p.label)}</span>
                   <span className="text-xs text-muted-foreground">{formatTokens(estimateTokens(p.text))}</span>
                 </div>
               ))}

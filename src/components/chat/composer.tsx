@@ -333,19 +333,19 @@ export function Composer({ chatId }: { chatId: ID }) {
       return
     }
     setImgBusy(true)
-    const toastId = toast.loading("mode" in start ? "Reading the chat…" : "Drawing…")
+    const toastId = toast.loading("mode" in start ? t("chat.img.reading") : t("chat.img.drawing"))
     try {
       const subject = "text" in start ? start.text : await describeForImage(chatId, start.mode, chatModel, resolvePromptStyle(imageGen), imageGen?.modelInstructions)
-      toast.loading("Drawing…", { id: toastId })
+      toast.loading(t("chat.img.drawing"), { id: toastId })
       const img = await generateImage({
         prompt: buildImagePrompt(imageGen, subject),
         negativePrompt: imageGen.negativePrompt,
         model: imageGen.model || undefined,
       })
       await postPicture(chatId, img)
-      toast.success("Picture posted", { id: toastId })
+      toast.success(t("chat.img.posted"), { id: toastId })
     } catch (err) {
-      toast.error("Image generation failed", { id: toastId, description: (err as Error).message })
+      toast.error(t("portraits.failed"), { id: toastId, description: (err as Error).message })
     } finally {
       setImgBusy(false)
     }
