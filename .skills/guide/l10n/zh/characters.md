@@ -1,4 +1,4 @@
-<!-- source: 59593d4e7cf8 -->
+<!-- source: 3a8d8fb394df -->
 # 角色、人设与群组
 
 你游玩的一切都存在于四个板块中：角色、群组、人设和市场。本页说明各自的用途；帮助文章*你的角色*、*卡片编辑器标签页*和*角色群组*有详细说明。
@@ -40,7 +40,7 @@
 
 一个群组可将多个角色置于同一聊天中。"New group"打开一个选择器（搜索、收藏、标签、发言顺序）；"Next"创建群组并打开其编辑器，在此处"Start chat"开始首次聊天。编辑器包含Overview、Members、Scene、Turns、Direction、Lore和Chats选项卡。Direction选项卡和群组聊天中的输入栏在[[direction]]中有详细说明。Turns选项卡决定谁将回复：Narrator（一次回复代表所有人发言）或Each in turn。新群组默认以Narrator模式开始。
 
-Turns 标签页还有 **How they talk**：**Interruptions**（成员会插话、互相抢话，或在符合其性格时忽略问题）、**Own goals**（当计划违背他们的本性时，成员会反对、讨价还价或拒绝，即使这会与你产生紧张关系）和 **Draw in quiet members**（沉默了一段时间的人会获得更多回答机会，旁白场景也会被要求把他们带入）。前两项为 Off、Can 或 Should：Can 在符合场景时允许，Should 则期望如此，如果每条回复都变成争吵，就回到 Can。新群组以 Can 和 Draw in 开启；旧群组在你开启之前保持全部关闭。聊天自身的 Turns 按钮可以仅为一个聊天更改它们。在 Members 标签页中，打开成员的 "In this group" 部分，给他们一个仅此群组使用的 **voice**：最多两种说话习惯（说话断断续续、从不提问）和最多五句示例台词。几句话比形容词更能教会节奏，不同角色对同一消息应有不同回应。
+Turns 标签页还有 **How they talk**：**Interruptions**（成员会插话、互相抢话，或在符合其性格时忽略问题）、**Own goals**（当计划违背他们的本性时，成员会反对、讨价还价或拒绝，即使这会与你产生紧张关系）和 **Draw in quiet members**（沉默了一段时间的人会获得更多回答机会，旁白场景也会被要求把他们带入）。前两项为 Off、Can 或 Should：Can 在符合场景时允许，Should 则期望如此，如果每条回复都变成争吵，就回到 Can。新群组以 Can 和 Draw in 开启；旧群组在你开启之前保持全部关闭。聊天自身的 Turns 按钮可以仅为一个聊天更改它们，而群组的 New chat 对话框在 **How they talk** 下也有同样的三项（在你更改其中一项之前显示为关闭，并显示 "group default"），因此聊天可以以自己的设置开始。在 Members 标签页中，打开成员的 "In this group" 部分，给他们一个仅此群组使用的 **voice**：最多两种说话习惯（说话断断续续、从不提问）和最多五句示例台词。几句话比形容词更能教会节奏，不同角色对同一消息应有不同回应。
 
 群组不是卡片：删除群组会删除其聊天，但绝不会删除其成员。没有自己颜色的成员会自动获得不同颜色。
 
@@ -61,7 +61,7 @@ Turns 标签页还有 **How they talk**：**Interruptions**（成员会插话、
 
 没有自己图片的卡片（什么都没有，或默认头像）可以被绘制。**单张卡片：**在卡片编辑器中，肖像下方的 "Draw" 会打开一个对话框：选择图像模型，文本模型（Card tasks 模型）会写出卡片描述，你可以编辑，然后图像模型将其绘制出来。图片会立即进入卡片的 Gallery，"Use as portrait" 使其成为头像。**多张卡片：**Characters、More、"Draw missing portraits (N)" 会询问使用哪个模型，然后通过进度卡片依次绘制；Cancel 会在卡片之间停止，失败的卡片会连同原因列出。
 
-"Draw with" 列出 Settings > Images 中的图像模型：本地 ComfyUI 或 Forge，以及 API 模型。首选是应用自带的图像模型（Extensions > Image generation）；此处选择仅对肖像记忆。标签训练的模型会得到一行标签，API 模型会得到一段文字。只有名字的卡片没有可描述的内容，对话框会说明这一点。图像生成必须开启（Extensions）；对话框会提示并为你打开。
+"Draw with" 列出 Settings > Images 中的图像模型：本地 ComfyUI 或 Forge，以及 API 模型。首选是应用自带的图像模型（Extensions > Image generation）；此处选择仅对肖像记忆，且角色的 "Generate image"（Personas，角色的肖像）提供相同的 "Draw with" 并共享该选择。标签训练的模型会得到一行标签，API 模型会得到一段文字。只有名字的卡片没有可描述的内容，对话框会说明这一点。图像生成必须开启（Extensions）；对话框会提示并为你打开 Extensions 的 Image Generation 标签页。
 
 ## 卡片不保存的内容
 
