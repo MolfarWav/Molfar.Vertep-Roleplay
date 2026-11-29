@@ -12,6 +12,7 @@ import {
   IMAGE_MODES, buildImagePrompt, describeForImage, generateImage, resolvePromptStyle,
   type GeneratedImage, type ImageGenSettings, type ImageMode,
 } from '@/lib/image-gen'
+import { t } from '@/lib/i18n'
 import type { ID } from '@/lib/types'
 
 /** How the dialog opens: a mode asks the chat model to describe the scene,
@@ -95,7 +96,7 @@ export function ImageGenDialog({
       }))
     } catch (err) {
       if ((err as Error)?.name !== 'AbortError') {
-        toast.error('Image generation failed', { description: (err as Error).message })
+        toast.error(t('portraits.failed'), { description: (err as Error).message })
       }
     } finally {
       if (!ac.signal.aborted) setDrawing(false)

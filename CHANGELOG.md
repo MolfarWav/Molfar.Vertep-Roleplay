@@ -4,6 +4,10 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Added: **a group's New chat dialog sets how they talk (Molfar.Vertep#405).** Under Generation mode, **How they talk** (closed, "group default" until you change something) has the same Interruptions, Own goals and Draw in quiet members as the group's Turns tab; a change goes into this chat only. Tried on four real models: Interruptions follows the dial on Gemma 4, DeepSeek V4.1 Flash and (at Should only) Mistral Small; Llama 4 Scout ignores it; Should stayed at about one interruption a reply, not a shouting match. The picked choice of these dials is easier to see on the dark theme.
+- Added: **a persona's portrait can be drawn with any image model (Molfar.Vertep#268).** "Generate image" of a persona has the same **Draw with** as a card's portrait and shares its pick. The "set it up" buttons of the portrait dialogs open Extensions on its Image Generation tab, not on Regex.
+- Changed: **the card editor, the chat menu and the prompt's part labels are in Ukrainian (Molfar.Vertep#340, #268).** The card editor's fields, export menu, gallery, voice and version history, the toasts of a drawn picture, the chat header's menu, and the names of the prompt's parts that plugins send ("Litopys · character habits" and the rest) in the prompt board and in what went into a reply. A new plugin label without a translation fails a test.
+
 ## 4.169.1 (2026-11-29)
 
 - Fixed: **a short events deck can be built again right away (Molfar.Vertep#388).** When the model sent fewer than the 8 events it was asked for, the warning said to build a new deck, but the Start tab only showed the number of cards left and the **New deck** button came back only when the deck ran out. The warning now has **Build again**, and **New deck** stays beside the count on the Start tab (a new deck replaces the cards left; each build is one model call, nothing is retried by itself). Strings en and uk; guide page World DM.

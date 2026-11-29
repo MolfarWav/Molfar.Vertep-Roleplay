@@ -6,6 +6,7 @@ import type { PromptSources, PromptSourceSpan } from '@/lib/engine'
 import type { CacheState } from '@/lib/cache-boundary'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { cn } from '@/lib/utils'
+import { partLabel } from '@/lib/prompt-part-label'
 
 // Sources panel and marked text for the prompt peek: where each part of the
 // prompt came from, colored marks in the texts, and what did not make it.
@@ -72,7 +73,7 @@ function SourceRow({ row, active, onPick, total, cacheState }: { row: Row; activ
     >
       <span className={cn('size-2 shrink-0 rounded-sm', kindOf(part.kind).fill)} aria-hidden="true" />
       <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-        <span className="min-w-0 break-words font-medium">{part.label}</span>
+        <span className="min-w-0 break-words font-medium">{partLabel(part.label)}</span>
         {part.detail ? (
           <span className="min-w-0 truncate text-muted-foreground" title={part.detail}>{part.detail}</span>
         ) : null}
@@ -189,7 +190,7 @@ export function PromptSourcesPanel({ sources, total, active, onPick, cacheStates
                 <div key={key} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 rounded-md px-2 py-1 text-xs">
                   <span className={cn('mt-1 size-2 shrink-0 rounded-sm', kindOf(o.kind).fill)} aria-hidden="true" />
                   <span className="grid min-w-0 gap-0.5">
-                    <span className="break-words font-medium">{o.label}</span>
+                    <span className="break-words font-medium">{partLabel(o.label)}</span>
                     <span className="break-words text-muted-foreground">
                       {o.reason}
                       {o.detail ? ` · ${o.detail}` : ''}
@@ -260,7 +261,7 @@ export function MarkedPre({ text, spans, parts, active, scrollToActive }: {
         <mark
           key={`${span.start}-${span.part}`}
           data-part={span.part}
-          title={part ? `${part.label}${part.detail ? ` — ${part.detail}` : ''}` : undefined}
+          title={part ? `${partLabel(part.label)}${part.detail ? ` — ${part.detail}` : ''}` : undefined}
           className={cn('rounded-[2px] text-inherit', on ? cn(k.markActive, 'ring-2 ring-primary/40') : k.mark)}
         >
           {text.slice(start, end)}

@@ -461,7 +461,7 @@ export function ChatView() {
     spokenRef.current = last.id
     const speaker = characters.find((c) => c.id === (last.characterId ?? chat.characterId))
     speakText(last.swipes[last.activeSwipe]?.content ?? '', voiceFor(settings.tts, speaker), `${chat.id}:${last.id}`)
-      .catch((e: Error) => toast.error(`TTS failed: ${e.message}`))
+      .catch((e: Error) => toast.error(t('ce.ttsFailed', { why: e.message })))
   }, [chat, characters, isStreaming, settings.tts])
 
   const onScroll = () => {
@@ -736,29 +736,29 @@ export function ChatView() {
 
   // one set of chat tools for the desktop kebab and the phone chat menu
   const chatActions: ChatAction[] = [
-    { key: 'note', icon: Note, label: "Author's note", onSelect: () => setNotesOpen(true) },
+    { key: 'note', icon: Note, label: t('chat.menu.authorNote'), onSelect: () => setNotesOpen(true) },
     { key: 'lore', icon: Lightning, label: t('fired.title'), onSelect: () => { setFiredTab(null); setLoreOpen(true) } },
     { key: 'record', icon: Brain, label: t('lit.recordTitle'), onSelect: () => setSummaryOpen(true) },
     { key: 'world', icon: GlobeHemisphereWest, label: t('world.menu'), onSelect: () => setWorldOpen(true) },
     ...(carries.result.visible ? [{ key: 'carries', icon: Stack, label: t('carries.title'), onSelect: () => carries.setOpen(true) }] : []),
-    ...(!character.isGroup && !isArchived(chat) ? [{ key: 'convert', icon: UserPlus, label: 'Convert to group', onSelect: () => setConvertOpen(true) }] : []),
-    { key: 'branches', icon: GitBranch, label: 'Branches', onSelect: () => setBranchesOpen(true) },
-    { key: 'bookmarks', icon: BookmarkSimple, label: 'Bookmarks', onSelect: () => setBookmarksOpen(true) },
+    ...(!character.isGroup && !isArchived(chat) ? [{ key: 'convert', icon: UserPlus, label: t('chat.menu.convert'), onSelect: () => setConvertOpen(true) }] : []),
+    { key: 'branches', icon: GitBranch, label: t('chat.menu.branches'), onSelect: () => setBranchesOpen(true) },
+    { key: 'bookmarks', icon: BookmarkSimple, label: t('chat.menu.bookmarks'), onSelect: () => setBookmarksOpen(true) },
     { key: 'voices', icon: Palette, label: t('voices.chat.menu'), onSelect: () => setVoicesOpen(true) },
     { key: 'css', icon: PaintBrush, label: t('chatCss.menu'), onSelect: () => setCssOpen(true) },
-    { key: 'display', icon: GearSix, label: 'Display settings', onSelect: () => setDisplayOpen(true) },
+    { key: 'display', icon: GearSix, label: t('chat.menu.display'), onSelect: () => setDisplayOpen(true) },
   ]
   // the chat as a whole (were in the composer's plus menu)
   const chatManage: ChatAction[] = [
-    { key: 'new', icon: ChatCenteredText, label: 'Start new chat', onSelect: () => void startChatAndOpen(chat.characterId), disabled: isStreaming },
+    { key: 'new', icon: ChatCenteredText, label: t('chat.menu.newChat'), onSelect: () => void startChatAndOpen(chat.characterId), disabled: isStreaming },
     { key: 'continue', icon: LinkSimple, label: t('chat.continueNew'), onSelect: () => void continueInNewChat(chat.id), disabled: isStreaming },
     ...(isArchived(chat)
       ? []
       : [
           { key: 'archive', icon: Archive, label: t('chat.archive.menu'), onSelect: () => setArchiveOpen(true), disabled: isStreaming },
-          { key: 'delete', icon: Trash, label: 'Delete messages…', onSelect: () => setDeleteMode(true), disabled: isStreaming },
+          { key: 'delete', icon: Trash, label: t('chat.menu.deleteMessages'), onSelect: () => setDeleteMode(true), disabled: isStreaming },
         ]),
-    { key: 'files', icon: FolderOpen, label: 'Manage chat files', onSelect: () => setManageOpen(true) },
+    { key: 'files', icon: FolderOpen, label: t('chat.menu.files'), onSelect: () => setManageOpen(true) },
   ]
   // the story tools sit in the header (desktop, when it is wide enough) or on top of the phone menu; the lists keep the rest
   const inHeader = (a: ChatAction) => a.key === 'carries' || TOOL_KEYS.some((k) => k === a.key)
@@ -972,21 +972,21 @@ export function ChatView() {
       <Sheet open={menuOpen} onOpenChange={(o, d) => { if (!o && guideTarget(d?.event)) return; setMenuOpen(o) }}>
         <SheetContent data-guide="chat.menu" side="right" className="w-[min(320px,88vw)] gap-0 p-0">
           <SheetHeader className="sr-only">
-            <SheetTitle>Chat menu</SheetTitle>
+            <SheetTitle>{t('chat.menu.title')}</SheetTitle>
           </SheetHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
             <div data-guide="chat.switch" className="border-b border-border p-3 pr-12">
               <ChatQuickSwitch chatId={chat.id} variant="rows" onNavigate={() => setMenuOpen(false)} />
             </div>
             <div className="flex flex-col p-2">
-              <p className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">This chat</p>
+              <p className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">{t('chat.menu.thisChat')}</p>
               <ChatToolTiles state={toolState} on={toolHandlers} closeMenu={() => setMenuOpen(false)} />
               {sheetRow({ key: 'request', icon: Gauge, label: requestSize.tokens > 0 ? `${t('req.label')}: ${shortTokens(requestSize.tokens)}${requestSize.level === 'over' ? ` (${t('req.over')})` : ''}` : t('req.label'), onSelect: () => requestSize.setOpen(true) })}
-              {sheetRow({ key: 'find', icon: MagnifyingGlass, label: 'Find in chat', onSelect: () => setFindOpen(true) })}
+              {sheetRow({ key: 'find', icon: MagnifyingGlass, label: t('chat.menu.find'), onSelect: () => setFindOpen(true) })}
               {charChats.length > 1 && sheetRow({
                 key: 'next',
                 icon: ArrowRight,
-                label: `Next chat (${((chatIndex + 1) % charChats.length) + 1} of ${charChats.length})`,
+                label: t('chat.menu.nextChat', { i: ((chatIndex + 1) % charChats.length) + 1, n: charChats.length }),
                 onSelect: () => { const next = charChats[(chatIndex + 1) % charChats.length]; if (next) openChat(next.id) },
               })}
               <div data-guide="menu.tools" className="flex flex-col">{phoneActions.map(sheetRow)}</div>
@@ -996,7 +996,7 @@ export function ChatView() {
               <div data-guide="menu.manage" className="flex flex-col">{chatManage.map(sheetRow)}</div>
             </div>
             <div className="mt-auto border-t border-border p-2">
-              <p className="px-1 pt-1 pb-1.5 text-caption uppercase tracking-wider text-muted-foreground">Go to</p>
+              <p className="px-1 pt-1 pb-1.5 text-caption uppercase tracking-wider text-muted-foreground">{t('chat.menu.goTo')}</p>
               <div className="grid grid-cols-3 gap-1">
                 {PHONE_MENU_SECTIONS.map((item) => (
                   <button

@@ -189,7 +189,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
       // the card's own book is a summary until loaded: an export without it would lose the book
       const bytes = await buildCardPng(s.avatar || DEFAULT_AVATAR, characterToExportCard(s, await loadOwnBooks([s])))
       downloadCardPng(bytes, s.name)
-      toast.success(`Exported ${s.name} as a PNG card`)
+      toast.success(t('ce.exportedPng', { name: s.name }))
     } catch (e) { toast.error(String((e as Error).message ?? e)) }
   }
 
@@ -201,14 +201,14 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
       const s = savedCard()
       const bytes = await buildCharx(s, await loadOwnBooks([s]))
       saveFile(new Blob([bytes as BlobPart], { type: 'application/zip' }), `${fileBaseOf(s)}.charx`)
-      toast.success(`Exported ${s.name} as CHARX with ${s.expressions.length} emotion image${s.expressions.length === 1 ? '' : 's'}`)
+      toast.success(t('ce.exportedCharx', { name: s.name, n: s.expressions.length }))
     } catch (e) { toast.error(String((e as Error).message ?? e)) }
   }
   const exportJson = async () => {
     try {
       const s = savedCard()
       saveFile(new Blob([cardJson(s, await loadOwnBooks([s]))], { type: 'application/json' }), `${fileBaseOf(s)}.json`)
-      toast.success(`Exported ${s.name} as JSON`)
+      toast.success(t('ce.exportedJson', { name: s.name }))
     } catch (e) { toast.error(String((e as Error).message ?? e)) }
   }
 
@@ -216,7 +216,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
     if (!file) return
     try {
       up({ avatar: await fileToDataUrl(file, 512) })
-      toast.success('Avatar updated')
+      toast.success(t('ce.avatarUpdated'))
     } catch (e) { toast.error(String((e as Error).message ?? e)) }
   }
 
@@ -235,7 +235,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
     let failed = ''
     for (const file of Array.from(files)) {
       // only images decode here: a video was skipped silently before, now it says so
-      if (!file.type.startsWith('image/')) { failed = `${file.name}: only images can be added`; continue }
+      if (!file.type.startsWith('image/')) { failed = t('ce.onlyImages', { name: file.name }); continue }
       const caption = file.name.replace(/\.[^.]+$/, '')
       try { added.push({ id: uid('gal'), url: await storeImageAsset(file, 1024, file.name), type: 'image', caption }) } catch (e) { failed = `${file.name}: ${(e as Error).message}` }
     }
@@ -247,9 +247,9 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
         try { return { ...g, url: await storeImageAsset(g.url, 1024, g.caption) } } catch { return g }
       }))
       up({ gallery: [...kept, ...added] })
-      toast.success(`Added ${n} item${n > 1 ? 's' : ''}`)
+      toast.success(t('ce.added', { n }))
     }
-    if (failed) toast.error(`Not added: ${failed}`)
+    if (failed) toast.error(t('ce.notAdded', { why: failed }))
   }
 
   const lightboxIndex = c.gallery.findIndex((g) => g.id === lightboxId)
@@ -347,14 +347,14 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               ? <span className="flex items-center gap-1 font-medium text-amber-700 dark:text-amber-300"><span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />{t('cd.unsaved')} ({changeCount})</span>
               : draftState.savedFlash && !preview && <><Check className="size-3.5 text-primary" aria-hidden="true" />{t('cd.saved')}</>}
           </span>
-          <Button variant="ghost" size="sm" className="max-md:size-10 max-md:shrink-0 max-md:px-0" onClick={() => setTokenReportOpen(true)} aria-label="Token report" title="Token report">
+          <Button variant="ghost" size="sm" className="max-md:size-10 max-md:shrink-0 max-md:px-0" onClick={() => setTokenReportOpen(true)} aria-label={t('ce.tokenReport')} title={t('ce.tokenReport')}>
             <Gauge className="size-4 md:hidden" aria-hidden="true" />
-            <span className="max-md:hidden">Token report</span>
+            <span className="max-md:hidden">{t('ce.tokenReport')}</span>
           </Button>
           {/* a group is not a card: no copy, no card export */}
           {!c.isGroup && (
             <>
-            <Button variant="ghost" size="sm" className="max-md:size-10 max-md:shrink-0 max-md:px-0" onClick={() => draftState.withSavedCard(t('cd.act.duplicate'), () => { duplicateCharacter(c.id); toast.success('Duplicated') })} aria-label={t('editor.duplicate')} title={t('editor.duplicate')}>
+            <Button variant="ghost" size="sm" className="max-md:size-10 max-md:shrink-0 max-md:px-0" onClick={() => draftState.withSavedCard(t('cd.act.duplicate'), () => { duplicateCharacter(c.id); toast.success(t('ce.duplicated')) })} aria-label={t('editor.duplicate')} title={t('editor.duplicate')}>
               <Copy className="size-4" aria-hidden="true" />
               <span className="hidden lg:inline">{t('editor.duplicateShort')}</span>
             </Button>
@@ -375,16 +375,16 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                   </>
                 )}
                 <DropdownMenuItem onClick={() => draftState.withSavedCard(t('cd.act.export'), () => void exportPng())} className="flex-col items-start gap-0">
-                  <span>PNG card</span>
-                  <span className="text-xs text-muted-foreground">The portrait with the card inside</span>
+                  <span>{t('ce.exp.png')}</span>
+                  <span className="text-xs text-muted-foreground">{t('ce.exp.pngHint')}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => draftState.withSavedCard(t('cd.act.export'), () => void exportCharx())} className="flex-col items-start gap-0">
-                  <span>CHARX</span>
-                  <span className="text-xs text-muted-foreground">With the emotion images and gallery</span>
+                  <span>{t('ce.exp.charx')}</span>
+                  <span className="text-xs text-muted-foreground">{t('ce.exp.charxHint')}</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => draftState.withSavedCard(t('cd.act.export'), () => void exportJson())} className="flex-col items-start gap-0">
-                  <span>JSON</span>
-                  <span className="text-xs text-muted-foreground">The card file alone (V2)</span>
+                  <span>{t('ce.exp.json')}</span>
+                  <span className="text-xs text-muted-foreground">{t('ce.exp.jsonHint')}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -392,7 +392,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
           )}
         </div>
         <Button size="sm" variant={dirty ? 'outline' : 'default'} className="max-md:h-10 max-md:shrink-0" onClick={() => { void startChatAndOpen(c.id) }}>
-          <Chats className="size-4" aria-hidden="true" />Chat
+          <Chats className="size-4" aria-hidden="true" />{t('ce.chat')}
         </Button>
       </header>
 
@@ -518,30 +518,30 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 <div className="flex flex-col items-center gap-2">
                   <input ref={avatarInput} type="file" accept="image/*" className="hidden" onChange={(e) => { void changeAvatar(e.target.files?.[0]); e.target.value = '' }} />
                   {c.avatar ? (
-                    <button type="button" onClick={() => setZoom({ src: c.avatar, title: `${c.name}: portrait` })} className="cursor-zoom-in rounded-lg" aria-label="Open the portrait at full size">
-                      <img src={c.avatar} alt={`${c.name} avatar`} className="size-20 rounded-lg object-cover sm:size-28" />
+                    <button type="button" onClick={() => setZoom({ src: c.avatar, title: t('ce.portraitOf', { name: c.name }) })} className="cursor-zoom-in rounded-lg" aria-label={t('ce.openPortrait')}>
+                      <img src={c.avatar} alt={t('ce.avatarAlt', { name: c.name })} className="size-20 rounded-lg object-cover sm:size-28" />
                     </button>
                   ) : (
-                    <img src={DEFAULT_AVATAR} alt={`${c.name} avatar`} className="size-20 rounded-lg object-cover sm:size-28" />
+                    <img src={DEFAULT_AVATAR} alt={t('ce.avatarAlt', { name: c.name })} className="size-20 rounded-lg object-cover sm:size-28" />
                   )}
-                  <Button variant="outline" size="sm" className="text-xs max-md:h-10" onClick={() => avatarInput.current?.click()}>Change</Button>
+                  <Button variant="outline" size="sm" className="text-xs max-md:h-10" onClick={() => avatarInput.current?.click()}>{t('ce.change')}</Button>
                   <Button variant="ghost" size="sm" className="text-xs max-md:h-10" onClick={() => setPortraitOpen(true)} data-testid="draw-card-portrait">
-                    <MagicWand className="size-3.5" aria-hidden="true" />Draw
+                    <MagicWand className="size-3.5" aria-hidden="true" />{t('ce.draw')}
                   </Button>
                 </div>
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-col gap-1">
-                    <Label className="flex items-center gap-2 text-xs">Name <TokenBadge text={c.name} /></Label>
-                    <Input value={c.name} onChange={(e) => up({ name: e.target.value })} aria-label="Character name" />
+                    <Label className="flex items-center gap-2 text-xs">{t('ce.name')} <TokenBadge text={c.name} /></Label>
+                    <Input value={c.name} onChange={(e) => up({ name: e.target.value })} aria-label={t('ce.characterName')} />
                   </div>
                   <div className="flex flex-col gap-1">
-                    <Label className="text-xs">Tags (comma separated)</Label>
-                    <Input value={c.tags.join(', ')} onChange={(e) => up({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} aria-label="Tags" />
+                    <Label className="text-xs">{t('ce.tagsLabel')}</Label>
+                    <Input value={c.tags.join(', ')} onChange={(e) => up({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} aria-label={t('ce.tags')} />
                   </div>
                 </div>
               </div>
               <VariantField
-                label="Description"
+                label={t('ce.description')}
                 value={c.description}
                 onChange={(v) => up({ description: v })}
                 variants={c.descVariants}
@@ -549,39 +549,39 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 rows={5}
                 translate
               />
-              <Field label="First message" value={c.firstMessage} onChange={(v) => up({ firstMessage: v })} rows={4} translate />
+              <Field label={t('ce.firstMessage')} value={c.firstMessage} onChange={(v) => up({ firstMessage: v })} rows={4} translate />
               <div className="flex flex-col gap-2">
-                <Label className="text-xs">Alternate greetings <span className="text-muted-foreground">(rendered as greeting swipes)</span></Label>
+                <Label className="text-xs">{t('ce.altGreetings')} <span className="text-muted-foreground">{t('ce.altGreetingsHint')}</span></Label>
                 {c.altGreetings.map((g, i) => (
                   <div key={i} className="flex gap-2">
-                    <Textarea value={g} rows={2} onChange={(e) => up({ altGreetings: c.altGreetings.map((x, j) => j === i ? e.target.value : x) })} aria-label={`Alternate greeting ${i + 1}`} className="text-sm" />
+                    <Textarea value={g} rows={2} onChange={(e) => up({ altGreetings: c.altGreetings.map((x, j) => j === i ? e.target.value : x) })} aria-label={t('ce.altGreeting', { n: i + 1 })} className="text-sm" />
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => up({ altGreetings: c.altGreetings.filter((_, j) => j !== i) })} aria-label={`Delete greeting ${i + 1}`}>
+                      <Button variant="ghost" size="sm" onClick={() => up({ altGreetings: c.altGreetings.filter((_, j) => j !== i) })} aria-label={t('ce.deleteGreeting', { n: i + 1 })}>
                         <Trash className="size-4" aria-hidden="true" />
                       </Button>
-                      <FieldTranslateButton label={`Alternate greeting ${i + 1}`} value={g} onChange={(v) => up({ altGreetings: cRef.current.altGreetings.map((x, j) => j === i ? v : x) })} />
+                      <FieldTranslateButton label={t('ce.altGreeting', { n: i + 1 })} value={g} onChange={(v) => up({ altGreetings: cRef.current.altGreetings.map((x, j) => j === i ? v : x) })} />
                     </div>
                   </div>
                 ))}
                 <Button variant="outline" size="sm" className="w-fit" onClick={() => up({ altGreetings: [...c.altGreetings, ''] })}>
-                  <Plus className="size-4" aria-hidden="true" />Add greeting
+                  <Plus className="size-4" aria-hidden="true" />{t('ce.addGreeting')}
                 </Button>
               </div>
               <div className="flex flex-col gap-2">
-                <Label className="text-xs">Group greetings <span className="text-muted-foreground">(group chats open with one of these)</span></Label>
+                <Label className="text-xs">{t('ce.groupGreetings')} <span className="text-muted-foreground">{t('ce.groupGreetingsHint')}</span></Label>
                 {c.groupGreetings.map((g, i) => (
                   <div key={i} className="flex gap-2">
-                    <Textarea value={g} rows={2} onChange={(e) => up({ groupGreetings: c.groupGreetings.map((x, j) => j === i ? e.target.value : x) })} aria-label={`Group greeting ${i + 1}`} className="text-sm" />
+                    <Textarea value={g} rows={2} onChange={(e) => up({ groupGreetings: c.groupGreetings.map((x, j) => j === i ? e.target.value : x) })} aria-label={t('ce.groupGreeting', { n: i + 1 })} className="text-sm" />
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => up({ groupGreetings: c.groupGreetings.filter((_, j) => j !== i) })} aria-label={`Delete group greeting ${i + 1}`}>
+                      <Button variant="ghost" size="sm" onClick={() => up({ groupGreetings: c.groupGreetings.filter((_, j) => j !== i) })} aria-label={t('ce.deleteGroupGreeting', { n: i + 1 })}>
                         <Trash className="size-4" aria-hidden="true" />
                       </Button>
-                      <FieldTranslateButton label={`Group greeting ${i + 1}`} value={g} onChange={(v) => up({ groupGreetings: cRef.current.groupGreetings.map((x, j) => j === i ? v : x) })} />
+                      <FieldTranslateButton label={t('ce.groupGreeting', { n: i + 1 })} value={g} onChange={(v) => up({ groupGreetings: cRef.current.groupGreetings.map((x, j) => j === i ? v : x) })} />
                     </div>
                   </div>
                 ))}
                 <Button variant="outline" size="sm" className="w-fit" onClick={() => up({ groupGreetings: [...c.groupGreetings, ''] })}>
-                  <Plus className="size-4" aria-hidden="true" />Add group greeting
+                  <Plus className="size-4" aria-hidden="true" />{t('ce.addGroupGreeting')}
                 </Button>
               </div>
             </TabsContent>
@@ -595,35 +595,35 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             )}
 
             <TabsContent value="dialogue">
-              <Field label="Example dialogue" hint="Use <START> to separate example chats. {{user}} / {{char}} macros supported." value={c.exampleDialogue} onChange={(v) => up({ exampleDialogue: v })} rows={12} mono translate />
+              <Field label={t('ce.exampleDialogue')} hint={t('ce.exampleDialogueHint')} value={c.exampleDialogue} onChange={(v) => up({ exampleDialogue: v })} rows={12} mono translate />
             </TabsContent>
 
             <TabsContent value="advanced" className="flex flex-col gap-4">
-              <Field label="System prompt override" description="Replaces the preset's main prompt in this character's chats. Empty = the preset's own." value={c.systemPromptOverride} onChange={(v) => up({ systemPromptOverride: v })} rows={3} />
-              <Field label="Post-history instructions" description="Sent after the chat history, right before the reply. Good for reminders the model must not forget." value={c.postHistoryInstructions} onChange={(v) => up({ postHistoryInstructions: v })} rows={3} />
+              <Field label={t('ce.systemOverride')} description={t('ce.systemOverrideHint')} value={c.systemPromptOverride} onChange={(v) => up({ systemPromptOverride: v })} rows={3} />
+              <Field label={t('ce.postHistory')} description={t('ce.postHistoryHint')} value={c.postHistoryInstructions} onChange={(v) => up({ postHistoryInstructions: v })} rows={3} />
               <div className="grid gap-3 sm:grid-cols-[1fr_100px_140px]">
-                <Field label="Depth prompt" description="A note placed inside the chat history instead of at the top." value={c.depthPrompt.text} onChange={(v) => up({ depthPrompt: { ...c.depthPrompt, text: v } })} rows={2} />
+                <Field label={t('ce.depthPrompt')} description={t('ce.depthPromptHint')} value={c.depthPrompt.text} onChange={(v) => up({ depthPrompt: { ...c.depthPrompt, text: v } })} rows={2} />
                 <div className="flex flex-col gap-1">
-                  <Label className="text-xs">@ depth</Label>
-                  <Input type="number" value={c.depthPrompt.depth} onChange={(e) => up({ depthPrompt: { ...c.depthPrompt, depth: Number(e.target.value) } })} aria-label="Depth" />
-                  <FieldDescription className="text-[11px]">Messages from the end (0 = last).</FieldDescription>
+                  <Label className="text-xs">{t('ce.atDepth')}</Label>
+                  <Input type="number" value={c.depthPrompt.depth} onChange={(e) => up({ depthPrompt: { ...c.depthPrompt, depth: Number(e.target.value) } })} aria-label={t('ce.depth')} />
+                  <FieldDescription className="text-[11px]">{t('ce.depthHint')}</FieldDescription>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label className="text-xs">Role</Label>
+                  <Label className="text-xs">{t('ce.role')}</Label>
                   <Select value={c.depthPrompt.role} onValueChange={(v) => up({ depthPrompt: { ...c.depthPrompt, role: v as never } })}>
-                    <SelectTrigger aria-label="Depth prompt role"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={t('ce.depthRole')}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="system">system</SelectItem>
                       <SelectItem value="user">user</SelectItem>
                       <SelectItem value="assistant">assistant</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FieldDescription className="text-[11px]">Who the note speaks as. “system” is usual.</FieldDescription>
+                  <FieldDescription className="text-[11px]">{t('ce.roleHint')}</FieldDescription>
                 </div>
               </div>
               <VariantField
-                label="Scenario"
-                hint="where and when the story starts"
+                label={t('ce.scenario')}
+                hint={t('ce.scenarioHint')}
                 value={c.scenario}
                 onChange={(v) => up({ scenario: v })}
                 variants={c.scenarioVariants}
@@ -632,8 +632,8 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 translate
               />
               <VariantField
-                label="Personality summary"
-                hint="a few words; the description says the rest"
+                label={t('ce.personality')}
+                hint={t('ce.personalityHint')}
                 value={c.personality}
                 onChange={(v) => up({ personality: v })}
                 variants={c.personalityVariants}
@@ -642,9 +642,9 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 translate
               />
               <Collapsible>
-                <CollapsibleTrigger render={<Button variant="outline" size="sm" className="text-xs">Creator notes (spoiler)</Button>} />
+                <CollapsibleTrigger render={<Button variant="outline" size="sm" className="text-xs">{t('ce.creatorNotesButton')}</Button>} />
                 <CollapsibleContent className="pt-2">
-                  <Textarea value={c.creatorNotes} rows={3} onChange={(e) => up({ creatorNotes: e.target.value })} aria-label="Creator notes" className="text-sm" />
+                  <Textarea value={c.creatorNotes} rows={3} onChange={(e) => up({ creatorNotes: e.target.value })} aria-label={t('ce.creatorNotes')} className="text-sm" />
                 </CollapsibleContent>
               </Collapsible>
               <TalkativenessField
@@ -654,12 +654,12 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               />
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <Label className="text-xs">Creator</Label>
-                  <Input value={c.creator} onChange={(e) => up({ creator: e.target.value })} aria-label="Creator" />
+                  <Label className="text-xs">{t('ce.creator')}</Label>
+                  <Input value={c.creator} onChange={(e) => up({ creator: e.target.value })} aria-label={t('ce.creator')} />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label className="text-xs">Version</Label>
-                  <Input value={c.version} onChange={(e) => up({ version: e.target.value })} aria-label="Version" />
+                  <Label className="text-xs">{t('ce.version')}</Label>
+                  <Input value={c.version} onChange={(e) => up({ version: e.target.value })} aria-label={t('ce.version')} />
                 </div>
               </div>
             </TabsContent>
@@ -687,20 +687,20 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
 
             <TabsContent value="colors" className="flex flex-col gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs">Character CSS</Label>
+                <Label className="text-xs">{t('ce.css')}</Label>
                 <Textarea
                   value={c.css}
                   onChange={(e) => up({ css: e.target.value })}
                   placeholder={'.mes_text q { color: #ffb454; }\n.mes_text { font-style: italic; }'}
                   className="min-h-24 font-mono text-xs"
-                  aria-label="Character CSS"
+                  aria-label={t('ce.css')}
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  Applied only while one of this character&apos;s chats is open. Hook message text with{' '}
+                  {t('ce.cssNote')}{' '}
                   <code className="font-mono">.mes_text</code>.
                 </p>
               </div>
-              {([['name', 'Name color'], ['dialogue', 'Dialogue highlight'], ['bubble', 'Bubble tint']] as const).map(([key, label]) => (
+              {([['name', t('ce.colorName')], ['dialogue', t('ce.colorDialogue')], ['bubble', t('ce.colorBubble')]] as const).map(([key, label]) => (
                 <div key={key} className="flex items-center gap-3">
                   <Label className="w-36 text-xs">{label}</Label>
                   <input
@@ -710,15 +710,15 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                     aria-label={label}
                     className="size-8 cursor-pointer rounded border-0 bg-transparent p-0"
                   />
-                  <span className="text-xs text-muted-foreground">{c.colors[key] || 'unset'}</span>
+                  <span className="text-xs text-muted-foreground">{c.colors[key] || t('ce.unset')}</span>
                 </div>
               ))}
               <Button variant="outline" size="sm" className="w-fit" onClick={() => {
                 void dominantColor(c.avatar || DEFAULT_AVATAR)
-                  .then((hex) => { up({ colors: { ...c.colors, name: hex } }); toast.success(`Name color set to ${hex} from the avatar`) })
+                  .then((hex) => { up({ colors: { ...c.colors, name: hex } }); toast.success(t('ce.nameColorSet', { hex })) })
                   .catch((e) => toast.error(String((e as Error).message ?? e)))
               }}>
-                <Palette className="size-4" aria-hidden="true" />Extract from avatar
+                <Palette className="size-4" aria-hidden="true" />{t('ce.fromAvatar')}
               </Button>
               <VoicesEditor voices={c.voices ?? []} onChange={(voices) => up({ voices })} />
             </TabsContent>
@@ -735,7 +735,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                     type="button"
                     onClick={() => setLightboxId(g.id)}
                     className="group relative aspect-square overflow-hidden rounded-md border border-border transition-opacity hover:opacity-85"
-                    aria-label={`Open ${g.caption || 'gallery item'}`}
+                    aria-label={t('ce.openItem', { name: g.caption || t('ce.galleryItem') })}
                   >
                     {g.type === 'video' ? (
                       <video src={g.url} className="size-full object-cover" muted playsInline />
@@ -749,12 +749,12 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                   onClick={() => galleryInput.current?.click()}
                   className="flex aspect-square flex-col items-center justify-center gap-1 rounded-md border border-dashed border-border text-xs text-muted-foreground hover:bg-accent/50"
                 >
-                  <Plus className="size-5" aria-hidden="true" /> Add
+                  <Plus className="size-5" aria-hidden="true" /> {t('ce.add')}
                 </button>
               </div>
               <Pager total={c.gallery.length} page={safeGalleryPage} pageSize={GALLERY_PAGE} onPage={setGalleryPage} />
               {c.gallery.length === 0 && (
-                <p className="text-xs text-muted-foreground">No gallery items yet. Add images of this character.</p>
+                <p className="text-xs text-muted-foreground">{t('ce.noGallery')}</p>
               )}
               <input ref={galleryInput} type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void addGallery(e.target.files); e.target.value = '' }} />
 
@@ -762,7 +762,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               <Dialog open={!!lightboxItem} onOpenChange={(o) => !o && setLightboxId(null)}>
                 <DialogContent className="max-h-[85dvh] sm:max-w-lg">
                   <DialogHeader>
-                    <DialogTitle>{lightboxItem?.caption || 'Gallery item'} · {lightboxIndex + 1} of {c.gallery.length}</DialogTitle>
+                    <DialogTitle>{t('ce.lightboxTitle', { caption: lightboxItem?.caption || t('ce.galleryItemTitle'), i: lightboxIndex + 1, n: c.gallery.length })}</DialogTitle>
                   </DialogHeader>
                   {lightboxItem && (
                     <div className="flex flex-col gap-3">
@@ -770,7 +770,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                         {lightboxItem.type === 'video' ? (
                           <video src={lightboxItem.url} className="max-h-[45dvh] w-full" controls />
                         ) : (
-                          <button type="button" onClick={() => setZoom({ src: lightboxItem.url, title: lightboxItem.caption || 'Gallery item' })} className="w-full cursor-zoom-in" aria-label="Open at full size">
+                          <button type="button" onClick={() => setZoom({ src: lightboxItem.url, title: lightboxItem.caption || t('ce.galleryItemTitle') })} className="w-full cursor-zoom-in" aria-label={t('ce.openFull')}>
                             <img src={lightboxItem.url} alt={lightboxItem.caption} className="max-h-[45dvh] w-full object-contain" />
                           </button>
                         )}
@@ -778,33 +778,33 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                       <Input
                         value={lightboxItem.caption}
                         onChange={(e) => up({ gallery: c.gallery.map((x) => x.id === lightboxItem.id ? { ...x, caption: e.target.value } : x) })}
-                        aria-label="Caption"
-                        placeholder="Caption"
+                        aria-label={t('ce.caption')}
+                        placeholder={t('ce.caption')}
                       />
                       <div className="flex flex-wrap items-center gap-2">
-                        <Button variant="outline" size="sm" disabled={lightboxIndex === 0} onClick={() => setLightboxId(c.gallery[lightboxIndex - 1]!.id)} aria-label="Previous item">
+                        <Button variant="outline" size="sm" disabled={lightboxIndex === 0} onClick={() => setLightboxId(c.gallery[lightboxIndex - 1]!.id)} aria-label={t('ce.prevItem')}>
                           <CaretLeft className="size-4" aria-hidden="true" />
                         </Button>
-                        <Button variant="outline" size="sm" disabled={lightboxIndex >= c.gallery.length - 1} onClick={() => setLightboxId(c.gallery[lightboxIndex + 1]!.id)} aria-label="Next item">
+                        <Button variant="outline" size="sm" disabled={lightboxIndex >= c.gallery.length - 1} onClick={() => setLightboxId(c.gallery[lightboxIndex + 1]!.id)} aria-label={t('ce.nextItem')}>
                           <CaretRight className="size-4" aria-hidden="true" />
                         </Button>
                         {lightboxItem.type === 'image' && (
-                          <Button variant="outline" size="sm" onClick={() => void usePicture(lightboxItem.url, 'Set as avatar')}>
-                            <ImageIcon className="size-4" aria-hidden="true" /> Set as avatar
+                          <Button variant="outline" size="sm" onClick={() => void usePicture(lightboxItem.url, t('ce.setAvatar'))}>
+                            <ImageIcon className="size-4" aria-hidden="true" /> {t('ce.setAvatar')}
                           </Button>
                         )}
                         <Button
                           variant="ghost" size="sm" className="ml-auto text-destructive"
                           onClick={() => void confirm({
-                            title: 'Remove this item?',
-                            description: 'It is deleted from the character card.',
+                            title: t('ce.removeItem'),
+                            description: t('ce.removeItemBody'),
                           }).then((yes) => {
                             if (!yes) return
                             up({ gallery: c.gallery.filter((x) => x.id !== lightboxItem.id) })
                             setLightboxId(null)
                           })}
                         >
-                          <Trash className="size-4" aria-hidden="true" /> Delete
+                          <Trash className="size-4" aria-hidden="true" /> {t('ce.delete')}
                         </Button>
                       </div>
                     </div>
@@ -814,34 +814,34 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             </TabsContent>
 
             <TabsContent value="regex" className="flex flex-col gap-2">
-              <p className="text-xs text-muted-foreground">Character-scoped regex scripts. Manage all scripts in the Regex tab.</p>
+              <p className="text-xs text-muted-foreground">{t('ce.regexNote')}</p>
               {regexScripts.filter((r) => r.scope === 'character' && r.scopeTargetId === c.id).map((r) => (
                 <div key={r.id} className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-sm">
                   <code className="text-xs text-muted-foreground">/{r.find}/{r.flags}</code>
                   <span>{r.name}</span>
-                  <Badge variant={r.enabled ? 'secondary' : 'outline'} className="ml-auto text-[10px]">{r.enabled ? 'on' : 'off'}</Badge>
+                  <Badge variant={r.enabled ? 'secondary' : 'outline'} className="ml-auto text-[10px]">{r.enabled ? t('ce.on') : t('ce.off')}</Badge>
                 </div>
               ))}
             </TabsContent>
 
             <TabsContent value="voice" className="flex flex-col gap-3">
               <p className="text-xs text-muted-foreground">
-                Per-character voice, overrides the app TTS settings when set. Leave off to follow Tools → TTS.
+                {t('ce.ttsNote')}
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1">
-                  <Label className="text-xs">TTS provider</Label>
+                  <Label className="text-xs">{t('ce.ttsProvider')}</Label>
                   <Select value={c.voiceProvider || 'none'} onValueChange={(v) => up({ voiceProvider: v ?? 'none' })}>
-                    <SelectTrigger aria-label="Voice provider"><SelectValue>{c.voiceProvider || 'none'}</SelectValue></SelectTrigger>
+                    <SelectTrigger aria-label={t('ce.voiceProvider')}><SelectValue>{c.voiceProvider || 'none'}</SelectValue></SelectTrigger>
                     <SelectContent>
-                      {['none', 'System (Web Speech)', 'Engine'].map((p) => <SelectItem key={p} value={p}>{p === 'none' ? 'none (follow app settings)' : p}</SelectItem>)}
+                      {['none', 'System (Web Speech)', 'Engine'].map((p) => <SelectItem key={p} value={p}>{p === 'none' ? t('ce.ttsNone') : p}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label className="text-xs">Voice</Label>
+                  <Label className="text-xs">{t('ce.voice')}</Label>
                   <Select value={c.voiceId || ''} onValueChange={(v) => up({ voiceId: v ?? '' })}>
-                    <SelectTrigger aria-label="Voice"><SelectValue>{c.voiceId ? (c.voiceId.includes('-') ? c.voiceId.replace(/^([a-z]{2}-[A-Z]{2})-(.+?)Neural$/, '$2 ($1)') : c.voiceId) : 'default'}</SelectValue></SelectTrigger>
+                    <SelectTrigger aria-label={t('ce.voice')}><SelectValue>{c.voiceId ? (c.voiceId.includes('-') ? c.voiceId.replace(/^([a-z]{2}-[A-Z]{2})-(.+?)Neural$/, '$2 ($1)') : c.voiceId) : t('ce.voiceDefault')}</SelectValue></SelectTrigger>
                     <SelectContent>
                       {voiceOptions.map((v) => <SelectItem key={v.value} value={v.value}>{v.label}</SelectItem>)}
                     </SelectContent>
@@ -850,16 +850,16 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               </div>
               <Button variant="outline" size="sm" className="w-fit" onClick={() => {
                 if (c.voiceProvider === 'none' || !c.voiceProvider) {
-                  toast.info('Pick a provider first. Engine uses the speech endpoints configured in the app')
+                  toast.info(t('ce.pickProvider'))
                   return
                 }
                 void speakText(`Hello, traveler. I am ${c.name}.`, {
                   provider: c.voiceProvider, narratorVoice: c.voiceId || 'alloy', speed: 1, model: 'tts-1', engineProvider: 'edge',
                   autoPlay: false, onlyQuotes: false, skipAsterisks: true, skipCodeblocks: true, charVoices: {},
                 }).then((played) => {
-                  if (!played) toast.info('Nothing played, check the voice settings')
-                }).catch((e: Error) => toast.error(`TTS failed: ${e.message}`))
-              }}>Test voice</Button>
+                  if (!played) toast.info(t('ce.nothingPlayed'))
+                }).catch((e: Error) => toast.error(t('ce.ttsFailed', { why: e.message })))
+              }}>{t('ce.testVoice')}</Button>
             </TabsContent>
           </fieldset>
         </ScrollArea>
@@ -887,7 +887,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
       {/* Version compare: snapshot fields against the live card */}
       <Dialog open={!!compareVersion} onOpenChange={(o) => { if (!o) setCompareVersion(null) }}>
         <DialogContent className="max-h-[80dvh] sm:max-w-2xl">
-          <DialogHeader><DialogTitle>Compare: {compareVersion?.label}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t('ce.compareTitle', { label: compareVersion?.label ?? '' })}</DialogTitle></DialogHeader>
           <div className="flex flex-col gap-3 overflow-y-auto">
             {compareVersion && (Object.entries(compareVersion.snapshot) as [keyof Character, unknown][])
               .filter(([, v]) => typeof v === 'string')
@@ -898,15 +898,15 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 return (
                   <div key={String(key)} className="flex flex-col gap-1 rounded-md border border-border p-2 text-xs">
                     <span className="font-semibold uppercase tracking-wider text-muted-foreground">
-                      {String(key)} {changed && <Badge variant="outline" className="ml-1 text-[10px] text-primary">changed</Badge>}
+                      {String(key)} {changed && <Badge variant="outline" className="ml-1 text-[10px] text-primary">{t('ce.changed')}</Badge>}
                     </span>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="flex flex-col gap-0.5">
-                        <span className="text-[10px] text-muted-foreground">Snapshot</span>
+                        <span className="text-[10px] text-muted-foreground">{t('ce.snapshot')}</span>
                         <p className="max-h-24 overflow-y-auto whitespace-pre-wrap">{snapText}</p>
                       </div>
                       <div className="flex flex-col gap-0.5">
-                        <span className="text-[10px] text-muted-foreground">Current</span>
+                        <span className="text-[10px] text-muted-foreground">{t('ce.current')}</span>
                         <p className="max-h-24 overflow-y-auto whitespace-pre-wrap">{cur}</p>
                       </div>
                     </div>
@@ -920,26 +920,26 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
       {/* Token report */}
       <Dialog open={tokenReportOpen} onOpenChange={setTokenReportOpen}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Token report: {c.name}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t('ce.tokenReportTitle', { name: c.name })}</DialogTitle></DialogHeader>
           <ul className="flex flex-col gap-1.5 text-sm">
             {([
-              ['Description', c.description], ['Personality', c.personality], ['Scenario', c.scenario],
-              ['First message', c.firstMessage], ['Example dialogue', c.exampleDialogue],
-              ['System override', c.systemPromptOverride], ['Post-history', c.postHistoryInstructions],
+              [t('ce.description'), c.description], [t('ce.personality'), c.personality], [t('ce.scenario'), c.scenario],
+              [t('ce.firstMessage'), c.firstMessage], [t('ce.exampleDialogue'), c.exampleDialogue],
+              [t('ce.trSystemOverride'), c.systemPromptOverride], [t('ce.trPostHistory'), c.postHistoryInstructions],
             ] as const).map(([label, text]) => {
-              const t = estimateTokens(text)
+              const tok = estimateTokens(text)
               return (
                 <li key={label} className="flex items-center gap-2">
                   <span className="w-32 text-xs text-muted-foreground">{label}</span>
                   <div className="h-2 flex-1 overflow-hidden rounded bg-muted">
-                    <div className="h-full bg-primary" style={{ width: `${Math.min(100, (t / Math.max(1, totalTokens)) * 100)}%` }} />
+                    <div className="h-full bg-primary" style={{ width: `${Math.min(100, (tok / Math.max(1, totalTokens)) * 100)}%` }} />
                   </div>
-                  <span className="w-14 text-right text-xs">{formatTokens(t)}</span>
+                  <span className="w-14 text-right text-xs">{formatTokens(tok)}</span>
                 </li>
               )
             })}
             <li className="mt-1 flex justify-between border-t border-border pt-2 text-xs font-medium">
-              <span>Total</span><span>{formatTokens(totalTokens)} tokens</span>
+              <span>{t('ce.total')}</span><span>{t('editor.chipTokensCount', { n: formatTokens(totalTokens) })}</span>
             </li>
           </ul>
         </DialogContent>
@@ -948,20 +948,20 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
       {/* Version history */}
       <Dialog open={versionsOpen} onOpenChange={setVersionsOpen}>
         <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Version history</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t('ce.versionHistory')}</DialogTitle></DialogHeader>
           <Button variant="outline" size="sm" className="w-fit" onClick={() => {
-            const label = `Snapshot: ${new Date().toLocaleString()}`
+            const label = t('ce.snapshotLabel', { date: new Date().toLocaleString() })
             up({ versions: [{ id: uid('v'), label, savedAt: Date.now(), snapshot: {
               description: c.description, personality: c.personality, scenario: c.scenario,
               firstMessage: c.firstMessage, exampleDialogue: c.exampleDialogue,
               systemPromptOverride: c.systemPromptOverride, postHistoryInstructions: c.postHistoryInstructions,
             } }, ...c.versions] })
-            toast.success(`Saved “${label}”`)
+            toast.success(t('ce.savedVersion', { label }))
           }}>
-            <Plus className="size-4" aria-hidden="true" />Save current as version
+            <Plus className="size-4" aria-hidden="true" />{t('ce.saveVersion')}
           </Button>
           {c.versions.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No saved versions.</p>
+            <p className="text-sm text-muted-foreground">{t('ce.noVersions')}</p>
           ) : (
             <>
             <ul className="flex flex-col gap-1.5">
@@ -971,11 +971,11 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                   {v.label}
                   <span className="text-[11px] text-muted-foreground">{new Date(v.savedAt).toLocaleString()}</span>
                   <div className="ml-auto flex gap-1">
-                    <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => { setCompareVersion(v); setVersionsOpen(false) }}>Compare</Button>
+                    <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => { setCompareVersion(v); setVersionsOpen(false) }}>{t('ce.compare')}</Button>
                     <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => {
                       up({ ...v.snapshot })
-                      toast.success(`Restored “${v.label}”`)
-                    }}>Restore</Button>
+                      toast.success(t('ce.restoredVersion', { label: v.label }))
+                    }}>{t('ce.restore')}</Button>
                   </div>
                 </li>
               ))}
@@ -993,8 +993,8 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
         characterId={c.id}
         name={c.name}
         card={{ name: c.name, description: c.description, personality: c.personality, scenario: c.scenario }}
-        onGenerated={(url) => up({ gallery: [...c.gallery, { id: uid('gal'), url, type: 'image', caption: 'Drawn portrait' }] })}
-        onUse={(url) => void usePicture(url, 'Avatar updated')}
+        onGenerated={(url) => up({ gallery: [...c.gallery, { id: uid('gal'), url, type: 'image', caption: t('ce.drawnPortrait') }] })}
+        onUse={(url) => void usePicture(url, t('ce.avatarUpdated'))}
       />
     </div>
   )
@@ -1024,12 +1024,13 @@ function Field({ label, hint, description, value, onChange, rows = 3, mono = fal
  *  (stored where portable cards keep it). Unset, or SillyTavern's usual 0.5: the groups
  *  guess it from the card's text, and the slider shows that guess. */
 function TalkativenessField({ value, guessFrom, onChange }: { value: unknown; guessFrom: string; onChange: (v: number) => void }) {
+  const t = useT()
   const own = cardTalkativeness(value)
   const current = own ?? guessTalkativeness(guessFrom)
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="text-xs">Talkativeness in groups: {Math.round(current * 100)}%{own == null && <span className="font-normal text-muted-foreground"> (guessed from the card)</span>}</Label>
-      <Slider value={[current]} min={0} max={1} step={0.05} onValueChange={(v) => onChange(Array.isArray(v) ? v[0]! : (v as number))} aria-label="Talkativeness" />
+      <Label className="text-xs">{t('ce.talkative', { pct: Math.round(current * 100) })}{own == null && <span className="font-normal text-muted-foreground"> {t('ce.talkativeGuess')}</span>}</Label>
+      <Slider value={[current]} min={0} max={1} step={0.05} onValueChange={(v) => onChange(Array.isArray(v) ? v[0]! : (v as number))} aria-label={t('ce.talkativeAria')} />
     </div>
   )
 }

@@ -45,7 +45,8 @@ export function Segmented<T extends string>({ value, options, onChange, label, c
             onClick={() => onChange(o.id)}
             className={cn(
               'border px-2.5 py-1 text-xs transition-colors outline-none max-md:min-h-10 focus-visible:ring-2 focus-visible:ring-ring/60',
-              on ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground',
+              // the picked one must read at a glance on the dark theme too (#405: /15 was too faint at desktop width)
+              on ? 'border-primary bg-primary/25 font-medium text-foreground' : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground',
               wasThis && 'outline outline-1 -outline-offset-1 outline-dashed outline-foreground/40',
             )}
             title={wasThis ? wasLabel : undefined}

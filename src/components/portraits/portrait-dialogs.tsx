@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ImageModelSelect, useImageModels } from '@/components/portraits/image-model-select'
 import { useT } from '@/hooks/use-t'
 import { useApp } from '@/lib/store'
+import { openExtensionsAt } from '@/lib/extensions-tab'
 import { imageTargetOf, type GeneratedImage } from '@/lib/image-gen'
 import { drawCardPortraits, drawPrompt, portraitPrompt, readPortraitModel, writePortraitModel, type CardText } from '@/lib/portrait-draw'
 
@@ -22,13 +23,13 @@ function NotSetUp({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex flex-col gap-3 text-sm" data-testid="portrait-noconn">
       <p>{t('portraits.noConn')}</p>
-      <Button className="h-11 w-fit md:h-8" onClick={() => { onClose(); setView('extensions') }}>{t('portraits.openSettings')}</Button>
+      <Button className="h-11 w-fit md:h-8" onClick={() => { onClose(); openExtensionsAt('image-gen', setView) }}>{t('portraits.openSettings')}</Button>
     </div>
   )
 }
 
-/** The model the player picked for portraits, remembered on this device. */
-function usePortraitModel(): [string, (ref: string) => void] {
+/** The model the player picked for portraits (cards and personas), remembered on this device. */
+export function usePortraitModel(): [string, (ref: string) => void] {
   const [ref, setRef] = useState(readPortraitModel)
   return [ref, (v) => { setRef(v); writePortraitModel(v) }]
 }

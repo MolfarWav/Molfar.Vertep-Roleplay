@@ -6,14 +6,19 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useT } from '@/hooks/use-t'
+import { ImageModelSelect, useImageModels } from '@/components/portraits/image-model-select'
+import { usePortraitModel } from '@/components/portraits/portrait-dialogs'
 import { useApp } from '@/lib/store'
-import { buildImagePrompt, generateImage, type GeneratedImage } from '@/lib/image-gen'
+import { openExtensionsAt } from '@/lib/extensions-tab'
+import { imageTargetOf, type GeneratedImage } from '@/lib/image-gen'
+import { drawPrompt } from '@/lib/portrait-draw'
 import { portraitPrompt } from '@/lib/persona-page'
 import type { Persona } from '@/lib/types'
 
 /** "Generate image" for a persona: the portrait prompt is built from the profile, shown and editable, and
- *  the picture is drawn through the app's image connection (Extensions > Image generation). A result goes
- *  into the Gallery at once; "Use as portrait" makes it the avatar. */
+ *  the picture is drawn with the model picked under "Draw with" (the same pick as a card's portrait; the first
+ *  choice is the app's own image model, Extensions > Image generation). A result goes into the Gallery at once;
+ *  "Use as portrait" makes it the avatar. */
 export function PersonaImageDialog({ open, onOpenChange, persona, onGenerated, onUseAsPortrait }: {
   open: boolean
   onOpenChange: (o: boolean) => void
@@ -32,6 +37,9 @@ export function PersonaImageDialog({ open, onOpenChange, persona, onGenerated, o
   const personaRef = useRef(persona)
   personaRef.current = persona
   const ready = !!ig?.enabled
+  const models = useImageModels()
+  const [pick, setPick] = usePortraitModel()
+  const target = imageTargetOf(ig, models ?? [], pick)
 
   // each opening starts from the persona as it is now
   useEffect(() => {
@@ -51,12 +59,7 @@ export function PersonaImageDialog({ open, onOpenChange, persona, onGenerated, o
     setDrawing(true)
     setResult(null)
     try {
-      const img = await generateImage({
-        prompt: buildImagePrompt(ig, prompt),
-        negativePrompt: ig.negativePrompt,
-        model: ig.model || undefined,
-        signal: ac.signal,
-      })
+      const img = await drawPrompt(ig, target, prompt, ac.signal)
       setResult(img)
       onGenerated(img.url)
     } catch (err) {
@@ -71,15 +74,19 @@ export function PersonaImageDialog({ open, onOpenChange, persona, onGenerated, o
       <DialogContent className="flex max-h-[90dvh] w-full max-w-lg flex-col gap-3" data-testid="persona-image-dialog">
         <DialogHeader>
           <DialogTitle>{t('personas.image.title')}</DialogTitle>
-          <DialogDescription>{ready ? (ig?.model ? ig.model.split('/').slice(1).join('/') : t('personas.image.defaultModel')) : t('personas.image.noConnection')}</DialogDescription>
+          <DialogDescription>{ready ? (target.label || t('personas.image.defaultModel')) : t('personas.image.noConnection')}</DialogDescription>
         </DialogHeader>
         {!ready ? (
           <div className="flex flex-col gap-3 text-sm" data-testid="persona-image-noconn">
             <p>{t('personas.image.noConnectionHint')}</p>
-            <Button className="h-11 w-fit md:h-8" onClick={() => { onOpenChange(false); setView('extensions') }}>{t('personas.image.openSettings')}</Button>
+            <Button className="h-11 w-fit md:h-8" onClick={() => { onOpenChange(false); openExtensionsAt('image-gen', setView) }}>{t('personas.image.openSettings')}</Button>
           </div>
         ) : (
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+            <div className="flex flex-col gap-1.5">
+              <Label className="text-xs">{t('portraits.model')}</Label>
+              <ImageModelSelect value={pick} onChange={setPick} ig={ig} models={models} disabled={drawing} testid="persona-image-model" />
+            </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="persona-image-prompt" className="text-xs">{t('personas.image.prompt')}</Label>
               <Textarea id="persona-image-prompt" rows={5} value={prompt} onChange={(e) => setPrompt(e.target.value)} className="text-sm" disabled={drawing} />

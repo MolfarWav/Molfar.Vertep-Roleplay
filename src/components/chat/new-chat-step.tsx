@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Switch } from '@/components/ui/switch'
-import { FilmSlate } from '@phosphor-icons/react'
+import { CaretDown, FilmSlate } from '@phosphor-icons/react'
 import { directionModel } from '@/lib/direction'
 import { useModelEntry } from '@/components/chat/model-palette'
+import { DynamicsFields, type GroupDynamics } from '@/components/groups/dynamics-fields'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { PresetChoices, usePresetCosts, type PresetValues } from '@/components/chat/preset-choices'
@@ -56,6 +57,11 @@ function StepDialog({ charId, greetingIndex }: { charId: ID; greetingIndex?: num
   // a group chat: how its members answer, the group's default unless changed here
   const groupMode = character?.group?.generationMode ?? 'swap'
   const [genMode, setGenMode] = useState<NonNullable<ChatTurns['generationMode']>>(groupMode)
+  // how the members talk (#405): the group's own dials unless changed here; only a change goes into the chat
+  const groupDyn: GroupDynamics = { banter: character?.group?.banter ?? 'off', pushback: character?.group?.pushback ?? 'off', spotlight: character?.group?.spotlight ?? false }
+  const [dyn, setDyn] = useState<GroupDynamics>(groupDyn)
+  const dynChanged = (Object.keys(groupDyn) as (keyof GroupDynamics)[]).filter((k) => dyn[k] !== groupDyn[k])
+  const dialLabel = (v: GroupDynamics['banter']) => t(v === 'can' ? 'group.dyn.can' : v === 'should' ? 'group.dyn.should' : 'group.dyn.off')
 
   // Direction for a group's chat: on when the group's default is on and a director model is picked (#496)
   const [dirModel, setDirModel] = useState<string | null>(null)
@@ -163,7 +169,9 @@ function StepDialog({ charId, greetingIndex }: { charId: ID; greetingIndex?: num
     void startChatWith(charId, greetingIndex, {
       presetId: preset.id, presetVars: values,
       ...(withOffer ?? (setPick === 'none' ? { agents: { own: [] as [] } } : setPick !== 'default' ? { agents: { preset: setPick } } : {})),
-      ...(character?.isGroup && genMode !== groupMode ? { turns: { generationMode: genMode } } : {}),
+      ...(character?.isGroup && (genMode !== groupMode || dynChanged.length)
+        ? { turns: { ...(genMode !== groupMode ? { generationMode: genMode } : {}), ...Object.fromEntries(dynChanged.map((k) => [k, dyn[k]])) } }
+        : {}),
       ...(character?.isGroup ? { direction: dirOn && dirReady } : {}),
       ...(from ? { continues: from.id, ...(from.personaId && personas.some((p) => p.id === from.personaId) ? { personaId: from.personaId } : {}), ...(from.model ? { model: from.model } : {}) } : {}),
       ...(worldPick.startsWith('w:') ? { world: { worldId: worldPick.slice(2) } } : worldPick.startsWith('c:') ? { world: { fromChatId: worldPick.slice(2) } } : {}),
@@ -261,6 +269,20 @@ function StepDialog({ charId, greetingIndex }: { charId: ID; greetingIndex?: num
               </SelectContent>
             </Select>
           </div>
+        )}
+        {character?.isGroup && (
+          <details className="group/dyn rounded-md border border-border" data-testid="new-chat-dynamics">
+            <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-medium max-md:min-h-11 [&::-webkit-details-marker]:hidden">
+              <span>{t('group.dyn.title')}</span>
+              <span className="flex min-w-0 items-center gap-1.5 text-caption font-normal text-muted-foreground">
+                <span className="truncate">{dynChanged.length ? `${t('group.dyn.banter')}: ${dialLabel(dyn.banter)} · ${t('group.dyn.pushback')}: ${dialLabel(dyn.pushback)}` : t('turns.groupDefault')}</span>
+                <CaretDown className="size-3 transition-transform group-open/dyn:rotate-180" aria-hidden="true" />
+              </span>
+            </summary>
+            <div className="border-t border-border px-2.5 py-3">
+              <DynamicsFields idPrefix="nc" value={dyn} onChange={(patch) => setDyn((d) => ({ ...d, ...patch }))} />
+            </div>
+          </details>
         )}
         {character?.isGroup && (
           <div className="flex items-start justify-between gap-3" data-testid="new-chat-direction">
