@@ -1450,6 +1450,62 @@ export function markTold(state, ref, letterId, by) {
   return { ...state, rumours: state.rumours.map((r) => (hit(r) ? { ...r, toldUser: { letter: letterId, by: str(by) } } : r)) };
 }
 
+// ---------- the feed for Social (M4) ----------
+// `meanwhile/feed.json`: the newest local and public events and rumours of every chat with Meanwhile on, for the Social app to read
+// (through its manifest's `reads`, after the user allowed it). Never a secret event, never a rumour about one, never an undone item.
+// Social keeps its own world: it only lets a profile that is one of these cards tell its forum about one item.
+
+export const FEED_FILE = "meanwhile/feed.json";
+export const FEED_MAX = 50;
+
+/** The feed items of one chat: [{ id, chatId, ref, kind, at, text, people: [names], cardIds: [ids], visibility }]. */
+export function feedOf(chatId, state, index) {
+  const nameOf = (id) => {
+    const e = index.resolve(id);
+    return e && e.kind === "person" && str(e.name) && e.id !== "user" ? str(e.name) : "";
+  };
+  const cardOf = (id) => {
+    const e = index.resolve(id);
+    return e && e.kind === "person" && e.src === "card" && str(e.card) ? str(e.card) : "";
+  };
+  const out = [];
+  for (const e of arr(state.events)) {
+    if (e.status !== "active" || (e.visibility !== "local" && e.visibility !== "public")) continue;
+    const ids = unique([...arr(e.who), ...arr(e.witnesses)]);
+    out.push({ id: chatId + "-" + e.id, chatId, ref: e.id, kind: "event", at: Number(e.at) || 0, text: e.what, people: ids.map(nameOf).filter(Boolean), cardIds: unique(ids.map(cardOf).filter(Boolean)), visibility: e.visibility });
+  }
+  for (const r of arr(state.rumours)) {
+    if (r.status !== "active" || r.visibility === "secret") continue;
+    const ids = r.carriers.map((c) => c.who);
+    out.push({ id: chatId + "-" + r.id, chatId, ref: r.id, kind: "rumour", at: Math.max(...r.carriers.map((c) => Number(c.at) || 0)), text: r.carriers[0].text, people: unique(ids.map(nameOf).filter(Boolean)), cardIds: unique(ids.map(cardOf).filter(Boolean)), visibility: r.visibility });
+  }
+  return out;
+}
+
+/** Rewrites the feed from every chat's state (a pass or a rollback changed one). Nothing while Meanwhile is off. */
+export function writeFeed(fsx) {
+  const cfg = readConfig(fsx);
+  let items = [];
+  if (cfg.enabled) {
+    let files = [];
+    try {
+      files = fsx.list(STATE_DIR.replace(/\/$/, ""));
+    } catch {}
+    for (const name of files) {
+      const chatId = name.endsWith(".json") ? name.slice(0, -5) : "";
+      if (!ID.test(chatId)) continue;
+      items.push(...feedOf(chatId, loadState(fsx, chatId), registryOf(fsx, chatId)));
+    }
+  }
+  items = items.sort((a, b) => b.at - a.at).slice(0, FEED_MAX);
+  const text = JSON.stringify({ v: 1, at: Date.now(), items }, null, 2);
+  const was = readJson(fsx, FEED_FILE, null);
+  // the same items: no write (the file's `at` alone would wake every reader)
+  if (isObj(was) && JSON.stringify(was.items) === JSON.stringify(items)) return false;
+  fsx.write(FEED_FILE, text);
+  return true;
+}
+
 // ---------- routes (M1b) ----------
 
 const CONFIG_FILE = "meanwhile/config.json";
@@ -1579,6 +1635,10 @@ function settle(fsx, state, msgs) {
   if (!r.undone.length && !logChanged && !rr.changed && r.state.cursor === state.cursor && r.state.passes.length === state.passes.length) return state;
   const next = { ...dropUndone(r.state, r.undone.map((e) => e.id)), log: marked };
   saveState(fsx, next);
+  // M4: an undone item leaves the feed too
+  try {
+    writeFeed(fsx);
+  } catch {}
   return next;
 }
 
@@ -1656,6 +1716,10 @@ function runRoute(req, host) {
   const rumLog = plan.rolls.length ? { rolls: plan.rolls.slice(0, 20), ...(rum.born ? { born: rum.born.id } : {}), ...(rum.hops ? { hops: rum.hops } : {}), ...(rum.notes.length ? { notes: rum.notes.slice(0, 6) } : {}) } : null;
   st = count({ ...st, lastFailAt: 0, log: [...st.log, { ...base, offered: raw.length, kept: built.events.length, dropped: built.dropped.map((d) => d.reason).slice(0, 10), events: built.events.map((e) => ({ id: e.id, who: e.who, visibility: e.visibility })), ...(rumLog ? { rumours: rumLog } : {}) }].slice(-LOG_KEEP) });
   saveState(fsx, st);
+  // M4: the feed Social may read
+  try {
+    writeFeed(fsx);
+  } catch {}
   return ok({ ok: true, kept: built.events.length, offered: raw.length, dropped: built.dropped.length, events: built.events.map((e) => spoilerView(e, cfg.spoilers, g.ctx.index)) });
 }
 
@@ -1738,6 +1802,10 @@ function configRoute(req, host) {
   }
   const next = cleanConfig({ ...readConfig(fsx), ...(isObj(req.body) ? req.body : {}) });
   fsx.write(CONFIG_FILE, JSON.stringify({ v: 1, ...next }, null, 2));
+  // M4: switching Meanwhile off empties the feed; on fills it again
+  try {
+    writeFeed(fsx);
+  } catch {}
   return ok({ config: next, model: modelFor(fsx, next, null) });
 }
 

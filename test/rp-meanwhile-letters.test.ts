@@ -143,3 +143,22 @@ describe("Litopys after a letter", () => {
     expect(rum.facts[0].knownBy).toEqual(["Bram", "Cora", "Mira"]);
   });
 });
+
+describe("the feed for Social (M4)", () => {
+  it("local and public events and rumours, never a secret or one about a secret, with names and card ids", () => {
+    const state = { events: [ev("m1", { witnesses: ["p2"] }), ev("m2", { visibility: "secret" })], rumours: [rumour({ visibility: "local" }), rumour({ id: "r2", visibility: "secret" })] };
+    const items = mw.feedOf(CHAT, state, index);
+    expect(items.map((i: any) => [i.id, i.kind, i.people, i.cardIds])).toEqual([
+      ["ch1-m1", "event", ["Ilsa", "Bram"], ["c1"]],
+      ["ch1-r1", "rumour", ["Bram", "Cora"], ["c3"]],
+    ]);
+  });
+  it("is written after a pass and on a config change, and empty while Meanwhile is off", () => {
+    const m = memHost(files({ events: [ev("m1")], rumours: [] }));
+    expect(mw.writeFeed(m.host.fs)).toBe(true);
+    expect(JSON.parse(m.files["meanwhile/feed.json"]!).items.map((i: any) => i.id)).toEqual(["ch1-m1"]);
+    expect(mw.writeFeed(m.host.fs)).toBe(false);
+    mw.handleRoute({ method: "PUT", path: "/meanwhile/config", body: { enabled: false } }, m.host);
+    expect(JSON.parse(m.files["meanwhile/feed.json"]!).items).toEqual([]);
+  });
+});
