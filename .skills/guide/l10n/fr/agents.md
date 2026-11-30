@@ -1,4 +1,4 @@
-<!-- source: 6af5ed4f6d28 -->
+<!-- source: 90f05f7c247e -->
 # Agents et la forge d'agents
 
 Un agent est un petit assistant que vous assemblez à partir de cartes et de fils. Il lit une partie de la discussion (avant ou après une réponse, au choix), peut poser au modèle une ou plusieurs questions courtes, garde ses propres notes, et montre quelque chose : une note sous la réponse, des boutons à toucher, un compteur, une carte, ou un indice pour la réponse suivante. Exemples : trois mouvements suggérés pour la suite, un compteur de tension, une carte des lieux visités. Cette page s'adresse à ceux qui veulent de tels suppléments. L'aide compte trois articles sur l'éditeur : « Agent editor: how an agent works », « Agent editor: the cards » et « Agent editor: three ready agents ».
@@ -64,6 +64,8 @@ Un agent doté d'une carte Script qui manque de temps trois exécutions d'affil�
 Un **ensemble** est une liste nommée d'agents (« Save this chat's list as a set » ; « Make default » la donne aux nouvelles discussions). Le tableau « Agent sets » du Canvas montre le coût de chaque ensemble en temps et en appels, et contient l'interrupteur « Agents' notes in chats » qui masque toutes les notes des agents. La place du résultat de chaque agent peut être changée dans l'onglet Agents de la discussion, parmi les places qui lui conviennent.
 
 Chaque carte « Ask the model » représente un appel par exécution ; l'éditeur en montre le nombre. « Every Nth reply » divise le coût. L'onglet Agents montre aussi ce que les agents ont réellement fait pour la réponse la plus récente : combien ont tourné, combien d'appels au modèle, à peu près combien de jetons (quand le fournisseur le dit) et combien de temps le plus lent a pris.
+
+Le modèle qui répond aux questions d'un agent : le choix propre de l'agent pour ce rôle (sur sa carte dans la feuille Agents), sinon **Model for all agents** (en haut de la feuille Agents), sinon le modèle du capteur du Dashboard, sinon celui du chat. La page Settings *Helper models* indique celui qui s'applique.
 
 **Traitement par lots.** Une carte « Ask the model » a un mot facultatif **Batch with other agents**. Les agents qui tournent dans la même passe, utilisent le même modèle et ont le même mot envoient leurs questions comme une seule requête, ce qui économise des appels sur un modèle avec une limite de débit. Si la réponse du modèle ne peut pas être divisée en les bonnes parties, chaque question est posée séparément, donc le pire cas est un appel supplémentaire. Laissez-le vide (par défaut) pour une question qui ne doit jamais être partagée. Le traitement par lots aide surtout quand les cartes lisent le même historique ; avec des entrées différentes, l'économie est faible, et un modèle à petite fenêtre peut ne pas accepter plusieurs tâches à la fois.
 

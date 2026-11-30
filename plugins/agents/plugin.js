@@ -2460,7 +2460,7 @@ const EVERY_N_MAX = 50;
 const ownFor = (fsx, id) => ownOf(readJsonAt(fsx, "agents/config.json", {}), id);
 const capOf = (fsx, id) => ownFor(fsx, id).maxCalls;
 
-function modelFor(fsx, meta, role, agentId) {
+export function modelFor(fsx, meta, role, agentId) {
   const cfg = readJsonAt(fsx, "agents/config.json", {});
   const dash = readJsonAt(fsx, "dashboard/config.json", null);
   const settings = readJsonAt(fsx, "settings.json", null);

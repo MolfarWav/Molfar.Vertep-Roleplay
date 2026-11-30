@@ -1,4 +1,4 @@
-<!-- source: 6af5ed4f6d28 -->
+<!-- source: 90f05f7c247e -->
 # Agentes e a forja de agentes
 
 Um agente é um pequeno auxiliar que você constrói a partir de cartões e fios. Ele lê parte do chat (antes ou depois de uma resposta, como você escolher), pode fazer ao modelo uma ou mais perguntas curtas, mantém suas próprias anotações e mostra algo: uma nota sob a resposta, botões para tocar, um medidor, um mapa ou uma dica para a próxima resposta. Exemplos: três próximos movimentos sugeridos, um medidor de tensão, um mapa dos lugares visitados. Esta página é para quem quer esses extras. A Ajuda tem três artigos sobre o editor: "Agent editor: how an agent works", "Agent editor: the cards" e "Agent editor: three ready agents".
@@ -64,6 +64,8 @@ Um agente com um cartão Script que estoura o tempo três execuções seguidas e
 Um **conjunto** é uma lista nomeada de agentes ("Save this chat's list as a set"; "Make default" o dá a chats novos). O quadro "Agent sets" do Canvas mostra o custo de cada conjunto em tempo e chamadas, e tem o interruptor "Agents' notes in chats" que oculta as notas de todos os agentes. O local do resultado de cada agente pode ser mudado na aba Agents do chat, entre os locais que lhe servem.
 
 Cada cartão "Ask the model" é uma chamada por execução; o editor mostra o número. "Every Nth reply" divide o custo. A aba Agents também mostra o que os agentes de fato fizeram na resposta mais nova: quantos rodaram, quantas chamadas ao modelo, cerca de quantos tokens (quando o provedor informa) e quanto tempo o mais lento levou.
+
+Qual modelo responde às perguntas de um agente: a escolha própria do agente para aquele papel (no cartão dele na planilha Agents), senão o **Model for all agents** (no topo da planilha Agents), senão o modelo do sensor do Dashboard, senão o do chat. A página de configurações *Helper models* mostra qual está em vigor.
 
 **Lote.** Um cartão "Ask the model" tem uma palavra opcional **Batch with other agents**. Agentes que rodam na mesma passada, usam o mesmo modelo e têm a mesma palavra enviam suas perguntas como uma única requisição, o que economiza chamadas em um modelo com limite de taxa. Se a resposta do modelo não puder ser dividida nas partes certas, cada pergunta é feita por conta própria, então o pior caso é uma chamada extra. Deixe vazio (o padrão) para uma pergunta que nunca deve compartilhar. O lote ajuda mais quando os cartões leem o mesmo histórico; com entradas diferentes a economia é pequena, e um modelo de janela pequena pode não aceitar várias tarefas de uma vez.
 

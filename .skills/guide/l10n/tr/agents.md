@@ -1,4 +1,4 @@
-<!-- source: 6af5ed4f6d28 -->
+<!-- source: 90f05f7c247e -->
 # Ajanlar ve ajan atölyesi
 
 Ajan, kartlardan ve tellerden kurduğunuz küçük bir yardımcıdır. Yanıtın öncesinde ya da sonrasında, sizin seçtiğiniz gibi, sohbetin bir kısmını okur, modele bir veya birkaç kısa soru sorabilir, kendi notlarını tutar ve bir şey gösterir: yanıtın altında bir not, dokunulacak düğmeler, bir gösterge, bir harita veya bir sonraki yanıt için bir ipucu. Örnekler: önerilen üç sonraki hamle, bir gerilim göstergesi, ziyaret edilen yerlerin haritası. Bu sayfa bu tür ekstralar isteyenler içindir. Yardım bölümünde düzenleyici hakkında üç makale var: "Agent editor: how an agent works", "Agent editor: the cards" ve "Agent editor: three ready agents".
@@ -64,6 +64,8 @@ Bir sohbette üst üste üç çalıştırmada zaman aşımına uğrayan bir Scri
 Bir **set**, adlandırılmış bir ajan listesidir ("Save this chat's list as a set"; "Make default" onu yeni sohbetlere verir). Canvas'ın "Agent sets" panosu her setin zaman ve çağrı maliyetini gösterir ve her ajanın notlarını gizleyen "Agents' notes in chats" anahtarını tutar. Her ajanın sonuç yeri, sohbetin Agents sekmesinde, ona uyan yerler arasından değiştirilebilir.
 
 Her "Ask the model" kartı çalıştırma başına bir çağrıdır; düzenleyici sayıyı gösterir. "Every Nth reply" maliyeti böler. Agents sekmesi ayrıca ajanların en yeni yanıt için gerçekte ne yaptığını gösterir: kaçının çalıştığı, kaç model çağrısı yapıldığı, yaklaşık kaç token (sağlayıcı bildirdiğinde) ve en yavaşının ne kadar sürdüğü.
+
+Ajanın sorularını hangi modelin yanıtladığı şu sırayla belirlenir: ajanın Agents sayfasındaki kendi kartında o rol için seçtiği model, yoksa **Model for all agents** (Agents sayfasının üstü), yoksa Dashboard sensör modeli, yoksa sohbetin modeli. Ayarlar sayfasındaki *Helper models*, hangisinin geçerli olduğunu gösterir.
 
 **Toplu işleme.** Bir "Ask the model" kartında isteğe bağlı bir **Batch with other agents** sözcüğü bulunur. Aynı geçişte çalışan, aynı modeli kullanan ve aynı sözcüğe sahip ajanlar sorularını tek bir istek olarak gönderir; bu, hız sınırı olan bir modelde çağrı tasarrufu sağlar. Modelin yanıtı doğru parçalara ayrılamazsa her soru kendi başına sorulur, yani en kötü durumda fazladan bir çağrı olur. Asla paylaşmaması gereken bir soru için boş bırakın (varsayılan). Toplu işleme en çok kartlar aynı geçmişi okuduğunda yarar sağlar; farklı girdilerde tasarruf küçüktür ve küçük pencereli bir model aynı anda birden fazla görevi alamayabilir.
 
