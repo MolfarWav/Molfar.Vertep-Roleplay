@@ -129,7 +129,7 @@ function keepView(chatId: string, v: Partial<WorldView> | null | undefined) {
 /** Read the chat's DM state; null when the app has no World DM. */
 export async function loadWorld(chatId: string): Promise<WorldView | null> {
   try {
-    const v = await j<WorldView>(`/world/state?chatId=${encodeURIComponent(chatId)}`)
+    const v = await j<WorldView>(`/world/state?${refQuery(chatId)}`)
     keepView(chatId, v)
     return v
   } catch (e) {
@@ -140,7 +140,7 @@ export async function loadWorld(chatId: string): Promise<WorldView | null> {
 
 /** patch.profile picks a profile (a level id or an own one); the plugin sets the level from it. */
 export async function saveWorldSettings(chatId: string, patch: Partial<WorldView['settings']>): Promise<WorldView> {
-  const v = await j<WorldView>('/world/settings', { method: 'PUT', body: JSON.stringify({ chatId, ...patch }) })
+  const v = await j<WorldView>('/world/settings', { method: 'PUT', body: JSON.stringify({ ...refOf(chatId), ...patch }) })
   keepView(chatId, v)
   return v
 }
@@ -468,7 +468,7 @@ export async function refillWorldCast(chatId: string, force = false, lang?: stri
   if (refilling.has(chatId)) return { ok: true, skipped: 'busy' }
   refilling.add(chatId)
   try {
-    const r = await j<{ ok: boolean; added?: number; left?: number; none?: boolean; skipped?: string; error?: string; code?: WorldErrorCode | 'no-factions' }>('/world/cast/refill', { method: 'POST', body: JSON.stringify({ chatId, ...(force ? { force } : {}), ...(lang ? { lang } : {}) }) })
+    const r = await j<{ ok: boolean; added?: number; left?: number; none?: boolean; skipped?: string; error?: string; code?: WorldErrorCode | 'no-factions' }>('/world/cast/refill', { method: 'POST', body: JSON.stringify({ ...refOf(chatId), ...(force ? { force } : {}), ...(lang ? { lang } : {}) }) })
     void loadWorld(chatId).catch(() => {})
     return r
   } catch (e) {
@@ -563,7 +563,7 @@ export async function finishWorldDraft(chatId: string, op: 'accept' | 'discard',
 
 /** A new events deck for the chat (one build call). */
 export async function newWorldDeck(chatId: string, lang?: string): Promise<{ ok: boolean; deck?: number; short?: boolean; min?: number; error?: string; code?: WorldErrorCode }> {
-  const r = await j<{ ok: boolean; deck?: number; short?: boolean; min?: number; error?: string; code?: WorldErrorCode }>('/world/deck', { method: 'POST', body: JSON.stringify({ chatId, ...(lang ? { lang } : {}) }) })
+  const r = await j<{ ok: boolean; deck?: number; short?: boolean; min?: number; error?: string; code?: WorldErrorCode }>('/world/deck', { method: 'POST', body: JSON.stringify({ ...refOf(chatId), ...(lang ? { lang } : {}) }) })
   void loadWorld(chatId).catch(() => {})
   return r
 }
@@ -575,6 +575,11 @@ export interface BuildingWorld { id: string; name: string; at: number; level: Wo
 export async function beginNewWorld(o: { name: string; description?: string; level?: WorldLevel; profile?: string; recipe: string; cardIds?: string[]; answers?: Record<string, string>; fromCards?: boolean; lang?: string; deck?: boolean; bench?: boolean; cast?: WorldCastAsk }): Promise<{ worldId: string; draft: WorldDraft }> {
   const r = await j<DraftReply & { worldId: string }>('/world/start', { method: 'POST', body: JSON.stringify({ begin: true, newWorld: true, ...o }) })
   return { worldId: r.worldId, draft: r.draft }
+}
+
+/** Add to a saved world (#569): a draft over it from cards or an interview; the build calls and the accept are the new world's own (buildNewWorld, finishNewWorld). */
+export async function beginExtendWorld(worldId: string, o: { recipe: string; cardIds?: string[]; answers?: Record<string, string>; fromCards?: boolean; lang?: string; deck?: boolean; bench?: boolean; cast?: WorldCastAsk }): Promise<WorldDraft> {
+  return (await j<DraftReply>('/world/start', { method: 'POST', body: JSON.stringify({ worldId, begin: true, extend: true, ...o }) })).draft
 }
 
 /** Run a new world's build calls, as buildWorldDraft does for a chat. */
@@ -670,6 +675,12 @@ export async function loadWorldScenario(chatId: string): Promise<{ scenario: Wor
 
 // ---------- backgrounds: a set per world, named images, picked by scene ----------
 export type WorldRef = { chatId: string } | { worldId: string }
+/** A saved world's id (`w-...`): the key the live views and the settings calls use for it where a chat's id goes (#569, the World builder). A chat's id is a UUID and never looks like this. */
+export const isWorldKey = (id: string): boolean => /^w-[a-z0-9]{4,40}$/.test(id)
+/** The body fields that name the chat or the saved world a key stands for. */
+export const refOf = (key: string): WorldRef => (isWorldKey(key) ? { worldId: key } : { chatId: key })
+/** The same as a query string. */
+export const refQuery = (key: string): string => (isWorldKey(key) ? `worldId=${encodeURIComponent(key)}` : `chatId=${encodeURIComponent(key)}`)
 export interface WorldPlace { name: string; text: string; aliases?: string[]; inside?: string; background?: string }
 /** One planned image: the place it shows, its English file name (the background's name), tags and the image prompt */
 export interface PlannedBackground { place: string; file: string; tags: string[]; prompt: string }
@@ -749,6 +760,8 @@ export interface WorldDiceRoll {
 
 /** The chat's last rolls, oldest first, and whether the chat shows them under the replies (dice, and the cast's own switch). */
 export async function loadWorldDice(chatId: string): Promise<{ rolls: WorldDiceRoll[]; show: boolean; castShow: boolean; secretShow: boolean }> {
+  // a saved world (#569) has no rolls: nothing was played
+  if (isWorldKey(chatId)) return { rolls: [], show: false, castShow: false, secretShow: false }
   const r = await j<{ rolls: WorldDiceRoll[]; show?: boolean; castShow?: boolean; secretShow?: boolean }>(`/world/dice?chatId=${encodeURIComponent(chatId)}`)
   return { rolls: r.rolls, show: r.show === true, castShow: r.castShow === true, secretShow: r.secretShow === true }
 }
@@ -791,21 +804,21 @@ export interface WorldCast {
   lorePeople: number
 }
 export async function loadWorldCast(chatId: string): Promise<WorldCast> {
-  return j<WorldCast>(`/world/cast?chatId=${encodeURIComponent(chatId)}`)
+  return j<WorldCast>(`/world/cast?${refQuery(chatId)}`)
 }
 
 /** The cards of the cast deck (GET /world/cast/cards), for the book's Cast deck chip. */
 export async function loadCastCards(chatId: string): Promise<WorldCastCard[]> {
-  return (await j<{ cards: WorldCastCard[] }>(`/world/cast/cards?chatId=${encodeURIComponent(chatId)}`)).cards
+  return (await j<{ cards: WorldCastCard[] }>(`/world/cast/cards?${refQuery(chatId)}`)).cards
 }
 /** Change one card: name, aliases, tie, want, text. A name another card or a record has answers 409 (code 'clash'); a tie nobody goes by 409 (code 'tie'). */
 export async function editCastCard(chatId: string, id: string, patch: Partial<Pick<WorldCastCard, 'name' | 'aliases' | 'tie' | 'want' | 'text'>>): Promise<WorldCastCard[]> {
-  const r = await j<{ cards: WorldCastCard[] }>('/world/cast/cards', { method: 'POST', body: JSON.stringify({ chatId, op: 'edit', id, ...patch }) })
+  const r = await j<{ cards: WorldCastCard[] }>('/world/cast/cards', { method: 'POST', body: JSON.stringify({ ...refOf(chatId), op: 'edit', id, ...patch }) })
   void loadWorld(chatId).catch(() => {})
   return r.cards
 }
 export async function deleteCastCard(chatId: string, id: string): Promise<WorldCastCard[]> {
-  const r = await j<{ cards: WorldCastCard[] }>('/world/cast/cards', { method: 'POST', body: JSON.stringify({ chatId, op: 'delete', id }) })
+  const r = await j<{ cards: WorldCastCard[] }>('/world/cast/cards', { method: 'POST', body: JSON.stringify({ ...refOf(chatId), op: 'delete', id }) })
   void loadWorld(chatId).catch(() => {})
   return r.cards
 }

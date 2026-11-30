@@ -4,6 +4,8 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Added: **Worlds: a saved world is now a place to build.** It opens with the same tabs as a chat's World tab (Overview, World book, Places, Start, Backgrounds, Details; no Runs). Overview holds the DM settings a chat starts with, the events deck and the cast deck; Start adds to the world from cards or an interview with the same draft you accept or trim; the spoiler question before the world book is gone for a saved world. (Molfar.Vertep#569, step 1 and 2)
+
 ## 4.172.0 (2026-11-30)
 
 - Added: **each block of "How they changed" says what it costs and which sentence of the card it replaces.** Beside its tags a block shows about how many tokens it takes (a proposal: once accepted), and one left out for lack of room is marked. A block that updates the card shows the card's line with the replaced sentence marked; blocks written before can look it up with **Find it in the card** (one model request). Only a sentence the card really has, word for word, is ever marked.

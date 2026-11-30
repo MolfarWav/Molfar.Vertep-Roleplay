@@ -142,6 +142,54 @@ describe("a saved world as a route target", () => {
     expect(s.lorePeople).toBe(0);
   });
 
+  it("a saved world can be added to: a draft over it, accepted into the same file", () => {
+    seed();
+    // a world saved from a chat keeps where it came from
+    fs.writeFileSync(path.join(root, "world", "library", WID + ".json"), J({ ...libFile(WID), from: { chatId: "c9", title: "Old chat" }, backgroundFolderId: "f-abc" }));
+    // a peek of a saved world with no draft says so, and makes no draft file
+    expect(world("POST", "/world/start", { worldId: WID, peek: true })).toEqual({ ok: true, draft: null });
+    expect(fs.existsSync(path.join(root, "world", "library", WID + ".draft.json"))).toBe(false);
+    const begun = world("POST", "/world/start", { worldId: WID, begin: true, extend: true, recipe: "interview", answers: { genre: "Steppe fantasy" } });
+    expect(begun.worldId).toBe(WID);
+    expect(begun.draft.total).toBeGreaterThan(0);
+    // the world is still in the saved list, and not in the list of worlds being built
+    const listed = world("GET", "/world/library");
+    expect(listed.worlds.map((w: any) => w.id)).toEqual([WID]);
+    expect(listed.building).toEqual([]);
+    // build steps: the first adds a record the world lacks and one it has, the others add nothing
+    const step = (text: string) => {
+      for (const k of Object.keys(results)) delete results[k];
+      results.world_build = { text, model: "b/build", genTimeMs: 10 };
+      return world("POST", "/world/start", { worldId: WID });
+    };
+    let out: any = step(J({ add: [{ kind: "place", name: "Red Tower", text: "A tower." }, { kind: "group", name: "The Guild", text: "Again." }] }));
+    for (let i = 1; i < begun.draft.total; i++) out = step(J({ add: [] }));
+    expect(out.draft.done).toBe(begun.draft.total);
+    const accepted = world("PUT", "/world/draft", { worldId: WID, op: "accept" });
+    expect(accepted.ok).toBe(true);
+    const f = libFile(WID);
+    expect(f.entities.map((e: any) => e.name).sort()).toEqual(["Old Forge", "Red Tower", "The Guild"]);
+    expect(f.name).toBe("New Dawn");
+    expect(f.from).toEqual({ chatId: "c9", title: "Old chat" });
+    expect(f.backgroundFolderId).toBe("f-abc");
+    expect(f.fronts).toHaveLength(1);
+    expect(fs.existsSync(path.join(root, "world", "library", WID + ".draft.json"))).toBe(false);
+  });
+
+  it("discarding an addition leaves the saved world as it was", () => {
+    seed();
+    const before = fs.readFileSync(path.join(root, "world", "library", WID + ".json"), "utf8");
+    world("POST", "/world/start", { worldId: WID, begin: true, extend: true, recipe: "interview", answers: { genre: "x" } });
+    const r = world("PUT", "/world/draft", { worldId: WID, op: "discard" });
+    expect(r.ok).toBe(true);
+    expect(fs.readFileSync(path.join(root, "world", "library", WID + ".json"), "utf8")).toBe(before);
+    expect(world("GET", "/world/library").worlds).toHaveLength(1);
+  });
+
+  it("extend of a world that does not exist is 404", () => {
+    expect(world("POST", "/world/start", { worldId: "w-nothere1", begin: true, extend: true, recipe: "interview" }).error).toBe("no such world");
+  });
+
   it("the cast refill on a world writes people for its factions", () => {
     seed();
     expect(world("POST", "/world/cast/refill", { worldId: WID }).__llmPending).toBe(true);

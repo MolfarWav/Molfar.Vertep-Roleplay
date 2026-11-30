@@ -21,7 +21,7 @@ import { cn } from '@/lib/utils'
 import { acceptCount, draftTotal, dropOf, groupByKind, LANG_ENGLISH, noneRemoved, plannedCalls, type Removed } from '@/lib/world-start'
 import { useWorldProfiles } from '@/lib/world-profiles'
 import {
-  beginNewWorld, beginWorldStart, buildNewWorld, buildWorldDraft, finishNewWorld, finishWorldDraft, listWorldRecipes, loadWorld, loadWorldConfig,
+  beginExtendWorld, beginNewWorld, beginWorldStart, buildNewWorld, buildWorldDraft, finishNewWorld, finishWorldDraft, listWorldRecipes, loadWorld, loadWorldConfig,
   newWorldDeck, peekNewWorld, useWorldLive, WORLD_CONFIG_EVENT,
   WORLD_CAST_LENS, type WorldCastAsk, type WorldCastLen, type WorldConfig, type WorldDraft, type WorldLevel, type WorldRecipe, type WorldView,
 } from '@/lib/world'
@@ -499,7 +499,17 @@ export function NewWorldSetup({ onBegun, onOpenSettings }: { onBegun: (worldId: 
 }
 
 /** A world being built without a chat: its build calls, then its draft to accept into the library or discard. */
-export function BuildingWorldPanel({ worldId, onGone, onOpenSettings }: { worldId: string; onGone: () => void; onOpenSettings: OpenWorldSettings }) {
+export function BuildingWorldPanel({ worldId, onGone, onOpenSettings, title, lead, bare, onAccepted }: {
+  worldId: string
+  onGone: () => void
+  onOpenSettings: OpenWorldSettings
+  /** the heading when it is not the list row's name (a saved world being added to, #569) */
+  title?: string
+  lead?: string
+  /** no padding of its own: inside a tab */
+  bare?: boolean
+  onAccepted?: () => void
+}) {
   const t = useT()
   const row = useSavedWorlds((s) => s.building.find((w) => w.id === worldId))
   const [draft, setDraft] = useState<WorldDraft | null | undefined>(() => buildNow.get(worldId))
@@ -550,13 +560,13 @@ export function BuildingWorldPanel({ worldId, onGone, onOpenSettings }: { worldI
   if (shown === undefined) return <p className="p-4 text-sm text-muted-foreground">{t('chats.panel.loading')}</p>
 
   return (
-    <div className="flex flex-col gap-4 p-4" data-testid="building-world-panel">
+    <div className={cn('flex flex-col gap-4', !bare && 'p-4')} data-testid="building-world-panel">
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-heading text-xl">{row?.name ?? t('world.new.title')}</h2>
+          <h2 className="font-heading text-xl">{title ?? row?.name ?? t('world.new.title')}</h2>
           {row && <LevelChip level={row.level} />}
         </div>
-        <p className="text-xs text-muted-foreground">{t('world.new.draftLead')}</p>
+        <p className="text-xs text-muted-foreground">{lead ?? t('world.new.draftLead')}</p>
       </div>
       {shown ? (
         <DraftPanel
@@ -566,11 +576,75 @@ export function BuildingWorldPanel({ worldId, onGone, onOpenSettings }: { worldI
           progress={busy}
           onBuild={() => void build()}
           onStop={() => { stopRef.current = true }}
-          onAccepted={() => {}}
+          onAccepted={() => onAccepted?.()}
           onOpenSettings={onOpenSettings}
         />
       ) : (
         <p className="text-sm text-muted-foreground">{t('world.new.gone')}</p>
+      )}
+    </div>
+  )
+}
+
+/**
+ * The Start tab of a saved world (the World builder, #569): the deck, and adding to the world from cards or an interview.
+ * The draft is built and accepted the way a new world's is (the same panel); accepting merges into the saved world, and
+ * what the world already has stays. The chat's opening is not here: a world gets it in the New chat dialog.
+ */
+export function WorldExtend({ worldId, name, onOpenSettings, onAccepted }: { worldId: string; name: string; onOpenSettings: OpenWorldSettings; onAccepted: () => void }) {
+  const t = useT()
+  const characters = useApp((s) => s.characters)
+  const view = useWorldLive((s) => s.views[worldId])
+  const profiles = useWorldProfiles((s) => s.list)
+  const cards = useMemo(
+    () => characters.filter((c) => !c.isGroup).map((c) => ({ id: c.id, name: c.name })).sort((a, b) => a.name.localeCompare(b.name)),
+    [characters],
+  )
+  // undefined = reading, null = no draft: the form
+  const [draft, setDraft] = useState<WorldDraft | null | undefined>(undefined)
+  useEffect(() => {
+    let on = true
+    void loadWorld(worldId).catch(() => {})
+    const begun = buildNow.get(worldId)
+    if (begun) setDraft(begun)
+    else peekNewWorld(worldId).then((d) => { if (on) setDraft(d) }).catch(() => { if (on) setDraft(null) })
+    return () => { on = false }
+  }, [worldId])
+  if (draft === undefined || !view) return <p className="text-sm text-muted-foreground">{t('chats.panel.loading')}</p>
+  const profile = profiles?.find((p) => p.id === view.profile)
+  return (
+    <div className="flex flex-col gap-4" data-testid="world-extend">
+      <DeckLine chatId={worldId} view={view} />
+      {draft ? (
+        <BuildingWorldPanel
+          worldId={worldId}
+          title={t('world.lib.start.draftTitle', { name })}
+          lead={t('world.lib.start.draftLead')}
+          bare
+          onGone={() => setDraft(null)}
+          onAccepted={() => { setDraft(null); void loadWorld(worldId).catch(() => {}); onAccepted() }}
+          onOpenSettings={onOpenSettings}
+        />
+      ) : (
+        <>
+          <div className="flex flex-col gap-1">
+            <h3 className="font-heading text-base">{t('world.lib.start.title')}</h3>
+            <p className="text-sm text-muted-foreground">{t('world.lib.start.lead')}</p>
+          </div>
+          <Setup
+            cards={cards}
+            allTicked={false}
+            profileDeck={!!profile?.options.deck}
+            profileCast={profile?.options.castDeck !== false}
+            chronicler={view.settings.level === 'chronicler'}
+            onOpenSettings={onOpenSettings}
+            onBegin={async (o) => {
+              const d = await beginExtendWorld(worldId, o)
+              buildNow.set(worldId, d)
+              setDraft(d)
+            }}
+          />
+        </>
       )}
     </div>
   )

@@ -6289,6 +6289,13 @@ function startTarget(fsx, b) {
   }
   let id = str(b.worldId);
   let raw = WORLD_ID.test(id) ? readJson(fsx, draftPath(id), null) : null;
+  // a saved world can be added to (Molfar.Vertep#569, the World builder): `begin` + `extend` copies it into a draft file, and a
+  // peek of one with no draft answers "no draft". Accepting writes the merged world over the saved file.
+  if (!isObj(raw) && WORLD_ID.test(id) && ((b.begin === true && b.extend === true) || b.peek === true)) {
+    const saved = cleanWorld(readJson(fsx, LIBRARY_DIR + id + ".json", null), id);
+    if (!saved) return { error: ok({ error: "no such world" }, 404) };
+    raw = saved;
+  }
   if (!isObj(raw)) {
     // a new world: only a begin may make one
     if (b.begin !== true || b.newWorld !== true) return { error: ok({ error: "chatId or worldId required" }, 400) };
@@ -6298,7 +6305,7 @@ function startTarget(fsx, b) {
     raw = { name: cut(str(b.name), NAME_LEN) || "World", description: cut(str(b.description), DESC_LEN), at: Date.now(), settings: { level, ...(str(b.profile) ? { profile: str(b.profile) } : {}) } };
   }
   const state = normalizeState(raw, id);
-  const head = { name: cut(str(raw.name), NAME_LEN) || "World", description: cut(str(raw.description), DESC_LEN), at: num(raw.at) || Date.now() };
+  const head = { name: cut(str(raw.name), NAME_LEN) || "World", description: cut(str(raw.description), DESC_LEN), at: num(raw.at) || Date.now(), ...(isObj(raw.from) ? { from: raw.from } : {}) };
   const cardIds = state.draft ? state.draft.cardIds : arr(b.cardIds).filter((x) => typeof x === "string" && CHAT_ID.test(x));
   return { worldId: id, head, meta: { cardIds }, state, title: head.name, save: (st) => writeJson(fsx, draftPath(id), { ...st, ...head }) };
 }
@@ -6312,6 +6319,8 @@ export function listBuilding(fsx) {
   const out = [];
   for (const f of files) {
     const id = f.slice(0, -".draft.json".length);
+    // a saved world being added to has its draft here too, but it is in the saved list: not a world being built
+    if (fsx.list(LIBRARY_DIR.slice(0, -1)).includes(id + ".json")) continue;
     const raw = WORLD_ID.test(id) ? readJson(fsx, LIBRARY_DIR + f, null) : null;
     const d = isObj(raw) ? cleanDraft(raw.draft) : null;
     if (d) out.push({ id, name: cut(str(raw.name), NAME_LEN) || "World", at: num(raw.at), level: cleanSettings(raw.settings).level, done: d.done, total: d.steps.length, error: d.error || null });
@@ -6593,7 +6602,7 @@ function draftRoute(req, host) {
   if (t.worldId) {
     // a world built without a chat goes into the library; the draft file goes
     if (!state.entities.length && !state.fronts.length) return ok({ error: "the world would be empty", code: "empty" }, 409);
-    writeJson(fsx, LIBRARY_DIR + t.worldId + ".json", cleanWorld({ ...state, ...t.head, at: now, from: null }, t.worldId));
+    writeJson(fsx, LIBRARY_DIR + t.worldId + ".json", cleanWorld({ ...state, ...t.head, at: now, from: t.head.from || null }, t.worldId));
     try {
       fsx.remove(draftPath(t.worldId));
     } catch {}

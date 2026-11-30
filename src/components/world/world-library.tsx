@@ -1,13 +1,12 @@
-// The Worlds tab: a master-detail library of saved worlds. Players can store the
+// The Worlds tab: the list of saved worlds, and saving a chat's world (the detail is world-detail.tsx). Players can store the
 // current chat's world, rename or delete stored copies, and start a new chat
 // from any saved world.
 
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { CircleNotch, Plus, Trash, WarningCircle } from '@phosphor-icons/react'
+import { CircleNotch, Plus, WarningCircle } from '@phosphor-icons/react'
 import { create } from 'zustand'
 import { Button } from '@/components/ui/button'
-import { useConfirm } from '@/components/ui/confirm'
 import {
   Dialog,
   DialogContent,
@@ -18,27 +17,17 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { WorldTabsList } from './world-tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import { ApiError } from '@/lib/engine'
 import { useApp } from '@/lib/store'
 import { cn } from '@/lib/utils'
 import {
-  deleteSavedWorld,
   listLibrary,
-  renameSavedWorld,
   saveWorldToLibrary,
   type BuildingWorld,
   type SavedWorld,
 } from '@/lib/world'
-import { MemorySection } from '@/components/character/memory-section'
-import { LevelChip } from './world-common'
-import { WorldBackgrounds } from './world-backgrounds'
-import { WorldPlaces } from './world-places'
-import { WorldRecords } from './world-records'
-import type { WorldRecord } from '@/lib/world'
 
 interface SavedWorldsState {
   list: SavedWorld[] | null | 'missing'
@@ -194,188 +183,6 @@ export function WorldList({
         })}
       </div>
     </ScrollArea>
-  )
-}
-
-export function WorldDetail({
-  world,
-  onNewChat,
-  onGone,
-  onOpenSettings,
-}: {
-  world: SavedWorld
-  onNewChat: (w: SavedWorld) => void
-  onGone: () => void
-  onOpenSettings?: () => void
-}) {
-  const t = useT()
-  const [confirm, confirmDialog] = useConfirm()
-  const [name, setName] = useState(world.name)
-  const [description, setDescription] = useState(world.description)
-  const [busy, setBusy] = useState(false)
-  const [tab, setTab] = useState<'details' | 'book' | 'places'>('details')
-  // a row of Places opens its record in the World book, with the records already read
-  const [openRec, setOpenRec] = useState<{ records: WorldRecord[]; editId?: string; add?: 'place' | 'thing' } | undefined>(undefined)
-  const toBook = (o: { records: WorldRecord[]; editId?: string; add?: 'place' | 'thing' }) => { setOpenRec(o); setTab('book') }
-  // a world saved from a played chat opens at once; a built one asks the spoiler question
-  const gated = !world.from
-
-  useEffect(() => {
-    setName(world.name)
-    setDescription(world.description)
-  }, [world.id, world.name, world.description])
-
-  const changed =
-    name.trim() !== world.name.trim() ||
-    description.trim() !== world.description.trim()
-  const canSave = changed && name.trim() !== ''
-
-  const handleSave = async () => {
-    setBusy(true)
-    try {
-      const updated = await renameSavedWorld(world.id, {
-        name: name.trim(),
-        description: description.trim(),
-      })
-      useSavedWorlds.getState().setList(updated)
-      toast.success(t('world.lib.saved'))
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : String(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleDelete = async () => {
-    if (
-      !(await confirm({
-        title: t('world.lib.deleteTitle', { name: world.name }),
-        description: t('world.lib.deleteWarn'),
-        actionLabel: t('world.lib.delete'),
-        destructive: true,
-      }))
-    ) {
-      return
-    }
-    setBusy(true)
-    try {
-      const updated = await deleteSavedWorld(world.id)
-      useSavedWorlds.getState().setList(updated)
-      onGone()
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : String(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-4 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 className="font-heading text-xl">{world.name}</h2>
-        <Button
-          data-testid="world-new-chat"
-          onClick={() => onNewChat(world)}
-          disabled={busy}
-          className="max-md:h-10"
-        >
-          {t('world.lib.newChat')}
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <span>
-          {t('world.lib.stats', {
-            r: world.records,
-            f: world.fronts,
-            d: world.deck,
-          })}
-        </span>
-        <LevelChip level={world.level} />
-      </div>
-
-      {world.from && (
-        <p className="text-sm text-muted-foreground">
-          {t('world.lib.from', { chat: world.from.title })}
-        </p>
-      )}
-
-      <Tabs value={tab} onValueChange={(v) => { setOpenRec(undefined); setTab(v as 'details' | 'book' | 'places') }}>
-        <WorldTabsList
-          perRow={3}
-          tabs={[
-            { value: 'details', label: t('world.lib.tab.details'), tone: 'scene', testid: 'world-lib-tab-details' },
-            { value: 'book', label: t('world.tab.records'), tone: 'memory', testid: 'world-lib-tab-book' },
-            { value: 'places', label: t('world.tab.places'), tone: 'place', testid: 'world-lib-tab-places' },
-          ]}
-        />
-      </Tabs>
-
-      {tab === 'book' && <WorldRecords key={`${world.id}:${openRec?.editId ?? ''}${openRec?.add ?? ''}`} wref={{ worldId: world.id }} gated={gated} initial={openRec} />}
-      {tab === 'places' && (
-        <WorldPlaces
-          key={world.id}
-          wref={{ worldId: world.id }}
-          gated={gated}
-          folderId={world.backgroundFolderId}
-          onOpenBackgrounds={() => setTab('details')}
-          onOpenRecord={(r, all) => toBook({ records: all, editId: r.id })}
-          onAdd={(kind, all) => toBook({ records: all, add: kind })}
-        />
-      )}
-
-      {tab === 'details' && (
-        <>
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">{t('world.lib.name')}</span>
-        <Input
-          value={name}
-          maxLength={80}
-          onChange={(e) => setName(e.target.value)}
-          className="h-10 md:h-9"
-        />
-      </label>
-
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium">{t('world.lib.desc')}</span>
-        <Textarea
-          value={description}
-          maxLength={400}
-          onChange={(e) => setDescription(e.target.value)}
-          rows={3}
-        />
-      </label>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          onClick={() => void handleSave()}
-          disabled={!canSave || busy}
-          className="max-md:h-10"
-        >
-          {t('world.lib.save')}
-        </Button>
-        <Button
-          variant="outline"
-          className="border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive max-md:h-10"
-          onClick={() => void handleDelete()}
-          disabled={busy}
-        >
-          <Trash className="size-4" aria-hidden="true" />
-          {t('world.lib.delete')}
-        </Button>
-      </div>
-
-      <section className="flex flex-col gap-2 border-t border-border pt-4" data-testid="world-detail-backgrounds">
-        <h3 className="font-heading text-base">{t('world.tab.backgrounds')}</h3>
-        <WorldBackgrounds wref={{ worldId: world.id }} worldName={world.name} onOpenSettings={onOpenSettings} />
-      </section>
-
-      <MemorySection key={world.id} owner={{ kind: 'world', id: world.id, name: world.name }} />
-        </>
-      )}
-
-      {confirmDialog}
-    </div>
   )
 }
 
