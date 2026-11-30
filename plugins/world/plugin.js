@@ -1798,7 +1798,7 @@ function cleanFront(f) {
   if (!name || !/^f\d{1,6}$/.test(id)) return null;
   const size = CLOCK_SIZES.includes(Number(f.size)) ? Number(f.size) : 6;
   const clock = Number.isFinite(Number(f.clock)) ? clamp(Math.round(Number(f.clock)), 0, size) : 0;
-  return { id, name, goal: cut(str(f.goal), TEXT_MAX), clock, size, status: f.status === "past" ? "past" : "active", ...(f.stirred === true ? { stirred: true } : {}), ...(Number.isFinite(f.at) ? { at: f.at } : {}) };
+  return { id, name, goal: cut(str(f.goal), TEXT_MAX), clock, size, status: f.status === "past" ? "past" : "active", ...(f.stirred === true ? { stirred: true } : {}), ...(Number.isFinite(f.at) ? { at: f.at } : {}), ...(f.by === "player" ? { by: "player" } : {}) };
 }
 
 /** The event waiting for a reply: text, hard or soft, sent (how many replies carried it), retried once. */
@@ -2096,6 +2096,10 @@ export function normalizeState(raw, chatId) {
   out.fronts = fronts.slice(-FRONTS_MAX * 3);
   out.nextFront = Math.max(Number.isInteger(s.nextFront) ? s.nextFront : 1, fronts.reduce((m, f) => Math.max(m, Number(f.id.slice(1)) || 0), 0) + 1);
   out.event = cleanEvent(s.event);
+  // the player's own edits of the fronts and of the deck (#569): a rollback keeps them (undoFrom)
+  if (Number.isFinite(s.deckEditedAt)) out.deckEditedAt = s.deckEditedAt;
+  const frontsDropped = arr(s.frontsDropped).filter((d) => isObj(d) && /^f\d{1,6}$/.test(str(d.id)) && Number.isFinite(d.at)).map((d) => ({ id: d.id, at: d.at })).slice(-DROPPED_MAX);
+  if (frontsDropped.length) out.frontsDropped = frontsDropped;
   // the last events the story showed (applyLevel), for the DM not to repeat itself (#506)
   const recent = arr(s.recent).filter((e) => isObj(e) && str(e.text)).slice(-RECENT_MAX).map((e) => ({ text: cut(str(e.text), RECENT_TEXT), ...(Number.isFinite(e.at) ? { at: e.at } : {}) }));
   if (recent.length) out.recent = recent;
@@ -2407,6 +2411,10 @@ function undoFrom(state, snaps, i) {
   const nextId = state.nextId;
   const nextFront = state.nextFront;
   const mineSecrets = { list: arr(state.secrets).filter((x) => x.editedAt > snap.at), next: state.nextSecret };
+  // what the player wrote into the fronts and the deck after the snapshot stays (#569)
+  const mineFronts = arr(state.fronts).filter((f) => f.by === "player" && Number.isFinite(f.at) && f.at > snap.at);
+  const keptDeck = Number.isFinite(state.deckEditedAt) && state.deckEditedAt > snap.at ? cloneJson(arr(state.deck)) : null;
+  const droppedFronts = new Set(arr(state.frontsDropped).filter((d) => d.at > snap.at).map((d) => d.id));
   for (const k of CORE_KEYS) {
     if (snap.core[k] === undefined) delete state[k];
     else state[k] = cloneJson(snap.core[k]);
@@ -2418,6 +2426,14 @@ function undoFrom(state, snaps, i) {
   if (!Array.isArray(state.fronts)) state.fronts = [];
   const gone = new Set(arr(state.dropped).filter((d) => d.at > snap.at).map((d) => d.id));
   state.entities = state.entities.filter((e) => !gone.has(e.id));
+  state.fronts = state.fronts.filter((f) => !droppedFronts.has(f.id));
+  for (const f of mineFronts) {
+    if (droppedFronts.has(f.id)) continue;
+    const j = state.fronts.findIndex((x) => x.id === f.id);
+    if (j >= 0) state.fronts[j] = f;
+    else if (state.fronts.length < FRONTS_MAX * 3) state.fronts.push(f);
+  }
+  if (keptDeck) state.deck = keptDeck;
   for (const e of mine) {
     if (gone.has(e.id)) continue;
     const j = state.entities.findIndex((x) => x.id === e.id);
@@ -6620,6 +6636,98 @@ function draftRoute(req, host) {
   return ok({ ok: true, added, ...stateView(state, chat.msgs, cfg, sceneOf(fsx, chatId, chat.msgs), playModel(fsx, cfg, chat.meta), fsx) });
 }
 
+/**
+ * GET /world/plans?chatId= | worldId=: the fronts and the events deck as the player may read them (the DM's plans: the app
+ * asks first in a chat, a saved world opens at once). Molfar.Vertep#569.
+ */
+function plansRoute(req, host) {
+  const t = routeTarget(host.fs, req.query || {});
+  if (t.error) return t.error;
+  return ok({ fronts: t.state.fronts, deck: cleanDeck(t.state.deck), sizes: CLOCK_SIZES, frontsMax: FRONTS_MAX, deckMax: DECK_MAX * 2 });
+}
+
+/**
+ * PUT /world/fronts {chatId | worldId, op: add|update|retire|restore|delete, front: {id?, name, goal, size, clock}}: the player edits
+ * the fronts by hand. A front the player touched is marked `by: "player"`, and a rollback keeps it (undoFrom).
+ */
+function frontsRoute(req, host) {
+  const b = body(req);
+  const t = routeTarget(host.fs, b);
+  if (t.error) return t.error;
+  const { state } = t;
+  const r = isObj(b.front) ? b.front : {};
+  const op = str(b.op);
+  const now = Date.now();
+  const name = cut(str(r.name), NAME_MAX);
+  const activeCount = () => state.fronts.filter((f) => f.status === "active").length;
+  const clash = (exceptId) => state.fronts.some((f) => f.id !== exceptId && f.status === "active" && sameName(f.name, name));
+  if (op === "add") {
+    if (!name) return ok({ error: "a front needs a name" }, 400);
+    if (clash(null)) return ok({ error: "a front with this name exists", code: "clash" }, 409);
+    if (activeCount() >= FRONTS_MAX) return ok({ error: "too many fronts", code: "full" }, 400);
+    const size = CLOCK_SIZES.includes(Number(r.size)) ? Number(r.size) : 6;
+    state.fronts.push({ id: "f" + state.nextFront++, name, goal: cut(str(r.goal), TEXT_MAX), clock: clamp(Math.round(Number(r.clock) || 0), 0, size), size, status: "active", by: "player", at: now });
+  } else {
+    const f = state.fronts.find((x) => x.id === str(r.id));
+    if (!f) return ok({ error: "no such front" }, 404);
+    if (op === "update") {
+      if (name && clash(f.id)) return ok({ error: "a front with this name exists", code: "clash" }, 409);
+      if (name) f.name = name;
+      if (r.goal !== undefined) f.goal = cut(str(r.goal), TEXT_MAX);
+      if (CLOCK_SIZES.includes(Number(r.size))) f.size = Number(r.size);
+      if (r.clock !== undefined && Number.isFinite(Number(r.clock))) f.clock = Math.round(Number(r.clock));
+      f.clock = clamp(f.clock, 0, f.size);
+    } else if (op === "retire") {
+      f.status = "past";
+    } else if (op === "restore") {
+      if (f.status !== "active" && activeCount() >= FRONTS_MAX) return ok({ error: "too many fronts", code: "full" }, 400);
+      if (f.status !== "active" && state.fronts.some((x) => x.id !== f.id && x.status === "active" && sameName(x.name, f.name))) return ok({ error: "a front with this name exists", code: "clash" }, 409);
+      f.status = "active";
+    } else if (op === "delete") {
+      state.fronts = state.fronts.filter((x) => x !== f);
+      state.frontsDropped = [...arr(state.frontsDropped), { id: f.id, at: now }].slice(-DROPPED_MAX);
+    } else return ok({ error: "unknown op" }, 400);
+    if (op !== "delete") {
+      f.by = "player";
+      f.at = now;
+    }
+  }
+  t.save(state);
+  return ok({ fronts: state.fronts });
+}
+
+/**
+ * PUT /world/deck/cards {chatId | worldId, op: add|edit|delete, id?, text?}: the player writes the events deck by hand. A change
+ * after a snapshot is kept by a rollback (`deckEditedAt`). Molfar.Vertep#569.
+ */
+function deckCardsRoute(req, host) {
+  const b = body(req);
+  const t = routeTarget(host.fs, b);
+  if (t.error) return t.error;
+  const { state } = t;
+  const op = str(b.op);
+  const text = cut(str(b.text), EVENT_MAX);
+  const deck = cleanDeck(state.deck);
+  if (op === "add") {
+    if (!text) return ok({ error: "a card needs a text" }, 400);
+    if (deck.length >= DECK_MAX * 2) return ok({ error: "the deck is full", code: "full" }, 400);
+    deck.push({ id: "e" + nextDeckId(deck), text });
+  } else {
+    const c = deck.find((x) => x.id === str(b.id));
+    if (!c) return ok({ error: "no such card" }, 404);
+    if (op === "edit") {
+      if (!text) return ok({ error: "a card needs a text" }, 400);
+      c.text = text;
+    } else if (op === "delete") {
+      deck.splice(deck.indexOf(c), 1);
+    } else return ok({ error: "op must be add, edit or delete" }, 400);
+  }
+  state.deck = deck;
+  state.deckEditedAt = Date.now();
+  t.save(state);
+  return ok({ deck });
+}
+
 /** A new deck for the chat (the old one is used up, or the player wants another). One build call. */
 function deckRoute(req, host) {
   const fsx = host.fs;
@@ -8913,6 +9021,9 @@ export function handleRoute(req, host) {
   if (path === "/world/start" && req.method === "POST") return startRoute(req, host);
   if (path === "/world/draft" && req.method === "PUT") return draftRoute(req, host);
   if (path === "/world/deck" && req.method === "POST") return deckRoute(req, host);
+  if (path === "/world/deck/cards" && req.method === "PUT") return deckCardsRoute(req, host);
+  if (path === "/world/plans" && req.method === "GET") return plansRoute(req, host);
+  if (path === "/world/fronts" && req.method === "PUT") return frontsRoute(req, host);
   if (path === "/world/bench" && req.method === "POST") return benchRoute(req, host);
   if (path === "/world/cast" && req.method === "GET") return castRoute(req, host);
   if (path === "/world/cast/refill" && req.method === "POST") return castRefillRoute(req, host);

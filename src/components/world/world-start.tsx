@@ -42,7 +42,7 @@ function useRecipeText(): (r: WorldRecipe) => { name: string; description: strin
 }
 
 /** "Deck: N cards left" in Overview; on the Start tab the count or "used up", with a button to build a new deck, for a profile that uses a deck. */
-export function DeckLine({ chatId, view, where = 'start' }: { chatId: string; view: WorldView; where?: 'start' | 'overview' }) {
+export function DeckLine({ chatId, view, where = 'start', onOpen }: { chatId: string; view: WorldView; where?: 'start' | 'overview'; /** a button that opens the cards (the Overview's) */ onOpen?: () => void }) {
   const t = useT()
   const profiles = useWorldProfiles((s) => s.list)
   const profile = profiles?.find((p) => p.id === view.profile)
@@ -74,6 +74,15 @@ export function DeckLine({ chatId, view, where = 'start' }: { chatId: string; vi
       {t('world.deck.new')}
     </Button>
   )
+  // the Overview's line: the count and a way to the cards, which can be read and written by hand (#569)
+  if (onOpen && !button) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="min-w-0 flex-1 text-sm text-muted-foreground" data-testid="deck-left">{t('world.deck.left', { n: view.deck })}</span>
+        <Button variant="ghost" size="sm" className="max-md:h-10" onClick={onOpen} data-testid="deck-open">{t('world.deck.open')}</Button>
+      </div>
+    )
+  }
   if (view.deck > 0) {
     if (!button) return <p className="text-sm text-muted-foreground" data-testid="deck-left">{t('world.deck.left', { n: view.deck })}</p>
     return (

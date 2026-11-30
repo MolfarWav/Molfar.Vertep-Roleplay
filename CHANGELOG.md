@@ -4,6 +4,7 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Added: **fronts and the events deck can be written by hand.** The World book has two new chips, **Fronts** and **Events**, in a chat and in a saved world. A front is a faction, a threat or a power with a clock: add one, change its goal and clock size, move the clock, retire it or delete it. Events are the cards the DM may deal: add, edit, delete. In a chat they wait behind "Show them" (they are the DM's plans); in a saved world they open at once. A swipe or a deleted reply no longer undoes what you wrote there. (Molfar.Vertep#569, step 3)
 - Added: **Worlds: a saved world is now a place to build.** It opens with the same tabs as a chat's World tab (Overview, World book, Places, Start, Backgrounds, Details; no Runs). Overview holds the DM settings a chat starts with, the events deck and the cast deck; Start adds to the world from cards or an interview with the same draft you accept or trim; the spoiler question before the world book is gone for a saved world. (Molfar.Vertep#569, step 1 and 2)
 
 ## 4.172.0 (2026-11-30)

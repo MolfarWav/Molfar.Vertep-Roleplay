@@ -191,6 +191,43 @@ describe("what stays", () => {
     expect(state(m).nextId).toBeGreaterThan(Math.max(...ids.map((i: string) => Number(i.slice(1)))));
   });
 
+  it("a front the player wrote or changed by hand, and one the player deleted (#569)", async () => {
+    const m = memHost(seed());
+    route(m, "PUT", "/world/settings", { chatId: "c1", level: "chronicler", everyN: 1, fromStart: true });
+    m.results.world = { text: REPORT1 };
+    route(m, "POST", "/world/update", { chatId: "c1" });
+    // a front before the second run: it is in that run's snapshot
+    route(m, "PUT", "/world/fronts", { chatId: "c1", op: "add", front: { name: "The toll", goal: "Own the pass", size: 6 } });
+    setChat(m, [...STORY, msg(5, "char", "Bandits hold the lower road.")]);
+    m.results.world = { text: REPORT2 };
+    route(m, "POST", "/world/update", { chatId: "c1" });
+    await new Promise((r) => setTimeout(r, 5));
+    route(m, "PUT", "/world/fronts", { chatId: "c1", op: "update", front: { id: "f1", goal: "Own the pass and the tower", clock: 3 } });
+    route(m, "PUT", "/world/fronts", { chatId: "c1", op: "add", front: { name: "The bandits", goal: "Take the road" } });
+    setChat(m, STORY);
+    route(m, "POST", "/world/rollback", { chatId: "c1" });
+    const fronts = state(m).fronts;
+    expect(fronts.map((f: any) => f.name)).toEqual(["The toll", "The bandits"]);
+    expect(fronts[0].goal).toBe("Own the pass and the tower");
+    expect(fronts[0].clock).toBe(3);
+    // the next one does not reuse an id
+    expect(state(m).nextFront).toBeGreaterThan(2);
+    // deleted after the snapshot: stays deleted
+    route(m, "PUT", "/world/fronts", { chatId: "c1", op: "delete", front: { id: "f2" } });
+    setChat(m, [...STORY, msg(5, "char", "Bandits hold the lower road.", 1)]);
+    route(m, "POST", "/world/rollback", { chatId: "c1" });
+    expect(state(m).fronts.map((f: any) => f.id)).toEqual(["f1"]);
+  });
+
+  it("the events deck the player wrote since the run stays (#569)", async () => {
+    const m = twoRuns();
+    await new Promise((r) => setTimeout(r, 5));
+    route(m, "PUT", "/world/deck/cards", { chatId: "c1", op: "add", text: "A tax collector arrives." });
+    setChat(m, STORY);
+    route(m, "POST", "/world/rollback", { chatId: "c1" });
+    expect(state(m).deck.map((c: any) => c.text)).toEqual(["A tax collector arrives."]);
+  });
+
   it("a record the player deleted stays deleted", async () => {
     const m = twoRuns();
     await new Promise((r) => setTimeout(r, 5));

@@ -15,11 +15,15 @@ import { ApiError } from '@/lib/engine'
 import { cn } from '@/lib/utils'
 import { countByKind, filterRecords, KINDS, parseAliases, TEXT_LIMIT, type BookFilter } from '@/lib/world-records'
 import { addLitFact } from '@/components/library/litopys-api'
-import { editWorldRecord, fillWorldKeys, peekWorld, useWorldLive, WORLD_RELATIONS, WORLD_WHYS, type WorldKind, type WorldRecord, type WorldRecordOp, type WorldRef, type WorldRelation, type WorldWhy } from '@/lib/world'
+import { editWorldRecord, fillWorldKeys, loadWorld, peekWorld, useWorldLive, WORLD_RELATIONS, WORLD_WHYS, type WorldKind, type WorldRecord, type WorldRecordOp, type WorldRef, type WorldRelation, type WorldWhy } from '@/lib/world'
 import { useWorldBook } from './use-world-book'
 import type { MsgKey } from '@/lib/i18n'
 import { KIND_TONE } from './world-common'
 import { CAST_DECK_TONE, CastDeckList } from './world-cast-deck'
+import { EVENTS_TONE, EventsList, FRONTS_TONE, FrontsList } from './world-plans'
+
+/** The levels whose DM deals events: the Fronts and Events chips show on them in a chat, with or without any (a saved world always shows them). */
+const PLAN_LEVELS = ['living', 'director', 'antagonist', 'anime', 'fanservice', 'chaos']
 
 /** The stripe on the left of a card, in its type's colour. */
 const STRIPE: Record<WorldKind, string> = {
@@ -512,7 +516,17 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
   const [fillErr, setFillErr] = useState<string | null>(null)
 
   // the cards of the cast deck are not records: their count rides the chat's view, and the chip shows only while there are cards (or while it is open)
-  const castLeft = useWorldLive((s) => (chatId ? s.views[chatId]?.cast ?? 0 : 0))
+  const wkey = chatId ?? ('worldId' in wref ? wref.worldId : '')
+  const castLeft = useWorldLive((s) => s.views[wkey]?.cast ?? 0)
+  // the fronts and the events deck (#569): counts ride the view of the chat or of the saved world
+  const frontsLeft = useWorldLive((s) => s.views[wkey]?.fronts ?? 0)
+  const deckLeft = useWorldLive((s) => s.views[wkey]?.deck ?? 0)
+  const planLevel = useWorldLive((s) => PLAN_LEVELS.includes(s.views[wkey]?.settings.level ?? ''))
+  const hasView = useWorldLive((s) => !!s.views[wkey])
+  useEffect(() => {
+    if (wkey && !hasView) void loadWorld(wkey).catch(() => {})
+  }, [wkey, hasView])
+  const showPlans = !chatId || planLevel || frontsLeft > 0 || deckLeft > 0
   const counts = useMemo(() => countByKind(records ?? []), [records])
   const shown = useMemo(() => filterRecords(records ?? [], kind, query), [records, kind, query])
 
@@ -607,7 +621,7 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
     <div className="flex flex-col gap-3">
       <p className="text-xs text-muted-foreground">{t('world.rec.lead')}</p>
 
-      {kind !== 'cast' && (
+      {kind !== 'cast' && kind !== 'fronts' && kind !== 'deck' && (
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-40 flex-1">
           <MagnifyingGlass className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -642,7 +656,7 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
             </button>
           )
         })}
-        {chatId && (castLeft > 0 || kind === 'cast') && (
+        {(castLeft > 0 || kind === 'cast') && (
           <button
             type="button"
             aria-pressed={kind === 'cast'}
@@ -654,9 +668,33 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
             <span className="tabular-nums opacity-80">{castLeft}</span>
           </button>
         )}
+        {(showPlans || kind === 'fronts') && (
+          <button
+            type="button"
+            aria-pressed={kind === 'fronts'}
+            data-testid="chip-fronts"
+            onClick={() => setKind('fronts')}
+            className={cn('inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors max-md:h-10', FRONTS_TONE, kind === 'fronts' ? 'ring-1 ring-current font-semibold' : 'opacity-80 hover:opacity-100')}
+          >
+            {t('world.kinds.fronts')}
+            <span className="tabular-nums opacity-80">{frontsLeft}</span>
+          </button>
+        )}
+        {(showPlans || kind === 'deck') && (
+          <button
+            type="button"
+            aria-pressed={kind === 'deck'}
+            data-testid="chip-deck"
+            onClick={() => setKind('deck')}
+            className={cn('inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors max-md:h-10', EVENTS_TONE, kind === 'deck' ? 'ring-1 ring-current font-semibold' : 'opacity-80 hover:opacity-100')}
+          >
+            {t('world.kinds.deck')}
+            <span className="tabular-nums opacity-80">{deckLeft}</span>
+          </button>
+        )}
       </div>
 
-      {kind === 'cast' && chatId ? <CastDeckList chatId={chatId} left={castLeft} /> : (
+      {kind === 'cast' && wkey ? <CastDeckList chatId={wkey} left={castLeft} ungated={!chatId} /> : kind === 'fronts' && wkey ? <FrontsList wkey={wkey} left={frontsLeft} ungated={!chatId} /> : kind === 'deck' && wkey ? <EventsList wkey={wkey} left={deckLeft} ungated={!chatId} /> : (
       <>
       {counts.fact > 0 && kind !== 'fact' && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-sky-500/30 bg-sky-500/5 p-3" data-testid="notes-banner">
@@ -683,7 +721,7 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
 
       {adding && (
         <RecordForm
-          initial={formOf({ name: '', kind: kind === 'all' || kind === 'archive' || kind === 'fact' || kind === 'cast' ? (initial?.add ?? 'person') : kind, aliases: [], text: '' })}
+          initial={formOf({ name: '', kind: kind === 'all' || kind === 'archive' || kind === 'fact' || kind === 'cast' || kind === 'fronts' || kind === 'deck' ? (initial?.add ?? 'person') : kind, aliases: [], text: '' })}
           placeNames={placeNames}
           past={false}
           busy={busy}

@@ -823,6 +823,29 @@ export async function deleteCastCard(chatId: string, id: string): Promise<WorldC
   return r.cards
 }
 
+/** A front (a faction, a threat, a power) with a clock, as GET /world/plans shows it (#569). A full clock means its goal comes true. */
+export interface WorldFront { id: string; name: string; goal: string; clock: number; size: number; status: 'active' | 'past'; stirred?: boolean; by?: 'player' }
+/** One card of the events deck. */
+export interface WorldDeckCard { id: string; text: string }
+export interface WorldPlans { fronts: WorldFront[]; deck: WorldDeckCard[]; sizes: number[]; frontsMax: number; deckMax: number }
+/** The fronts and the events deck of a chat or a saved world (the DM's plans: the app asks first in a chat). */
+export async function loadWorldPlans(key: string): Promise<WorldPlans> {
+  return j<WorldPlans>(`/world/plans?${refQuery(key)}`)
+}
+export type WorldFrontOp = 'add' | 'update' | 'retire' | 'restore' | 'delete'
+/** The player edits a front by hand. A name another active front has answers 409 (code 'clash'), too many 400 (code 'full'). */
+export async function editWorldFront(key: string, op: WorldFrontOp, front: Partial<Pick<WorldFront, 'id' | 'name' | 'goal' | 'size' | 'clock'>>): Promise<WorldFront[]> {
+  const r = await j<{ fronts: WorldFront[] }>('/world/fronts', { method: 'PUT', body: JSON.stringify({ ...refOf(key), op, front }) })
+  void loadWorld(key).catch(() => {})
+  return r.fronts
+}
+/** The player writes the events deck by hand. */
+export async function editDeckCard(key: string, op: 'add' | 'edit' | 'delete', o: { id?: string; text?: string }): Promise<WorldDeckCard[]> {
+  const r = await j<{ deck: WorldDeckCard[] }>('/world/deck/cards', { method: 'PUT', body: JSON.stringify({ ...refOf(key), op, ...o }) })
+  void loadWorld(key).catch(() => {})
+  return r.deck
+}
+
 /** One line of the tidy-up log: a thing put to rest or woken, and the count that decided it. */
 export interface WorldTidyLine { at: number; n: number; id: string; name: string; act: 'archive' | 'wake'; count: number; via: 'code' | 'dm'; why?: WorldWhy }
 /** GET /world/tidy: the switch, how many replies to the next pass, the counts and the log (newest first). */

@@ -308,7 +308,7 @@ export function WorldControls({
   }
 
   // the spoiler question lives in WorldRecords (useWorldBook): a played chat opens at once, a world built by Start before the story asks
-  const openBook = (kind: TileKey | 'all') => setBook({ kind })
+  const openBook = (kind: TileKey | 'all' | 'deck') => setBook({ kind })
 
   const level = view.settings.level
   const on = level !== 'off'
@@ -546,7 +546,7 @@ export function WorldControls({
         </p>
       )}
 
-      <DeckLine chatId={chatId} view={view} where="overview" />
+      <DeckLine chatId={chatId} view={view} where="overview" onOpen={() => openBook('deck')} />
       {own && (
         <Card variant="padded" className="flex-row flex-wrap items-center gap-2 p-3" data-testid="own-scenario">
           <span className="min-w-0 flex-1 text-body">{t('world.open.own')}</span>

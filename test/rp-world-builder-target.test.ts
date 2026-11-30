@@ -190,6 +190,51 @@ describe("a saved world as a route target", () => {
     expect(world("POST", "/world/start", { worldId: "w-nothere1", begin: true, extend: true, recipe: "interview" }).error).toBe("no such world");
   });
 
+  it("fronts: add, change, retire, restore, delete, on a saved world (#569)", () => {
+    seed();
+    const plans = world("GET", "/world/plans", undefined, { worldId: WID });
+    expect(plans.fronts).toHaveLength(1);
+    expect(plans.deck).toHaveLength(1);
+    expect(plans.sizes).toEqual([4, 6, 8]);
+    const added = world("PUT", "/world/fronts", { worldId: WID, op: "add", front: { name: "The Wardens", goal: "Close the gate", size: 8, clock: 99 } });
+    const w = added.fronts.find((f: any) => f.name === "The Wardens");
+    expect(w).toMatchObject({ goal: "Close the gate", size: 8, clock: 8, status: "active", by: "player" });
+    expect(libFile(WID).fronts).toHaveLength(2);
+    // a name twice, an empty name, an unknown id
+    expect(world("PUT", "/world/fronts", { worldId: WID, op: "add", front: { name: "the wardens" } }).code).toBe("clash");
+    expect(world("PUT", "/world/fronts", { worldId: WID, op: "add", front: { name: "  " } }).error).toBe("a front needs a name");
+    expect(world("PUT", "/world/fronts", { worldId: WID, op: "update", front: { id: "f99", name: "x" } }).error).toBe("no such front");
+    // a smaller clock size pulls the clock in
+    const small = world("PUT", "/world/fronts", { worldId: WID, op: "update", front: { id: w.id, size: 4 } });
+    expect(small.fronts.find((f: any) => f.id === w.id)).toMatchObject({ size: 4, clock: 4 });
+    expect(world("PUT", "/world/fronts", { worldId: WID, op: "update", front: { id: w.id, clock: 1, goal: "Open it" } }).fronts.find((f: any) => f.id === w.id)).toMatchObject({ clock: 1, goal: "Open it" });
+    expect(world("PUT", "/world/fronts", { worldId: WID, op: "retire", front: { id: w.id } }).fronts.find((f: any) => f.id === w.id).status).toBe("past");
+    expect(world("GET", "/world/state", undefined, { worldId: WID }).fronts).toBe(1);
+    expect(world("PUT", "/world/fronts", { worldId: WID, op: "restore", front: { id: w.id } }).fronts.find((f: any) => f.id === w.id).status).toBe("active");
+    expect(world("PUT", "/world/fronts", { worldId: WID, op: "delete", front: { id: w.id } }).fronts.map((f: any) => f.id)).toEqual(["f1"]);
+    expect(libFile(WID).fronts).toHaveLength(1);
+  });
+
+  it("fronts: a full list is refused", () => {
+    seed();
+    for (let i = 0; i < 7; i++) expect(world("PUT", "/world/fronts", { worldId: WID, op: "add", front: { name: "Front " + i } }).fronts).toBeDefined();
+    expect(world("PUT", "/world/fronts", { worldId: WID, op: "add", front: { name: "One too many" } }).code).toBe("full");
+  });
+
+  it("deck cards: add, edit, delete, on a saved world (#569)", () => {
+    seed();
+    const added = world("PUT", "/world/deck/cards", { worldId: WID, op: "add", text: "A plague ship docks." });
+    expect(added.deck.map((c: any) => c.text)).toEqual(["A stranger asks for the forge.", "A plague ship docks."]);
+    const id = added.deck[1].id;
+    expect(id).toBe("e2");
+    expect(world("PUT", "/world/deck/cards", { worldId: WID, op: "edit", id, text: "A plague ship burns." }).deck[1].text).toBe("A plague ship burns.");
+    expect(libFile(WID).deck[1].text).toBe("A plague ship burns.");
+    expect(world("PUT", "/world/deck/cards", { worldId: WID, op: "add", text: " " }).error).toBe("a card needs a text");
+    expect(world("PUT", "/world/deck/cards", { worldId: WID, op: "edit", id: "e99", text: "x" }).error).toBe("no such card");
+    expect(world("PUT", "/world/deck/cards", { worldId: WID, op: "delete", id }).deck).toHaveLength(1);
+    expect(world("GET", "/world/state", undefined, { worldId: WID }).deck).toBe(1);
+  });
+
   it("the cast refill on a world writes people for its factions", () => {
     seed();
     expect(world("POST", "/world/cast/refill", { worldId: WID }).__llmPending).toBe(true);

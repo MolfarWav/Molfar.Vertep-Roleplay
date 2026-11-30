@@ -692,8 +692,9 @@ player switches it on for that chat. It writes:
 - the chat meta's `worldBookId`: names that book; the engine adds it to the chat's scope before every reply.
 - `world/state/<chatId>.json`: `{ v: 1, chatId, bookId, settings: { level, everyN, recordsEveryN, stagnation,
   onTransition, onPlace, insert, textMax, changesMax }, lastKey, levelKey?, lastPlace?, nextId, entities: [{ id, kind, name, aliases, text, status, uid, at? }], nextFront,
-  fronts: [{ id, name, goal, clock, size, status, stirred?, at? }], event, direction?, transitionKey?, log: [{ at, key,
+  fronts: [{ id, name, goal, clock, size, status, stirred?, at?, by? }], event, direction?, transitionKey?, log: [{ at, key,
   reason, changes, fronts, summary }], lastRunAt?, lastModel?, lastError? }`.
+  - `fronts[].by` (Molfar.Vertep#569): `"player"` on a front the player wrote or changed by hand (`PUT /world/fronts`), with `at`; a rollback keeps such a front. `frontsDropped` (optional): `[{ id, at }]`, fronts the player deleted, so a rollback does not bring them back. `deckEditedAt` (optional): when the player last wrote the events deck (`PUT /world/deck/cards`); a rollback after that keeps the deck as it is. A front's `size` is 4, 6 or 8, `clock` 0 to `size`; at most 8 active fronts, at most 24 deck cards of up to 400 characters. A saved world of the library (`world/library/<id>.json`) holds `fronts` and `deck` the same way.
   - `regIds` (optional): `{ "n3": "p7" }`, the entity registry person (`registry/<chatId>.json`) of each NPC `person` record. A card
     character or the user (registry source `persona`, `card`, `soul`, `group`) is never recorded as an NPC, whatever the spelling; an NPC
     spelled two ways is one record (the second spelling joins its aliases). A thing's `holder` and the keys of `carry` are written
