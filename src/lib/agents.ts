@@ -219,6 +219,17 @@ export async function saveAgentOwn(id: string, own: AgentOwn): Promise<void> {
   await j('/agents/config', { method: 'PUT', body: JSON.stringify({ byAgent }) })
 }
 
+/** The model every agent asks when neither the agent nor its role names one (`model` of agents/config.json); '' = not set. */
+export async function loadAgentsModel(): Promise<string> {
+  const cfg = await j<{ model?: unknown }>('/agents/config')
+  return typeof cfg.model === 'string' ? cfg.model.trim() : ''
+}
+
+/** Saves that model; '' removes it, so the Dashboard sensor's and then the chat's model answer again. */
+export async function saveAgentsModel(model: string): Promise<void> {
+  await j('/agents/config', { method: 'PUT', body: JSON.stringify({ model }) })
+}
+
 export interface InstallReply { id: string; updated: boolean; needs: string[]; granted: string[]; missing: string[]; unsupported: string[]; warnings: AgentIssueRow[] }
 
 /** Puts the file in; nothing is allowed yet (the agent waits for the user to confirm the list of needs). */
