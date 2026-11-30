@@ -25,8 +25,8 @@
  * the DM at once. Without the Dashboard the DM names the direction itself.
  *
  * Routes (under /v1/apps/roleplay/):
- *  GET  /world/state?chatId=          the chat's DM: settings, counts, when it runs next, last error
- *  PUT  /world/settings {chatId, level?, everyN?, stagnation?, onTransition?, insert?}   the chat's DM settings
+ *  GET  /world/state?chatId=|worldId=  the chat's DM (or a saved world's own settings and counts, #569): settings, counts, when it runs next, last error
+ *  PUT  /world/settings {chatId | worldId, level?, everyN?, stagnation?, onTransition?, insert?}   the chat's DM settings
  *  GET  /world/learned?chatId=        the DM's memory: rules, proposals waiting, the log, the names kept (#425); POST /world/learned/answer|rule|remove|edit|phrase|clear|reset
  *  GET  /world/peek?chatId=           the world book's records, for the player who asks (fronts and events stay hidden)
  *  GET  /world/here?chatId=           the Dashboard's Here and Outfit and things: the scene's place, the things here and asleep, what people carry, what the last run changed
@@ -52,9 +52,9 @@
  *                                     {worldId, peek: true} reads its draft without a build call
  *  PUT  /world/draft {chatId | worldId, op: accept|discard, drop?: {entities, fronts, deck}}   the draft into
  *                                     the world (a worldId's draft becomes a saved world)
- *  POST /world/deck {chatId, lang?}   a new events deck (profile option deck)
+ *  POST /world/deck {chatId | worldId, lang?}   a new events deck (profile option deck)
  *  POST /world/bench {chatId, lang?}  adopt the people of the cards' lorebooks as linked records (cast, #424)
- *  GET  /world/cast?chatId=           the cast as the chat stands: Frequency, who is due, the entrance, the last one
+ *  GET  /world/cast?chatId=|worldId=  the cast as the chat stands (a saved world: its cards and settings, no people, #569): Frequency, who is due, the entrance, the last one
  *  GET|POST|PUT|DELETE /world/library  saved worlds: list, save a chat's world {chatId, name?, description?},
  *                                     rename {id, name?, description?}, remove ?id=
  *  POST /world/carry {toChatId, fromChatId? | worldId?, replace?}   a world into a chat (records, fronts, clocks)
@@ -4932,9 +4932,10 @@ function sendEntrance(fsx, state, msgs, op, parts) {
  * The cast as the chat stands (for testing and for the panel): Frequency, every person of the bench with the silence so far
  * and the silence that makes them due, the entrance waiting or sent, and the last one judged. Read only.
  */
-export function castStatus(fsx, chatId) {
-  const { state } = loadState(fsx, chatId);
-  const chat = readChat(fsx, chatId);
+export function castStatus(fsx, chatId, ownState) {
+  // a saved world (#569) has no chat: its own state comes in and nothing is read from a chat
+  const state = ownState || loadState(fsx, chatId).state;
+  const chat = ownState ? null : readChat(fsx, chatId);
   const freq = state.settings.level !== "off" && CAST_FREQ.includes(state.settings.cast) ? state.settings.cast : "off";
   const ctx = chat ? castContext(fsx, chatId) : null;
   const msgs = chat ? chat.msgs : [];
@@ -5037,14 +5038,12 @@ function tidyRoute(req, host) {
 function castRefillRoute(req, host) {
   const fsx = host.fs;
   const b = body(req);
-  const chatId = String(b.chatId || "");
-  if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
-  const chat = readChat(fsx, chatId);
-  if (!chat) return ok({ error: "no such chat" }, 404);
-  const { state, existed } = loadState(fsx, chatId);
+  const t = routeTarget(fsx, b);
+  if (t.error) return t.error;
+  const { state, existed } = t;
   if (!existed) return ok({ error: "this chat has no world yet" }, 409);
-  const replies = chat.msgs.filter(isReply).length;
-  const force = b.force === true;
+  const replies = t.msgs.filter(isReply).length;
+  const force = b.force === true || !!t.worldId;
   if (!force && !refillDue(state, replies)) return ok({ ok: true, skipped: "not due" });
   const room = CAST_CARDS_MAX - arr(state.cast).length;
   if (room <= 0) return ok({ ok: true, skipped: "full" });
@@ -5053,26 +5052,26 @@ function castRefillRoute(req, host) {
   const count = (f) => arr(state.cast).filter((c) => sameName(c.faction, f.name)).length;
   const part = [...all].sort((x, y) => count(x) - count(y)).slice(0, CAST_PART);
   const cfg = loadConfig(fsx);
-  const userName = userNameOf(fsx, chat.meta);
-  const index = tieIndex(state.entities, cardNames(fsx, chat.meta), userName);
+  const userName = userNameOf(fsx, t.meta);
+  const index = tieIndex(state.entities, cardNames(fsx, t.meta), userName);
   const have = arr(state.cast).map((c) => c.name);
   const per = state.settings.castPer;
   const content = castInput({ entities: state.entities, fronts: state.fronts, factions: part, per, len: state.settings.castLen, index, have, prompt: "", lang: cut(str(b.lang), LANG_MAX) });
-  const built = buildResult(host, "world_cast", buildAsk(host, fsx, cfg, chat.meta, CAST_SYSTEM, content), isObj(req.stash) ? req.stash : {});
+  const built = buildResult(host, "world_cast", buildAsk(host, fsx, cfg, t.meta, CAST_SYSTEM, content), isObj(req.stash) ? req.stash : {});
   if (built.pending) return built.pending;
   const line = { at: Date.now(), n: replies, factions: part.map((f) => f.name), ...(force ? { forced: true } : {}) };
   state.castBuild = { n: replies };
   if (built.error) {
     state.castLog = [...arr(state.castLog), { ...line, added: 0, error: built.error.code }].slice(-CAST_LOG_MAX);
     countBuild(state, built, "cast", 0);
-    saveState(fsx, state);
+    t.save(state);
     return ok({ ok: false, error: built.error.message, code: built.error.code });
   }
   const got = castFrom(built.out, { entities: state.entities, index, factions: part, per, have }).slice(0, room);
   state.cast = cleanCast([...arr(state.cast), ...got]);
   state.castLog = [...arr(state.castLog), { ...line, added: got.length }].slice(-CAST_LOG_MAX);
   countBuild(state, built, "cast", got.length);
-  saveState(fsx, state);
+  t.save(state);
   return ok({ ok: true, added: got.length, left: state.cast.length, ...(got.length ? {} : { none: true }) });
 }
 
@@ -5084,11 +5083,9 @@ function castRefillRoute(req, host) {
 function castCardsRoute(req, host) {
   const fsx = host.fs;
   const b = req.method === "POST" ? body(req) : req.query || {};
-  const chatId = String(b.chatId || "");
-  if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
-  const chat = readChat(fsx, chatId);
-  if (!chat) return ok({ error: "no such chat" }, 404);
-  const { state, existed } = loadState(fsx, chatId);
+  const t = routeTarget(fsx, b);
+  if (t.error) return t.error;
+  const { state, existed } = t;
   if (req.method !== "POST") return ok({ cards: cleanCast(state.cast), per: state.settings.castPer, len: state.settings.castLen });
   if (!existed) return ok({ error: "this chat has no world yet" }, 409);
   const cards = cleanCast(state.cast);
@@ -5097,7 +5094,7 @@ function castCardsRoute(req, host) {
   if (b.op === "delete") {
     state.cast = cards.filter((c) => c !== card);
     if (!state.cast.length) delete state.cast;
-    saveState(fsx, state);
+    t.save(state);
     return ok({ cards: arr(state.cast) });
   }
   if (b.op !== "edit") return ok({ error: "op must be edit or delete" }, 400);
@@ -5108,7 +5105,7 @@ function castCardsRoute(req, host) {
     ...(b.text !== undefined ? { text: b.text } : {}),
   };
   if (b.tie !== undefined) {
-    const tie = str(b.tie) ? tieOf(tieIndex(state.entities, cardNames(fsx, chat.meta), userNameOf(fsx, chat.meta)), b.tie) : "";
+    const tie = str(b.tie) ? tieOf(tieIndex(state.entities, cardNames(fsx, t.meta), userNameOf(fsx, t.meta)), b.tie) : "";
     if (str(b.tie) && !tie) return ok({ error: "nobody who exists goes by that name", code: "tie" }, 409);
     patch.tie = tie;
   }
@@ -5117,15 +5114,14 @@ function castCardsRoute(req, host) {
   const taken = cards.some((c) => c !== card && sameName(c.name, next.name)) || (!sameName(card.name, next.name) && !!findEntity(state.entities, { name: next.name }));
   if (taken) return ok({ error: "that name is taken", code: "clash" }, 409);
   state.cast = cards.map((c) => (c === card ? { ...next, id: card.id } : c));
-  saveState(fsx, state);
+  t.save(state);
   return ok({ cards: state.cast });
 }
 
 function castRoute(req, host) {
-  const chatId = String((req.query && req.query.chatId) || "");
-  if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
-  if (!readChat(host.fs, chatId)) return ok({ error: "no such chat" }, 404);
-  return ok(castStatus(host.fs, chatId));
+  const t = routeTarget(host.fs, req.query || {});
+  if (t.error) return t.error;
+  return ok(castStatus(host.fs, t.chatId, t.worldId ? t.state : undefined));
 }
 
 function withLast(messages, text) {
@@ -6619,19 +6615,17 @@ function draftRoute(req, host) {
 function deckRoute(req, host) {
   const fsx = host.fs;
   const b = body(req);
-  const chatId = String(b.chatId || "");
-  if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
-  const chat = readChat(fsx, chatId);
-  if (!chat) return ok({ error: "no such chat" }, 404);
-  const { state } = loadState(fsx, chatId);
+  const t = routeTarget(fsx, b);
+  if (t.error) return t.error;
+  const { state } = t;
   const cfg = loadConfig(fsx);
   const content = deckInput({ entities: state.entities, fronts: state.fronts, lang: cut(str(b.lang), LANG_MAX) });
-  const built = buildResult(host, "world_deck", buildAsk(host, fsx, cfg, chat.meta, DECK_SYSTEM, content), isObj(req.stash) ? req.stash : {});
+  const built = buildResult(host, "world_deck", buildAsk(host, fsx, cfg, t.meta, DECK_SYSTEM, content), isObj(req.stash) ? req.stash : {});
   if (built.pending) return built.pending;
   const cards = built.error ? [] : deckFrom(built.out, DECK_MAX);
   if (cards.length) state.deck = cards.map((c, i) => ({ id: "e" + (i + 1), text: c.text }));
   countBuild(state, built, "deck", cards.length);
-  saveState(fsx, state);
+  t.save(state);
   if (built.error) return ok({ ok: false, error: built.error.message, code: built.error.code });
   // fewer than the prompt asked for: kept as is (no retry, no second call), but flagged so the app can offer a rebuild
   return ok({ ok: true, deck: cards.length, ...(cards.length < DECK_MIN ? { short: true, min: DECK_MIN } : {}) });
@@ -7613,6 +7607,30 @@ function cleanWorld(raw, id) {
 }
 const worldRow = (w) => ({ id: w.id, name: w.name, description: w.description, at: w.at, from: w.from, backgroundFolderId: w.backgroundFolderId || null, level: w.settings.level, records: w.entities.filter((e) => e.status === "active").length, fronts: w.fronts.filter((f) => f.status === "active").length, deck: w.deck.length, cast: w.cast.length });
 
+/**
+ * What a route works on: a chat (`chatId`) or a saved world of the library (`worldId`, Molfar.Vertep#569: the World
+ * builder). A saved world has no messages and no chat meta, so `msgs` is [] and `meta` is {} and the same code runs; `save`
+ * writes the state back to the right place. A chat answers 400 `chatId required` and 404 `no such chat` as before.
+ */
+function routeTarget(fsx, b) {
+  const worldId = str(b.worldId);
+  if (worldId) {
+    const saved = WORLD_ID.test(worldId) ? cleanWorld(readJson(fsx, LIBRARY_DIR + worldId + ".json", null), worldId) : null;
+    if (!saved) return { error: ok({ error: "no such world" }, 404) };
+    const state = normalizeState({ settings: saved.settings, entities: saved.entities, fronts: saved.fronts }, "x");
+    state.deck = saved.deck;
+    state.cast = saved.cast;
+    const save = (st) => writeJson(fsx, LIBRARY_DIR + worldId + ".json", cleanWorld({ ...saved, settings: st.settings, entities: st.entities, fronts: st.fronts, deck: st.deck, cast: st.cast, at: Date.now() }, worldId));
+    return { worldId, chatId: "", chat: null, meta: {}, msgs: [], state, existed: true, save };
+  }
+  const chatId = String(b.chatId || "");
+  if (!CHAT_ID.test(chatId)) return { error: ok({ error: "chatId required" }, 400) };
+  const chat = readChat(fsx, chatId);
+  if (!chat) return { error: ok({ error: "no such chat" }, 404) };
+  const { state, existed } = loadState(fsx, chatId);
+  return { worldId: "", chatId, chat, meta: chat.meta, msgs: chat.msgs, state, existed, save: (st) => saveState(fsx, st) };
+}
+
 export function listWorlds(fsx) {
   let files = [];
   try {
@@ -8229,14 +8247,17 @@ function startKeyOf(msgs, settings) {
 }
 
 function stateRoute(req, host) {
-  const chatId = String((req.query && req.query.chatId) || "");
-  if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
-  const chat = readChat(host.fs, chatId);
-  if (!chat) return ok({ error: "no such chat" }, 404);
+  const t = routeTarget(host.fs, req.query || {});
+  if (t.error) return t.error;
   const cfg = loadConfig(host.fs);
-  const { state, existed } = loadState(host.fs, chatId);
-  if (!existed && autoOn(host.fs, chat.meta)) state.settings = startSettings(host.fs, state.settings, cfg);
-  return ok(stateView(state, chat.msgs, cfg, sceneOf(host.fs, chatId, chat.msgs), playModel(host.fs, cfg, chat.meta), host.fs));
+  const { state, existed } = t;
+  if (!existed && autoOn(host.fs, t.meta)) state.settings = startSettings(host.fs, state.settings, cfg);
+  return ok(viewOf(host.fs, t, cfg));
+}
+
+/** The state view of a route target: a chat reads its scene, a saved world (#569) has none and no messages. */
+function viewOf(fsx, t, cfg) {
+  return stateView(t.state, t.msgs, cfg, t.chatId ? sceneOf(fsx, t.chatId, t.msgs) : null, playModel(fsx, cfg, t.meta), fsx);
 }
 
 /** "Look at the world": the records only, newest first; the DM's plans (fronts, the event) stay its own. */
@@ -8292,12 +8313,10 @@ function hereRoute(req, host) {
 
 function settingsRoute(req, host) {
   const b = body(req);
-  const chatId = String(b.chatId || "");
-  if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
-  const chat = readChat(host.fs, chatId);
-  if (!chat) return ok({ error: "no such chat" }, 404);
+  const t = routeTarget(host.fs, b);
+  if (t.error) return t.error;
+  const { chat, state, existed } = t;
   if (b.level !== undefined && !READY_LEVELS.includes(b.level)) return ok({ error: "unknown or unfinished level" }, 400);
-  const { state, existed } = loadState(host.fs, chatId);
   // a save that does not touch the level (the dice, a limit) must not switch off a chat that is on by default
   if (!existed && b.level === undefined && b.profile === undefined && autoOn(host.fs, chat.meta)) state.settings = startSettings(host.fs, state.settings);
   const patch = {};
@@ -8315,7 +8334,7 @@ function settingsRoute(req, host) {
   // switched on for the first time: the DM starts reading from now, not from the first message
   // (also when a state file was saved with the DM off and it never ran: lastKey is still null)
   const fresh = !existed || (state.settings.level === "off" && state.lastKey === null && !state.lastRunAt);
-  if (fresh && next.level !== "off" && chat.msgs.length && b.fromStart !== true) state.lastKey = startKeyOf(chat.msgs, next);
+  if (fresh && next.level !== "off" && t.msgs.length && b.fromStart !== true) state.lastKey = startKeyOf(t.msgs, next);
   // a DM switched on for the first time brings people back too, unless the request says otherwise
   if (fresh && next.level !== "off" && b.cast === undefined && next.cast === "off") next.cast = DEFAULT_OPTIONS.cast;
   // and draws new people from the cast deck (the player's own word on the switch stays)
@@ -8325,11 +8344,11 @@ function settingsRoute(req, host) {
   // a level with no events drops a waiting one
   if ((next.level === "off" || next.level === "chronicler") && state.event) state.event = null;
   // threads switched on: the first hint waits its full turn from here
-  if (next.secrets > 0 && !(state.settings.secrets > 0) && chat.msgs.length) state.secretMark = { after: keyOf(chat.msgs[chat.msgs.length - 1]), id: "" };
+  if (next.secrets > 0 && !(state.settings.secrets > 0) && t.msgs.length) state.secretMark = { after: keyOf(t.msgs[t.msgs.length - 1]), id: "" };
   state.settings = next;
-  saveState(host.fs, state);
+  t.save(state);
   const cfg = loadConfig(host.fs);
-  return ok(stateView(state, chat.msgs, cfg, sceneOf(host.fs, chatId, chat.msgs), playModel(host.fs, cfg, chat.meta), host.fs));
+  return ok(viewOf(host.fs, t, cfg));
 }
 
 /** The config with the models in force (for a chat when chatId names one). */
