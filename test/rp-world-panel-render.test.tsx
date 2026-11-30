@@ -38,13 +38,13 @@ describe("SoFarTiles", () => {
     for (const id of ["archive", "fact", "fronts"]) expect(some).toContain(`data-testid="tile-${id}"`);
   });
 
-  it("a type tile is a button that says what it opens; a plain count is not a button", () => {
+  it("a type tile is a button that says what it opens; a plain count is not a button; the fronts tile opens the Fronts list (#569)", () => {
     const html = tiles({ fronts: 1 });
     expect(tileTag(html, "person")).toContain("<button");
     expect(tileTag(html, "person")).toContain("12");
     expect(html).toMatch(/aria-label="[^"]*12[^"]*"/);
     expect(tileTag(html, "runs").startsWith("<div")).toBe(true);
-    expect(tileTag(html, "fronts").startsWith("<div")).toBe(true);
+    expect(tileTag(html, "fronts")).toContain("<button");
   });
 
   it("a type with no records is dimmed, not hidden", () => {
