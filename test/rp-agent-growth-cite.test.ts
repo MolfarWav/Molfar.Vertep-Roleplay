@@ -157,6 +157,30 @@ describe("Find in the card", () => {
   });
 });
 
+describe("Find in the card for a \"something new\" block", () => {
+  const fresh = () => put({ op: "add", section: "trauma", kind: "added", title: "Crown doubt", text: "She no longer relies on the crown." }).growth.entries[0];
+  const locate = (id: string) => call("POST", "/agents/growth/locate", { cardId: "aria", id, forChat: "c1" });
+
+  it("turns the block into an update when the card already says the thing", () => {
+    const e = fresh();
+    expect(locate(e.id).__llmPending).toBe(true);
+    results.growth_locate = { text: '{"quote":"She trusts her crown to protect her."}' };
+    const out = locate(e.id).json as Json;
+    expect(out.found).toBe(true);
+    expect(out.growth.entries[0].kind).toBe("changed");
+    expect(out.growth.entries[0].quote).toBe("She trusts her crown to protect her.");
+    expect(out.cites[e.id]).toBeDefined();
+  });
+  it("leaves the block new when the card says nothing of it", () => {
+    const e = fresh();
+    results.growth_locate = { text: '{"quote":""}' };
+    const out = locate(e.id).json as Json;
+    expect(out.found).toBe(false);
+    expect(out.growth.entries[0].kind).toBe("added");
+    expect(out.growth.entries[0].quote).toBeUndefined();
+  });
+});
+
 describe("an update of a block with the same title", () => {
   const seed = () => {
     const g = put({ op: "add", section: "trauma", kind: "added", title: "Void Terror", text: "She fears the void.", scope: "story", chatId: "c1" });

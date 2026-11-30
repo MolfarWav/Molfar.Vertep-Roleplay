@@ -179,6 +179,21 @@ describe("GrowthBody", () => {
   });
 });
 
+describe("Find in the card on a block that is called new", () => {
+  const withFind = (data: GrowthView) => renderToStaticMarkup(<GrowthBody card={{ id: "aria", name: "Aria" }} data={data} t={tt} act={async () => true} busy={false} onFind={async () => false} />);
+
+  it("a 'Something new' block has the button with its own hint; a block with no sentence marked has the usual hint", () => {
+    const html = withFind(view([entry("n1", { kind: "added", title: "Debts", text: "She fears debts." }), entry("c1", { text: "She no longer hides." })]));
+    expect(count(html, 'data-testid="mem-grow-find"')).toBe(2);
+    expect(html).toContain("Does the card already say this?");
+    expect(html).toContain("One request to your model.");
+  });
+  it("without the find handler there is no button", () => {
+    const html = render(view([entry("n1", { kind: "added", title: "Debts", text: "She fears debts." })]));
+    expect(html).not.toContain('data-testid="mem-grow-find"');
+  });
+});
+
 describe("narrowed to one chat (#540)", () => {
   type ChatView = import("../src/components/character/memory-growth").ChatView;
   // three chats with the same title: the card's name is the default title

@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Added: **a "Something new" block of "How they changed" can be checked against the card.** The model sometimes calls a block new when the card already says the thing (a debt fear that sits in the backstory), and then no sentence of the card was marked or cut. Such a block now has the button "Find it in the card": when the model finds the sentence, the block becomes an update, the sentence is marked and (while the block is on) left out of the prompt; when it finds none, the block stays new. One request to your model.
+
 ## 4.174.1 (2026-11-30)
 
 - Fixed: **SillyTavern groups now come in with their members and their chats (Molfar.Vertep#551).** A group from SillyTavern's "Download Backup" (or a zipped data folder) was imported with an empty member list and its chats were left out. Now its members are matched to the imported cards by their file names (a member with no card is listed in the import notes), the members it had switched off stay switched off, "natural / list / manual" and "swap / append" carry over, and each `group chats/<id>.jsonl` becomes a chat of that group, with every message tied to the card of its speaker. The app no longer drops `group chats/` from the zip before sending it.

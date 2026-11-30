@@ -4442,7 +4442,6 @@ function growthLocateRoute(req, host) {
   const g = readGrowth(fsx, cardId);
   const e = g.entries.find((x) => x.id === str(b.id));
   if (!e) return ok({ error: "no such entry" }, 404);
-  if (e.kind !== "changed") return ok({ error: "only a block that updates the card replaces a part of it" }, 400);
   const texts = cardTextsOf(fsx, cardId);
   if (!texts.length) return ok({ error: "the card has no text" }, 400);
   const fresh = host.llm && host.llm.results ? host.llm.results.growth_locate : null;
@@ -4465,6 +4464,8 @@ function growthLocateRoute(req, host) {
   if (!a || a.error || !String(a.text || "").trim()) return ok({ error: (a && a.error) || "the model sent no answer" }, 502);
   const hit = locateInCard(texts, parseGrowthQuote(a.text));
   if (hit) {
+    // a "something new" block the card already speaks of is an update after all: only an update is cut out of the prompt
+    e.kind = "changed";
     e.quote = hit.quote;
     delete e.basis;
     delete e.cut;
