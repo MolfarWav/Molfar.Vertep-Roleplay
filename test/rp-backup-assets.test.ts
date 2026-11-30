@@ -187,14 +187,25 @@ describe("a SillyTavern Download Backup zip", () => {
       "extensions/third-party/Thing/presets/p.json": strToU8("{}"),
       "user/files/notes.txt": noise(3000),
       "thumbnails/avatar/Ann.json": strToU8("{}"),
-      "group chats/1730000000.jsonl": noise(3000),
+      "group chats/1730000000.jsonl": strToU8("{}\n"), // a group's chats are imported (#551)
+      "groups/duo.json": strToU8("{}"),
       "secrets.json": strToU8('{"api_key":"x"}'),
       "stats.json": strToU8("{}"),
     }, { level: 0 });
     const out = splitLibrary(zip, 1000);
-    expect(listed(out.parts)).toEqual(["characters/Ann.png", "chats/Ann/talk.jsonl", "extensions/regex/trim.json", "settings.json", "worlds/book.json"]);
-    expect(out.dropped).toBe(10);
+    expect(listed(out.parts)).toEqual(["characters/Ann.png", "chats/Ann/talk.jsonl", "extensions/regex/trim.json", "group chats/1730000000.jsonl", "groups/duo.json", "settings.json", "worlds/book.json"]);
+    expect(out.dropped).toBe(9);
     for (const p of out.parts) expect(p.zip.length).toBeLessThan(1600);
+  });
+
+  it("a group's chats go after its cards and its group file (#551)", () => {
+    const zip = zipSync({
+      "group chats/1730000000.jsonl": noise(500),
+      "groups/duo.json": noise(500),
+      "characters/Ann.json": noise(500),
+    }, { level: 0 });
+    const out = splitLibrary(zip, 600);
+    expect(out.parts.map((p) => p.names)).toEqual([["characters/Ann.json"], ["groups/duo.json"], ["group chats/1730000000.jsonl"]]);
   });
 
   it("a wrapper folder with the name of a skipped one does not hide the library", () => {

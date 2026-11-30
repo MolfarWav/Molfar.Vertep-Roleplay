@@ -2432,6 +2432,69 @@ describe("rp studio: backup import stays inside its collections", () => {
   }, 30_000);
 });
 
+describe("rp studio: SillyTavern groups and their chats (Molfar.Vertep#551)", () => {
+  const card = (name: string) => JSON.stringify({ spec: "chara_card_v2", data: { name, description: name + " desc" } });
+  const stGroup = (over: Record<string, unknown> = {}) => JSON.stringify({
+    id: "1730000000001", name: "The Duo", members: ["Anna.png", "Boris.png"], disabled_members: ["Boris.png"],
+    activation_strategy: 1, generation_mode: 1, allow_self_responses: true, chat_id: "2026-11-1 @10h", chats: ["2026-11-1 @10h", "2026-11-2 @11h"], ...over,
+  });
+  const chatFile = (...speakers: string[]) => ["{\"user_name\":\"You\",\"character_name\":\"unused\",\"chat_metadata\":{}}",
+    ...speakers.map((s, i) => JSON.stringify({ name: s, is_user: false, mes: "line " + i, send_date: "2026-11-01T10:0" + i + ":00Z" })),
+    JSON.stringify({ name: "You", is_user: true, mes: "hi" })].join("\n");
+  const post = async (entries: Record<string, unknown>) => {
+    const m = mockHost();
+    (m.host as { zip: unknown }).zip = { entries: () => entries, list: () => Object.keys(entries).length };
+    return (await drive(stUrl, { method: "POST", path: "/import/zip", body: { zipBase64: "x" } }, m)).json as { groups: string[]; chats: string[]; errors: string[]; notes: string[]; characters: string[] };
+  };
+  const readGroup = (id: string) => JSON.parse(fs.readFileSync(path.join(root, "groups", id + ".json"), "utf8"));
+  const metaOf = (id: string) => JSON.parse(fs.readFileSync(path.join(root, "chats", id + ".meta.json"), "utf8"));
+  const cardId = (r: { characters: string[] }, n: string) => r.characters.find((c) => c.startsWith(n.toLowerCase()))!;
+
+  it("members come in by card file name, with the group's way of talking and its chats", async () => {
+    const r = await post({
+      "characters/Anna.json": card("Anna"), "characters/Boris.json": card("Boris"),
+      "groups/1730000000001.json": stGroup(),
+      "group chats/2026-11-1 @10h.jsonl": chatFile("Anna", "Boris"),
+      "group chats/2026-11-2 @11h.jsonl": chatFile("Anna"),
+    });
+    expect(r.errors).toEqual([]);
+    const g = readGroup(r.groups[0]!);
+    expect(g.memberIds).toEqual([cardId(r, "Anna"), cardId(r, "Boris")]);
+    expect(g).toMatchObject({ name: "The Duo", mode: "list", generationMode: "append", mutedIds: [cardId(r, "Boris")], allowSelfResponses: true });
+    expect(r.chats).toHaveLength(2);
+    for (const id of r.chats) expect(metaOf(id)).toMatchObject({ groupId: g.id, characterId: null });
+    // each message points at the card of the speaker
+    const file = path.join(root, "chats", r.chats.find((id) => metaOf(id).title.includes("10h"))! + ".jsonl");
+    const lines = fs.readFileSync(file, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)) as { name?: string; charId?: string | null }[];
+    expect(lines.find((x) => x.name === "Boris")!.charId).toBe(cardId(r, "Boris"));
+    expect(lines.find((x) => x.name === "You")!.charId).toBeNull();
+  }, 30_000);
+
+  it("the cards, the group and its chats may come in three requests", async () => {
+    const a = await post({ "characters/Anna.json": card("Anna"), "characters/Boris.json": card("Boris") });
+    const b = await post({ "groups/1730000000001.json": stGroup() });
+    expect(b.notes).toEqual([]);
+    expect(readGroup(b.groups[0]!).memberIds).toEqual([cardId(a, "Anna"), cardId(a, "Boris")]);
+    const c = await post({ "group chats/2026-11-2 @11h.jsonl": chatFile("Anna") });
+    expect(c.errors).toEqual([]);
+    expect(c.chats).toHaveLength(1);
+    expect(metaOf(c.chats[0]!).groupId).toBe(b.groups[0]);
+  }, 30_000);
+
+  it("a member with no card is said, and a group chat no group lists is reported", async () => {
+    const r = await post({ "groups/1730000000001.json": stGroup({ members: ["Ghost.png"], disabled_members: [], chats: [] }), "group chats/lost.jsonl": chatFile("Ghost") });
+    expect(r.notes.join("|")).toMatch(/no card for the member Ghost\.png/);
+    expect(r.errors.join("|")).toMatch(/group chat lost: no group lists it/);
+    expect(r.chats).toEqual([]);
+  }, 30_000);
+
+  it("a group file of our own backups still reads as before", async () => {
+    const r = await post({ "groups/duo.json": JSON.stringify({ id: "duo", name: "Duo", memberIds: [], mode: "manual", mutedIds: ["x"] }) });
+    expect(readGroup("duo")).toEqual({ id: "duo", name: "Duo", memberIds: [], mode: "manual", mutedIds: ["x"] });
+    expect(r.notes).toEqual([]);
+  }, 30_000);
+});
+
 describe("rp studio: export → import zip round-trip", () => {
   it("the exported backup re-imports through /import/zip (text entries)", async () => {
     const m = mockHost();

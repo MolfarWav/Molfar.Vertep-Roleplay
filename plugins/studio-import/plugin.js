@@ -2795,7 +2795,7 @@ export function handleRoute(req, host) {
     // and books by NAME, and a persona resolves its books and bound cards the
     // same way. One pass in whatever order the zip's central directory
     // happened to list things left half of those unresolved.
-    const PHASES = ["characters/", "worlds/", "lorebooks/", "presets/", "openai settings/", "textgen settings/", "extensions/regex/", "regex/", "personas/", "groups/", "chats/", "databank/"];
+    const PHASES = ["characters/", "worlds/", "lorebooks/", "presets/", "openai settings/", "textgen settings/", "extensions/regex/", "regex/", "personas/", "groups/", "group chats/", "chats/", "databank/"];
     const phaseOf = (n) => {
       const l = n.toLowerCase();
       for (let i = 0; i < PHASES.length; i++) if (l.startsWith(PHASES[i])) return i;
@@ -2805,6 +2805,34 @@ export function handleRoute(req, host) {
     // Which card each file of characters/ became, for the sprite folders below: SillyTavern names a
     // sprite folder after the character, and the card's file can be named otherwise ("default_Seraphina.png").
     const idByFileBase = new Map();
+    /** The card a SillyTavern file name ("Seraphina.png") stands for: a card written by this request, else a card
+     *  already there (an earlier part of the same zip) whose name is the file's name. */
+    const cardIdOfFile = (file) => {
+      const base = String(file).replace(/^.*[\\/]/, "").replace(/\.(png|json)$/i, "").toLowerCase();
+      if (idByFileBase.has(base)) return idByFileBase.get(base);
+      try {
+        for (const cid of fsx.list("characters")) {
+          const card = readJson("characters/" + cid + "/card.json", null);
+          if (card && String(card.name || "").toLowerCase() === base) return cid;
+        }
+      } catch {}
+      return null;
+    };
+    /** A group chat's messages name their speaker; the engine ids changed on import, so each message gets the card
+     *  of that name (a message from a speaker that has no card here keeps no id). */
+    const remapSpeakers = (msgs) => {
+      const byId = new Set(), byName = new Map();
+      try {
+        for (const cid of fsx.list("characters")) {
+          const card = readJson("characters/" + cid + "/card.json", null);
+          if (card) { byId.add(cid); byName.set(String(card.name || "").toLowerCase(), cid); }
+        }
+      } catch {}
+      for (const m of msgs) {
+        if (m.charId && byId.has(m.charId)) continue;
+        m.charId = (m.name && byName.get(String(m.name).toLowerCase())) || null;
+      }
+    };
     let spritesLeft = 0;
     let trackBase = null;
     let trackLen = 0;
@@ -2816,7 +2844,7 @@ export function handleRoute(req, host) {
     for (const name of orderedNames) {
       flushTrack();
       // a transcript the engine would not hand over as text (over its limit) is said, not skipped in silence
-      if (/^chats\/.+\.jsonl$/i.test(name) && !isText(entries[name])) { summary.errors.push("chat too large to read (" + name + "): import that one with Chats"); continue; }
+      if (/^(?:group )?chats\/.+\.jsonl$/i.test(name) && !isText(entries[name])) { summary.errors.push("chat too large to read (" + name + "): import that one with Chats"); continue; }
       // characters/<Name>/<emotion>.png is a sprite, not a card. The browser stores them in the asset
       // store first and sends them as `body.sprites`; one that is still here was not delivered.
       if (/^characters\/[^/]+\/[^/]+\.(png|webp|jpe?g|gif)$/i.test(name)) { spritesLeft++; continue; }
@@ -2901,12 +2929,52 @@ export function handleRoute(req, host) {
             } catch {}
             return null;
           }).filter(Boolean);
+          // SillyTavern's group file (Molfar.Vertep#551): members are card FILE names, the chats are listed by id,
+          // and the way the group talks is a number
+          const st = Array.isArray(g.members) ? g : null;
+          const gname = String(g.name || "").trim();
+          if (st) {
+            for (const f of st.members) {
+              const cid = cardIdOfFile(f);
+              if (cid && !memberIds.includes(cid)) memberIds.push(cid);
+              else if (!cid) summary.notes.push("group " + (gname || name) + ": no card for the member " + String(f) + " (import its card, then the group again)");
+            }
+          }
+          const mutedIds = Array.isArray(g.mutedIds) ? g.mutedIds : st && Array.isArray(st.disabled_members) ? st.disabled_members.map(cardIdOfFile).filter((c) => c && memberIds.includes(c)) : [];
+          const mode = g.mode || (st ? ["natural", "list", "manual"][Number(st.activation_strategy)] : null) || "natural";
+          const generationMode = typeof g.generationMode === "string" ? g.generationMode : st ? ["swap", "append", "append"][Number(st.generation_mode)] : null;
+          const sourceChats = st && Array.isArray(st.chats) ? st.chats.map(String).filter(Boolean) : [];
           // the id lands in the write path: slug it like every other collection
           // so a crafted backup cannot climb out of groups/
           const gid = typeof g.id === "string" && g.id ? slug(g.id) : uid(slug(g.name || "group"), "groups");
-          writeJson("groups/" + gid + ".json", { id: gid, name: g.name || gid, memberIds, mode: g.mode || "natural", mutedIds: g.mutedIds || [] });
+          writeJson("groups/" + gid + ".json", {
+            id: gid, name: g.name || gid, memberIds, mode, mutedIds,
+            ...(generationMode ? { generationMode } : {}),
+            ...(st && st.allow_self_responses === true ? { allowSelfResponses: true } : {}),
+            ...(sourceChats.length ? { sourceChats } : {}),
+          });
           summary.groups.push(gid);
         } catch { summary.errors.push("group failed: " + name); }
+        continue;
+      }
+      // SillyTavern keeps a group's chats in `group chats/<chat id>.jsonl`; the group file lists those ids, which the
+      // import kept on the group as `sourceChats` (the group may have come in an earlier part of the zip)
+      if (/^group chats\/[^/]+\.jsonl$/i.test(name) && isText(entries[name])) {
+        try {
+          const file = name.split("/")[1].replace(/\.jsonl$/i, "");
+          let owner = null;
+          for (const gf of fsx.list("groups").filter((x) => x.endsWith(".json"))) {
+            const gr = readJson("groups/" + gf, null);
+            if (gr && Array.isArray(gr.sourceChats) && gr.sourceChats.includes(file)) { owner = gr; break; }
+          }
+          if (!owner) { summary.errors.push("group chat " + file + ": no group lists it (import the group's file with it)"); continue; }
+          const lines = entries[name].split("\n").filter((l) => l.trim()).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+          const n = normalizeChatLines({ character: owner.name, file, lines });
+          if (n) {
+            remapSpeakers(n.msgs);
+            writeChat(n, null, owner.id, null);
+          }
+        } catch { summary.errors.push("chat failed: " + name); }
         continue;
       }
       if (name.startsWith("extensions/regex/") && name.endsWith(".json") && isText(entries[name])) {
@@ -2986,19 +3054,7 @@ export function handleRoute(req, host) {
             else if (ownerName) n.title = ownerName + " — " + unslugTitle(file);
             // group message attribution: engine ids changed on restore —
             // remap each msg.charId by id, then by the speaker name
-            if (groupId) {
-              const byId = new Map(), byName = new Map();
-              try {
-                for (const cid of fsx.list("characters")) {
-                  const card = readJson("characters/" + cid + "/card.json", null);
-                  if (card) { byId.set(cid, cid); byName.set(card.name.toLowerCase(), cid); }
-                }
-              } catch {}
-              for (const m of n.msgs) {
-                if (m.charId && byId.has(m.charId)) continue;
-                m.charId = (m.name && byName.get(String(m.name).toLowerCase())) || null;
-              }
-            }
+            if (groupId) remapSpeakers(n.msgs);
             writeChat(n, characterId, groupId, saved);
           }
         } catch { summary.errors.push("chat failed: " + name); }
