@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CircleNotch } from '@phosphor-icons/react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useApp } from '@/lib/store'
 import { useT } from '@/hooks/use-t'
-import { lorebookToEngine, wiTest, type WITestResult } from '@/lib/engine'
+import { lorebookToEngine, wiTest, type EngineLorebook, type WITestResult } from '@/lib/engine'
 import type { Lorebook } from '@/lib/types'
 import { BudgetLine, WhyRows } from '@/components/lore/why-rows'
 import { BAND_KEY } from '@/components/lore/entry-conditions'
@@ -19,21 +19,22 @@ const NO_SCENE = { place: '', present: '', time: NO_TIME, weather: '' }
 
 /** The keyword test: the real scanner on a pasted message, against the book
  *  as it is in the editor right now (unsaved edits included). */
-export function KeywordTest({ open, onOpenChange, book }: { open: boolean; onOpenChange: (o: boolean) => void; book: Lorebook | null }) {
+export function KeywordTest({ open, onOpenChange, book, engineBook, title }: { open: boolean; onOpenChange: (o: boolean) => void; book: Lorebook | null; /** a book already in the engine's shape (a world's records, #569): used instead of `book` */ engineBook?: EngineLorebook | null; title?: string }) {
   const t = useT()
   const chats = useApp((s) => s.chats)
   const [text, setText] = useState('')
   const [chatId, setChatId] = useState(NO_CHAT)
   const [scene, setScene] = useState(NO_SCENE)
   // the fields below only matter to a book with a condition on the scene
-  const hasScene = !!book?.entries.some((e) => e.sceneFilter)
+  const hasScene = !!(engineBook ? engineBook.entries : book?.entries)?.some((e) => !!(e as { sceneFilter?: unknown }).sceneFilter)
+  const eng = useMemo(() => engineBook ?? (book && !book.stub ? lorebookToEngine(book) : null), [engineBook, book])
   const [result, setResult] = useState<WITestResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   // live results 400 ms after the typing stops
   useEffect(() => {
-    if (!open || !book || book.stub || !text.trim()) { setResult(null); setError(null); setBusy(false); return }
+    if (!open || !eng || !text.trim()) { setResult(null); setError(null); setBusy(false); return }
     const ctl = new AbortController()
     const timer = setTimeout(() => {
       setBusy(true)
@@ -44,20 +45,20 @@ export function KeywordTest({ open, onOpenChange, book }: { open: boolean; onOpe
         ...(scene.time !== NO_TIME ? { time: scene.time } : {}),
         ...(scene.weather.trim() ? { weather: scene.weather.trim() } : {}),
       }
-      wiTest({ text, books: [lorebookToEngine(book)], ...(chatId !== NO_CHAT ? { chatId } : {}), ...(hasScene && Object.keys(typed).length ? { scene: typed } : {}) }, ctl.signal)
+      wiTest({ text, books: [eng], ...(chatId !== NO_CHAT ? { chatId } : {}), ...(hasScene && Object.keys(typed).length ? { scene: typed } : {}) }, ctl.signal)
         .then((r) => { if (!ctl.signal.aborted) { setResult(r); setError(null) } })
         .catch((e: unknown) => { if (!ctl.signal.aborted) setError(e instanceof Error ? e.message : 'failed') })
         .finally(() => { if (!ctl.signal.aborted) setBusy(false) })
     }, 400)
     return () => { clearTimeout(timer); ctl.abort() }
-  }, [open, book, text, chatId, scene, hasScene])
+  }, [open, eng, text, chatId, scene, hasScene])
 
   const sortedChats = [...chats].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0))
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-dvh max-sm:w-screen max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:content-start max-sm:rounded-none sm:max-w-lg">
-        <DialogHeader><DialogTitle>{t('lore.test.title', { name: book?.name ?? '' })}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{t('lore.test.title', { name: title ?? book?.name ?? '' })}</DialogTitle></DialogHeader>
         <div className="flex flex-col gap-1">
           <Label className="text-xs" htmlFor="kw-test-text">{t('lore.test.paste')}</Label>
           <Textarea
@@ -126,7 +127,7 @@ export function KeywordTest({ open, onOpenChange, book }: { open: boolean; onOpe
                   fired={result.fired}
                   skipped={result.skipped}
                   blocked={result.blocked ?? []}
-                  depthOfBook={() => book?.settings.scanDepth ?? null}
+                  depthOfBook={() => (engineBook ? Number((engineBook.settings as { scanDepth?: unknown } | undefined)?.scanDepth) || null : book?.settings.scanDepth ?? null)}
                 />
               </div>
             </>

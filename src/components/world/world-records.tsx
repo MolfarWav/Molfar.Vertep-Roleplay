@@ -15,14 +15,16 @@ import { ApiError } from '@/lib/engine'
 import { cn } from '@/lib/utils'
 import { countByKind, filterRecords, KINDS, parseAliases, TEXT_LIMIT, type BookFilter } from '@/lib/world-records'
 import { addLitFact } from '@/components/library/litopys-api'
-import { editWorldRecord, fillWorldKeys, loadWorld, peekWorld, useWorldLive, WORLD_RELATIONS, WORLD_WHYS, type WorldKind, type WorldRecord, type WorldRecordOp, type WorldRef, type WorldRelation, type WorldWhy } from '@/lib/world'
+import { editWorldRecord, fillWorldKeys, loadWorld, peekWorld, useWorldLive, WORLD_RELATIONS, WORLD_WHYS, type RecordLore, type WorldKind, type WorldRecord, type WorldRecordOp, type WorldRef, type WorldRelation, type WorldWhy } from '@/lib/world'
 import { useWorldBook } from './use-world-book'
 import type { MsgKey } from '@/lib/i18n'
 import { KIND_TONE } from './world-common'
 import { CAST_DECK_TONE, CastDeckList } from './world-cast-deck'
 import { EVENTS_TONE, EventsList, FRONTS_TONE, FrontsList } from './world-plans'
+import { FolderNames, LoreFold, LoreTags, TryButton } from './world-record-lore'
 
 /** The levels whose DM deals events: the Fronts and Events chips show on them in a chat, with or without any (a saved world always shows them). */
+const NO_FOLDER = '__none__'
 const PLAN_LEVELS = ['living', 'director', 'antagonist', 'anime', 'fanservice', 'chaos']
 
 /** The stripe on the left of a card, in its type's colour. */
@@ -64,6 +66,8 @@ interface Form {
   relation: WorldRelation | ''
   weight: 'auto' | 0 | 1 | 2
   bring: boolean
+  /** what the record asks of the lorebook scan (#569): more words, a scene, staying on, a priority, a folder */
+  lore: RecordLore
 }
 
 const formOf = (r: Pick<WorldRecord, 'name' | 'kind' | 'aliases' | 'text'> & Partial<WorldRecord>): Form => ({
@@ -81,10 +85,13 @@ const formOf = (r: Pick<WorldRecord, 'name' | 'kind' | 'aliases' | 'text'> & Par
   relation: r.relation ?? '',
   weight: r.weight === 0 || r.weight === 1 || r.weight === 2 ? r.weight : 'auto',
   bring: r.noReturn !== true,
+  lore: r.lore ?? {},
 })
 
-/** The space fields to send with a save: "" clears a field the engine would otherwise keep. */
-function spaceOf(f: Form): Partial<WorldRecord> {
+/** The fields to send with a save: the space fields ("" clears a field the engine would otherwise keep) and the lore (`{}` clears it). */
+const spaceOf = (f: Form): Partial<WorldRecord> => ({ ...spaceFieldsOf(f), lore: f.lore })
+
+function spaceFieldsOf(f: Form): Partial<WorldRecord> {
   // members belong to groups and places only; [] clears them
   const members = hasMembers(f.kind) ? { members: f.members.slice(0, MEMBERS_MAX).map((m) => m.slice(0, MEMBER_LEN)) } : {}
   if (f.kind === 'person' || f.kind === 'group') {
@@ -341,6 +348,7 @@ function RecordForm({ initial, past, busy, onSave, onCancel, onDelete, placeName
           {past ? ` · ${t('world.rec.pastLimit')}` : ''}
         </span>
       </label>
+      <LoreFold lore={f.lore} onChange={(lore) => setF({ ...f, lore })} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={!ok || busy} className="max-md:h-10">{t('world.rec.save')}</Button>
         <Button type="button" variant="ghost" onClick={onCancel} className="max-md:h-10">{t('home.cancel')}</Button>
@@ -425,6 +433,7 @@ function RecordCard({ r, editing, busy, onEdit, onCancel, onSave, onOp, onPin, p
           ))}
         </ul>
       )}
+      <LoreTags lore={r.lore} />
       {hasMembers(r.kind) && r.members && r.members.length > 0 && (
         <p className={cn('mt-1 break-words text-xs text-muted-foreground', past && 'opacity-70')} data-testid="record-members">
           {t('world.rec.membersLine', { names: r.members.join(', ') })}
@@ -528,7 +537,8 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
   }, [wkey, hasView])
   const showPlans = !chatId || planLevel || frontsLeft > 0 || deckLeft > 0
   const counts = useMemo(() => countByKind(records ?? []), [records])
-  const shown = useMemo(() => filterRecords(records ?? [], kind, query), [records, kind, query])
+  const [folder, setFolder] = useState('')
+  const shown = useMemo(() => filterRecords(records ?? [], kind, query).filter((r) => !folder || (folder === NO_FOLDER ? !r.lore?.folder : r.lore?.folder === folder || !!r.lore?.folder?.startsWith(folder + '/'))), [records, kind, query, folder])
 
   const run = async (op: WorldRecordOp, record: Partial<WorldRecord>): Promise<boolean> => {
     setBusy(true)
@@ -545,6 +555,8 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
   }
 
   const placeNames = useMemo(() => (records ?? []).filter((r) => r.kind === 'place' && r.status === 'active').map((r) => r.name), [records])
+  // the folders the records are filed in (#569), for the filter and as suggestions in the form
+  const folderNames = useMemo(() => [...new Set((records ?? []).map((r) => r.lore?.folder).filter((x): x is string => !!x))].sort(), [records])
   const keyless = useMemo(() => (records ?? []).filter((r) => r.status === 'active' && !r.pinned && r.aliases.length === 0).length, [records])
 
   const fill = async () => {
@@ -618,6 +630,7 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
   }
 
   return (
+    <FolderNames.Provider value={folderNames}>
     <div className="flex flex-col gap-3">
       <p className="text-xs text-muted-foreground">{t('world.rec.lead')}</p>
 
@@ -627,6 +640,20 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
           <MagnifyingGlass className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('world.rec.search')} aria-label={t('world.rec.search')} className="h-10 pl-8 md:h-9" />
         </div>
+        {folderNames.length > 0 && (
+          <select
+            value={folder}
+            onChange={(e) => setFolder(e.target.value)}
+            aria-label={t('world.lore.folderFilter')}
+            className="h-10 min-w-0 max-w-40 rounded-md border border-border bg-background px-2 text-sm md:h-9"
+            data-testid="records-folder-filter"
+          >
+            <option value="">{t('world.lore.folderAll')}</option>
+            {folderNames.map((n) => <option key={n} value={n}>{n}</option>)}
+            <option value={NO_FOLDER}>{t('world.lore.folderNone')}</option>
+          </select>
+        )}
+        <TryButton wkey={wkey} />
         <Button onClick={() => { setAdding(true); setEditingId(null) }} disabled={adding} className="max-md:h-10">
           <Plus className="size-4" aria-hidden="true" />{t('world.rec.add')}
         </Button>
@@ -760,5 +787,6 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
       {book.confirmDialog}
       {confirmDialog}
     </div>
+    </FolderNames.Provider>
   )
 }

@@ -2,7 +2,8 @@
 // live state the DM sheet reads. An app without the plugin answers 404 and stays silent.
 
 import { create } from 'zustand'
-import { ApiError, j } from './engine'
+import { ApiError, j, type EngineLorebook } from './engine'
+import type { EntryLogic, LoreKeyBlock, LoreSceneFilter } from './types'
 
 /** A chat's own world book (`ownerChatId`) stays out of the app: the engine scans it for that chat only. */
 export function libraryBooks<T extends Record<string, unknown>>(items: T[]): T[] {
@@ -198,6 +199,26 @@ export interface WorldRecord {
   visits?: number
   /** a place: the id of a picture in the Backgrounds library, shown when the story is here ('' clears it when saving) */
   background?: string
+  /** what the player asks of the lorebook scan for this record (#569); `{}` clears it when saving */
+  lore?: RecordLore
+}
+
+/** A record's conditions and timing, in the lorebook entry's own field names (#569). */
+export interface RecordLore {
+  secondaryKeys?: string[]
+  selectiveLogic?: EntryLogic
+  moreKeys?: LoreKeyBlock[]
+  sceneFilter?: LoreSceneFilter
+  latch?: boolean
+  sticky?: number
+  order?: number
+  ignoreBudget?: boolean
+  folder?: string
+}
+
+/** The lorebook the records make, as the scan reads it (nothing saved), for the Try it box. */
+export async function loadWorldBook(key: string): Promise<EngineLorebook> {
+  return (await j<{ book: EngineLorebook }>(`/world/book?${refQuery(key)}`)).book
 }
 
 /** What a character wears and carries now (kept by the DM). */

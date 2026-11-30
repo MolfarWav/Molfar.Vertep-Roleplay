@@ -2057,6 +2057,8 @@ function cleanEntity(e) {
     ...(e.by === "player" ? { by: "player" } : {}),
     // always in the prompt, no keys needed (the player pins it in the Records tab)
     ...(e.pinned === true ? { pinned: true } : {}),
+    // what the player asks of the lorebook scan for this record (#569)
+    ...(cleanLore(e.lore) ? { lore: cleanLore(e.lore) } : {}),
     ...spaceFields(kind, e),
     // how many times the story came to this place (counted by code when the Dashboard's place changes)
     ...(Number.isInteger(e.visits) && e.visits > 0 ? { visits: e.visits } : {}),
@@ -5657,16 +5659,59 @@ export const BOOK_SETTINGS = {
 };
 
 /** One entry of the world book for one record (uid assigned by the caller). */
+// ---------- what a record can ask of the lorebook scan (#569) ----------
+// A record becomes a lorebook entry that fires by its name and aliases. The player can narrow or hold it: more keys with
+// a rule, a condition on the scene, "stays on", a priority and a folder. They ride on the record as `lore`, in the
+// lorebook entry's own field names, and entryOf writes them into the entry. Nothing here is the DM's: it never writes `lore`.
+const LORE_LOGICS = ["AND_ANY", "AND_ALL", "NOT_ANY", "NOT_ALL"];
+const LORE_BANDS = ["dawn", "morning", "late morning", "day", "evening", "night"];
+const LORE_WORDS_MAX = 12;
+const LORE_MORE_MAX = 4;
+const LORE_STICKY_MAX = 10000;
+const LORE_ORDER_MAX = 1000000;
+const loreWords = (v) => {
+  const out = [];
+  for (const x of arr(v)) {
+    const w = cut(str(x), NAME_MAX);
+    if (w && !out.some((y) => y.toLowerCase() === w.toLowerCase())) out.push(w);
+    if (out.length >= LORE_WORDS_MAX) break;
+  }
+  return out;
+};
+export function cleanLore(raw) {
+  if (!isObj(raw)) return undefined;
+  const out = {};
+  const second = loreWords(raw.secondaryKeys);
+  if (second.length) out.secondaryKeys = second;
+  if (LORE_LOGICS.includes(raw.selectiveLogic) && raw.selectiveLogic !== "AND_ANY") out.selectiveLogic = raw.selectiveLogic;
+  const more = arr(raw.moreKeys).filter(isObj).slice(0, LORE_MORE_MAX).map((b) => ({ logic: LORE_LOGICS.includes(b.logic) ? b.logic : "AND_ANY", keys: loreWords(b.keys) }));
+  if (more.length) out.moreKeys = more;
+  if (isObj(raw.sceneFilter)) {
+    const f = raw.sceneFilter;
+    const times = LORE_BANDS.filter((b) => arr(f.times).some((x) => str(x).toLowerCase() === b));
+    const sf = { places: loreWords(f.places), placesExclude: f.placesExclude === true, present: loreWords(f.present), presentExclude: f.presentExclude === true, times, weather: loreWords(f.weather), weatherExclude: f.weatherExclude === true };
+    if (sf.places.length || sf.present.length || sf.times.length || sf.weather.length) out.sceneFilter = sf;
+  }
+  if (raw.latch === true) out.latch = true;
+  if (Number.isFinite(Number(raw.sticky)) && Number(raw.sticky) > 0) out.sticky = Math.min(LORE_STICKY_MAX, Math.round(Number(raw.sticky)));
+  if (raw.order !== undefined && raw.order !== null && Number.isFinite(Number(raw.order)) && Math.round(Number(raw.order)) !== 100) out.order = clamp(Math.round(Number(raw.order)), 0, LORE_ORDER_MAX);
+  if (raw.ignoreBudget === true) out.ignoreBudget = true;
+  const folder = str(raw.folder).replace(/\\/g, "/").split("/").map((p) => cut(p.trim(), 60)).filter(Boolean).slice(0, 3).join("/");
+  if (folder) out.folder = folder;
+  return Object.keys(out).length ? out : undefined;
+}
+
 function entryOf(e, uid, old, constant) {
-  return {
+  const L = isObj(e.lore) ? e.lore : {};
+  const entry = {
     ...(isObj(old) ? old : {}),
     uid,
     title: e.name,
     memo: "world:" + e.id + (e.status === "past" ? " (retired)" : ""),
     keys: namesOf(e),
     keysRegex: false,
-    secondaryKeys: [],
-    selectiveLogic: "AND_ANY",
+    secondaryKeys: L.secondaryKeys ? [...L.secondaryKeys] : [],
+    selectiveLogic: L.selectiveLogic || "AND_ANY",
     // a pinned living record is always in the prompt; the rest come up by their keys
     // (a bench stub of a weighty person is too: see benchConstant)
     status: (e.pinned || constant) && e.status === "active" ? "constant" : "normal",
@@ -5676,10 +5721,17 @@ function entryOf(e, uid, old, constant) {
     depth: 4,
     role: "system",
     // retired records lose to living ones when the budget runs out
-    order: e.status === "past" ? 50 : 100,
+    order: e.status === "past" ? 50 : Number.isFinite(L.order) ? L.order : 100,
     // a dormant record (put to rest by the tidy-up) is out of the prompt until it is woken
     enabled: e.status !== "dormant",
   };
+  // the player's own conditions and timing (#569): set when the record has them, gone when it has not (the entry is ours)
+  const opt = { moreKeys: L.moreKeys, sceneFilter: L.sceneFilter, latch: L.latch === true ? true : undefined, sticky: L.sticky, ignoreBudget: L.ignoreBudget === true ? true : undefined, folder: L.folder };
+  for (const [k, v] of Object.entries(opt)) {
+    if (v === undefined) delete entry[k];
+    else entry[k] = cloneJson(v);
+  }
+  return entry;
 }
 
 /** The ids of the bench stubs that stay in the prompt all the time: linked people who weigh something, the heaviest BENCH_CONSTANT_MAX (a light one comes up by its keys). */
@@ -8377,6 +8429,30 @@ function viewOf(fsx, t, cfg) {
   return stateView(t.state, t.msgs, cfg, t.chatId ? sceneOf(fsx, t.chatId, t.msgs) : null, playModel(fsx, cfg, t.meta), fsx);
 }
 
+/**
+ * GET /world/book?chatId= | worldId=: the lorebook the records make, as the scan reads it, for the "Try it" box (#569). The real
+ * scanner (the engine's wi-test) reads it with a pasted text and a typed scene; nothing is saved and no uid is handed out.
+ */
+function bookRoute(req, host) {
+  const t = routeTarget(host.fs, req.query || {});
+  if (t.error) return t.error;
+  const { state } = t;
+  const old = t.chatId ? readJson(host.fs, "lorebooks/" + state.bookId + ".json", null) : null;
+  const book = isObj(old) ? old : {};
+  const entries = arr(book.entries).filter(isObj);
+  const own = new Map();
+  const others = [];
+  for (const en of entries) {
+    const m = /^world:([a-z]\d+)/.exec(str(en.memo));
+    if (m) own.set(m[1], en);
+    else others.push(en);
+  }
+  let next = entries.reduce((n, en) => Math.max(n, Number.isInteger(en.uid) ? en.uid : 0), 0) + 1;
+  const constant = benchConstant(state);
+  const ours = state.entities.map((e) => entryOf(e, e.uid || next++, own.get(e.id), constant.has(e.id)));
+  return ok({ book: { id: state.bookId, name: "World", globalActive: false, linkedCharacterIds: [], settings: isObj(book.settings) ? book.settings : { ...BOOK_SETTINGS }, formatTemplate: "", entries: [...others, ...ours] } });
+}
+
 /** "Look at the world": the records only, newest first; the DM's plans (fronts, the event) stay its own. */
 /** The records of a chat's world, or of a saved world of the library ({worldId}). */
 function peekRoute(req, host) {
@@ -8391,7 +8467,7 @@ function peekRoute(req, host) {
     state = loadState(host.fs, chatId).state;
   }
   const records = state.entities
-    .map((e) => ({ id: e.id, kind: e.kind, name: e.name, aliases: e.aliases, text: e.text, status: e.status, at: e.at ?? 0, ...(e.by ? { by: e.by } : {}), ...(e.why ? { why: e.why } : {}), ...(e.src ? { src: e.src } : {}), ...(e.pinned ? { pinned: true } : {}), ...(e.size ? { size: e.size } : {}), ...(e.inside ? { inside: e.inside } : {}), ...(e.holder ? { holder: e.holder } : {}), ...(e.place ? { place: e.place } : {}), ...(e.members ? { members: e.members } : {}), ...(e.visits ? { visits: e.visits } : {}), ...(e.background ? { background: e.background } : {}), ...(e.relation ? { relation: e.relation } : {}), ...(e.weight !== undefined ? { weight: e.weight } : {}), ...(e.link ? { link: e.link } : {}), ...(e.noReturn ? { noReturn: true } : {}), ...(e.hook ? { hook: e.hook } : {}), ...(e.gone ? { gone: e.gone } : {}) }))
+    .map((e) => ({ id: e.id, kind: e.kind, name: e.name, aliases: e.aliases, text: e.text, status: e.status, at: e.at ?? 0, ...(e.by ? { by: e.by } : {}), ...(e.why ? { why: e.why } : {}), ...(e.src ? { src: e.src } : {}), ...(e.pinned ? { pinned: true } : {}), ...(e.lore ? { lore: e.lore } : {}), ...(e.size ? { size: e.size } : {}), ...(e.inside ? { inside: e.inside } : {}), ...(e.holder ? { holder: e.holder } : {}), ...(e.place ? { place: e.place } : {}), ...(e.members ? { members: e.members } : {}), ...(e.visits ? { visits: e.visits } : {}), ...(e.background ? { background: e.background } : {}), ...(e.relation ? { relation: e.relation } : {}), ...(e.weight !== undefined ? { weight: e.weight } : {}), ...(e.link ? { link: e.link } : {}), ...(e.noReturn ? { noReturn: true } : {}), ...(e.hook ? { hook: e.hook } : {}), ...(e.gone ? { gone: e.gone } : {}) }))
     .sort((a, b) => (a.status === b.status ? b.at - a.at : a.status === "active" ? -1 : 1));
   return ok({ records });
 }
@@ -8839,6 +8915,14 @@ function applyFolk(e, r) {
   else if (r.noReturn === false) delete e.noReturn;
 }
 
+/** The player's conditions and timing for a record (#569): `lore` replaces what the record had; an empty one clears it. */
+function applyLore(e, r) {
+  if (r.lore === undefined) return;
+  const l = cleanLore(r.lore);
+  if (l) e.lore = l;
+  else delete e.lore;
+}
+
 function recordsRoute(req, host) {
   const fsx = host.fs;
   const b = body(req);
@@ -8873,6 +8957,7 @@ function recordsRoute(req, host) {
     const kind = r.kind;
     const fresh = { id: "n" + state.nextId++, kind, name, aliases: cleanAliases(r.aliases, name), text, status: "active", uid: 0, at: now, by: "player", ...(r.pinned === true ? { pinned: true } : {}), ...spaceFields(kind, r) };
     applyFolk(fresh, r);
+    applyLore(fresh, r);
     state.entities.push(fresh);
     if (!lib) noteSignal(state, { op: "add", kind, name, madeBy: "player", text: cut(text, 120) });
   } else {
@@ -8892,6 +8977,7 @@ function recordsRoute(req, host) {
       else if (r.pinned === false) delete e.pinned;
       applySpace(e, r);
       applyFolk(e, r);
+      applyLore(e, r);
       if (!lib) {
         if (e.text.length !== before.len || r.text !== undefined) noteSignal(state, { op: "edit", kind: e.kind, name: e.name, madeBy: e.by === "player" ? "player" : "dm", lenBefore: before.len, lenAfter: e.text.length });
         if (e.pinned === true && !before.pinned) noteSignal(state, { op: "pin", kind: e.kind, name: e.name, madeBy: e.by === "player" ? "player" : "dm" });
@@ -9003,6 +9089,7 @@ export function handleRoute(req, host) {
   if (path === "/world/state" && req.method === "GET") return stateRoute(req, host);
   if (path === "/world/settings" && req.method === "PUT") return settingsRoute(req, host);
   if (path === "/world/peek" && req.method === "GET") return peekRoute(req, host);
+  if (path === "/world/book" && req.method === "GET") return bookRoute(req, host);
   if (path === "/world/here" && req.method === "GET") return hereRoute(req, host);
   if (path === "/world/travel/time" && req.method === "POST") return travelRoute(req, host, "time");
   if (path === "/world/travel/road" && req.method === "POST") return travelRoute(req, host, "road");
