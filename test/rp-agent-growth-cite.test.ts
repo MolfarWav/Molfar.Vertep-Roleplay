@@ -181,6 +181,28 @@ describe("Find in the card for a \"something new\" block", () => {
   });
 });
 
+describe("the kind of a block the agent proposes (#572)", () => {
+  const propose = (blocks: Json[]) => {
+    results.growth_update = { text: JSON.stringify({ blocks }) };
+    return (call("POST", "/agents/growth/update", { cardId: "aria", chatId: "c1" }).json as Json).growth.entries.find((e: Json) => e.state === "proposed");
+  };
+
+  it("a block the model calls new is an update when its basis is a sentence the card has", () => {
+    const e = propose([{ section: "trauma", kind: "added", title: "Crown doubt", text: "She no longer relies on the crown.", basis: "She trusts her crown to protect her." }]);
+    expect(e.kind).toBe("changed");
+    expect(e.quote).toBe("She trusts her crown to protect her.");
+  });
+  it("a block called new with no basis, or one the card does not say, stays new", () => {
+    expect(propose([{ section: "trauma", kind: "added", title: "Crown doubt", text: "She no longer relies on the crown.", basis: "" }]).kind).toBe("added");
+  });
+  it("a made-up basis on a new block is kept as a note and the block stays new", () => {
+    const e = propose([{ section: "trauma", kind: "added", title: "Crown doubt", text: "She no longer relies on the crown.", basis: "her love of crowns" }]);
+    expect(e.kind).toBe("added");
+    expect(e.quote).toBeUndefined();
+    expect(e.basis).toBe("her love of crowns");
+  });
+});
+
 describe("an update of a block with the same title", () => {
   const seed = () => {
     const g = put({ op: "add", section: "trauma", kind: "added", title: "Void Terror", text: "She fears the void.", scope: "story", chatId: "c1" });

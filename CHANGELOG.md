@@ -4,6 +4,7 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Fixed: **the "Character growth" agent no longer calls a block "new" when the card already says the thing (Molfar.Vertep#572).** On a test card about half the blocks about a debt fear came back as "Something new" with no sentence of the card marked, so nothing was cut from the prompt. The agent (now 2.3.0) is told to read the whole card, backstory included, and to quote the sentence on the same matter; and when the sentence it quotes is really in the card, the block is an update whatever kind the model named (this part works for an agent installed earlier, too; the new wording needs a reinstall of the agent). A block about something the card does not say stays new.
 - Added: **a "Something new" block of "How they changed" can be checked against the card.** The model sometimes calls a block new when the card already says the thing (a debt fear that sits in the backstory), and then no sentence of the card was marked or cut. Such a block now has the button "Find it in the card": when the model finds the sentence, the block becomes an update, the sentence is marked and (while the block is on) left out of the prompt; when it finds none, the block stays new. One request to your model.
 
 ## 4.174.1 (2026-11-30)

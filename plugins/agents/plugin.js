@@ -4323,11 +4323,13 @@ function applyGrowthWrites(fsx, view, agentId, writes, turnKey, perRun = GROWTH.
     if (g.entries.some((e) => e.text.toLowerCase() === text.toLowerCase() && growthActs(growthReach(e, str(view.chatId), readLinks(fsx))))) { refused.push("growth: already there"); continue; }
     if (g.entries.length >= GROWTH.entries) { refused.push("growth: the list is full (" + GROWTH.entries + ")"); break; }
     const section = GROWTH_SECTIONS.includes(str(w.section)) ? str(w.section) : "other";
-    const kind = str(w.kind) === "added" ? "added" : "changed";
+    // what it replaces: kept as the card's own sentences when the card says it word for word, else as the model's few words.
+    // A sentence of the card found word for word makes the block an update whatever kind the model named: only an update is cut
+    // out of the prompt, and a model that calls the block new while quoting the card is wrong about the kind, not about the quote (#572)
+    const hit = str(w.basis) ? locateInCard(cardTextsOf(fsx, cardId), w.basis) : null;
+    const kind = hit || str(w.kind) !== "added" ? "changed" : "added";
     const e = { id: "g" + g.next, section, kind, text, on: true, state: "proposed", origin: "agent", agent: agentId, runKey: turnKey, from: { chatId: str(view.chatId), title: str(view.meta && view.meta.title), at: now }, at: now };
     if (str(w.title)) e.title = clip(str(w.title), GROWTH.title);
-    // what it replaces: kept as the card's own sentences when the card says it word for word, else as the model's few words
-    const hit = kind === "changed" && str(w.basis) ? locateInCard(cardTextsOf(fsx, cardId), w.basis) : null;
     if (hit) e.quote = hit.quote;
     else if (str(w.basis)) e.basis = clip(str(w.basis), GROWTH.basis);
     if (of) e.of = of;
