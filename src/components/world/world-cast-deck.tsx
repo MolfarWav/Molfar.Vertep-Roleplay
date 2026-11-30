@@ -266,11 +266,11 @@ function DeckCard({ card, busy, editing, onEdit, onCancel, onSave, onDelete }: {
 }
 
 /** The cast deck as a list, for the book's chip. The count is always visible; the cards wait behind "Show the cards" (they are people who have not appeared yet). */
-export function CastDeckList({ chatId, left }: { chatId: string; /** cards left (the chat's view says; a draw or a refill changes it, and the list reads again) */ left: number }) {
+export function CastDeckList({ chatId, left, ungated = false }: { chatId: string; /** cards left (the chat's view says; a draw or a refill changes it, and the list reads again) */ left: number; /** a saved world's own deck (#569): no spoiler gate, the player is its author */ ungated?: boolean }) {
   const t = useT()
   const [confirm, confirmDialog] = useConfirm()
   const [cards, setCards] = useState<WorldCastCard[] | null>(null)
-  const [shown, setShown] = useState(() => shownCards.has(chatId))
+  const [shown, setShown] = useState(() => ungated || shownCards.has(chatId))
   const [editing, setEditing] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const refill = useRefill(chatId)

@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.174.0 (2026-11-30)
+
+- Added: **Worlds: a saved world is now a place to build.** It opens with the same tabs as a chat's World tab (Overview, World book, Places, Start, Backgrounds, Details; no Runs). Overview holds the DM settings a chat starts with, the events deck and the cast deck; Start adds to the world from cards or an interview with the same draft you accept or trim; the spoiler question before the world book is gone for a saved world. (Molfar.Vertep#569)
+- Added: **fronts and the events deck can be written by hand.** The World book has two new chips, **Fronts** and **Events**, in a chat and in a saved world. A front is a faction, a threat or a power with a clock: add one, change its goal and clock size, move the clock, retire it or delete it. Events are the cards the DM may deal: add, edit, delete. In a chat they wait behind "Show them" (they are the DM's plans); in a saved world they open at once. A swipe or a deleted reply no longer undoes what you wrote there. (Molfar.Vertep#569)
+- Added: **a world record can ask more of the lorebook scan.** In its editor, the fold **When it comes up** takes the lorebook's own tools: other words that must (or must not) be in the scene, conditions on the place, who is there, the time of day and the weather, "stays on" once mentioned or for some messages, a priority and a folder. A record's card shows small tags for what it asks, the book can be filtered by folder, and **Try it** runs the real scan on a line you paste and says which records come up and why. A record with none of this works as before. (Molfar.Vertep#569)
+
 ## 4.173.0 (2026-11-30)
 
 - Added: **Roleplay settings > Helper models (Molfar.Vertep#509).** A read-only list of every background helper (Dashboard sensor, Soul rating, Structure it and Fill empty, World DM after replies, World build, Meanwhile, Direction, Library, Letters, agents) with the model that runs now and where it comes from: its own setting, the Dashboard sensor, the World DM, the Library, the chat's model or the app's default. Each row says where to change it. Nothing about which model runs changes; the page only shows it.

@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.173.0'
+export const APP_VERSION = '4.174.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.world-builder',
+    since: '4.174.0',
+    help: 'world',
+    keywords: { en: 'world builder saved world worlds tab overview fronts events deck cast deck lorebook conditions try it folder priority', uk: 'будівник світу збережений світ світи вкладка огляд фронти події колода колода людей лорбук умови спробувати тека пріоритет' },
+    title: { en: 'Worlds: a place to build', uk: 'Світи: місце для побудови' },
+    body: {
+      en: 'A saved world now opens with the same tabs as a chat (Overview, World book, Places, Start, Backgrounds), so you can set up the DM, the events deck and the cast deck before any story. The World book has Fronts and Events lists you can write by hand, and each record can ask more of the lorebook scan (other words, a place, a time, stays on, priority, folder), with a Try it box.',
+      uk: 'Збережений світ тепер відкривається з тими самими вкладками, що й чат (Огляд, Книга світу, Місця, Старт, Тла), тож Майстра, колоду подій і колоду людей можна налаштувати ще до історії. У Книзі світу є списки «Фронти» та «Події», які можна писати вручну, а кожен запис може більше просити в сканування лорбуку (інші слова, місце, час, лишається, пріоритет, тека) з вікном «Спробувати».',
+    },
+  },
   {
     id: 'new.lore-conditions',
     since: '4.168.0',

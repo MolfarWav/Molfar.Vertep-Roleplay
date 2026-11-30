@@ -41,8 +41,10 @@ import {
   FROM_KEY,
 } from './world-common'
 import {
+  isWorldKey,
   loadWorld,
   loadWorldScenario,
+  refOf,
   refreshDice,
   readWholeChat,
   runWorld,
@@ -182,6 +184,8 @@ export function WorldControls({
 }) {
   const t = useT()
   const relativeTime = useRelativeTime()
+  /** a saved world of the library (the World builder, #569): its own settings and counts, nothing that needs a chat or a run */
+  const isWorld = isWorldKey(chatId)
   const view = useWorldLive((s) => s.views[chatId])
   const profiles = useWorldProfiles((s) => s.list)
   const running = useWorldLive((s) => !!s.running[chatId])
@@ -224,11 +228,11 @@ export function WorldControls({
   }, [chatId])
 
   useEffect(() => {
-    if (openingOpen) return
+    if (openingOpen || isWorld) return
     let live = true
     loadWorldScenario(chatId).then((r) => { if (live) setOwn(r.scenario) }).catch(() => {})
     return () => { live = false }
-  }, [chatId, openingOpen])
+  }, [chatId, openingOpen, isWorld])
 
   if (missing) {
     return <p className="text-body text-muted-foreground">{t('world.missing')}</p>
@@ -304,7 +308,7 @@ export function WorldControls({
   }
 
   // the spoiler question lives in WorldRecords (useWorldBook): a played chat opens at once, a world built by Start before the story asks
-  const openBook = (kind: TileKey | 'all') => setBook({ kind })
+  const openBook = (kind: TileKey | 'all' | 'deck') => setBook({ kind })
 
   const level = view.settings.level
   const on = level !== 'off'
@@ -315,7 +319,8 @@ export function WorldControls({
 
   const profileSection = (
     <WorldProfilePicker
-      on={on}
+      on={isWorld || on}
+      bare={isWorld}
       profileId={view.profile}
       ready={levels}
       onToggle={(v) => void save(v ? { profile: 'chronicler' } : { level: 'off' })}
@@ -335,7 +340,7 @@ export function WorldControls({
       icon={Clock}
       id="when"
       title={t('world.card.when')}
-      chips={scheduleChips(t, { everyN: view.settings.everyN, dueIn: view.dueIn })}
+      chips={isWorld ? scheduleChips(t, { everyN: view.settings.everyN, dueIn: 0 }).slice(0, 1) : scheduleChips(t, { everyN: view.settings.everyN, dueIn: view.dueIn })}
       dimmed={!on}
       note={on ? undefined : t('world.card.offWhen')}
     >
@@ -372,18 +377,20 @@ export function WorldControls({
       <SettingRow
         label={t('world.everyN')}
         info={on && inForce ? t('world.profile.default', { n: inForce.defaults.everyN }) : undefined}
-        status={on ? (view.dueIn > 0 ? t('world.dueIn', { n: view.dueIn }) : t('world.dueNow')) : t('world.offHint')}
+        status={isWorld ? undefined : on ? (view.dueIn > 0 ? t('world.dueIn', { n: view.dueIn }) : t('world.dueNow')) : t('world.offHint')}
       >
         <NumControl label={t('world.everyN')} value={view.settings.everyN} min={1} max={50} disabled={!on} onCommit={(n) => void save({ everyN: n })} />
       </SettingRow>
 
-      <div className="px-4 py-3">
-        <Button size="lg" className="w-full" onClick={() => void handleWorldTurn()} disabled={!on || running || reading}>
-          <GlobeHemisphereWest className="size-4" aria-hidden="true" />
-          {running ? t('world.running') : t('world.turn')}
-        </Button>
-        {!on && <p className="mt-2 text-caption text-muted-foreground">{t('world.turnOff')}</p>}
-      </div>
+      {!isWorld && (
+        <div className="px-4 py-3">
+          <Button size="lg" className="w-full" onClick={() => void handleWorldTurn()} disabled={!on || running || reading}>
+            <GlobeHemisphereWest className="size-4" aria-hidden="true" />
+            {running ? t('world.running') : t('world.turn')}
+          </Button>
+          {!on && <p className="mt-2 text-caption text-muted-foreground">{t('world.turnOff')}</p>}
+        </div>
+      )}
 
       <SettingRow label={t('world.still')} info={view.sensor ? t('world.stillHint') : t('world.noSensor')}>
         <NumControl label={t('world.still')} value={view.settings.stagnation} min={0} max={50} disabled={!on || !view.sensor} onCommit={(n) => void save({ stagnation: n })} />
@@ -476,14 +483,14 @@ export function WorldControls({
           onShow={(v) => void save({ diceShow: v }).then(() => refreshDice(chatId, true))}
           onChange={(p) => void save({ ...(p.dice ? { dice: p.dice } : {}), ...(p.diceStat ? { diceStat: p.diceStat } : {}), ...(p.diceChance ? { diceChance: p.diceChance } : {}), ...(p.diceTilt ? { diceTilt: p.diceTilt } : {}), ...(p.diceLife !== undefined ? { diceLife: p.diceLife } : {}), ...(p.dicePace !== undefined ? { dicePace: p.dicePace } : {}) })}
         >
-          <DiceLog chatId={chatId} />
+          {!isWorld && <DiceLog chatId={chatId} />}
         </DiceFields>
       )}
     </Section>
   )
 
   // Secret threads (#545): at the event levels, like the card above; an older plugin has no such view
-  const secretsCard = (events || !on) && view.secrets && <SecretsCard chatId={chatId} view={view} save={save} on={on} />
+  const secretsCard = !isWorld && (events || !on) && view.secrets && <SecretsCard chatId={chatId} view={view} save={save} on={on} />
 
   // Card 4: people coming back (#424). Every level has it; the DM off dims it.
   const castCard = <CastCard chatId={chatId} view={view} save={save} on={on} />
@@ -492,13 +499,13 @@ export function WorldControls({
   const deckCard = <CastDeckCard chatId={chatId} view={view} save={save} on={on} />
 
   // Card 6: tidying the book (#424, step 3): things that played out go to the Archive by code; the switch, "Tidy now" and the log
-  const tidyCard = <TidyCard chatId={chatId} view={view} save={save} on={on} />
+  const tidyCard = !isWorld && <TidyCard chatId={chatId} view={view} save={save} on={on} />
 
   // Card 7: what the DM learns (#425): the switch, the things lever, the rules in force, a way to Memory and the log of every proposal and answer
-  const learnCard = <LearningCard chatId={chatId} view={view} save={save} on={on} />
+  const learnCard = !isWorld && <LearningCard chatId={chatId} view={view} save={save} on={on} />
 
   // Card 8: Meanwhile (#449): people off screen act between scenes. Its own switch for all chats; the DM being off does not dim it
-  const meanwhileCard = <MeanwhileCard chatId={chatId} />
+  const meanwhileCard = !isWorld && <MeanwhileCard chatId={chatId} />
 
   const soFarSection = (
     <section className="flex flex-col gap-3" aria-live="polite">
@@ -513,7 +520,7 @@ export function WorldControls({
           {events && view.eventWaiting && <Chip tone="amber">{t('world.eventWaiting')}</Chip>}
         </div>
       )}
-      {view.lastRunAt ? (
+      {isWorld ? null : view.lastRunAt ? (
         <div className="flex flex-col gap-2" data-testid="world-last-run">
           <div className="flex flex-col gap-0.5">
             <p className="text-caption text-muted-foreground">{t('world.lastRun', { when: relativeTime(view.lastRunAt) })}</p>
@@ -539,7 +546,7 @@ export function WorldControls({
         </p>
       )}
 
-      <DeckLine chatId={chatId} view={view} where="overview" />
+      <DeckLine chatId={chatId} view={view} where="overview" onOpen={() => openBook('deck')} />
       {own && (
         <Card variant="padded" className="flex-row flex-wrap items-center gap-2 p-3" data-testid="own-scenario">
           <span className="min-w-0 flex-1 text-body">{t('world.open.own')}</span>
@@ -548,12 +555,12 @@ export function WorldControls({
         </Card>
       )}
       <div className="flex flex-wrap gap-2">
-        {view.records > 0 && (
+        {!isWorld && view.records > 0 && (
           <Button variant="tonal" size="sm" className="max-md:h-10" onClick={() => setNewChatOpen(true)} data-testid="overview-new-chat">
             {t('world.newchat.btn')}
           </Button>
         )}
-        {view.records > 0 && (
+        {!isWorld && view.records > 0 && (
           <Button variant="outline" size="sm" className="max-md:h-10" onClick={() => setSaveOpen(true)} data-testid="save-world">
             {t('world.save.btn')}
           </Button>
@@ -564,11 +571,11 @@ export function WorldControls({
           </Button>
         )}
       </div>
-      <p className="text-caption text-muted-foreground">{t('world.hidden')}</p>
+      {!isWorld && <p className="text-caption text-muted-foreground">{t('world.hidden')}</p>}
     </section>
   )
 
-  const modelSection = (
+  const modelSection = isWorld ? null : (
     <section id={`world-model-${where}`} ref={modelSectionRef} className="flex flex-col gap-3">
       <h3 className="flex items-center gap-2 text-heading font-semibold">
         <HeadingMark tone="slate" />
@@ -624,6 +631,7 @@ export function WorldControls({
   return (
     <>
       <div className="flex flex-col gap-5">
+        {isWorld && <p className="text-body text-muted-foreground" data-testid="world-overview-lead">{t('world.lib.overviewLead')}</p>}
         {errorCard}
         <div className={cn('flex flex-col gap-5', wide && 'lg:grid lg:grid-cols-2 lg:items-start')}>
           <div className={cn('flex flex-col', wide && 'lg:col-start-1 lg:row-start-auto')}>{profileSection}</div>
@@ -663,7 +671,7 @@ export function WorldControls({
               {t('world.book.openWorld')}
             </Button>
           )}
-          {book && <WorldRecords wref={{ chatId }} initialKind={book.kind} />}
+          {book && <WorldRecords wref={refOf(chatId)} initialKind={book.kind} />}
         </DialogContent>
       </Dialog>
     </>

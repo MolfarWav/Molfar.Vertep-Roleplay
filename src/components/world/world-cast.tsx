@@ -14,6 +14,7 @@ import type { MsgKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import {
   adoptWorldBench,
+  isWorldKey,
   loadWorldCast,
   loadWorldDice,
   refreshDice,
@@ -212,8 +213,9 @@ export function CastCard({ chatId, view, save, on }: {
           data-testid="cast-boundary"
         />
       </SettingRow>
-      <CastStatus chatId={chatId} stamp={stamp} lore={setLorePeople} />
-      <CastLog chatId={chatId} stamp={stamp} />
+      {/* who is due and the log of draws belong to a played chat: a saved world (#569) has none */}
+      {!isWorldKey(chatId) && <CastStatus chatId={chatId} stamp={stamp} lore={setLorePeople} />}
+      {!isWorldKey(chatId) && <CastLog chatId={chatId} stamp={stamp} />}
       {lorePeople > 0 && (
         <div className="flex flex-col gap-2 px-4 py-3" data-testid="cast-adopt">
           <Button variant="outline" className="w-full max-md:h-11" onClick={() => void adopt()} disabled={!on || adopting}>

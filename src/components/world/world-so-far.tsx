@@ -10,7 +10,7 @@ import type { WorldKind } from '@/lib/world'
 import type { MsgKey } from '@/lib/i18n'
 
 /** What a tile opens: one kind, the old notes ('fact'), the Archive, or the cast deck. */
-export type TileKey = WorldKind | 'archive' | 'cast'
+export type TileKey = WorldKind | 'archive' | 'cast' | 'fronts'
 
 interface Tile {
   id: string
@@ -48,7 +48,7 @@ export function SoFarTiles({ kinds, notes, archive, cast = 0, fronts, runs, onOp
     ...(archive > 0 ? [{ id: 'archive', tone: 'slate' as const, icon: Archive, label: kindLabel('archive'), value: archive, open: 'archive' as const }] : []),
     ...(notes > 0 ? [{ id: 'fact', tone: 'sky' as const, icon: Scroll, label: kindLabel('fact'), value: notes, open: 'fact' as const }] : []),
     ...(cast > 0 ? [{ id: 'cast', tone: 'emerald' as const, icon: Cards, label: kindLabel('cast'), value: cast, open: 'cast' as const }] : []),
-    ...(fronts === undefined ? [] : [{ id: 'fronts', tone: 'orange' as const, icon: Compass, label: t('world.tile.fronts'), value: fronts }]),
+    ...(fronts === undefined ? [] : [{ id: 'fronts', tone: 'orange' as const, icon: Compass, label: t('world.tile.fronts'), value: fronts, open: 'fronts' as const }]),
     { id: 'runs', tone: 'neutral', icon: GlobeHemisphereWest, label: t('world.tile.runs'), value: runs },
   ]
   const render = (tile: Tile) => {
