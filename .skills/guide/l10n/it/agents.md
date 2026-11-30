@@ -1,4 +1,4 @@
-<!-- source: 6af5ed4f6d28 -->
+<!-- source: 90f05f7c247e -->
 # Gli agenti e la fucina degli agenti
 
 Un agente è un piccolo aiutante che costruisci con schede e collegamenti. Legge parte della chat (prima o dopo una risposta, come scegli), può porre a un modello una o più brevi domande, tiene appunti propri e mostra qualcosa: una nota sotto la risposta, pulsanti da toccare, un indicatore, una mappa o un suggerimento per la risposta successiva. Esempi: tre possibili prossime mosse, un indicatore di tensione, una mappa dei luoghi visitati. Questa pagina è per chi desidera questi extra. La Guida ha tre articoli sull'editor: "Agent editor: how an agent works", "Agent editor: the cards" e "Agent editor: three ready agents".
@@ -64,6 +64,8 @@ Un agente con una scheda Script che esaurisce il tempo tre esecuzioni di fila in
 Un **insieme** è un elenco di agenti con nome ("Save this chat's list as a set"; "Make default" lo assegna alle nuove chat). La bacheca "Agent sets" del Canvas mostra il costo in tempo e in chiamate di ogni insieme e contiene l'interruttore "Agents' notes in chats", che nasconde le note di tutti gli agenti. Il posto del risultato di ogni agente può essere cambiato nella scheda Agenti della chat, tra i posti adatti.
 
 Ogni scheda "Ask the model" è una chiamata per esecuzione; l'editor ne mostra il numero. "Every Nth reply" divide il costo. La scheda Agents mostra anche cosa gli agenti hanno fatto davvero per la risposta più recente: quanti hanno girato, quante chiamate al modello, più o meno quanti token (quando il provider lo dice) e quanto ha impiegato il più lento.
+
+Il modello che risponde alle domande di un agente: la scelta propria dell'agente per quel ruolo (sulla sua scheda nel foglio Agents), altrimenti **Model for all agents** (in cima al foglio Agents), altrimenti il modello sensore della Dashboard, altrimenti quello della chat. La pagina Settings *Helper models* mostra quale vale.
 
 **Raggruppamento.** Una scheda "Ask the model" ha una parola opzionale **Batch with other agents**. Gli agenti che girano nello stesso passaggio, usano lo stesso modello e hanno la stessa parola inviano le loro domande come un'unica richiesta, il che risparmia chiamate su un modello con un limite di velocità. Se la risposta del modello non può essere divisa nelle parti giuste, ogni domanda viene posta per conto proprio, quindi il caso peggiore è una chiamata in più. Lasciala vuota (predefinito) per una domanda che non deve mai essere condivisa. Il raggruppamento aiuta di più quando le schede leggono la stessa cronologia; con input diversi il risparmio è piccolo, e un modello con finestra piccola può non accettare più compiti insieme.
 

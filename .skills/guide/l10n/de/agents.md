@@ -1,4 +1,4 @@
-<!-- source: 6af5ed4f6d28 -->
+<!-- source: 90f05f7c247e -->
 # Agents und die Agenten-Schmiede
 
 Ein Agent ist ein kleiner Helfer, den du aus Karten und Verbindungen baust. Er liest einen Teil des Chats (vor oder nach einer Antwort, wie du wählst), kann einem Modell eine oder mehrere kurze Fragen stellen, führt eigene Notizen und zeigt etwas: eine Notiz unter der Antwort, antippbare Schaltflächen, eine Anzeige, eine Karte oder einen Hinweis für die nächste Antwort. Beispiele: drei vorgeschlagene nächste Züge, eine Spannungsanzeige, eine Karte der besuchten Orte. Diese Seite ist für die, die solche Extras wollen. Die Hilfe hat drei Artikel zum Editor: „Agent editor: how an agent works“, „Agent editor: the cards“ und „Agent editor: three ready agents“.
@@ -64,6 +64,8 @@ Ein Agent mit einer Script-Karte, die in einem Chat dreimal hintereinander aus Z
 Ein **Set** ist eine benannte Liste von Agents („Save this chat's list as a set“; „Make default“ gibt sie neuen Chats). Das Brett „Agent sets“ im Canvas zeigt die Kosten jedes Sets in Zeit und Aufrufen und enthält den Schalter „Agents' notes in chats“, der alle Notizen der Agents ausblendet. Der Ergebnisplatz jedes Agents lässt sich im Agents-Tab des Chats ändern, unter den Plätzen, die zu ihm passen.
 
 Jede „Ask the model“-Karte ist ein Aufruf pro Lauf; der Editor zeigt die Zahl. „Every Nth reply“ teilt die Kosten. Der Tab Agents zeigt außerdem, was die Agents für die neueste Antwort wirklich getan haben: wie viele liefen, wie viele Modellaufrufe, ungefähr wie viele Tokens (wenn der Anbieter es sagt) und wie lange der langsamste brauchte.
+
+Welches Modell die Fragen eines Agenten beantwortet: die eigene Wahl des Agenten für diese Rolle (auf seiner Karte im Agents-Blatt), sonst das **Model for all agents** (oben im Agents-Blatt), sonst das Sensor-Modell des Dashboards, sonst das Modell des Chats. Die Settings-Seite *Helper models* zeigt, welches gilt.
 
 **Batching.** Eine „Ask the model“-Karte hat ein optionales **Batch with other agents**-Wort. Agents, die im selben Durchlauf laufen, dasselbe Modell nutzen und dasselbe Wort haben, senden ihre Fragen als eine Anfrage, was Aufrufe bei einem Modell mit Ratenlimit spart. Falls sich die Antwort des Modells nicht in die richtigen Teile aufteilen lässt, wird jede Frage einzeln gestellt; der schlimmste Fall ist also ein zusätzlicher Aufruf. Lass es leer (den Standard) bei einer Frage, die nie geteilt werden darf. Batching hilft am meisten, wenn die Karten denselben Verlauf lesen; mit unterschiedlichen Eingaben ist die Ersparnis klein, und ein Modell mit kleinem Fenster nimmt vielleicht nicht mehrere Aufgaben auf einmal an.
 
