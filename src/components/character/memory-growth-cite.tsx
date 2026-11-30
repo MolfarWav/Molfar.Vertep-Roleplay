@@ -13,12 +13,13 @@ export type FindInCard = (id: string) => Promise<boolean | null>
 
 /**
  * What a "changed" block replaces in the card: the card's own line with the replaced sentence marked, and the switch that leaves it
- * out of the prompt. With no sentence marked yet: the button that asks the model for it. A "something new" block replaces nothing.
+ * out of the prompt. With no sentence marked yet: the button that asks the model for it. A "something new" block shows only that
+ * button, in a quieter form: the model may have called it new while the card already says the thing, and a hit makes it an update.
  */
 export function GrowthCiteBox({ e, cite, t, busy, onCut, onFind }: { e: GrowthEntry; cite?: GrowthCite; t: T; busy: boolean; onCut: (cut: boolean) => void; onFind?: FindInCard }) {
   const [searching, setSearching] = useState(false)
   const [nothing, setNothing] = useState(false)
-  if (e.kind !== 'changed') return null
+  const isNew = e.kind !== 'changed'
   const proposed = e.state === 'proposed'
   const cut = e.cut !== false
 
@@ -35,13 +36,13 @@ export function GrowthCiteBox({ e, cite, t, busy, onCut, onFind }: { e: GrowthEn
   const findButton = onFind && (
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <Button variant="outline" size="sm" className="w-fit max-md:h-10" disabled={searching} onClick={() => void find()} data-testid="mem-grow-find">
+        <Button variant={isNew ? 'ghost' : 'outline'} size="sm" className="w-fit max-md:h-10" disabled={searching} onClick={() => void find()} data-testid="mem-grow-find">
           {searching ? <CircleNotch className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <MagnifyingGlass aria-hidden="true" />}
           {t(searching ? 'mem.grow.cite.find.busy' : 'mem.grow.cite.find')}
         </Button>
-        <span className="text-caption text-muted-foreground">{t('mem.grow.cite.find.hint')}</span>
+        <span className="text-caption text-muted-foreground">{t(isNew ? 'mem.grow.cite.find.new.hint' : 'mem.grow.cite.find.hint')}</span>
       </div>
-      {nothing && <p className="text-caption text-muted-foreground" role="status" data-testid="mem-grow-find-none">{t('mem.grow.cite.notFound')}</p>}
+      {nothing && <p className="text-caption text-muted-foreground" role="status" data-testid="mem-grow-find-none">{t(isNew ? 'mem.grow.cite.notFound.new' : 'mem.grow.cite.notFound')}</p>}
     </div>
   )
 

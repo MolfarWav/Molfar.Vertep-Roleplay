@@ -4323,11 +4323,13 @@ function applyGrowthWrites(fsx, view, agentId, writes, turnKey, perRun = GROWTH.
     if (g.entries.some((e) => e.text.toLowerCase() === text.toLowerCase() && growthActs(growthReach(e, str(view.chatId), readLinks(fsx))))) { refused.push("growth: already there"); continue; }
     if (g.entries.length >= GROWTH.entries) { refused.push("growth: the list is full (" + GROWTH.entries + ")"); break; }
     const section = GROWTH_SECTIONS.includes(str(w.section)) ? str(w.section) : "other";
-    const kind = str(w.kind) === "added" ? "added" : "changed";
+    // what it replaces: kept as the card's own sentences when the card says it word for word, else as the model's few words.
+    // A sentence of the card found word for word makes the block an update whatever kind the model named: only an update is cut
+    // out of the prompt, and a model that calls the block new while quoting the card is wrong about the kind, not about the quote (#572)
+    const hit = str(w.basis) ? locateInCard(cardTextsOf(fsx, cardId), w.basis) : null;
+    const kind = hit || str(w.kind) !== "added" ? "changed" : "added";
     const e = { id: "g" + g.next, section, kind, text, on: true, state: "proposed", origin: "agent", agent: agentId, runKey: turnKey, from: { chatId: str(view.chatId), title: str(view.meta && view.meta.title), at: now }, at: now };
     if (str(w.title)) e.title = clip(str(w.title), GROWTH.title);
-    // what it replaces: kept as the card's own sentences when the card says it word for word, else as the model's few words
-    const hit = kind === "changed" && str(w.basis) ? locateInCard(cardTextsOf(fsx, cardId), w.basis) : null;
     if (hit) e.quote = hit.quote;
     else if (str(w.basis)) e.basis = clip(str(w.basis), GROWTH.basis);
     if (of) e.of = of;
@@ -4442,7 +4444,6 @@ function growthLocateRoute(req, host) {
   const g = readGrowth(fsx, cardId);
   const e = g.entries.find((x) => x.id === str(b.id));
   if (!e) return ok({ error: "no such entry" }, 404);
-  if (e.kind !== "changed") return ok({ error: "only a block that updates the card replaces a part of it" }, 400);
   const texts = cardTextsOf(fsx, cardId);
   if (!texts.length) return ok({ error: "the card has no text" }, 400);
   const fresh = host.llm && host.llm.results ? host.llm.results.growth_locate : null;
@@ -4465,6 +4466,8 @@ function growthLocateRoute(req, host) {
   if (!a || a.error || !String(a.text || "").trim()) return ok({ error: (a && a.error) || "the model sent no answer" }, 502);
   const hit = locateInCard(texts, parseGrowthQuote(a.text));
   if (hit) {
+    // a "something new" block the card already speaks of is an update after all: only an update is cut out of the prompt
+    e.kind = "changed";
     e.quote = hit.quote;
     delete e.basis;
     delete e.cut;
