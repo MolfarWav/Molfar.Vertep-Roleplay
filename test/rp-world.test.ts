@@ -248,8 +248,8 @@ describe("routes", () => {
     expect([put.model, put.maxTokens, put.play]).toEqual(["c/dm", 8000, { model: "c/dm", from: "world" }]);
     // the build model: its own, else the chat's (no chat named: the app's default)
     expect(put.build).toEqual({ model: "c/default", from: "default" });
-    const back = route(m.host, "PUT", "/world/config", { model: "", maxTokens: 1500 }).json;
-    expect([back.model, back.buildModel, back.maxTokens]).toEqual(["", "", 1500]);
+    const back = route(m.host, "PUT", "/world/config", { model: "", maxTokens: 4000 }).json;
+    expect([back.model, back.buildModel, back.maxTokens]).toEqual(["", "", 4000]);
     expect(m.files["world/config.json"]).toBeUndefined();
   });
 });
@@ -724,13 +724,23 @@ describe("P3: tokens and errors", () => {
     const runs = route(m.host, "GET", "/world/runs", undefined, { chatId: "c1" }).json;
     expect(runs.runs[0].summary).toBe("The toll keeper and his tower.");
   });
+  it("the first call has room for a model that thinks: 4000 tokens by default (#549)", () => {
+    const m = memHost(seed());
+    route(m.host, "PUT", "/world/settings", { chatId: "c1", level: "chronicler", fromStart: true });
+    route(m.host, "POST", "/world/update", { chatId: "c1" });
+    expect(m.requests[0]!.key).toBe("world");
+    expect(m.requests[0]!.spec.presetParams.max_tokens).toBe(4000);
+    // a value the player set still wins
+    route(m.host, "PUT", "/world/config", { maxTokens: 2500 });
+    expect(route(m.host, "GET", "/world/config").json.maxTokens).toBe(2500);
+  });
   it("all thinking, no answer: retries once with more room, by itself", () => {
     const m = memHost(seed());
     route(m.host, "PUT", "/world/settings", { chatId: "c1", level: "chronicler", fromStart: true });
-    const out = ran(m, { text: "", reasoning: "hmm...", requestParams: { max_tokens: 1500, from: { max_tokens: "request" } } });
+    const out = ran(m, { text: "", reasoning: "hmm...", requestParams: { max_tokens: 4000, from: { max_tokens: "request" } } });
     expect(out.__llmPending).toBe(true);
     expect(m.requests.at(-1)!.key).toBe("world_retry");
-    expect(m.requests.at(-1)!.spec.presetParams.max_tokens).toBe(4500);
+    expect(m.requests.at(-1)!.spec.presetParams.max_tokens).toBe(12000);
     const done = ran(m, { text: REPORT }, "world_retry");
     expect(done.ok).toBe(true);
     expect(done.lastRun.retried).toBe(true);

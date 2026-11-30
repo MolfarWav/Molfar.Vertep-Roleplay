@@ -2,6 +2,11 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Fixed: **the World DM no longer runs out of room on models that think (Molfar.Vertep#549).** Its reply limit was 1500 tokens, thinking included, so a reasoning model spent it all on thinking and the run needed a second call, or failed (a 120B reasoning model was cut on 12 of 12 first answers). The default is now 4000; a model that does not think pays nothing for it, since it is a ceiling. A limit you set yourself stays as it is. The retry after an all-thinking answer now asks for up to 12000.
+- Fixed: **the cost count of a preset is the same every time (Molfar.Vertep#555).** A `{{random}}` line was drawn anew at each count, so the number shown in the preset's cost moved by a few tokens between looks (and the "stays light" test failed 1 run in 4). The count now takes the longest line of each `{{random}}`, so it is an upper bound and does not move.
+
 ## 4.174.0 (2026-11-30)
 
 - Added: **Worlds: a saved world is now a place to build.** It opens with the same tabs as a chat's World tab (Overview, World book, Places, Start, Backgrounds, Details; no Runs). Overview holds the DM settings a chat starts with, the events deck and the cast deck; Start adds to the world from cards or an interview with the same draft you accept or trim; the spoiler question before the world book is gone for a saved world. (Molfar.Vertep#569)
