@@ -7820,7 +7820,7 @@ function soulUser(fsx, cardId, opts) {
 }
 
 /** Who rates: the card's own model for its tasks, else the app-wide Card tasks model, else the sensor model, else the chat's model, else the app's default model. */
-function soulModel(fsx, cfg, meta, cardId) {
+export function soulModel(fsx, cfg, meta, cardId) {
   const settings = readJson(fsx, "settings.json", null);
   const own = cardId && /^[A-Za-z0-9_-]{1,120}$/.test(String(cardId)) ? readJson(fsx, "characters/" + cardId + "/card-tasks.json", null) : null;
   const ui = isObj(settings) && isObj(settings.ui) ? settings.ui : {};

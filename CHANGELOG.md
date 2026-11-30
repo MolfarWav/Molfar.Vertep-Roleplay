@@ -4,6 +4,9 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Added: **Roleplay settings > Helper models (Molfar.Vertep#509).** A read-only list of every background helper (Dashboard sensor, Soul rating, Structure it and Fill empty, World DM after replies, World build, Meanwhile, Direction, Library, Letters, agents) with the model that runs now and where it comes from: its own setting, the Dashboard sensor, the World DM, the Library, the chat's model or the app's default. Each row says where to change it. Nothing about which model runs changes; the page only shows it.
+- Added: **"Model in force: X (from)" under the Dashboard's sensor model and the Card tasks model.** The sensor field now says it is for every chat and names the helpers that run on it right now because their own field is empty (the Soul rating, the agents, the World DM and Meanwhile among them); it follows the unsaved field, so it shows what Save will do. The Direction and Library model hints say which chats they cover.
+
 ## 4.172.0 (2026-11-30)
 
 - Added: **each block of "How they changed" says what it costs and which sentence of the card it replaces.** Beside its tags a block shows about how many tokens it takes (a proposal: once accepted), and one left out for lack of room is marked. A block that updates the card shows the card's line with the replaced sentence marked; blocks written before can look it up with **Find it in the card** (one model request). Only a sentence the card really has, word for word, is ever marked.

@@ -334,3 +334,12 @@ Date: 2026-11-05.
 
 - `plugins/world` `directionQueued` reads `direction/state/<chatId>.json` (`on`, `next.after`) and repeats `dueAfter` of `plugins/direction`: World runs first and Direction does not yield to a hint, so the hint waits. Change the shape of `next` or the due rule and change both.
 - The reserve row "world secret" (120 tokens) is in `plugins/world` `insertCeiling` and in `plugins/engine` `hookInsertTable`.
+
+### Which model each helper runs on (Molfar.Vertep#509)
+
+- **Must stay true:** `src/lib/helper-models.ts` holds the order of every helper's model chain, read-only for the Helper models page (Settings) and the "Model in force" lines (Dashboard sensor, Card tasks). It changes nothing: each plugin keeps its own copy of its chain (plugins cannot import each other), and a chain changed in one place is changed in the other.
+- **Touches:** `plugins/relations` `soulModel` and `sensorModel`, `plugins/profile` `resolveTaskModel`, `plugins/world` `playModel` and `buildModel`, `plugins/meanwhile` `modelFor`, `plugins/letters` `letterModelSource`, `plugins/agents` `modelFor`, the inline chains of Litopys and Direction; `src/hooks/use-helper-models.ts` (reads each plugin's config route; a 404 leaves the helper out), `src/components/model-in-force.tsx`, `src/components/settings/helper-models-section.tsx`.
+- **Fails in:** `test/rp-helper-models.test.ts` compares the page's order with the exported plugin functions on every combination of set fields (World play and build, Meanwhile, Letters, Structure it, Soul, agents). The Library and Direction chains are not compared with their plugins (they are inline there).
+- **Why / history:** #509 (a player lost track of which model each helper uses; the sensor model quietly decides the Soul, the World DM and Meanwhile when theirs is empty). Visibility first; one "helper model" with an override per helper is left open until the page has been seen.
+- **Trap:** the Settings page has no chat, so a chain that reaches "the chat's model" stops there with no model name; the real model is the chat's own. The agents' trial runs (`trialModel`) skip the sensor step on purpose and the page does not show them. Meanwhile and the Agents plugin's own model have no field in the app, only the config route.
+

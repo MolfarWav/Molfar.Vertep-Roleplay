@@ -6,6 +6,7 @@ import { Archive, BookOpen, MagnifyingGlass, Check, DownloadSimple, UploadSimple
 import { ProseColorsSection } from "@/components/settings/prose-colors-section"
 import { CustomCssSection } from "@/components/settings/custom-css-section"
 import { CardTasksSection } from "@/components/settings/card-tasks-section"
+import { HelperModelsSection } from "@/components/settings/helper-models-section"
 import { PROSE_FONTS } from "@/components/theme-applier"
 import { toast } from "sonner"
 import { canOpenSettingsTab, openSettingsTab } from "@/lib/shell-bridge"
@@ -138,6 +139,7 @@ export function SettingsView() {
     { id: "prose", label: "Prose Colors" },
     { id: "custom-css", label: "Custom CSS" },
     { id: "card-tasks", label: t("ct.app.nav", resolveLanguage(settings.language)) },
+    { id: "helper-models", label: t("hm.nav", resolveLanguage(settings.language)) },
     { id: "studio-import", label: "Import" },
     { id: "data", label: "Data" },
     { id: "guide", label: t("guide.settings.title", resolveLanguage(settings.language)) },
@@ -353,6 +355,8 @@ export function SettingsView() {
               <CustomCssSection />
             ) : section === "card-tasks" ? (
               <CardTasksSection />
+            ) : section === "helper-models" ? (
+              <HelperModelsSection />
             ) : section === "studio-import" ? (
               <STImportSection />
             ) : section === "data" ? (
