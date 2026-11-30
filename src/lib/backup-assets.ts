@@ -161,7 +161,7 @@ export async function extractSprites(
  *  app carries backgrounds, thumbnails and the like). The card pictures themselves stay. */
 const MEDIA = /\.(png|jpe?g|webp|gif|avif|bmp|svg|ico|mp3|wav|ogg|flac|m4a|mp4|webm|mov|mkv)$/i
 const CARD_ENTRY = /^(?:.*\/)?characters\/[^/]+\.(png|json)$/i
-const CHAT_ENTRY = /(?:^|\/)chats\//i
+const CHAT_ENTRY = /(?:^|\/)(?:group )?chats\//i
 const TEXT_ENTRY_ANY = /\.(json|jsonl|txt|md)$/i
 /** A request body reaches the engine through the app bridge, which refuses over 32 MB, and base64 adds a third:
  *  a part stays well under that. */
@@ -171,7 +171,7 @@ export type LibraryPart = { zip: Uint8Array; names: string[] }
 
 /** SillyTavern's "Download Backup" is the whole user folder. These parts of it are never imported, and they can be far
  *  bigger than the library itself (Molfar.Vertep#519); `secrets.json` also holds keys. */
-const SKIPPED_DIRS = new Set(['backups', 'vectors', 'thumbnails', 'user', 'group chats'])
+const SKIPPED_DIRS = new Set(['backups', 'vectors', 'thumbnails', 'user'])
 const SKIPPED_FILES = new Set(['secrets.json', 'stats.json'])
 /** What shows where the user folder starts inside a zip (it may sit in a wrapper folder). */
 const ROOT_MARKER = /(?:^|\/)(?:(?:characters|chats|worlds)\/|settings\.json$)/i

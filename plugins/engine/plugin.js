@@ -1634,6 +1634,8 @@ function expandFlat(text, mc) {
   // random re-rolls on every resolution; pick is stable per chat+content
   out = out.replace(/\{\{random\s?::?([^}]+)\}\}/gi, (_, raw) => {
     const o = list(raw);
+    // a cost count (presetCosts) takes the longest line: the same number every time, and an upper bound (#555)
+    if (mc.longestRandom) return o.reduce((a, b) => (b.length > a.length ? b : a), "");
     return o.length ? o[Math.floor(Math.random() * o.length)] : "";
   });
   out = out.replace(/\{\{pick\s?::?([^}]+)\}\}/gi, (_, raw) => {
@@ -5291,7 +5293,7 @@ export function presetCosts(preset, meta, totalOnly) {
     let tokens = 0;
     for (const s of list) {
       if (!sectionCondPasses(s.cond, pv, meta.chatVars)) continue;
-      tokens += estimateTokens(expandMacros(s.text, { userName: "User", charName: "Character", chatId: "costs", presetVars: pv, vars: { ...(meta.chatVars || {}) } }));
+      tokens += estimateTokens(expandMacros(s.text, { userName: "User", charName: "Character", chatId: "costs", longestRandom: true, presetVars: pv, vars: { ...(meta.chatVars || {}) } }));
     }
     return tokens;
   };

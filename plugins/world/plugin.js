@@ -764,7 +764,10 @@ export const DEFAULT_SETTINGS = { level: "off", everyN: 5, recordsEveryN: 0, sta
 // world switch backgrounds by scene (off by default, user 2026-10-19: it changes how the chat looks)
 // defaultProfile: the profile a new chat starts with (a built-in level above the chronicler or one of the player's own);
 // "" = the chronicler, the lowest level. The DM "off" is never a default: it is a choice for one chat.
-export const DEFAULT_CONFIG = { model: "", buildModel: "", maxTokens: 1500, imageModel: "", autoBackground: false, defaultProfile: "" };
+// maxTokens is the room for the DM's whole reply, thinking included. At 1500 a model that thinks spent it all on thinking
+// (a 120B one: 12 of 12 first answers cut, #549); Social's 4000 floor left 3 of 56 cut (Molfar.Vertep#556). It is a ceiling, so
+// a model that does not think pays nothing for it. Only a value the player changed is saved (see the config route's diff).
+export const DEFAULT_CONFIG = { model: "", buildModel: "", maxTokens: 4000, imageModel: "", autoBackground: false, defaultProfile: "" };
 
 // what a run reads and writes, kept small for small context windows
 const NEW_TEXT_MAX = 12000;
