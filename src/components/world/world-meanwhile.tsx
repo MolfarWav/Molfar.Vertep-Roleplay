@@ -11,6 +11,7 @@ import { Fold } from '@/components/ui/fold'
 import { Section } from '@/components/ui/section'
 import { Segmented, SettingRow } from '@/components/ui/setting-row'
 import { Switch } from '@/components/ui/switch'
+import { SoulModelPicker } from '@/components/dashboard/soul-model-picker'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 import type { MsgKey } from '@/lib/i18n'
@@ -183,6 +184,13 @@ export function MeanwhileCard({ chatId }: { chatId: string }) {
               <Switch checked={rumoursOn} onCheckedChange={(v) => void save({ rumours: v })} aria-label={t('world.mw.rumours.switch')} data-testid="mw-rumours-switch" />
             </SettingRow>
           )}
+          <SettingRow label={t('world.mw.modelRow')} info={t('world.mw.modelRow.hint')}>
+            <div className="flex min-w-0 flex-wrap items-center justify-end gap-2" data-testid="mw-model-field">
+              <span className="min-w-0 break-all font-mono text-caption">{cfg.model || t('world.mw.modelFollow')}</span>
+              <SoulModelPicker label={t('dash.set.chooseModel')} onPick={(ref) => void save({ model: ref })} />
+              {cfg.model && <Button size="sm" variant="ghost" className="max-md:h-10" onClick={() => void save({ model: '' })} data-testid="mw-model-clear">{t('world.mw.modelClear')}</Button>}
+            </div>
+          </SettingRow>
           <div className="flex flex-col gap-2 px-4 py-3" data-testid="mw-status">
             <p className="text-caption text-muted-foreground" aria-live="polite" data-testid="mw-due">{dueText(t, state.due, cfg.clockHours)}</p>
             <p className="text-caption text-muted-foreground" data-testid="mw-model">{model}</p>

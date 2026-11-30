@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { CommandGroup, CommandItem, CommandSeparator } from '@/components/ui/command'
 import { Input } from '@/components/ui/input'
 import { AgentOwnLimits } from '@/components/chat/agent-own-limits'
+import { AgentsModel } from '@/components/chat/agents-model'
 import { AgentRunCost, LastReplyLine, ReplyCostLine } from '@/components/chat/agent-cost'
 import { AgentNotesSwitch } from '@/components/chat/agent-notes-switch'
 import { AgentPermissions } from '@/components/chat/agent-permissions'
@@ -494,6 +495,8 @@ export function AgentsSheet({ chatId, open, onOpenChange, data, focusAgent = nul
                     ))}
                   </section>
                 )}
+
+                <AgentsModel />
 
                 <section className="flex flex-col gap-2" aria-label={t('ag.installed', { n: installed?.length ?? 0 })}>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('ag.installed', { n: installed?.length ?? 0 })}</h3>

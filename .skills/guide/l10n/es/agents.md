@@ -1,4 +1,4 @@
-<!-- source: 6af5ed4f6d28 -->
+<!-- source: 90f05f7c247e -->
 # Agentes y la forja de agentes
 
 Un agente es un pequeño ayudante que construyes a partir de tarjetas y cables. Lee una parte del chat (antes o después de una respuesta, como prefieras), puede hacerle a un modelo una o varias preguntas breves, guarda sus propias notas y muestra algo: una nota bajo la respuesta, botones para tocar, un medidor, un mapa o una pista para la siguiente respuesta. Ejemplos: tres próximos movimientos sugeridos, un medidor de tensión, un mapa de los lugares visitados. Esta página es para quienes quieren esos extras. El Help tiene tres artículos sobre el editor: "Agent editor: how an agent works", "Agent editor: the cards" y "Agent editor: three ready agents".
@@ -64,6 +64,8 @@ Un agente con una tarjeta Script que se queda sin tiempo tres ejecuciones seguid
 Un **conjunto** es una lista con nombre de agentes ("Save this chat's list as a set"; "Make default" se lo da a los chats nuevos). El tablero "Agent sets" del Canvas muestra el costo en tiempo y en llamadas de cada conjunto, y contiene el interruptor "Agents' notes in chats" que oculta las notas de todos los agentes. El lugar de resultado de cada agente se puede cambiar en la pestaña Agents del chat, entre los lugares que le convienen.
 
 Cada tarjeta "Ask the model" es una llamada por ejecución; el editor muestra el número. "Every Nth reply" divide el costo. La pestaña Agents también muestra lo que los agentes hicieron de verdad para la respuesta más reciente: cuántos corrieron, cuántas llamadas al modelo, más o menos cuántos tokens (cuando el proveedor lo dice) y cuánto tardó el más lento.
+
+Qué modelo responde a las preguntas de un agente: la propia elección del agente para ese papel (en su tarjeta en la hoja Agents), si no, el **Model for all agents** (arriba de la hoja Agents), si no, el modelo sensor del Dashboard, y si no, el del chat. La página de Settings *Helper models* muestra cuál rige.
 
 **Agrupación.** Una tarjeta "Ask the model" tiene una palabra opcional **Batch with other agents**. Los agentes que corren en la misma pasada, usan el mismo modelo y tienen la misma palabra envían sus preguntas como una sola solicitud, lo que ahorra llamadas en un modelo con límite de frecuencia. Si la respuesta del modelo no se puede dividir en las partes correctas, cada pregunta se hace por separado, así que el peor caso es una llamada extra. Déjala vacía (el predeterminado) para una pregunta que nunca debe compartirse. La agrupación ayuda más cuando las tarjetas leen el mismo historial; con entradas distintas el ahorro es pequeño, y un modelo de ventana pequeña puede no aceptar varias tareas a la vez.
 

@@ -1,4 +1,4 @@
-<!-- source: 6af5ed4f6d28 -->
+<!-- source: 90f05f7c247e -->
 # Agenci i kuźnia agentów
 
 Agent to mały pomocnik, który budujesz z kart i połączeń. Odczytuje część czatu (przed odpowiedzią lub po niej, jak wybierzesz), może zadać modelowi jedno lub kilka krótkich pytań, prowadzi własne notatki i coś pokazuje: notkę pod odpowiedzią, przyciski do naciśnięcia, wskaźnik, mapę lub podpowiedź do następnej odpowiedzi. Przykłady: trzy proponowane następne ruchy, wskaźnik napięcia, mapa odwiedzonych miejsc. Ta strona jest dla tych, którzy chcą takich dodatków. Pomoc ma trzy artykuły o edytorze: „Agent editor: how an agent works”, „Agent editor: the cards” i „Agent editor: three ready agents”.
@@ -64,6 +64,8 @@ Agent z kartą Script, któremu w czacie trzy przebiegi z rzędu skończą się 
 **Zestaw** to nazwana lista agentów („Save this chat's list as a set”; „Make default” daje go nowym czatom). Plansza „Agent sets” w Canvas pokazuje koszt każdego zestawu w czasie i wywołaniach, a także przełącznik „Agents' notes in chats”, który ukrywa notatki wszystkich agentów. Miejsce wyniku każdego agenta można zmienić na karcie Agents czatu, spośród miejsc, które mu pasują.
 
 Każda karta „Ask the model” to jedno wywołanie na przebieg; edytor pokazuje ich liczbę. „Every Nth reply” dzieli koszt. Karta Agents pokazuje też, co agenci naprawdę zrobili dla najnowszej odpowiedzi: ilu ich działało, ile było wywołań modelu, mniej więcej ile tokenów (gdy dostawca to podaje) i jak długo trwał najwolniejszy.
+
+Który model odpowiada na pytania agenta: własny wybór agenta dla tej roli (na jego karcie w arkuszu Agents), a jeśli go nie ma, **Model for all agents** (u góry arkusza Agents), dalej model czujnika Dashboard, a na końcu model czatu. Strona ustawień *Helper models* pokazuje, który obowiązuje.
 
 **Przetwarzanie wsadowe.** Karta „Ask the model” ma opcjonalne słowo **Batch with other agents**. Agenci, którzy działają w tym samym przebiegu, używają tego samego modelu i mają to samo słowo, wysyłają swoje pytania jako jedno żądanie, co oszczędza wywołania przy limicie szybkości modelu. Jeśli odpowiedzi modelu nie da się podzielić na właściwe części, każde pytanie zadawane jest osobno, więc najgorszy przypadek to jedno dodatkowe wywołanie. Zostaw puste (domyślnie), jeśli pytanie nigdy nie ma być dzielone. Przetwarzanie wsadowe pomaga najbardziej, gdy karty czytają tę samą historię; przy różnych wejściach oszczędność jest mała, a model z małym oknem może nie przyjąć kilku zadań naraz.
 

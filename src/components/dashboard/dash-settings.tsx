@@ -28,6 +28,9 @@ import { DEFAULT_JOURNAL, type DashView, type JournalSettings } from '@/lib/dash
 import { AgeText, useTx } from './dash-common'
 import { howChips, questsChip, remindedChips, summaryChips, type SensorSummaryInput } from './sensor-summary'
 import { SoulModelPicker } from './soul-model-picker'
+import { ModelInForce, SensorBorrowers } from '@/components/model-in-force'
+import { useHelperModels } from '@/hooks/use-helper-models'
+import { helperRow } from '@/lib/helper-models'
 
 interface VocabRow {
   id: string
@@ -511,6 +514,8 @@ function SensorSection({ meta, form, setForm, view, saving, dirty, onSave, onRes
   const tx = useTx()
   const patch = (p: Partial<Form>) => setForm((cur) => (cur ? { ...cur, ...p } : cur))
   const modes: Form['mode'][] = ['sensor', 'fast', 'manual']
+  // the sensor field's lines follow the unsaved field, so they show what Save will do
+  const helpers = useHelperModels('', 0, { sensor: form.sensorModel.trim() })
   const groupsOn = meta.familyList.filter((f) => form.families[f] !== false).length
   const sum: SensorSummaryInput = {
     mode: form.mode,
@@ -570,6 +575,10 @@ function SensorSection({ meta, form, setForm, view, saving, dirty, onSave, onRes
               )}
             </div>
           </SettingRow>
+          <div className="flex flex-col gap-0.5 px-4 pb-3" data-testid="sensor-model-lines">
+            <ModelInForce row={helperRow(helpers.rows, 'sensor')} />
+            <SensorBorrowers rows={helpers.rows} />
+          </div>
           <SettingRow label={t('dash.set.leakCheck')} info={t('dash.set.leakCheck.hint')}>
             <Switch checked={form.leakCheck} onCheckedChange={(v) => patch({ leakCheck: v })} aria-label={t('dash.set.leakCheck')} />
           </SettingRow>

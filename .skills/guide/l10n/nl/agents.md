@@ -1,4 +1,4 @@
-<!-- source: 6af5ed4f6d28 -->
+<!-- source: 90f05f7c247e -->
 # Agents en de agentensmederij
 
 Een agent is een kleine helper die je bouwt uit kaarten en draden. Hij leest een deel van de chat (vóór of na een antwoord, naar keuze), mag een model een of meer korte vragen stellen, houdt eigen aantekeningen bij en laat iets zien: een notitie onder het antwoord, knoppen om op te tikken, een meter, een kaart of een hint voor het volgende antwoord. Voorbeelden: drie voorgestelde volgende zetten, een spanningsmeter, een kaart van de bezochte plaatsen. Deze pagina is voor wie zulke extra's wil. De Help heeft drie artikelen over de editor: "Agent editor: how an agent works", "Agent editor: the cards" en "Agent editor: three ready agents".
@@ -64,6 +64,8 @@ Een agent met een Script-kaart die in een chat drie runs op rij te laat klaar is
 Een **set** is een benoemde lijst agents ("Save this chat's list as a set"; "Make default" geeft hem aan nieuwe chats). Het bord "Agent sets" van het Canvas toont de kosten per set in tijd en aanroepen, en bevat de schakelaar "Agents' notes in chats" die alle notities van agents verbergt. De resultaatplek van elke agent kan in het tabblad Agents van de chat worden gewijzigd, uit de plekken die bij hem passen.
 
 Elke "Ask the model"-kaart is één aanroep per run; de editor toont het aantal. "Every Nth reply" verdeelt de kosten. Het tabblad Agents toont ook wat de agents echt deden voor het nieuwste antwoord: hoeveel er draaiden, hoeveel modelaanroepen, ongeveer hoeveel tokens (wanneer de provider het meldt) en hoe lang de langzaamste duurde.
+
+Welk model de vragen van een agent beantwoordt: de eigen keuze van de agent voor die rol (op zijn kaart in het Agents-blad), anders het **Model for all agents** (bovenaan het Agents-blad), anders het sensormodel van het Dashboard, anders dat van de chat. De instellingenpagina *Helper models* toont welke er geldt.
 
 **Batching.** Een "Ask the model"-kaart heeft een optioneel **Batch with other agents**-woord. Agents die in dezelfde pas draaien, hetzelfde model gebruiken en hetzelfde woord hebben, sturen hun vragen als één aanvraag, wat aanroepen bespaart op een model met een limiet. Als het antwoord van het model niet in de juiste delen kan worden gesplitst, wordt elke vraag afzonderlijk gesteld, dus het slechtste geval is één extra aanroep. Laat het leeg (de standaard) voor een vraag die nooit mag delen. Batching helpt het meest wanneer de kaarten dezelfde geschiedenis lezen; met verschillende invoer is de besparing klein, en een model met een klein venster kan misschien niet meerdere taken tegelijk aan.
 
