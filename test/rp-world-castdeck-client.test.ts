@@ -86,5 +86,9 @@ describe("the Start's numbers", () => {
     const recipe = { sections: [{}, {}, {}], fronts: { count: 2 } } as never;
     expect(plannedCalls(recipe, true, false)).toBe(4);
     expect(plannedCalls(recipe, true, true, { on: true, factions: 6 })).toBe(7);
+    // the people of the lorebooks are one call more (Molfar.Vertep#430); the default is none
+    expect(plannedCalls(recipe, true, false, undefined, true)).toBe(5);
+    expect(plannedCalls(recipe, true, true, { on: true, factions: 6 }, true)).toBe(8);
+    expect(plannedCalls(recipe, true, false, undefined, false)).toBe(4);
   });
 });

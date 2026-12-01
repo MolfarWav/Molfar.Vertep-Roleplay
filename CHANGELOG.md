@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.175.1 (2026-12-01)
+
+- Fixed: **the Start tab's "At least N calls" counts the people of the lorebooks (Molfar.Vertep#430).** The step that turns the people of the cards' lorebooks into linked records is one more model call, but the line under the form said the same number with the switch "People from the lorebooks" on or off. It now counts that call while the switch is on. When the books have no people to read, the server adds no such step, so the line can be one too high until the draft starts and shows the exact total.
+
 ## 4.175.0 (2026-12-01)
 
 - Fixed: **the "Character growth" agent no longer calls a block "new" when the card already says the thing (Molfar.Vertep#572).** On a test card about half the blocks about a debt fear came back as "Something new" with no sentence of the card marked, so nothing was cut from the prompt. The agent (now 2.3.0) is told to read the whole card, backstory included, and to quote the sentence on the same matter; and when the sentence it quotes is really in the card, the block is an update whatever kind the model named (this part works for an agent installed earlier, too; the new wording needs a reinstall of the agent). A block about something the card does not say stays new.
