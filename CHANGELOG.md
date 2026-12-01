@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Fixed: **the Dashboard no longer says your character is in the scene after they leave.** The scene line of the reply prompt always listed the player's character under "Present:", so when they walked off the model kept writing a way back to them (the others followed them, or they turned up on the others' road). The sensor now reports `userGone` (where they went, `""` when they are back); while it is set, the scene line leaves them out and says the people there go on with their own business. Without a report the value stays until the text puts them back in the scene (`userAt`, or something they do in person to someone there).
+
 ## 4.175.1 (2026-12-01)
 
 - Fixed: **the Start tab's "At least N calls" counts the people of the lorebooks (Molfar.Vertep#430).** The step that turns the people of the cards' lorebooks into linked records is one more model call, but the line under the form said the same number with the switch "People from the lorebooks" on or off. It now counts that call while the switch is on. When the books have no people to read, the server adds no such step, so the line can be one too high until the draft starts and shows the exact total.
