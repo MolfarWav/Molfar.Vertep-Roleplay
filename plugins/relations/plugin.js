@@ -2469,6 +2469,87 @@ function regSave(fsx, reg) {
   return reg;
 }
 // ==== END GENERATED: entity-registry ====
+// ==== BEGIN GENERATED: src/lib/pair-ties.js (bun scripts/sync-pair-ties.ts) ====
+/**
+ * Pair ties: the vocabulary of how two characters (not the player) stand to each other in one chat (#574).
+ * Design: .fork/handoff/character-relations-574/PLAN.md in the engine repo.
+ *
+ * The words (rungs, tie types and their mirror) are the same as Social's Life plugin (`LEVELS`, `TIE_TYPES`,
+ * `cleanTies`, `mirrorTies` in Molfar.Vertep-Social `plugins/life/plugin.js`, #366). This is a copy of the
+ * VOCABULARY only: Roleplay reads nothing from Social's people lists and writes nothing there (owner, 2026-12-02);
+ * a chat's pairs are that chat's own story. When Social adds a rung or a tie type, change both files by hand.
+ *
+ * Plain JavaScript with no imports and no dependencies, because plugins load one file each and cannot import
+ * from src/. `bun scripts/sync-pair-ties.ts` copies this file (with `export ` removed) into plugins/relations;
+ * a test fails when the copy differs. Edit only this file, then run the script. Names carry the `pair` prefix
+ * so that they cannot meet a name already in a plugin.
+ */
+
+/** The rungs of a pair, from nobody to the closest. An index into this list is a pair's `rung`. */
+const PAIR_RUNGS = ["stranger", "slight", "acquaintance", "penfriend", "friend", "close", "confidant"];
+
+/**
+ * What one person is to the other. `inverse`: what the other side is called when it is mirrored (family, work and
+ * rivalry are two-sided); `romance`: one way, not mirrored; `other` carries a label of its own.
+ */
+const PAIR_TIE_TYPES = {
+  spouse: { inverse: "spouse" },
+  parent: { inverse: "child" },
+  child: { inverse: "parent" },
+  sibling: { inverse: "sibling" },
+  relative: { inverse: "relative" },
+  colleague: { inverse: "colleague" },
+  boss: { inverse: "subordinate" },
+  subordinate: { inverse: "boss" },
+  rival: { inverse: "rival" },
+  other: {},
+  crush: { romance: true },
+  dating: { romance: true },
+  partner: { romance: true },
+  ex: { romance: true },
+};
+
+const PAIR_TIES_MAX = 4;
+const PAIR_TIE_LABEL_CHARS = 40;
+
+const pairHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+/** One line, trimmed and cut: a label comes from a model or from a hand and must not carry line breaks. */
+function pairOneLine(s, max) {
+  const t = typeof s === "string" ? s.replace(/\s+/g, " ").trim() : "";
+  return t.length > max ? t.slice(0, max).trim() : t;
+}
+
+/** Is this tie type a romantic one (one way, not mirrored). */
+const pairIsRomance = (type) => pairHas(PAIR_TIE_TYPES, type) && PAIR_TIE_TYPES[type].romance === true;
+
+/** A tie list as it may be stored: known types, `other` with a label, no repeats, at most PAIR_TIES_MAX. */
+function pairCleanTies(raw) {
+  const out = [];
+  for (const t of Array.isArray(raw) ? raw : []) {
+    if (!t || typeof t !== "object" || !pairHas(PAIR_TIE_TYPES, t.type)) continue;
+    const label = t.type === "other" ? pairOneLine(t.label, PAIR_TIE_LABEL_CHARS) : "";
+    if (t.type === "other" && !label) continue;
+    if (out.some((x) => x.type === t.type && (x.label || "") === label)) continue;
+    out.push({ type: t.type, ...(label ? { label } : {}) });
+    if (out.length >= PAIR_TIES_MAX) break;
+  }
+  return out;
+}
+
+/** The ties the other side holds when `mine` is the list of ties on this side: the two-sided ones only, turned round. */
+const pairMirrorTies = (mine) =>
+  pairCleanTies(mine)
+    .filter((t) => PAIR_TIE_TYPES[t.type].inverse)
+    .map((t) => ({ type: PAIR_TIE_TYPES[t.type].inverse }));
+
+/** A rung as an index, or -1 when it is not one of PAIR_RUNGS. Accepts the name or the index. */
+function pairRungIndex(v) {
+  if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < PAIR_RUNGS.length) return v;
+  const i = PAIR_RUNGS.indexOf(v);
+  return i;
+}
+// ==== END GENERATED: pair-ties ====
 const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));
 const unique = (list) => list.filter((x, i) => list.indexOf(x) === i);
 /** The array at bag[key], created in place when missing. */
@@ -7524,17 +7605,180 @@ function applyThreads(ctx, out, turn) {
 }
 const RESOLVED_THREADS_KEPT = 20;
 
-function applyEdges(ctx, B, out) {
+// The marks an edge keeps (#574): the last milestones of a pair, `{turn, k, v, up?}`.
+const EDGE_MARK_KINDS = ["rung", "tie", "feel"];
+const EDGE_MARKS_KEPT = 4;
+const EDGE_FEEL_MAX = 100;
+
+/**
+ * An edge as it may be stored (#574). An old edge has only `from`, `to`, `role` and `warmth` and stays valid; the rest
+ * is optional and appears when it has something to say: `rung` (an index into PAIR_RUNGS), `feel` (an integer, -100..100),
+ * `ties` (pairCleanTies), `marks` (the last EDGE_MARKS_KEPT milestones) and `by: "player"` (set by hand; the sensor does not undo it).
+ * Anything else is dropped. The names are kept as they are: renames and merges of people already rewrite them (`foldCharacter`).
+ */
+export function cleanEdge(e) {
+  if (!isObj(e)) return null;
+  const from = str(e.from);
+  const to = str(e.to);
+  if (!from || !to || from === to) return null;
+  const out = { from, to, role: cut(str(e.role), 40), warmth: cut(str(e.warmth), 40) };
+  const rung = pairRungIndex(e.rung);
+  if (rung >= 0) out.rung = rung;
+  const feel = num(e.feel);
+  if (Number.isFinite(feel)) out.feel = Math.max(-EDGE_FEEL_MAX, Math.min(EDGE_FEEL_MAX, Math.round(feel)));
+  if (Array.isArray(e.ties)) {
+    // a model may write the types as words: "sibling" or { type: "sibling" }
+    const ties = pairCleanTies(e.ties.map((t) => (typeof t === "string" ? { type: t.trim().toLowerCase() } : t)));
+    if (ties.length) out.ties = ties;
+  }
+  const marks = arr(e.marks)
+    .filter((m) => isObj(m) && EDGE_MARK_KINDS.includes(m.k) && typeof m.v === "string" && m.v.length > 0 && m.v.length <= 24 && Number.isFinite(num(m.turn)))
+    .map((m) => ({ turn: Math.round(num(m.turn)), k: m.k, v: m.v, ...(m.up === true ? { up: true } : {}) }))
+    .slice(-EDGE_MARKS_KEPT);
+  if (marks.length) out.marks = marks;
+  // the last event counted for the pair, so that the same one is not counted again on the next turn
+  if (isObj(e.ev) && typeof e.ev.k === "string" && e.ev.k.length > 0 && e.ev.k.length <= 24 && Number.isFinite(num(e.ev.turn))) out.ev = { k: e.ev.k, turn: Math.round(num(e.ev.turn)) };
+  if (e.by === "player") out.by = "player";
+  return out;
+}
+
+/**
+ * The stored edge `prev` taking what the sensor said now (`next`, from `cleanEdge`): role and warmth are the sensor's newest words;
+ * rung, feel, marks and by are the code's and stay. Ties come from the sensor only when it named some and the pair was not set by hand.
+ */
+export function mergeEdge(prev, next) {
+  const old = cleanEdge(prev) || {};
+  const out = { ...old, from: next.from, to: next.to, role: next.role, warmth: next.warmth };
+  if (next.ties && old.by !== "player") out.ties = next.ties;
+  return out;
+}
+
+/** Ties that no mirror carries: romantic ones and `other` belong to one side only. */
+const oneSidedTie = (t) => !PAIR_TIE_TYPES[t.type].inverse;
+
+/**
+ * Writes the mirror of the two-sided ties of `edge` onto the opposite pair (a parent here is a child there), in place in `edges`.
+ * The opposite pair keeps its own one-sided ties and is made when it is missing. A pair set by hand is left as it is.
+ */
+export function mirrorEdgeTies(edges, edge) {
+  if (!Array.isArray(edges) || !edge || !edge.ties) return edges;
+  const back = edges.findIndex((x) => isObj(x) && x.from === edge.to && x.to === edge.from);
+  const cur = back >= 0 ? edges[back] : null;
+  if (cur && cur.by === "player") return edges;
+  const ties = pairCleanTies([...pairMirrorTies(edge.ties), ...arr(cur && cur.ties).filter(oneSidedTie)]);
+  if (back >= 0) {
+    const next = { ...cur };
+    if (ties.length) next.ties = ties;
+    else delete next.ties;
+    edges[back] = next;
+  } else if (ties.length) edges.push({ from: edge.to, to: edge.from, role: "", warmth: "", ties });
+  return edges;
+}
+
+export function applyEdges(ctx, B, out) {
   const edges = arr(B && B.edges).map((e) => ({ ...e }));
   for (const e of arr(out.edges)) {
     if (!isObj(e)) continue;
     const from = personName(ctx, e.from);
     const to = personName(ctx, e.to);
     if (!from || !to || from === to || isUser(from) || isUser(to)) continue;
-    const edge = { from, to, role: cut(str(e.role), 40), warmth: cut(str(e.warmth), 40) };
+    // the sensor says who, the words and (when the story states one) the ties; rung, feel and marks are never taken from it
+    const edge = cleanEdge({ from, to, role: e.role, warmth: e.warmth, ties: e.ties });
+    if (!edge) continue;
     const at = edges.findIndex((x) => x.from === from && x.to === to);
-    if (at >= 0) edges[at] = edge;
-    else edges.push(edge);
+    const merged = at >= 0 ? mergeEdge(edges[at], edge) : edge;
+    if (at >= 0) edges[at] = merged;
+    else edges.push(merged);
+    if (edge.ties) mirrorEdgeTies(edges, merged);
+  }
+  return edges;
+}
+
+// ---------- events between two characters who are not the user's (#574) ----------
+// The sensor names an event of this list for a pair; code does the arithmetic (as with EVENT_ROWS for the user's character).
+// `feel`: the change on the side that is acted on (the other side gets half of it unless the event is `mutual`);
+// `min`: the rung the pair reaches with it at least; `cap`: the rung the pair is held under from then on until it mends.
+// An event that is not in the list counts for nothing: a model that stretches the list gets no arithmetic out of it.
+export const PAIR_EVENTS = {
+  met: { feel: 2, min: 1, mutual: true },
+  helped: { feel: 6 },
+  confided: { feel: 8 },
+  alliance: { feel: 8, mutual: true },
+  flirt: { feel: 4 },
+  kiss: { feel: 8, mutual: true },
+  favour_asked: { feel: 2 },
+  distance: { feel: -4, mutual: true },
+  quarrel: { feel: -8, mutual: true },
+  threat: { feel: -14 },
+  betrayal: { feel: -25, cap: 2 },
+  broke_up: { feel: -12, mutual: true },
+  reconciled: { feel: 10, mutual: true },
+};
+// The feeling a pair needs for the rung at this index. First guesses, like the stages of the user's bond: #546 asks for a long chat to calibrate them.
+export const PAIR_RUNG_FEEL = [0, 1, 10, 20, 35, 55, 75];
+const PAIR_EVENTS_PER_TURN = 4;
+// A feeling at or under this holds the pair under "acquaintance" (the same cap as Social's quarrel).
+const PAIR_COLD_FEEL = -10;
+
+/**
+ * One side of a pair after an event: `feel` moves by `delta`, the rung rises by at most one step and never falls, except that a cold
+ * feeling or a `cap` holds it down. Returns a new edge; a milestone is added to `marks` when the rung changed.
+ */
+export function stepPair(edge, name, delta, turn) {
+  const def = PAIR_EVENTS[name];
+  const was = Number.isInteger(edge.rung) ? edge.rung : 0;
+  const feel = Math.max(-EDGE_FEEL_MAX, Math.min(EDGE_FEEL_MAX, (Number.isFinite(edge.feel) ? edge.feel : 0) + delta));
+  let byFeel = 0;
+  for (let i = 2; i < PAIR_RUNG_FEEL.length; i++) if (feel >= PAIR_RUNG_FEEL[i]) byFeel = i;
+  let rung = Math.min(Math.max(was, byFeel, def.min || 0), was + 1);
+  if (feel <= PAIR_COLD_FEEL) rung = Math.min(rung, 2);
+  if (def.cap !== undefined) rung = Math.min(rung, def.cap);
+  const next = { ...edge, feel, rung, ev: { k: name, turn } };
+  if (rung !== was) next.marks = [...arr(edge.marks), { turn, k: "rung", v: PAIR_RUNGS[rung], ...(rung > was ? { up: true } : {}) }].slice(-EDGE_MARKS_KEPT);
+  return next;
+}
+
+/**
+ * The sensor's `pairEvents` ([{ from, to, event }]) turned into feeling and rung on the two edges of each pair. At most PAIR_EVENTS_PER_TURN
+ * a report and one per pair; never the user's character; an event that is not in PAIR_EVENTS, a pair set by hand (`by: "player"`), and
+ * the same event for the same pair on the turn after it was counted are left out. The edges are changed in place; missing ones are made.
+ */
+export function applyPairEvents(ctx, edges, out, turn) {
+  if (!Array.isArray(edges)) return edges;
+  const seen = new Set();
+  let counted = 0;
+  for (const e of arr(out && out.pairEvents)) {
+    if (counted >= PAIR_EVENTS_PER_TURN) break;
+    if (!isObj(e)) continue;
+    const name = str(e.event).toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(PAIR_EVENTS, name)) continue;
+    const from = personName(ctx, e.from);
+    const to = personName(ctx, e.to);
+    if (!from || !to || from === to || isUser(from) || isUser(to)) continue;
+    const pair = [from, to].sort().join("\u0000");
+    if (seen.has(pair)) continue;
+    const at = (a, b) => edges.findIndex((x) => isObj(x) && x.from === a && x.to === b);
+    const sides = [[from, to], [to, from]].map(([a, b]) => {
+      const i = at(a, b);
+      return { a, b, i, edge: i >= 0 ? edges[i] : { from: a, to: b, role: "", warmth: "" } };
+    });
+    if (sides.some((s) => s.edge.by === "player")) continue;
+    if (sides.some((s) => s.edge.ev && s.edge.ev.k === name && turn - s.edge.ev.turn <= 1)) continue;
+    seen.add(pair);
+    counted++;
+    const def = PAIR_EVENTS[name];
+    // "from" acts on "to": `to` feels the whole change towards `from`, `from` half of it (all of it for a mutual event)
+    const full = def.feel;
+    const half = def.mutual ? full : Math.trunc(full / 2);
+    const toward = [
+      { s: sides[1], d: full },
+      { s: sides[0], d: half },
+    ];
+    for (const { s, d } of toward) {
+      const next = stepPair(s.edge, name, d, turn);
+      if (s.i >= 0) edges[s.i] = next;
+      else edges.push(next);
+    }
   }
   return edges;
 }
@@ -7653,7 +7897,7 @@ function applySensor(ctx, out, op, model, unknownIds) {
     events,
     chars,
     layout,
-    edges: applyEdges(ctx, B, out),
+    edges: applyPairEvents(ctx, applyEdges(ctx, B, out), out, turn),
     threads: applyThreads(ctx, out, turn),
     extra: {},
   };
