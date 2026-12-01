@@ -526,7 +526,7 @@ describe("update route", () => {
     expect(req.systemPrompt).not.toContain("learned_about_user");
     expect(req.systemPrompt).toContain("\n\nOutput shape\n{ \"present\"");
     expect(req.systemPrompt).toContain("\"open\": [ { \"id\": \"t1 or null\"");
-    expect(req.systemPrompt.endsWith("Leave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.")).toBe(true);
+    expect(req.systemPrompt.endsWith("Leave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + P.USER_GONE_RULE)).toBe(true);
     const user = req.messages[0].content as string;
     expect(user.startsWith("Characters\nuser: You. Aria (ally).\n\nPrevious state\n(none: this is the start)\nOpen thread limits: main 0/1, side 0/3, steps per main thread 6 (everyday threads are not counted).\n\nNew messages\n[user] Hello.")).toBe(true);
     expect(CYRILLIC.test(req.systemPrompt)).toBe(false);
@@ -1812,6 +1812,37 @@ describe("prompt insert", () => {
     expect(text).not.toContain("find the ferry");
     expect(text).not.toContain("Open threads");
     expect(text).not.toContain("pull on");
+  });
+
+  it("11c. the user's character leaves: not present, the others go on, and they come back by the sensor, userAt or a deed in person", () => {
+    const mock = withState(reply({ present: ["Aria"], userAt: "at the door", userGone: "to class" }));
+    let text = insertOf(ask(mock, "c1"));
+    expect(text).toContain("Present: Aria.");
+    expect(text).toContain("You is not in the scene (left to class).");
+    expect(text).toContain("go on with their own business");
+    expect(text).not.toContain("You: at the door.");
+    expect(readStateFile("c1").snapshots[Object.keys(readStateFile("c1").snapshots).pop()!].userGone).toBe("to class");
+    // the sensor is told, and the rule rides after the output shape in code
+    text = step(mock, 1, { present: ["Aria"], chars: { Aria: { mood: "cross" } } });
+    const req = mock.requests[mock.requests.length - 1]!.req;
+    expect(req.messages[0].content).toContain("You: not in the scene (left to class).");
+    expect(req.systemPrompt).toContain(P.USER_GONE_RULE);
+    expect(req.systemPrompt).toContain("\"userGone\": \"text\"");
+    // nothing said: still away
+    expect(text).toContain("You is not in the scene (left to class).");
+    // "" from the sensor: back
+    text = step(mock, 2, { present: ["Aria"], userGone: "" });
+    expect(text).toContain("Present: You, Aria.");
+    expect(text).not.toContain("not in the scene");
+  });
+
+  it("11d. userGoneOf: a remote deed is no return, a deed in person or a place in the scene is", () => {
+    const chars = { Aria: { contact: "text" }, Bram: {} };
+    expect(P.userGoneOf({}, "to class", [{ from: "user", to: "Aria" }], chars)).toBe("to class");
+    expect(P.userGoneOf({}, "to class", [{ from: "user", to: "Bram" }], chars)).toBeNull();
+    expect(P.userGoneOf({ userAt: "by the bar" }, "to class", [], chars)).toBeNull();
+    expect(P.userGoneOf({ userGone: "  home " }, null, [], chars)).toBe("home");
+    expect(P.userGoneOf({}, null, [], chars)).toBeNull();
   });
 
   it("13. the user's limit: set from the panel, others go first, then notebooks, and the preview says so", () => {
