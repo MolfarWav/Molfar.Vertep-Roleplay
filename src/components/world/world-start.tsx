@@ -255,7 +255,7 @@ function Setup({ cards, allTicked, profileDeck, profileCast, chronicler, configC
 
   if (!recipes) return <p className="text-sm text-muted-foreground">{t('chats.panel.loading')}</p>
 
-  const calls = plannedCalls(recipe, !chronicler, withDeck, castAsk as { on: boolean; factions: number })
+  const calls = plannedCalls(recipe, !chronicler, withDeck, castAsk as { on: boolean; factions: number }, usesCards && bench)
   const langLabel = (c: string) => t(`world.lang.${c}` as MsgKey)
 
   return (

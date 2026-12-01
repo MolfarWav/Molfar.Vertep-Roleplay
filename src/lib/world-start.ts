@@ -31,10 +31,14 @@ export function groupByKind(records: WorldRecord[]): { kind: WorldKind; items: W
 /** The cast deck's calls: one per four factions asked for (0 when it is off). */
 export const castCalls = (cast: { on: boolean; factions: number } | undefined): number => (cast && cast.on && cast.factions > 0 ? Math.ceil(cast.factions / 4) : 0)
 
-/** A rough number of build calls before the exact total is known: sections, fronts, deck, the cast deck (cards take more, one per chunk). */
-export function plannedCalls(recipe: WorldRecipe | undefined, withFronts: boolean, withDeck: boolean, cast?: { on: boolean; factions: number }): number {
+/**
+ * A rough number of build calls before the exact total is known: sections, fronts, deck, the cast deck (cards take more, one per chunk),
+ * and the people of the cards' lorebooks (`bench`: one call). The server adds that step only when the books have entries to read, so with
+ * no such books the number is one too high until the draft starts and says the exact total.
+ */
+export function plannedCalls(recipe: WorldRecipe | undefined, withFronts: boolean, withDeck: boolean, cast?: { on: boolean; factions: number }, bench = false): number {
   if (!recipe) return 0
-  return recipe.sections.length + (withFronts && recipe.fronts.count > 0 ? 1 : 0) + (withDeck ? 1 : 0) + castCalls(cast)
+  return recipe.sections.length + (withFronts && recipe.fronts.count > 0 ? 1 : 0) + (withDeck ? 1 : 0) + castCalls(cast) + (bench ? 1 : 0)
 }
 
 /** The English names the build prompt is given for the app's languages. */
