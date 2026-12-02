@@ -1,4 +1,4 @@
-<!-- source: 5146f0d76e2c -->
+<!-- source: 355b8a09cd3b -->
 # La Dashboard della scena
 
 La Dashboard è un pannello accanto alla chat che tiene traccia della scena: chi è presente, come ogni personaggio si sente nei tuoi confronti, cosa indossano e cosa sanno, i fili narrativi aperti. È per chiunque voglia che la storia ricordi relazioni e dettagli tra una risposta e l'altra. L'articolo di aiuto *Scene dashboard* elenca i suoi campi.
@@ -58,6 +58,16 @@ Apri una bugia e vedi **Believe it:** con un pulsante per ogni persona che ancor
 **Una risposta che sa troppo.** Dopo una risposta, il sensore controlla anche se un personaggio ha agito su un segreto che non conosce (un fatto di Litopys che solo altri conoscono) e, in una scena in cui qualcuno parla con te via messaggio o chiamata da altrove, se ha reagito a qualcosa che hai fatto o detto ad alta voce e che non hai mai inviato. Una risposta così riceve una nota discreta sotto: **Regenerate reply**, **Not a leak**, e per un segreto **found out** quando il personaggio l'ha davvero scoperto. Finché non rispondi, il personaggio non apprende nulla da quella risposta.
 
 > Il narratore dà voce a tutti in un'unica risposta, quindi conosce sempre la verità. Questo serve solo a impedire che un personaggio agisca su ciò che sa un altro.
+
+## Piani propri (test)
+
+Un personaggio può avere piani propri: ciò che vuole per sé, a parte te. Attiva **Own plans** nelle impostazioni della Dashboard (scheda Sensor, **Own plans (test)**). È disattivato per impostazione predefinita mentre è in fase di test. Il sensore tiene poi fino a tre piani per ogni personaggio nella chiamata che già fa: ciò che vuole, ciò che lo conclude, il passo successivo e per quando è (**Today**, **This week** o **Long-term**). Gli obiettivi nel Profile di una card avviano fino a due piani, contrassegnati **From the card**.
+
+I piani si mostrano nel riquadro **Own plans** sotto **Quests** (la striscia laterale e il pannello del telefono: la scheda Quests), e il riquadro Journal dice **Wants:** con quello più vicino. **Add a plan**, la matita, la spunta e la croce aggiungono, cambiano, concludono o eliminano un piano. Un piano **Set by you** mantiene le tue parole; il sensore ne muove solo il passo successivo. Solo un piano di un personaggio può essere **About you**, e al sensore è impedito di scrivere il resto come commissioni su di te.
+
+La risposta vede il piano più vicino del personaggio che parla, o delle persone al centro in una chat del narratore o di gruppo; **Whose plans** impostato su **Everyone present** ne mostra fino a sei. Mentre il tuo personaggio è lontano dalla scena, la risposta vede tutti i piani di un personaggio e le viene detto che le persone lì proseguono con i propri. Un piano del giorno che nulla tocca per 8 turni scende alla settimana, e un piano della settimana lasciato per 30 turni finisce come stantio; i piani a lungo termine non finiscono mai da soli. Entrambi i numeri sono nelle impostazioni, e sotto di essi c'è un registro di ciò che la Dashboard ha fatto con i piani e perché.
+
+Aggiunge circa 200 token alla chiamata del sensore e circa 60 a ogni risposta.
 
 ## Quando si aggiorna
 

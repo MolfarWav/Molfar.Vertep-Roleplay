@@ -1,4 +1,4 @@
-<!-- source: 5146f0d76e2c -->
+<!-- source: 355b8a09cd3b -->
 # O Painel da cena
 
 O Painel é um painel ao lado do chat que acompanha a cena: quem está presente, como cada personagem se sente em relação a você, o que vestem e sabem, os fios da história em aberto. É para quem quer que a história lembre relacionamentos e detalhes entre respostas. O artigo de Ajuda *Scene dashboard* lista seus campos.
@@ -58,6 +58,16 @@ Abra uma mentira e você vê **Believe it:** com um botão para cada pessoa que 
 **Uma resposta que sabe demais.** Após uma resposta, o sensor também verifica se um personagem agiu com base em um segredo que não conhece (um fato de Litopys que só outros conhecem) e, em uma cena onde alguém fala com você por texto ou ligação de outro lugar, se reagiu a algo que você fez ou disse em voz alta e que você nunca enviou. Uma resposta assim recebe uma nota discreta embaixo: **Regenerate reply**, **Not a leak**, e para um segredo **found out** quando o personagem realmente o soube. Até você responder, o personagem não aprende nada com essa resposta.
 
 > O narrador dá voz a todos em uma resposta, então ele sempre sabe a verdade. Isto apenas impede que um personagem aja com base no que outro personagem sabe.
+
+## Planos próprios (teste)
+
+Um personagem pode ter planos próprios: o que ele quer para si, além de você. Ative **Own plans** nas configurações do Painel (aba Sensor, **Own plans (test)**). Fica desligado por padrão enquanto está em teste. O sensor então mantém até três planos para cada personagem na chamada que já faz: o que ele quer, o que o conclui, o próximo passo e para quando é (**Today**, **This week** ou **Long-term**). Os objetivos no Profile de uma carta iniciam até dois planos, marcados **From the card**.
+
+Os planos aparecem na caixa **Own plans** abaixo de **Quests** (a faixa lateral e a folha do celular: a aba Quests), e a caixa do Journal diz **Wants:** com o mais próximo. **Add a plan**, o lápis, o tique e a cruz adicionam, mudam, concluem ou descartam um plano. Um plano **Set by you** mantém suas palavras; o sensor só move o próximo passo dele. Só um plano de um personagem pode ser **About you**, e o sensor é impedido de escrever o resto como tarefas sobre você.
+
+A resposta vê o plano mais próximo do personagem que fala, ou das pessoas em foco em um narrador ou chat de grupo; **Whose plans** definido como **Everyone present** mostra até seis. Enquanto seu personagem está fora da cena, a resposta vê todos os planos de um personagem e é avisada de que as pessoas ali seguem com os seus. Um plano de dia que nada toca por 8 turnos desce para a semana, e um plano de semana deixado por 30 turnos termina como obsoleto; planos de longo prazo nunca terminam sozinhos. Os dois números estão nas configurações, e abaixo deles há um registro do que o Painel fez com os planos e por quê.
+
+Acrescenta cerca de 200 tokens à chamada do sensor e cerca de 60 a cada resposta.
 
 ## Quando ele atualiza
 

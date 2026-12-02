@@ -1,4 +1,4 @@
-<!-- source: 5146f0d76e2c -->
+<!-- source: 355b8a09cd3b -->
 # Sahne Panosu
 
 Pano, sohbetin yanında yer alan ve sahneyi takip eden bir panel: kimlerin orada olduğunu, her karakterin size karşı ne hissettiğini, ne giydiklerini ve neleri bildiklerini, açık hikâye konularını gösterir. Hikâyenin yanıtlar arasında ilişkileri ve ayrıntıları hatırlamasını isteyen herkes içindir. *Scene dashboard* Yardım makalesi alanlarını listeler.
@@ -58,6 +58,16 @@ Bir yalanı açtığınızda **Believe it:** görürsünüz: hâlâ ona inanan h
 **Çok fazla şey bilen bir yanıt.** Bir yanıttan sonra sensör ayrıca bir karakterin bilmediği bir sırra göre hareket edip etmediğini (yalnızca başkalarının bildiği bir Litopys gerçeği) ve başka bir yerden sizinle mesaj veya aramayla konuşan birinin olduğu bir sahnede, sizin hiç göndermediğiniz, yüksek sesle yaptığınız veya söylediğiniz bir şeye tepki verip vermediğini kontrol eder. Böyle bir yanıtın altına sessiz bir not düşer: **Regenerate reply**, **Not a leak** ve bir sır için karakter onu gerçekten öğrendiğinde **found out**. Siz yanıtlayana kadar karakter o yanıttan hiçbir şey öğrenmez.
 
 > Anlatıcı bir yanıtta herkesi seslendirir, bu yüzden her zaman gerçeği bilir. Bu yalnızca bir karakterin, başka bir karakterin bildiği şeye göre hareket etmesini engeller.
+
+## Kendi planları (test)
+
+Bir karakterin kendi planları olabilir: sizden ayrı olarak kendisi için istedikleri. Pano ayarlarında **Own plans**'i açın (Sensor sekmesi, **Own plans (test)**). Test edildiği sürece varsayılan olarak kapalıdır. Sensor daha sonra zaten yaptığı çağrıda her karakter için en fazla üç plan tutar: ne istediği, onu neyin bitirdiği, sonraki adım ve ne zaman için olduğu (**Today**, **This week** ya da **Long-term**). Bir kartın Profile'ındaki hedefler, **From the card** olarak işaretlenmiş en fazla iki plan başlatır.
+
+Planlar **Quests**'in altındaki **Own plans** kutusunda görünür (yan şerit ve telefon sayfası: Quests sekmesi) ve Journal kutusu en yakın olanla birlikte **Wants:** der. **Add a plan**, kalem, tik ve çarpı bir planı ekler, değiştirir, bitirir ya da bırakır. **Set by you** olan bir plan sizin sözlerinizi tutar; sensor yalnızca sonraki adımını taşır. Bir karakterin yalnızca bir planı **About you** olabilir ve sensorün geri kalanını sizinle ilgili işler olarak yazması engellenir.
+
+Yanıt, konuşan karakterin ya da bir anlatıcı veya grup sohbetinde odaktaki kişilerin en yakın planını görür; **Everyone present** olarak ayarlanmış **Whose plans** en fazla altı tanesini gösterir. Karakteriniz sahneden uzaktayken yanıt bir karakterin tüm planlarını görür ve oradaki kişilerin kendi planlarıyla devam ettiği söylenir. 8 tur boyunca hiçbir şeyin dokunmadığı bir gün planı haftaya iner ve 30 tur boyunca bırakılan bir hafta planı bayat olarak biter; uzun vadeli planlar kendi kendine asla bitmez. Her iki sayı da ayarlardadır ve altlarında Pano'nun planlarla ne yaptığına ve nedenine dair bir günlük vardır.
+
+Sensor çağrısına yaklaşık 200, her yanıta yaklaşık 60 token ekler.
 
 ## Ne zaman güncellenir
 

@@ -1,4 +1,4 @@
-<!-- source: 5146f0d76e2c -->
+<!-- source: 355b8a09cd3b -->
 # Le tableau de bord de scène
 
 Le tableau de bord est un panneau à côté du chat qui suit la scène : qui est présent, ce que chaque personnage ressent pour vous, ce qu'ils portent et savent, les intrigues ouvertes. Il est fait pour quiconque veut que l'histoire se souvienne des relations et des détails entre les réponses. L'article d'aide *Scene dashboard* énumère ses champs.
@@ -58,6 +58,16 @@ Ouvrez un mensonge et vous voyez **Believe it:** avec un bouton pour chaque pers
 **Une réponse qui en sait trop.** Après une réponse, le capteur vérifie aussi si un personnage a agi sur un secret qu'il ne connaît pas (un fait de Litopys que seuls d'autres connaissent) et, dans une scène où quelqu'un vous parle par texto ou par appel depuis ailleurs, s'il a réagi à quelque chose que vous avez fait ou dit à voix haute sans jamais l'envoyer. Une telle réponse reçoit une note discrète en dessous : **Regenerate reply**, **Not a leak**, et pour un secret **found out** quand le personnage l'a bel et bien appris. Tant que vous n'avez pas répondu, le personnage n'apprend rien de cette réponse.
 
 > Le narrateur fait parler tout le monde dans une seule réponse, donc il connaît toujours la vérité. Ceci empêche seulement un personnage d'agir sur ce qu'un autre sait.
+
+## Les plans personnels (test)
+
+Un personnage peut avoir ses propres plans : ce qu'il veut pour lui-même, en dehors de vous. Activez **Own plans** dans les réglages du tableau de bord (onglet Sensor, **Own plans (test)**). Il est désactivé par défaut tant qu'il est en test. Le capteur garde alors jusqu'à trois plans pour chaque personnage dans l'appel qu'il fait déjà : ce qu'il veut, ce qui le termine, la prochaine étape, et pour quand c'est (**Today**, **This week** ou **Long-term**). Les objectifs du Profile d'une carte démarrent jusqu'à deux plans, marqués **From the card**.
+
+Les plans s'affichent dans la boîte **Own plans** sous **Quests** (la bande latérale et la fiche du téléphone : l'onglet Quests), et la boîte Journal indique **Wants:** avec le plus proche. **Add a plan**, le crayon, la coche et la croix ajoutent, changent, terminent ou abandonnent un plan. Un plan **Set by you** garde vos mots ; le capteur ne bouge que sa prochaine étape. Un seul plan d'un personnage peut être **About you**, et le capteur est empêché d'écrire le reste comme des courses à propos de vous.
+
+La réponse voit le plan le plus proche du personnage qui parle, ou des personnes au centre dans un narrateur ou un chat de groupe ; **Whose plans** réglé sur **Everyone present** en montre jusqu'à six. Pendant que votre personnage est absent de la scène, la réponse voit tous les plans d'un personnage et on lui dit que les personnes présentes continuent les leurs. Un plan du jour que rien ne touche pendant 8 tours descend à la semaine, et un plan de la semaine laissé pendant 30 tours se termine comme périmé ; les plans à long terme ne se terminent jamais tout seuls. Les deux nombres sont dans les réglages, et en dessous se trouve un journal de ce que le tableau de bord a fait des plans et pourquoi.
+
+Cela ajoute environ 200 tokens à l'appel du capteur et environ 60 à chaque réponse.
 
 ## Quand il se met à jour
 

@@ -1,4 +1,4 @@
-<!-- source: 5146f0d76e2c -->
+<!-- source: 355b8a09cd3b -->
 # Het scènepaneel
 
 Het Dashboard is een paneel naast de chat dat de scène bijhoudt: wie aanwezig is, hoe elk personage zich tegenover jou voelt, wat ze dragen en weten, de open verhaallijnen. Het is voor iedereen die wil dat het verhaal relaties en details tussen antwoorden onthoudt. Het Help-artikel *Scene dashboard* somt de velden op.
@@ -58,6 +58,16 @@ Open een leugen en je ziet **Believe it:** met een knop voor elke persoon die he
 **Een antwoord dat te veel weet.** Na een antwoord controleert de sensor ook of een personage handelde naar een geheim dat die niet kent (een Litopys-feit dat alleen anderen kennen), en, in een scène waarin iemand via sms of een telefoongesprek van elders met je praat, of die reageerde op iets wat je hardop deed of zei dat je nooit verstuurde. Zo'n antwoord krijgt een stille notitie eronder: **Regenerate reply**, **Not a leak**, en voor een geheim **found out** wanneer het personage het wel leerde. Tot je antwoordt, leert het personage niets van dat antwoord.
 
 > De verteller verwoordt iedereen in één antwoord, dus die kent altijd de waarheid. Dit houdt alleen het ene personage ervan af te handelen naar wat een ander personage weet.
+
+## Eigen plannen (test)
+
+Een personage kan eigen plannen hebben: wat het voor zichzelf wil, los van jou. Zet **Own plans** aan in de Dashboard-instellingen (tab **Sensor**, **Own plans (test)**). Het staat standaard uit zolang het getest wordt. De sensor houdt dan tot drie plannen per personage bij in de call die hij al doet: wat ze willen, wat het afrondt, de volgende stap, en wanneer het is (**Today**, **This week** of **Long-term**). De doelen in het Profile van een kaart starten tot twee plannen, gemarkeerd **From the card**.
+
+De plannen tonen in het vak **Own plans** onder **Quests** (de zijstrook en het telefoonblad: de tab Quests), en het vak Journal zegt **Wants:** met het dichtstbijzijnde. **Add a plan**, het potlood, het vinkje en het kruisje voegen een plan toe, wijzigen, ronden af of laten het vallen. Een plan **Set by you** houdt je woorden vast; de sensor verzet alleen de volgende stap. Slechts één plan van een personage kan **About you** zijn, en de sensor wordt gestopt om de rest als boodschappen over jou te schrijven.
+
+Het antwoord ziet het dichtstbijzijnde plan van het personage dat spreekt, of van de mensen in focus in een verteller of groepsgesprek; **Whose plans** op **Everyone present** toont er tot zes. Terwijl je personage weg is van de scène, ziet het antwoord alle plannen van een personage en krijgt het te horen dat de mensen daar verdergaan met hun eigen. Een dagplan dat 8 beurten niets raakt, zakt naar de week, en een weekplan dat 30 beurten blijft liggen, eindigt als verouderd; langetermijnplannen eindigen nooit vanzelf. Beide getallen staan in de instellingen, en daaronder staat een log van wat het Dashboard met de plannen deed en waarom.
+
+Het voegt ongeveer 200 tokens toe aan de sensor-call en ongeveer 60 aan elk antwoord.
 
 ## Wanneer het bijwerkt
 
