@@ -1897,6 +1897,33 @@ export const KNOWING_SHAPE = ',"suspectedBy":["names"]?,"provenBy":["names"]?,"s
 export const KNOWS_OP_SHAPE = ',{"op":"knows","id":"f5","knownBy":["names"]?,"suspectedBy":["names"]?,"provenBy":["names"]?}';
 
 /**
+ * Added to the chapter prompt while the scene's people have a plan not finished yet (#580). The worker had no reason to close
+ * one: a plan stayed a plan to the end of the chat, and a done plan came back as a new event.
+ */
+export const OUTCOME_RULE = [
+  "Open plans (check each one):",
+  "- Each line under Open plans is something a character meant, planned or agreed to do, and it is not marked finished yet.",
+  "- Only an ending the Scene messages SHOW counts: the plan was carried out, failed, was refused or was dropped in the scene itself. A character saying that it was done, or will be done, somewhere out of sight is not an ending.",
+  '- Then give {"op":"update","id":"f7","text":"how it ended","type":"event"}: one sentence in English, past tense, about THAT plan only (the same people, the same thing) and what came of it. Do not put another plan or other news into it.',
+  "- Otherwise leave it alone: no update, no retire, no guess.",
+].join("\n");
+export const OUTCOME_OP_SHAPE = ',{"op":"update","id":"f7","text":"how it ended","type":"event"}';
+/** Most open plans one scene's worker is shown, those the user pinned first. */
+export const OPEN_PLANS_MAX = 12;
+
+/**
+ * #580: the plans of this scene's people not finished yet, for the worker's own block. A plan whose closure already waits for the
+ * user is left out (it would be proposed twice). Pinned first, then the newest. `facts` are the scene's active facts.
+ */
+export function openPlansOf(st, facts) {
+  const waiting = new Set(arr(st && st.proposals).filter((p) => isObj(p) && p.status === "pending" && p.op === "rewrite" && p.toType === "event").flatMap((p) => arr(p.targets)));
+  return arr(facts)
+    .filter((f) => f.type === "plan" && !waiting.has(f.id))
+    .sort((a, b) => (b.pinned === true ? 1 : 0) - (a.pinned === true ? 1 : 0) || (b.updatedAt || 0) - (a.updatedAt || 0))
+    .slice(0, OPEN_PLANS_MAX);
+}
+
+/**
  * Added to the chapter prompt while search words are on (#184). The record is searched by words, and a question seldom uses the
  * words the fact was written with (a synonym, or another language: the default record is English whatever the story's language).
  */
@@ -3092,8 +3119,12 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
     return false;
   });
   activeFacts.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-  const factLines = activeFacts.slice(0, 40).map((f) => f.id + ": " + (f.type === "belief" ? "(" + str(f.holder) + " believes this, and it is untrue) " : "") + f.text);
+  // #580: the plans not finished yet get their own block, so the worker checks each against the scene
+  const openPlans = openPlansOf(st, activeFacts);
+  const openIds = new Set(openPlans.map((f) => f.id));
+  const factLines = activeFacts.filter((f) => !openIds.has(f.id)).slice(0, 40).map((f) => f.id + ": " + (f.type === "belief" ? "(" + str(f.holder) + " believes this, and it is untrue) " : "") + f.text);
   if (factLines.length) parts.push("Known facts\n" + factLines.join("\n"));
+  if (openPlans.length) parts.push("Open plans\n" + openPlans.map((f) => f.id + ": " + f.text).join("\n"));
   // the groups of people in this scene: the worker may name one in knownBy by its token (#184 P7)
   const groupsHere = groups ? groups.listFor(nameSet) : [];
   if (groupsHere.length) {
@@ -3144,17 +3175,20 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   }
   const userText = parts.join("\n\n");
   // #178: only when there is a known fact to point at
-  const causesOn = cfg.causes !== false && factLines.length > 0;
+  const hasKnown = factLines.length + openPlans.length > 0;
+  const causesOn = cfg.causes !== false && hasKnown;
   const base = causesOn ? WORKER_SHAPE.replace('"weight":"everyday|important|key"}', '"weight":"everyday|important|key"' + CAUSE_SHAPE + "}") : WORKER_SHAPE;
   const alsoOn = cfg.searchWords !== false;
   const baseAlso = alsoOn ? base.replace(/("weight":"everyday\|important\|key"(?:,"because":"f3"\?)?)\}/, "$1" + SEARCH_SHAPE + "}").replace('"text":"3-6 sentences"', '"text":"3-6 sentences"' + SEARCH_SHAPE) : base;
   // #416: who suspects, and secrets; the "knows" op only when there is a known fact to point at
   const knowingOn = cfg.suspects !== false;
   const baseKnowing = knowingOn
-    ? baseAlso.replace('"knownBy":["names"]|"all"', '"knownBy":["names"]|"all"' + KNOWING_SHAPE).replace(/\{"op":"retire","id":"f4","reason":""\}/, (m) => m + (factLines.length ? KNOWS_OP_SHAPE : ""))
+    ? baseAlso.replace('"knownBy":["names"]|"all"', '"knownBy":["names"]|"all"' + KNOWING_SHAPE).replace(/\{"op":"retire","id":"f4","reason":""\}/, (m) => m + (hasKnown ? KNOWS_OP_SHAPE : ""))
     : baseAlso;
-  const shape = baseKnowing.replace(/\}$/, (habitsOn ? HABITS_SHAPE : "") + (viewsOn ? RECOLLECTIONS_SHAPE : "") + (turnsOn ? TURNS_SHAPE : "") + "}");
-  let systemPrompt = (cfg.chapter || DEFAULT_PROMPTS.chapter) + (knowingOn ? "\n\n" + KNOWING_RULE : "") + (habitsOn ? "\n\n" + HABITS_RULE : "") + (causesOn ? "\n\n" + CAUSE_RULE : "") + (viewsOn ? "\n\n" + recollectionsRule(cfg.recollectChars) : "") + (alsoOn ? "\n\n" + SEARCH_RULE : "") + (turnsOn ? "\n\n" + TURNS_RULE : "") + "\n\nOutput shape\n" + shape;
+  // #580: the closing update, only while there is an open plan to close
+  const baseOutcome = openPlans.length ? baseKnowing.replace(/\{"op":"retire","id":"f4","reason":""\}/, (m) => m + OUTCOME_OP_SHAPE) : baseKnowing;
+  const shape = baseOutcome.replace(/\}$/, (habitsOn ? HABITS_SHAPE : "") + (viewsOn ? RECOLLECTIONS_SHAPE : "") + (turnsOn ? TURNS_SHAPE : "") + "}");
+  let systemPrompt = (cfg.chapter || DEFAULT_PROMPTS.chapter) + (knowingOn ? "\n\n" + KNOWING_RULE : "") + (habitsOn ? "\n\n" + HABITS_RULE : "") + (causesOn ? "\n\n" + CAUSE_RULE : "") + (openPlans.length ? "\n\n" + OUTCOME_RULE : "") + (viewsOn ? "\n\n" + recollectionsRule(cfg.recollectChars) : "") + (alsoOn ? "\n\n" + SEARCH_RULE : "") + (turnsOn ? "\n\n" + TURNS_RULE : "") + "\n\nOutput shape\n" + shape;
   // the reader set this scene apart by hand: say why it is its own chapter
   if (scene.marked) systemPrompt += "\n\nThe reader marked this scene as important, a turning point. Keep what happened, who did what, and what changed for the characters because of it, even though the scene is short." + (turnsOn ? " Report it as a turning point (one add)." : "");
   // the first answer retold the scene at full length: ask again, shorter
@@ -4804,9 +4838,10 @@ export function applyQuiet(st, cfg, now) {
     if (!target) continue;
     if (p.op === "rewrite") {
       const text = cut(str(p.text), 300);
-      if (!text || text === str(target.text) || target.edited === true || target.pinned === true) continue;
-      p.undo = { text: str(target.text) };
+      if (!text || (text === str(target.text) && !closesPlan(p, target)) || target.edited === true || target.pinned === true) continue;
+      p.undo = { text: str(target.text), ...closeUndo(p, target) };
       target.text = text;
+      applyClosure(p, target);
       target.updatedAt = now;
       settle(p, "accepted", now);
     } else {
@@ -4959,9 +4994,10 @@ export function applyRisky(st, cfg, now) {
     let said = str(p.text);
     if (p.op === "rewrite") {
       const text = cut(str(p.text), 300);
-      if (!text || text === str(targets[0].text)) continue;
-      p.undo = { text: str(targets[0].text) };
+      if (!text || (text === str(targets[0].text) && !closesPlan(p, targets[0]))) continue;
+      p.undo = { text: str(targets[0].text), ...closeUndo(p, targets[0]) };
       targets[0].text = text;
+      applyClosure(p, targets[0]);
       targets[0].updatedAt = now;
     } else if (p.op === "pin") {
       if (targets[0].pinned === true || pinFact(st, targets[0], "", Number(cfg.pinLimit) || 5, now)) continue;
@@ -4988,6 +5024,15 @@ export function applyRisky(st, cfg, now) {
     n++;
   }
   return n;
+}
+
+/** #580: does this rewrite close a plan (the worker told how it ended)? Only a fact still of type plan. */
+export const closesPlan = (p, fact) => isObj(p) && p.toType === "event" && isObj(fact) && fact.type === "plan";
+/** What an Undo needs to put back when the rewrite closes a plan. */
+const closeUndo = (p, fact) => (closesPlan(p, fact) ? { type: "plan" } : {});
+/** A closing rewrite also turns the plan into an event, so it is no longer listed as open. */
+function applyClosure(p, fact) {
+  if (closesPlan(p, fact)) fact.type = "event";
 }
 
 /** Takes back an automatic retire or merge, unless a fact it touched changed since. */
@@ -5037,6 +5082,8 @@ function undoProposal(st, p, now) {
   if (p.op === "rewrite") {
     if (str(target.text) !== str(p.text)) return { status: 409, json: { error: "changed since" } };
     target.text = str(p.undo.text);
+    // #580: a closing rewrite turned the plan into an event: take that back too
+    if (p.undo.type === "plan" && target.type === "event") target.type = "plan";
   } else {
     if (target.pinned !== true) return { status: 409, json: { error: "changed since" } };
     target.pinned = false;
@@ -5120,6 +5167,8 @@ export function applyWorkerResult(st, work, parsed, ctx) {
   const chapterId = replaces || "c" + ++st.counters.chapter;
   const factAdds = [];
   let skipped = 0;
+  // #580: plans this scene's worker told the ending of (their closing rewrites wait like any rewrite)
+  let closed = 0;
   // #184 P6: what the worker left out of this scene's fact ops and why, so the Memory view can say so (last run only)
   const skips = [];
   const skip = (why, op, id) => {
@@ -5335,8 +5384,10 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       } else {
         // a rewrite of an ordinary fact is never silent: a proposal
         const identical = st.proposals.some((p) => p.op === "rewrite" && p.status === "pending" && arr(p.targets).includes(target.id));
-        // the worker restating a fact in nearly the same words is no change (the Consolidate pass has the same rule)
-        if (identical || isNearCopy(target.text, text)) skip("same", op, target.id);
+        // #580: a plan told how it ended: the rewrite also turns it into an event, so it stops being listed as open
+        const closes = target.type === "plan" && str(op.type).toLowerCase() === "event";
+        // the worker restating a fact in nearly the same words is no change (the Consolidate pass has the same rule); a closure is a change of type too
+        if (identical || (!closes && isNearCopy(target.text, text))) skip("same", op, target.id);
         else {
           st.proposals.push({
             id: "p" + ++st.counters.proposal,
@@ -5344,10 +5395,12 @@ export function applyWorkerResult(st, work, parsed, ctx) {
             targets: [target.id],
             text,
             reason: "chapter " + chapterId,
+            ...(closes ? { toType: "event" } : {}),
             status: "pending",
             chapter: chapterId,
             at: now,
           });
+          if (closes) closed++;
         }
       }
     } else if (opName === "retire") {
@@ -5417,7 +5470,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
     ok: true,
     ms,
     usage,
-    facts: { got: arr(parsed.facts).length, added: factAdds.length, ...(skipped ? { skipped } : {}) },
+    facts: { got: arr(parsed.facts).length, added: factAdds.length, ...(skipped ? { skipped } : {}), ...(closed ? { closed } : {}) },
     ...(ctx.habitsStats ? { habits: ctx.habitsStats } : {}),
     ...(skips.length ? { skips, chapter: chapterId } : {}),
   };
@@ -10121,6 +10174,7 @@ export function proposalRoute(fsx, body) {
       if (!text) return bad("the proposal has no text");
       // the user chose this wording: the worker may only propose changes to it from now on
       targets[0].text = text;
+      applyClosure(p, targets[0]);
       targets[0].edited = true;
       targets[0].updatedAt = now;
     } else if (p.op === "retire") {
