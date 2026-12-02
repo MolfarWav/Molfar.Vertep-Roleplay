@@ -8788,20 +8788,62 @@ function sceneLine(snap, user, cal, prevClock) {
 /** The most ties the insert names (#184 P8): a handful, so a big cast costs about 60 tokens, not a roll call. */
 const EDGES_MAX = 4;
 
+/** The closeness words the reply model reads for a pair's rung (#574); "stranger" says nothing. */
+const RUNG_WORDS = ["", "just met", "acquaintance", "familiar", "friend", "close", "confidant"];
+/** The most people who are NOT here that a speaker's line names: a brother who is away still matters to how she acts (#574). */
+const AWAY_MAX = 2;
+
 /**
- * How the people here stand to each other (#184 P8): the sensor's `edges` (a one-word role and warmth for two characters
- * who are not the user) were stored but never sent. Only ties between two people who are in the scene and still on the
- * Dashboard. With a speaker, only the ties that speaker is part of (what a character feels about a third pair is not
- * theirs to know); without one (a narrator voicing everyone) the ties of the people this turn is about come first.
+ * The words of one edge (#574): the model's role, the closeness, the model's warmth word (else warm or cold from the feeling, when it is
+ * clear), and the ties. A word is said once, whatever its case ("sibling" as a role and as a tie). Words only, never a number.
+ */
+function edgeWords(e) {
+  const rung = Number.isInteger(e.rung) ? e.rung : 0;
+  const warmth = str(e.warmth);
+  const feel = Number.isFinite(e.feel) ? e.feel : 0;
+  const tone = warmth ? "" : feel >= 10 ? "warm" : feel <= -10 ? "cold" : "";
+  const ties = arr(e.ties).map((t) => (isObj(t) ? str(t.label) || str(t.type) : ""));
+  const seen = new Set();
+  return [str(e.role), RUNG_WORDS[rung] || "", warmth, tone, ...ties].filter((w) => {
+    const k = w.toLowerCase();
+    if (!w || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+/** How much a pair matters when one side is away: ties first, then a friend or closer, then an open quarrel. 0 = not worth a line. */
+function awayWeight(e) {
+  const ties = arr(e.ties).length;
+  const rung = Number.isInteger(e.rung) ? e.rung : 0;
+  const cold = Number.isFinite(e.feel) && e.feel <= -10;
+  return ties || rung >= 4 || cold ? ties * 10 + rung + (cold ? 3 : 0) + 1 : 0;
+}
+
+/**
+ * How the people here stand to each other (#184 P8, #574): the edges between two characters who are not the user, as words: the model's
+ * role and warmth, and now also the closeness, the warm or cold of the feeling, and the ties. Only ties between two people who are in the
+ * scene and still on the Dashboard. With a speaker, only the ties that speaker is part of (what a character feels about a third pair is not
+ * theirs to know) and, in the room that is left, the speaker's OWN side towards up to two people who are not here but matter (a tie, a friend
+ * or closer, an open quarrel); without one (a narrator voicing everyone) the ties of the people this turn is about come first.
  * Returns "" when there is nothing to say.
  */
 export function edgesLine(snap, present, speaker, focus) {
   const here = new Set(arr(present));
-  const rows = arr(snap && snap.edges).filter((e) => isObj(e) && here.has(e.from) && here.has(e.to) && (str(e.role) || str(e.warmth)));
+  const all = arr(snap && snap.edges).filter((e) => isObj(e));
+  const rows = all.filter((e) => here.has(e.from) && here.has(e.to) && edgeWords(e).length);
   const mine = speaker ? rows.filter((e) => e.from === speaker || e.to === speaker) : rows;
   const about = new Set(arr(focus));
   const ranked = speaker ? mine : [...mine.filter((e) => about.has(e.from) || about.has(e.to)), ...mine.filter((e) => !about.has(e.from) && !about.has(e.to))];
-  const lines = ranked.slice(0, EDGES_MAX).map((e) => e.from + " to " + e.to + ": " + [str(e.role), str(e.warmth)].filter(Boolean).join(", "));
+  const lines = ranked.slice(0, EDGES_MAX).map((e) => e.from + " to " + e.to + ": " + edgeWords(e).join(", "));
+  if (speaker && lines.length < EDGES_MAX) {
+    const chars = isObj(snap && snap.chars) ? snap.chars : {};
+    const away = all
+      .filter((e) => e.from === speaker && !here.has(e.to) && ownKey(chars, e.to) && edgeWords(e).length && awayWeight(e))
+      .sort((a, b) => awayWeight(b) - awayWeight(a))
+      .slice(0, Math.min(AWAY_MAX, EDGES_MAX - lines.length));
+    for (const e of away) lines.push(e.from + " to " + e.to + " (not here): " + edgeWords(e).join(", "));
+  }
   return lines.length ? "[How they stand to each other: " + lines.join("; ") + ".]" : "";
 }
 

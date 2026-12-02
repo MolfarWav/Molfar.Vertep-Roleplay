@@ -42,7 +42,9 @@ Open **Relations** below **Attitude to you** in the wide Dashboard. On a phone o
 
 Open a pair to see its milestones or press **Edit** on the side you want to change. Pick a closeness level and up to four ties. A shared tie also sets its counterpart, such as parent and child. A one-sided tie stays on the side you edited. **Set by you** holds that side’s closeness and ties until you choose **Use automatic**. Your edit follows the turn where you made it, so switching that turn to another reply can hide the edit.
 
-The reply’s prompt can carry up to four short descriptions of pairs who are in the scene. A character’s reply gets just that character’s pairs. A narrator gets the pairs the turn is about first.
+The sensor also reads what one character does to another when neither is you: it names an event (met, helped, confided, alliance, flirt, kiss, favour asked, distance, quarrel, threat, betrayal, broke up, reconciled) and the Dashboard moves the pair. A good event warms the feeling; closeness then rises one level at a time and never falls by itself. A cold feeling or a betrayal holds the pair under Acquaintance until it mends. A pair is shown as **Warm** or **Cold** only when the feeling is clear; a pair that has just met reads **Neutral**. The sensor never changes a side you set by hand, and it never counts the same event twice in a row. Ties are taken from the story only when it states them.
+
+The reply’s prompt carries up to four short lines about these pairs, as words and never numbers: the role, the closeness, the warmth and the ties. A character’s reply gets just that character’s pairs, and, with room left, that character’s own side towards up to two people who are not here but matter to them (a tie, a friend or closer, an open quarrel), marked “not here”. A narrator gets the pairs the turn is about first and no one who is away.
 
 ## What a character said, and lies
 
