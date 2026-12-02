@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.176.0 (2026-12-02)
 
 - Added **Relations** to the Dashboard (Molfar.Vertep#574). Read both sides of a relationship, explore the cast on a map, or edit closeness and ties by hand. The Person tab gives the focused character’s relations in narrow views.
 - Changed: **the sensor reads what happens between two other characters (Molfar.Vertep#574).** The default sensor prompt asks for `pairEvents` (13 events: met, helped, confided, alliance, flirt, kiss, favour asked, distance, quarrel, threat, betrayal, broke up, reconciled) and for `ties` on an edge when the story states them. Code turns an event into a feeling and a closeness (one step up a turn at most; a cold feeling or a betrayal holds a pair under Acquaintance); the sensor can never set closeness, feeling, milestones or a hand-set side, and the same event is not counted on the next turn. The default is a new version of the prompt (the old one is kept as a past default, so a copy of it follows). About 190 more input tokens a sensor call.

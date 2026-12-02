@@ -1,4 +1,4 @@
-<!-- source: 95aa8fdcd652 -->
+<!-- source: fc2b4d883910 -->
 # Le tableau de bord de scène
 
 Le tableau de bord est un panneau à côté du chat qui suit la scène : qui est présent, ce que chaque personnage ressent pour vous, ce qu'ils portent et savent, les intrigues ouvertes. Il est fait pour quiconque veut que l'histoire se souvienne des relations et des détails entre les réponses. L'article d'aide *Scene dashboard* énumère ses champs.
@@ -39,7 +39,13 @@ Les Dashboard settings, section Quests, règlent combien de quêtes restent ouve
 
 ## Les liens entre personnages
 
-Le capteur note comment deux personnages qui ne sont pas vous se situent l'un envers l'autre, sous forme d'un rôle en un mot et d'une chaleur en un mot (« rival, cold »). Le prompt de la réponse porte jusqu'à quatre de ces liens en une courte ligne, uniquement pour les personnes présentes dans la scène. La réponse d'un personnage ne reçoit que les liens dont ce personnage fait partie ; un narrateur reçoit d'abord les liens des personnes dont parle le tour.
+Ouvrez **Relations** sous **Attitude to you** dans le tableau de bord large. Sur un téléphone ou dans la bande latérale, choisissez un personnage et allez à **Person > Relations**. Une paire montre le point de vue de chaque personne, leur proximité et les liens éventuels, comme frères et sœurs ou collègues. Utilisez **Open map** sur ordinateur pour suivre les liens d'un personnage. **List** montre toutes les paires, y compris celles au-delà de la limite de 12 personnages de la carte.
+
+Ouvrez une paire pour voir ses jalons ou appuyez sur **Edit** du côté que vous voulez changer. Choisissez un niveau de proximité et jusqu'à quatre liens. Un lien partagé fixe aussi son pendant, comme parent et enfant. Un lien à sens unique reste du côté que vous avez modifié. **Set by you** garde la proximité et les liens de ce côté jusqu'à ce que vous choisissiez **Use automatic**. Votre modification suit le tour où vous l'avez faite : passer ce tour à une autre réponse peut donc la masquer.
+
+Le capteur lit aussi ce qu'un personnage fait à un autre quand ni l'un ni l'autre n'est vous : il nomme un événement (rencontre, aide, confidence, alliance, flirt, baiser, service demandé, distance, dispute, menace, trahison, rupture, réconciliation) et le tableau de bord fait bouger la paire. Un bon événement réchauffe le sentiment ; la proximité monte alors d'un niveau à la fois et ne baisse jamais d'elle-même. Un sentiment froid ou une trahison maintient la paire sous « Acquaintance » jusqu'à ce qu'elle se répare. Une paire n'apparaît comme **Warm** ou **Cold** que lorsque le sentiment est net ; une paire qui vient de se rencontrer est **Neutral**. Le capteur ne change jamais un côté que vous avez réglé à la main, et ne compte jamais deux fois de suite le même événement. Les liens ne sont tirés de l'histoire que lorsqu'elle les énonce.
+
+Le prompt de la réponse porte jusqu'à quatre courtes lignes sur ces paires, en mots et jamais en chiffres : le rôle, la proximité, la chaleur et les liens. La réponse d'un personnage ne reçoit que les paires de ce personnage et, s'il reste de la place, le côté de ce personnage envers jusqu'à deux personnes qui ne sont pas là mais qui comptent pour lui (un lien, un ami ou plus proche, une dispute ouverte), marquées « not here ». Un narrateur reçoit d'abord les paires dont parle le tour, et personne qui soit absent.
 
 ## Ce qu'un personnage a dit, et les mensonges
 

@@ -1,4 +1,4 @@
-<!-- source: 95aa8fdcd652 -->
+<!-- source: fc2b4d883910 -->
 # Das Szenen-Dashboard
 
 Das Dashboard ist ein Panel neben dem Chat, das die Szene verfolgt: wer anwesend ist, wie jeder Charakter über dich denkt, was sie tragen und wissen, die offenen Handlungsstränge. Es ist für alle, die möchten, dass sich die Geschichte zwischen den Antworten an Beziehungen und Details erinnert. Der Hilfe-Artikel *Scene dashboard* listet seine Felder auf.
@@ -39,7 +39,13 @@ Die Dashboard-Einstellungen, Abschnitt Quests, legen fest, wie viele Quests offe
 
 ## Bindungen zwischen Charakteren
 
-Der Sensor merkt sich, wie zwei Charaktere, die nicht du sind, zueinander stehen, als Ein-Wort-Rolle und Ein-Wort-Wärme ("rival, cold"). Der Prompt der Antwort trägt bis zu vier davon als eine kurze Zeile, nur für Personen in der Szene. Die eigene Antwort eines Charakters bekommt nur die Bindungen, an denen dieser Charakter beteiligt ist; ein Erzähler bekommt zuerst die Bindungen der Personen, um die es in dem Zug geht.
+Öffne **Relations** unter **Attitude to you** im breiten Dashboard. Auf dem Handy oder in der Seitenleiste wähle einen Charakter und gehe zu **Person > Relations**. Ein Paar zeigt die Sicht jeder Person, ihre Nähe und alle Bindungen wie Geschwister oder Kollegen. Mit **Open map** am Desktop verfolgst du die Bindungen eines Charakters. **List** zeigt alle Paare, auch die jenseits der Grenze von 12 Charakteren der Karte.
+
+Öffne ein Paar, um seine Meilensteine zu sehen, oder drücke **Edit** auf der Seite, die du ändern willst. Wähle eine Nähestufe und bis zu vier Bindungen. Eine gemeinsame Bindung setzt auch ihr Gegenstück, etwa Elternteil und Kind. Eine einseitige Bindung bleibt auf der Seite, die du bearbeitet hast. **Set by you** hält Nähe und Bindungen dieser Seite fest, bis du **Use automatic** wählst. Deine Änderung folgt dem Zug, in dem du sie gemacht hast; wechselst du in diesem Zug zu einer anderen Antwort, kann die Änderung verschwinden.
+
+Der Sensor liest auch, was ein Charakter einem anderen gegenüber tut, wenn keiner von beiden du bist: Er benennt ein Ereignis (kennengelernt, geholfen, anvertraut, Bündnis, Flirt, Kuss, um einen Gefallen gebeten, Distanz, Streit, Drohung, Verrat, Schluss gemacht, versöhnt), und das Dashboard bewegt das Paar. Ein gutes Ereignis wärmt das Gefühl; die Nähe steigt dann Stufe um Stufe und sinkt nie von selbst. Ein kaltes Gefühl oder ein Verrat hält das Paar unter "Acquaintance", bis es heilt. Ein Paar wird nur dann als **Warm** oder **Cold** gezeigt, wenn das Gefühl klar ist; ein Paar, das sich gerade erst getroffen hat, steht auf **Neutral**. Der Sensor ändert nie eine Seite, die du von Hand gesetzt hast, und zählt dasselbe Ereignis nie zweimal hintereinander. Bindungen übernimmt er nur aus der Geschichte, wenn sie diese ausdrücklich nennt.
+
+Der Prompt der Antwort trägt bis zu vier kurze Zeilen über diese Paare, in Worten und nie in Zahlen: die Rolle, die Nähe, die Wärme und die Bindungen. Die Antwort eines Charakters bekommt nur die Paare dieses Charakters und, wenn noch Platz ist, die eigene Seite dieses Charakters gegenüber bis zu zwei Personen, die nicht hier sind, ihm aber wichtig sind (eine Bindung, ein Freund oder enger, ein offener Streit), markiert mit "not here". Ein Erzähler bekommt zuerst die Paare, um die es in dem Zug geht, und niemanden, der weg ist.
 
 ## Was ein Charakter gesagt hat, und Lügen
 

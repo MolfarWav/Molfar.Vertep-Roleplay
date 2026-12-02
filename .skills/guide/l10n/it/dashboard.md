@@ -1,4 +1,4 @@
-<!-- source: 95aa8fdcd652 -->
+<!-- source: fc2b4d883910 -->
 # La Dashboard della scena
 
 La Dashboard è un pannello accanto alla chat che tiene traccia della scena: chi è presente, come ogni personaggio si sente nei tuoi confronti, cosa indossano e cosa sanno, i fili narrativi aperti. È per chiunque voglia che la storia ricordi relazioni e dettagli tra una risposta e l'altra. L'articolo di aiuto *Scene dashboard* elenca i suoi campi.
@@ -39,7 +39,13 @@ Le impostazioni della Dashboard, sezione Quests, stabiliscono quante quest resta
 
 ## Legami tra personaggi
 
-Il sensore annota come due personaggi che non sei tu si pongono l'uno verso l'altro, come un ruolo in una parola e un calore in una parola ("rival, cold"). Il prompt della risposta porta fino a quattro di questi come una riga breve, solo per le persone nella scena. La risposta di un personaggio riceve solo i legami di cui quel personaggio fa parte; un narratore riceve prima i legami delle persone di cui parla il turno.
+Apri **Relations** sotto **Attitude to you** nella Dashboard larga. Su un telefono o nella barra laterale, scegli un personaggio e vai su **Person > Relations**. Una coppia mostra la prospettiva di ciascuna persona, la loro vicinanza e gli eventuali legami, come fratelli o colleghi. Usa **Open map** su desktop per seguire i legami di un personaggio. **List** mostra tutte le coppie, comprese quelle oltre il limite di 12 personaggi della mappa.
+
+Apri una coppia per vedere le sue tappe, oppure premi **Edit** sul lato che vuoi cambiare. Scegli un livello di vicinanza e fino a quattro legami. Un legame condiviso imposta anche il suo corrispettivo, come genitore e figlio. Un legame unilaterale resta sul lato che hai modificato. **Set by you** mantiene la vicinanza e i legami di quel lato finché non scegli **Use automatic**. La tua modifica segue il turno in cui l'hai fatta, quindi passare quel turno a un'altra risposta può nasconderla.
+
+Il sensore legge anche cosa fa un personaggio a un altro quando nessuno dei due sei tu: nomina un evento (incontro, aiuto, confidenza, alleanza, flirt, bacio, favore chiesto, distanza, litigio, minaccia, tradimento, rottura, riconciliazione) e la Dashboard muove la coppia. Un buon evento scalda il sentimento; la vicinanza sale poi di un livello alla volta e non scende mai da sola. Un sentimento freddo o un tradimento tiene la coppia sotto "Acquaintance" finché non si ricuce. Una coppia è mostrata come **Warm** o **Cold** solo quando il sentimento è chiaro; una coppia che si è appena conosciuta risulta **Neutral**. Il sensore non cambia mai un lato che hai impostato a mano e non conta mai lo stesso evento due volte di fila. I legami sono presi dalla storia solo quando li dichiara.
+
+Il prompt della risposta porta fino a quattro brevi righe su queste coppie, in parole e mai in numeri: il ruolo, la vicinanza, il calore e i legami. La risposta di un personaggio riceve solo le coppie di quel personaggio e, se c'è spazio, il lato proprio di quel personaggio verso fino a due persone che non sono qui ma che contano per lui (un legame, un amico o più vicino, un litigio aperto), segnate "not here". Un narratore riceve prima le coppie di cui parla il turno e nessuno che sia assente.
 
 ## Cosa ha detto un personaggio, e le bugie
 

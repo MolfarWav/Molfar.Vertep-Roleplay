@@ -1,4 +1,4 @@
-<!-- source: 95aa8fdcd652 -->
+<!-- source: fc2b4d883910 -->
 # Panel sceny
 
 Panel to panel obok czatu, który śledzi scenę: kto jest obecny, co każda postać do ciebie czuje, co noszą i wiedzą, otwarte wątki fabularne. Jest dla każdego, kto chce, aby historia pamiętała relacje i szczegóły między odpowiedziami. Artykuł pomocy *Panel sceny* wymienia jego pola.
@@ -39,7 +39,13 @@ Ustawienia Panelu, sekcja Quests, określają, ile zadań pozostaje otwartych: z
 
 ## Więzi między postaciami
 
-Sensor odnotowuje, jak dwoje postaci, które nie są tobą, stoi wobec siebie, jako jednosłowną rolę i jednosłowne ciepło ("rival, cold"). Prompt odpowiedzi niesie do czterech z nich jako jedną krótką linię, tylko dla osób w scenie. Własna odpowiedź postaci dostaje tylko więzi, których ta postać jest częścią; narrator dostaje najpierw więzi osób, których dotyczy tura.
+Otwórz **Relations** pod **Attitude to you** w szerokim Panelu. Na telefonie lub w bocznym pasku wybierz postać i przejdź do **Person > Relations**. Para pokazuje perspektywę każdej osoby, ich bliskość i wszelkie więzi, takie jak rodzeństwo czy współpracownicy. Użyj **Open map** na komputerze, aby prześledzić więzi jednej postaci. **List** pokazuje wszystkie pary, także te poza limitem 12 postaci na mapie.
+
+Otwórz parę, aby zobaczyć jej kamienie milowe, albo naciśnij **Edit** po stronie, którą chcesz zmienić. Wybierz poziom bliskości i do czterech więzi. Wspólna więź ustawia także swój odpowiednik, na przykład rodzic i dziecko. Więź jednostronna zostaje po stronie, którą edytowano. **Set by you** utrzymuje bliskość i więzi tej strony, dopóki nie wybierzesz **Use automatic**. Twoja edycja podąża za turą, w której ją wykonano, więc przełączenie tej tury na inną odpowiedź może ją ukryć.
+
+Sensor czyta też, co jedna postać robi drugiej, gdy żadna z nich nie jest tobą: nazywa zdarzenie (poznali się, pomoc, zwierzenie, sojusz, flirt, pocałunek, prośba o przysługę, dystans, kłótnia, groźba, zdrada, rozstanie, pojednanie), a Panel porusza parę. Dobre zdarzenie ociepla uczucie; bliskość rośnie wtedy o jeden poziom naraz i sama nigdy nie spada. Chłodne uczucie lub zdrada trzyma parę poniżej "Acquaintance", dopóki się nie naprawi. Para jest pokazywana jako **Warm** lub **Cold** tylko wtedy, gdy uczucie jest wyraźne; para, która dopiero się poznała, to **Neutral**. Sensor nigdy nie zmienia strony ustawionej przez ciebie ręcznie i nigdy nie liczy tego samego zdarzenia dwa razy z rzędu. Więzi są brane z historii tylko wtedy, gdy ta je wprost podaje.
+
+Prompt odpowiedzi niesie do czterech krótkich linii o tych parach, słowami, nigdy liczbami: rolę, bliskość, ciepło i więzi. Odpowiedź postaci dostaje tylko pary tej postaci i, jeśli jest miejsce, własną stronę tej postaci wobec do dwóch osób, których tu nie ma, ale które są dla niej ważne (więź, przyjaciel lub bliżej, otwarta kłótnia), oznaczone "not here". Narrator dostaje najpierw pary, których dotyczy tura, i nikogo, kto jest nieobecny.
 
 ## Co powiedziała postać, i kłamstwa
 

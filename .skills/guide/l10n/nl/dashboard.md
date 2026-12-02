@@ -1,4 +1,4 @@
-<!-- source: 95aa8fdcd652 -->
+<!-- source: fc2b4d883910 -->
 # Het scènepaneel
 
 Het Dashboard is een paneel naast de chat dat de scène bijhoudt: wie aanwezig is, hoe elk personage zich tegenover jou voelt, wat ze dragen en weten, de open verhaallijnen. Het is voor iedereen die wil dat het verhaal relaties en details tussen antwoorden onthoudt. Het Help-artikel *Scene dashboard* somt de velden op.
@@ -39,7 +39,13 @@ De Dashboard-instellingen, sectie Quests, bepalen hoeveel quests open blijven: h
 
 ## Banden tussen personages
 
-De sensor merkt op hoe twee personages die niet jij zijn tegenover elkaar staan, als een rol in één woord en een warmte in één woord ("rival, cold"). De prompt van het antwoord draagt maximaal vier daarvan als één korte regel, alleen voor mensen in de scène. Het eigen antwoord van een personage krijgt alleen de banden waar dat personage deel van uitmaakt; een verteller krijgt eerst de banden van de mensen waar de beurt over gaat.
+Open **Relations** onder **Attitude to you** in het brede Dashboard. Kies op een telefoon of in de zijstrook een personage en ga naar **Person > Relations**. Een paar toont het perspectief van elke persoon, hun nabijheid en eventuele banden, zoals broers en zussen of collega's. Gebruik **Open map** op desktop om de banden van één personage te volgen. **List** toont alle paren, ook die voorbij de grens van 12 personages van de kaart.
+
+Open een paar om de mijlpalen te zien, of druk op **Edit** aan de kant die je wilt veranderen. Kies een nabijheidsniveau en maximaal vier banden. Een gedeelde band stelt ook zijn tegenhanger in, zoals ouder en kind. Een eenzijdige band blijft aan de kant die je bewerkte. **Set by you** houdt de nabijheid en banden van die kant vast tot je **Use automatic** kiest. Je bewerking volgt de beurt waarin je hem maakte, dus die beurt naar een ander antwoord omzetten kan de bewerking verbergen.
+
+De sensor leest ook wat het ene personage het andere aandoet als geen van beiden jij bent: hij benoemt een gebeurtenis (ontmoet, geholpen, toevertrouwd, bondgenootschap, flirt, kus, gunst gevraagd, afstand, ruzie, dreiging, verraad, uit elkaar, verzoend) en het Dashboard verschuift het paar. Een goede gebeurtenis verwarmt het gevoel; de nabijheid stijgt dan één niveau tegelijk en daalt nooit vanzelf. Een koud gevoel of verraad houdt het paar onder "Acquaintance" tot het hersteld is. Een paar wordt alleen als **Warm** of **Cold** getoond als het gevoel duidelijk is; een paar dat elkaar net ontmoet heeft, staat op **Neutral**. De sensor verandert nooit een kant die jij met de hand hebt ingesteld en telt dezelfde gebeurtenis nooit twee keer achter elkaar. Banden worden alleen uit het verhaal overgenomen als het ze uitdrukkelijk noemt.
+
+De prompt van het antwoord draagt maximaal vier korte regels over deze paren, in woorden en nooit in cijfers: de rol, de nabijheid, de warmte en de banden. Het antwoord van een personage krijgt alleen de paren van dat personage en, als er ruimte over is, de eigen kant van dat personage tegenover maximaal twee mensen die er niet zijn maar wel belangrijk voor hem of haar zijn (een band, een vriend of dichterbij, een openstaande ruzie), gemarkeerd met "not here". Een verteller krijgt eerst de paren waar de beurt over gaat en niemand die weg is.
 
 ## Wat een personage zei, en leugens
 
