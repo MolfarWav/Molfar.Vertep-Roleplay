@@ -1389,7 +1389,8 @@ describe("a place bound to a background (#176)", () => {
     const st = emptyState("c1");
     st.settings = { ...st.settings, level: "chronicler" };
     applyReport(st, { add: [
-      { kind: "place", name: "Mei's apartment", aliases: ["apartment"], text: "Third floor.", background: "bg-1" },
+      // "apartment" is a bare common noun: the keeper's guard drops it, "Mei's place" stays
+      { kind: "place", name: "Mei's apartment", aliases: ["Mei's place", "apartment"], text: "Third floor.", background: "bg-1" },
       { kind: "place", name: "Living room", size: "spot", inside: "Mei's apartment", text: "A sofa.", background: "bg-2" },
     ] }, { cards: [], userName: "", now: 1 });
     // the DM's own reply never sets it
@@ -1405,7 +1406,7 @@ describe("a place bound to a background (#176)", () => {
     // an id that cannot be an id is dropped
     expect(put({ id: "n2", background: "../x" }).find((r: any) => r.name === "Living room").background).toBeUndefined();
     const input = backgroundsInput({ places: route(m.host, "GET", "/world/backgrounds", undefined, { chatId: "c1" }).json.places, variants: 1, direction: "", lang: "" });
-    expect(input).toContain("Mei's apartment (also called: apartment)");
+    expect(input).toContain("Mei's apartment (also called: Mei's place)");
     expect(input).toContain("Living room [inside Mei's apartment]");
   });
 });

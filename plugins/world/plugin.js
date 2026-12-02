@@ -1923,6 +1923,33 @@ function cleanAliases(v, name) {
   return out;
 }
 
+/**
+ * A bare common noun is a weak key for a place or a thing: "kitchen" for "DST kitchen" brings the record in for any kitchen, the player's
+ * own included. The model is told not to write one; this is the guard for the cheap model that does. Exact words, and stems for Ukrainian and
+ * Russian forms (a stem of 4+ letters plus at most three more). Only a key of one word that is not the record's whole name; a key the player types
+ * is never touched.
+ */
+const GENERIC_KEY_WORDS = new Set([
+  "kitchen", "house", "home", "room", "bedroom", "bathroom", "toilet", "door", "window", "car", "table", "chair", "bed", "couch", "sofa", "dresser", "fridge",
+  "shop", "store", "school", "office", "apartment", "flat", "garden", "yard", "street", "road", "bar", "pub", "club", "park", "hall", "hallway", "corridor",
+  "stairs", "basement", "attic", "garage", "building", "place", "city", "town", "village", "forest", "shelf", "desk", "phone", "box", "bag", "letter", "book",
+  "note", "knife", "gun", "ring", "key", "дім", "дом", "дому", "домі", "бар", "сад", "зал", "ніж", "нож",
+]);
+const GENERIC_KEY_STEMS = [
+  "кухн", "будин", "кімнат", "комнат", "спальн", "ванн", "двер", "машин", "стіл", "стол", "ліжк",
+  "кроват", "магазин", "школ", "офіс", "офис", "квартир", "двір", "двор", "вулиц", "улиц",
+  "дорог", "клуб", "парк", "підвал", "подвал", "гараж", "коридор", "ключ", "коробк",
+  "сумк", "лист", "книг", "пістолет", "пистолет", "каблучк", "перстен",
+];
+export function weakKey(key, name, kind) {
+  if (kind !== "place" && kind !== "thing") return false;
+  const k = str(key).toLowerCase();
+  if (!k || /\s/.test(k) || k === str(name).toLowerCase()) return false;
+  return GENERIC_KEY_WORDS.has(k) || GENERIC_KEY_STEMS.some((s) => k.startsWith(s) && k.length <= s.length + 3);
+}
+/** The keys a model wrote for a record, without the weak ones (see weakKey). */
+const strongKeys = (v, name, kind) => arr(v).filter((a) => !weakKey(a, name, kind));
+
 /** The most people a group or a place lists. */
 const MEMBERS_MAX = 30;
 /** A list of names: trimmed, cut, each once (case-insensitive), at most MEMBERS_MAX. */
@@ -3175,8 +3202,8 @@ const CHRONICLER_RULES = [
   "- A custom, a law or a piece of history is not a record of its own: when the story shows one that belongs to a place or a group, say it in that record's text (an update).",
   "- Update a record only when the story changed something about it (it moved, was hurt, a secret came out). Never update a record just to reword it.",
   "- Retire a record when it is finished for good (dead, destroyed, gone from the story for good). Its text then says in one or two sentences who or what it was and how it ended.",
-  "- aliases: the keys that bring this record into the story: 2 to 5 short words or phrases the story will use when it comes up again: a short name, how the characters call it, its main word (for \"IKEA dresser\": \"dresser\"; for \"Ava's house\": \"Ava's place\", \"Ava's home\"), exactly as the story would spell them. Never a word that comes up in every scene (room, door, day, man).",
-  "- Write names and text in the language and script of the story's replies. Only the JSON keys and kind values are English.",
+  "- aliases: the keys that bring this record into the story: 2 to 5 short phrases the story will use when it comes up again, at most 6 in all: the record's own name as the characters say it, and a shorter form that still carries its own name or owner (for \"Ava's house\": \"Ava's place\", \"Ava's home\"; for \"DST kitchen\": \"DST kitchen\", never just \"kitchen\"), exactly as the story would spell them. Never a bare common noun that fits any other one in the story (kitchen, house, room, door, car, dresser, day, man): the player has a kitchen too, and it would bring this record in.",
+  "- Write names and text in the language and script of the story's replies. Only the JSON keys and kind values are English. Exception, the aliases: when the story is not in English, give them in the story's language and add the English twin of each (\"кухня DST\" and \"DST kitchen\"), because the book matches both; in an English story one set.",
   "- When the player writes in another language or script, add the player's spellings of a name to its aliases too (Anna and \u0410\u043d\u043d\u0430): the book matches names in both.",
   "- At most {changes} changes in one reply, each text at most {text} characters. Nothing worth recording: empty lists.",
 ];
@@ -3776,7 +3803,7 @@ export function applyReport(state, out, { cards, userName, now, touched, rc }) {
       }
       if (known.status === "past" || !text || text === known.text) continue;
       known.text = text;
-      known.aliases = cleanAliases([...known.aliases, ...arr(raw.aliases), ...(sameName(known.name, name) ? [] : [name])], known.name);
+      known.aliases = cleanAliases([...known.aliases, ...strongKeys(raw.aliases, known.name, known.kind), ...(sameName(known.name, name) ? [] : [name])], known.name);
       applySpace(known, canonSpace(raw, known));
       known.at = at;
       if (touched) touched.add(known.id);
@@ -3786,7 +3813,7 @@ export function applyReport(state, out, { cards, userName, now, touched, rc }) {
     if (!text || state.entities.length >= ENTITIES_MAX) continue;
     // the player's answers can narrow the things the DM may write (#425): none, or only a clue, hidden or promised one
     if (kind === "thing" && !thingAllowed(set, raw)) continue;
-    const fresh = { id: "n" + state.nextId++, kind, name, aliases: cleanAliases(raw.aliases, name), text, status: "active", uid: 0, at, ...spaceFields(kind, { ...canonSpace(raw), background: undefined }) };
+    const fresh = { id: "n" + state.nextId++, kind, name, aliases: cleanAliases(strongKeys(raw.aliases, name, kind), name), text, status: "active", uid: 0, at, ...spaceFields(kind, { ...canonSpace(raw), background: undefined }) };
     state.entities.push(fresh);
     if (ref) linkToRef(state, rc, fresh, ref);
     if (kind === "thing" || kind === "place") linkRecord(state, rc, fresh);
@@ -3809,7 +3836,7 @@ export function applyReport(state, out, { cards, userName, now, touched, rc }) {
     if (!e || e.status === "past") continue;
     const ref = e.kind === "thing" || e.kind === "place" ? refEntity(rc, raw.ref, e.kind) : null;
     const text = cut(str(raw.text), textMax);
-    const aliases = raw.aliases !== undefined ? cleanAliases([...e.aliases, ...arr(raw.aliases)], e.name) : e.aliases;
+    const aliases = raw.aliases !== undefined ? cleanAliases([...e.aliases, ...strongKeys(raw.aliases, e.name, e.kind)], e.name) : e.aliases;
     const moved = applySpace(e, { ...canonSpace(raw, e), background: undefined });
     if (ref) linkToRef(state, rc, e, ref);
     if ((!text || text === e.text) && aliases.length === e.aliases.length && !moved) continue;
@@ -9018,8 +9045,9 @@ function recordsRoute(req, host) {
 
 export const KEYS_SYSTEM = [
   "You add lorebook keys to the records of a roleplay world. A record comes into the story only when one of its keys appears in the newest messages, so each needs the words the story will really use.",
-  "- For each record: 2 to 5 short words or phrases: a short name, how the characters call it, its main word (for \"IKEA dresser\": \"dresser\"; for \"Ava's house\": \"Ava's place\", \"Ava's home\").",
-  "- In the language and script of the record. Never a word that comes up in every scene (room, door, day, man).",
+  "- For each record: 2 to 5 short phrases, at most 6 in all: its own name as the characters say it, and a shorter form that still carries its own name or owner (for \"Ava's house\": \"Ava's place\", \"Ava's home\"; for \"DST kitchen\": \"DST kitchen\", never just \"kitchen\").",
+  "- Never a bare common noun that fits any other one in the story (kitchen, house, room, door, car, dresser, day, man): the player has a kitchen too, and it would bring this record in.",
+  "- In the language and script of the record, and when that is not English, add the English twin of each key (\"кухня DST\" and \"DST kitchen\"): the book matches both. A record written in English gets one set.",
   "Output: one JSON object and nothing else, no code fences:",
   '{"keys":[{"id":"n3","keys":["..."]}]}',
 ].join("\n");
@@ -9044,7 +9072,7 @@ function keysRoute(req, host) {
   for (const k of arr(built.out.keys)) {
     const e = isObj(k) ? bare.find((x) => x.id === str(k.id)) : null;
     if (!e) continue;
-    const keys = cleanAliases(k.keys, e.name);
+    const keys = cleanAliases(strongKeys(k.keys, e.name, e.kind), e.name);
     if (keys.length) {
       e.aliases = keys;
       changed++;

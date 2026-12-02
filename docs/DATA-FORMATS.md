@@ -686,7 +686,7 @@ The World DM plugin (`plugins/world/`) keeps the world around the characters for
 player switches it on for that chat. It writes:
 
 - `lorebooks/world-<chatId>.json`: the chat's world book, a normal lorebook with `ownerChatId`. One entry per
-  record, `memo` `world:<recordId>` (`world:n3 (retired)` once retired), `keys` = the name and aliases,
+  record, `memo` `world:<recordId>` (`world:n3 (retired)` once retired), `keys` = the name and aliases (a model-written alias that is a bare common noun of a place or a thing, such as "kitchen" for "DST kitchen", is dropped by `weakKey`; the keeper and the key builder ask for the story language plus English twins),
   `content` = "Name: text" (a retired record: "Name (gone from the story): text", #428). The DM rewrites only entries whose memo starts
   with `world:`; any other entry in the book is left alone. `mutes` (#428, only when there is one): `["<book id>#<uid>"]`, the card lorebook
   entries linked to retired people (`bookMutes`); the engine plugin's scan skips them, only in the chat that owns the book (`ownerChatId`).
