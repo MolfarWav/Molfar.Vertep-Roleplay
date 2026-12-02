@@ -3659,7 +3659,7 @@ function buildInherit(fsx, chatId) {
       turn: end.snap.turn || 0,
       notes,
       threads: threads.length,
-      snap: { ...snap, chars, op: "inherit", events: [], threads },
+      snap: { ...snap, chars, op: "inherit", events: [], edges: [], threads },
     },
     notebook,
     names,
@@ -7650,6 +7650,7 @@ export function cleanEdge(e) {
   if (marks.length) out.marks = marks;
   // the last event counted for the pair, so that the same one is not counted again on the next turn
   if (isObj(e.ev) && typeof e.ev.k === "string" && e.ev.k.length > 0 && e.ev.k.length <= 24 && Number.isFinite(num(e.ev.turn))) out.ev = { k: e.ev.k, turn: Math.round(num(e.ev.turn)) };
+  if (e.origin === "card") out.origin = "card";
   if (e.by === "player") out.by = "player";
   return out;
 }
@@ -7699,11 +7700,61 @@ export function applyEdges(ctx, B, out) {
     if (!edge) continue;
     const at = edges.findIndex((x) => x.from === from && x.to === to);
     const merged = at >= 0 ? mergeEdge(edges[at], edge) : edge;
+    const reverse = edges.find((x) => x.from === to && x.to === from);
+    if (edge.ties && merged.by !== "player" && reverse?.by === "player") {
+      // A sensor report cannot change a two-sided tie held by the player on the other side.
+      const ties = pairCleanTies([...pairMirrorTies(reverse.ties), ...merged.ties.filter(oneSidedTie)]);
+      if (ties.length) merged.ties = ties;
+      else delete merged.ties;
+    }
     if (at >= 0) edges[at] = merged;
     else edges.push(merged);
-    if (edge.ties) mirrorEdgeTies(edges, merged);
+    if (edge.ties && merged.by !== "player") mirrorEdgeTies(edges, merged);
   }
   return edges;
+}
+
+/** Apply a manual choice and mirror only shared ties. A reverse rung and its own ties belong to that direction. */
+function applyPairChange(edges, change, turn) {
+  const { from, to } = change;
+  const at = edges.findIndex((e) => isObj(e) && e.from === from && e.to === to);
+  const edge = cleanEdge(edges[at]) || { from, to, role: "", warmth: "" };
+  const reverse = edges.findIndex((e) => isObj(e) && e.from === to && e.to === from);
+  const other = cleanEdge(edges[reverse]);
+  const rung = pairRungIndex(change.rung);
+  if (rung >= 0 && edge.rung !== rung) {
+    const mark = { turn, k: "rung", v: PAIR_RUNGS[rung], ...(rung > (edge.rung ?? -1) ? { up: true } : {}) };
+    edge.marks = [...arr(edge.marks), mark].slice(-EDGE_MARKS_KEPT);
+    edge.rung = rung;
+  }
+  const ties = pairCleanTies(change.ties);
+  if (ties.length) edge.ties = ties;
+  else delete edge.ties;
+  if (change.auto) delete edge.by;
+  else edge.by = "player";
+  if (at >= 0) edges[at] = edge;
+  else edges.push(edge);
+
+  const mirrored = pairCleanTies([...pairMirrorTies(ties), ...arr(other?.ties).filter(oneSidedTie)]);
+  if (other) {
+    if (mirrored.length) other.ties = mirrored;
+    else delete other.ties;
+    edges[reverse] = other;
+  } else if (mirrored.length) {
+    edges.push({ from: to, to: from, role: "", warmth: "", ties: mirrored });
+  }
+}
+
+/** Edits are anchored to a message on the active line. Re-reading that message keeps them, and swiping it takes them off the line. */
+function withPairChanges(edges, overlay, keys, start, end, turn) {
+  const index = new Map(keys.slice(Math.max(0, start), end).map((key, i) => [key, i]));
+  const edits = arr(overlay?.pairChanges)
+    .filter((edit) => isObj(edit) && index.has(edit.src) && edit.from !== edit.to && !isUser(edit.from) && !isUser(edit.to))
+    .sort((a, b) => index.get(a.src) - index.get(b.src));
+  if (!edits.length) return arr(edges);
+  const next = arr(edges).slice();
+  for (const edit of edits) applyPairChange(next, edit, Number.isFinite(edit.turn) ? edit.turn : turn);
+  return next;
 }
 
 // ---------- events between two characters who are not the user's (#574) ----------
@@ -7752,7 +7803,7 @@ export function stepPair(edge, name, delta, turn) {
 
 /**
  * The sensor's `pairEvents` ([{ from, to, event }]) turned into feeling and rung on the two edges of each pair. At most PAIR_EVENTS_PER_TURN
- * a report and one per pair; never the user's character; an event that is not in PAIR_EVENTS, a pair set by hand (`by: "player"`), and
+ * a report and one per pair; never the user's character; an event that is not in PAIR_EVENTS, a direction set by hand (`by: "player"`), and
  * the same event for the same pair on the turn after it was counted are left out. The edges are changed in place; missing ones are made.
  */
 export function applyPairEvents(ctx, edges, out, turn) {
@@ -7774,7 +7825,7 @@ export function applyPairEvents(ctx, edges, out, turn) {
       const i = at(a, b);
       return { a, b, i, edge: i >= 0 ? edges[i] : { from: a, to: b, role: "", warmth: "" } };
     });
-    if (sides.some((s) => s.edge.by === "player")) continue;
+    if (sides.every((s) => s.edge.by === "player")) continue;
     if (sides.some((s) => s.edge.ev && s.edge.ev.k === name && turn - s.edge.ev.turn <= 1)) continue;
     seen.add(pair);
     counted++;
@@ -7787,6 +7838,7 @@ export function applyPairEvents(ctx, edges, out, turn) {
       { s: sides[0], d: half },
     ];
     for (const { s, d } of toward) {
+      if (s.edge.by === "player") continue;
       const next = stepPair(s.edge, name, d, turn);
       if (s.i >= 0) edges[s.i] = next;
       else edges.push(next);
@@ -7909,7 +7961,14 @@ function applySensor(ctx, out, op, model, unknownIds) {
     events,
     chars,
     layout,
-    edges: applyPairEvents(ctx, applyEdges(ctx, B, out), out, turn),
+    edges: (() => {
+      const keys = ctx.line.map((line) => line.key);
+      const base = ctx.base?.key ? keys.indexOf(ctx.base.key) : -1;
+      const end = keys.length - 1;
+      const edges = withPairChanges(base >= 0 ? B?.edges : [], ctx.overlay, keys, base, end, turn);
+      const read = applyPairEvents(ctx, applyEdges(ctx, { edges }, out), out, turn);
+      return withPairChanges(read, ctx.overlay, keys, end, end + 1, turn);
+    })(),
     threads: applyThreads(ctx, out, turn),
     extra: {},
   };
@@ -9058,7 +9117,7 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   // maxTokens is per character block; the scene, threads and closing lines come on top
   const layoutText = cfg.layout && cfg.layout.inject === false ? "" : layoutBlock(ctx, present, focus);
   // the ties between the people here, only where a notebook may show too: a group that cannot say who speaks gets none
-  const edgesText = notesFor.length ? edgesLine(snap, present, speaker, focus) : "";
+  const edgesText = notesFor.length && at.key !== INHERIT_KEY ? edgesLine(snap, present, speaker, focus) : "";
   const shared = estimateTokens(sceneLine(clockSnap, ctx.user, ctx.calendar, before) + threads + layoutText + edgesText + CLOSING);
   const budget = (Number(cfg.injection && cfg.injection.maxTokens) || 300) * Math.max(1, focus.length) + shared;
   // a character with no pinned note shows no notebook line once the limit is 0
@@ -9752,7 +9811,8 @@ export function stateView(fsx, chatId, state, keys, cfg) {
   const cast = chat ? chatCharacters(fsx, chat.meta) : { names: [], souls: {} };
   const souls = cast.souls;
   // the user's removals and the labels that are no people (a card title) stay off the Dashboard, whatever an older snapshot kept
-  const shown = withoutNames(snap, [...removedOf(state), ...notPersonsIn(state, Object.keys(isObj(snap.chars) ? snap.chars : {}))]);
+  const hidden = [...removedOf(state), ...notPersonsIn(state, Object.keys(isObj(snap.chars) ? snap.chars : {}))];
+  const shown = withoutNames(snap, hidden);
   const reg = regLoad(fsx, chatId, regFromOf(fsx, chatId, state));
   const recent = at.slice(-SERIES_TURNS).map((i) => state.snapshots[keys[i]]);
   // the journal as it counts: each character's people lines (the player's and the others', present or not)
@@ -9825,7 +9885,8 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     threads: effectiveThreads(overlay, snap.threads, snap.turn),
     proposals: effectiveProposals(state, overlay, effectiveThreads(overlay, snap.threads, snap.turn)),
     proposalsDropped: Number(state.proposalsDropped) || 0,
-    edges: arr(snap.edges),
+    edges: withPairChanges(idx >= 0 ? snap.edges : [], overlay, keys, idx, keys.length, snap.turn || 0)
+      .filter((edge) => isObj(edge) && [edge.from, edge.to].every((name) => !isUser(name) && !hidden.includes(name) && !isNotPerson(state, name))),
     chars,
     suggest,
     usage: state.usage,
@@ -10000,6 +10061,55 @@ function clockRoute(req, fsx) {
   snap.clock = c;
   fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
   return ok({ ok: true, clock: clockWithDate(c, state.calendar) });
+}
+
+/** POST /dashboard/pair changes one direction at the active turn. The notes overlay keeps it through a re-read. */
+function pairRoute(req, fsx) {
+  const b = isObj(req.body) ? req.body : {};
+  const chatId = str(b.chatId);
+  if (!CHAT_ID.test(chatId)) return ok({ ok: false, error: "chatId required" }, 400);
+  const chat = readChat(fsx, chatId);
+  if (!chat) return ok({ ok: false, error: "no such chat" }, 404);
+  const from = str(b.from);
+  const to = str(b.to);
+  const users = userNamesOf(fsx, chat).map((name) => name.toLowerCase());
+  if (!safeKey(from) || !safeKey(to) || from.toLowerCase() === to.toLowerCase()
+    || [from, to].some((name) => isUser(name) || users.includes(name.toLowerCase()))) {
+    return ok({ ok: false, error: "pick two different characters from the Dashboard" }, 400);
+  }
+  const { state } = loadStateFor(fsx, chatId);
+  const keys = activeLine(chat.msgs).map((line) => line.key);
+  const src = keys.at(-1);
+  const index = nearestSnapshot(state, keys, keys.length);
+  const snap = index >= 0 ? state.snapshots[keys[index]] : activeInherit(state)?.snap;
+  if (!src || !snap) return ok({ ok: false, error: "the Dashboard has no reading of this chat yet" }, 400);
+  const chars = snap.chars;
+  const hidden = [...removedOf(state), ...notPersonsIn(state, [from, to])];
+  if ([from, to].some((name) => hidden.includes(name) || !ownKey(chars, name))) {
+    return ok({ ok: false, error: "no such character on the Dashboard" }, 404);
+  }
+
+  const overlay = loadOverlay(fsx, chatId);
+  const turn = snap.turn || 0;
+  const current = withPairChanges(index >= 0 ? snap.edges : [], overlay, keys, index, keys.length, turn);
+  const side = cleanEdge(current.find((edge) => isObj(edge) && edge.from === from && edge.to === to));
+  const reverse = cleanEdge(current.find((edge) => isObj(edge) && edge.from === to && edge.to === from));
+  const auto = b.auto === true;
+  if (auto && side?.by !== "player") return ok({ ok: true, edges: current });
+  const rung = auto ? side.rung : typeof b.rung === "number" ? pairRungIndex(b.rung) : -1;
+  const ties = auto ? arr(side.ties) : pairCleanTies(b.ties);
+  if (!auto && (rung < 0 || !Array.isArray(b.ties) || b.ties.length !== ties.length)) {
+    return ok({ ok: false, error: "choose a closeness level and up to four distinct ties" }, 400);
+  }
+  if (pairMirrorTies(ties).length + arr(reverse?.ties).filter(oneSidedTie).length > PAIR_TIES_MAX) {
+    return ok({ ok: false, error: "pair-tie-limit", code: "pair-tie-limit" }, 400);
+  }
+  const change = { src, from, to, rung, ties, turn, ...(auto ? { auto: true } : {}) };
+  overlay.pairChanges = [...arr(overlay.pairChanges).filter((edit) => !(edit?.src === src && edit.from === from && edit.to === to)), change];
+  saveOverlay(fsx, chatId, overlay);
+  const next = current.slice();
+  applyPairChange(next, change, turn);
+  return ok({ ok: true, edges: next });
 }
 
 function readState(req, fsx) {
@@ -10207,6 +10317,12 @@ function foldCharacter(state, ov, from, into) {
     }
   }
   for (const rec of Object.values(isObj(state.leaks) ? state.leaks : {})) for (const it of arr(isObj(rec) ? rec.items : [])) if (isObj(it) && it.who === from) it.who = into;
+  if (Array.isArray(ov.pairChanges)) {
+    ov.pairChanges = ov.pairChanges
+      .filter(isObj)
+      .map((edit) => ({ ...edit, from: edit.from === from ? into : edit.from, to: edit.to === from ? into : edit.to }))
+      .filter((edit) => edit.from !== edit.to);
+  }
   if (isObj(ov.added) && ownKey(ov.added, from)) {
     const keep = arr(ov.added[into]).slice();
     for (const n of arr(ov.added[from])) if (!(isObj(n) && str(n.text) && keep.some((k) => isObj(k) && sameText(k.text) === sameText(n.text)))) keep.push(n);
@@ -10735,6 +10851,7 @@ export function handleRoute(req, host) {
   if (path === "/dashboard/inherit" && method === "POST") return inheritRoute(req, fsx);
   if (path === "/dashboard/calendar" && method === "POST") return calendarRoute(req, fsx);
   if (path === "/dashboard/clock" && method === "POST") return clockRoute(req, fsx);
+  if (path === "/dashboard/pair" && method === "POST") return pairRoute(req, fsx);
   if (path === "/dashboard/leak" && method === "POST") return leakRoute(req, fsx);
   if (path === "/dashboard/preview" && method === "GET") return previewInsert(req, fsx);
   if (path === "/dashboard/notice" && method === "GET") {

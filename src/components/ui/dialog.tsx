@@ -44,19 +44,21 @@ function DialogOverlay({
 
 function DialogContent({
   className,
+  overlayClassName,
   children,
   showCloseButton = true,
   initialFocus,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  overlayClassName?: string
 }) {
   // no auto-focus into text fields on open (mobile keyboards) — see popup-focus
   const popupRef = React.useRef<HTMLDivElement | null>(null)
   const t = useT()
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Popup
         ref={popupRef}
         data-slot="dialog-content"

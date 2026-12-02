@@ -80,10 +80,11 @@ describe("applyPairEvents", () => {
     expect(side(other, "Boris", "Anna").feel).toBe(14);
   });
 
-  it("a pair set by hand is left as it is", () => {
+  it("only the direction set by hand is left as it is", () => {
     const hand = [{ from: "Boris", to: "Anna", role: "", warmth: "", rung: 5, feel: 60, by: "player" }];
-    const out = P.applyPairEvents(ctx, hand, report({ from: "Anna", to: "Boris", event: "betrayal" }), 9);
-    expect(out).toEqual(hand);
+    const out = P.applyPairEvents(ctx, structuredClone(hand), report({ from: "Anna", to: "Boris", event: "betrayal" }), 9);
+    expect(side(out, "Boris", "Anna")).toEqual(hand[0]);
+    expect(side(out, "Anna", "Boris")).toMatchObject({ rung: 0, feel: -12 });
   });
 
   it("no list, or anything that is not a list, changes nothing", () => {

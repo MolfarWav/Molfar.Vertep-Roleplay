@@ -38,7 +38,11 @@ The Dashboard settings, section Quests, set how many quests stay open: main ques
 
 ## Ties between characters
 
-The sensor notes how two characters who are not you stand to each other, as a one-word role and a one-word warmth ("rival, cold"). The reply's prompt carries up to four of these as one short line, only for people in the scene. A character's own reply gets just the ties that character is part of; a narrator gets the ties of the people the turn is about first.
+Open **Relations** below **Attitude to you** in the wide Dashboard. On a phone or in the side strip, choose a character and go to **Person > Relations**. A pair shows each person’s perspective, their closeness and any ties such as siblings or colleagues. Use **Open map** on desktop to trace one character’s ties. **List** shows all of the pairs, including those beyond the map’s 12-character limit.
+
+Open a pair to see its milestones or press **Edit** on the side you want to change. Pick a closeness level and up to four ties. A shared tie also sets its counterpart, such as parent and child. A one-sided tie stays on the side you edited. **Set by you** holds that side’s closeness and ties until you choose **Use automatic**. Your edit follows the turn where you made it, so switching that turn to another reply can hide the edit.
+
+The reply’s prompt can carry up to four short descriptions of pairs who are in the scene. A character’s reply gets just that character’s pairs. A narrator gets the pairs the turn is about first.
 
 ## What a character said, and lies
 

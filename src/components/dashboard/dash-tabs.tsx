@@ -10,6 +10,7 @@ import { AvatarButton, Box, ChangeBadge, NameChip, SceneBlock, TONE_TAB, useAway
 import { AttitudeCard, HereCard, MoodCard, OthersGrid, OutfitCard, ThingsCard } from './dash-cards'
 import { ThreadList } from './dash-threads'
 import { SuggestCallout } from './dash-merge'
+import { DashRelations } from './dash-relations'
 import { cn } from '@/lib/utils'
 import { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
@@ -193,6 +194,7 @@ export function PersonPanel({ view, here, chatId, onReload, focus, onFocus, avat
     <div className="flex min-w-0 flex-col gap-2 p-2">
       <SuggestCallout focus={focus} />
       <AttitudeCard name={focus} char={char} narrow={narrow} avatars={avatars} />
+      <DashRelations view={view} chatId={chatId} focus={focus} avatars={avatars} onReload={onReload} compact />
       <MoodCard char={char} />
       <OutfitCard name={focus} char={char} here={here} chatId={chatId} onReload={onReload} />
       <OthersGrid view={view} here={here} focus={focus} onFocus={onFocus} avatars={avatars} />

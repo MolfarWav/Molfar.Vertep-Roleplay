@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Added **Relations** to the Dashboard (Molfar.Vertep#574). Read both sides of a relationship, explore the cast on a map, or edit closeness and ties by hand. The Person tab gives the focused character’s relations in narrow views.
+
 ## 4.175.1 (2026-12-01)
 
 - Fixed: **the Start tab's "At least N calls" counts the people of the lorebooks (Molfar.Vertep#430).** The step that turns the people of the cards' lorebooks into linked records is one more model call, but the line under the form said the same number with the switch "People from the lorebooks" on or off. It now counts that call while the switch is on. When the books have no people to read, the server adds no such step, so the line can be one too high until the draft starts and shows the exact total.
