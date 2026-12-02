@@ -4,6 +4,7 @@
 // source or picks snapshots.
 
 import { j } from '@/lib/engine'
+import type { PairTie } from '@/lib/pair-ties.js'
 import type { DispositionStat, PulseStat, SoulClass } from '@/lib/soul'
 
 export type How = 'saw' | 'heard' | 'guess'
@@ -66,7 +67,19 @@ export type QuestKind = 'main' | 'side' | 'everyday'
 /** What waits for the user (#117, #86): a quest that did not fit its limit, or one the story left alone. */
 export interface QuestProposal { id: string; type: 'open' | 'close'; why: 'limit' | 'stale'; text: string; kind: QuestKind; parent?: string; threadId?: string; by?: 'user'; turn: number }
 export interface QuestLimits { main: number; side: number; steps: number; everyday?: number; everydayTurns: number; retireAfter: number }
-export interface Edge { from: string; to: string; role: string; warmth: string }
+export interface Edge {
+  from: string
+  to: string
+  role: string
+  warmth: string
+  rung?: number
+  feel?: number
+  ties?: PairTie[]
+  marks?: { turn: number; k: 'rung' | 'tie' | 'feel'; v: string; up?: true }[]
+  ev?: { k: string; turn: number }
+  by?: 'player'
+  origin?: 'card'
+}
 export type NoteTag = 'pinned' | 'important' | 'everyday'
 export const NOTE_TAGS: readonly NoteTag[] = ['pinned', 'important', 'everyday']
 /** A notebook entry. `tag`, `by` and `edited` come from the user overlay (round 3 plugin); an older plugin sends none. */

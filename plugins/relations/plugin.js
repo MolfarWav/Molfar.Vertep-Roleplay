@@ -1376,6 +1376,11 @@ const EVENT_DEEDS_RULE =
 // The other direction (#394, seen on real models 2026-11-28): an admitted affair was booked as "told_truth" and raised trust.
 const EVENT_ADMITTED_RULE =
   "- The user's character's own wrongs do count: when a character learns of one here (the user's character admits it, or is caught), report that wrong with \"to\" that character (\"unfaithful\", \"caught_lying\", \"betrayed_secret\"). Admitting cheating, a lie or a betrayal is that wrong, never \"told_truth\".";
+// Between two other characters (#574): what one did to the other, from a short fixed list; code turns it into feeling and rung (PAIR_EVENTS).
+const PAIR_EVENTS_RULE =
+  "- pairEvents: when the new messages show one of these between two characters who are not the user's character, one entry { from, to, event }, \"from\" being the one who acts: met (first real contact), helped, confided (shared a secret or a feeling), alliance, flirt, kiss (romantic only), favour_asked, distance (pulled away), quarrel, threat, betrayal, broke_up, reconciled. Most turns have none. Never a guess, never the user's character, nothing fits: leave it out.";
+const EDGES_RULE_OLD = "- edges: for two present characters who are not the user, a one-word role and a one-word warmth.";
+const EDGES_RULE = "- edges: for two present characters who are not the user, a one-word role and a one-word warmth. ties: only when the story states how they are related (spouse, parent, child, sibling, relative, colleague, boss, subordinate, rival, crush, dating, partner, ex), never a guess.";
 const EVENT_CONTACT_RULE =
   "- Pick a contact event by what the text shows. A kiss on the forehead, cheek or hand, or a quick friendly one is \"tender_kiss\"; \"kiss\" is only a romantic kiss; a hug or being held is \"hug\". Never use a romantic or sexual event for tender or friendly contact.";
 
@@ -1407,7 +1412,8 @@ export const DEFAULT_PROMPTS = {
     "",
     "Events:",
     "- One entry for each thing the user's character did toward a character (\"from\": \"user\"), and for scene events that touch a character (danger, novelty; \"from\" left out). Most turns have 0 to 3.",
-    "- Between two other characters, name no event: describe it in \"edges\".",
+    "- Between two other characters, name no event in \"events\": describe how they stand in \"edges\".",
+    PAIR_EVENTS_RULE,
     EVENT_DEEDS_RULE,
     EVENT_ADMITTED_RULE,
     EVENT_CONTACT_RULE,
@@ -1438,7 +1444,7 @@ export const DEFAULT_PROMPTS = {
     JOURNAL_PEOPLE_RULE,
     "- names: when the user's name is said in a character's presence, set heardUserName true for them. Also set it true when the new messages clearly show the character already knows the user's character personally (serves them, lives or works with them, shares a past with them, addresses them as someone known). A stranger, or someone who only uses a title or form of address with no sign of knowing them, stays false: never guess. \"calls\" is the exact form of address the character uses for the user now (name, nickname, pet name, title); report it when it changes.",
     "- blindSpot: only for present characters named in this turn's events, never the user's character: one short line (up to 15 words) on what they do not know that matters here. It is for the user's eyes only.",
-    "- edges: for two present characters who are not the user, a one-word role and a one-word warmth.",
+    EDGES_RULE,
     "",
     "Threads:",
     ...QUEST_RULES_3,
@@ -1477,7 +1483,12 @@ export const DEFAULT_PROMPTS = {
 // The twenty-first sensor prompt (before quests got a "done when" and closed when done, failed or dropped, #400).
 // The twenty-second sensor prompt (before the clock rules: a duration the text states, time as the end of the messages, a day only for a jump; Molfar.Vertep#406).
 // The twenty-fifth sensor prompt (before the user's character's admitted or discovered wrongs were named, Molfar.Vertep#394).
-const SENSOR_PROMPT_25 = DEFAULT_PROMPTS.sensor.replace(EVENT_ADMITTED_RULE + "\n", "");
+// The twenty-sixth sensor prompt (before events between two other characters were asked for, and ties on an edge; Molfar.Vertep#574).
+const SENSOR_PROMPT_26 = DEFAULT_PROMPTS.sensor
+  .replace(PAIR_EVENTS_RULE + "\n", "")
+  .replace('- Between two other characters, name no event in "events": describe how they stand in "edges".', '- Between two other characters, name no event: describe it in "edges".')
+  .replace(EDGES_RULE, EDGES_RULE_OLD);
+const SENSOR_PROMPT_25 = SENSOR_PROMPT_26.replace(EVENT_ADMITTED_RULE + "\n", "");
 // The twenty-fourth sensor prompt (before someone shut out or left behind while the others went on counted as out of the scene, Molfar.Vertep#499).
 const SENSOR_PROMPT_24 = SENSOR_PROMPT_25.replace(
   "present unless the text shows them leaving or the talk ending, or the scene shutting them out: someone left behind or outside while the others go on (the doors close on them, the car drives off, a door is shut in their face) is out of the scene until they act or speak with the others again, even if they shout or are heard from outside. A narrator who only tells the story is not a person in the scene. struck: anyone who left, was shut out or left behind, fell asleep,",
@@ -1559,7 +1570,7 @@ const sensorFromParts = (stored) =>
 // "Story, move" before 4.26.1: no anchor in the scene
 const NUDGE_PROMPT_1 =
   "[For this reply only: do not just react to the last message. Let the world or another character act on their own and make something concrete happen that moves the story forward{threads}. Stay in character and in the scene; never mention this note.]";
-export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
+export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25, SENSOR_PROMPT_26], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
 const PROMPT_KEYS = Object.keys(DEFAULT_PROMPTS);
 
 // the journal's two fields in the output shape: a thought in each chars entry, and the people lines (one list, top level)
@@ -1581,7 +1592,8 @@ export const OUTPUT_SHAPE = [
   "  \"threads\": { \"open\": [ { \"id\": \"t1 or null\", \"text\": \"...\", \"kind\": \"main|side|everyday\", \"parent\": \"main thread id, only for a step\" } ], \"resolved\": [\"thread id\"] },",
   SHAPE_PEOPLE,
   "  \"blindSpot\": { \"name\": \"text\" },",
-  "  \"edges\": [ { \"from\": \"name\", \"to\": \"name\", \"role\": \"word\", \"warmth\": \"word\" } ] }",
+  "  \"edges\": [ { \"from\": \"name\", \"to\": \"name\", \"role\": \"word\", \"warmth\": \"word\", \"ties\": [\"type\"] } ],",
+  "  \"pairEvents\": [ { \"from\": \"name\", \"to\": \"name\", \"event\": \"id\" } ] }",
 ].join("\n");
 // the same shape with the journal left out: what a sensor is asked when the journal is off (one source: derived from OUTPUT_SHAPE)
 export const OUTPUT_SHAPE_NO_JOURNAL = OUTPUT_SHAPE.replace(SHAPE_THOUGHT, "").replace(SHAPE_PEOPLE + "\n", "");
@@ -2469,6 +2481,97 @@ function regSave(fsx, reg) {
   return reg;
 }
 // ==== END GENERATED: entity-registry ====
+// ==== BEGIN GENERATED: src/lib/pair-ties.js (bun scripts/sync-pair-ties.ts) ====
+/**
+ * Pair ties: the vocabulary of how two characters (not the player) stand to each other in one chat (#574).
+ * Design: .fork/handoff/character-relations-574/PLAN.md in the engine repo.
+ *
+ * The words (rungs, tie types and their mirror) are the same as Social's Life plugin (`LEVELS`, `TIE_TYPES`,
+ * `cleanTies`, `mirrorTies` in Molfar.Vertep-Social `plugins/life/plugin.js`, #366). This is a copy of the
+ * VOCABULARY only: Roleplay reads nothing from Social's people lists and writes nothing there (owner, 2026-12-02);
+ * a chat's pairs are that chat's own story. When Social adds a rung or a tie type, change both files by hand.
+ *
+ * Plain JavaScript with no imports and no dependencies, because plugins load one file each and cannot import
+ * from src/. `bun scripts/sync-pair-ties.ts` copies this file (with `export ` removed) into plugins/relations;
+ * a test fails when the copy differs. Edit only this file, then run the script. Names carry the `pair` prefix
+ * so that they cannot meet a name already in a plugin.
+ */
+
+/** The rungs of a pair, from nobody to the closest. An index into this list is a pair's `rung`. */
+const PAIR_RUNGS = ["stranger", "slight", "acquaintance", "penfriend", "friend", "close", "confidant"];
+
+/**
+ * What one person is to the other. `inverse`: what the other side is called when it is mirrored (family, work and
+ * rivalry are two-sided); `romance`: one way, not mirrored; `other` carries a label of its own.
+ */
+const PAIR_TIE_TYPES = {
+  spouse: { inverse: "spouse" },
+  parent: { inverse: "child" },
+  child: { inverse: "parent" },
+  sibling: { inverse: "sibling" },
+  relative: { inverse: "relative" },
+  colleague: { inverse: "colleague" },
+  boss: { inverse: "subordinate" },
+  subordinate: { inverse: "boss" },
+  rival: { inverse: "rival" },
+  other: {},
+  crush: { romance: true },
+  dating: { romance: true },
+  partner: { romance: true },
+  ex: { romance: true },
+};
+
+const PAIR_TIES_MAX = 4;
+const PAIR_TIE_LABEL_CHARS = 40;
+
+const pairHas = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+/** One line, trimmed and cut: a label comes from a model or from a hand and must not carry line breaks. */
+function pairOneLine(s, max) {
+  const t = typeof s === "string" ? s.replace(/\s+/g, " ").trim() : "";
+  return t.length > max ? t.slice(0, max).trim() : t;
+}
+
+/** Is this tie type a romantic one (one way, not mirrored). */
+const pairIsRomance = (type) => pairHas(PAIR_TIE_TYPES, type) && PAIR_TIE_TYPES[type].romance === true;
+
+/** A tie list as it may be stored: known types, `other` with a label, no repeats, at most PAIR_TIES_MAX. */
+function pairCleanTies(raw) {
+  const out = [];
+  for (const t of Array.isArray(raw) ? raw : []) {
+    if (!t || typeof t !== "object" || !pairHas(PAIR_TIE_TYPES, t.type)) continue;
+    const label = t.type === "other" ? pairOneLine(t.label, PAIR_TIE_LABEL_CHARS) : "";
+    if (t.type === "other" && !label) continue;
+    if (out.some((x) => x.type === t.type && (x.label || "") === label)) continue;
+    out.push({ type: t.type, ...(label ? { label } : {}) });
+    if (out.length >= PAIR_TIES_MAX) break;
+  }
+  return out;
+}
+
+/** The ties the other side holds when `mine` is the list of ties on this side: the two-sided ones only, turned round. */
+const pairMirrorTies = (mine) =>
+  pairCleanTies(mine)
+    .filter((t) => PAIR_TIE_TYPES[t.type].inverse)
+    .map((t) => ({ type: PAIR_TIE_TYPES[t.type].inverse }));
+
+/**
+ * The ties of the opposite side after `mine` (this side's ties) was mirrored onto it. The opposite side keeps its own ties in its own
+ * order; a two-sided tie that `mine` no longer asks for goes; a mirrored tie it did not have is added at the end. Nothing is reshuffled.
+ */
+function pairMirrorOnto(current, mine) {
+  const want = pairMirrorTies(mine);
+  const keep = pairCleanTies(current).filter((t) => !PAIR_TIE_TYPES[t.type].inverse || want.some((w) => w.type === t.type));
+  return pairCleanTies([...keep, ...want.filter((w) => !keep.some((t) => t.type === w.type))]);
+}
+
+/** A rung as an index, or -1 when it is not one of PAIR_RUNGS. Accepts the name or the index. */
+function pairRungIndex(v) {
+  if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < PAIR_RUNGS.length) return v;
+  const i = PAIR_RUNGS.indexOf(v);
+  return i;
+}
+// ==== END GENERATED: pair-ties ====
 const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));
 const unique = (list) => list.filter((x, i) => list.indexOf(x) === i);
 /** The array at bag[key], created in place when missing. */
@@ -7524,17 +7627,232 @@ function applyThreads(ctx, out, turn) {
 }
 const RESOLVED_THREADS_KEPT = 20;
 
-function applyEdges(ctx, B, out) {
+// The marks an edge keeps (#574): the last milestones of a pair, `{turn, k, v, up?}`.
+const EDGE_MARK_KINDS = ["rung", "tie", "feel"];
+const EDGE_MARKS_KEPT = 4;
+const EDGE_FEEL_MAX = 100;
+
+/**
+ * An edge as it may be stored (#574). An old edge has only `from`, `to`, `role` and `warmth` and stays valid; the rest
+ * is optional and appears when it has something to say: `rung` (an index into PAIR_RUNGS), `feel` (an integer, -100..100),
+ * `ties` (pairCleanTies), `marks` (the last EDGE_MARKS_KEPT milestones) and `by: "player"` (set by hand; the sensor does not undo it).
+ * Anything else is dropped. The names are kept as they are: renames and merges of people already rewrite them (`foldCharacter`).
+ */
+export function cleanEdge(e) {
+  if (!isObj(e)) return null;
+  const from = str(e.from);
+  const to = str(e.to);
+  if (!from || !to || from === to) return null;
+  const out = { from, to, role: cut(str(e.role), 40), warmth: cut(str(e.warmth), 40) };
+  const rung = pairRungIndex(e.rung);
+  if (rung >= 0) out.rung = rung;
+  const feel = num(e.feel);
+  if (Number.isFinite(feel)) out.feel = Math.max(-EDGE_FEEL_MAX, Math.min(EDGE_FEEL_MAX, Math.round(feel)));
+  if (Array.isArray(e.ties)) {
+    // a model may write the types as words: "sibling" or { type: "sibling" }
+    const ties = pairCleanTies(e.ties.map((t) => (typeof t === "string" ? { type: t.trim().toLowerCase() } : t)));
+    if (ties.length) out.ties = ties;
+  }
+  const marks = arr(e.marks)
+    .filter((m) => isObj(m) && EDGE_MARK_KINDS.includes(m.k) && typeof m.v === "string" && m.v.length > 0 && m.v.length <= 24 && Number.isFinite(num(m.turn)))
+    .map((m) => ({ turn: Math.round(num(m.turn)), k: m.k, v: m.v, ...(m.up === true ? { up: true } : {}) }))
+    .slice(-EDGE_MARKS_KEPT);
+  if (marks.length) out.marks = marks;
+  // the last event counted for the pair, so that the same one is not counted again on the next turn
+  if (isObj(e.ev) && typeof e.ev.k === "string" && e.ev.k.length > 0 && e.ev.k.length <= 24 && Number.isFinite(num(e.ev.turn))) out.ev = { k: e.ev.k, turn: Math.round(num(e.ev.turn)) };
+  if (e.origin === "card") out.origin = "card";
+  if (e.by === "player") out.by = "player";
+  return out;
+}
+
+/**
+ * The stored edge `prev` taking what the sensor said now (`next`, from `cleanEdge`): role and warmth are the sensor's newest words;
+ * rung, feel, marks and by are the code's and stay. Ties come from the sensor only when it named some and the pair was not set by hand.
+ */
+export function mergeEdge(prev, next) {
+  const old = cleanEdge(prev) || {};
+  const out = { ...old, from: next.from, to: next.to, role: next.role, warmth: next.warmth };
+  if (next.ties && old.by !== "player") out.ties = next.ties;
+  return out;
+}
+
+/** Ties that no mirror carries: romantic ones and `other` belong to one side only. */
+const oneSidedTie = (t) => !PAIR_TIE_TYPES[t.type].inverse;
+
+/**
+ * Writes the mirror of the two-sided ties of `edge` onto the opposite pair (a parent here is a child there), in place in `edges`.
+ * The opposite pair keeps its own one-sided ties and is made when it is missing. A pair set by hand is left as it is.
+ */
+export function mirrorEdgeTies(edges, edge) {
+  if (!Array.isArray(edges) || !edge || !edge.ties) return edges;
+  const back = edges.findIndex((x) => isObj(x) && x.from === edge.to && x.to === edge.from);
+  const cur = back >= 0 ? edges[back] : null;
+  if (cur && cur.by === "player") return edges;
+  const ties = pairMirrorOnto(cur && cur.ties, edge.ties);
+  if (back >= 0) {
+    const next = { ...cur };
+    if (ties.length) next.ties = ties;
+    else delete next.ties;
+    edges[back] = next;
+  } else if (ties.length) edges.push({ from: edge.to, to: edge.from, role: "", warmth: "", ties });
+  return edges;
+}
+
+export function applyEdges(ctx, B, out) {
   const edges = arr(B && B.edges).map((e) => ({ ...e }));
   for (const e of arr(out.edges)) {
     if (!isObj(e)) continue;
     const from = personName(ctx, e.from);
     const to = personName(ctx, e.to);
     if (!from || !to || from === to || isUser(from) || isUser(to)) continue;
-    const edge = { from, to, role: cut(str(e.role), 40), warmth: cut(str(e.warmth), 40) };
+    // the sensor says who, the words and (when the story states one) the ties; rung, feel and marks are never taken from it
+    const edge = cleanEdge({ from, to, role: e.role, warmth: e.warmth, ties: e.ties });
+    if (!edge) continue;
     const at = edges.findIndex((x) => x.from === from && x.to === to);
-    if (at >= 0) edges[at] = edge;
-    else edges.push(edge);
+    const merged = at >= 0 ? mergeEdge(edges[at], edge) : edge;
+    const reverse = edges.find((x) => x.from === to && x.to === from);
+    if (edge.ties && merged.by !== "player" && reverse?.by === "player") {
+      // A sensor report cannot change a two-sided tie held by the player on the other side.
+      const ties = pairMirrorOnto(merged.ties, reverse.ties);
+      if (ties.length) merged.ties = ties;
+      else delete merged.ties;
+    }
+    if (at >= 0) edges[at] = merged;
+    else edges.push(merged);
+    if (edge.ties && merged.by !== "player") mirrorEdgeTies(edges, merged);
+  }
+  return edges;
+}
+
+/** Apply a manual choice and mirror only shared ties. A reverse rung and its own ties belong to that direction. */
+function applyPairChange(edges, change, turn) {
+  const { from, to } = change;
+  const at = edges.findIndex((e) => isObj(e) && e.from === from && e.to === to);
+  const edge = cleanEdge(edges[at]) || { from, to, role: "", warmth: "" };
+  const reverse = edges.findIndex((e) => isObj(e) && e.from === to && e.to === from);
+  const other = cleanEdge(edges[reverse]);
+  const rung = pairRungIndex(change.rung);
+  if (rung >= 0 && edge.rung !== rung) {
+    const mark = { turn, k: "rung", v: PAIR_RUNGS[rung], ...(rung > (edge.rung ?? -1) ? { up: true } : {}) };
+    edge.marks = [...arr(edge.marks), mark].slice(-EDGE_MARKS_KEPT);
+    edge.rung = rung;
+  }
+  const ties = pairCleanTies(change.ties);
+  if (ties.length) edge.ties = ties;
+  else delete edge.ties;
+  if (change.auto) delete edge.by;
+  else edge.by = "player";
+  if (at >= 0) edges[at] = edge;
+  else edges.push(edge);
+
+  const mirrored = pairMirrorOnto(other?.ties, ties);
+  if (other) {
+    if (mirrored.length) other.ties = mirrored;
+    else delete other.ties;
+    edges[reverse] = other;
+  } else if (mirrored.length) {
+    edges.push({ from: to, to: from, role: "", warmth: "", ties: mirrored });
+  }
+}
+
+/** Edits are anchored to a message on the active line. Re-reading that message keeps them, and swiping it takes them off the line. */
+function withPairChanges(edges, overlay, keys, start, end, turn) {
+  const index = new Map(keys.slice(Math.max(0, start), end).map((key, i) => [key, i]));
+  const edits = arr(overlay?.pairChanges)
+    .filter((edit) => isObj(edit) && index.has(edit.src) && edit.from !== edit.to && !isUser(edit.from) && !isUser(edit.to))
+    .sort((a, b) => index.get(a.src) - index.get(b.src));
+  if (!edits.length) return arr(edges);
+  const next = arr(edges).slice();
+  for (const edit of edits) applyPairChange(next, edit, Number.isFinite(edit.turn) ? edit.turn : turn);
+  return next;
+}
+
+// ---------- events between two characters who are not the user's (#574) ----------
+// The sensor names an event of this list for a pair; code does the arithmetic (as with EVENT_ROWS for the user's character).
+// `feel`: the change on the side that is acted on (the other side gets half of it unless the event is `mutual`);
+// `min`: the rung the pair reaches with it at least; `cap`: the rung the pair is held under from then on until it mends.
+// An event that is not in the list counts for nothing: a model that stretches the list gets no arithmetic out of it.
+export const PAIR_EVENTS = {
+  met: { feel: 2, min: 1, mutual: true },
+  helped: { feel: 6 },
+  confided: { feel: 8 },
+  alliance: { feel: 8, mutual: true },
+  flirt: { feel: 4 },
+  kiss: { feel: 8, mutual: true },
+  favour_asked: { feel: 2 },
+  distance: { feel: -4, mutual: true },
+  quarrel: { feel: -8, mutual: true },
+  threat: { feel: -14 },
+  betrayal: { feel: -25, cap: 2 },
+  broke_up: { feel: -12, mutual: true },
+  reconciled: { feel: 10, mutual: true },
+};
+// The feeling a pair needs for the rung at this index. First guesses, like the stages of the user's bond: #546 asks for a long chat to calibrate them.
+export const PAIR_RUNG_FEEL = [0, 1, 10, 20, 35, 55, 75];
+const PAIR_EVENTS_PER_TURN = 4;
+// A feeling at or under this holds the pair under "acquaintance" (the same cap as Social's quarrel).
+const PAIR_COLD_FEEL = -10;
+
+/**
+ * One side of a pair after an event: `feel` moves by `delta`, the rung rises by at most one step and never falls, except that a cold
+ * feeling or a `cap` holds it down. Returns a new edge; a milestone is added to `marks` when the rung changed.
+ */
+export function stepPair(edge, name, delta, turn) {
+  const def = PAIR_EVENTS[name];
+  const was = Number.isInteger(edge.rung) ? edge.rung : 0;
+  const feel = Math.max(-EDGE_FEEL_MAX, Math.min(EDGE_FEEL_MAX, (Number.isFinite(edge.feel) ? edge.feel : 0) + delta));
+  let byFeel = 0;
+  for (let i = 2; i < PAIR_RUNG_FEEL.length; i++) if (feel >= PAIR_RUNG_FEEL[i]) byFeel = i;
+  let rung = Math.min(Math.max(was, byFeel, def.min || 0), was + 1);
+  if (feel <= PAIR_COLD_FEEL) rung = Math.min(rung, 2);
+  if (def.cap !== undefined) rung = Math.min(rung, def.cap);
+  const next = { ...edge, feel, rung, ev: { k: name, turn } };
+  if (rung !== was) next.marks = [...arr(edge.marks), { turn, k: "rung", v: PAIR_RUNGS[rung], ...(rung > was ? { up: true } : {}) }].slice(-EDGE_MARKS_KEPT);
+  return next;
+}
+
+/**
+ * The sensor's `pairEvents` ([{ from, to, event }]) turned into feeling and rung on the two edges of each pair. At most PAIR_EVENTS_PER_TURN
+ * a report and one per pair; never the user's character; an event that is not in PAIR_EVENTS, a direction set by hand (`by: "player"`), and
+ * the same event for the same pair on the turn after it was counted are left out. The edges are changed in place; missing ones are made.
+ */
+export function applyPairEvents(ctx, edges, out, turn) {
+  if (!Array.isArray(edges)) return edges;
+  const seen = new Set();
+  let counted = 0;
+  for (const e of arr(out && out.pairEvents)) {
+    if (counted >= PAIR_EVENTS_PER_TURN) break;
+    if (!isObj(e)) continue;
+    const name = str(e.event).toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(PAIR_EVENTS, name)) continue;
+    const from = personName(ctx, e.from);
+    const to = personName(ctx, e.to);
+    if (!from || !to || from === to || isUser(from) || isUser(to)) continue;
+    const pair = [from, to].sort().join("\u0000");
+    if (seen.has(pair)) continue;
+    const at = (a, b) => edges.findIndex((x) => isObj(x) && x.from === a && x.to === b);
+    const sides = [[from, to], [to, from]].map(([a, b]) => {
+      const i = at(a, b);
+      return { a, b, i, edge: i >= 0 ? edges[i] : { from: a, to: b, role: "", warmth: "" } };
+    });
+    if (sides.every((s) => s.edge.by === "player")) continue;
+    if (sides.some((s) => s.edge.ev && s.edge.ev.k === name && turn - s.edge.ev.turn <= 1)) continue;
+    seen.add(pair);
+    counted++;
+    const def = PAIR_EVENTS[name];
+    // "from" acts on "to": `to` feels the whole change towards `from`, `from` half of it (all of it for a mutual event)
+    const full = def.feel;
+    const half = def.mutual ? full : Math.trunc(full / 2);
+    const toward = [
+      { s: sides[1], d: full },
+      { s: sides[0], d: half },
+    ];
+    for (const { s, d } of toward) {
+      if (s.edge.by === "player") continue;
+      const next = stepPair(s.edge, name, d, turn);
+      if (s.i >= 0) edges[s.i] = next;
+      else edges.push(next);
+    }
   }
   return edges;
 }
@@ -7653,7 +7971,15 @@ function applySensor(ctx, out, op, model, unknownIds) {
     events,
     chars,
     layout,
-    edges: applyEdges(ctx, B, out),
+    edges: (() => {
+      const keys = ctx.line.map((line) => line.key);
+      const base = ctx.base?.key ? keys.indexOf(ctx.base.key) : -1;
+      const end = keys.length - 1;
+      // a chat that continues another starts from the pairs it carried: its base snapshot has no key on the line
+      const edges = withPairChanges(base >= 0 || (B && !ctx.base.key) ? B?.edges : [], ctx.overlay, keys, base, end, turn);
+      const read = applyPairEvents(ctx, applyEdges(ctx, { edges }, out), out, turn);
+      return withPairChanges(read, ctx.overlay, keys, end, end + 1, turn);
+    })(),
     threads: applyThreads(ctx, out, turn),
     extra: {},
   };
@@ -8463,20 +8789,62 @@ function sceneLine(snap, user, cal, prevClock) {
 /** The most ties the insert names (#184 P8): a handful, so a big cast costs about 60 tokens, not a roll call. */
 const EDGES_MAX = 4;
 
+/** The closeness words the reply model reads for a pair's rung (#574); "stranger" says nothing. */
+const RUNG_WORDS = ["", "just met", "acquaintance", "familiar", "friend", "close", "confidant"];
+/** The most people who are NOT here that a speaker's line names: a brother who is away still matters to how she acts (#574). */
+const AWAY_MAX = 2;
+
 /**
- * How the people here stand to each other (#184 P8): the sensor's `edges` (a one-word role and warmth for two characters
- * who are not the user) were stored but never sent. Only ties between two people who are in the scene and still on the
- * Dashboard. With a speaker, only the ties that speaker is part of (what a character feels about a third pair is not
- * theirs to know); without one (a narrator voicing everyone) the ties of the people this turn is about come first.
+ * The words of one edge (#574): the model's role, the closeness, the model's warmth word (else warm or cold from the feeling, when it is
+ * clear), and the ties. A word is said once, whatever its case ("sibling" as a role and as a tie). Words only, never a number.
+ */
+function edgeWords(e) {
+  const rung = Number.isInteger(e.rung) ? e.rung : 0;
+  const warmth = str(e.warmth);
+  const feel = Number.isFinite(e.feel) ? e.feel : 0;
+  const tone = warmth ? "" : feel >= 10 ? "warm" : feel <= -10 ? "cold" : "";
+  const ties = arr(e.ties).map((t) => (isObj(t) ? str(t.label) || str(t.type) : ""));
+  const seen = new Set();
+  return [str(e.role), RUNG_WORDS[rung] || "", warmth, tone, ...ties].filter((w) => {
+    const k = w.toLowerCase();
+    if (!w || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+/** How much a pair matters when one side is away: ties first, then a friend or closer, then an open quarrel. 0 = not worth a line. */
+function awayWeight(e) {
+  const ties = arr(e.ties).length;
+  const rung = Number.isInteger(e.rung) ? e.rung : 0;
+  const cold = Number.isFinite(e.feel) && e.feel <= -10;
+  return ties || rung >= 4 || cold ? ties * 10 + rung + (cold ? 3 : 0) + 1 : 0;
+}
+
+/**
+ * How the people here stand to each other (#184 P8, #574): the edges between two characters who are not the user, as words: the model's
+ * role and warmth, and now also the closeness, the warm or cold of the feeling, and the ties. Only ties between two people who are in the
+ * scene and still on the Dashboard. With a speaker, only the ties that speaker is part of (what a character feels about a third pair is not
+ * theirs to know) and, in the room that is left, the speaker's OWN side towards up to two people who are not here but matter (a tie, a friend
+ * or closer, an open quarrel); without one (a narrator voicing everyone) the ties of the people this turn is about come first.
  * Returns "" when there is nothing to say.
  */
 export function edgesLine(snap, present, speaker, focus) {
   const here = new Set(arr(present));
-  const rows = arr(snap && snap.edges).filter((e) => isObj(e) && here.has(e.from) && here.has(e.to) && (str(e.role) || str(e.warmth)));
+  const all = arr(snap && snap.edges).filter((e) => isObj(e));
+  const rows = all.filter((e) => here.has(e.from) && here.has(e.to) && edgeWords(e).length);
   const mine = speaker ? rows.filter((e) => e.from === speaker || e.to === speaker) : rows;
   const about = new Set(arr(focus));
   const ranked = speaker ? mine : [...mine.filter((e) => about.has(e.from) || about.has(e.to)), ...mine.filter((e) => !about.has(e.from) && !about.has(e.to))];
-  const lines = ranked.slice(0, EDGES_MAX).map((e) => e.from + " to " + e.to + ": " + [str(e.role), str(e.warmth)].filter(Boolean).join(", "));
+  const lines = ranked.slice(0, EDGES_MAX).map((e) => e.from + " to " + e.to + ": " + edgeWords(e).join(", "));
+  if (speaker && lines.length < EDGES_MAX) {
+    const chars = isObj(snap && snap.chars) ? snap.chars : {};
+    const away = all
+      .filter((e) => e.from === speaker && !here.has(e.to) && ownKey(chars, e.to) && edgeWords(e).length && awayWeight(e))
+      .sort((a, b) => awayWeight(b) - awayWeight(a))
+      .slice(0, Math.min(AWAY_MAX, EDGES_MAX - lines.length));
+    for (const e of away) lines.push(e.from + " to " + e.to + " (not here): " + edgeWords(e).join(", "));
+  }
   return lines.length ? "[How they stand to each other: " + lines.join("; ") + ".]" : "";
 }
 
@@ -9496,7 +9864,8 @@ export function stateView(fsx, chatId, state, keys, cfg) {
   const cast = chat ? chatCharacters(fsx, chat.meta) : { names: [], souls: {} };
   const souls = cast.souls;
   // the user's removals and the labels that are no people (a card title) stay off the Dashboard, whatever an older snapshot kept
-  const shown = withoutNames(snap, [...removedOf(state), ...notPersonsIn(state, Object.keys(isObj(snap.chars) ? snap.chars : {}))]);
+  const hidden = [...removedOf(state), ...notPersonsIn(state, Object.keys(isObj(snap.chars) ? snap.chars : {}))];
+  const shown = withoutNames(snap, hidden);
   const reg = regLoad(fsx, chatId, regFromOf(fsx, chatId, state));
   const recent = at.slice(-SERIES_TURNS).map((i) => state.snapshots[keys[i]]);
   // the journal as it counts: each character's people lines (the player's and the others', present or not)
@@ -9569,7 +9938,8 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     threads: effectiveThreads(overlay, snap.threads, snap.turn),
     proposals: effectiveProposals(state, overlay, effectiveThreads(overlay, snap.threads, snap.turn)),
     proposalsDropped: Number(state.proposalsDropped) || 0,
-    edges: arr(snap.edges),
+    edges: withPairChanges(idx >= 0 || key === INHERIT_KEY ? snap.edges : [], overlay, keys, idx, keys.length, snap.turn || 0)
+      .filter((edge) => isObj(edge) && [edge.from, edge.to].every((name) => !isUser(name) && !hidden.includes(name) && !isNotPerson(state, name))),
     chars,
     suggest,
     usage: state.usage,
@@ -9744,6 +10114,55 @@ function clockRoute(req, fsx) {
   snap.clock = c;
   fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
   return ok({ ok: true, clock: clockWithDate(c, state.calendar) });
+}
+
+/** POST /dashboard/pair changes one direction at the active turn. The notes overlay keeps it through a re-read. */
+function pairRoute(req, fsx) {
+  const b = isObj(req.body) ? req.body : {};
+  const chatId = str(b.chatId);
+  if (!CHAT_ID.test(chatId)) return ok({ ok: false, error: "chatId required" }, 400);
+  const chat = readChat(fsx, chatId);
+  if (!chat) return ok({ ok: false, error: "no such chat" }, 404);
+  const from = str(b.from);
+  const to = str(b.to);
+  const users = userNamesOf(fsx, chat).map((name) => name.toLowerCase());
+  if (!safeKey(from) || !safeKey(to) || from.toLowerCase() === to.toLowerCase()
+    || [from, to].some((name) => isUser(name) || users.includes(name.toLowerCase()))) {
+    return ok({ ok: false, error: "pick two different characters from the Dashboard" }, 400);
+  }
+  const { state } = loadStateFor(fsx, chatId);
+  const keys = activeLine(chat.msgs).map((line) => line.key);
+  const src = keys.at(-1);
+  const index = nearestSnapshot(state, keys, keys.length);
+  const snap = index >= 0 ? state.snapshots[keys[index]] : activeInherit(state)?.snap;
+  if (!src || !snap) return ok({ ok: false, error: "the Dashboard has no reading of this chat yet" }, 400);
+  const chars = snap.chars;
+  const hidden = [...removedOf(state), ...notPersonsIn(state, [from, to])];
+  if ([from, to].some((name) => hidden.includes(name) || !ownKey(chars, name))) {
+    return ok({ ok: false, error: "no such character on the Dashboard" }, 404);
+  }
+
+  const overlay = loadOverlay(fsx, chatId);
+  const turn = snap.turn || 0;
+  const current = withPairChanges(snap.edges, overlay, keys, index, keys.length, turn);
+  const side = cleanEdge(current.find((edge) => isObj(edge) && edge.from === from && edge.to === to));
+  const reverse = cleanEdge(current.find((edge) => isObj(edge) && edge.from === to && edge.to === from));
+  const auto = b.auto === true;
+  if (auto && side?.by !== "player") return ok({ ok: true, edges: current });
+  const rung = auto ? side.rung : typeof b.rung === "number" ? pairRungIndex(b.rung) : -1;
+  const ties = auto ? arr(side.ties) : pairCleanTies(b.ties);
+  if (!auto && (rung < 0 || !Array.isArray(b.ties) || b.ties.length !== ties.length)) {
+    return ok({ ok: false, error: "choose a closeness level and up to four distinct ties" }, 400);
+  }
+  if (pairMirrorTies(ties).length + arr(reverse?.ties).filter(oneSidedTie).length > PAIR_TIES_MAX) {
+    return ok({ ok: false, error: "pair-tie-limit", code: "pair-tie-limit" }, 400);
+  }
+  const change = { src, from, to, rung, ties, turn, ...(auto ? { auto: true } : {}) };
+  overlay.pairChanges = [...arr(overlay.pairChanges).filter((edit) => !(edit?.src === src && edit.from === from && edit.to === to)), change];
+  saveOverlay(fsx, chatId, overlay);
+  const next = current.slice();
+  applyPairChange(next, change, turn);
+  return ok({ ok: true, edges: next });
 }
 
 function readState(req, fsx) {
@@ -9951,6 +10370,12 @@ function foldCharacter(state, ov, from, into) {
     }
   }
   for (const rec of Object.values(isObj(state.leaks) ? state.leaks : {})) for (const it of arr(isObj(rec) ? rec.items : [])) if (isObj(it) && it.who === from) it.who = into;
+  if (Array.isArray(ov.pairChanges)) {
+    ov.pairChanges = ov.pairChanges
+      .filter(isObj)
+      .map((edit) => ({ ...edit, from: edit.from === from ? into : edit.from, to: edit.to === from ? into : edit.to }))
+      .filter((edit) => edit.from !== edit.to);
+  }
   if (isObj(ov.added) && ownKey(ov.added, from)) {
     const keep = arr(ov.added[into]).slice();
     for (const n of arr(ov.added[from])) if (!(isObj(n) && str(n.text) && keep.some((k) => isObj(k) && sameText(k.text) === sameText(n.text)))) keep.push(n);
@@ -10479,6 +10904,7 @@ export function handleRoute(req, host) {
   if (path === "/dashboard/inherit" && method === "POST") return inheritRoute(req, fsx);
   if (path === "/dashboard/calendar" && method === "POST") return calendarRoute(req, fsx);
   if (path === "/dashboard/clock" && method === "POST") return clockRoute(req, fsx);
+  if (path === "/dashboard/pair" && method === "POST") return pairRoute(req, fsx);
   if (path === "/dashboard/leak" && method === "POST") return leakRoute(req, fsx);
   if (path === "/dashboard/preview" && method === "GET") return previewInsert(req, fsx);
   if (path === "/dashboard/notice" && method === "GET") {

@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.176.0 (2026-12-02)
+
+- Added **Relations** to the Dashboard (Molfar.Vertep#574). Read both sides of a relationship, explore the cast on a map, or edit closeness and ties by hand. The Person tab gives the focused character’s relations in narrow views.
+- Changed: **the sensor reads what happens between two other characters (Molfar.Vertep#574).** The default sensor prompt asks for `pairEvents` (13 events: met, helped, confided, alliance, flirt, kiss, favour asked, distance, quarrel, threat, betrayal, broke up, reconciled) and for `ties` on an edge when the story states them. Code turns an event into a feeling and a closeness (one step up a turn at most; a cold feeling or a betrayal holds a pair under Acquaintance); the sensor can never set closeness, feeling, milestones or a hand-set side, and the same event is not counted on the next turn. The default is a new version of the prompt (the old one is kept as a past default, so a copy of it follows). About 190 more input tokens a sensor call.
+- Changed: **the reply sees how people stand to each other in words (Molfar.Vertep#574).** The line now carries the role, the closeness, a clear warm or cold and the ties, and a speaker also gets their own side towards up to two people who are not here but matter (marked "not here"). A chat that continues another carries the pairs of the chat it continues, hand-set sides included; every other chat starts with none. Nothing is read from or written to Social’s profiles. Romantic ties have no age check here (Roleplay cards have no age field).
+
 ## 4.175.1 (2026-12-01)
 
 - Fixed: **the Start tab's "At least N calls" counts the people of the lorebooks (Molfar.Vertep#430).** The step that turns the people of the cards' lorebooks into linked records is one more model call, but the line under the form said the same number with the switch "People from the lorebooks" on or off. It now counts that call while the switch is on. When the books have no people to read, the server adds no such step, so the line can be one too high until the draft starts and shows the exact total.

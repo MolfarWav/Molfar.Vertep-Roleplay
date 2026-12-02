@@ -1,4 +1,4 @@
-<!-- source: 95aa8fdcd652 -->
+<!-- source: fc2b4d883910 -->
 # Sahne Panosu
 
 Pano, sohbetin yanında yer alan ve sahneyi takip eden bir panel: kimlerin orada olduğunu, her karakterin size karşı ne hissettiğini, ne giydiklerini ve neleri bildiklerini, açık hikâye konularını gösterir. Hikâyenin yanıtlar arasında ilişkileri ve ayrıntıları hatırlamasını isteyen herkes içindir. *Scene dashboard* Yardım makalesi alanlarını listeler.
@@ -39,7 +39,13 @@ Dashboard settings, Quests bölümü kaç görevin açık kalacağını belirler
 
 ## Karakterler arasındaki bağlar
 
-Sensör, siz olmayan iki karakterin birbirine nasıl durduğunu tek kelimelik bir rol ve tek kelimelik bir sıcaklık olarak not eder ("rival, cold"). Yanıtın istemi bunlardan en fazla dördünü tek kısa satır olarak taşır, yalnızca sahnedeki kişiler için. Bir karakterin kendi yanıtı yalnızca o karakterin parçası olduğu bağları alır; bir anlatıcı önce turun konusu olan kişilerin bağlarını alır.
+Geniş Pano'da **Attitude to you** altındaki **Relations**'ı açın. Telefonda ya da yan şeritte bir karakter seçin ve **Person > Relations**'a gidin. Bir çift, her kişinin bakış açısını, yakınlıklarını ve kardeşler ya da meslektaşlar gibi varsa bağlarını gösterir. Bir karakterin bağlarını izlemek için masaüstünde **Open map**'i kullanın. **List**, haritanın 12 karakter sınırının ötesindekiler dahil tüm çiftleri gösterir.
+
+Dönüm noktalarını görmek için bir çifti açın ya da değiştirmek istediğiniz taraftaki **Edit**'e basın. Bir yakınlık düzeyi ve en fazla dört bağ seçin. Ortak bir bağ, ebeveyn ve çocuk gibi karşılığını da ayarlar. Tek taraflı bir bağ, düzenlediğiniz tarafta kalır. **Set by you**, siz **Use automatic**'i seçene kadar o tarafın yakınlığını ve bağlarını tutar. Düzenlemeniz, onu yaptığınız ture bağlıdır; bu yüzden o turu başka bir yanıta çevirmek düzenlemeyi gizleyebilir.
+
+Sensör, ikisi de siz olmadığında bir karakterin diğerine ne yaptığını da okur: bir olay adlandırır (tanıştı, yardım etti, içini döktü, ittifak, flört, öpücük, iyilik istedi, mesafe, kavga, tehdit, ihanet, ayrıldı, barıştı) ve Pano çifti kaydırır. İyi bir olay duyguyu ısıtır; yakınlık o zaman her seferinde bir düzey yükselir ve kendi kendine asla düşmez. Soğuk bir duygu ya da ihanet, çift düzelene kadar onu "Acquaintance" düzeyinin altında tutar. Bir çift, yalnızca duygu açıkken **Warm** ya da **Cold** olarak gösterilir; yeni tanışmış bir çift **Neutral** okunur. Sensör, sizin elle ayarladığınız bir tarafı asla değiştirmez ve aynı olayı arka arkaya iki kez saymaz. Bağlar, hikâyeden yalnızca hikâye bunları açıkça belirttiğinde alınır.
+
+Yanıtın istemi, bu çiftler hakkında en fazla dört kısa satır taşır; sayılarla değil, sözcüklerle: rol, yakınlık, sıcaklık ve bağlar. Bir karakterin yanıtı yalnızca o karakterin çiftlerini alır ve yer kalırsa, o karakterin burada olmayan ama onun için önemli olan en fazla iki kişiye (bir bağ, bir arkadaş ya da daha yakını, açık bir kavga) yönelik kendi tarafını alır; bunlar "not here" ile işaretlenir. Bir anlatıcı önce turun konusu olan çiftleri alır ve uzakta olan kimseyi almaz.
 
 ## Bir karakterin söyledikleri ve yalanlar
 

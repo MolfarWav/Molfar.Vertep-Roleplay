@@ -298,3 +298,53 @@ describe("linking late: rebuild the Dashboard on top of the earlier chat (#100)"
     expect(drive(mock, { method: "POST", path: "/dashboard/inherit", body: { chatId: "c2", rebase: true } }).status).toBe(409);
   });
 });
+
+describe("pairs of characters in a continued chat (#574)", () => {
+  it("are carried in, can be edited from the carried state, and the first run keeps them", () => {
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Aria and Bram go on."), U("m3", "Go on.")]);
+    mock.push(reply({
+      present: ["Aria", "Bram"],
+      minutes: 5,
+      chars: { Aria: { mood: "calm" }, Bram: { mood: "calm" } },
+      edges: [{ from: "Aria", to: "Bram", role: "sister", warmth: "warm", ties: ["sibling"] }],
+      pairEvents: [{ from: "Aria", to: "Bram", event: "helped" }],
+    }));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const first = readStateFile("c1").snapshots["m3#0"].edges;
+    expect(first.find((e: any) => e.from === "Bram" && e.to === "Aria")).toMatchObject({ feel: 6, ties: [{ type: "sibling" }] });
+    expect(first.find((e: any) => e.from === "Aria" && e.to === "Bram")).toMatchObject({ role: "sister", feel: 3 });
+
+    writeChat("c2", [A("n1", "A new morning.")]);
+    link("c1", "c2");
+    // before any run: the carried pairs are on the Dashboard, with everything they held
+    const carried = view(mock, "c2").view.edges;
+    expect(carried).toHaveLength(2);
+    expect(carried.find((e: any) => e.from === "Bram" && e.to === "Aria")).toMatchObject({ feel: 6, ties: [{ type: "sibling" }] });
+
+    // a hand edit works from the carried state alone
+    const saved = drive(mock, { method: "POST", path: "/dashboard/pair", body: { chatId: "c2", from: "Aria", to: "Bram", rung: 4, ties: [{ type: "sibling" }] } }).json;
+    expect(saved.ok).toBe(true);
+    expect(saved.edges.find((e: any) => e.from === "Aria" && e.to === "Bram")).toMatchObject({ rung: 4, by: "player" });
+
+    // the first run of the new chat starts from the carried pairs and the hand edit; the sensor's new words do not undo it
+    mock.push(reply({
+      present: ["Aria", "Bram"],
+      minutes: 5,
+      chars: { Aria: { mood: "calm" }, Bram: { mood: "calm" } },
+      edges: [{ from: "Aria", to: "Bram", role: "best friend", warmth: "warm" }],
+    }));
+    expect(update(mock, "c2").json.ok).toBe(true);
+    const next = readStateFile("c2").snapshots["n1#0"].edges;
+    expect(next.find((e: any) => e.from === "Aria" && e.to === "Bram")).toMatchObject({ role: "best friend", rung: 4, by: "player", feel: 3 });
+    expect(next.find((e: any) => e.from === "Bram" && e.to === "Aria")).toMatchObject({ feel: 6, ties: [{ type: "sibling" }] });
+  });
+
+  it("a chat that continues another with no pairs shows none", () => {
+    const mock = mockHost();
+    playFirstChat(mock);
+    writeChat("c2", [A("n1", "A new morning.")]);
+    link("c1", "c2");
+    expect(view(mock, "c2").view.edges).toEqual([]);
+  });
+});

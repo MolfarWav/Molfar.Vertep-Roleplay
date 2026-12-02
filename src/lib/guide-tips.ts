@@ -7,7 +7,7 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.175.1'
+export const APP_VERSION = '4.176.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
@@ -1236,6 +1236,18 @@ const HAND_TIPS: Tip[] = [
       uk: 'Коли плагін дашборду ввімкнений, він веде облік: хто присутній, як кожен персонаж ставиться до вас і що знає; за замовчуванням він читає історію після кожної відповіді. Щоб відкрити його, клацніть портрет у чаті й виберіть «Дашборд».',
     },
     keywords: { en: 'relationship stats attitude trust mood scene state sensor constellation', uk: 'стосунки ставлення довіра настрій стан сцени сенсор сузірʼя' },
+  },
+  {
+    id: 'help.dashboard-relations',
+    target: 'dash.relations',
+    open: { view: 'chat', panel: 'dashboard' },
+    help: 'story',
+    title: { en: 'Relations between characters', uk: '\u0421\u0442\u043E\u0441\u0443\u043D\u043A\u0438 \u043C\u0456\u0436 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0430\u043C\u0438' },
+    body: {
+      en: 'Open Relations in the Dashboard to see how each character stands toward another. Pick a pair to edit either side, or open the map to trace one character\u2019s ties.',
+      uk: '\u0412\u0456\u0434\u043A\u0440\u0438\u0439\u0442\u0435 \u00AB\u0421\u0442\u043E\u0441\u0443\u043D\u043A\u0438\u00BB \u0432 \u0434\u0430\u0448\u0431\u043E\u0440\u0434\u0456, \u0449\u043E\u0431 \u043F\u043E\u0431\u0430\u0447\u0438\u0442\u0438, \u044F\u043A \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0456 \u0441\u0442\u0430\u0432\u043B\u044F\u0442\u044C\u0441\u044F \u043E\u0434\u043D\u0435 \u0434\u043E \u043E\u0434\u043D\u043E\u0433\u043E. \u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044C \u043F\u0430\u0440\u0443, \u0449\u043E\u0431 \u0437\u043C\u0456\u043D\u0438\u0442\u0438 \u0441\u0442\u0430\u0432\u043B\u0435\u043D\u043D\u044F \u0437 \u0431\u0443\u0434\u044C-\u044F\u043A\u043E\u0433\u043E \u0431\u043E\u043A\u0443, \u0430\u0431\u043E \u0432\u0456\u0434\u043A\u0440\u0438\u0439\u0442\u0435 \u043A\u0430\u0440\u0442\u0443 \u0437\u0432\u2019\u044F\u0437\u043A\u0456\u0432 \u043F\u0435\u0440\u0441\u043E\u043D\u0430\u0436\u0430.',
+    },
+    keywords: { en: 'relations pair ties map closeness', uk: '\u0441\u0442\u043E\u0441\u0443\u043D\u043A\u0438 \u043F\u0430\u0440\u0430 \u0437\u0432\u2019\u044F\u0437\u043A\u0438 \u043A\u0430\u0440\u0442\u0430 \u0431\u043B\u0438\u0437\u044C\u043A\u0456\u0441\u0442\u044C' },
   },
   {
     id: 'help.threads',

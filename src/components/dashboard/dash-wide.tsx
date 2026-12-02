@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowClockwise, ArrowsIn, ArrowsOut, Flag, GearSix, GlobeHemisphereWest, Heart, LinkSimple, Star, UsersThree, X } from '@phosphor-icons/react'
+import { ArrowClockwise, ArrowsIn, ArrowsOut, Flag, GearSix, GlobeHemisphereWest, Heart, Star, UsersThree, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Constellation } from './constellation'
@@ -17,10 +17,10 @@ import { AgeText, AvatarButton, AvatarImg, BandMark, bandTextClass, Box, ChangeB
 import { HereCard, MoodCard, OutfitCard } from './dash-cards'
 import { personChanges, sceneChanges, tally } from '@/lib/dash-changes'
 import type { WorldHere } from '@/lib/world'
-import { withKeys } from '@/lib/unique-keys'
 import { ThreadList } from './dash-threads'
 import { ManagePerson, SuggestCallout } from './dash-merge'
 import { useGuidePlace } from '@/components/guide/place'
+import { DashRelations } from './dash-relations'
 
 export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, onRefresh, onReload, refreshing, onSettings, onClose, onWorld, fullscreen, onFullscreen, now, avatars, onPortrait, userName }: {
   chatId: string
@@ -162,17 +162,20 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
             </div>
           </Box>
 
-          <Box data-guide="dash.attitude" title={t('dash.attitude')} tone="people" icon={Heart} count={statCount} right={<ManagePerson name={focus} avatars={avatars} />}>
-            <div className="flex flex-col gap-2.5">
-              <div>
-                <Badge variant="outline" className={cn('rounded-none text-caption', MARK[CLASS_MARK[char.cls] ?? 'neutral'])}>{t(`soul.class.${char.cls}`)}</Badge>
+          <div className="flex min-w-0 flex-col gap-3">
+            <Box data-guide="dash.attitude" title={t('dash.attitude')} tone="people" icon={Heart} count={statCount} right={<ManagePerson name={focus} avatars={avatars} />}>
+              <div className="flex flex-col gap-2.5">
+                <div>
+                  <Badge variant="outline" className={cn('rounded-none text-caption', MARK[CLASS_MARK[char.cls] ?? 'neutral'])}>{t(`soul.class.${char.cls}`)}</Badge>
+                </div>
+                {DISPOSITION.map((stat) => (
+                  <SignedBar key={stat} stat={stat} value={char.stats[stat]} prev={char.prev?.stats[stat]} tier />
+                ))}
+                {char.cls === 'hostile' && char.hostility !== null && <HostilityBar value={char.hostility} />}
               </div>
-              {DISPOSITION.map((stat) => (
-                <SignedBar key={stat} stat={stat} value={char.stats[stat]} prev={char.prev?.stats[stat]} tier />
-              ))}
-              {char.cls === 'hostile' && char.hostility !== null && <HostilityBar value={char.hostility} />}
-            </div>
-          </Box>
+            </Box>
+            <DashRelations view={view} chatId={chatId} focus={focus} avatars={avatars} onReload={onReload} fullscreen={fullscreen} />
+          </div>
 
           <div className="flex min-w-0 flex-col gap-3">
             <MoodCard char={char} count={tally(mine.filter((c) => c.kind === 'mood'))} />
@@ -234,17 +237,6 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
               )}
             </Box>
 
-            {view.edges.length > 0 && (
-              <Box title={t('dash.edges')} tone="people" icon={LinkSimple}>
-                <ul className="flex flex-col gap-1 text-xs">
-                  {withKeys(view.edges, (e) => `${e.from}>${e.to}>${e.role}`).map(({ item: e, key }) => (
-                    <li key={key} className="min-w-0 break-words">
-                      {e.from} → {e.to} <span className="text-muted-foreground">· {e.role} · {e.warmth}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Box>
-            )}
           </div>
         </div>
 

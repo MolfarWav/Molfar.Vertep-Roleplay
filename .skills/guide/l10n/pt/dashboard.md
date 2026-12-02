@@ -1,4 +1,4 @@
-<!-- source: 95aa8fdcd652 -->
+<!-- source: fc2b4d883910 -->
 # O Painel da cena
 
 O Painel é um painel ao lado do chat que acompanha a cena: quem está presente, como cada personagem se sente em relação a você, o que vestem e sabem, os fios da história em aberto. É para quem quer que a história lembre relacionamentos e detalhes entre respostas. O artigo de Ajuda *Scene dashboard* lista seus campos.
@@ -39,7 +39,13 @@ As configurações do Painel, seção Quests, definem quantas missões ficam abe
 
 ## Laços entre personagens
 
-O sensor anota como dois personagens que não são você se posicionam um em relação ao outro, como um papel de uma palavra e um calor de uma palavra ("rival, cold"). O prompt da resposta carrega até quatro desses como uma linha curta, apenas para pessoas na cena. A resposta de um personagem recebe apenas os laços dos quais aquele personagem faz parte; um narrador recebe primeiro os laços das pessoas de quem o turno trata.
+Abra **Relations** abaixo de **Attitude to you** no Painel largo. No celular ou na faixa lateral, escolha um personagem e vá em **Person > Relations**. Um par mostra a perspectiva de cada pessoa, a proximidade entre elas e quaisquer laços, como irmãos ou colegas. Use **Open map** no desktop para acompanhar os laços de um personagem. **List** mostra todos os pares, inclusive os além do limite de 12 personagens do mapa.
+
+Abra um par para ver seus marcos, ou pressione **Edit** no lado que quer mudar. Escolha um nível de proximidade e até quatro laços. Um laço compartilhado também define sua contrapartida, como pai e filho. Um laço unilateral fica no lado que você editou. **Set by you** mantém a proximidade e os laços daquele lado até você escolher **Use automatic**. Sua edição acompanha o turno em que você a fez, então trocar esse turno por outra resposta pode escondê-la.
+
+O sensor também lê o que um personagem faz a outro quando nenhum dos dois é você: ele dá nome a um evento (se conheceram, ajudou, se abriu, aliança, flerte, beijo, favor pedido, distância, briga, ameaça, traição, terminaram, reconciliaram) e o Painel move o par. Um bom evento aquece o sentimento; a proximidade então sobe um nível por vez e nunca cai sozinha. Um sentimento frio ou uma traição mantém o par abaixo de "Acquaintance" até se reparar. Um par é mostrado como **Warm** ou **Cold** apenas quando o sentimento é claro; um par que acabou de se conhecer aparece como **Neutral**. O sensor nunca muda um lado que você definiu à mão e nunca conta o mesmo evento duas vezes seguidas. Os laços só são tirados da história quando ela os declara.
+
+O prompt da resposta carrega até quatro linhas curtas sobre esses pares, em palavras e nunca em números: o papel, a proximidade, o calor e os laços. A resposta de um personagem recebe apenas os pares desse personagem e, havendo espaço, o lado próprio desse personagem em relação a até duas pessoas que não estão aqui mas importam para ele (um laço, um amigo ou mais próximo, uma briga aberta), marcadas "not here". Um narrador recebe primeiro os pares de que o turno trata e ninguém que esteja ausente.
 
 ## O que um personagem disse, e mentiras
 
