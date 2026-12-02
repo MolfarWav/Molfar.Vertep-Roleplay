@@ -1,4 +1,4 @@
-<!-- source: 355b8a09cd3b -->
+<!-- source: 746e46597e70 -->
 # La Dashboard della scena
 
 La Dashboard è un pannello accanto alla chat che tiene traccia della scena: chi è presente, come ogni personaggio si sente nei tuoi confronti, cosa indossano e cosa sanno, i fili narrativi aperti. È per chiunque voglia che la storia ricordi relazioni e dettagli tra una risposta e l'altra. L'articolo di aiuto *Scene dashboard* elenca i suoi campi.
@@ -39,7 +39,7 @@ Le impostazioni della Dashboard, sezione Quests, stabiliscono quante quest resta
 
 ## Legami tra personaggi
 
-Apri **Relations** sotto **Attitude to you** nella Dashboard larga. Su un telefono o nella barra laterale, scegli un personaggio e vai su **Person > Relations**. Una coppia mostra la prospettiva di ciascuna persona, la loro vicinanza e gli eventuali legami, come fratelli o colleghi. Usa **Open map** su desktop per seguire i legami di un personaggio. **List** mostra tutte le coppie, comprese quelle oltre il limite di 12 personaggi della mappa.
+Apri **Relations** sotto **Attitude to you** nella Dashboard larga. Su un telefono o nella barra laterale, scegli un personaggio e vai su **Person > Relations**. Una coppia mostra la prospettiva di ciascuna persona, la loro vicinanza e gli eventuali legami, come fratelli o colleghi. Usa **Open map** su desktop per seguire i legami di un personaggio. **List** mostra tutte le coppie, comprese quelle oltre il limite di 12 personaggi della mappa. La legenda sotto la mappa ha due parti: il **colore** di una linea indica come si sentono (Warm ambra, Cold blu, Split rosa quando le due parti non sono d'accordo, Neutral grigio, una linea grigia punteggiata quando il sentimento non è ancora valutato), e lo **stile** di una linea indica quanto sono vicini (tratteggiata per iniziale, sottile per familiare, spessa per stretto; un piccolo cerchio su una linea segna un legame registrato). Nelle righe delle coppie ogni lato si legge allo stesso modo: un indicatore di vicinanza, un'etichetta Warm o Cold con la sua icona, le parole del modello nello stesso colore e ogni legame nel suo colore (famiglia verde, lavoro blu, potere arancione, rivale rosso, romanticismo rosa).
 
 Apri una coppia per vedere le sue tappe, oppure premi **Edit** sul lato che vuoi cambiare. Scegli un livello di vicinanza e fino a quattro legami. Un legame condiviso imposta anche il suo corrispettivo, come genitore e figlio. Un legame unilaterale resta sul lato che hai modificato. **Set by you** mantiene la vicinanza e i legami di quel lato finché non scegli **Use automatic**. La tua modifica segue il turno in cui l'hai fatta, quindi passare quel turno a un'altra risposta può nasconderla.
 

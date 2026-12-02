@@ -1,4 +1,4 @@
-<!-- source: 180da2612c38 -->
+<!-- source: 24215f0dd5c3 -->
 # MJ du monde
 
 Le MJ du monde est un maître de jeu pour le monde d'un seul chat. Après les réponses, il lit l'histoire et conserve les personnes, les lieux et les choses qu'il rencontre dans le livre de lore propre au chat, appelé livre du monde. Aux niveaux plus élevés, il fait aussi bouger le monde et envoie des événements dans la scène. Utilisez-le quand vous voulez que le monde paraisse vivant et cohérent.
@@ -41,6 +41,8 @@ Un Start peut écrire le paquet (l'interrupteur **New people for later**, avec l
 ## Le livre du monde et son rangement
 
 Le panneau World du chat a des tuiles pour ce que le MJ conserve : **People**, **Places**, **Factions** et **Things**, puis l'**Archive** et les **Fronts** et **Runs**. Appuyez sur une tuile pour ouvrir le livre du monde à ce type (un monde construit par Start avant l'histoire demande encore une fois la question des spoilers ; un chat déjà joué s'ouvre aussitôt). Le livre est une liste avec une recherche sur les noms, les clés et le texte, des puces de couleur par type et des cartes qui replient leur texte ; Edit, Retire, Pin et Delete fonctionnent comme avant. Une chose peut avoir une **reason** (un indice, une chose cachée, une promesse, un cadeau, une arme, quelque chose pour quoi les gens se battent) ; le MJ l'énonce quand il en enregistre une, et vous pouvez la changer dans le formulaire.
+
+**Clés d'une fiche.** Une fiche entre dans l'histoire quand son nom ou l'une de ses autres clés apparaît dans les derniers messages. La gardienne de World écrit les autres clés dans la langue de l'histoire et, quand ce n'est pas l'anglais, ajoute le jumeau anglais de chacune ("кухня DST" et "DST kitchen"). Elle n'utilise pas un simple nom commun comme clé pour un lieu ou une chose : "kitchen" seul ferait entrer la fiche pour n'importe quelle cuisine, y compris la tienne, donc une telle clé écrite par un modèle est supprimée ; les clés que tu tapes toi-même ne sont jamais touchées. Si une fiche se déclenche trop souvent ou trop rarement, change ses Keys dans le livre du monde.
 
 Les faits ne sont plus des fiches. Une coutume, une loi ou un morceau d'histoire appartient au texte du lieu ou de la faction qu'il décrit, et ce que les gens savent ou cachent appartient au Litopys. Un livre qui a encore d'anciennes notes affiche une bannière et une tuile **Old notes** ; sur chaque note, choisissez **Fold into…** un lieu ou une faction (son texte s'enrichit de la note) ou **To the Litopys** (un fait que tout le monde connaît, jusqu'à 300 caractères).
 

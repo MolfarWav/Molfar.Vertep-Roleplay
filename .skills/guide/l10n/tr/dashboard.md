@@ -1,4 +1,4 @@
-<!-- source: 355b8a09cd3b -->
+<!-- source: 746e46597e70 -->
 # Sahne Panosu
 
 Pano, sohbetin yanında yer alan ve sahneyi takip eden bir panel: kimlerin orada olduğunu, her karakterin size karşı ne hissettiğini, ne giydiklerini ve neleri bildiklerini, açık hikâye konularını gösterir. Hikâyenin yanıtlar arasında ilişkileri ve ayrıntıları hatırlamasını isteyen herkes içindir. *Scene dashboard* Yardım makalesi alanlarını listeler.
@@ -39,7 +39,7 @@ Dashboard settings, Quests bölümü kaç görevin açık kalacağını belirler
 
 ## Karakterler arasındaki bağlar
 
-Geniş Pano'da **Attitude to you** altındaki **Relations**'ı açın. Telefonda ya da yan şeritte bir karakter seçin ve **Person > Relations**'a gidin. Bir çift, her kişinin bakış açısını, yakınlıklarını ve kardeşler ya da meslektaşlar gibi varsa bağlarını gösterir. Bir karakterin bağlarını izlemek için masaüstünde **Open map**'i kullanın. **List**, haritanın 12 karakter sınırının ötesindekiler dahil tüm çiftleri gösterir.
+Geniş Pano'da **Attitude to you** altındaki **Relations**'ı açın. Telefonda ya da yan şeritte bir karakter seçin ve **Person > Relations**'a gidin. Bir çift, her kişinin bakış açısını, yakınlıklarını ve kardeşler ya da meslektaşlar gibi varsa bağlarını gösterir. Bir karakterin bağlarını izlemek için masaüstünde **Open map**'i kullanın. **List**, haritanın 12 karakter sınırının ötesindekiler dahil tüm çiftleri gösterir. Haritanın altındaki lejant iki bölümden oluşur: bir çizginin **rengi** nasıl hissettiklerini gösterir (Warm kehribar, Cold mavi, iki taraf aynı fikirde olmadığında Split pembe, Neutral gri, duygu henüz değerlendirilmediğinde noktalı gri çizgi), çizginin **stili** ise ne kadar yakın olduklarını gösterir (erken dönem için kesikli, tanıdık için ince, yakın için kalın; çizgi üzerindeki küçük daire kayıtlı bir bağı işaret eder). Çift satırlarında her iki taraf da aynı şekilde okunur: bir yakınlık göstergesi, simgesiyle bir Warm veya Cold etiketi, aynı renkte modelin kendi sözleri ve her bağ kendi renginde (aile yeşil, iş mavi, güç turuncu, rakip kırmızı, romantizm pembe).
 
 Dönüm noktalarını görmek için bir çifti açın ya da değiştirmek istediğiniz taraftaki **Edit**'e basın. Bir yakınlık düzeyi ve en fazla dört bağ seçin. Ortak bir bağ, ebeveyn ve çocuk gibi karşılığını da ayarlar. Tek taraflı bir bağ, düzenlediğiniz tarafta kalır. **Set by you**, siz **Use automatic**'i seçene kadar o tarafın yakınlığını ve bağlarını tutar. Düzenlemeniz, onu yaptığınız ture bağlıdır; bu yüzden o turu başka bir yanıta çevirmek düzenlemeyi gizleyebilir.
 

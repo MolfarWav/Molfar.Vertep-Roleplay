@@ -1,4 +1,4 @@
-<!-- source: 355b8a09cd3b -->
+<!-- source: 746e46597e70 -->
 # Das Szenen-Dashboard
 
 Das Dashboard ist ein Panel neben dem Chat, das die Szene verfolgt: wer anwesend ist, wie jeder Charakter über dich denkt, was sie tragen und wissen, die offenen Handlungsstränge. Es ist für alle, die möchten, dass sich die Geschichte zwischen den Antworten an Beziehungen und Details erinnert. Der Hilfe-Artikel *Scene dashboard* listet seine Felder auf.
@@ -39,7 +39,7 @@ Die Dashboard-Einstellungen, Abschnitt Quests, legen fest, wie viele Quests offe
 
 ## Bindungen zwischen Charakteren
 
-Öffne **Relations** unter **Attitude to you** im breiten Dashboard. Auf dem Handy oder in der Seitenleiste wähle einen Charakter und gehe zu **Person > Relations**. Ein Paar zeigt die Sicht jeder Person, ihre Nähe und alle Bindungen wie Geschwister oder Kollegen. Mit **Open map** am Desktop verfolgst du die Bindungen eines Charakters. **List** zeigt alle Paare, auch die jenseits der Grenze von 12 Charakteren der Karte.
+Öffne **Relations** unter **Attitude to you** im breiten Dashboard. Auf dem Handy oder in der Seitenleiste wähle einen Charakter und gehe zu **Person > Relations**. Ein Paar zeigt die Sicht jeder Person, ihre Nähe und alle Bindungen wie Geschwister oder Kollegen. Mit **Open map** am Desktop verfolgst du die Bindungen eines Charakters. **List** zeigt alle Paare, auch die jenseits der Grenze von 12 Charakteren der Karte. Die Legende unter der Karte hat zwei Teile: Die **Farbe** einer Linie zeigt, wie sie fühlen (Warm bernsteinfarben, Cold blau, Split rosa, wenn die beiden Seiten nicht übereinstimmen, Neutral grau, eine gepunktete graue Linie, wenn das Gefühl noch nicht bewertet ist), und der **Stil** einer Linie zeigt, wie eng sie sind (gestrichelt für früh, dünn für vertraut, dick für eng; ein kleiner Kreis auf einer Linie markiert eine festgehaltene Verbindung). In den Paarzeilen liest sich jede Seite gleich: eine Nähe-Anzeige, ein Warm- oder Cold-Tag mit seinem Symbol, die eigenen Worte des Modells in derselben Farbe und jede Verbindung in ihrer eigenen Farbe (Familie grün, Arbeit blau, Macht orange, Rivale rot, Romantik rosa).
 
 Öffne ein Paar, um seine Meilensteine zu sehen, oder drücke **Edit** auf der Seite, die du ändern willst. Wähle eine Nähestufe und bis zu vier Bindungen. Eine gemeinsame Bindung setzt auch ihr Gegenstück, etwa Elternteil und Kind. Eine einseitige Bindung bleibt auf der Seite, die du bearbeitet hast. **Set by you** hält Nähe und Bindungen dieser Seite fest, bis du **Use automatic** wählst. Deine Änderung folgt dem Zug, in dem du sie gemacht hast; wechselst du in diesem Zug zu einer anderen Antwort, kann die Änderung verschwinden.
 

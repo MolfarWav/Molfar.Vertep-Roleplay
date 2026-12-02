@@ -1,4 +1,4 @@
-<!-- source: 355b8a09cd3b -->
+<!-- source: 746e46597e70 -->
 # O Painel da cena
 
 O Painel é um painel ao lado do chat que acompanha a cena: quem está presente, como cada personagem se sente em relação a você, o que vestem e sabem, os fios da história em aberto. É para quem quer que a história lembre relacionamentos e detalhes entre respostas. O artigo de Ajuda *Scene dashboard* lista seus campos.
@@ -39,7 +39,7 @@ As configurações do Painel, seção Quests, definem quantas missões ficam abe
 
 ## Laços entre personagens
 
-Abra **Relations** abaixo de **Attitude to you** no Painel largo. No celular ou na faixa lateral, escolha um personagem e vá em **Person > Relations**. Um par mostra a perspectiva de cada pessoa, a proximidade entre elas e quaisquer laços, como irmãos ou colegas. Use **Open map** no desktop para acompanhar os laços de um personagem. **List** mostra todos os pares, inclusive os além do limite de 12 personagens do mapa.
+Abra **Relations** abaixo de **Attitude to you** no Painel largo. No celular ou na faixa lateral, escolha um personagem e vá em **Person > Relations**. Um par mostra a perspectiva de cada pessoa, a proximidade entre elas e quaisquer laços, como irmãos ou colegas. Use **Open map** no desktop para acompanhar os laços de um personagem. **List** mostra todos os pares, inclusive os além do limite de 12 personagens do mapa. A legenda sob o mapa tem duas partes: a **cor** de uma linha é como eles se sentem (Warm âmbar, Cold azul, Split rosa quando os dois lados discordam, Neutral cinza, uma linha cinza pontilhada quando o sentimento ainda não foi avaliado), e o **estilo** de uma linha é o quão próximos eles estão (tracejada para inicial, fina para familiar, grossa para próxima; um pequeno círculo numa linha marca um vínculo registrado). Nas linhas de pares, cada lado se lê da mesma forma: um medidor de proximidade, uma etiqueta Warm ou Cold com seu ícone, as próprias palavras do modelo na mesma cor, e cada vínculo em sua própria cor (família verde, trabalho azul, poder laranja, rival vermelho, romance rosa).
 
 Abra um par para ver seus marcos, ou pressione **Edit** no lado que quer mudar. Escolha um nível de proximidade e até quatro laços. Um laço compartilhado também define sua contrapartida, como pai e filho. Um laço unilateral fica no lado que você editou. **Set by you** mantém a proximidade e os laços daquele lado até você escolher **Use automatic**. Sua edição acompanha o turno em que você a fez, então trocar esse turno por outra resposta pode escondê-la.
 

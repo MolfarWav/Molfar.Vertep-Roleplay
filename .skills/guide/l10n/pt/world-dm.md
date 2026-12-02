@@ -1,4 +1,4 @@
-<!-- source: 180da2612c38 -->
+<!-- source: 24215f0dd5c3 -->
 # Mestre do Mundo
 
 O Mestre do Mundo é um mestre de jogo para o mundo de um chat. Depois das respostas, ele lê a história e mantém as pessoas, lugares e coisas que encontra no livro de tradições do próprio chat, chamado livro do mundo. Em níveis mais altos, ele também move o mundo e envia eventos para a cena. Use-o quando quiser que o mundo pareça vivo e consistente.
@@ -41,6 +41,8 @@ Um Start pode escrever o baralho (o interruptor **New people for later**, com o 
 ## O livro do mundo e a sua arrumação
 
 O painel World do chat tem blocos para o que o Mestre mantém: **People**, **Places**, **Factions** e **Things**, depois o **Archive**, e os **Fronts** e **Runs**. Pressione um bloco para abrir o livro do mundo naquele tipo (um mundo construído pelo Start antes da história ainda faz a pergunta sobre spoilers uma vez; um chat já jogado abre na hora). O livro é uma lista com busca por nomes, chaves e texto, chips coloridos por tipo e cards que dobram o próprio texto. Edit, Retire, Pin e Delete funcionam como antes. Uma coisa pode ter um **reason** (uma pista, algo escondido, uma promessa, um presente, uma arma, algo pelo qual as pessoas brigam). O Mestre o informa quando registra uma coisa, e você pode mudá-lo no formulário.
+
+**Chaves de um registro.** Um registro entra na história quando seu nome ou uma de suas outras chaves aparece nas mensagens mais recentes. A guardiã de World escreve as outras chaves no idioma da história e, quando não é inglês, adiciona o gêmeo inglês de cada uma ("кухня DST" e "DST kitchen"). Ela não usa um substantivo comum isolado como chave para um lugar ou uma coisa: "kitchen" sozinho traria o registro para qualquer cozinha, incluindo a sua, então essa chave escrita por um modelo é descartada; chaves que você mesmo digita nunca são alteradas. Se um registro dispara com muita frequência ou muito raramente, mude suas Keys no livro do mundo.
 
 Fatos não são mais registros. Um costume, uma lei ou um pedaço de história pertence ao texto do lugar ou da facção que ele descreve, e o que as pessoas sabem ou escondem pertence ao Litopys. Um livro que ainda tem notas antigas mostra um banner e um bloco **Old notes**. Em cada nota, escolha **Fold into…** um lugar ou uma facção (o texto dele cresce com a nota), ou **To the Litopys** (um fato que todos conhecem, até 300 caracteres).
 

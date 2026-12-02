@@ -1,4 +1,4 @@
-<!-- source: 355b8a09cd3b -->
+<!-- source: 746e46597e70 -->
 # El panel de escena
 
 El panel de escena es un panel junto al chat que sigue la escena: quién está presente, cómo se siente cada personaje hacia ti, qué llevan puesto y qué saben, los hilos narrativos abiertos. Es para cualquiera que quiera que la historia recuerde relaciones y detalles entre respuestas. El artículo de ayuda *Scene dashboard* enumera sus campos.
@@ -39,7 +39,7 @@ Los ajustes del panel de escena, sección Quests, fijan cuántas misiones quedan
 
 ## Vínculos entre personajes
 
-Abre **Relations** debajo de **Attitude to you** en el panel ancho. En un teléfono o en la tira lateral, elige un personaje y ve a **Person > Relations**. Una pareja muestra la perspectiva de cada persona, su cercanía y los vínculos que haya, como hermanos o colegas. Usa **Open map** en el escritorio para seguir los vínculos de un personaje. **List** muestra todas las parejas, también las que quedan fuera del límite de 12 personajes del mapa.
+Abre **Relations** debajo de **Attitude to you** en el panel ancho. En un teléfono o en la tira lateral, elige un personaje y ve a **Person > Relations**. Una pareja muestra la perspectiva de cada persona, su cercanía y los vínculos que haya, como hermanos o colegas. Usa **Open map** en el escritorio para seguir los vínculos de un personaje. **List** muestra todas las parejas, también las que quedan fuera del límite de 12 personajes del mapa. La clave bajo el mapa tiene dos partes: el **color** de una línea es cómo se sienten (Warm ámbar, Cold azul, Split rosa cuando las dos partes no coinciden, Neutral gris, una línea gris punteada cuando el sentimiento aún no está valorado), y el **estilo** de una línea es lo cercanos que están (discontinua para temprano, fina para familiar, gruesa para cercano; un pequeño círculo en una línea marca un vínculo registrado). En las filas de pareja cada lado se lee igual: un medidor de cercanía, una etiqueta Warm o Cold con su icono, las propias palabras del modelo en el mismo color y cada vínculo en su propio color (familia verde, trabajo azul, poder naranja, rival rojo, romance rosa).
 
 Abre una pareja para ver sus hitos o pulsa **Edit** en el lado que quieras cambiar. Elige un nivel de cercanía y hasta cuatro vínculos. Un vínculo compartido también fija su contrapartida, como padre e hijo. Un vínculo unilateral se queda en el lado que editaste. **Set by you** mantiene la cercanía y los vínculos de ese lado hasta que elijas **Use automatic**. Tu edición sigue al turno en el que la hiciste, así que cambiar ese turno a otra respuesta puede ocultarla.
 

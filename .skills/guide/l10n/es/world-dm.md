@@ -1,4 +1,4 @@
-<!-- source: 180da2612c38 -->
+<!-- source: 24215f0dd5c3 -->
 # DM del mundo
 
 El DM del mundo es un director de juego para el mundo de un chat. Después de las respuestas lee la historia y guarda las personas, lugares y cosas que encuentra en el libro de tradición propio del chat, llamado libro del mundo. En niveles más altos también mueve el mundo y envía eventos a la escena. Úsalo cuando quieras que el mundo se sienta vivo y coherente.
@@ -41,6 +41,8 @@ Un Start puede escribir el mazo (el interruptor **New people for later**, con el
 ## El libro del mundo y su orden
 
 El panel World del chat tiene mosaicos para lo que el DM guarda: **People**, **Places**, **Factions** y **Things**, luego el **Archive** y los **Fronts** y **Runs**. Pulsa un mosaico para abrir el libro del mundo en ese tipo (un mundo construido por Start antes de la historia igual pregunta una vez lo de los spoilers; un chat ya jugado se abre de inmediato). El libro es una lista con una búsqueda sobre nombres, claves y texto, chips de color por tipo y cartas que pliegan su texto; Edit, Retire, Pin y Delete funcionan como antes. Una cosa puede tener un **reason** (una pista, una cosa oculta, una promesa, un regalo, un arma, algo por lo que la gente se pelea); el DM lo declara cuando registra una, y puedes cambiarlo en el formulario.
+
+**Claves de un registro.** Un registro entra en la historia cuando su nombre o una de sus otras claves aparece en los últimos mensajes. La guardiana de World escribe las otras claves en el idioma de la historia y, cuando no es inglés, añade el gemelo inglés de cada una ("кухня DST" y "DST kitchen"). No usa un sustantivo común a secas como clave para un lugar o una cosa: "kitchen" por sí solo haría entrar el registro para cualquier cocina, incluida la tuya, así que esa clave escrita por un modelo se descarta; las claves que escribes tú nunca se tocan. Si un registro se activa demasiado a menudo o demasiado poco, cambia sus Keys en el libro de mundo.
 
 Los hechos ya no son registros. Una costumbre, una ley o un trozo de historia pertenece al texto del lugar o de la facción que describe, y lo que la gente sabe u oculta pertenece al Litopys. Un libro que todavía tiene notas viejas muestra un aviso y un mosaico **Old notes**; en cada nota elige **Fold into…** un lugar o una facción (su texto crece con la nota) o **To the Litopys** (un hecho que todos conocen, hasta 300 caracteres).
 

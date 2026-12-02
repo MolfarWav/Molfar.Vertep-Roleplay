@@ -1,4 +1,4 @@
-<!-- source: 180da2612c38 -->
+<!-- source: 24215f0dd5c3 -->
 # Dünya DM'i
 
 Dünya DM'i, bir sohbetin dünyası için bir oyun yöneticisidir. Yanıtlardan sonra hikâyeyi okur ve karşılaştığı kişileri, yerleri ve şeyleri sohbetin kendi bilgi kitabında, yani dünya kitabında tutar. Daha yüksek seviyelerde dünyayı da hareket ettirir ve sahneye olaylar gönderir. Dünyanın canlı ve tutarlı hissettirmesini istediğinde kullan.
@@ -41,6 +41,8 @@ Bir Start desteyi yazabilir (**New people for later** anahtarı, hizip sayısı,
 ## Dünya kitabı ve düzenlenmesi
 
 Sohbetin World panelinde DM'in tuttukları için kutucuklar vardır: **People**, **Places**, **Factions** ve **Things**, ardından **Archive** ile **Fronts** ve **Runs**. Bir kutucuğa bas ve dünya kitabını o türde aç (Start'ın hikâyeden önce kurduğu bir dünya yine de bir kez spoiler sorusunu sorar; oynanmış bir sohbet hemen açılır). Kitap; adlar, anahtarlar ve metin üzerinde bir arama, tür başına renk çipleri ve metnini katlayan kartlarla bir listedir; Edit, Retire, Pin ve Delete eskisi gibi çalışır. Bir şeyin bir **reason**'ı olabilir (bir ipucu, gizli bir şey, bir söz, bir hediye, bir silah, insanların üzerinde kavga ettiği bir şey); DM bir şeyi kaydederken bunu belirtir ve formda değiştirebilirsin.
+
+**Bir kaydın anahtarları.** Bir kayıt, adı veya diğer anahtarlarından biri son mesajlarda göründüğünde hikâyeye girer. World bekçisi diğer anahtarları hikâyenin dilinde yazar ve bu İngilizce değilse her birinin İngilizce ikizini ekler ("кухня DST" ve "DST kitchen"). Bir yer veya şey için anahtar olarak yalın bir cins isim kullanmaz: tek başına "kitchen", seninki de dâhil her mutfak için kaydı getirir, bu yüzden bir modelin yazdığı böyle bir anahtar atılır; kendi yazdığın anahtarlara asla dokunulmaz. Bir kayıt çok sık veya çok nadiren tetikleniyorsa, dünya kitabındaki Keys değerlerini değiştir.
 
 Gerçekler artık kayıt değil. Bir gelenek, bir yasa ya da bir tarih parçası, tanımladığı yerin ya da hizibin metnine aittir ve insanların bildiği ya da sakladığı şeyler Litopys'e aittir. Hâlâ eski notları olan bir kitap bir banner ve bir **Old notes** kutucuğu gösterir; her notta **Fold into…** ile bir yeri ya da hizibi seç (metni not kadar büyür) ya da **To the Litopys** (herkesin bildiği bir gerçek, en fazla 300 karakter).
 

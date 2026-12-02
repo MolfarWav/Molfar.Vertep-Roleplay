@@ -1,4 +1,4 @@
-<!-- source: 355b8a09cd3b -->
+<!-- source: 746e46597e70 -->
 # Le tableau de bord de scène
 
 Le tableau de bord est un panneau à côté du chat qui suit la scène : qui est présent, ce que chaque personnage ressent pour vous, ce qu'ils portent et savent, les intrigues ouvertes. Il est fait pour quiconque veut que l'histoire se souvienne des relations et des détails entre les réponses. L'article d'aide *Scene dashboard* énumère ses champs.
@@ -39,7 +39,7 @@ Les Dashboard settings, section Quests, règlent combien de quêtes restent ouve
 
 ## Les liens entre personnages
 
-Ouvrez **Relations** sous **Attitude to you** dans le tableau de bord large. Sur un téléphone ou dans la bande latérale, choisissez un personnage et allez à **Person > Relations**. Une paire montre le point de vue de chaque personne, leur proximité et les liens éventuels, comme frères et sœurs ou collègues. Utilisez **Open map** sur ordinateur pour suivre les liens d'un personnage. **List** montre toutes les paires, y compris celles au-delà de la limite de 12 personnages de la carte.
+Ouvrez **Relations** sous **Attitude to you** dans le tableau de bord large. Sur un téléphone ou dans la bande latérale, choisissez un personnage et allez à **Person > Relations**. Une paire montre le point de vue de chaque personne, leur proximité et les liens éventuels, comme frères et sœurs ou collègues. Utilisez **Open map** sur ordinateur pour suivre les liens d'un personnage. **List** montre toutes les paires, y compris celles au-delà de la limite de 12 personnages de la carte. La légende sous la carte a deux parties : la **couleur** d'une ligne indique ce qu'ils ressentent (Warm ambre, Cold bleu, Split rose quand les deux côtés ne sont pas d'accord, Neutral gris, une ligne grise en pointillés quand le sentiment n'est pas encore évalué), et le **style** d'une ligne indique à quel point ils sont proches (tireté pour débutant, fin pour familier, épais pour proche ; un petit cercle sur une ligne marque un lien enregistré). Dans les rangées de paires, chaque côté se lit de la même façon : une jauge de proximité, une étiquette Warm ou Cold avec son icône, les mots du modèle dans la même couleur, et chaque lien dans sa propre couleur (famille vert, travail bleu, pouvoir orange, rival rouge, romance rose).
 
 Ouvrez une paire pour voir ses jalons ou appuyez sur **Edit** du côté que vous voulez changer. Choisissez un niveau de proximité et jusqu'à quatre liens. Un lien partagé fixe aussi son pendant, comme parent et enfant. Un lien à sens unique reste du côté que vous avez modifié. **Set by you** garde la proximité et les liens de ce côté jusqu'à ce que vous choisissiez **Use automatic**. Votre modification suit le tour où vous l'avez faite : passer ce tour à une autre réponse peut donc la masquer.
 

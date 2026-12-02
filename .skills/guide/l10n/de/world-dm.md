@@ -1,4 +1,4 @@
-<!-- source: 180da2612c38 -->
+<!-- source: 24215f0dd5c3 -->
 # Welt-DM
 
 Der Welt-DM ist ein Spielleiter für die Welt eines Chats. Nach den Antworten liest er die Geschichte und behält die Personen, Orte und Dinge, die ihm begegnen, im eigenen Lorebook des Chats, dem Weltbuch. Auf höheren Stufen bewegt er außerdem die Welt und schickt Ereignisse in die Szene. Nutze ihn, wenn sich die Welt lebendig und stimmig anfühlen soll.
@@ -41,6 +41,8 @@ Ein Start kann das Deck schreiben (der Schalter **New people for later**, mit de
 ## Das Weltbuch und sein Aufräumen
 
 Das World-Panel des Chats hat Kacheln für das, was der DM behält: **People**, **Places**, **Factions** und **Things**, dann das **Archive** und die **Fronts** und **Runs**. Drücke eine Kachel, um das Weltbuch bei diesem Typ zu öffnen (eine von Start vor der Geschichte gebaute Welt fragt noch einmal die Spoiler-Frage; ein gespielter Chat öffnet sofort). Das Buch ist eine Liste mit einer Suche über Namen, Keys und Text, Farb-Chips pro Typ und Karten, die ihren Text einklappen; Edit, Retire, Pin und Delete funktionieren wie bisher. Ein Ding kann einen **reason** haben (ein Hinweis, ein verborgenes Ding, ein Versprechen, ein Geschenk, eine Waffe, etwas, worum Menschen kämpfen); der DM nennt ihn, wenn er eines aufnimmt, und du kannst ihn im Formular ändern.
+
+**Schlüssel eines Eintrags.** Ein Eintrag kommt in die Geschichte, wenn sein Name oder einer seiner anderen Schlüssel in den neuesten Nachrichten auftaucht. Die World-Hüterin schreibt die anderen Schlüssel in der Sprache der Geschichte und, wenn das nicht Englisch ist, fügt sie den englischen Zwilling jedes Schlüssels hinzu ("кухня DST" und "DST kitchen"). Sie verwendet kein bloßes allgemeines Hauptwort als Schlüssel für einen Ort oder eine Sache: "kitchen" allein würde den Eintrag für jede Küche auslösen, auch für deine, daher wird ein solcher von einem Modell geschriebener Schlüssel verworfen; Schlüssel, die du selbst eintippst, werden nie angefasst. Wenn ein Eintrag zu oft oder zu selten ausgelöst wird, ändere seine Keys im Weltenbuch.
 
 Fakten sind keine Einträge mehr. Ein Brauch, ein Gesetz oder ein Stück Geschichte gehört in den Text des Ortes oder der Fraktion, den oder die es beschreibt, und was Menschen wissen oder verbergen, gehört in die Litopys. Ein Buch, das noch alte Notizen hat, zeigt ein Banner und eine Kachel **Old notes**; wähle bei jeder Notiz **Fold into…** einen Ort oder eine Fraktion (deren Text wächst um die Notiz) oder **To the Litopys** (ein Fakt, den alle kennen, bis zu 300 Zeichen).
 
