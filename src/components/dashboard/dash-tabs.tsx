@@ -11,6 +11,7 @@ import { AttitudeCard, HereCard, MoodCard, OthersGrid, OutfitCard, ThingsCard } 
 import { ThreadList } from './dash-threads'
 import { SuggestCallout } from './dash-merge'
 import { DashRelations } from './dash-relations'
+import { AgendaBox } from './dash-agenda'
 import { cn } from '@/lib/utils'
 import { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
@@ -220,10 +221,10 @@ export function HerePanel({ view, here, chatId, onReload, focus, onFocus }: {
 }
 
 /** Quests: the strip's short flat list, or (\`full\`, the phone) the whole list with Add. */
-export function QuestsPanel({ view, full }: { view: DashView; full?: boolean }) {
+export function QuestsPanel({ view, full, chatId, focus, onReload }: { view: DashView; full?: boolean; chatId?: string; focus?: string; onReload?: () => void }) {
   const t = useT()
   return (
-    <div className="p-2">
+    <div className="flex flex-col gap-2 p-2">
       <Box title={t('dash.threads')} tone="plot" icon={Flag} data-guide={full ? 'dash.threads' : undefined}>
         {full ? (
           <ThreadList threads={sortedThreads(view.threads)} editable={canEditNotes(view)} canAdd maxOpen={view.maxThreads} limits={view.limits} proposals={view.proposals} />
@@ -231,6 +232,7 @@ export function QuestsPanel({ view, full }: { view: DashView; full?: boolean }) 
           <ThreadList threads={sortedThreads(view.threads)} limit={3} openOnly editable={canEditNotes(view)} limits={view.limits} proposals={view.proposals} />
         )}
       </Box>
+      {chatId && focus && onReload && view.chars[focus] && <AgendaBox view={view} chatId={chatId} focus={focus} onReload={onReload} />}
     </div>
   )
 }

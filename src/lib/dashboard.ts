@@ -118,6 +118,36 @@ export interface JournalLine { id: string; about: string; text: string; by: 'sen
 export interface JournalSettings { on: boolean; inject: boolean; thoughtTurns: number; maxTokens: number }
 /** What an older engine means: the journal on, in the prompt, a thought for 3 turns, 120 tokens a character. */
 export const DEFAULT_JOURNAL: JournalSettings = { on: true, inject: true, thoughtTurns: 3, maxTokens: 120 }
+/** A character's own plan (#573): what they want for themselves, apart from the player. */
+export interface AgendaPlan {
+  id: string
+  text: string
+  doneWhen: string
+  horizon: 'today' | 'week' | 'arc'
+  step: string
+  /** the plan is about the player's character (at most one open plan per person is) */
+  involvesUser: boolean
+  origin: 'card' | 'story' | 'player'
+  by?: 'player'
+  born: number
+  touched: number
+  status: 'open' | 'done' | 'dropped'
+  clock?: { size: number; filled: number }
+  closedAt?: number
+}
+/** One line of the log of what the Dashboard did with the plans (newest first in the view). */
+export interface AgendaLogLine { turn: number; who: string; what: string; why: string; id?: string; text?: string }
+/** The plans' settings (the view's `agendaCfg`, the config's `agenda`). */
+export interface AgendaSettings { on: boolean; scope: 'focus' | 'present'; todayTurns: number; weekTurns: number }
+export const DEFAULT_AGENDA: AgendaSettings = { on: false, scope: 'focus', todayTurns: 8, weekTurns: 30 }
+/** The most open plans one person has (the plugin enforces it). */
+export const AGENDA_OPEN_MAX = 3
+const HORIZON_RANK = { today: 0, week: 1, arc: 2 } as const
+/** Open plans, the nearest horizon first. */
+export const agendaOpen = (plans: AgendaPlan[]): AgendaPlan[] =>
+  plans.filter((p) => p.status === 'open').sort((a, b) => HORIZON_RANK[a.horizon] - HORIZON_RANK[b.horizon] || a.born - b.born)
+/** One person's plans in a view; none for an older plugin. */
+export const agendaOf = (view: { agenda?: Record<string, AgendaPlan[]> } | null | undefined, name: string): AgendaPlan[] => view?.agenda?.[name] ?? []
 /** The journal settings of a view, the defaults for every field an older engine leaves out. */
 export function journalOf(view: { journal?: Partial<JournalSettings> | null } | null | undefined): JournalSettings {
   const j = view?.journal
@@ -240,6 +270,10 @@ export interface DashView {
   calendar?: { source: 'text' | 'today' | 'user'; off: boolean; custom?: CustomCalendar | null; today?: CustomDate | null } | null
   /** the journal's settings; absent on an older engine (see journalOf) */
   journal?: JournalSettings
+  /** each person's own plans (#573), the log of what was done with them and the setting; absent on an older plugin */
+  agenda?: Record<string, AgendaPlan[]>
+  agendaLog?: AgendaLogLine[]
+  agendaCfg?: AgendaSettings
   /** pairs of characters that may be one person (display names), and why; absent on an older plugin */
   suggest?: DashSuggest[]
 }
