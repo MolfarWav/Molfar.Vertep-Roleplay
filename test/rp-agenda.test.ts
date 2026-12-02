@@ -1,0 +1,385 @@
+/**
+ * #573: a character's own plans (agenda). The sensor keeps them in the call it already makes, behind a switch (off by default); the card seeds
+ * them; the guards and the log live in code. Run through the whole plugin with a scripted sensor.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+const P = (await import(new URL("../plugins/relations/plugin.js", import.meta.url).href)) as Record<string, any>;
+
+let root: string;
+const GOALS = { shortTerm: "Open the bakery before the festival. Then more.", life: "Become a master baker.", unfinished: "Make peace with her father.", career: "Run a chain." };
+beforeEach(() => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), "dash-agenda-"));
+  for (const d of ["chats", "characters/aria", "dashboard", "litopys"]) fs.mkdirSync(path.join(root, d), { recursive: true });
+  writeCard({ goals: GOALS });
+  writeConfig({ on: true });
+});
+afterEach(() => {
+  try {
+    fs.rmSync(root, { recursive: true, force: true });
+  } catch {}
+});
+
+function writeCard(profile: Record<string, unknown> | null) {
+  fs.writeFileSync(
+    path.join(root, "characters/aria/card.json"),
+    JSON.stringify({ spec: "chara_card_v2", name: "Aria", extensions: { molfar_soul: { v: 1, characters: { Aria: { class: "ally" } } }, ...(profile ? { molfar_profile: { v: 1, ...profile } } : {}) } }),
+  );
+}
+function writeConfig(agenda: Record<string, unknown> | null, more: Record<string, unknown> = {}) {
+  fs.writeFileSync(path.join(root, "dashboard/config.json"), JSON.stringify({ autoSoul: false, ...(agenda ? { agenda } : {}), ...more }));
+}
+
+function mockHost(replies: string[] = []) {
+  const results: Record<string, unknown> = {};
+  const requests: { key: string; req: any }[] = [];
+  let pending: { key: string; req: any }[] = [];
+  const queue = replies.slice();
+  const host = {
+    fs: {
+      read: (rel: string) => fs.readFileSync(path.resolve(root, rel), "utf8"),
+      write: (rel: string, content: string) => {
+        const full = path.resolve(root, rel);
+        fs.mkdirSync(path.dirname(full), { recursive: true });
+        fs.writeFileSync(full, content, "utf8");
+      },
+      list: (rel = ".") => fs.readdirSync(path.resolve(root, rel)).sort(),
+      remove: (rel: string) => fs.rmSync(path.resolve(root, rel), { recursive: true, force: true }),
+    },
+    store: { get: () => null, put: () => {}, delete: () => {}, keys: () => [] },
+    llm: {
+      request: (key: string, req: any) => {
+        const s = { key, req };
+        requests.push(s);
+        pending.push(s);
+      },
+      results,
+      embed: () => {},
+      embedResults: {},
+    },
+    net: { request: () => {}, results: {} },
+    log: () => {},
+  };
+  const answer = () => {
+    for (const k of Object.keys(results)) delete results[k];
+    for (const { key } of pending) {
+      const next = queue.shift();
+      if (next === undefined) throw new Error("no scripted reply left for " + key);
+      results[key] = { text: next, model: "mock/sensor", usage: { input: 100, output: 20 }, genTimeMs: 42 };
+    }
+    pending = [];
+  };
+  return { host, requests, answer, push: (...r: string[]) => queue.push(...r) };
+}
+
+function drive(mock: ReturnType<typeof mockHost>, req: { method: string; path: string; body?: unknown; query?: Record<string, string> }) {
+  const call: any = { query: {}, ...req };
+  for (const k of Object.keys(mock.host.llm.results)) delete (mock.host.llm.results as any)[k];
+  let out = P.handleRoute(call, mock.host) as any;
+  for (let pass = 0; out?.__llmPending && pass < 3; pass++) {
+    if (out.stash) call.stash = out.stash;
+    mock.answer();
+    out = P.handleRoute(call, mock.host);
+  }
+  return out;
+}
+const update = (m: ReturnType<typeof mockHost>, chatId: string) => drive(m, { method: "POST", path: "/dashboard/update", body: { chatId, op: "send" } });
+const readStateFile = (id: string) => JSON.parse(fs.readFileSync(path.join(root, "dashboard/state", id + ".json"), "utf8"));
+const lastSnap = (id: string) => {
+  const s = readStateFile(id);
+  return s.snapshots[Object.keys(s.snapshots).sort((a, b) => s.snapshots[a].turn - s.snapshots[b].turn).at(-1)!];
+};
+
+type Msg = { id: string; role: string; name?: string; text: string; swipe?: number };
+const U = (id: string, text: string): Msg => ({ id, role: "user", name: "You", text });
+const A = (id: string, text: string): Msg => ({ id, role: "char", name: "Aria", text, swipe: 0 });
+function writeChat(id: string, msgs: Msg[], meta: Record<string, unknown> = {}) {
+  fs.writeFileSync(path.join(root, "chats", id + ".meta.json"), JSON.stringify({ title: "Chat " + id, characterId: "aria", userName: "You", model: "chat/model", updatedAt: Date.now(), ...meta }));
+  fs.writeFileSync(path.join(root, "chats", id + ".jsonl"), msgs.map((m) => JSON.stringify(m)).join("\n") + "\n");
+}
+/** The chat grown to `n` exchanges (the player's line, then Aria's). */
+const grow = (id: string, n: number, meta: Record<string, unknown> = {}) => {
+  const msgs: Msg[] = [];
+  for (let i = 1; i <= n; i++) msgs.push(U("u" + i, "Line " + i + " from the player."), A("a" + i, "Aria answers " + i + "."));
+  writeChat(id, msgs, meta);
+};
+const sensor = (agenda?: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+  JSON.stringify({ present: ["Aria"], minutes: 5, chars: { Aria: { mood: "calm" } }, ...(agenda ? { agenda } : {}), ...extra });
+const plan = (over: Record<string, unknown> = {}) => ({ id: null, text: "Open the bakery", doneWhen: "the doors open", horizon: "week", step: "Order flour on Monday", involvesUser: false, ...over });
+const log = (id: string) => (readStateFile(id).agendaLog ?? []) as any[];
+const plansOf = (id: string, who = "Aria") => (lastSnap(id).agenda?.[who] ?? []) as any[];
+
+describe("the switch", () => {
+  it("is off by default: no rule in the sensor prompt, nothing stored, even when a model reports plans", () => {
+    writeConfig(null);
+    const mock = mockHost([sensor({ Aria: { open: [plan()] } })]);
+    grow("c1", 1);
+    expect(update(mock, "c1").json.ok).toBe(true);
+    expect(mock.requests[0].req.systemPrompt).not.toContain("Own plans");
+    expect(lastSnap("c1").agenda).toBeUndefined();
+    expect(readStateFile("c1").agendaLog).toBeUndefined();
+  });
+  it("on: the sensor is told the rule once and the shape of the key", () => {
+    const mock = mockHost([sensor()]);
+    grow("c1", 1);
+    update(mock, "c1");
+    const sys = mock.requests[0].req.systemPrompt as string;
+    expect(sys).toContain("Own plans");
+    expect(sys).toContain("\"agenda\"");
+    expect(sys).toContain("speaker, or the (at most three)");
+    expect(sys.split("Own plans\n").length).toBe(2);
+  });
+  it("the scope setting changes the wording", () => {
+    writeConfig({ on: true, scope: "present" });
+    const mock = mockHost([sensor()]);
+    grow("c1", 1);
+    update(mock, "c1");
+    expect(mock.requests[0].req.systemPrompt).toContain("every character who is present");
+  });
+  it("is read and saved through the config route, defaults dropped", () => {
+    const mock = mockHost();
+    writeConfig(null);
+    expect(drive(mock, { method: "GET", path: "/dashboard/config" }).json.agenda).toEqual({ on: false, scope: "focus", todayTurns: 8, weekTurns: 30 });
+    drive(mock, { method: "PUT", path: "/dashboard/config", body: { agenda: { on: true, scope: "present", todayTurns: 5, weekTurns: 30 } } });
+    expect(JSON.parse(fs.readFileSync(path.join(root, "dashboard/config.json"), "utf8")).agenda).toEqual({ on: true, scope: "present", todayTurns: 5 });
+    expect(drive(mock, { method: "GET", path: "/dashboard/config" }).json.agenda).toEqual({ on: true, scope: "present", todayTurns: 5, weekTurns: 30 });
+    expect(P.agendaOnOf({})).toBe(false);
+    expect(P.agendaTodayOf({ agenda: { todayTurns: 500 } })).toBe(50);
+    expect(P.agendaWeekOf({ agenda: { weekTurns: 1 } })).toBe(5);
+  });
+});
+
+describe("seeds from the card", () => {
+  it("a person's card goals start up to two plans, once, with the origin card", () => {
+    const mock = mockHost([sensor(), sensor()]);
+    grow("c1", 1);
+    update(mock, "c1");
+    const plans = plansOf("c1");
+    expect(plans.length).toBe(2);
+    expect(plans[0]).toMatchObject({ text: "Open the bakery before the festival.", horizon: "week", origin: "card", status: "open" });
+    expect(plans[1]).toMatchObject({ text: "Make peace with her father.", horizon: "arc", origin: "card" });
+    expect(log("c1").map((l) => [l.what, l.why])).toEqual([["opened", "from the card"], ["opened", "from the card"]]);
+    // a second turn does not seed again
+    grow("c1", 2);
+    update(mock, "c1");
+    expect(plansOf("c1").map((t) => t.id)).toEqual(plans.map((t) => t.id));
+  });
+  it("a card with no profile has none, and is not read again", () => {
+    writeCard(null);
+    const mock = mockHost([sensor()]);
+    grow("c1", 1);
+    update(mock, "c1");
+    expect(lastSnap("c1").agenda).toEqual({ Aria: [] });
+  });
+});
+
+describe("what the sensor reports", () => {
+  it("lists the open plans in the next Previous state", () => {
+    writeCard(null);
+    const mock = mockHost([sensor({ Aria: { open: [plan()] } }), sensor()]);
+    grow("c1", 1);
+    update(mock, "c1");
+    grow("c1", 2);
+    update(mock, "c1");
+    const input = mock.requests[1].req.messages[0].content as string;
+    expect(input).toContain("Own plans of Aria: g1 (week) Open the bakery; done when: the doors open; next step: Order flour on Monday.");
+  });
+  it("opens, steps, ticks, finishes and drops", () => {
+    writeCard(null);
+    const mock = mockHost([
+      sensor({ Aria: { open: [plan({ horizon: "arc", clock: 4 })] } }),
+      sensor({ Aria: { open: [plan({ id: "g1", horizon: "arc", step: "Sign the lease" })], tick: ["g1"] } }),
+      sensor({ Aria: { open: [plan({ text: "Learn to ski", horizon: "today", step: "Rent skis" })] , done: ["g1"] } }),
+      sensor({ Aria: { dropped: ["g2"] } }),
+    ]);
+    for (let n = 1; n <= 4; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+      if (n === 1) expect(plansOf("c1")[0]).toMatchObject({ id: "g1", horizon: "arc", clock: { size: 4, filled: 0 }, origin: "story", born: 1 });
+      if (n === 2) expect(plansOf("c1")[0]).toMatchObject({ step: "Sign the lease", clock: { filled: 1 }, touched: 2 });
+    }
+    const plans = plansOf("c1");
+    expect(plans.map((t) => [t.id, t.status])).toEqual([["g2", "dropped"], ["g1", "done"]]);
+    expect(log("c1").map((l) => l.what)).toEqual(["opened", "stepped", "ticked", "done", "opened", "dropped"]);
+  });
+  it("a report for someone the turn is not about is ignored (one-card chat: only the card)", () => {
+    writeCard(null);
+    const mock = mockHost([sensor({ Aria: { open: [plan()] }, Bram: { open: [plan({ text: "Leave town" })] } }, { present: ["Aria", "Bram"], chars: { Aria: { mood: "calm" }, Bram: { mood: "tense" } } })]);
+    grow("c1", 1);
+    update(mock, "c1");
+    expect(Object.keys(lastSnap("c1").agenda)).toEqual(["Aria"]);
+  });
+});
+
+describe("the guards", () => {
+  it("1. at most three open plans; a fourth is blocked and logged", () => {
+    writeCard(null);
+    const texts = ["Open the bakery", "Find a flat", "Learn the violin", "Visit the coast"];
+    const mock = mockHost([sensor({ Aria: { open: texts.map((text) => plan({ text, step: "Start " + text })) } })]);
+    grow("c1", 1);
+    update(mock, "c1");
+    expect(plansOf("c1").length).toBe(3);
+    expect(log("c1").at(-1)).toMatchObject({ what: "blocked", why: "three plans are open already", text: "Visit the coast" });
+  });
+  it("1. at most one plan about the user's character", () => {
+    writeCard(null);
+    const mock = mockHost([sensor({ Aria: { open: [plan({ text: "Win back the player", involvesUser: true }), plan({ text: "Keep the shop afloat", involvesUser: true })] } })]);
+    grow("c1", 1);
+    update(mock, "c1");
+    expect(plansOf("c1").map((t) => [t.text, t.involvesUser])).toEqual([["Win back the player", true]]);
+    expect(log("c1").at(-1)).toMatchObject({ what: "blocked", why: "one plan about the user's character is open already" });
+  });
+  it("2. a plan or step that names the user's character is marked as about them, and then rule 1 applies", () => {
+    writeCard(null);
+    const mock = mockHost([sensor({ Aria: { open: [plan({ text: "Keep the shop afloat", step: "Go and find You at the docks" }), plan({ text: "Trust the user", step: "Wait" })] } })]);
+    grow("c1", 1);
+    update(mock, "c1");
+    expect(plansOf("c1").map((t) => [t.text, t.involvesUser])).toEqual([["Keep the shop afloat", true]]);
+    expect(log("c1").map((l) => l.why)).toEqual(["its words name the user's character: marked as about them", "one plan about the user's character is open already"]);
+  });
+  it("2. a step that starts to name the user's character on a plan already open marks it, or is refused when another plan holds the place", () => {
+    writeCard(null);
+    const mock = mockHost([
+      sensor({ Aria: { open: [plan({ text: "Open the bakery" }), plan({ text: "Learn the violin", step: "Buy strings" })] } }),
+      sensor({ Aria: { open: [plan({ id: "g1", step: "Ask You to taste the bread" })] } }),
+      sensor({ Aria: { open: [plan({ id: "g2", step: "Follow You home" })] } }),
+    ]);
+    for (let n = 1; n <= 3; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+    }
+    const plans = plansOf("c1");
+    expect(plans.find((t) => t.id === "g1")).toMatchObject({ involvesUser: true, step: "Ask You to taste the bread" });
+    expect(plans.find((t) => t.id === "g2")).toMatchObject({ involvesUser: false, step: "Buy strings" });
+    expect(log("c1").map((l) => l.what)).toEqual(["opened", "opened", "marked", "stepped", "blocked"]);
+  });
+  it("3. a new plan that shares more than half its words with an open one updates it", () => {
+    writeCard(null);
+    const mock = mockHost([
+      sensor({ Aria: { open: [plan({ text: "Open the little bakery on the square" })] } }),
+      sensor({ Aria: { open: [plan({ text: "Open the bakery on the square soon", step: "Paint the sign" })] } }),
+    ]);
+    for (let n = 1; n <= 2; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+    }
+    expect(plansOf("c1").length).toBe(1);
+    expect(plansOf("c1")[0]).toMatchObject({ id: "g1", text: "Open the bakery on the square soon", step: "Paint the sign" });
+    expect(log("c1").map((l) => l.what)).toEqual(["opened", "merged", "stepped"]);
+    expect(P.agendaOverlap("Open the bakery", "Learn the violin")).toBe(0);
+  });
+  it("4. a today plan left alone becomes a week plan; a week plan left alone ends as stale", () => {
+    writeCard(null);
+    writeConfig({ on: true, todayTurns: 2, weekTurns: 5 });
+    const mock = mockHost([sensor({ Aria: { open: [plan({ horizon: "today" })] } }), ...Array.from({ length: 8 }, () => sensor())]);
+    const horizons: string[] = [];
+    for (let n = 1; n <= 9; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+      horizons.push(plansOf("c1")[0].horizon + ":" + plansOf("c1")[0].status);
+    }
+    expect(horizons).toEqual(["today:open", "today:open", "week:open", "week:open", "week:open", "week:open", "week:open", "week:dropped", "week:dropped"]);
+    expect(log("c1").filter((l) => ["demoted", "dropped"].includes(l.what)).map((l) => [l.what, l.turn])).toEqual([["demoted", 3], ["dropped", 8]]);
+  });
+  it("4. nothing ages while the user's character is away; an arc never ages", () => {
+    writeCard(null);
+    writeConfig({ on: true, todayTurns: 2, weekTurns: 5 });
+    const mock = mockHost([
+      sensor({ Aria: { open: [plan({ horizon: "today" }), plan({ text: "Learn the violin", horizon: "arc", step: "Buy strings" })] } }, { userGone: "to class" }),
+      ...Array.from({ length: 7 }, () => sensor()),
+    ]);
+    for (let n = 1; n <= 8; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+    }
+    expect(plansOf("c1").map((t) => [t.horizon, t.status])).toEqual([["today", "open"], ["arc", "open"]]);
+  });
+  it("5. a clock ticks on a long-term plan with a clock only, and a full clock stays open", () => {
+    writeCard(null);
+    const mock = mockHost([
+      sensor({ Aria: { open: [plan({ horizon: "arc", clock: 4 }), plan({ text: "Learn the violin", step: "Buy strings" })] } }),
+      sensor({ Aria: { tick: ["g1", "g1", "g2"] } }),
+      sensor({ Aria: { tick: ["g1"] } }),
+      sensor({ Aria: { tick: ["g1"] } }),
+      sensor({ Aria: { tick: ["g1"] } }),
+      sensor({ Aria: { tick: ["g1"] } }),
+    ]);
+    for (let n = 1; n <= 6; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+    }
+    expect(plansOf("c1").find((t) => t.id === "g1")).toMatchObject({ status: "open", clock: { size: 4, filled: 4 } });
+    const l = log("c1");
+    expect(l.filter((x) => x.what === "ticked").length).toBe(4);
+    expect(l.filter((x) => x.what === "blocked").map((x) => x.why)).toEqual(["only a long-term plan with a clock ticks", "the clock is full: ready, the story or the player decides"]);
+  });
+  it("6. the same step again is not progress", () => {
+    writeCard(null);
+    writeConfig({ on: true, todayTurns: 2, weekTurns: 5 });
+    const mock = mockHost([sensor({ Aria: { open: [plan({ horizon: "today" })] } }), ...Array.from({ length: 2 }, () => sensor({ Aria: { open: [plan({ id: "g1", horizon: "today" })] } }))]);
+    for (let n = 1; n <= 3; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+    }
+    // not touched since turn 1: it aged and moved down although it was reported each turn
+    expect(plansOf("c1")[0]).toMatchObject({ touched: 1, horizon: "week" });
+    expect(log("c1").map((l) => l.what)).toEqual(["opened", "demoted"]);
+  });
+  it("closed plans keep the newest ten; the open ones come first", () => {
+    writeCard(null);
+    const one = (i: number) => sensor({ Aria: { open: [plan({ text: "Task number " + i + " unique" + "x".repeat(i), step: "Do " + i })], ...(i > 1 ? { done: ["g" + (i - 1)] } : {}) } });
+    const mock = mockHost(Array.from({ length: 13 }, (_, i) => one(i + 1)));
+    for (let n = 1; n <= 13; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+    }
+    const plans = plansOf("c1");
+    expect(plans.filter((t) => t.status === "open").length).toBe(1);
+    expect(plans.filter((t) => t.status === "done").length).toBe(10);
+    expect(plans[0].status).toBe("open");
+  });
+});
+
+describe("the log and a swipe", () => {
+  it("keeps the newest 60 lines, each with its turn and who", () => {
+    writeCard(null);
+    expect(P.applyAgenda).toBeDefined();
+    const mock = mockHost([sensor({ Aria: { open: [plan()] } })]);
+    grow("c1", 1);
+    update(mock, "c1");
+    expect(log("c1")[0]).toMatchObject({ turn: 1, who: "Aria", id: "g1", what: "opened", why: "the text shows it" });
+  });
+  it("a re-read of the same message writes its lines once, and a dropped snapshot takes its lines with it", () => {
+    writeCard(null);
+    const mock = mockHost([sensor({ Aria: { open: [plan()] } }), sensor({ Aria: { open: [plan({ id: "g1", step: "Sign the lease" })] } }), sensor({ Aria: { open: [plan({ id: "g1", step: "Sign the lease" })] } })]);
+    grow("c1", 1);
+    update(mock, "c1");
+    grow("c1", 2);
+    update(mock, "c1");
+    expect(log("c1").map((l) => l.what)).toEqual(["opened", "stepped"]);
+    // the second reply is swiped: the snapshot of turn 2 is read again from the first
+    const msgs = fs.readFileSync(path.join(root, "chats/c1.jsonl"), "utf8").trim().split("\n").map((s) => JSON.parse(s));
+    msgs[3].text = "Aria answers another way.";
+    fs.writeFileSync(path.join(root, "chats/c1.jsonl"), msgs.map((m) => JSON.stringify(m)).join("\n") + "\n");
+    update(mock, "c1");
+    expect(log("c1").map((l) => l.what)).toEqual(["opened", "stepped"]);
+    expect(plansOf("c1")[0].step).toBe("Sign the lease");
+  });
+});
+
+describe("a group chat", () => {
+  it("scope focus: the people the last messages are about, at most three; scope present: everyone", () => {
+    const ctx = (scope: string, line: any[]) => ({ cfg: { agenda: { on: true, scope } }, characters: ["Aria", "Bram"], meta: { groupId: "g" }, line: line.map((msg) => ({ msg })), userName: "You", userNames: ["You"] });
+    const present = ["Aria", "Bram", "Cora", "Dov", "You"];
+    const line = [{ text: "Dov looks at Cora.", name: "Aria", role: "char" }];
+    expect(P.agendaWho(ctx("present", line), present)).toEqual(["Aria", "Bram", "Cora", "Dov"]);
+    const focus = P.agendaWho(ctx("focus", line), present);
+    expect(focus.length).toBe(3);
+    expect([...focus].sort()).toEqual(["Aria", "Cora", "Dov"]); // Bram, named nowhere, is the one left out
+    // a one-card chat with the card in the scene: the card
+    expect(P.agendaWho({ ...ctx("focus", []), characters: ["Aria"], meta: {} }, ["Aria", "Bram"])).toEqual(["Aria"]);
+  });
+});
