@@ -179,7 +179,7 @@ describe("the sensor prompt asks for them", () => {
   });
 
   it("the version before is a past default without the rule, and it differs by exactly the three pair lines", () => {
-    const before = past.at(-1)!;
+    const before = past.at(-2)!;
     expect(before).not.toContain("pairEvents");
     expect(before).toContain('- Between two other characters, name no event: describe it in "edges".');
     const extra = text.split("\n").filter((l) => !before.split("\n").includes(l));
@@ -187,4 +187,19 @@ describe("the sensor prompt asks for them", () => {
     expect(before.split("\n").filter((l) => !text.split("\n").includes(l))).toHaveLength(2);
   });
 
+
+  it("each event has a trigger line, and the rule sends a deed between two other characters to pairEvents, not to events (#575)", () => {
+    const rule = text.split("\n").find((l) => l.startsWith("- pairEvents:"))!;
+    for (const name of Object.keys(P.PAIR_EVENTS)) expect(rule).toMatch(new RegExp(name + ": "));
+    expect(rule).toContain('is never an entry in "events": it is one entry in pairEvents');
+  });
+
+  it("the previous wording is the newest past default and differs from the default by that one line", () => {
+    const newest = past.at(-1)!;
+    expect(newest).toContain("(first real contact)");
+    expect(newest).not.toContain('is never an entry in "events"');
+    const extra = text.split("\n").filter((l) => !newest.split("\n").includes(l));
+    expect(extra).toHaveLength(1);
+    expect(newest.split("\n").filter((l) => !text.split("\n").includes(l))).toHaveLength(1);
+  });
 });

@@ -337,7 +337,11 @@ export function DashRelations({ view, chatId, focus, compact, fullscreen, avatar
         <DialogContent
           data-testid="dash-relations-dialog"
           className={cn(
-            'max-h-[calc(100dvh-2rem)] min-w-0 gap-3 overflow-x-hidden rounded-none',
+            'max-h-[calc(100dvh-2rem)] min-w-0 content-start gap-3 overflow-x-hidden rounded-none',
+            // anchored near the top on a wide screen: the pages differ in height, and a centred dialog moves its top edge with every one
+            'md:top-24 md:max-h-[calc(100dvh-8rem)] md:translate-y-0',
+            // the pages differ in height: a floor keeps the dialog from jumping between the map, the list and a pair
+            (screen === 'map' || screen === 'list' || screen === 'pair') && 'md:min-h-[min(31rem,calc(100dvh-2rem))]',
             screen === 'map' ? 'sm:max-w-5xl' : 'sm:max-w-2xl',
             'max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:max-h-[90dvh] max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0',
             withinWideSheet && 'md:left-[max(calc(100vw-590px),calc(50vw+24px))] md:w-[calc(100vw-80px)]',

@@ -1,6 +1,6 @@
 import type { DashView, Edge } from '@/lib/dashboard'
 import type { MsgKey } from '@/lib/i18n'
-import { PAIR_RUNGS, PAIR_TIE_TYPES, pairCleanTies, pairMirrorTies, pairRungIndex, type PairTie } from '@/lib/pair-ties.js'
+import { PAIR_RUNGS, PAIR_TIES_MAX, PAIR_TIE_TYPES, pairCleanTies, pairMirrorTies, pairRungIndex, type PairTie } from '@/lib/pair-ties.js'
 
 export interface DashPair {
   id: string
@@ -88,4 +88,10 @@ export function mirrorChange(ties: readonly PairTie[], opposite: readonly PairTi
     add: want.filter((tie) => !has.some((h) => h.type === tie.type)),
     remove: has.filter((tie) => !want.some((w) => w.type === tie.type)),
   }
+}
+
+/** Would saving `ties` overfill the opposite side? Its own one-sided ties and the mirrored ones must fit in four (the server refuses it otherwise). */
+export function mirrorBlocked(ties: readonly PairTie[], opposite: readonly PairTie[] | undefined): boolean {
+  const own = pairCleanTies(opposite).filter((tie) => !PAIR_TIE_TYPES[tie.type].inverse).length
+  return pairMirrorTies(ties).length + own > PAIR_TIES_MAX
 }
