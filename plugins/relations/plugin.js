@@ -8228,10 +8228,11 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone) {
         told.involvesUser = true;
         log(name, told, "marked", "its words name the user's character");
       }
-      if (!byId) log(name, told, "merged", "the same plan told again");
-      let moved = false;
       // what the player set by hand is theirs: the sensor moves the step, never the words, the finish line or the horizon
       const own = told.by === "player";
+      // a plan told again in other words is merged; said again as it was, it is no event and no log line
+      if (!byId && ((!own && e.text && sameText(e.text) !== sameText(told.text)) || (e.step && sameText(e.step) !== sameText(told.step)))) log(name, told, "merged", "the same plan told again");
+      let moved = false;
       if (!own && e.text && sameText(e.text) !== sameText(told.text)) {
         told.text = e.text;
         moved = true;

@@ -74,9 +74,19 @@ function PlanForm({ initial, busy, error, onSave, onCancel, aboutBlocked, label 
   useEffect(() => { box.current?.scrollIntoView({ block: 'nearest' }) }, [])
   return (
     <div ref={box} className="flex flex-col gap-1.5" data-testid="plan-form">
-      <Input value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} maxLength={TEXT_MAX} placeholder={t('dash.plans.textPh')} aria-label={label} className={cn(FIELD, 'h-7 text-xs max-md:h-10')} />
-      <Input value={f.step} onChange={(e) => setF({ ...f, step: e.target.value })} maxLength={160} placeholder={t('dash.plans.stepPh')} aria-label={t('dash.plans.next')} className={cn(FIELD, 'h-7 text-xs max-md:h-10')} />
-      <Input value={f.doneWhen} onChange={(e) => setF({ ...f, doneWhen: e.target.value })} maxLength={100} placeholder={t('dash.plans.doneWhenPh')} aria-label={t('dash.plans.doneWhen')} className={cn(FIELD, 'h-7 text-xs max-md:h-10')} />
+      {/* a small label above each field: once a field is filled its placeholder is gone, and the form must still say what each line is */}
+      <label className="flex flex-col gap-0.5 text-caption text-muted-foreground">
+        {label}
+        <Input value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} maxLength={TEXT_MAX} placeholder={t('dash.plans.textPh')} className={cn(FIELD, 'h-7 text-xs text-foreground max-md:h-10')} />
+      </label>
+      <label className="flex flex-col gap-0.5 text-caption text-muted-foreground">
+        {t('dash.plans.next')}
+        <Input value={f.step} onChange={(e) => setF({ ...f, step: e.target.value })} maxLength={160} placeholder={t('dash.plans.stepPh')} className={cn(FIELD, 'h-7 text-xs text-foreground max-md:h-10')} />
+      </label>
+      <label className="flex flex-col gap-0.5 text-caption text-muted-foreground">
+        {t('dash.plans.doneWhen')}
+        <Input value={f.doneWhen} onChange={(e) => setF({ ...f, doneWhen: e.target.value })} maxLength={100} placeholder={t('dash.plans.doneWhenPh')} className={cn(FIELD, 'h-7 text-xs text-foreground max-md:h-10')} />
+      </label>
       <div className="flex flex-wrap items-center gap-3">
         <select value={f.horizon} onChange={(e) => setF({ ...f, horizon: e.target.value as Horizon })} aria-label={t('dash.plans.horizon')} className={SELECT}>
           {HORIZONS.map((h) => <option key={h} value={h}>{t(HORIZON_KEY[h])}</option>)}
@@ -180,7 +190,7 @@ export function AgendaBox({ view, chatId, focus, onReload }: { view: DashView; c
                 {open.map((p) => (
                   editing === p.id ? (
                     <li key={p.id}>
-                      <PlanForm initial={{ text: p.text, doneWhen: p.doneWhen, step: p.step, horizon: p.horizon, about: p.involvesUser }} busy={busy} error={error} aboutBlocked={aboutBlocked(p.id)} label={t('dash.note.edit')} onSave={(f) => save(f, p.id)} onCancel={() => { setEditing(null); setError('') }} />
+                      <PlanForm initial={{ text: p.text, doneWhen: p.doneWhen, step: p.step, horizon: p.horizon, about: p.involvesUser }} busy={busy} error={error} aboutBlocked={aboutBlocked(p.id)} label={t('dash.plans.text')} onSave={(f) => save(f, p.id)} onCancel={() => { setEditing(null); setError('') }} />
                     </li>
                   ) : (
                     <PlanRow key={p.id} plan={p} editable={editable} busy={busy} onEdit={() => { setError(''); setEditing(p.id) }} onDone={() => { void send({ op: 'done', id: p.id }) }} onDrop={() => { void send({ op: 'drop', id: p.id }) }} />
@@ -188,7 +198,7 @@ export function AgendaBox({ view, chatId, focus, onReload }: { view: DashView; c
                 ))}
               </ul>
             )}
-            {editing === 'new' && <PlanForm initial={blank} busy={busy} error={error} aboutBlocked={aboutBlocked()} label={t('dash.plans.add')} onSave={(f) => save(f, 'new')} onCancel={() => { setEditing(null); setError('') }} />}
+            {editing === 'new' && <PlanForm initial={blank} busy={busy} error={error} aboutBlocked={aboutBlocked()} label={t('dash.plans.text')} onSave={(f) => save(f, 'new')} onCancel={() => { setEditing(null); setError('') }} />}
             {editable && editing === null && (
               <Button size="xs" variant="outline" className={cn(FIELD, TOUCH, 'self-start')} disabled={open.length >= AGENDA_OPEN_MAX} onClick={() => { setError(''); setEditing('new') }}>
                 <Plus aria-hidden="true" />{t('dash.plans.add')}

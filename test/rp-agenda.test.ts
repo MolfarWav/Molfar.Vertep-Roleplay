@@ -511,3 +511,18 @@ describe("the player's own edits", () => {
     expect(viewOf(mock).agenda.Aria).toBeUndefined();
   });
 });
+
+describe("a plan said again as it was", () => {
+  it("is no event: nothing is logged and nothing moves", () => {
+    writeCard(null);
+    const same = sensor({ Aria: { open: [plan()] } });
+    const mock = mockHost([same, same, same]);
+    for (let n = 1; n <= 3; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+    }
+    expect(log("c1").map((l) => l.what)).toEqual(["opened"]);
+    expect(plansOf("c1").length).toBe(1);
+    expect(plansOf("c1")[0]).toMatchObject({ id: "g1", touched: 1, quiet: 2 });
+  });
+});
