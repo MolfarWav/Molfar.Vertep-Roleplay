@@ -161,3 +161,29 @@ describe("a snapshot carries the new fields through", () => {
     expect(side(next, "Boris", "Anna")).toMatchObject({ role: "sister", feel: 6, ev: { k: "helped", turn: 2 } });
   });
 });
+
+describe("the sensor prompt asks for them", () => {
+  const text = P.DEFAULT_PROMPTS.sensor as string;
+  const past = P.PAST_DEFAULT_PROMPTS.sensor as string[];
+
+  it("names every event of the table, and no other", () => {
+    const rule = text.split("\n").find((l) => l.startsWith("- pairEvents:"))!;
+    expect(rule).toBeDefined();
+    for (const name of Object.keys(P.PAIR_EVENTS)) expect(rule).toContain(name);
+  });
+
+  it("the shape carries pairEvents and ties", () => {
+    expect(P.OUTPUT_SHAPE).toContain('"pairEvents": [ { "from": "name", "to": "name", "event": "id" } ]');
+    expect(P.OUTPUT_SHAPE).toContain('"ties": ["type"]');
+  });
+
+  it("the version before is a past default without the rule, and it differs by exactly the three pair lines", () => {
+    const before = past.at(-1)!;
+    expect(before).not.toContain("pairEvents");
+    expect(before).toContain('- Between two other characters, name no event: describe it in "edges".');
+    const extra = text.split("\n").filter((l) => !before.split("\n").includes(l));
+    expect(extra).toHaveLength(3);
+    expect(before.split("\n").filter((l) => !text.split("\n").includes(l))).toHaveLength(2);
+  });
+
+});

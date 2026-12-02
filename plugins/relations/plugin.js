@@ -1376,6 +1376,11 @@ const EVENT_DEEDS_RULE =
 // The other direction (#394, seen on real models 2026-11-28): an admitted affair was booked as "told_truth" and raised trust.
 const EVENT_ADMITTED_RULE =
   "- The user's character's own wrongs do count: when a character learns of one here (the user's character admits it, or is caught), report that wrong with \"to\" that character (\"unfaithful\", \"caught_lying\", \"betrayed_secret\"). Admitting cheating, a lie or a betrayal is that wrong, never \"told_truth\".";
+// Between two other characters (#574): what one did to the other, from a short fixed list; code turns it into feeling and rung (PAIR_EVENTS).
+const PAIR_EVENTS_RULE =
+  "- pairEvents: when the new messages show one of these between two characters who are not the user's character, one entry { from, to, event }, \"from\" being the one who acts: met (first real contact), helped, confided (shared a secret or a feeling), alliance, flirt, kiss (romantic only), favour_asked, distance (pulled away), quarrel, threat, betrayal, broke_up, reconciled. Most turns have none. Never a guess, never the user's character, nothing fits: leave it out.";
+const EDGES_RULE_OLD = "- edges: for two present characters who are not the user, a one-word role and a one-word warmth.";
+const EDGES_RULE = "- edges: for two present characters who are not the user, a one-word role and a one-word warmth. ties: only when the story states how they are related (spouse, parent, child, sibling, relative, colleague, boss, subordinate, rival, crush, dating, partner, ex), never a guess.";
 const EVENT_CONTACT_RULE =
   "- Pick a contact event by what the text shows. A kiss on the forehead, cheek or hand, or a quick friendly one is \"tender_kiss\"; \"kiss\" is only a romantic kiss; a hug or being held is \"hug\". Never use a romantic or sexual event for tender or friendly contact.";
 
@@ -1407,7 +1412,8 @@ export const DEFAULT_PROMPTS = {
     "",
     "Events:",
     "- One entry for each thing the user's character did toward a character (\"from\": \"user\"), and for scene events that touch a character (danger, novelty; \"from\" left out). Most turns have 0 to 3.",
-    "- Between two other characters, name no event: describe it in \"edges\".",
+    "- Between two other characters, name no event in \"events\": describe how they stand in \"edges\".",
+    PAIR_EVENTS_RULE,
     EVENT_DEEDS_RULE,
     EVENT_ADMITTED_RULE,
     EVENT_CONTACT_RULE,
@@ -1438,7 +1444,7 @@ export const DEFAULT_PROMPTS = {
     JOURNAL_PEOPLE_RULE,
     "- names: when the user's name is said in a character's presence, set heardUserName true for them. Also set it true when the new messages clearly show the character already knows the user's character personally (serves them, lives or works with them, shares a past with them, addresses them as someone known). A stranger, or someone who only uses a title or form of address with no sign of knowing them, stays false: never guess. \"calls\" is the exact form of address the character uses for the user now (name, nickname, pet name, title); report it when it changes.",
     "- blindSpot: only for present characters named in this turn's events, never the user's character: one short line (up to 15 words) on what they do not know that matters here. It is for the user's eyes only.",
-    "- edges: for two present characters who are not the user, a one-word role and a one-word warmth.",
+    EDGES_RULE,
     "",
     "Threads:",
     ...QUEST_RULES_3,
@@ -1477,7 +1483,12 @@ export const DEFAULT_PROMPTS = {
 // The twenty-first sensor prompt (before quests got a "done when" and closed when done, failed or dropped, #400).
 // The twenty-second sensor prompt (before the clock rules: a duration the text states, time as the end of the messages, a day only for a jump; Molfar.Vertep#406).
 // The twenty-fifth sensor prompt (before the user's character's admitted or discovered wrongs were named, Molfar.Vertep#394).
-const SENSOR_PROMPT_25 = DEFAULT_PROMPTS.sensor.replace(EVENT_ADMITTED_RULE + "\n", "");
+// The twenty-sixth sensor prompt (before events between two other characters were asked for, and ties on an edge; Molfar.Vertep#574).
+const SENSOR_PROMPT_26 = DEFAULT_PROMPTS.sensor
+  .replace(PAIR_EVENTS_RULE + "\n", "")
+  .replace('- Between two other characters, name no event in "events": describe how they stand in "edges".', '- Between two other characters, name no event: describe it in "edges".')
+  .replace(EDGES_RULE, EDGES_RULE_OLD);
+const SENSOR_PROMPT_25 = SENSOR_PROMPT_26.replace(EVENT_ADMITTED_RULE + "\n", "");
 // The twenty-fourth sensor prompt (before someone shut out or left behind while the others went on counted as out of the scene, Molfar.Vertep#499).
 const SENSOR_PROMPT_24 = SENSOR_PROMPT_25.replace(
   "present unless the text shows them leaving or the talk ending, or the scene shutting them out: someone left behind or outside while the others go on (the doors close on them, the car drives off, a door is shut in their face) is out of the scene until they act or speak with the others again, even if they shout or are heard from outside. A narrator who only tells the story is not a person in the scene. struck: anyone who left, was shut out or left behind, fell asleep,",
@@ -1559,7 +1570,7 @@ const sensorFromParts = (stored) =>
 // "Story, move" before 4.26.1: no anchor in the scene
 const NUDGE_PROMPT_1 =
   "[For this reply only: do not just react to the last message. Let the world or another character act on their own and make something concrete happen that moves the story forward{threads}. Stay in character and in the scene; never mention this note.]";
-export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
+export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25, SENSOR_PROMPT_26], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
 const PROMPT_KEYS = Object.keys(DEFAULT_PROMPTS);
 
 // the journal's two fields in the output shape: a thought in each chars entry, and the people lines (one list, top level)
@@ -1581,7 +1592,8 @@ export const OUTPUT_SHAPE = [
   "  \"threads\": { \"open\": [ { \"id\": \"t1 or null\", \"text\": \"...\", \"kind\": \"main|side|everyday\", \"parent\": \"main thread id, only for a step\" } ], \"resolved\": [\"thread id\"] },",
   SHAPE_PEOPLE,
   "  \"blindSpot\": { \"name\": \"text\" },",
-  "  \"edges\": [ { \"from\": \"name\", \"to\": \"name\", \"role\": \"word\", \"warmth\": \"word\" } ] }",
+  "  \"edges\": [ { \"from\": \"name\", \"to\": \"name\", \"role\": \"word\", \"warmth\": \"word\", \"ties\": [\"type\"] } ],",
+  "  \"pairEvents\": [ { \"from\": \"name\", \"to\": \"name\", \"event\": \"id\" } ] }",
 ].join("\n");
 // the same shape with the journal left out: what a sensor is asked when the journal is off (one source: derived from OUTPUT_SHAPE)
 export const OUTPUT_SHAPE_NO_JOURNAL = OUTPUT_SHAPE.replace(SHAPE_THOUGHT, "").replace(SHAPE_PEOPLE + "\n", "");
