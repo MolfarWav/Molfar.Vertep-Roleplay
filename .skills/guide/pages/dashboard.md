@@ -58,6 +58,16 @@ Open a lie and you see **Believe it:** with a button for each person who still b
 
 > The narrator voices everyone in one reply, so it always knows the truth. This only keeps one character from acting on what another character knows.
 
+## Own plans (test)
+
+A character can have plans of their own: what they want for themselves, apart from you. Turn on **Own plans** in the Dashboard settings (Sensor tab, **Own plans (test)**). It is off by default while it is tested. The sensor then keeps up to three plans for each character in the call it already makes: what they want, what finishes it, the next step, and when it is for (**Today**, **This week** or **Long-term**). The goals in a card's Profile start up to two plans, marked **From the card**.
+
+The plans show in the **Own plans** box below **Quests** (the side strip and the phone sheet: the Quests tab), and the Journal box says **Wants:** with the nearest one. **Add a plan**, the pencil, the tick and the cross add, change, finish or drop a plan. A plan **Set by you** keeps your words; the sensor only moves its next step. Only one plan of a character can be **About you**, and the sensor is stopped from writing the rest as errands about you.
+
+The reply sees the nearest plan of the character who speaks, or of the people in focus in a narrator or group chat; **Whose plans** set to **Everyone present** shows up to six. While your character is away from the scene, the reply sees all of a character's plans and is told that the people there go on with their own. A day plan that nothing touches for 8 turns moves down to the week, and a week plan left for 30 turns ends as stale; long-term plans never end by themselves. Both numbers are in the settings, and under them is a log of what the Dashboard did with the plans and why.
+
+It adds about 200 tokens to the sensor call and about 60 to each reply.
+
 ## When it updates
 
 The "Settings" button inside the Dashboard opens its settings, and so does **Backstage > Dashboard settings** in the chat header (on a phone: Menu > Backstage), which goes straight there; the Sensor tab has the mode:

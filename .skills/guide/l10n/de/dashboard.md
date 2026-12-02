@@ -1,4 +1,4 @@
-<!-- source: 5146f0d76e2c -->
+<!-- source: 355b8a09cd3b -->
 # Das Szenen-Dashboard
 
 Das Dashboard ist ein Panel neben dem Chat, das die Szene verfolgt: wer anwesend ist, wie jeder Charakter über dich denkt, was sie tragen und wissen, die offenen Handlungsstränge. Es ist für alle, die möchten, dass sich die Geschichte zwischen den Antworten an Beziehungen und Details erinnert. Der Hilfe-Artikel *Scene dashboard* listet seine Felder auf.
@@ -58,6 +58,16 @@ Wenn ein Charakter vor anderen lügt, nehmen die anderen sie als wahr. Ihre näc
 **Eine Antwort, die zu viel weiß.** Nach einer Antwort prüft der Sensor außerdem, ob ein Charakter aufgrund eines Geheimnisses gehandelt hat, das er nicht kennt (ein Litopys-Fakt, den nur andere kennen), und, in einer Szene, in der jemand per Text oder Anruf von woanders mit dir spricht, ob er auf etwas reagiert hat, das du laut getan oder gesagt hast und das du nie gesendet hast. Eine solche Antwort bekommt eine leise Notiz darunter: **Regenerate reply**, **Not a leak** und bei einem Geheimnis **found out**, wenn der Charakter es doch erfahren hat. Bis du antwortest, lernt der Charakter nichts aus dieser Antwort.
 
 > Der Erzähler spricht alle in einer Antwort, also kennt er immer die Wahrheit. Dies hält nur einen Charakter davon ab, aufgrund dessen zu handeln, was ein anderer Charakter weiß.
+
+## Eigene Pläne (Test)
+
+Ein Charakter kann eigene Pläne haben: was er für sich will, abgesehen von dir. Schalte **Own plans** in den Dashboard-Einstellungen ein (Sensor-Tab, **Own plans (test)**). Standardmäßig ist es aus, solange es getestet wird. Der Sensor behält dann bis zu drei Pläne für jeden Charakter in dem Aufruf, den er ohnehin macht: was er will, was ihn abschließt, der nächste Schritt und wann er gilt (**Today**, **This week** oder **Long-term**). Die Ziele im Profil einer Karte starten bis zu zwei Pläne, markiert als **From the card**.
+
+Die Pläne zeigen sich im Kasten **Own plans** unter **Quests** (die Seitenleiste und das Handy-Blatt: der Quests-Tab), und der Journal-Kasten sagt **Wants:** mit dem nächsten. **Add a plan**, der Stift, das Häkchen und das Kreuz fügen einen Plan hinzu, ändern, beenden oder verwerfen ihn. Ein Plan **Set by you** behält deine Worte; der Sensor bewegt nur seinen nächsten Schritt. Nur ein Plan eines Charakters kann **About you** sein, und der Sensor wird davon abgehalten, den Rest als Besorgungen über dich zu schreiben.
+
+Die Antwort sieht den nächsten Plan des Charakters, der spricht, oder der Personen im Fokus in einem Erzähler- oder Gruppenchat; **Whose plans** auf **Everyone present** zeigt bis zu sechs. Während dein Charakter von der Szene weg ist, sieht die Antwort alle Pläne eines Charakters und ihr wird gesagt, dass die Leute dort mit ihren eigenen weitermachen. Ein Tagesplan, den nichts für 8 Züge berührt, rutscht zur Woche herunter, und ein Wochenplan, der 30 Züge liegen bleibt, endet als veraltet; langfristige Pläne enden nie von selbst. Beide Zahlen sind in den Einstellungen, und darunter ist ein Protokoll, was das Dashboard mit den Plänen getan hat und warum.
+
+Es fügt dem Sensor-Aufruf etwa 200 Tokens hinzu und jeder Antwort etwa 60.
 
 ## Wann es aktualisiert wird
 

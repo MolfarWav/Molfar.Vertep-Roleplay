@@ -32,6 +32,7 @@ export const PART_LABELS: Record<string, MsgKey> = {
   'Relationship dashboard': 'ppl.dash',
   'Dashboard · journal': 'ppl.dashJournal',
   'Dashboard · said': 'ppl.dashSaid',
+  'Dashboard · own plans': 'ppl.dashPlans',
   'Dashboard · fast sensor': 'ppl.dashFast',
   'Dashboard · note': 'ppl.dashNote',
   'Dashboard · reminder': 'ppl.dashReminder',

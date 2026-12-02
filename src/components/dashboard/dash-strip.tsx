@@ -175,7 +175,7 @@ export function DashStrip({ chatId, view, here, focus, onFocus, onOpen, onNotebo
               ) : id === 'here' ? (
                 <HerePanel view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} />
               ) : id === 'quests' ? (
-                <QuestsPanel view={view} />
+                <QuestsPanel view={view} chatId={chatId} focus={focus} onReload={onReload} />
               ) : (
                 <NotesPanel view={view} focus={focus} onNotebook={onNotebook} />
               )

@@ -24,7 +24,8 @@ import { useT } from '@/hooks/use-t'
 import { j } from '@/lib/engine'
 import { ASK_MOLFAR_MAX, askMolfar, canAskMolfar } from '@/lib/shell-bridge'
 import { cn, copyText } from '@/lib/utils'
-import { DEFAULT_JOURNAL, type DashView, type JournalSettings } from '@/lib/dashboard'
+import { DEFAULT_AGENDA, DEFAULT_JOURNAL, type AgendaLogLine, type AgendaSettings, type DashView, type JournalSettings } from '@/lib/dashboard'
+import { AgendaLog } from './dash-agenda'
 import { AgeText, useTx } from './dash-common'
 import { howChips, questsChip, remindedChips, summaryChips, type SensorSummaryInput } from './sensor-summary'
 import { SoulModelPicker } from './soul-model-picker'
@@ -81,6 +82,8 @@ interface DashConfig {
   said?: { perTurn: number; inject: boolean }
   /** the character journal (thoughts and people lines); absent on an older plugin */
   journal?: JournalSettings
+  /** a character's own plans (#573): absent on an older plugin */
+  agenda?: Partial<AgendaSettings>
   /** #185: where everyone stands, the objects and the clothes in the reply prompt; absent on an older plugin */
   layout?: { inject: boolean }
   bond?: { inject: boolean }
@@ -111,6 +114,7 @@ interface Form {
   noteAgeTurns: number
   said: { perTurn: number; inject: boolean }
   journal: JournalSettings
+  agenda: AgendaSettings
   layout: { inject: boolean }
   bond: { inject: boolean }
   catchUp: boolean
@@ -191,6 +195,12 @@ function pickForm(c: DashConfig): Form {
       thoughtTurns: c.journal?.thoughtTurns ?? DEFAULT_JOURNAL.thoughtTurns,
       maxTokens: c.journal?.maxTokens ?? DEFAULT_JOURNAL.maxTokens,
     },
+    agenda: {
+      on: c.agenda?.on ?? DEFAULT_AGENDA.on,
+      scope: c.agenda?.scope === 'present' ? 'present' : 'focus',
+      todayTurns: c.agenda?.todayTurns ?? DEFAULT_AGENDA.todayTurns,
+      weekTurns: c.agenda?.weekTurns ?? DEFAULT_AGENDA.weekTurns,
+    },
     layout: { inject: c.layout?.inject !== false },
     bond: { inject: c.bond?.inject !== false },
     catchUp: c.catchUp !== false,
@@ -253,6 +263,15 @@ export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
   const [rows, setRows] = useState<VocabRow[]>([])
   const [rowsBase, setRowsBase] = useState<VocabRow[]>([])
   const [saving, setSaving] = useState(false)
+  // what the Dashboard did with the plans (#573): read from the chat's state, newest first; null while loading
+  const [planLog, setPlanLog] = useState<AgendaLogLine[] | null>(view?.agendaLog ?? null)
+  useEffect(() => {
+    let alive = true
+    j<{ view?: { agendaLog?: AgendaLogLine[] } | null }>('/dashboard/state?chatId=' + encodeURIComponent(chatId) + '&view=1')
+      .then((r) => { if (alive) setPlanLog(r.view?.agendaLog ?? []) })
+      .catch(() => { if (alive) setPlanLog([]) })
+    return () => { alive = false }
+  }, [chatId])
 
   const setSection = (s: Section) => {
     setSectionState(s)
@@ -296,6 +315,7 @@ export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
         noteAgeTurns: clampNoteAge(form.noteAgeTurns),
         said: { ...form.said, perTurn: clampSaid(form.said.perTurn) },
         journal: { ...form.journal, thoughtTurns: clampJournalTurns(form.journal.thoughtTurns), maxTokens: clampJournalTokens(form.journal.maxTokens) },
+        agenda: { ...form.agenda, todayTurns: Math.min(50, Math.max(2, Math.round(form.agenda.todayTurns) || DEFAULT_AGENDA.todayTurns)), weekTurns: Math.min(200, Math.max(5, Math.round(form.agenda.weekTurns) || DEFAULT_AGENDA.weekTurns)) },
         injection: { ...form.injection, maxTokens: clampTokens(form.injection.maxTokens) },
         sensorMaxTokens: clampSensorTokens(form.sensorMaxTokens),
         maxThreads: clampThreads(form.maxThreads),
@@ -429,7 +449,7 @@ export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
   } else if (section === 'sensor') {
     body = (
       <SensorSection
-        meta={meta} form={form} setForm={setForm} view={view} saving={saving}
+        meta={meta} form={form} setForm={setForm} view={view} planLog={planLog} saving={saving}
         dirty={!same(form, formBase)} onSave={saveForm} onRestorePrompts={restorePrompts} onRestorePart={restorePart} onRestorePrompt={restorePrompt} onSplit={splitPrompt}
       />
     )
@@ -497,11 +517,13 @@ function SaveBar({ dirty, saving, onSave, children }: { dirty: boolean; saving: 
 
 // ---------- Sensor ----------
 
-function SensorSection({ meta, form, setForm, view, saving, dirty, onSave, onRestorePrompts, onRestorePart, onRestorePrompt, onSplit }: {
+function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSave, onRestorePrompts, onRestorePart, onRestorePrompt, onSplit }: {
   meta: Meta
   form: Form
   setForm: (f: (cur: Form | null) => Form | null) => void
   view: DashView | null
+  /** what the Dashboard did with the plans (#573); null while loading */
+  planLog: AgendaLogLine[] | null
   saving: boolean
   dirty: boolean
   onSave: () => void
@@ -660,6 +682,33 @@ function SensorSection({ meta, form, setForm, view, saving, dirty, onSave, onRes
             <NumTile label={t('dash.set.journalTurns')} hint={t('dash.set.hint.journalTurns')} value={form.journal.thoughtTurns} min={1} max={10} disabled={!form.journal.on} onCommit={(n) => patch({ journal: { ...form.journal, thoughtTurns: n } })} />
             <NumTile label={t('dash.set.journalTokens')} hint={t('dash.set.hint.journalTokens')} value={form.journal.maxTokens} min={40} max={400} step={10} disabled={!form.journal.on} onCommit={(n) => patch({ journal: { ...form.journal, maxTokens: n } })} />
           </div>
+        </Fold>
+
+        <Fold
+          id="sensor-plans"
+          title={t('dash.set.card.plans')}
+          tone="violet"
+          icon={Compass}
+          summary={form.agenda.on ? t('dash.set.plans.sumOn', { scope: t(form.agenda.scope === 'present' ? 'dash.set.plansScope.present' : 'dash.set.plansScope.focus') }) : t('dash.set.plans.sumOff')}
+        >
+          <SettingRow label={t('dash.set.plansOn')} info={t('dash.set.plansOn.hint')}>
+            <Switch checked={form.agenda.on} onCheckedChange={(v) => patch({ agenda: { ...form.agenda, on: v } })} aria-label={t('dash.set.plansOn')} />
+          </SettingRow>
+          <SettingRow label={t('dash.set.plansScope')} info={t('dash.set.plansScope.hint')} off={!form.agenda.on}>
+            <Segmented
+              label={t('dash.set.plansScope')}
+              value={form.agenda.scope}
+              disabled={!form.agenda.on}
+              options={[{ id: 'focus', label: t('dash.set.plansScope.focus') }, { id: 'present', label: t('dash.set.plansScope.present') }]}
+              onChange={(v) => patch({ agenda: { ...form.agenda, scope: v } })}
+            />
+          </SettingRow>
+          <div className="grid grid-cols-2 gap-3 p-4 max-md:grid-cols-1">
+            <NumTile label={t('dash.set.plansToday')} hint={t('dash.set.hint.plansToday')} value={form.agenda.todayTurns} min={2} max={50} disabled={!form.agenda.on} onCommit={(n) => patch({ agenda: { ...form.agenda, todayTurns: n } })} />
+            <NumTile label={t('dash.set.plansWeek')} hint={t('dash.set.hint.plansWeek')} value={form.agenda.weekTurns} min={5} max={200} disabled={!form.agenda.on} onCommit={(n) => patch({ agenda: { ...form.agenda, weekTurns: n } })} />
+          </div>
+          <h4 className="px-4 pb-1 text-sm font-semibold">{t('dash.set.plansLog')}</h4>
+          <AgendaLog lines={planLog} />
         </Fold>
 
         <Fold

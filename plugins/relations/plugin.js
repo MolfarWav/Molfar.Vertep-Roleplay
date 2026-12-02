@@ -3863,6 +3863,7 @@ function dropSnapshot(state, K) {
   delete state.snapshots[K];
   if (isObj(state.leaks)) delete state.leaks[K];
   if (isObj(state.places)) delete state.places[K];
+  if (Array.isArray(state.agendaLog)) state.agendaLog = state.agendaLog.filter((l) => !(isObj(l) && l.src === K));
   for (const [name, notes] of Object.entries(state.notebook)) {
     const kept = arr(notes).filter((n) => n.src !== K);
     for (const n of kept) if (n.retiredBy === K) delete n.retiredBy;
@@ -4327,6 +4328,9 @@ const DEFAULT_CONFIG = {
   // the character journal (Dashboard): a thought and people lines from the sensor; on = asked for and kept, inject = in the reply prompt,
   // thoughtTurns = turns a thought stays fresh, maxTokens = the budget per focused character in the reply prompt
   journal: { on: true, inject: true, thoughtTurns: 3, maxTokens: 120 },
+  // a character's own plans (#573): the sensor keeps them and the reply carries them; off until the owner decides. scope = "focus" (the speaker or up to three people the
+  // turn is about) or "present"; todayTurns / weekTurns = turns a plan may be left alone before it moves down a horizon / ends as stale
+  agenda: { on: false, scope: "focus", todayTurns: 8, weekTurns: 30 },
   // where everyone stands, the objects in the scene and what is worn or held (#185): whether the reply prompt carries it
   layout: { inject: true },
   // the bond line (the constellation said to the reply model, with its tails); always on unless switched off
@@ -4387,6 +4391,7 @@ const mergeConfig = (stored) => ({
   said: { ...DEFAULT_CONFIG.said, ...(isObj(stored.said) ? stored.said : {}) },
   journal: { ...DEFAULT_CONFIG.journal, ...(isObj(stored.journal) ? stored.journal : {}) },
   layout: { ...DEFAULT_CONFIG.layout, ...(isObj(stored.layout) ? stored.layout : {}) },
+  agenda: { ...DEFAULT_CONFIG.agenda, ...(isObj(stored.agenda) ? stored.agenda : {}) },
   bond: { ...DEFAULT_CONFIG.bond, ...(isObj(stored.bond) ? stored.bond : {}) },
 });
 export const saidPerTurnOf = (cfg) => clamp(Math.round(num(cfg && cfg.said && cfg.said.perTurn)) || DEFAULT_CONFIG.said.perTurn, 1, 4);
@@ -4507,6 +4512,15 @@ function nextConfig(stored, b) {
     for (const k of Object.keys(jo)) if (jo[k] === DEFAULT_CONFIG.journal[k]) delete jo[k];
     put("journal", jo, {});
   }
+  if (isObj(b.agenda)) {
+    const ag = { ...(isObj(next.agenda) ? next.agenda : {}) };
+    if (parseBool(b.agenda.on) !== undefined) ag.on = parseBool(b.agenda.on);
+    if (b.agenda.scope === "focus" || b.agenda.scope === "present") ag.scope = b.agenda.scope;
+    if (Number.isFinite(num(b.agenda.todayTurns))) ag.todayTurns = agendaTodayOf({ agenda: b.agenda });
+    if (Number.isFinite(num(b.agenda.weekTurns))) ag.weekTurns = agendaWeekOf({ agenda: b.agenda });
+    for (const k of Object.keys(ag)) if (ag[k] === DEFAULT_CONFIG.agenda[k]) delete ag[k];
+    put("agenda", ag, {});
+  }
   if (isObj(b.layout)) {
     const lo = { ...(isObj(next.layout) ? next.layout : {}) };
     if (parseBool(b.layout.inject) !== undefined) lo.inject = parseBool(b.layout.inject);
@@ -4563,7 +4577,7 @@ function sensorSystem(cfg, vocab) {
     journalFree(cfg, promptOf("sensor", cfg)) +
     "\n\nEvent vocabulary\n" + vocabularyText(vocab, cfg) +
     "\n\nOutput shape\n" + shapeFor(cfg) +
-    "\nLeave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + USER_GONE_RULE
+    "\nLeave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + USER_GONE_RULE + agendaRule(cfg)
   );
 }
 
@@ -4681,6 +4695,7 @@ function previousStateText(ctx) {
     if (arr(B.layout.objects).length) lines.push("Objects here: " + B.layout.objects.map((o) => (o.id ? o.id + " " : "") + objectText(o)).join("; ") + ".");
   }
   if (journalOnOf(ctx.cfg)) lines.push(...journalPreviousLines(ctx, B));
+  lines.push(...agendaPreviousLines(ctx, B));
   const open = arr(ctx.threads).filter((t) => t.status === "open");
   if (open.length) lines.push("Open threads: " + open.map(threadLabel).join(", "));
   lines.push(limitsLine(ctx.cfg, ctx.threads));
@@ -7958,6 +7973,316 @@ export function seedCardPairs(ctx, edges, chars) {
   return edges;
 }
 
+// ---------- a character's own agenda (#573) ----------
+// What a character wants for themselves, apart from the player: up to AGENDA_OPEN_MAX open plans, each with a horizon, a next step and a
+// finish line. Kept by the sensor in the same call, behind a switch (config `agenda.on`, off by default); the guards live here, in code.
+// `snapshot.agenda[<name>]` = [plan], open ones first then the last AGENDA_HISTORY_KEPT closed ones; the log is `state.agendaLog`.
+const AGENDA_HORIZONS = ["today", "week", "arc"];
+const AGENDA_OPEN_MAX = 3;
+const AGENDA_HISTORY_KEPT = 10;
+const AGENDA_LOG_KEPT = 60;
+const AGENDA_TEXT_MAX = 140;
+const AGENDA_STEP_WORDS = 20;
+const AGENDA_CLOCK_SIZES = [4, 6, 8];
+const AGENDA_PER_REPORT = 6;
+const AGENDA_SEED_MAX = 2;
+
+export const agendaOnOf = (cfg) => !!(cfg && isObj(cfg.agenda) && cfg.agenda.on === true);
+/** "focus" (the speaker, or up to FULL_FOCUS people the turn is about) or "present" (everyone in the scene). */
+export const agendaScopeOf = (cfg) => (cfg && isObj(cfg.agenda) && cfg.agenda.scope === "present" ? "present" : "focus");
+export const agendaTodayOf = (cfg) => {
+  const n = num(cfg && cfg.agenda && cfg.agenda.todayTurns);
+  return Number.isFinite(n) ? clamp(Math.round(n), 2, 50) : DEFAULT_CONFIG.agenda.todayTurns;
+};
+export const agendaWeekOf = (cfg) => {
+  const n = num(cfg && cfg.agenda && cfg.agenda.weekTurns);
+  return Number.isFinite(n) ? clamp(Math.round(n), 5, 200) : DEFAULT_CONFIG.agenda.weekTurns;
+};
+
+/**
+ * What the sensor is told about the plans, after the output shape (in code, like USER_GONE_RULE, so no past default of the prompt is needed).
+ * Empty while the switch is off.
+ */
+export function agendaRule(cfg) {
+  if (!agendaOnOf(cfg)) return "";
+  const who = agendaScopeOf(cfg) === "present" ? "every character who is present" : "the speaker, or the (at most three) characters the new messages are mostly about";
+  return (
+    "\n\nOwn plans\nAdd one more key to the JSON: \"agenda\", for " + who + ". A plan is what the character wants for themselves, not what the story wants from them. " +
+    "Shape: { \"<Name>\": { \"open\": [ { \"id\": \"g1 or null\", \"text\": \"the want\", \"doneWhen\": \"what finishes it\", \"horizon\": \"today|week|arc\", " +
+    "\"step\": \"the very next step, where and when, at most 20 words\", \"involvesUser\": false, \"clock\": 4 } ], \"done\": [\"g1\"], \"dropped\": [\"g1\"], \"tick\": [\"g1\"] } }.\n" +
+    "- open: with an id it updates a listed plan; its step moves on only when the step was done or can no longer happen, and stays as it was when nothing happened. " +
+    "With id null it opens a new plan, only when the text shows a want that fits none of the listed ones. A character has at most three plans. clock (4, 6 or 8) is for a long-term plan only.\n" +
+    "- done: only when the text finishes the plan. dropped: the character gives it up or it can no longer happen. tick: a long-term plan with a clock moved closer.\n" +
+    "- A plan names the user's character, and has involvesUser true, only when it really is about them (at most one such plan); every other plan and step is about the character's own life. " +
+    "A step is never \"find the user's character\" without a reason of the character's own.\n" +
+    "Most turns change nothing: leave \"agenda\" out then."
+  );
+}
+
+const agendaWordSet = (s) =>
+  new Set(
+    String(s || "")
+      .toLowerCase()
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter((w) => w.length >= 3 && !WORD_STOP.has(w)),
+  );
+/** How much of the shorter text's words the other one shares (0..1): a plan told again in other words is the same plan. */
+export function agendaOverlap(a, b) {
+  const x = agendaWordSet(a);
+  const y = agendaWordSet(b);
+  if (!x.size || !y.size) return 0;
+  let same = 0;
+  for (const w of x) if (y.has(w)) same++;
+  return same / Math.min(x.size, y.size);
+}
+
+const escapeRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Does the text name the user's character (any name they were called in the chat), or say "user"? */
+export function agendaNamesUser(ctx, text) {
+  const t = String(text || "");
+  if (!t) return false;
+  const names = unique([str(ctx && ctx.userName), ...arr(ctx && ctx.userNames).map(str), "user"]).filter((n) => n.length >= 2);
+  return names.some((n) => new RegExp("(^|[^\\p{L}\\p{N}])" + escapeRe(n) + "($|[^\\p{L}\\p{N}])", "iu").test(t));
+}
+
+const limitWords = (s, n) => str(s).replace(/\s+/g, " ").split(" ").slice(0, n).join(" ");
+
+/** One sensor entry as a plan's fields, or null when it has no text. */
+function cleanAgendaEntry(e) {
+  if (!isObj(e)) return null;
+  const text = cut(str(e.text).replace(/\s+/g, " "), AGENDA_TEXT_MAX);
+  if (!text) return null;
+  const id = str(e.id);
+  const clock = num(e.clock);
+  return {
+    id: /^[gp]\d+$/.test(id) ? id : "",
+    text,
+    doneWhen: cut(str(e.doneWhen).replace(/\s+/g, " "), 100),
+    horizon: AGENDA_HORIZONS.includes(e.horizon) ? e.horizon : "",
+    step: cut(limitWords(e.step, AGENDA_STEP_WORDS), 160),
+    involvesUser: e.involvesUser === true,
+    clock: AGENDA_CLOCK_SIZES.includes(clock) ? clock : 0,
+  };
+}
+
+/** A stored plan as it may stay (a snapshot is read back from a file). */
+export function cleanAgendaPlan(t) {
+  if (!isObj(t) || !/^[gp]\d+$/.test(str(t.id)) || !str(t.text)) return null;
+  const status = t.status === "done" || t.status === "dropped" ? t.status : "open";
+  const out = {
+    id: str(t.id),
+    text: cut(str(t.text), AGENDA_TEXT_MAX),
+    doneWhen: cut(str(t.doneWhen), 100),
+    horizon: AGENDA_HORIZONS.includes(t.horizon) ? t.horizon : "week",
+    step: cut(str(t.step), 160),
+    involvesUser: t.involvesUser === true,
+    origin: t.origin === "card" || t.origin === "player" ? t.origin : "story",
+    ...(t.by === "player" ? { by: "player" } : {}),
+    born: Number.isFinite(num(t.born)) ? Math.round(num(t.born)) : 0,
+    touched: Number.isFinite(num(t.touched)) ? Math.round(num(t.touched)) : 0,
+    quiet: Number.isFinite(num(t.quiet)) ? Math.max(0, Math.round(num(t.quiet))) : 0,
+    status,
+  };
+  if (isObj(t.clock) && AGENDA_CLOCK_SIZES.includes(num(t.clock.size)) && out.horizon === "arc") {
+    out.clock = { size: num(t.clock.size), filled: clamp(Math.round(num(t.clock.filled)) || 0, 0, num(t.clock.size)) };
+  }
+  if (status !== "open" && Number.isFinite(num(t.closedAt))) out.closedAt = Math.round(num(t.closedAt));
+  return out;
+}
+
+/** The people the plans are asked for and shown for: everyone in `present`, or the speaker / up to FULL_FOCUS people the turn is about. */
+export function agendaWho(ctx, present) {
+  const here = arr(present).filter((n) => typeof n === "string" && n && !isUserNameIn(ctx, n));
+  if (agendaScopeOf(ctx && ctx.cfg) === "present") return here;
+  const cards = arr(ctx && ctx.characters);
+  if (!(ctx && ctx.meta && ctx.meta.groupId) && cards.length === 1 && here.includes(cards[0])) return [cards[0]];
+  return byAttention(here, arr(ctx && ctx.line).map((l) => (isObj(l) && isObj(l.msg) ? l.msg : l))).slice(0, FULL_FOCUS);
+}
+const isUserNameIn = (ctx, n) => arr(ctx && ctx.userNames).map((x) => str(x).toLowerCase()).includes(String(n).toLowerCase()) || String(n).toLowerCase() === str(ctx && ctx.userName).toLowerCase();
+
+/** The open plans of one person, as a list the sensor reads. */
+const planLine = (t) => t.id + " (" + t.horizon + (t.involvesUser ? ", about the user's character" : "") + ") " + t.text + (t.doneWhen ? "; done when: " + t.doneWhen : "") + (t.step ? "; next step: " + t.step : "") + (t.clock ? "; clock " + t.clock.filled + "/" + t.clock.size : "");
+/** Previous state lines for the sensor: the open plans of each person who counts, or "none yet". */
+export function agendaPreviousLines(ctx, B) {
+  if (!agendaOnOf(ctx.cfg) || !B) return [];
+  const agenda = isObj(B.agenda) ? B.agenda : {};
+  return agendaWho(ctx, arr(B.present)).map((name) => {
+    const open = arr(agenda[name]).filter((t) => isObj(t) && t.status === "open");
+    return "Own plans of " + name + ": " + (open.length ? open.map(planLine).join(" | ") : "none yet") + ".";
+  });
+}
+
+/** One line for the log, newest last; the Dashboard settings show the newest first. */
+function agendaLogLine(ctx, turn, name, t, what, why) {
+  const line = { turn, src: ctx.K, who: name, what, why: cut(why, 80), ...(t ? { id: t.id, text: cut(t.text, 80) } : {}) };
+  ctx.state.agendaLog = [...arr(ctx.state.agendaLog), line].slice(-AGENDA_LOG_KEPT);
+}
+
+/** The first sentence of a card's goal, cut: what a seeded plan says. */
+const goalText = (s) => cut(str(s).replace(/\s+/g, " ").split(/(?<=[.!?])\s/)[0], AGENDA_TEXT_MAX);
+/**
+ * Starts the plans a card states (`molfar_profile.goals`: shortTerm a week plan, unfinished, life and career long-term ones), at most
+ * AGENDA_SEED_MAX, for each person on the Dashboard who has no entry yet. A person with no card profile gets an empty entry: nothing is
+ * read twice. Edits `agenda` in place.
+ */
+export function seedAgenda(ctx, agenda, chars, turn) {
+  if (!ctx || !ctx.fsx || !isObj(ctx.meta)) return agenda;
+  for (const id of memberIds(ctx.fsx, ctx.meta)) {
+    const card = readCard(ctx.fsx, id);
+    const from = isObj(card) && str(card.name) ? knownPerson(ctx, card.name) : null;
+    if (!from || !ownKey(chars, from) || ownKey(agenda, from)) continue;
+    const goals = isObj(card.extensions) && isObj(card.extensions.molfar_profile) && isObj(card.extensions.molfar_profile.goals) ? card.extensions.molfar_profile.goals : {};
+    const wanted = [["shortTerm", "week"], ["unfinished", "arc"], ["life", "arc"], ["career", "arc"]]
+      .map(([k, horizon]) => ({ text: goalText(goals[k]), horizon }))
+      .filter((g) => g.text)
+      .slice(0, AGENDA_SEED_MAX);
+    agenda[from] = wanted.map((g) => {
+      ctx.state.counters.agenda = (Number(ctx.state.counters.agenda) || 0) + 1;
+      const plan = { id: "g" + ctx.state.counters.agenda, text: g.text, doneWhen: "", horizon: g.horizon, step: "", involvesUser: agendaNamesUser(ctx, g.text), origin: "card", born: turn, touched: turn, quiet: 0, status: "open" };
+      agendaLogLine(ctx, turn, from, plan, "opened", "from the card");
+      return plan;
+    });
+  }
+  return agenda;
+}
+
+/**
+ * The plans of the new snapshot: the base snapshot's, with the card's seeds, the sensor's report and the guards (#573). The prompt asks, the
+ * code enforces:
+ * 1. at most AGENDA_OPEN_MAX open plans a person, at most one that involves the user's character;
+ * 2. a plan or step that names the user's character is marked as about them (so rule 1 applies);
+ * 3. a new plan that shares more than half its words with an open one is that plan told again: it updates it;
+ * 4. a "today" plan left alone for `todayTurns` turns of its person's being counted becomes "week", a "week" plan left for `weekTurns` ends as stale;
+ *    nothing ages while the user's character is away;
+ * 5. a clock ticks at most once a turn, on a long-term plan only, and a full clock does not close it;
+ * 6. the same step again is not progress.
+ * Everything that happens is a line in `state.agendaLog` with its reason. Returns the `agenda` object of the snapshot, or null when empty.
+ */
+export function applyAgenda(ctx, out, present, chars, turn, userGone) {
+  const { state } = ctx;
+  const B = ctx.base && ctx.base.snap;
+  const prev = isObj(B && B.agenda) ? B.agenda : {};
+  // a re-read of the same message writes its lines again
+  if (Array.isArray(state.agendaLog)) state.agendaLog = state.agendaLog.filter((l) => !(isObj(l) && l.src === ctx.K));
+  const agenda = {};
+  for (const [name, list] of Object.entries(prev)) if (safeKey(name)) agenda[name] = arr(list).map(cleanAgendaPlan).filter(Boolean);
+  if (!agendaOnOf(ctx.cfg)) return Object.keys(agenda).length ? agenda : null;
+  // the player's own edits (the overlay): those on the messages since the base come first, those on this message after the report
+  const keys = arr(ctx.line).map((l) => l.key);
+  const baseAt = ctx.base && ctx.base.key ? keys.indexOf(ctx.base.key) : -1;
+  const end = keys.length - 1;
+  replayAgendaChanges(agenda, ctx.overlay, keys, baseAt, end, turn);
+  seedAgenda(ctx, agenda, chars, turn);
+  const report = {};
+  if (isObj(out && out.agenda)) for (const [n, v] of Object.entries(out.agenda)) if (isObj(v)) report[personName(ctx, n)] = v;
+  const log = (name, t, what, why) => agendaLogLine(ctx, turn, name, t, what, why);
+  const mint = () => {
+    state.counters.agenda = (Number(state.counters.agenda) || 0) + 1;
+    return "g" + state.counters.agenda;
+  };
+  for (const name of agendaWho(ctx, present)) {
+    if (!ownKey(chars, name)) continue;
+    const list = (agenda[name] = agenda[name] || []);
+    const open = () => list.filter((t) => t.status === "open");
+    const rep = report[name] || {};
+    const close = (t, status, why) => {
+      t.status = status;
+      t.closedAt = turn;
+      log(name, t, status, why);
+    };
+    for (const id of arr(rep.done).map(str)) {
+      const t = open().find((x) => x.id === id);
+      if (t) close(t, "done", "the text shows it");
+    }
+    for (const id of arr(rep.dropped).map(str)) {
+      const t = open().find((x) => x.id === id);
+      if (t) close(t, "dropped", "the text shows it");
+    }
+    for (const raw of arr(rep.open).slice(0, AGENDA_PER_REPORT)) {
+      const e = cleanAgendaEntry(raw);
+      if (!e) continue;
+      const byId = e.id ? open().find((x) => x.id === e.id) : null;
+      const told = byId || open().find((x) => agendaOverlap(x.text, e.text) > 0.5);
+      const aboutUser = e.involvesUser || agendaNamesUser(ctx, e.text) || agendaNamesUser(ctx, e.step);
+      const otherAboutUser = open().some((x) => x.involvesUser && x !== told);
+      if (!told) {
+        if (open().length >= AGENDA_OPEN_MAX) {
+          log(name, e, "blocked", "three plans are open already");
+          continue;
+        }
+        if (aboutUser && otherAboutUser) {
+          log(name, e, "blocked", "one plan about the user's character is open already");
+          continue;
+        }
+        const plan = { id: mint(), text: e.text, doneWhen: e.doneWhen, horizon: e.horizon || "week", step: e.step, involvesUser: aboutUser, origin: "story", born: turn, touched: turn, quiet: 0, status: "open" };
+        if (plan.horizon === "arc" && e.clock) plan.clock = { size: e.clock, filled: 0 };
+        list.push(plan);
+        log(name, plan, "opened", aboutUser && !e.involvesUser ? "its words name the user's character: marked as about them" : "the text shows it");
+        continue;
+      }
+      if (aboutUser && !told.involvesUser && otherAboutUser) {
+        log(name, told, "blocked", "one plan about the user's character is open already");
+        continue;
+      }
+      if (aboutUser && !told.involvesUser) {
+        told.involvesUser = true;
+        log(name, told, "marked", "its words name the user's character");
+      }
+      // what the player set by hand is theirs: the sensor moves the step, never the words, the finish line or the horizon
+      const own = told.by === "player";
+      // a plan told again in other words is merged; said again as it was, it is no event and no log line
+      if (!byId && ((!own && e.text && sameText(e.text) !== sameText(told.text)) || (e.step && sameText(e.step) !== sameText(told.step)))) log(name, told, "merged", "the same plan told again");
+      let moved = false;
+      if (!own && e.text && sameText(e.text) !== sameText(told.text)) {
+        told.text = e.text;
+        moved = true;
+      }
+      if (!own && e.doneWhen) told.doneWhen = e.doneWhen;
+      if (!own && e.horizon && e.horizon !== told.horizon) {
+        told.horizon = e.horizon;
+        if (e.horizon !== "arc") delete told.clock;
+      }
+      if (told.horizon === "arc" && e.clock && !told.clock) told.clock = { size: e.clock, filled: 0 };
+      if (e.step && sameText(e.step) !== sameText(told.step)) {
+        told.step = e.step;
+        moved = true;
+        log(name, told, "stepped", "the text moved it");
+      }
+      if (moved) {
+        told.touched = turn;
+        told.quiet = 0;
+      }
+    }
+    for (const id of unique(arr(rep.tick).map(str))) {
+      const t = open().find((x) => x.id === id);
+      if (!t) continue;
+      if (t.horizon !== "arc" || !t.clock) log(name, t, "blocked", "only a long-term plan with a clock ticks");
+      else if (t.clock.filled >= t.clock.size) log(name, t, "blocked", "the clock is full: ready, the story or the player decides");
+      else {
+        t.clock.filled += 1;
+        t.touched = turn;
+        t.quiet = 0;
+        log(name, t, "ticked", "the text moved it");
+      }
+    }
+    // age what was left alone; nothing ages while the user's character is away
+    for (const t of open()) {
+      if (t.touched === turn || t.by === "player") continue;
+      if (userGone) continue;
+      t.quiet = (t.quiet || 0) + 1;
+      if (t.horizon === "today" && t.quiet >= agendaTodayOf(ctx.cfg)) {
+        t.horizon = "week";
+        t.quiet = 0;
+        log(name, t, "demoted", "left alone for " + agendaTodayOf(ctx.cfg) + " turns: now a plan for the week");
+      } else if (t.horizon === "week" && t.quiet >= agendaWeekOf(ctx.cfg)) close(t, "dropped", "stale: left alone for " + agendaWeekOf(ctx.cfg) + " turns");
+    }
+    const closed = list.filter((t) => t.status !== "open").sort((a, b) => (num(b.closedAt) || 0) - (num(a.closedAt) || 0));
+    agenda[name] = [...list.filter((t) => t.status === "open"), ...closed.slice(0, AGENDA_HISTORY_KEPT)];
+  }
+  replayAgendaChanges(agenda, ctx.overlay, keys, end, end + 1, turn);
+  return Object.keys(agenda).length ? agenda : null;
+}
+
 /** Make the snapshot of key K from the parsed sensor report; mutates ctx.state. */
 function applySensor(ctx, out, op, model, unknownIds) {
   const { state, K } = ctx;
@@ -8087,6 +8412,8 @@ function applySensor(ctx, out, op, model, unknownIds) {
     threads: applyThreads(ctx, out, turn),
     extra: {},
   };
+  const agenda = applyAgenda(ctx, out, present, chars, turn, userGone);
+  if (agenda) snapshot.agenda = agenda;
   // the watched happenings the sensor says took place: only ids it was asked about (a lorebook secret opens on them)
   const asked = new Set(arr(ctx.watch || watchedHappenings(ctx.fsx, ctx.meta, state)).map((w) => w.id));
   const happened = unique(arr(out.happened).map(str).filter((id) => asked.has(id)));
@@ -9215,6 +9542,39 @@ function provisionalClock(snap, line, at, turn) {
   return { ...snap, clock: advanceClock(prev, withTimeHints({}, prev, hint), "send", hint) };
 }
 
+// ---------- the reply: a character's own plans (#573) ----------
+/** The most tokens one person's plans take in the reply prompt; the reserve row is this times the people shown (AGENDA_SHOWN). */
+export const AGENDA_BLOCK_TOKENS = 120;
+/** People shown: up to three the turn is about, or up to six when the setting says everyone present. */
+export const agendaShownOf = (cfg) => (agendaScopeOf(cfg) === "present" ? 6 : 3);
+const AGENDA_HORIZON_WORDS = { today: "today", week: "this week", arc: "long-term" };
+const AGENDA_RANK = { today: 0, week: 1, arc: 2 };
+
+/**
+ * "[Own plans: Aria wants ...]" for each of `names`: the lead plan (today, then this week, then long-term), with its next step and what finishes it;
+ * while the user's character is away (`snap.userGone`) every open plan, and a line that the people here follow their own plans.
+ * Only a plan marked as about the user's character may be told as about them. Each person is cut to AGENDA_BLOCK_TOKENS. Empty when nobody has a plan.
+ */
+export function agendaBlock(snap, user, names, cfg) {
+  const agenda = isObj(snap && snap.agenda) ? snap.agenda : {};
+  const away = !!str(snap && snap.userGone);
+  const lines = [];
+  for (const name of arr(names)) {
+    const open = arr(agenda[name]).filter((t) => isObj(t) && t.status === "open" && str(t.text)).sort((a, b) => (AGENDA_RANK[a.horizon] ?? 1) - (AGENDA_RANK[b.horizon] ?? 1) || (num(a.born) || 0) - (num(b.born) || 0));
+    if (!open.length) continue;
+    const one = (t) => str(t.text).replace(/[.!?]+$/, "") + " (" + AGENDA_HORIZON_WORDS[t.horizon] + (t.involvesUser ? ", about " + user : "") + ")" + (str(t.step) ? "; next step: " + str(t.step).replace(/[.!?]+$/, "") : "") + (str(t.doneWhen) ? "; done when: " + str(t.doneWhen).replace(/[.!?]+$/, "") : "");
+    const line = (list) => "[Own plans: " + name + " wants " + list.map(one).join(" | also ") + ".]";
+    let list = away ? open : open.slice(0, 1);
+    while (list.length > 1 && estimateTokens(line(list)) > AGENDA_BLOCK_TOKENS) list = list.slice(0, -1);
+    let text = line(list);
+    if (estimateTokens(text) > AGENDA_BLOCK_TOKENS) text = text.slice(0, AGENDA_BLOCK_TOKENS * 3) + "...]";
+    lines.push(text);
+  }
+  if (!lines.length) return "";
+  if (away) lines.push("[The people here follow their own plans while " + user + " is away.]");
+  return lines.join("\n");
+}
+
 export function buildInsert(fsx, chatId, turn, cfg) {
   if (turn.op === "impersonate") return null;
   const chat = readChat(fsx, chatId);
@@ -9328,7 +9688,10 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   const journalText = journalOnOf(cfg) && journalInjectOf(cfg)
     ? focus.filter((n) => notes.includes(n)).map((n) => journalBlock({ snap, user: ctx.user, state, keys: at.keys }, n, cfg)).filter(Boolean).join("\n")
     : "";
-  return { text, layoutTokens: layoutText ? estimateTokens(layoutText) : 0, saidText, saidTokens: saidText ? estimateTokens(saidText) : 0, journalText, journalTokens: journalText ? estimateTokensScript(journalText) : 0, tokens: estimateTokens(text), wanted, budget, trimmed, notesCut, notesWanted, overEvenBare, focus, notebookOf: notes.filter((n) => focus.includes(n) && (limit > 0 || hasPinned(n))), key: at.key };
+  // a person's own plans, where the notebook may show (the same rule as the journal): the speaker's; in a narrator chat the focus people's, or everyone present
+  const whose = !agendaOnOf(cfg) ? [] : speaker ? [speaker] : notesFor.length ? (agendaScopeOf(cfg) === "present" ? present : notesFor.filter((n) => focus.includes(n))) : [];
+  const agendaText = whose.length ? agendaBlock(snap, ctx.user, whose.filter((n) => n !== ctx.user).slice(0, agendaShownOf(cfg)), cfg) : "";
+  return { text, agendaText, agendaTokens: agendaText ? estimateTokens(agendaText) : 0, layoutTokens: layoutText ? estimateTokens(layoutText) : 0, saidText, saidTokens: saidText ? estimateTokens(saidText) : 0, journalText, journalTokens: journalText ? estimateTokensScript(journalText) : 0, tokens: estimateTokens(text), wanted, budget, trimmed, notesCut, notesWanted, overEvenBare, focus, notebookOf: notes.filter((n) => focus.includes(n) && (limit > 0 || hasPinned(n))), key: at.key };
 }
 
 /**
@@ -9378,6 +9741,8 @@ export function insertCeiling(ctx, host) {
   if (!(isObj(cfg.said) && cfg.said.inject === false) && !off("plugin:said")) rows.push({ id: "dashboard said", tokens: SAID_TOKENS });
   // the character journal: one block per focused character, at most journal.maxTokens each
   if (journalOnOf(cfg) && journalInjectOf(cfg) && !off("plugin:journal")) rows.push({ id: "dashboard journal", tokens: journalTokensOf(cfg) * (group ? GROUP_FOCUS : FULL_FOCUS) });
+  // the own plans of the people shown (#573): AGENDA_BLOCK_TOKENS each; a card chat shows the speaker, or two when the card is out of the scene. The engine's table says the same
+  if (agendaOnOf(cfg)) rows.push({ id: "dashboard agenda", tokens: AGENDA_BLOCK_TOKENS * (group ? agendaShownOf(cfg) : 2) });
   return ceilingAnswer(rows);
 }
 /** An answer with no row would read as no answer at all (the engine drops empty ones and its plugin falls back to its table): a zero row says "asked, nothing to reserve". */
@@ -9427,6 +9792,10 @@ export function llmRequest(ctx, host) {
         if (insert.journalText && !offForChat(fsx, chatId, "plugin:journal")) {
           messages = withTailInsert(messages, insert.journalText);
           promptSources.parts.push({ kind: "dashboard", label: "Dashboard · journal", text: String(insert.journalText).trim() });
+        }
+        if (insert.agendaText) {
+          messages = withTailInsert(messages, insert.agendaText);
+          promptSources.parts.push({ kind: "dashboard", label: "Dashboard · own plans", text: String(insert.agendaText).trim() });
         }
         if (insert.saidText && !offForChat(fsx, chatId, "plugin:said")) {
           messages = withTailInsert(messages, insert.saidText);
@@ -9942,6 +10311,13 @@ const SERIES_TURNS = 10;
  * snapshot, the one before it (change arrows), and per character the live notes,
  * name, history and the last stats. The UI never filters by src itself.
  */
+/** The plans of the people who are still on the Dashboard (a removed person or a label that is no one is left out). */
+function agendaViewOf(agenda, hidden, state) {
+  const out = {};
+  for (const [name, list] of Object.entries(agenda)) if (!hidden.includes(name) && !isNotPerson(state, name) && list.length) out[name] = list;
+  return out;
+}
+
 export function stateView(fsx, chatId, state, keys, cfg) {
   const at = keys.map((k, i) => (state.snapshots[k] ? i : -1)).filter((i) => i >= 0);
   const carried = activeInherit(state);
@@ -10051,6 +10427,10 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     edges: withPairChanges(idx >= 0 || key === INHERIT_KEY ? snap.edges : [], overlay, keys, idx, keys.length, snap.turn || 0)
       .filter((edge) => isObj(edge) && [edge.from, edge.to].every((name) => !isUser(name) && !hidden.includes(name) && !isNotPerson(state, name))),
     chars,
+    // a person's own plans as the player sees them (#573), and the log of what the sensor and the guards did, newest first, for the lines on this chat's line
+    agenda: agendaViewOf(effectiveAgenda(snap, overlay, keys, idx >= 0 ? idx : -1, snap.turn || 0), hidden, state),
+    agendaLog: arr(state.agendaLog).filter((l) => isObj(l) && keys.includes(l.src)).slice().reverse().map(({ src: _src, ...line }) => line),
+    agendaCfg: { on: agendaOnOf(cfg), scope: agendaScopeOf(cfg), todayTurns: agendaTodayOf(cfg), weekTurns: agendaWeekOf(cfg) },
     suggest,
     usage: state.usage,
     lastError: state.lastError,
@@ -10224,6 +10604,127 @@ function clockRoute(req, fsx) {
   snap.clock = c;
   fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
   return ok({ ok: true, clock: clockWithDate(c, state.calendar) });
+}
+
+// ---------- the player's own edits of the plans (#573) ----------
+// A record in the notes overlay anchored to a message key (`agendaChanges`: { src, name, op, id, ... }), like the pair edits: a re-read of that
+// message replays it, a swipe takes it off the line. Ops: add (id "p<N>", from `agendaCounter` of the overlay), edit (all fields each time), done, drop, clock.
+const AGENDA_CHANGES_KEPT = 200;
+const cloneAgenda = (agenda) => {
+  const out = {};
+  for (const [name, list] of Object.entries(isObj(agenda) ? agenda : {})) if (safeKey(name)) out[name] = arr(list).map(cleanAgendaPlan).filter(Boolean);
+  return out;
+};
+const agendaHorizonOf = (h, dflt) => (AGENDA_HORIZONS.includes(h) ? h : dflt);
+
+/** One edit applied to `agenda` in place. Idempotent: replaying it again changes nothing more. */
+export function applyAgendaChange(agenda, change, turn) {
+  if (!isObj(change) || !safeKey(change.name)) return agenda;
+  const list = (agenda[change.name] = agenda[change.name] || []);
+  const open = () => list.filter((t) => t.status === "open");
+  const t = list.find((x) => x.id === change.id);
+  if (change.op === "add") {
+    if (t || open().length >= AGENDA_OPEN_MAX || !/^p\d+$/.test(str(change.id))) return agenda;
+    const plan = cleanAgendaPlan({ id: change.id, text: change.text, doneWhen: change.doneWhen, horizon: agendaHorizonOf(change.horizon, "week"), step: change.step, involvesUser: change.involvesUser === true, origin: "player", by: "player", born: turn, touched: turn, quiet: 0, status: "open" });
+    if (!plan) return agenda;
+    if (plan.horizon === "arc" && AGENDA_CLOCK_SIZES.includes(num(change.clock))) plan.clock = { size: num(change.clock), filled: 0 };
+    list.push(plan);
+    return agenda;
+  }
+  if (!t) return agenda;
+  if (change.op === "done" || change.op === "drop") {
+    if (t.status === "open") Object.assign(t, { status: change.op === "done" ? "done" : "dropped", closedAt: turn });
+    return agenda;
+  }
+  if (t.status !== "open") return agenda;
+  if (change.op === "clock" && t.clock) {
+    t.clock.filled = clamp(Math.round(num(change.filled)) || 0, 0, t.clock.size);
+    return agenda;
+  }
+  if (change.op === "edit") {
+    if (str(change.text)) t.text = cut(str(change.text).replace(/\s+/g, " "), AGENDA_TEXT_MAX);
+    if (typeof change.doneWhen === "string") t.doneWhen = cut(str(change.doneWhen), 100);
+    if (typeof change.step === "string") t.step = cut(limitWords(change.step, AGENDA_STEP_WORDS), 160);
+    if (typeof change.involvesUser === "boolean") t.involvesUser = change.involvesUser;
+    t.horizon = agendaHorizonOf(change.horizon, t.horizon);
+    if (t.horizon !== "arc") delete t.clock;
+    else if (AGENDA_CLOCK_SIZES.includes(num(change.clock)) && !(t.clock && t.clock.size === num(change.clock))) t.clock = { size: num(change.clock), filled: Math.min(t.clock ? t.clock.filled : 0, num(change.clock)) };
+    else if (change.clock === 0) delete t.clock;
+    t.by = "player";
+    t.touched = turn;
+    t.quiet = 0;
+  }
+  return agenda;
+}
+
+/** The edits anchored to messages keys[start..end) of the active line, in the order of the line, applied to `agenda` in place. */
+export function replayAgendaChanges(agenda, overlay, keys, start, end, turn) {
+  const index = new Map(keys.slice(Math.max(0, start), end).map((key, i) => [key, i]));
+  const edits = arr(overlay && overlay.agendaChanges)
+    .filter((c) => isObj(c) && index.has(c.src))
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => index.get(a.c.src) - index.get(b.c.src) || a.i - b.i);
+  for (const { c } of edits) applyAgendaChange(agenda, c, Number.isFinite(num(c.turn)) ? num(c.turn) : turn);
+  return agenda;
+}
+
+/** The plans as the player sees them: the snapshot's, with the edits made on the messages after it. */
+export function effectiveAgenda(snap, overlay, keys, idx, turn) {
+  return replayAgendaChanges(cloneAgenda(snap && snap.agenda), overlay, keys, idx, keys.length, turn);
+}
+
+/** POST /dashboard/agenda { chatId, name, op, id?, text?, doneWhen?, horizon?, step?, involvesUser?, clock?, filled? }: the player's edit of one person's plans. */
+function agendaRoute(req, fsx) {
+  const b = isObj(req.body) ? req.body : {};
+  const chatId = str(b.chatId);
+  if (!CHAT_ID.test(chatId)) return ok({ ok: false, error: "chatId required" }, 400);
+  const chat = readChat(fsx, chatId);
+  if (!chat) return ok({ ok: false, error: "no such chat" }, 404);
+  if (!agendaOnOf(loadConfig(fsx))) return ok({ ok: false, error: "Own plans are off in the Dashboard settings", code: "agenda-off" }, 400);
+  const name = str(b.name);
+  const op = str(b.op);
+  if (!["add", "edit", "done", "drop", "clock"].includes(op)) return ok({ ok: false, error: "unknown op" }, 400);
+  const users = userNamesOf(fsx, chat).map((n) => n.toLowerCase());
+  if (!safeKey(name) || isUser(name) || users.includes(name.toLowerCase())) return ok({ ok: false, error: "pick a character from the Dashboard" }, 400);
+  const { state } = loadStateFor(fsx, chatId);
+  const keys = activeLine(chat.msgs).map((line) => line.key);
+  const src = keys.at(-1);
+  const index = nearestSnapshot(state, keys, keys.length);
+  const snap = index >= 0 ? state.snapshots[keys[index]] : activeInherit(state)?.snap;
+  if (!src || !snap) return ok({ ok: false, error: "the Dashboard has no reading of this chat yet" }, 400);
+  if ([...removedOf(state), ...notPersonsIn(state, [name])].includes(name) || !ownKey(snap.chars, name)) return ok({ ok: false, error: "no such character on the Dashboard" }, 404);
+  const overlay = loadOverlay(fsx, chatId);
+  const turn = snap.turn || 0;
+  const current = effectiveAgenda(snap, overlay, keys, index, turn);
+  const list = arr(current[name]);
+  const open = list.filter((t) => t.status === "open");
+  const change = { src, name, op, turn };
+  if (op === "add") {
+    const text = cut(str(b.text).replace(/\s+/g, " "), AGENDA_TEXT_MAX);
+    if (!text) return ok({ ok: false, error: "say what the plan is", code: "agenda-text" }, 400);
+    if (open.length >= AGENDA_OPEN_MAX) return ok({ ok: false, error: "three plans are open already", code: "agenda-full" }, 400);
+    if (b.involvesUser === true && open.some((t) => t.involvesUser)) return ok({ ok: false, error: "one plan about the user's character is open already", code: "agenda-user-limit" }, 400);
+    const counter = Math.max(Number(overlay.agendaCounter) || 0, ...list.map((t) => Number(/^p(\d+)$/.exec(t.id)?.[1]) || 0)) + 1;
+    overlay.agendaCounter = counter;
+    Object.assign(change, { id: "p" + counter, text, doneWhen: cut(str(b.doneWhen), 100), horizon: agendaHorizonOf(b.horizon, "week"), step: cut(limitWords(b.step, AGENDA_STEP_WORDS), 160), involvesUser: b.involvesUser === true, clock: num(b.clock) || 0 });
+  } else {
+    const t = open.find((x) => x.id === str(b.id));
+    if (!t) return ok({ ok: false, error: "no such open plan" }, 404);
+    change.id = t.id;
+    if (op === "edit") {
+      const text = cut(str(b.text).replace(/\s+/g, " "), AGENDA_TEXT_MAX) || t.text;
+      const about = typeof b.involvesUser === "boolean" ? b.involvesUser : t.involvesUser;
+      if (about && !t.involvesUser && open.some((x) => x !== t && x.involvesUser)) return ok({ ok: false, error: "one plan about the user's character is open already", code: "agenda-user-limit" }, 400);
+      Object.assign(change, { text, doneWhen: typeof b.doneWhen === "string" ? cut(str(b.doneWhen), 100) : t.doneWhen, step: typeof b.step === "string" ? cut(limitWords(b.step, AGENDA_STEP_WORDS), 160) : t.step, horizon: agendaHorizonOf(b.horizon, t.horizon), involvesUser: about });
+      if (b.clock !== undefined) change.clock = num(b.clock) || 0;
+    }
+    if (op === "clock") change.filled = Math.round(num(b.filled)) || 0;
+  }
+  // an edit of the same thing on the same message replaces the one before; the newest AGENDA_CHANGES_KEPT stay
+  overlay.agendaChanges = [...arr(overlay.agendaChanges).filter((c) => !(isObj(c) && c.src === src && c.name === name && c.op === op && op !== "add" && c.id === change.id)), change].slice(-AGENDA_CHANGES_KEPT);
+  saveOverlay(fsx, chatId, overlay);
+  applyAgendaChange(current, change, turn);
+  return ok({ ok: true, plans: current[name] });
 }
 
 /** POST /dashboard/pair changes one direction at the active turn. The notes overlay keeps it through a re-read. */
@@ -10424,6 +10925,11 @@ function foldSnapshot(sn, from, into) {
     sn.chars = chars;
   }
   if (Array.isArray(sn.present)) sn.present = unique(sn.present.map(rename));
+  if (isObj(sn.agenda) && ownKey(sn.agenda, from)) {
+    // the person kept keeps their own plans; a merged-in person's plans are used only when the kept one has none
+    if (!ownKey(sn.agenda, into) || !arr(sn.agenda[into]).length) sn.agenda[into] = sn.agenda[from];
+    delete sn.agenda[from];
+  }
   for (const e of arr(sn.events)) {
     if (!isObj(e)) continue;
     if (e.from === from) e.from = into;
@@ -10486,6 +10992,7 @@ function foldCharacter(state, ov, from, into) {
       .map((edit) => ({ ...edit, from: edit.from === from ? into : edit.from, to: edit.to === from ? into : edit.to }))
       .filter((edit) => edit.from !== edit.to);
   }
+  if (Array.isArray(ov.agendaChanges)) ov.agendaChanges = ov.agendaChanges.filter(isObj).map((c) => ({ ...c, name: c.name === from ? into : c.name }));
   if (isObj(ov.added) && ownKey(ov.added, from)) {
     const keep = arr(ov.added[into]).slice();
     for (const n of arr(ov.added[from])) if (!(isObj(n) && str(n.text) && keep.some((k) => isObj(k) && sameText(k.text) === sameText(n.text)))) keep.push(n);
@@ -11015,6 +11522,7 @@ export function handleRoute(req, host) {
   if (path === "/dashboard/calendar" && method === "POST") return calendarRoute(req, fsx);
   if (path === "/dashboard/clock" && method === "POST") return clockRoute(req, fsx);
   if (path === "/dashboard/pair" && method === "POST") return pairRoute(req, fsx);
+  if (path === "/dashboard/agenda" && method === "POST") return agendaRoute(req, fsx);
   if (path === "/dashboard/leak" && method === "POST") return leakRoute(req, fsx);
   if (path === "/dashboard/preview" && method === "GET") return previewInsert(req, fsx);
   if (path === "/dashboard/notice" && method === "GET") {

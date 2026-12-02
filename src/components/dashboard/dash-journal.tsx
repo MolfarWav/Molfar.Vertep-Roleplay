@@ -27,7 +27,7 @@ export function journalEntries(chapters: LitChapter[] | null | undefined, name: 
 }
 
 /** The journal box as the Dashboard shows it: loads the chapter entries from Litopys; a failure shows no entries. */
-export function JournalBox({ chatId, name, char, turn, journal }: { chatId: string; name: string; char: DashChar; turn: number; journal: JournalSettings }) {
+export function JournalBox({ chatId, name, char, turn, journal, wants }: { chatId: string; name: string; char: DashChar; turn: number; journal: JournalSettings; /** the lead own plan (#573), when plans are on */ wants?: string | null }) {
   const [entries, setEntries] = useState<JournalEntry[] | null>(null)
   const [away, setAway] = useState<MeanwhileEvent[]>([])
   const on = journal.on
@@ -49,7 +49,7 @@ export function JournalBox({ chatId, name, char, turn, journal }: { chatId: stri
       .catch(() => { if (alive) setEntries(null) })
     return () => { alive = false }
   }, [chatId, name, turn, on])
-  return <JournalView name={name} char={char} turn={turn} journal={journal} entries={entries} away={away} />
+  return <JournalView name={name} char={char} turn={turn} journal={journal} entries={entries} away={away} wants={wants} />
 }
 
 /** One line of what the character did off screen, as the spoiler setting let it through: the text, or where and when, or only that it happened. */
@@ -61,7 +61,7 @@ export function awayLine(t: ReturnType<typeof useT>, e: MeanwhileEvent): string 
 }
 
 /** The box's content, from data only (no fetch): what the tests render. */
-export function JournalView({ name, char, turn, journal, entries, away = [] }: { name: string; char: DashChar; turn: number; journal: JournalSettings; entries: JournalEntry[] | null; away?: MeanwhileEvent[] }) {
+export function JournalView({ name, char, turn, journal, entries, away = [], wants }: { name: string; char: DashChar; turn: number; journal: JournalSettings; entries: JournalEntry[] | null; away?: MeanwhileEvent[]; wants?: string | null }) {
   const t = useT()
   return (
     <Box title={t('dash.journal', { name })} tone="memory" icon={BookOpenText} className="max-h-[480px] overflow-y-auto">
@@ -72,6 +72,7 @@ export function JournalView({ name, char, turn, journal, entries, away = [] }: {
           <section className="flex min-w-0 flex-col gap-1">
             <Label>{t('dash.journal.now')}</Label>
             <Thought char={char} turn={turn} />
+            {wants && <p data-testid="dash-journal-wants" className="text-sm leading-snug break-words"><span className="font-semibold">{t('dash.journal.wants')}</span> {wants}</p>}
           </section>
 
           <section className="flex min-w-0 flex-col gap-1">

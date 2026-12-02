@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Added: **a character's own plans (Molfar.Vertep#573), a test, off by default.** A character often keeps orbiting the player: follows them, thinks only of them. Nothing on the Dashboard said what a character wants for themselves. Turn on **Own plans** in the Dashboard settings and the sensor keeps up to three plans for each character, in the call it already makes: what they want, what finishes it, the next step and when it is for (today, this week, long-term). The goals in a card's Profile start up to two. They show in an **Own plans** box below Quests (you can add, edit, finish or drop a plan; one set by you keeps your words) and as **Wants:** in the Journal. The reply sees the nearest plan of the character who speaks (all of them while your character is away from the scene). Guards in code: at most three open plans, one that is about you, a plan told again in other words is the same plan, a plan nothing touches moves down and then ends, a clock ticks once a turn. **Whose plans** can be the people in focus or everyone present. The settings keep a log of what the Dashboard did with the plans and why. Cost: about 200 tokens more on the sensor call and about 60 on a reply. Not benched on live models yet.
+
 ## 4.177.0 (2026-12-02)
 
 - Changed: **the sensor is told what each pair event is and where a deed between two other characters goes (Molfar.Vertep#575).** On invented Ukrainian scenes with the real event vocabulary, the default sensor model filed a rescue or a threat between two other characters in `events` (the user’s character’s list) and lost it for the pair: only 3 to 8 of 24 wanted pair events came through. The `pairEvents` rule now has a trigger line for each of the 13 events and says that such a deed is one entry in `pairEvents`, never in `events`: 18 to 21 of 24 came through, no false events, and the other models tried did the same or better. The previous wording is kept as a past default, so a stored copy of it follows the new one. About 165 more input tokens a sensor call.

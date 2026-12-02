@@ -1,4 +1,4 @@
-<!-- source: 5146f0d76e2c -->
+<!-- source: 355b8a09cd3b -->
 # Panel sceny
 
 Panel to panel obok czatu, który śledzi scenę: kto jest obecny, co każda postać do ciebie czuje, co noszą i wiedzą, otwarte wątki fabularne. Jest dla każdego, kto chce, aby historia pamiętała relacje i szczegóły między odpowiedziami. Artykuł pomocy *Panel sceny* wymienia jego pola.
@@ -58,6 +58,16 @@ Otwórz kłamstwo, a zobaczysz **Believe it:** z przyciskiem dla każdej osoby, 
 **Odpowiedź, która wie za dużo.** Po odpowiedzi sensor sprawdza też, czy postać działała na podstawie sekretu, którego nie zna (fakt z Litopysu, który znają tylko inni), a w scenie, w której ktoś rozmawia z tobą przez wiadomość lub telefon z oddali, czy zareagowali na coś, co zrobiłeś lub powiedziałeś na głos, a czego nigdy nie wysłałeś. Taka odpowiedź dostaje cichą notkę pod sobą: **Regenerate reply**, **Not a leak**, a dla sekretu **found out**, gdy postać rzeczywiście się o nim dowiedziała. Dopóki nie odpowiesz, postać nie uczy się niczego z tej odpowiedzi.
 
 > Narrator wypowiada wszystkich w jednej odpowiedzi, więc zawsze zna prawdę. To tylko powstrzymuje jedną postać przed działaniem na podstawie tego, co wie inna postać.
+
+## Własne plany (test)
+
+Postać może mieć własne plany: to, czego chce dla siebie, poza tobą. Włącz **Own plans** w ustawieniach Panelu (zakładka Sensor, **Own plans (test)**). Jest domyślnie wyłączone, dopóki jest testowane. Sensor trzyma wtedy do trzech planów dla każdej postaci w wywołaniu, które już wykonuje: czego chce, co go kończy, następny krok i na kiedy jest (**Today**, **This week** lub **Long-term**). Cele w Profile karty uruchamiają do dwóch planów, oznaczonych **From the card**.
+
+Plany pokazują się w polu **Own plans** pod **Quests** (boczny pasek i arkusz na telefonie: zakładka Quests), a pole Journal mówi **Wants:** z najbliższym z nich. **Add a plan**, ołówek, znacznik i krzyżyk dodają, zmieniają, kończą lub porzucają plan. Plan **Set by you** trzyma twoje słowa; sensor przesuwa tylko jego następny krok. Tylko jeden plan postaci może być **About you**, a sensor nie może zapisać reszty jako sprawunków o tobie.
+
+Odpowiedź widzi najbliższy plan postaci, która mówi, albo osób w centrum uwagi w narracji lub czacie grupowym; **Whose plans** ustawione na **Everyone present** pokazuje do sześciu. Gdy twoja postać jest poza sceną, odpowiedź widzi wszystkie plany postaci i dostaje informację, że osoby na miejscu żyją swoim. Plan dzienny, którego nic nie ruszy przez 8 tur, spada na tydzień, a plan tygodniowy zostawiony na 30 tur kończy się jako nieaktualny; plany długoterminowe nigdy nie kończą się same. Obie liczby są w ustawieniach, a pod nimi jest dziennik tego, co Panel zrobił z planami i dlaczego.
+
+Dodaje około 200 tokenów do wywołania sensora i około 60 do każdej odpowiedzi.
 
 ## Kiedy się aktualizuje
 

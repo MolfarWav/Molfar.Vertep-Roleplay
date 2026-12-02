@@ -350,3 +350,11 @@ Date: 2026-11-05.
 - **Fails in:** `test/rp-pair-ties.test.ts` (the copy equals the source, the mirror is symmetric).
 - **Why / history:** #574; the plan is `.fork/handoff/character-relations-574/PLAN.md` in the engine repo.
 - **Trap:** the reply line (`edgesLine`, at most four lines, about 100 tokens) lives inside the 200 tokens that the "dashboard" reserve row keeps for the scene, threads, layout, ties and closing lines; a longer line needs the row changed in `insertCeiling` and in `plugins/engine` `hookInsertTable` together.
+
+### A character's own plans (#573)
+- **Touches:** `plugins/relations/plugin.js` (`agendaRule`, `agendaPreviousLines`, `applyAgenda`, `seedAgenda`, `applyAgendaChange`, `replayAgendaChanges`, `effectiveAgenda`, `agendaRoute`, `agendaBlock`, the `agenda` key of `DEFAULT_CONFIG`, the log `state.agendaLog` and `dropSnapshot`, `foldSnapshot`, `stateView`), `plugins/engine/plugin.js` (`hookInsertTable`), `src/components/dashboard/dash-agenda.tsx`, the Journal line, the settings group in `dash-settings.tsx`, `src/lib/prompt-part-label.ts` ("Dashboard · own plans").
+- **Must stay true:** the reserve row "dashboard agenda" is `AGENDA_BLOCK_TOKENS` (120) times the people shown, in the plugin's `insertCeiling` (a group: 3, or 6 for scope "present"; a card chat: 2) and in the engine plugin's fallback table, the same numbers; no row while `agenda.on` is false. The sensor key is asked only while the switch is on, in `sensorSystem` and not in fast mode (`fastInstructions` does not carry it). A plan about the user's character is marked in code, never trusted to the model. The part goes only to a speaker whose notebook may show (a plan is a private want).
+- **Enforced in:** `applyAgenda`, `agendaRoute`, `agendaBlock`.
+- **Fails in:** `test/rp-agenda.test.ts`, `test/rp-dash-agenda-box.test.tsx`, `test/rp-insert-ceiling.test.ts` (the row), `test/rp-prompt-part-label.test.ts`.
+- **Why / history:** #573; the plan is `.fork/handoff/character-agenda-573/PLAN.md` in the engine repo.
+- **Trap:** fast mode (the report in the story reply) does not carry the agenda key: with `mode: "fast"` the plans stand still. Seeds come from `molfar_profile.goals` only; a character with no profile starts with none, and the sensor opens them.

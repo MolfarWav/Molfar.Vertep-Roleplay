@@ -21,6 +21,7 @@ import { ThreadList } from './dash-threads'
 import { ManagePerson, SuggestCallout } from './dash-merge'
 import { useGuidePlace } from '@/components/guide/place'
 import { DashRelations } from './dash-relations'
+import { AgendaBox, leadPlanText } from './dash-agenda'
 
 export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, onRefresh, onReload, refreshing, onSettings, onClose, onWorld, fullscreen, onFullscreen, now, avatars, onPortrait, userName }: {
   chatId: string
@@ -194,10 +195,11 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
         <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2">
           <Notebook id="dash-notebook" compact className="scroll-mt-16" name={focus} char={char} userName={userName} />
           <div className="flex min-w-0 flex-col gap-3">
-            <JournalBox chatId={chatId} name={focus} char={char} turn={view.turn} journal={journalOf(view)} />
+            <JournalBox chatId={chatId} name={focus} char={char} turn={view.turn} journal={journalOf(view)} wants={leadPlanText(view, focus)} />
             <Box data-guide="dash.threads" title={t('dash.threads')} tone="plot" icon={Flag} count={tally(scene.filter((c) => c.tab === 'quests'))}>
               <ThreadList threads={sortedThreads(view.threads)} editable={canEditNotes(view)} canAdd maxOpen={view.maxThreads} limits={view.limits} proposals={view.proposals} />
             </Box>
+            <AgendaBox view={view} chatId={chatId} focus={focus} onReload={onReload} />
 
             <Box title={t('dash.ensemble')} tone="people" icon={UsersThree}>
               {others.length === 0 ? (

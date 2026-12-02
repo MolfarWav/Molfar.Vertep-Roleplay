@@ -1,4 +1,4 @@
-<!-- source: 5146f0d76e2c -->
+<!-- source: 355b8a09cd3b -->
 # El panel de escena
 
 El panel de escena es un panel junto al chat que sigue la escena: quién está presente, cómo se siente cada personaje hacia ti, qué llevan puesto y qué saben, los hilos narrativos abiertos. Es para cualquiera que quiera que la historia recuerde relaciones y detalles entre respuestas. El artículo de ayuda *Scene dashboard* enumera sus campos.
@@ -58,6 +58,16 @@ Abre una mentira y ves **Believe it:** con un botón por cada persona que aún s
 **Una respuesta que sabe demasiado.** Después de una respuesta, el sensor también comprueba si un personaje actuó según un secreto que no conoce (un dato de Litopys que solo otros saben) y, en una escena donde alguien habla contigo por mensaje o llamada desde otro lugar, si reaccionó a algo que hiciste o dijiste en voz alta y que nunca enviaste. Una respuesta así recibe una nota discreta debajo: **Regenerate reply**, **Not a leak**, y para un secreto **found out** cuando el personaje sí lo descubrió. Hasta que respondas, el personaje no aprende nada de esa respuesta.
 
 > El narrador da voz a todos en una sola respuesta, así que siempre sabe la verdad. Esto solo evita que un personaje actúe según lo que sabe otro.
+
+## Planes propios (test)
+
+Un personaje puede tener planes propios: lo que quiere para sí mismo, aparte de ti. Activa **Own plans** en los ajustes del Dashboard (pestaña Sensor, **Own plans (test)**). Está desactivado por defecto mientras se prueba. El sensor entonces guarda hasta tres planes por cada personaje en la llamada que ya hace: lo que quiere, lo que lo termina, el siguiente paso y para cuándo es (**Today**, **This week** o **Long-term**). Los objetivos en el Profile de una tarjeta inician hasta dos planes, marcados **From the card**.
+
+Los planes se muestran en el cuadro **Own plans** debajo de **Quests** (la tira lateral y la hoja del teléfono: la pestaña Quests), y el cuadro del Journal dice **Wants:** con el más cercano. **Add a plan**, el lápiz, el tick y la cruz añaden, cambian, terminan o descartan un plan. Un plan **Set by you** mantiene tus palabras; el sensor solo mueve su siguiente paso. Solo un plan de un personaje puede ser **About you**, y el sensor tiene prohibido escribir el resto como encargos sobre ti.
+
+La respuesta ve el plan más cercano del personaje que habla, o de las personas en foco en un narrador o chat de grupo; **Whose plans** en **Everyone present** muestra hasta seis. Mientras tu personaje está fuera de la escena, la respuesta ve todos los planes de un personaje y se le dice que la gente de allí sigue con los suyos. Un plan de día que nada toca durante 8 turnos baja a la semana, y un plan de semana dejado durante 30 turnos termina como stale; los planes a largo plazo nunca terminan solos. Ambos números están en los ajustes, y debajo hay un registro de lo que el Dashboard hizo con los planes y por qué.
+
+Añade unos 200 tokens a la llamada del sensor y unos 60 a cada respuesta.
 
 ## Cuándo se actualiza
 
