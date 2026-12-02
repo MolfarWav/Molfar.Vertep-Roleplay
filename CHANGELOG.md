@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Fixed: **Litopys closes a plan the story has finished (Molfar.Vertep#580).** A fact of type Plan stayed a plan to the end of the chat: nothing asked the chapter worker to close one, and in a long chat a trap the characters had already sprung came back as a new event, because the record still said it was only agreed. The worker now gets the open plans of the scene's people in their own block and one rule: when the scene shows a plan done, failed, refused or dropped, tell how it ended in one past-tense sentence. The answer is an ordinary rewrite proposal (so "Ask me first", "Only risky ones" and "Quiet" keep their meaning, and a pinned or Key plan still waits for you) that also turns the Plan into an Event when accepted; Undo puts both back. A plan whose closing is already waiting is not listed again, and the chat's worker line counts the plans it closed (`facts.closed`).
+
 ## 4.178.0 (2026-12-02)
 
 - Fixed: **a World record no longer fires on any kitchen.** The World keeper and the key builder told the model to take the main word of a name as a key, so "DST kitchen" got the key "kitchen" and came into the story for every kitchen, the player's own included. The prompts now ask for keys that carry the record's own name or owner ("DST kitchen", "Ava's place") and forbid a bare common noun; code drops one anyway for a place or a thing (English, Ukrainian and Russian forms), so a cheaper model cannot bring it back. Keys you type are never touched; records already saved keep their keys (remove a weak one in the world book).
