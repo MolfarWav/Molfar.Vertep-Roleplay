@@ -7883,6 +7883,74 @@ export function applyPairEvents(ctx, edges, out, turn) {
   return edges;
 }
 
+// ---------- pairs a card states itself (#575) ----------
+// A card's profile (`extensions.molfar_profile.relationships`: [{ name, relation, notes }]) says how its character is related to others.
+// When both are on the Dashboard and the pair has no edge yet, the Dashboard starts the pair from it: the tie, the card's own word as the
+// role, and `origin: "card"` (shown as "from the card"). Nothing else is guessed: no closeness, no feeling.
+// The words, first match wins (so "ex-wife" is an ex, not a spouse). English, Ukrainian and Russian.
+// lexicon:start
+const RELATION_WORDS = [
+  ["ex", /(^|[^\p{L}])(ex|former|колишн\p{L}*|бывш\p{L}*)($|[^\p{L}])/u],
+  ["spouse", /(^|[^\p{L}])(wife|husband|spouse|married|дружин\p{L}*|подруж\p{L}*|муж|жен[аы]|супруг\p{L}*)($|[^\p{L}])/u],
+  ["parent", /(^|[^\p{L}])(mother|father|mom|mum|dad|parents?|step-?mother|step-?father|мат[іи]р\p{L}*|мати|мама|батько|тато|батьки|мать|отец|папа|родител\p{L}*)($|[^\p{L}])/u],
+  ["child", /(^|[^\p{L}])(son|daughter|child|step-?son|step-?daughter|син|дочка|донька|дитина|сын|дочь)($|[^\p{L}])/u],
+  ["sibling", /(^|[^\p{L}])(sister|brother|sibling|twin|step-?sister|step-?brother|сестр\p{L}*|брат\p{L}*|близнюк\p{L}*|близнец\p{L}*)($|[^\p{L}])/u],
+  ["relative", /(^|[^\p{L}])(cousin|uncle|aunt|niece|nephew|grand\p{L}*|relative|in-law|кузен\p{L}*|кузин\p{L}*|дядько|дядя|тітк\p{L}*|тетя|племінни\p{L}*|племянни\p{L}*|бабус\p{L}*|бабушк\p{L}*|дідус\p{L}*|дедушк\p{L}*|онук\p{L}*|внук\p{L}*|родич\p{L}*|родственни\p{L}*)($|[^\p{L}])/u],
+  ["boss", /(^|[^\p{L}])(boss|employer|manager|supervisor|начальни\p{L}*|бос|роботодав\p{L}*|работодател\p{L}*)($|[^\p{L}])/u],
+  ["subordinate", /(^|[^\p{L}])(employee|subordinate|assistant|intern|підлегл\p{L}*|працівни\p{L}*|помічни\p{L}*|подчинен\p{L}*|сотрудни\p{L}*)($|[^\p{L}])/u],
+  ["colleague", /(^|[^\p{L}])(colleague|co-?worker|teammate|колег\p{L}*)($|[^\p{L}])/u],
+  ["rival", /(^|[^\p{L}])(rival|enemy|nemesis|суперни\p{L}*|ворог\p{L}*|враг\p{L}*|соперни\p{L}*)($|[^\p{L}])/u],
+  ["crush", /(^|[^\p{L}])(crush|закоханн\p{L}*|влюблённ\p{L}*)($|[^\p{L}])/u],
+  ["partner", /(^|[^\p{L}])(partner|lover|коханц\p{L}*|коханк\p{L}*|любовни\p{L}*)($|[^\p{L}])/u],
+  ["dating", /(^|[^\p{L}])(boyfriend|girlfriend|fianc\p{L}*|dating|коханий|кохана|хлопець|дівчина|парень|девушка|наречен\p{L}*)($|[^\p{L}])/u],
+];
+// lexicon:end
+
+/** The tie a card's relation word stands for: a known kind, else `other` with the card's own words (40 characters), else null. */
+export function tieOfRelation(text) {
+  const s = str(text).toLowerCase();
+  if (!s) return null;
+  for (const [type, re] of RELATION_WORDS) if (re.test(s)) return { type };
+  return pairCleanTies([{ type: "other", label: s }])[0] || null;
+}
+
+/** The Dashboard name of a person the Dashboard (or the registry) already knows; never makes a new person. Null for the user. */
+function knownPerson(ctx, raw) {
+  const s = str(raw);
+  if (!s) return null;
+  ensureRegistry(ctx);
+  const r = shownId(ctx.reg, ctx.state, s) || (resolveName(ctx.reg, s, "person") || {}).id;
+  if (!r) return null;
+  const name = personName(ctx, s);
+  return name && !isUser(name) ? name : null;
+}
+
+/** Starts the pairs a card states, for the people on the Dashboard whose pair has no edge yet. Edits `edges` in place. */
+export function seedCardPairs(ctx, edges, chars) {
+  if (!ctx || !ctx.fsx || !isObj(ctx.meta) || !Array.isArray(edges)) return edges;
+  for (const id of memberIds(ctx.fsx, ctx.meta)) {
+    const card = readCard(ctx.fsx, id);
+    const profile = isObj(card) && isObj(card.extensions) ? card.extensions.molfar_profile : null;
+    if (!isObj(profile) || !Array.isArray(profile.relationships) || !str(card.name)) continue;
+    const from = knownPerson(ctx, card.name);
+    if (!from || !ownKey(chars, from)) continue;
+    for (const r of profile.relationships.slice(0, 20)) {
+      if (!isObj(r)) continue;
+      const to = knownPerson(ctx, r.name);
+      const tie = tieOfRelation(r.relation);
+      if (!to || to === from || !tie || !ownKey(chars, to)) continue;
+      if (edges.some((e) => isObj(e) && ((e.from === from && e.to === to) || (e.from === to && e.to === from)))) continue;
+      // an `other` tie already carries the card's words as its label: the role would say them twice
+      const edge = { from, to, role: tie.type === "other" ? "" : cut(str(r.relation), 40), warmth: "", ties: [tie], origin: "card" };
+      edges.push(edge);
+      mirrorEdgeTies(edges, edge);
+      const back = edges.find((e) => isObj(e) && e.from === to && e.to === from);
+      if (back) back.origin = "card";
+    }
+  }
+  return edges;
+}
+
 /** Make the snapshot of key K from the parsed sensor report; mutates ctx.state. */
 function applySensor(ctx, out, op, model, unknownIds) {
   const { state, K } = ctx;
@@ -8006,7 +8074,7 @@ function applySensor(ctx, out, op, model, unknownIds) {
       const end = keys.length - 1;
       // a chat that continues another starts from the pairs it carried: its base snapshot has no key on the line
       const edges = withPairChanges(base >= 0 || (B && !ctx.base.key) ? B?.edges : [], ctx.overlay, keys, base, end, turn);
-      const read = applyPairEvents(ctx, applyEdges(ctx, { edges }, out), out, turn);
+      const read = seedCardPairs(ctx, applyPairEvents(ctx, applyEdges(ctx, { edges }, out), out, turn), chars);
       return withPairChanges(read, ctx.overlay, keys, end, end + 1, turn);
     })(),
     threads: applyThreads(ctx, out, turn),

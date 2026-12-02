@@ -5,6 +5,8 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 ## Unreleased
 
 - Fixed: **the Dashboard no longer says your character is in the scene after they leave.** The scene line of the reply prompt always listed the player's character under "Present:", so when they walked off the model kept writing a way back to them (the others followed them, or they turned up on the others' road). The sensor now reports `userGone` (where they went, `""` when they are back); while it is set, the scene line leaves them out and says the people there go on with their own business. Without a report the value stays until the text puts them back in the scene (`userAt`, or something they do in person to someone there).
+- Added: **a pair the card states itself starts "from the card" (Molfar.Vertep#575).** When a card’s Profile lists a relationship (a name and how they are related: "older brother", "boss", "колишній чоловік") and both people are on the Dashboard, the pair starts with that tie (a two-sided tie also on the other side) and the card’s own word as the role. Only for a pair with no edge yet; no closeness or feeling is guessed.
+- Changed: the Relations editor tells you before saving when the other side has no free slot for a mirrored tie (it used to show the change and then refuse the save), the dialog no longer jumps in height between the map, the list and a pair, the editor no longer repeats the pair under its title, a pair with no closeness opens with none chosen (saving no longer locks it at Stranger by accident), and a new tie row takes the keyboard focus.
 
 ## 4.176.0 (2026-12-02)
 

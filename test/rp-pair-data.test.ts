@@ -3,7 +3,7 @@
  * as a change on the other side before it happens.
  */
 import { describe, expect, it } from "bun:test";
-import { edgeWarmth, mirrorChange, pairWarmth, WARMTH_FROM } from "../src/components/dashboard/dash-pair-data";
+import { edgeWarmth, mirrorBlocked, mirrorChange, pairWarmth, WARMTH_FROM } from "../src/components/dashboard/dash-pair-data";
 
 const edge = (feel?: number) => ({ from: "A", to: "B", role: "", warmth: "", ...(feel === undefined ? {} : { feel }) });
 
@@ -42,5 +42,21 @@ describe("mirrorChange", () => {
   it("no change when both sides already agree, and takes missing lists", () => {
     expect(mirrorChange([{ type: "parent" }], [{ type: "child" }])).toEqual({ add: [], remove: [] });
     expect(mirrorChange([], undefined)).toEqual({ add: [], remove: [] });
+  });
+});
+
+describe("mirrorBlocked", () => {
+  it("is true when the opposite side’s own ties and the mirrored ones do not fit in four", () => {
+    const own = [{ type: "crush" }, { type: "dating" }, { type: "ex" }, { type: "partner" }] as const;
+    expect(mirrorBlocked([{ type: "sibling" }], [...own])).toBe(true);
+    expect(mirrorBlocked([{ type: "crush" }], [...own])).toBe(false);
+    expect(mirrorBlocked([{ type: "sibling" }], [{ type: "crush" }, { type: "dating" }, { type: "ex" }])).toBe(false);
+  });
+  it("two-sided ties the opposite side already holds do not count twice", () => {
+    expect(mirrorBlocked([{ type: "sibling" }], [{ type: "sibling" }, { type: "crush" }, { type: "dating" }, { type: "ex" }])).toBe(false);
+  });
+  it("takes missing lists", () => {
+    expect(mirrorBlocked([], undefined)).toBe(false);
+    expect(mirrorBlocked([{ type: "parent" }], undefined)).toBe(false);
   });
 });
