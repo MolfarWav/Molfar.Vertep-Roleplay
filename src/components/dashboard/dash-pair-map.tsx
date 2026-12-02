@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 import { AvatarImg } from './dash-common'
@@ -15,8 +16,31 @@ const LINE: Record<PairWarmth, string> = {
   neutral: 'text-muted-foreground',
   unknown: 'text-muted-foreground',
 }
-const WARMTH_LEGEND = ['warm', 'cold', 'mixed', 'neutral'] as const
+const WARMTH_LEGEND = ['warm', 'cold', 'mixed', 'neutral', 'unknown'] as const
 const LEVEL_LEGEND = ['early', 'familiar', 'close'] as const
+/** A feeling nobody has rated yet is drawn dotted, so it is not mistaken for a neutral one. */
+const LINE_DASH: Record<PairWarmth, string | undefined> = { warm: undefined, cold: undefined, mixed: undefined, neutral: undefined, unknown: '1 6' }
+/** The legend draws the same widths as the map lines (early, familiar, close). */
+const LEVEL_WIDTH = { early: 1.5, familiar: 2, close: 3.25 } as const
+
+function LegendGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <p className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">{title}</p>
+      <div className="flex flex-wrap gap-x-3 gap-y-1">{children}</div>
+    </div>
+  )
+}
+
+/** One legend entry: a real sample of the line (drawn in the colour it stands for) and its word in plain text colour. */
+function LegendItem({ className, label, children }: { className?: string; label: string; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-foreground">
+      <svg width="32" height="12" viewBox="0 0 32 12" aria-hidden="true" className={cn('shrink-0', className)}>{children}</svg>
+      {label}
+    </span>
+  )
+}
 
 export function PairMap({ people, present, pairs, selected, onSelect, avatars }: {
   people: readonly string[]
@@ -55,12 +79,13 @@ export function PairMap({ people, present, pairs, selected, onSelect, avatars }:
             if (!a || !b) return null
             const level = Math.max(pair.forward?.rung ?? 0, pair.reverse?.rung ?? 0)
             const hasTie = pair.forward?.ties?.length || pair.reverse?.ties?.length
+            const warmth = pairWarmth(pair.forward, pair.reverse)
             return (
-              <g key={pair.id} className={cn(LINE[pairWarmth(pair.forward, pair.reverse)], selected !== pair.a && selected !== pair.b && 'opacity-40')}>
+              <g key={pair.id} className={cn(LINE[warmth], selected !== pair.a && selected !== pair.b && 'opacity-40')}>
                 <line
                   x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                  stroke="currentColor" strokeWidth={level >= 5 ? 3.25 : level >= 3 ? 2 : 1.5}
-                  strokeDasharray={level < 3 ? '5 5' : undefined} vectorEffect="non-scaling-stroke"
+                  stroke="currentColor" strokeWidth={level >= 5 ? LEVEL_WIDTH.close : level >= 3 ? LEVEL_WIDTH.familiar : LEVEL_WIDTH.early}
+                  strokeDasharray={LINE_DASH[warmth] ?? (level < 3 ? '5 5' : undefined)} strokeLinecap={warmth === 'unknown' ? 'round' : undefined} vectorEffect="non-scaling-stroke"
                 />
                 {hasTie ? <circle cx={(a.x + b.x) / 2} cy={(a.y + b.y) / 2} r={3.5} fill="var(--background)" stroke="currentColor" /> : null}
               </g>
@@ -88,19 +113,25 @@ export function PairMap({ people, present, pairs, selected, onSelect, avatars }:
           )
         })}
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        {WARMTH_LEGEND.map((mode) => (
-          <span key={mode} className={cn('inline-flex items-center gap-1', LINE[mode])}>
-            <span aria-hidden="true" className="w-3 border-t-2" />{t(`dash.pair.warmth.${mode}`)}
-          </span>
-        ))}
-        {LEVEL_LEGEND.map((level) => (
-          <span key={level} className="inline-flex items-center gap-1">
-            <span aria-hidden="true" className={cn('w-3 border-t', level === 'early' && 'border-dashed', level === 'close' && 'border-t-[3px]')} />
-            {t(`dash.pair.mapKey.${level}`)}
-          </span>
-        ))}
-        <span className="inline-flex items-center gap-1"><span aria-hidden="true" className="size-1.5 rounded-full border" />{t('dash.pair.mapKey.tie')}</span>
+      <div className="flex min-w-0 flex-col gap-2 border border-border bg-card p-2 text-xs" data-testid="dash-pair-legend">
+        <LegendGroup title={t('dash.pair.mapKey.feeling')}>
+          {WARMTH_LEGEND.map((mode) => (
+            <LegendItem key={mode} className={LINE[mode]} label={t(`dash.pair.warmth.${mode}`)}>
+              <line x1="2" y1="6" x2="30" y2="6" stroke="currentColor" strokeWidth="3" strokeDasharray={LINE_DASH[mode]} strokeLinecap="round" />
+            </LegendItem>
+          ))}
+        </LegendGroup>
+        <LegendGroup title={t('dash.pair.mapKey.closeness')}>
+          {LEVEL_LEGEND.map((level) => (
+            <LegendItem key={level} className="text-foreground" label={t(`dash.pair.mapKey.${level}`)}>
+              <line x1="2" y1="6" x2="30" y2="6" stroke="currentColor" strokeWidth={LEVEL_WIDTH[level]} strokeDasharray={level === 'early' ? '5 4' : undefined} />
+            </LegendItem>
+          ))}
+          <LegendItem className="text-foreground" label={t('dash.pair.mapKey.tie')}>
+            <line x1="2" y1="6" x2="30" y2="6" stroke="currentColor" strokeWidth="2" />
+            <circle cx="16" cy="6" r="3.5" fill="var(--background)" stroke="currentColor" />
+          </LegendItem>
+        </LegendGroup>
       </div>
     </div>
   )

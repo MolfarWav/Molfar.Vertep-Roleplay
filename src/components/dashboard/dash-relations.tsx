@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowLeft, CaretRight, LinkSimple, ListBullets, PencilSimple, Plus, TreeStructure } from '@phosphor-icons/react'
+import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { ArrowLeft, ArrowsLeftRight, CaretRight, Fire, LinkSimple, ListBullets, Minus, PencilSimple, Plus, Snowflake, TreeStructure } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
@@ -11,7 +11,7 @@ import type { MsgKey } from '@/lib/i18n'
 import { PAIR_RUNGS, pairRungIndex, type PairTie } from '@/lib/pair-ties.js'
 import { cn } from '@/lib/utils'
 import { Box, MARK } from './dash-common'
-import { dashPairs, edgeWarmth, facePair, involves, mapPeople, pairId, pairPeople, rungKey, tieKey, type DashPair } from './dash-pair-data'
+import { dashPairs, edgeWarmth, facePair, involves, mapPeople, pairId, pairPeople, rungKey, tieKey, TIE_TONE, WARMTH_TONE, type DashPair } from './dash-pair-data'
 import { PairEditor, pairSelect } from './dash-pair-edit'
 import { PairMap } from './dash-pair-map'
 import { withKeys } from '@/lib/unique-keys'
@@ -27,23 +27,44 @@ type OpenPair = { a: string; b: string }
 /** The model writes its own one-word warmth; when it only says what we already show as the tag ("warm" next to "Warm"), it is left out. */
 const sameWord = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
+const WARMTH_ICON = { warm: Fire, cold: Snowflake, mixed: ArrowsLeftRight, neutral: Minus, unknown: Minus } as const
+
+/** Seven small bars, filled up to the rung: how close, readable at a glance without a number. */
+function RungGauge({ rung }: { rung: number }) {
+  return (
+    <span className="inline-flex shrink-0 items-end gap-px" aria-hidden="true">
+      {PAIR_RUNGS.map((level, index) => <span key={level} className={cn('w-[3px] bg-current', index <= rung ? 'opacity-90' : 'opacity-20')} style={{ height: 4 + index }} />)}
+    </span>
+  )
+}
+
+/**
+ * One side of a pair as a row of chips: closeness with its gauge, the feeling (colour plus icon plus word), the model's own words in the
+ * hue of that feeling, each tie in the hue of its kind. Colour never stands alone: every chip also has a word.
+ */
 function RelationSummary({ edge, name }: { edge?: Edge; name?: string }) {
   const t = useT()
+  const label = name && <span className="mr-0.5 min-w-0 break-words text-xs font-semibold">{name}</span>
   if (!edge) {
-    return <span className="block min-w-0 break-words text-xs text-muted-foreground">{name && <>{name} · </>}{t('dash.pair.pending')}</span>
+    return <span className="flex min-w-0 flex-wrap items-center gap-1">{label}<PairTag dashed>{t('dash.pair.pending')}</PairTag></span>
   }
   const warmth = edgeWarmth(edge)
+  const tone = WARMTH_TONE[warmth]
   const word = warmth !== 'unknown' ? t(`dash.pair.warmth.${warmth}`) : ''
+  const rung = pairRungIndex(edge.rung)
+  const WarmthIcon = WARMTH_ICON[warmth]
+  const words = [edge.role, edge.warmth && !sameWord(edge.warmth, word) ? edge.warmth : ''].filter(Boolean)
   return (
-    <span className="block min-w-0 break-words text-xs text-muted-foreground">
-      {name && <><span className="font-semibold text-foreground">{name}</span>{' · '}</>}
-      {t(rungKey(edge.rung))}
-      {warmth !== 'unknown' && <>{' · '}<span className={cn(warmth === 'warm' && 'text-amber-700 dark:text-amber-300', warmth === 'cold' && 'text-sky-700 dark:text-sky-300')}>{t(`dash.pair.warmth.${warmth}`)}</span></>}
-      {edge.role && ` · ${edge.role}`}
-      {edge.warmth && !sameWord(edge.warmth, word) && ` · ${edge.warmth}`}
-      {edge.ties?.map((tie) => ` · ${tie.label || t(tieKey(tie))}`)}
-      {edge.origin === 'card' && ` · ${t('dash.pair.card')}`}
-      {edge.by === 'player' && ` · ${t('dash.pair.manual')}`}
+    <span className="flex min-w-0 flex-wrap items-center gap-1">
+      {label}
+      {rung >= 0
+        ? <PairTag icon={<RungGauge rung={rung} />}>{t(rungKey(rung))}</PairTag>
+        : <PairTag dashed>{t(rungKey(rung))}</PairTag>}
+      {warmth !== 'unknown' && <PairTag tone={tone} icon={<WarmthIcon className="size-3" weight="bold" aria-hidden="true" />}>{word}</PairTag>}
+      {words.map((text) => <PairTag key={text} tone={tone} soft>{text}</PairTag>)}
+      {edge.ties?.map((tie) => <PairTag key={`${tie.type}:${tie.label ?? ''}`} tone={TIE_TONE[tie.type] ?? 'neutral'} icon={<LinkSimple className="size-3" aria-hidden="true" />}>{tie.label || t(tieKey(tie))}</PairTag>)}
+      {edge.origin === 'card' && <PairTag dashed>{t('dash.pair.card')}</PairTag>}
+      {edge.by === 'player' && <PairTag tone="info" icon={<PencilSimple className="size-3" aria-hidden="true" />}>{t('dash.pair.manual')}</PairTag>}
     </span>
   )
 }
@@ -57,8 +78,8 @@ function PairRows({ pairs, onOpen }: { pairs: readonly DashPair[]; onOpen: (pair
           <button type="button" data-testid="dash-pair-row" aria-label={t('dash.pair.open', { a: pair.a, b: pair.b })}
             onClick={(event) => onOpen(pair, event.currentTarget)}
             className={cn(ROW, 'grid min-h-10 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 py-2')}>
-            <span className="min-w-0">
-              <span className="mb-0.5 block min-w-0 break-words text-sm font-semibold">{pair.a} <span className="text-muted-foreground">↔</span> {pair.b}</span>
+            <span className="flex min-w-0 flex-col gap-1.5">
+              <span className="block min-w-0 break-words text-sm font-semibold">{pair.a} <span className="text-muted-foreground">↔</span> {pair.b}</span>
               <RelationSummary edge={pair.forward} name={pair.a} />
               <RelationSummary edge={pair.reverse} name={pair.b} />
             </span>
@@ -82,6 +103,7 @@ function PairDirection({ from, to, edge, sensor, pending, onEdit, onAutomatic }:
   const t = useT()
   const warmth = edgeWarmth(edge)
   const rung = pairRungIndex(edge?.rung)
+  const WarmthIcon = WARMTH_ICON[warmth]
   const event = edge?.ev
   return (
     <section className="flex min-w-0 flex-col gap-2 border border-border bg-card p-3">
@@ -91,7 +113,7 @@ function PairDirection({ from, to, edge, sensor, pending, onEdit, onAutomatic }:
         <>
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
             <strong className="text-sm">{t(rungKey(rung))}</strong>
-            {warmth !== 'unknown' && <PairTag tone={warmth === 'warm' ? 'warn' : warmth === 'cold' ? 'info' : 'neutral'}>{t(`dash.pair.warmth.${warmth}`)}</PairTag>}
+            {warmth !== 'unknown' && <PairTag tone={WARMTH_TONE[warmth]} icon={<WarmthIcon className="size-3" weight="bold" aria-hidden="true" />}>{t(`dash.pair.warmth.${warmth}`)}</PairTag>}
           </div>
           {rung >= 0 && (
             <div className="grid grid-cols-7 gap-1" aria-hidden="true">
@@ -99,8 +121,8 @@ function PairDirection({ from, to, edge, sensor, pending, onEdit, onAutomatic }:
             </div>
           )}
           <div className="flex min-w-0 flex-wrap gap-1.5 empty:hidden">
-            {edge.ties?.map((tie) => <PairTag key={`${tie.type}:${tie.label ?? ''}`}>{tie.label || t(tieKey(tie))}</PairTag>)}
-            {edge.origin === 'card' && <PairTag>{t('dash.pair.card')}</PairTag>}
+            {edge.ties?.map((tie) => <PairTag key={`${tie.type}:${tie.label ?? ''}`} tone={TIE_TONE[tie.type] ?? 'neutral'} icon={<LinkSimple className="size-3" aria-hidden="true" />}>{tie.label || t(tieKey(tie))}</PairTag>)}
+            {edge.origin === 'card' && <PairTag dashed>{t('dash.pair.card')}</PairTag>}
             {edge.by === 'player' && <PairTag tone="info">{t('dash.pair.manual')}</PairTag>}
           </div>
           {event && (
@@ -135,8 +157,13 @@ function PairDirection({ from, to, edge, sensor, pending, onEdit, onAutomatic }:
   )
 }
 
-function PairTag({ children, tone = 'neutral' }: { children: string; tone?: keyof typeof MARK }) {
-  return <span className={cn('min-w-0 break-words border px-1.5 py-0.5 text-xs', MARK[tone])}>{children}</span>
+/** A small label: `soft` drops the fill (the model's free words), `dashed` marks something not known yet or not the story's own. */
+function PairTag({ children, tone = 'neutral', icon, soft, dashed }: { children: string; tone?: keyof typeof MARK; icon?: ReactNode; soft?: boolean; dashed?: boolean }) {
+  return (
+    <span className={cn('inline-flex min-w-0 items-center gap-1 break-words border px-1.5 py-0.5 text-xs', MARK[tone], soft && 'bg-transparent', dashed && 'border-dashed')}>
+      {icon}{children}
+    </span>
+  )
 }
 
 function ChoosePair({ people, focus, onChoose }: { people: readonly string[]; focus: string; onChoose: (from: string, to: string) => void }) {

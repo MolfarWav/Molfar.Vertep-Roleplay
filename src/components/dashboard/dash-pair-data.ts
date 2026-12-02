@@ -1,5 +1,6 @@
 import type { DashView, Edge } from '@/lib/dashboard'
 import type { MsgKey } from '@/lib/i18n'
+import type { Mark } from './dash-common'
 import { PAIR_RUNGS, PAIR_TIES_MAX, PAIR_TIE_TYPES, pairCleanTies, pairMirrorTies, pairRungIndex, type PairTie } from '@/lib/pair-ties.js'
 
 export interface DashPair {
@@ -70,6 +71,16 @@ export function pairWarmth(forward?: Edge, reverse?: Edge): PairWarmth {
   if (first === 'cold' || second === 'cold') return first === 'warm' || second === 'warm' ? 'mixed' : 'cold'
   if (first === 'warm' || second === 'warm') return 'warm'
   return first === 'neutral' || second === 'neutral' ? 'neutral' : 'unknown'
+}
+
+/** The chip colour of one side's feeling: the same hues as the map lines (warm amber, cold sky, split pink). */
+export const WARMTH_TONE: Record<PairWarmth, Mark> = { warm: 'warn', cold: 'info', mixed: 'body', neutral: 'neutral', unknown: 'neutral' }
+
+/** The chip colour of a tie: family green, work blue, power orange, rivalry red, romance pink; an ex or a free label stays quiet. */
+export const TIE_TONE: Record<string, Mark> = {
+  spouse: 'good', parent: 'good', child: 'good', sibling: 'good', relative: 'good',
+  colleague: 'info', boss: 'power', subordinate: 'power', rival: 'bad',
+  crush: 'body', dating: 'body', partner: 'body', ex: 'neutral', other: 'neutral',
 }
 
 export function tieKey(tie: PairTie): MsgKey {
