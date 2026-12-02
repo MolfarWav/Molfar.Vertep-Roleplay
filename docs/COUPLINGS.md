@@ -345,7 +345,7 @@ Date: 2026-11-05.
 
 ### Pair vocabulary: the words of how two characters stand (#574)
 - **Touches:** `src/lib/pair-ties.js` (source), `scripts/sync-pair-ties.ts`, the generated block in `plugins/relations/plugin.js`, `src/lib/pair-ties.d.ts`, the Dashboard Relations UI (`dash-pair-*.tsx`, `dash-relations.tsx`).
-- **Must stay true:** the rungs (`PAIR_RUNGS`), tie types and their mirror (`PAIR_TIE_TYPES`, `pairMirrorTies`, `pairMirrorOnto`) are the same words as Social’s Life plugin (`LEVELS`, `TIE_TYPES`, `cleanTies`, `mirrorTies`, #366). The copy is by hand: a new rung or tie type goes into both repos. Roleplay reads nothing from Social’s data and writes nothing there.
+- **Must stay true:** the rungs (`PAIR_RUNGS`), tie types and their mirror (`PAIR_TIE_TYPES`, `pairMirrorTies`, `pairMirrorOnto`) are the same words as Social’s Life plugin (`LEVELS`, `TIE_TYPES`, `cleanTies`, `mirrorTies`, #366). The copy is by hand: a new rung or tie type goes into both repos. Roleplay reads nothing from Social’s data and writes nothing there. The romantic tie types are plain ties here: no age check (owner, 2026-12-02; Social gates them by a profile’s `adult` flag, a Roleplay card has no such field).
 - **Enforced in:** `scripts/sync-pair-ties.ts` (`--check`); the plugin block is generated, never edited by hand.
 - **Fails in:** `test/rp-pair-ties.test.ts` (the copy equals the source, the mirror is symmetric).
 - **Why / history:** #574; the plan is `.fork/handoff/character-relations-574/PLAN.md` in the engine repo.

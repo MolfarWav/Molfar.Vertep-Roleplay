@@ -3669,7 +3669,7 @@ function buildInherit(fsx, chatId) {
       turn: end.snap.turn || 0,
       notes,
       threads: threads.length,
-      snap: { ...snap, chars, op: "inherit", events: [], edges: [], threads },
+      snap: { ...snap, chars, op: "inherit", events: [], threads },
     },
     notebook,
     names,
@@ -7975,7 +7975,8 @@ function applySensor(ctx, out, op, model, unknownIds) {
       const keys = ctx.line.map((line) => line.key);
       const base = ctx.base?.key ? keys.indexOf(ctx.base.key) : -1;
       const end = keys.length - 1;
-      const edges = withPairChanges(base >= 0 ? B?.edges : [], ctx.overlay, keys, base, end, turn);
+      // a chat that continues another starts from the pairs it carried: its base snapshot has no key on the line
+      const edges = withPairChanges(base >= 0 || (B && !ctx.base.key) ? B?.edges : [], ctx.overlay, keys, base, end, turn);
       const read = applyPairEvents(ctx, applyEdges(ctx, { edges }, out), out, turn);
       return withPairChanges(read, ctx.overlay, keys, end, end + 1, turn);
     })(),
@@ -9169,7 +9170,7 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   // maxTokens is per character block; the scene, threads and closing lines come on top
   const layoutText = cfg.layout && cfg.layout.inject === false ? "" : layoutBlock(ctx, present, focus);
   // the ties between the people here, only where a notebook may show too: a group that cannot say who speaks gets none
-  const edgesText = notesFor.length && at.key !== INHERIT_KEY ? edgesLine(snap, present, speaker, focus) : "";
+  const edgesText = notesFor.length ? edgesLine(snap, present, speaker, focus) : "";
   const shared = estimateTokens(sceneLine(clockSnap, ctx.user, ctx.calendar, before) + threads + layoutText + edgesText + CLOSING);
   const budget = (Number(cfg.injection && cfg.injection.maxTokens) || 300) * Math.max(1, focus.length) + shared;
   // a character with no pinned note shows no notebook line once the limit is 0
@@ -9937,7 +9938,7 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     threads: effectiveThreads(overlay, snap.threads, snap.turn),
     proposals: effectiveProposals(state, overlay, effectiveThreads(overlay, snap.threads, snap.turn)),
     proposalsDropped: Number(state.proposalsDropped) || 0,
-    edges: withPairChanges(idx >= 0 ? snap.edges : [], overlay, keys, idx, keys.length, snap.turn || 0)
+    edges: withPairChanges(idx >= 0 || key === INHERIT_KEY ? snap.edges : [], overlay, keys, idx, keys.length, snap.turn || 0)
       .filter((edge) => isObj(edge) && [edge.from, edge.to].every((name) => !isUser(name) && !hidden.includes(name) && !isNotPerson(state, name))),
     chars,
     suggest,
@@ -10143,7 +10144,7 @@ function pairRoute(req, fsx) {
 
   const overlay = loadOverlay(fsx, chatId);
   const turn = snap.turn || 0;
-  const current = withPairChanges(index >= 0 ? snap.edges : [], overlay, keys, index, keys.length, turn);
+  const current = withPairChanges(snap.edges, overlay, keys, index, keys.length, turn);
   const side = cleanEdge(current.find((edge) => isObj(edge) && edge.from === from && edge.to === to));
   const reverse = cleanEdge(current.find((edge) => isObj(edge) && edge.from === to && edge.to === from));
   const auto = b.auto === true;
