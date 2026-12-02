@@ -3154,6 +3154,9 @@ function hookInsertTable(fsx, chatId, meta, windowTokens) {
     // the character journal: one block per focused character, at most journal.maxTokens each (40..400, default 120)
     const jcfg = dcfg.journal && typeof dcfg.journal === "object" ? dcfg.journal : {};
     if (jcfg.on !== false && jcfg.inject !== false && !off("plugin:journal")) add("dashboard journal", clampInt(jcfg.maxTokens, 40, 400, 120) * DASHBOARD_FOCUS);
+    // a character's own plans (#573; off until config agenda.on): 120 tokens a person, up to 3 people (6 for scope "present") in a group, two in a card chat
+    const acfg = dcfg.agenda && typeof dcfg.agenda === "object" ? dcfg.agenda : {};
+    if (acfg.on === true) add("dashboard agenda", 120 * (grouped ? (acfg.scope === "present" ? 6 : 3) : 2));
   }
 
   // Litopys: the story insert, the backstory link, and the long memories its hook adds beside them

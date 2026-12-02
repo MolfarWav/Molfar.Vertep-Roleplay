@@ -82,6 +82,20 @@ describe("each plugin's ceiling is the table's row for the same chat", () => {
     agree({ promptBoard: { off: ["plugin:relations"] } });
     agree({ promptBoard: { off: ["plugin:said", "plugin:journal"] } });
   });
+  it("the Dashboard's own plans (#573): no row while the switch is off; 120 a person once on (two in a card chat, three or six in a group)", () => {
+    agree({});
+    expect(byId(askAll("c1"))["dashboard agenda"]).toBeUndefined();
+    writeJson("dashboard/config.json", { agenda: { on: true } });
+    agree({});
+    expect(byId(askAll("c1"))["dashboard agenda"]).toBe(240);
+    seedCards();
+    agree({ groupId: "g1" }, undefined, ["dashboard"]);
+    expect(byId(askAll("c1"))["dashboard agenda"]).toBe(360);
+    writeJson("dashboard/config.json", { agenda: { on: true, scope: "present" } });
+    agree({ groupId: "g1" }, undefined, ["dashboard"]);
+    expect(byId(askAll("c1"))["dashboard agenda"]).toBe(720);
+    writeJson("dashboard/config.json", {});
+  });
   it("Litopys: a fixed size, auto from the window, the link and the passages of a continued chat", () => {
     writeJson("litopys/config.json", { budget: 2000 });
     agree({}, 32000);

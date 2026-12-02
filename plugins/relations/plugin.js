@@ -9532,6 +9532,39 @@ function provisionalClock(snap, line, at, turn) {
   return { ...snap, clock: advanceClock(prev, withTimeHints({}, prev, hint), "send", hint) };
 }
 
+// ---------- the reply: a character's own plans (#573) ----------
+/** The most tokens one person's plans take in the reply prompt; the reserve row is this times the people shown (AGENDA_SHOWN). */
+export const AGENDA_BLOCK_TOKENS = 120;
+/** People shown: up to three the turn is about, or up to six when the setting says everyone present. */
+export const agendaShownOf = (cfg) => (agendaScopeOf(cfg) === "present" ? 6 : 3);
+const AGENDA_HORIZON_WORDS = { today: "today", week: "this week", arc: "long-term" };
+const AGENDA_RANK = { today: 0, week: 1, arc: 2 };
+
+/**
+ * "[Own plans: Aria wants ...]" for each of `names`: the lead plan (today, then this week, then long-term), with its next step and what finishes it;
+ * while the user's character is away (`snap.userGone`) every open plan, and a line that the people here follow their own plans.
+ * Only a plan marked as about the user's character may be told as about them. Each person is cut to AGENDA_BLOCK_TOKENS. Empty when nobody has a plan.
+ */
+export function agendaBlock(snap, user, names, cfg) {
+  const agenda = isObj(snap && snap.agenda) ? snap.agenda : {};
+  const away = !!str(snap && snap.userGone);
+  const lines = [];
+  for (const name of arr(names)) {
+    const open = arr(agenda[name]).filter((t) => isObj(t) && t.status === "open" && str(t.text)).sort((a, b) => (AGENDA_RANK[a.horizon] ?? 1) - (AGENDA_RANK[b.horizon] ?? 1) || (num(a.born) || 0) - (num(b.born) || 0));
+    if (!open.length) continue;
+    const one = (t) => str(t.text).replace(/[.!?]+$/, "") + " (" + AGENDA_HORIZON_WORDS[t.horizon] + (t.involvesUser ? ", about " + user : "") + ")" + (str(t.step) ? "; next step: " + str(t.step).replace(/[.!?]+$/, "") : "") + (str(t.doneWhen) ? "; done when: " + str(t.doneWhen).replace(/[.!?]+$/, "") : "");
+    const line = (list) => "[Own plans: " + name + " wants " + list.map(one).join(" | also ") + ".]";
+    let list = away ? open : open.slice(0, 1);
+    while (list.length > 1 && estimateTokens(line(list)) > AGENDA_BLOCK_TOKENS) list = list.slice(0, -1);
+    let text = line(list);
+    if (estimateTokens(text) > AGENDA_BLOCK_TOKENS) text = text.slice(0, AGENDA_BLOCK_TOKENS * 3) + "...]";
+    lines.push(text);
+  }
+  if (!lines.length) return "";
+  if (away) lines.push("[The people here follow their own plans while " + user + " is away.]");
+  return lines.join("\n");
+}
+
 export function buildInsert(fsx, chatId, turn, cfg) {
   if (turn.op === "impersonate") return null;
   const chat = readChat(fsx, chatId);
@@ -9645,7 +9678,10 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   const journalText = journalOnOf(cfg) && journalInjectOf(cfg)
     ? focus.filter((n) => notes.includes(n)).map((n) => journalBlock({ snap, user: ctx.user, state, keys: at.keys }, n, cfg)).filter(Boolean).join("\n")
     : "";
-  return { text, layoutTokens: layoutText ? estimateTokens(layoutText) : 0, saidText, saidTokens: saidText ? estimateTokens(saidText) : 0, journalText, journalTokens: journalText ? estimateTokensScript(journalText) : 0, tokens: estimateTokens(text), wanted, budget, trimmed, notesCut, notesWanted, overEvenBare, focus, notebookOf: notes.filter((n) => focus.includes(n) && (limit > 0 || hasPinned(n))), key: at.key };
+  // a person's own plans, where the notebook may show (the same rule as the journal): the speaker's; in a narrator chat the focus people's, or everyone present
+  const whose = !agendaOnOf(cfg) ? [] : speaker ? [speaker] : notesFor.length ? (agendaScopeOf(cfg) === "present" ? present : notesFor.filter((n) => focus.includes(n))) : [];
+  const agendaText = whose.length ? agendaBlock(snap, ctx.user, whose.filter((n) => n !== ctx.user).slice(0, agendaShownOf(cfg)), cfg) : "";
+  return { text, agendaText, agendaTokens: agendaText ? estimateTokens(agendaText) : 0, layoutTokens: layoutText ? estimateTokens(layoutText) : 0, saidText, saidTokens: saidText ? estimateTokens(saidText) : 0, journalText, journalTokens: journalText ? estimateTokensScript(journalText) : 0, tokens: estimateTokens(text), wanted, budget, trimmed, notesCut, notesWanted, overEvenBare, focus, notebookOf: notes.filter((n) => focus.includes(n) && (limit > 0 || hasPinned(n))), key: at.key };
 }
 
 /**
@@ -9695,6 +9731,8 @@ export function insertCeiling(ctx, host) {
   if (!(isObj(cfg.said) && cfg.said.inject === false) && !off("plugin:said")) rows.push({ id: "dashboard said", tokens: SAID_TOKENS });
   // the character journal: one block per focused character, at most journal.maxTokens each
   if (journalOnOf(cfg) && journalInjectOf(cfg) && !off("plugin:journal")) rows.push({ id: "dashboard journal", tokens: journalTokensOf(cfg) * (group ? GROUP_FOCUS : FULL_FOCUS) });
+  // the own plans of the people shown (#573): AGENDA_BLOCK_TOKENS each; a card chat shows the speaker, or two when the card is out of the scene. The engine's table says the same
+  if (agendaOnOf(cfg)) rows.push({ id: "dashboard agenda", tokens: AGENDA_BLOCK_TOKENS * (group ? agendaShownOf(cfg) : 2) });
   return ceilingAnswer(rows);
 }
 /** An answer with no row would read as no answer at all (the engine drops empty ones and its plugin falls back to its table): a zero row says "asked, nothing to reserve". */
@@ -9744,6 +9782,10 @@ export function llmRequest(ctx, host) {
         if (insert.journalText && !offForChat(fsx, chatId, "plugin:journal")) {
           messages = withTailInsert(messages, insert.journalText);
           promptSources.parts.push({ kind: "dashboard", label: "Dashboard · journal", text: String(insert.journalText).trim() });
+        }
+        if (insert.agendaText) {
+          messages = withTailInsert(messages, insert.agendaText);
+          promptSources.parts.push({ kind: "dashboard", label: "Dashboard · own plans", text: String(insert.agendaText).trim() });
         }
         if (insert.saidText && !offForChat(fsx, chatId, "plugin:said")) {
           messages = withTailInsert(messages, insert.saidText);

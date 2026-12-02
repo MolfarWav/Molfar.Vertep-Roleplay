@@ -383,3 +383,60 @@ describe("a group chat", () => {
     expect(P.agendaWho({ ...ctx("focus", []), characters: ["Aria"], meta: {} }, ["Aria", "Bram"])).toEqual(["Aria"]);
   });
 });
+
+describe("the reply prompt", () => {
+  const SYS = (content: string) => ({ role: "system", content });
+  const askAt = (mock: ReturnType<typeof mockHost>, chatId: string, extra: Record<string, unknown> = {}) =>
+    P.llmRequest({ key: "reply", request: { sessionId: chatId, messages: [SYS("card"), { role: "user", content: "Hi." }] }, turn: { op: "send", speakerName: "Aria" }, ...extra }, mock.host) as any;
+  const labels = (out: any) => out.promptSources.parts.map((p: { label: string }) => p.label);
+  const two = [plan({ text: "Open the bakery", step: "Order flour on Monday" }), plan({ text: "Buy flour today", horizon: "today", step: "Walk to the mill", doneWhen: "the sacks are home" })];
+
+  it("the lead plan only (today before this week) with its step and finish line, as its own part after the dashboard part", () => {
+    writeCard(null);
+    const mock = mockHost([sensor({ Aria: { open: two } })]);
+    grow("c1", 1);
+    update(mock, "c1");
+    const out = askAt(mock, "c1");
+    expect(labels(out)).toEqual(["Relationship dashboard", "Dashboard · own plans"]);
+    const text = out.promptSources.parts[1].text as string;
+    expect(text).toBe("[Own plans: Aria wants Buy flour today (today); next step: Walk to the mill; done when: the sacks are home.]");
+    expect(out.messages.at(-1)).toEqual({ role: "user", content: "Hi." });
+    expect(out.messages.at(-2)).toEqual({ role: "system", content: text });
+  });
+  it("while the user's character is away every open plan comes, and the people here are told to follow their own", () => {
+    writeCard(null);
+    const mock = mockHost([sensor({ Aria: { open: two } }, { userGone: "to class" })]);
+    grow("c1", 1);
+    update(mock, "c1");
+    const text = askAt(mock, "c1").promptSources.parts.find((p: { label: string }) => p.label === "Dashboard · own plans").text as string;
+    expect(text).toContain("Buy flour today (today)");
+    expect(text).toContain(" | also Open the bakery (this week)");
+    expect(text).toContain("[The people here follow their own plans while You is away.]");
+  });
+  it("a plan about the user's character says so; a plan with no open plan, or a switch that is off, adds nothing", () => {
+    writeCard(null);
+    const mock = mockHost([sensor({ Aria: { open: [plan({ text: "Win back the player", involvesUser: true })] } })]);
+    grow("c1", 1);
+    update(mock, "c1");
+    expect(askAt(mock, "c1").promptSources.parts[1].text).toContain("(this week, about You)");
+    writeConfig({ on: false });
+    expect(labels(askAt(mock, "c1"))).toEqual(["Relationship dashboard"]);
+    writeConfig({ on: true });
+    expect(P.agendaBlock({ agenda: { Aria: [{ id: "g1", text: "Old", status: "done", horizon: "week" }] } }, "You", ["Aria"], {})).toBe("");
+  });
+  it("a group chat that cannot say who speaks gets none; the named speaker gets only their own plans", () => {
+    writeCard(null);
+    fs.mkdirSync(path.join(root, "groups"), { recursive: true });
+    fs.writeFileSync(path.join(root, "groups/g1.json"), JSON.stringify({ memberIds: ["aria"], mode: "round" }));
+    const mock = mockHost([sensor({ Aria: { open: two } })]);
+    grow("g", 1, { characterId: undefined, groupId: "g1" });
+    update(mock, "g");
+    expect(labels(askAt(mock, "g", { turn: { op: "send" } }))).toEqual(["Relationship dashboard"]);
+    expect(labels(askAt(mock, "g"))).toContain("Dashboard · own plans");
+  });
+  it("one person is cut to the block's budget, whatever the plans say", () => {
+    const long = (n: number) => ({ id: "g" + n, text: "word ".repeat(120) + n, step: "x ".repeat(60), horizon: "week", status: "open", born: n });
+    const text = P.agendaBlock({ userGone: "away", agenda: { Aria: [long(1), long(2), long(3)] } }, "You", ["Aria"], {});
+    expect(Math.ceil(text.split("\n")[0].length / 3.2)).toBeLessThanOrEqual(P.AGENDA_BLOCK_TOKENS + 2);
+  });
+});
