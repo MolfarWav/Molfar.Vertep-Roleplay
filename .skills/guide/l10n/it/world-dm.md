@@ -1,4 +1,4 @@
-<!-- source: 180da2612c38 -->
+<!-- source: 24215f0dd5c3 -->
 # DM del Mondo
 
 Il DM del Mondo è un game master per il mondo di una chat. Dopo le risposte legge la storia e conserva le persone, i luoghi e le cose che incontra nel lorebook della chat stessa, chiamato world book. Ai livelli più alti muove anche il mondo e manda eventi nella scena. Usalo quando vuoi che il mondo sembri vivo e coerente.
@@ -41,6 +41,8 @@ Un Start può scrivere il mazzo (l'interruttore **New people for later**, con il
 ## Il world book e la sua riordinata
 
 Il pannello World della chat ha riquadri per ciò che il DM conserva: **People**, **Places**, **Factions** e **Things**, poi l'**Archive** e i **Fronts** e i **Runs**. Premi un riquadro per aprire il world book su quel tipo (un mondo costruito da Start prima della storia chiede ancora una volta la domanda sugli spoiler; una chat giocata si apre subito). Il libro è una lista con una ricerca su nomi, chiavi e testo, chip colorati per tipo e card che ripiegano il loro testo; Edit, Retire, Pin e Delete funzionano come prima. Una cosa può avere una **reason** (un indizio, una cosa nascosta, una promessa, un regalo, un'arma, qualcosa per cui le persone litigano); il DM la dichiara quando ne registra una, e puoi cambiarla nel modulo.
+
+**Chiavi di una scheda.** Una scheda entra nella storia quando il suo nome o una delle sue altre chiavi compare negli ultimi messaggi. La custode di World scrive le altre chiavi nella lingua della storia e, quando non è l'inglese, aggiunge il gemello inglese di ciascuna ("кухня DST" e "DST kitchen"). Non usa un semplice nome comune come chiave per un luogo o una cosa: "kitchen" da solo farebbe entrare la scheda per qualsiasi cucina, inclusa la tua, quindi una chiave del genere scritta da un modello viene scartata; le chiavi che digiti tu stesso non vengono mai toccate. Se una scheda si attiva troppo spesso o troppo raramente, cambia le sue Keys nel libro del mondo.
 
 I fatti non sono più record. Un'usanza, una legge o un pezzo di storia appartiene al testo del luogo o della fazione che descrive, e ciò che le persone sanno o nascondono appartiene al Litopys. Un libro che ha ancora vecchie note mostra un banner e un riquadro **Old notes**; su ogni nota scegli **Fold into…** un luogo o una fazione (il suo testo cresce della nota) o **To the Litopys** (un fatto che tutti conoscono, fino a 300 caratteri).
 

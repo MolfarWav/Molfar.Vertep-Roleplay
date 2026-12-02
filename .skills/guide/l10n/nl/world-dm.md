@@ -1,4 +1,4 @@
-<!-- source: 180da2612c38 -->
+<!-- source: 24215f0dd5c3 -->
 # Wereld-DM
 
 De Wereld-DM is een spelleider voor de wereld van één chat. Na antwoorden leest hij het verhaal en houdt hij de mensen, plaatsen en dingen die hij tegenkomt bij in het eigen lorebook van de chat, het wereldboek genoemd. Op hogere niveaus beweegt hij ook de wereld en stuurt hij gebeurtenissen de scène in. Gebruik hem wanneer je wilt dat de wereld levend en consistent aanvoelt.
@@ -41,6 +41,8 @@ Een Start kan het deck schrijven (de schakelaar **New people for later**, met he
 ## Het wereldboek en het opruimen ervan
 
 Het World-paneel van de chat heeft tegels voor wat de DM bijhoudt: **People**, **Places**, **Factions** en **Things**, daarna **Archive** en de **Fronts** en **Runs**. Druk op een tegel om het wereldboek op dat type te openen. Een wereld die door Start vóór het verhaal is gebouwd, stelt de spoilervraag nog één keer; een gespeelde chat opent meteen. Het boek is een lijst met een zoekfunctie over namen, sleutels en tekst, kleurchips per type, en kaarten die hun tekst kunnen inklappen. Edit, Retire, Pin en Delete werken zoals voorheen. Een ding kan een **reason** hebben (een aanwijzing, iets verborgens, een belofte, een geschenk, een wapen, iets waar mensen om vechten). De DM noemt die bij het vastleggen, en je kunt hem in het formulier wijzigen.
+
+**Sleutels van een record.** Een record komt in het verhaal wanneer zijn naam of een van zijn andere sleutels in de nieuwste berichten verschijnt. De World-bewaarder schrijft de andere sleutels in de taal van het verhaal en, wanneer dat geen Engels is, voegt de Engelse tweeling van elke sleutel toe ("кухня DST" en "DST kitchen"). Ze gebruikt geen kaal zelfstandig naamwoord als sleutel voor een plaats of ding: "kitchen" alleen zou het record binnenhalen voor elke keuken, ook die van jou, dus zo'n door een model geschreven sleutel wordt weggegooid; sleutels die je zelf typt, worden nooit aangeraakt. Als een record te vaak of te zelden afgaat, verander dan de Keys in het wereldboek.
 
 Feiten zijn geen records meer. Een gebruik, een wet of een stuk geschiedenis hoort in de tekst van de plaats of factie die het beschrijft. Wat mensen weten of verbergen, hoort in de Litopys. Een boek dat nog oude notities heeft, toont een banner en een tegel **Old notes**. Bij elke notitie kies je **Fold into…** een plaats of een factie (de tekst groeit met de notitie), of **To the Litopys** (een feit dat iedereen kent, tot 300 tekens).
 

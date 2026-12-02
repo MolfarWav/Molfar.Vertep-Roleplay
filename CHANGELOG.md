@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.178.0 (2026-12-02)
 
 - Fixed: **a World record no longer fires on any kitchen.** The World keeper and the key builder told the model to take the main word of a name as a key, so "DST kitchen" got the key "kitchen" and came into the story for every kitchen, the player's own included. The prompts now ask for keys that carry the record's own name or owner ("DST kitchen", "Ava's place") and forbid a bare common noun; code drops one anyway for a place or a thing (English, Ukrainian and Russian forms), so a cheaper model cannot bring it back. Keys you type are never touched; records already saved keep their keys (remove a weak one in the world book).
 - Changed: **keys of a World record come in the story's language plus English.** When the story is not in English, the keeper and the key builder add the English twin of each key ("кухня DST" and "DST kitchen"); an English story gets one set. Not benched on live models yet.

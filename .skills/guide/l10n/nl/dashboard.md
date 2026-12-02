@@ -1,4 +1,4 @@
-<!-- source: 355b8a09cd3b -->
+<!-- source: 746e46597e70 -->
 # Het scènepaneel
 
 Het Dashboard is een paneel naast de chat dat de scène bijhoudt: wie aanwezig is, hoe elk personage zich tegenover jou voelt, wat ze dragen en weten, de open verhaallijnen. Het is voor iedereen die wil dat het verhaal relaties en details tussen antwoorden onthoudt. Het Help-artikel *Scene dashboard* somt de velden op.
@@ -39,7 +39,7 @@ De Dashboard-instellingen, sectie Quests, bepalen hoeveel quests open blijven: h
 
 ## Banden tussen personages
 
-Open **Relations** onder **Attitude to you** in het brede Dashboard. Kies op een telefoon of in de zijstrook een personage en ga naar **Person > Relations**. Een paar toont het perspectief van elke persoon, hun nabijheid en eventuele banden, zoals broers en zussen of collega's. Gebruik **Open map** op desktop om de banden van één personage te volgen. **List** toont alle paren, ook die voorbij de grens van 12 personages van de kaart.
+Open **Relations** onder **Attitude to you** in het brede Dashboard. Kies op een telefoon of in de zijstrook een personage en ga naar **Person > Relations**. Een paar toont het perspectief van elke persoon, hun nabijheid en eventuele banden, zoals broers en zussen of collega's. Gebruik **Open map** op desktop om de banden van één personage te volgen. **List** toont alle paren, ook die voorbij de grens van 12 personages van de kaart. De legenda onder de kaart heeft twee delen: de **kleur** van een lijn geeft aan hoe ze zich voelen (Warm amber, Cold blauw, Split roze wanneer de twee kanten het niet eens zijn, Neutral grijs, een gestippelde grijze lijn wanneer het gevoel nog niet is beoordeeld), en de **stijl** van een lijn geeft aan hoe dicht ze bij elkaar zijn (gestreept voor vroeg, dun voor vertrouwd, dik voor hecht; een klein cirkeltje op een lijn markeert een vastgelegde band). In de paarrijen leest elke kant op dezelfde manier: een nabijheidsmeter, een Warm- of Cold-tag met zijn icoon, de eigen woorden van het model in dezelfde kleur, en elke band in zijn eigen kleur (familie groen, werk blauw, macht oranje, rivaal rood, romantiek roze).
 
 Open een paar om de mijlpalen te zien, of druk op **Edit** aan de kant die je wilt veranderen. Kies een nabijheidsniveau en maximaal vier banden. Een gedeelde band stelt ook zijn tegenhanger in, zoals ouder en kind. Een eenzijdige band blijft aan de kant die je bewerkte. **Set by you** houdt de nabijheid en banden van die kant vast tot je **Use automatic** kiest. Je bewerking volgt de beurt waarin je hem maakte, dus die beurt naar een ander antwoord omzetten kan de bewerking verbergen.
 

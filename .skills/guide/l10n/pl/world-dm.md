@@ -1,4 +1,4 @@
-<!-- source: 180da2612c38 -->
+<!-- source: 24215f0dd5c3 -->
 # Mistrz Świata
 
 Mistrz Świata (World DM) to mistrz gry dla świata jednego czatu. Po odpowiedziach czyta historię i zapisuje osoby, miejsca i rzeczy, które spotyka, w lorebooku czatu, zwanym księgą świata. Na wyższych poziomach porusza też światem i wysyła wydarzenia do sceny. Użyj go, gdy chcesz, aby świat wydawał się żywy i spójny.
@@ -41,6 +41,8 @@ Start może napisać talię (przełącznik **New people for later**, z liczbą f
 ## Księga świata i jej porządkowanie
 
 Panel World czatu ma kafelki tego, co mistrz prowadzi: **People**, **Places**, **Factions** i **Things**, potem **Archive**, a także **Fronts** i **Runs**. Naciśnij kafelek, aby otworzyć księgę świata na danym typie. Świat zbudowany przez Start przed historią wciąż raz pyta o spoilery. Rozegrany czat otwiera się od razu. Księga to lista z wyszukiwaniem po nazwach, kluczach i tekście, kolorowymi chipami dla typów i kartami, które zwijają swój tekst. Edit, Retire, Pin i Delete działają jak dotąd. Rzecz może mieć **reason** (wskazówkę, coś ukrytego, obietnicę, prezent, broń, coś, o co ludzie walczą). Mistrz podaje go, gdy zapisuje rzecz, a ty możesz go zmienić w formularzu.
+
+**Klucze rekordu.** Rekord wchodzi do historii, gdy jego nazwa lub jeden z jego innych kluczy pojawi się w najnowszych wiadomościach. Opiekunka World zapisuje pozostałe klucze w języku historii, a gdy nie jest to angielski, dodaje angielskiego bliźniaka każdego z nich ("кухня DST" i "DST kitchen"). Nie używa samego rzeczownika pospolitego jako klucza dla miejsca lub rzeczy: samo "kitchen" wprowadziłoby rekord dla każdej kuchni, w tym twojej, więc taki klucz napisany przez model jest odrzucany; klucze, które wpisujesz samodzielnie, nigdy nie są ruszane. Jeśli rekord uruchamia się zbyt często lub zbyt rzadko, zmień jego Keys w księdze świata.
 
 Fakty nie są już rekordami. Zwyczaj, prawo albo kawałek historii należy do tekstu miejsca lub frakcji, którą opisuje. To, co ludzie wiedzą lub ukrywają, należy do Litopys. Księga, która wciąż ma stare notatki, pokazuje baner i kafelek **Old notes**. Przy każdej notatce wybierz **Fold into…** miejsce lub frakcję (jej tekst rośnie o notatkę) albo **To the Litopys** (fakt znany wszystkim, do 300 znaków).
 

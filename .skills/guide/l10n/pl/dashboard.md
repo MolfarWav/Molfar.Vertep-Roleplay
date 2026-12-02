@@ -1,4 +1,4 @@
-<!-- source: 355b8a09cd3b -->
+<!-- source: 746e46597e70 -->
 # Panel sceny
 
 Panel to panel obok czatu, który śledzi scenę: kto jest obecny, co każda postać do ciebie czuje, co noszą i wiedzą, otwarte wątki fabularne. Jest dla każdego, kto chce, aby historia pamiętała relacje i szczegóły między odpowiedziami. Artykuł pomocy *Panel sceny* wymienia jego pola.
@@ -39,7 +39,7 @@ Ustawienia Panelu, sekcja Quests, określają, ile zadań pozostaje otwartych: z
 
 ## Więzi między postaciami
 
-Otwórz **Relations** pod **Attitude to you** w szerokim Panelu. Na telefonie lub w bocznym pasku wybierz postać i przejdź do **Person > Relations**. Para pokazuje perspektywę każdej osoby, ich bliskość i wszelkie więzi, takie jak rodzeństwo czy współpracownicy. Użyj **Open map** na komputerze, aby prześledzić więzi jednej postaci. **List** pokazuje wszystkie pary, także te poza limitem 12 postaci na mapie.
+Otwórz **Relations** pod **Attitude to you** w szerokim Panelu. Na telefonie lub w bocznym pasku wybierz postać i przejdź do **Person > Relations**. Para pokazuje perspektywę każdej osoby, ich bliskość i wszelkie więzi, takie jak rodzeństwo czy współpracownicy. Użyj **Open map** na komputerze, aby prześledzić więzi jednej postaci. **List** pokazuje wszystkie pary, także te poza limitem 12 postaci na mapie. Legenda pod mapą ma dwie części: **kolor** linii oznacza, co czują (Warm bursztynowy, Cold niebieski, Split różowy, gdy obie strony się nie zgadzają, Neutral szary, przerywana szara linia, gdy uczucie nie jest jeszcze ocenione), a **styl** linii oznacza, jak blisko są (przerywana dla wczesnej, cienka dla zażyłej, gruba dla bliskiej; małe kółko na linii oznacza zapisaną więź). W rzędach par każda strona czyta się tak samo: wskaźnik bliskości, tag Warm lub Cold z ikoną, własne słowa modelu w tym samym kolorze i każda więź w swoim kolorze (rodzina zielony, praca niebieski, władza pomarańczowy, rywal czerwony, romans różowy).
 
 Otwórz parę, aby zobaczyć jej kamienie milowe, albo naciśnij **Edit** po stronie, którą chcesz zmienić. Wybierz poziom bliskości i do czterech więzi. Wspólna więź ustawia także swój odpowiednik, na przykład rodzic i dziecko. Więź jednostronna zostaje po stronie, którą edytowano. **Set by you** utrzymuje bliskość i więzi tej strony, dopóki nie wybierzesz **Use automatic**. Twoja edycja podąża za turą, w której ją wykonano, więc przełączenie tej tury na inną odpowiedź może ją ukryć.
 
