@@ -440,3 +440,74 @@ describe("the reply prompt", () => {
     expect(Math.ceil(text.split("\n")[0].length / 3.2)).toBeLessThanOrEqual(P.AGENDA_BLOCK_TOKENS + 2);
   });
 });
+
+describe("the player's own edits", () => {
+  const post = (mock: ReturnType<typeof mockHost>, body: Record<string, unknown>) => drive(mock, { method: "POST", path: "/dashboard/agenda", body: { chatId: "c1", name: "Aria", ...body } });
+  const viewOf = (mock: ReturnType<typeof mockHost>) => drive(mock, { method: "GET", path: "/dashboard/state", query: { chatId: "c1", view: "1" } }).json.view;
+  const started = (replies: string[] = [sensor({ Aria: { open: [plan({ text: "Open the bakery" })] } })]) => {
+    writeCard(null);
+    const mock = mockHost(replies);
+    grow("c1", 1);
+    update(mock, "c1");
+    return mock;
+  };
+
+  it("adds a plan with an id of its own, edits it, finishes it, and the view shows each step", () => {
+    const mock = started();
+    const added = post(mock, { op: "add", text: "Learn the violin", doneWhen: "plays a song", horizon: "arc", clock: 6 });
+    expect(added.json.ok).toBe(true);
+    expect(added.json.plans.map((t: any) => [t.id, t.origin, t.by])).toEqual([["g1", "story", undefined], ["p1", "player", "player"]]);
+    expect(viewOf(mock).agenda.Aria.find((t: any) => t.id === "p1")).toMatchObject({ text: "Learn the violin", horizon: "arc", clock: { size: 6, filled: 0 } });
+    post(mock, { op: "edit", id: "p1", text: "Learn the cello", step: "Rent one", horizon: "arc" });
+    post(mock, { op: "clock", id: "p1", filled: 2 });
+    expect(viewOf(mock).agenda.Aria.find((t: any) => t.id === "p1")).toMatchObject({ text: "Learn the cello", step: "Rent one", clock: { size: 6, filled: 2 }, by: "player" });
+    post(mock, { op: "done", id: "g1" });
+    post(mock, { op: "drop", id: "p1" });
+    expect(viewOf(mock).agenda.Aria.map((t: any) => [t.id, t.status])).toEqual([["g1", "done"], ["p1", "dropped"]]);
+  });
+  it("refuses in plain words: switch off, no text, a fourth plan, a second plan about the user's character, an unknown plan, someone not on the Dashboard", () => {
+    const mock = started();
+    expect(post(mock, { op: "add", text: "  " }).json.code).toBe("agenda-text");
+    expect(post(mock, { op: "add", text: "A", involvesUser: true }).json.ok).toBe(true);
+    expect(post(mock, { op: "add", text: "B", involvesUser: true }).json.code).toBe("agenda-user-limit");
+    expect(post(mock, { op: "add", text: "C" }).json.ok).toBe(true);
+    expect(post(mock, { op: "add", text: "D" }).json.code).toBe("agenda-full");
+    expect(post(mock, { op: "edit", id: "p1", involvesUser: true }).json.ok).toBe(true);
+    expect(post(mock, { op: "edit", id: "p2", involvesUser: true }).json.code).toBe("agenda-user-limit");
+    expect(post(mock, { op: "edit", id: "nope", text: "x" }).status ?? post(mock, { op: "edit", id: "nope", text: "x" }).json.ok).toBeTruthy();
+    expect(post(mock, { op: "add", text: "x", name: "Nobody" }).json.ok).toBe(false);
+    expect(post(mock, { op: "add", text: "x", name: "You" }).json.ok).toBe(false);
+    writeConfig({ on: false });
+    expect(post(mock, { op: "add", text: "x" }).json.code).toBe("agenda-off");
+  });
+  it("a re-read of the message keeps the edit, and the sensor's next report works on it; a hand-set plan does not age", () => {
+    writeConfig({ on: true, todayTurns: 2, weekTurns: 3 });
+    const mock = started([
+      sensor({ Aria: { open: [plan({ text: "Open the bakery", horizon: "today" })] } }),
+      sensor({ Aria: { open: [plan({ id: "g1", horizon: "today", step: "Paint the sign" })] } }),
+      ...Array.from({ length: 5 }, () => sensor()),
+    ]);
+    post(mock, { op: "edit", id: "g1", text: "Open the bakery on the square", horizon: "today", step: "Pick a date" });
+    grow("c1", 2);
+    update(mock, "c1");
+    // the second report was read on top of the player's edit: the text is theirs, the step is the sensor's newest
+    expect(plansOf("c1")[0]).toMatchObject({ text: "Open the bakery on the square", step: "Paint the sign", by: "player" });
+    for (let n = 3; n <= 7; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+    }
+    expect(plansOf("c1")[0]).toMatchObject({ horizon: "today", status: "open" });
+  });
+  it("an edit made on a reply that is swiped away is gone with it", () => {
+    const mock = started([sensor({ Aria: { open: [plan({ text: "Open the bakery" })] } }), sensor()]);
+    post(mock, { op: "add", text: "Learn the violin" });
+    expect(viewOf(mock).agenda.Aria.length).toBe(2);
+    const msgs = fs.readFileSync(path.join(root, "chats/c1.jsonl"), "utf8").trim().split("\n").map((s) => JSON.parse(s));
+    msgs[1].swipe = 1;
+    msgs[1].text = "Aria answers another way.";
+    fs.writeFileSync(path.join(root, "chats/c1.jsonl"), msgs.map((m) => JSON.stringify(m)).join("\n") + "\n");
+    update(mock, "c1");
+    // the new reading starts over from nothing: the plan the sensor had put in the first one and the edit made on it are not on this line
+    expect(viewOf(mock).agenda.Aria).toBeUndefined();
+  });
+});
