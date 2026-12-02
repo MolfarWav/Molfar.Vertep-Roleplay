@@ -375,7 +375,8 @@ describe("world records: keys and pins", () => {
     results.world_keys = { text: J({ keys: [{ id: "n2", keys: ["dresser", "IKEA dresser", "the flat-pack"] }, { id: "n9", keys: ["x"] }] }), model: "b/build" };
     expect(world("POST", "/world/records/keys", { chatId: id }).changed).toBe(1);
     book = readRel("lorebooks/world-" + id + ".json");
-    expect(book.entries.find((e: any) => e.title === "IKEA dresser").keys).toEqual(["IKEA dresser", "dresser", "the flat-pack"]);
+    // "dresser" alone would fire for any dresser in the story, the player's own included: the guard drops it
+    expect(book.entries.find((e: any) => e.title === "IKEA dresser").keys).toEqual(["IKEA dresser", "the flat-pack"]);
     expect(readRel("world/state/" + id + ".json").log.at(-1).reason).toBe("keys");
     // nothing left without keys: no call
     const before = requests.length;
