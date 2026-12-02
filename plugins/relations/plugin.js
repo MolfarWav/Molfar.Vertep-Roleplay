@@ -1583,7 +1583,7 @@ export const OUTPUT_SHAPE = [
   "  \"scene\": { \"new\": false, \"label\": \"2-5 words\", \"direction\": \"domestic|social|intrigue|investigation|travel|combat|explicit|transition\" },",
   "  \"events\": [ { \"id\": \"event id\", \"weight\": \"routine|significant|pivotal\", \"from\": \"name or user\", \"to\": \"name or user\", \"quote\": \"text\" } ],",
   "  \"chars\": { \"name\": { \"mood\": \"text\", \"condition\": \"text\", \"outfit\": { \"see\": [ { \"id\": \"o1\" }, { \"text\": \"new item\" } ], \"off\": [ { \"id\": \"o2\", \"where\": \"text\" } ] }, \"holding\": { \"see\": [ { \"id\": \"o4\" }, { \"text\": \"item\" } ], \"off\": [ { \"id\": \"o3\" } ] }, \"at\": \"text\", \"goal\": \"text\", \"leads\": \"name or user\", \"contact\": \"in person|text|call|video|letter\"" + SHAPE_THOUGHT + " } },",
-  "  \"userAt\": \"text\", \"objects\": { \"add\": [ { \"text\": \"text\", \"where\": \"text\" } ], \"move\": [ { \"id\": \"o9\", \"where\": \"text\" } ], \"remove\": [\"o9\"] },",
+  "  \"userAt\": \"text\", \"userGone\": \"text\", \"objects\": { \"add\": [ { \"text\": \"text\", \"where\": \"text\" } ], \"move\": [ { \"id\": \"o9\", \"where\": \"text\" } ], \"remove\": [\"o9\"] },",
   "  \"learned\": [ { \"who\": \"name\", \"text\": \"text\", \"how\": \"saw|heard|guess\", \"from\": \"name or null\", \"weight\": \"everyday|important|key\" } ],",
   "  \"said\": [ { \"who\": \"name\", \"text\": \"quote\", \"kind\": \"vow|promise|threat|confession|secret|order|refusal|lie\", \"strength\": 2, \"lie\": false } ],",
   "  \"told\": [ { \"from\": \"name\", \"to\": \"name\", \"note\": \"entry id\" } ],",
@@ -4544,12 +4544,19 @@ const journalFree = (cfg, text) => (journalOnOf(cfg) ? text : withoutLine(withou
 /** The output shape as asked: without thought and people when the journal is off. */
 const shapeFor = (cfg) => (journalOnOf(cfg) ? OUTPUT_SHAPE : OUTPUT_SHAPE_NO_JOURNAL);
 
+/**
+ * The user's character away from the scene: told to the sensor after the output shape, in code, so a
+ * saved copy of the default prompt (or its parts) does not need a new past default to learn it.
+ */
+export const USER_GONE_RULE =
+  "userGone: when the new messages show the user's character leave the scene and the story stays with the others (they walk away, hang up, go to another place without them), a few words on where to (\"to class\"). \"\" once the user's character is back with the others, or when the story follows them. Leave it out when that did not change.";
+
 function sensorSystem(cfg, vocab) {
   return (
     journalFree(cfg, promptOf("sensor", cfg)) +
     "\n\nEvent vocabulary\n" + vocabularyText(vocab, cfg) +
     "\n\nOutput shape\n" + shapeFor(cfg) +
-    "\nLeave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess."
+    "\nLeave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + USER_GONE_RULE
   );
 }
 
@@ -4660,8 +4667,10 @@ function previousStateText(ctx) {
     const listing = (kind) => its.filter((x) => x.kind === kind).map((x) => x.id + " " + x.text).join("; ");
     lines.push(name + " (not in the scene before; if the new messages show them, these are their things, report them by these ids):" + (listing("hold") ? " Holding: " + listing("hold") + "." : "") + (listing("wear") ? " Wearing: " + listing("wear") + "." : ""));
   }
+  // the user's character away: the sensor is told, so it can say when they are back ("" in userGone)
+  if (str(B.userGone)) lines.push(ctx.userName + ": not in the scene (left " + B.userGone + ").");
   if (isObj(B.layout)) {
-    if (B.layout.userAt) lines.push(ctx.userName + ": " + B.layout.userAt + ".");
+    if (B.layout.userAt && !str(B.userGone)) lines.push(ctx.userName + ": " + B.layout.userAt + ".");
     if (arr(B.layout.objects).length) lines.push("Objects here: " + B.layout.objects.map((o) => (o.id ? o.id + " " : "") + objectText(o)).join("; ") + ".");
   }
   if (journalOnOf(ctx.cfg)) lines.push(...journalPreviousLines(ctx, B));
@@ -7698,6 +7707,23 @@ export function mirrorEdgeTies(edges, edge) {
   return edges;
 }
 
+/**
+ * Where the user's character went, or null when they are in the scene. The sensor's `userGone` decides ("" = back); without
+ * it, the earlier value stays until the text puts them back: `userAt` places them in the scene, or they act toward someone who is
+ * there in person (an event from the user to a character with no remote `contact`). A text message from afar is not a return.
+ */
+export function userGoneOf(out, prev, events, chars) {
+  if (isObj(out) && typeof out.userGone === "string") {
+    const t = str(out.userGone);
+    return t ? cut(t, 120) : null;
+  }
+  const was = str(prev);
+  if (!was) return null;
+  if (isObj(out) && str(out.userAt)) return null;
+  const face = arr(events).some((e) => isObj(e) && e.from === "user" && isObj(chars) && isObj(chars[e.to]) && !CONTACT_WORDS[chars[e.to].contact]);
+  return face ? null : was;
+}
+
 export function applyEdges(ctx, B, out) {
   const edges = arr(B && B.edges).map((e) => ({ ...e }));
   for (const e of arr(out.edges)) {
@@ -7941,9 +7967,11 @@ function applySensor(ctx, out, op, model, unknownIds) {
     carried: carried.map((i) => ({ id: i.id, text: i.text })),
   });
   const held = new Set(carried.map((i) => i.id));
+  // the user's character away from the scene (USER_GONE_RULE): where they went, carried until they are back
+  const userGone = userGoneOf(out, B && B.userGone, events, chars);
   const layout = {
     objects: made.filter((o) => !held.has(o.id)),
-    userAt: str(out.userAt) ? cut(str(out.userAt), 120) : ctx.placeMoved ? null : prevLayout.userAt ?? null,
+    userAt: userGone ? null : str(out.userAt) ? cut(str(out.userAt), 120) : ctx.placeMoved ? null : prevLayout.userAt ?? null,
   };
   // what lay in the place the story just left: the World DM's sweep offers it for the book, so the place keeps it (kept until the next move)
   // a thing is in one place only: not held, not lying here, then not lying in a place left behind
@@ -7968,6 +7996,7 @@ function applySensor(ctx, out, op, model, unknownIds) {
     clock,
     scene: readScene(out.scene, B && B.scene),
     present,
+    ...(userGone ? { userGone } : {}),
     events,
     chars,
     layout,
@@ -8783,7 +8812,13 @@ function sceneLine(snap, user, cal, prevClock) {
     else merged.push({ kind: s.kind, names: [...s.names] });
   }
   const remote = far.length ? " Not in the same place as " + user + ", in touch from elsewhere: " + far.join(", ") + "." + merged.map((s) => " " + remoteSenses(s.kind, s.names, user)).join("") : "";
-  return "[Background, the scene: " + dayWords(snap.clock, cal, prevClock) + "." + (where ? " " + where + "." : "") + " Present: " + [user, ...here].join(", ") + "." + remote + "]";
+  // the user's character left (userGone): not listed as present, and the people here go on without them
+  const gone = str(snap.userGone);
+  const who = gone ? here : [user, ...here];
+  const leftLine = gone
+    ? " " + user + " is not in the scene (left " + gone + "). The people here go on with their own business; " + user + " comes back only when the player writes it."
+    : "";
+  return "[Background, the scene: " + dayWords(snap.clock, cal, prevClock) + "." + (where ? " " + where + "." : "") + " Present: " + (who.length ? who.join(", ") : "nobody named") + "." + leftLine + remote + "]";
 }
 
 /** The most ties the insert names (#184 P8): a handful, so a big cast costs about 60 tokens, not a roll call. */
@@ -9465,7 +9500,7 @@ export function fastInstructions(ctx) {
     promptOf("fast", ctx.cfg),
     fastRules(ctx.cfg),
     "Event vocabulary\n" + vocabularyText(ctx.vocab, ctx.cfg),
-    "Output shape\n" + shapeFor(ctx.cfg) + "\nLeave out any key this turn gives nothing for. date: only a whole date the text states (day, month and year), never a guess.",
+    "Output shape\n" + shapeFor(ctx.cfg) + "\nLeave out any key this turn gives nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + USER_GONE_RULE,
     castText(ctx),
     previousStateText(ctx),
     ...notebookTexts(ctx),
