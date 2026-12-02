@@ -6,7 +6,7 @@ import { mapPeople, pairWarmth, type DashPair, type PairWarmth } from './dash-pa
 const MAP_WIDTH = 600
 const MAP_HEIGHT = 390
 const RADIUS_X = 225
-const RADIUS_Y = 149
+const RADIUS_Y = 158
 
 const LINE: Record<PairWarmth, string> = {
   warm: 'text-amber-700 dark:text-amber-300',
@@ -29,6 +29,9 @@ export function PairMap({ people, present, pairs, selected, onSelect, avatars }:
   const t = useT()
   const here = new Set(present)
   const names = mapPeople(people, present)
+  // a crowded ring: narrower names, and from eleven people no avatars, so neighbours do not cover each other
+  const dense = names.length > 8
+  const bare = names.length > 10
   const points = new Map(names.map((name, index) => {
     const angle = index * 2 * Math.PI / names.length - Math.PI / 2
     return [name, {
@@ -53,7 +56,7 @@ export function PairMap({ people, present, pairs, selected, onSelect, avatars }:
             const level = Math.max(pair.forward?.rung ?? 0, pair.reverse?.rung ?? 0)
             const hasTie = pair.forward?.ties?.length || pair.reverse?.ties?.length
             return (
-              <g key={pair.id} className={cn(LINE[pairWarmth(pair.forward, pair.reverse)], selected !== pair.a && selected !== pair.b && 'opacity-30')}>
+              <g key={pair.id} className={cn(LINE[pairWarmth(pair.forward, pair.reverse)], selected !== pair.a && selected !== pair.b && 'opacity-40')}>
                 <line
                   x1={a.x} y1={a.y} x2={b.x} y2={b.y}
                   stroke="currentColor" strokeWidth={level >= 5 ? 3.25 : level >= 3 ? 2 : 1.5}
@@ -73,12 +76,13 @@ export function PairMap({ people, present, pairs, selected, onSelect, avatars }:
               data-testid="dash-pair-node" onClick={() => onSelect(name)}
               style={{ left: `${100 * point.x / MAP_WIDTH}%`, top: `${100 * point.y / MAP_HEIGHT}%` }}
               className={cn(
-                'absolute flex min-h-9 max-w-[27%] -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-1.5 border bg-card px-1.5 text-xs outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
+                'absolute flex min-h-9 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center gap-1.5 border bg-card px-1.5 text-xs outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
+                dense ? 'max-w-[17%]' : 'max-w-[27%]',
                 !isHere && 'border-dashed',
                 selected === name ? 'z-10 border-cta text-foreground' : 'border-border text-muted-foreground',
               )}
             >
-              <span className="shrink-0" aria-hidden="true"><AvatarImg name={name} url={avatars[name]} className="size-5" /></span>
+              {!bare && <span className="shrink-0" aria-hidden="true"><AvatarImg name={name} url={avatars[name]} className="size-5" /></span>}
               <span className="min-w-0 truncate">{name}</span>
             </button>
           )

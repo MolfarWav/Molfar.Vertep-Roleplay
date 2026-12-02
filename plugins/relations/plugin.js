@@ -2555,6 +2555,16 @@ const pairMirrorTies = (mine) =>
     .filter((t) => PAIR_TIE_TYPES[t.type].inverse)
     .map((t) => ({ type: PAIR_TIE_TYPES[t.type].inverse }));
 
+/**
+ * The ties of the opposite side after `mine` (this side's ties) was mirrored onto it. The opposite side keeps its own ties in its own
+ * order; a two-sided tie that `mine` no longer asks for goes; a mirrored tie it did not have is added at the end. Nothing is reshuffled.
+ */
+function pairMirrorOnto(current, mine) {
+  const want = pairMirrorTies(mine);
+  const keep = pairCleanTies(current).filter((t) => !PAIR_TIE_TYPES[t.type].inverse || want.some((w) => w.type === t.type));
+  return pairCleanTies([...keep, ...want.filter((w) => !keep.some((t) => t.type === w.type))]);
+}
+
 /** A rung as an index, or -1 when it is not one of PAIR_RUNGS. Accepts the name or the index. */
 function pairRungIndex(v) {
   if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < PAIR_RUNGS.length) return v;
@@ -7678,7 +7688,7 @@ export function mirrorEdgeTies(edges, edge) {
   const back = edges.findIndex((x) => isObj(x) && x.from === edge.to && x.to === edge.from);
   const cur = back >= 0 ? edges[back] : null;
   if (cur && cur.by === "player") return edges;
-  const ties = pairCleanTies([...pairMirrorTies(edge.ties), ...arr(cur && cur.ties).filter(oneSidedTie)]);
+  const ties = pairMirrorOnto(cur && cur.ties, edge.ties);
   if (back >= 0) {
     const next = { ...cur };
     if (ties.length) next.ties = ties;
@@ -7703,7 +7713,7 @@ export function applyEdges(ctx, B, out) {
     const reverse = edges.find((x) => x.from === to && x.to === from);
     if (edge.ties && merged.by !== "player" && reverse?.by === "player") {
       // A sensor report cannot change a two-sided tie held by the player on the other side.
-      const ties = pairCleanTies([...pairMirrorTies(reverse.ties), ...merged.ties.filter(oneSidedTie)]);
+      const ties = pairMirrorOnto(merged.ties, reverse.ties);
       if (ties.length) merged.ties = ties;
       else delete merged.ties;
     }
@@ -7735,7 +7745,7 @@ function applyPairChange(edges, change, turn) {
   if (at >= 0) edges[at] = edge;
   else edges.push(edge);
 
-  const mirrored = pairCleanTies([...pairMirrorTies(ties), ...arr(other?.ties).filter(oneSidedTie)]);
+  const mirrored = pairMirrorOnto(other?.ties, ties);
   if (other) {
     if (mirrored.length) other.ties = mirrored;
     else delete other.ties;

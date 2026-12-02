@@ -95,7 +95,7 @@ describe("applyEdges", () => {
     ];
     const out = P.applyEdges(ctx, { edges: before }, { edges: [{ from: "Anna", to: "Boris", role: "", warmth: "", ties: ["sibling"] }] });
     expect(out[0].ties).toEqual([{ type: "sibling" }]);
-    expect(out[1].ties).toEqual([{ type: "sibling" }, { type: "crush" }]);
+    expect(out[1].ties).toEqual([{ type: "crush" }, { type: "sibling" }]);
   });
 
   it("a pair set by hand keeps its ties against the sensor, and the sensor's mirror does not touch a hand-set opposite", () => {

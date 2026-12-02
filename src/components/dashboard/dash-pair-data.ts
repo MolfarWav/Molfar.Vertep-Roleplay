@@ -1,6 +1,6 @@
 import type { DashView, Edge } from '@/lib/dashboard'
 import type { MsgKey } from '@/lib/i18n'
-import { PAIR_RUNGS, pairRungIndex, type PairTie } from '@/lib/pair-ties.js'
+import { PAIR_RUNGS, PAIR_TIE_TYPES, pairCleanTies, pairMirrorTies, pairRungIndex, type PairTie } from '@/lib/pair-ties.js'
 
 export interface DashPair {
   id: string
@@ -54,11 +54,14 @@ export function rungKey(value: unknown): MsgKey {
 
 export type PairWarmth = 'warm' | 'cold' | 'neutral' | 'mixed' | 'unknown'
 
+/** A feeling this far from zero is warm or cold (the engine holds a pair under "acquaintance" from -10); between them it is neutral, so a pair that has only just met is not "warm". */
+export const WARMTH_FROM = 10
+
 export function edgeWarmth(edge?: Edge): PairWarmth {
   if (typeof edge?.feel !== 'number') return 'unknown'
-  if (edge.feel < 0) return 'cold'
-  if (edge.feel === 0) return 'neutral'
-  return 'warm'
+  if (edge.feel <= -WARMTH_FROM) return 'cold'
+  if (edge.feel >= WARMTH_FROM) return 'warm'
+  return 'neutral'
 }
 
 export function pairWarmth(forward?: Edge, reverse?: Edge): PairWarmth {
@@ -71,4 +74,18 @@ export function pairWarmth(forward?: Edge, reverse?: Edge): PairWarmth {
 
 export function tieKey(tie: PairTie): MsgKey {
   return `dash.pair.tie.${tie.type}`
+}
+
+/**
+ * What saving `ties` on one side does to the opposite side: a two-sided tie is one fact held on both sides (a parent here is a child there),
+ * so the opposite side gets the mirrored ones and loses the two-sided ones this side no longer has. One-sided ties are left alone.
+ * Returns the tie types as they would read on the opposite side.
+ */
+export function mirrorChange(ties: readonly PairTie[], opposite: readonly PairTie[] | undefined): { add: PairTie[]; remove: PairTie[] } {
+  const want = pairMirrorTies(ties)
+  const has = pairCleanTies(opposite).filter((tie) => PAIR_TIE_TYPES[tie.type].inverse)
+  return {
+    add: want.filter((tie) => !has.some((h) => h.type === tie.type)),
+    remove: has.filter((tie) => !want.some((w) => w.type === tie.type)),
+  }
 }

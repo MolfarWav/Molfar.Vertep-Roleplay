@@ -8,3 +8,4 @@ export function pairIsRomance(type: string): boolean
 export function pairCleanTies(raw: unknown): PairTie[]
 export function pairMirrorTies(mine: unknown): PairTie[]
 export function pairRungIndex(value: unknown): number
+export function pairMirrorOnto(current: unknown, mine: unknown): PairTie[]

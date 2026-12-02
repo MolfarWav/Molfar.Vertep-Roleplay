@@ -5,28 +5,37 @@ import { Input } from '@/components/ui/input'
 import { useT } from '@/hooks/use-t'
 import type { Edge } from '@/lib/dashboard'
 import { PAIR_RUNGS, PAIR_TIES_MAX, PAIR_TIE_LABEL_CHARS, PAIR_TIE_TYPES, pairCleanTies, type PairTie, type PairTieType } from '@/lib/pair-ties.js'
-import { rungKey, tieKey } from './dash-pair-data'
+import { mirrorChange, rungKey, tieKey } from './dash-pair-data'
 
 export const pairSelect = 'h-8 min-w-0 max-w-full border border-input bg-background px-2 text-foreground focus-visible:outline-2 focus-visible:outline-ring max-md:h-10'
 const TIE_TYPES = Object.keys(PAIR_TIE_TYPES) as PairTieType[]
+/** A tie being edited: a new one has no type yet, so nothing is chosen for the player. */
+type DraftTie = { id: number; type: PairTieType | ''; label?: string }
 
-export function PairEditor({ edge, from, to, pending, onSave, onCancel }: {
+export function PairEditor({ edge, other, from, to, pending, serverError, onSave, onCancel }: {
   edge?: Edge
+  /** the opposite direction: a two-sided tie saved here is written there too */
+  other?: Edge
   from: string
   to: string
   pending: boolean
+  serverError?: string
   onSave: (rung: number, ties: PairTie[]) => void
   onCancel: () => void
 }) {
   const t = useT()
   const group = useId()
   const [rung, setRung] = useState(edge?.rung ?? 0)
-  const [ties, setTies] = useState(() => pairCleanTies(edge?.ties).map((tie, id) => ({ ...tie, id })))
+  const [ties, setTies] = useState<DraftTie[]>(() => pairCleanTies(edge?.ties).map((tie, id) => ({ ...tie, id })))
   const nextId = useRef(ties.length)
   const [error, setError] = useState('')
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (ties.some((tie) => !tie.type)) {
+      setError(t('dash.pair.tieTypeRequired'))
+      return
+    }
     const clean = pairCleanTies(ties)
     if (ties.some((tie) => tie.type === 'other' && !tie.label?.trim())) {
       setError(t('dash.pair.labelRequired'))
@@ -39,6 +48,14 @@ export function PairEditor({ edge, from, to, pending, onSave, onCancel }: {
     setError('')
     onSave(rung, clean)
   }
+
+  // what saving does on the other side, shown before it happens
+  const change = mirrorChange(pairCleanTies(ties.filter((tie) => tie.type)), other?.ties)
+  const names = (list: PairTie[]) => list.map((tie) => t(tieKey(tie))).join(', ')
+  const alsoOther = [
+    change.remove.length ? t('dash.pair.alsoRemove', { ties: names(change.remove) }) : '',
+    change.add.length ? t('dash.pair.alsoAdd', { ties: names(change.add) }) : '',
+  ].filter(Boolean).join('; ')
 
   return (
     <form onSubmit={save} className="flex min-w-0 flex-col gap-3" data-testid="dash-pair-edit">
@@ -59,13 +76,14 @@ export function PairEditor({ edge, from, to, pending, onSave, onCancel }: {
           <legend className="mb-1.5 text-xs font-semibold">{t('dash.pair.ties', { n: ties.length, max: PAIR_TIES_MAX })}</legend>
           <div className="flex flex-col gap-2">
             {ties.map((tie, index) => {
-              const inverse = PAIR_TIE_TYPES[tie.type].inverse
+              const inverse = tie.type ? PAIR_TIE_TYPES[tie.type].inverse : undefined
               return (
                 <div key={tie.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1">
                   <select
                     className={pairSelect} aria-label={t('dash.pair.tieType', { n: index + 1 })} value={tie.type}
                     onChange={(event) => setTies(ties.map((current, i) => i === index ? { id: tie.id, type: event.target.value as PairTieType } : current))}
                   >
+                    {!tie.type && <option value="" disabled>{t('dash.pair.tieChoose')}</option>}
                     {TIE_TYPES.map((type) => <option key={type} value={type}>{t(tieKey({ type }))}</option>)}
                   </select>
                   <Button
@@ -81,7 +99,7 @@ export function PairEditor({ edge, from, to, pending, onSave, onCancel }: {
                     />
                   )}
                   <span className="col-span-2 text-xs text-muted-foreground">
-                    {inverse ? t('dash.pair.mirrors', { tie: t(tieKey({ type: inverse })) }) : t('dash.pair.oneSided')}
+                    {!tie.type ? '' : inverse ? t('dash.pair.mirrors', { tie: t(tieKey({ type: inverse })) }) : t('dash.pair.oneSided')}
                   </span>
                 </div>
               )
@@ -89,13 +107,14 @@ export function PairEditor({ edge, from, to, pending, onSave, onCancel }: {
           </div>
           <Button
             variant="outline" type="button" className="mt-2 rounded-none max-md:min-h-10"
-            disabled={ties.length >= PAIR_TIES_MAX} onClick={() => setTies([...ties, { type: 'other', id: nextId.current++ }])}
+            disabled={ties.length >= PAIR_TIES_MAX} onClick={() => setTies([...ties, { type: '', id: nextId.current++ }])}
           ><Plus aria-hidden="true" />{t('dash.pair.addTie')}</Button>
           {ties.length >= PAIR_TIES_MAX && <p className="mt-1 text-xs text-muted-foreground">{t('dash.pair.tieLimit')}</p>}
         </fieldset>
       </fieldset>
+      {alsoOther && <p className="break-words text-xs font-semibold text-amber-700 dark:text-amber-300" aria-live="polite" data-testid="dash-pair-also">{t('dash.pair.alsoOther', { name: to, changes: alsoOther })}</p>}
       <p className="text-xs text-muted-foreground">{t('dash.pair.lockHint')}</p>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {(error || serverError) && <p role="alert" className="break-words text-sm text-destructive">{error || serverError}</p>}
       <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-border bg-popover pt-2">
         <Button type="submit" size="lg" className="rounded-none" disabled={pending}>
           {t(pending ? 'fg.saving' : 'dash.set.save')}

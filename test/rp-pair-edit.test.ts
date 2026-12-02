@@ -63,7 +63,7 @@ describe("POST /dashboard/pair", () => {
     const result = f.save({ rung: 5, ties: [{ type: "parent" }, { type: "crush" }] });
     expect(result.json.ok).toBe(true);
     expect(fromAnna(result.json.edges)).toMatchObject({ role: "colleague", rung: 5, by: "player", ties: [{ type: "parent" }, { type: "crush" }] });
-    expect(fromBram(result.json.edges)?.ties).toEqual([{ type: "child" }, { type: "other", label: "mentor" }]);
+    expect(fromBram(result.json.edges)?.ties).toEqual([{ type: "other", label: "mentor" }, { type: "child" }]);
     expect(f.get().edges).toEqual(result.json.edges);
 
     const release = f.save({ auto: true });

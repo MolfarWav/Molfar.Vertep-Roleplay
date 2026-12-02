@@ -71,6 +71,16 @@ export const pairMirrorTies = (mine) =>
     .filter((t) => PAIR_TIE_TYPES[t.type].inverse)
     .map((t) => ({ type: PAIR_TIE_TYPES[t.type].inverse }));
 
+/**
+ * The ties of the opposite side after `mine` (this side's ties) was mirrored onto it. The opposite side keeps its own ties in its own
+ * order; a two-sided tie that `mine` no longer asks for goes; a mirrored tie it did not have is added at the end. Nothing is reshuffled.
+ */
+export function pairMirrorOnto(current, mine) {
+  const want = pairMirrorTies(mine);
+  const keep = pairCleanTies(current).filter((t) => !PAIR_TIE_TYPES[t.type].inverse || want.some((w) => w.type === t.type));
+  return pairCleanTies([...keep, ...want.filter((w) => !keep.some((t) => t.type === w.type))]);
+}
+
 /** A rung as an index, or -1 when it is not one of PAIR_RUNGS. Accepts the name or the index. */
 export function pairRungIndex(v) {
   if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v < PAIR_RUNGS.length) return v;

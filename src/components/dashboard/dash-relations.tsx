@@ -24,19 +24,23 @@ type DialogPage = 'map' | 'list' | 'pair' | 'add' | 'edit'
 type PairUpdate = { rung: number; ties: PairTie[] } | { auto: true }
 type OpenPair = { a: string; b: string }
 
+/** The model writes its own one-word warmth; when it only says what we already show as the tag ("warm" next to "Warm"), it is left out. */
+const sameWord = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+
 function RelationSummary({ edge, name }: { edge?: Edge; name?: string }) {
   const t = useT()
   if (!edge) {
     return <span className="block min-w-0 break-words text-xs text-muted-foreground">{name && <>{name} · </>}{t('dash.pair.pending')}</span>
   }
   const warmth = edgeWarmth(edge)
+  const word = warmth !== 'unknown' ? t(`dash.pair.warmth.${warmth}`) : ''
   return (
     <span className="block min-w-0 break-words text-xs text-muted-foreground">
       {name && <><span className="font-semibold text-foreground">{name}</span>{' · '}</>}
       {t(rungKey(edge.rung))}
       {warmth !== 'unknown' && <>{' · '}<span className={cn(warmth === 'warm' && 'text-amber-700 dark:text-amber-300', warmth === 'cold' && 'text-sky-700 dark:text-sky-300')}>{t(`dash.pair.warmth.${warmth}`)}</span></>}
       {edge.role && ` · ${edge.role}`}
-      {edge.warmth && ` · ${edge.warmth}`}
+      {edge.warmth && !sameWord(edge.warmth, word) && ` · ${edge.warmth}`}
       {edge.ties?.map((tie) => ` · ${tie.label || t(tieKey(tie))}`)}
       {edge.origin === 'card' && ` · ${t('dash.pair.card')}`}
       {edge.by === 'player' && ` · ${t('dash.pair.manual')}`}
@@ -82,7 +86,7 @@ function PairDirection({ from, to, edge, sensor, pending, onEdit, onAutomatic }:
   return (
     <section className="flex min-w-0 flex-col gap-2 border border-border bg-card p-3">
       <h3 className="break-words font-heading text-base font-semibold">{t('dash.pair.direction', { from, to })}</h3>
-      <p className="break-words text-xs text-muted-foreground">{edge ? [edge.role, edge.warmth].filter(Boolean).join(' · ') || t('dash.pair.noWords') : t('dash.pair.pending')}</p>
+      <p className="break-words text-xs text-muted-foreground">{edge ? [edge.role, sameWord(edge.warmth, warmth === 'unknown' ? '' : t(`dash.pair.warmth.${warmth}`)) ? '' : edge.warmth].filter(Boolean).join(' · ') || t('dash.pair.noWords') : t('dash.pair.pending')}</p>
       {edge && (
         <>
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
@@ -110,7 +114,7 @@ function PairDirection({ from, to, edge, sensor, pending, onEdit, onAutomatic }:
               <ul className="mt-1 flex flex-col gap-0.5 text-muted-foreground">
                 {withKeys(edge.marks.slice(-4), (mark) => `${mark.turn}:${mark.k}:${mark.v}`).map(({ item: mark, key }) => (
                   <li className="break-words" key={key}>{mark.k === 'rung'
-                    ? t('dash.pair.milestone.level', { level: t(rungKey(mark.v)), turn: mark.turn })
+                    ? t(mark.up ? 'dash.pair.milestone.level' : 'dash.pair.milestone.levelDown', { level: t(rungKey(mark.v)), turn: mark.turn })
                     : t('dash.pair.milestone.change', { change: mark.v, turn: mark.turn })}</li>
                 ))}
               </ul>
@@ -268,7 +272,12 @@ export function DashRelations({ view, chatId, focus, compact, fullscreen, avatar
 
   if (people.length < 2) return null
 
-  const dialogTitle = screen === 'add' ? t('dash.pair.addPair') : screen === 'edit' ? t('dash.pair.edit') : t('dash.pair.title')
+  const editFrom = reverseEdit && pair ? pair.b : pair?.a
+  const editTo = reverseEdit && pair ? pair.a : pair?.b
+  const dialogTitle = screen === 'add' ? t('dash.pair.addPair')
+    : screen === 'edit' && pair ? `${t('dash.pair.edit')}: ${t('dash.pair.direction', { from: editFrom ?? '', to: editTo ?? '' })}`
+    : screen === 'pair' && pair ? `${pair.a} ↔ ${pair.b}`
+    : t('dash.pair.title')
   const empty = sensor ? t('dash.pair.empty') : t('dash.pair.sensorOff')
   const withinWideSheet = !compact && !fullscreen
   return (
@@ -278,11 +287,11 @@ export function DashRelations({ view, chatId, focus, compact, fullscreen, avatar
           <Button variant="ghost" className="rounded-none max-md:min-h-10" onClick={(event) => openExplorer('list', event.currentTarget)}>
             <ListBullets aria-hidden="true" />{t('dash.pair.all')}
           </Button>
-        ) : (
+        ) : ordered.length ? (
           <Button variant="ghost" className="rounded-none max-md:min-h-10" onClick={(event) => openExplorer('map', event.currentTarget)}>
             <TreeStructure aria-hidden="true" />{t('dash.pair.openMap')}
           </Button>
-        )}>
+        ) : undefined}>
         {compact ? (
           focused.length ? (
             <div className="flex min-w-0 flex-wrap gap-1.5">
@@ -294,7 +303,14 @@ export function DashRelations({ view, chatId, focus, compact, fullscreen, avatar
                 </button>
               ))}
             </div>
-          ) : <p className="break-words text-sm text-muted-foreground">{pairs.length ? t('dash.pair.emptyFocus', { name: focus }) : empty}</p>
+          ) : (
+            <div className="flex flex-col items-start gap-2">
+              <p className="break-words text-sm text-muted-foreground">{pairs.length ? t('dash.pair.emptyFocus', { name: focus }) : empty}</p>
+              <Button variant="outline" className="rounded-none max-md:min-h-10" onClick={(event) => startAdd(event.currentTarget)}>
+                <Plus aria-hidden="true" />{t('dash.pair.addPair')}
+              </Button>
+            </div>
+          )
         ) : ordered.length ? (
           <div className="flex flex-col gap-1.5">
             <PairRows pairs={ordered.slice(0, WIDE_ROWS)} onOpen={openPair} />
@@ -377,11 +393,11 @@ export function DashRelations({ view, chatId, focus, compact, fullscreen, avatar
             </div>
           )}
           {screen === 'edit' && pair && (
-            <PairEditor edge={reverseEdit ? shown?.reverse : shown?.forward}
+            <PairEditor edge={reverseEdit ? shown?.reverse : shown?.forward} other={reverseEdit ? shown?.forward : shown?.reverse} serverError={error}
               from={reverseEdit ? pair.b : pair.a} to={reverseEdit ? pair.a : pair.b} pending={pending} onCancel={back}
               onSave={(rung, ties) => void update(reverseEdit ? pair.b : pair.a, reverseEdit ? pair.a : pair.b, { rung, ties })} />
           )}
-          {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
+          {error && screen !== 'edit' && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
         </DialogContent>
       </Dialog>
     </>

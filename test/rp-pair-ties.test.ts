@@ -97,3 +97,23 @@ describe("the copy in the plugin", () => {
     expect(withBlock("no markers here", generatedBlock())).toBeNull();
   });
 });
+
+describe("pairMirrorOnto", () => {
+  it("keeps the opposite side's own order, drops two-sided ties that are no longer asked for, adds new ones at the end", () => {
+    const current = [{ type: "crush" }, { type: "child" }, { type: "other", label: "mentor" }, { type: "colleague" }];
+    expect(P.pairMirrorOnto(current, [{ type: "parent" }, { type: "boss" }])).toEqual([
+      { type: "crush" }, { type: "child" }, { type: "other", label: "mentor" }, { type: "subordinate" },
+    ]);
+  });
+  it("an empty ask removes every two-sided tie and keeps the one-sided ones", () => {
+    expect(P.pairMirrorOnto([{ type: "sibling" }, { type: "ex" }], [])).toEqual([{ type: "ex" }]);
+  });
+  it("takes anything for the current side", () => {
+    expect(P.pairMirrorOnto(undefined, [{ type: "parent" }])).toEqual([{ type: "child" }]);
+    expect(P.pairMirrorOnto("x", "y")).toEqual([]);
+  });
+  it("never more than four", () => {
+    const current = [{ type: "crush" }, { type: "dating" }, { type: "ex" }, { type: "partner" }];
+    expect(P.pairMirrorOnto(current, [{ type: "sibling" }])).toHaveLength(4);
+  });
+});
