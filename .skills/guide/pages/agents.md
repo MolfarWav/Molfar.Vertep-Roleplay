@@ -46,6 +46,8 @@ A ready agent for a story with a bit of game in it: a fantasy road, a space crew
 
 The model only names what the story showed ("hurt Mira: serious legs", "foe Orc: brute lv 3"). A script does every number, with the same rules as the RPG app, so a Fight can start from this sheet later. The next reply is told the true state (under 400 characters), so wounds, supplies and foes stay the same from one reply to the next. It asks the model once per reply, needs a fast model, reads the last reply, your message and the Dashboard's list of who is present (optional), and runs code.
 
+Experience is counted for you. When a foe goes down, everyone on the sheet gets experience by the level gap: a weaker foe gives nothing, an equal one a little (10), one level above 30, and a foe far above gives much more (80, then 40 more for each extra level, at most 400). A level up is added for you, with 3 points to spend, and the next reply is told once who just reached a new level and who has points to spend, so the story can show it. A feat that is not a kill is still named by the model ("xp Kenji: major"). A foe the sheet never saw but the story ended counts as an even fight. The window shows each person's experience as "xp 30/100".
+
 Fix the sheet yourself by writing it in your message: (sheet: me = Kenji), (sheet: Kenji hp = 12), (sheet: Kenji level = 3), (sheet: Kenji might +1) to spend a point, (sheet: money = 300), (sheet: currency = credits), (sheet: foe Orc lv 4 brute), (sheet: remove Mira) or (sheet: reset). Until it knows your name, the model is asked for it once; if it cannot tell, use (sheet: me = Name). It has no dice and no combat: a fight is only told by the story.
 
 ## The editor

@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.180.0 (2026-12-03)
+
+- Added: **the "RPG sheet" agent counts experience for a foe that goes down, and tells the story about it.** Before, a kill gave nothing unless the model happened to write an `xp` line, so a party could beat a monster far above it and stay at level 1. Now a foe that goes down (a `down` line, or its HP reaching 0) pays everyone on the sheet once, by its level minus theirs: weaker nothing, equal 10, one above 30, two or more above 80 plus 40 for each level beyond two, at most 400. A level up is added as before, with 3 points to spend. The hint to the next reply says once who just reached a new level ("Just now: Kenji reached level 3.") and, as long as it is true, who has points to spend, so the story can show it. A foe that the story ended but the sheet never saw counts as an even fight. The window shows "xp 30/100". The model's prompt now says a kill is written as `foe <name>: down` and an `xp` line is for a feat that is not a kill. Same five Script cards. Install the new version from "Start from a ready agent" or Update in the editor; a saved sheet keeps working. Guide page `agents`. Not run on a live model yet.
+
 ## 4.179.0 (2026-12-03)
 
 - Added: **a ready agent "RPG sheet".** Keeps a sheet of the party and of the opponents in the scene: level, HP and MP, wounds with the place, conditions, money, items, foes with a danger tag. The model only names what the story showed; five Script cards do every number with the RPG app's rules (a foe's stats equal `foeStats` of the RPG app, checked for 36 combinations), so a Fight can start from the sheet later. It shows a floating window and a bar line, and tells the next reply the true state in under 400 characters. One model call a reply. Your own corrections: `(sheet: me = Kenji)`, `(sheet: Kenji hp = 12)`, `(sheet: Kenji might +1)`, `(sheet: money = 300)`, `(sheet: foe Orc lv 4 brute)`, `(sheet: remove Mira)`, `(sheet: reset)`. In the editor under "Start from a ready agent" and in the new-chat step's agent list. Guide page `agents`. Not run on a live model yet.
