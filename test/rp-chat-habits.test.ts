@@ -266,3 +266,71 @@ describe("chat habits: what already stands on the card (#270)", () => {
     expect(L.cardHabitRules(fsx, { characterId: "../x" })).toEqual([]);
   });
 });
+
+describe("habits of the user's character (#270)", () => {
+  const KAEL = { who: "Kael Vorn", name: "Mocks while complying", rule: "When ordered to obey, he complies with exaggerated sarcastic submission.", when: "an order", evidence: "He bowed too low." };
+  const persona = (extra: Record<string, unknown> = {}) => c("c1", { userName: "Kael", userNames: ["Kael"], ...extra });
+
+  it("the persona's short name catches the full story name, and the other way round", () => {
+    expect(L.isUserCharacter("Kael Vorn", persona())).toBe(true);
+    expect(L.isUserCharacter("kael", persona())).toBe(true);
+    expect(L.isUserCharacter("Kael", persona({ userName: "Kael Vorn", userNames: ["Kael Vorn"] }))).toBe(true);
+    expect(L.isUserCharacter("Lord Kael of Vorn", persona())).toBe(true);
+    // another person, and a name that only shares a title
+    expect(L.isUserCharacter("Hestia", persona())).toBe(false);
+    expect(L.isUserCharacter("Lord Voss", persona({ userName: "Lord Kael", userNames: ["Lord Kael"] }))).toBe(false);
+    expect(L.isUserCharacter("Kael Vorn", { userName: "", userNames: [] })).toBe(false);
+  });
+
+  it("a card of this chat is never taken for the persona", () => {
+    const isCardName = (n: string) => n.toLowerCase() === "anna petrova";
+    expect(L.isUserCharacter("Anna Petrova", { userNames: ["Anna"], isCardName })).toBe(false);
+    expect(L.isUserCharacter("Anna Smith", { userNames: ["Anna"], isCardName })).toBe(true);
+    expect(L.isUserCharacter("Anna", { userNames: ["Anna"], isCardName })).toBe(true);
+  });
+
+  it("applyHabits drops the persona under the full name, counts it, and keeps the others", () => {
+    const st = L.emptyChat("c1");
+    const r = L.applyHabits(st, [KAEL, SILENCE, { reinforce: "k9", evidence: "x" }], persona());
+    expect(r).toMatchObject({ got: 3, added: 1, user: 1 });
+    expect(st.habits.map((k: any) => k.who)).toEqual(["Aria"]);
+  });
+
+  it("a habit the persona already carries is not reinforced", () => {
+    const st = L.emptyChat("c1");
+    st.habits.push({ id: "k1", who: "Kael Vorn", name: "Old", rule: "Does a thing.", status: "proposed", on: true, seen: 1, chapters: ["c0"], evidence: [] });
+    st.counters.habit = 1;
+    const r = L.applyHabits(st, [{ reinforce: "k1", evidence: "again" }], persona({ chapterId: "c2" }));
+    expect(r).toMatchObject({ reinforced: 0, user: 1 });
+    expect(st.habits[0]).toMatchObject({ seen: 1, status: "proposed" });
+  });
+
+  it("the worker is told who the user's character is, with the name settled", () => {
+    const st = L.emptyChat("c1");
+    const ln = line(story(10));
+    const work = { scene: { from: "m1", to: "m6", fromIdx: 0, toIdx: 5, count: 6, kind: "scene", label: "" }, replaces: null };
+    const cfg = { ...L.DEFAULT_CONFIG, ...L.DEFAULT_PROMPTS, habits: true };
+    const on = L.buildWorkerRequest(st, work, ln, {}, cfg, { userName: "Kael" });
+    expect(on.systemPrompt).toContain("The user's character is Kael");
+    expect(on.systemPrompt).not.toContain("{{user}}");
+    // no known name: no line, and no raw macro
+    const none = L.buildWorkerRequest(st, work, ln, {}, cfg, {});
+    expect(none.systemPrompt).not.toContain("The user's character is");
+    expect(none.systemPrompt).not.toContain("{{user}}");
+    // a customised chapter prompt gets its macros settled too
+    const own = L.buildWorkerRequest(st, work, ln, {}, { ...cfg, chapter: "Retell it for {{user}}." }, { userName: "Kael" });
+    expect(own.systemPrompt).toContain("Retell it for Kael.");
+    // habits off: the line goes with the rule
+    const off = L.buildWorkerRequest(st, work, ln, {}, { ...cfg, habits: false }, { userName: "Kael" });
+    expect(off.systemPrompt).not.toContain("The user's character is");
+  });
+
+  it("userCharacterNames reads the chat's name, the persona record and the player's message names", () => {
+    writeJson("personas/p1.json", { id: "p1", name: "Kael" });
+    const fsx = { read: (rel: string) => readFileSync(resolve(env.root, rel), "utf8") } as any;
+    const ln = line(story(4)).map((m: any, i: number) => (i === 1 ? { ...m, role: "user", name: "Kael Vorn" } : m));
+    const names = L.userCharacterNames(fsx, { userName: "", personaId: "p1" }, ln, { fromIdx: 0, toIdx: 3 });
+    expect(names).toEqual(["Kael", "You", "Kael Vorn"]);
+    expect(L.userCharacterNames(fsx, { userName: "Kael" }, ln, null)).toEqual(["Kael"]);
+  });
+});

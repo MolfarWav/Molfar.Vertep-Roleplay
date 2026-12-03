@@ -1868,6 +1868,10 @@ export const HABITS_RULE = [
   "- name: 2-6 words. rule: 1-3 short lines saying what they do. when: one short line, or \"\". evidence: a short quote or one line on what they did in this scene.",
   "- When a Known habit showed again, give {reinforce: its id, evidence} and no new habit.",
 ].join("\n");
+/** Added to the habits rule when the player's name is known (#270). The worker sees only a label like `[Kael]` on the player's
+ *  lines and no line says who the player is, so it wrote habits for the player under the full story name. `{{user}}` is
+ *  settled by `expandNames` when the request is built. */
+export const HABITS_USER_RULE = "- The user's character is {{user}} (the story may also give them a surname or a nickname). Never report a habit for them, even when they act in this scene.";
 export const HABITS_SHAPE = ',"habits":[{"who":"","name":"","rule":"","when":"","evidence":""},{"reinforce":"k2","evidence":""}]';
 
 /** Added to the chapter prompt when the scene has a named character besides the player (#99: one is enough). */
@@ -3188,14 +3192,15 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   // #580: the closing update, only while there is an open plan to close
   const baseOutcome = openPlans.length ? baseKnowing.replace(/\{"op":"retire","id":"f4","reason":""\}/, (m) => m + OUTCOME_OP_SHAPE) : baseKnowing;
   const shape = baseOutcome.replace(/\}$/, (habitsOn ? HABITS_SHAPE : "") + (viewsOn ? RECOLLECTIONS_SHAPE : "") + (turnsOn ? TURNS_SHAPE : "") + "}");
-  let systemPrompt = (cfg.chapter || DEFAULT_PROMPTS.chapter) + (knowingOn ? "\n\n" + KNOWING_RULE : "") + (habitsOn ? "\n\n" + HABITS_RULE : "") + (causesOn ? "\n\n" + CAUSE_RULE : "") + (openPlans.length ? "\n\n" + OUTCOME_RULE : "") + (viewsOn ? "\n\n" + recollectionsRule(cfg.recollectChars) : "") + (alsoOn ? "\n\n" + SEARCH_RULE : "") + (turnsOn ? "\n\n" + TURNS_RULE : "") + "\n\nOutput shape\n" + shape;
+  let systemPrompt = (cfg.chapter || DEFAULT_PROMPTS.chapter) + (knowingOn ? "\n\n" + KNOWING_RULE : "") + (habitsOn ? "\n\n" + HABITS_RULE + (who.user || str(meta && meta.userName) ? "\n" + HABITS_USER_RULE : "") : "") + (causesOn ? "\n\n" + CAUSE_RULE : "") + (openPlans.length ? "\n\n" + OUTCOME_RULE : "") + (viewsOn ? "\n\n" + recollectionsRule(cfg.recollectChars) : "") + (alsoOn ? "\n\n" + SEARCH_RULE : "") + (turnsOn ? "\n\n" + TURNS_RULE : "") + "\n\nOutput shape\n" + shape;
   // the reader set this scene apart by hand: say why it is its own chapter
   if (scene.marked) systemPrompt += "\n\nThe reader marked this scene as important, a turning point. Keep what happened, who did what, and what changed for the characters because of it, even though the scene is short." + (turnsOn ? " Report it as a turning point (one add)." : "");
   // the first answer retold the scene at full length: ask again, shorter
   if (opts.maxWords) systemPrompt += "\n\nSize: the chapter text must be at most " + opts.maxWords + " words, far shorter than the messages. Keep only the consequences.";
 
+  // {{user}} and {{char}} in the prompt itself (a custom chapter prompt too) are settled like the ones in the scene (#270)
   const req = {
-    systemPrompt,
+    systemPrompt: expandNames(systemPrompt, who.user || str(meta && meta.userName), who.char),
     messages: [{ role: "user", content: expandNames(userText, who.user || str(meta && meta.userName), who.char) }],
     presetParams: { temperature: 0.3, max_tokens: 2000 },
   };
@@ -5439,11 +5444,13 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       chapterId,
       earnAfter: ctx.earnAfter || 2,
       userName: ctx.userName,
+      userNames: ctx.userNames,
+      isCardName: ctx.isCardName,
       sources: ctx.sources,
       cardRules: ctx.cardRules,
     });
     // what the worker offered and what was kept, so a report "no habits are found" says which it was: none offered, or all repeated the card
-    ctx.habitsStats = { got: earned.got, added: earned.added + earned.earned, repeatsCard: earned.repeatsCard, over: earned.over };
+    ctx.habitsStats = { got: earned.got, added: earned.added + earned.earned, repeatsCard: earned.repeatsCard, over: earned.over, ...(earned.user ? { user: earned.user } : {}) };
     // the activity log tells it like a level reached: who earned what, and who was seen with a habit the first time
     for (const k of earned.earnedList) addActivity(ctx.habitsStore || st, "worker", "habit.earn", k.who + " earned the habit " + quote(k.name), [k.id], now, { who: k.who, name: k.name, seen: k.seen });
     for (const k of earned.addedList) addActivity(ctx.habitsStore || st, "worker", "habit.seen", k.who + " showed a habit: " + quote(k.name), [k.id], now, { who: k.who, name: k.name });
@@ -7096,6 +7103,9 @@ export function onTick(_ctx, host) {
                 habitsStore: cur,
                 earnAfter: chatCfg.habitsEarnAfter,
                 userName: meta && meta.userName,
+                // #270: the player's character under a full name is not a habit giver; a card of this chat is
+                userNames: userCharacterNames(fsx, meta, line, w.scene),
+                isCardName: (n) => !!cardOfName(fsx, meta, n),
                 cardRules: chatCfg.habits !== false ? cardHabitRules(fsx, meta) : [],
                 canon,
                 cast: chatCfg.recollections !== false ? sceneCast(w.scene, line, dash, meta, narratorNames(fsx, meta), canon) : [],
@@ -10839,12 +10849,43 @@ export function cardHabitRules(fsx, meta) {
   return [...out, ...lines];
 }
 
+/** The names the player's character goes by in a chat: the chat's `userName`, the persona record's name, the names on the player's own messages of the scene (#270). */
+export function userCharacterNames(fsx, meta, line, scene) {
+  const out = new Set();
+  const add = (n) => {
+    const s = str(n).trim();
+    if (s) out.add(s);
+  };
+  add(meta && meta.userName);
+  add(helperNames(fsx, meta).user);
+  if (scene) for (let i = scene.fromIdx; i <= scene.toIdx; i++) if (line[i] && line[i].role === "user") add(line[i].name);
+  return [...out];
+}
+
 /**
- * Apply the worker's `habits` list to the chat record. `c` = { now, chapterId, earnAfter, userName, sources, cardRules }.
+ * Is `who` the player's character (#270)? The player's name in a chat is often short (`Kael`) while the worker writes the full
+ * story name (`Kael Vorn`), so besides an exact match every word of one name found in the other counts. A name that is a
+ * card of this chat (`c.isCardName`) never counts: a persona `Anna` must not swallow the character `Anna Petrova`.
+ * `c.userNames` = the persona's names (chat meta, persona record, the names on the player's messages); `c.userName` is read too.
+ */
+export function isUserCharacter(who, c) {
+  const words = (n) => str(n).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const w = words(who);
+  if (!w.length) return false;
+  const names = [...arr(c && c.userNames), c && c.userName].map(words).filter((x) => x.length);
+  if (!names.length) return false;
+  const exact = names.some((n) => n.join(" ") === w.join(" "));
+  if (exact) return true;
+  if (c && typeof c.isCardName === "function" && c.isCardName(str(who))) return false;
+  return names.some((n) => (n.length < w.length ? n.every((x) => w.includes(x)) : w.every((x) => n.includes(x))));
+}
+
+/**
+ * Apply the worker's `habits` list to the chat record. `c` = { now, chapterId, earnAfter, userName, userNames, isCardName, sources, cardRules }.
  * Returns { added, reinforced, earned }.
  */
 export function applyHabits(st, list, c) {
-  const res = { added: 0, reinforced: 0, earned: 0, addedList: [], earnedList: [], got: 0, repeatsCard: 0, over: 0 };
+  const res = { added: 0, reinforced: 0, earned: 0, addedList: [], earnedList: [], got: 0, repeatsCard: 0, over: 0, user: 0 };
   st.habits = arr(st.habits);
   st.counters.habit = Number(st.counters.habit) || 0;
   let fresh = 0;
@@ -10855,12 +10896,20 @@ export function applyHabits(st, list, c) {
     let target = null;
     const rid = str(op.reinforce || op.id);
     if (rid) target = st.habits.find((k) => k.id === rid && k.status !== "rejected") || null;
+    // a habit the player's character already carries from before (#270) is not counted again
+    if (target && isUserCharacter(str(target.who), c)) {
+      res.user++;
+      continue;
+    }
     if (!target) {
       const who = cut(str(op.who), 80);
       const name = cut(str(op.name).replace(/\s+/g, " "), 80);
       const rule = habitRule(op.rule);
       if (!who || !name || !rule) continue;
-      if (c.userName && who.toLowerCase() === str(c.userName).toLowerCase()) continue;
+      if (isUserCharacter(who, c)) {
+        res.user++;
+        continue;
+      }
       const same = st.habits.find((k) => str(k.who).toLowerCase() === who.toLowerCase() && diceSimilarity(k.rule, rule) >= CHAT_HABIT_SAME);
       if (same) {
         // seen again, said in other words; one the user rejected does not come back
