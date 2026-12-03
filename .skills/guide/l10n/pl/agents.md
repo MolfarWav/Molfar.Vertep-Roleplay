@@ -1,4 +1,4 @@
-<!-- source: 90f05f7c247e -->
+<!-- source: 79392717c8a5 -->
 # Agenci i kuźnia agentów
 
 Agent to mały pomocnik, który budujesz z kart i połączeń. Odczytuje część czatu (przed odpowiedzią lub po niej, jak wybierzesz), może zadać modelowi jedno lub kilka krótkich pytań, prowadzi własne notatki i coś pokazuje: notkę pod odpowiedzią, przyciski do naciśnięcia, wskaźnik, mapę lub podpowiedź do następnej odpowiedzi. Przykłady: trzy proponowane następne ruchy, wskaźnik napięcia, mapa odwiedzonych miejsc. Ta strona jest dla tych, którzy chcą takich dodatków. Pomoc ma trzy artykuły o edytorze: „Agent editor: how an agent works”, „Agent editor: the cards” i „Agent editor: three ready agents”.
@@ -27,7 +27,7 @@ Ponad pasem agent może działać przy każdej N-tej odpowiedzi albo tylko wtedy
 
 ## Gotowi agenci
 
-Naciśnij „New agent” na planszy Agenci w **Canvas** (otwiera ją pozycja **Agents** na pasku bocznym). „Empty agent” daje kartę Input i notkę. „Start from a ready agent” oferuje dziesięć działających: Next moves, Pacing nudge, Story map, Scene recap, Territory board, Tension meter, Character growth (proponuje, jak zmienił się bohater, dla zakładki Memory karty; patrz strona o pamięci), Repetition guard, Canon guard i Ledger (opisani niżej). Pod „Drafts” są agenci, których Molfar zapisał w twoim obszarze roboczym („Drafts from Molfar”).
+Naciśnij „New agent” na planszy Agenci w **Canvas** (otwiera ją pozycja **Agents** na pasku bocznym). „Empty agent” daje kartę Input i notkę. „Start from a ready agent” oferuje jedenaście działających: Next moves, Pacing nudge, Story map, Scene recap, Territory board, Tension meter, Character growth (proponuje, jak zmienił się bohater, dla zakładki Memory karty; patrz strona o pamięci), Repetition guard, Canon guard, Ledger i RPG sheet (opisani niżej). Pod „Drafts” są agenci, których Molfar zapisał w twoim obszarze roboczym („Drafts from Molfar”).
 
 ### Gotowi agenci w nowym czacie
 
@@ -40,6 +40,14 @@ Trzech gotowych agentów na problemy, na które natrafiają długie historie. W�
 - **Repetition guard** powstrzymuje model przed powtarzaniem własnych słów. Po każdej odpowiedzi skrypt (bez wywołania modelu, więc na darmowym modelu nic nie kosztuje) czyta ostatnie sześć odpowiedzi postaci i znajduje wyrażenia o długości od trzech do pięciu słów wspólne dla dwóch odpowiedzi oraz początki zdań użyte trzy razy. Wkłada do następnego promptu najwyżej pięć wyrażeń jako „Do not reuse these phrases from earlier replies: ...” (około 40 do 80 tokenów). Działa na cyrylicy tak samo jak na łacinie. Czat bez powtórzeń nie dostaje żadnej wskazówki. Czyta historię czatu i uruchamia kod.
 - **Canon guard** wyłapuje odpowiedź sprzeczną z kartą postaci albo z faktami zapisanymi przez Litopys (wygląd, imiona, miejsca, rzeczy, które ktoś posiada). Co trzecią odpowiedź czyta trzy ostatnie odpowiedzi, kartę i do 30 faktów i pyta model raz. Gdy znajdzie sprzeczność, zostawia notkę pod odpowiedzią, zakończoną przypomnieniem, by zaktualizować fakt w Litopys, jeśli historia naprawdę się zmieniła, oraz przycisk nad polem wiadomości, który wpisuje „(OOC: ...)” z poprawką; ty decydujesz, czy ją wysłać. Nigdy nie przepisuje odpowiedzi, nie zmienia karty ani faktu i pokazuje każdy problem tylko raz. Potrzebuje czatu z jedną postacią, który ma fakty Litopys; bez jednego z nich po cichu nic nie robi.
 - **Ledger** prowadzi liczby, na których opiera się gra o zasoby: pieniądze, zapasy, skarbiec z dochodem na dzień, odliczania („przybycie za 4 dni”). Model zgłasza tylko to, co się zmieniło; skrypt robi wszystkie rachunki i przesuwa dni. Tabela stoi w pływającym oknie, a następna odpowiedź dostaje prawdziwe liczby, żeby żadnej nie zmyślała. Tylko liczby, nigdy przedmioty. Popraw liczbę sam, wpisując w wiadomości (ledger: gold = 500) albo (ledger: remove gold); działają też (ledger: timer Castle = 4) i (ledger: gold per day = 50). Pyta model raz na odpowiedź, ale tylko gdy odpowiedź lub twoja wiadomość zawiera cyfrę, liczebnik albo słowo o czasie (dzień, tydzień, noc, rano; po angielsku, ukraińsku i rosyjsku); odpowiedź bez nich nic nie kosztuje, a liczby i tak trafiają do promptu. Do 12 wierszy.
+
+### RPG sheet
+
+Gotowy agent do opowieści z odrobiną gry: fantasy road, załoga statku kosmicznego, miasto w ruinie. Prowadzi kartę twojej drużyny i przeciwników w scenie i pokazuje ją w pływającym oknie oraz na pasku. Każda osoba ma poziom, paski HP i MP, rany (lekkie, poważne, ciężkie, z miejscem), stany takie jak "poisoned" lub "down" oraz punkty do wydania po awansie na wyższy poziom. Drużyna ma też pieniądze i przedmioty. Przeciwnik to nazwa, poziom i rodzaj (brute, scout, archer, caster, tank, balanced); karta wylicza jego statystyki i HP oraz oznacza go jako **even**, **hard** lub **deadly** względem twojego najwyższego poziomu. Wrogowie są usuwani, gdy model stwierdzi, że walka się skończyła, albo po kilku odpowiedziach bez nich.
+
+Model podaje tylko to, co pokazała opowieść ("hurt Mira: serious legs", "foe Orc: brute lv 3"). Skrypt wykonuje wszystkie obliczenia, według tych samych zasad co aplikacja RPG, więc Fight może później zacząć się od tej karty. Następna odpowiedź otrzymuje prawdziwy stan (poniżej 400 znaków), dzięki czemu rany, zapasy i wrogowie pozostają takie same z jednej odpowiedzi na drugą. Pyta model raz na odpowiedź, potrzebuje szybkiego modelu, czyta ostatnią odpowiedź, twoją wiadomość oraz listę obecnych z Dashboardu (opcjonalnie) i uruchamia kod.
+
+Popraw kartę samodzielnie, zapisując ją w swojej wiadomości: (sheet: me = Kenji), (sheet: Kenji hp = 12), (sheet: Kenji level = 3), (sheet: Kenji might +1), aby wydać punkt, (sheet: money = 300), (sheet: currency = credits), (sheet: foe Orc lv 4 brute), (sheet: remove Mira) lub (sheet: reset). Dopóki nie zna twojego imienia, model jest o nie pytany raz; jeśli nie potrafi go podać, użyj (sheet: me = Name). Nie ma kości ani walki: o walce opowiada wyłącznie historia.
 
 ## Edytor
 

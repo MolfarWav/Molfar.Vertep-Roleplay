@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.179.0 (2026-12-03)
 
 - Added: **a ready agent "RPG sheet".** Keeps a sheet of the party and of the opponents in the scene: level, HP and MP, wounds with the place, conditions, money, items, foes with a danger tag. The model only names what the story showed; five Script cards do every number with the RPG app's rules (a foe's stats equal `foeStats` of the RPG app, checked for 36 combinations), so a Fight can start from the sheet later. It shows a floating window and a bar line, and tells the next reply the true state in under 400 characters. One model call a reply. Your own corrections: `(sheet: me = Kenji)`, `(sheet: Kenji hp = 12)`, `(sheet: Kenji might +1)`, `(sheet: money = 300)`, `(sheet: foe Orc lv 4 brute)`, `(sheet: remove Mira)`, `(sheet: reset)`. In the editor under "Start from a ready agent" and in the new-chat step's agent list. Guide page `agents`. Not run on a live model yet.
 
