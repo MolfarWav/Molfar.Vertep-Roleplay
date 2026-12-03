@@ -259,4 +259,65 @@ describe("RPG sheet recipe", () => {
     const items = Array.from({ length: 24 }, (_, i) => `item i${i}: +1`).join("\n");
     expect(step({}, "x", "y", items).sheet.items).toHaveLength(20);
   });
+
+  describe("experience for a foe that went down", () => {
+    const hint = (a: { r: Json }) => inserts(a.r)[0].text as string;
+
+    it("pays by the level gap, once: one above 30, equal 10, weaker nothing", () => {
+      const a = step({}, "x", "y", "join Kenji\nfoe Orc: brute lv 2\nfoe Orc: down");
+      expect(member(a.sheet, "Kenji").xp).toBe(30);
+      expect(a.sheet.foes[0]).toMatchObject({ state: "down", paid: true });
+      let s = step(a.own, "x", "y", "foe Orc: down");
+      for (let i = 0; i < 2; i++) s = step(s.own, "x", "y", "none");
+      expect(member(s.sheet, "Kenji").xp).toBe(30);
+      expect(member(step({}, "x", "y", "join Kenji\nfoe Rat: scout lv 1\nfoe Rat: down").sheet, "Kenji").xp).toBe(10);
+      expect(member(step({}, "x", "y", "join Kenji\nlevel Kenji: 3\nfoe Rat: scout lv 1\nfoe Rat: down").sheet, "Kenji").xp).toBe(300);
+      expect(member(step({}, "x", "y", "join Kenji\nfoe Orc: brute lv 2\nfoe Orc: fled").sheet, "Kenji").xp).toBe(0);
+    });
+
+    it("everyone on the sheet is paid by their own gap", () => {
+      const a = step({}, "x", "y", "join Kenji\njoin Mira\nlevel Mira: 3\nfoe Orc: brute lv 2\nfoe Orc: down");
+      expect(member(a.sheet, "Kenji").xp).toBe(30);
+      expect(member(a.sheet, "Mira").xp).toBe(300);
+    });
+
+    it("a big gap raises the level and the next reply is told once; points to spend stay in the hint", () => {
+      const a = step({}, "x", "y", "join Kenji\nfoe Dragon: brute lv 9\nfoe Dragon: down");
+      expect(member(a.sheet, "Kenji")).toMatchObject({ level: 3, xp: 320, unspent: 6 });
+      expect(a.sheet.log.join(" ")).toContain("Kenji reaches level 3");
+      expect(hint(a)).toContain("Just now: Kenji reached level 2, Kenji reached level 3.");
+      expect(hint(a)).toContain("Kenji has points to spend.");
+      expect(hint(a).length).toBeLessThanOrEqual(400);
+      const b = step(a.own, "x", "y", "none");
+      expect(hint(b)).not.toContain("Just now");
+      expect(hint(b)).toContain("Kenji has points to spend.");
+      expect(a.own.html).toContain("xp 320/600");
+    });
+
+    it("a foe written down that the sheet never saw counts as an even fight; hurt to zero pays too", () => {
+      const a = step({}, "x", "y", "join Kenji\nfoe Rat: down");
+      expect(member(a.sheet, "Kenji").xp).toBe(10);
+      expect(a.sheet.foes[0]).toMatchObject({ name: "Rat", state: "down", paid: true });
+      const b = step({}, "x", "y", "join Kenji\nfoe Orc: brute lv 1\nfoe Orc: hurt grave\nfoe Orc: hurt grave");
+      expect(b.sheet.foes[0].state).toBe("down");
+      expect(member(b.sheet, "Kenji").xp).toBe(10);
+    });
+
+    it("a level reached by xp lines is told too; the news is not kept", () => {
+      const a = step({}, "x", "y", "join Kenji\nxp Kenji: major\nxp Kenji: major");
+      expect(hint(a)).toContain("Just now: Kenji reached level 2.");
+      expect(hint(step(a.own, "x", "y", "none"))).not.toContain("Just now");
+      expect(JSON.parse(step(a.own, "x", "y", "none").own.sheet).news).toEqual([]);
+    });
+
+    it("the hint stays under 400 characters on a crowded sheet and keeps the news", () => {
+      const a = step({}, "x", "y", "join Kenji\njoin Mira Longname\njoin Tomas Brightwater\njoin Olga Stormcaller\njoin Pavel\nfoe Ancient Wyrm of the Deep: brute lv 10\nfoe Ancient Wyrm of the Deep: down\nmoney: =12345\nitem rope: +2\nitem healing potion: +3");
+      expect(hint(a).length).toBeLessThanOrEqual(400);
+      expect(hint(a)).toContain("Just now:");
+    });
+
+    it("the model is told to write a kill as down, and that the code pays it", () => {
+      expect(step({}, "x", "y").prompts[0]).toContain("the code pays the experience");
+    });
+  });
 });
