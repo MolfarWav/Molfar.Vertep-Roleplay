@@ -6,7 +6,7 @@ import type { CanvasFile } from '@/canvas-kit/graph'
 import type { AgentPreview, AgentPreviewRow, AgentSet } from './agents'
 
 /** The order of the list: what helps the writing first, then the boards that show game state, the portrait last. */
-export const STARTER_ORDER = ['repetition-guard', 'canon-guard', 'next-moves-ai', 'pacing-nudge', 'scene-recap', 'tension-meter', 'story-map', 'territory-board', 'ledger', 'character-growth']
+export const STARTER_ORDER = ['repetition-guard', 'canon-guard', 'next-moves-ai', 'pacing-nudge', 'scene-recap', 'tension-meter', 'story-map', 'territory-board', 'ledger', 'rpg-sheet', 'character-growth']
 
 /** "Turn on the suggested three": the cheapest ones that show something at once (one runs in code, two ask a model once a reply). */
 export const SUGGESTED = ['repetition-guard', 'next-moves-ai', 'scene-recap']
