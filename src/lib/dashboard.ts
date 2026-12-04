@@ -240,6 +240,8 @@ export interface DashView {
   present: string[]
   /** every character: full ones in the scene first, then compact, then absent */
   order: string[]
+  /** named people of the World who are not on the Dashboard, heaviest first: they may be paired in Relations (#574) */
+  world?: string[]
   events: DashEvent[]
   threads: Thread[]
   edges: Edge[]

@@ -241,7 +241,7 @@ export function DashRelations({ view, chatId, focus, compact, fullscreen, avatar
   // Preserve the direction a player chose, even when a newly added edge was missing before the save.
   const current = pair && pairs.find((item) => item.id === pairId(pair.a, pair.b))
   const shown = current && pair ? facePair(current, pair.a) : null
-  const selected = mapPeople(people, view.present)
+  const selected = mapPeople(people, view.present, pairs)
   const activeName = selected.includes(mapFocus) ? mapFocus : selected[0]
   const inMap = pairs.filter((item) => involves(item, activeName)).map((item) => facePair(item, activeName))
 

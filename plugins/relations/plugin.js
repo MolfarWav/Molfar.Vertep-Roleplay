@@ -10318,6 +10318,59 @@ function agendaViewOf(agenda, hidden, state) {
   return out;
 }
 
+const WORLD_PEOPLE_MAX = 40;
+const NAME_PARTICLES = new Set(["of", "the", "de", "da", "di", "del", "van", "von", "der", "den", "le", "la", "al", "el", "bin", "ibn", "ap", "mac", "і", "та"]);
+
+/**
+ * A first guard against a role written as a person ("Guild courier boy", "Dwarf clerk (north gate)"): a name has every word
+ * capitalised (a short particle may stay small), no brackets, five words at most. A script without capitals passes. The DM is told to skip
+ * a nameless passer-by and sometimes records one anyway (seen in a real chat), so the pool does not trust the record kind alone.
+ */
+export function looksNamed(name) {
+  const s = str(name);
+  if (!s || /[()[\]]/.test(s)) return false;
+  const words = s.split(/\s+/).filter(Boolean);
+  if (!words.length || words.length > 5) return false;
+  const body = words.filter((w) => !NAME_PARTICLES.has(w.toLowerCase()));
+  return body.length > 0 && body.every((w) => w[0] === w[0].toUpperCase());
+}
+
+/**
+ * Named people of the chat's World (the DM's `person` records in `world/state/<chatId>.json`) that the Dashboard does not show, by the name
+ * the Dashboard would give them. The DM skips a nameless passer-by, so a record is a named person; a retired or resting one, the user and a
+ * name the player removed are left out. Heavier people first (weight, else what the relation says), then the record order. Read only: the
+ * Relations pool (the map, the list, "Add pair") and the pair route use it, so a pair may name someone who is not in the scene.
+ */
+export function worldPeopleOf(fsx, chatId, reg, state, chars, hidden) {
+  const raw = fsx && CHAT_ID.test(String(chatId)) ? readJson(fsx, "world/state/" + chatId + ".json", null) : null;
+  if (!isObj(raw) || !Array.isArray(raw.entities)) return [];
+  const links = isObj(raw.regIds) ? raw.regIds : {};
+  const taken = new Set(Object.keys(isObj(chars) ? chars : {}).map((n) => n.toLowerCase()));
+  const weightOf = (e) => (Number.isFinite(e.weight) ? e.weight : e.relation === "family" ? 2 : e.relation && e.relation !== "neutral" ? 1 : 0);
+  const found = [];
+  arr(raw.entities).forEach((e, i) => {
+    if (!isObj(e) || e.kind !== "person" || e.status === "past" || e.status === "dormant" || e.merged) return;
+    const label = str(e.name);
+    if (!label || !looksNamed(label)) return;
+    const rec = typeof links[e.id] === "string" ? regGet(reg, links[e.id]) : null;
+    const hit = rec ? null : resolveName(reg, label, "person");
+    if ((rec && rec.id === "user") || (hit && hit.id === "user")) return;
+    const name = rec ? shownName(reg, state, rec.id) || plainName(rec) : label;
+    if (!safeKey(name) || arr(hidden).includes(name) || isNotPerson(state, name) || isUser(name)) return;
+    found.push({ name, w: weightOf(e), i });
+  });
+  found.sort((a, b) => b.w - a.w || a.i - b.i);
+  const out = [];
+  for (const { name } of found) {
+    const low = name.toLowerCase();
+    if (taken.has(low)) continue;
+    taken.add(low);
+    out.push(name);
+    if (out.length >= WORLD_PEOPLE_MAX) break;
+  }
+  return out;
+}
+
 export function stateView(fsx, chatId, state, keys, cfg) {
   const at = keys.map((k, i) => (state.snapshots[k] ? i : -1)).filter((i) => i >= 0);
   const carried = activeInherit(state);
@@ -10427,6 +10480,8 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     edges: withPairChanges(idx >= 0 || key === INHERIT_KEY ? snap.edges : [], overlay, keys, idx, keys.length, snap.turn || 0)
       .filter((edge) => isObj(edge) && [edge.from, edge.to].every((name) => !isUser(name) && !hidden.includes(name) && !isNotPerson(state, name))),
     chars,
+    // named people of the World who are not on the Dashboard: the Relations pool takes them after `order` (#574)
+    world: worldPeopleOf(fsx, chatId, reg, state, chars, hidden),
     // a person's own plans as the player sees them (#573), and the log of what the sensor and the guards did, newest first, for the lines on this chat's line
     agenda: agendaViewOf(effectiveAgenda(snap, overlay, keys, idx >= 0 ? idx : -1, snap.turn || 0), hidden, state),
     agendaLog: arr(state.agendaLog).filter((l) => isObj(l) && keys.includes(l.src)).slice().reverse().map(({ src: _src, ...line }) => line),
@@ -10749,7 +10804,9 @@ function pairRoute(req, fsx) {
   if (!src || !snap) return ok({ ok: false, error: "the Dashboard has no reading of this chat yet" }, 400);
   const chars = snap.chars;
   const hidden = [...removedOf(state), ...notPersonsIn(state, [from, to])];
-  if ([from, to].some((name) => hidden.includes(name) || !ownKey(chars, name))) {
+  // the Dashboard's people and the named people of the World (not in the scene) may be paired
+  const world = [from, to].some((name) => !ownKey(chars, name)) ? worldPeopleOf(fsx, chatId, regLoad(fsx, chatId, regFromOf(fsx, chatId, state)), state, chars, hidden) : [];
+  if ([from, to].some((name) => hidden.includes(name) || !(ownKey(chars, name) || world.includes(name)))) {
     return ok({ ok: false, error: "no such character on the Dashboard" }, 404);
   }
 

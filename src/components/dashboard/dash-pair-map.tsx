@@ -52,7 +52,7 @@ export function PairMap({ people, present, pairs, selected, onSelect, avatars }:
 }) {
   const t = useT()
   const here = new Set(present)
-  const names = mapPeople(people, present)
+  const names = mapPeople(people, present, pairs)
   // a crowded ring: narrower names, and from eleven people no avatars, so neighbours do not cover each other
   const dense = names.length > 8
   const bare = names.length > 10
