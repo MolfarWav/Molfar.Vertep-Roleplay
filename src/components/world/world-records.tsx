@@ -66,6 +66,8 @@ interface Form {
   relation: WorldRelation | ''
   weight: 'auto' | 0 | 1 | 2
   bring: boolean
+  /** a person with a lorebook entry that the record speaks for or was given back: 'on' | 'off'; '' = nothing to switch (not yet) */
+  speaks: 'on' | 'off' | ''
   /** what the record asks of the lorebook scan (#569): more words, a scene, staying on, a priority, a folder */
   lore: RecordLore
 }
@@ -85,6 +87,7 @@ const formOf = (r: Pick<WorldRecord, 'name' | 'kind' | 'aliases' | 'text'> & Par
   relation: r.relation ?? '',
   weight: r.weight === 0 || r.weight === 1 || r.weight === 2 ? r.weight : 'auto',
   bring: r.noReturn !== true,
+  speaks: r.kind === 'person' && (r.swapWith || r.link) && (r.swap === 'on' || r.swap === 'off') ? r.swap : '',
   lore: r.lore ?? {},
 })
 
@@ -96,7 +99,7 @@ function spaceFieldsOf(f: Form): Partial<WorldRecord> {
   const members = hasMembers(f.kind) ? { members: f.members.slice(0, MEMBERS_MAX).map((m) => m.slice(0, MEMBER_LEN)) } : {}
   if (f.kind === 'person' || f.kind === 'group') {
     // people and factions: relation and weight ('' and null clear them); a person also carries the "bring back" switch
-    return { ...members, relation: f.relation, weight: f.weight === 'auto' ? null : f.weight, ...(f.kind === 'person' ? { noReturn: !f.bring } : {}) }
+    return { ...members, relation: f.relation, weight: f.weight === 'auto' ? null : f.weight, ...(f.kind === 'person' ? { noReturn: !f.bring } : {}), ...(f.kind === 'person' && f.speaks ? { swap: f.speaks } : {}) }
   }
   if (f.kind === 'place') return { size: f.spot ? 'spot' : '', inside: f.spot ? f.inside.trim() : '', ...members }
   if (f.kind === 'thing') return { holder: f.where === 'holder' ? f.holder.trim() : '', place: f.where === 'place' ? f.place.trim() : '', why: f.why }
@@ -173,7 +176,9 @@ function RecordForm({ initial, past, busy, onSave, onCancel, onDelete, placeName
   const [f, setF] = useState(initial)
   const ref = useRef<HTMLFormElement>(null)
   useEffect(() => { ref.current?.scrollIntoView({ block: 'nearest' }) }, [])
-  const limit = past ? TEXT_LIMIT.past : TEXT_LIMIT.active
+  // the DM may write a record longer than the form's usual limit (its own `textMax`, up to 3000; a record that carries a lorebook entry is
+  // long): such a record can be saved as it is, without growing, so a switch or a key can still be changed
+  const limit = past ? Math.max(TEXT_LIMIT.past, initial.text.length) : Math.max(TEXT_LIMIT.active, initial.text.length)
   const over = f.text.length > limit
   const ok = f.name.trim() !== '' && f.text.trim() !== '' && !over
   return (
@@ -323,6 +328,12 @@ function RecordForm({ initial, past, busy, onSave, onCancel, onDelete, placeName
               <Switch checked={f.bring} onCheckedChange={(bring) => setF({ ...f, bring })} aria-label={t('world.rec.bring')} />
             </label>
           )}
+          {f.kind === 'person' && f.speaks && (
+            <label className="flex items-center justify-between gap-3 text-sm">
+              <span className="min-w-0">{t('world.rec.speaks')}<span className="block text-xs text-muted-foreground">{t('world.rec.speaksHint')}</span></span>
+              <Switch checked={f.speaks === 'on'} onCheckedChange={(on) => setF({ ...f, speaks: on ? 'on' : 'off' })} aria-label={t('world.rec.speaks')} data-testid="record-speaks" />
+            </label>
+          )}
         </div>
       )}
       <datalist id="world-place-names">{placeNames.map((n) => <option key={n} value={n} />)}</datalist>
@@ -414,6 +425,7 @@ function RecordCard({ r, editing, busy, onEdit, onCancel, onSave, onOp, onPin, p
         {(r.kind === 'person' || r.kind === 'group') && r.relation && <span className={cn('rounded-full border px-1.5 py-0.5 text-caption leading-none', KIND_TONE[r.kind])} data-testid="record-relation">{t(`world.relation.${r.relation}` as MsgKey)}</span>}
         {r.kind === 'thing' && r.why && <span className={cn('rounded-full border px-1.5 py-0.5 text-caption leading-none', KIND_TONE.thing)} data-testid="record-why">{t(`world.why.${r.why}` as MsgKey)}</span>}
         {r.link && <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-caption leading-none text-muted-foreground" title={t('world.rec.tag.linkedTip', { title: r.link.title })} data-testid="record-linked">{t('world.rec.tag.linked')}</span>}
+        {r.kind === 'person' && r.swap === 'on' && (r.swapWith || r.link) && <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-caption leading-none text-muted-foreground" title={t('world.rec.tag.speaksTip', { title: (r.swapWith ?? r.link)?.title ?? '' })} data-testid="record-speaks-tag">{t('world.rec.tag.speaks')}</span>}
         {r.kind === 'person' && r.noReturn && <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-caption leading-none text-muted-foreground" data-testid="record-no-return">{t('world.rec.tag.noReturn')}</span>}
       </div>
       {r.pinned && !past ? (

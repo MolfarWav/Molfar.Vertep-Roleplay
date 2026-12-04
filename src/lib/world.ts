@@ -181,6 +181,10 @@ export interface WorldRecord {
   link?: { book: string; uid: number; title: string }
   /** a person: "bring back automatically" is switched off */
   noReturn?: boolean
+  /** a person: the lorebook entry that is them, found by name (a link, not a copy); the bench's `link` is the other way to get one */
+  swapWith?: { book: string; uid: number; title: string }
+  /** a person: 'on' = this record speaks for that entry and the entry is skipped in this chat; 'off' = the player gave the entry back; absent = not yet */
+  swap?: 'on' | 'off'
   /** a retired record: what leaving took with it (#428): event cards dropped, cast deck cards dropped, groups left */
   gone?: { events: number; cards: string[]; groups: string[] }
   /** a person: why they may come back now, as the DM wrote it (what they were doing, what they want); the next return uses it once */

@@ -798,7 +798,7 @@ player switches it on for that chat. It writes:
     Dashboard snapshot of the last time skip it ran on.
   - Cast (#424, 4.131). A `person` or `group` record may carry `relation` (`ally`, `family`, `rival`, `enemy`, `neutral`) and `weight`
     (0 acquaintance, 1 friend or rival, 2 family, partner or central; no weight = what the relation says: family 2, ally, rival and enemy 1,
-    else 0). A `person` may also carry `link: { book, uid, title }` (the lorebook entry it is: a link, not a copy; the entry keeps firing by its
+    else 0). A `person` may also carry `swapWith: { book, uid, title }` (the lorebook entry whose title is their name, found by code; a bench `link` is the other way to have one), `swap` (`"on"` = the record speaks for that entry and the world book's `mutes` skips it in this chat; `"off"` = the player gave it back, the DM is not asked again; absent = not yet) and `swapTries` (1 to 9, runs that offered the entry's text without the DM rewriting the record; at 3 the offers stop). The DM sees the entry's text in its input ("Lorebook text of people in this run") for up to 4 people it reads in full, and an add or update of the text after that sets `swap: "on"`. A person may also carry `link: { book, uid, title }` (the lorebook entry it is: a link, not a copy; the entry keeps firing by its
     keys; a stub of weight 1 or more is always in the prompt, the heaviest 8) and `noReturn: true` (the player switched "bring back automatically"
     off). `status` may be `dormant` (put to rest by the tidy-up of a later release: out of the book, off the bench; `restore` wakes it). Settings:
     `cast` (`off` | `rare` | `normal` | `often`; absent = `off`, so a file from before stays off; a new chat starts on the profile's `options.cast`,

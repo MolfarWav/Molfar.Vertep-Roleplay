@@ -2077,6 +2077,11 @@ function cleanEntity(e) {
     ...(link ? { link } : {}),
     // the player switched "bring back automatically" off for this person
     ...(kind === "person" && e.noReturn === true ? { noReturn: true } : {}),
+    // the lorebook entry that is this person without a bench link (`swapWith`), whether their record now speaks for it (`swap`: "on", or "off" =
+    // the player gave the entry back) and how many runs offered the entry's text without the DM carrying it (`swapTries`); see bookMutes
+    ...(kind === "person" && isObj(e.swapWith) && str(e.swapWith.book) && Number.isInteger(e.swapWith.uid) ? { swapWith: { book: cut(str(e.swapWith.book), 80), uid: e.swapWith.uid, title: cut(str(e.swapWith.title), NAME_MAX) } } : {}),
+    ...(kind === "person" && (e.swap === "on" || e.swap === "off") ? { swap: e.swap } : {}),
+    ...(kind === "person" && Number.isInteger(e.swapTries) && e.swapTries > 0 ? { swapTries: Math.min(e.swapTries, 9) } : {}),
     // came from the cast deck (a person from the lorebooks has `link`): the memory counts what the player deletes of them
     ...(kind === "person" && e.src === "deck" ? { src: "deck" } : {}),
     // why this person may come back now (the DM wrote it in `returns`; the next entrance uses it once): what they were doing, what they want
@@ -3484,7 +3489,7 @@ const cutMiddle = (s, max) => (s.length <= max ? s : s.slice(0, Math.floor((max 
 const frontLine = (f) => f.id + " · " + f.name + " · clock " + f.clock + "/" + f.size + (f.goal ? ": " + f.goal : "");
 
 /** The user message of a DM run. extra (levels above the chronicler): fronts, the pending event, the scene, the Dashboard's threads. */
-export function dmInput({ cards, userName, entities, msgs, level, fronts, event, direction, threads, cap, catchingUp, options, deck, place, placeId, carry, sweep, tracked, since, full, removed, soon, learned, pause, recent, secrets }) {
+export function dmInput({ cards, userName, entities, msgs, level, fronts, event, direction, threads, cap, catchingUp, options, deck, place, placeId, carry, sweep, tracked, since, full, removed, soon, learned, pause, recent, secrets, lore }) {
   const active = entities.filter((e) => e.status === "active");
   const past = entities.filter((e) => e.status === "past");
   const lines = msgs
@@ -3501,6 +3506,7 @@ export function dmInput({ cards, userName, entities, msgs, level, fronts, event,
     // `full` (a Set of ids, see fullRecordIds): only these are read in full, the others are one line each; no Set = all in full
     "World record so far" + (active.length ? "\n" + active.map((e) => (full instanceof Set && !full.has(e.id) ? entityBrief(e) : entityLine(e))).join("\n") : ": empty."),
     ...(full instanceof Set && active.some((e) => !full.has(e.id)) ? [BRIEF_NOTE] : []),
+    ...(isObj(lore) && arr(lore.list).length ? [loreInput(lore)] : []),
     ...(arr(removed).length ? ["Do not record (the player removed): " + arr(removed).join(", ") + "."] : []),
     ...(str(learned) ? [str(learned)] : []),
     ...(arr(soon).length ? [returnsInput(soon)] : []),
@@ -3747,7 +3753,7 @@ const pastMaxOf = (settings) => clamp(Math.round((settings ? settings.textMax : 
  * recorded; a name already on record becomes an update; retired records stay retired.
  * Returns how many records changed.
  */
-export function applyReport(state, out, { cards, userName, now, touched, rc }) {
+export function applyReport(state, out, { cards, userName, now, touched, rc, lore }) {
   const at = now || Date.now();
   const skip = [...cards, ...(userName ? [userName] : [])];
   const isSkipped = (name) => skip.some((n) => sameName(n, name));
@@ -3773,6 +3779,10 @@ export function applyReport(state, out, { cards, userName, now, touched, rc }) {
   const textMax = set.textMax;
   const pastMax = pastMaxOf(set);
   const room = () => changes < set.changesMax;
+  // the DM wrote a person's text with their lorebook text in front of it (`lore`, a Set of ids): the record speaks for the entry (bookMutes)
+  const carried = (rec) => {
+    if (rec.kind === "person" && !rec.swap && lore instanceof Set && lore.has(rec.id) && (rec.swapWith || rec.link)) rec.swap = "on";
+  };
   for (const raw of arr(out.add)) {
     if (!room() || !isObj(raw)) continue;
     const name = cut(str(raw.name), NAME_MAX);
@@ -3803,6 +3813,7 @@ export function applyReport(state, out, { cards, userName, now, touched, rc }) {
       }
       if (known.status === "past" || !text || text === known.text) continue;
       known.text = text;
+      carried(known);
       known.aliases = cleanAliases([...known.aliases, ...strongKeys(raw.aliases, known.name, known.kind), ...(sameName(known.name, name) ? [] : [name])], known.name);
       applySpace(known, canonSpace(raw, known));
       known.at = at;
@@ -3840,11 +3851,19 @@ export function applyReport(state, out, { cards, userName, now, touched, rc }) {
     const moved = applySpace(e, { ...canonSpace(raw, e), background: undefined });
     if (ref) linkToRef(state, rc, e, ref);
     if ((!text || text === e.text) && aliases.length === e.aliases.length && !moved) continue;
-    if (text) e.text = text;
+    if (text) {
+      e.text = text;
+      carried(e);
+    }
     e.aliases = aliases;
     e.at = at;
     if (touched) touched.add(e.id);
     changes++;
+  }
+  // a person whose lorebook text the DM saw this run and did not rewrite is one try closer to being left alone (see loreAsk)
+  for (const id of lore instanceof Set ? lore : []) {
+    const e = state.entities.find((x) => x.id === id);
+    if (e && e.kind === "person" && e.swap !== "on" && !e.swap) e.swapTries = (e.swapTries || 0) + 1;
   }
   // the records the Dashboard or an older run left unlinked join the registry now; a parent named before it was recorded is settled
   settleLinks(state, rc);
@@ -5768,7 +5787,7 @@ function entryOf(e, uid, old, constant) {
 export function benchConstant(state) {
   return new Set(
     state.entities
-      .filter((e) => e.kind === "person" && e.status === "active" && e.link && !e.noReturn && weightOf(e) >= 1)
+      .filter((e) => e.kind === "person" && e.status === "active" && e.link && !e.noReturn && e.swap !== "on" && weightOf(e) >= 1)
       .sort((a, b) => weightOf(b) - weightOf(a) || (b.at || 0) - (a.at || 0))
       .slice(0, BENCH_CONSTANT_MAX)
       .map((e) => e.id),
@@ -5815,10 +5834,114 @@ export function writeBook(fsx, state, title) {
   });
 }
 
-/** `<book id>#<uid>` of the lorebook entries linked to retired people: plugins/engine `activateWorldInfo` skips them for the chat that owns the world book. */
+/**
+ * `<book id>#<uid>` of the lorebook entries that stop firing in this chat: plugins/engine `activateWorldInfo` skips them for the chat that
+ * owns the world book. Two kinds: the entry of a person who left the story for good (a retired record with a link), and the entry a living
+ * person's record now speaks for (`swap: "on"`, see loreAsk: the DM rewrote the record with the entry's text in front of it). The file of
+ * the lorebook is never changed.
+ */
 export function bookMutes(state) {
-  return state.entities.filter((e) => e.kind === "person" && e.status === "past" && e.link).map((e) => e.link.book + "#" + e.link.uid);
+  const keys = [];
+  for (const e of state.entities) {
+    if (e.kind !== "person") continue;
+    const ref = e.status === "past" ? e.link : e.status === "active" && e.swap === "on" ? e.swapWith || e.link : null;
+    if (ref) keys.push(ref.book + "#" + ref.uid);
+  }
+  return [...new Set(keys)];
 }
+
+// ---------- a person's record that speaks for their lorebook entry ----------
+// A lorebook entry is who a person was at the start; the DM's record is who they are now. While both fire, the chat reads the start and the
+// present side by side, and a story that moved on (an enemy who became a friend) is contradicted by the entry. So when the DM has written
+// the record with the entry's text in front of it, the entry is skipped in this chat. Fail open: without that rewrite the entry keeps firing.
+const SWAP_ASK_MAX = 4;
+const SWAP_TEXT = 800;
+const SWAP_TRIES = 3;
+const LORE_BOOKS_MAX = 12;
+const LORE_ENTRIES_MAX = 600;
+const loreFold = (s) => str(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+/** Every enabled lorebook entry of the chat's own books (its cards, group and own list), never its world book: [{ book, uid, title, text, constant?, secret? }]. */
+export function loreBookEntries(fsx, meta) {
+  const ids = [];
+  const add = (list) => {
+    for (const id of list) if (typeof id === "string" && CHAT_ID.test(id) && id !== str(meta.worldBookId) && !ids.includes(id)) ids.push(id);
+  };
+  for (const id of memberIds(fsx, meta)) {
+    const card = cardOf(fsx, id);
+    if (card) add(booksOf(card));
+  }
+  if (meta.groupId) {
+    const group = readJson(fsx, "groups/" + meta.groupId + ".json", null);
+    if (isObj(group)) add(booksOf(group));
+  }
+  add(arr(meta.lorebookIds));
+  const out = [];
+  for (const id of ids.slice(0, LORE_BOOKS_MAX)) {
+    const book = readJson(fsx, "lorebooks/" + id + ".json", null);
+    if (!isObj(book) || str(book.ownerChatId)) continue;
+    for (const e of arr(book.entries)) {
+      if (!isObj(e) || e.enabled === false || !Number.isInteger(e.uid) || !str(e.content)) continue;
+      const title = cut(str(e.title) || arr(e.keys).map(str).filter(Boolean).slice(0, 2).join(", "), NAME_MAX);
+      out.push({ book: id, uid: e.uid, title, text: cut(str(e.content), SWAP_TEXT), ...(e.constant === true ? { constant: true } : {}), ...(e.secret ? { secret: true } : {}) });
+      if (out.length >= LORE_ENTRIES_MAX) return out;
+    }
+  }
+  return out;
+}
+
+/**
+ * The entry that is this person: its title is the person's name or one of their names, or holds a name of two or more words ("NPC: Tomas
+ * Reed"). A key is never enough: a person with the alias "Guild auditor" is not the entry "Guild". Constant, secret and "Secret: ..."
+ * entries never match. Null when nothing fits.
+ */
+export function matchLoreEntry(rec, entries) {
+  const names = [rec.name, ...arr(rec.aliases)].map(loreFold).filter((n) => n.length >= 3);
+  const long = names.filter((n) => n.includes(" "));
+  for (const en of entries) {
+    if (en.constant || en.secret || /^secret\b/i.test(en.title)) continue;
+    const t = loreFold(en.title);
+    if (!t) continue;
+    if (names.includes(t) || long.some((n) => (" " + t + " ").includes(" " + n + " "))) return en;
+  }
+  return null;
+}
+
+/** Gives each living person without a lorebook link the entry that is them, as `swapWith` (a link of the bench stays as it is). Returns how many were given. */
+export function adoptLoreEntries(state, entries) {
+  const taken = new Set(state.entities.filter((e) => e.kind === "person" && e.status !== "past").flatMap((e) => [e.link, e.swapWith]).filter(Boolean).map((l) => l.book + "#" + l.uid));
+  let n = 0;
+  for (const rec of state.entities) {
+    if (rec.kind !== "person" || rec.status !== "active" || rec.link || rec.swapWith || rec.swap === "off") continue;
+    const en = matchLoreEntry(rec, entries);
+    if (!en || taken.has(en.book + "#" + en.uid)) continue;
+    rec.swapWith = { book: en.book, uid: en.uid, title: en.title };
+    taken.add(en.book + "#" + en.uid);
+    n++;
+  }
+  return n;
+}
+
+/** The people (of those the DM reads in full this run) whose entry text goes in front of the DM: [{ id, name, text }]. */
+export function loreAsk(state, ids, entries) {
+  const byKey = new Map(entries.map((en) => [en.book + "#" + en.uid, en]));
+  const out = [];
+  for (const rec of state.entities) {
+    if (out.length >= SWAP_ASK_MAX) break;
+    if (rec.kind !== "person" || rec.status !== "active" || rec.swap || (rec.swapTries || 0) >= SWAP_TRIES || !(ids instanceof Set && ids.has(rec.id))) continue;
+    const ref = rec.swapWith || rec.link;
+    const en = ref && byKey.get(ref.book + "#" + ref.uid);
+    if (en) out.push({ id: rec.id, name: rec.name, text: en.text });
+  }
+  return out;
+}
+
+const loreInput = ({ list, max }) =>
+  "Lorebook text of people in this run (static; the chat keeps reading it until your record carries it)\n" +
+  list.map((l) => l.id + " · " + l.name + ": " + l.text.replace(/\s+/g, " ")).join("\n") +
+  "\nFor each person here that you update, write the record so that it keeps who they are from that text (look, manner, voice, what they want, ties) and what the story has changed; where the story differs from the text, the story wins. Keep it within " +
+  max +
+  " characters. Once your record carries the text, that lorebook entry is skipped in this chat; a person you do not update keeps the entry as it is.";
 
 /** The chat's meta names its world book (the engine plugin scans it from there). */
 function bindBook(fsx, chatId, meta, bookId) {
@@ -6873,6 +6996,8 @@ export function benchEntries(fsx, meta) {
     const group = readJson(fsx, "groups/" + meta.groupId + ".json", null);
     if (isObj(group)) addBooks(booksOf(group));
   }
+  // the books the player bound to the chat itself are scanned in it too
+  addBooks(arr(meta.lorebookIds).filter((id) => typeof id === "string" && CHAT_ID.test(id)));
   const out = [];
   let total = 0;
   for (const id of books) {
@@ -8497,7 +8622,7 @@ function peekRoute(req, host) {
     state = loadState(host.fs, chatId).state;
   }
   const records = state.entities
-    .map((e) => ({ id: e.id, kind: e.kind, name: e.name, aliases: e.aliases, text: e.text, status: e.status, at: e.at ?? 0, ...(e.by ? { by: e.by } : {}), ...(e.why ? { why: e.why } : {}), ...(e.src ? { src: e.src } : {}), ...(e.pinned ? { pinned: true } : {}), ...(e.lore ? { lore: e.lore } : {}), ...(e.size ? { size: e.size } : {}), ...(e.inside ? { inside: e.inside } : {}), ...(e.holder ? { holder: e.holder } : {}), ...(e.place ? { place: e.place } : {}), ...(e.members ? { members: e.members } : {}), ...(e.visits ? { visits: e.visits } : {}), ...(e.background ? { background: e.background } : {}), ...(e.relation ? { relation: e.relation } : {}), ...(e.weight !== undefined ? { weight: e.weight } : {}), ...(e.link ? { link: e.link } : {}), ...(e.noReturn ? { noReturn: true } : {}), ...(e.hook ? { hook: e.hook } : {}), ...(e.gone ? { gone: e.gone } : {}) }))
+    .map((e) => ({ id: e.id, kind: e.kind, name: e.name, aliases: e.aliases, text: e.text, status: e.status, at: e.at ?? 0, ...(e.by ? { by: e.by } : {}), ...(e.why ? { why: e.why } : {}), ...(e.src ? { src: e.src } : {}), ...(e.pinned ? { pinned: true } : {}), ...(e.lore ? { lore: e.lore } : {}), ...(e.swapWith ? { swapWith: e.swapWith } : {}), ...(e.swap ? { swap: e.swap } : {}), ...(e.size ? { size: e.size } : {}), ...(e.inside ? { inside: e.inside } : {}), ...(e.holder ? { holder: e.holder } : {}), ...(e.place ? { place: e.place } : {}), ...(e.members ? { members: e.members } : {}), ...(e.visits ? { visits: e.visits } : {}), ...(e.background ? { background: e.background } : {}), ...(e.relation ? { relation: e.relation } : {}), ...(e.weight !== undefined ? { weight: e.weight } : {}), ...(e.link ? { link: e.link } : {}), ...(e.noReturn ? { noReturn: true } : {}), ...(e.hook ? { hook: e.hook } : {}), ...(e.gone ? { gone: e.gone } : {}) }))
     .sort((a, b) => (a.status === b.status ? b.at - a.at : a.status === "active" ? -1 : 1));
   return ok({ records });
 }
@@ -8710,12 +8835,17 @@ function updateRoute(req, host) {
   const soonWho = runCast ? benchSoonList({ state, msgs: chat.msgs, snaps: runCast.snaps, reg: runCast.reg, personIds: runCast.personIds, freq: runFreq, within: state.settings.everyN }) : [];
   const soon = soonWho.map((x) => x.id);
   const fullIds = fullRecordIds(state, { story: take.msgs.map((m) => str(m.text)).join("\n"), scene, reg: runReg.reg, soon });
+  // the people of this run who are also a lorebook entry: the DM sees the entry's text and rewrites the record to carry it (see loreAsk)
+  const loreEntries = recordsOnly ? [] : loreBookEntries(fsx, chat.meta);
+  if (loreEntries.length) adoptLoreEntries(state, loreEntries);
+  const loreList = loreEntries.length ? loreAsk(state, fullIds, loreEntries) : [];
+  const loreIds = new Set(loreList.map((l) => l.id));
   const ask = (k, maxTokens) => {
     host.llm.request(k, {
       ...(play.model ? { model: play.model } : {}),
       systemPrompt: systemFor(profile || level, runSecrets ? state.settings : { ...state.settings, secrets: 0 }, recordsOnly),
       messages: [{ role: "user", content: expandNamesFor(fsx, chat.meta, dmInput({
-        cards: cast, userName, entities: state.entities, msgs: take.msgs, cap: take.cap, catchingUp, level: recordsOnly ? "chronicler" : level, options, place: scene && scene.place, placeId: scene && scene.placeId, sweep, tracked, full: fullIds, removed: removedNames(state, 30), learned: learnedInput(state.settings, state.learned, loadLearned(fsx), state), soon: soonWho, carry: state.settings.carrySource === "dm" ? state.carry : undefined,
+        cards: cast, userName, entities: state.entities, msgs: take.msgs, cap: take.cap, lore: loreList.length ? { list: loreList, max: state.settings.textMax } : null, catchingUp, level: recordsOnly ? "chronicler" : level, options, place: scene && scene.place, placeId: scene && scene.placeId, sweep, tracked, full: fullIds, removed: removedNames(state, 30), learned: learnedInput(state.settings, state.learned, loadLearned(fsx), state), soon: soonWho, carry: state.settings.carrySource === "dm" ? state.carry : undefined,
         deck: options.deck ? state.deck || [] : null,
         since: recordsOnly ? [] : storyMsgs(view, eventSince(state.event, chat.msgs, keyOf(take.msgs[0]))),
         fronts: state.fronts, event: state.event, direction: directionOf(state, scene),
@@ -8770,7 +8900,7 @@ function updateRoute(req, host) {
   // the registry is read right before it may change, and saved right after
   const rc = openRegistry(fsx, chatId, chat.meta);
   const carried = state.settings.carrySource === "dm" ? applyCarry(state, out.carry, { cards, userName, now: Date.now(), rc }) : [];
-  const changes = applyReport(state, out, { cards, userName, now: Date.now(), touched, rc }) + carried.length;
+  const changes = applyReport(state, out, { cards, userName, now: Date.now(), touched, rc, lore: loreIds }) + carried.length;
   regFlush(fsx, rc);
   if (runSecrets) applySecrets(state, out.secrets, { limit: state.settings.secrets, now: Date.now(), upTo: str(stash.upTo) || upTo });
   // the reasons the DM gave for people who may come back soon (only for those it was told about)
@@ -8932,7 +9062,13 @@ function applyFolk(e, r) {
   if (e.kind !== "person") {
     delete e.link;
     delete e.noReturn;
+    delete e.swap;
+    delete e.swapWith;
+    delete e.swapTries;
   }
+  // the player gives the lorebook entry back ("off": the entry fires again and is not offered to the DM) or lets the record speak for it again ("on")
+  if (e.kind === "person" && r.swap === "off") e.swap = "off";
+  else if (e.kind === "person" && r.swap === "on" && (e.swapWith || e.link)) e.swap = "on";
   if (folk && r.relation !== undefined) {
     if (RELATIONS.includes(r.relation)) e.relation = r.relation;
     else delete e.relation;

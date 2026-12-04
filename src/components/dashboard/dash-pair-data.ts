@@ -15,13 +15,18 @@ export function pairId(a: string, b: string): string {
   return JSON.stringify(a < b ? [a, b] : [b, a])
 }
 
+/** Everyone a pair may name: the Dashboard's people, then the World's named people who are not in the scene (#574). */
 export function pairPeople(view: DashView): string[] {
-  return view.order.filter((name) => name.trim().toLowerCase() !== 'user')
+  const known = new Set(view.order)
+  return [...view.order, ...(view.world ?? []).filter((name) => !known.has(name))].filter((name) => name.trim().toLowerCase() !== 'user')
 }
 
-export function mapPeople(people: readonly string[], present: readonly string[]): string[] {
+/** The ring of the map, 12 at most: people in the scene, then people who already have a pair, then the rest. */
+export function mapPeople(people: readonly string[], present: readonly string[], pairs: readonly DashPair[] = []): string[] {
   const here = new Set(present)
-  return [...people.filter((name) => here.has(name)), ...people.filter((name) => !here.has(name))].slice(0, 12)
+  const tied = new Set(pairs.flatMap((pair) => [pair.a, pair.b]))
+  const rank = (name: string) => (here.has(name) ? 0 : tied.has(name) ? 1 : 2)
+  return [0, 1, 2].flatMap((level) => people.filter((name) => rank(name) === level)).slice(0, 12)
 }
 
 /** Group ordered edges into one pair and keep the words on their original side. */
