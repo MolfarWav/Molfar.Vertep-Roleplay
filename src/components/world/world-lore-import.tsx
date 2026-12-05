@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useT } from '@/hooks/use-t'
 import { bookEntryCount, importLorebookFiles } from '@/lib/engine'
+import { useImportProgress } from '@/lib/import-progress'
 import type { MsgKey } from '@/lib/i18n'
 import { useApp } from '@/lib/store'
 import { cn } from '@/lib/utils'
@@ -78,7 +79,10 @@ export function WorldLoreImport({ worldId, blocked, submitLabel, onSubmit }: {
     if (fileRef.current) fileRef.current.value = ''
     if (!file) return
     setErr('')
+    const before = new Set(useImportProgress.getState().jobs.map((j) => j.id))
     const ids = await importLorebookFiles([file], (m) => setErr(m))
+    // the entry list below is the result: the progress card would only cover the Create button (a failed one stays)
+    for (const job of useImportProgress.getState().jobs) if (!before.has(job.id) && !job.failed.length) useImportProgress.getState().dismiss(job.id)
     if (!ids.length) return
     await refreshLorebooks()
     setBookId(ids.at(-1)!)
