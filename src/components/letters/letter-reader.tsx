@@ -66,7 +66,7 @@ export function LetterReader() {
           <AvatarImg name={name} url={card?.avatar} className="size-12 shrink-0 rounded-md after:rounded-md" />
           <div className="flex min-w-0 flex-col gap-0.5">
             <span className="flex items-center gap-2">
-              <span className="shrink-0 rounded-full bg-teal-500/15 px-1.5 text-[10px] font-semibold uppercase leading-4 tracking-wide text-teal-700 dark:text-teal-300">
+              <span className="shrink-0 rounded-full bg-teal-500/15 px-2 text-caption font-semibold text-teal-700 dark:text-teal-300">
                 {t(news ? 'inbox.kind.news' : 'inbox.kind.letter')}
               </span>
               {letter.at > 0 && <span className="text-xs text-muted-foreground">{when(letter.at)}</span>}
@@ -80,7 +80,7 @@ export function LetterReader() {
         </DialogDescription>
         <div className="min-h-0 flex-1 overflow-y-auto max-sm:flex-1">
           <p
-            className="whitespace-pre-line rounded-lg border border-teal-500/25 bg-teal-500/5 px-4 py-3 text-[15px] leading-relaxed text-foreground"
+            className="whitespace-pre-line rounded-lg border border-teal-500/25 bg-teal-500/5 px-4 py-3 text-base leading-relaxed text-foreground"
             data-testid="letter-reader-text"
           >
             {letter.text}

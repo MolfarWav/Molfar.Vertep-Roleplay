@@ -22,11 +22,12 @@ import { acceptCount, draftTotal, dropOf, groupByKind, LANG_ENGLISH, noneRemoved
 import { useWorldProfiles } from '@/lib/world-profiles'
 import {
   beginExtendWorld, beginNewWorld, beginWorldStart, buildNewWorld, buildWorldDraft, finishNewWorld, finishWorldDraft, listWorldRecipes, loadWorld, loadWorldConfig,
-  newWorldDeck, peekNewWorld, useWorldLive, WORLD_CONFIG_EVENT,
+  makeWorld, newWorldDeck, peekNewWorld, useWorldLive, WORLD_CONFIG_EVENT,
   WORLD_CAST_LENS, type WorldCastAsk, type WorldCastLen, type WorldConfig, type WorldDraft, type WorldLevel, type WorldRecipe, type WorldView,
 } from '@/lib/world'
 import { FROM_KEY, LevelChip, type OpenWorldSettings } from './world-common'
 import { refreshSavedWorlds, useSavedWorlds } from './world-library'
+import { importToast, WorldLoreImport } from './world-lore-import'
 import { WorldProfilePicker } from './world-profile-picker'
 import { WorldErrorCard } from './world-controls'
 import { KindChip } from './world-records'
@@ -451,7 +452,38 @@ const ALL_LEVELS: WorldLevel[] = ['off', 'chronicler', 'living', 'director', 'an
 /** Worlds just begun from the form: their panel starts building at once, from this first draft. */
 const buildNow = new Map<string, WorldDraft>()
 
-/** "New world" in the Worlds tab (user, 2026-10-19): a world built from any cards or an interview, with no chat. */
+/** How a world is made (user, 2026-12-05): the DM drafts it (cards or an interview), from a lorebook, or empty. A saved world's Start offers the first two. */
+type MakeWay = 'dm' | 'lorebook' | 'empty'
+
+function MakeWays({ value, onChange, ways }: { value: MakeWay; onChange: (w: MakeWay) => void; ways: MakeWay[] }) {
+  const t = useT()
+  return (
+    <div role="radiogroup" aria-label={t('world.make.label')} className="flex flex-col gap-2">
+      <h3 className="text-sm font-medium">{t('world.make.label')}</h3>
+      <div className={cn('grid gap-2', ways.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
+        {ways.map((w) => {
+          const on = value === w
+          return (
+            <button
+              key={w}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              data-testid={`world-make-${w}`}
+              onClick={() => onChange(w)}
+              className={cn('flex min-h-14 flex-col items-start gap-0.5 rounded-md border p-3 text-left text-sm transition-colors', on ? 'border-primary bg-primary/5 ring-1 ring-primary/40' : 'border-border hover:bg-accent/50')}
+            >
+              <span className="font-medium">{t(`world.make.${w}` as MsgKey)}</span>
+              <span className="text-xs text-muted-foreground">{t(`world.make.${w}.desc` as MsgKey)}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/** "New world" in the Worlds tab (user, 2026-10-19): a world built from any cards or an interview, with no chat; or (2026-12-05) from a lorebook, or empty. */
 export function NewWorldSetup({ onBegun, onOpenSettings }: { onBegun: (worldId: string) => void; onOpenSettings: OpenWorldSettings }) {
   const t = useT()
   const characters = useApp((s) => s.characters)
@@ -463,7 +495,25 @@ export function NewWorldSetup({ onBegun, onOpenSettings }: { onBegun: (worldId: 
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [profileId, setProfileId] = useState('living')
+  const [way, setWay] = useState<MakeWay>('dm')
+  const [busy, setBusy] = useState(false)
   const profile = profiles?.find((p) => p.id === profileId)
+  const blocked = !name.trim() || !profile
+  // a world made by hand is saved at once: the Worlds tab opens it
+  const made = async (r: { worldId: string }) => {
+    await refreshSavedWorlds()
+    onBegun(r.worldId)
+  }
+  const makeBlank = async () => {
+    if (!profile || blocked || busy) return
+    setBusy(true)
+    try {
+      await made(await makeWorld({ name: name.trim(), description: description.trim(), level: profile.base, profile: profile.id }))
+    } catch (e) {
+      toast.error(e instanceof ApiError && e.status === 409 ? t('world.new.full') : errText(e))
+      setBusy(false)
+    }
+  }
 
   const head = (
     <div className="flex flex-col gap-3 rounded-md border border-border bg-card p-3">
@@ -486,23 +536,52 @@ export function NewWorldSetup({ onBegun, onOpenSettings }: { onBegun: (worldId: 
         <h2 className="font-heading text-xl">{t('world.new.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('world.new.lead')}</p>
       </div>
-      <Setup
-        cards={cards}
-        allTicked={false}
-        profileDeck={!!profile?.options.deck}
-        profileCast={profile?.options.castDeck !== false}
-        chronicler={profile?.base === 'chronicler'}
-        head={head}
-        blocked={!name.trim() || !profile}
-        onOpenSettings={onOpenSettings}
-        onBegin={async (o) => {
-          if (!profile) return
-          const { worldId, draft } = await beginNewWorld({ name: name.trim(), description: description.trim(), level: profile.base, profile: profile.id, ...o })
-          buildNow.set(worldId, draft)
-          await refreshSavedWorlds()
-          onBegun(worldId)
-        }}
-      />
+      {head}
+      <MakeWays value={way} onChange={setWay} ways={['dm', 'lorebook', 'empty']} />
+      {way === 'dm' && (
+        <Setup
+          cards={cards}
+          allTicked={false}
+          profileDeck={!!profile?.options.deck}
+          profileCast={profile?.options.castDeck !== false}
+          chronicler={profile?.base === 'chronicler'}
+          blocked={blocked}
+          onOpenSettings={onOpenSettings}
+          onBegin={async (o) => {
+            if (!profile) return
+            const { worldId, draft } = await beginNewWorld({ name: name.trim(), description: description.trim(), level: profile.base, profile: profile.id, ...o })
+            buildNow.set(worldId, draft)
+            await refreshSavedWorlds()
+            onBegun(worldId)
+          }}
+        />
+      )}
+      {way === 'lorebook' && (
+        <WorldLoreImport
+          blocked={blocked}
+          submitLabel={t('world.import.create')}
+          onSubmit={async (book, items) => {
+            if (!profile) return
+            try {
+              const r = await makeWorld({ name: name.trim(), description: description.trim(), level: profile.base, profile: profile.id, book, items })
+              importToast(t, r)
+              await made(r)
+            } catch (e) {
+              throw e instanceof ApiError && e.status === 409 ? new Error(t('world.new.full')) : e
+            }
+          }}
+        />
+      )}
+      {way === 'empty' && (
+        <div className="flex flex-col gap-3 rounded-md border border-border bg-card p-3" data-testid="world-make-empty-panel">
+          <p className="text-sm text-muted-foreground">{t('world.make.emptyLead')}</p>
+          <div>
+            <Button className="max-md:h-11" disabled={blocked || busy} onClick={() => void makeBlank()} data-testid="world-make-empty-go">
+              {t('world.make.emptyGo')}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -611,6 +690,7 @@ export function WorldExtend({ worldId, name, onOpenSettings, onAccepted }: { wor
   )
   // undefined = reading, null = no draft: the form
   const [draft, setDraft] = useState<WorldDraft | null | undefined>(undefined)
+  const [way, setWay] = useState<MakeWay>('dm')
   useEffect(() => {
     let on = true
     void loadWorld(worldId).catch(() => {})
@@ -640,19 +720,34 @@ export function WorldExtend({ worldId, name, onOpenSettings, onAccepted }: { wor
             <h3 className="font-heading text-base">{t('world.lib.start.title')}</h3>
             <p className="text-sm text-muted-foreground">{t('world.lib.start.lead')}</p>
           </div>
-          <Setup
-            cards={cards}
-            allTicked={false}
-            profileDeck={!!profile?.options.deck}
-            profileCast={profile?.options.castDeck !== false}
-            chronicler={view.settings.level === 'chronicler'}
-            onOpenSettings={onOpenSettings}
-            onBegin={async (o) => {
-              const d = await beginExtendWorld(worldId, o)
-              buildNow.set(worldId, d)
-              setDraft(d)
-            }}
-          />
+          <MakeWays value={way} onChange={setWay} ways={['dm', 'lorebook']} />
+          {way === 'dm' ? (
+            <Setup
+              cards={cards}
+              allTicked={false}
+              profileDeck={!!profile?.options.deck}
+              profileCast={profile?.options.castDeck !== false}
+              chronicler={view.settings.level === 'chronicler'}
+              onOpenSettings={onOpenSettings}
+              onBegin={async (o) => {
+                const d = await beginExtendWorld(worldId, o)
+                buildNow.set(worldId, d)
+                setDraft(d)
+              }}
+            />
+          ) : (
+            <WorldLoreImport
+              worldId={worldId}
+              submitLabel={t('world.import.add')}
+              onSubmit={async (book, items) => {
+                const r = await makeWorld({ worldId, book, items })
+                importToast(t, r)
+                await refreshSavedWorlds()
+                void loadWorld(worldId).catch(() => {})
+                onAccepted()
+              }}
+            />
+          )}
         </>
       )}
     </div>

@@ -647,7 +647,7 @@ export async function listLibrary(): Promise<{ worlds: SavedWorld[]; building: B
 }
 
 /** A saved world of the library (records, fronts, deck, settings), as the list shows it. */
-export interface SavedWorld { id: string; name: string; description: string; at: number; from: { chatId: string; title: string } | null; backgroundFolderId: string | null; level: WorldLevel; records: number; fronts: number; deck: number }
+export interface SavedWorld { id: string; name: string; description: string; at: number; from: { chatId: string; title: string } | null; backgroundFolderId: string | null; level: WorldLevel; records: number; fronts: number; deck: number; /** lorebooks whose general lore a new chat in this world gets (a lorebook import) */ lorebookIds?: string[] }
 
 export async function listSavedWorlds(): Promise<SavedWorld[] | null> {
   try {
@@ -664,6 +664,33 @@ export async function saveWorldToLibrary(chatId: string, name?: string, descript
 export async function renameSavedWorld(id: string, patch: { name?: string; description?: string }): Promise<SavedWorld[]> {
   return (await j<{ worlds: SavedWorld[] }>('/world/library', { method: 'PUT', body: JSON.stringify({ id, ...patch }) })).worlds
 }
+/** Keep only these of the world's lorebooks (the player takes one away in Details). */
+export async function setWorldLorebooks(id: string, lorebookIds: string[]): Promise<SavedWorld[]> {
+  return (await j<{ worlds: SavedWorld[] }>('/world/library', { method: 'PUT', body: JSON.stringify({ id, lorebookIds }) })).worlds
+}
+
+/** What an entry of a lorebook becomes in a world made by hand: a record of a kind, or general lore that stays in the book. */
+export type LoreImportKind = 'person' | 'place' | 'group' | 'thing' | 'lore'
+export const LORE_IMPORT_KINDS: LoreImportKind[] = ['person', 'place', 'group', 'thing', 'lore']
+
+/** An entry as the import lists it: `made` = the world has a record from it, `taken` = a record of the world has its name. */
+export interface LoreImportEntry { uid: number; title: string; keys: string[]; text: string; size: number; constant?: boolean; secret?: boolean; made?: boolean; taken?: boolean }
+
+export async function loreImportPreview(book: string, worldId?: string): Promise<{ book: { id: string; name: string }; textMax: number; entries: LoreImportEntry[] }> {
+  const q = new URLSearchParams({ book, ...(worldId ? { worldId } : {}) })
+  return j(`/world/import?${q}`)
+}
+
+/** The build model suggests kinds for some entries (one call, at most 60). */
+export async function loreImportKinds(book: string, uids: number[]): Promise<{ ok: boolean; kinds?: Record<string, LoreImportKind>; error?: string; code?: WorldErrorCode }> {
+  return j('/world/import/kinds', { method: 'POST', body: JSON.stringify({ book, uids }) })
+}
+
+/** A saved world made by hand: an empty one, or records from a lorebook (worldId: added to that world). 409 = the library is full. */
+export async function makeWorld(o: { worldId?: string; name?: string; description?: string; level?: WorldLevel; profile?: string; book?: string; items?: { uid: number; kind: LoreImportKind }[] }): Promise<{ ok: boolean; worldId: string; added: string[]; skipped: string[]; kept: number; worlds: SavedWorld[] }> {
+  return j('/world/import', { method: 'POST', body: JSON.stringify(o) })
+}
+
 export async function deleteSavedWorld(id: string): Promise<SavedWorld[]> {
   return (await j<{ worlds: SavedWorld[] }>(`/world/library?id=${encodeURIComponent(id)}`, { method: 'DELETE' })).worlds
 }

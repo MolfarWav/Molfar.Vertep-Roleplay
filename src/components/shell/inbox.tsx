@@ -208,7 +208,7 @@ export function InboxItem({ row, phone, selecting, selected, onToggle }: { row: 
           <span className="flex items-center gap-2">
             <span className={cn('shrink-0 rounded-full px-1.5 text-[10px] font-semibold uppercase leading-4 tracking-wide', style.chip)}>{kindLabel}</span>
             {worker && <span className="min-w-0 truncate text-[11px] text-muted-foreground">{worker}</span>}
-            {read && <span className="text-[11px] text-muted-foreground" data-testid="inbox-letter-read">{t('inbox.letterRead')}</span>}
+            {read && <span className="text-xs text-muted-foreground" data-testid="inbox-letter-read">{t('inbox.letterRead')}</span>}
             {at > 0 && <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">{when(at)}</span>}
           </span>
           <span className="truncate text-sm font-medium text-foreground">{name}</span>

@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { Trash } from '@phosphor-icons/react'
+import { Trash, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
 import { Input } from '@/components/ui/input'
@@ -13,7 +13,9 @@ import { Tabs } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { MemorySection } from '@/components/character/memory-section'
 import { useT } from '@/hooks/use-t'
-import { deleteSavedWorld, renameSavedWorld, useWorldLive, type SavedWorld, type WorldRecord } from '@/lib/world'
+import { cn } from '@/lib/utils'
+import { deleteSavedWorld, renameSavedWorld, setWorldLorebooks, useWorldLive, type SavedWorld, type WorldRecord } from '@/lib/world'
+import { useApp } from '@/lib/store'
 import { LevelChip } from './world-common'
 import { WorldBackgrounds } from './world-backgrounds'
 import { WorldControls } from './world-controls'
@@ -201,11 +203,48 @@ export function WorldDetail({
             </Button>
           </div>
 
+          <WorldLorebooks world={world} />
+
           <MemorySection key={world.id} owner={{ kind: 'world', id: world.id, name: world.name }} />
         </>
       )}
 
       {confirmDialog}
+    </div>
+  )
+}
+
+/** The lorebooks whose general lore a new chat in this world gets (a lorebook import, 2026-12-05); the player can take one away. */
+function WorldLorebooks({ world }: { world: SavedWorld }) {
+  const t = useT()
+  const books = useApp((s) => s.lorebooks)
+  const ids = world.lorebookIds ?? []
+  if (!ids.length) return null
+  const drop = async (id: string) => {
+    try {
+      useSavedWorlds.getState().setList(await setWorldLorebooks(world.id, ids.filter((x) => x !== id)))
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e))
+    }
+  }
+  return (
+    <div className="flex flex-col gap-1.5 text-sm" data-testid="world-lorebooks">
+      <span className="font-medium">{t('world.lib.books')}</span>
+      <span className="text-xs text-muted-foreground">{t('world.lib.booksHint')}</span>
+      <ul className="flex flex-col gap-1.5">
+        {ids.map((id) => {
+          const book = books.find((b) => b.id === id)
+          return (
+            <li key={id} className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2">
+              <span className={cn('min-w-0 flex-1 truncate', !book && 'text-muted-foreground')}>{book ? book.name : t('world.lib.bookGone')}</span>
+              <Button variant="ghost" size="sm" className="max-md:h-10" onClick={() => void drop(id)} aria-label={`${t('world.lib.bookDrop')}: ${book?.name ?? id}`}>
+                <X className="size-4" aria-hidden="true" />
+                {t('world.lib.bookDrop')}
+              </Button>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }
