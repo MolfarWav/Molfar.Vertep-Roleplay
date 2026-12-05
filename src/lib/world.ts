@@ -854,6 +854,8 @@ export interface WorldCast {
   deck: WorldCastDeck
   /** lorebook entries of the chat's cards the bench could be adopted from */
   lorePeople: number
+  /** the chat's cards whose own text (description, scenario) the adopt also reads (#430 point 3); absent from an older plugin */
+  loreCards?: number
 }
 export async function loadWorldCast(chatId: string): Promise<WorldCast> {
   return j<WorldCast>(`/world/cast?${refQuery(chatId)}`)

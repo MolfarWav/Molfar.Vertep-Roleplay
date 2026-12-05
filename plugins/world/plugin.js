@@ -5036,8 +5036,9 @@ export function castStatus(fsx, chatId, ownState) {
     // the scene-boundary wait (#496): the switch, whether someone is due and held back now, and the replies left of the wait
     boundary: { on: state.settings.castBoundary !== false, wait: BOUNDARY_WAIT, holding: !!state.castWait, left: state.castWait ? Math.max(0, BOUNDARY_WAIT - (replies - state.castWait.n)) : 0 },
     people,
-    // lorebook entries of the chat's cards the bench could be adopted from (0 = nothing to offer)
+    // what the Cast panel's adopt reads (0 and 0 = nothing to offer): lorebook entries, and the cards' own text (#430 point 3)
     lorePeople: chat ? benchEntries(fsx, chat.meta).length : 0,
+    loreCards: chat ? benchEntries(fsx, chat.meta, { cards: true }).filter((e) => e.card).length : 0,
     // the cast deck: the switch, the cards left (not who they are), by faction, how many have no tie, and when the next new person can start
     deck: deckStatus(state, freq, replies),
   };
@@ -6975,10 +6976,14 @@ const BENCH_MAX = 12;
 const BENCH_ENTRIES_MAX = 60;
 const BENCH_ENTRY_TEXT = 500;
 const BENCH_TEXT_MAX = 24000;
+// the cards read by the Cast panel's adopt (#430, point 3): their description and scenario, this much each, at most this many cards
+const BENCH_CARD_TEXT = 1500;
+const BENCH_CARDS_MAX = 6;
 
 export const BENCH_SYSTEM = [
-  "You read the lorebook entries of a roleplay and pick the named people who can come back into the story: friends, family, rivals, enemies, colleagues, neighbours, patrons.",
+  "You read the lorebook entries of a roleplay, and sometimes its character cards, and pick the named people who can come back into the story: friends, family, rivals, enemies, colleagues, neighbours, patrons.",
   "Skip the user's character, the characters that have their own cards, places, groups, things, rules, and anyone the entry says is hidden, dead or never met.",
+  "An entry marked (card) describes a character who has their own card: never pick that character; pick only the other people it names.",
   "For each person give:",
   "- entry: the number of the entry in the input.",
   "- name: how the story writes the name.",
@@ -6991,10 +6996,27 @@ export const BENCH_SYSTEM = [
   '{"people":[{"entry":1,"name":"...","aliases":["..."],"line":"...","relation":"ally","weight":1}]}',
 ].join("\n");
 
-/** The lorebook entries of the chat's cards and group that could name a person: enabled, with text, not secret, not the chat's own world book. [{ book, uid, title, text }]. */
-export function benchEntries(fsx, meta) {
+/**
+ * The lorebook entries of the chat's cards and group that could name a person: enabled, with text, not secret, not the chat's own world book.
+ * [{ book, uid, title, text }]. With `cards` (the Cast panel's adopt, #430 point 3) the cards' own description and scenario come first, as
+ * entries with `card` (the card id) and no book: a person found there has no lorebook entry to link to. A world's Start leaves them out:
+ * its build sections already make people from the cards.
+ */
+export function benchEntries(fsx, meta, opts = {}) {
   const seen = new Set([str(meta.worldBookId)]);
   const books = [];
+  const out = [];
+  let total = 0;
+  if (opts.cards) {
+    for (const id of memberIds(fsx, meta).slice(0, BENCH_CARDS_MAX)) {
+      const card = cardOf(fsx, id);
+      const name = card ? cut(str(card.name), NAME_MAX) : "";
+      const text = card ? cut([str(card.description), str(card.scenario)].filter(Boolean).join("\n"), BENCH_CARD_TEXT) : "";
+      if (!name || !text) continue;
+      total += text.length;
+      out.push({ card: id, title: name + " (card)", text });
+    }
+  }
   const addBooks = (list) => {
     for (const id of list) {
       if (seen.has(id)) continue;
@@ -7012,8 +7034,6 @@ export function benchEntries(fsx, meta) {
   }
   // the books the player bound to the chat itself are scanned in it too
   addBooks(arr(meta.lorebookIds).filter((id) => typeof id === "string" && CHAT_ID.test(id)));
-  const out = [];
-  let total = 0;
   for (const id of books) {
     const book = readJson(fsx, "lorebooks/" + id + ".json", null);
     if (!isObj(book) || str(book.ownerChatId)) continue;
@@ -7048,13 +7068,14 @@ export function applyBench(state, rc, entries, out, { textMax = TEXT_BOUNDS[1], 
     const entry = entries[Math.round(num(raw.entry)) - 1];
     const name = cut(str(raw.name), NAME_MAX);
     if (!entry || !name || isSkipped(name)) continue;
-    const link = { book: entry.book, uid: entry.uid, title: entry.title };
+    // a person read from a card's own text has no lorebook entry: a plain record, nothing to link
+    const link = entry.book ? { book: entry.book, uid: entry.uid, title: entry.title } : null;
     const extra = { ...(RELATIONS.includes(raw.relation) ? { relation: raw.relation } : {}), ...(WEIGHTS.includes(Number(raw.weight)) ? { weight: Number(raw.weight) } : {}) };
     let known = findEntity(state.entities, { name });
     if (!known && rc) known = npcRecordOf(state, rc, name);
     if (known) {
       // one record per person: the existing one takes the link and what it lacks
-      if (known.kind !== "person" || known.status === "past" || known.link) continue;
+      if (!link || known.kind !== "person" || known.status === "past" || known.link) continue;
       known.link = link;
       if (!known.relation && extra.relation) known.relation = extra.relation;
       if (known.weight === undefined && extra.weight !== undefined) known.weight = extra.weight;
@@ -7065,7 +7086,7 @@ export function applyBench(state, rc, entries, out, { textMax = TEXT_BOUNDS[1], 
     const text = cut(str(raw.line), textMax);
     if (!text || state.entities.length >= ENTITIES_MAX) continue;
     if (rc && regPersonOf(rc, name) && REG_OWN_SRC.includes((regPersonOf(rc, name) || {}).src)) continue;
-    const rec = cleanEntity({ id: "n" + state.nextId, kind: "person", name, aliases: arr(raw.aliases), text, status: "active", uid: 0, at: now, link, ...extra });
+    const rec = cleanEntity({ id: "n" + state.nextId, kind: "person", name, aliases: arr(raw.aliases), text, status: "active", uid: 0, at: now, ...(link ? { link } : {}), ...extra });
     if (!rec) continue;
     state.nextId++;
     state.entities.push(rec);
@@ -7100,7 +7121,7 @@ function benchRoute(req, host) {
   const cfg = loadConfig(fsx);
   const { state, existed } = loadState(fsx, chatId);
   if (!existed && autoOn(fsx, chat.meta)) state.settings = startSettings(fsx, state.settings, cfg);
-  const entries = benchEntries(fsx, chat.meta);
+  const entries = benchEntries(fsx, chat.meta, { cards: true });
   if (!entries.length) return ok({ ok: true, added: [], linked: [], none: true });
   const userName = userNameOf(fsx, chat.meta);
   const cards = cardNames(fsx, chat.meta);
