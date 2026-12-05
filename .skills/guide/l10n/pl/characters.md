@@ -1,4 +1,4 @@
-<!-- source: 3a8d8fb394df -->
+<!-- source: 41bc8b4b035a -->
 # Postacie, persony i grupy
 
 Wszystko, czym grasz, znajduje się w czterech sekcjach: Characters, Groups, Personas i Marketplace. Ta strona mówi, do czego służy każda z nich; szczegóły znajdziesz w artykułach pomocy *Your characters*, *The card editor tabs* i *Groups of characters*.
@@ -53,7 +53,7 @@ Grupa to nie karta: usunięcie grupy usuwa jej czaty, nigdy jej członków. Czł
 
 ## Listy od kart
 
-Karta, w którą dawno nie grałeś, może napisać do ciebie krótką notatkę własnym głosem. Notatka trafia do skrzynki odbiorczej („Waiting on you" na Home, przycisk skrzynki na pasku) jako zielony Letter; otwarcie go przenosi cię do starego czatu lub zaczyna czat dla karty, w którą nigdy nie grałeś. List nigdy nie pisze do czatu i nigdy nie wymyśla wydarzeń.
+Karta, w którą dawno nie grałeś, może napisać do ciebie krótką notatkę własnym głosem. Notatka trafia do skrzynki odbiorczej („Waiting on you" na Home, przycisk skrzynki na pasku) jako zielony Letter. Otwarcie go pokazuje cały list w czytniku: kto napisał, kiedy i dlaczego. Przeczytany list znika z licznika, ale zostaje w skrzynce, wyszarzony i oznaczony jako Read, dopóki go nie odrzucisz. W czytniku **Reply in the chat** otwiera stary czat (albo **Reply in a new chat** zaczyna nowy z kartą) z listem zacytowanym w polu wiadomości, abyś mógł pod nim odpowiedzieć; nic nie zostaje wysłane, dopóki tego nie zrobisz, a list jest zakończony. List od karty bez Soul ma też **Open the Soul tab**. **Dismiss** usuwa list, **Stop letters** zatrzymuje pisanie przez tę kartę. List nigdy sam nie pisze do czatu i nigdy nie wymyśla wydarzeń.
 
 Jest **wyłączony, dopóki go nie włączysz**. Gdy jest wyłączony, na górze sekcji Characters i w „Waiting on you" na Home widnieje zielona karta „Let your characters write to you": **Turn on** włącza go od razu, **Not now** ukrywa kartę na dobre. Liczby (dni bezczynności, listy dziennie, dni między listami od jednej karty, model piszący) i karty, które zatrzymałeś, są w Characters, More, Letters from cards. Listy są sprawdzane co kilka godzin, gdy aplikacja jest otwarta: czat bezczynny przez 14 dni, karta, w którą nigdy nie grałeś, przez 14 dni, oraz rozegrana karta bez Soul (raz). Jeśli model piszący zawiedzie trzy kontrole z rzędu (lub żaden nie jest ustawiony), skrzynka pokazuje czerwony błąd „Letters" z powodem, a Open przenosi cię do ustawień Letters; nadchodzący list, inny model lub wyłączenie listów go czyści.
 

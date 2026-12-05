@@ -1,4 +1,4 @@
-<!-- source: 0fc8fd3efb44 -->
+<!-- source: 7bee531749ee -->
 # Nel frattempo: la vita fuori scena
 
 Nel frattempo permette a chi non è nella scena di fare cose mentre la storia va avanti: Bram vende un cavallo al porto, Ada nasconde il registro, un fronte si avvicina di un passo al suo obiettivo. È una versione di prova, disattivata per impostazione predefinita.
@@ -39,7 +39,7 @@ La lista **Rumours** della scheda segue la stessa impostazione degli eventi: Hin
 
 ## Lettere con notizie
 
-Con **Letters from cards** attivo (Characters > More), un personaggio che è via e ha preso parte a un evento locale o pubblico, o porta una voce, può scriverti una breve lettera al riguardo, con la propria voce (una voce come pettegolezzo). Valgono i soliti limiti delle lettere. Un evento segreto non viene mai scritto. Una volta scritta la lettera, il tuo personaggio conta come se lo sapesse in quella chat. Aprire la lettera apre la chat.
+Con **Letters from cards** attivo (Characters > More), un personaggio che è via e ha preso parte a un evento locale o pubblico, o porta una voce, può scriverti una breve lettera al riguardo, con la propria voce (una voce come pettegolezzo). Valgono i soliti limiti delle lettere. Un evento segreto non viene mai scritto. Una volta scritta la lettera, il tuo personaggio conta come se lo sapesse in quella chat. Aprire la lettera la mostra per intero; il suo **Reply in the chat** apre la chat con la lettera citata nella casella del messaggio.
 
 ## Notizie in Social
 

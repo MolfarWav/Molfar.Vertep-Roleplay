@@ -1,4 +1,4 @@
-<!-- source: 0fc8fd3efb44 -->
+<!-- source: 7bee531749ee -->
 # Bu arada: ekran dışındaki hayat
 
 Meanwhile, sahnede olmayan kişilerin hikâye devam ederken bir şeyler yapmasını sağlar: Bram limanda bir at satar, Ada defteri saklar, bir cephe hedefine bir adım daha yaklaşır. Bu bir test sürümüdür, varsayılan olarak kapalıdır.
@@ -39,7 +39,7 @@ Kartın **Rumours** listesi, olaylarla aynı ayarı izler: Hints, bir söylentin
 
 ## Haberli mektuplar
 
-**Letters from cards** açıkken (Characters > More), uzakta olan ve yerel ya da kamusal bir olaya katılmış ya da bir söylenti taşıyan bir karakter, bununla ilgili size kendi sesiyle kısa bir mektup yazabilir (bir söylenti dedikodu olarak). Mektupların olağan sınırları geçerlidir. Gizli bir olay asla yazılmaz. Mektup yazıldığında, karakteriniz o sohbette bunu biliyor sayılır. Mektubu açmak sohbeti açar.
+**Letters from cards** açıkken (Characters > More), uzakta olan ve yerel ya da kamusal bir olaya katılmış ya da bir söylenti taşıyan bir karakter, bununla ilgili size kendi sesiyle kısa bir mektup yazabilir (bir söylenti dedikodu olarak). Mektupların olağan sınırları geçerlidir. Gizli bir olay asla yazılmaz. Mektup yazıldığında, karakteriniz o sohbette bunu biliyor sayılır. Mektubu açmak onu bütünüyle gösterir; mektubun **Reply in the chat** seçeneği, mektup mesaj kutusuna alıntılanmış olarak sohbeti açar.
 
 ## Social'da haberler
 

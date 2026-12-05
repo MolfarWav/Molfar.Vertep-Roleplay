@@ -1,4 +1,4 @@
-<!-- source: 3a8d8fb394df -->
+<!-- source: 41bc8b4b035a -->
 # Personaggi, persone e gruppi
 
 Tutto ciò con cui giochi vive in quattro sezioni: Characters, Groups, Personas e Marketplace. Questa pagina spiega a cosa serve ciascuna; gli articoli della Guida *Your characters*, *The card editor tabs* e *Groups of characters* contengono i dettagli.
@@ -53,7 +53,7 @@ Un gruppo non è una scheda: eliminare un gruppo elimina le sue chat, mai i suoi
 
 ## Lettere dalle schede
 
-Una scheda che non giochi da un po' può scriverti una breve nota con la propria voce. La nota arriva nella inbox ("Waiting on you" di Home, il pulsante inbox nella barra laterale) come Lettera verde; aprirla ti porta alla vecchia chat, o avvia una chat per una scheda che non hai mai giocato. Una lettera non scrive mai in una chat e non inventa eventi.
+Una scheda che non giochi da un po' può scriverti una breve nota con la propria voce. La nota arriva nella inbox ("Waiting on you" di Home, il pulsante inbox nella barra laterale) come Lettera verde. Aprirla mostra l'intera lettera in un lettore: chi l'ha scritta, quando e perché. Una lettera letta esce dal conteggio ma resta nella inbox, in grigio e segnata come Letta, finché non la elimini. Nel lettore, **Reply in the chat** apre la vecchia chat (oppure **Reply in a new chat** ne inizia una con la scheda) con la lettera citata nella casella del messaggio, per rispondere sotto di essa; non viene inviato nulla finché non invii tu, e la lettera è conclusa. Una lettera da una scheda senza Anima ha anche **Open the Soul tab**. **Dismiss** elimina la lettera, **Stop letters** interrompe le lettere di quella scheda. Una lettera non scrive mai in una chat da sola e non inventa mai eventi.
 
 È **disattivata finché non la attivi**. Mentre è disattivata, una scheda verde "Let your characters write to you" sta in cima alla sezione Characters e in "Waiting on you" di Home: **Turn on** la attiva subito, **Not now** nasconde la scheda per sempre. I numeri (giorni di inattività, lettere al giorno, giorni tra lettere di una stessa scheda, il modello di scrittura) e le schede che hai fermato sono in Characters, More, Letters from cards. Le lettere vengono controllate ogni poche ore mentre l'app è aperta: una chat inattiva da 14 giorni, una scheda mai giocata per 14 giorni, e una scheda giocata senza Soul (una volta). Se il modello di scrittura fallisce tre controlli di fila (o nessuno è impostato), la inbox mostra un errore rosso "Letters" con il motivo, e Open ti porta alle impostazioni delle Letters; una lettera che arriva, un modello diverso o disattivare le lettere lo cancella.
 

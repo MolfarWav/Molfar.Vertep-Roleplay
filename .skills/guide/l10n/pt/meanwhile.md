@@ -1,4 +1,4 @@
-<!-- source: 0fc8fd3efb44 -->
+<!-- source: 7bee531749ee -->
 # Enquanto isso: a vida fora da tela
 
 O Enquanto isso deixa as pessoas que não estão na cena fazerem coisas enquanto a história continua: Bram vende um cavalo no porto, Ada esconde o livro-caixa, uma frente avança um passo rumo ao seu objetivo. É uma versão de teste, desligada por padrão.
@@ -39,7 +39,7 @@ A lista **Rumours** do cartão segue a mesma configuração dos eventos: Hints m
 
 ## Letters with news
 
-Com **Letters from cards** ligado (Characters > More), um personagem que está ausente e participou de um evento local ou público, ou carrega um rumor, pode lhe escrever uma carta curta sobre isso, com a própria voz (um rumor como fofoca). Aplicam-se os limites habituais das cartas. Um evento secreto nunca é escrito. Depois que a carta é escrita, seu personagem conta como sabendo disso naquele chat. Abrir a carta abre o chat.
+Com **Letters from cards** ligado (Characters > More), um personagem que está ausente e participou de um evento local ou público, ou carrega um rumor, pode lhe escrever uma carta curta sobre isso, com a própria voz (um rumor como fofoca). Aplicam-se os limites habituais das cartas. Um evento secreto nunca é escrito. Depois que a carta é escrita, seu personagem conta como sabendo disso naquele chat. Abrir a carta mostra-a inteira; seu **Reply in the chat** abre o chat com a carta citada na caixa de mensagem.
 
 ## News in Social
 

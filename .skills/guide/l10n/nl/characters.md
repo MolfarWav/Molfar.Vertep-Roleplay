@@ -1,4 +1,4 @@
-<!-- source: 3a8d8fb394df -->
+<!-- source: 41bc8b4b035a -->
 # Personages, persona's en groepen
 
 Alles waarmee je speelt, staat in vier secties: Personages, Groepen, Persona's en Marktplaats. Deze pagina legt uit waarvoor elk dient; de Help-artikelen *Je personages*, *De tabbladen van de kaarteditor* en *Groepen personages* bevatten de details.
@@ -53,7 +53,7 @@ Een groep is geen kaart: een groep verwijderen verwijdert zijn chats, nooit zijn
 
 ## Brieven van kaarten
 
-Een kaart die je een tijdje niet hebt gespeeld, kan je een kort briefje in zijn eigen stem schrijven. Het briefje komt in de inbox (Home's "Waiting on you", de inbox-knop in de zijbalk) als een groene Letter; door hem te openen ga je naar de oude chat, of begin je een chat voor een kaart die je nooit hebt gespeeld. Een brief schrijft nooit in een chat en verzint nooit gebeurtenissen.
+Een kaart die je een tijdje niet hebt gespeeld, kan je een kort briefje in zijn eigen stem schrijven. Het briefje komt in de inbox (Home's "Waiting on you", de inbox-knop in de zijbalk) als een groene Letter. Door hem te openen zie je de hele brief in een lezer: wie hem schreef, wanneer en waarom. Een gelezen brief verdwijnt van de teller maar blijft in de inbox, grijs en gemarkeerd als Read, totdat je hem verwijdert. In de lezer opent **Reply in the chat** de oude chat (of **Reply in a new chat** begint er een met de kaart) met de brief geciteerd in het berichtvak, zodat je eronder kunt antwoorden; er wordt niets verzonden totdat je het verzendt, en de brief is klaar. Een brief van een kaart zonder Soul heeft ook **Open the Soul tab**. **Dismiss** verwijdert de brief, **Stop letters** stopt het schrijven van die kaart. Een brief schrijft nooit zelf in een chat en verzint nooit gebeurtenissen.
 
 Het is **uit tot je het aanzet**. Zolang het uit is, staat er een groene kaart "Let your characters write to you" bovenaan de sectie Personages en in Home's "Waiting on you": **Turn on** zet het meteen aan, **Not now** verbergt de kaart voorgoed. De getallen (dagen inactief, brieven per dag, dagen tussen brieven van één kaart, het schrijfmodel) en de kaarten die je hebt stopgezet, staan in Personages, More, Letters from cards. Brieven worden elke paar uur gecontroleerd terwijl de app open is: een chat die 14 dagen inactief is, een kaart die je 14 dagen niet hebt gespeeld, en een gespeelde kaart zonder Soul (eenmalig). Als het schrijfmodel drie controles op rij faalt (of er is geen ingesteld), toont de inbox een rode "Letters"-fout met de reden, en Open brengt je naar de Letters-instellingen; een brief die aankomt, een ander model of brieven uitzetten wist het. 
 

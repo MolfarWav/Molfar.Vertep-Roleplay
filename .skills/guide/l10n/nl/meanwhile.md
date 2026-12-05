@@ -1,4 +1,4 @@
-<!-- source: 0fc8fd3efb44 -->
+<!-- source: 7bee531749ee -->
 # Meanwhile: leven buiten het scherm
 
 Meanwhile laat de mensen die niet in de scène zijn dingen doen terwijl het verhaal doorgaat: Bram verkoopt een paard in de haven, Ada verstopt het grootboek, een front komt een stap dichter bij zijn doel. Het is een testversie, standaard uit.
@@ -39,7 +39,7 @@ De **Rumours**-lijst van de kaart volgt dezelfde instelling als de gebeurtenisse
 
 ## Brieven met nieuws
 
-Met **Letters from cards** aan (Characters > More) kan een personage dat weg is en deelnam aan een lokale of publieke gebeurtenis, of een gerucht draagt, je een korte brief erover schrijven, in zijn eigen stem (een gerucht als roddel). De gebruikelijke beperkingen van brieven gelden. Over een geheime gebeurtenis wordt nooit geschreven. Zodra de brief is geschreven, geldt dat je personage het weet in die chat. De brief openen opent de chat.
+Met **Letters from cards** aan (Characters > More) kan een personage dat weg is en deelnam aan een lokale of publieke gebeurtenis, of een gerucht draagt, je een korte brief erover schrijven, in zijn eigen stem (een gerucht als roddel). De gebruikelijke beperkingen van brieven gelden. Over een geheime gebeurtenis wordt nooit geschreven. Zodra de brief is geschreven, geldt dat je personage het weet in die chat. De brief openen laat hem in zijn geheel zien; **Reply in the chat** opent de chat met de brief geciteerd in het berichtvak.
 
 ## Nieuws in Social
 

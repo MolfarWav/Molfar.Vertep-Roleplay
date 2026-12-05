@@ -1,4 +1,4 @@
-<!-- source: 0fc8fd3efb44 -->
+<!-- source: 7bee531749ee -->
 # Währenddessen: Das Leben abseits des Bildschirms
 
 Währenddessen lässt die Menschen, die nicht in der Szene sind, Dinge tun, während die Geschichte weitergeht: Bram verkauft am Hafen ein Pferd, Ada versteckt das Hauptbuch, eine Front rückt ihrem Ziel einen Schritt näher. Es ist eine Testversion, standardmäßig aus.
@@ -39,7 +39,7 @@ Die **Rumours**-Liste der Karte folgt derselben Einstellung wie die Ereignisse: 
 
 ## Briefe mit Neuigkeiten
 
-Mit **Letters from cards** an (Characters > More) kann ein Charakter, der fort ist und an einem lokalen oder öffentlichen Ereignis teilgenommen hat oder ein Gerücht trägt, dir einen kurzen Brief darüber schreiben, in seiner eigenen Stimme (ein Gerücht als Klatsch). Die üblichen Grenzen von Briefen gelten. Über ein geheimes Ereignis wird nie geschrieben. Sobald der Brief geschrieben ist, gilt dein Charakter in diesem Chat als wissend. Das Öffnen des Briefes öffnet den Chat.
+Mit **Letters from cards** an (Characters > More) kann ein Charakter, der fort ist und an einem lokalen oder öffentlichen Ereignis teilgenommen hat oder ein Gerücht trägt, dir einen kurzen Brief darüber schreiben, in seiner eigenen Stimme (ein Gerücht als Klatsch). Die üblichen Grenzen von Briefen gelten. Über ein geheimes Ereignis wird nie geschrieben. Sobald der Brief geschrieben ist, gilt dein Charakter in diesem Chat als wissend. Das Öffnen des Briefes zeigt ihn ganz; sein **Reply in the chat** öffnet den Chat mit dem Brief zitiert im Nachrichtenfeld.
 
 ## Neuigkeiten in Social
 

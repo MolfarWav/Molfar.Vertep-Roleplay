@@ -1,4 +1,4 @@
-<!-- source: 0fc8fd3efb44 -->
+<!-- source: 7bee531749ee -->
 # Mientras tanto: la vida fuera de pantalla
 
 Mientras tanto permite que las personas que no están en la escena hagan cosas mientras la historia continúa: Bram vende un caballo en el puerto, Ada esconde el libro de cuentas, un frente se acerca un paso más a su objetivo. Es una versión de prueba, desactivada por defecto.
@@ -39,7 +39,7 @@ La lista **Rumours** de la tarjeta sigue el mismo ajuste que los eventos: Hints 
 
 ## Cartas con noticias
 
-Con **Letters from cards** activado (Characters > More), un personaje que está ausente y participó en un evento local o público, o lleva un rumor, puede escribirte una carta breve sobre ello, con su propia voz (un rumor como chisme). Se aplican los límites habituales de las cartas. Nunca se escribe sobre un evento secreto. Una vez escrita la carta, tu personaje cuenta como que lo sabe en ese chat. Abrir la carta abre el chat.
+Con **Letters from cards** activado (Characters > More), un personaje que está ausente y participó en un evento local o público, o lleva un rumor, puede escribirte una carta breve sobre ello, con su propia voz (un rumor como chisme). Se aplican los límites habituales de las cartas. Nunca se escribe sobre un evento secreto. Una vez escrita la carta, tu personaje cuenta como que lo sabe en ese chat. Abrir la carta la muestra entera; su **Reply in the chat** abre el chat con la carta citada en la caja de mensaje.
 
 ## Noticias en Social
 

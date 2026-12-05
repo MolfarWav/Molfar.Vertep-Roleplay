@@ -1,4 +1,4 @@
-<!-- source: 3a8d8fb394df -->
+<!-- source: 41bc8b4b035a -->
 # Personnages, personas et groupes
 
 Tout ce avec quoi vous jouez se trouve dans quatre sections : Characters, Groups, Personas et Marketplace. Cette page explique à quoi sert chacune ; les articles d'aide *Your characters*, *The card editor tabs* et *Groups of characters* donnent les détails.
@@ -53,7 +53,7 @@ Un groupe n'est pas une carte : supprimer un groupe supprime ses conversations, 
 
 ## Lettres des cartes
 
-Une carte à laquelle vous n'avez pas joué depuis un moment peut vous écrire un court mot de sa propre voix. Le mot arrive dans la boîte de réception ("Waiting on you" de Home, le bouton de boîte de réception dans la barre latérale) sous forme de Letter verte ; l'ouvrir vous mène à l'ancienne conversation, ou démarre une conversation pour une carte à laquelle vous n'avez jamais joué. Une lettre n'écrit jamais dans une conversation et n'invente jamais d'événements.
+Une carte à laquelle vous n'avez pas joué depuis un moment peut vous écrire un court mot de sa propre voix. Le mot arrive dans la boîte de réception ("Waiting on you" de Home, le bouton de boîte de réception dans la barre latérale) sous forme de Letter verte. L'ouvrir montre toute la lettre dans un lecteur : qui l'a écrite, quand et pourquoi. Une lettre lue quitte le compteur mais reste dans la boîte de réception, grisée et marquée Read, jusqu'à ce que vous la rejetiez. Dans le lecteur, **Reply in the chat** ouvre l'ancienne conversation (ou **Reply in a new chat** en démarre une avec la carte) avec la lettre citée dans la zone de message, pour que vous y répondiez en dessous ; rien n'est envoyé tant que vous ne l'envoyez pas, et la lettre est terminée. Une lettre d'une carte sans Soul a aussi **Open the Soul tab**. **Dismiss** supprime la lettre, **Stop letters** arrête l'écriture de cette carte. Une lettre n'écrit jamais dans une conversation et n'invente jamais d'événements.
 
 C'est **désactivé tant que vous ne l'activez pas**. Tant que c'est désactivé, une carte verte "Let your characters write to you" figure en haut de la section Characters et dans "Waiting on you" de Home : **Turn on** l'active aussitôt, **Not now** masque la carte définitivement. Les nombres (jours d'inactivité, lettres par jour, jours entre les lettres d'une même carte, le modèle de rédaction) et les cartes que vous avez arrêtées se trouvent dans Characters, More, Letters from cards. Les lettres sont vérifiées toutes les quelques heures tant que l'application est ouverte : une conversation inactive depuis 14 jours, une carte à laquelle vous n'avez jamais joué depuis 14 jours, et une carte jouée sans Soul (une fois). Si le modèle de rédaction échoue trois vérifications d'affilée (ou si aucun n'est défini), la boîte de réception affiche un échec "Letters" en rouge avec la raison, et Open vous mène aux réglages Letters ; une lettre qui arrive, un autre modèle ou la désactivation des lettres efface cet échec.
 

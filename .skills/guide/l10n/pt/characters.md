@@ -1,4 +1,4 @@
-<!-- source: 3a8d8fb394df -->
+<!-- source: 41bc8b4b035a -->
 # Personagens, personas e grupos
 
 Tudo o que você usa para jogar fica em quatro seções: Characters, Groups, Personas e Marketplace. Esta página explica para que serve cada uma; os artigos de Ajuda *Your characters*, *The card editor tabs* e *Groups of characters* têm os detalhes.
@@ -53,7 +53,7 @@ Um grupo não é um card: excluir um grupo exclui seus chats, nunca seus membros
 
 ## Cartas dos cards
 
-Um card que você não joga há um tempo pode escrever uma nota curta na própria voz dele. A nota chega na caixa de entrada ("Waiting on you" do Home, o botão de caixa de entrada na barra lateral) como uma Letter verde; abri-la leva você ao chat antigo, ou inicia um chat para um card que você nunca jogou. Uma carta nunca escreve em um chat e nunca inventa eventos.
+Um card que você não joga há um tempo pode escrever uma nota curta na própria voz dele. A nota chega na caixa de entrada ("Waiting on you" do Home, o botão de caixa de entrada na barra lateral) como uma Letter verde. Abrir a carta mostra a carta inteira em um leitor: quem escreveu, quando e por quê. Uma carta lida sai da contagem, mas fica na caixa de entrada, acinzentada e marcada como Read, até você dispensá-la. No leitor, **Reply in the chat** abre o chat antigo (ou **Reply in a new chat** inicia um com o card) com a carta citada na caixa de mensagem, para você responder abaixo dela; nada é enviado até você enviar, e a carta é encerrada. Uma carta de um card sem Soul também tem **Open the Soul tab**. **Dismiss** exclui a carta, **Stop letters** impede que aquele card escreva. Uma carta nunca escreve em um chat por conta própria e nunca inventa eventos.
 
 Fica **desligado até você ativar**. Enquanto está desligado, um card verde "Let your characters write to you" aparece no topo da seção Characters e em "Waiting on you" do Home: **Turn on** ativa na hora, **Not now** esconde o card de vez. Os números (dias de inatividade, cartas por dia, dias entre cartas de um card, o modelo de escrita) e os cards que você parou ficam em Characters, More, Letters from cards. As cartas são verificadas a cada poucas horas enquanto o app está aberto: um chat inativo por 14 dias, um card que você nunca jogou por 14 dias, e um card jogado sem Soul (uma vez). Se o modelo de escrita falhar três verificações seguidas (ou nenhum estiver definido), a caixa de entrada mostra uma falha vermelha "Letters" com o motivo, e Open leva você às configurações de Letters; uma carta que chega, um modelo diferente ou desligar as cartas limpa isso.
 

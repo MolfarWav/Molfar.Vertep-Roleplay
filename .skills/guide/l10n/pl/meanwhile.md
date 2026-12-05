@@ -1,4 +1,4 @@
-<!-- source: 0fc8fd3efb44 -->
+<!-- source: 7bee531749ee -->
 # Tymczasem: życie poza ekranem
 
 Tymczasem pozwala osobom, które nie są w scenie, robić rzeczy, gdy historia toczy się dalej: Bram sprzedaje konia w porcie, Ada ukrywa księgę, front zbliża się o krok do celu. To wersja testowa, domyślnie wyłączona.
@@ -39,7 +39,7 @@ Lista **Rumours** na karcie działa według tego samego ustawienia co zdarzenia:
 
 ## Listy z nowinami
 
-Gdy **Letters from cards** jest włączone (Characters > More), postać, która jest nieobecna i brała udział w lokalnym lub publicznym zdarzeniu albo nosi plotkę, może napisać do ciebie krótki list o tym, własnym głosem (plotka jako pogłoska). Obowiązują zwykłe ograniczenia listów. O zdarzeniu tajnym nigdy się nie pisze. Gdy list zostanie napisany, twoja postać liczy się jako znająca to w tym czacie. Otwarcie listu otwiera czat.
+Gdy **Letters from cards** jest włączone (Characters > More), postać, która jest nieobecna i brała udział w lokalnym lub publicznym zdarzeniu albo nosi plotkę, może napisać do ciebie krótki list o tym, własnym głosem (plotka jako pogłoska). Obowiązują zwykłe ograniczenia listów. O zdarzeniu tajnym nigdy się nie pisze. Gdy list zostanie napisany, twoja postać liczy się jako znająca to w tym czacie. Otwarcie listu pokazuje go w całości; jego **Reply in the chat** otwiera czat z listem zacytowanym w polu wiadomości.
 
 ## Nowiny w Social
 
