@@ -577,7 +577,7 @@ const en = {
   'world.cast.result.waiting': 'checked after the next reply',
   'world.cast.adopt': 'Take people from the cards and their lorebooks',
   'world.cast.adopting': 'Reading the cards and lorebooks...',
-  'world.cast.adoptHint': 'One model call over {cards} cards (description and scenario) and {n} lorebook entries. A person from an entry becomes a short record linked to it, and the entry keeps firing by its keys; a person only the card names becomes a plain record. Turns the cast on if it was off.',
+  'world.cast.adoptHint': 'One model call reads the cards (their description and scenario: {cards}) and the lorebook entries ({n}). A person from an entry becomes a short record linked to it, and the entry keeps firing by its keys; a person only the card names becomes a plain record. Turns the cast on if it was off.',
   'world.cast.adopt.none': 'No people found in the cards or their lorebooks.',
   'world.cast.adopt.done': 'Added {added}, linked {linked}.',
   'world.cast.adopt.failed': 'Could not read the cards and lorebooks.',
