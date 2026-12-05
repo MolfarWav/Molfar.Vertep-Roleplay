@@ -220,7 +220,7 @@ export interface InboxInput {
   soul: SoulWaiting[]
   /** what the story proposed in the open chat: portrait blocks, habits, quests */
   waiting?: readonly ProposalItem[]
-  /** unread letters from cards (#72); they are never failures and never turn the badge red */
+  /** letters from cards (#72), unread first; they are never failures and never turn the badge red, and a read one is not counted */
   letters?: Letter[]
   /** background failures from every source, soul ones included only through `soul` */
   failed?: FailedItem[]
@@ -268,7 +268,8 @@ export function inboxRows(input: InboxInput): { rows: InboxRow[]; total: number;
   }
   for (const l of input.letters ?? []) rows.push({ kind: 'letter', key: `letter:${l.id}`, letter: l, name: input.cardName(l.characterId) })
   const failures = rows.filter((r) => r.kind === 'failed').length
-  const total = rows.reduce((a, r) => a + (r.kind === 'litopys' || r.kind === 'proposal' ? r.count : 1), 0)
+  // a letter read in the reader stays listed until dismissed, but waits on nothing: it is not counted
+  const total = rows.reduce((a, r) => a + (r.kind === 'litopys' || r.kind === 'proposal' ? r.count : r.kind === 'letter' && r.letter.readAt ? 0 : 1), 0)
   return { rows, total, failures }
 }
 

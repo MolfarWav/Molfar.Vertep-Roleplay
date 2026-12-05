@@ -2686,16 +2686,16 @@
         "uk": "Вхідні: що чекає на вас"
       },
       "aliases": {
-        "en": "inbox waiting on you failure failed error library suggestions approval soul reviews proposed dismiss notice red count badge",
-        "uk": "вхідні чекає на вас збій збої помилка пропозиції бібліотеки підтвердження душі огляд закрити сповіщення лічильник"
+        "en": "inbox waiting on you failure failed error library suggestions approval soul reviews proposed dismiss notice red count badge letter letters read reply",
+        "uk": "вхідні чекає на вас збій збої помилка пропозиції бібліотеки підтвердження душі огляд закрити сповіщення лічильник лист листи прочитано відповісти"
       },
       "short": {
         "en": "Failed background jobs, Library suggestions and proposed souls wait here. A red count means a failure.",
         "uk": "Тут чекають збої фонових завдань, пропозиції Бібліотеки та запропоновані душі. Червона цифра означає збій."
       },
       "details": {
-        "en": "Failures come from the World DM, the Library, the scene state and soul ratings. A red count on the Inbox shows how many failures there are.\n\nDismiss clears a failure until that job fails again. The same failure does not come back on its own.\n\nDismiss on a soul review deletes the proposal, and the button’s tooltip says so before you press it.",
-        "uk": "Збої йдуть від майстра світу, Бібліотеки, стану сцени й оцінки душ. Червона цифра на «Вхідних» показує, скільки їх.\n\n«Закрити» прибирає збій, доки фонове завдання знову не зупиниться з помилкою. Сам збій не повернеться.\n\nДля огляду душ «Закрити» видаляє пропозицію, і підказка на кнопці про це каже."
+        "en": "Failures come from the World DM, the Library, the scene state and soul ratings. A red count on the Inbox shows how many failures there are.\n\nDismiss clears a failure until that job fails again. The same failure does not come back on its own.\n\nDismiss on a soul review deletes the proposal, and the button’s tooltip says so before you press it.\n\nA letter from a card opens in a reader with its whole text. Once read, it leaves the count but stays in the list, greyed and marked Read, until you dismiss it. “Reply in the chat” opens its chat (or a new one with the card) with the letter quoted in the message box; nothing is sent until you send it. “Stop letters” stops that card writing.",
+        "uk": "Збої йдуть від майстра світу, Бібліотеки, стану сцени й оцінки душ. Червона цифра на «Вхідних» показує, скільки їх.\n\n«Закрити» прибирає збій, доки фонове завдання знову не зупиниться з помилкою. Сам збій не повернеться.\n\nДля огляду душ «Закрити» видаляє пропозицію, і підказка на кнопці про це каже.\n\nЛист від картки відкривається в читанці з усім текстом. Прочитаний лист зникає з лічильника, але лишається в списку, сірий і з позначкою «Прочитано», доки ви його не приберете. «Відповісти в чаті» відкриває його чат (або новий чат із карткою), і лист уже стоїть цитатою в полі повідомлення; нічого не надсилається, доки ви не надішлете. «Більше не писати» зупиняє листи від цієї картки."
       },
       "related": [
         "kb.soul-rate",

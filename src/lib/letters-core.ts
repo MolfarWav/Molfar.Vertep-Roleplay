@@ -5,7 +5,7 @@ import { cardTypeOf } from '@/lib/soul'
 
 export type LetterWhy = 'idle' | 'unplayed' | 'nosoul' | 'meanwhile'
 
-/** One unread letter, as GET /letters lists it. */
+/** One letter, as GET /letters lists it: unread, or read in the reader and kept until dismissed. */
 export interface Letter {
   id: string
   characterId: string
@@ -17,6 +17,8 @@ export interface Letter {
   text: string
   at: number
   model?: string
+  /** opened in the reader: it stays in the inbox until dismissed, but no longer counts on the badge */
+  readAt?: number
 }
 
 export interface LettersConfig {
@@ -82,9 +84,10 @@ export function lettersOf(body: unknown): Letter[] {
     const r = l as Partial<Letter> | null
     if (!r || typeof r.id !== 'string' || typeof r.characterId !== 'string' || typeof r.text !== 'string' || !r.text.trim()) continue
     const why: LetterWhy = r.why === 'unplayed' || r.why === 'nosoul' || r.why === 'meanwhile' ? r.why : 'idle'
-    out.push({ id: r.id, characterId: r.characterId, ...(typeof r.chatId === 'string' && r.chatId ? { chatId: r.chatId } : {}), why, ...(typeof r.ref === 'string' && r.ref ? { ref: r.ref } : {}), ...(typeof r.by === 'string' && r.by ? { by: r.by } : {}), text: r.text.trim(), at: Number(r.at) || 0, ...(typeof r.model === 'string' ? { model: r.model } : {}) })
+    out.push({ id: r.id, characterId: r.characterId, ...(typeof r.chatId === 'string' && r.chatId ? { chatId: r.chatId } : {}), why, ...(typeof r.ref === 'string' && r.ref ? { ref: r.ref } : {}), ...(typeof r.by === 'string' && r.by ? { by: r.by } : {}), text: r.text.trim(), at: Number(r.at) || 0, ...(typeof r.model === 'string' ? { model: r.model } : {}), ...(Number(r.readAt) > 0 ? { readAt: Number(r.readAt) } : {}) })
   }
-  return out.sort((a, b) => b.at - a.at)
+  // unread first, then read; newest first within each
+  return out.sort((a, b) => (a.readAt ? 1 : 0) - (b.readAt ? 1 : 0) || b.at - a.at)
 }
 
 export interface PassInput {

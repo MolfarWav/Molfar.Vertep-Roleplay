@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { BellSimple, BellSlash, CaretRight, Check, EnvelopeSimple, Lightbulb, ListChecks, Scroll, Sparkle, TrendUp, Warning, X } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { dismissInboxRows as dismissStoreRows, useApp } from '@/lib/store'
-import { dismissLetters, muteCard, useLetters } from '@/lib/letters'
+import { dismissLetters, muteCard, openLetterReader, useLetters } from '@/lib/letters'
 import { openLettersDialog } from '@/lib/letters-dialog'
 import { useAttention, useInbox, inboxClosesOn, inboxRows, workerName, type InboxFilter, type InboxRow } from '@/lib/attention'
 import { APP_VERSION, TIPS } from '@/lib/guide-tips'
@@ -79,11 +79,16 @@ function dismissIfCardGone(row: InboxRow): boolean {
 }
 
 function openRow(row: InboxRow) {
+  // a letter opens in the reader first (letter-reader.tsx), over the inbox: read it whole, then reply or go on.
+  // A letter whose card is gone still opens: its text is all there is left of it.
+  if (row.kind === 'letter') {
+    openLetterReader(row.letter.id)
+    return
+  }
   if (dismissIfCardGone(row)) return
   useInbox.getState().setOpen(false)
   const app = useApp.getState()
-  if (row.kind === 'letter') openLetter(row)
-  else if (row.kind === 'litopys') app.focusLibraryChat(row.chatId)
+  if (row.kind === 'litopys') app.focusLibraryChat(row.chatId)
   else if (row.kind === 'proposal') openProposal(row)
   else if (row.kind === 'soul') app.openCharacterOnTab(row.characterId, 'soul')
   else {
@@ -112,16 +117,6 @@ function openProposal(row: Extract<InboxRow, { kind: 'proposal' }>) {
     app.openChat(row.chatId)
     app.openDashboard({ tab: 'quests' })
   }
-}
-
-/** A letter opens where it points: the old chat, a new chat with the card, or the card's Soul tab. Opening it reads it: it goes. */
-function openLetter(row: Extract<InboxRow, { kind: 'letter' }>) {
-  const { letter } = row
-  const app = useApp.getState()
-  void dismissLetters([letter.id])
-  if ((letter.why === 'idle' || letter.why === 'meanwhile') && letter.chatId && app.chats.some((c) => c.id === letter.chatId)) app.openChat(letter.chatId)
-  else if (letter.why === 'nosoul') app.openCharacterOnTab(letter.characterId, 'soul')
-  else void app.startChatAndOpen(letter.characterId)
 }
 
 /** Colour, icon and kind label of each row kind: a failure is red, a Library fact approval green, a soul review violet, a letter from a card teal (calm, never counted as a failure); portrait blocks, habits and quests wear the colour of their block (proposal-core.ts). */
@@ -187,6 +182,8 @@ export function InboxItem({ row, phone, selecting, selected, onToggle }: { row: 
   const whyText = row.kind === 'litopys' && row.why ? t('lit.whyWaits', { text: t(whyKey(row.why)) }) : ''
   const at = row.kind === 'failed' ? row.item.at : row.kind === 'soul' ? row.at : row.kind === 'letter' ? row.letter.at : 0
   const worker = row.kind === 'failed' ? workerName(row.item.worker, lang) : ''
+  // a letter read in the reader stays until dismissed, calm: no colour, a "Read" mark, no number on the badge
+  const read = row.kind === 'letter' && !!row.letter.readAt
   return (
     <li className="flex items-stretch gap-1" data-testid={`inbox-row-${row.kind}`}>
       <button
@@ -196,7 +193,7 @@ export function InboxItem({ row, phone, selecting, selected, onToggle }: { row: 
         aria-label={`${kindLabel}${worker ? `, ${worker}` : ''}: ${name}. ${what}. ${whyText ? `${whyText} ` : ''}${selecting ? t('inbox.select') : t('attn.open')}`}
         className={cn(
           'flex min-w-0 flex-1 items-start gap-3 rounded-lg border px-3 text-left transition-colors',
-          style.row,
+          read ? 'border-border bg-transparent hover:bg-accent/50' : style.row,
           selected && 'ring-2 ring-primary',
           phone ? 'min-h-14 py-2.5' : 'py-2',
         )}
@@ -206,15 +203,16 @@ export function InboxItem({ row, phone, selecting, selected, onToggle }: { row: 
             {selected && <Check className="size-3.5" weight="bold" />}
           </span>
         )}
-        <Icon className={cn('mt-0.5 size-5 shrink-0', style.iconTone)} weight={row.kind === 'failed' ? 'fill' : 'regular'} aria-hidden="true" />
+        <Icon className={cn('mt-0.5 size-5 shrink-0', read ? 'text-muted-foreground' : style.iconTone)} weight={row.kind === 'failed' ? 'fill' : 'regular'} aria-hidden="true" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
             <span className={cn('shrink-0 rounded-full px-1.5 text-[10px] font-semibold uppercase leading-4 tracking-wide', style.chip)}>{kindLabel}</span>
             {worker && <span className="min-w-0 truncate text-[11px] text-muted-foreground">{worker}</span>}
+            {read && <span className="text-[11px] text-muted-foreground" data-testid="inbox-letter-read">{t('inbox.letterRead')}</span>}
             {at > 0 && <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">{when(at)}</span>}
           </span>
           <span className="truncate text-sm font-medium text-foreground">{name}</span>
-          <span className={cn('text-xs', row.kind === 'letter' ? 'line-clamp-4 whitespace-pre-line text-foreground/80' : 'text-muted-foreground', row.kind === 'failed' ? 'line-clamp-2' : row.kind !== 'letter' && 'truncate')}>{what}</span>
+          <span className={cn('text-xs', row.kind === 'letter' ? cn('whitespace-pre-line', read ? 'line-clamp-2 text-muted-foreground' : 'line-clamp-4 text-foreground/80') : 'text-muted-foreground', row.kind === 'failed' ? 'line-clamp-2' : row.kind !== 'letter' && 'truncate')}>{what}</span>
           {whyText && <span className="line-clamp-3 text-xs text-muted-foreground" data-testid="inbox-row-why">{whyText}</span>}
         </span>
         {!selecting && <CaretRight className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}

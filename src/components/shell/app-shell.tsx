@@ -45,6 +45,7 @@ import { useWorldTop } from '@/lib/world-nav'
 import { useMemoryOverview } from '@/components/world/world-memory'
 import { NeedsYouBadge, useSectionAttention } from '@/components/shell/needs-you-badge'
 import { InboxDrawer, useInbox, useInboxBadge } from '@/components/shell/inbox'
+import { LetterReader } from '@/components/letters/letter-reader'
 import { ImportProgressCard } from '@/components/shell/import-progress-card'
 import { pollNeedsYou } from '@/lib/store'
 import { loadLetters, runLettersPass } from '@/lib/letters'
@@ -185,6 +186,7 @@ export function AppShell() {
       {view !== 'chat' && !keyboardOpen && <MobileTabBar />}
       <SectionDrawer isDesktop={isDesktop} />
       <InboxDrawer />
+      <LetterReader />
       <ImportProgressCard />
       <NewChatStep />
       <WorldOpeningDialog />

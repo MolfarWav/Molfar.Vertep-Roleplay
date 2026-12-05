@@ -13,6 +13,7 @@ import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { guardLeaving } from '@/lib/leave-guard'
 import { readDraft, unsavedKeys } from './drafts'
+import { takeQuote } from './letter-quote'
 import { toast } from 'sonner'
 import { resolveLanguage, t, type Lang } from './i18n'
 import { toastGenerationError } from './gen-error'
@@ -104,7 +105,7 @@ export function scopeBookIds(books: Lorebook[], chat: Chat | undefined, characte
 
 
 /** Text waiting for a chat's composer (see AppState.composerDrafts). */
-export type ComposerFill = { id: string; chatId: ID; text: string; base: string; kind: 'impersonate' | 'unsent' | 'polish'; attachments?: Message['attachments'] }
+export type ComposerFill = { id: string; chatId: ID; text: string; base: string; kind: 'impersonate' | 'unsent' | 'polish' | 'letter'; attachments?: Message['attachments'] }
 export type SendOutcome = 'sent' | 'not-sent' | 'stopped'
 
 /** What a new chat is given for its agents: the engine's `meta.agents` without the version (see docs/DATA-FORMATS.md, Agents). */
@@ -2014,6 +2015,9 @@ export const useApp = create<AppState>()(
         try {
           const id = await get().newChat(charId, greetingIndex, opts)
           sessionNewChats.add(id)
+          // "Reply" from a letter (letter-reader.tsx): the quote waits in the new chat's message box
+          const quote = takeQuote(charId)
+          if (quote) set((s) => ({ composerDrafts: { ...s.composerDrafts, [id]: { id: uid('fill'), chatId: id, text: quote, base: '', kind: 'letter' } } }))
           if (opts?.continues) {
             // the same link the Canvas draws: the earlier chat's story rides along as backstory
             try {
