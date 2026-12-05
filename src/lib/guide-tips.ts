@@ -7,10 +7,32 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.180.1'
+export const APP_VERSION = '4.181.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.world-by-hand',
+    since: '4.181.0',
+    help: 'world',
+    keywords: { en: 'new world lorebook import json upload world info empty manual records lore sort kinds', uk: 'новий світ лорбук імпорт json завантажити world info порожній вручну записи лор сортувати типи' },
+    title: { en: 'Worlds: from a lorebook, or empty', uk: 'Світи: з лорбука або порожній' },
+    body: {
+      en: 'New world now has three ways: With the DM, From a lorebook and Empty. Upload a lorebook JSON (a SillyTavern World Info file works) or pick one you have, say what each entry is (Person, Place, Faction, Thing, or Stays in the book) or let "Sort with the DM" suggest it, and create the world. The general lore stays in the book and comes into every new chat in the world.',
+      uk: 'У «Новому світі» тепер три шляхи: з ДМом, з лорбука і порожній. Завантажте лорбук у JSON (підходить файл World Info із SillyTavern) або оберіть наявний, скажіть, що таке кожен запис (Людина, Місце, Фракція, Річ або «Лишається в книзі»), або нехай «Розсортувати з ДМом» підкаже, і створіть світ. Загальний лор лишається в книзі й приходить у кожен новий чат цього світу.',
+    },
+  },
+  {
+    id: 'new.letter-reader',
+    since: '4.181.0',
+    help: 'characters',
+    keywords: { en: 'letter letters inbox read reply quote dismiss character writes', uk: 'лист листи вхідні прочитати відповісти цитата прибрати персонаж пише' },
+    title: { en: 'Letters open in full', uk: 'Листи відкриваються повністю' },
+    body: {
+      en: 'A letter from a card now opens in a reader with its whole text. A read letter stays in the inbox, greyed, until you dismiss it. "Reply in the chat" opens its chat with the letter quoted in the message box, for you to answer under it. Also new: the cast card\'s "Take people" reads the cards\' description and scenario, not only their lorebooks.',
+      uk: 'Лист від картки тепер відкривається в читанці з усім текстом. Прочитаний лист лишається у вхідних, сірим, доки ви його не приберете. «Відповісти в чаті» відкриває його чат, і лист уже стоїть цитатою в полі повідомлення, щоб ви відповіли під ним. Також нове: «Взяти людей» на картці повернень читає опис і сценарій карток, а не лише їхні лорбуки.',
+    },
+  },
   {
     id: 'new.world-builder',
     since: '4.174.0',

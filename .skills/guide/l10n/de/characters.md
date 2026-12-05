@@ -1,4 +1,4 @@
-<!-- source: 3a8d8fb394df -->
+<!-- source: 41bc8b4b035a -->
 # Charaktere, Personas und Gruppen
 
 Alles, womit du spielst, lebt in vier Bereichen: Characters, Groups, Personas und Marketplace. Diese Seite erklärt, wofür jeder da ist; die Hilfeartikel *Your characters*, *The card editor tabs* und *Groups of characters* enthalten die Details.
@@ -53,7 +53,7 @@ Eine Gruppe ist keine Karte: Das Löschen einer Gruppe löscht ihre Chats, nie i
 
 ## Briefe von Karten
 
-Eine Karte, die du eine Weile nicht gespielt hast, kann dir eine kurze Nachricht in ihrer eigenen Stimme schreiben. Die Nachricht landet im Posteingang (Homes "Waiting on you", der Posteingangs-Button in der Leiste) als grüner Letter; ihn zu öffnen bringt dich zum alten Chat oder startet einen Chat für eine Karte, die du nie gespielt hast. Ein Brief schreibt nie in einen Chat und erfindet nie Ereignisse.
+Eine Karte, die du eine Weile nicht gespielt hast, kann dir eine kurze Nachricht in ihrer eigenen Stimme schreiben. Die Nachricht landet im Posteingang (Homes "Waiting on you", der Posteingangs-Button in der Leiste) als grüner Letter. Ihn zu öffnen zeigt den ganzen Brief in einem Reader: wer geschrieben hat, wann und warum. Ein gelesener Brief verlässt den Zähler, bleibt aber im Posteingang, ausgegraut und als Gelesen markiert, bis du ihn entfernst. Im Reader öffnet **Reply in the chat** den alten Chat (oder **Reply in a new chat** startet einen mit der Karte), mit dem Brief zitiert im Nachrichtenfeld, damit du darunter antworten kannst; nichts wird gesendet, bis du es sendest, und der Brief ist erledigt. Ein Brief von einer Karte ohne Soul hat außerdem **Open the Soul tab**. **Dismiss** löscht den Brief, **Stop letters** stoppt das Schreiben dieser Karte. Ein Brief schreibt nie von selbst in einen Chat und erfindet nie Ereignisse.
 
 Er ist **aus, bis du ihn einschaltest**. Solange er aus ist, steht oben im Bereich Characters und in Homes "Waiting on you" eine grüne Karte "Let your characters write to you": **Turn on** schaltet ihn sofort ein, **Not now** blendet die Karte endgültig aus. Die Zahlen (Tage der Untätigkeit, Briefe pro Tag, Tage zwischen Briefen einer Karte, das Schreibmodell) und die Karten, die du gestoppt hast, findest du unter Characters, More, Letters from cards. Briefe werden alle paar Stunden geprüft, während die App geöffnet ist: ein Chat, der 14 Tage untätig ist, eine Karte, die du 14 Tage nie gespielt hast, und eine gespielte Karte ohne Soul (einmal). Wenn das Schreibmodell dreimal hintereinander fehlschlägt (oder keines eingestellt ist), zeigt der Posteingang einen roten "Letters"-Fehler mit dem Grund, und Open bringt dich zu den Letters-Einstellungen; ein eintreffender Brief, ein anderes Modell oder das Ausschalten der Briefe behebt ihn.
 

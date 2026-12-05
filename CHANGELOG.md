@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.181.0 (2026-12-06)
 
 - Added: **the cast card's "Take people" also reads the cards, not only their lorebooks (Molfar.Vertep#430, point 3).** A card that names people in its description or scenario (a brother who keeps the ferry, a neighbour who visits) but has no lorebook gave the bench nobody, so those people never came back on their own. The same one build call now reads each card's description and scenario (up to 1500 characters, 6 cards) before the lorebook entries. A person found only in a card becomes a plain person record with no lorebook link; the card's own character is skipped; a person the world already has is left as it is. The button reads "Take people from the cards and their lorebooks" and shows even when no card has a lorebook. A world's Start keeps reading the lorebooks only, because its build steps already make people from the cards.
 

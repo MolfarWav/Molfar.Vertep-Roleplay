@@ -1,4 +1,4 @@
-<!-- source: 0fc8fd3efb44 -->
+<!-- source: 7bee531749ee -->
 # Meanwhile : la vie hors écran
 
 Meanwhile permet aux personnes qui ne sont pas dans la scène de faire des choses pendant que l'histoire continue : Bram vend un cheval au port, Ada cache le grand livre, un front se rapproche d'un pas de son objectif. C'est une version de test, désactivée par défaut.
@@ -39,7 +39,7 @@ La liste **Rumours** de la carte suit le même réglage que les événements : H
 
 ## Lettres avec des nouvelles
 
-Avec **Letters from cards** activé (Characters > More), un personnage qui est absent et a pris part à un événement local ou public, ou porte une rumeur, peut vous écrire une courte lettre à ce sujet, de sa propre voix (une rumeur comme commérage). Les limites habituelles des lettres s'appliquent. Un événement secret n'est jamais raconté. Une fois la lettre écrite, votre personnage est considéré comme le sachant dans ce chat. Ouvrir la lettre ouvre le chat.
+Avec **Letters from cards** activé (Characters > More), un personnage qui est absent et a pris part à un événement local ou public, ou porte une rumeur, peut vous écrire une courte lettre à ce sujet, de sa propre voix (une rumeur comme commérage). Les limites habituelles des lettres s'appliquent. Un événement secret n'est jamais raconté. Une fois la lettre écrite, votre personnage est considéré comme le sachant dans ce chat. Ouvrir la lettre la montre en entier ; son **Reply in the chat** ouvre le chat avec la lettre citée dans la zone de message.
 
 ## Nouvelles dans Social
 

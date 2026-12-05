@@ -1,4 +1,4 @@
-<!-- source: 3a8d8fb394df -->
+<!-- source: 41bc8b4b035a -->
 # Karakterler, personalar ve gruplar
 
 Oynadığınız her şey dört bölümde yaşar: Characters, Groups, Personas ve Marketplace. Bu sayfa her birinin ne için olduğunu anlatır; *Your characters*, *The card editor tabs* ve *Groups of characters* Yardım makalelerinde ayrıntılar bulunur.
@@ -53,7 +53,7 @@ Bir grup kart değildir: bir grubu silmek sohbetlerini siler, asla üyelerini de
 
 ## Kartlardan mektuplar
 
-Bir süredir oynamadığınız bir kart size kendi sesiyle kısa bir not yazabilir. Not, gelen kutusuna (Home'un "Waiting on you" bölümü, raydaki gelen kutusu düğmesi) yeşil bir Letter olarak düşer; açmak sizi eski sohbete götürür veya hiç oynamadığınız bir kart için bir sohbet başlatır. Bir mektup asla bir sohbete yazmaz ve asla olaylar uydurmaz.
+Bir süredir oynamadığınız bir kart size kendi sesiyle kısa bir not yazabilir. Not, gelen kutusuna (Home'un "Waiting on you" bölümü, raydaki gelen kutusu düğmesi) yeşil bir Letter olarak düşer. Açmak, mektubun tamamını bir okuyucuda gösterir: kim yazmış, ne zaman ve neden. Okunmuş bir mektup sayımdan düşer ama siz onu kaldırana kadar gelen kutusunda kalır, grileşir ve Read olarak işaretlenir. Okuyucuda, **Reply in the chat** eski sohbeti açar (ya da **Reply in a new chat** kartla yeni bir sohbet başlatır) ve mektup, altına yanıt yazmanız için mesaj kutusuna alıntılanır; siz gönderene kadar hiçbir şey gönderilmez ve mektup tamamlanmış olur. Soul'u olmayan bir karttan gelen mektupta ayrıca **Open the Soul tab** bulunur. **Dismiss** mektubu siler, **Stop letters** o kartın yazmasını durdurur. Bir mektup asla kendi başına bir sohbete yazmaz ve asla olaylar uydurmaz.
 
 **Siz açana kadar kapalıdır**. Kapalıyken, Characters bölümünün üstünde ve Home'un "Waiting on you" bölümünde yeşil bir "Let your characters write to you" kartı durur: **Turn on** onu hemen açar, **Not now** kartı kalıcı olarak gizler. Sayılar (boşta geçen günler, günde mektuplar, bir karttan mektuplar arasındaki günler, yazma modeli) ve durdurduğunuz kartlar Characters, More, Letters from cards altındadır. Mektuplar uygulama açıkken birkaç saatte bir kontrol edilir: 14 gün boşta kalan bir sohbet, 14 gündür oynamadığınız bir kart ve Soul'u olmayan oynanmış bir kart (bir kez). Yazma modeli üst üste üç kontrolde başarısız olursa (veya hiçbiri ayarlanmamışsa), gelen kutusu nedeniyle birlikte kırmızı bir "Letters" hatası gösterir ve Open sizi Letters ayarlarına götürür; gelen bir mektup, farklı bir model veya mektupları kapatmak bunu temizler.
 
