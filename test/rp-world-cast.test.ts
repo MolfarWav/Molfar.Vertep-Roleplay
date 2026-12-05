@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from "bun:test";
 import {
-  applyBench, benchConstant, benchDue, benchEntries, castIdentity, castThreshold, emptyState, entranceInsert, handleRoute, judgeEntrance, llmRequest, normalizeState,
+  applyBench, BENCH_SYSTEM, benchConstant, benchDue, benchEntries, benchInput, castIdentity, castThreshold, emptyState, entranceInsert, handleRoute, judgeEntrance, llmRequest, normalizeState,
   planEntrance, rollEntrance, silenceOf, weightOf, writeBook,
 } from "../plugins/world/plugin.js";
 
@@ -513,6 +513,64 @@ describe("the bench: people from the cards' lorebooks", () => {
     // a relation or weight outside the lists is dropped, not stored
     expect(st.entities[0]).not.toHaveProperty("relation");
     expect(st.entities[0]).not.toHaveProperty("weight");
+  });
+});
+
+describe("the bench also reads the cards (#430, point 3)", () => {
+  const CARD = { name: "Odarka", description: "A witch of the pass. Her brother Mykola keeps the ferry.", scenario: "{{user}} comes to her hut; old Hanna the herbalist is visiting." };
+  const chatMeta = { id: "c1", title: "T", characterId: "odarka", userName: "Taras" };
+  const fresh = (book = true) => memHost({
+    "characters/odarka/card.json": JSON.stringify({ ...CARD, ...(book ? { studio: { linkedLorebookIds: ["bk1"] } } : {}) }),
+    ...(book ? { "lorebooks/bk1.json": JSON.stringify({ id: "bk1", name: "B", entries: [{ uid: 1, title: "Olya", keys: ["Olya"], content: "Olya is Taras's friend.", enabled: true }] }) } : {}),
+    "chats/c1.meta.json": JSON.stringify(chatMeta),
+    "chats/c1.jsonl": jsonl(filler(4)),
+  });
+  const route = (m: M) => {
+    const r = handleRoute({ method: "POST", path: "/world/bench", query: {}, body: { chatId: "c1" } }, m.host) as any;
+    return r.json ?? r;
+  };
+
+  it("the cards come first, with no book; a Start's list (no option) stays lorebooks only", () => {
+    const m = fresh();
+    const list = benchEntries(m.host.fs, chatMeta, { cards: true });
+    expect(list.map((e: any) => e.title)).toEqual(["Odarka (card)", "Olya"]);
+    expect(list[0]).toMatchObject({ card: "odarka" });
+    expect(list[0].book).toBeUndefined();
+    expect(list[0].text).toContain("Mykola keeps the ferry");
+    expect(list[0].text).toContain("Hanna the herbalist");
+    expect(benchEntries(m.host.fs, chatMeta).map((e: any) => e.title)).toEqual(["Olya"]);
+  });
+  it("a card with no lorebook still has people to adopt: one call, plain records with no link", () => {
+    const m = fresh(false);
+    const first = route(m);
+    expect(first.__llmPending).toBe(true);
+    expect(m.asked).toEqual(["world_bench"]);
+    const input = benchInput({ entries: benchEntries(m.host.fs, chatMeta, { cards: true }), userName: "Taras", cards: ["Odarka"], lang: "" });
+    expect(input).toContain("[1] Odarka (card): A witch of the pass.");
+    expect(BENCH_SYSTEM).toContain("(card)");
+    m.results.world_bench = { text: JSON.stringify({ people: [
+      { entry: 1, name: "Mykola", aliases: ["Mykola"], line: "Odarka's brother, keeps the ferry.", relation: "neutral", weight: 1 },
+      { entry: 1, name: "Odarka", line: "The card itself.", relation: "ally", weight: 1 },
+    ] }), model: "b/build", genTimeMs: 10 };
+    const out = route(m);
+    expect(out.ok).toBe(true);
+    expect(out.added).toEqual(["Mykola"]);
+    const s = state(m);
+    const myk = s.entities.find((e: any) => e.name === "Mykola");
+    expect(myk).toMatchObject({ kind: "person", relation: "neutral", weight: 1, text: "Odarka's brother, keeps the ferry." });
+    expect(myk.link).toBeUndefined();
+    expect(s.entities.some((e: any) => e.name === "Odarka")).toBe(false);
+  });
+  it("a person the world has is not changed by a card entry (nothing to link)", () => {
+    const st: any = { ...emptyState("c1"), entities: [{ id: "n1", kind: "person", name: "Hanna", aliases: [], text: "Ours.", status: "active", uid: 0 }], nextId: 2 };
+    const res = applyBench(st, null, [{ card: "odarka", title: "Odarka (card)", text: "x" }], { people: [{ entry: 1, name: "Hanna", line: "The herbalist.", relation: "ally", weight: 1 }] });
+    expect(res).toEqual({ added: [], linked: [] });
+    expect(st.entities[0]).toEqual({ id: "n1", kind: "person", name: "Hanna", aliases: [], text: "Ours.", status: "active", uid: 0 });
+  });
+  it("the cast status counts the cards the adopt reads", () => {
+    const m = fresh(false);
+    const v = (handleRoute({ method: "GET", path: "/world/cast", query: { chatId: "c1" }, body: undefined }, m.host) as any).json;
+    expect(v).toMatchObject({ lorePeople: 0, loreCards: 1 });
   });
 });
 

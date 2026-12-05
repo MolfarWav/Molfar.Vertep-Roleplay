@@ -173,6 +173,34 @@ describe("dismiss", () => {
   });
 });
 
+describe("read", () => {
+  it("marks a letter read once, keeps it listed, and lets the card write again after its cooldown", () => {
+    const m = memHost(base({ "letters/config.json": JSON.stringify({ enabled: true, perCardDays: 7 }) }));
+    const b = { characterId: "c1", why: "unplayed" };
+    handleRoute(req("POST", "/letters/write", b), m.host);
+    m.results.letter = reply("A letter long enough to be kept as it is.");
+    const id = (handleRoute(req("POST", "/letters/write", b), m.host) as any).json.letter.id;
+    delete m.results.letter;
+    expect((handleRoute(req("POST", "/letters/read", { ids: [id, "../x", 5] }), m.host) as any).json.marked).toBe(1);
+    const first = listLetters(m.host.fs)[0]!.readAt;
+    expect(first).toBeGreaterThan(0);
+    expect((handleRoute(req("POST", "/letters/read", { ids: [id] }), m.host) as any).json.marked).toBe(0);
+    expect(listLetters(m.host.fs)[0]!.readAt).toBe(first);
+    // a read letter does not hold the card back as "waiting": only the cooldown does
+    expect((handleRoute(req("POST", "/letters/write", b), m.host) as any).json.reason).toBe("cooldown");
+    const st = JSON.parse(m.files["letters/cards/c1.json"]!);
+    m.files["letters/cards/c1.json"] = JSON.stringify({ ...st, lastAt: Date.now() - 8 * 86400000 });
+    // past it, the plugin asks the model again (the first phase of a write)
+    const asked = m.requests.length;
+    handleRoute(req("POST", "/letters/write", b), m.host);
+    expect(m.requests.length).toBe(asked + 1);
+  });
+  it("an unread letter still holds the card back", () => {
+    const m = memHost(base({ "letters/inbox/l1.json": JSON.stringify({ id: "l1", characterId: "c1", why: "unplayed", text: "Hello there, you.", at: 1 }) }));
+    expect((handleRoute(req("POST", "/letters/write", { characterId: "c1", why: "unplayed" }), m.host) as any).json.reason).toBe("waiting");
+  });
+});
+
 describe("helpers", () => {
   it("parseLetter strips fences, quotes and a JSON wrapper, and drops the empty", () => {
     expect(parseLetter("```\nHello there, traveller of the fog.\n```")).toBe("Hello there, traveller of the fog.");

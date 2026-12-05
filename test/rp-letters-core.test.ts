@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'bun:test'
 import { candidatesFor, FAIL_AFTER, isFailing, lettersOf, nextStreak, NO_STREAK, showLettersOffer, type FailStreak, type Letter } from '../src/lib/letters-core'
 import { failReason, inboxRows, type FailedItem } from '../src/lib/attention-core'
+import { holdQuote, QUOTE_TTL_MS, quoteOf, takeQuote } from '../src/lib/letter-quote'
 
 const DAY = 86_400_000
 const now = 1_000 * DAY
@@ -85,6 +86,35 @@ describe('the inbox and letters', () => {
     const r = inboxRows({ ...input, letters: [letter('l1', 1)] })
     expect(r.failures).toBe(0)
     expect(r.total).toBe(1)
+  })
+})
+
+describe('read letters', () => {
+  const input = { settings: undefined, litopys: {}, soul: [], chatName: () => '', cardName: () => 'Ilsa' }
+  it('lettersOf keeps readAt and lists unread first', () => {
+    const out = lettersOf({ letters: [{ id: 'old', characterId: 'a', text: 'unread one', at: 1 }, { id: 'new', characterId: 'a', text: 'read one', at: 9, readAt: 10 }, { id: 'bad', characterId: 'a', text: 'x', at: 5, readAt: 'no' }] })
+    expect(out.map((l) => l.id)).toEqual(['bad', 'old', 'new'])
+    expect(out[2]!.readAt).toBe(10)
+    expect('readAt' in out[0]!).toBe(false)
+  })
+  it('a read letter stays listed but is not counted', () => {
+    const r = inboxRows({ ...input, letters: [{ id: 'l1', characterId: 'a', why: 'idle', text: 'Hi', at: 2 }, { id: 'l2', characterId: 'a', why: 'idle', text: 'Hi', at: 1, readAt: 3 }] })
+    expect(r.rows.length).toBe(2)
+    expect(r.total).toBe(1)
+  })
+})
+
+describe('the letter quote', () => {
+  it('quotes every line and leaves room to write under it', () => {
+    expect(quoteOf('Come back.\n\nThe tea is cold.\n')).toBe('> Come back.\n>\n> The tea is cold.\n\n')
+  })
+  it('waits for a new chat with the same card, once, and goes stale', () => {
+    holdQuote('c1', 'q', 1000)
+    expect(takeQuote('c2', 1000)).toBeNull()
+    expect(takeQuote('c1', 2000)).toBe('q')
+    expect(takeQuote('c1', 2000)).toBeNull()
+    holdQuote('c1', 'q', 0)
+    expect(takeQuote('c1', QUOTE_TTL_MS + 1)).toBeNull()
   })
 })
 

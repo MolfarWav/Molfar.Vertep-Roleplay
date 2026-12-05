@@ -38,7 +38,7 @@ The card's **Rumours** list follows the same setting as the events: Hints shows 
 
 ## Letters with news
 
-With **Letters from cards** on (Characters > More), a character who is away and took part in a local or public event, or carries a rumour, may write you a short letter about it, in their own voice (a rumour as gossip). The usual limits of letters apply. A secret event is never written about. Once the letter is written, your character counts as knowing it in that chat. Opening the letter opens the chat.
+With **Letters from cards** on (Characters > More), a character who is away and took part in a local or public event, or carries a rumour, may write you a short letter about it, in their own voice (a rumour as gossip). The usual limits of letters apply. A secret event is never written about. Once the letter is written, your character counts as knowing it in that chat. Opening the letter shows it whole; its **Reply in the chat** opens the chat with the letter quoted in the message box.
 
 ## News in Social
 

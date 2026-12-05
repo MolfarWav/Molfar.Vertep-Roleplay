@@ -47,13 +47,13 @@ export function castLine(t: T, r: WorldDiceRoll): string {
 }
 
 /** The bench and the entrance as the chat stands now (GET /world/cast); read on mount and whenever `stamp` changes (a run, a settings save) or on Refresh. */
-function CastStatus({ chatId, stamp, lore }: { chatId: string; stamp: string; lore: (n: number) => void }) {
+function CastStatus({ chatId, stamp, lore }: { chatId: string; stamp: string; lore: (n: { entries: number; cards: number }) => void }) {
   const t = useT()
   const [cast, setCast] = useState<WorldCast | null>(null)
   const [failed, setFailed] = useState(false)
   const load = useCallback(() => {
     setFailed(false)
-    loadWorldCast(chatId).then((c) => { setCast(c); lore(c.lorePeople) }).catch(() => setFailed(true))
+    loadWorldCast(chatId).then((c) => { setCast(c); lore({ entries: c.lorePeople, cards: c.loreCards ?? 0 }) }).catch(() => setFailed(true))
   }, [chatId, lore])
   useEffect(() => { load() }, [load, stamp])
 
@@ -154,7 +154,8 @@ export function CastCard({ chatId, view, save, on }: {
   const t = useT()
   const errorText = useWorldErrorText()
   const freq = view.settings.cast
-  const [lorePeople, setLorePeople] = useState(0)
+  // what the adopt reads: lorebook entries of the cards, and the cards' own text (#430 point 3)
+  const [lorePeople, setLorePeople] = useState({ entries: 0, cards: 0 })
   const [adopting, setAdopting] = useState(false)
   // anything that can change the bench: a run, a save, the dice, a reply
   const stamp = `${view.lastRunAt ?? 0}|${view.settings.cast}|${view.settings.castBoundary}|${view.records}|${view.usage.runs}`
@@ -216,12 +217,12 @@ export function CastCard({ chatId, view, save, on }: {
       {/* who is due and the log of draws belong to a played chat: a saved world (#569) has none */}
       {!isWorldKey(chatId) && <CastStatus chatId={chatId} stamp={stamp} lore={setLorePeople} />}
       {!isWorldKey(chatId) && <CastLog chatId={chatId} stamp={stamp} />}
-      {lorePeople > 0 && (
+      {lorePeople.entries + lorePeople.cards > 0 && (
         <div className="flex flex-col gap-2 px-4 py-3" data-testid="cast-adopt">
           <Button variant="outline" className="w-full max-md:h-11" onClick={() => void adopt()} disabled={!on || adopting}>
             {adopting ? t('world.cast.adopting') : t('world.cast.adopt')}
           </Button>
-          <p className="text-caption text-muted-foreground">{t('world.cast.adoptHint', { n: lorePeople })}</p>
+          <p className="text-caption text-muted-foreground">{t('world.cast.adoptHint', { n: lorePeople.entries, cards: lorePeople.cards })}</p>
         </div>
       )}
     </Section>

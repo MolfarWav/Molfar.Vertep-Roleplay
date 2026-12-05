@@ -12,12 +12,13 @@
  *         an event "m3" or a rumour "r1" of that chat's Meanwhile, #449 M3). {ok, letter} or {ok:false, reason}
  *         reason: off | muted | cooldown | daily | waiting | no-card | has-soul | no-chat | no-model | bad-reply | error
  *  POST   /letters/dismiss {ids}     delete letters (the card's cooldown stays)
+ *  POST   /letters/read {ids}        mark letters read: they stay in the inbox until dismissed, and no longer hold the card back
  *  PUT    /letters/config {enabled?, idleDays?, perDay?, perCardDays?, model?}
  *  POST   /letters/mute {characterId, muted}   "do not write again" for one card
  *
  * Files (fs root = the app's data/):
  *  letters/config.json            only what differs from DEFAULT_CONFIG
- *  letters/inbox/<id>.json        one unread letter {v, id, characterId, chatId?, why, text, at, model}
+ *  letters/inbox/<id>.json        one letter {v, id, characterId, chatId?, why, text, at, model, readAt?} (readAt: opened in the reader)
  *  letters/cards/<characterId>.json  {lastAt, lastWhy, soulAskedAt, muted}  the cooldown and the opt-out of one card (a "nosoul" letter is written once per card)
  *  letters/day.json               {day, n}  letters written today (UTC day)
  *
@@ -721,7 +722,7 @@ function readDay(fsx, now) {
   return isObj(o) && o.day === dayOf(now) ? Number(o.n) || 0 : 0;
 }
 
-/** Unread letters, newest first. */
+/** The letters in the inbox, read and unread, newest first. */
 export function listLetters(fsx) {
   let names = [];
   try {
@@ -886,7 +887,8 @@ function writeRoute(req, host) {
   const config = readConfig(fsx);
   const card = readCardState(fsx, characterId);
   if (!r) {
-    const unread = listLetters(fsx).filter((l) => l.characterId === characterId).length;
+    // a letter the player has read waits only for a dismiss: it does not hold the card's next letter back
+    const unread = listLetters(fsx).filter((l) => l.characterId === characterId && !l.readAt).length;
     const why0 = limitReason({ config, card, unread, today: readDay(fsx, now), now });
     if (why0) return ok({ ok: false, reason: why0 });
     // the nudge to give a card a Soul is sent once; asking again would only nag
@@ -950,6 +952,20 @@ function dismissRoute(req, fsx) {
   return ok({ ok: true, removed: ids.length });
 }
 
+/** Mark letters read (the reader opened them). A letter keeps its first readAt. */
+function readRoute(req, fsx) {
+  const ids = isObj(req.body) && Array.isArray(req.body.ids) ? req.body.ids.map(str).filter((i) => ID.test(i)).slice(0, 200) : [];
+  const now = Date.now();
+  let marked = 0;
+  for (const id of ids) {
+    const l = readJson(fsx, INBOX_DIR + id + ".json", null);
+    if (!isObj(l) || l.readAt) continue;
+    fsx.write(INBOX_DIR + id + ".json", JSON.stringify({ ...l, readAt: now }));
+    marked++;
+  }
+  return ok({ ok: true, marked });
+}
+
 export function handleRoute(req, host) {
   const path = String((req && req.path) || "").split("?")[0];
   if (path !== "/letters" && !path.startsWith("/letters/")) return null;
@@ -961,6 +977,7 @@ export function handleRoute(req, host) {
   }
   if (path === "/letters/write" && method === "POST") return writeRoute(req, host);
   if (path === "/letters/dismiss" && method === "POST") return dismissRoute(req, fsx);
+  if (path === "/letters/read" && method === "POST") return readRoute(req, fsx);
   if (path === "/letters/config" && method === "PUT") {
     const next = cleanConfig({ ...readConfig(fsx), ...(isObj(req.body) ? req.body : {}) });
     fsx.write(CONFIG_FILE, JSON.stringify({ v: 1, ...next }, null, 2));

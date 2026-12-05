@@ -95,6 +95,27 @@ export async function dismissLetters(ids: string[]) {
   }
 }
 
+/** Mark letters read: the reader opened them. They stay in the inbox until dismissed, off the badge. */
+export async function markLettersRead(ids: string[]) {
+  const mark = new Set(ids.filter((id) => useLetters.getState().letters.some((l) => l.id === id && !l.readAt)))
+  if (!mark.size) return
+  const now = Date.now()
+  useLetters.setState((s) => ({ letters: s.letters.map((l) => (mark.has(l.id) ? { ...l, readAt: now } : l)) }))
+  try {
+    await j('/letters/read', { method: 'POST', body: JSON.stringify({ ids: [...mark] }) })
+  } catch {
+    await loadLetters()
+  }
+}
+
+/** The letter open in the reader (letter-reader.tsx), by id; null when closed. */
+export const useLetterReader = create<{ id: string | null }>(() => ({ id: null }))
+export const openLetterReader = (id: string) => {
+  useLetterReader.setState({ id })
+  void markLettersRead([id])
+}
+export const closeLetterReader = () => useLetterReader.setState({ id: null })
+
 // ---------- the pass ----------
 
 const NOASK_KEY = 'rp.letters.noask'
