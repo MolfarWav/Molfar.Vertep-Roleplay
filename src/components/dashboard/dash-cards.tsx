@@ -4,19 +4,19 @@
 
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
-import { Check, Compass, Flag, Hand, Handbag, Heart, MapPin, Package, PencilSimple, Pulse, Trash, TShirt, X, type Icon } from '@phosphor-icons/react'
+import { Check, Compass, DoorOpen, Flag, Hand, Handbag, Heart, MapPin, Package, PencilSimple, Pulse, Trash, TShirt, X, type Icon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Constellation } from './constellation'
 import { HostilityBar, PulseBar, SignedBar } from './dash-bars'
 import { AvatarImg, Box, ChangeBadge, CLASS_MARK, GOLD_TEXT, MARK, useTx } from './dash-common'
-import { ManagePerson } from './dash-merge'
+import { ManagePerson, PutBackButton } from './dash-merge'
 import { useDashMaybe, type NotesAct } from './dash-context'
 import { cn } from '@/lib/utils'
 import { withKeys } from '@/lib/unique-keys'
 import { useT } from '@/hooks/use-t'
-import { DISPOSITION, PULSE, type DashChar, type DashItem, type DashView } from '@/lib/dashboard'
+import { canEditNotes, DISPOSITION, PULSE, type DashChar, type DashItem, type DashView } from '@/lib/dashboard'
 import { outfitEmpty, outfitOf, sensorDifference, thingCount } from '@/lib/dash-outfit'
 import { personChanges, tally, type ChangeCount } from '@/lib/dash-changes'
 import { saveWorldSettings, type WorldHere } from '@/lib/world'
@@ -378,6 +378,29 @@ export function OthersGrid({ view, here, focus, onFocus, avatars }: { view: Dash
         )
       })}
     </div>
+  )
+}
+
+/**
+ * The people out of the scene, each with "Put back in the scene" (#598): one out of the scene is folded and cannot be
+ * opened, so the way back sits on their row. The phone and the strip; the wide view has the same button in Ensemble.
+ */
+export function AwayList({ view, avatars }: { view: DashView; avatars: Record<string, string | undefined> }) {
+  const t = useT()
+  const away = view.order.filter((n) => !view.present.includes(n) && view.chars[n])
+  if (away.length === 0 || !canEditNotes(view)) return null
+  return (
+    <Box title={t('dash.away.title')} tone="people" icon={DoorOpen}>
+      <ul className="flex flex-col gap-1.5" data-testid="dash-away">
+        {away.map((n) => (
+          <li key={n} className="flex min-h-10 min-w-0 items-center gap-2 border border-border bg-background/40 p-1.5">
+            <AvatarImg name={n} url={avatars[n]} className="size-7 shrink-0" />
+            <span className="min-w-0 flex-1 truncate font-heading text-[13px]">{n}</span>
+            <PutBackButton name={n} />
+          </li>
+        ))}
+      </ul>
+    </Box>
   )
 }
 

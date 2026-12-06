@@ -6504,6 +6504,12 @@ function scenePresent(ctx, out, known) {
     const text = ctx.newMsgs.map((m) => String(m.text) + (m.role === "user" ? "" : " " + str(m.name))).join("\n");
     for (const n of arr(B.present)) if (!list.includes(n) && !struck.includes(n) && sideOf(n, userAll(ctx), []) !== "user" && mentionsName(ctx, text, n)) list.push(n);
   }
+  const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  // a new scene: the story moved to another place, or the sensor says a new scene began
+  const boundary = !!ctx.placeMoved || (isObj(out.scene) && (out.scene.new === true || out.scene.new === "true"));
+  // someone the Dashboard knows who was out of this same scene a reply ago (#598): the story talking about them
+  // (often about their leaving) does not bring them in; only the sensor's own list does, or a new scene
+  const wasOut = (n) => !boundary && !!B && isObj(B.chars) && Object.keys(B.chars).some((k) => same(k, n)) && !arr(B.present).some((p) => same(p, n));
   // a cheap sensor may also skip a rated character who is plainly in the scene (a narrator card's cast): named
   // again and again by the story, not only in a user line, and not reported as leaving
   if (Array.isArray(out.present) && isObj(ctx.souls)) {
@@ -6512,13 +6518,19 @@ function scenePresent(ctx, out, known) {
       if (!isObj(soul)) continue;
       // a soul keyed by the first name is the card's character already in the scene under its full name: the same person
       const nm = personName(ctx, key);
-      if (!nm || nm === "user" || list.includes(nm) || struck.includes(nm)) continue;
+      if (!nm || nm === "user" || list.includes(nm) || struck.includes(nm) || wasOut(nm)) continue;
       if (nameCount(key, soul, text) >= NAMED_TO_JOIN) list.push(nm);
     }
   }
-  // a name the user took out of the scene stays out unless it speaks in the new messages
+  // a name the user took out of the scene stays out until it shows it is here: it speaks in the new messages (a
+  // message of its own), or the sensor lists it and it acts (an event from it, something it said) or a new scene began.
+  // A narrator card writes every message itself, so the message's name alone never brought anyone back (#598).
   const spoke = (n) => ctx.newMsgs.some((m) => m.role !== "user" && str(m.name) && nameKey(str(m.name)) === nameKey(n));
-  const keep = (n) => !arr(ctx.notHere).some((r) => r.toLowerCase() === String(n).toLowerCase()) || spoke(n);
+  const acted = (n) =>
+    arr(out.events).some((e) => isObj(e) && str(e.from) && same(sideOf(e.from, userAll(ctx), known, ctx), n)) ||
+    arr(out.said).some((s) => isObj(s) && str(s.who) && same(personName(ctx, s.who), n));
+  const back = (n) => spoke(n) || (said.some((p) => same(p, n)) && (boundary || acted(n)));
+  const keep = (n) => !arr(ctx.notHere).some((r) => same(r, n)) || back(n);
   // only characters this turn knows (a removed name or a label is not)
   return unique(list).filter((n) => ctx.isKnown(n) && keep(n));
 }

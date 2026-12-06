@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge'
 import { TONES } from '@/components/ui/tone'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { AvatarButton, Box, ChangeBadge, NameChip, SceneBlock, TONE_TAB, useAwayNames, type Tone } from './dash-common'
-import { AttitudeCard, HereCard, MoodCard, OthersGrid, OutfitCard, ThingsCard } from './dash-cards'
+import { AttitudeCard, AwayList, HereCard, MoodCard, OthersGrid, OutfitCard, ThingsCard } from './dash-cards'
 import { ThreadList } from './dash-threads'
 import { SuggestCallout } from './dash-merge'
 import { DashRelations } from './dash-relations'
@@ -199,6 +199,7 @@ export function PersonPanel({ view, here, chatId, onReload, focus, onFocus, avat
       <MoodCard char={char} />
       <OutfitCard name={focus} char={char} here={here} chatId={chatId} onReload={onReload} />
       <OthersGrid view={view} here={here} focus={focus} onFocus={onFocus} avatars={avatars} />
+      <AwayList view={view} avatars={avatars} />
     </div>
   )
 }

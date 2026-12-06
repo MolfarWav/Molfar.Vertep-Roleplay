@@ -119,6 +119,42 @@ export function ManagePerson({ name, avatars }: { name: string; avatars?: Record
   )
 }
 
+/**
+ * "Put back in the scene" on the row of someone who is not in the scene (#598): the same step as the person menu's, in
+ * plain sight, because a person out of the scene is folded and cannot be opened to reach that menu. Only on the newest
+ * state (an older one is read-only).
+ */
+export function PutBackButton({ name, className }: { name: string; className?: string }) {
+  const t = useT()
+  const dash = useDashMaybe()
+  const [busy, setBusy] = useState(false)
+  if (!dash || !dash.view || !canEditNotes(dash.view) || dash.view.present.includes(name)) return null
+  const putBack = async () => {
+    setBusy(true)
+    try {
+      // a failed request has already shown its reason (the dashboard's act)
+      if (await dash.act({ op: 'enter-scene', name })) toast.success(t('dash.scene.entered', { name }))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="xs"
+      disabled={busy}
+      onClick={() => void putBack()}
+      aria-label={t('dash.scene.putBack', { name })}
+      data-testid="dash-put-back"
+      className={cn('shrink-0 rounded-none max-md:h-10 max-md:px-3', className)}
+    >
+      {busy ? <CircleNotch className="animate-spin" aria-hidden="true" /> : <DoorOpen aria-hidden="true" />}
+      {t('dash.manage.enter')}
+    </Button>
+  )
+}
+
 /** The callout itself, from plain props: who may be whom, why, which button is working (it shows a spinner, both are off). */
 export function SuggestCalloutView({ name, other, why, busy, onMerge, onApart }: {
   name: string

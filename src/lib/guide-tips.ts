@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.183.0'
+export const APP_VERSION = '4.184.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.put-back-scene',
+    since: '4.184.0',
+    help: 'story',
+    keywords: { en: 'dashboard scene cast present not in the scene put back missing character narrator left', uk: 'дашборд сцена каст присутні немає в сцені повернути зник персонаж оповідач пішов' },
+    title: { en: 'Put someone back in the scene', uk: 'Поверніть персонажа в сцену' },
+    body: {
+      en: 'Everyone the Dashboard knows who is not in the scene now has "Put back in the scene" on their row: under Ensemble, or in "Not in the scene" at the bottom of Person on a phone. Someone you took out comes back when they act or a new scene begins, on a narrator card too, and one who just left is no longer pulled back only because the story talks about them.',
+      uk: 'Кожен, кого дашборд знає і хто не в сцені, тепер має кнопку «Повернути в сцену» на своєму рядку: в Ансамблі або в «Немає в сцені» внизу «Особи» на телефоні. Прибраний вами персонаж повертається, коли діє або коли починається нова сцена, і на картці-оповідачі теж. А того, хто щойно пішов, розмова про нього вже не повертає.',
+    },
+  },
   {
     id: 'new.forge-replay',
     since: '4.183.0',

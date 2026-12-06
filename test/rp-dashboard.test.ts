@@ -3528,6 +3528,30 @@ describe("presence guard", () => {
     it("one the sensor says left is not brought back, and an empty list stays for the sensor's own words", () => {
       expect(first(story("Cora ran. Cora fell."), { present: ["Aria"], struck: ["Cora"] }).present).toEqual(["Aria"]);
     });
+
+    // #598: one who left a reply ago is talked about ("Cora slammed the door, nobody followed Cora"): the talk does not
+    // pull her back into the same scene; the sensor's own list does, and so does a new scene
+    const afterLeaving = (out: Record<string, unknown>) => {
+      fs.rmSync(stateFile("c1"), { force: true });
+      const before = story("Cora and Aria talk.");
+      first(before, { present: ["Aria", "Cora"] });
+      writeChat("c1", [...before, U("u2", "And now?")]);
+      const mock = mockHost([reply({ minutes: 1, present: ["Aria"], struck: ["Cora"] })]);
+      expect(update(mock, "c1").json.ok).toBe(true);
+      expect(readStateFile("c1").snapshots["u2#0"].present).toEqual(["Aria"]);
+      writeChat("c1", [...before, U("u2", "And now?"), A("a3", "Cora slammed the door behind her. Nobody followed Cora.")]);
+      mock.push(reply({ minutes: 1, ...out }));
+      expect(update(mock, "c1").json.ok).toBe(true);
+      return readStateFile("c1").snapshots["a3#0"].present;
+    };
+    it("one who left a reply ago is not pulled back by being talked about in the same scene (#598)", () => {
+      expect(afterLeaving({ present: ["Aria"] })).toEqual(["Aria"]);
+      expect(afterLeaving({ present: ["Aria"], scene: { new: false } })).toEqual(["Aria"]);
+    });
+    it("comes back when the sensor lists her, or at a new scene (#598)", () => {
+      expect(afterLeaving({ present: ["Aria", "Cora"] })).toEqual(expect.arrayContaining(["Aria", "Cora"]));
+      expect(afterLeaving({ present: ["Aria"], scene: { new: true, label: "Later" } })).toEqual(expect.arrayContaining(["Aria", "Cora"]));
+    });
   });
 });
 
@@ -5345,6 +5369,42 @@ describe("a name the sensor put in the scene by mistake: not in the scene", () =
     notes(mock, { op: "enter-scene", name: "Bram" });
     expect(readStateFile("g").snapshots["m7#0"].present).toEqual(["Aria", "Bram"]);
     expect(readStateFile("g").notHere).toEqual([]);
+  });
+
+  // #598: a narrator card writes every message itself, so a name never "speaks" by the message's name
+  describe("on a narrator card, where every message is the card's", () => {
+    const N = (id: string, text: string): Msg => ({ id, role: "char", name: "Campus", text, swipe: 0 });
+    const start = (): Msg[] => [U("m1", "Hello."), N("m2", "Aria and Bram wait."), U("m3", "Hi.")];
+    const marked = () => {
+      fs.rmSync(stateFile("n"), { force: true });
+      writeChat("n", start(), { characterId: undefined, groupId: "g1" });
+      const mock = mockHost([both]);
+      expect(update(mock, "n").json.ok).toBe(true);
+      expect(notes(mock, { op: "leave-scene", name: "Bram", chatId: "n" }).json.ok).toBe(true);
+      return mock;
+    };
+    const next = (mock: ReturnType<typeof mockHost>, out: Record<string, unknown>) => {
+      writeChat("n", [...start(), N("m4", "\"Not now,\" Bram says to Aria."), U("m5", "Ok.")], { characterId: undefined, groupId: "g1" });
+      mock.push(reply({ present: ["Aria", "Bram"], chars: { Aria: { mood: "calm" }, Bram: { mood: "tense" } }, ...out }));
+      expect(update(mock, "n").json.ok).toBe(true);
+      const st = readStateFile("n");
+      return { present: st.snapshots["m5#0"].present, notHere: st.notHere };
+    };
+
+    it("the sensor listing them again in the same scene is not enough: they stay out", () => {
+      expect(next(marked(), {})).toEqual({ present: ["Aria"], notHere: ["Bram"] });
+    });
+    it("an event from them, or something they said, brings them back and spends the mark", () => {
+      const ev = next(marked(), { events: [{ id: "other", weight: "routine", from: "Bram", to: "Aria", quote: "Not now" }] });
+      expect(ev).toEqual({ present: ["Aria", "Bram"], notHere: [] });
+      const said = next(marked(), { said: [{ who: "Bram", kind: "refusal", text: "Not now", strength: 2 }] });
+      expect(said).toEqual({ present: ["Aria", "Bram"], notHere: [] });
+    });
+    it("a new scene the sensor lists them in brings them back; acting while not listed does not", () => {
+      expect(next(marked(), { scene: { new: true, label: "Later" } })).toEqual({ present: ["Aria", "Bram"], notHere: [] });
+      const unlisted = next(marked(), { present: ["Aria"], events: [{ id: "other", weight: "routine", from: "Bram", to: "Aria", quote: "Not now" }] });
+      expect(unlisted).toEqual({ present: ["Aria"], notHere: ["Bram"] });
+    });
   });
 
   it("refuses a name the state does not have, or none", () => {

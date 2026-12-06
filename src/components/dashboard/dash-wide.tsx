@@ -18,7 +18,7 @@ import { HereCard, MoodCard, OutfitCard } from './dash-cards'
 import { personChanges, sceneChanges, tally } from '@/lib/dash-changes'
 import type { WorldHere } from '@/lib/world'
 import { ThreadList } from './dash-threads'
-import { ManagePerson, SuggestCallout } from './dash-merge'
+import { ManagePerson, PutBackButton, SuggestCallout } from './dash-merge'
 import { useGuidePlace } from '@/components/guide/place'
 import { DashRelations } from './dash-relations'
 import { AgendaBox, leadPlanText } from './dash-agenda'
@@ -225,12 +225,17 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
                       </>
                     )
                     const row = 'flex w-full min-w-0 items-center gap-2.5 border border-border bg-background/40 px-2 py-1.5 text-left'
+                    const away = !view.present.includes(n)
+                    // someone out of the scene is folded and cannot be opened: the way back sits on the row (#598)
                     return (
-                      <li key={n}>
-                        {c.compact && !view.present.includes(n) ? (
-                          <div className={row}>{body}</div>
+                      <li key={n} className={away && !c.compact ? 'flex min-w-0 items-center gap-2' : undefined}>
+                        {c.compact && away ? (
+                          <div className={cn(row, 'flex-wrap')}>{body}<PutBackButton name={n} className="ml-auto" /></div>
                         ) : (
-                          <button type="button" onClick={() => onFocus(n)} className={cn(row, 'rounded-none hover:bg-muted')}>{body}</button>
+                          <>
+                            <button type="button" onClick={() => onFocus(n)} className={cn(row, 'rounded-none hover:bg-muted')}>{body}</button>
+                            {away && <PutBackButton name={n} />}
+                          </>
                         )}
                       </li>
                     )
