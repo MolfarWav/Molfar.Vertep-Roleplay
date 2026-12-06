@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.183.0 (2026-12-06)
+
+- Added: **the Forge Try tab replays the answers of a real run (Molfar.Vertep#211).** A bad answer an agent got in a real chat could only be seen again by paying for a new run, because the run log kept only a shortened trace. A run now keeps the model's text answers by card id (`answers`, each cut to 6000 characters, `answersCut` lists the cut ones; failed runs too). In the Try tab, after "Fill from this chat", **Answers from a past run** lists this agent's runs in that chat and "Use these answers" puts them into the boxes, marked "from the log"; no model is called. The inputs and memory stay as the chat has them now, and runs logged before this version have no answers to replay. Files: `plugins/agents/plugin.js` (`loggedAnswers`), `src/components/canvas/forge/try-chat.tsx`, `try-panel.tsx` (`fromLog`); tests in `rp-agents-plugin`.
+
 ## 4.182.0 (2026-12-06)
 
 - Fixed: **the Dashboard's Journal shows on a phone (Molfar.Vertep#511).** A character's thoughts, recollections and what Meanwhile says they did off screen were only in the wide Dashboard; the phone sheet had no Journal at all. It is now in the Notes tab, under the notebook, the same box as the wide view. File `src/components/dashboard/dash-phone.tsx`.

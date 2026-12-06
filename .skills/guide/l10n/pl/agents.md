@@ -1,4 +1,4 @@
-<!-- source: c9269dce1603 -->
+<!-- source: f49f72a53a87 -->
 # Agenci i kuźnia agentów
 
 Agent to mały pomocnik, który budujesz z kart i połączeń. Odczytuje część czatu (przed odpowiedzią lub po niej, jak wybierzesz), może zadać modelowi jedno lub kilka krótkich pytań, prowadzi własne notatki i coś pokazuje: notkę pod odpowiedzią, przyciski do naciśnięcia, wskaźnik, mapę lub podpowiedź do następnej odpowiedzi. Przykłady: trzy proponowane następne ruchy, wskaźnik napięcia, mapa odwiedzonych miejsc. Ta strona jest dla tych, którzy chcą takich dodatków. Pomoc ma trzy artykuły o edytorze: „Agent editor: how an agent works”, „Agent editor: the cards” i „Agent editor: three ready agents”.
@@ -62,6 +62,8 @@ Karta If odpowiada Yes, No albo Unknown według swoich reguł i sama z siebie m�
 ## Próba
 
 Karta Try wykonuje jedną wymyśloną rundę, niczego nie zmieniając. Zmieniasz wejścia, a przewody na planszy pokazują, co się dzieje; pole Dashboard, które odczytuje tylko reguła If, również dostaje tam swoje własne pole, a lista w pamięci agenta to mała tabela (Add row, przycisk usuwania przy każdym wierszu albo „Edit as JSON”, aby wkleić całą listę); bez modelu każda karta „Ask the model” używa przykładowej odpowiedzi, którą możesz edytować. Pod „A real chat” wybierz czat i „Fill from this chat”, aby wczytać to, co agent naprawdę by dostał. „Run with the model” pyta wtedy prawdziwy model prawdziwym pytaniem: do N wywołań, prawdziwe tokeny i nic nie zapisuje się do czatu ani do agenta.
+
+Aby ponownie zobaczyć złą odpowiedź, którą agent otrzymał w prawdziwej grze, użyj **Answers from a past run** w tym samym bloku, po "Fill from this chat". Wyświetla on uruchomienia tego agenta w tym czacie (czas, udane lub nieudane, ile odpowiedzi), a "Use these answers" umieszcza odpowiedzi, których model wtedy udzielił, w polach, oznaczonych "from the log". Żaden model nie jest wywoływany. Dane wejściowe i pamięć pozostają takie, jak teraz wypełnione z czatu, więc uruchomienie z dawna może przebiec inaczej. Uruchomienia zachowują swoje odpowiedzi od Roleplay 4.183.0; odpowiedź dłuższa niż 6000 znaków jest zachowywana przycięta, a próba to sygnalizuje. Odpowiedź dla karty, której agent już nie ma, jest pomijana.
 
 Agent z kartą Script, któremu w czacie trzy przebiegi z rzędu skończą się przekroczeniem czasu, jest tam zostawiany w spokoju: zakładka Agents mówi, że jest wstrzymany (każdy taki przebieg kosztowałby 2,5 sekundy skryptu). Napraw skrypt i naciśnij **Run again**; jeden udany przebieg kończy pauzę. Kafelki planszy terytorium to przyciski: naciśnij jeden, a jego miejsce trafi do pola wiadomości (nic nie zostaje wysłane). Kartę listy można też ustawić na "Change an entry, or add it if there is none", żeby coś powiedziane dwa razy nie zapełniało listy.
 

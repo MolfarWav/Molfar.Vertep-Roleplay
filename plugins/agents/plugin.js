@@ -2146,7 +2146,7 @@ function chatRemove(fsx, id) {
  *   agents/grants/<id>.json              the permissions the user confirmed: { needs: [...], asked?: [...], codeSig?: "..." } (asked = every need the person was shown; a need outside it is new in an update; codeSig = a fingerprint of the Script card code that was allowed: changed code drops `run:code` from both lists, so the person is asked again)
  *   agents/config.json                   { model?, models?: { <role>: <model> }, byAgent?: { <id>: { models?: { <role>: <model> }, maxCalls?, everyN? } } }
  *   agents/state/<chatId>/<id>.json      the agent's own fields in that chat, { v, own, last, before }
- *   agents/runs/<chatId>.json            the newest runs: { v, runs: [...] }
+ *   agents/runs/<chatId>.json            the newest runs: { v, runs: [...] }; a run keeps its model answers by card id (`answers`, #211)
  *   agents/inserts/<chatId>.json         prompt inserts waiting for the next reply: { v, items: [...] }
  * Presets and a chat's binding are the engine's (agents/presets, agents/settings.json, chat meta `agents`).
  *
@@ -3051,6 +3051,24 @@ function stepRun(host, fsx, view, picks, last, stash) {
   return { results };
 }
 
+/** The longest model answer a run entry keeps, in characters (a Try tab replay of a longer one is marked as cut, #211). */
+const AG_ANSWER_MAX = 6000;
+/**
+ * The model's answers of one run, by card id, as the run log keeps them (#211): only text answers (a script is run again
+ * by a replay), each cut to AG_ANSWER_MAX. `cut` lists the cards whose answer was cut. Undefined when no card asked a model.
+ */
+function loggedAnswers(answers) {
+  const out = {};
+  const cut = [];
+  for (const [id, a] of Object.entries(isObj(answers) ? answers : {})) {
+    if (!isObj(a) || typeof a.text !== "string") continue;
+    out[id] = a.text.length > AG_ANSWER_MAX ? a.text.slice(0, AG_ANSWER_MAX) : a.text;
+    if (a.text.length > AG_ANSWER_MAX) cut.push(id);
+  }
+  if (!Object.keys(out).length) return undefined;
+  return cut.length ? { answers: out, answersCut: cut } : { answers: out };
+}
+
 /** Every agent has its answer: keep the state, the log and the hints. Returns what each agent did. */
 function commitRun(fsx, chatId, view, results, turn, runs, started, phase) {
   const now = Date.now();
@@ -3059,7 +3077,7 @@ function commitRun(fsx, chatId, view, results, turn, runs, started, phase) {
   let items2 = Array.isArray(inserts.items) ? inserts.items : [];
   for (const r of results) {
     const id = r.pick.item.agent;
-    const entry = { agent: id, key: turn.key, at: now, ms: now - started, status: "ok", ...(phase !== "after" ? { phase } : {}), ...(r.tokens && (r.tokens.in || r.tokens.out) ? { tokens: r.tokens } : {}), ...(r.batched ? { batched: r.batched } : {}), trace: r.res.trace };
+    const entry = { agent: id, key: turn.key, at: now, ms: now - started, status: "ok", ...(phase !== "after" ? { phase } : {}), ...(r.tokens && (r.tokens.in || r.tokens.out) ? { tokens: r.tokens } : {}), ...(r.batched ? { batched: r.batched } : {}), trace: r.res.trace, ...(loggedAnswers(r.answers) || {}) };
     if (r.res.status === "failed") {
       runs.push({ ...entry, status: "failed", reason: r.res.reason, node: r.res.node });
       ranOut.push({ agent: id, status: "failed", reason: r.res.reason });
