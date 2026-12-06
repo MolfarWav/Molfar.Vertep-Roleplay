@@ -5,8 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { DashChar, DashView } from "../src/lib/dashboard";
 
 (globalThis as unknown as { location: unknown }).location = { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
-const { SuggestCallout, SuggestCalloutView, ManagePerson } = await import("../src/components/dashboard/dash-merge");
-const { AttitudeCard } = await import("../src/components/dashboard/dash-cards");
+const { SuggestCallout, SuggestCalloutView, ManagePerson, PutBackButton } = await import("../src/components/dashboard/dash-merge");
+const { AttitudeCard, AwayList } = await import("../src/components/dashboard/dash-cards");
 const { DashCtx } = await import("../src/components/dashboard/dash-context");
 const { sinceChanges } = await import("../src/lib/dash-changes");
 const { suggestionsFor } = await import("../src/lib/dashboard");
@@ -98,5 +98,32 @@ describe("Manage trigger in the header", () => {
   it("is hidden for the only character", () => {
     const only = { ...view(pair), order: ["Sina"], chars: { Sina: char(true) } } as unknown as DashView;
     expect(withDash(only, <ManagePerson name="Sina" />)).toBe("");
+  });
+});
+
+// #598: one out of the scene is folded and cannot be opened, so "Put back in the scene" sits on their row
+describe("Put back in the scene", () => {
+  const away = (editable = true): DashView => ({ ...view(undefined, editable), present: ["Sina"] }) as DashView;
+
+  it("the button shows for someone out of the scene, named in its aria-label, and not for one who is in it", () => {
+    const html = withDash(away(), <PutBackButton name="Bram" />);
+    expect(html).toContain('data-testid="dash-put-back"');
+    expect(html).toContain('aria-label="Put Bram back in the scene"');
+    expect(html).toContain("Put back in the scene");
+    expect(withDash(away(), <PutBackButton name="Sina" />)).toBe("");
+  });
+
+  it("is hidden on a read-only state and outside a dashboard", () => {
+    expect(withDash(away(false), <PutBackButton name="Bram" />)).toBe("");
+    expect(renderToStaticMarkup(<PutBackButton name="Bram" />)).toBe("");
+  });
+
+  it("the away list names everyone out of the scene, each with the button; nothing when all are here", () => {
+    const html = withDash(away(), <AwayList view={away()} avatars={{}} />);
+    expect(html).toContain('data-testid="dash-away"');
+    expect(html).toContain("Not in the scene");
+    expect(html.match(/data-testid="dash-put-back"/g)?.length).toBe(2);
+    expect(withDash(view(), <AwayList view={view()} avatars={{}} />)).toBe("");
+    expect(withDash(away(false), <AwayList view={away(false)} avatars={{}} />)).toBe("");
   });
 });
