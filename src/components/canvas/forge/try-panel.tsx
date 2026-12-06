@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/hooks/use-t'
-import { probeAgentOnChat, runAgentOnChat, runScriptOnEngine, type ScriptAnswer } from '@/lib/agents'
+import { loadAgentRuns, probeAgentOnChat, runAgentOnChat, runScriptOnEngine, type AgentRun, type ScriptAnswer } from '@/lib/agents'
 import { describeWrite, dryRun, ifDashBox, ifDashReads, sampleInputs, startOwn, type DryFile, type DryResult } from '@/lib/agent-dry'
 import { fmtValue } from '@/lib/agent-template'
 import type { MsgKey } from '@/lib/i18n'
@@ -20,10 +20,16 @@ type Json = Record<string, any>
  * id, with the model's name (an answer the person edits stops being the model's).
  */
 export interface ChatMark { id: string; title: string; messages: number; models: Record<string, string>; empty: string[] }
-interface Edits { inputs: Record<string, string>; own: Record<string, unknown>; replies: Record<string, string>; chat?: ChatMark; live?: Record<string, string> }
+/** `logged`: the answers that came from a run in the chat's log (#211), by card id, with that run's time. */
+interface Edits { inputs: Record<string, string>; own: Record<string, unknown>; replies: Record<string, string>; chat?: ChatMark; live?: Record<string, string>; logged?: Record<string, number> }
 const NONE: Edits = { inputs: {}, own: {}, replies: {} }
 /** What the last run on the model did: its cost, or why a card has no answer from it. */
 export interface LiveNote { models: string[]; calls: number; input: number; output: number; failed: { node: string; error: string }[]; stopped?: string }
+/** What putting a logged run's answers in did: the run's time, how many answers went in, the ones cut in the log, the ones for cards this file no longer has. */
+export interface LogNote { at: number; used: number; cut: string[]; gone: number }
+/** The runs of this agent in the chat's log that kept the model's answers, newest first. */
+export const replayable = (runs: AgentRun[], agentId: string) =>
+  runs.filter((r) => r.agent === agentId && r.answers && Object.keys(r.answers).length > 0).sort((a, b) => b.at - a.at)
 const newSeed = () => Math.random().toString(36).slice(2, 10)
 /** The cards that roll: a trial keeps their result until the person asks for a new one. */
 export const hasRandom = (file: Pick<DryFile, 'nodes'> | null) => !!file?.nodes.some((n) => n.type === 'random.dice' || n.type === 'random.pick')
@@ -38,9 +44,12 @@ export function useDry(file: DryFile | null, key: string, active: boolean) {
   // 'probe' = reading a chat, 'live' = waiting for the model; the note is the last run's outcome
   const [busy, setBusy] = useState<'probe' | 'live' | null>(null)
   const [note, setNote] = useState<LiveNote | null>(null)
+  // the runs of this agent in the filled chat that kept their answers (#211); null until a chat is filled
+  const [logRuns, setLogRuns] = useState<AgentRun[] | null>(null)
+  const [logNote, setLogNote] = useState<LogNote | null>(null)
   // the seed of the dice and picks: it stays while the person edits, and changes only with "Roll again"
   const [seed, setSeed] = useState('try')
-  useEffect(() => { setEdits(NONE); setSeed('try'); setNote(null) }, [key])
+  useEffect(() => { setEdits(NONE); setSeed('try'); setNote(null); setLogRuns(null); setLogNote(null) }, [key])
   // what the engine said for each script of this trial, by the key of its code, input and seed; a script runs on the engine, not in the page
   const [scripts, setScripts] = useState<Record<string, ScriptAnswer>>({})
   const asked = useRef(new Set<string>())
@@ -63,8 +72,10 @@ export function useDry(file: DryFile | null, key: string, active: boolean) {
     if (!file) return
     setBusy('probe')
     try {
-      const p = await probeAgentOnChat(file, chatId)
+      const [p, runs] = await Promise.all([probeAgentOnChat(file, chatId), loadAgentRuns(chatId).catch(() => [] as AgentRun[])])
       setNote(null)
+      setLogNote(null)
+      setLogRuns(replayable(runs, String(file.agent?.id ?? '')))
       setEdits({
         inputs: Object.fromEntries(p.inputs.map((i) => [i.id, i.text])),
         own: p.own,
@@ -89,7 +100,9 @@ export function useDry(file: DryFile | null, key: string, active: boolean) {
         ...e,
         replies: { ...e.replies, ...Object.fromEntries(good.map((a) => [a.node, a.reply])) },
         live: { ...e.live, ...Object.fromEntries(good.map((a) => [a.node, a.model ?? ''])) },
+        logged: Object.fromEntries(Object.entries(e.logged ?? {}).filter(([id]) => !good.some((a) => a.node === id))),
       }))
+      setLogNote(null)
       setNote({
         models: [...new Set(good.map((a) => a.model).filter((m): m is string => !!m))],
         calls: good.length,
@@ -102,8 +115,25 @@ export function useDry(file: DryFile | null, key: string, active: boolean) {
     } finally { setBusy(null) }
   }
 
+  /** Put a logged run's answers into the boxes (#211): a bad answer seen in a real chat replays at no cost. Cards this file no longer has are left out. */
+  const fromLog = (run: AgentRun) => {
+    if (!file) return
+    const ids = new Set(file.nodes.map((n) => String(n.id)))
+    const all = Object.entries(run.answers ?? {})
+    const used = all.filter(([id]) => ids.has(id))
+    const drop = (m: Record<string, unknown> | undefined) => Object.fromEntries(Object.entries(m ?? {}).filter(([id]) => !used.some(([u]) => u === id)))
+    setEdits((e) => ({
+      ...e,
+      replies: { ...e.replies, ...Object.fromEntries(used) },
+      live: drop(e.live) as Record<string, string>,
+      logged: { ...drop(e.logged), ...Object.fromEntries(used.map(([id]) => [id, run.at])) } as Record<string, number>,
+    }))
+    setNote(null)
+    setLogNote({ at: run.at, used: used.length, cut: (run.answersCut ?? []).filter((id) => ids.has(id)), gone: all.length - used.length })
+  }
+
   const waitingForScript = !!result?.needScripts?.length
-  return { edits, setEdits, result, waitingForScript, examples, reroll: () => setSeed(newSeed()), busy, note, clearNote: () => setNote(null), fromChat, askModel }
+  return { edits, setEdits, result, waitingForScript, examples, reroll: () => setSeed(newSeed()), busy, note, clearNote: () => { setNote(null); setLogNote(null) }, fromChat, askModel, logRuns, logNote, fromLog }
 }
 export type Dry = ReturnType<typeof useDry>
 
@@ -125,7 +155,7 @@ export function TryPanel({ file, errors, dry, titleOf, calls }: { file: DryFile;
       <div className="flex items-start gap-2">
         <p className="min-w-0 flex-1 text-[11px] leading-snug text-muted-foreground">{t('fg.try.lead')}</p>
         {changed && (
-          <Button variant="outline" size="sm" className="shrink-0 max-md:h-10" onClick={() => { setEdits({ inputs: {}, own: {}, replies: {} }); dry.clearNote() }} data-testid="try-reset">
+          <Button variant="outline" size="sm" className="shrink-0 max-md:h-10" onClick={() => { setEdits(NONE); dry.clearNote() }} data-testid="try-reset">
             <ArrowCounterClockwise className="size-3.5" aria-hidden="true" />{t('fg.try.reset')}
           </Button>
         )}
@@ -175,11 +205,11 @@ export function TryPanel({ file, errors, dry, titleOf, calls }: { file: DryFile;
               <div className="flex items-center gap-2 text-xs font-medium">
                 <span className="min-w-0 flex-1 truncate">{titleOf(a.node)}</span>
                 <span className="shrink-0 font-mono text-[10px] font-normal text-muted-foreground" title={t('fg.try.promptHint')} data-testid={`try-prompt-${a.node}`}>{t('fg.try.promptTokens', { n: estimateTokens(a.prompt).toLocaleString() })}</span>
-                <span className={cn('shrink-0 rounded-full border px-1.5 text-[10px] font-normal', a.example ? 'border-border text-muted-foreground' : 'border-primary/60 text-primary')}>{a.example ? t('fg.try.example') : edits.live?.[a.node] !== undefined ? t('fg.try.model') : t('fg.try.yours')}</span>
+                <span className={cn('shrink-0 rounded-full border px-1.5 text-[10px] font-normal', a.example ? 'border-border text-muted-foreground' : 'border-primary/60 text-primary')}>{a.example ? t('fg.try.example') : edits.live?.[a.node] !== undefined ? t('fg.try.model') : edits.logged?.[a.node] !== undefined ? t('fg.try.logged') : t('fg.try.yours')}</span>
               </div>
-              <Textarea rows={3} value={a.reply} className="font-mono text-xs" aria-label={titleOf(a.node)} onChange={(e) => { const { [a.node]: _was, ...live } = edits.live ?? {}; set({ replies: { ...edits.replies, [a.node]: e.target.value }, live }) }} />
+              <Textarea rows={3} value={a.reply} className="font-mono text-xs" aria-label={titleOf(a.node)} onChange={(e) => { const { [a.node]: _was, ...live } = edits.live ?? {}; const { [a.node]: _from, ...logged } = edits.logged ?? {}; set({ replies: { ...edits.replies, [a.node]: e.target.value }, live, logged }) }} />
               {!a.example && (
-                <Button variant="ghost" size="sm" className="self-start max-md:h-10" onClick={() => { const { [a.node]: _gone, ...rest } = edits.replies; const { [a.node]: _was, ...live } = edits.live ?? {}; set({ replies: rest, live }) }}>{t('fg.try.resetReply')}</Button>
+                <Button variant="ghost" size="sm" className="self-start max-md:h-10" onClick={() => { const { [a.node]: _gone, ...rest } = edits.replies; const { [a.node]: _was, ...live } = edits.live ?? {}; const { [a.node]: _from, ...logged } = edits.logged ?? {}; set({ replies: rest, live, logged }) }}>{t('fg.try.resetReply')}</Button>
               )}
             </div>
           ))}

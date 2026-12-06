@@ -1,4 +1,4 @@
-<!-- source: c9269dce1603 -->
+<!-- source: f49f72a53a87 -->
 # Agents en de agentensmederij
 
 Een agent is een kleine helper die je bouwt uit kaarten en draden. Hij leest een deel van de chat (vóór of na een antwoord, naar keuze), mag een model een of meer korte vragen stellen, houdt eigen aantekeningen bij en laat iets zien: een notitie onder het antwoord, knoppen om op te tikken, een meter, een kaart of een hint voor het volgende antwoord. Voorbeelden: drie voorgestelde volgende zetten, een spanningsmeter, een kaart van de bezochte plaatsen. Deze pagina is voor wie zulke extra's wil. De Help heeft drie artikelen over de editor: "Agent editor: how an agent works", "Agent editor: the cards" en "Agent editor: three ready agents".
@@ -62,6 +62,8 @@ Een If-kaart antwoordt Yes, No of Unknown volgens zijn regels, en op zichzelf ze
 ## Proefrun
 
 Het tabblad Try draait één verzonnen beurt zonder iets aan te raken. Je past de invoer aan, en de draden op het bord laten zien wat er beweegt; een Dashboard-veld dat alleen een If-regel leest krijgt daar ook een eigen vak, en een lijst in het geheugen van de agent is een kleine tabel (Add row, een verwijderknop per rij, of "Edit as JSON" om een hele lijst te plakken); zonder model gebruikt elke "Ask the model"-kaart een voorbeeldantwoord dat je kunt bewerken. Kies onder "A real chat" een chat en "Fill from this chat" laadt wat de agent echt zou krijgen. "Run with the model" stelt dan de echte vraag aan het echte model: hoogstens N aanroepen, echte tokens, en niets wordt opgeslagen in de chat of in de agent.
+
+Om opnieuw naar een slecht antwoord te kijken dat de agent in echt spel kreeg, gebruik **Answers from a past run** in hetzelfde blok, na "Fill from this chat". Het toont de runs van deze agent in die chat (tijd, gelukt of mislukt, hoeveel antwoorden), en "Use these answers" zet de antwoorden die het model toen gaf in de vakken, gemarkeerd "from the log". Er wordt geen model aangeroepen. De invoer en het geheugen blijven zoals nu uit de chat gevuld, dus een run van lang geleden kan anders verlopen. Runs bewaren hun antwoorden vanaf Roleplay 4.183.0; een antwoord langer dan 6000 tekens wordt afgekapt bewaard, en de proef zegt dat. Een antwoord voor een kaart die de agent niet meer heeft, wordt weggelaten.
 
 Een agent met een Script-kaart die in een chat drie runs op rij te laat klaar is, wordt daar met rust gelaten: het tabblad Agents zegt dat hij gepauzeerd is (elke zulke run zou de 2,5 seconden van het script kosten). Herstel het script en druk dan op **Run again**; één run die werkt beëindigt de pauze. De tegels van het territory board zijn knoppen: tik er een aan en zijn plek gaat in het berichtvak (er wordt niets verzonden). Een lijstkaart kan ook op "Change an entry, or add it if there is none" worden gezet, zodat iets dat twee keer wordt gezegd de lijst niet vult.
 

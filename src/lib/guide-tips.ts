@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.182.0'
+export const APP_VERSION = '4.183.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.forge-replay',
+    since: '4.183.0',
+    help: 'canvas',
+    keywords: { en: 'forge agent try replay run log past run answers model trial bad answer', uk: 'кузня агент спробувати повтор журнал прогін відповіді модель пробний погана відповідь' },
+    title: { en: 'Try an agent on the answers of a real run', uk: 'Спробуйте агента на відповідях справжнього прогону' },
+    body: {
+      en: 'In the Forge, Try tab, after "Fill from this chat": "Answers from a past run" puts the answers the model gave this agent in that chat into the boxes. A bad answer from real play can be tried again without a new model call. Runs keep their answers from this version on.',
+      uk: 'У Кузні, вкладка «Спробувати», після «Заповнити з цього чату»: «Відповіді з минулого прогону» кладе в поля відповіді, які модель дала цьому агенту в тому чаті. Погану відповідь із гри можна спробувати знову без нового звернення до моделі. Прогони зберігають відповіді від цієї версії.',
+    },
+  },
   {
     id: 'new.st-group-macros',
     since: '4.182.0',

@@ -257,6 +257,19 @@ describe("a run after a reply", () => {
     expect(log[0]).toMatchObject({ agent: "dungeon-keeper", key: "m2#0", status: "ok", calls: 1, writes: [{ op: "own.add", field: "mana", by: -10 }] });
   });
 
+  it("the log keeps the model's answers by card id, so the Try tab can replay them (#211)", () => {
+    runChat("c1");
+    expect(j("/agents/runs", "GET", undefined, { chatId: "c1" }).runs[0]).toMatchObject({ answers: { ask: "YES" } });
+    expect(j("/agents/runs", "GET", undefined, { chatId: "c1" }).runs[0].answersCut).toBeUndefined();
+  });
+
+  it("a long answer is cut in the log and marked as cut (#211)", () => {
+    runChat("c1", {}, () => ({ text: "YES " + "x".repeat(7000) }));
+    const run = j("/agents/runs", "GET", undefined, { chatId: "c1" }).runs[0];
+    expect(run.answers.ask).toHaveLength(6000);
+    expect(run.answersCut).toEqual(["ask"]);
+  });
+
   it("the same reply is not run twice, a regenerated one replaces the run instead of counting twice, a new reply counts", () => {
     runChat("c1");
     expect(runChat("c1").skipped).toEqual([{ agent: "dungeon-keeper", why: "already ran for this reply" }]);

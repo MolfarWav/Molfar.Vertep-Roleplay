@@ -114,6 +114,10 @@ export interface AgentRun {
   /** the Dashboard values this run changed, with what they replaced */
   dash?: DashChange[]
   outputs?: AgentOutput[]
+  /** the model's answers of the run by card id (cut to 6000 characters), kept from Roleplay 4.183.0 on (#211) */
+  answers?: Record<string, string>
+  /** the cards whose kept answer was cut */
+  answersCut?: string[]
 }
 
 /** One widget of a panel (docs/DATA-FORMATS.md, "Agents"); the checker has already vetted it. */
