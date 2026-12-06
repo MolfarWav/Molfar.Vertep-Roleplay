@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.182.0 (2026-12-06)
 
 - Fixed: **the Dashboard's Journal shows on a phone (Molfar.Vertep#511).** A character's thoughts, recollections and what Meanwhile says they did off screen were only in the wide Dashboard; the phone sheet had no Journal at all. It is now in the Notes tab, under the notebook, the same box as the wide view. File `src/components/dashboard/dash-phone.tsx`.
 
