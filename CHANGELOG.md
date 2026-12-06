@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Added: **SillyTavern presets that name the group or show the card's examples now run here (Molfar.Vertep#518).** `{{group}}` (and `{{charIfNotGroup}}`, `<GROUP>`) lists the members of a group chat, `{{groupNotMuted}}` the unmuted ones, `{{notChar}}` everyone but the one who speaks; outside a group they are the character and, for `{{notChar}}`, you. `{{mesExamples}}` puts the speaking card's example dialogue where the preset asks for it (one block per `<START>`, under an `[Example Chat]` line), `{{mesExamplesRaw}}` as written. And `\{` / `\}` in a preset lose the backslash, as in SillyTavern. The import report no longer lists these as unknown. Measured on 12 SillyTavern presets against SillyTavern's own macro engine (no model): Sola V5 Flame and IHYLL had `{{mesExamples}}` and `{{mesExamplesRaw}}` left as text and now have none, FrankenSIM's `\{Φ}` now matches. Still unknown: `{{outlet}}` and extension macros (Lucid Loom).
+
 ## 4.181.0 (2026-12-06)
 
 - Added: **the cast card's "Take people" also reads the cards, not only their lorebooks (Molfar.Vertep#430, point 3).** A card that names people in its description or scenario (a brother who keeps the ferry, a neighbour who visits) but has no lorebook gave the bench nobody, so those people never came back on their own. The same one build call now reads each card's description and scenario (up to 1500 characters, 6 cards) before the lorebook entries. A person found only in a card becomes a plain person record with no lorebook link; the card's own character is skipped; a person the world already has is left as it is. The button reads "Take people from the cards and their lorebooks" and shows even when no card has a lorebook. A world's Start keeps reading the lorebooks only, because its build steps already make people from the cards.

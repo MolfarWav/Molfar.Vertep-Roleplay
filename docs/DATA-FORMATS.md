@@ -1059,8 +1059,14 @@ builds the prompt. Names are case-insensitive.
   one. Spaces inside the braces are allowed (`{{ if !.x }}`, `{{ /if }}`, `{{ trim }}`). Falsy here is SillyTavern's
   list: empty, `false`, `0`, `off`. One difference on purpose: a setvar value may hold a `|` (SillyTavern's newer
   parser fails on it and drops the whole setvar; its older one and this app keep it).
-- Not run: `\{` stays as written (SillyTavern removes the backslash), and `{{mesExamples}}`, `{{notChar}}`,
-  `{{group}}`, `{{outlet}}` are unknown macros (the import report lists them).
+- SillyTavern's names and examples (Molfar.Vertep#518): `{{group}}` (also `{{charIfNotGroup}}`, `<GROUP>`,
+  `<CHARIFNOTGROUP>`) lists every member of a group chat, `{{groupNotMuted}}` the unmuted ones, `{{notChar}}`
+  everyone but the speaker, each as "a, b, c"; outside a group the first three are the character and `{{notChar}}`
+  is the user. `{{mesExamplesRaw}}` is the speaking card's example dialogue as written, `{{mesExamples}}` the same
+  cut at each `<START>` under an `[Example Chat]` line (the line the examples marker uses). In prompt text `\{` and
+  `\}` lose the backslash after the macros, as in SillyTavern; regex patterns keep it.
+- Not run: `{{outlet}}` (SillyTavern's World Info outlets) and extension macros such as Lucid Loom's are unknown
+  macros (the import report lists them).
 - `{{name}}` / `{{var:name}}`: a preset variable (see Presets). `{{#if name == "value"}}…{{else if
   other}}…{{else}}…{{/if}}` keeps one branch: `==`, `!=`, `contains`, `not contains`, `&&`, `||`,
   `!`, parentheses, `name == "a" || "b"`; a bare name is true when set and not false/0/no/off. Names

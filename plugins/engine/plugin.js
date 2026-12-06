@@ -915,7 +915,9 @@ function humanIdle(ms) {
 // ---------- preset variables: choices picked per chat ----------
 // names the expander owns: a preset variable of the same name never shadows them
 const BUILTIN_MACROS = new Set(["user", "char", "persona", "description", "personality", "scenario", "time", "isotime", "date",
-  "isodate", "weekday", "lastmessage", "lastusermessage", "lastcharmessage", "idle_duration", "summary", "words", "limit", "trim", "newline"]);
+  "isodate", "weekday", "lastmessage", "lastusermessage", "lastcharmessage", "idle_duration", "summary", "words", "limit", "trim", "newline",
+  // SillyTavern's names and examples (Molfar.Vertep#518)
+  "group", "groupnotmuted", "charifnotgroup", "notchar", "mesexamples", "mesexamplesraw"]);
 
 /** A preset's declared variables (studio bag) that have a usable name. */
 export function presetVariables(preset) {
@@ -1285,6 +1287,9 @@ export function sectionCondPasses(cond, presetVars, chatVars, features) {
  *   vars — chat-local variable map ({{setvar}} writes INTO this object;
  *     callers that saveChat afterwards persist the mutations)
  *   lastMessage/lastUserMessage/lastCharMessage/idleText — chat context
+ *   groupNames/groupNotMuted/notChar — SillyTavern's name lists, "a, b, c" (a chat that is not a group: unset, so
+ *     {{group}} is the character and {{notChar}} the user, as SillyTavern's solo chat)
+ *   mesExamples — the speaking card's raw example dialogue ({{mesExamplesRaw}}; {{mesExamples}} formats it)
  *   summary — the running chat summary
  *   words — summarize-prompt budget ({{words}}/{{limit}})
  *
@@ -1295,7 +1300,10 @@ export function sectionCondPasses(cond, presetVars, chatVars, features) {
 export function expandMacros(text, mc) {
   let s = String(text);
   // SillyTavern's legacy markers are its {{user}} and {{char}} (MacroEngine's core pre-processor)
-  if (s.indexOf("<") >= 0) s = s.replace(/<USER>/gi, "{{user}}").replace(/<(?:BOT|CHAR)>/gi, "{{char}}");
+  if (s.indexOf("<") >= 0) {
+    s = s.replace(/<USER>/gi, "{{user}}").replace(/<(?:BOT|CHAR)>/gi, "{{char}}")
+      .replace(/<GROUP>/gi, "{{group}}").replace(/<CHARIFNOTGROUP>/gi, "{{charIfNotGroup}}");
+  }
   // every macro starts with "{{": without one there is nothing to do (dozens of passes saved per message)
   if (s.indexOf("{{") < 0) return s;
   return needsNestedMacros(s) ? expandNested(s, mc) : expandFlat(s, mc);
@@ -1652,6 +1660,16 @@ function expandFlat(text, mc) {
   out = ci(out, "isodate", now.getFullYear() + "-" + p2(now.getMonth() + 1) + "-" + p2(now.getDate()));
   out = ci(out, "weekday", days[now.getDay()]);
   out = ci(out, "persona", mc.personaText || "");
+  // SillyTavern's examples and name lists (#518), before {{user}} and {{char}}: the examples hold both
+  if (out.indexOf("{{") >= 0 && /\{\{(?:mesExamples|group|charIfNotGroup|notChar)/i.test(out)) {
+    out = ci(out, "mesExamplesRaw", mc.mesExamples || "");
+    out = ci(out, "mesExamples", formatMesExamples(mc.mesExamples));
+    const group = mc.groupNames != null ? mc.groupNames : mc.charName || "";
+    out = ci(out, "groupNotMuted", mc.groupNotMuted != null ? mc.groupNotMuted : group);
+    out = ci(out, "charIfNotGroup", group);
+    out = ci(out, "group", group);
+    out = ci(out, "notChar", mc.notChar != null ? mc.notChar : mc.userName || "User");
+  }
   out = ci(out, "user", mc.userName || "User");
   out = ci(out, "char", mc.charName || "");
   const card = mc.card || {};
@@ -1674,6 +1692,22 @@ function expandFlat(text, mc) {
   out = ci(out, "newline", "\n");
   return out;
 }
+/** SillyTavern's {{mesExamples}} for a chat completion (parseMesExamples): each <START> block on its own, trimmed and
+ *  ended by a newline, under the app's readable "[Example Chat]" line where SillyTavern writes <START> (#518). */
+export function formatMesExamples(raw) {
+  let s = String(raw || "");
+  if (!s.trim() || s.trim().toUpperCase() === "<START>") return "";
+  if (!/^<START>/i.test(s)) s = "<START>\n" + s.trim();
+  return s.split(/<START>/i).slice(1).map((b) => "[Example Chat]\n" + b.trim() + "\n").join("");
+}
+
+/** SillyTavern's last step after its macros: \{ and \} lose the backslash (a preset writes them to show a brace that
+ *  is not a macro). Prompt text only: regex patterns keep theirs (#518). */
+export function unescapeBraces(text) {
+  const s = String(text);
+  return s.indexOf("\\") < 0 ? s : s.replace(/\\([{}])/g, "$1");
+}
+
 /** Shared macro context for a chat's visible transcript (last-message
  *  macros, idle span) — used by assemble() and the swipe/greeting paths. */
 function transcriptMacros(msgs, base) {
@@ -1702,7 +1736,8 @@ function macroEscapedContext(mc) {
   if (!mc || typeof mc !== "object") return mc;
   const esc = (v) => (typeof v === "string" ? escapeRegexLiteral(v) : v);
   const out = { ...mc };
-  for (const k of ["userName", "charName", "personaText", "chatId", "lastMessage", "lastUserMessage", "lastCharMessage", "idleText", "summary"]) out[k] = esc(out[k]);
+  for (const k of ["userName", "charName", "personaText", "chatId", "lastMessage", "lastUserMessage", "lastCharMessage", "idleText", "summary",
+    "groupNames", "groupNotMuted", "notChar", "mesExamples"]) out[k] = esc(out[k]);
   if (out.card && typeof out.card === "object") {
     out.card = { ...out.card, description: esc(out.card.description), personality: esc(out.card.personality), scenario: esc(out.card.scenario) };
   }
@@ -5469,6 +5504,20 @@ export function chatBookReport(fsx, meta, log) {
   };
 }
 
+/** SillyTavern's {{group}}, {{groupNotMuted}} and {{notChar}} of a group chat: members' names joined by ", " (muted ones
+ *  out of the second, the speaker out of the third). Not a group: nothing, so the macros fall back as in a solo chat. */
+export function stGroupNames(members, group, speakerName) {
+  if (!Array.isArray(members) || !members.length) return {};
+  const muted = new Set(((group && group.mutedIds) || []).map(String));
+  const name = (m) => String((m.card && m.card.name) || m.name || "").trim();
+  const all = members.filter((m) => name(m));
+  return {
+    groupNames: all.map(name).join(", "),
+    groupNotMuted: all.filter((m) => !muted.has(String(m.id))).map(name).join(", "),
+    notChar: all.filter((m) => name(m) !== speakerName).map(name).join(", "),
+  };
+}
+
 function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   const pbOff = new Set((cleanPromptBoard(meta.promptBoard) || {}).off || []);
   const isOff = (k) => pbOff.has(k);
@@ -5559,6 +5608,8 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
     vars: meta.chatVars || (meta.chatVars = {}),
     presetVars,
     features,
+    mesExamples: speakerCard && speakerCard.mes_example ? String(speakerCard.mes_example) : "",
+    ...stGroupNames(isGroup ? members : null, isGroup ? chatGroup(fsx, meta) : null, charName),
   });
 
   // marker → text (pre-macro). `main` carries no engine default — the preset's
@@ -5623,8 +5674,8 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   const rx = (text, placement, depth, hits) => runRegexScripts(scripts, meta, members, text, [placement], depth, mc, "prompt", hits);
   const rxWI = (text) => runRegexScripts(scripts, meta, members, text, ["wi"], null, mc, "prompt");
 
-  const sub = (t) => expandMacros(t, mc);
-  const subWI = (t) => expandMacros(rxWI(t), mc);
+  const sub = (t) => unescapeBraces(expandMacros(t, mc));
+  const subWI = (t) => unescapeBraces(expandMacros(rxWI(t), mc));
 
   const markers = {
     main: speakerCard && speakerCard.system_prompt && speakerCard.system_prompt.trim()

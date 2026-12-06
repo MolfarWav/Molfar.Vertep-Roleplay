@@ -37,6 +37,8 @@ const SUPPORTED_MACROS = new Set([
   'getvar', 'setvar', 'addvar', 'incvar', 'decvar', 'random', 'pick', 'roll', 'var', '//', '#if', '/if', 'else',
   // SillyTavern's block form of setvar and its {{if}} without "#" (#516)
   '#setvar', '/setvar', 'if',
+  // SillyTavern's names in a group and the card's example dialogue (#518)
+  'group', 'groupnotmuted', 'charifnotgroup', 'notchar', 'mesexamples', 'mesexamplesraw',
   // expands to nothing here: the story memory is Litopys
   'summary',
 ])

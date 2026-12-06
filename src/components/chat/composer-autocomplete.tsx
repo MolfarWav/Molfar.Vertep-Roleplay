@@ -39,6 +39,8 @@ export const MACROS: { name: string; hint: string }[] = [
   { name: "lastUserMessage", hint: "Text of your last message" },
   { name: "lastCharMessage", hint: "Text of the character's last message" },
   { name: "idle_duration", hint: "Time since the last user message" },
+  { name: "group", hint: "Every member of a group chat (the character in a solo chat)" },
+  { name: "notChar", hint: "Everyone but the one who speaks (you in a solo chat)" },
   { name: "setvar::name::value", hint: "Set a chat variable (persists on the chat)" },
   { name: "getvar::name", hint: "Read a chat variable" },
   { name: "addvar::name::2", hint: "Add a number to a chat variable" },
