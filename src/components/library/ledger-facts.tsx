@@ -17,6 +17,7 @@ import {
   Eye,
   ChatText,
   LockSimple,
+  MapPin,
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { ConsolidateBar } from './consolidate'
@@ -54,6 +55,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip
 import { useConfirm } from '@/components/ui/confirm'
 import { groupWords, isGroupToken, knownEditorName, knownName, knownNames, parseKnownInput } from '@/lib/known-by'
 import {
+  type LitAnchor,
   type LitChat,
   type LitFact,
   type LitFactFields,
@@ -606,6 +608,31 @@ export function useFactControls(chat: LitChat, onChat: (c: LitChat) => void, lin
 
 export type FactControls = ReturnType<typeof useFactControls>
 
+/** One place in the story as short text: "scene 3, 2026-03-04 14:10" (a date wins over the day count; an approximate hour has
+ *  a ~), as the plugin's `anchorText` writes it for the model. */
+export function anchorLabel(a: LitAnchor, t: ReturnType<typeof useT>): string {
+  const parts: string[] = []
+  if (a.scene) parts.push(t('lit.anchorScene', { n: a.scene }))
+  const day = a.date ? a.date : a.day ? t('lit.anchorDay', { n: a.day }) : ''
+  const time = a.time ? (a.approx ? '~' : '') + a.time : ''
+  const when = [day, time].filter(Boolean).join(' ')
+  if (when) parts.push(when)
+  return parts.join(', ')
+}
+
+/** #275: where the parts of a merged fact (or a merge proposal) were told, one muted line; nothing when that is not known. */
+export function WhensLine({ whens }: { whens?: LitAnchor[] }) {
+  const t = useT()
+  const list = (whens ?? []).map((a) => anchorLabel(a, t)).filter(Boolean)
+  if (!list.length) return null
+  return (
+    <p className="flex min-w-0 items-start gap-1.5 text-xs text-muted-foreground" data-testid="fact-whens" title={t('lit.toldTitle')}>
+      <MapPin className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 flex-1 break-words">{t('lit.told', { list: list.join(' · ') })}</span>
+    </p>
+  )
+}
+
 /**
  * One fact: its text, badges and actions, or its editor while it is being edited. compact (the
  * Overview) drops the subject badge, which the card or chapter around it already says.
@@ -641,6 +668,7 @@ export function FactItem({ fact, ctl, compact = false, slot = '' }: { fact: LitF
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <p className={cn('break-words', compact ? 'text-sm leading-snug' : 'text-sm')}>{fact.text}</p>
+          <WhensLine whens={fact.whens} />
           {cause && (
             <p className="flex min-w-0 items-start gap-1.5 text-xs text-muted-foreground" data-testid="fact-because">
               <ArrowElbowDownRight className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
