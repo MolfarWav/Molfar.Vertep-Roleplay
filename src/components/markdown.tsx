@@ -1,5 +1,5 @@
 
-import { adhocVoice, isSpeechVerb, speakerNameIn } from '@/lib/adhoc-voices'
+import { adhocVoice, isSpeechVerb, speakerNameIn, unnamedSpeakerIn } from '@/lib/adhoc-voices'
 import { useVoiceDebugOn, WHY_TEXT, type SpeakerWhy } from '@/lib/voice-debug'
 import { genderCue, learnGender, voiceOfGender, type GenderBook } from '@/lib/speaker-gender'
 import { Children, createContext, isValidElement, cloneElement, memo, useContext, useRef, useState, type ReactNode, type ReactElement } from 'react'
@@ -273,7 +273,15 @@ export function lineSpeakersWhy(children: ReactNode, voices: DialogueVoice[], ca
       carry = lead
       return { voice: carry, why: carry ? why : 'none' }
     }
-    const named = leadVoiceIn(line, all) ?? firstVoiceIn(line, all)
+    // "— …, — произносит женщина в очках, глядя на Нацуми": the speaker has no name, so Нацуми further on is not her (#477, cause 2).
+    // A name in the remark itself ("говорит Эш") or a pronoun ("говорит она") is not this case; the speaker is nobody listed,
+    // and the lines after it carry nobody either
+    const lead = leadVoiceIn(line, all)
+    if (!lead && unnamedSpeakerIn(line)) {
+      carry = null
+      return { voice: null, why: 'unnamed' }
+    }
+    const named = lead ?? firstVoiceIn(line, all)
     if (named) {
       carry = named
       return { voice: carry, why: 'name' }
