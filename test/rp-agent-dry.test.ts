@@ -3,7 +3,7 @@ import { describe, expect, it } from "bun:test";
 import keeper from "./fixtures/dungeon-keeper.vertep-agent.json";
 import mood from "./fixtures/mood-tracker.vertep-agent.json";
 import * as run from "../src/canvas-kit/boards/agent-run.js";
-import { describeWrite, dryRun, exampleReply, sampleInputs, type DrySetup } from "../src/lib/agent-dry";
+import { describeWrite, dryRun, exampleReply, ifDashBox, ifDashReads, sampleInputs, type DrySetup } from "../src/lib/agent-dry";
 
 type Json = Record<string, any>;
 const copy = (f: unknown): any => JSON.parse(JSON.stringify(f));
@@ -171,5 +171,34 @@ describe("Extract and Cut in a trial", () => {
     );
     const r = dryRun(f as any, setup(f, { inputs: { reply: "one two three four five six seven" } }));
     expect(r.outputs[0]!.text).toBe("three four five six seven");
+  });
+});
+
+describe("a Dashboard field only an If rule reads (#196)", () => {
+  // Input (a chat line) -> If (comfort of Anna < 20, read straight from the Dashboard) -> yes -> add 1 to `hits`
+  const file = {
+    format: "vertep-canvas", version: 1, kind: "agent", title: "Gate",
+    agent: { formatVersion: 1, id: "gate", version: "1.0.0", name: "Gate", description: "x", author: "t", trigger: { when: "after", everyN: 1, keywords: [] }, models: {}, limits: { maxCalls: 0, concurrency: 1 }, state: { hits: { type: "number", min: 0, max: 100, start: 0 } } },
+    nodes: [
+      { id: "in", type: "agent.input", x: 0, y: 0, title: "Input", params: { give: [{ id: "msg", source: "lastReply" }, { id: "mood", source: "state", field: "mood", as: "text" }] } },
+      { id: "chk", type: "logic.if", x: 200, y: 0, title: "Check", params: { inputs: [{ id: "m", type: "text" }], match: "all", rows: [{ left: { from: "state", field: "comfort", of: "Anna", as: "number" }, op: "lt", right: { value: 20 } }, { left: { from: "state", field: "mood", as: "text" }, op: "eq", right: { value: "calm" } }] } },
+      { id: "add", type: "state.add", x: 400, y: 0, title: "Count", params: { field: "hits", amount: 1 } },
+      { id: "out", type: "agent.output", x: 600, y: 0, title: "Out", params: { kind: "state-patch" } },
+    ],
+    edges: [{ id: "e1", from: "in:msg", to: "chk:m" }, { id: "e2", from: "chk:yes", to: "add:when" }, { id: "e3", from: "add:done", to: "out:in" }],
+  };
+
+  it("lists the fields no Input card brings, once each", () => {
+    expect(ifDashReads(file as any)).toEqual([{ key: "comfort@Anna", field: "comfort", of: "Anna", as: "number" }]);
+  });
+
+  it("the trial reads its box: empty is no data, a value decides the rule", () => {
+    const empty = dryRun(file as any, setup(file, { inputs: { msg: "Hi.", mood: "calm" } }));
+    expect(empty.nodes.add).toBe("skipped");
+    const low = dryRun(file as any, setup(file, { inputs: { msg: "Hi.", mood: "calm", [ifDashBox("comfort@Anna")]: "12" } }));
+    expect(low.nodes.add).toBe("ran");
+    expect(low.ownAfter.hits).toBe(1);
+    const high = dryRun(file as any, setup(file, { inputs: { msg: "Hi.", mood: "calm", [ifDashBox("comfort@Anna")]: "40" } }));
+    expect(high.nodes.add).toBe("skipped");
   });
 });

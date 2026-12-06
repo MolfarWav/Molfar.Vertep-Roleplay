@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowCounterClockwise, Check, DiceFive, Warning } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, Check, DiceFive, Plus, Trash, Warning } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/hooks/use-t'
 import { probeAgentOnChat, runAgentOnChat, runScriptOnEngine, type ScriptAnswer } from '@/lib/agents'
-import { describeWrite, dryRun, sampleInputs, startOwn, type DryFile, type DryResult } from '@/lib/agent-dry'
+import { describeWrite, dryRun, ifDashBox, ifDashReads, sampleInputs, startOwn, type DryFile, type DryResult } from '@/lib/agent-dry'
 import { fmtValue } from '@/lib/agent-template'
 import type { MsgKey } from '@/lib/i18n'
 import { estimateTokens } from '@/lib/tokens'
@@ -115,6 +115,7 @@ export function TryPanel({ file, errors, dry, titleOf, calls }: { file: DryFile;
   const schema = (file.agent?.state ?? {}) as Json
   const own = startOwn(schema, edits.own)
   const give = file.nodes.filter((n) => n.type === 'agent.input').flatMap((n) => (n.params?.give ?? []) as Json[])
+  const ifReads = ifDashReads(file)
   const set = (patch: Partial<Edits>) => setEdits((e) => ({ ...e, ...patch }))
   const changed = Object.keys(edits.inputs).length + Object.keys(edits.own).length + Object.keys(edits.replies).length > 0 || !!edits.chat
 
@@ -146,6 +147,12 @@ export function TryPanel({ file, errors, dry, titleOf, calls }: { file: DryFile;
         {give.map((g) => (
           <Field key={g.id} label={String(g.id)} hint={g.source === 'state' ? t('fg.try.inputState', { field: g.field }) : t('fg.try.inputFrom', { source: g.source })}>
             <Textarea rows={g.source === 'state' ? 1 : 3} value={edits.inputs[g.id] ?? examples[g.id] ?? ''} className="text-xs" onChange={(e) => set({ inputs: { ...edits.inputs, [g.id]: e.target.value } })} data-testid={`try-input-${g.id}`} />
+          </Field>
+        ))}
+        {/* a Dashboard field only an If rule reads: a real run takes it from the Dashboard, the trial from here (#196) */}
+        {ifReads.map((r) => (
+          <Field key={r.key} label={r.of ? `${r.field} (${r.of})` : r.field} hint={t('fg.try.inputIf', { field: r.field })}>
+            <Input inputMode={r.as === 'number' ? 'decimal' : undefined} value={edits.inputs[ifDashBox(r.key)] ?? ''} className="text-xs" onChange={(e) => set({ inputs: { ...edits.inputs, [ifDashBox(r.key)]: e.target.value } })} data-testid={`try-dash-${r.key}`} />
           </Field>
         ))}
       </section>
@@ -193,12 +200,77 @@ function OwnField({ id, f, value, onChange }: { id: string; f: Json; value: unkn
       </label>
     )
   }
-  if (f.type === 'list') return <ListJson label={t('fg.try.listJson', { field: id })} value={value} onChange={onChange} />
+  if (f.type === 'list') return <ListField id={id} item={(f.item ?? {}) as Record<string, string>} value={value} onChange={onChange} />
   return (
     <Field label={id}>
       <Input type={f.type === 'number' ? 'number' : 'text'} value={value === undefined ? '' : String(value)} className="max-md:h-10"
         onChange={(e) => onChange(f.type === 'number' ? (e.target.value === '' ? undefined : Number(e.target.value)) : e.target.value)} />
     </Field>
+  )
+}
+
+/**
+ * A list field of the agent's memory (#211): a small table, a column per field of its item (text, number or a tick), a row
+ * per entry, Add row and a remove button per row. "Edit as JSON" switches to the text box, for pasting a whole list.
+ */
+function ListField({ id, item, value, onChange }: { id: string; item: Record<string, string>; value: unknown; onChange: (v: unknown) => void }) {
+  const t = useT()
+  const [asJson, setAsJson] = useState(false)
+  const cols = Object.entries(item)
+  const rows = (Array.isArray(value) ? value : []) as Json[]
+  if (asJson || !cols.length) {
+    return (
+      <div className="flex flex-col gap-1">
+        <ListJson label={t('fg.try.listJson', { field: id })} value={value} onChange={onChange} />
+        {cols.length > 0 && <Button variant="ghost" size="sm" className="self-start max-md:h-10" onClick={() => setAsJson(false)}>{t('fg.try.listTable')}</Button>}
+      </div>
+    )
+  }
+  const blank = (): Json => Object.fromEntries(cols.map(([k, ty]) => [k, ty === 'number' ? 0 : ty === 'flag' ? false : '']))
+  const setCell = (i: number, k: string, v: unknown) => onChange(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)))
+  return (
+    <div className="flex flex-col gap-1" data-testid={`try-list-${id}`}>
+      <span className="text-xs font-medium">{t('fg.try.listRows', { field: id, n: rows.length })}</span>
+      {rows.length > 0 && (
+        <div className="max-h-64 overflow-auto rounded-md border border-border">
+          <table className="w-full border-collapse text-xs">
+            <thead className="sticky top-0 bg-muted">
+              <tr>
+                {cols.map(([k]) => <th key={k} scope="col" className="px-2 py-1 text-left font-medium">{k}</th>)}
+                <th scope="col" className="w-10"><span className="sr-only">{t('fg.try.listRemove')}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={i} className="border-t border-border">
+                  {cols.map(([k, ty]) => (
+                    <td key={k} className="px-1 py-0.5">
+                      {ty === 'flag' ? (
+                        <input type="checkbox" className="size-4" aria-label={`${k} ${i + 1}`} checked={r[k] === true} onChange={(e) => setCell(i, k, e.target.checked)} />
+                      ) : (
+                        <Input aria-label={`${k} ${i + 1}`} type={ty === 'number' ? 'number' : 'text'} className="h-8 min-w-20 text-xs max-md:h-10" value={r[k] === undefined || r[k] === null ? '' : String(r[k])}
+                          onChange={(e) => setCell(i, k, ty === 'number' ? (e.target.value === '' ? 0 : Number(e.target.value)) : e.target.value)} />
+                      )}
+                    </td>
+                  ))}
+                  <td className="px-1 text-right">
+                    <Button variant="ghost" size="icon-sm" className="size-8 max-md:size-10" aria-label={t('fg.try.listRemoveRow', { n: i + 1 })} onClick={() => onChange(rows.filter((_, j) => j !== i))}>
+                      <Trash className="size-4" aria-hidden="true" />
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        <Button variant="outline" size="sm" className="max-md:h-10" onClick={() => onChange([...rows, blank()])} data-testid={`try-list-add-${id}`}>
+          <Plus className="size-3.5" aria-hidden="true" />{t('fg.try.listAdd')}
+        </Button>
+        <Button variant="ghost" size="sm" className="max-md:h-10" onClick={() => setAsJson(true)}>{t('fg.try.listAsJson')}</Button>
+      </div>
+    </div>
   )
 }
 
