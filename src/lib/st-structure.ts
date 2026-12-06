@@ -130,6 +130,7 @@ const slug = (s: string): string =>
 const RESERVED = new Set([
   'user', 'char', 'persona', 'description', 'personality', 'scenario', 'time', 'isotime', 'date', 'isodate', 'weekday',
   'lastmessage', 'lastusermessage', 'lastcharmessage', 'idle_duration', 'summary', 'words', 'limit', 'trim', 'newline',
+  'group', 'groupnotmuted', 'charifnotgroup', 'notchar', 'mesexamples', 'mesexamplesraw',
 ])
 const uniqueName = (base: string, taken: Set<string>): string => {
   let name = /^[\w.-]+$/.test(base) && base ? base : 'choice'

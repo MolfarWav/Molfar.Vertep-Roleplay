@@ -7,10 +7,32 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.181.0'
+export const APP_VERSION = '4.182.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.st-group-macros',
+    since: '4.182.0',
+    help: 'setup',
+    keywords: { en: 'sillytavern preset macro group notChar charIfNotGroup mesExamples example dialogue import', uk: 'sillytavern пресет макрос група notChar charIfNotGroup mesExamples приклади діалогу імпорт' },
+    title: { en: 'SillyTavern presets: group names and examples', uk: 'Пресети SillyTavern: імена групи й приклади' },
+    body: {
+      en: 'Presets from SillyTavern that write {{group}}, {{notChar}}, {{charIfNotGroup}} or {{mesExamples}} now get the members’ names and the card’s example dialogue, as in SillyTavern, instead of the macro as text. Also new: in a chat that paints voices, someone with no name ("says the woman in glasses") keeps the theme colour instead of borrowing a character’s.',
+      uk: 'Пресети з SillyTavern, що пишуть {{group}}, {{notChar}}, {{charIfNotGroup}} чи {{mesExamples}}, тепер отримують імена учасників і приклади діалогу картки, як у SillyTavern, а не макрос текстом. Також нове: у чаті з кольорами голосів хтось без імені («каже жінка в окулярах») лишається в кольорі теми, а не позичає колір персонажа.',
+    },
+  },
+  {
+    id: 'new.journal-phone',
+    since: '4.182.0',
+    help: 'story',
+    keywords: { en: 'journal phone notes dashboard library merged fact told scene forge try list table', uk: 'журнал телефон нотатки дашборд бібліотека обʼєднаний факт сказано сцена forge спробувати список таблиця' },
+    title: { en: 'The Journal on your phone', uk: 'Журнал на телефоні' },
+    body: {
+      en: 'On a phone the Dashboard’s Notes tab now has the character’s Journal under the notebook: thoughts, recollections and what they did off screen. In the Library a merged fact says where its parts were told ("Told: scene 1 · scene 3"). In the Forge, the Try tab has a box for a Dashboard field an If rule reads, and a memory list is a table.',
+      uk: 'На телефоні у вкладці «Нотатки» Дашборда тепер є Журнал персонажа під записником: думки, спогади і що він робив поза кадром. У Бібліотеці обʼєднаний факт каже, де було сказано його частини («Сказано: сцена 1 · сцена 3»). У Кузні вкладка «Спробувати» має поле для поля Дашборда, яке читає правило If, а список у памʼяті — таблиця.',
+    },
+  },
   {
     id: 'new.world-by-hand',
     since: '4.181.0',

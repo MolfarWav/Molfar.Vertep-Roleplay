@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 import type { LitChat, LitFact, LitProposal } from './litopys-api'
 import { acceptLitProposal, rejectLitProposal, undoLitProposal } from './litopys-api'
 import type { TabProps } from './ledger-facts'
-import { usePinFlow } from './ledger-facts'
+import { usePinFlow, WhensLine } from './ledger-facts'
 import type { MsgKey } from '@/lib/i18n'
 
 const opKeys: Record<string, MsgKey> = {
@@ -165,6 +165,7 @@ function ProposalRow({ chat, proposal, onChat, onRefresh, pin, busy, setBusy }: 
                 {proposal.text != null && (
                   <div><span className="text-muted-foreground">{t('lit.into')}</span> {proposal.text}</div>
                 )}
+                <WhensLine whens={proposal.whens} />
               </>
             )}
             {proposal.op === 'retire' && targets[0] && (

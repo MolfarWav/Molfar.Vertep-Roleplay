@@ -2,7 +2,7 @@
 // Made-up replies shaped like the reported ones; no real chat is kept in the repository.
 import { describe, expect, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { adhocColor, speakerNameIn } from "../src/lib/adhoc-voices";
+import { adhocColor, speakerNameIn, unnamedSpeakerIn } from "../src/lib/adhoc-voices";
 import { cardVoices } from "../src/lib/dialogue-voices";
 
 (globalThis as unknown as { location: unknown }).location = { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
@@ -111,5 +111,45 @@ describe("the mark that says who was picked and why (#477)", () => {
     expect([...html.matchAll(/data-voice-why="([a-z-]+)"/g)].map((m) => m[1])).toEqual(["name", "tag", "pronoun"]);
     expect(html).toContain("Эш · tag");
     setVoiceDebug(false);
+  });
+});
+
+describe("a speaker with no name is not the one the narration mentions (#477, cause 2)", () => {
+  const NATSUMI = "61afef";
+  const both = () => mk([["Рика", RED], ["Нацуми", NATSUMI]]);
+
+  it("unnamedSpeakerIn finds the common noun of an author's remark, and nothing else", () => {
+    expect(unnamedSpeakerIn("— Татибана-сенсей, — произносит женщина в очках, глядя на Нацуми.")).toBe("женщина");
+    expect(unnamedSpeakerIn("— Тихо, — говорит негромко охранник.")).toBe("охранник");
+    expect(unnamedSpeakerIn("— Добре, — сказав чоловік біля дверей.")).toBe("чоловік");
+    expect(unnamedSpeakerIn('"Sensei," says the woman in glasses, looking at Natsumi.')).toBe("woman");
+    // a name, a pronoun, an adverb alone, an object after a narrated verb, a comma after the verb
+    expect(unnamedSpeakerIn("— Привал, — говорит Эш.")).toBeNull();
+    expect(unnamedSpeakerIn("— Иду, — говорит она, глядя на Нацуми.")).toBeNull();
+    expect(unnamedSpeakerIn("— Иду, — тихо говорит она.")).toBeNull();
+    expect(unnamedSpeakerIn("— Иду, — шепчет ей Нацуми.")).toBeNull();
+    expect(unnamedSpeakerIn("Нацуми бросает взгляд на дверь. — Идём.")).toBeNull();
+    expect(unnamedSpeakerIn("Нацуми продолжает разговор: «Идём».")).toBeNull();
+    expect(unnamedSpeakerIn("— Да, — сказала, что-то вспомнив, Нацуми.")).toBeNull();
+    expect(unnamedSpeakerIn('"Fine," she said to the guard.')).toBeNull();
+  });
+
+  it("the lawyer's line keeps the theme colour, not Нацуми's; Нацуми's own lines keep hers", () => {
+    const c = colors(
+      "— Мы опаздываем, — говорит Нацуми.\n\n" +
+        "— Татибана-сенсей, — произносит женщина в очках, глядя на Нацуми. — Вы готовы?\n\n" +
+        "— Да, — отвечает Нацуми.",
+      both(),
+    );
+    expect(c[0]).toBe(NATSUMI);
+    expect(c[1]).toBe("theme");
+    expect(c[2]).toBe("theme");
+    expect(c[3]).toBe(NATSUMI);
+  });
+
+  it("a pronoun remark and a name beside the verb work as before", () => {
+    const c = colors("Нацуми садится рядом.\n\n— Привет, — говорит она.\n\n— Ага, — говорит Рика, глядя на Нацуми.", both());
+    expect(c[0]).toBe(NATSUMI);
+    expect(c[1]).toBe(RED);
   });
 });

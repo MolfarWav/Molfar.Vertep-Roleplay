@@ -58,6 +58,36 @@ const SAMPLE_INPUT: Record<string, string> = {
 }
 
 /** A made-up value for each thing the Input card gives; a Dashboard field starts empty (missing data is a case worth trying). */
+/** The key of a trial box for a Dashboard field that only an If rule reads (no Input card brings it): `dash:comfort@Anna`. */
+export const ifDashBox = (key: string) => `dash:${key}`
+
+/**
+ * The Dashboard fields If rules read that no Input card gives (#196): a real run reads them from the Dashboard, so the
+ * trial needs a box for each, or the rule always sees "no data". One entry per field and character, in card order.
+ */
+export function ifDashReads(file: Pick<DryFile, 'nodes'>): { key: string; field: string; of?: string; as: string }[] {
+  const given = new Set<string>()
+  for (const n of file.nodes) {
+    if (n.type !== 'agent.input') continue
+    for (const g of (n.params?.give ?? []) as Json[]) if (g.source === 'state') given.add(dashKey(g) as string)
+  }
+  const out: { key: string; field: string; of?: string; as: string }[] = []
+  const seen = new Set<string>()
+  for (const n of file.nodes) {
+    if (n.type !== 'logic.if') continue
+    for (const r of (n.params?.rows ?? []) as Json[]) {
+      for (const o of [r?.left, r?.right]) {
+        if (!o || o.from !== 'state' || typeof o.field !== 'string' || !o.field) continue
+        const key = dashKey(o) as string
+        if (given.has(key) || seen.has(key)) continue
+        seen.add(key)
+        out.push({ key, field: o.field, ...(typeof o.of === 'string' && o.of.trim() ? { of: o.of.trim() } : {}), as: o.as === 'number' ? 'number' : 'text' })
+      }
+    }
+  }
+  return out
+}
+
 export function sampleInputs(file: Pick<DryFile, 'nodes'>): Record<string, string> {
   const out: Record<string, string> = {}
   for (const n of file.nodes) {
@@ -104,6 +134,11 @@ export function dryRun(file: DryFile, setup: DrySetup, scriptAnswer?: (key: stri
       if (g.source === 'state') dash[dashKey(g) as string] = raw === undefined || raw === '' ? undefined : g.as === 'number' ? Number(raw) : raw
       else inputs[g.id] = raw === '' ? undefined : raw
     }
+  }
+  // a Dashboard field only an If rule reads takes its value from its own box (#196)
+  for (const r of ifDashReads(file)) {
+    const raw = setup.inputs[ifDashBox(r.key)]
+    if (raw !== undefined && raw !== '') dash[r.key] = r.as === 'number' ? Number(raw) : raw
   }
   const own = startOwn(schema, setup.own)
   const ctx = { inputs, own, dash, chat: setup.chat, explain: true, seed: setup.seed ?? '' }

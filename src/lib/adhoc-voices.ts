@@ -54,6 +54,67 @@ export function speakerNameIn(text: string): string | null {
   return null
 }
 
+// After a speech verb these are not its subject: pronouns (the pronoun rule reads them), objects in the dative, small words,
+// prepositions. "сказала, что": a comma between them already ends the look.
+const NOT_SUBJECT = new Set([
+  ...NOT_NAMES,
+  'её', 'ее', 'его', 'их', 'ним', 'ней', 'нему', 'неё', 'нее', 'него', 'себе', 'сама', 'сам', 'сами', 'та', 'тот', 'те', 'то',
+  'її', 'його', 'їх', 'собі', 'той', 'ті', 'це',
+  'что', 'чтобы', 'как', 'уже', 'ещё', 'еще', 'снова', 'опять', 'вслух', 'вполголоса', 'шёпотом', 'шепотом', 'сквозь', 'через', 'про', 'для', 'при', 'над', 'под',
+  'що', 'щоб', 'як', 'вже', 'ще', 'знову', 'вголос', 'пошепки', 'крізь', 'під',
+  // adverbs that end like a noun
+  'сейчас', 'тише', 'чуть', 'тоже', 'также', 'почти', 'теперь', 'сверху', 'снизу', 'едва', 'лишь', 'всё', 'все', 'будто', 'вдруг', 'зачем', 'хоть', 'даже', 'опять',
+  'зараз', 'тихіше', 'трохи', 'теж', 'також', 'майже', 'тепер', 'ледь', 'лише', 'все', 'ніби', 'навіть', 'раптом',
+  'имя', "ім'я",
+])
+// a subject in the nominative: a noun ending in a consonant, -а, -я or -ь (офицер, женщина, богиня, парень). Not an object or a
+// manner word in another case (правду, водителю, своим, низким, одними), a verb (сорвался, сипеть) or an adjective (-ый, -ий, -ой)
+const nominative = (l: string): boolean =>
+  /[бвгджзклмнпрстфхцчшщаяь]$/u.test(l) && !/(?:ся|сь|ть|шь|ым|им|ом|ем|ам|ям|ами|ями|ыми|ими|ой|ей|ий|ый|ою|ею)$/u.test(l)
+const ARTICLE = new Set(['the', 'a', 'an'])
+// an adverb or a participle between the verb and its subject (тихо, негромко, улыбаясь, усміхаючись)
+const isAdverb = (l: string): boolean => (/о$/u.test(l) && !/(?:ого|его)$/u.test(l)) || /(?:ясь|ась|вшись|учи|ючи)$/u.test(l)
+// manner words that do not end like an adverb
+const MANNER = new Set(['вслух', 'вполголоса', 'шёпотом', 'шепотом', 'вголос', 'пошепки', 'сухо', 'тихо'])
+
+/** The common noun a line's speech verb has for its subject, when the speaker is someone with no name: "— Татибана-сенсей, —
+ *  произносит женщина в очках, …", "says the woman", "сказав чоловік". Such a speaker is nobody on the voice list, so a name
+ *  said further on in the narration ("…глядя на Нацуми") must not lend the quote its colour (Molfar.Vertep#477, cause 2).
+ *  Only the word right after the verb counts (spaces between them, nothing else; one adverb may stand between in Russian and
+ *  Ukrainian); a pronoun, a name, a preposition or an adverb is not such a subject. null when there is none. */
+export function unnamedSpeakerIn(text: string): string | null {
+  const toks = [...text.matchAll(WORD)].map((m) => ({ w: m[0], at: m.index ?? 0 }))
+  const gapOk = (a: { w: string; at: number }, b: { w: string; at: number }) => /^\s+$/.test(text.slice(a.at + a.w.length, b.at))
+  const low = (w: string) => /^\p{Ll}/u.test(w)
+  // a word that may stand beside the verb: тихо, негромко, улыбаясь, шёпотом, вполголоса
+  const manner = (w: string) => low(w) && (isAdverb(w.toLowerCase()) || MANNER.has(w.toLowerCase()))
+  for (let i = 0; i < toks.length; i++) {
+    // only an author's remark right after speech: "— …, — произносит женщина", "…» — сказала она", '"…," says the woman';
+    // "Нацуми бросает взгляд" has a name before the verb, and "взгляд" is its object, not a speaker
+    // (the remark's dash follows the speech's own punctuation or the line start, not a word: "о замке — просто бросила велосипед")
+    if (!/(?:(?:^|[^\p{L}\p{N}\s])\s*[—–]|[»"”'’])[\s,]*$/u.test(text.slice(0, toks[i]!.at))) continue
+    let v = i
+    if (manner(toks[v]!.w) && v + 1 < toks.length && gapOk(toks[v]!, toks[v + 1]!)) v++
+    const verb = toks[v]!.w
+    // the verb of such a remark is lower case and finite ("Замечательная" and "уточнить" are not one)
+    if (!low(verb) || !isSpeechVerb(verb) || MANNER.has(verb.toLowerCase()) || /(?:ть|ти|ться)$/u.test(verb) || v + 1 >= toks.length || !gapOk(toks[v]!, toks[v + 1]!)) continue
+    let j = v + 1
+    // English: "says the woman", "said a guard"
+    if (ARTICLE.has(toks[j]!.w.toLowerCase())) {
+      const n = toks[j + 1]
+      if (n && gapOk(toks[j]!, n) && low(n.w) && !NOT_SUBJECT.has(n.w)) return n.w
+      continue
+    }
+    // Russian and Ukrainian put the subject after the verb in such a remark; one adverb may stand between ("говорит тихо женщина")
+    if (manner(toks[j]!.w) && j + 1 < toks.length && gapOk(toks[j]!, toks[j + 1]!)) j++
+    const w = toks[j]!.w
+    const l = w.toLowerCase()
+    if (!low(w) || w.length < 3 || !/\p{Script=Cyrillic}/u.test(w) || NOT_SUBJECT.has(l) || isAdverb(l) || !nominative(l) || isSpeechVerb(w)) continue
+    return w
+  }
+  return null
+}
+
 const hue = (hex: string): number => {
   const n = Number.parseInt(hex.slice(1), 16)
   const r = ((n >> 16) & 255) / 255

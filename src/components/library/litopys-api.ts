@@ -137,6 +137,17 @@ export type LitFactType = 'event' | 'trait' | 'change' | 'relation' | 'world' | 
 export type LitFactWeight = 'everyday' | 'important' | 'key'
 export type LitFactStatus = 'active' | 'retired' | 'superseded'
 
+/** Where a fact was told (#153): the scene's place among the chapters (1-based, `of` in all) and the Dashboard clock then. */
+export interface LitAnchor {
+  scene?: number
+  of?: number
+  chapter?: string
+  day?: number
+  date?: string
+  time?: string
+  approx?: boolean
+}
+
 export interface LitFact {
   id: string
   text: string
@@ -164,6 +175,8 @@ export interface LitFact {
   mergedInto?: string
   /** A merged fact: the facts it replaced. */
   merges?: string[]
+  /** #153, #275: a merged fact, where its parts were told (scene order, story clock) */
+  whens?: LitAnchor[]
   /** Where it came from: message ids and the chapter id (null for user facts). */
   src?: { from: string | null; to: string | null; chapter?: string }
   at: number
@@ -175,6 +188,8 @@ export interface LitProposal {
   op: 'merge' | 'retire' | 'rewrite' | 'pin' | 'add'
   targets: string[]
   text?: string
+  /** #153, #275: a merge, where its parts were told */
+  whens?: LitAnchor[]
   /** why it waits for the user (#184 P5): widens, protected, kind, change, belief or contradicts; absent when it simply waits */
   why?: string
   /** an `add` proposal: the facts it would add (drafts without ids) */

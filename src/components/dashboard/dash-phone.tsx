@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { CaretDown, Gauge } from '@phosphor-icons/react'
 import { Notebook } from './dash-notebook'
+import { JournalBox } from './dash-journal'
+import { leadPlanText } from './dash-agenda'
 import { EventList } from './dash-events'
 import { StatChart, StoryList } from './dash-history'
 import { cn } from '@/lib/utils'
-import { type DashView } from '@/lib/dashboard'
+import { journalOf, type DashView } from '@/lib/dashboard'
 import { type DispositionStat } from '@/lib/soul'
 import { useT } from '@/hooks/use-t'
 import { CarriedBanner } from './dash-carried'
@@ -97,8 +99,10 @@ export function DashPhoneSheet({ chatId, view, here, focus, onFocus, onReload, a
           ) : id === 'quests' ? (
             <QuestsPanel view={view} full chatId={chatId} focus={focus} onReload={onReload} />
           ) : id === 'notes' ? (
-            <div className="p-2">
+            <div className="flex flex-col gap-3 p-2">
               <Notebook name={focus} char={char} userName={userName} />
+              {/* the character's thoughts, recollections and off-screen events: on a phone too, beside what they know (#511) */}
+              <JournalBox chatId={chatId} name={focus} char={char} turn={view.turn} journal={journalOf(view)} wants={leadPlanText(view, focus)} />
             </div>
           ) : (
             <div className="flex flex-col gap-3 p-2">
