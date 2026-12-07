@@ -269,6 +269,12 @@ describe("plugin source", () => {
     expect(text).toContain("New messages");
     expect(text).toContain("Previous state");
   });
+  it("the system prompt ends with the Language rule again, unless the user rewrote that rule (#576)", () => {
+    const system = P.sensorSystem(P.mergeConfig({}), P.DEFAULT_VOCAB) as string;
+    expect(system.endsWith("\n" + P.LANGUAGE_REMINDER)).toBe(true);
+    const own = P.sensorSystem(P.mergeConfig({ sensor: "Language: write every text value in Ukrainian." }), P.DEFAULT_VOCAB) as string;
+    expect(own).not.toContain(P.LANGUAGE_REMINDER);
+  });
 });
 
 // ---------- the route, with a scripted sensor ----------
@@ -527,7 +533,7 @@ describe("update route", () => {
     expect(req.systemPrompt).not.toContain("learned_about_user");
     expect(req.systemPrompt).toContain("\n\nOutput shape\n{ \"present\"");
     expect(req.systemPrompt).toContain("\"open\": [ { \"id\": \"t1 or null\"");
-    expect(req.systemPrompt.endsWith("Leave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + P.USER_GONE_RULE)).toBe(true);
+    expect(req.systemPrompt.endsWith("Leave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + P.USER_GONE_RULE + "\n" + P.LANGUAGE_REMINDER)).toBe(true);
     const user = req.messages[0].content as string;
     expect(user.startsWith("Characters\nuser: You. Aria (ally).\n\nPrevious state\n(none: this is the start)\nOpen thread limits: main 0/1, side 0/3, steps per main thread 6 (everyday threads are not counted).\n\nNew messages\n[user] Hello.")).toBe(true);
     expect(CYRILLIC.test(req.systemPrompt)).toBe(false);

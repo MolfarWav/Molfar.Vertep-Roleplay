@@ -1382,7 +1382,7 @@ const PAIR_EVENTS_RULE_OLD =
   "- pairEvents: when the new messages show one of these between two characters who are not the user's character, one entry { from, to, event }, \"from\" being the one who acts: met (first real contact), helped, confided (shared a secret or a feeling), alliance, flirt, kiss (romantic only), favour_asked, distance (pulled away), quarrel, threat, betrayal, broke_up, reconciled. Most turns have none. Never a guess, never the user's character, nothing fits: leave it out.";
 // One trigger line for each event, and a routing sentence (round 3 of the model sweep, Molfar.Vertep#575): with the real event vocabulary a model
 // filed a rescue or a threat between two other characters in "events" and lost it for the pair; the sentence sends it to pairEvents.
-const PAIR_EVENTS_RULE =
+export const PAIR_EVENTS_RULE =
   "- pairEvents: when the new messages show one of these between two characters who are not the user's character, one entry { from, to, event }, \"from\" being the one who acts. The events: met: they speak to each other for the first time, or are introduced; helped: one rescues, heals or gives real help to the other; confided: one tells the other a secret or a deep feeling; alliance: they agree to act together; flirt: romantic teasing or interest, no kiss; kiss: a romantic kiss only; favour_asked: one asks the other for help or a favour; distance: one pulls away or turns cold; quarrel: an open argument; threat: one threatens the other with harm; betrayal: one gives the other away, or breaks a promise or trust, to their harm; broke_up: a couple ends their romance; reconciled: after a fight they make peace. The ids of the Event vocabulary are only for what the user's character does and for scene events. A deed between two other characters (a rescue, a quarrel, a threat, a betrayal, a kiss) is never an entry in \"events\": it is one entry in pairEvents, with one of the ids above. Most turns have none. Never a guess, never the user's character, nothing fits: leave it out.";
 const EDGES_RULE_OLD = "- edges: for two present characters who are not the user, a one-word role and a one-word warmth.";
 const EDGES_RULE = "- edges: for two present characters who are not the user, a one-word role and a one-word warmth. ties: only when the story states how they are related (spouse, parent, child, sibling, relative, colleague, boss, subordinate, rival, crush, dating, partner, ex), never a guess.";
@@ -2650,7 +2650,7 @@ export function buildVocab(userEvents) {
   }
   return vocab;
 }
-const DEFAULT_VOCAB = buildVocab([]);
+export const DEFAULT_VOCAB = buildVocab([]);
 const userEventRows = (fsx) => {
   const raw = readJson(fsx, EVENTS_FILE, null);
   return isObj(raw) ? arr(raw.events) : [];
@@ -4382,7 +4382,7 @@ function storedConfig(fsx) {
   return cfg;
 }
 
-const mergeConfig = (stored) => ({
+export const mergeConfig = (stored) => ({
   ...DEFAULT_CONFIG,
   ...DEFAULT_PROMPTS,
   ...stored,
@@ -4574,12 +4574,24 @@ const shapeFor = (cfg) => (journalOnOf(cfg) ? OUTPUT_SHAPE : OUTPUT_SHAPE_NO_JOU
 export const USER_GONE_RULE =
   "userGone: when the new messages show the user's character leave the scene and the story stays with the others (they walk away, hang up, go to another place without them), a few words on where to (\"to class\"). \"\" once the user's character is back with the others, or when the story follows them. Leave it out when that did not change.";
 
-function sensorSystem(cfg, vocab) {
+/**
+ * The Language rule again, at the end of the sensor's system prompt (#576). The rule sits at the top of a long prompt; on a live
+ * Russian chat GLM 5.3 lost it after ten turns and wrote outfit, mood and thread text in Russian (83 values in 20 turns), and with
+ * this line it wrote none. Added in code, like USER_GONE_RULE, and only when the prompt carries the default English rule, so a
+ * user who rewrote the Language rule is not contradicted.
+ */
+export const LANGUAGE_REMINDER =
+  "Language, once more: every text value in English (outfit, holding, mood, condition, place, thread text), whatever language the story is written in; only thought and people lines are in the story language; names exactly as the story spells them.";
+const ENGLISH_RULE = "Write every text value in English, whatever language the story is written in.";
+
+export function sensorSystem(cfg, vocab) {
+  const prompt = journalFree(cfg, promptOf("sensor", cfg));
   return (
-    journalFree(cfg, promptOf("sensor", cfg)) +
+    prompt +
     "\n\nEvent vocabulary\n" + vocabularyText(vocab, cfg) +
     "\n\nOutput shape\n" + shapeFor(cfg) +
-    "\nLeave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + USER_GONE_RULE + agendaRule(cfg)
+    "\nLeave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + USER_GONE_RULE + agendaRule(cfg) +
+    (prompt.includes(ENGLISH_RULE) ? "\n" + LANGUAGE_REMINDER : "")
   );
 }
 
