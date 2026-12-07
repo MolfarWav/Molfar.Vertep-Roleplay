@@ -153,6 +153,19 @@ describe("the share for chapters", () => {
   });
 });
 
+describe("the order of the facts", () => {
+  // picked by rank, shown oldest first, and the header says so: "the later one wins" needs an order the model can read
+  it("lists the facts in the order they were written, full or ranked, and the header names the rule", () => {
+    for (const budget of [16000, 600]) {
+      const { ins, facts } = chat(60, { budget, perChapter: 2 });
+      expect(ins.tail).toContain("listed oldest first; where two disagree, the later one is true now");
+      const shown = facts.map((f, i) => ({ i, at: ins.tail.indexOf("- " + f.text), ch: i % 3 })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at);
+      expect(shown.length).toBeGreaterThan(1);
+      for (let k = 1; k < shown.length; k++) expect(shown[k].ch).toBeGreaterThanOrEqual(shown[k - 1].ch);
+    }
+  });
+});
+
 describe("the full record", () => {
   it("puts the chapters in story order above the history and the facts below it", () => {
     const { ins, chapters } = chat(300, { budget: 16000 });

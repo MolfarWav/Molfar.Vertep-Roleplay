@@ -63,16 +63,24 @@ describe("buildInsert and the use record", () => {
     ];
     return s;
   };
-  const order = (ins: { text: string }) => ["hides", "lost"].sort((x, y) => ins.text.indexOf(x) - ins.text.indexOf(y));
+  // the rank is the order of picking (factIds); the text shows the picked facts in the order they were written
+  const ranked = (ins: { factIds: string[] }) => ins.factIds.filter((id) => id === "f1" || id === "f2");
+  const shown = (ins: { text: string }) => ["hides", "lost"].sort((x, y) => ins.text.indexOf(x) - ins.text.indexOf(y));
 
-  it("puts the fresher of two equally relevant facts first, and a used one rises", () => {
+  it("ranks the fresher of two equally relevant facts first, and a used one rises", () => {
     const ins = L.buildInsert({ st: st(), line: ln, dash: null, meta: { userName: "You" }, cfg, scanText: "silver key", speakerName: "Aria" });
-    expect(order(ins)).toEqual(["lost", "hides"]);
+    expect(ranked(ins)).toEqual(["f2", "f1"]);
     expect(ins.factIds).toContain("f3");
     // the old fact was used in the last few prompts: it comes back up
     const used = { f1: { n: 5, turn: 119 } };
     const again = L.buildInsert({ st: st(), line: ln, dash: null, meta: { userName: "You" }, cfg, scanText: "silver key", speakerName: "Aria", used });
-    expect(order(again)).toEqual(["hides", "lost"]);
+    expect(ranked(again)).toEqual(["f1", "f2"]);
+  });
+
+  it("shows two facts that disagree oldest first, so the later one reads as what holds now", () => {
+    const ins = L.buildInsert({ st: st(), line: ln, dash: null, meta: { userName: "You" }, cfg, scanText: "silver key", speakerName: "Aria" });
+    expect(shown(ins)).toEqual(["hides", "lost"]);
+    expect(ins.text).toContain(L.FACT_ORDER);
   });
 
   it("never moves a pinned fact", () => {
