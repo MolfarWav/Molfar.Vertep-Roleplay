@@ -30,7 +30,9 @@ import { checkChatProposals } from '@/lib/proposal-toasts'
 import { speakText, voiceFor } from '@/lib/tts'
 import { ChatQuickSwitch } from '@/components/chat/chat-quick-bar'
 import { ChatsView } from '@/components/views/chats-view'
-import { sectionsFor } from '@/components/shell/sections'
+import { CHAT_MENU_TILES, itemId, prepareItem } from '@/components/shell/sections'
+import { useCanvasBoard } from '@/lib/canvas-board'
+import { useWorldTop } from '@/lib/world-nav'
 import { RAIL_HUES } from '@/components/shell/rail-hues'
 import { useT } from '@/hooks/use-t'
 import { cleanPreview } from '@/lib/preview'
@@ -92,10 +94,6 @@ import { hasOlder, messageTotal } from '@/lib/chat-page'
 
 /** The chat look. Only 'stage' exists today; a later 'vn' look switches the class and the markup here. */
 const look: 'stage' | 'vn' = 'stage'
-
-/** Sections the phone chat menu links to, at its foot: the menu itself is
- *  about this chat, so leaving it for another section comes last. */
-const PHONE_MENU_SECTIONS = sectionsFor(['characters', 'lorebooks', 'extensions', 'settings', 'quickreplies', 'marketplace'])
 
 interface ChatAction { key: string; icon: PhosphorIcon; label: string; onSelect: () => void; disabled?: boolean }
 
@@ -182,6 +180,9 @@ export function ChatView() {
   const drawer = useApp((s) => s.drawer)
   const setView = useApp((s) => s.setView)
   const closeDrawer = useApp((s) => s.closeDrawer)
+  // "Go to" opens DM and Agents on their tab and board, as the rail does
+  const canvasBoard = useCanvasBoard()
+  const worldTop = useWorldTop()
   const t = useT()
   const bgFileRef = useRef<HTMLInputElement>(null)
 
@@ -911,7 +912,7 @@ export function ChatView() {
           tools and the other sections live in the menu (a sheet from the
           right). The portrait opens the card, the soul and the full picture. */}
       <nav aria-label={t('chat.header.nav')} className="relative z-10 flex h-12 shrink-0 items-center gap-1 border-b border-border bg-card px-1 md:hidden">
-        <Button variant="ghost" size="icon" className="size-10 shrink-0" onClick={() => { closeDrawer(); closeChat() }} aria-label={t('chat.header.back')}>
+        <Button variant="ghost" size="icon" className="size-10 shrink-0" onClick={() => { if (drawer) closeDrawer(); else closeChat() }} aria-label={t(drawer ? 'nav.backToChat' : 'chat.header.back')}>
           <ArrowLeft aria-hidden="true" />
         </Button>
         <AvatarMenu characterId={character.id} align="start" onViewPortrait={() => setPortraitOpen(true)}>
@@ -998,11 +999,12 @@ export function ChatView() {
             <div className="mt-auto border-t border-border p-2">
               <p className="px-1 pt-1 pb-1.5 text-caption uppercase tracking-wider text-muted-foreground">{t('chat.menu.goTo')}</p>
               <div className="grid grid-cols-3 gap-1">
-                {PHONE_MENU_SECTIONS.map((item) => (
+                {CHAT_MENU_TILES.map((item) => (
                   <button
-                    key={item.key}
+                    key={itemId(item)}
                     type="button"
-                    onClick={() => { setMenuOpen(false); setView(item.key) }}
+                    data-guide={`menu.go.${itemId(item)}`}
+                    onClick={() => { setMenuOpen(false); prepareItem(item, canvasBoard, worldTop); setView(item.key) }}
                     className="flex h-14 flex-col items-center justify-center gap-1 rounded-md text-caption text-muted-foreground hover:bg-accent hover:text-foreground"
                   >
                     <item.icon className={cn('size-4.5', RAIL_HUES[item.hue])} aria-hidden="true" />

@@ -17,6 +17,7 @@ import { toast } from 'sonner'
 import { ChatShelf } from './chat-shelf'
 import { BoardMenu } from './board-menu'
 import { PromptBoard } from './prompt-board'
+import { PaneTitle, SectionPage, useSectionHost } from '@/components/shell/section-page'
 import { AgentForge } from './agent-forge'
 import { AgentSets } from './forge/agent-sets'
 import { useGuidePlace } from '@/components/guide/place'
@@ -95,7 +96,26 @@ const chainIn = (chats: LitChatItem[], id: string): string[] => {
   return [...seen]
 }
 
+/** On a phone Canvas names itself (Molfar.Vertep#511): from More it is the page, with the title every section has;
+ *  over a chat the drawer has no title bar there, so the view carries a small one. The desktop drawer has its own. */
 export function CanvasView() {
+  const host = useSectionHost()
+  const isMobile = useIsMobile()
+  return (
+    <SectionPage section="canvas">
+      {host === 'drawer' && isMobile ? (
+        <div className="flex h-full min-h-0 flex-col">
+          <div className="flex shrink-0 items-center gap-2 bg-card px-3 pt-2">
+            <PaneTitle section="canvas" icon={<GraphIcon className="size-4 text-muted-foreground" aria-hidden="true" />} />
+          </div>
+          <div className="min-h-0 flex-1"><CanvasBody /></div>
+        </div>
+      ) : <CanvasBody />}
+    </SectionPage>
+  )
+}
+
+function CanvasBody() {
   const t = useT()
   const isMobile = useIsMobile()
   const [chats, setChats] = useState<ChatInfo[] | null>(null)

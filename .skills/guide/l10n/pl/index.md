@@ -1,4 +1,4 @@
-<!-- source: 13a545b9069c -->
+<!-- source: 85cc951eb24d -->
 # Roleplay: przegląd
 
 Roleplay to aplikacja do opowiadania historii w Molfar Vertep: przechowujesz karty postaci, prowadzisz z nimi czaty, a aplikacja śledzi scenę, pamięta historię i prowadzi świat wokół ciebie. Ta strona to mapa. Wbudowana **Help** aplikacji (w panelu bocznym) ma krótki artykuł do niemal każdego ekranu; ten przewodnik wyjaśnia, jak wszystko do siebie pasuje. Modele i połączenia ustawia się nie tutaj, lecz w głównych Ustawieniach: zobacz [[vertep:models]].
@@ -15,6 +15,8 @@ Panel po lewej (na telefonie pasek zakładek na dole) grupuje sekcje:
 - **Inbox** i **Help** na dole. Inbox pokazuje, co na ciebie czeka: nieudane zadania w tle, sugestie z Library i proponowane dusze.
 
 Ustawienia samego Roleplay nie mają pozycji w panelu. Otwórz je przyciskiem "Roleplay settings" w nagłówku Home (na telefonie w menu).
+
+Na telefonie dolne zakładki są ukryte wewnątrz czatu. Naciśnij **Menu**: **Go to** na jego końcu wylicza każdą sekcję. Sekcja otwiera się nad czatem, więc czat pozostaje tam, gdzie był. **Back to chat** na dole (lub strzałka u góry) zamyka sekcję.
 
 ## Wewnątrz czatu
 

@@ -1,4 +1,4 @@
-<!-- source: 13a545b9069c -->
+<!-- source: 85cc951eb24d -->
 # Roleplay: a visão geral
 
 Roleplay é o app de histórias do Molfar Vertep: você mantém fichas de personagens, joga conversas com eles e deixa o app acompanhar a cena, lembrar da história e mover o mundo ao seu redor. Esta página é um mapa. O próprio **Help** do app (na barra lateral) tem um artigo curto para quase toda tela; este guia explica como as partes se encaixam. Modelos e conexões não são configurados aqui, mas nas Configurações principais: veja [[vertep:models]].
@@ -15,6 +15,8 @@ A barra lateral à esquerda (uma barra de abas na parte de baixo no celular) agr
 - **Inbox** e **Help** na parte de baixo. O Inbox lista o que espera por você: tarefas em segundo plano que falharam, sugestões da Library e souls propostas.
 
 As configurações do próprio Roleplay não têm item na barra lateral. Abra-as com o botão "Roleplay settings" no cabeçalho do Home (no celular, no menu).
+
+No celular, as abas inferiores ficam ocultas dentro de uma conversa. Pressione **Menu**: **Go to** no final lista cada seção. Uma seção abre sobre a conversa, então a conversa permanece onde estava. **Back to chat** na parte inferior (ou a seta no topo) fecha a seção.
 
 ## Dentro de uma conversa
 

@@ -1,6 +1,6 @@
 // The tier of every section (#448, T2): the rail's groups follow the tiers, so a group never mixes the lobby and Backstage.
 import { describe, expect, it } from "bun:test";
-import { RAIL_SECTIONS, SECTIONS, sectionGroups } from "../src/components/shell/sections";
+import { CHAT_MENU_TILES, PHONE_MORE_TILES, RAIL_SECTIONS, SECTIONS, itemId, sectionGroups } from "../src/components/shell/sections";
 
 describe("section tiers", () => {
   it("every section has a tier, and the Stage is not a section", () => {
@@ -19,5 +19,15 @@ describe("section tiers", () => {
   it("the rail's lobby is Home, Chats and the people", () => {
     const lobby = RAIL_SECTIONS.filter((s) => s.tier === "playbill").map((s) => s.key);
     expect(lobby).toEqual(["home", "chats", "characters", "groups", "marketplace", "personas"]);
+  });
+});
+
+describe("the chat Menu's Go to on a phone (Molfar.Vertep#511)", () => {
+  it("offers every section the More sheet offers, and Characters", () => {
+    const menu = CHAT_MENU_TILES.map(itemId);
+    for (const tile of PHONE_MORE_TILES) expect(menu).toContain(itemId(tile));
+    expect(menu).toContain("characters");
+    expect(menu).not.toContain("home");
+    expect(menu).not.toContain("chats");
   });
 });

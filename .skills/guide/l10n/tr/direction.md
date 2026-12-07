@@ -1,17 +1,17 @@
-<!-- source: 2128e30a104f -->
+<!-- source: 60d760b3a3aa -->
 # Yön: sahnede kim var
 
 Yön, grup sohbetleri içindir. Her cevaptan sonra küçük ve ucuz bir "yönetici" model sahneyi okur, ne tür bir sahne olduğunu (bir ders, bir ara, baş başa bir an, bir randevu) ve hangi üyelerin içinde olduğunu söyler. Orada olmayan üyeler cevap vermeyi bırakır ve hikâye onları geri getirene kadar istemden çıkarılır.
 
 ## Çubuk
 
-Bir grup sohbetinde, üye çubuğunun altında "Yön" yazan ince bir çubuk vardır (telefonda yalnızca simge). Soldan sağa:
+Bir grup sohbetinde, üye çubuğunun altında "Yön" yazan ince bir çubuk vardır (dar bir telefonda yalnızca açıkken klaket simgesi). Soldan sağa:
 
 - **Sahne etiketi**: sahnenin türü ve kimin burada olduğu ("Baş başa an, Yuzu ile" veya "Ders, 4 kişi"). Dashboard'un portreleri, sahnede olmadığını söylediği üyeler için soluklaşır. Üzerine dokunarak kimin sahnede olduğunu, kimin olmadığını, son raporun ne zaman yapıldığını ve yöneticiye yeniden soran bir **Report now** düğmesini görebilirsiniz. Yönetici okurken etiket "Reading the scene…" yazar.
 - **Model etiketi**: yöneticinin modeli. Hiçbiri seçilmediyse **Pick a model** yazar. Dokunduğunuzda sohbetin üst çubuğundakiyle aynı model listesi açılır: yıldızlı modeller, ardından bağlantıya göre tüm modeller, arama kutusuyla.
 - **Anahtar**: bu sohbet için Yön açık ya da kapalı. Bir model seçilene kadar soluk görünür ve "Pick a model first" yazar.
 - **Next**: bir tür kuralının ya da planınızdaki bir beat'in bir sonraki cevap için bekleyen bir notu olduğunda görünen etiket ("Next: Yuzu"). x onu atlar.
-- **Rules**: **Rules**, **Plan** ve **Log** olmak üzere üç sekmesi olan Yön panelini açar. Anahtarın yanında durur, böylece telefonda da görünür kalır (orada yalnızca simgedir, kurallar açıkken üzerinde nokta olur).
+- **Rules**: **Rules**, **Plan** ve **Log** olmak üzere üç sekmesi olan Yön panelini açar. Anahtarın yanında durur, böylece telefonda da görünür kalır, kurallar açıkken üzerinde nokta olur.
 
 Anahtar kapalıyken çubuk "Direction: off" olarak katlanır ve sohbet eskisi gibi çalışır.
 

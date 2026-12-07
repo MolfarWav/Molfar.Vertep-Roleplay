@@ -1,4 +1,4 @@
-<!-- source: 13a545b9069c -->
+<!-- source: 85cc951eb24d -->
 # Roleplay: het overzicht
 
 Roleplay is de verhalen-app van Molfar Vertep: je bewaart personagekaarten, speelt chats met ze en laat de app het tafereel volgen, het verhaal onthouden en de wereld om je heen laten draaien. Deze pagina is een kaart. De eigen **Help** van de app (in de rail) heeft een kort artikel voor bijna elk scherm; deze gids legt uit hoe de onderdelen samenhangen. Modellen en verbindingen stel je niet hier in maar in de hoofdinstellingen: zie [[vertep:models]].
@@ -15,6 +15,8 @@ De rail links (op een telefoon een balk met tabs onderaan) groepeert de secties:
 - **Inbox** en **Help** onderaan. De Inbox laat zien wat op je wacht: mislukte achtergrondtaken, Library-suggesties en voorgestelde souls.
 
 De eigen instellingen van Roleplay hebben geen plek in de rail. Open ze met de knop "Roleplay settings" in de kop van Home (op een telefoon in het menu).
+
+Op een telefoon zijn de onderste tabbladen in een chat verborgen. Druk op **Menu**: **Go to** aan het einde ervan toont elke sectie. Een sectie opent over de chat, zodat de chat blijft waar die was. **Back to chat** onderaan (of de pijl bovenaan) sluit de sectie.
 
 ## In een chat
 
