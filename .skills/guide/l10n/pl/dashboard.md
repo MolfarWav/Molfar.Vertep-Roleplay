@@ -1,4 +1,4 @@
-<!-- source: 5da85a177c0f -->
+<!-- source: 92f5ca117315 -->
 # Panel sceny
 
 Panel to panel obok czatu, który śledzi scenę: kto jest obecny, co każda postać do ciebie czuje, co noszą i wiedzą, otwarte wątki fabularne. Jest dla każdego, kto chce, aby historia pamiętała relacje i szczegóły między odpowiedziami. Artykuł pomocy *Panel sceny* wymienia jego pola.
@@ -73,7 +73,7 @@ Odpowiedź widzi najbliższy plan postaci, która mówi, albo osób w centrum uw
 
 Każdy otwarty plan pokazuje, jak długo jest otwarty (**Open for 25 turns · since day 2**). Postać, która ciągle naciska na to samo, dostaje nowy następny krok co turę, więc taki plan nigdy nie liczy się jako nietknięty. Dlatego sensor jest pytany także o stare plany, w tych samych turach co sprawdzanie zadań: plan otwarty przez tyle tur lub dłużej jest zakończony, porzucony albo wciąż aktywny. Plan, który przy każdym sprawdzeniu pozostaje taki sam (domyślnie trzy sprawdzenia, ustawienie zadań) **Looks stuck**. Gdy **Stuck plans** jest ustawione na **Ask me** (domyślnie), pole pokazuje go z **Done**, **Drop** i **Keep it**, a odpowiedź nie widzi go, dopóki nie wybierzesz. **Keep it** przywraca go na jakiś czas. Przy **Drop by themselves** zablokowany plan kończy się sam, a dziennik mówi dlaczego.
 
-Dodaje około 200 tokenów do wywołania sensora i około 60 do każdej odpowiedzi.
+Dodaje około 430 tokenów do wywołania sensora, 60 do 120 do jego odpowiedzi i około 60 do każdej odpowiedzi. Spośród modeli sensora poniżej, GLM 5.3 napisał najrozsądniejsze plany w teście wymyślonych scen; DeepSeek V4.1 Flash przesuwa plany częściej, niż trzeba.
 
 ## Kiedy się aktualizuje
 
@@ -86,6 +86,18 @@ Przycisk "Settings" w Panelu otwiera jego ustawienia, a **Backstage > Dashboard 
 ## Ile to kosztuje
 
 W trybie Sensor jedno dodatkowe wywołanie modelu na odpowiedź, na "Sensor model" (model czatu, jeśli zostawisz puste). To jedno ustawienie dla każdego czatu, a inni pomocnicy pożyczają je, gdy ich własny model jest pusty (ocena Soul, „Structure it”, „Fill empty”, agenci, a World DM i Meanwhile, gdy World go nie ma); wiersz pod polem mówi, którzy, a Ustawienia Roleplay > Helper models wymieniają każdego pomocnika z jego modelem. Tani, mały model wystarczy. Czyta nowe wiadomości w całości (razem do około 12000 znaków; dłuższa odpowiedź traci tylko środek), a kod najpierw oznacza zdania, które wyglądają na ubranie, ubieranie się lub pocałunek, i wskazuje je modelowi, więc spódnica nazwana raz w środku długiej odpowiedzi wciąż trafia do stroju. Jeśli karta postaci ma linię "Attire:", sensorowi pokazuje się ją też jako odniesienie dla dokładnego brzmienia ubrania, które wspomina tekst (nigdy nie dodaje ubrania, którego tekst nie pokazuje). To, co postać nosi i trzyma, jest przechowywane jako lista przedmiotów; ubranie, które się podrze lub zabrudzi, pozostaje jednym przedmiotem. Każda rzecz zachowuje jedną tożsamość, gdziekolwiek trafi: noszona, zdjęta przy drzwiach, podana komuś innemu. Rzeczy zostawione w miejscu tam zostają: gdy historia wraca do kawiarni, kubek wciąż stoi na stole. Gdy historia nie pokazała, co ktoś nosi, przez około sześć tur, model piszący jest proszony, by o tym wspomnieć, krótko. Aby dodać słowa dla języka, którego skan nie zna, wypisz je w `data/dashboard/lexicon.json` (`{"wear": ["..."], "touch": ["..."]}`); `{"off": true}` wyłącza skan. Panel dodaje też krótki "Prompt insert" do tego, co czyta model historii, aby postacie wiedziały, na czym stoją: możesz go wyłączyć i ustawić "Tokens per character". "What the model sees" w ustawieniach pokazuje wstaw.
+
+Podsumowanie karty Sensor zlicza wywołania i tokeny sensora. Wejście to cały prompt, który czyta sensor; gdy dostawca serwuje jego część z pamięci podręcznej (DeepSeek robi to dla długiego, niezmiennego początku promptu), ta część jest pokazywana osobno, bo zwykle kosztuje mniej. Zliczenia sprzed Roleplay 4.187.0 pomijały część z pamięci podręcznej, więc wyglądają na mniejsze.
+
+## Który model sensora
+
+Przetestowano na trzech modelach poniżej z tymi samymi scenami (wymyślone ukraińskie sceny i jeden długi prawdziwy czat po rosyjsku odtwarzany tura po turze):
+
+- **DeepSeek V4.1 Flash**: domyślny wybór. Najbardziej niezawodny co do tego, kto jest w scenie, ubrań i trzymanych rzeczy, i najstabilniejszy na długim czacie; około 5 sekund na wywołanie; dostawca buforuje początek promptu. Znajduje trochę mniej zdarzeń między dwiema innymi postaciami niż GLM.
+- **GLM 5.3**: najlepszy w zdarzeniach między dwiema innymi postaciami (kto komu pomógł, pokłócił się lub groził) i w planach własnych postaci. Wybierz go do czatów grupowych, gdzie więzi postaci między sobą mają znaczenie. Zamyka wątki fabularne trochę zbyt chętnie i rzadko zwraca odpowiedź, która nie jest poprawna (Dashboard zachowuje wtedy poprzednią turę).
+- **Gemma 4 31B**: niezalecany do sensora. Pomija wiele zdarzeń między postaciami, czasem wstawia w nie twoją postać, często pomija czyny twojej własnej postaci i jest najwolniejszy.
+
+Każdy z nich w subskrypcji nie kosztuje nic więcej za wywołanie. Model, który najpierw myśli, może wydać całą odpowiedź na myślenie i nie zwrócić nic: zostaw myślenie wyłączone dla sensora.
 
 ## Jak to wyłączyć
 

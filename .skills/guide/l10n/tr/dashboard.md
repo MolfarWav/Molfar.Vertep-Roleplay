@@ -1,4 +1,4 @@
-<!-- source: 5da85a177c0f -->
+<!-- source: 92f5ca117315 -->
 # Sahne Panosu
 
 Pano, sohbetin yanında yer alan ve sahneyi takip eden bir panel: kimlerin orada olduğunu, her karakterin size karşı ne hissettiğini, ne giydiklerini ve neleri bildiklerini, açık hikâye konularını gösterir. Hikâyenin yanıtlar arasında ilişkileri ve ayrıntıları hatırlamasını isteyen herkes içindir. *Scene dashboard* Yardım makalesi alanlarını listeler.
@@ -73,7 +73,7 @@ Yanıt, konuşan karakterin ya da bir anlatıcı veya grup sohbetinde odaktaki k
 
 Her açık plan ne kadar süredir açık olduğunu gösterir (**Open for 25 turns · since day 2**). Aynı şey için ısrar eden bir karakter her turda yeni bir sonraki adım alır, bu yüzden böyle bir plan asla el değmemiş sayılmaz. Bu yüzden sensöre eski planlar da sorulur, görev kontrolüyle aynı turlarda: bu kadar tur veya daha fazla açık olan bir plan bitmiş, bırakılmış ya da hâlâ canlıdır. Her kontrolde aynı bıraktığı bir plan (varsayılan olarak üç kontrol, görev ayarı) **Looks stuck**. **Stuck plans** **Ask me** (varsayılan) olarak ayarlıysa kutu bunu **Done**, **Drop** ve **Keep it** ile gösterir ve siz seçene kadar yanıt bunu görmez. **Keep it** bir süreliğine geri koyar. **Drop by themselves** olarak ayarlanırsa, takılı bir plan kendi kendine biter ve günlük nedenini söyler.
 
-Sensor çağrısına yaklaşık 200, her yanıta yaklaşık 60 token ekler.
+Sensör çağrısına yaklaşık 430 token, cevabına 60 ila 120 ve her yanıta yaklaşık 60 token ekler. Aşağıdaki sensör modellerinden GLM 5.3, uydurma sahnelerden oluşan bir testte en mantıklı planları yazdı; DeepSeek V4.1 Flash planları gereğinden daha sık taşır.
 
 ## Ne zaman güncellenir
 
@@ -86,6 +86,18 @@ Pano içindeki "Settings" düğmesi ayarlarını açar; sohbet başlığındaki 
 ## Maliyeti ne
 
 Sensor modunda, yanıt başına bir ek model çağrısı, "Sensor model" üzerinde (boş bırakırsanız sohbetin modeli). Bu, tüm sohbetler için tek bir ayardır; diğer yardımcılar kendi modelleri boşsa bunu ödünç alır (Soul rating, "Structure it", "Fill empty", ajanlar ve World'ün modeli olmadığında World DM ile Meanwhile). Hangi yardımcıların olduğu alanın altındaki satırda yazar; Roleplay settings > Helper models tüm yardımcıları listeler. Ucuz, küçük bir model yeterlidir. Yeni mesajları bütün olarak okur (birlikte yaklaşık 12000 karaktere kadar; daha uzun bir yanıt yalnızca ortasını kaybeder) ve kod önce giysi, giyinme veya öpücük gibi görünen cümleleri işaretleyip modeli onlara yönlendirir, böylece uzun bir yanıtın ortasında bir kez anılan bir etek bile kıyafete ulaşır. Bir karakter kartında "Attire:" satırı varsa, sensör ayrıca metnin bahsettiği bir giysinin tam ifadesi için referans olarak ona gösterilir (metnin göstermediği bir giysiyi asla eklemez). Bir karakterin ne giydiği ve ne tuttuğu bir eşya listesi olarak tutulur; yırtılan veya kirlenen bir giysi tek bir eşya olarak kalır. Her şey gittiği her yerde tek bir kimliği korur: giyilmiş, kapının yanında çıkarılmış, başkasına verilmiş. Bir yerde bırakılan şeyler orada kalır: hikâye kafeye geri döndüğünde, bardak hâlâ masadadır. Hikâye yaklaşık altı tur boyunca birinin ne giydiğini göstermediyse, yazı modelinden bundan kısaca bahsetmesi istenir. Taramanın bilmediği bir dil için kelime eklemek isterseniz, onları `data/dashboard/lexicon.json` içinde listeleyin (`{"wear": ["..."], "touch": ["..."]}`); `{"off": true}` taramayı kapatır. Pano ayrıca hikâye modelinin okuduğuna kısa bir "Prompt insert" ekler, böylece karakterler nerede durduklarını bilir: onu kapatabilir ve "Tokens per character" ayarını yapabilirsiniz. Ayarlardaki "What the model sees" eklemeyi gösterir.
+
+Sensor sekmesinin özeti sensörün çağrılarını ve tokenlarını sayar. Girdi, sensörün okuduğu istemin tamamıdır; sağlayıcı bunun bir kısmını önbelleğinden sunduğunda (DeepSeek istemin uzun, değişmeyen başlangıcı için bunu yapar), o kısım kendi başına gösterilir, çünkü genellikle daha az maliyetlidir. Roleplay 4.187.0'dan önce yapılan sayımlar önbelleğe alınan kısmı dışarıda bıraktığından daha küçük görünür.
+
+## Hangi sensör modeli
+
+Aşağıdaki üç modelde aynı sahnelerle test edildi (uydurma Ukraynaca sahneler ve tur tur yeniden oynatılan Rusça uzun bir gerçek sohbet):
+
+- **DeepSeek V4.1 Flash**: varsayılan seçim. Sahnede kimin olduğu, giysiler ve tutulan eşyalar konusunda en güvenilir ve uzun bir sohbette en istikrarlı; çağrı başına yaklaşık 5 saniye; sağlayıcı istemin başlangıcını önbelleğe alır. İki başka karakter arasındaki olayları GLM'den biraz daha az bulur.
+- **GLM 5.3**: iki başka karakter arasındaki olaylarda (kim kime yardım etti, kavga etti ya da tehdit etti) ve bir karakterin kendi planlarında en iyisi. Karakterlerin birbirine bağlarının önemli olduğu grup sohbetleri için seçin. Hikâye konularını biraz fazla hevesle kapatır ve nadiren geçerli olmayan bir cevap döndürür (Pano o zaman önceki turu korur).
+- **Gemma 4 31B**: sensör için önerilmez. Karakterler arasındaki birçok olayı kaçırır, bazen sizin karakterinizi bunlara sokar, sık sık kendi karakterinizin işlerini kaçırır ve en yavaşıdır.
+
+Bunlardan herhangi biri abonelikte çağrı başına ekstra maliyet getirmez. Önce düşünen bir model tüm cevabını düşünmeye harcayıp hiçbir şey döndürmeyebilir: sensör için düşünmeyi kapalı bırakın.
 
 ## Nasıl kapatılır
 

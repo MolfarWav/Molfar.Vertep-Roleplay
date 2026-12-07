@@ -1,4 +1,4 @@
-<!-- source: 5da85a177c0f -->
+<!-- source: 92f5ca117315 -->
 # Das Szenen-Dashboard
 
 Das Dashboard ist ein Panel neben dem Chat, das die Szene verfolgt: wer anwesend ist, wie jeder Charakter über dich denkt, was sie tragen und wissen, die offenen Handlungsstränge. Es ist für alle, die möchten, dass sich die Geschichte zwischen den Antworten an Beziehungen und Details erinnert. Der Hilfe-Artikel *Scene dashboard* listet seine Felder auf.
@@ -73,7 +73,7 @@ Die Antwort sieht den nächsten Plan des Charakters, der spricht, oder der Perso
 
 Jeder offene Plan zeigt an, wie lange er schon offen ist (**Open for 25 turns · since day 2**). Eine Figur, die immer wieder auf dasselbe drängt, bekommt jede Runde einen neuen nächsten Schritt, deshalb zählt so ein Plan nie als unberührt. Deshalb wird der Sensor auch zu alten Plänen befragt, in denselben Runden wie der Quest-Check: Ein Plan, der so viele Runden oder länger offen ist, ist abgeschlossen, verworfen oder noch aktiv. Ein Plan, den er bei jeder Prüfung unverändert lässt (standardmäßig drei Prüfungen, die Quest-Einstellung), **Looks stuck**. Ist **Stuck plans** auf **Ask me** gesetzt (die Standardeinstellung), zeigt die Box ihn mit **Done**, **Drop** und **Keep it**, und die Antwort sieht ihn erst, wenn du wählst. **Keep it** legt ihn für eine Weile zurück. Auf **Drop by themselves** gesetzt, endet ein festgefahrener Plan von selbst, und das Protokoll sagt warum.
 
-Es fügt dem Sensor-Aufruf etwa 200 Tokens hinzu und jeder Antwort etwa 60.
+Es fügt dem Sensor-Aufruf etwa 430 Tokens hinzu, seiner Antwort 60 bis 120 und jeder Antwort etwa 60. Von den Sensor-Modellen unten schrieb GLM 5.3 in einem Test mit erfundenen Szenen die vernünftigsten Pläne; DeepSeek V4.1 Flash bewegt Pläne öfter als nötig.
 
 ## Wann es aktualisiert wird
 
@@ -86,6 +86,18 @@ Der Button "Settings" im Dashboard öffnet seine Einstellungen, und **Backstage 
 ## Was es kostet
 
 Im Sensor-Modus ein zusätzlicher Modellaufruf pro Antwort, auf dem "Sensor model" (das Modell des Chats, wenn du es leer lässt). Es ist eine Einstellung für jeden Chat; andere Helfer übernehmen sie, wenn ihr eigenes Modell leer ist (die Soul-Bewertung, „Structure it“, „Fill empty“, die Agenten sowie World DM und Währenddessen, wenn die Welt keines hat). Die Zeile unter dem Feld sagt, welche es sind, und Roleplay-Einstellungen > *Helper models* listet jeden Helfer mit seinem Modell auf. Ein günstiges, kleines Modell genügt. Es liest die neuen Nachrichten ganz (zusammen bis etwa 12000 Zeichen; eine längere Antwort verliert nur die Mitte), und Code markiert zuerst die Sätze, die nach Kleidung, Anziehen oder einem Kuss aussehen, und weist das Modell auf sie hin, sodass ein einmal in der Mitte einer langen Antwort genannter Rock trotzdem das Outfit erreicht. Wenn eine Charakterkarte eine "Attire:"-Zeile hat, wird sie dem Sensor auch als Referenz für die genaue Formulierung eines Kleidungsstücks gezeigt, das der Text erwähnt (es fügt nie ein Kleidungsstück hinzu, das der Text nicht zeigt). Was ein Charakter trägt und hält, wird als Liste von Gegenständen gehalten; ein zerrissenes oder schmutziges Kleidungsstück bleibt ein Gegenstand. Jede Sache behält eine Identität, wohin sie auch geht: getragen, an der Tür ausgezogen, jemand anderem übergeben. Dinge, die an einem Ort bleiben, bleiben dort: Wenn die Geschichte zum Café zurückkehrt, steht die Tasse noch auf dem Tisch. Wenn die Geschichte etwa sechs Züge lang nicht gezeigt hat, was jemand trägt, wird das Schreibmodell gebeten, es kurz zu erwähnen. Um Wörter für eine Sprache hinzuzufügen, die der Scan nicht kennt, liste sie in `data/dashboard/lexicon.json` auf (`{"wear": ["..."], "touch": ["..."]}`); `{"off": true}` schaltet den Scan aus. Das Dashboard fügt außerdem einen kurzen "Prompt insert" zu dem hinzu, was das Story-Modell liest, damit Charaktere wissen, wo sie stehen: Du kannst ihn ausschalten und "Tokens per character" setzen. "What the model sees" in den Einstellungen zeigt den Einschub.
+
+Die Zusammenfassung des Sensor-Tabs zählt die Aufrufe und Tokens des Sensors. Die Eingabe ist der gesamte Prompt, den der Sensor liest; wenn der Anbieter einen Teil davon aus seinem Cache liefert (DeepSeek tut das für den langen, unveränderten Anfang des Prompts), wird dieser Teil separat gezeigt, da er normalerweise weniger kostet. Zählungen vor Roleplay 4.187.0 ließen den gecachten Teil aus, daher wirken sie kleiner.
+
+## Welches Sensor-Modell
+
+Getestet an den drei Modellen unten mit denselben Szenen (erfundene ukrainische Szenen und ein langer echter Chat auf Russisch, Zug für Zug wiederholt):
+
+- **DeepSeek V4.1 Flash**: die Standardwahl. Am zuverlässigsten darin, wer in der Szene ist, bei Kleidung und gehaltenen Dingen, und am stabilsten bei einem langen Chat; etwa 5 Sekunden pro Aufruf; der Anbieter cached den Anfang des Prompts. Es findet etwas weniger Ereignisse zwischen zwei anderen Charakteren als GLM.
+- **GLM 5.3**: am besten bei Ereignissen zwischen zwei anderen Charakteren (wer wem half, mit wem stritt oder wen bedrohte) und bei den eigenen Plänen eines Charakters. Wähle es für Gruppenchats, in denen die Bindungen der Charaktere zueinander wichtig sind. Es schließt Handlungsstränge etwas zu eifrig ab und liefert selten eine ungültige Antwort (das Dashboard behält dann den vorherigen Zug).
+- **Gemma 4 31B**: für den Sensor nicht empfohlen. Es übersieht viele Ereignisse zwischen Charakteren, setzt manchmal deinen Charakter hinein, übersieht oft die Taten deines eigenen Charakters und ist am langsamsten.
+
+Jedes davon kostet im Abonnement nichts extra pro Aufruf. Ein Modell, das zuerst denkt, kann seine ganze Antwort auf das Denken verwenden und nichts zurückgeben: Lasse das Denken für den Sensor aus.
 
 ## Wie man es ausschaltet
 

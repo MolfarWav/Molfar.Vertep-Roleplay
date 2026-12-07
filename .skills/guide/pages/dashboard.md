@@ -72,7 +72,7 @@ The reply sees the nearest plan of the character who speaks, or of the people in
 
 Each open plan says how long it has been open (**Open for 25 turns · since day 2**). A character who keeps pushing for the same thing gets a new next step every turn, so such a plan never counts as left untouched. That is why the sensor is also asked about old plans, on the same turns as the quest check: a plan open that many turns or more is finished, dropped, or still live. A plan it leaves the same at every check (three checks by default, the quest setting) **Looks stuck**. With **Stuck plans** set to **Ask me** (the default) the box shows it with **Done**, **Drop** and **Keep it**, and the reply does not see it until you choose. **Keep it** puts it back for a while. Set to **Drop by themselves**, a stuck plan ends on its own and the log says why.
 
-It adds about 200 tokens to the sensor call and about 60 to each reply.
+It adds about 430 tokens to the sensor call, 60 to 120 to its answer, and about 60 to each reply. Of the sensor models below, GLM 5.3 wrote the most sensible plans in a test of invented scenes; DeepSeek V4.1 Flash moves plans more often than needed.
 
 ## When it updates
 
@@ -85,6 +85,18 @@ The "Settings" button inside the Dashboard opens its settings, and so does **Bac
 ## What it costs
 
 In Sensor mode, one extra model call per reply, on the "Sensor model" (the chat's model if you leave it empty). It is one setting for every chat, and other helpers borrow it when their own model is empty (the Soul rating, "Structure it", "Fill empty", the agents, and the World DM and Meanwhile when the World has none); the line under the field says which ones, and Roleplay settings > Helper models lists every helper with its model. A cheap, small model is enough. It reads the new messages whole (up to about 12000 characters together; a longer reply loses only the middle), and code first marks the sentences that look like clothing, dressing or a kiss and points the model at them, so a skirt named once in the middle of a long reply still reaches the outfit. If a character card has an "Attire:" line, the sensor is also shown it as a reference for the exact wording of a garment the text mentions (it never adds a garment the text does not show). What a character wears and holds is kept as a list of items; a garment that gets torn or dirty stays one item. Each thing keeps one identity wherever it goes: worn, taken off by the door, handed to someone else. Things left in a place stay there: when the story comes back to the café, the cup is still on the table. When the story has not shown what someone wears for about six turns, the writing model is asked to mention it, briefly. To add words for a language the scan does not know, list them in `data/dashboard/lexicon.json` (`{"wear": ["..."], "touch": ["..."]}`); `{"off": true}` switches the scan off. The Dashboard also adds a short "Prompt insert" to what the story model reads, so characters know where they stand: you can switch it off and set "Tokens per character". "What the model sees" in the settings shows the insert.
+
+The Sensor tab's summary counts the sensor's calls and tokens. The input is the whole prompt the sensor reads; when the provider serves part of it from its cache (DeepSeek does for the long, unchanging start of the prompt), that part is shown on its own, as it usually costs less. Counts made before Roleplay 4.187.0 left the cached part out, so they look smaller.
+
+## Which sensor model
+
+Tested on the three models below with the same scenes (invented Ukrainian scenes, and one long real chat in Russian replayed turn by turn):
+
+- **DeepSeek V4.1 Flash**: the default choice. The most reliable on who is in the scene, clothes and things held, and the steadiest on a long chat; about 5 seconds a call; the provider caches the start of the prompt. It finds a little fewer events between two other characters than GLM.
+- **GLM 5.3**: the best at events between two other characters (who helped, quarrelled with or threatened whom) and at a character's own plans. Pick it for group chats where the characters' ties to each other matter. It closes story threads a bit too eagerly and, rarely, returns an answer that is not valid (the Dashboard then keeps the previous turn).
+- **Gemma 4 31B**: not recommended for the sensor. It misses many events between characters, sometimes puts your character into them, often misses your own character's deeds, and is the slowest.
+
+Any of them on a subscription costs nothing extra per call. A model that thinks first can spend its whole answer on thinking and return nothing: leave thinking off for the sensor.
 
 ## How to turn it off
 
