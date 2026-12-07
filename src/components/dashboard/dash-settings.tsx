@@ -704,11 +704,13 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
               onChange={(v) => patch({ agenda: { ...form.agenda, scope: v } })}
             />
           </SettingRow>
-          <div className="grid grid-cols-2 gap-3 p-4 max-md:grid-cols-1">
-            <NumTile label={t('dash.set.plansToday')} hint={t('dash.set.hint.plansToday')} value={form.agenda.todayTurns} min={2} max={50} disabled={!form.agenda.on} onCommit={(n) => patch({ agenda: { ...form.agenda, todayTurns: n } })} />
-            <NumTile label={t('dash.set.plansWeek')} hint={t('dash.set.hint.plansWeek')} value={form.agenda.weekTurns} min={5} max={200} disabled={!form.agenda.on} onCommit={(n) => patch({ agenda: { ...form.agenda, weekTurns: n } })} />
-          </div>
-          <SettingRow label={t('dash.set.plansStuck')} info={t('dash.set.plansStuck.hint')} off={!form.agenda.on}>
+          {/* the stuck mark comes from the quest check: with that check at 0 the row is dimmed and says why */}
+          <SettingRow
+            label={t('dash.set.plansStuck')}
+            info={t('dash.set.plansStuck.hint')}
+            off={!form.agenda.on || form.threadCheckEvery === 0}
+            status={form.agenda.on && form.threadCheckEvery === 0 ? t('dash.set.plansStuck.needsCheck') : undefined}
+          >
             <Segmented
               label={t('dash.set.plansStuck')}
               value={form.agenda.stuck}
@@ -717,6 +719,10 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
               onChange={(v) => patch({ agenda: { ...form.agenda, stuck: v } })}
             />
           </SettingRow>
+          <div className="grid grid-cols-2 gap-3 p-4 max-md:grid-cols-1">
+            <NumTile label={t('dash.set.plansToday')} hint={t('dash.set.hint.plansToday')} value={form.agenda.todayTurns} min={2} max={50} disabled={!form.agenda.on} onCommit={(n) => patch({ agenda: { ...form.agenda, todayTurns: n } })} />
+            <NumTile label={t('dash.set.plansWeek')} hint={t('dash.set.hint.plansWeek')} value={form.agenda.weekTurns} min={5} max={200} disabled={!form.agenda.on} onCommit={(n) => patch({ agenda: { ...form.agenda, weekTurns: n } })} />
+          </div>
           <h4 className="px-4 pb-1 text-sm font-semibold">{t('dash.set.plansLog')}</h4>
           <AgendaLog lines={planLog} />
         </Fold>
