@@ -124,7 +124,7 @@ function PlanAge({ plan, turn }: { plan: AgendaPlan; turn: number }) {
 function StuckAsk({ busy, onDone, onDrop, onKeep }: { busy: boolean; onDone: () => void; onDrop: () => void; onKeep: () => void }) {
   const t = useT()
   return (
-    <span className={cn('mt-1.5 flex flex-col gap-1.5 border px-2 py-1.5', MARK.warn)} role="group" aria-label={t('dash.plans.stuck')} data-testid="plan-stuck">
+    <span className={cn('flex basis-full flex-col gap-1.5 border px-2 py-1.5', MARK.warn)} role="group" aria-label={t('dash.plans.stuck')} data-testid="plan-stuck">
       <span className="text-caption">
         <span className="font-semibold">{t('dash.plans.stuck')}</span> {t('dash.plans.stuckWhy')}
       </span>
@@ -142,7 +142,7 @@ function PlanRow({ plan, turn, editable, busy, answered, onEdit, onDone, onDrop,
   const open = plan.status === 'open'
   const stuck = open && !!plan.stuck && !answered
   return (
-    <li className={cn('flex gap-1.5 text-xs leading-snug', !open && 'text-muted-foreground')} data-testid="plan-row" data-horizon={plan.horizon}>
+    <li className={cn('flex flex-wrap gap-1.5 text-xs leading-snug', !open && 'text-muted-foreground')} data-testid="plan-row" data-horizon={plan.horizon}>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5">
           <span className={cn('border px-1 text-caption uppercase tracking-wide', HORIZON_LOOK[plan.horizon])}>{t(HORIZON_KEY[plan.horizon])}</span>
@@ -156,7 +156,6 @@ function PlanRow({ plan, turn, editable, busy, answered, onEdit, onDone, onDrop,
         {open && plan.doneWhen && <span className="block break-words text-muted-foreground"><span className="font-semibold text-foreground">{t('dash.plans.doneWhen')}:</span> {plan.doneWhen}</span>}
         {open && <PlanClock plan={plan} />}
         {open && <PlanAge plan={plan} turn={turn} />}
-        {stuck && editable && <StuckAsk busy={busy} onDone={onDone} onDrop={onDrop} onKeep={onKeep} />}
         {stuck && !editable && <span className="block text-caption text-amber-700 dark:text-amber-300">{t('dash.plans.stuck')}</span>}
       </span>
       {editable && open && (
@@ -166,6 +165,8 @@ function PlanRow({ plan, turn, editable, busy, answered, onEdit, onDone, onDrop,
           <Button variant="ghost" size="icon-xs" className={cn(FIELD, TOUCH_ICON)} disabled={busy} onClick={onDrop} aria-label={t('dash.plans.drop')} title={t('dash.plans.drop')}><X aria-hidden="true" /></Button>
         </span>
       )}
+      {/* the whole width of the row, under the icons: three buttons fit on one line on a phone */}
+      {stuck && editable && <StuckAsk busy={busy} onDone={onDone} onDrop={onDrop} onKeep={onKeep} />}
     </li>
   )
 }
