@@ -1,4 +1,4 @@
-<!-- source: 13a545b9069c -->
+<!-- source: 85cc951eb24d -->
 # Juego de rol: la visión general
 
 El juego de rol es la app de historias de Molfar Vertep: guardas cartas de personajes, juegas chats con ellos y dejas que la app siga la escena, recuerde la historia y haga funcionar el mundo a tu alrededor. Esta página es un mapa. El propio **Help** de la app (en la barra lateral) tiene un artículo breve para casi cada pantalla; esta guía explica cómo encajan las partes. Los modelos y las conexiones no se configuran aquí, sino en los Ajustes principales: consulta [[vertep:models]].
@@ -15,6 +15,8 @@ La barra de la izquierda (una barra de pestañas en la parte inferior en un tel�
 - **Inbox** y **Help** abajo del todo. El Inbox enumera lo que te espera: trabajos en segundo plano fallidos, sugerencias de la Library y almas propuestas.
 
 Los ajustes propios del juego de rol no tienen elemento en la barra. Ábrelos con el botón "Roleplay settings" en la cabecera de Home (en un teléfono, en el menú).
+
+En un teléfono, las pestañas inferiores están ocultas dentro de un chat. Pulsa **Menu**: **Go to** al final enumera todas las secciones. Una sección se abre sobre el chat, así que el chat se queda donde estaba. **Back to chat** en la parte inferior (o la flecha de arriba) cierra la sección.
 
 ## Dentro de un chat
 

@@ -1,17 +1,17 @@
-<!-- source: 2128e30a104f -->
+<!-- source: 60d760b3a3aa -->
 # Kierunek: kto jest w scenie
 
 Kierunek działa w czatach grupowych. Po każdej odpowiedzi mały, tani model "reżysera" odczytuje scenę i określa, co to za scena (lekcja, przerwa, chwila sam na sam, randka) oraz którzy członkowie w niej uczestniczą. Członkowie, których nie ma w scenie, przestają odpowiadać i są pomijani w prompcie, dopóki historia ich nie sprowadzi z powrotem.
 
 ## Pasek
 
-W czacie grupowym, pod paskiem członków, jest cienki pasek oznaczony "Direction" (na telefonie tylko ikona). Od lewej do prawej:
+W czacie grupowym, pod paskiem członków, jest cienki pasek oznaczony "Direction" (na wąskim telefonie tylko ikona klapera, gdy jest włączona). Od lewej do prawej:
 
 - **Chip sceny**: rodzaj sceny i kto jest obecny ("Alone moment, with Yuzu" lub "Lesson, 4 here"). Portrety na Dashboardzie bledną dla członków, o których mówi, że nie są w scenie. Kliknij, aby zobaczyć, kto jest w scenie, a kto nie, kiedy powstał ostatni raport oraz przycisk **Report now**, który ponownie pyta reżysera. Gdy reżyser czyta scenę, chip pokazuje "Reading the scene…".
 - **Chip modelu**: model reżysera. Jeśli żaden nie został wybrany, pokazuje **Pick a model**. Kliknij, aby zobaczyć tę samą listę modeli, co na górnym pasku czatu: modele oznaczone gwiazdką, a potem wszystkie modele według połączeń, z polem wyszukiwania.
 - **Przełącznik**: Kierunek włączony lub wyłączony dla tego czatu. Dopóki nie wybierzesz modelu, jest wyszarzony i pokazuje "Pick a model first".
 - **Next**: chip, który pojawia się, gdy reguła gatunku albo beat z twojego planu ma notatkę czekającą na następną odpowiedź ("Next: Yuzu"). Znak x ją pomija.
-- **Rules**: otwiera arkusz Kierunku z trzema zakładkami: **Rules**, **Plan** i **Log**. Stoi obok przełącznika, więc na telefonie pozostaje widoczny (tam to tylko ikona, z kropką, gdy reguły są włączone).
+- **Rules**: otwiera arkusz Kierunku z trzema zakładkami: **Rules**, **Plan** i **Log**. Stoi obok przełącznika, więc na telefonie pozostaje widoczny, z kropką, gdy reguły są włączone.
 
 Gdy przełącznik jest wyłączony, pasek zwija się do "Direction: off" i czat działa jak wcześniej.
 

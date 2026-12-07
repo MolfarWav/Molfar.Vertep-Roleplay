@@ -2,7 +2,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { BACKSTAGE_SURFACE } from '@/lib/backstage-tone'
 import { BackstageChip } from '@/components/shell/backstage-chip'
-import { ArrowsIn, ArrowsOut, CircleNotch, CaretLeft, CaretRight, Question, Tray } from '@phosphor-icons/react'
+import { ArrowLeft, ArrowsIn, ArrowsOut, CircleNotch, CaretLeft, CaretRight, Question, Tray } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -184,7 +184,7 @@ export function AppShell() {
         </main>
       </div>
       {view !== 'chat' && !keyboardOpen && <MobileTabBar />}
-      <SectionDrawer isDesktop={isDesktop} />
+      <SectionDrawer isDesktop={isDesktop} keyboardOpen={keyboardOpen} />
       <InboxDrawer />
       <LetterReader />
       <ImportProgressCard />
@@ -239,7 +239,7 @@ function renderView(v: ViewKey) {
  *  Desktop: slides over the left part of the screen beside the rail and stops
  *  short of the right edge; clicking the uncovered side or Esc closes it.
  *  Mobile: covers the open chat below its section bar, full width. */
-function SectionDrawer({ isDesktop }: { isDesktop: boolean }) {
+function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboardOpen: boolean }) {
   const drawer = useApp((s) => s.drawer)
   const closeDrawer = useApp((s) => s.closeDrawer)
   const full = useApp((s) => s.drawerFull)
@@ -284,7 +284,7 @@ function SectionDrawer({ isDesktop }: { isDesktop: boolean }) {
               )
             : 'data-[side=top]:top-11 data-[side=top]:bottom-0 data-[side=top]:max-h-none',
         )}
-        // mobile: the section bar's lit icon is the title, and tapping it again closes
+        // mobile: no X in the corner (it would sit on a section's own buttons), the bar at the bottom closes
         showCloseButton={isDesktop}
       >
         {isDesktop && (
@@ -306,6 +306,14 @@ function SectionDrawer({ isDesktop }: { isDesktop: boolean }) {
         <div className="min-h-0 flex-1 overflow-hidden">
           <SectionHostProvider value="drawer"><ErrorBoundary resetKey={drawer}>{drawer && renderView(drawer)}</ErrorBoundary></SectionHostProvider>
         </div>
+        {/* a phone's drawer covers the chat whole, so the way back is said in words, where the thumb is (Molfar.Vertep#511) */}
+        {!isDesktop && !keyboardOpen && (
+          <div className="shrink-0 border-t border-border bg-card px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+            <Button variant="tonal" className="h-11 w-full gap-2" data-testid="drawer-back-to-chat" onClick={closeDrawer}>
+              <ArrowLeft aria-hidden="true" />{t('nav.backToChat')}
+            </Button>
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   )

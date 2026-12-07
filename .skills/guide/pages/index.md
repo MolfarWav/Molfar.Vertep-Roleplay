@@ -15,6 +15,8 @@ The rail on the left (a bar of tabs at the bottom on a phone) groups the section
 
 Roleplay's own settings have no rail item. Open them with the "Roleplay settings" button in the Home header (on a phone, in the menu).
 
+On a phone the bottom tabs are hidden inside a chat. Press **Menu**: **Go to** at its end lists every section. A section opens over the chat, so the chat stays where it was. **Back to chat** at the bottom (or the arrow at the top) closes the section.
+
 ## Inside a chat
 
 The chat header holds the story tools: **Note** (author's note), **Fired** (what went into the prompt, see [[memory]]), **Record** and **World**. The **Backstage** button next to the menu opens, over the chat, the places that make this story: the card of this character, the preset, its lorebooks, the Library and the World of this chat, and what fired. Close the drawer and you are on the same message. The drawers of the maker's side (Lorebooks, Library, World, Presets and the other sections of that floor, and the Dashboard settings) wear a small **Backstage** chip and a slightly different tone of the page, so you can tell at a glance that you are behind the scenes. The pill next to it opens tabs for Preset, Persona, Model and Agents of this chat. In the Preset tab, **Saved setups** keeps your choices for a preset under a name: load one with a tap, save the chat's choices under a new name, and star the one new chats with that preset start from. The "More" button on every message opens its actions, and the "+" menu next to the message box holds Polish, Regenerate with a hint, Stage direction, image generation and more.
