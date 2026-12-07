@@ -142,10 +142,13 @@ describe("the switch", () => {
   it("is read and saved through the config route, defaults dropped", () => {
     const mock = mockHost();
     writeConfig(null);
-    expect(drive(mock, { method: "GET", path: "/dashboard/config" }).json.agenda).toEqual({ on: false, scope: "focus", todayTurns: 8, weekTurns: 30 });
-    drive(mock, { method: "PUT", path: "/dashboard/config", body: { agenda: { on: true, scope: "present", todayTurns: 5, weekTurns: 30 } } });
-    expect(JSON.parse(fs.readFileSync(path.join(root, "dashboard/config.json"), "utf8")).agenda).toEqual({ on: true, scope: "present", todayTurns: 5 });
-    expect(drive(mock, { method: "GET", path: "/dashboard/config" }).json.agenda).toEqual({ on: true, scope: "present", todayTurns: 5, weekTurns: 30 });
+    expect(drive(mock, { method: "GET", path: "/dashboard/config" }).json.agenda).toEqual({ on: false, scope: "focus", todayTurns: 8, weekTurns: 30, stuck: "ask" });
+    drive(mock, { method: "PUT", path: "/dashboard/config", body: { agenda: { on: true, scope: "present", todayTurns: 5, weekTurns: 30, stuck: "drop" } } });
+    expect(JSON.parse(fs.readFileSync(path.join(root, "dashboard/config.json"), "utf8")).agenda).toEqual({ on: true, scope: "present", todayTurns: 5, stuck: "drop" });
+    expect(drive(mock, { method: "GET", path: "/dashboard/config" }).json.agenda).toEqual({ on: true, scope: "present", todayTurns: 5, weekTurns: 30, stuck: "drop" });
+    drive(mock, { method: "PUT", path: "/dashboard/config", body: { agenda: { stuck: "sometimes" } } });
+    expect(P.agendaStuckOf(JSON.parse(fs.readFileSync(path.join(root, "dashboard/config.json"), "utf8")))).toBe("drop");
+    expect(P.agendaStuckOf({})).toBe("ask");
     expect(P.agendaOnOf({})).toBe(false);
     expect(P.agendaTodayOf({ agenda: { todayTurns: 500 } })).toBe(50);
     expect(P.agendaWeekOf({ agenda: { weekTurns: 1 } })).toBe(5);
@@ -524,5 +527,86 @@ describe("a plan said again as it was", () => {
     expect(log("c1").map((l) => l.what)).toEqual(["opened"]);
     expect(plansOf("c1").length).toBe(1);
     expect(plansOf("c1")[0]).toMatchObject({ id: "g1", touched: 1, quiet: 2 });
+  });
+});
+
+// A character who presses the same want every turn moves its step every turn, so "left alone" never comes: the plan lives forever and,
+// told to the story model each turn, keeps itself alive (seen in a real chat: a "today" plan open for 25 turns over three story days).
+describe("the Plan check and stuck plans", () => {
+  /** n turns where the sensor moves g1's step each time (or, from turn `reword`, rewords it); returns the mock. */
+  const press = (n: number, opts: { reword?: number; cfg?: Record<string, unknown>; agenda?: Record<string, unknown> } = {}) => {
+    writeCard(null);
+    writeConfig({ on: true, ...(opts.agenda ?? {}) }, { threadCheckEvery: 2, retireAfter: 2, ...(opts.cfg ?? {}) });
+    const replies = [sensor({ Aria: { open: [plan({ text: "Find out what You wants" })] } })];
+    for (let i = 2; i <= n; i++) replies.push(sensor({ Aria: { open: [plan({ id: "g1", text: opts.reword && i >= opts.reword ? "Make You leave town for good" : "Find out what You wants", step: "Corner You again, try " + i })] } }));
+    const mock = mockHost(replies);
+    for (let i = 1; i <= n; i++) {
+      grow("c1", i);
+      update(mock, "c1");
+    }
+    return mock;
+  };
+  // one sensor call a turn: request i is turn i + 1
+  const userText = (mock: ReturnType<typeof mockHost>, i: number) => String(mock.requests[i].req.messages[0].content);
+
+  it("asks the sensor every N turns about plans that old, counted from birth: a new step does not make a plan younger", () => {
+    const mock = press(4);
+    expect(userText(mock, 1)).not.toContain("Plan check");
+    expect(userText(mock, 3)).toContain("Plan check");
+    expect(userText(mock, 3)).toContain('Aria g1 "Find out what You wants" (3 turns)');
+    expect(plansOf("c1")[0]).toMatchObject({ id: "g1", checked: 1 });
+    expect(plansOf("c1")[0].stuck).toBeUndefined();
+  });
+
+  it("a plan the checks find the same retireAfter times is stuck: logged, kept out of the story, and the player can keep it", () => {
+    const mock = press(6);
+    const g1 = plansOf("c1")[0];
+    expect(g1).toMatchObject({ status: "open", checked: 2, stuck: 6 });
+    expect(log("c1").at(-1)).toMatchObject({ what: "stuck", id: "g1" });
+    expect(log("c1").at(-1).why).toContain("open 5 turns");
+    expect(P.agendaBlock(lastSnap("c1"), "You", ["Aria"], { agenda: { on: true } })).toBe("");
+    const kept = drive(mock, { method: "POST", path: "/dashboard/agenda", body: { chatId: "c1", name: "Aria", op: "keep", id: "g1" } });
+    expect(kept.json.ok).toBe(true);
+    const view = drive(mock, { method: "GET", path: "/dashboard/state", query: { chatId: "c1", view: "1" } }).json.view;
+    const seen = view.agenda.Aria.find((t: any) => t.id === "g1");
+    expect(seen.stuck).toBeUndefined();
+    expect(seen.keptAt).toBe(6);
+    expect(view.agendaCfg).toMatchObject({ stuck: "ask", checkEvery: 2 });
+  });
+
+  it("with agenda.stuck \"drop\" a stuck plan ends by itself, with the reason in the log", () => {
+    press(6, { agenda: { stuck: "drop" } });
+    expect(plansOf("c1")[0]).toMatchObject({ id: "g1", status: "dropped", closedAt: 6 });
+    expect(log("c1").at(-1)).toMatchObject({ what: "dropped" });
+    expect(log("c1").at(-1).why).toMatch(/^stuck: open 5 turns/);
+  });
+
+  it("other words are another want: the checks start over", () => {
+    press(6, { reword: 6 });
+    const g1 = plansOf("c1")[0];
+    expect(g1.text).toBe("Make You leave town for good");
+    expect(g1.checked).toBeUndefined();
+    expect(g1.stuck).toBeUndefined();
+  });
+
+  it("no checks while the Thread check is off", () => {
+    const off = press(6, { cfg: { threadCheckEvery: 0 } });
+    expect(off.requests.some((r) => String(r.req.messages?.[0]?.content ?? "").includes("Plan check"))).toBe(false);
+    expect(plansOf("c1")[0].stuck).toBeUndefined();
+  });
+
+  it("a today plan becomes a week plan on the next story day, and the sensor cannot set it back", () => {
+    writeCard(null);
+    const mock = mockHost([
+      sensor({ Aria: { open: [plan({ text: "Catch You after class", horizon: "today" })] } }, { time: "evening", minutes: 10 }),
+      sensor({ Aria: { open: [plan({ id: "g1", text: "Catch You after class", horizon: "today", step: "Wait by the door" })] } }, { minutes: 600 }),
+      sensor({ Aria: { open: [plan({ id: "g1", text: "Catch You after class", horizon: "today", step: "Wait by the gate" })] } }, { minutes: 5 }),
+    ]);
+    for (let i = 1; i <= 3; i++) {
+      grow("c1", i);
+      update(mock, "c1");
+    }
+    expect(plansOf("c1")[0]).toMatchObject({ id: "g1", horizon: "week", bornDay: 1 });
+    expect(log("c1").filter((l) => l.what === "demoted").map((l) => l.why)).toEqual(["a new story day (day 2): now a plan for the week"]);
   });
 });

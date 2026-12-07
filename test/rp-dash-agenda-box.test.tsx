@@ -60,6 +60,23 @@ describe("the Own plans box", () => {
     expect(html).not.toContain("Mark as done");
     expect(html).not.toContain("Add a plan");
   });
+  it("an open plan says how long it has been open and since which day; an older engine without a birth says nothing", () => {
+    const html = render(view([plan({ born: 3, bornDay: 2 })], { turn: 28 }));
+    expect(html).toContain('data-testid="plan-age"');
+    expect(html).toContain("Open for 25 turns");
+    expect(html).toContain("since day 2");
+    expect(render(view([plan({ born: 0 })], { turn: 28 }))).not.toContain("plan-age");
+  });
+  it("a stuck plan asks: Done, Drop and Keep it for a view that can edit, one plain line for one that cannot", () => {
+    const html = render(view([plan({ born: 3, stuck: 27 })], { turn: 28 }));
+    expect(html).toContain('data-testid="plan-stuck"');
+    expect(html).toContain("Looks stuck.");
+    expect(html).toContain("Keep it");
+    const ro = render(view([plan({ born: 3, stuck: 27 })], { turn: 28, chars: { Aria: {} } }));
+    expect(ro).not.toContain('data-testid="plan-stuck"');
+    expect(ro).toContain("Looks stuck.");
+    expect(render(view([plan({ born: 3 })], { turn: 28 }))).not.toContain("plan-stuck");
+  });
   it("the helpers: nearest horizon first, the lead plan only while plans are on", () => {
     expect(agendaOpen([plan({ id: "a", horizon: "arc" }), plan({ id: "b", horizon: "today" }), plan({ id: "c", status: "dropped" })]).map((p) => p.id)).toEqual(["b", "a"]);
     expect(leadPlanText(view([plan({ horizon: "arc" }), plan({ id: "g2", text: "Buy flour", horizon: "today" })]), "Aria")).toBe("Buy flour");

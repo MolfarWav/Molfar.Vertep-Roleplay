@@ -200,6 +200,7 @@ function pickForm(c: DashConfig): Form {
       scope: c.agenda?.scope === 'present' ? 'present' : 'focus',
       todayTurns: c.agenda?.todayTurns ?? DEFAULT_AGENDA.todayTurns,
       weekTurns: c.agenda?.weekTurns ?? DEFAULT_AGENDA.weekTurns,
+      stuck: c.agenda?.stuck === 'drop' ? 'drop' : 'ask',
     },
     layout: { inject: c.layout?.inject !== false },
     bond: { inject: c.bond?.inject !== false },
@@ -707,6 +708,15 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
             <NumTile label={t('dash.set.plansToday')} hint={t('dash.set.hint.plansToday')} value={form.agenda.todayTurns} min={2} max={50} disabled={!form.agenda.on} onCommit={(n) => patch({ agenda: { ...form.agenda, todayTurns: n } })} />
             <NumTile label={t('dash.set.plansWeek')} hint={t('dash.set.hint.plansWeek')} value={form.agenda.weekTurns} min={5} max={200} disabled={!form.agenda.on} onCommit={(n) => patch({ agenda: { ...form.agenda, weekTurns: n } })} />
           </div>
+          <SettingRow label={t('dash.set.plansStuck')} info={t('dash.set.plansStuck.hint')} off={!form.agenda.on}>
+            <Segmented
+              label={t('dash.set.plansStuck')}
+              value={form.agenda.stuck}
+              disabled={!form.agenda.on}
+              options={[{ id: 'ask', label: t('dash.set.plansStuck.ask') }, { id: 'drop', label: t('dash.set.plansStuck.drop') }]}
+              onChange={(v) => patch({ agenda: { ...form.agenda, stuck: v } })}
+            />
+          </SettingRow>
           <h4 className="px-4 pb-1 text-sm font-semibold">{t('dash.set.plansLog')}</h4>
           <AgendaLog lines={planLog} />
         </Fold>

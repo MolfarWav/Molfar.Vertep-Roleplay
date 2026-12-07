@@ -134,12 +134,20 @@ export interface AgendaPlan {
   status: 'open' | 'done' | 'dropped'
   clock?: { size: number; filled: number }
   closedAt?: number
+  /** the story day the plan was born on; absent on an older engine or before the clock knew the day */
+  bornDay?: number
+  /** the Plan checks it lived through with the same words */
+  checked?: number
+  /** the turn the Plan check found it stuck: the box asks the player to close, drop or keep it */
+  stuck?: number
+  /** the turn the player chose to keep it */
+  keptAt?: number
 }
 /** One line of the log of what the Dashboard did with the plans (newest first in the view). */
 export interface AgendaLogLine { turn: number; who: string; what: string; why: string; id?: string; text?: string }
-/** The plans' settings (the view's `agendaCfg`, the config's `agenda`). */
-export interface AgendaSettings { on: boolean; scope: 'focus' | 'present'; todayTurns: number; weekTurns: number }
-export const DEFAULT_AGENDA: AgendaSettings = { on: false, scope: 'focus', todayTurns: 8, weekTurns: 30 }
+/** The plans' settings (the view's `agendaCfg`, the config's `agenda`). `stuck`: a stuck plan waits for the player ("ask") or ends by itself ("drop"). */
+export interface AgendaSettings { on: boolean; scope: 'focus' | 'present'; todayTurns: number; weekTurns: number; stuck: 'ask' | 'drop'; checkEvery?: number }
+export const DEFAULT_AGENDA: AgendaSettings = { on: false, scope: 'focus', todayTurns: 8, weekTurns: 30, stuck: 'ask' }
 /** The most open plans one person has (the plugin enforces it). */
 export const AGENDA_OPEN_MAX = 3
 const HORIZON_RANK = { today: 0, week: 1, arc: 2 } as const

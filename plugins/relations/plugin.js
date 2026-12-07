@@ -4330,7 +4330,8 @@ const DEFAULT_CONFIG = {
   journal: { on: true, inject: true, thoughtTurns: 3, maxTokens: 120 },
   // a character's own plans (#573): the sensor keeps them and the reply carries them; off until the owner decides. scope = "focus" (the speaker or up to three people the
   // turn is about) or "present"; todayTurns / weekTurns = turns a plan may be left alone before it moves down a horizon / ends as stale
-  agenda: { on: false, scope: "focus", todayTurns: 8, weekTurns: 30 },
+  // stuck: what happens to a plan the Plan check found unchanged `retireAfter` times: "ask" the player in the Own plans box, or "drop" it
+  agenda: { on: false, scope: "focus", todayTurns: 8, weekTurns: 30, stuck: "ask" },
   // where everyone stands, the objects in the scene and what is worn or held (#185): whether the reply prompt carries it
   layout: { inject: true },
   // the bond line (the constellation said to the reply model, with its tails); always on unless switched off
@@ -4518,6 +4519,7 @@ function nextConfig(stored, b) {
     if (b.agenda.scope === "focus" || b.agenda.scope === "present") ag.scope = b.agenda.scope;
     if (Number.isFinite(num(b.agenda.todayTurns))) ag.todayTurns = agendaTodayOf({ agenda: b.agenda });
     if (Number.isFinite(num(b.agenda.weekTurns))) ag.weekTurns = agendaWeekOf({ agenda: b.agenda });
+    if (b.agenda.stuck === "ask" || b.agenda.stuck === "drop") ag.stuck = b.agenda.stuck;
     for (const k of Object.keys(ag)) if (ag[k] === DEFAULT_CONFIG.agenda[k]) delete ag[k];
     put("agenda", ag, {});
   }
@@ -5381,7 +5383,7 @@ function sensorUser(ctx) {
     castText(ctx),
     previousStateText(ctx),
     ...notebookTexts(ctx),
-    ...[threadCheckText(ctx)].filter(Boolean),
+    ...[threadCheckText(ctx), planCheckText(ctx)].filter(Boolean),
     ...[backdropText(ctx)].filter(Boolean),
     ...[leakCheckText(ctx)].filter(Boolean),
     ...scanBlocks(ctx),
@@ -8010,6 +8012,43 @@ export const agendaWeekOf = (cfg) => {
   const n = num(cfg && cfg.agenda && cfg.agenda.weekTurns);
   return Number.isFinite(n) ? clamp(Math.round(n), 5, 200) : DEFAULT_CONFIG.agenda.weekTurns;
 };
+/** "ask" (the Own plans box asks the player) or "drop" (a stuck plan ends by itself). */
+export const agendaStuckOf = (cfg) => (cfg && isObj(cfg.agenda) && cfg.agenda.stuck === "drop" ? "drop" : "ask");
+
+/**
+ * The Plan check (like the Thread check of quests): every `threadCheckEvery` turns, the open plans of the people who count that are that
+ * many turns old or more, counted from the plan's birth. A new step does not make a plan younger: a character who presses the same want
+ * every turn moves the step every turn, and only its age shows the want has stalled. A plan the player set by hand is theirs and is not asked.
+ */
+export function plansInCheck(ctx) {
+  if (!agendaOnOf(ctx && ctx.cfg)) return [];
+  const every = threadCheckOf(ctx.cfg);
+  if (!every) return [];
+  const B = ctx.base && ctx.base.snap;
+  if (!B || !isObj(B.agenda)) return [];
+  const next = (B.turn || 0) + 1;
+  if (next % every !== 0) return [];
+  const out = [];
+  for (const name of agendaWho(ctx, arr(B.present))) {
+    for (const t of arr(B.agenda[name])) {
+      if (!isObj(t) || t.status !== "open" || t.by === "player") continue;
+      const age = next - (Number.isFinite(num(t.born)) ? num(t.born) : next);
+      if (age >= every) out.push({ name, t, age });
+    }
+  }
+  return out;
+}
+
+/** The Plan check block of the sensor prompt, or null. commitUpdate works out the same list again (`ctx.planChecked`): only asked plans count. */
+function planCheckText(ctx) {
+  const old = plansInCheck(ctx);
+  if (!old.length) return null;
+  return (
+    "Plan check\nOwn plans open for " + threadCheckOf(ctx.cfg) + " turns or more: " + old.map(({ name, t, age }) => name + " " + t.id + " \"" + t.text + "\" (" + age + " turns)").join("; ") + ".\n" +
+    "Has the story finished each one, made it impossible, or did the character give it up? Put those in that person's agenda done or dropped. " +
+    "A want the user's character already answered, refused or turned aside is dropped. Leave a plan out only when it is still live."
+  );
+}
 
 /**
  * What the sensor is told about the plans, after the output shape (in code, like USER_GONE_RULE, so no past default of the prompt is needed).
@@ -8077,6 +8116,15 @@ function cleanAgendaEntry(e) {
   };
 }
 
+/** The story day of the saved snapshot made at `turn`, or 0 when none is kept (snapshots are capped) or it has no clock. */
+export function dayAtTurn(state, turn) {
+  if (!Number.isFinite(num(turn))) return 0;
+  for (const snap of Object.values(isObj(state && state.snapshots) ? state.snapshots : {})) {
+    if (isObj(snap) && snap.turn === turn && isObj(snap.clock) && Number.isFinite(num(snap.clock.day)) && num(snap.clock.day) >= 1) return Math.round(num(snap.clock.day));
+  }
+  return 0;
+}
+
 /** A stored plan as it may stay (a snapshot is read back from a file). */
 export function cleanAgendaPlan(t) {
   if (!isObj(t) || !/^[gp]\d+$/.test(str(t.id)) || !str(t.text)) return null;
@@ -8095,6 +8143,12 @@ export function cleanAgendaPlan(t) {
     quiet: Number.isFinite(num(t.quiet)) ? Math.max(0, Math.round(num(t.quiet))) : 0,
     status,
   };
+  // the story day the plan was born on (a "today" plan becomes "week" on a later day), the Plan checks it lived through with the same words,
+  // the turn it was found stuck (the Own plans box asks), and the turn the player chose to keep it
+  if (Number.isFinite(num(t.bornDay)) && num(t.bornDay) >= 1) out.bornDay = Math.round(num(t.bornDay));
+  if (Number.isFinite(num(t.checked)) && num(t.checked) > 0) out.checked = Math.round(num(t.checked));
+  if (status === "open" && Number.isFinite(num(t.stuck))) out.stuck = Math.round(num(t.stuck));
+  if (Number.isFinite(num(t.keptAt))) out.keptAt = Math.round(num(t.keptAt));
   if (isObj(t.clock) && AGENDA_CLOCK_SIZES.includes(num(t.clock.size)) && out.horizon === "arc") {
     out.clock = { size: num(t.clock.size), filled: clamp(Math.round(num(t.clock.filled)) || 0, 0, num(t.clock.size)) };
   }
@@ -8167,10 +8221,13 @@ export function seedAgenda(ctx, agenda, chars, turn) {
  * 4. a "today" plan left alone for `todayTurns` turns of its person's being counted becomes "week", a "week" plan left for `weekTurns` ends as stale;
  *    nothing ages while the user's character is away;
  * 5. a clock ticks at most once a turn, on a long-term plan only, and a full clock does not close it;
- * 6. the same step again is not progress.
+ * 6. the same step again is not progress;
+ * 7. a "today" plan born on an earlier story day becomes "week" (`day` is this reading's story day; 0 = unknown);
+ * 8. the Plan check (plansInCheck): a plan asked about and left with the same words `retireAfter` times is stuck: the Own plans box asks
+ *    the player (agenda.stuck "ask"), or it is dropped (agenda.stuck "drop"). A plan the player kept is not asked about again for a while.
  * Everything that happens is a line in `state.agendaLog` with its reason. Returns the `agenda` object of the snapshot, or null when empty.
  */
-export function applyAgenda(ctx, out, present, chars, turn, userGone) {
+export function applyAgenda(ctx, out, present, chars, turn, userGone, day) {
   const { state } = ctx;
   const B = ctx.base && ctx.base.snap;
   const prev = isObj(B && B.agenda) ? B.agenda : {};
@@ -8192,6 +8249,11 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone) {
     state.counters.agenda = (Number(state.counters.agenda) || 0) + 1;
     return "g" + state.counters.agenda;
   };
+  // the story day of this reading (0 = unknown: no day rule), and the plans the sensor was asked about in this call's Plan check
+  const storyDay = Number.isFinite(num(day)) && num(day) >= 1 ? Math.round(num(day)) : 0;
+  const asked = new Set(arr(ctx.planChecked).map(str));
+  const retireAt = retireAfterOf(ctx.cfg);
+  const every = threadCheckOf(ctx.cfg);
   for (const name of agendaWho(ctx, present)) {
     if (!ownKey(chars, name)) continue;
     const list = (agenda[name] = agenda[name] || []);
@@ -8200,8 +8262,11 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone) {
     const close = (t, status, why) => {
       t.status = status;
       t.closedAt = turn;
+      delete t.stuck;
       log(name, t, status, why);
     };
+    // the words of each open plan before the report: a Plan check that finds them the same counts one more check
+    const wasText = new Map(open().map((t) => [t.id, t.text]));
     for (const id of arr(rep.done).map(str)) {
       const t = open().find((x) => x.id === id);
       if (t) close(t, "done", "the text shows it");
@@ -8227,6 +8292,7 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone) {
           continue;
         }
         const plan = { id: mint(), text: e.text, doneWhen: e.doneWhen, horizon: e.horizon || "week", step: e.step, involvesUser: aboutUser, origin: "story", born: turn, touched: turn, quiet: 0, status: "open" };
+        if (storyDay) plan.bornDay = storyDay;
         if (plan.horizon === "arc" && e.clock) plan.clock = { size: e.clock, filled: 0 };
         list.push(plan);
         log(name, plan, "opened", aboutUser && !e.involvesUser ? "its words name the user's character: marked as about them" : "the text shows it");
@@ -8248,9 +8314,14 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone) {
       if (!own && e.text && sameText(e.text) !== sameText(told.text)) {
         told.text = e.text;
         moved = true;
+        // other words are another want: the checks start over and a stuck mark goes
+        delete told.checked;
+        delete told.stuck;
       }
       if (!own && e.doneWhen) told.doneWhen = e.doneWhen;
-      if (!own && e.horizon && e.horizon !== told.horizon) {
+      // a plan born on an earlier story day is no longer "today", whatever the report says
+      const pastToday = e.horizon === "today" && storyDay && told.bornDay && told.bornDay < storyDay;
+      if (!own && e.horizon && e.horizon !== told.horizon && !pastToday) {
         told.horizon = e.horizon;
         if (e.horizon !== "arc") delete told.clock;
       }
@@ -8287,6 +8358,31 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone) {
         t.quiet = 0;
         log(name, t, "demoted", "left alone for " + agendaTodayOf(ctx.cfg) + " turns: now a plan for the week");
       } else if (t.horizon === "week" && t.quiet >= agendaWeekOf(ctx.cfg)) close(t, "dropped", "stale: left alone for " + agendaWeekOf(ctx.cfg) + " turns");
+    }
+    // a "today" plan does not outlive its story day; a plan from before this rule learns its day from the snapshot of its birth
+    if (storyDay) {
+      for (const t of open()) {
+        if (!t.bornDay) t.bornDay = dayAtTurn(state, t.born) || storyDay;
+        if (t.horizon === "today" && t.by !== "player" && t.bornDay < storyDay) {
+          t.horizon = "week";
+          t.quiet = 0;
+          log(name, t, "demoted", "a new story day (day " + storyDay + "): now a plan for the week");
+        }
+      }
+    }
+    // the Plan check: a plan asked about and left with the same words counts one more check; after `retireAfter` of them it is stuck
+    for (const t of open()) {
+      if (!asked.has(name + "\u0000" + t.id) || t.by === "player") continue;
+      t.checked = wasText.has(t.id) && sameText(wasText.get(t.id)) === sameText(t.text) ? (t.checked || 0) + 1 : 0;
+      if (!t.checked) delete t.checked;
+      const kept = Number.isFinite(num(t.keptAt)) && turn - num(t.keptAt) < retireAt * every;
+      if (!retireAt || (t.checked || 0) < retireAt || kept || t.stuck) continue;
+      const why = "open " + (turn - (t.born || 0)) + " turns, the same after " + t.checked + " checks";
+      if (agendaStuckOf(ctx.cfg) === "drop") close(t, "dropped", "stuck: " + why);
+      else {
+        t.stuck = turn;
+        log(name, t, "stuck", why + ": the Own plans box asks the player");
+      }
     }
     const closed = list.filter((t) => t.status !== "open").sort((a, b) => (num(b.closedAt) || 0) - (num(a.closedAt) || 0));
     agenda[name] = [...list.filter((t) => t.status === "open"), ...closed.slice(0, AGENDA_HISTORY_KEPT)];
@@ -8424,7 +8520,7 @@ function applySensor(ctx, out, op, model, unknownIds) {
     threads: applyThreads(ctx, out, turn),
     extra: {},
   };
-  const agenda = applyAgenda(ctx, out, present, chars, turn, userGone);
+  const agenda = applyAgenda(ctx, out, present, chars, turn, userGone, isObj(clock) ? clock.day : 0);
   if (agenda) snapshot.agenda = agenda;
   // the watched happenings the sensor says took place: only ids it was asked about (a lorebook secret opens on them)
   const asked = new Set(arr(ctx.watch || watchedHappenings(ctx.fsx, ctx.meta, state)).map((w) => w.id));
@@ -8845,6 +8941,8 @@ function commitUpdate(fsx, ctx, r) {
   try {
     // every snapshot after the base is read again from it: start from what it wrote
     for (const key of ctx.drop) dropSnapshot(ctx.state, key);
+    // the plans this call's Plan check asked about (the same rule the prompt used; fast mode carries no plans and asks nothing)
+    ctx.planChecked = r.fast ? [] : plansInCheck(ctx).map(({ name, t }) => name + "\u0000" + t.id);
     const snapshot = applySensor(ctx, out, ctx.op, str(r.model), unknownIds);
     // fast mode: the report came with the story reply, so no sensor call and no tokens of its own
     if (r.fast) snapshot.fast = true;
@@ -9572,7 +9670,8 @@ export function agendaBlock(snap, user, names, cfg) {
   const away = !!str(snap && snap.userGone);
   const lines = [];
   for (const name of arr(names)) {
-    const open = arr(agenda[name]).filter((t) => isObj(t) && t.status === "open" && str(t.text)).sort((a, b) => (AGENDA_RANK[a.horizon] ?? 1) - (AGENDA_RANK[b.horizon] ?? 1) || (num(a.born) || 0) - (num(b.born) || 0));
+    // a stuck plan waits for the player and stays out of the story: told every turn, it is what kept itself alive
+    const open = arr(agenda[name]).filter((t) => isObj(t) && t.status === "open" && str(t.text) && !t.stuck).sort((a, b) => (AGENDA_RANK[a.horizon] ?? 1) - (AGENDA_RANK[b.horizon] ?? 1) || (num(a.born) || 0) - (num(b.born) || 0));
     if (!open.length) continue;
     const one = (t) => str(t.text).replace(/[.!?]+$/, "") + " (" + AGENDA_HORIZON_WORDS[t.horizon] + (t.involvesUser ? ", about " + user : "") + ")" + (str(t.step) ? "; next step: " + str(t.step).replace(/[.!?]+$/, "") : "") + (str(t.doneWhen) ? "; done when: " + str(t.doneWhen).replace(/[.!?]+$/, "") : "");
     const line = (list) => "[Own plans: " + name + " wants " + list.map(one).join(" | also ") + ".]";
@@ -9960,6 +10059,7 @@ export function fastInstructions(ctx) {
     castText(ctx),
     previousStateText(ctx),
     ...notebookTexts(ctx),
+    // no Plan check here: fast mode does not carry the plans (#573)
     ...[threadCheckText(ctx)].filter(Boolean),
   ].join("\n\n");
 }
@@ -10497,7 +10597,7 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     // a person's own plans as the player sees them (#573), and the log of what the sensor and the guards did, newest first, for the lines on this chat's line
     agenda: agendaViewOf(effectiveAgenda(snap, overlay, keys, idx >= 0 ? idx : -1, snap.turn || 0), hidden, state),
     agendaLog: arr(state.agendaLog).filter((l) => isObj(l) && keys.includes(l.src)).slice().reverse().map(({ src: _src, ...line }) => line),
-    agendaCfg: { on: agendaOnOf(cfg), scope: agendaScopeOf(cfg), todayTurns: agendaTodayOf(cfg), weekTurns: agendaWeekOf(cfg) },
+    agendaCfg: { on: agendaOnOf(cfg), scope: agendaScopeOf(cfg), todayTurns: agendaTodayOf(cfg), weekTurns: agendaWeekOf(cfg), stuck: agendaStuckOf(cfg), checkEvery: threadCheckOf(cfg) },
     suggest,
     usage: state.usage,
     lastError: state.lastError,
@@ -10704,6 +10804,13 @@ export function applyAgendaChange(agenda, change, turn) {
     return agenda;
   }
   if (t.status !== "open") return agenda;
+  // the player looked at a stuck plan and keeps it: the mark goes and the checks start over
+  if (change.op === "keep") {
+    delete t.stuck;
+    delete t.checked;
+    t.keptAt = turn;
+    return agenda;
+  }
   if (change.op === "clock" && t.clock) {
     t.clock.filled = clamp(Math.round(num(change.filled)) || 0, 0, t.clock.size);
     return agenda;
@@ -10720,6 +10827,8 @@ export function applyAgendaChange(agenda, change, turn) {
     t.by = "player";
     t.touched = turn;
     t.quiet = 0;
+    delete t.stuck;
+    delete t.checked;
   }
   return agenda;
 }
@@ -10750,7 +10859,7 @@ function agendaRoute(req, fsx) {
   if (!agendaOnOf(loadConfig(fsx))) return ok({ ok: false, error: "Own plans are off in the Dashboard settings", code: "agenda-off" }, 400);
   const name = str(b.name);
   const op = str(b.op);
-  if (!["add", "edit", "done", "drop", "clock"].includes(op)) return ok({ ok: false, error: "unknown op" }, 400);
+  if (!["add", "edit", "done", "drop", "clock", "keep"].includes(op)) return ok({ ok: false, error: "unknown op" }, 400);
   const users = userNamesOf(fsx, chat).map((n) => n.toLowerCase());
   if (!safeKey(name) || isUser(name) || users.includes(name.toLowerCase())) return ok({ ok: false, error: "pick a character from the Dashboard" }, 400);
   const { state } = loadStateFor(fsx, chatId);
