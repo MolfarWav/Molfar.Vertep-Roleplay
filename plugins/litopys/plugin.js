@@ -3928,7 +3928,8 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
   // closes (the history above it changes then too), so it rides above the history; facts and the
   // chapters picked by relevance change every reply, so they ride after the newest turn.
   const headHeader = "[Story record (Litopys): what happened just before the messages below. " + (cfg.remembers || REMEMBERS) + "]";
-  const tailHeader = "[Story record (Litopys): earlier chapters and what stays true. " + FACT_ORDER + " " + (cfg.remembers || REMEMBERS) + "]";
+  // the player's own wording (`remembers`) follows the header as it always did; the order of the facts is said after it
+  const tailHeader = "[Story record (Litopys): earlier chapters and what stays true. " + (cfg.remembers || REMEMBERS) + " " + FACT_ORDER + "]";
   // the facts are picked by rank but shown in the order they were written, so "the later one wins" can be read off the list;
   // one with no known place (an orphan) goes last, and equal places keep the order they were picked in
   const inTime = (list) =>
@@ -3990,7 +3991,7 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
   const allFacts = [...a, ...b, ...d];
   const headOf = (list) => (list.length ? ["[Story record (Litopys): the story so far, up to the messages below. " + (cfg.remembers || REMEMBERS) + "]", ...list.map(chapterLine)].join("\n") : "");
   const fullHead = headOf(allChapters);
-  const fullTail = allFacts.length ? ["[Story record (Litopys): what stays true. " + FACT_ORDER + " " + (cfg.remembers || REMEMBERS) + "]", "Facts:", ...inTime(allFacts).map(factLine)].join("\n") : "";
+  const fullTail = allFacts.length ? ["[Story record (Litopys): what stays true. " + (cfg.remembers || REMEMBERS) + " " + FACT_ORDER + "]", "Facts:", ...inTime(allFacts).map(factLine)].join("\n") : "";
   const fits = (head) => estimateTokens([head, fullTail].filter(Boolean).join("\n\n")) <= budget;
   // #543: an arc is the shorter form of its chapters, wanted only when the chapters themselves do not fit
   if (arcs.length && cfg.arcsWhenNeeded !== false) {
