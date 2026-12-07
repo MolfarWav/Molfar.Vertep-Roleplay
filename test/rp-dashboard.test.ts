@@ -331,7 +331,7 @@ function mockHost(replies: Reply[] = []) {
       if (next === undefined) throw new Error("no scripted reply left for " + key);
       results[key] =
         typeof next === "string"
-          ? { text: next, model: "mock/sensor", usage: { input: 100, output: 20 }, genTimeMs: 42 }
+          ? { text: next, model: "mock/sensor", usage: { input: 100, output: 20, cacheRead: 300 }, genTimeMs: 42 }
           : { text: next.text ?? "", model: "error", error: next.error, usage: { input: 0, output: 0 }, ...(next.reasoning ? { reasoning: next.reasoning } : {}) };
     }
     pending = [];
@@ -484,7 +484,8 @@ describe("update route", () => {
     expect(s1.events[0].math).toContain("x2 significant");
     expect(s1.threads).toEqual([{ id: "t1", text: "Who has the key?", since: 1, status: "open", kind: "side" }]);
     expect(st.notebook.Aria[0]).toMatchObject({ id: "n1", how: "saw", src: "m3#0", turn: 1 });
-    expect(st.usage).toEqual({ calls: 1, inTokens: 100, outTokens: 20, lastMs: 42 });
+    // the engine leaves the cached part out of `input`; the Dashboard counts the whole prompt and the cached part on its own (#576)
+    expect(st.usage).toEqual({ calls: 1, inTokens: 400, cachedTokens: 300, outTokens: 20, lastMs: 42 });
     expect(st.lastError).toBeNull();
     expect(st.history.Aria).toBeUndefined();
 
@@ -4505,7 +4506,7 @@ describe("fast mode", () => {
     const snap = readStateFile("c1").snapshots["m4#0"];
     expect(snap.fast).toBeUndefined();
     expect(snap.sensorModel).toBe("mock/sensor");
-    expect(readStateFile("c1").usage).toMatchObject({ calls: 1, inTokens: 100 });
+    expect(readStateFile("c1").usage).toMatchObject({ calls: 1, inTokens: 400 });
     expect(readStateFile("c1").usage.fast).toBeUndefined();
     // no file at all
     writeChat("c2", four());

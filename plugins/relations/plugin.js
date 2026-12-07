@@ -8978,7 +8978,10 @@ function commitUpdate(fsx, ctx, r) {
     ctx.state.usage = {
       ...ctx.state.usage,
       calls: ctx.state.usage.calls + 1,
-      inTokens: ctx.state.usage.inTokens + (num(usage.input) || 0),
+      // the engine's `input` leaves out what came from the provider's cache; the prompt the sensor reads is all of it (#576: a live
+      // DeepSeek chat showed 6.7k a call against 10k in a replay that read prompt_tokens)
+      inTokens: ctx.state.usage.inTokens + (num(usage.input) || 0) + (num(usage.cacheRead) || 0) + (num(usage.cacheWrite) || 0),
+      cachedTokens: (num(ctx.state.usage.cachedTokens) || 0) + (num(usage.cacheRead) || 0),
       outTokens: ctx.state.usage.outTokens + (num(usage.output) || 0),
       lastMs: num(r.genTimeMs) || 0,
       ...(r.fast ? { fast: (num(ctx.state.usage.fast) || 0) + 1 } : {}),
@@ -10459,7 +10462,7 @@ function agendaViewOf(agenda, hidden, state) {
 }
 
 const WORLD_PEOPLE_MAX = 40;
-const NAME_PARTICLES = new Set(["of", "the", "de", "da", "di", "del", "van", "von", "der", "den", "le", "la", "al", "el", "bin", "ibn", "ap", "mac", "і", "та"]);
+const NAME_PARTICLES = new Set(["of", "the", "de", "da", "di", "del", "van", "von", "der", "den", "le", "la", "al", "el", "bin", "ibn", "ap", "mac", "\u0456", "\u0442\u0430"]); // Ukrainian "and" twice, escaped: the source outside the lexicon stays English only
 
 /**
  * A first guard against a role written as a person ("Guild courier boy", "Dwarf clerk (north gate)"): a name has every word

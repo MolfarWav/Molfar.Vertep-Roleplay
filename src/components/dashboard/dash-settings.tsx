@@ -567,6 +567,7 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
             <div className="flex flex-wrap gap-1.5" aria-label={t('dash.set.counters')}>
               <Chip>{t('dash.set.calls', { n: view.usage.calls })}</Chip>
               <Chip>{t('dash.set.tokensInOut', { in: view.usage.inTokens, out: view.usage.outTokens })}</Chip>
+              {(view.usage.cachedTokens ?? 0) > 0 && <Chip>{t('dash.set.tokensCached', { n: view.usage.cachedTokens ?? 0 })}</Chip>}
               {view.usage.lastMs > 0 && <Chip>{t('dash.set.lastSensor', { s: (view.usage.lastMs / 1000).toFixed(1) })}</Chip>}
             </div>
           )}
