@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.186.1 (2026-12-07)
+
+- Fixed: **the portrait picker's thumbnails piled on top of each other.** In the Library, setting a portrait for a name ("Or take one from a card or persona") showed the pictures overlapping once there were many cards: the grid scrolled itself, got a fixed height inside the dialog and squeezed its rows while each square kept its size. The scroll box now wraps the grid and each row is as tall as its squares. File: `src/components/library/portrait-dialog.tsx`.
+
 ## 4.186.0 (2026-12-07)
 
 - Fixed: **a secret thread's hint was cut in the middle of a word (Molfar.Vertep#600).** The World DM was never told how long a hint may be, and the code cut it at 200 characters wherever that fell: a long Cyrillic sentence ended in "…другой — на м", in the World panel and in the story's prompt. The same secret's **Out so far** could hold one line twice. Now the DM is told the sizes (a hint one sentence of at most 25 words), the room is larger (hint 320 characters, an Out so far line 240), a text still too long ends at a sentence or a word, and a line already out is not written again. Files: `plugins/world/plugin.js` (`cutWhole`, `cleanSurfaced`, `secretRules`), `src/components/world/world-secrets.tsx` (the edit field takes 320); tests in `rp-world-secrets`.
