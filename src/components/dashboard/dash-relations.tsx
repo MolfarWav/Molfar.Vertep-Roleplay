@@ -75,11 +75,14 @@ function PairRows({ pairs, onOpen }: { pairs: readonly DashPair[]; onOpen: (pair
     <ul className="flex min-w-0 flex-col gap-1.5">
       {pairs.map((pair) => (
         <li key={pair.id} className="min-w-0">
-          <button type="button" data-testid="dash-pair-row" aria-label={t('dash.pair.open', { a: pair.a, b: pair.b })}
+          {/* no aria-label: it would replace the content, and a screen reader would hear only the names, not the closeness,
+              warmth and ties of each side (#576, screen-reader pass) */}
+          <button type="button" data-testid="dash-pair-row"
             onClick={(event) => onOpen(pair, event.currentTarget)}
             className={cn(ROW, 'grid min-h-10 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2 py-2')}>
             <span className="flex min-w-0 flex-col gap-1.5">
-              <span className="block min-w-0 break-words text-sm font-semibold">{pair.a} <span className="text-muted-foreground">↔</span> {pair.b}</span>
+              <span className="sr-only">{t('dash.pair.open', { a: pair.a, b: pair.b })}:</span>
+              <span className="block min-w-0 break-words text-sm font-semibold" aria-hidden="true">{pair.a} <span className="text-muted-foreground">↔</span> {pair.b}</span>
               <RelationSummary edge={pair.forward} name={pair.a} />
               <RelationSummary edge={pair.reverse} name={pair.b} />
             </span>
@@ -324,8 +327,9 @@ export function DashRelations({ view, chatId, focus, compact, fullscreen, avatar
             <div className="flex min-w-0 flex-wrap gap-1.5">
               {focused.slice(0, FOCUSED_ROWS).map((item) => (
                 <button type="button" key={item.id} className={cn(ROW, 'min-h-10 max-w-full px-2 py-1.5')}
-                  onClick={(event) => openPair(item, event.currentTarget)} aria-label={t('dash.pair.open', { a: item.a, b: item.b })}>
-                  <span className="block break-words text-sm font-semibold">{item.b}</span>
+                  onClick={(event) => openPair(item, event.currentTarget)}>
+                  <span className="sr-only">{t('dash.pair.open', { a: item.a, b: item.b })}:</span>
+                  <span className="block break-words text-sm font-semibold" aria-hidden="true">{item.b}</span>
                   <RelationSummary edge={item.forward} />
                 </button>
               ))}
@@ -359,6 +363,8 @@ export function DashRelations({ view, chatId, focus, compact, fullscreen, avatar
       <Dialog open={page !== null} onOpenChange={(open, details) => {
         if (open) return
         if (pending) { details.cancel(); return }
+        // Escape in the editor steps back to the pair instead of closing the dialog with the unsaved choice (#576, screen-reader pass)
+        if (details.reason === 'escape-key' && screen === 'edit') { details.cancel(); back(); return }
         setPage(null)
       }}>
         <DialogContent
@@ -384,7 +390,7 @@ export function DashRelations({ view, chatId, focus, compact, fullscreen, avatar
               </Button>
             )}
             <DialogTitle ref={title} tabIndex={-1} className="min-w-0 flex-1 break-words font-semibold outline-none">{dialogTitle}</DialogTitle>
-            <DialogDescription className="sr-only">{pair && (screen === 'pair' || screen === 'edit') ? t('dash.pair.open', pair) : t('dash.pair.title')}</DialogDescription>
+            <DialogDescription className="sr-only">{pair && (screen === 'pair' || screen === 'edit') ? t('dash.pair.open', pair) : t('dash.pair.about')}</DialogDescription>
             {!phone && (screen === 'map' || screen === 'list') && (
               <div className="flex flex-wrap gap-1">
                 <Button variant={screen === 'map' ? 'tonal' : 'outline'} className="rounded-none" aria-pressed={screen === 'map'}
@@ -403,7 +409,7 @@ export function DashRelations({ view, chatId, focus, compact, fullscreen, avatar
           {screen === 'map' && (
             <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
               <PairMap people={people} present={view.present} pairs={pairs} selected={activeName} onSelect={setMapFocus} avatars={avatars} />
-              <Box title={activeName} tone="people" icon={LinkSimple}>
+              <Box title={t('dash.pair.of', { name: activeName })} tone="people" icon={LinkSimple}>
                 {inMap.length
                   ? <PairRows pairs={inMap} onOpen={(item) => openPair(item)} />
                   : <p className="break-words text-sm text-muted-foreground">{t('dash.pair.emptyFocus', { name: activeName })}</p>}

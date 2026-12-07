@@ -39,15 +39,24 @@ export function PairEditor({ edge, other, from, to, pending, serverError, onSave
     selects?.[selects.length - 1]?.focus()
   }, [ties.length])
   const [error, setError] = useState('')
+  const errorId = useId()
+  // a refused save names the field and moves the keyboard to it (#576, screen-reader pass)
+  const [missingTies, setMissingTies] = useState(false)
+  const form = useRef<HTMLFormElement | null>(null)
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setMissingTies(false)
     if (rung === null) {
       setError(t('dash.pair.rungRequired'))
+      form.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus()
       return
     }
     if (ties.some((tie) => !tie.type)) {
       setError(t('dash.pair.tieTypeRequired'))
+      setMissingTies(true)
+      const index = ties.findIndex((tie) => !tie.type)
+      tieList.current?.querySelectorAll('select')[index]?.focus()
       return
     }
     const clean = pairCleanTies(ties)
@@ -75,7 +84,8 @@ export function PairEditor({ edge, other, from, to, pending, serverError, onSave
   ].filter(Boolean).join('; ')
 
   return (
-    <form onSubmit={save} className="flex min-w-0 flex-col gap-3" data-testid="dash-pair-edit">
+    <form ref={form} onSubmit={save} className="flex min-w-0 flex-col gap-3" data-testid="dash-pair-edit">
+      <p className="text-xs text-muted-foreground" data-testid="dash-pair-now">{t(edge?.by === 'player' ? 'dash.pair.nowManual' : 'dash.pair.nowAuto')}</p>
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3 disabled:opacity-70">
         <fieldset className="min-w-0">
           <legend className="mb-1.5 text-xs font-semibold">{t('dash.pair.closeness')}</legend>
@@ -97,6 +107,7 @@ export function PairEditor({ edge, other, from, to, pending, serverError, onSave
                 <div key={tie.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1">
                   <select
                     className={pairSelect} aria-label={t('dash.pair.tieType', { n: index + 1 })} value={tie.type}
+                    aria-invalid={missingTies && !tie.type ? true : undefined} aria-describedby={missingTies && !tie.type ? errorId : undefined}
                     onChange={(event) => setTies(ties.map((current, i) => i === index ? { id: tie.id, type: event.target.value as PairTieType } : current))}
                   >
                     {!tie.type && <option value="" disabled>{t('dash.pair.tieChoose')}</option>}
@@ -131,7 +142,7 @@ export function PairEditor({ edge, other, from, to, pending, serverError, onSave
       {blocked && <p role="alert" className="break-words text-sm text-destructive" data-testid="dash-pair-blocked">{t('dash.pair.reverseTieLimit')}</p>}
       {alsoOther && !blocked && <p className="break-words text-xs font-semibold text-amber-700 dark:text-amber-300" aria-live="polite" data-testid="dash-pair-also">{t('dash.pair.alsoOther', { name: to, changes: alsoOther })}</p>}
       <p className="text-xs text-muted-foreground">{t('dash.pair.lockHint')}</p>
-      {(error || serverError) && <p role="alert" className="break-words text-sm text-destructive">{error || serverError}</p>}
+      {(error || serverError) && <p role="alert" id={errorId} className="break-words text-sm text-destructive">{error || serverError}</p>}
       <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-border bg-popover pt-2">
         <Button type="submit" size="lg" className="rounded-none" disabled={pending || blocked}>
           {t(pending ? 'fg.saving' : 'dash.set.save')}
