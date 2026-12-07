@@ -70,7 +70,8 @@ export function PairMap({ people, present, pairs, selected, onSelect, avatars }:
       {people.length > names.length && (
         <p className="text-xs text-muted-foreground">{t('dash.pair.mapLimit', { shown: names.length, total: people.length })}</p>
       )}
-      <div className="relative aspect-[20/13] min-w-0 border border-border bg-background" data-testid="dash-pair-graph">
+      {/* a group with a name, so a screen reader hears what the person buttons are for (#576, screen-reader pass) */}
+      <div className="relative aspect-[20/13] min-w-0 border border-border bg-background" data-testid="dash-pair-graph" role="group" aria-label={t('dash.pair.activeMap')}>
         <svg className="absolute inset-0 size-full" viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true">
           <ellipse cx={MAP_WIDTH / 2} cy={MAP_HEIGHT / 2} rx={RADIUS_X} ry={RADIUS_Y} fill="none" stroke="var(--border)" strokeDasharray="3 5" />
           {pairs.map((pair) => {

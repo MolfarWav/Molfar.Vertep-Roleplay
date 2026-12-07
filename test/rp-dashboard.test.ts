@@ -269,6 +269,12 @@ describe("plugin source", () => {
     expect(text).toContain("New messages");
     expect(text).toContain("Previous state");
   });
+  it("the system prompt ends with the Language rule again, unless the user rewrote that rule (#576)", () => {
+    const system = P.sensorSystem(P.mergeConfig({}), P.DEFAULT_VOCAB) as string;
+    expect(system.endsWith("\n" + P.LANGUAGE_REMINDER)).toBe(true);
+    const own = P.sensorSystem(P.mergeConfig({ sensor: "Language: write every text value in Ukrainian." }), P.DEFAULT_VOCAB) as string;
+    expect(own).not.toContain(P.LANGUAGE_REMINDER);
+  });
 });
 
 // ---------- the route, with a scripted sensor ----------
@@ -331,7 +337,7 @@ function mockHost(replies: Reply[] = []) {
       if (next === undefined) throw new Error("no scripted reply left for " + key);
       results[key] =
         typeof next === "string"
-          ? { text: next, model: "mock/sensor", usage: { input: 100, output: 20 }, genTimeMs: 42 }
+          ? { text: next, model: "mock/sensor", usage: { input: 100, output: 20, cacheRead: 300 }, genTimeMs: 42 }
           : { text: next.text ?? "", model: "error", error: next.error, usage: { input: 0, output: 0 }, ...(next.reasoning ? { reasoning: next.reasoning } : {}) };
     }
     pending = [];
@@ -484,7 +490,8 @@ describe("update route", () => {
     expect(s1.events[0].math).toContain("x2 significant");
     expect(s1.threads).toEqual([{ id: "t1", text: "Who has the key?", since: 1, status: "open", kind: "side" }]);
     expect(st.notebook.Aria[0]).toMatchObject({ id: "n1", how: "saw", src: "m3#0", turn: 1 });
-    expect(st.usage).toEqual({ calls: 1, inTokens: 100, outTokens: 20, lastMs: 42 });
+    // the engine leaves the cached part out of `input`; the Dashboard counts the whole prompt and the cached part on its own (#576)
+    expect(st.usage).toEqual({ calls: 1, inTokens: 400, cachedTokens: 300, outTokens: 20, lastMs: 42 });
     expect(st.lastError).toBeNull();
     expect(st.history.Aria).toBeUndefined();
 
@@ -526,7 +533,7 @@ describe("update route", () => {
     expect(req.systemPrompt).not.toContain("learned_about_user");
     expect(req.systemPrompt).toContain("\n\nOutput shape\n{ \"present\"");
     expect(req.systemPrompt).toContain("\"open\": [ { \"id\": \"t1 or null\"");
-    expect(req.systemPrompt.endsWith("Leave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + P.USER_GONE_RULE)).toBe(true);
+    expect(req.systemPrompt.endsWith("Leave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + P.USER_GONE_RULE + "\n" + P.LANGUAGE_REMINDER)).toBe(true);
     const user = req.messages[0].content as string;
     expect(user.startsWith("Characters\nuser: You. Aria (ally).\n\nPrevious state\n(none: this is the start)\nOpen thread limits: main 0/1, side 0/3, steps per main thread 6 (everyday threads are not counted).\n\nNew messages\n[user] Hello.")).toBe(true);
     expect(CYRILLIC.test(req.systemPrompt)).toBe(false);
@@ -4505,7 +4512,7 @@ describe("fast mode", () => {
     const snap = readStateFile("c1").snapshots["m4#0"];
     expect(snap.fast).toBeUndefined();
     expect(snap.sensorModel).toBe("mock/sensor");
-    expect(readStateFile("c1").usage).toMatchObject({ calls: 1, inTokens: 100 });
+    expect(readStateFile("c1").usage).toMatchObject({ calls: 1, inTokens: 400 });
     expect(readStateFile("c1").usage.fast).toBeUndefined();
     // no file at all
     writeChat("c2", four());

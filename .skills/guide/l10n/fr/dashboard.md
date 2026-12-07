@@ -1,4 +1,4 @@
-<!-- source: 5da85a177c0f -->
+<!-- source: 92f5ca117315 -->
 # Le tableau de bord de scène
 
 Le tableau de bord est un panneau à côté du chat qui suit la scène : qui est présent, ce que chaque personnage ressent pour vous, ce qu'ils portent et savent, les intrigues ouvertes. Il est fait pour quiconque veut que l'histoire se souvienne des relations et des détails entre les réponses. L'article d'aide *Scene dashboard* énumère ses champs.
@@ -73,7 +73,7 @@ La réponse voit le plan le plus proche du personnage qui parle, ou des personne
 
 Chaque plan ouvert indique depuis combien de temps il est ouvert (**Open for 25 turns · since day 2**). Un personnage qui insiste pour la même chose obtient une nouvelle étape à chaque tour, donc un tel plan n’est jamais considéré comme intact. C’est pourquoi le capteur est aussi interrogé sur les anciens plans, aux mêmes tours que la vérification des quêtes : un plan ouvert depuis autant de tours ou plus est terminé, abandonné ou toujours actif. Un plan qu’il laisse identique à chaque vérification (trois vérifications par défaut, le réglage des quêtes) **Looks stuck**. Avec **Stuck plans** réglé sur **Ask me** (par défaut), la boîte l’affiche avec **Done**, **Drop** et **Keep it**, et la réponse ne le voit pas avant que vous ne choisissiez. **Keep it** le remet en place pour un moment. Réglé sur **Drop by themselves**, un plan bloqué se termine tout seul et le journal explique pourquoi.
 
-Cela ajoute environ 200 tokens à l'appel du capteur et environ 60 à chaque réponse.
+Cela ajoute environ 430 tokens à l'appel du capteur, 60 à 120 à sa réponse, et environ 60 à chaque réponse. Parmi les modèles capteurs ci-dessous, GLM 5.3 a écrit les plans les plus sensés dans un test de scènes inventées ; DeepSeek V4.1 Flash déplace les plans plus souvent que nécessaire.
 
 ## Quand il se met à jour
 
@@ -86,6 +86,18 @@ Le bouton « Settings » dans le tableau de bord ouvre ses réglages, et **Backs
 ## Ce que cela coûte
 
 En mode Sensor, un appel de modèle supplémentaire par réponse, sur le « Sensor model » (le modèle du chat si vous le laissez vide). C'est un réglage pour tous les chats ; les autres assistants l'utilisent quand leur propre modèle est vide (l'évaluation Soul, « Structure it », « Fill empty », les agents, et le World DM et Meanwhile quand le World n'en a pas) ; la ligne sous le champ indique lesquels, et Roleplay settings > *Helper models* liste chaque assistant avec son modèle. Un petit modèle bon marché suffit. Il lit les nouveaux messages en entier (jusqu'à environ 12000 caractères au total ; une réponse plus longue ne perd que le milieu), et le code marque d'abord les phrases qui ressemblent à des vêtements, à s'habiller ou à un baiser et les pointe au modèle, pour qu'une jupe mentionnée une fois au milieu d'une longue réponse parvienne quand même à la tenue. Si une fiche de personnage a une ligne « Attire: », elle est aussi montrée au capteur comme référence pour la formulation exacte d'un vêtement que le texte mentionne (il n'ajoute jamais un vêtement que le texte ne montre pas). Ce qu'un personnage porte et tient est conservé sous forme de liste d'objets ; un vêtement déchiré ou sali reste un seul objet. Chaque objet garde une seule identité où qu'il aille : porté, retiré près de la porte, tendu à quelqu'un d'autre. Les objets laissés dans un lieu y restent : quand l'histoire revient au café, la tasse est toujours sur la table. Quand l'histoire n'a pas montré ce que quelqu'un porte depuis environ six tours, on demande au modèle d'écriture de le mentionner, brièvement. Pour ajouter des mots d'une langue que le scan ne connaît pas, listez-les dans `data/dashboard/lexicon.json` (`{"wear": ["..."], "touch": ["..."]}`) ; `{"off": true}` désactive le scan. Le tableau de bord ajoute aussi un court « Prompt insert » à ce que lit le modèle d'histoire, pour que les personnages sachent où ils en sont : vous pouvez le désactiver et régler « Tokens per character ». « What the model sees » dans les réglages montre l'insert.
+
+Le résumé de l'onglet Sensor compte les appels et les tokens du capteur. L'entrée est tout le prompt que le capteur lit ; quand le fournisseur en sert une partie depuis son cache (DeepSeek le fait pour le long début inchangé du prompt), cette partie est montrée à part, car elle coûte généralement moins. Les comptages faits avant Roleplay 4.187.0 laissaient de côté la partie en cache, donc ils semblent plus petits.
+
+## Quel modèle capteur
+
+Testé sur les trois modèles ci-dessous avec les mêmes scènes (des scènes ukrainiennes inventées, et un long chat réel en russe rejoué tour par tour) :
+
+- **DeepSeek V4.1 Flash** : le choix par défaut. Le plus fiable sur qui est dans la scène, les vêtements et objets tenus, et le plus stable sur un long chat ; environ 5 secondes par appel ; le fournisseur met en cache le début du prompt. Il trouve un peu moins d'événements entre deux autres personnages que GLM.
+- **GLM 5.3** : le meilleur sur les événements entre deux autres personnages (qui a aidé, disputé ou menacé qui) et sur les plans propres d'un personnage. Choisissez-le pour les chats de groupe où les liens des personnages entre eux comptent. Il ferme les fils d'histoire un peu trop volontiers et, rarement, renvoie une réponse qui n'est pas valide (le tableau de bord garde alors le tour précédent).
+- **Gemma 4 31B** : non recommandé pour le capteur. Il manque beaucoup d'événements entre personnages, y met parfois votre personnage, manque souvent les actes de votre propre personnage, et est le plus lent.
+
+N'importe lequel d'entre eux sur un abonnement ne coûte rien de plus par appel. Un modèle qui réfléchit d'abord peut dépenser toute sa réponse à réfléchir et ne rien renvoyer : laissez la réflexion désactivée pour le capteur.
 
 ## Comment le désactiver
 

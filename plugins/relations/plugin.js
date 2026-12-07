@@ -1382,7 +1382,7 @@ const PAIR_EVENTS_RULE_OLD =
   "- pairEvents: when the new messages show one of these between two characters who are not the user's character, one entry { from, to, event }, \"from\" being the one who acts: met (first real contact), helped, confided (shared a secret or a feeling), alliance, flirt, kiss (romantic only), favour_asked, distance (pulled away), quarrel, threat, betrayal, broke_up, reconciled. Most turns have none. Never a guess, never the user's character, nothing fits: leave it out.";
 // One trigger line for each event, and a routing sentence (round 3 of the model sweep, Molfar.Vertep#575): with the real event vocabulary a model
 // filed a rescue or a threat between two other characters in "events" and lost it for the pair; the sentence sends it to pairEvents.
-const PAIR_EVENTS_RULE =
+export const PAIR_EVENTS_RULE =
   "- pairEvents: when the new messages show one of these between two characters who are not the user's character, one entry { from, to, event }, \"from\" being the one who acts. The events: met: they speak to each other for the first time, or are introduced; helped: one rescues, heals or gives real help to the other; confided: one tells the other a secret or a deep feeling; alliance: they agree to act together; flirt: romantic teasing or interest, no kiss; kiss: a romantic kiss only; favour_asked: one asks the other for help or a favour; distance: one pulls away or turns cold; quarrel: an open argument; threat: one threatens the other with harm; betrayal: one gives the other away, or breaks a promise or trust, to their harm; broke_up: a couple ends their romance; reconciled: after a fight they make peace. The ids of the Event vocabulary are only for what the user's character does and for scene events. A deed between two other characters (a rescue, a quarrel, a threat, a betrayal, a kiss) is never an entry in \"events\": it is one entry in pairEvents, with one of the ids above. Most turns have none. Never a guess, never the user's character, nothing fits: leave it out.";
 const EDGES_RULE_OLD = "- edges: for two present characters who are not the user, a one-word role and a one-word warmth.";
 const EDGES_RULE = "- edges: for two present characters who are not the user, a one-word role and a one-word warmth. ties: only when the story states how they are related (spouse, parent, child, sibling, relative, colleague, boss, subordinate, rival, crush, dating, partner, ex), never a guess.";
@@ -2650,7 +2650,7 @@ export function buildVocab(userEvents) {
   }
   return vocab;
 }
-const DEFAULT_VOCAB = buildVocab([]);
+export const DEFAULT_VOCAB = buildVocab([]);
 const userEventRows = (fsx) => {
   const raw = readJson(fsx, EVENTS_FILE, null);
   return isObj(raw) ? arr(raw.events) : [];
@@ -4382,7 +4382,7 @@ function storedConfig(fsx) {
   return cfg;
 }
 
-const mergeConfig = (stored) => ({
+export const mergeConfig = (stored) => ({
   ...DEFAULT_CONFIG,
   ...DEFAULT_PROMPTS,
   ...stored,
@@ -4574,12 +4574,24 @@ const shapeFor = (cfg) => (journalOnOf(cfg) ? OUTPUT_SHAPE : OUTPUT_SHAPE_NO_JOU
 export const USER_GONE_RULE =
   "userGone: when the new messages show the user's character leave the scene and the story stays with the others (they walk away, hang up, go to another place without them), a few words on where to (\"to class\"). \"\" once the user's character is back with the others, or when the story follows them. Leave it out when that did not change.";
 
-function sensorSystem(cfg, vocab) {
+/**
+ * The Language rule again, at the end of the sensor's system prompt (#576). The rule sits at the top of a long prompt; on a live
+ * Russian chat GLM 5.3 lost it after ten turns and wrote outfit, mood and thread text in Russian (83 values in 20 turns), and with
+ * this line it wrote none. Added in code, like USER_GONE_RULE, and only when the prompt carries the default English rule, so a
+ * user who rewrote the Language rule is not contradicted.
+ */
+export const LANGUAGE_REMINDER =
+  "Language, once more: every text value in English (outfit, holding, mood, condition, place, thread text), whatever language the story is written in; only thought and people lines are in the story language; names exactly as the story spells them.";
+const ENGLISH_RULE = "Write every text value in English, whatever language the story is written in.";
+
+export function sensorSystem(cfg, vocab) {
+  const prompt = journalFree(cfg, promptOf("sensor", cfg));
   return (
-    journalFree(cfg, promptOf("sensor", cfg)) +
+    prompt +
     "\n\nEvent vocabulary\n" + vocabularyText(vocab, cfg) +
     "\n\nOutput shape\n" + shapeFor(cfg) +
-    "\nLeave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + USER_GONE_RULE + agendaRule(cfg)
+    "\nLeave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + USER_GONE_RULE + agendaRule(cfg) +
+    (prompt.includes(ENGLISH_RULE) ? "\n" + LANGUAGE_REMINDER : "")
   );
 }
 
@@ -7849,6 +7861,24 @@ export const PAIR_EVENTS = {
   broke_up: { feel: -12, mutual: true },
   reconciled: { feel: 10, mutual: true },
 };
+// Ids of the user's Event vocabulary that a model puts in pairEvents (live replay of #576: all nine unknown ids it sent were these), read as
+// the pair event of the same meaning. Only where the meaning is the same: a hug, a cheek kiss, an order or an unwanted touch have no pair
+// event and still count for nothing, as a guess would move the pair the wrong way.
+export const PAIR_EVENT_ALIASES = {
+  introduced_self: "met",
+  protected_her_standing: "helped",
+  took_blame: "helped",
+  shared_secret: "confided",
+  shared_vulnerability: "confided",
+  confessed_feelings: "confided",
+  cold_shoulder: "distance",
+  abandoned_her: "distance",
+  insult: "quarrel",
+  humiliated_her: "quarrel",
+  attacked_her: "threat",
+  betrayed_secret: "betrayal",
+  broke_promise: "betrayal",
+};
 // The feeling a pair needs for the rung at this index. First guesses, like the stages of the user's bond: #546 asks for a long chat to calibrate them.
 export const PAIR_RUNG_FEEL = [0, 1, 10, 20, 35, 55, 75];
 const PAIR_EVENTS_PER_TURN = 4;
@@ -7875,7 +7905,8 @@ export function stepPair(edge, name, delta, turn) {
 
 /**
  * The sensor's `pairEvents` ([{ from, to, event }]) turned into feeling and rung on the two edges of each pair. At most PAIR_EVENTS_PER_TURN
- * a report and one per pair; never the user's character; an event that is not in PAIR_EVENTS, a direction set by hand (`by: "player"`), and
+ * a report and one per pair; never the user's character; an id of the user's vocabulary is read through PAIR_EVENT_ALIASES; an event that is
+ * in neither, a direction set by hand (`by: "player"`), and
  * the same event for the same pair on the turn after it was counted are left out. The edges are changed in place; missing ones are made.
  */
 export function applyPairEvents(ctx, edges, out, turn) {
@@ -7885,8 +7916,9 @@ export function applyPairEvents(ctx, edges, out, turn) {
   for (const e of arr(out && out.pairEvents)) {
     if (counted >= PAIR_EVENTS_PER_TURN) break;
     if (!isObj(e)) continue;
-    const name = str(e.event).toLowerCase();
-    if (!Object.prototype.hasOwnProperty.call(PAIR_EVENTS, name)) continue;
+    const said = str(e.event).toLowerCase();
+    const name = Object.prototype.hasOwnProperty.call(PAIR_EVENTS, said) ? said : Object.prototype.hasOwnProperty.call(PAIR_EVENT_ALIASES, said) ? PAIR_EVENT_ALIASES[said] : "";
+    if (!name) continue;
     const from = personName(ctx, e.from);
     const to = personName(ctx, e.to);
     if (!from || !to || from === to || isUser(from) || isUser(to)) continue;
@@ -8065,7 +8097,7 @@ export function agendaRule(cfg) {
     "\"step\": \"the very next step, where and when, at most 20 words\", \"involvesUser\": false, \"clock\": 4 } ], \"done\": [\"g1\"], \"dropped\": [\"g1\"], \"tick\": [\"g1\"] } }.\n" +
     "- open: with an id it updates a listed plan; its step moves on only when the step was done or can no longer happen, and stays as it was when nothing happened. " +
     "With id null it opens a new plan, only when the text shows a want that fits none of the listed ones. A character has at most three plans. clock (4, 6 or 8) is for a long-term plan only.\n" +
-    "- done: only when the text finishes the plan. dropped: the character gives it up or it can no longer happen. tick: a long-term plan with a clock moved closer.\n" +
+    "- done: only when the text finishes the plan. dropped: the character gives it up or it can no longer happen. tick: only a long-term plan listed with a clock (clock 1/4) moved closer; a plan without a clock never ticks, change its step instead.\n" +
     "- A plan names the user's character, and has involvesUser true, only when it really is about them (at most one such plan); every other plan and step is about the character's own life. " +
     "A step is never \"find the user's character\" without a reason of the character's own.\n" +
     "Most turns change nothing: leave \"agenda\" out then."
@@ -8169,7 +8201,7 @@ export function agendaWho(ctx, present) {
 const isUserNameIn = (ctx, n) => arr(ctx && ctx.userNames).map((x) => str(x).toLowerCase()).includes(String(n).toLowerCase()) || String(n).toLowerCase() === str(ctx && ctx.userName).toLowerCase();
 
 /** The open plans of one person, as a list the sensor reads. */
-const planLine = (t) => t.id + " (" + t.horizon + (t.involvesUser ? ", about the user's character" : "") + ") " + t.text + (t.doneWhen ? "; done when: " + t.doneWhen : "") + (t.step ? "; next step: " + t.step : "") + (t.clock ? "; clock " + t.clock.filled + "/" + t.clock.size : "");
+const planLine = (t) => t.id + " (" + t.horizon + (t.involvesUser ? ", about the user's character" : "") + ") " + t.text + (t.doneWhen ? "; done when: " + t.doneWhen : "") + "; next step: " + (t.step || "none yet") + (t.clock ? "; clock " + t.clock.filled + "/" + t.clock.size : "");
 /** Previous state lines for the sensor: the open plans of each person who counts, or "none yet". */
 export function agendaPreviousLines(ctx, B) {
   if (!agendaOnOf(ctx.cfg) || !B) return [];
@@ -8312,7 +8344,7 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone, day) {
       }
       if (aboutUser && !told.involvesUser) {
         told.involvesUser = true;
-        log(name, told, "marked", "its words name the user's character");
+        log(name, told, "marked", e.involvesUser ? "the sensor marked it as about them" : "its words name the user's character");
       }
       // what the player set by hand is theirs: the sensor moves the step, never the words, the finish line or the horizon
       const own = told.by === "player";
@@ -8958,7 +8990,10 @@ function commitUpdate(fsx, ctx, r) {
     ctx.state.usage = {
       ...ctx.state.usage,
       calls: ctx.state.usage.calls + 1,
-      inTokens: ctx.state.usage.inTokens + (num(usage.input) || 0),
+      // the engine's `input` leaves out what came from the provider's cache; the prompt the sensor reads is all of it (#576: a live
+      // DeepSeek chat showed 6.7k a call against 10k in a replay that read prompt_tokens)
+      inTokens: ctx.state.usage.inTokens + (num(usage.input) || 0) + (num(usage.cacheRead) || 0) + (num(usage.cacheWrite) || 0),
+      cachedTokens: (num(ctx.state.usage.cachedTokens) || 0) + (num(usage.cacheRead) || 0),
       outTokens: ctx.state.usage.outTokens + (num(usage.output) || 0),
       lastMs: num(r.genTimeMs) || 0,
       ...(r.fast ? { fast: (num(ctx.state.usage.fast) || 0) + 1 } : {}),
@@ -10439,7 +10474,7 @@ function agendaViewOf(agenda, hidden, state) {
 }
 
 const WORLD_PEOPLE_MAX = 40;
-const NAME_PARTICLES = new Set(["of", "the", "de", "da", "di", "del", "van", "von", "der", "den", "le", "la", "al", "el", "bin", "ibn", "ap", "mac", "і", "та"]);
+const NAME_PARTICLES = new Set(["of", "the", "de", "da", "di", "del", "van", "von", "der", "den", "le", "la", "al", "el", "bin", "ibn", "ap", "mac", "\u0456", "\u0442\u0430"]); // Ukrainian "and" twice, escaped: the source outside the lexicon stays English only
 
 /**
  * A first guard against a role written as a person ("Guild courier boy", "Dwarf clerk (north gate)"): a name has every word

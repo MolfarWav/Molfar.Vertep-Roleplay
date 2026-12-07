@@ -2,6 +2,7 @@
  * #574 step 3: the sensor names an event between two characters (not the user's); code turns it into feeling and rung
  * on the two edges of the pair. The event list is short, an unknown event counts for nothing, a pair set by hand is left alone.
  */
+import fs from "node:fs";
 import { describe, expect, it } from "bun:test";
 
 import { PAIR_RUNGS } from "../src/lib/pair-ties.js";
@@ -43,6 +44,25 @@ describe("applyPairEvents", () => {
 
   it("an event that is not in the list counts for nothing, and the edges are not made", () => {
     expect(P.applyPairEvents(ctx, [], report({ from: "Anna", to: "Boris", event: "adored" }, { from: "Anna", to: "Boris", event: "toString" }, { from: "Anna", to: "Boris" }), 1)).toEqual([]);
+  });
+
+  it("an id of the user's Event vocabulary of the same meaning is read as its pair event; one with no pair meaning still counts for nothing (#576)", () => {
+    const out = P.applyPairEvents(ctx, [], report({ from: "Anna", to: "Boris", event: "insult" }), 1);
+    expect(side(out, "Boris", "Anna")).toMatchObject({ feel: -8, ev: { k: "quarrel", turn: 1 } });
+    const hit = P.applyPairEvents(ctx, [], report({ from: "Boris", to: "Anna", event: "attacked_her" }), 1);
+    expect(side(hit, "Anna", "Boris").feel).toBe(-14);
+    for (const k of ["tender_kiss", "hug", "gave_order", "overruled_her", "unwanted_touch", "manipulated_her"]) {
+      expect(P.applyPairEvents(ctx, [], report({ from: "Anna", to: "Boris", event: k }), 1)).toEqual([]);
+    }
+  });
+
+  it("every alias is an id of the user's Event vocabulary and points to a pair event", () => {
+    const src = fs.readFileSync(new URL("../plugins/relations/plugin.js", import.meta.url), "utf8");
+    for (const [from, to] of Object.entries(P.PAIR_EVENT_ALIASES as Record<string, string>)) {
+      expect(src).toContain(`", "${from}", "`);
+      expect(Object.keys(P.PAIR_EVENTS)).toContain(to);
+      expect(Object.keys(P.PAIR_EVENTS)).not.toContain(from);
+    }
   });
 
   it("the user is never part of a pair event, nor the same person twice, nor someone who is not a person", () => {

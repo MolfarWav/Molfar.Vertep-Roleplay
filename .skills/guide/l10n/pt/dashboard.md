@@ -1,4 +1,4 @@
-<!-- source: 5da85a177c0f -->
+<!-- source: 92f5ca117315 -->
 # O Painel da cena
 
 O Painel é um painel ao lado do chat que acompanha a cena: quem está presente, como cada personagem se sente em relação a você, o que vestem e sabem, os fios da história em aberto. É para quem quer que a história lembre relacionamentos e detalhes entre respostas. O artigo de Ajuda *Scene dashboard* lista seus campos.
@@ -73,7 +73,7 @@ A resposta vê o plano mais próximo do personagem que fala, ou das pessoas em f
 
 Cada plano aberto mostra há quanto tempo está aberto (**Open for 25 turns · since day 2**). Um personagem que continua insistindo na mesma coisa ganha um novo próximo passo a cada turno, então um plano assim nunca conta como intocado. É por isso que o sensor também é perguntado sobre planos antigos, nos mesmos turnos da verificação de missões: um plano aberto por tantos turnos ou mais está concluído, descartado ou ainda ativo. Um plano que ele deixa igual em cada verificação (três verificações por padrão, a configuração de missões) **Looks stuck**. Com **Stuck plans** definido como **Ask me** (o padrão), a caixa o mostra com **Done**, **Drop** e **Keep it**, e a resposta não o vê até você escolher. **Keep it** o coloca de volta por um tempo. Definido como **Drop by themselves**, um plano travado termina sozinho e o registro diz por quê.
 
-Acrescenta cerca de 200 tokens à chamada do sensor e cerca de 60 a cada resposta.
+Acrescenta cerca de 430 tokens à chamada do sensor, 60 a 120 à sua resposta, e cerca de 60 a cada resposta. Dos modelos de sensor abaixo, o GLM 5.3 escreveu os planos mais sensatos em um teste de cenas inventadas; o DeepSeek V4.1 Flash move planos com mais frequência do que o necessário.
 
 ## Quando ele atualiza
 
@@ -86,6 +86,18 @@ O botão "Settings" dentro do Painel abre suas configurações, e **Backstage > 
 ## O que custa
 
 No modo Sensor, uma chamada extra de modelo por resposta, no "Sensor model" (o modelo do chat se você deixar vazio). É uma única configuração para todos os chats, e os outros auxiliares a pegam emprestada quando o próprio modelo está vazio (a avaliação de Soul, "Structure it", "Fill empty", os agentes, e o World DM e o Meanwhile quando o World não tem um); a linha sob o campo diz quais, e Configurações do Roleplay > Helper models lista cada auxiliar com seu modelo. Um modelo pequeno e barato é suficiente. Ele lê as novas mensagens inteiras (até cerca de 12000 caracteres juntos; uma resposta mais longa perde apenas o meio), e o código primeiro marca as frases que parecem roupa, vestir-se ou um beijo e aponta o modelo para elas, então uma saia nomeada uma vez no meio de uma resposta longa ainda chega ao outfit. Se um cartão de personagem tem uma linha "Attire:", o sensor também a vê como referência para o texto exato de uma peça que o texto menciona (ele nunca adiciona uma peça que o texto não mostra). O que um personagem veste e segura é mantido como uma lista de itens; uma peça que é rasgada ou suja continua um item. Cada coisa mantém uma identidade onde quer que vá: vestida, tirada perto da porta, entregue a outra pessoa. Coisas deixadas em um lugar ficam lá: quando a história volta ao café, a xícara ainda está na mesa. Quando a história não mostra o que alguém veste por cerca de seis turnos, o modelo de escrita é solicitado a mencioná-lo, brevemente. Para adicionar palavras para um idioma que a varredura não conhece, liste-as em `data/dashboard/lexicon.json` (`{"wear": ["..."], "touch": ["..."]}`); `{"off": true}` desliga a varredura. O Painel também adiciona uma curta "Prompt insert" ao que o modelo da história lê, para que os personagens saibam onde estão: você pode desligá-la e definir "Tokens per character". "What the model sees" nas configurações mostra a inserção.
+
+O resumo da aba Sensor conta as chamadas e os tokens do sensor. A entrada é todo o prompt que o sensor lê; quando o provedor serve parte dele do seu cache (o DeepSeek faz isso para o início longo e imutável do prompt), essa parte é mostrada separadamente, pois geralmente custa menos. Contagens feitas antes do Roleplay 4.187.0 deixavam a parte em cache de fora, então parecem menores.
+
+## Qual modelo de sensor
+
+Testado nos três modelos abaixo com as mesmas cenas (cenas ucranianas inventadas, e um chat real longo em russo repetido turno a turno):
+
+- **DeepSeek V4.1 Flash**: a escolha padrão. O mais confiável em quem está na cena, roupas e coisas seguradas, e o mais estável em um chat longo; cerca de 5 segundos por chamada; o provedor faz cache do início do prompt. Ele encontra um pouco menos eventos entre dois outros personagens do que o GLM.
+- **GLM 5.3**: o melhor em eventos entre dois outros personagens (quem ajudou, brigou ou ameaçou quem) e nos planos próprios de um personagem. Escolha-o para chats em grupo onde os laços dos personagens entre si importam. Ele fecha fios da história um pouco ansioso demais e, raramente, devolve uma resposta que não é válida (o Painel então mantém o turno anterior).
+- **Gemma 4 31B**: não recomendado para o sensor. Ele perde muitos eventos entre personagens, às vezes coloca seu personagem neles, muitas vezes perde os feitos do seu próprio personagem, e é o mais lento.
+
+Qualquer um deles em uma assinatura não custa nada extra por chamada. Um modelo que pensa primeiro pode gastar toda a sua resposta pensando e não devolver nada: deixe o pensamento desligado para o sensor.
 
 ## Como desligá-lo
 

@@ -254,7 +254,7 @@ export interface DashView {
   threads: Thread[]
   edges: Edge[]
   chars: Record<string, DashChar>
-  usage: { calls: number; inTokens: number; outTokens: number; lastMs: number }
+  usage: { calls: number; inTokens: number; outTokens: number; lastMs: number; cachedTokens?: number }
   lastError: { at: number; message: string } | null
   /** facts the last report wrote that could not be kept: for the user's own character, or for someone not in the scene (#97); null when all were kept */
   keptOut?: { at: number; turn: number; user: number; absent: number; /** significant events that came with no quote and counted as routine (#86) */ noQuote?: number; /** what could not be kept, one row each, 8 at most (#184 P6) */ rows?: { why: string; who: string; text: string }[] } | null
