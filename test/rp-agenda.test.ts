@@ -190,6 +190,15 @@ describe("what the sensor reports", () => {
     const input = mock.requests[1].req.messages[0].content as string;
     expect(input).toContain("Own plans of Aria: g1 (week) Open the bakery; done when: the doors open; next step: Order flour on Monday.");
   });
+  it("a plan with no step says so, so the sensor gives a seeded plan its step (#573 bench)", () => {
+    const mock = mockHost([sensor(), sensor()]);
+    grow("c1", 1);
+    update(mock, "c1");
+    grow("c1", 2);
+    update(mock, "c1");
+    const input = mock.requests[1].req.messages[0].content as string;
+    expect(input).toMatch(/Own plans of Aria: g1 \(week\) [^|]*; next step: none yet/);
+  });
   it("opens, steps, ticks, finishes and drops", () => {
     writeCard(null);
     const mock = mockHost([
@@ -242,6 +251,15 @@ describe("the guards", () => {
     update(mock, "c1");
     expect(plansOf("c1").map((t) => [t.text, t.involvesUser])).toEqual([["Keep the shop afloat", true]]);
     expect(log("c1").map((l) => l.why)).toEqual(["its words name the user's character: marked as about them", "one plan about the user's character is open already"]);
+  });
+  it("2. the log says when the sensor itself marked a plan as about the user's character", () => {
+    writeCard(null);
+    const mock = mockHost([sensor({ Aria: { open: [plan({ text: "Open the bakery" })] } }), sensor({ Aria: { open: [plan({ id: "g1", involvesUser: true, step: "Bake for the stranger" })] } })]);
+    for (let n = 1; n <= 2; n++) {
+      grow("c1", n);
+      update(mock, "c1");
+    }
+    expect(log("c1").find((l) => l.what === "marked")).toMatchObject({ why: "the sensor marked it as about them" });
   });
   it("2. a step that starts to name the user's character on a plan already open marks it, or is refused when another plan holds the place", () => {
     writeCard(null);

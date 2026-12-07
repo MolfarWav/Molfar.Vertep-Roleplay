@@ -8065,7 +8065,7 @@ export function agendaRule(cfg) {
     "\"step\": \"the very next step, where and when, at most 20 words\", \"involvesUser\": false, \"clock\": 4 } ], \"done\": [\"g1\"], \"dropped\": [\"g1\"], \"tick\": [\"g1\"] } }.\n" +
     "- open: with an id it updates a listed plan; its step moves on only when the step was done or can no longer happen, and stays as it was when nothing happened. " +
     "With id null it opens a new plan, only when the text shows a want that fits none of the listed ones. A character has at most three plans. clock (4, 6 or 8) is for a long-term plan only.\n" +
-    "- done: only when the text finishes the plan. dropped: the character gives it up or it can no longer happen. tick: a long-term plan with a clock moved closer.\n" +
+    "- done: only when the text finishes the plan. dropped: the character gives it up or it can no longer happen. tick: only a long-term plan listed with a clock (clock 1/4) moved closer; a plan without a clock never ticks, change its step instead.\n" +
     "- A plan names the user's character, and has involvesUser true, only when it really is about them (at most one such plan); every other plan and step is about the character's own life. " +
     "A step is never \"find the user's character\" without a reason of the character's own.\n" +
     "Most turns change nothing: leave \"agenda\" out then."
@@ -8169,7 +8169,7 @@ export function agendaWho(ctx, present) {
 const isUserNameIn = (ctx, n) => arr(ctx && ctx.userNames).map((x) => str(x).toLowerCase()).includes(String(n).toLowerCase()) || String(n).toLowerCase() === str(ctx && ctx.userName).toLowerCase();
 
 /** The open plans of one person, as a list the sensor reads. */
-const planLine = (t) => t.id + " (" + t.horizon + (t.involvesUser ? ", about the user's character" : "") + ") " + t.text + (t.doneWhen ? "; done when: " + t.doneWhen : "") + (t.step ? "; next step: " + t.step : "") + (t.clock ? "; clock " + t.clock.filled + "/" + t.clock.size : "");
+const planLine = (t) => t.id + " (" + t.horizon + (t.involvesUser ? ", about the user's character" : "") + ") " + t.text + (t.doneWhen ? "; done when: " + t.doneWhen : "") + "; next step: " + (t.step || "none yet") + (t.clock ? "; clock " + t.clock.filled + "/" + t.clock.size : "");
 /** Previous state lines for the sensor: the open plans of each person who counts, or "none yet". */
 export function agendaPreviousLines(ctx, B) {
   if (!agendaOnOf(ctx.cfg) || !B) return [];
@@ -8312,7 +8312,7 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone, day) {
       }
       if (aboutUser && !told.involvesUser) {
         told.involvesUser = true;
-        log(name, told, "marked", "its words name the user's character");
+        log(name, told, "marked", e.involvesUser ? "the sensor marked it as about them" : "its words name the user's character");
       }
       // what the player set by hand is theirs: the sensor moves the step, never the words, the finish line or the horizon
       const own = told.by === "player";
