@@ -28,6 +28,10 @@ const pluginPath = path.resolve(flag("--plugin") ?? "plugins/relations/plugin.js
 const mock = args.includes("--mock");
 const tag = flag("--tag") ?? "run";
 const modelOverride = flag("--model");
+// --turns N: only the first N char replies (a quick check). Every model answer is kept in the results file (#576).
+const turnsLimit = Number(flag("--turns") ?? 0);
+const kept: { turn: number; key: string; text: string; input?: number; cached?: number; output?: number; error?: string }[] = [];
+let curTurn = -1;
 
 const P: any = await import(pathToUrl(pluginPath));
 function pathToUrl(p: string) {
@@ -64,11 +68,24 @@ async function callModel(req: any, fallbackModel: string): Promise<{ text: strin
     max_tokens: req.presetParams?.max_tokens ?? 4000,
     temperature: req.presetParams?.temperature ?? 0,
   };
+  // a dropped connection or a busy provider is tried again twice (#576: a network drop mid-run lost half a replay)
+  const post = async () => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const r = await fetch(base.url + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + key }, body: JSON.stringify(body) });
+        if ((r.status === 429 || r.status >= 500) && attempt < 2) throw new Error("HTTP " + r.status);
+        return r;
+      } catch (e) {
+        if (attempt >= 2) throw e;
+        await new Promise((z) => setTimeout(z, 5000 * (attempt + 1)));
+      }
+    }
+  };
   try {
-    const r = await fetch(base.url + "/chat/completions", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + key }, body: JSON.stringify(body) });
+    const r = await post();
     const j: any = await r.json();
     if (!r.ok) return { text: "", model: full, error: String(j?.error?.message ?? r.status) };
-    return { text: String(j.choices?.[0]?.message?.content ?? ""), model: full, usage: { input: j.usage?.prompt_tokens ?? 0, output: j.usage?.completion_tokens ?? 0 } };
+    return { text: String(j.choices?.[0]?.message?.content ?? ""), model: full, usage: { input: j.usage?.prompt_tokens ?? 0, cached: j.usage?.prompt_tokens_details?.cached_tokens ?? 0, output: j.usage?.completion_tokens ?? 0 } };
   } catch (e) {
     return { text: "", model: full, error: String(e) };
   }
@@ -139,6 +156,8 @@ async function update(): Promise<void> {
     const answers = await Promise.all(batch.map((b) => callModel(b.req, String(meta.model ?? ""))));
     batch.forEach((b, i) => {
       calls++;
+      const a = answers[i]!;
+      kept.push({ turn: curTurn, key: b.key, text: a.text, input: a.usage?.input, cached: a.usage?.cached, output: a.usage?.output, ...(a.error ? { error: a.error } : {}) });
       tokensIn += answers[i]!.usage?.input ?? 0;
       tokensOut += answers[i]!.usage?.output ?? 0;
       (results as any)[b.key] = answers[i]!.error ? { text: "", model: "error", error: answers[i]!.error, usage: { input: 0, output: 0 } } : { text: answers[i]!.text, model: answers[i]!.model, usage: answers[i]!.usage ?? { input: 0, output: 0 }, genTimeMs: 0 };
@@ -166,7 +185,7 @@ const charOf = (snap: Snap, name: string) => {
 const has = (text: string, alts: string[]) => alts.some((a) => text.toLowerCase().includes(a.toLowerCase()));
 const entries = (text: string | null | undefined) => String(text ?? "").split(/\s*[,;]\s*/).filter(Boolean);
 
-type Row = { turn: number; must: number; mustOk: number; idBreaks: string[]; bad: string[]; dups: string[]; phantoms: string[]; outfit: Record<string, string>; objects: string[]; names: string[]; dupPersons: string[] };
+type Row = { turn: number; must: number; mustOk: number; idBreaks: string[]; bad: string[]; dups: string[]; phantoms: string[]; outfit: Record<string, string>; objects: string[]; names: string[]; dupPersons: string[]; cyrillic: number };
 const rows: Row[] = [];
 
 // sameThing: [{ alts: ["sneaker"], turns: [6, 8] }]: the thing whose text matches in the first turn (on a character) keeps its registry id at the second (on a character or among the objects)
@@ -175,18 +194,29 @@ const thingIds = new Map<number, string | null>();
 const wantedTurns = new Set<number>([...Object.keys(labels.turns ?? {}).map(Number), ...(Array.isArray(labels.replayTurns) ? labels.replayTurns.map(Number) : []), ...sameThing.flatMap((s) => s.turns.map(Number))]);
 let turnKeys = [...wantedTurns].sort((a, b) => a - b);
 if (typeof labels.maxTurns === "number") turnKeys = turnKeys.slice(0, labels.maxTurns);
+if (turnsLimit > 0) turnKeys = turnKeys.slice(0, turnsLimit);
+// Text values the sensor prompt asks to be in English (outfit, holding, mood, condition, thread text), written in Cyrillic (#576)
+const CYR = /[Ѐ-ӿ]/;
+const cyrillicIn = (snap: any): number => {
+  let n = 0;
+  for (const c of Object.values<any>(snap?.chars ?? {})) for (const f of ["outfit", "holding", "mood", "condition"]) if (typeof c?.[f] === "string" && CYR.test(c[f])) n++;
+  for (const t of Array.isArray(snap?.threads) ? snap.threads : []) if (t?.status === "open" && CYR.test(String(t?.text ?? ""))) n++;
+  return n;
+};
 const norm = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
 const knownPersons = labels.persons ? new Set<string>([...(labels.persons.expected ?? []), ...(labels.persons.maybe ?? [])].map(norm)) : null;
 for (const k of turnKeys) {
   chatSave(corpusFs(root), chatId, { ...meta }, allMsgs.slice(0, k + 1));
+  curTurn = k;
   await update();
   const snap = lastSnap();
-  const row: Row = { turn: k, must: 0, mustOk: 0, idBreaks: [], bad: [], dups: [], phantoms: [], outfit: {}, objects: [], names: [], dupPersons: [] };
+  const row: Row = { turn: k, must: 0, mustOk: 0, idBreaks: [], bad: [], dups: [], phantoms: [], outfit: {}, objects: [], names: [], dupPersons: [], cyrillic: 0 };
   rows.push(row);
   if (!snap) {
     row.bad.push("no snapshot");
     continue;
   }
+  row.cyrillic = cyrillicIn(snap);
   row.names = Object.keys(snap.chars);
   if (knownPersons) row.dupPersons = row.names.filter((n) => !knownPersons.has(norm(n)));
   for (const [n, c] of Object.entries(snap.chars)) row.outfit[n] = "wear: " + (c.outfit ?? "-") + " | hold: " + (c.holding ?? "-");
@@ -257,8 +287,11 @@ for (const r of rows) {
   for (const p of r.phantoms) console.log(`   ! phantom object: ${p}`);
   for (const b of r.idBreaks) console.log(`   ! id break: ${b}`);
 }
-console.log(`\nSUMMARY ${tag}: recall ${ok}/${must} (${must ? Math.round((100 * ok) / must) : 0}%), wrong items ${bad}, duplicates ${dups}, phantom objects ${phantoms}, duplicate persons ${dupPersons}, id breaks ${idBreaks}; model calls ${calls}, tokens in/out ${tokensIn}/${tokensOut}`);
-fs.writeFileSync(path.join(corpus, `results-${tag}.json`), JSON.stringify({ tag, ok, must, bad, dups, phantoms, dupPersons, idBreaks, rows }, null, 1));
+const cyrillic = rows.reduce((a, r) => a + r.cyrillic, 0);
+const failed = kept.filter((a) => a.error);
+if (failed.length) console.log(`\n! ${failed.length} of ${kept.length} model calls failed (first: ${failed[0]!.error?.slice(0, 80)}): the numbers below miss those turns`);
+console.log(`\nSUMMARY ${tag}: recall ${ok}/${must} (${must ? Math.round((100 * ok) / must) : 0}%), wrong items ${bad}, duplicates ${dups}, phantom objects ${phantoms}, duplicate persons ${dupPersons}, id breaks ${idBreaks}, Cyrillic values ${cyrillic} (by turn ${rows.map((r) => r.cyrillic).join(" ")}); model calls ${calls}, tokens in/out ${tokensIn}/${tokensOut}`);
+fs.writeFileSync(path.join(corpus, `results-${tag}.json`), JSON.stringify({ tag, ok, must, bad, dups, phantoms, dupPersons, idBreaks, cyrillic, rows, answers: kept }, null, 1));
 try {
   fs.copyFileSync(path.join(root, "_debug", "dashboard-runs.json"), path.join(corpus, `runs-${tag}.json`));
 } catch {}
