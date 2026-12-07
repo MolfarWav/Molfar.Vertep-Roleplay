@@ -333,7 +333,9 @@ describe("the guards", () => {
   });
   it("closed plans keep the newest ten; the open ones come first", () => {
     writeCard(null);
-    const one = (i: number) => sensor({ Aria: { open: [plan({ text: "Task number " + i + " unique" + "x".repeat(i), step: "Do " + i })], ...(i > 1 ? { done: ["g" + (i - 1)] } : {}) } });
+    // thirteen different wants (one told in similar words would be the same plan, and a plan that just ended is not opened again)
+    const wants = ["Open the bakery", "Find a flat", "Learn the violin", "Visit the coast", "Paint the fence", "Sell the boat", "Plant tomatoes", "Fix the roof", "Write a letter", "Bake rye bread", "Catch a trout", "Sew a coat", "Climb the hill"];
+    const one = (i: number) => sensor({ Aria: { open: [plan({ text: wants[i - 1], step: "Do " + i })], ...(i > 1 ? { done: ["g" + (i - 1)] } : {}) } });
     const mock = mockHost(Array.from({ length: 13 }, (_, i) => one(i + 1)));
     for (let n = 1; n <= 13; n++) {
       grow("c1", n);
@@ -593,6 +595,21 @@ describe("the Plan check and stuck plans", () => {
     const off = press(6, { cfg: { threadCheckEvery: 0 } });
     expect(off.requests.some((r) => String(r.req.messages?.[0]?.content ?? "").includes("Plan check"))).toBe(false);
     expect(plansOf("c1")[0].stuck).toBeUndefined();
+  });
+
+  it("a plan that just ended cannot be opened again in the same words by the sensor (closed and reopened in one report, seen live)", () => {
+    writeCard(null);
+    const mock = mockHost([
+      sensor({ Aria: { open: [plan({ text: "Find out what Rhea is hiding" })] } }),
+      sensor({ Aria: { done: ["g1"], open: [plan({ text: "Find out what Rhea is hiding from her" })] } }),
+      sensor({ Aria: { open: [plan({ text: "Find out what Rhea is hiding" })] } }),
+    ]);
+    for (let i = 1; i <= 3; i++) {
+      grow("c1", i);
+      update(mock, "c1");
+    }
+    expect(plansOf("c1").filter((t) => t.status === "open")).toEqual([]);
+    expect(log("c1").filter((l) => l.what === "blocked").map((l) => l.why)).toEqual(["the same plan ended 0 turns ago", "the same plan ended 1 turns ago"]);
   });
 
   it("a today plan becomes a week plan on the next story day, and the sensor cannot set it back", () => {

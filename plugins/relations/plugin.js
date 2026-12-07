@@ -8000,6 +8000,8 @@ const AGENDA_STEP_WORDS = 20;
 const AGENDA_CLOCK_SIZES = [4, 6, 8];
 const AGENDA_PER_REPORT = 6;
 const AGENDA_SEED_MAX = 2;
+/** For this many turns after a plan ends, the sensor cannot open it again in the same words (the player still can, by hand). */
+const AGENDA_REOPEN_TURNS = 10;
 
 export const agendaOnOf = (cfg) => !!(cfg && isObj(cfg.agenda) && cfg.agenda.on === true);
 /** "focus" (the speaker, or up to FULL_FOCUS people the turn is about) or "present" (everyone in the scene). */
@@ -8283,6 +8285,12 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone, day) {
       const aboutUser = e.involvesUser || agendaNamesUser(ctx, e.text) || agendaNamesUser(ctx, e.step);
       const otherAboutUser = open().some((x) => x.involvesUser && x !== told);
       if (!told) {
+        // a want that just ended is not a new want: a sensor that closes a plan and opens it again in the same words kept it alive (seen live)
+        const ended = list.find((x) => x.status !== "open" && turn - (num(x.closedAt) || 0) < AGENDA_REOPEN_TURNS && agendaOverlap(x.text, e.text) > 0.5);
+        if (ended) {
+          log(name, e, "blocked", "the same plan ended " + (turn - (num(ended.closedAt) || 0)) + " turns ago");
+          continue;
+        }
         if (open().length >= AGENDA_OPEN_MAX) {
           log(name, e, "blocked", "three plans are open already");
           continue;
