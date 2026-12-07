@@ -1,17 +1,17 @@
-<!-- source: 2128e30a104f -->
+<!-- source: 60d760b3a3aa -->
 # Direção: quem está na cena
 
 Direção é para conversas em grupo. Após cada resposta, um modelo "diretor" pequeno e barato lê a cena e diz que tipo de cena é (uma aula, um intervalo, um momento a sós, um encontro) e quais membros estão nela. Membros que não estão lá param de responder e ficam fora do prompt até que a história os traga de volta.
 
 ## A barra
 
-Em uma conversa em grupo, há uma barra fina abaixo da barra de membros, marcada como "Direction" (no celular, apenas o ícone). Da esquerda para a direita:
+Em uma conversa em grupo, há uma barra fina abaixo da barra de membros, marcada como "Direction" (em um celular estreito, apenas o ícone de claquete enquanto estiver ligada). Da esquerda para a direita:
 
 - **O chip da cena**: o tipo de cena e quem está aqui ("Momento a sós, com Yuzu" ou "Aula, 4 aqui"). Os retratos do Dashboard ficam esmaecidos para os membros que ele diz que não estão na cena. Toque para ver quem está na cena e quem não está, quando foi o último relatório, e um botão **Report now** que pede ao diretor para ler de novo. Enquanto o diretor lê, o chip diz "Reading the scene…".
 - **O chip do modelo**: o modelo do diretor. Se nenhum for escolhido, mostra **Pick a model**. Toque para ver a mesma lista de modelos que a barra superior da conversa: modelos favoritos, depois todos os modelos por conexão, com uma caixa de busca.
 - **O interruptor**: Direção ligada ou desligada nesta conversa. Até que um modelo seja escolhido, ele fica apagado e diz "Pick a model first".
 - **Next**: um chip que aparece enquanto uma regra de gênero ou um beat do seu plano tem uma nota esperando pela próxima resposta ("Next: Yuzu"). O x o pula.
-- **Rules**: abre a folha de Direção com três abas, **Rules**, **Plan** e **Log**. Fica ao lado do interruptor, então continua visível no celular (lá é apenas um ícone, com um ponto enquanto as regras estiverem ligadas).
+- **Rules**: abre a folha de Direção com três abas, **Rules**, **Plan** e **Log**. Fica ao lado do interruptor, então continua visível no celular, com um ponto enquanto as regras estiverem ligadas.
 
 Com o interruptor desligado, a barra se recolhe para "Direction: off" e a conversa funciona como antes.
 

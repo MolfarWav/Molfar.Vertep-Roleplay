@@ -1,4 +1,4 @@
-<!-- source: 13a545b9069c -->
+<!-- source: 85cc951eb24d -->
 # Rollenspiel: die Übersicht
 
 Rollenspiel ist die Story-App von Molfar Vertep: Du verwaltest Charakterkarten, spielst Chats mit ihnen und lässt die App die Szene verfolgen, die Geschichte erinnern und die Welt um dich herum laufen. Diese Seite ist eine Landkarte. Die **Help** der App (in der Leiste) hat einen kurzen Artikel für fast jeden Bildschirm; dieser Leitfaden erklärt, wie die Teile zusammenpassen. Modelle und Verbindungen werden nicht hier eingerichtet, sondern in den Haupt-Settings: siehe [[vertep:models]].
@@ -15,6 +15,8 @@ Die Leiste links (auf dem Handy eine Leiste mit Tabs unten) gruppiert die Bereic
 - **Inbox** und **Help** unten. Die Inbox listet auf, was auf dich wartet: fehlgeschlagene Hintergrundjobs, Library-Vorschläge und vorgeschlagene Souls.
 
 Die eigenen Einstellungen von Rollenspiel haben keinen Eintrag in der Leiste. Öffne sie mit dem Button "Roleplay settings" in der Kopfzeile von Home (auf dem Handy im Menü).
+
+Auf dem Telefon sind die unteren Reiter in einem Chat ausgeblendet. Drücke **Menu**: **Go to** am Ende listet jeden Abschnitt auf. Ein Abschnitt öffnet sich über dem Chat, damit der Chat dort bleibt, wo er war. **Back to chat** unten (oder der Pfeil oben) schließt den Abschnitt.
 
 ## In einem Chat
 

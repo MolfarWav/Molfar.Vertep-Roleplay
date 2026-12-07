@@ -1,17 +1,17 @@
-<!-- source: 2128e30a104f -->
+<!-- source: 60d760b3a3aa -->
 # Richting: wie is er in de scène
 
 Richting is voor groepschats. Na elke reactie leest een klein, goedkoop "director"-model de scène en zegt wat voor soort scène het is (een les, een pauze, een moment alleen, een date) en welke leden erin zitten. Leden die er niet zijn, stoppen met antwoorden en worden uit de prompt weggelaten totdat het verhaal ze terugbrengt.
 
 ## De balk
 
-In een groepschat zit onder de ledenbalk een dunne balk, gemarkeerd met "Direction" (op een telefoon alleen het pictogram). Van links naar rechts:
+In een groepschat zit onder de ledenbalk een dunne balk, gemarkeerd met "Direction" (op een smalle telefoon alleen het klapper-pictogram zolang die aan staat). Van links naar rechts:
 
 - **De scènechip**: het soort scène en wie er zijn ("Moment alleen, met Yuzu" of "Les, 4 hier"). De portretten van het Dashboard vervagen voor de leden waarvan hij zegt dat ze niet in de scène zitten. Tik erop om te zien wie er in de scène zitten en wie niet, wanneer het laatste rapport is gemaakt, en een **Report now**-knop die de director opnieuw vraagt. Terwijl de director leest, staat er "Reading the scene…" op de chip.
 - **De modelchip**: het model van de director. Als er nog geen is gekozen, staat er **Pick a model**. Tik erop voor dezelfde modellenlijst die de bovenbalk van de chat heeft: favoriete modellen, dan alle modellen per verbinding, met een zoekvak.
 - **De schakelaar**: Richting aan of uit voor deze chat. Tot er een model is gekozen, is hij grijs en staat er "Pick a model first".
 - **Next**: een chip die verschijnt zolang een genre-regel of een beat uit je plan een notitie heeft klaarstaan voor het volgende antwoord ("Next: Yuzu"). Met de x sla je hem over.
-- **Rules**: opent het Richting-venster met drie tabbladen, **Rules**, **Plan** en **Log**. Naast de schakelaar, zodat het op een telefoon zichtbaar blijft (daar is het alleen een pictogram, met een stip zolang de regels aan staan).
+- **Rules**: opent het Richting-venster met drie tabbladen, **Rules**, **Plan** en **Log**. Naast de schakelaar, zodat het op een telefoon zichtbaar blijft, met een stip zolang de regels aan staan.
 
 Met de schakelaar uit klapt de balk in tot "Direction: off" en werkt de chat zoals voorheen.
 

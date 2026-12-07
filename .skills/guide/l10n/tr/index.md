@@ -1,4 +1,4 @@
-<!-- source: 13a545b9069c -->
+<!-- source: 85cc951eb24d -->
 # Rol yapma: genel bakış
 
 Rol yapma, Molfar Vertep'in hikâye uygulamasıdır: karakter kartları tutarsınız, onlarla sohbetler oynatırsınız ve uygulamanın sahneyi izlemesine, hikâyeyi hatırlamasına ve etrafınızdaki dünyayı yürütmesine izin verirsiniz. Bu sayfa bir haritadır. Uygulamanın kendi **Help** bölümünde (kenar çubuğunda) neredeyse her ekran için kısa bir makale vardır; bu kılavuz parçaların nasıl bir araya geldiğini açıklar. Modeller ve bağlantılar burada değil, ana Ayarlar'da kurulur: bkz. [[vertep:models]].
@@ -15,6 +15,8 @@ Soldaki kenar çubuğu (telefonda alttaki sekme çubuğu) bölümleri gruplar:
 - En altta **Inbox** ve **Help**. Inbox, sizi bekleyenleri listeler: başarısız arka plan işleri, Library önerileri ve önerilen ruhlar.
 
 Rol yapmanın kendi ayarlarının kenar çubuğunda bir öğesi yoktur. Bunları Home başlığındaki "Roleplay settings" düğmesiyle açın (telefonda menüde).
+
+Telefonda bir sohbetin içinde alt sekmeler gizlidir. **Menu** düğmesine basın: sonundaki **Go to** her bölümü listeler. Bir bölüm sohbetin üzerinde açılır, böylece sohbet olduğu yerde kalır. Alttaki **Back to chat** (veya üstteki ok) bölümü kapatır.
 
 ## Bir sohbetin içinde
 

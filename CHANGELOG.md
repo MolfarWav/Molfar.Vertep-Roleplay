@@ -2,11 +2,11 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.185.0 (2026-12-07)
 
 - Fixed: **on a phone, a section opened from a chat had no way back in sight (Molfar.Vertep#511).** It covered the chat with no title bar and no close button, and the arrow above it left the chat for the chat list. Now a **Back to chat** button sits at the bottom, and the arrow closes the section first, as the system's back gesture already did. Files: `src/components/shell/app-shell.tsx` (`SectionDrawer`), `src/components/chat/chat-view.tsx`.
 - Changed: **the chat Menu's "Go to" on a phone lists every section (Molfar.Vertep#511).** It had six; the bottom bar's tabs are hidden in a chat, so Groups, Personas, Library, Canvas, World, DM, Agents and Presets could be reached only by leaving it. Files: `src/components/shell/sections.ts` (`CHAT_MENU_TILES`), `chat-view.tsx`; tests in `rp-sections-tier`.
-- Changed: **Canvas names itself on a phone, and Direction's Rules button says "Rules" (Molfar.Vertep#511).** Opened from More, Canvas had no title, only its board switch with "Chat links" lit; over a chat the same. The Direction bar showed icons without words, and switched off it was a clapper and a switch: now it says "Direction: off". Files: `src/components/canvas/canvas-view.tsx`, `src/components/chat/director-bar.tsx`; guide pages `index` and `direction`.
+- Changed: **Canvas names itself on a phone, and Direction's Rules button says "Rules" (Molfar.Vertep#511).** Opened from More, Canvas had no title, only its board switch with "Chat links" lit; over a chat the same. The Direction bar showed icons without words, and switched off it was a clapper and a switch: now it says "Direction: off". Files: `src/components/canvas/canvas-view.tsx`, `src/components/chat/director-bar.tsx`; guide pages `index` and `direction`, translated into the 13 languages.
 
 ## 4.184.0 (2026-12-07)
 
