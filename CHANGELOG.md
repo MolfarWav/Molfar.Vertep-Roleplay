@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Fixed: **on a phone, a section opened from a chat had no way back in sight (Molfar.Vertep#511).** It covered the chat with no title bar and no close button, and the arrow above it left the chat for the chat list. Now a **Back to chat** button sits at the bottom, and the arrow closes the section first, as the system's back gesture already did. Files: `src/components/shell/app-shell.tsx` (`SectionDrawer`), `src/components/chat/chat-view.tsx`.
+- Changed: **the chat Menu's "Go to" on a phone lists every section (Molfar.Vertep#511).** It had six; the bottom bar's tabs are hidden in a chat, so Groups, Personas, Library, Canvas, World, DM, Agents and Presets could be reached only by leaving it. Files: `src/components/shell/sections.ts` (`CHAT_MENU_TILES`), `chat-view.tsx`; tests in `rp-sections-tier`.
+- Changed: **Canvas names itself on a phone, and Direction's Rules button says "Rules" (Molfar.Vertep#511).** Opened from More, Canvas had no title, only its board switch with "Chat links" lit; over a chat the same. The Direction bar showed icons without words, and switched off it was a clapper and a switch: now it says "Direction: off". Files: `src/components/canvas/canvas-view.tsx`, `src/components/chat/director-bar.tsx`; guide pages `index` and `direction`.
+
 ## 4.184.0 (2026-12-07)
 
 - Fixed: **someone taken out of the scene came back only by a message of their own, and one who had left was pulled back in (Molfar.Vertep#598).** On a narrator card every reply is the card's, so a person marked **Not in the scene** never "spoke" and stayed out for good, though the reader listed them every turn; what they said was dropped as said by someone absent. And the safety net that brings in a rated character named twice by the story brought back one who had just left, because the story was talking about her leaving. Now the mark is spent when the reader lists the person and they act (an event from them, something they said) or a new scene begins (another place, or the reader's new scene); a message of their own still does it. The safety net leaves out someone the Dashboard knows who was out of the same scene a reply ago; the reader's own list or a new scene brings them in. Files: `plugins/relations/plugin.js` (`scenePresent`); tests in `rp-dashboard` (each new one fails on the old code).

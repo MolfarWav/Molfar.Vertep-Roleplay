@@ -89,7 +89,7 @@ export function DirectorBarView({ chatId, state, running, onPickModel, onToggle,
       <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
       <span className="flex shrink-0 items-center gap-1.5 pl-1 pr-0.5 text-xs font-medium text-muted-foreground" aria-label={t('dir.title')}>
         <FilmSlate className="size-4" aria-hidden="true" />
-        <span className="max-[479px]:hidden">{mode === 'off' ? t('dir.offLabel') : t('dir.title')}</span>
+        <span className={cn(mode !== 'off' && 'max-[479px]:hidden')}>{mode === 'off' ? t('dir.offLabel') : t('dir.title')}</span>
       </span>
 
       {mode !== 'off' && lock && (
@@ -135,13 +135,13 @@ export function DirectorBarView({ chatId, state, running, onPickModel, onToggle,
         <Button
           variant="ghost"
           size="sm"
-          className="relative h-8 shrink-0 gap-1.5 px-2.5 text-xs max-md:h-10 max-[479px]:w-10 max-[479px]:px-0"
+          className="relative h-8 shrink-0 gap-1.5 px-2.5 text-xs max-md:h-10 max-[479px]:px-2"
           data-testid="director-rules"
           aria-label={state.rules?.on ? `${t('dir.rules.aria')}: ${t('dir.rules.on')}` : t('dir.rules.aria')}
           onClick={() => setSheet({ open: true, tab: 'rules' })}
         >
-          <SlidersHorizontal className="size-3.5" aria-hidden="true" /><span className="max-[479px]:sr-only">{t('dir.rules')}</span>
-          {state.rules?.on && <span className="size-1.5 rounded-full bg-cta max-[479px]:absolute max-[479px]:right-2 max-[479px]:top-2" aria-hidden="true" />}
+          <SlidersHorizontal className="size-3.5" aria-hidden="true" /><span>{t('dir.rules')}</span>
+          {state.rules?.on && <span className="size-1.5 rounded-full bg-cta" aria-hidden="true" />}
         </Button>
       )}
       {chatId && mode !== 'off' && !noModel && (
@@ -234,7 +234,7 @@ function ModelChip({ model, onPick }: { model: string; onPick: (ref: string, lab
       <PopoverTrigger
         render={
           model ? (
-            <button type="button" className={cn(chipCls, 'max-w-48')} data-testid="director-model" aria-label={t('dir.model.aria', { name: label ?? model })}>
+            <button type="button" className={cn(chipCls, 'max-w-48 max-[479px]:min-w-12 max-[479px]:shrink')} data-testid="director-model" aria-label={t('dir.model.aria', { name: label ?? model })}>
               <ModelMark model={current?.ref ?? model} className="size-3.5 shrink-0 text-muted-foreground" />
               <span className="min-w-0 truncate">{label}</span>
             </button>

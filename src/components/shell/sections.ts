@@ -99,6 +99,10 @@ export const PHONE_TABS: SectionItem[] = SECTIONS.filter((s) => PHONE_TAB_KEYS.i
  *  it keeps the board links, so Agents (a Canvas board) is there as on the desktop rail. */
 export const PHONE_MORE_TILES: SectionItem[] = SECTIONS.filter((s) => !PHONE_TAB_KEYS.includes(s.key))
 
+/** "Go to" in the chat's phone Menu: the tab bar is hidden in a chat, so every section is here (Molfar.Vertep#511).
+ *  Home and Chats are left to the header's back arrow. */
+export const CHAT_MENU_TILES: SectionItem[] = SECTIONS.filter((s) => s.key !== 'home' && s.key !== 'chats')
+
 /** The item whose title a section shows: Agents is a Canvas board, so while that board is open the Canvas drawer and page
  *  carry the Agents item (its own name), not Canvas's. */
 export const sectionItemOf = (key: ViewKey, canvasBoard?: CanvasBoardKey): SectionItem | undefined =>
