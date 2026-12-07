@@ -1,7 +1,8 @@
 // "Own plans" (#573): what a character wants for themselves, apart from the player. A Box under Quests for the focused character:
 // one to three plans (horizon, text, next step, done when, marks, a clock for a long-term plan), the player's own Add / Edit / Done / Drop,
 // the finished ones behind "Show finished". Off: one line and the way to the setting. The log of what the sensor did with the plans is in
-// the Dashboard settings (`AgendaLog`).
+// the Dashboard settings (`AgendaLog`). Each open plan says how long it has been open; one the Plan check found stuck asks the player
+// (Done / Drop / Keep) and stays out of the story until answered.
 
 import { useEffect, useRef, useState } from 'react'
 import { ArrowCounterClockwise, Check, Compass, PencilSimple, Plus, X } from '@phosphor-icons/react'
@@ -105,11 +106,43 @@ function PlanForm({ initial, busy, error, onSave, onCancel, aboutBlocked, label 
   )
 }
 
-function PlanRow({ plan, editable, busy, onEdit, onDone, onDrop }: { plan: AgendaPlan; editable: boolean; busy: boolean; onEdit: () => void; onDone: () => void; onDrop: () => void }) {
+/** How long an open plan has been on the Dashboard, in turns, and since which story day; null for an older engine that sends no birth. */
+function PlanAge({ plan, turn }: { plan: AgendaPlan; turn: number }) {
+  const t = useT()
+  if (!(plan.born > 0) || !(turn >= plan.born)) return null
+  const n = turn - plan.born
+  return (
+    <span className="block text-caption text-muted-foreground" data-testid="plan-age">
+      {n === 0 ? t('dash.plans.ageNew') : t('dash.plans.age', { n })}
+      {plan.bornDay ? ` · ${t('dash.plans.sinceDay', { day: plan.bornDay })}` : ''}
+    </span>
+  )
+}
+
+/** A stuck plan (the Plan check found it unchanged again and again): it is out of the story until the player closes, drops or keeps it. */
+// (the age line right above already says how long it has been open, so the strip does not repeat the count)
+function StuckAsk({ busy, onDone, onDrop, onKeep }: { busy: boolean; onDone: () => void; onDrop: () => void; onKeep: () => void }) {
+  const t = useT()
+  return (
+    <span className={cn('flex basis-full flex-col gap-1.5 border px-2 py-1.5', MARK.warn)} role="group" aria-label={t('dash.plans.stuck')} data-testid="plan-stuck">
+      <span className="text-caption">
+        <span className="font-semibold">{t('dash.plans.stuck')}</span> {t('dash.plans.stuckWhy')}
+      </span>
+      <span className="flex flex-wrap gap-1.5">
+        <Button size="xs" variant="outline" className={cn(FIELD, TOUCH)} disabled={busy} onClick={onDone}><Check aria-hidden="true" />{t('dash.plans.stuckDone')}</Button>
+        <Button size="xs" variant="outline" className={cn(FIELD, TOUCH)} disabled={busy} onClick={onDrop}><X aria-hidden="true" />{t('dash.plans.stuckDrop')}</Button>
+        <Button size="xs" variant="outline" className={cn(FIELD, TOUCH)} disabled={busy} onClick={onKeep}><ArrowCounterClockwise aria-hidden="true" />{t('dash.plans.stuckKeep')}</Button>
+      </span>
+    </span>
+  )
+}
+
+function PlanRow({ plan, turn, editable, busy, answered, onEdit, onDone, onDrop, onKeep }: { plan: AgendaPlan; turn: number; editable: boolean; busy: boolean; /** the player just answered its stuck strip: hide it before the Dashboard is read again */ answered?: boolean; onEdit: () => void; onDone: () => void; onDrop: () => void; onKeep: () => void }) {
   const t = useT()
   const open = plan.status === 'open'
+  const stuck = open && !!plan.stuck && !answered
   return (
-    <li className={cn('flex gap-1.5 text-xs leading-snug', !open && 'text-muted-foreground')} data-testid="plan-row" data-horizon={plan.horizon}>
+    <li className={cn('flex flex-wrap gap-1.5 text-xs leading-snug', !open && 'text-muted-foreground')} data-testid="plan-row" data-horizon={plan.horizon}>
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5">
           <span className={cn('border px-1 text-caption uppercase tracking-wide', HORIZON_LOOK[plan.horizon])}>{t(HORIZON_KEY[plan.horizon])}</span>
@@ -122,6 +155,8 @@ function PlanRow({ plan, editable, busy, onEdit, onDone, onDrop }: { plan: Agend
         {open && plan.step && <span className="block break-words text-muted-foreground"><span className="font-semibold text-foreground">{t('dash.plans.next')}:</span> {plan.step}</span>}
         {open && plan.doneWhen && <span className="block break-words text-muted-foreground"><span className="font-semibold text-foreground">{t('dash.plans.doneWhen')}:</span> {plan.doneWhen}</span>}
         {open && <PlanClock plan={plan} />}
+        {open && <PlanAge plan={plan} turn={turn} />}
+        {stuck && !editable && <span className="block text-caption text-amber-700 dark:text-amber-300">{t('dash.plans.stuck')}</span>}
       </span>
       {editable && open && (
         <span className="flex shrink-0 items-start">
@@ -130,6 +165,8 @@ function PlanRow({ plan, editable, busy, onEdit, onDone, onDrop }: { plan: Agend
           <Button variant="ghost" size="icon-xs" className={cn(FIELD, TOUCH_ICON)} disabled={busy} onClick={onDrop} aria-label={t('dash.plans.drop')} title={t('dash.plans.drop')}><X aria-hidden="true" /></Button>
         </span>
       )}
+      {/* the whole width of the row, under the icons: three buttons fit on one line on a phone */}
+      {stuck && editable && <StuckAsk busy={busy} onDone={onDone} onDrop={onDrop} onKeep={onKeep} />}
     </li>
   )
 }
@@ -143,6 +180,7 @@ export function AgendaBox({ view, chatId, focus, onReload }: { view: DashView; c
   const [showDone, setShowDone] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [answered, setAnswered] = useState<string[]>([])
   const cfg = view.agendaCfg
   // an older plugin knows nothing of plans: the box is not there
   if (!cfg) return null
@@ -151,7 +189,11 @@ export function AgendaBox({ view, chatId, focus, onReload }: { view: DashView; c
   const finished = plans.filter((p) => p.status !== 'open')
   const editable = canEditNotes(view) && cfg.on
 
-  const send = async (body: Record<string, unknown>, then?: () => void) => {
+  const send = async (body: Record<string, unknown>, then?: () => void, okKey: MsgKey = 'dash.plans.saved') => {
+    // an answer to a stuck strip hides it at once; a failed save brings it back
+    const id = typeof body.id === 'string' ? body.id : ''
+    const answering = !!id && ['done', 'drop', 'keep'].includes(String(body.op)) && open.some((p) => p.id === id && p.stuck)
+    if (answering) setAnswered((a) => [...a, id])
     setBusy(true)
     setError('')
     try {
@@ -159,8 +201,9 @@ export function AgendaBox({ view, chatId, focus, onReload }: { view: DashView; c
       if (!r.ok) throw new Error(r.error)
       onReload()
       then?.()
-      toast.success(t('dash.plans.saved'))
+      toast.success(t(okKey))
     } catch (cause) {
+      if (answering) setAnswered((a) => a.filter((x) => x !== id))
       setError(saveError(cause))
     } finally {
       setBusy(false)
@@ -193,7 +236,7 @@ export function AgendaBox({ view, chatId, focus, onReload }: { view: DashView; c
                       <PlanForm initial={{ text: p.text, doneWhen: p.doneWhen, step: p.step, horizon: p.horizon, about: p.involvesUser }} busy={busy} error={error} aboutBlocked={aboutBlocked(p.id)} label={t('dash.plans.text')} onSave={(f) => save(f, p.id)} onCancel={() => { setEditing(null); setError('') }} />
                     </li>
                   ) : (
-                    <PlanRow key={p.id} plan={p} editable={editable} busy={busy} onEdit={() => { setError(''); setEditing(p.id) }} onDone={() => { void send({ op: 'done', id: p.id }) }} onDrop={() => { void send({ op: 'drop', id: p.id }) }} />
+                    <PlanRow key={p.id} plan={p} turn={view.turn} editable={editable} busy={busy} answered={answered.includes(p.id)} onEdit={() => { setError(''); setEditing(p.id) }} onDone={() => { void send({ op: 'done', id: p.id }) }} onDrop={() => { void send({ op: 'drop', id: p.id }) }} onKeep={() => { void send({ op: 'keep', id: p.id }, undefined, 'dash.plans.kept') }} />
                   )
                 ))}
               </ul>
@@ -212,7 +255,7 @@ export function AgendaBox({ view, chatId, focus, onReload }: { view: DashView; c
                 </Button>
                 {showDone && (
                   <ul className="flex flex-col gap-2" data-testid="plans-finished">
-                    {finished.map((p) => <PlanRow key={p.id} plan={p} editable={false} busy={false} onEdit={() => {}} onDone={() => {}} onDrop={() => {}} />)}
+                    {finished.map((p) => <PlanRow key={p.id} plan={p} turn={view.turn} editable={false} busy={false} onEdit={() => {}} onDone={() => {}} onDrop={() => {}} onKeep={() => {}} />)}
                   </ul>
                 )}
               </div>
@@ -233,7 +276,7 @@ export function leadPlanText(view: DashView, name: string): string | null {
 
 const LOG_WORD: Record<string, MsgKey> = {
   opened: 'dash.plans.log.opened', stepped: 'dash.plans.log.stepped', done: 'dash.plans.log.done', dropped: 'dash.plans.log.dropped', ticked: 'dash.plans.log.ticked',
-  demoted: 'dash.plans.log.demoted', blocked: 'dash.plans.log.blocked', merged: 'dash.plans.log.merged', marked: 'dash.plans.log.marked',
+  demoted: 'dash.plans.log.demoted', blocked: 'dash.plans.log.blocked', merged: 'dash.plans.log.merged', marked: 'dash.plans.log.marked', stuck: 'dash.plans.log.stuck',
 }
 
 /** The last lines of what the Dashboard did with the plans, newest first: the tool to judge a test chat. Shown in the settings. */

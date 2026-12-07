@@ -1,4 +1,4 @@
-<!-- source: b23d23fabf33 -->
+<!-- source: 5da85a177c0f -->
 # Panel sceny
 
 Panel to panel obok czatu, który śledzi scenę: kto jest obecny, co każda postać do ciebie czuje, co noszą i wiedzą, otwarte wątki fabularne. Jest dla każdego, kto chce, aby historia pamiętała relacje i szczegóły między odpowiedziami. Artykuł pomocy *Panel sceny* wymienia jego pola.
@@ -69,7 +69,9 @@ Postać może mieć własne plany: to, czego chce dla siebie, poza tobą. Włąc
 
 Plany pokazują się w polu **Own plans** pod **Quests** (boczny pasek i arkusz na telefonie: zakładka Quests), a pole Journal mówi **Wants:** z najbliższym z nich. **Add a plan**, ołówek, znacznik i krzyżyk dodają, zmieniają, kończą lub porzucają plan. Plan **Set by you** trzyma twoje słowa; sensor przesuwa tylko jego następny krok. Tylko jeden plan postaci może być **About you**, a sensor nie może zapisać reszty jako sprawunków o tobie.
 
-Odpowiedź widzi najbliższy plan postaci, która mówi, albo osób w centrum uwagi w narracji lub czacie grupowym; **Whose plans** ustawione na **Everyone present** pokazuje do sześciu. Gdy twoja postać jest poza sceną, odpowiedź widzi wszystkie plany postaci i dostaje informację, że osoby na miejscu żyją swoim. Plan dzienny, którego nic nie ruszy przez 8 tur, spada na tydzień, a plan tygodniowy zostawiony na 30 tur kończy się jako nieaktualny; plany długoterminowe nigdy nie kończą się same. Obie liczby są w ustawieniach, a pod nimi jest dziennik tego, co Panel zrobił z planami i dlaczego.
+Odpowiedź widzi najbliższy plan postaci, która mówi, albo osób w centrum uwagi w narracji lub czacie grupowym; **Whose plans** ustawione na **Everyone present** pokazuje do sześciu. Gdy twoja postać jest poza sceną, odpowiedź widzi wszystkie plany postaci i dostaje informację, że osoby na miejscu żyją swoim. Plan dzienny, którego nic nie ruszy przez 8 tur, spada na tydzień, a plan tygodniowy zostawiony na 30 tur kończy się jako nieaktualny; plany długoterminowe nigdy nie kończą się same. Plan dzienny utworzony wcześniejszego dnia historii również spada na tydzień. Obie liczby są w ustawieniach, a pod nimi jest dziennik tego, co Panel zrobił z planami i dlaczego.
+
+Każdy otwarty plan pokazuje, jak długo jest otwarty (**Open for 25 turns · since day 2**). Postać, która ciągle naciska na to samo, dostaje nowy następny krok co turę, więc taki plan nigdy nie liczy się jako nietknięty. Dlatego sensor jest pytany także o stare plany, w tych samych turach co sprawdzanie zadań: plan otwarty przez tyle tur lub dłużej jest zakończony, porzucony albo wciąż aktywny. Plan, który przy każdym sprawdzeniu pozostaje taki sam (domyślnie trzy sprawdzenia, ustawienie zadań) **Looks stuck**. Gdy **Stuck plans** jest ustawione na **Ask me** (domyślnie), pole pokazuje go z **Done**, **Drop** i **Keep it**, a odpowiedź nie widzi go, dopóki nie wybierzesz. **Keep it** przywraca go na jakiś czas. Przy **Drop by themselves** zablokowany plan kończy się sam, a dziennik mówi dlaczego.
 
 Dodaje około 200 tokenów do wywołania sensora i około 60 do każdej odpowiedzi.
 

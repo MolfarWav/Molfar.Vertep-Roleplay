@@ -1,4 +1,4 @@
-<!-- source: b23d23fabf33 -->
+<!-- source: 5da85a177c0f -->
 # O Painel da cena
 
 O Painel é um painel ao lado do chat que acompanha a cena: quem está presente, como cada personagem se sente em relação a você, o que vestem e sabem, os fios da história em aberto. É para quem quer que a história lembre relacionamentos e detalhes entre respostas. O artigo de Ajuda *Scene dashboard* lista seus campos.
@@ -69,7 +69,9 @@ Um personagem pode ter planos próprios: o que ele quer para si, além de você.
 
 Os planos aparecem na caixa **Own plans** abaixo de **Quests** (a faixa lateral e a folha do celular: a aba Quests), e a caixa do Journal diz **Wants:** com o mais próximo. **Add a plan**, o lápis, o tique e a cruz adicionam, mudam, concluem ou descartam um plano. Um plano **Set by you** mantém suas palavras; o sensor só move o próximo passo dele. Só um plano de um personagem pode ser **About you**, e o sensor é impedido de escrever o resto como tarefas sobre você.
 
-A resposta vê o plano mais próximo do personagem que fala, ou das pessoas em foco em um narrador ou chat de grupo; **Whose plans** definido como **Everyone present** mostra até seis. Enquanto seu personagem está fora da cena, a resposta vê todos os planos de um personagem e é avisada de que as pessoas ali seguem com os seus. Um plano de dia que nada toca por 8 turnos desce para a semana, e um plano de semana deixado por 30 turnos termina como obsoleto; planos de longo prazo nunca terminam sozinhos. Os dois números estão nas configurações, e abaixo deles há um registro do que o Painel fez com os planos e por quê.
+A resposta vê o plano mais próximo do personagem que fala, ou das pessoas em foco em um narrador ou chat de grupo; **Whose plans** definido como **Everyone present** mostra até seis. Enquanto seu personagem está fora da cena, a resposta vê todos os planos de um personagem e é avisada de que as pessoas ali seguem com os seus. Um plano de dia que nada toca por 8 turnos desce para a semana, e um plano de semana deixado por 30 turnos termina como obsoleto; planos de longo prazo nunca terminam sozinhos. Um plano de dia feito em um dia anterior da história também desce para a semana. Os dois números estão nas configurações, e abaixo deles há um registro do que o Painel fez com os planos e por quê.
+
+Cada plano aberto mostra há quanto tempo está aberto (**Open for 25 turns · since day 2**). Um personagem que continua insistindo na mesma coisa ganha um novo próximo passo a cada turno, então um plano assim nunca conta como intocado. É por isso que o sensor também é perguntado sobre planos antigos, nos mesmos turnos da verificação de missões: um plano aberto por tantos turnos ou mais está concluído, descartado ou ainda ativo. Um plano que ele deixa igual em cada verificação (três verificações por padrão, a configuração de missões) **Looks stuck**. Com **Stuck plans** definido como **Ask me** (o padrão), a caixa o mostra com **Done**, **Drop** e **Keep it**, e a resposta não o vê até você escolher. **Keep it** o coloca de volta por um tempo. Definido como **Drop by themselves**, um plano travado termina sozinho e o registro diz por quê.
 
 Acrescenta cerca de 200 tokens à chamada do sensor e cerca de 60 a cada resposta.
 

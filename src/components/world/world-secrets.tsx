@@ -60,7 +60,7 @@ function EditDialog({ thread, onClose, onSave }: { thread: WorldSecret; onClose:
         </label>
         <label className="flex flex-col gap-1 text-body">
           <span className="font-medium">{t('world.secret.hint')}</span>
-          <Textarea value={hint} maxLength={200} rows={2} onChange={(e) => setHint(e.target.value)} />
+          <Textarea value={hint} maxLength={320} rows={2} onChange={(e) => setHint(e.target.value)} />
         </label>
         <DialogFooter>
           <Button variant="outline" className="max-md:h-11" onClick={onClose}>{t('home.cancel')}</Button>

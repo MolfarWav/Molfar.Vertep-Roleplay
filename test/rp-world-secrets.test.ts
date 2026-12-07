@@ -4,7 +4,7 @@
  * plugin only through GET /world/secrets.
  */
 import { describe, expect, it } from "bun:test";
-import { applyLevel, emptyState, handleRoute, llmRequest, normalizeState, systemFor, SECRET_LABEL } from "../plugins/world/plugin.js";
+import { applyLevel, cleanSurfaced, cutWhole, emptyState, handleRoute, llmRequest, normalizeState, systemFor, SECRET_HINT_MAX, SECRET_LABEL } from "../plugins/world/plugin.js";
 
 function memHost(files: Record<string, string> = {}) {
   const results: Record<string, unknown> = {};
@@ -57,6 +57,39 @@ function run(m: Mem, report: object) {
   delete m.results.world;
   return done;
 }
+
+// #600: a long Cyrillic hint was stored cut mid-word ("...другой — на м") and reached the story so; a surfaced line came twice
+describe("the size of a thread's words (#600)", () => {
+  const LONG_HINT =
+    "Когда группа сворачивает к старому корпусу, из кармана куртки Влада выпадает старая чёрно-белая фотография — на ней двое мужчин у разбитого автобуса, один из них похож на молодого Влада, другой — на мужчину с той же родинкой над бровью, что у матери Каролины на снимке в её комнате.";
+  it("the DM is told the sizes", () => {
+    expect(systemFor("director", settings(), false)).toContain("a hint one sentence of at most 25 words");
+  });
+  it("a hint that fits is kept whole; one too long ends at a sentence or a word, never mid-word", () => {
+    // longer than the old 200-character room, inside the new one: kept whole
+    expect(LONG_HINT.length).toBeGreaterThan(200);
+    expect(LONG_HINT.length).toBeLessThanOrEqual(SECRET_HINT_MAX);
+    expect(cutWhole(LONG_HINT, SECRET_HINT_MAX)).toBe(LONG_HINT);
+    const short = cutWhole(LONG_HINT, 200);
+    expect(short.endsWith("…")).toBe(true);
+    expect(LONG_HINT.startsWith(short.slice(0, -1))).toBe(true);
+    expect(LONG_HINT.charAt(short.length - 1)).toMatch(/\s/);
+    expect(cutWhole("One sentence here. And a second one that runs long.", 30)).toBe("One sentence here.");
+    expect(cutWhole("x".repeat(50), 20)).toBe("x".repeat(20));
+  });
+  it("a surfaced line told again (other case, spacing, punctuation or yo) is not kept twice", () => {
+    const a = "Влад упомянул, что вытащил директора из Донецка в 2015 году.";
+    expect(cleanSurfaced([a, "влад  упомянул что вытащил директора из Донецка в 2015 году", "Новое: студенты видели машину."])).toEqual([a, "Новое: студенты видели машину."]);
+    expect(cleanSurfaced(["Ёлка горит", "елка горит!"])).toEqual(["Ёлка горит"]);
+  });
+  it("through a DM run: the long hint is kept whole and the repeated surfaced line is written once", () => {
+    const m = memHost(seed(6, { "world/state/c1.json": stateFile({ lastKey: "m1#0", secrets: [thread({ surfaced: ["The token was seen."] })], nextSecret: 2 }) }));
+    run(m, { secrets: [{ op: "update", id: "s1", surfaced: "the token was SEEN", hint: LONG_HINT }], summary: "x" });
+    const s1 = stateOf(m).secrets[0];
+    expect(s1.surfaced).toEqual(["The token was seen."]);
+    expect(s1.hint).toBe(LONG_HINT);
+  });
+});
 
 describe("the DM run", () => {
   it("says nothing about threads when the chat has none, and nothing below the event levels", () => {

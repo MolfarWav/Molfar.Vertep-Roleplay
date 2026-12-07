@@ -4076,8 +4076,11 @@ export const SECRETS_MAX = 3;
 export const HINT_EVERY_MAX = 30;
 // an event may come from a thread only when none of this many events before it did
 const SECRET_GAP = 2;
-const SECRET_IDEA_MAX = 300;
-const SECRET_HINT_MAX = 200;
+// #600: the sizes the DM is told (in words) sit under these room limits (in characters, a Cyrillic word is about 7), so a slightly long one
+// survives whole; one that is still too long is cut at a sentence or word end (`cutWhole`), never mid-word
+export const SECRET_IDEA_MAX = 300;
+export const SECRET_HINT_MAX = 320;
+export const SECRET_SURFACED_LINE = 240;
 const SECRET_SURFACED_MAX = 4;
 const SECRET_DONE_KEEP = 3;
 const SECRET_LOG_MAX = 30;
@@ -4091,6 +4094,7 @@ function secretRules(limit) {
     "- Never write a thread, or what it hides or points to, into records, fronts, the summary or any other key: only into secrets. A record says only what the story itself has shown, not what it may mean.",
     "- When fewer than " + limit + " are active, add one that grows out of what the story already holds: a definite answer (who is behind what, and why), not a feeling that something is hidden.",
     "- Write the idea, the hints and surfaced in the language of the story.",
+    "- Sizes: an idea at most 40 words; a hint one sentence of at most 25 words; a surfaced line at most 20 words, only what is new (never a line already out).",
     "- Each active thread has a next hint: one small concrete thing to see or hear in the next scene.",
     "- A hint and a thread's event only show: they never name, explain or point to the answer.",
     "- An event that touches a thread in any way is that thread's event and carries its secret id.",
@@ -4116,13 +4120,40 @@ function logSecret(state, row) {
   state.secretLog = [...arr(state.secretLog), { at: Date.now(), ...row }].slice(-SECRET_LOG_MAX);
 }
 
+/**
+ * A text kept whole when it fits; else cut at the last sentence end in the second half of the room, else at the last space there with "…",
+ * else at the limit (one very long word). #600: a hint cut mid-word reached the story as a broken sentence.
+ */
+export function cutWhole(text, max) {
+  const t = str(text).trim();
+  if (t.length <= max) return t;
+  const head = t.slice(0, max);
+  const end = Math.max(head.lastIndexOf(". "), head.lastIndexOf("! "), head.lastIndexOf("? "), head.lastIndexOf("… "));
+  if (end >= max / 2) return head.slice(0, end + 1);
+  const space = head.slice(0, max - 1).search(/\s\S*$/);
+  return space >= max / 2 ? head.slice(0, space).replace(/[\s,;:—–-]+$/, "") + "…" : head;
+}
+
+/** The same line told again: compared without case, punctuation, spacing and the Cyrillic yo (written as ye). */
+const surfacedKey = (s) => str(s).toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+/** Surfaced lines, each whole, without one that repeats an earlier one, the newest kept. */
+export function cleanSurfaced(list) {
+  const out = [];
+  for (const raw of arr(list)) {
+    const line = cutWhole(raw, SECRET_SURFACED_LINE);
+    const key = surfacedKey(line);
+    if (key && !out.some((x) => surfacedKey(x) === key)) out.push(line);
+  }
+  return out.slice(-SECRET_SURFACED_MAX);
+}
+
 function cleanSecret(x) {
   if (!isObj(x) || !SECRET_ID.test(str(x.id)) || !str(x.idea)) return null;
   return {
     id: str(x.id),
-    idea: cut(str(x.idea), SECRET_IDEA_MAX),
-    surfaced: arr(x.surfaced).map((s) => cut(str(s), 160)).filter(Boolean).slice(-SECRET_SURFACED_MAX),
-    hint: cut(str(x.hint), SECRET_HINT_MAX),
+    idea: cutWhole(x.idea, SECRET_IDEA_MAX),
+    surfaced: cleanSurfaced(x.surfaced),
+    hint: cutWhole(x.hint, SECRET_HINT_MAX),
     status: x.status === "done" ? "done" : "active",
     by: x.by === "player" ? "player" : "dm",
     at: num(x.at),
@@ -4163,9 +4194,9 @@ function applySecrets(state, ops, { limit, now, upTo }) {
   let list = arr(state.secrets);
   for (const raw of arr(ops).slice(0, 10)) {
     if (!isObj(raw)) continue;
-    const hint = cut(str(raw.hint), SECRET_HINT_MAX);
+    const hint = cutWhole(raw.hint, SECRET_HINT_MAX);
     if (str(raw.op) === "add") {
-      const idea = cut(str(raw.idea), SECRET_IDEA_MAX);
+      const idea = cutWhole(raw.idea, SECRET_IDEA_MAX);
       if (!idea || list.filter((x) => x.status === "active").length >= limit) continue;
       const n = state.nextSecret || 1;
       state.nextSecret = n + 1;
@@ -4181,8 +4212,8 @@ function applySecrets(state, ops, { limit, now, upTo }) {
       list = list.map((y) => (y === x ? { ...x, status: "done" } : y));
       logSecret(state, { what: "done", id: x.id, at: now });
     } else if (str(raw.op) === "update") {
-      const out = cut(str(raw.surfaced), 160);
-      const next = { ...x, surfaced: out && !x.surfaced.includes(out) ? [...x.surfaced, out].slice(-SECRET_SURFACED_MAX) : x.surfaced };
+      // a line already out (in other spacing, case or punctuation) is not written twice
+      const next = { ...x, surfaced: cleanSurfaced([...x.surfaced, str(raw.surfaced)]) };
       if (hint && hint !== x.hint) {
         next.hint = hint;
         delete next.hintAfter;
@@ -4293,9 +4324,9 @@ function secretsRoute(req, host) {
     if (state.secretNext === x.id) delete state.secretNext;
     logSecret(state, { what: "dropped", id: x.id });
   } else if (op === "edit") {
-    const idea = cut(str(b.idea), SECRET_IDEA_MAX);
+    const idea = cutWhole(b.idea, SECRET_IDEA_MAX);
     if (!idea) return ok({ error: "idea required" }, 400);
-    const hint = b.hint === undefined ? x.hint : cut(str(b.hint), SECRET_HINT_MAX);
+    const hint = b.hint === undefined ? x.hint : cutWhole(b.hint, SECRET_HINT_MAX);
     const next = { ...x, idea, hint, by: "player", editedAt: Date.now() };
     if (hint !== x.hint) delete next.hintAfter;
     state.secrets = state.secrets.map((y) => (y === x ? next : y));

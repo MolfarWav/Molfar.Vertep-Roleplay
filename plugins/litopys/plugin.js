@@ -1793,6 +1793,8 @@ export const PROPOSAL_MODES = ["ask", "risky", "quiet"];
 
 // What the memory parts are FOR (#110): the characters lived it. "Do not retell it" alone was read as "do not mention it".
 // It also says the past shapes how they act now: a record read only as "do not contradict" stayed a reference sheet.
+/** How the facts block reads its own order: written oldest first, so a later fact that contradicts an earlier one is the one that holds. */
+export const FACT_ORDER = "The facts are listed oldest first; where two disagree, the later one is true now and the earlier one is what used to be.";
 export const REMEMBERS = "The characters remember it: it really happened to them, it shapes how they feel and act now, and a question about it gets a real answer. Let it show in what they do and say, not by retelling it; do not contradict it.";
 export const CONTINUES =
   "This chat CONTINUES that story. The characters remember it: it really happened to them, so treat it as established canon and let it show naturally. When a character is asked or reminded of it, they recognise it and answer from it. The opening messages of this chat may read like a first meeting: treat them as a later scene of the same story. Do not retell it unprompted, do not contradict it.";
@@ -3926,7 +3928,15 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
   // closes (the history above it changes then too), so it rides above the history; facts and the
   // chapters picked by relevance change every reply, so they ride after the newest turn.
   const headHeader = "[Story record (Litopys): what happened just before the messages below. " + (cfg.remembers || REMEMBERS) + "]";
-  const tailHeader = "[Story record (Litopys): earlier chapters and what stays true. " + (cfg.remembers || REMEMBERS) + "]";
+  // the player's own wording (`remembers`) follows the header as it always did; the order of the facts is said after it
+  const tailHeader = "[Story record (Litopys): earlier chapters and what stays true. " + (cfg.remembers || REMEMBERS) + " " + FACT_ORDER + "]";
+  // the facts are picked by rank but shown in the order they were written, so "the later one wins" can be read off the list;
+  // one with no known place (an orphan) goes last, and equal places keep the order they were picked in
+  const inTime = (list) =>
+    list
+      .map((f, i) => ({ f, i, at: writtenAt(f) }))
+      .sort((x, y) => (Number.isFinite(x.at) ? x.at : Infinity) - (Number.isFinite(y.at) ? y.at : Infinity) || x.i - y.i)
+      .map((x) => x.f);
   const solo = voices instanceof Set && voices.size === 1;
   const factLine = (f) => factLineOf(f, solo, groups, suspectOnly(f));
   const chapterLine = (ch) => "- " + (str(ch.label) ? str(ch.label) + ": " : "") + str(ch.text);
@@ -3981,7 +3991,7 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
   const allFacts = [...a, ...b, ...d];
   const headOf = (list) => (list.length ? ["[Story record (Litopys): the story so far, up to the messages below. " + (cfg.remembers || REMEMBERS) + "]", ...list.map(chapterLine)].join("\n") : "");
   const fullHead = headOf(allChapters);
-  const fullTail = allFacts.length ? ["[Story record (Litopys): what stays true. " + (cfg.remembers || REMEMBERS) + "]", "Facts:", ...allFacts.map(factLine)].join("\n") : "";
+  const fullTail = allFacts.length ? ["[Story record (Litopys): what stays true. " + (cfg.remembers || REMEMBERS) + " " + FACT_ORDER + "]", "Facts:", ...inTime(allFacts).map(factLine)].join("\n") : "";
   const fits = (head) => estimateTokens([head, fullTail].filter(Boolean).join("\n\n")) <= budget;
   // #543: an arc is the shorter form of its chapters, wanted only when the chapters themselves do not fit
   if (arcs.length && cfg.arcsWhenNeeded !== false) {
@@ -4000,7 +4010,7 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
     if (!others.length && !facts.length) return "";
     const out = [tailHeader];
     if (others.length) out.push("Earlier chapters:", ...byStory(others).map(chapterLine));
-    if (facts.length) out.push("Facts:", ...facts.map(factLine));
+    if (facts.length) out.push("Facts:", ...inTime(facts).map(factLine));
     return out.join("\n");
   };
   const render = () => [renderHead(), renderTail()].filter(Boolean).join("\n\n");
@@ -4025,7 +4035,7 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
   fill(chapters, e, 0, budget);
   fill(facts, d, next, budget);
   if (!facts.length && !chapters.length) return null;
-  // #178: an effect that was picked brings its cause, right after it, when the cause is active, not already in the
+  // #178: an effect that was picked brings its cause (right after it in the pick; the text shows both in written order), when the cause is active, not already in the
   // prompt and still fits. This runs after everything else is placed, so it only ever uses what was left over:
   // it can never push out a fact that ranked on its own. One step only (a cause's own cause is not followed).
   const causes = { pulled: 0, missed: 0, together: 0 };

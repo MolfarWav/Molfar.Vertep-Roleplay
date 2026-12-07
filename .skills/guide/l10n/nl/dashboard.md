@@ -1,4 +1,4 @@
-<!-- source: b23d23fabf33 -->
+<!-- source: 5da85a177c0f -->
 # Het scènepaneel
 
 Het Dashboard is een paneel naast de chat dat de scène bijhoudt: wie aanwezig is, hoe elk personage zich tegenover jou voelt, wat ze dragen en weten, de open verhaallijnen. Het is voor iedereen die wil dat het verhaal relaties en details tussen antwoorden onthoudt. Het Help-artikel *Scene dashboard* somt de velden op.
@@ -69,7 +69,9 @@ Een personage kan eigen plannen hebben: wat het voor zichzelf wil, los van jou. 
 
 De plannen tonen in het vak **Own plans** onder **Quests** (de zijstrook en het telefoonblad: de tab Quests), en het vak Journal zegt **Wants:** met het dichtstbijzijnde. **Add a plan**, het potlood, het vinkje en het kruisje voegen een plan toe, wijzigen, ronden af of laten het vallen. Een plan **Set by you** houdt je woorden vast; de sensor verzet alleen de volgende stap. Slechts één plan van een personage kan **About you** zijn, en de sensor wordt gestopt om de rest als boodschappen over jou te schrijven.
 
-Het antwoord ziet het dichtstbijzijnde plan van het personage dat spreekt, of van de mensen in focus in een verteller of groepsgesprek; **Whose plans** op **Everyone present** toont er tot zes. Terwijl je personage weg is van de scène, ziet het antwoord alle plannen van een personage en krijgt het te horen dat de mensen daar verdergaan met hun eigen. Een dagplan dat 8 beurten niets raakt, zakt naar de week, en een weekplan dat 30 beurten blijft liggen, eindigt als verouderd; langetermijnplannen eindigen nooit vanzelf. Beide getallen staan in de instellingen, en daaronder staat een log van wat het Dashboard met de plannen deed en waarom.
+Het antwoord ziet het dichtstbijzijnde plan van het personage dat spreekt, of van de mensen in focus in een verteller of groepsgesprek; **Whose plans** op **Everyone present** toont er tot zes. Terwijl je personage weg is van de scène, ziet het antwoord alle plannen van een personage en krijgt het te horen dat de mensen daar verdergaan met hun eigen. Een dagplan dat 8 beurten niets raakt, zakt naar de week, en een weekplan dat 30 beurten blijft liggen, eindigt als verouderd; langetermijnplannen eindigen nooit vanzelf. Een dagplan dat op een eerdere verhaaldag is gemaakt, zakt ook naar de week. Beide getallen staan in de instellingen, en daaronder staat een log van wat het Dashboard met de plannen deed en waarom.
+
+Elk open plan laat zien hoe lang het al open is (**Open for 25 turns · since day 2**). Een personage dat blijft aandringen op hetzelfde krijgt elke beurt een nieuwe volgende stap, dus zo’n plan geldt nooit als onaangeroerd. Daarom wordt de sensor ook naar oude plannen gevraagd, in dezelfde beurten als de quest-check: een plan dat zo veel beurten of langer open is, is afgerond, laten vallen of nog actief. Een plan dat hij bij elke controle hetzelfde laat (standaard drie controles, de quest-instelling) **Looks stuck**. Met **Stuck plans** op **Ask me** (de standaard) toont het vak het met **Done**, **Drop** en **Keep it**, en het antwoord ziet het pas als je kiest. **Keep it** zet het een tijdje terug. Op **Drop by themselves** eindigt een vastgelopen plan vanzelf en het logboek zegt waarom.
 
 Het voegt ongeveer 200 tokens toe aan de sensor-call en ongeveer 60 aan elk antwoord.
 

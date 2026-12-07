@@ -1,4 +1,4 @@
-<!-- source: b23d23fabf33 -->
+<!-- source: 5da85a177c0f -->
 # El panel de escena
 
 El panel de escena es un panel junto al chat que sigue la escena: quién está presente, cómo se siente cada personaje hacia ti, qué llevan puesto y qué saben, los hilos narrativos abiertos. Es para cualquiera que quiera que la historia recuerde relaciones y detalles entre respuestas. El artículo de ayuda *Scene dashboard* enumera sus campos.
@@ -69,7 +69,9 @@ Un personaje puede tener planes propios: lo que quiere para sí mismo, aparte de
 
 Los planes se muestran en el cuadro **Own plans** debajo de **Quests** (la tira lateral y la hoja del teléfono: la pestaña Quests), y el cuadro del Journal dice **Wants:** con el más cercano. **Add a plan**, el lápiz, el tick y la cruz añaden, cambian, terminan o descartan un plan. Un plan **Set by you** mantiene tus palabras; el sensor solo mueve su siguiente paso. Solo un plan de un personaje puede ser **About you**, y el sensor tiene prohibido escribir el resto como encargos sobre ti.
 
-La respuesta ve el plan más cercano del personaje que habla, o de las personas en foco en un narrador o chat de grupo; **Whose plans** en **Everyone present** muestra hasta seis. Mientras tu personaje está fuera de la escena, la respuesta ve todos los planes de un personaje y se le dice que la gente de allí sigue con los suyos. Un plan de día que nada toca durante 8 turnos baja a la semana, y un plan de semana dejado durante 30 turnos termina como stale; los planes a largo plazo nunca terminan solos. Ambos números están en los ajustes, y debajo hay un registro de lo que el Dashboard hizo con los planes y por qué.
+La respuesta ve el plan más cercano del personaje que habla, o de las personas en foco en un narrador o chat de grupo; **Whose plans** en **Everyone present** muestra hasta seis. Mientras tu personaje está fuera de la escena, la respuesta ve todos los planes de un personaje y se le dice que la gente de allí sigue con los suyos. Un plan de día que nada toca durante 8 turnos baja a la semana, y un plan de semana dejado durante 30 turnos termina como stale; los planes a largo plazo nunca terminan solos. Un plan de día hecho en un día anterior de la historia también baja a la semana. Ambos números están en los ajustes, y debajo hay un registro de lo que el Dashboard hizo con los planes y por qué.
+
+Cada plan abierto indica cuánto tiempo lleva abierto (**Open for 25 turns · since day 2**). Un personaje que insiste en lo mismo recibe un nuevo paso siguiente cada turno, así que un plan así nunca cuenta como intacto. Por eso también se le pregunta al sensor por los planes antiguos, en los mismos turnos que la revisión de misiones: un plan abierto tantos turnos o más está terminado, descartado o aún activo. Un plan que deja igual en cada revisión (tres revisiones por defecto, el ajuste de misiones) **Looks stuck**. Con **Stuck plans** en **Ask me** (lo predeterminado), el cuadro lo muestra con **Done**, **Drop** y **Keep it**, y la respuesta no lo ve hasta que tú elijas. **Keep it** lo devuelve por un tiempo. Si está en **Drop by themselves**, un plan atascado termina solo y el registro dice por qué.
 
 Añade unos 200 tokens a la llamada del sensor y unos 60 a cada respuesta.
 

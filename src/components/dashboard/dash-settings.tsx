@@ -200,6 +200,7 @@ function pickForm(c: DashConfig): Form {
       scope: c.agenda?.scope === 'present' ? 'present' : 'focus',
       todayTurns: c.agenda?.todayTurns ?? DEFAULT_AGENDA.todayTurns,
       weekTurns: c.agenda?.weekTurns ?? DEFAULT_AGENDA.weekTurns,
+      stuck: c.agenda?.stuck === 'drop' ? 'drop' : 'ask',
     },
     layout: { inject: c.layout?.inject !== false },
     bond: { inject: c.bond?.inject !== false },
@@ -701,6 +702,21 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
               disabled={!form.agenda.on}
               options={[{ id: 'focus', label: t('dash.set.plansScope.focus') }, { id: 'present', label: t('dash.set.plansScope.present') }]}
               onChange={(v) => patch({ agenda: { ...form.agenda, scope: v } })}
+            />
+          </SettingRow>
+          {/* the stuck mark comes from the quest check: with that check at 0 the row is dimmed and says why */}
+          <SettingRow
+            label={t('dash.set.plansStuck')}
+            info={t('dash.set.plansStuck.hint')}
+            off={!form.agenda.on || form.threadCheckEvery === 0}
+            status={form.agenda.on && form.threadCheckEvery === 0 ? t('dash.set.plansStuck.needsCheck') : undefined}
+          >
+            <Segmented
+              label={t('dash.set.plansStuck')}
+              value={form.agenda.stuck}
+              disabled={!form.agenda.on}
+              options={[{ id: 'ask', label: t('dash.set.plansStuck.ask') }, { id: 'drop', label: t('dash.set.plansStuck.drop') }]}
+              onChange={(v) => patch({ agenda: { ...form.agenda, stuck: v } })}
             />
           </SettingRow>
           <div className="grid grid-cols-2 gap-3 p-4 max-md:grid-cols-1">
