@@ -7849,6 +7849,24 @@ export const PAIR_EVENTS = {
   broke_up: { feel: -12, mutual: true },
   reconciled: { feel: 10, mutual: true },
 };
+// Ids of the user's Event vocabulary that a model puts in pairEvents (live replay of #576: all nine unknown ids it sent were these), read as
+// the pair event of the same meaning. Only where the meaning is the same: a hug, a cheek kiss, an order or an unwanted touch have no pair
+// event and still count for nothing, as a guess would move the pair the wrong way.
+export const PAIR_EVENT_ALIASES = {
+  introduced_self: "met",
+  protected_her_standing: "helped",
+  took_blame: "helped",
+  shared_secret: "confided",
+  shared_vulnerability: "confided",
+  confessed_feelings: "confided",
+  cold_shoulder: "distance",
+  abandoned_her: "distance",
+  insult: "quarrel",
+  humiliated_her: "quarrel",
+  attacked_her: "threat",
+  betrayed_secret: "betrayal",
+  broke_promise: "betrayal",
+};
 // The feeling a pair needs for the rung at this index. First guesses, like the stages of the user's bond: #546 asks for a long chat to calibrate them.
 export const PAIR_RUNG_FEEL = [0, 1, 10, 20, 35, 55, 75];
 const PAIR_EVENTS_PER_TURN = 4;
@@ -7875,7 +7893,8 @@ export function stepPair(edge, name, delta, turn) {
 
 /**
  * The sensor's `pairEvents` ([{ from, to, event }]) turned into feeling and rung on the two edges of each pair. At most PAIR_EVENTS_PER_TURN
- * a report and one per pair; never the user's character; an event that is not in PAIR_EVENTS, a direction set by hand (`by: "player"`), and
+ * a report and one per pair; never the user's character; an id of the user's vocabulary is read through PAIR_EVENT_ALIASES; an event that is
+ * in neither, a direction set by hand (`by: "player"`), and
  * the same event for the same pair on the turn after it was counted are left out. The edges are changed in place; missing ones are made.
  */
 export function applyPairEvents(ctx, edges, out, turn) {
@@ -7885,8 +7904,9 @@ export function applyPairEvents(ctx, edges, out, turn) {
   for (const e of arr(out && out.pairEvents)) {
     if (counted >= PAIR_EVENTS_PER_TURN) break;
     if (!isObj(e)) continue;
-    const name = str(e.event).toLowerCase();
-    if (!Object.prototype.hasOwnProperty.call(PAIR_EVENTS, name)) continue;
+    const said = str(e.event).toLowerCase();
+    const name = Object.prototype.hasOwnProperty.call(PAIR_EVENTS, said) ? said : Object.prototype.hasOwnProperty.call(PAIR_EVENT_ALIASES, said) ? PAIR_EVENT_ALIASES[said] : "";
+    if (!name) continue;
     const from = personName(ctx, e.from);
     const to = personName(ctx, e.to);
     if (!from || !to || from === to || isUser(from) || isUser(to)) continue;
