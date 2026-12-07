@@ -96,20 +96,24 @@ export function PortraitDialog({ name, current, own, open, onOpenChange, onSaved
         {choices.length > 0 && (
           <div className="flex flex-col gap-2">
             <p className="text-xs text-muted-foreground">{t('lit.portrait.fromCards')}</p>
-            <div className="grid max-h-64 grid-cols-5 gap-2 overflow-y-auto sm:grid-cols-6">
-              {choices.map((c) => (
-                <button
-                  key={c.key}
-                  type="button"
-                  disabled={busy}
-                  title={c.label}
-                  aria-label={c.label}
-                  onClick={() => void save(() => imageAsDataUrl(c.src, SIZE))}
-                  className={cn('aspect-square overflow-hidden rounded-md border border-border hover:ring-2 hover:ring-primary disabled:opacity-50')}
-                >
-                  <img src={c.src} alt="" className="size-full object-cover" loading="lazy" />
-                </button>
-              ))}
+            {/* The scroll box wraps the grid: a grid that scrolls itself gets a definite height inside the
+                dialog's flex column and squeezes its rows (the square buttons then overlap). */}
+            <div className="max-h-64 overflow-y-auto p-0.5">
+              <div className="grid auto-rows-max grid-cols-5 gap-2 sm:grid-cols-6">
+                {choices.map((c) => (
+                  <button
+                    key={c.key}
+                    type="button"
+                    disabled={busy}
+                    title={c.label}
+                    aria-label={c.label}
+                    onClick={() => void save(() => imageAsDataUrl(c.src, SIZE))}
+                    className={cn('aspect-square overflow-hidden rounded-md border border-border hover:ring-2 hover:ring-primary disabled:opacity-50')}
+                  >
+                    <img src={c.src} alt="" className="size-full object-cover" loading="lazy" />
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}
