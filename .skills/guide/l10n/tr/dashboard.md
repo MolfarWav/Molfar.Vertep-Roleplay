@@ -1,4 +1,4 @@
-<!-- source: b23d23fabf33 -->
+<!-- source: 5da85a177c0f -->
 # Sahne Panosu
 
 Pano, sohbetin yanında yer alan ve sahneyi takip eden bir panel: kimlerin orada olduğunu, her karakterin size karşı ne hissettiğini, ne giydiklerini ve neleri bildiklerini, açık hikâye konularını gösterir. Hikâyenin yanıtlar arasında ilişkileri ve ayrıntıları hatırlamasını isteyen herkes içindir. *Scene dashboard* Yardım makalesi alanlarını listeler.
@@ -69,7 +69,9 @@ Bir karakterin kendi planları olabilir: sizden ayrı olarak kendisi için isted
 
 Planlar **Quests**'in altındaki **Own plans** kutusunda görünür (yan şerit ve telefon sayfası: Quests sekmesi) ve Journal kutusu en yakın olanla birlikte **Wants:** der. **Add a plan**, kalem, tik ve çarpı bir planı ekler, değiştirir, bitirir ya da bırakır. **Set by you** olan bir plan sizin sözlerinizi tutar; sensor yalnızca sonraki adımını taşır. Bir karakterin yalnızca bir planı **About you** olabilir ve sensorün geri kalanını sizinle ilgili işler olarak yazması engellenir.
 
-Yanıt, konuşan karakterin ya da bir anlatıcı veya grup sohbetinde odaktaki kişilerin en yakın planını görür; **Everyone present** olarak ayarlanmış **Whose plans** en fazla altı tanesini gösterir. Karakteriniz sahneden uzaktayken yanıt bir karakterin tüm planlarını görür ve oradaki kişilerin kendi planlarıyla devam ettiği söylenir. 8 tur boyunca hiçbir şeyin dokunmadığı bir gün planı haftaya iner ve 30 tur boyunca bırakılan bir hafta planı bayat olarak biter; uzun vadeli planlar kendi kendine asla bitmez. Her iki sayı da ayarlardadır ve altlarında Pano'nun planlarla ne yaptığına ve nedenine dair bir günlük vardır.
+Yanıt, konuşan karakterin ya da bir anlatıcı veya grup sohbetinde odaktaki kişilerin en yakın planını görür; **Everyone present** olarak ayarlanmış **Whose plans** en fazla altı tanesini gösterir. Karakteriniz sahneden uzaktayken yanıt bir karakterin tüm planlarını görür ve oradaki kişilerin kendi planlarıyla devam ettiği söylenir. 8 tur boyunca hiçbir şeyin dokunmadığı bir gün planı haftaya iner ve 30 tur boyunca bırakılan bir hafta planı bayat olarak biter; uzun vadeli planlar kendi kendine asla bitmez. Daha önceki bir hikaye gününde yapılan bir gün planı da haftaya iner. Her iki sayı da ayarlardadır ve altlarında Pano'nun planlarla ne yaptığına ve nedenine dair bir günlük vardır.
+
+Her açık plan ne kadar süredir açık olduğunu gösterir (**Open for 25 turns · since day 2**). Aynı şey için ısrar eden bir karakter her turda yeni bir sonraki adım alır, bu yüzden böyle bir plan asla el değmemiş sayılmaz. Bu yüzden sensöre eski planlar da sorulur, görev kontrolüyle aynı turlarda: bu kadar tur veya daha fazla açık olan bir plan bitmiş, bırakılmış ya da hâlâ canlıdır. Her kontrolde aynı bıraktığı bir plan (varsayılan olarak üç kontrol, görev ayarı) **Looks stuck**. **Stuck plans** **Ask me** (varsayılan) olarak ayarlıysa kutu bunu **Done**, **Drop** ve **Keep it** ile gösterir ve siz seçene kadar yanıt bunu görmez. **Keep it** bir süreliğine geri koyar. **Drop by themselves** olarak ayarlanırsa, takılı bir plan kendi kendine biter ve günlük nedenini söyler.
 
 Sensor çağrısına yaklaşık 200, her yanıta yaklaşık 60 token ekler.
 
