@@ -706,7 +706,7 @@ player switches it on for that chat. It writes:
   - Code clocks (profile option `clocks: "code"`): every `clockEvery` replies read, each active front rolls a d6 (`tickClocks`, seeded by chat and the run's
     `upTo`, so a rerun rolls the same): 1-2 nothing, 3-4 +1 segment, 5-6 +1 segment and `stirred`. The model's own tick ops are ignored.
   - Secret threads (Molfar.Vertep#545): `settings.secrets` (0-3, 0 = off), `settings.hintEvery` (0-30 replies, default 6, 0 = events only),
-    `settings.secretShow` (a mark under a hinted reply). State, all optional: `secrets` `[{ id: "s1", idea (300), surfaced: [up to 4], hint (200),
+    `settings.secretShow` (a mark under a hinted reply). State, all optional: `secrets` `[{ id: "s1", idea (300), surfaced: [up to 4, each 240, no line twice], hint (320; 200 before 4.185.0; a longer text is cut at a sentence or word end by `cutWhole`),
     status: "active"|"done", by: "dm"|"player", at, hintAfter?, hintedAt?, editedAt? }]`, `nextSecret`, `secretOrigins` (the last 2 events'
     thread ids, "" = not a thread's; an event may be a thread's only when both are ""), `secretMark` `{ after, id }` (the message the last
     hint followed; `id` "" only starts the clock), `secretLog` (last 30 `{ at, what, id, why?, text? }`), `secretNext` (the player's
