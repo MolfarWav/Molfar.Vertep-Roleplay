@@ -3243,6 +3243,8 @@ const withLimits = (text, limits) => text.replace(/\{changes\}/g, String(limits.
 export const CHRONICLER_SYSTEM = withLimits([...CHRONICLER_RULES, ...SPACE_RULES, ...CHRONICLER_OUTPUT].join("\n"), limitsOf(null));
 
 // what each level above the chronicler may do; one block, added to the chronicler's rules
+// director and antagonist: where events mostly come from. Without it every example of an event was someone arriving
+const FROM_THE_SCENE = "- Most events come from this place: the people here acting on their own and the things in it. Someone or word arriving from outside is the rarer kind.";
 const LEVEL_RULES = {
   living: [
     "Your level: living world. Beyond the record, you keep the world moving off screen. The characters are not the only ones with plans.",
@@ -3252,12 +3254,14 @@ const LEVEL_RULES = {
   director: [
     "Your level: director. Beyond the record, you keep the world moving and bring things into the scene.",
     "- fronts: factions, threats and powers with a goal and a clock (4, 6 or 8 segments). Add a front when the story set one up, or one that fits the world. Tick a clock by 1 when time passes or the front's plan moves on; a full clock means its goal comes true and touches the characters.",
-    "- event: one concrete thing that happens in the next scene: a visitor, a hook, a complication, news that cannot be ignored. Build it from the record, the fronts and the open threads, never from nowhere. It must fit the genre and the tone of the story.",
+    "- event: one concrete thing that happens in the next scene: a complication or a hook that grows out of this place and these people, or a front's move that has a way to reach them. Build it from the record, the fronts and the open threads, never from nowhere. It must fit the genre and the tone of the story.",
+    FROM_THE_SCENE,
   ],
   antagonist: [
     "Your level: antagonist. Beyond the record, you push back against the characters: the world has consequences and enemies who act.",
     "- fronts: factions, threats and enemies with a goal and a clock (4, 6 or 8 segments). Tick a clock by 1, or by 2 when the characters gave the front an opening; a full clock means its goal comes true and hurts the characters.",
-    "- event: one concrete consequence or pressure in the next scene. Aim it where it hurts: an open thread, a bond between the characters, something they care about. Hard, but fair: built from what the story already set up. In a fight you may send reinforcements or a turn for the worse.",
+    "- event: one concrete consequence or pressure in the next scene. Aim it where it hurts: an open thread, a bond between the characters, something they care about. Hard, but fair: built from what the story already set up, and with a way to reach them. In a fight you may send reinforcements or a turn for the worse.",
+    FROM_THE_SCENE,
   ],
   anime: [
     "Your level: anime fantasy. Beyond the record, you let the extraordinary into an ordinary-looking story, slowly, the way anime and light novels do: hidden powers, magic, other worlds, fated meetings. This is not chaos: every strange thing has a source, a rule and a price, and grows out of something the story already has.",
@@ -3291,17 +3295,31 @@ const LEVEL_SHARED = [
   "- The event says what happens, never how the characters feel, answer or take it: that belongs to the reply, which knows who they are and where they stand with each other.",
 ];
 
+// how an event gets to the characters and what the people in it can know. No examples on purpose (#506): a list of
+// ways in becomes the one way every time, and "a phone" does not fit every world
+const REACH_RULES = [
+  "- Reach: an event reaches the characters only by a way this world allows: through someone already with them, through a means of contacting them that exists here and that the sender really has, or where they could be expected to be. Nobody tracks them down without knowing where to look.",
+  "- Knowledge: a person in an event knows only what they saw, heard or were told; never what happened where they were not.",
+  "- No way in, no such event: when a front's news cannot reach them where they are, make the event from the scene itself or send none; the news waits until it can arrive.",
+];
+const sharedRules = (base) => (base === "chaos" ? LEVEL_SHARED : [...LEVEL_SHARED, ...REACH_RULES]);
+
 const LEVEL_SHAPE = '{"add":[...],"update":[...],"retire":[...],"carry":[...],"fronts":[{"op":"add","name":"...","goal":"...","size":6},{"op":"tick","id":"f1","by":1,"reason":"..."},{"op":"retire","id":"f1"}],"event":{"text":"..."} or null,"delivered":true|false|null,"direction":"...","summary":"..."}';
 
 const LEVEL_OUTPUT = ["Output at this level, the same object with more keys:", LEVEL_SHAPE];
 
 const SOFT_EVENT = "[World news, may come up in this reply if it fits: {event} If it fits, let it reach the characters as talk, a rumour or a message. Never mention where this note came from.]";
-const HARD_EVENT = [
+const hardEvent = (how) => [
   "[WORLD EVENT: must happen in this reply]",
   "What: {event}",
-  "How: bring it into this reply as part of the scene; how the characters react is theirs: in character, as their cards and their bonds with each other say.",
+  "How: " + how,
   "Do not: resolve it in this reply, explain where it came from, or mention a game master.",
 ].join("\n");
+const REACTION = "how the characters react is theirs: in character, as their cards and their bonds with each other say.";
+// "must happen" needs a way out: without one, news for someone out in the street could only be a stranger walking up
+const HARD_EVENT = hardEvent("bring it into this reply as part of the scene, by a way this world allows. If it cannot reach them where they are, it begins here in a form that can, and the rest waits. Whoever brings it knows only what they could have seen, heard or been told. And " + REACTION);
+const CHAOS_EVENT = hardEvent("bring it into this reply as part of the scene; " + REACTION);
+const hardEventOf = (base) => (base === "chaos" ? CHAOS_EVENT : HARD_EVENT);
 
 // ---------- profiles: which DM a chat gets ----------
 // The five levels are the built-in profiles; the player can change their prompt blocks (only what differs
@@ -3319,8 +3337,8 @@ export function defaultBlocks(base) {
   const out = { keeper: CHRONICLER_RULES.join("\n") };
   if (LEVEL_RULES[base]) {
     out.level = LEVEL_RULES[base].join("\n");
-    out.shared = LEVEL_SHARED.join("\n");
-    out.event = HARD_LEVELS.includes(base) ? HARD_EVENT : SOFT_EVENT;
+    out.shared = sharedRules(base).join("\n");
+    out.event = HARD_LEVELS.includes(base) ? hardEventOf(base) : SOFT_EVENT;
     out.life = lifeBlock(base);
   }
   return out;
@@ -3571,7 +3589,7 @@ function levelInput({ fronts, event, direction, threads, options, deck, earlier,
     out.push("Off-screen effects arrive as news, threats or signs, never as harm already done to the user's character.");
   }
   const stirred = o.clocks === "code" ? active.filter((f) => f.stirred) : [];
-  if (stirred.length) out.push("Stirred since the last look (their plans moved; let news of them reach the story in the next event, worded by the clock):\n" + stirred.map((f) => f.id + " " + f.name + ": " + clockStage(f)).join("\n"));
+  if (stirred.length) out.push("Stirred since the last look (their plans moved; let news of them reach the story in the next event when it has a way to get there, worded by the clock):\n" + stirred.map((f) => f.id + " " + f.name + ": " + clockStage(f)).join("\n"));
   if (Array.isArray(deck)) {
     out.push(deck.length
       ? 'Events deck: an event comes only from this deck. When one is due, pick the card that fits the scene best and send event {"deck":"<its id>"}; never invent one.\n' + deck.map((c) => c.id + " · " + c.text).join("\n")
@@ -3587,7 +3605,7 @@ function levelInput({ fronts, event, direction, threads, options, deck, earlier,
     if (threads.some((t) => t.includes(THREAD_AGE))) out.push("One that has waited long is a good one to move or pay off.");
   }
   const shown = arr(recent).filter((e) => isObj(e) && str(e.text));
-  if (shown.length) out.push("Events the story already showed, oldest first. A new event must be a different kind of thing, not the same situation, trick or twist again:\n" + shown.map((e) => "- " + str(e.text)).join("\n"));
+  if (shown.length) out.push("Events the story already showed, oldest first. A new event must be a different kind of thing and come a different way: not the same situation, trick or twist again, and not another arrival or message right after one came like that:\n" + shown.map((e) => "- " + str(e.text)).join("\n"));
   if (secrets) out.push(...secretInput(secrets, Array.isArray(deck)));
   return out;
 }
@@ -4520,10 +4538,10 @@ export function hereInsert(h) {
   return text.length > HERE_MAX ? text.slice(0, HERE_MAX - 2) + "…]" : text;
 }
 
-/** The text the writing model gets for an event, or null. template = the profile's event block (with {event}). */
-export function eventInsert(event, template) {
+/** The text the writing model gets for an event, or null. template = the profile's event block (with {event}); base = its level. */
+export function eventInsert(event, template, base) {
   if (!event || !str(event.text)) return null;
-  const t = typeof template === "string" && template.includes("{event}") ? template : event.hard ? HARD_EVENT : SOFT_EVENT;
+  const t = typeof template === "string" && template.includes("{event}") ? template : event.hard ? hardEventOf(base) : SOFT_EVENT;
   return t.split("{event}").join(event.text);
 }
 
@@ -4543,7 +4561,7 @@ export const BENCH_CONSTANT_MAX = 8;
 const CAST_BAND_TEXT = {
   small: "something small: a message, a mention, a short call",
   medium: "something that asks for an answer: a call with a request, an invitation, a visit",
-  big: "something that matters: they arrive with news, a demand or a crisis the scene must answer",
+  big: "something that matters: they come with a demand, a request or trouble of their own that the scene must answer",
 };
 const LIFE_BAND = { minor: "small", notable: "medium", major: "big" };
 
@@ -4821,14 +4839,14 @@ export function entranceInsert(en, rec) {
   if (en.retried) return "[CAST: " + en.name + " was left out of the last reply and must appear in this one. The shortest form will do: a message or a call that names them. Never mention this note.]";
   // the DM's reason for this return, when it gave one, stands in place of the record's first sentence
   const line = rec && rec.hook && str(rec.hook.text) ? " (" + rec.hook.text + ")" : rec && str(rec.text) ? " (" + shorten(firstSentence(rec.text), 140) + ")" : "";
-  return "[CAST: " + en.name + line + " has not been around for " + en.silence + " replies. They come into the story in this reply, at this scale: " + CAST_BAND_TEXT[en.band] + ". The form is yours (a message, a call, a visit, an invitation, or someone present bringing them up), but they do appear, and the others react. If they are far away, only what a message or a call can carry; they know only what they were told. Never mention this note.]";
+  return "[CAST: " + en.name + line + " has not been around for " + en.silence + " replies. They come into the story in this reply, at this scale: " + CAST_BAND_TEXT[en.band] + ". The form is yours (a message, a call, a visit, an invitation, or someone present bringing them up), but they do appear, and the others react. They find someone only where they could know to look; if they are far away, only what a message or a call can carry. They know only what they saw or were told. Never mention this note.]";
 }
 
 /** The note for a person of the cast deck: nobody knows them yet; the card says who they are, what they want and who they come through. */
 export function deckEntranceInsert(en, card) {
   const through = card.tie ? " They know " + card.tie + ", and that is how they come in: through them or because of them." : card.faction ? " They come on behalf of " + card.faction + "." : "";
   const want = card.want ? " What they want: " + card.want : "";
-  return "[CAST: " + card.name + " is new to the story and comes into it in this reply, at this scale: " + CAST_BAND_TEXT[en.band] + ". Who they are: " + card.text + want + through + " The form is yours (a message, a call, a visit, an invitation, or someone present bringing them up), but they do appear, and the others react. Nobody has met them before; they know only what they have been told. Never mention this note.]";
+  return "[CAST: " + card.name + " is new to the story and comes into it in this reply, at this scale: " + CAST_BAND_TEXT[en.band] + ". Who they are: " + card.text + want + through + " The form is yours (a message, a call, a visit, an invitation, or someone present bringing them up), but they do appear, and the others react. They find someone only where they could know to look. Nobody has met them before; they know only what they have been told. Never mention this note.]";
 }
 
 /** A text cut at the end of a sentence when one lies in the second half of the room, else at the limit. */
@@ -5277,16 +5295,16 @@ export const diceMod = (value) => (Number.isFinite(value) ? clamp(Math.sign(valu
 // "life" block holds the three lines "minor: ...", "notable: ...", "major: ..." and may change them.
 const LIFE_TIERS = {
   minor: "a small thing: a sound, a passer-by, a change of light or weather",
-  notable: "a real interruption: an arrival, news, someone present acting on their own",
+  notable: "a real interruption: someone present acting on their own, or word that reaches someone here",
   major: "a large turn: a danger, a revelation or a reversal the scene must answer",
 };
 const LIFE_BY_LEVEL = {
   living: {
-    notable: "news or a visitor from off screen: a message, a rumour that turns out true, someone arriving",
+    notable: "news from off screen that has a way to reach someone here: a message, a rumour that turns out true",
     major: "a large turn the scene must answer: news that changes plans, a revelation, a reversal",
   },
   director: {
-    major: "a sharp turn that fits the genre and the tone of the story: a revelation, a reversal, an unexpected arrival; danger only where the story is already dangerous",
+    major: "a sharp turn that fits the genre and the tone of the story: a revelation, a reversal, a plan that breaks; danger only where the story is already dangerous",
   },
   antagonist: {},
   anime: {
@@ -5626,7 +5644,7 @@ export function llmRequest(ctx, host) {
     // the player's wishes for the story (#428): rules about the story, learned from swiped events or written so, reach the writer too
     const wishes = lv !== "off" ? writerInsert(writerRules(state.settings, state.learned, loadLearned(fsx))) : "";
     if (wishes) parts.push({ kind: "plugin", label: "World · wishes", text: wishes });
-    const eventText = eventsAllowed && eventDue && !held ? eventInsert(state.event, profile && profile.blocks.event) : null;
+    const eventText = eventsAllowed && eventDue && !held ? eventInsert(state.event, profile && profile.blocks.event, lv) : null;
     if (eventText) {
       // the message the reply follows: a swipe writes the last reply again, so it follows the one before that
       const anchor = anchorMsg;
@@ -6325,7 +6343,8 @@ const OPENING_MAX = 6000;
 const LANG_MAX = 40;
 
 export const DECK_SYSTEM = [
-  "You build the world of a roleplay story. From the world record and its fronts, write a deck of events that can happen later in the story: each one concrete thing that happens in a scene (a visitor, a hook, a complication, news that cannot be ignored), built from the record and the fronts, never from nowhere.",
+  "You build the world of a roleplay story. From the world record and its fronts, write a deck of events that can happen later in the story: each one concrete thing that happens in a scene: a complication or a hook that grows out of a place and the people in it, or a front's move. Built from the record and the fronts, never from nowhere.",
+  "- A card never needs someone to know what they could not, or to find the characters where nobody knows they are.",
   "- One or two plain sentences each: what happens, who and where. Never write the story itself.",
   "- Mix small and big ones. They must fit the genre and the tone of the world.",
   "- Only the JSON keys are English.",

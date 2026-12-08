@@ -339,10 +339,24 @@ describe("fronts and events", () => {
     expect(hard.split("\n")).toEqual([
       "[WORLD EVENT: must happen in this reply]",
       "What: A knock at the door.",
-      "How: bring it into this reply as part of the scene; how the characters react is theirs: in character, as their cards and their bonds with each other say.",
+      "How: bring it into this reply as part of the scene, by a way this world allows. If it cannot reach them where they are, it begins here in a form that can, and the rest waits. Whoever brings it knows only what they could have seen, heard or been told. And how the characters react is theirs: in character, as their cards and their bonds with each other say.",
       "Do not: resolve it in this reply, explain where it came from, or mention a game master.",
     ]);
     expect(eventInsert({ text: "Prices rose.", hard: false, sent: 0, retried: false })).toContain("may come up");
+  });
+
+  it("an event has to have a way in (Total chaos excepted)", () => {
+    for (const level of ["living", "director", "antagonist", "anime", "fanservice"]) {
+      expect(systemFor(level)).toContain("- Reach:");
+      expect(systemFor(level)).toContain("- Knowledge:");
+    }
+    expect(systemFor("chaos")).not.toContain("- Reach:");
+    expect(systemFor("director")).toContain("Most events come from this place");
+    expect(systemFor("living")).not.toContain("Most events come from this place");
+    const event = { text: "A knock.", hard: true, sent: 0, retried: false };
+    expect(eventInsert(event, undefined, "director")).toContain("by a way this world allows");
+    expect(eventInsert(event, undefined, "chaos")).not.toContain("by a way this world allows");
+    expect(eventInsert(event, undefined, "chaos")).toBe(defaultBlocks("chaos").event!.replace("{event}", "A knock."));
   });
 
   it("each level has its own rules; the chronicler has no fronts", () => {

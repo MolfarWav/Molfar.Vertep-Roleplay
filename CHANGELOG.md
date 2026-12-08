@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.188.0 (2026-12-08)
+
+- Fixed: **a World DM event could only be obeyed by an impossible arrival.** A note that "must happen in this reply" with nothing said about how it gets there turned news into a stranger who finds your character out in the street, and a person coming back "with news" knew things they could not. Every level but Total chaos is now told that an event needs a way in and that people know only what they saw or were told; the note to the writing model says to start it in a form that can reach them; Storyteller and Antagonist take most events from the scene itself; the examples that all began with someone arriving are gone (event rules, the dice's "world intervenes" sizes, the events deck, the return of an absent person). If you changed a profile's prompt blocks, your text stays: reset the block to get the new one. File: `plugins/world/plugin.js`; test in `rp-world`.
+
 ## 4.187.0 (2026-12-07)
 
 - Fixed: **GLM 5.3 wrote the Dashboard in the story's language (Molfar.Vertep#576).** On a long Russian chat the sensor switched outfit, mood and thread text to Russian after about ten turns, although the prompt asks for English. The card was English, so the cause was the prompt: its Language rule sits at the top and the model loses it. The system prompt now says the rule once more at its end (only when the prompt carries the default rule, so your own rewritten rule is left alone). Replayed on the same chat: 83 Russian values in 20 turns before, none after; on the invented Ukrainian scenes of the new bench GLM 5.3 wrote 64 values in Ukrainian instead of 186 (52 calls each), the other columns within the noise. File: `plugins/relations/plugin.js` (`LANGUAGE_REMINDER`); test in `rp-dashboard`.
