@@ -35,7 +35,7 @@ const files = (msgs: object[], state: Record<string, unknown>) => ({
   "chats/c1.jsonl": msgs.map((m) => JSON.stringify(m)).join("\n") + "\n",
   "characters/odarka/card.json": JSON.stringify({ name: "Odarka" }),
   "settings.json": JSON.stringify({ model: "c/default" }),
-  "world/state/c1.json": JSON.stringify({ ...emptyState("c1"), settings: { level: "director", everyN: 5, stagnation: 6, onTransition: true, insert: true }, ...state }),
+  "world/state/c1.json": JSON.stringify({ ...emptyState("c1"), settings: { level: "director", everyN: 5, stagnation: 6, onTransition: true, insert: true, leadUp: "off" }, ...state }),
 });
 const EVENT = { text: "A knock at the door.", hard: true, sent: 0, retried: false };
 const req = (op = "send") => ({ key: "reply", request: { sessionId: "c1", messages: [{ role: "system", content: "sys" }, { role: "user", content: "We go." }] }, turn: { op } });

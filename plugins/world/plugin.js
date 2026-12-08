@@ -763,7 +763,7 @@ export const CAST_FREQ = ["off", "rare", "normal", "often"];
 // the cast deck (#424, step 4): cards of new people, how long a card is, and how many a Start or a refill asks for per faction
 export const CAST_LENS = ["short", "normal", "long"];
 
-export const DEFAULT_SETTINGS = { level: "off", everyN: 5, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "off", tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false };
+export const DEFAULT_SETTINGS = { level: "off", everyN: 5, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "off", tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false };
 // model = the play model (runs after replies), buildModel = the one that builds worlds (P3 Start)
 // imageModel: the backgrounds' image model ("" = the app's, Settings > Images); autoBackground: new chats in a
 // world switch backgrounds by scene (off by default, user 2026-10-19: it changes how the chat looks)
@@ -1795,6 +1795,9 @@ function cleanSettings(s) {
     secrets: Number.isFinite(Number(b.secrets)) ? clamp(Math.round(Number(b.secrets)), 0, SECRETS_MAX) : DEFAULT_SETTINGS.secrets,
     hintEvery: b.hintEvery !== "" && b.hintEvery !== null && Number.isFinite(Number(b.hintEvery)) ? clamp(Math.round(Number(b.hintEvery)), 0, HINT_EVERY_MAX) : DEFAULT_SETTINGS.hintEvery,
     secretShow: b.secretShow === true,
+    // set an event up one reply before it lands (#606): "" = the profile's option; leadShow = a mark under such replies
+    leadUp: b.leadUp === true || b.leadUp === "on" ? "on" : b.leadUp === false || b.leadUp === "off" ? "off" : "",
+    leadShow: b.leadShow === true,
   };
 }
 
@@ -1823,6 +1826,9 @@ function cleanEvent(e) {
     ...(Number.isFinite(e.sentAt) ? { sentAt: e.sentAt } : {}),
     // the message the reply that carried it followed (a key), so a deleted or swiped reply can be told from a kept one (#75)
     ...(typeof e.after === "string" && e.after ? { after: cut(e.after, 80) } : {}),
+    // the message the set-up reply followed (#606): set = the story has its first trace, and the event itself comes next
+    ...(typeof e.seedAfter === "string" && e.seedAfter ? { seedAfter: cut(e.seedAfter, 80) } : {}),
+    ...(Number.isInteger(e.seedSwiped) && e.seedSwiped > 0 ? { seedSwiped: e.seedSwiped } : {}),
     // where the story was when the event was written (the place key, and the Dashboard's place id when it had one): a missed event is not sent again once the story has moved on
     ...(typeof e.place === "string" && e.place ? { place: cut(e.place, NAME_MAX * 2) } : {}),
     ...(REF_ID.test(str(e.placeId)) ? { placeId: str(e.placeId) } : {}),
@@ -2508,18 +2514,29 @@ export function reconcile(fsx, state, msgs, { drop = "" } = {}) {
     const head = String(msgs[0].id);
     if (snaps.some((x) => x.head && x.head !== head)) saveSnaps(fsx, state.chatId, snaps.map((x) => ({ ...x, head })));
   }
-  if (eventLost(state.event, msgs, drop)) {
-    const { after, sentAt, ...rest } = state.event;
-    const swiped = swipedAway(state.event, msgs, drop);
-    const n = (rest.swiped || 0) + (swiped ? 1 : 0);
+  // the pending event after the reply that carried it (or its set-up) is gone: due again, or dropped when swiped too often
+  // the set-up and the event count their own swipes: one of each is a player picking a better reply, not refusing
+  const sendAgain = (rest, swiped, count = "swiped") => {
+    const n = (rest[count] || 0) + (swiped ? 1 : 0);
     if (swiped) noteSignal(state, { op: "swipe", kind: "event", name: eventLabel(rest.text), madeBy: "dm", text: cut(rest.text, 120) });
     if (swiped && n >= EVENT_SWIPES) {
       // swiped away again and again: the player does not want it (and the memory learns from it)
       noteSignal(state, { op: "reject", kind: "event", name: eventLabel(rest.text), madeBy: "dm", text: cut(rest.text, 120) });
       learnLog(learnedOf(state), { at: Date.now(), act: "reject", key: "words", text: rest.text });
-      state.event = null;
       out.rejected = true;
-    } else state.event = { ...rest, sent: 0, ...(n ? { swiped: n } : {}) };
+      return null;
+    }
+    return { ...rest, sent: 0, ...(n ? { [count]: n } : {}) };
+  };
+  if (eventLost(state.event, msgs, drop)) {
+    const { after, sentAt, ...rest } = state.event;
+    state.event = sendAgain(rest, swipedAway(state.event, msgs, drop));
+    out.event = true;
+  }
+  const seed = state.event && state.event.seedAfter && !(state.event.sent > 0) ? { sent: 1, after: state.event.seedAfter } : null;
+  if (eventLost(seed, msgs, drop)) {
+    const { seedAfter, ...rest } = state.event;
+    state.event = sendAgain(rest, swipedAway(seed, msgs, drop), "seedSwiped");
     out.event = true;
   }
   // a person's entrance rides the same way: a reply that carried it and is gone (deleted, swiped) sends it again
@@ -3320,6 +3337,25 @@ const REACTION = "how the characters react is theirs: in character, as their car
 const HARD_EVENT = hardEvent("bring it into this reply as part of the scene, by a way this world allows. If it cannot reach them where they are, it begins here in a form that can, and the rest waits. Whoever brings it knows only what they could have seen, heard or been told. And " + REACTION);
 const CHAOS_EVENT = hardEvent("bring it into this reply as part of the scene; " + REACTION);
 const hardEventOf = (base) => (base === "chaos" ? CHAOS_EVENT : HARD_EVENT);
+// Molfar.Vertep#606 (owner, 2026-12-08): a hard event is led up to by the reply before it. Code sends the two notes on
+// two replies in a row; the DM is not asked in between. Total chaos stays sudden.
+const LEAD_LEVELS = HARD_LEVELS.filter((l) => l !== "chaos");
+// not headed "WORLD EVENT": the presets tell the model that such a note happens in this very reply
+const SEED_EVENT = [
+  "[COMING NEXT: set it up in this reply]",
+  "What is coming: {event}",
+  "How: show only its first trace, as part of the scene and by a way this world allows: something that can be noticed before it happens. The thing itself happens in the next reply, not in this one. What the characters make of the trace is theirs.",
+  "Do not: let it happen yet, explain the trace, or mention a game master.",
+].join("\n");
+export const seedInsert = (event) => SEED_EVENT.split("{event}").join(event.text);
+/** Is a hard event set up one reply ahead in this chat: its own setting, else the profile's option (on by default). */
+export function leadUpOf(profile, settings) {
+  if (!profile || !LEAD_LEVELS.includes(profile.base)) return false;
+  const own = isObj(settings) ? settings.leadUp : "";
+  return own === "on" || (own !== "off" && (!profile.options || profile.options.leadUp !== false));
+}
+// set up and not yet sent: the story already showed it coming, so no other event takes its place
+const awaitsLanding = (event) => !!event && !!event.seedAfter && !event.retried;
 
 // ---------- profiles: which DM a chat gets ----------
 // The five levels are the built-in profiles; the player can change their prompt blocks (only what differs
@@ -3361,7 +3397,7 @@ export const DICE_STATS = ["trust", "comfort", "attraction", "respect", "affecti
 export const DICE_TILTS = { kind: [4, 6, 8], even: [5, 7, 9], harsh: [6, 8, 10] };
 export const DICE_STAT_CHOICES = ["auto", ...DICE_STATS];
 // cast: how often a person who has been away comes back, for the chats this profile starts (a chat keeps its own after that)
-export const DEFAULT_OPTIONS = { clocks: "model", clockEvery: 6, eventByClock: false, deck: false, dice: "off", diceStat: "auto", diceChance: 25, diceTilt: "even", diceLife: 0, dicePace: 0, breather: 4, cast: "normal", castDeck: true };
+export const DEFAULT_OPTIONS = { clocks: "model", clockEvery: 6, eventByClock: false, deck: false, dice: "off", diceStat: "auto", diceChance: 25, diceTilt: "even", diceLife: 0, dicePace: 0, breather: 4, leadUp: true, cast: "normal", castDeck: true };
 
 // a level's own defaults over DEFAULT_OPTIONS (anime: news follows the clock, so the omen, sign and reveal ladder is kept by code)
 const LEVEL_OPTIONS = { anime: { eventByClock: true } };
@@ -3382,6 +3418,7 @@ function cleanOptions(o, base) {
     diceLife: Number.isFinite(Number(b.diceLife)) && Number(b.diceLife) >= 0 ? clamp(Math.round(Number(b.diceLife)), 0, 100) : DEFAULT_OPTIONS.diceLife,
     dicePace: Number.isFinite(Number(b.dicePace)) && Number(b.dicePace) >= 0 ? clamp(Math.round(Number(b.dicePace)), 0, 100) : DEFAULT_OPTIONS.dicePace,
     breather: b.breather !== "" && b.breather !== null && Number.isFinite(Number(b.breather)) && Number(b.breather) >= 0 ? clamp(Math.round(Number(b.breather)), 0, BREATHER_MAX) : DEFAULT_OPTIONS.breather,
+    leadUp: b.leadUp !== false,
     cast: CAST_FREQ.includes(b.cast) ? b.cast : DEFAULT_OPTIONS.cast,
     castDeck: typeof b.castDeck === "boolean" ? b.castDeck : DEFAULT_OPTIONS.castDeck,
   };
@@ -3596,6 +3633,7 @@ function levelInput({ fronts, event, direction, threads, options, deck, earlier,
       : "The events deck is used up: send no event (event null).");
   }
   if (event && event.sent > 0) out.push("Event sent in an earlier reply: " + event.text + "\nDid the story show it? " + (earlier ? "Look at the part already read after it was sent, and at the new part. " : "") + "Answer in delivered.");
+  else if (awaitsLanding(event)) out.push("Event already set up in the story, it lands in the next reply: " + event.text + "\nIt stays as it is: send no new event (event null).");
   else if (event) out.push("Event still waiting for a reply (keep it, or replace it with a better one): " + event.text);
   if (direction) out.push("Scene direction now (from the scene tracker): " + direction + ".");
   if (pause > 0) out.push("A big event just hit the story: the next " + pause + " " + (pause === 1 ? "reply is" : "replies are") + " its pause, with no new danger. An event you send now waits until the pause is over: make it the aftermath, a consequence or a quiet clue, never a new danger.");
@@ -4069,12 +4107,13 @@ export function applyLevel(state, out, { level, direction, now, catchingUp, code
   const sid = secrets && isObj(out.event) ? str(out.event.secret) : "";
   const allowed = !!sid && secretEventAllowed(state) && activeSecrets(state).some((x) => x.id === sid);
   if (sid && !allowed) logSecret(state, { what: "event-dropped", id: sid, at });
+  const open = !state.event || (state.event.sent === 0 && !awaitsLanding(state.event));
   // with the deck on, only a card of the deck becomes the event, and it is used up
   const card = !sid && useDeck && isObj(out.event) ? arr(state.deck).find((c) => c.id === str(out.event.deck)) : null;
   const own = isObj(out.event) ? cut(str(out.event.text), EVENT_MAX) : "";
   const text = sid ? (allowed ? own : "") : useDeck ? (card ? card.text : "") : own;
-  if (card && !quiet && !catchingUp && (!state.event || state.event.sent === 0)) state.deck = state.deck.filter((c) => c !== card);
-  if (text && !quiet && !catchingUp && (!state.event || state.event.sent === 0)) {
+  if (card && !quiet && !catchingUp && open) state.deck = state.deck.filter((c) => c !== card);
+  if (text && !quiet && !catchingUp && open) {
     // which of the last events came from a thread: an event that replaces a waiting one replaces its place here too
     if (secrets) {
       const origins = arr(state.secretOrigins).slice(state.event ? 0 : -(SECRET_GAP), state.event ? -1 : undefined);
@@ -5500,6 +5539,12 @@ export function diceStatsOf(fsx, chatId, msgs, speakerName) {
   return { who, stats: who && isObj(sn.chars[who].stats) ? sn.chars[who].stats : null };
 }
 
+/** Where in the chat a roll belongs, so a mark can sit under the reply it shaped. */
+function rollPlace(msgs) {
+  const last = msgs.length ? msgs[msgs.length - 1] : null;
+  return { n: msgs.length, last: last ? keyOf(last) : "", lastSwipes: last && Array.isArray(last.swipes) ? last.swipes.length : 0 };
+}
+
 function logDice(fsx, chatId, entry) {
   const old = readJson(fsx, dicePath(chatId), null);
   const rolls = isObj(old) ? arr(old.rolls).filter(isObj) : [];
@@ -5552,7 +5597,7 @@ function diceRoute(req, host) {
   if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
   const raw = readJson(host.fs, dicePath(chatId), null);
   const { state } = loadState(host.fs, chatId);
-  return ok({ rolls: isObj(raw) ? arr(raw.rolls).filter(isObj) : [], show: state.settings.diceShow === true, castShow: state.settings.castShow === true, secretShow: state.settings.secretShow === true });
+  return ok({ rolls: isObj(raw) ? arr(raw.rolls).filter(isObj) : [], show: state.settings.diceShow === true, castShow: state.settings.castShow === true, secretShow: state.settings.secretShow === true, leadShow: state.settings.leadShow === true });
 }
 
 /**
@@ -5644,14 +5689,23 @@ export function llmRequest(ctx, host) {
     // the player's wishes for the story (#428): rules about the story, learned from swiped events or written so, reach the writer too
     const wishes = lv !== "off" ? writerInsert(writerRules(state.settings, state.learned, loadLearned(fsx))) : "";
     if (wishes) parts.push({ kind: "plugin", label: "World · wishes", text: wishes });
-    const eventText = eventsAllowed && eventDue && !held ? eventInsert(state.event, profile && profile.blocks.event, lv) : null;
+    const due = eventsAllowed && eventDue && !held;
+    // a hard event goes out twice: first its set-up, with the next reply the event itself (#606)
+    const seeding = due && state.event.hard === true && !!anchorMsg && !state.event.seedAfter && !state.event.retried && leadUpOf(profile, state.settings);
+    const eventText = !due ? null : seeding ? seedInsert(state.event) : eventInsert(state.event, profile && profile.blocks.event, lv);
     if (eventText) {
       // the message the reply follows: a swipe writes the last reply again, so it follows the one before that
       const anchor = anchorMsg;
-      state.event = { ...state.event, sent: state.event.sent + 1, sentAt: Date.now(), ...(anchor ? { after: keyOf(anchor) } : {}) };
-      if (state.event.hard === true && anchor) state.breath = { after: keyOf(anchor) };
+      if (seeding) state.event = { ...state.event, seedAfter: keyOf(anchor) };
+      else {
+        state.event = { ...state.event, sent: state.event.sent + 1, sentAt: Date.now(), ...(anchor ? { after: keyOf(anchor) } : {}) };
+        // the pause counts from the reply the event landed in, not from its set-up
+        if (state.event.hard === true && anchor) state.breath = { after: keyOf(anchor) };
+      }
       saveState(fsx, state);
       parts.push({ kind: "plugin", label: "World DM", text: eventText });
+      // the mark under the reply says which of the two it carried, never what the event is
+      if (state.event.hard === true && chat) logDice(fsx, chatId, { at: Date.now(), ...rollPlace(chat.msgs), kind: "event", stage: seeding ? "seed" : "land", op, inserted: true });
     }
     // a person who has been away comes back (#424): works at every level but off, with no events or fronts needed; one at a time, and not while a DM event waits
     const castFreq = lv !== "off" && CAST_FREQ.includes(state.settings.cast) ? state.settings.cast : "off";
@@ -5697,9 +5751,7 @@ export function llmRequest(ctx, host) {
       // the chat's own last message, not the request: other plugins rewrite the request text before or after this hook
       const msgs = chat ? chat.msgs : [];
       const seed = replySeed(chatId, msgs, turn);
-      // where in the chat this roll belongs, so a mark can sit under the reply it shaped
-      const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
-      const place = { n: msgs.length, last: lastMsg ? keyOf(lastMsg) : "", lastSwipes: lastMsg && Array.isArray(lastMsg.swipes) ? lastMsg.swipes.length : 0 };
+      const place = rollPlace(msgs);
       let text = "";
       if (opt.diceStat === "auto") {
         const cast = diceCastOf(fsx, chatId, msgs, str(turn.speakerName));
@@ -8759,9 +8811,15 @@ function runView(r) {
 
 function breathView(state, msgs, fsx) {
   if (state.settings.level === "off" || state.settings.level === "chronicler" || !fsx) return {};
-  const breather = breatherOf(profileFor(fsx, state.settings), state.settings);
+  const profile = profileFor(fsx, state.settings);
+  const breather = breatherOf(profile, state.settings);
   const m = arr(msgs);
-  return { breather, pause: pauseLeft(state.breath, m, m.length, breather) };
+  // only where it can work (the levels with hard events, not Total chaos); the stage says what the next reply gets
+  const lead = !!profile && LEAD_LEVELS.includes(profile.base);
+  const leadUp = lead && leadUpOf(profile, state.settings);
+  const ev = state.event;
+  const stage = ev && ev.sent === 0 && ev.hard && !ev.retried ? (ev.seedAfter ? "land" : leadUp ? "seed" : "") : "";
+  return { breather, pause: pauseLeft(state.breath, m, m.length, breather), ...(lead ? { leadUp } : {}), ...(stage ? { eventStage: stage } : {}) };
 }
 
 function stateView(state, msgs, cfg, scene, play, fsx) {
@@ -8949,7 +9007,7 @@ function settingsRoute(req, host) {
   // a save that does not touch the level (the dice, a limit) must not switch off a chat that is on by default
   if (!existed && b.level === undefined && b.profile === undefined && autoOn(host.fs, chat.meta)) state.settings = startSettings(host.fs, state.settings);
   const patch = {};
-  for (const k of ["level", "everyN", "recordsEveryN", "stagnation", "onTransition", "onPlace", "insert", "textMax", "changesMax", "carrySource", "dice", "diceStat", "diceChance", "diceTilt", "diceLife", "dicePace", "breather", "diceShow", "cast", "castShow", "tidy", "castDeck", "castBoundary", "castPer", "castLen", "things", "learn", "learnWriter", "secrets", "hintEvery", "secretShow"]) if (b[k] !== undefined) patch[k] = b[k];
+  for (const k of ["level", "everyN", "recordsEveryN", "stagnation", "onTransition", "onPlace", "insert", "textMax", "changesMax", "carrySource", "dice", "diceStat", "diceChance", "diceTilt", "diceLife", "dicePace", "breather", "diceShow", "cast", "castShow", "tidy", "castDeck", "castBoundary", "castPer", "castLen", "things", "learn", "learnWriter", "secrets", "hintEvery", "secretShow", "leadUp", "leadShow"]) if (b[k] !== undefined) patch[k] = b[k];
   // a profile picks the level too: a built-in one is the level itself, an own one runs on its base
   if (b.profile !== undefined) {
     const p = str(b.profile) ? loadProfile(host.fs, str(b.profile)) : null;

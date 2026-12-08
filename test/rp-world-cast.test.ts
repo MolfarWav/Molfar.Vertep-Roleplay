@@ -313,7 +313,7 @@ describe("the hook: the whole way", () => {
     // the scene reads the Dashboard: put a combat scene there
     combat.files["dashboard/state/c1.json"] = JSON.stringify({ snapshots: { [KEY(N - 1)]: { scene: { direction: "combat" }, present: [], clock: {} } } });
     expect(llmRequest(req(), combat.host)).toBe(null);
-    const ev = setup(filler(N), { settings: { level: "director", cast: "normal", insert: true, everyN: 5 }, event: { text: "A knock.", hard: true, sent: 0, retried: false } });
+    const ev = setup(filler(N), { settings: { level: "director", cast: "normal", insert: true, everyN: 5, leadUp: "off" }, event: { text: "A knock.", hard: true, sent: 0, retried: false } });
     const out = llmRequest(req(), ev.host);
     expect(text(out)).toContain("WORLD EVENT");
     expect(text(out)).not.toContain("[CAST");

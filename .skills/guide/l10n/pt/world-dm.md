@@ -1,4 +1,4 @@
-<!-- source: dd77274cb884 -->
+<!-- source: d16e609c3ff6 -->
 # Mestre do Mundo
 
 O Mestre do Mundo é um mestre de jogo para o mundo de um chat. Depois das respostas, ele lê a história e mantém as pessoas, lugares e coisas que encontra no livro de tradições do próprio chat, chamado livro do mundo. Em níveis mais altos, ele também move o mundo e envia eventos para a cena. Use-o quando quiser que o mundo pareça vivo e consistente.
@@ -68,6 +68,8 @@ Um modelo de Mestre gratuito ou pequeno pode escrever uma thread nos seus regist
 Exclua uma resposta, ou deslize para outra, e o Mestre retira o que aprendeu com a antiga: registros, relógios e o evento em espera voltam ao que eram, o livro do mundo é escrito de novo, e o Mestre lê a história outra vez a partir dali.
 
 Depois de um grande evento (um evento do Mestre que precisa acontecer, ou uma grande irrupção de vida vinda dos dados) a história ganha uma pausa: por padrão, as próximas 4 respostas não recebem nenhum novo. Um evento do Mestre em espera aguarda até a pausa acabar, e o Mestre é instruído a torná-lo um rescaldo ou uma pista discreta em vez de um novo perigo; toques pequenos, boatos e pessoas voltando ainda vêm. O card de eventos na folha DM mostra "pause: N more" enquanto ela durar. Defina a duração em **Pause after a big event, replies** (a folha DM deste chat, ou World > Profiles > Options para um perfil); 0 desliga a pausa.
+
+**Set an event up first** (ativado por padrão; a folha DM deste chat, ou World > Profiles > Options). Um evento do Mestre que precisa acontecer ocupa duas respostas: a primeira mostra um rastro dele, algo que seus personagens possam notar, e a seguinte traz o evento. As duas são consecutivas: o Mestre não corre no meio para trocá-lo por outro. Deslize qualquer uma das respostas e você recebe a mesma etapa de novo; deslizar a mesma etapa duas vezes descarta o evento. A pausa depois de um grande evento conta a partir da resposta que o trouxe. Total chaos permanece súbito, e notícias leves, os dados e pessoas voltando não são afetados. **Mark replies with an event** coloca uma pequena marca sob as duas respostas, sem dizer qual é o evento.
 
 Um evento é um tiro único. O Mestre verifica se a história o mostrou, olhando tudo depois da resposta que o carregava, inclusive a parte que ele já leu. Se não mostrou, o evento é enviado mais uma vez com a próxima resposta, a menos que a história já tenha mudado de lugar (um salto no tempo, uma nova cena). Nesse caso ele é descartado, para que um evento antigo não puxe a história de volta.
 

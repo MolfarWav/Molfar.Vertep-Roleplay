@@ -1,4 +1,4 @@
-<!-- source: dd77274cb884 -->
+<!-- source: d16e609c3ff6 -->
 # MJ du monde
 
 Le MJ du monde est un maître de jeu pour le monde d'un seul chat. Après les réponses, il lit l'histoire et conserve les personnes, les lieux et les choses qu'il rencontre dans le livre de lore propre au chat, appelé livre du monde. Aux niveaux plus élevés, il fait aussi bouger le monde et envoie des événements dans la scène. Utilisez-le quand vous voulez que le monde paraisse vivant et cohérent.
@@ -68,6 +68,8 @@ Un modèle de MJ gratuit ou petit peut écrire un fil dans ses fiches ou oublier
 Supprimez une réponse, ou balayez vers une autre, et le MJ reprend ce qu'il a appris de l'ancienne : fiches, horloges et un événement en attente reviennent à leur état précédent, le livre du monde est réécrit, et le MJ relit l'histoire à partir de là.
 
 Après un grand événement (un événement du MJ qui doit arriver, ou une grande irruption de vie venue des dés) l'histoire fait une pause : par défaut les 4 réponses suivantes n'en reçoivent aucun nouveau. Un événement du MJ en attente patiente jusqu'à la fin de la pause, et on dit au MJ d'en faire une suite ou un indice discret plutôt qu'un nouveau danger ; les petites touches, les rumeurs et les personnes qui reviennent arrivent quand même. La carte des événements dans la feuille MJ affiche "pause: N more" tant qu'elle dure. Réglez la longueur dans **Pause after a big event, replies** (la feuille MJ de ce chat, ou World > Profiles > Options pour un profil) ; 0 désactive la pause.
+
+**Set an event up first** (activé par défaut ; la feuille MJ de ce chat, ou World > Profiles > Options). Un événement du MJ qui doit arriver prend deux réponses : la première en montre une trace, quelque chose que vos personnages peuvent remarquer, et la suivante amène l'événement. Les deux se suivent : le MJ ne s'intercale pas entre elles pour en substituer un autre. Balayez l'une ou l'autre réponse et vous retrouvez la même étape ; balayer deux fois la même étape abandonne l'événement. La pause après un grand événement compte à partir de la réponse qui l'a amené. Total chaos reste soudain, et les petites nouvelles, les dés et les personnes qui reviennent ne sont pas affectés. **Mark replies with an event** place une petite marque sous les deux réponses, sans dire quel est l'événement.
 
 Un événement est à usage unique. Le MJ vérifie si l'histoire l'a montré, en regardant tout ce qui suit la réponse qui le portait, y compris la partie qu'il a déjà lue. Sinon, l'événement est envoyé une fois de plus avec la réponse suivante, sauf si l'histoire a entre-temps changé de lieu (un saut dans le temps, une nouvelle scène) : alors il est abandonné, pour qu'un vieil événement ne tire pas l'histoire en arrière.
 

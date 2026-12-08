@@ -1,4 +1,4 @@
-<!-- source: dd77274cb884 -->
+<!-- source: d16e609c3ff6 -->
 # Dünya DM'i
 
 Dünya DM'i, bir sohbetin dünyası için bir oyun yöneticisidir. Yanıtlardan sonra hikâyeyi okur ve karşılaştığı kişileri, yerleri ve şeyleri sohbetin kendi bilgi kitabında, yani dünya kitabında tutar. Daha yüksek seviyelerde dünyayı da hareket ettirir ve sahneye olaylar gönderir. Dünyanın canlı ve tutarlı hissettirmesini istediğinde kullan.
@@ -68,6 +68,8 @@ Bunları sohbetin World panelinde, **Secret threads** kartından açın (Chronic
 Bir yanıtı sil ya da başka bir yanıta kaydır; DM eski yanıttan öğrendiklerini geri alır: kayıtlar, saatler ve bekleyen bir olay oldukları hâle döner, dünya kitabı yeniden yazılır ve DM hikâyeyi oradan yeniden okur.
 
 Büyük bir olaydan sonra (gerçekleşmesi gereken bir DM olayı ya da zardan gelen büyük bir hayat müdahalesi) hikâye bir duraklama alır: varsayılan olarak sonraki 4 yanıt yeni bir tane almaz. Bekleyen bir DM olayı duraklama bitene kadar bekler ve DM'e onu yeni bir tehlike yerine bir artçı etki ya da sakin bir ipucu yapması söylenir; küçük dokunuşlar, söylentiler ve geri dönen kişiler yine gelir. DM sayfasındaki olaylar kartı, sürdüğü sürece "pause: N more" gösterir. Uzunluğu **Pause after a big event, replies** ile ayarla (bu sohbet için DM sayfası ya da bir profil için World > Profiles > Options); 0 duraklamayı kapatır.
+
+**Set an event up first** önce bir olay kurulsun (varsayılan olarak açık; bu sohbet için DM sayfası ya da World > Profiles > Options). Gerçekleşmesi gereken bir DM olayı iki yanıt alır: ilki olaydan bir iz gösterir, karakterlerinizin fark edebileceği bir şey, sonraki ise olayı getirir. İkisi birbirini izler: DM araya girip olayı bir başkasıyla değiştirmez. İki yanıttan birini kaydırırsanız aynı aşamayı yeniden alırsınız; aynı aşamayı iki kez kaydırmak olayı düşürür. Büyük bir olaydan sonraki duraklama, olayı getiren yanıttan itibaren sayılır. Total chaos ani kalır; yumuşak haberler, zarlar ve geri dönen kişiler etkilenmez. **Mark replies with an event**, olayın ne olduğunu söylemeden iki yanıtın altına küçük bir işaret koyar.
 
 Bir olay tek atımlıktır. DM hikâyenin onu gösterip göstermediğini, onu taşıyan yanıttan sonraki her şeye, zaten okuduğu kısım da dahil, bakarak kontrol eder. Göstermediyse, olay bir sonraki yanıtla bir kez daha gönderilir; ancak o zamana kadar hikâye başka bir yere taşınmışsa (bir zaman atlaması, yeni bir sahne): o zaman bırakılır, böylece eski bir olay hikâyeyi geri çekmez.
 

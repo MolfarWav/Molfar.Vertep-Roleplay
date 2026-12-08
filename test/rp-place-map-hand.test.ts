@@ -118,6 +118,6 @@ describe("a road event the model made up", () => {
   it("is not part of a trip with no event, and a kind or the DM's own event read as before", () => {
     expect(travelDirection({ ...base })).not.toContain("Something happens");
     expect(travelDirection({ ...base, event: { kind: "a stranger on the road" } })).toContain("a stranger on the road");
-    expect(travelDirection({ ...base, event: { dm: true } })).toContain("narrator holds an event");
+    expect(travelDirection({ ...base, event: { dm: true } })).toContain("narrator holds a note");
   });
 });
