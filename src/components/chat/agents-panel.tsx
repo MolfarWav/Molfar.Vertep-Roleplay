@@ -368,7 +368,7 @@ export function InstalledAgent({ agent, focus, onChanged }: { agent: AgentInfo; 
       {update && <p className="rounded-md bg-amber-500/10 px-2 py-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300" data-testid="agent-update">{t('ag.update.lead', { name: agent.name, n: added.length })}</p>}
       {newer && (
         <div className="flex flex-wrap items-center gap-2 rounded-md bg-amber-500/10 px-2 py-1.5" data-testid="agent-newer">
-          <p className="min-w-[10rem] flex-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">{t('ag.newer.lead', { v: newer.version })}</p>
+          <p className="min-w-[10rem] flex-1 text-xs font-medium text-amber-700 dark:text-amber-300">{t('ag.newer.lead', { v: newer.version })}</p>
           <Button size="sm" className="max-md:h-10" disabled={busy} onClick={() => void takeNewer()} data-testid={`agent-newer-${agent.id}`}>
             <ArrowClockwise className="size-3.5" aria-hidden="true" /> {t('ag.newer.update')}
           </Button>
