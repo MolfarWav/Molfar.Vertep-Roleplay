@@ -35,6 +35,7 @@ import {
   putGrowth,
   updateGrowthFromStory,
 } from './memory-api'
+import { growthTwins } from '@/lib/growth-twins'
 import { AddButton, Block } from './memory-block'
 import { type FindInCard, GrowthCiteBox } from './memory-growth-cite'
 import { type CardChat, WhereChip, WhereDialog } from './memory-growth-where'
@@ -295,6 +296,12 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, 
   // "does not fit" is only true of a real prompt: one chat picked, or a card with no chats to tell apart
   const leftOut = new Set(growth.inject.enabled && (here || !view) ? (data.left ?? []) : [])
   const cutOf = (e: GrowthEntry) => (cut: boolean) => void act({ op: 'cut', id: e.id, cut })
+  const twins = growthTwins(entries.map((e) => ({ ...e, on: pending[e.id] ?? e.on })))
+  /** Keeps the newest of a doubled block: the older ones are switched off, one after another. */
+  const keepOnly = async (older: string[]) => {
+    for (const id of older) if (!(await act({ op: 'on', id, on: false }))) return
+    toast.success(t('mem.grow.twin.done'))
+  }
 
   const setOn = (e: GrowthEntry, on: boolean) => {
     setPending((p) => ({ ...p, [e.id]: on }))
@@ -423,6 +430,13 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, 
                         </div>
                         <FoldText text={e.text} t={t} muted={!on} />
                         {leftOut.has(e.id) && <Badge variant="outline" className="w-fit border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300" data-testid="mem-grow-left">{t('mem.grow.left')}</Badge>}
+                        {twins.older.has(e.id) && <Badge variant="outline" className="h-auto w-fit whitespace-normal border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300" data-testid="mem-grow-twin-older">{t('mem.grow.twin.older')}</Badge>}
+                        {twins.keep.has(e.id) && (
+                          <div className="flex flex-wrap items-center gap-2 rounded-md border border-amber-500/50 bg-amber-500/10 p-2" data-testid="mem-grow-twin">
+                            <p className="min-w-[12rem] flex-1 text-caption text-amber-800 dark:text-amber-200">{t('mem.grow.twin.newest', { n: twins.keep.get(e.id)!.length })}</p>
+                            <Button size="sm" variant="outline" className="max-md:h-10" disabled={busy} onClick={() => void keepOnly(twins.keep.get(e.id)!)} data-testid="mem-grow-twin-keep">{t('mem.grow.twin.keep')}</Button>
+                          </div>
+                        )}
                         {e.basis && <p className="break-words text-caption text-muted-foreground">{t('mem.grow.replaces', { basis: e.basis })}</p>}
                         <GrowthCiteBox e={{ ...e, on }} cite={data.cites?.[e.id]} t={t} busy={busy} onCut={cutOf(e)} onFind={onFind} />
                         <span className="break-words text-caption text-muted-foreground">{origin(e, t, fromWhen(e))}</span>
