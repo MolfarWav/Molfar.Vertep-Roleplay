@@ -3886,30 +3886,34 @@ function citeOf(texts, quote) {
   if (after.length > 160) after = after.slice(0, 160) + "…";
   return { field: hit.field, before, quote: hit.quote, after, tokens: approxTokens(hit.quote) };
 }
+/** A card field shorter than this is not looked for outside system messages: a chat line could be it word for word. */
+const CUT_FIELD_MIN = 80;
 /**
- * Takes the replaced sentences out of the system messages of a prompt (the card's sections; the chat history is never touched).
- * A line left with nothing but a list marker goes too. `cuts` are { quote, user, char }: the card may write {{user}} and {{char}}
- * where the prompt has the names. Returns the same array when nothing matched.
+ * Takes the replaced sentences out of the card's text in a prompt. In a system message that is anywhere in it. A preset may
+ * send the card as a user or assistant message too: there only a whole card field is touched (`fields`), so the chat history
+ * never loses a word. A line left with nothing but a list marker goes too. `cuts` are { quote, user, char, fields? }: the card
+ * may write {{user}} and {{char}} where the prompt has the names. Returns the same array when nothing matched.
  */
 export function cutFromPrompt(messages, cuts) {
   if (!cuts.length) return messages;
   const needles = [];
+  const fields = new Set();
   for (const c of cuts) {
     for (const q of new Set([c.quote, expandNames(c.quote, c.user, c.char)])) {
       const re = quoteRegex(q, "giu");
       if (re) needles.push(re);
     }
+    for (const f of c.fields || []) {
+      for (const t of [f, expandNames(f, c.user, c.char)]) if (str(t).trim().length >= CUT_FIELD_MIN) fields.add(str(t).trim());
+    }
   }
   const GONE = "\u0000";
-  let changed = false;
-  const out = messages.map((m) => {
-    if (!m || m.role !== "system" || typeof m.content !== "string") return m;
-    let text = m.content;
+  const without = (source) => {
+    let text = source;
     for (const re of needles) text = text.replace(re, GONE);
-    if (text === m.content) return m;
-    changed = true;
+    if (text === source) return source;
     // only the lines something left from are tidied: the rest of the message stays as it was
-    text = text
+    return text
       .split("\n")
       .map((line) => {
         if (!line.includes(GONE)) return line;
@@ -3919,6 +3923,15 @@ export function cutFromPrompt(messages, cuts) {
       .filter((line) => line !== null)
       .join("\n")
       .replace(/\n{3,}/g, "\n\n");
+  };
+  let changed = false;
+  const out = messages.map((m) => {
+    if (!m || typeof m.content !== "string") return m;
+    let text = m.content;
+    if (m.role === "system") text = without(text);
+    else for (const f of fields) if (text.includes(f)) text = text.split(f).join(without(f));
+    if (text === m.content) return m;
+    changed = true;
     return { ...m, content: text };
   });
   return changed ? out : messages;
@@ -4121,7 +4134,8 @@ function growthLayout(g, name, room) {
 }
 
 /** The card sentences the blocks that went into the part replace: only a block that is sent may take its sentence out. */
-const growthCuts = (kept, user, char) => kept.filter((e) => e.kind === "changed" && e.quote && e.cut !== false).map((e) => ({ quote: e.quote, user, char }));
+const growthCuts = (kept, user, char, texts) => kept.filter((e) => e.kind === "changed" && e.quote && e.cut !== false)
+  .map((e) => ({ quote: e.quote, user, char, fields: texts.map(([, t]) => t).filter((t) => locateInCard([["", t]], e.quote)) }));
 
 /**
  * The stronger override (opt-in, #396): models weigh text near the newest message more than text at the top, so the two newest
@@ -4195,7 +4209,7 @@ function growthPart(fsx, meta, opts) {
     parts.sort((x, y) => y.lay.tokens - x.lay.tokens);
     const top = parts[0];
     if (!top) return null;
-    return { cardId: top.m.id, text: top.lay.text, tokens: top.lay.tokens, count: top.lay.count, omitted: top.lay.omitted, remind: growthRemindFor([top.m]), cuts: growthCuts(top.lay.kept, user, top.m.name) };
+    return { cardId: top.m.id, text: top.lay.text, tokens: top.lay.tokens, count: top.lay.count, omitted: top.lay.omitted, remind: growthRemindFor([top.m]), cuts: growthCuts(top.lay.kept, user, top.m.name, cardTextsOf(fsx, top.m.id)) };
   }
   let remaining = Math.max(...members.map((m) => m.g.inject.maxTokens));
   let left = members.length;
@@ -4209,7 +4223,7 @@ function growthPart(fsx, meta, opts) {
     omitted += lay.omitted;
     if (!lay.count) continue;
     texts.push(lay.text);
-    cuts.push(...growthCuts(lay.kept, user, m.name));
+    cuts.push(...growthCuts(lay.kept, user, m.name, cardTextsOf(fsx, m.id)));
     count += lay.count;
     remaining -= lay.tokens;
   }

@@ -68,7 +68,7 @@ describe("finding what a block replaces in the card", () => {
 
 describe("leaving the replaced sentence out of the prompt", () => {
   const cut = [{ quote: "{{char}} has never feared the dark.", user: "Taras", char: "Aria" }];
-  it("cuts it from system messages only, with the names filled in", () => {
+  it("cuts it from system messages, with the names filled in, and not from a chat line", () => {
     const out = cutFromPrompt([{ role: "system", content: "A queen. Aria has never feared the dark. Proud." }, { role: "user", content: "Aria has never feared the dark." }], cut);
     expect(out[0].content).toBe("A queen. Proud.");
     expect(out[1].content).toBe("Aria has never feared the dark.");
@@ -107,6 +107,23 @@ describe("a block against the card", () => {
     put({ op: "cut", id: e.id, cut: true });
     put({ op: "on", id: e.id, on: false });
     expect(send("She trusts her crown to protect her.")).toBeNull();
+  });
+  it("takes it out of a card the preset sends as a user message, and still not from the history", () => {
+    add("trusts her crown");
+    const filled = DESCRIPTION.replace("{{char}}", "Aria");
+    const out = plugin.llmRequest(
+      { key: "reply", request: { sessionId: "c1", messages: [
+        { role: "system", content: "You are the narrator." },
+        { role: "user", content: "Character:\n" + filled },
+        { role: "assistant", content: "She trusts her crown to protect her." },
+        { role: "user", content: "She trusts her crown to protect her." },
+      ] }, turn: { op: "continue" } } as never,
+      host() as never,
+    ) as Json;
+    expect(out.messages[1].content).not.toContain("trusts her crown");
+    expect(out.messages[1].content).toContain("has never feared the dark");
+    expect(out.messages[2].content).toBe("She trusts her crown to protect her.");
+    expect(out.messages[3].content).toContain("She trusts her crown to protect her.");
   });
   it("cuts nothing for a block that does not fit the room", () => {
     add("trusts her crown", { text: "She now fears the dark. ".repeat(40) });
