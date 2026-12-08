@@ -29,6 +29,8 @@ import { LearnedMemoryCard, MEMORY_ID, MemoryRow } from './world-memory'
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 const EVENT_LEVELS: WorldLevel[] = ['living', 'director', 'antagonist', 'anime', 'fanservice', 'chaos']
+/** The levels where a hard event can be set up one reply ahead (#606): the plugin's LEAD_LEVELS. */
+const LEAD_LEVELS: WorldLevel[] = ['director', 'antagonist', 'anime', 'fanservice']
 const BASES: WorldProfile['base'][] = ['chronicler', 'living', 'director', 'antagonist', 'anime', 'fanservice', 'chaos']
 export const NEW_PROFILE = '__new__'
 
@@ -158,7 +160,7 @@ const CLOCK_MIN = 2
 const CLOCK_MAX = 50
 
 /** Who moves the fronts' clocks, and whether news follows the clock; for levels above chronicler. */
-function OptionsSection({ options, onChange }: { options: WorldProfileOptions; onChange: (o: WorldProfileOptions) => void }) {
+function OptionsSection({ base, options, onChange }: { base: WorldLevel; options: WorldProfileOptions; onChange: (o: WorldProfileOptions) => void }) {
   const t = useT()
   const code = options.clocks === 'code'
   return (
@@ -193,6 +195,12 @@ function OptionsSection({ options, onChange }: { options: WorldProfileOptions; o
         <span className="min-w-0">{t('world.opt.breather')}<span className="block text-xs text-muted-foreground">{t('world.opt.breatherHint')}</span></span>
         <NumControl label={t('world.opt.breather')} value={options.breather ?? 4} min={0} max={20} onCommit={(n) => onChange({ ...options, breather: n })} />
       </div>
+      {LEAD_LEVELS.includes(base) && (
+        <div className="flex items-center justify-between gap-3 text-sm" data-testid="profile-lead">
+          <span className="min-w-0">{t('world.opt.lead')}<span className="block text-xs text-muted-foreground">{t('world.opt.leadHint')}</span></span>
+          <Switch checked={options.leadUp !== false} onCheckedChange={(v) => onChange({ ...options, leadUp: v })} aria-label={t('world.opt.lead')} />
+        </div>
+      )}
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="min-w-0">{t('world.prof.opt.deck')}<span className="block text-xs text-muted-foreground">{t('world.prof.opt.deckHint')}</span></span>
         <Switch checked={options.deck} onCheckedChange={(v) => onChange({ ...options, deck: v })} aria-label={t('world.prof.opt.deck')} />
@@ -420,7 +428,7 @@ export function ProfileEditor({ profile, onDirty, onGone, onOpenProfile }: { pro
       )}
 
       <DefaultsSection base={profile.base} defaults={draft.defaults} onChange={(defaults) => setDraft({ ...draft, defaults })} />
-      {profile.base !== 'chronicler' && <OptionsSection options={draft.options} onChange={(options) => setDraft({ ...draft, options })} />}
+      {profile.base !== 'chronicler' && <OptionsSection base={profile.base} options={draft.options} onChange={(options) => setDraft({ ...draft, options })} />}
 
       <div>
         <h3 className="text-sm font-medium">{t('world.prof.blocks')}</h3>
@@ -466,7 +474,7 @@ export function NewProfileEditor({ onDirty, onCreated, onCancel }: { onDirty: (d
   const builtIn = list?.find((p) => p.id === base)
   const levelDefaults = useMemo(() => Object.fromEntries((builtIn?.blocks ?? []).map((b) => [b.key, b.default])), [builtIn])
   const [defaults, setDefaults] = useState<WorldProfileDefaults>({ everyN: 5, stagnation: 6, onTransition: true, insert: true })
-  const [options, setOptions] = useState<WorldProfileOptions>({ clocks: 'model', clockEvery: 6, eventByClock: false, deck: false, dice: 'off', diceStat: 'auto', diceChance: 25, diceTilt: 'even', diceLife: 0, dicePace: 0, breather: 4, cast: 'normal', castDeck: true })
+  const [options, setOptions] = useState<WorldProfileOptions>({ clocks: 'model', clockEvery: 6, eventByClock: false, deck: false, dice: 'off', diceStat: 'auto', diceChance: 25, diceTilt: 'even', diceLife: 0, dicePace: 0, breather: 4, leadUp: true, cast: 'normal', castDeck: true })
   const [blocks, setBlocks] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   // a new base starts from that level's texts and numbers
@@ -554,7 +562,7 @@ export function NewProfileEditor({ onDirty, onCreated, onCancel }: { onDirty: (d
       </section>
 
       <DefaultsSection base={base} defaults={defaults} onChange={setDefaults} />
-      {base !== 'chronicler' && <OptionsSection options={options} onChange={setOptions} />}
+      {base !== 'chronicler' && <OptionsSection base={base} options={options} onChange={setOptions} />}
 
       <div>
         <h3 className="text-sm font-medium">{t('world.prof.blocks')}</h3>

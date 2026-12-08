@@ -470,6 +470,18 @@ export function WorldControls({
           <NumControl label={t('world.opt.breather')} value={view.breather} min={0} max={20} disabled={!on} onCommit={(n) => void save({ breather: n })} />
         </SettingRow>
       )}
+      {view.leadUp !== undefined && (
+        <>
+          <SettingRow label={t('world.opt.lead')} info={t('world.opt.leadHint')}>
+            <Switch checked={view.leadUp} disabled={!on} onCheckedChange={(v) => void save({ leadUp: v })} aria-label={t('world.opt.lead')} />
+          </SettingRow>
+          {!isWorld && (
+            <SettingRow label={t('world.lead.show')} info={t('world.lead.showHint')}>
+              <Switch checked={view.settings.leadShow === true} disabled={!on} onCheckedChange={(v) => void save({ leadShow: v }).then(() => refreshDice(chatId, true))} aria-label={t('world.lead.show')} />
+            </SettingRow>
+          )}
+        </>
+      )}
       {view.dice && (
         <DiceFields
           mode={view.dice.mode}
@@ -517,7 +529,7 @@ export function WorldControls({
       {((view.direction) || (events && view.eventWaiting)) && (
         <div className="flex flex-wrap gap-1.5">
           {view.direction && <Chip tone="sky">{t('world.direction', { d: t(`world.dir.${view.direction}` as MsgKey) })}</Chip>}
-          {events && view.eventWaiting && <Chip tone="amber">{t('world.eventWaiting')}</Chip>}
+          {events && view.eventWaiting && <Chip tone="amber">{t(view.eventStage === 'seed' ? 'world.eventSeed' : view.eventStage === 'land' ? 'world.eventLand' : 'world.eventWaiting')}</Chip>}
         </div>
       )}
       {isWorld ? null : view.lastRunAt ? (

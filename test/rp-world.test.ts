@@ -79,7 +79,7 @@ describe("world state", () => {
       ],
       log: [1, { at: 1 }],
     }, "c1");
-    expect(s.settings).toEqual({ level: "off", everyN: 50, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "off", castShow: false, tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false });
+    expect(s.settings).toEqual({ level: "off", everyN: 50, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "off", castShow: false, tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false });
     expect(s.entities.map((e) => [e.id, e.kind, e.status, e.aliases])).toEqual([["n1", "person", "active", []], ["n7", "fact", "past", ["Cee"]]]);
     expect(s.nextId).toBe(8);
     expect(s.log).toEqual([{ at: 1 }]);
@@ -164,7 +164,7 @@ describe("routes", () => {
     expect(route(m.host, "POST", "/world/update", { chatId: "c1" }).json).toEqual({ ok: true, skipped: "off" });
     expect(route(m.host, "PUT", "/world/settings", { chatId: "c1", level: "boss" }).status).toBe(400);
     const on = route(m.host, "PUT", "/world/settings", { chatId: "c1", level: "chronicler", everyN: 1 }).json;
-    expect(on.settings).toEqual({ level: "chronicler", everyN: 1, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "normal", castShow: false, tidy: true, castDeck: true, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false });
+    expect(on.settings).toEqual({ level: "chronicler", everyN: 1, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "normal", castShow: false, tidy: true, castDeck: true, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false });
     // reads the last two messages (everyN * 2, at least 2), not the whole chat
     expect(JSON.parse(m.files["world/state/c1.json"]!).lastKey).toBe("m2#0");
   });
@@ -372,7 +372,7 @@ describe("the llmRequest hook", () => {
   const req = (op = "send") => ({ key: "reply", request: { sessionId: "c1", messages: [{ role: "system", content: "sys" }, { role: "user", content: "We go at night." }] }, turn: { op } });
   const withEvent = (level: string, extra: Record<string, string> = {}) => memHost({
     ...seed(), ...extra,
-    "world/state/c1.json": JSON.stringify({ ...emptyState("c1"), settings: { level, everyN: 5, stagnation: 6, onTransition: true, insert: true }, event: { text: "A knock at the door.", hard: true, sent: 0, retried: false } }),
+    "world/state/c1.json": JSON.stringify({ ...emptyState("c1"), settings: { level, everyN: 5, stagnation: 6, onTransition: true, insert: true, leadUp: "off" }, event: { text: "A knock at the door.", hard: true, sent: 0, retried: false } }),
   });
 
   it("puts the event after the history, once", () => {
@@ -835,6 +835,7 @@ describe("P3 stage 2: profiles", () => {
     const v = route(m.host, "PUT", "/world/settings", { chatId: "c1", profile: "p-noir-city", fromStart: true }).json;
     expect([v.settings.level, v.settings.profile, v.settings.everyN, v.profile]).toEqual(["antagonist", "p-noir-city", 2, "p-noir-city"]);
     const st = JSON.parse(m.files["world/state/c1.json"]!);
+    st.settings.leadUp = "off";
     st.event = { text: "A shot in the rain.", hard: true, sent: 0 };
     m.files["world/state/c1.json"] = JSON.stringify(st);
     const out = llmRequest({ key: "reply", request: { sessionId: "c1", messages: [{ role: "user", content: "hi" }] }, turn: { op: "send" } }, m.host) as any;
@@ -1008,7 +1009,7 @@ describe("P3 stage 2: profile options", () => {
     expect(after.fronts[0].clock).toBe(clockStep(d).by);
     expect(!!after.fronts[0].stirred).toBe(clockStep(d).stirred);
     expect(after.clockReplies).toBe(1);
-    expect(route(m.host, "GET", "/world/profiles").json.profiles.find((p: any) => p.id === "living").options).toEqual({ clocks: "code", clockEvery: 2, eventByClock: true, deck: false, dice: "off", diceStat: "auto", diceChance: 25, diceTilt: "even", diceLife: 0, dicePace: 0, breather: 4, cast: "normal", castDeck: true });
+    expect(route(m.host, "GET", "/world/profiles").json.profiles.find((p: any) => p.id === "living").options).toEqual({ clocks: "code", clockEvery: 2, eventByClock: true, deck: false, dice: "off", diceStat: "auto", diceChance: 25, diceTilt: "even", diceLife: 0, dicePace: 0, breather: 4, leadUp: true, cast: "normal", castDeck: true });
   });
 });
 

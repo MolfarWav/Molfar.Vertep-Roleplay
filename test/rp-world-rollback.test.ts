@@ -323,7 +323,7 @@ describe("housekeeping does not wipe the world", () => {
 describe("the event", () => {
   const withEvent = (msgs: object[], extra: Record<string, unknown> = {}) => memHost({
     ...seed(msgs),
-    "world/state/c1.json": JSON.stringify({ ...emptyState("c1"), settings: { level: "director", everyN: 5, stagnation: 6, onTransition: true, insert: true },
+    "world/state/c1.json": JSON.stringify({ ...emptyState("c1"), settings: { level: "director", everyN: 5, stagnation: 6, onTransition: true, insert: true, leadUp: "off" },
       event: { text: "A knock at the door.", hard: true, sent: 0, retried: false }, ...extra }),
   });
   const req = (op = "send") => ({ key: "reply", request: { sessionId: "c1", messages: [{ role: "system", content: "sys" }, { role: "user", content: "We go at night." }] }, turn: { op } });

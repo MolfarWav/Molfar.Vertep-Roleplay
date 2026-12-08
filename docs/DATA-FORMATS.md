@@ -714,6 +714,12 @@ player switches it on for that chat. It writes:
     core keys of the rollback. The text leaves the plugin only through `GET /world/secrets`; `GET /world/state` has `secrets: { count,
     nextIn, held }`. A saved world of the library keeps the settings, never the threads. The dice log gets `{ kind: "secret" }` rows
     with no content.
+  - A hard event set up one reply ahead (Molfar.Vertep#606): `settings.leadUp` ("on", "off", "" = the profile's `options.leadUp`,
+    true by default; levels director, antagonist, anime, fanservice), `settings.leadShow` (a mark under such replies). The first request gets
+    the set-up note and the event gets `seedAfter` (the message that reply followed; `seedSwiped?` counts its swipes); `sent` stays 0 until
+    the event itself goes out with the next request. A run in between neither judges nor replaces it. The dice log gets
+    `{ kind: "event", stage: "seed" | "land", inserted }` rows (a hard event sent with the lead off is "land"), never the event's text. The
+    state route answers `leadUp` (absent where it cannot work) and `eventStage` ("seed" | "land") for a waiting hard event.
   - The pause after a big event (Molfar.Vertep 2026-11-23): `settings.breather` (replies, 0-20; -1 or absent = the profile's `options.breather`,
     default 4; 0 = no pause) and `breath` (optional, `{ after }`: the key `<id>#<swipe>` of the message the reply that carried the last big
     event followed). A big event is a hard DM event or a `major` life roll that was sent. That reply and the next `breather` replies are
@@ -787,7 +793,7 @@ player switches it on for that chat. It writes:
   - `recent` (Molfar.Vertep#506, optional): `[{ text, at? }]`, the last 5 events the story showed (a run answered `delivered: true`),
     oldest first, text up to 200 characters; the DM's input lists them and asks for a different kind of thing. A core key: undoing a run
     restores it. A missed event is not added.
-  - `event`: `{ text, hard, sent, retried, swiped?, at?, sentAt?, after?, place?, placeId? }` or null (`swiped`, #428: how many times the player
+  - `event`: `{ text, hard, sent, retried, swiped?, at?, sentAt?, after?, seedAfter?, seedSwiped?, place?, placeId? }` or null (`swiped`, #428: how many times the player
     swiped away the reply that carried it; at 2 (`EVENT_SWIPES`) the event is dropped; a deleted or failed reply is not counted): added after the chat history
     of the next reply (`sent` counts the replies that carried it); the next run checks the story, sends a missed one
     once more, then drops it. The check reads the messages after the carrier (`after` = the message the carrying reply

@@ -85,7 +85,7 @@ export function travelDirection(p: TravelPlan): string {
   if (p.mode === 'skip') return `[[Travel: ${who} goes from ${from} to ${to}. Skip the road: at most a line on it, then the arrival at ${to}.]]`
   const way = p.via ? `along the road known as "${name(p.via)}" (keep to it)` : 'along a road or street you name in a few words, so it can be walked the same way again'
   const how = p.mode === 'ride' ? 'riding' : p.mode === 'taxi' ? 'by taxi' : p.mode === 'metro' ? 'by metro' : 'on foot'
-  const happens = p.event && 'dm' in p.event ? ' The narrator holds an event for this turn: let it happen on the road if it fits.' : p.event && 'kind' in p.event ? ` Something small happens on the road: ${name(p.event.kind)}.` : p.event && 'text' in p.event ? ` Something happens on the road, and it is this (tell it, in your own words): ${cleanEventText(p.event.text)}` : ''
+  const happens = p.event && 'dm' in p.event ? ' The narrator holds a note for this turn: follow it on the road if it fits.' : p.event && 'kind' in p.event ? ` Something small happens on the road: ${name(p.event.kind)}.` : p.event && 'text' in p.event ? ` Something happens on the road, and it is this (tell it, in your own words): ${cleanEventText(p.event.text)}` : ''
   return `[[Travel: ${who} goes from ${from} to ${to} ${how}, about ${spanOfMinutes(p.minutes)}. Narrate the way in a few lines, ${way}, then the arrival at ${to}.${happens} Show the new time of day.]]`
 }
 

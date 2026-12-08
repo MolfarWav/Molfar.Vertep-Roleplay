@@ -124,7 +124,7 @@ describe("a road event", () => {
   it("the direction says where the DM's event belongs, or names the kind the die gave", () => {
     const base = { from: "Inn", to: "Forge", mode: "foot" as const, minutes: 20, via: null, within: false };
     const dm = travelDirection({ ...base, event: { dm: true } });
-    expect(dm).toContain("The narrator holds an event for this turn: let it happen on the road if it fits.");
+    expect(dm).toContain("The narrator holds a note for this turn: follow it on the road if it fits.");
     const die = travelDirection({ ...base, event: { kind: "a stranger on the road" } });
     expect(die).toContain("Something small happens on the road: a stranger on the road.");
     expect(die.indexOf("arrival at Forge")).toBeLessThan(die.indexOf("Something small"));

@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Added: **a World DM event is led up to before it happens (Molfar.Vertep#606).** A hard event now takes two replies: the first shows a trace of it, the next one brings it. On by default at Storyteller, Antagonist, Anime fantasy and Fan-service comedy; **Set an event up first** in the DM sheet or the profile's options turns it off, and Total chaos stays sudden. Swipes redo the same stage, and the DM cannot swap an event that was already set up. **Mark replies with an event** shows which reply got which, without the event's text. The travel note on the places map no longer says the event happens on the road. Files: `plugins/world/plugin.js` (`SEED_EVENT`, `leadUpOf`, `reconcile`), `src/components/world/`, `src/components/chat/dice-note.tsx`, `src/lib/place-travel.ts`; tests in `rp-world-lead`.
+
 ## 4.188.0 (2026-12-08)
 
 - Fixed: **a World DM event could only be obeyed by an impossible arrival.** A note that "must happen in this reply" with nothing said about how it gets there turned news into a stranger who finds your character out in the street, and a person coming back "with news" knew things they could not. Every level but Total chaos is now told that an event needs a way in and that people know only what they saw or were told; the note to the writing model says to start it in a form that can reach them; Storyteller and Antagonist take most events from the scene itself; the examples that all began with someone arriving are gone (event rules, the dice's "world intervenes" sizes, the events deck, the return of an absent person). If you changed a profile's prompt blocks, your text stays: reset the block to get the new one. File: `plugins/world/plugin.js`; test in `rp-world`.
