@@ -1,4 +1,4 @@
-<!-- source: dd77274cb884 -->
+<!-- source: d16e609c3ff6 -->
 # Mistrz Świata
 
 Mistrz Świata (World DM) to mistrz gry dla świata jednego czatu. Po odpowiedziach czyta historię i zapisuje osoby, miejsca i rzeczy, które spotyka, w lorebooku czatu, zwanym księgą świata. Na wyższych poziomach porusza też światem i wysyła wydarzenia do sceny. Użyj go, gdy chcesz, aby świat wydawał się żywy i spójny.
@@ -68,6 +68,8 @@ Darmowy lub mały model mistrza może wpisać wątek do swoich rekordów albo za
 Usuń odpowiedź albo przesuń na inną, a mistrz cofa to, czego dowiedział się ze starej: rekordy, zegary i oczekujące wydarzenie wracają do poprzedniego stanu, księga świata jest zapisywana od nowa, a mistrz czyta historię od tego miejsca jeszcze raz.
 
 Po dużym wydarzeniu (wydarzeniu mistrza, które musi się stać, albo dużym wtargnięciu życia z kości) historia dostaje pauzę: domyślnie następne 4 odpowiedzi nie dostają nowego. Oczekujące wydarzenie mistrza czeka, aż pauza się skończy, a mistrz jest proszony, by zrobić z niego następstwo albo cichą wskazówkę, a nie nowe zagrożenie. Drobne akcenty, plotki i powroty osób nadal przychodzą. Karta wydarzeń w arkuszu DM pokazuje "pause: N more", dopóki trwa. Ustaw długość w **Pause after a big event, replies** (arkusz DM tego czatu albo World > Profiles > Options dla profilu); 0 wyłącza pauzę.
+
+**Set an event up first** (domyślnie włączone; arkusz DM tego czatu albo World > Profiles > Options). Wydarzenie mistrza, które musi się stać, zajmuje dwie odpowiedzi: pierwsza pokazuje jego ślad, coś, co twoje postacie mogą zauważyć, a następna przynosi wydarzenie. Obie następują po sobie: mistrz nie działa pomiędzy nimi, by podmienić je na inne. Przesuń którąkolwiek odpowiedź, a dostaniesz ten sam etap ponownie; dwukrotne przesunięcie tego samego etapu porzuca wydarzenie. Pauza po dużym wydarzeniu liczy się od odpowiedzi, która je przyniosła. Total chaos pozostaje nagły, a miękkie wieści, kości i powroty osób nie są tym objęte. **Mark replies with an event** umieszcza mały znacznik pod obiema odpowiedziami, nie zdradzając, czym jest wydarzenie.
 
 Wydarzenie jest jednorazowe. Mistrz sprawdza, czy historia je pokazała, patrząc na wszystko po odpowiedzi, która je niosła, także na część, którą już przeczytał. Jeśli nie, wydarzenie jest wysyłane ponownie z następną odpowiedzią, chyba że historia w tym czasie przeniosła się gdzie indziej (przeskok w czasie, nowa scena). Wtedy zostaje puszczone, żeby stare wydarzenie nie ciągnęło historii wstecz.
 

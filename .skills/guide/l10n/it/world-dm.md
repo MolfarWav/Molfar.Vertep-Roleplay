@@ -1,4 +1,4 @@
-<!-- source: dd77274cb884 -->
+<!-- source: d16e609c3ff6 -->
 # DM del Mondo
 
 Il DM del Mondo è un game master per il mondo di una chat. Dopo le risposte legge la storia e conserva le persone, i luoghi e le cose che incontra nel lorebook della chat stessa, chiamato world book. Ai livelli più alti muove anche il mondo e manda eventi nella scena. Usalo quando vuoi che il mondo sembri vivo e coerente.
@@ -68,6 +68,8 @@ Un modello DM gratuito o piccolo può scrivere un filo nei suoi record o dimenti
 Elimina una risposta, o swipa verso un'altra, e il DM ritira ciò che ha imparato dalla vecchia: record, orologi e un evento in attesa tornano a com'erano, il world book è scritto di nuovo, e il DM rilegge la storia da lì.
 
 Dopo un grande evento (un evento del DM che deve accadere, o una grande intrusione della vita dai dadi) la storia riceve una pausa: di default le prossime 4 risposte non ne ricevono uno nuovo. Un evento del DM in attesa tiene finché la pausa non è finita, e al DM viene detto di renderlo un seguito o un indizio tranquillo invece di un nuovo pericolo; piccoli tocchi, voci e persone che tornano arrivano comunque. La card degli eventi nel pannello DM mostra "pause: N more" finché dura. Imposta la lunghezza in **Pause after a big event, replies** (il pannello DM per questa chat, o World > Profiles > Options per un profilo); 0 disattiva la pausa.
+
+**Set an event up first** (attivo per impostazione predefinita; la scheda del DM per questa chat, o World > Profiles > Options). Un evento del DM che deve accadere occupa due risposte: la prima ne mostra una traccia, qualcosa che i tuoi personaggi possono notare, e la successiva porta l'evento. Le due si susseguono: il DM non interviene nel mezzo per scambiarle con un altro. Scorri l'una o l'altra risposta e ottieni di nuovo la stessa fase; scorrendo due volte la stessa fase l'evento viene scartato. La pausa dopo un grande evento conta dalla risposta che lo ha portato. Total chaos resta improvviso, e le notizie tranquille, i dadi e le persone che tornano non ne sono toccati. **Mark replies with an event** mette un piccolo segno sotto entrambe le risposte, senza dire qual è l'evento.
 
 Un evento è un colpo solo. Il DM controlla se la storia l'ha mostrato, guardando tutto ciò che viene dopo la risposta che lo portava, anche la parte che ha già letto. Se no, l'evento è mandato ancora una volta con la risposta successiva, a meno che la storia nel frattempo si sia spostata in un altro luogo (un salto temporale, una nuova scena): allora è lasciato andare, così un vecchio evento non tira indietro la storia.
 

@@ -1,4 +1,4 @@
-<!-- source: dd77274cb884 -->
+<!-- source: d16e609c3ff6 -->
 # Wereld-DM
 
 De Wereld-DM is een spelleider voor de wereld van één chat. Na antwoorden leest hij het verhaal en houdt hij de mensen, plaatsen en dingen die hij tegenkomt bij in het eigen lorebook van de chat, het wereldboek genoemd. Op hogere niveaus beweegt hij ook de wereld en stuurt hij gebeurtenissen de scène in. Gebruik hem wanneer je wilt dat de wereld levend en consistent aanvoelt.
@@ -68,6 +68,8 @@ Een gratis of klein DM-model kan een thread in zijn records schrijven of vergete
 Verwijder een antwoord, of veeg naar een ander, en de DM neemt terug wat hij uit het oude heeft geleerd: records, klokken en een wachtende gebeurtenis keren terug naar hoe ze waren. Het wereldboek wordt opnieuw geschreven, en de DM leest het verhaal vanaf dat punt opnieuw.
 
 Na een grote gebeurtenis (een DM-gebeurtenis die moet gebeuren, of een grote inmenging van het leven door de dobbelstenen) krijgt het verhaal een pauze: standaard krijgen de volgende 4 antwoorden geen nieuwe. Een wachtende DM-gebeurtenis houdt stand tot de pauze voorbij is, en de DM krijgt te horen er een nasleep of een rustige aanwijzing van te maken in plaats van een nieuw gevaar; kleine details, geruchten en mensen die terugkomen blijven wel komen. De gebeurtenissenkaart in het DM-blad toont "pause: N more" zolang die duurt. Stel de lengte in bij **Pause after a big event, replies** (het DM-blad voor deze chat, of World > Profiles > Options voor een profiel); 0 zet de pauze uit.
+
+**Set an event up first** staat standaard aan (het DM-blad voor deze chat, of World > Profiles > Options). Een DM-gebeurtenis die moet gebeuren neemt twee antwoorden in beslag: het eerste toont er een spoor van, iets wat je personages kunnen opmerken, en het volgende brengt de gebeurtenis. De twee volgen elkaar op: de DM grijpt niet tussenbeide om ze voor een andere te verwisselen. Veeg je een van beide antwoorden weg, dan krijg je dezelfde fase opnieuw; veeg je dezelfde fase twee keer weg, dan vervalt de gebeurtenis. De pauze na een grote gebeurtenis telt vanaf het antwoord dat ze bracht. Total chaos blijft plotseling, en zachte berichten, de dobbelstenen en mensen die terugkomen blijven onaangetast. **Mark replies with an event** zet een klein merkteken onder beide antwoorden, zonder te zeggen wat de gebeurtenis is.
 
 Een gebeurtenis is eenmalig. De DM controleert of het verhaal haar heeft laten zien, door alles na het antwoord dat haar droeg te bekijken, ook het deel dat hij al gelezen heeft. Zo niet, dan wordt de gebeurtenis nog eens met het volgende antwoord verstuurd, tenzij het verhaal inmiddels naar een andere plaats is gegaan (een tijdsprong, een nieuwe scène). Dan wordt ze losgelaten, zodat een oude gebeurtenis het verhaal niet terugtrekt.
 

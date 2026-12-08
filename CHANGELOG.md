@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.189.0 (2026-12-08)
 
 - Added: **a World DM event is led up to before it happens (Molfar.Vertep#606).** A hard event now takes two replies: the first shows a trace of it, the next one brings it. On by default at Storyteller, Antagonist, Anime fantasy and Fan-service comedy; **Set an event up first** in the DM sheet or the profile's options turns it off, and Total chaos stays sudden. Swipes redo the same stage, and the DM cannot swap an event that was already set up. **Mark replies with an event** shows which reply got which, without the event's text. The travel note on the places map no longer says the event happens on the road. Files: `plugins/world/plugin.js` (`SEED_EVENT`, `leadUpOf`, `reconcile`), `src/components/world/`, `src/components/chat/dice-note.tsx`, `src/lib/place-travel.ts`; tests in `rp-world-lead`.
 

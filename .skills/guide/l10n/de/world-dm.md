@@ -1,4 +1,4 @@
-<!-- source: dd77274cb884 -->
+<!-- source: d16e609c3ff6 -->
 # Welt-DM
 
 Der Welt-DM ist ein Spielleiter für die Welt eines Chats. Nach den Antworten liest er die Geschichte und behält die Personen, Orte und Dinge, die ihm begegnen, im eigenen Lorebook des Chats, dem Weltbuch. Auf höheren Stufen bewegt er außerdem die Welt und schickt Ereignisse in die Szene. Nutze ihn, wenn sich die Welt lebendig und stimmig anfühlen soll.
@@ -68,6 +68,8 @@ Ein kostenloses oder kleines DM-Modell schreibt einen Faden vielleicht in seine 
 Lösche eine Antwort oder wische zu einer anderen, und der DM nimmt zurück, was er aus der alten gelernt hat: Einträge, Uhren und ein wartendes Ereignis kehren in ihren früheren Zustand zurück, das Weltbuch wird neu geschrieben, und der DM liest die Geschichte von dort erneut.
 
 Nach einem großen Ereignis (einem DM-Ereignis, das passieren muss, oder einem großen Einbruch des Lebens durch die Würfel) bekommt die Geschichte eine Pause: Standardmäßig bekommen die nächsten 4 Antworten kein neues. Ein wartendes DM-Ereignis hält an, bis die Pause vorbei ist, und dem DM wird gesagt, es als Nachwirkung oder leisen Hinweis zu gestalten statt als neue Gefahr; kleine Berührungen, Gerüchte und zurückkehrende Personen kommen trotzdem. Die Ereignis-Karte im DM-Sheet zeigt "pause: N more", solange sie dauert. Stelle die Länge in **Pause after a big event, replies** ein (das DM-Sheet für diesen Chat oder World > Profiles > Options für ein Profil); 0 schaltet die Pause aus.
+
+**Set an event up first** (standardmäßig an; das DM-Sheet für diesen Chat oder World > Profiles > Options). Ein DM-Ereignis, das passieren muss, braucht zwei Antworten: Die erste zeigt eine Spur davon, etwas, das deine Figuren bemerken können, und die nächste bringt das Ereignis. Die beiden folgen aufeinander: Der DM läuft nicht dazwischen, um es gegen ein anderes zu tauschen. Wische eine der beiden Antworten und du bekommst dieselbe Stufe erneut; wischst du dieselbe Stufe zweimal, fällt das Ereignis weg. Die Pause nach einem großen Ereignis zählt ab der Antwort, die es gebracht hat. Total chaos bleibt plötzlich, und leise Neuigkeiten, die Würfel und zurückkehrende Personen sind nicht betroffen. **Mark replies with an event** setzt eine kleine Markierung unter beide Antworten, ohne zu verraten, was das Ereignis ist.
 
 Ein Ereignis ist einmalig. Der DM prüft, ob die Geschichte es gezeigt hat, und schaut dabei alles nach der Antwort an, die es trug, auch den Teil, den er schon gelesen hat. Wenn nicht, wird das Ereignis einmal mehr mit der nächsten Antwort geschickt, es sei denn, die Geschichte ist bis dahin an einen anderen Ort gezogen (ein Zeitsprung, eine neue Szene): dann wird es losgelassen, damit ein altes Ereignis die Geschichte nicht zurückzieht.
 
