@@ -2,6 +2,13 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Fixed: **a card sent outside the system prompt kept the sentence a growth block replaces (Molfar.Vertep#566).** The Memory tab said it was left out, but only system messages were cut. A preset that sends card fields as a user or assistant message now loses the sentence there too; only a whole card field of 80 characters or more is touched, so the chat history stays as written. File: `plugins/agents/plugin.js` (`cutFromPrompt`); test in `rp-agent-growth-cite`.
+- Added: **doubled growth blocks are marked (Molfar.Vertep#566).** Two accepted blocks with one title in one section, both on, from before a same-title proposal revised the old one: the newest offers **Keep this one only**, which switches the older ones off. Files: `src/lib/growth-twins.ts`, `src/components/character/memory-growth.tsx`.
+- Added: **an installed ready agent says when the app carries a newer one (Molfar.Vertep#566),** with an **Update** button. It replaces changes made to the agent's cards; model, limits and permissions stay. Only an agent with the recipe's id and author is offered. Files: `src/lib/agent-newer.ts`, `src/components/chat/agents-panel.tsx`.
+- Changed: **a failed Library call says why when the answer was cut (Molfar.Vertep#588):** how many output tokens it used and how many of them went to thinking, instead of "empty or invalid reply". File: `plugins/litopys/plugin.js` (`badReply`).
+
 ## 4.189.0 (2026-12-08)
 
 - Added: **a World DM event is led up to before it happens (Molfar.Vertep#606).** A hard event now takes two replies: the first shows a trace of it, the next one brings it. On by default at Storyteller, Antagonist, Anime fantasy and Fan-service comedy; **Set an event up first** in the DM sheet or the profile's options turns it off, and Total chaos stays sudden. Swipes redo the same stage, and the DM cannot swap an event that was already set up. **Mark replies with an event** shows which reply got which, without the event's text. The travel note on the places map no longer says the event happens on the road. Files: `plugins/world/plugin.js` (`SEED_EVENT`, `leadUpOf`, `reconcile`), `src/components/world/`, `src/components/chat/dice-note.tsx`, `src/lib/place-travel.ts`; tests in `rp-world-lead`.
