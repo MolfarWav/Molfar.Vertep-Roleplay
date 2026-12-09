@@ -7600,6 +7600,55 @@
           "quote": "up({ gallery: c.gallery.filter((x) => x.id !== lightboxItem.id) })"
         }
       ]
+    },
+    {
+      "id": "kb.rpg-fight",
+      "group": "chat",
+      "title": {
+        "en": "Fight button (the RPG app)",
+        "uk": "Кнопка «Бій» (додаток RPG)"
+      },
+      "aliases": {
+        "en": "fight battle rpg combat opponents enemies dice result stage direction sword",
+        "uk": "бій битва rpg сутичка суперники вороги кубики результат сценічна вказівка меч"
+      },
+      "short": {
+        "en": "With the optional RPG app installed, the Fight button in the chat header takes the scene to RPG: your side, the opponents and the stakes. RPG plays the fight with rules and dice and sends back a result card with a short summary.",
+        "uk": "Коли встановлено необов'язковий додаток RPG, кнопка «Бій» у шапці чату переносить сцену в RPG: твою сторону, суперників і ставки. RPG грає бій за правилами й кубиками та повертає картку результату з коротким підсумком."
+      },
+      "where": {
+        "en": "The chat header, the sword button. It appears only when the RPG app is installed.",
+        "uk": "Шапка чату, кнопка з мечем. Вона з'являється лише коли встановлено додаток RPG."
+      },
+      "details": {
+        "en": "Your side is the persona plus the people the Dashboard shows in the scene, at most four. \"Propose from the scene\" asks a model for opponents from the last reply; you can edit them or add them by hand (a name, a few words, a level and a kind). The stakes are whether the party may flee, what a defeat costs and the setting.\n\n\"Open the RPG app\" saves the fight in Roleplay's own data and opens RPG on it. RPG reads it only after you allow access on Home, in the RPG app's details. When the fight ends RPG opens this chat again with the result card: who won, health, injuries, loot and a summary. \"Put the summary in the composer\" places it in your message box as a stage direction in double brackets; nothing is sent until you send it. \"Mark as dealt with\" clears the dot on the button.\n\nThe fight itself needs no model, and neither app writes into the other's data.",
+        "uk": "Твоя сторона: персона і ті, кого Панель показує в сцені, щонайбільше четверо. «Запропонувати зі сцени» просить модель дати суперників з останньої відповіді. Їх можна змінити або додати вручну (ім'я, кілька слів, рівень і тип). Ставки: чи можна втекти, чим обернеться поразка і сетинг.\n\n«Відкрити додаток RPG» зберігає бій у власних даних Roleplay і відкриває на ньому RPG. RPG читає його лише після дозволу на Головній, у деталях додатка RPG. Коли бій скінчився, RPG знову відкриває цей чат із карткою результату: хто переміг, здоров'я, поранення, здобич і підсумок. «Покласти підсумок у поле повідомлення» ставить його як сценічну вказівку в подвійних дужках; нічого не надсилається, поки не надішлеш сам. «Позначити як опрацьований» знімає крапку на кнопці.\n\nСам бій не потребує моделі, і жоден додаток не пише в дані іншого."
+      },
+      "related": [
+        "kb.swipes"
+      ],
+      "sources": [
+        {
+          "path": "src/lib/rpg.ts",
+          "lines": "85-85",
+          "quote": "rpgSeen = (await listOtherApps()).some((a) => a.id === 'rpg')"
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "lines": "6040-6040",
+          "quote": "'rpg.button.hint': 'Take this scene to the RPG app: pick the opponents, then play the fight there',"
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "lines": "6104-6104",
+          "quote": "'rpg.result.note': 'Put the summary in the composer',"
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "lines": "6106-6106",
+          "quote": "'rpg.result.done': 'Mark as dealt with',"
+        }
+      ]
     }
   ]
 }
