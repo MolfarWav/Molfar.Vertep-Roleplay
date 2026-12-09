@@ -10,7 +10,7 @@ import { resolveLanguage } from '@/lib/i18n'
 import type { MsgKey } from '@/lib/i18n'
 import { openShellApp } from '@/lib/shell-bridge'
 import { uid } from '@/lib/tokens'
-import { ARCHETYPES, SKINS, fetchParty, fetchResults, markSeen, proposeFoes, sendEncounter, useRpgUi } from '@/lib/rpg'
+import { ARCHETYPES, SKINS, fetchParty, fetchResults, markSeen, proposeFoes, rpgInstalled, sendEncounter, useRpgUi } from '@/lib/rpg'
 import type { Archetype, FightFoe, FightMember, FightResultRow, Skin } from '@/lib/rpg'
 import { useApp } from '@/lib/store'
 import type { ID } from '@/lib/types'
@@ -27,6 +27,13 @@ export function RpgFight({ chatId, labelled }: { chatId: ID; labelled: boolean }
   const resultId = useRpgUi((s) => s.resultId)
   const [rows, setRows] = useState<FightResultRow[]>([])
   const [loaded, setLoaded] = useState(false)
+  // no RPG app installed: no button (the result card can still open when the shell hands a result over)
+  const [present, setPresent] = useState(false)
+  useEffect(() => {
+    let live = true
+    void rpgInstalled().then((v) => { if (live) setPresent(v) })
+    return () => { live = false }
+  }, [chatId])
   const reload = useCallback(() => {
     void fetchResults(chatId).then((r) => {
       setRows(r.results)
@@ -46,18 +53,20 @@ export function RpgFight({ chatId, labelled }: { chatId: ID; labelled: boolean }
   const label = waiting.length ? t('rpg.result.waiting') : t('rpg.button.hint')
   return (
     <>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button data-guide="chat.fight" variant={waiting.length ? 'default' : 'outline'} size={labelled ? 'sm' : 'icon-sm'} onClick={press} aria-label={label}>
-              <Sword aria-hidden="true" />
-              {labelled && <span>{t('rpg.button')}</span>}
-              {waiting.length > 0 && <span className="ml-1 text-xs">●</span>}
-            </Button>
-          }
-        />
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
+      {present && (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button data-guide="chat.fight" variant={waiting.length ? 'default' : 'outline'} size={labelled ? 'sm' : 'icon-sm'} onClick={press} aria-label={label}>
+                <Sword aria-hidden="true" />
+                {labelled && <span>{t('rpg.button')}</span>}
+                {waiting.length > 0 && <span className="ml-1 text-xs">●</span>}
+              </Button>
+            }
+          />
+          <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
+      )}
       {fightOpen && <FightDialog chatId={chatId} onDone={reload} />}
       {resultId && <ResultDialog chatId={chatId} loaded={loaded} row={rows.find((r) => r.id === resultId) ?? null} onChanged={reload} />}
     </>

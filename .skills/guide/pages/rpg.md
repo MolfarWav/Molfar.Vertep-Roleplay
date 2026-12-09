@@ -1,6 +1,6 @@
 # The RPG app: fights from a chat
 
-Roleplay keeps the story; the optional **RPG** app plays a fight with rules and dice and sends back a short result. If you do not install RPG, nothing here appears to matter: the chat works as always. This page is for you if you want a fight with real numbers, injuries that last, and a result the story can use.
+Roleplay keeps the story; the optional **RPG** app plays a fight with rules and dice and sends back a short result. The **Fight** button appears only when the RPG app is installed (Home, Store); without it the chat works as always. This page is for you if you want a fight with real numbers, injuries that last, and a result the story can use.
 
 ## Starting a fight
 

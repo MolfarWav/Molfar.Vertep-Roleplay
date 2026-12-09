@@ -3,6 +3,7 @@
 
 import { create } from 'zustand'
 import { j } from './engine'
+import { listOtherApps } from './shell-bridge'
 import type { ID } from './types'
 
 export const ARCHETYPES = ['balanced', 'brute', 'scout', 'archer', 'caster', 'tank'] as const
@@ -73,6 +74,16 @@ export async function encounterChat(id: string): Promise<{ chatId: string; langu
   } catch {
     return null
   }
+}
+
+/** Whether the RPG app is installed here (an app with the id `rpg` in the shell's list). The Fight button shows only then, so
+ *  Roleplay ships the hand-over without a button that leads nowhere. A yes is kept for the page's life; a no is asked again on the
+ *  next chat, so an RPG app installed meanwhile shows up without a reload. No bridge, or a shell that refuses: no. */
+let rpgSeen = false
+export async function rpgInstalled(): Promise<boolean> {
+  if (rpgSeen) return true
+  rpgSeen = (await listOtherApps()).some((a) => a.id === 'rpg')
+  return rpgSeen
 }
 
 /** What the RPG hand-over asks the chat screen to show: the Fight dialog, or the result card of one encounter. Never saved. */
