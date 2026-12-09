@@ -26,7 +26,7 @@ import { ProfileActions, ProfileIntro } from '@/components/profile/profile-actio
 import { ProfileDraftPanel, StructureButton, hasPortrait, useFillEmpty, useProfileDraft, useVisionModel } from '@/components/character/structure-draft'
 import { shortModel } from '@/lib/utils'
 
-export function ProfileTab({ c, up, tasks }: { c: Character; up: (patch: Partial<Character>) => void; tasks: CardTasksState }) {
+export function ProfileTab({ c, up, tasks, onOpenRelations }: { c: Character; up: (patch: Partial<Character>) => void; tasks: CardTasksState; onOpenRelations?: () => void }) {
   const p = profileOf(c)
   const [adoptMsg, setAdoptMsg] = useState<string | null>(null)
   // the working text goes with the request, so a proposal reads what is on screen, not only what was saved
@@ -185,6 +185,7 @@ export function ProfileTab({ c, up, tasks }: { c: Character; up: (patch: Partial
         p={shown}
         save={saveShown}
         mode="character"
+        onOpenRelations={onOpenRelations}
         fill={fillable ? { busy: fill.busy || !!draft.busy, run: fill.run, ...(at === 0 ? { readPicture: { busy: reading, open: () => setReadOpen(true) } } : {}) } : undefined}
       />
       <ReadPictureDialog

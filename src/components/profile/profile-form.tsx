@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentType, type ReactNode } from 'react'
+import { createContext, useContext, useId, useState, type ComponentType, type ReactNode } from 'react'
 import {
   Brain,
   CaretDown,
@@ -25,7 +25,6 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
-import { CardPairFields } from './card-pair-fields'
 import { Switch } from '@/components/ui/switch'
 import { useT } from '@/hooks/use-t'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
@@ -311,8 +310,12 @@ function Chips({ p, save, pkey, field, label }: { p: Profile; save: Save; pkey: 
   )
 }
 
-/** `pairs`: a character's card (not a persona) also states how each row stands as a pair in a new chat (#612). */
-function RelationshipsEditor({ p, save, pairs }: { p: Profile; save: Save; pairs: boolean }) {
+/** Opens the card editor's Relations tab (#615), where closeness, feeling and ties between characters are set; null where there is no such tab (a persona). */
+const OpenRelations = createContext<(() => void) | null>(null)
+
+function RelationshipsEditor({ p, save }: { p: Profile; save: Save }) {
+  const t = useT()
+  const openRelations = useContext(OpenRelations)
   const rows = p.relationships ?? []
   // a cleared field leaves the row, so a card never saves `rung: undefined` or an empty `ties`
   const set = (i: number, patch: Partial<(typeof rows)[number]>) =>
@@ -338,12 +341,17 @@ function RelationshipsEditor({ p, save, pairs }: { p: Profile; save: Save; pairs
               <Trash className="size-4" aria-hidden="true" />
             </Button>
           </div>
-          {pairs && <CardPairFields label={rel.name.trim() || String(i + 1)} row={{ rung: rel.rung, feel: rel.feel, ties: rel.ties }} onChange={(patch) => set(i, patch)} />}
         </div>
       ))}
       <Button variant="outline" size="sm" className="w-fit" onClick={() => save({ ...p, relationships: [...rows, { name: '', relation: '', notes: '' }] })}>
         <Plus className="size-4" aria-hidden="true" /> Add relationship
       </Button>
+      {openRelations && (
+        <p className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+          {t('ct.rel.profilePointer')}
+          <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={openRelations}>{t('ct.rel.openTab')}</Button>
+        </p>
+      )}
     </div>
   )
 }
@@ -394,7 +402,7 @@ function SectionFields({ id, p, save, mode }: { id: FormId; p: Profile; save: Sa
         </>,
       )
     case 'relationships':
-      return <RelationshipsEditor p={p} save={save} pairs={mode === 'character'} />
+      return <RelationshipsEditor p={p} save={save} />
     case 'sexuality':
       return grid(
         <>
@@ -516,7 +524,7 @@ function scrollToSection(anchor: string) {
   document.getElementById(anchor)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
 
-export function ProfileForm({ p, save, mode, fill, fold }: { p: Profile; save: Save; mode: Mode; fill?: FillControl; /** fold each section into a row (Identity open at first) */ fold?: boolean }) {
+export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations }: { p: Profile; save: Save; mode: Mode; fill?: FillControl; /** fold each section into a row (Identity open at first) */ fold?: boolean; /** a character's card: opens its Relations tab from the Relationships section */ onOpenRelations?: () => void }) {
   const uid = useId()
   const [opened, setOpened] = useState<ReadonlySet<FormId>>(() => new Set<FormId>(['identity']))
   const toggle = (id: FormId) => setOpened((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -528,6 +536,7 @@ export function ProfileForm({ p, save, mode, fill, fold }: { p: Profile; save: S
   return (
     // container queries: the form sits in panes of very different widths (the
     // character editor, the narrow persona pane), so it follows its own width
+    <OpenRelations.Provider value={onOpenRelations ?? null}>
     <div className="@container min-w-0">
     <div className={cn("flex min-w-0 flex-col gap-3", !fold && "@2xl:grid @2xl:grid-cols-[170px_minmax(0,1fr)] @2xl:items-start @2xl:gap-4")}>
       {!fold && (
@@ -571,5 +580,6 @@ export function ProfileForm({ p, save, mode, fill, fold }: { p: Profile; save: S
       </div>
     </div>
     </div>
+    </OpenRelations.Provider>
   )
 }

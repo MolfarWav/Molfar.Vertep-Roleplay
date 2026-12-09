@@ -1,4 +1,4 @@
-<!-- source: 41fbb94c57fe -->
+<!-- source: bd1834197b60 -->
 # キャラクター、ペルソナ、グループ
 
 遊ぶものはすべて4つのセクションに分かれています：Characters、Groups、Personas、Marketplace。このページではそれぞれの役割を説明します。詳細はヘルプ記事「*Your characters*」「*The card editor tabs*」「*Groups of characters*」をご覧ください。
@@ -32,7 +32,7 @@ IdentityとNotesを除くすべてのセクションに「In chats」スイッ�
 
 「Models」にはこのカード用の2つの選択肢があり、「Save changes」で保存されます：テキストモデル（Structure it、Fill empty、Soulの評価）と「Reading the portrait」です。「Don't send the portrait」はFill emptyをテキストのみに保ちます。Read from pictureは引き続き機能します。すべてのカードに対する選択はRoleplay設定の「Card tasks」にあります。
 
-**Relationships と starting pair。** 各 Relationships 行（名前、関係、メモ）の下には、折りたたまれた **Starting pair** ブロックがあり、設定内容の一行要約が表示されます。これは、新しいチャットが始まるときに、このキャラクターとその人物が互いにどういう間柄になるかを示します。キャラクターがあなたに対してどう感じるかではありません。それは Soul タブです。親密度（Stranger から Confidant）、感情（Cold、Cool、Neutral、Warm、Close）、つながり（兄弟、ライバル、上司など）を選びます。それぞれ任意で、つながりを選ばない場合は関係を表す語が一つとして読まれます。冷たい感情はペアを Acquaintance 未満に保ち、Acquaintance 以上の親密度には十分に温かい感情が必要なので、ブロックにはそのペアが実際に始まる状態が表示されます。ナレーターカードは、追加された各キャラクターにそれぞれの Relationships 行を与えるので、一枚のカードでライバルや旧友の網全体を描写できます。Dashboard はこれを一度だけ読み取ります。両方の人物がそこにいて、そのペアにまだエッジがない場合です（[[dashboard]]）。すでにそのペアがあるチャットはそれを保持するので、後で編集したカードは新しいペアにのみ影響します。そのペアは **from the card** とマークされ、他のペアと同様に手動で変更できます。Personas にはこれがありません。
+**Relations。** Profile と Soul の隣にある **Relations** タブには、Dashboard と同じグラフとリストが表示されますが、カード用です。**new chat** が始まるときに、そのキャラクターたちが互いにどういう間柄になるかを示します。ここに表示される人物は Profile（カード自身のキャラクターと、ナレーターカードの追加された各キャラクター、そして Relationships 行のすべての名前）と、カードの lorebooks から来ます。カード自身のテキストがタイトルを使用しているエントリーはそれだけでグラフに表示され、その他のエントリーはリストから追加できます。名前を入力することもできます。ペアを開くと両側が表示され、片側を **Edit** できます。親密度（Stranger から Confidant）、感情（Cold、Cool、Neutral、Warm、Close）、つながり（兄弟、ライバル、上司など）です。それぞれ任意で、両側のつながりはもう一方の側にも書き込まれます。Profile だけが示すペア（その Relationships 行）は **From the Profile** とマークされます。タブで片側を保存すると、それはカードとともに保持され、Profile はそのままになります。冷たい感情はペアを Acquaintance 未満に保ち、Acquaintance 以上の親密度には十分に温かい感情が必要です。これは Dashboard が従うのと同じルールです。これは静的です。チャットの Dashboard はこれを一度だけコピーします。両方の人物がそこにいて、そのペアにまだエッジがない場合です（[[dashboard]]）。その後はストーリーに従って自動的に進みます。ここでの変更は新しいチャットにのみ反映されます。キャラクターがあなたに対してどう感じるかは Soul タブです。グループカードと personas にはこのタブがありません。Profile の Relationships セクションからここへリンクします。
 
 ## ペルソナ
 

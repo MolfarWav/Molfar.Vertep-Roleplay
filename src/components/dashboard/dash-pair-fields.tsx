@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
-import { PAIR_RUNGS, PAIR_TIES_MAX, PAIR_TIE_LABEL_CHARS, PAIR_TIE_TYPES, type PairTieType } from '@/lib/pair-ties.js'
+import type { MsgKey } from '@/lib/i18n'
+import { PAIR_FEELS, PAIR_RUNGS, PAIR_TIES_MAX, PAIR_TIE_LABEL_CHARS, PAIR_TIE_TYPES, pairFeelWord, type PairTieType } from '@/lib/pair-ties.js'
 import { rungKey, tieKey } from './dash-pair-data'
 
 export const pairSelect = 'h-8 min-w-0 max-w-full border border-input bg-background px-2 text-foreground focus-visible:outline-2 focus-visible:outline-ring max-md:h-10'
@@ -100,6 +101,33 @@ export function TiesField({ ties, onChange, missing = false, errorId, soft = fal
         disabled={ties.length >= PAIR_TIES_MAX} onClick={() => { focusNewTie.current = true; onChange([...ties, { type: '', id: nextId.current++ }]) }}
       ><Plus aria-hidden="true" />{t('dash.pair.addTie')}</Button>
       {ties.length >= PAIR_TIES_MAX && <p className="mt-1 text-xs text-muted-foreground">{t('dash.pair.tieLimit')}</p>}
+    </fieldset>
+  )
+}
+
+/** The feeling a card states for one side of a pair: five words (each a fixed number) or none. A hand-written number off the grid is kept and shown
+ *  as its nearest word with "Saved as n". */
+export function FeelField({ value, onChange, soft = false }: { value: number | null; onChange: (feel: number | null) => void; soft?: boolean }) {
+  const t = useT()
+  const group = useId()
+  const word = value === null ? '' : pairFeelWord(value)
+  const exact = PAIR_FEELS.find((f) => f.id === word)?.feel === value
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-1.5 text-xs font-semibold">{t('ct.pair.feeling')}</legend>
+      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        <label className={pairRadio(soft)}>
+          <input type="radio" name={group} checked={word === ''} onChange={() => onChange(null)} className="shrink-0 accent-cta" />
+          {t('ct.pair.unset')}
+        </label>
+        {PAIR_FEELS.map((f) => (
+          <label key={f.id} className={pairRadio(soft)}>
+            <input type="radio" name={group} checked={word === f.id} onChange={() => onChange(f.feel)} className="shrink-0 accent-cta" />
+            {t(`ct.pair.feel.${f.id}` as MsgKey)}
+          </label>
+        ))}
+      </div>
+      {word !== '' && !exact && <p className="mt-1 text-xs text-muted-foreground">{t('ct.pair.feelNumber', { n: value ?? 0 })}</p>}
     </fieldset>
   )
 }
