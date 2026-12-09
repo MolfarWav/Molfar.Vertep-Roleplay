@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.190.0 (2026-12-09)
 
 - Fixed: **a card sent outside the system prompt kept the sentence a growth block replaces (Molfar.Vertep#566).** The Memory tab said it was left out, but only system messages were cut. A preset that sends card fields as a user or assistant message now loses the sentence there too; only a whole card field of 80 characters or more is touched, so the chat history stays as written. File: `plugins/agents/plugin.js` (`cutFromPrompt`); test in `rp-agent-growth-cite`.
 - Added: **doubled growth blocks are marked (Molfar.Vertep#566).** Two accepted blocks with one title in one section, both on, from before a same-title proposal revised the old one: the newest offers **Keep this one only**, which switches the older ones off. Files: `src/lib/growth-twins.ts`, `src/components/character/memory-growth.tsx`.

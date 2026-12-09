@@ -1,4 +1,4 @@
-<!-- source: f49f72a53a87 -->
+<!-- source: dd3104b5ea82 -->
 # Ajanlar ve ajan atölyesi
 
 Ajan, kartlardan ve tellerden kurduğunuz küçük bir yardımcıdır. Yanıtın öncesinde ya da sonrasında, sizin seçtiğiniz gibi, sohbetin bir kısmını okur, modele bir veya birkaç kısa soru sorabilir, kendi notlarını tutar ve bir şey gösterir: yanıtın altında bir not, dokunulacak düğmeler, bir gösterge, bir harita veya bir sonraki yanıt için bir ipucu. Örnekler: önerilen üç sonraki hamle, bir gerilim göstergesi, ziyaret edilen yerlerin haritası. Bu sayfa bu tür ekstralar isteyenler içindir. Yardım bölümünde düzenleyici hakkında üç makale var: "Agent editor: how an agent works", "Agent editor: the cards" ve "Agent editor: three ready agents".
@@ -28,6 +28,8 @@ Ajanın ne zaman çalışacağı bir şeride (lane) bağlıdır. Ajanın dosyas�
 ## Hazır ajanlar
 
 Canvas'taki Agents panosunda "New agent"a basın (raydaki **Agents** öğesi onu açar). "Empty agent" bir Girdi ve bir not verir. "Start from a ready agent" on bir çalışan ajan sunar: Next moves, Pacing nudge, Story map, Scene recap, Territory board, Tension meter, Character growth (karakterin nasıl değiştiğini önerir, kartın Memory sekmesi için; bellek sayfasına bakın), Repetition guard, Canon guard, Ledger ve RPG sheet (aşağıda anlatılır). "Drafts" altında Molfar'ın çalışma alanınıza yazdığı ajanlar bulunur ("Drafts from Molfar").
+
+Yüklediğiniz hazır bir ajan, uygulama güncellendiğinde sürümünü korur. Kartında (hem **Install and manage agents** hem de düzenleyicide) uygulamayla daha yeni bir sürümün geldiği ve **Update** olduğu yazar; sohbetin Agents sekmesi de satırında aynısını söyler. Güncelleme, o ajanın kartlarında yaptığınız değişikliklerin yerini alır; modeliniz, limitleriniz ve izinleriniz aynı kalır.
 
 ### Yeni bir sohbette hazır ajanlar
 

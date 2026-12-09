@@ -1,4 +1,4 @@
-<!-- source: f49f72a53a87 -->
+<!-- source: dd3104b5ea82 -->
 # 에이전트와 에이전트 제작소
 
 에이전트는 카드와 연결선으로 만드는 작은 도우미입니다. 채팅의 일부를 읽고(답장 전이나 후, 원하는 대로 고를 수 있습니다), 모델에게 짧은 질문을 하나 이상 할 수 있으며, 자체 메모를 보관하고, 무언가를 보여 줍니다: 답장 아래의 메모, 누를 수 있는 버튼, 수치 표시, 지도, 또는 다음 답장을 위한 힌트. 예: 추천 다음 행동 세 가지, 긴장도 표시, 방문한 장소 지도. 이 페이지는 그런 추가 기능을 원하는 분을 위한 것입니다. 도움말에는 편집기에 관한 문서가 세 편 있습니다: "Agent editor: how an agent works", "Agent editor: the cards" and "Agent editor: three ready agents".
@@ -28,6 +28,8 @@
 ## 준비된 에이전트
 
 **Canvas**의 **Agents** 보드에서 "New agent"를 누르세요(레일의 **Agents** 항목이 이 보드를 엽니다). "Empty agent"는 Input 하나와 메모 하나를 줍니다. "Start from a ready agent"는 작동하는 열한 가지를 제공합니다: Next moves, Pacing nudge, Story map, Scene recap, Territory board, Tension meter, Character growth(캐릭터가 어떻게 변했는지를 제안하며, 카드의 Memory 탭용입니다. 메모리 페이지 참조), Repetition guard, Canon guard, Ledger, RPG sheet(아래에서 설명). "Drafts" 아래에는 Molfar가 작업 공간에 써 둔 에이전트가 있습니다("Drafts from Molfar").
+
+설치한 준비된 에이전트는 앱이 업데이트되어도 해당 버전을 유지합니다. 그러면 해당 카드(**Install and manage agents** 및 편집기)에 앱과 함께 더 새로운 버전이 제공되었으며 **Update**가 있다고 표시되고, 채팅의 Agents 탭에도 같은 내용이 해당 행에 표시됩니다. 업데이트하면 해당 에이전트의 카드에 적용한 변경 사항이 대체되며, 모델, 제한 및 권한은 그대로 유지됩니다.
 
 ### 새 채팅의 준비된 에이전트
 

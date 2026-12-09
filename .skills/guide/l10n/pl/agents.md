@@ -1,4 +1,4 @@
-<!-- source: f49f72a53a87 -->
+<!-- source: dd3104b5ea82 -->
 # Agenci i kuźnia agentów
 
 Agent to mały pomocnik, który budujesz z kart i połączeń. Odczytuje część czatu (przed odpowiedzią lub po niej, jak wybierzesz), może zadać modelowi jedno lub kilka krótkich pytań, prowadzi własne notatki i coś pokazuje: notkę pod odpowiedzią, przyciski do naciśnięcia, wskaźnik, mapę lub podpowiedź do następnej odpowiedzi. Przykłady: trzy proponowane następne ruchy, wskaźnik napięcia, mapa odwiedzonych miejsc. Ta strona jest dla tych, którzy chcą takich dodatków. Pomoc ma trzy artykuły o edytorze: „Agent editor: how an agent works”, „Agent editor: the cards” i „Agent editor: three ready agents”.
@@ -28,6 +28,8 @@ Ponad pasem agent może działać przy każdej N-tej odpowiedzi albo tylko wtedy
 ## Gotowi agenci
 
 Naciśnij „New agent” na planszy Agenci w **Canvas** (otwiera ją pozycja **Agents** na pasku bocznym). „Empty agent” daje kartę Input i notkę. „Start from a ready agent” oferuje jedenaście działających: Next moves, Pacing nudge, Story map, Scene recap, Territory board, Tension meter, Character growth (proponuje, jak zmienił się bohater, dla zakładki Memory karty; patrz strona o pamięci), Repetition guard, Canon guard, Ledger i RPG sheet (opisani niżej). Pod „Drafts” są agenci, których Molfar zapisał w twoim obszarze roboczym („Drafts from Molfar”).
+
+Zainstalowany gotowy agent zachowuje swoją wersję, gdy aplikacja się aktualizuje. Jego karta (w **Install and manage agents** oraz w edytorze) informuje wtedy, że wraz z aplikacją przyszła nowsza wersja, i ma przycisk **Update**; zakładka Agents w czacie pokazuje to samo w swoim wierszu. Aktualizacja zastępuje zmiany wprowadzone w kartach tego agenta; model, limity i uprawnienia pozostają bez zmian.
 
 ### Gotowi agenci w nowym czacie
 

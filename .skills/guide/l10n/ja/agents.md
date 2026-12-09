@@ -1,4 +1,4 @@
-<!-- source: f49f72a53a87 -->
+<!-- source: dd3104b5ea82 -->
 # エージェントとエージェントフォージ
 
 エージェントは、カードとワイヤーから組み立てる小さなヘルパーです。返信の前後で、あなたが選んだ方法でチャットの一部を読み取り、モデルに短い質問を1つ以上することがあります。自分のメモを保持し、何かを表示します：返信の下のメモ、タップするボタン、メーター、マップ、または次の返信へのヒント。たとえば、次に取る3つの提案された行動、緊張メーター、訪れた場所のマップなどです。このページは、そうした追加機能を使いたい人向けです。ヘルプには、エディタについての記事が3件あります：「Agent editor: how an agent works」、「Agent editor: the cards」、「Agent editor: three ready agents」。
@@ -28,6 +28,8 @@
 ## 既製のエージェント
 
 キャンバスの Agents ボードで "New agent" を押します（レールの **Agents** 項目でこのボードが開きます）。"Empty agent" は入力とメモを1つずつ用意します。"Start from a ready agent" では、11個の動くエージェントから選べます：Next moves、Pacing nudge、Story map、Scene recap、Territory board、Tension meter、Character growth（キャラクターがどう変わったかを提案します。カードの Memory タブ用。メモリのページを参照）、Repetition guard、Canon guard、Ledger、RPG sheet（以下で説明）。"Drafts" の下には、Molfar があなたのワークスペースに書いたエージェントがあります（"Drafts from Molfar"）。
+
+インストール済みの既製エージェントは、アプリを更新してもそのバージョンを維持します。そのカード（**Install and manage agents** 内とエディター内）には、アプリに同梱された新しいバージョンがある旨と **Update** が表示され、チャットの Agents タブでも同じ行に同様に表示されます。更新すると、そのエージェントのカードに加えた変更は置き換えられますが、モデル、制限、権限はそのまま維持されます。
 
 ### 新しいチャットでの既製エージェント
 

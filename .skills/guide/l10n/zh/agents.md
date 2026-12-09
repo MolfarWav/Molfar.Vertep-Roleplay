@@ -1,4 +1,4 @@
-<!-- source: f49f72a53a87 -->
+<!-- source: dd3104b5ea82 -->
 # 代理与代理工坊
 
 代理是一个由卡片和连线搭建的小助手。它读取聊天的一部分（在回复之前或之后，由你选择），可能会向模型提出一个或多个简短问题，保留自己的笔记，并展示一些内容：回复下方的一条注释、可点击的按钮、一个计量表、一张地图，或是对下一次回复的提示。例如：三个建议的后续行动、一个紧张度计量表、一张已到访地点的地图。本页面向那些想要这些附加功能的人。帮助中有三篇关于编辑器的文章：“Agent editor: how an agent works”、“Agent editor: the cards”和“Agent editor: three ready agents”。
@@ -28,6 +28,8 @@
 ## 现成代理
 
 在**Canvas**的Agents面板中按“New agent”（侧边栏的**Agents**项会打开它）。“Empty agent”提供一个输入和一条注释。“Start from a ready agent”提供十一个可用的代理：Next moves、Pacing nudge、Story map、Scene recap、Territory board、Tension meter、Character growth（提出角色如何变化，用于卡片的Memory标签页；见记忆页面）、Repetition guard、Canon guard、Ledger和RPG sheet（下文说明）。“Drafts”下是Molfar写入你工作区的代理（“Drafts from Molfar”）。
+
+你安装的现成代理会在应用更新时保留其版本。它的卡片（位于 **Install and manage agents** 和编辑器中）随后会提示应用附带了更新版本，并显示 **Update**；聊天的 Agents 标签页也会在其行上显示相同提示。更新会替换你对该代理卡片所做的更改；你的模型、限制和权限保持不变。
 
 ### 新聊天中的现成代理
 
