@@ -4,7 +4,7 @@ Roleplay keeps the story; the optional **RPG** app plays a fight with rules and 
 
 ## Starting a fight
 
-In the chat header press the **Fight** button (the sword). A window opens:
+In the chat header press the **Fight** button (the sword); on a phone it is the **Fight** row in the chat's **Menu**. A window opens:
 
 - **Your side**: you (the persona) and everyone the Dashboard shows in the scene, up to four. Nobody else is added, and nobody is picked from a card that is not in the scene.
 - **Opponents**: press "Propose from the scene" and a model suggests one to four from the last reply and the party, or add them by hand with "Add an opponent". An opponent is a name, a few words, a level and a kind (all-rounder, brute, scout, archer, caster or tank). You never type numbers: the RPG app turns level and kind into strength, speed and health.

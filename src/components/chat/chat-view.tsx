@@ -83,7 +83,7 @@ import { RequestSizeButton, RequestSizeDialog, useRequestSize } from '@/componen
 import { shortTokens } from '@/lib/long-chat'
 import { continueInNewChat } from '@/lib/continue-chat'
 import { BackstageButton, BackstagePhoneBlock } from '@/components/chat/backstage-menu'
-import { RpgFight } from '@/components/chat/rpg-fight'
+import { RpgFight, RpgFightPhoneRow } from '@/components/chat/rpg-fight'
 import { ChatToolButtons, ChatToolTiles, TOOL_KEYS, useToolMode, type ToolHandlers, type ToolState } from '@/components/chat/chat-tools'
 import { DashLiveLine } from '@/components/dashboard/dash-live-line'
 import { AvatarMenu } from './avatar-menu'
@@ -994,6 +994,7 @@ export function ChatView() {
                 onSelect: () => { const next = charChats[(chatIndex + 1) % charChats.length]; if (next) openChat(next.id) },
               })}
               <div data-guide="menu.tools" className="flex flex-col">{phoneActions.map(sheetRow)}</div>
+              <RpgFightPhoneRow chatId={chat.id} closeMenu={() => setMenuOpen(false)} />
               <div className="my-1 h-px bg-border" />
               <BackstagePhoneBlock character={character} preset={chatPreset} chatId={chat.id} onFired={toolHandlers.lore} closeMenu={() => setMenuOpen(false)} />
               <div className="my-1 h-px bg-border" />

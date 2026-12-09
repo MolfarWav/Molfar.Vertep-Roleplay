@@ -7617,8 +7617,8 @@
         "uk": "Коли встановлено необов'язковий додаток RPG, кнопка «Бій» у шапці чату переносить сцену в RPG: твою сторону, суперників і ставки. RPG грає бій за правилами й кубиками та повертає картку результату з коротким підсумком."
       },
       "where": {
-        "en": "The chat header, the sword button. It appears only when the RPG app is installed.",
-        "uk": "Шапка чату, кнопка з мечем. Вона з'являється лише коли встановлено додаток RPG."
+        "en": "The chat header, the sword button; on a phone, the Fight row in the chat's Menu. Both appear only when the RPG app is installed.",
+        "uk": "Шапка чату, кнопка з мечем; на телефоні рядок «Бій» у Меню чату. Обидва з'являються лише коли встановлено додаток RPG."
       },
       "details": {
         "en": "Your side is the persona plus the people the Dashboard shows in the scene, at most four. \"Propose from the scene\" asks a model for opponents from the last reply; you can edit them or add them by hand (a name, a few words, a level and a kind). The stakes are whether the party may flee, what a defeat costs and the setting.\n\n\"Open the RPG app\" saves the fight in Roleplay's own data and opens RPG on it. RPG reads it only after you allow access on Home, in the RPG app's details. When the fight ends RPG opens this chat again with the result card: who won, health, injuries, loot and a summary. \"Put the summary in the composer\" places it in your message box as a stage direction in double brackets; nothing is sent until you send it. \"Mark as dealt with\" clears the dot on the button.\n\nThe fight itself needs no model, and neither app writes into the other's data.",

@@ -29,6 +29,7 @@ export function RpgFight({ chatId, labelled }: { chatId: ID; labelled: boolean }
   const [loaded, setLoaded] = useState(false)
   // no RPG app installed: no button (the result card can still open when the shell hands a result over)
   const [present, setPresent] = useState(false)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: asked again on each chat, so an RPG app installed meanwhile shows up
   useEffect(() => {
     let live = true
     void rpgInstalled().then((v) => { if (live) setPresent(v) })
@@ -70,6 +71,34 @@ export function RpgFight({ chatId, labelled }: { chatId: ID; labelled: boolean }
       {fightOpen && <FightDialog chatId={chatId} onDone={reload} />}
       {resultId && <ResultDialog chatId={chatId} loaded={loaded} row={rows.find((r) => r.id === resultId) ?? null} onChanged={reload} />}
     </>
+  )
+}
+
+/** The phone's way to the same Fight window and result card: a row in the chat's Menu (the header button is desktop only; the
+ *  dialogs belong to RpgFight, which stays mounted). Read again each time the Menu opens. */
+export function RpgFightPhoneRow({ chatId, closeMenu }: { chatId: ID; closeMenu: () => void }) {
+  const t = useT()
+  const [present, setPresent] = useState(false)
+  // undefined while the results load: the row waits for them, so it never says "Fight" and then opens a waiting result
+  const [waiting, setWaiting] = useState<string | null | undefined>(undefined)
+  useEffect(() => {
+    let live = true
+    void rpgInstalled().then((v) => { if (live) setPresent(v) })
+    void fetchResults(chatId).then((r) => { if (live) setWaiting(r.results.find((x) => !x.seen)?.id ?? null) })
+    return () => { live = false }
+  }, [chatId])
+  if (!present || waiting === undefined) return null
+  const press = () => {
+    closeMenu()
+    if (waiting) useRpgUi.getState().openResult(waiting)
+    else useRpgUi.getState().setFightOpen(true)
+  }
+  return (
+    <button type="button" data-guide="chat.fight.phone" onClick={press} className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm hover:bg-accent">
+      <Sword className="size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <span className="min-w-0 truncate">{waiting ? t('rpg.result.waiting') : t('rpg.button')}</span>
+      {waiting && <span className="ml-auto text-xs text-primary" aria-hidden="true">●</span>}
+    </button>
   )
 }
 
@@ -173,24 +202,24 @@ function FightDialog({ chatId, onDone }: { chatId: ID; onDone: () => void }) {
           <ul className="grid gap-2">
             {foes.map((f) => (
               <li key={f.key} className="grid gap-2 rounded-md border p-2 sm:grid-cols-[1fr_1fr_auto]">
-                <label className="grid gap-1 text-xs">
+                <label className="grid min-w-0 gap-1 text-xs">
                   {t('rpg.foe.name')}
                   <Input value={f.name} maxLength={60} placeholder={t('rpg.foe.namePh')} onChange={(e) => patch(f.key, { name: e.target.value })} />
                 </label>
-                <label className="grid gap-1 text-xs">
+                <label className="grid min-w-0 gap-1 text-xs">
                   {t('rpg.foe.desc')}
                   <Input value={f.description} maxLength={200} placeholder={t('rpg.foe.descPh')} onChange={(e) => patch(f.key, { description: e.target.value })} />
                 </label>
                 <Button size="icon-sm" variant="ghost" className="self-end" aria-label={t('rpg.foe.remove', { name: f.name || '…' })} onClick={() => setFoes((l) => l.filter((x) => x.key !== f.key))}>
                   <Trash aria-hidden="true" />
                 </Button>
-                <label className="grid gap-1 text-xs">
+                <label className="grid min-w-0 gap-1 text-xs">
                   {t('rpg.foe.kind')}
-                  <select className="h-9 rounded-md border bg-background px-2 text-sm" value={f.archetype} onChange={(e) => patch(f.key, { archetype: e.target.value as Archetype })}>
+                  <select className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm" value={f.archetype} onChange={(e) => patch(f.key, { archetype: e.target.value as Archetype })}>
                     {ARCHETYPES.map((a) => <option key={a} value={a}>{t(`rpg.kind.${a}` as MsgKey)}</option>)}
                   </select>
                 </label>
-                <label className="grid gap-1 text-xs">
+                <label className="grid min-w-0 gap-1 text-xs">
                   {t('rpg.foe.level')}
                   <Input type="number" min={1} max={10} value={f.level ?? ''} placeholder="1-10" onChange={(e) => patch(f.key, { level: e.target.value === '' ? null : Math.min(10, Math.max(1, Number(e.target.value) || 1)) })} />
                 </label>
@@ -204,15 +233,15 @@ function FightDialog({ chatId, onDone }: { chatId: ID; onDone: () => void }) {
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={flee} onChange={(e) => setFlee(e.target.checked)} /> {t('rpg.flee')}
           </label>
-          <label className="grid gap-1 text-sm">
+          <label className="grid min-w-0 gap-1 text-sm">
             {t('rpg.defeat')}
-            <select className="h-9 rounded-md border bg-background px-2 text-sm" value={defeat} onChange={(e) => setDefeat(Number(e.target.value) as 1 | 2 | 3 | 4)}>
+            <select className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm" value={defeat} onChange={(e) => setDefeat(Number(e.target.value) as 1 | 2 | 3 | 4)}>
               {DEFEAT.map((d) => <option key={d} value={d}>{t(`rpg.defeat.${d}` as MsgKey)}</option>)}
             </select>
           </label>
-          <label className="grid gap-1 text-sm">
+          <label className="grid min-w-0 gap-1 text-sm">
             {t('rpg.skin')}
-            <select className="h-9 rounded-md border bg-background px-2 text-sm" value={skin} onChange={(e) => setSkin(e.target.value as Skin)}>
+            <select className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm" value={skin} onChange={(e) => setSkin(e.target.value as Skin)}>
               {SKINS.map((s) => <option key={s} value={s}>{t(`rpg.skin.${s}` as MsgKey)}</option>)}
             </select>
           </label>
