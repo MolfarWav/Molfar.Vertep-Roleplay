@@ -2,6 +2,7 @@
 // (`extensions.molfar_relations`, src/lib/card-relations.ts): static, copied by a chat's Dashboard when a new chat starts, never written back.
 // The Dashboard's own parts are reused (PairMap, PairRows, RelationSummary, PairEditor in card mode); nothing here talks to a chat.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { toast } from 'sonner'
 import { ArrowLeft, LinkSimple, ListBullets, PencilSimple, Plus, TreeStructure, Trash } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,16 +11,18 @@ import { dashPairs, facePair, involves, mapPeople, pairId } from '@/components/d
 import { PairEditor, pairSelect } from '@/components/dashboard/dash-pair-edit'
 import { PairMap } from '@/components/dashboard/dash-pair-map'
 import { ChoosePair, PairRows, PairTag, RelationSummary } from '@/components/dashboard/dash-relations'
+import type { CardTasksState } from '@/components/character/use-card-tasks'
+import { SuggestButton, SuggestPanel, useRelationsSuggest } from '@/components/character/relations-suggest'
 import { useT } from '@/hooks/use-t'
 import {
-  cardPeople, dropPerson, effectivePairs, loreNames, relationsOf, rowsToEdges, saveDirection, withRelations, type RelationRow,
+  applyProposal, cardPeople, dropPerson, effectivePairs, loreNames, relationsOf, rowsToEdges, samePerson, saveDirection, statedRows, withRelations, type RelationRow,
 } from '@/lib/card-relations'
 import { useApp } from '@/lib/store'
 import type { Character, Lorebook } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 type Page = 'overview' | 'pair' | 'edit' | 'add'
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+const same = samePerson
 const NO_AVATARS: Record<string, string | undefined> = {}
 
 /** The lorebooks this card uses: its own, the ones linked to it and the ones that list it. Summaries (stubs) are loaded in the background. */
@@ -33,15 +36,17 @@ function useCardBooks(c: Character): Lorebook[] {
   return books
 }
 
-export function RelationsTab({ c, up, onOpenProfile }: { c: Character; up: (patch: Partial<Character>) => void; onOpenProfile: () => void }) {
+export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up: (patch: Partial<Character>) => void; tasks: Pick<CardTasksState, 'requestFor'>; onOpenProfile: () => void }) {
   const t = useT()
   const books = useCardBooks(c)
   const rel = relationsOf(c)
+  const stated = statedRows(c)
   const shown = effectivePairs(c)
   const rows = shown.map((s) => s.row)
   const lore = loreNames(c, books)
   const people = cardPeople(c, lore)
   const pairs = dashPairs(people, rowsToEdges(rows))
+  const suggest = useRelationsSuggest(c, tasks, people, books)
   const [view, setView] = useState<'map' | 'list'>('map')
   const [page, setPage] = useState<Page>('overview')
   const [pair, setPair] = useState<{ a: string; b: string } | null>(null)
@@ -54,11 +59,13 @@ export function RelationsTab({ c, up, onOpenProfile }: { c: Character; up: (patc
   const inMap = pairs.filter((p) => involves(p, active)).map((p) => facePair(p, active))
   const current = pair && pairs.find((p) => p.id === pairId(pair.a, pair.b))
   const open = current && pair ? facePair(current, pair.a) : null
-  const explicit = rel.people.some((n) => same(n, active))
 
   useEffect(() => { if (page !== 'overview') title.current?.focus() }, [page])
 
-  const write = (next: { people?: string[]; pairs?: RelationRow[] }) => up(withRelations(c, { people: next.people ?? rel.people, pairs: next.pairs ?? rel.pairs }))
+  const write = (next: { people?: string[]; hidden?: string[]; pairs?: RelationRow[] }) => up(withRelations(c, { people: next.people ?? rel.people, hidden: next.hidden ?? rel.hidden, pairs: next.pairs ?? stated }))
+  /** Take a person off the graph, whoever named them (the Profile, the lorebook, a row, a hand): their rows go, a new chat starts no pair with them. Reversible below. */
+  const hide = (name: string) => { write({ people: rel.people.filter((n) => !same(n, name)), hidden: [...rel.hidden.filter((n) => !same(n, name)), name], pairs: dropPerson(stated, name) }); setFocus('') }
+  const restore = (name: string) => write({ hidden: rel.hidden.filter((n) => !same(n, name)) })
   const sourceOf = (from: string, to: string) => shown.find((s) => same(s.row.from, from) && same(s.row.to, to))?.source
   const go = (next: Page, nextPair?: { a: string; b: string }) => { if (nextPair) setPair(nextPair); setPage(next) }
   const back = () => setPage(page === 'edit' ? 'pair' : 'overview')
@@ -66,7 +73,7 @@ export function RelationsTab({ c, up, onOpenProfile }: { c: Character; up: (patc
   function addPerson(name: string) {
     const n = name.trim().slice(0, 80)
     if (!n || people.some((p) => same(p, n))) { setFocus(people.find((p) => same(p, n)) ?? ''); return }
-    write({ people: [...rel.people, n] })
+    write({ people: [...rel.people, n], hidden: rel.hidden.filter((h) => !same(h, n)) })
     setFocus(n)
   }
 
@@ -74,7 +81,7 @@ export function RelationsTab({ c, up, onOpenProfile }: { c: Character; up: (patc
     if (!pair) return
     const from = reverse ? pair.b : pair.a
     const to = reverse ? pair.a : pair.b
-    write({ pairs: saveDirection(rel.pairs, rows, from, to, { rung, feel: feel ?? null, ties }) })
+    write({ pairs: saveDirection(stated, rows, from, to, { rung, feel: feel ?? null, ties }) })
     setPage('pair')
   }
 
@@ -96,8 +103,21 @@ export function RelationsTab({ c, up, onOpenProfile }: { c: Character; up: (patc
               <Button variant={view === 'list' ? 'tonal' : 'outline'} aria-pressed={view === 'list'} onClick={() => setView('list')}><ListBullets aria-hidden="true" />{t('dash.pair.list')}</Button>
             </div>
             <Button variant="outline" disabled={people.length < 2} onClick={() => go('add')}><Plus aria-hidden="true" />{t('dash.pair.addPair')}</Button>
+            <SuggestButton s={suggest} disabled={people.length < 2} />
           </div>
+          {suggest.draft && (
+            <SuggestPanel
+              c={c} draft={suggest.draft} onDiscard={suggest.drop}
+              onAccept={(kept) => { write({ pairs: applyProposal(c, kept) }); suggest.drop(); toast.success(t('ct.rel.suggestKept', { count: kept.length })) }}
+            />
+          )}
           <PeopleBar loreChoices={loreChoices} onAdd={addPerson} />
+          {rel.hidden.length > 0 && (
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs" data-testid="relations-removed">
+              <span className="font-semibold">{t('ct.rel.hiddenTitle')}</span>
+              {rel.hidden.map((n) => <Button key={n} variant="outline" size="sm" className="max-md:min-h-10" onClick={() => restore(n)}>{t('ct.rel.restore', { name: n })}</Button>)}
+            </div>
+          )}
           {people.length < 2 ? (
             <p className="text-sm text-muted-foreground">{t('ct.rel.fewPeople')}</p>
           ) : view === 'map' ? (
@@ -107,9 +127,8 @@ export function RelationsTab({ c, up, onOpenProfile }: { c: Character; up: (patc
                 {inMap.length
                   ? <PairRows pairs={inMap} onOpen={(p) => go('pair', { a: p.a, b: p.b })} />
                   : <p className="break-words text-sm text-muted-foreground">{t('dash.pair.emptyFocus', { name: active })}</p>}
-                {explicit
-                  ? <Button variant="ghost" className="mt-2 max-md:min-h-10" onClick={() => write({ people: rel.people.filter((n) => !same(n, active)), pairs: dropPerson(rel.pairs, active) })}><Trash aria-hidden="true" />{t('ct.rel.removePerson', { name: active })}</Button>
-                  : <p className="mt-2 text-xs text-muted-foreground">{t('ct.rel.stayNote', { name: active })}</p>}
+                <Button variant="ghost" className="mt-2 max-md:min-h-10" onClick={() => hide(active)} data-testid="relations-remove"><Trash aria-hidden="true" />{t('ct.rel.removePerson', { name: active })}</Button>
+                <p className="mt-1 text-xs text-muted-foreground">{t('ct.rel.removeNote')}</p>
               </Box>
             </div>
           ) : pairs.length ? (

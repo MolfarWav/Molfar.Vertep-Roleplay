@@ -32,12 +32,22 @@ export interface CardRelations {
   v?: number
   /** people added by hand, besides the ones the profile and the lorebook name */
   people?: string[]
+  /** people the owner removed from the graph: they are not shown, their rows are dropped, the Dashboard starts no pair with them */
+  hidden?: string[]
   pairs?: RelationRow[]
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const text = (v: unknown, max: number): string => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : '')
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+/** A name as a set of words: case, punctuation and word order are ignored, so "Yu Ji-eun" and "Ji-eun Yu" are one person. */
+export function personKey(name: string): string {
+  const words = name.normalize('NFKC').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).sort()
+  return words.length ? words.join(' ') : name.trim().toLowerCase()
+}
+const same = (a: string, b: string) => personKey(a) === personKey(b)
+export const samePerson = same
+/** A name that stands for the player (the card's own `{{user}}`): never a person of the card, the Soul tab is about them. */
+export const isUserName = (name: string) => /^(\{\{\s*user\s*\}\}|<\s*user\s*>|user|you)$/i.test(name.trim())
 
 /** One row as it may be stored: names trimmed, closeness an index, feeling an integer within ±100, clean ties; null when it names no pair. */
 export function cleanRow(raw: unknown): RelationRow | null {
@@ -69,10 +79,10 @@ export function cleanRows(raw: unknown): RelationRow[] {
 }
 
 /** The relations saved on a card, cleaned; empty when it has none. */
-export function relationsOf(c: Pick<Character, 'cardExtras'>): Required<Pick<CardRelations, 'people' | 'pairs'>> {
+export function relationsOf(c: Pick<Character, 'cardExtras'>): Required<Pick<CardRelations, 'people' | 'hidden' | 'pairs'>> {
   const ext = c.cardExtras?.extensions
   const raw = isObj(ext) && isObj(ext.molfar_relations) ? ext.molfar_relations : {}
-  return { people: cleanPeople(raw.people), pairs: cleanRows(raw.pairs) }
+  return { people: cleanPeople(raw.people), hidden: cleanPeople(raw.hidden), pairs: cleanRows(raw.pairs) }
 }
 
 /** People added by hand as they may be stored: trimmed, no repeats (case ignored), at most RELATIONS_PEOPLE_MAX. */
@@ -93,8 +103,9 @@ export function withRelations(c: Pick<Character, 'cardExtras'>, rel: CardRelatio
   const ext: Record<string, unknown> = hadExt ? { ...(extras.extensions as Record<string, unknown>) } : {}
   const had = 'molfar_relations' in ext
   const people = cleanPeople(rel?.people)
+  const hidden = cleanPeople(rel?.hidden)
   const pairs = cleanRows(rel?.pairs)
-  if (rel && (people.length || pairs.length)) ext.molfar_relations = { v: RELATIONS_VERSION, ...(people.length ? { people } : {}), pairs }
+  if (rel && (people.length || hidden.length || pairs.length)) ext.molfar_relations = { v: RELATIONS_VERSION, ...(people.length ? { people } : {}), ...(hidden.length ? { hidden } : {}), pairs }
   else delete ext.molfar_relations
   if (Object.keys(ext).length || had || hadExt) extras.extensions = ext
   return { cardExtras: Object.keys(extras).length ? extras : undefined }
@@ -139,13 +150,50 @@ export function profileRows(c: Character): RelationRow[] {
   return out
 }
 
-/** The pairs of the card as the Relations tab shows them: the ones the tab states, then the profile's own that it does not state. */
+/** `{{char}}` is the card's own character; `{{user}}` and friends are nobody on the graph. */
+function fixName(c: Pick<Character, 'name'>, raw: string): string {
+  const n = text(raw, 80)
+  if (/^(\{\{\s*char\s*\}\}|<\s*char\s*>)$/i.test(n)) return c.name.trim()
+  return isUserName(n) ? '' : n
+}
+
+/** How the tab names a person: the spelling met first (the profile's characters, then the tab's rows, the Profile's rows, the people added by hand) stands for every
+ *  spelling of the same words; the player and the people the owner removed are null. */
+export function nameResolver(c: Character): (name: string) => string | null {
+  const rel = relationsOf(c)
+  const hidden = new Set(rel.hidden.map(personKey))
+  const first = new Map<string, string>()
+  const seen = [...profileOwners(c), ...rel.pairs.flatMap((r) => [r.from, r.to]), ...profileRows(c).flatMap((r) => [r.from, r.to]), ...rel.people]
+  for (const n of seen) {
+    const f = fixName(c, n)
+    if (f && !first.has(personKey(f))) first.set(personKey(f), f)
+  }
+  return (name) => {
+    const f = fixName(c, name)
+    if (!f) return null
+    const k = personKey(f)
+    return hidden.has(k) ? null : (first.get(k) ?? f)
+  }
+}
+
+/** The pairs of the card as the Relations tab shows them: the ones the tab states, then the profile's own that it does not state. Names are the tab's (`nameResolver`);
+ *  a row that names the player or a removed person is left out. */
 export function effectivePairs(c: Character): { row: RelationRow; source: 'tab' | 'profile' }[] {
-  const stated = relationsOf(c).pairs
-  const out: { row: RelationRow; source: 'tab' | 'profile' }[] = stated.map((row) => ({ row, source: 'tab' }))
-  for (const row of profileRows(c)) if (!stated.some((s) => same(s.from, row.from) && same(s.to, row.to))) out.push({ row, source: 'profile' })
+  const canon = nameResolver(c)
+  const out: { row: RelationRow; source: 'tab' | 'profile' }[] = []
+  const add = (row: RelationRow, source: 'tab' | 'profile') => {
+    const from = canon(row.from)
+    const to = canon(row.to)
+    if (!from || !to || same(from, to) || out.some((o) => same(o.row.from, from) && same(o.row.to, to))) return
+    out.push({ row: { ...row, from, to }, source })
+  }
+  for (const row of relationsOf(c).pairs) add(row, 'tab')
+  for (const row of profileRows(c)) add(row, 'profile')
   return out
 }
+
+/** The rows the tab itself states, under the tab's names: what a save starts from. */
+export const statedRows = (c: Character): RelationRow[] => effectivePairs(c).filter((p) => p.source === 'tab').map((p) => p.row)
 
 /** Entries of the lorebooks linked to the card whose title is a name the card's own text uses, whole-word: people the story already mentions.
  *  A title shorter than 3 characters never counts. Pure: the caller passes the books. */
@@ -169,15 +217,18 @@ export function loreNames(c: Pick<Character, 'description' | 'personality' | 'sc
 
 /** Everyone on the graph, in order: the profile's characters, the people the profile and the tab name, the ones added by hand, the lorebook's names that the card uses. */
 export function cardPeople(c: Character, lore: readonly string[] = []): string[] {
-  const rel = relationsOf(c)
+  const canon = nameResolver(c)
   const all = [
     ...profileOwners(c),
     ...effectivePairs(c).flatMap(({ row }) => [row.from, row.to]),
-    ...rel.people,
+    ...relationsOf(c).people,
     ...lore,
   ]
   const out: string[] = []
-  for (const n of all) if (n.trim() && !out.some((x) => same(x, n))) out.push(n)
+  for (const n of all) {
+    const f = canon(n)
+    if (f && !out.some((x) => same(x, f))) out.push(f)
+  }
   return out
 }
 
@@ -220,13 +271,13 @@ export function saveDirection(
   shown: readonly RelationRow[],
   from: string,
   to: string,
-  change: { rung: number | null; feel: number | null; ties: PairTie[] },
+  change: { rung: number | null; feel: number | null; ties: PairTie[]; role?: string },
 ): RelationRow[] {
   const cur = shown.find((r) => same(r.from, from) && same(r.to, to))
   const opp = shown.find((r) => same(r.from, to) && same(r.to, from))
   const row: RelationRow = {
     from, to,
-    ...(cur?.role ? { role: cur.role } : {}),
+    ...(cur?.role || change.role ? { role: cur?.role || change.role } : {}),
     ...(change.rung !== null ? { rung: change.rung } : {}),
     ...(change.feel !== null ? { feel: change.feel } : {}),
     ...(change.ties.length ? { ties: change.ties } : {}),
@@ -239,4 +290,67 @@ export function saveDirection(
     next = upsertRow(next, back)
   }
   return next
+}
+
+// ---- Suggest (#615, step 2): a model proposes pairs from the card's text and its lorebook; the owner picks which to keep ----
+
+/** One proposed direction, as plugins/profile files it (`POST /profile/relations`). `why` is the phrase of the text it rests on; `clamp` says the closeness or
+ *  feeling was moved to what a new chat would really start with ('cold': held under acquaintance, 'floor': feeling lifted to the rung's floor). */
+export interface ProposedRow extends RelationRow {
+  why?: string
+  clamp?: 'cold' | 'floor'
+}
+
+/** The proposal the plugin filed: `GET /profile/relations-draft`. */
+export interface RelationsDraft {
+  v: number
+  at: number
+  kind: 'relations'
+  model?: string
+  note?: string
+  pairs: ProposedRow[]
+}
+
+/** The most lorebook entries (and characters of each) a Suggest request carries; the plugin cuts further to the model's window. */
+export const SUGGEST_LORE_ENTRIES = 40
+export const SUGGEST_LORE_CHARS = 700
+
+/** Lorebook entries to send with a Suggest request: the ones about the people (a title that is a person's name, first), then the ones whose text names one.
+ *  Disabled entries and secret ones are left out: a secret is hidden from the cast on purpose, and a starting pair would give it away. Pure. */
+export function loreForPeople(books: readonly Pick<Lorebook, 'entries'>[], people: readonly string[]): { title: string; content: string }[] {
+  const names = people.map((p) => p.trim().toLowerCase()).filter((p) => p.length >= 3)
+  const scored: { title: string; content: string; rank: number }[] = []
+  for (const book of books) {
+    for (const e of book.entries) {
+      const title = text(e.title, 80)
+      const content = text(e.content, SUGGEST_LORE_CHARS)
+      if (!title || !content || e.enabled === false || e.secret) continue
+      if (scored.some((s) => same(s.title, title))) continue
+      const rank = people.some((p) => same(p, title)) ? 0 : names.some((n) => `${title} ${content}`.toLowerCase().includes(n)) ? 1 : -1
+      if (rank >= 0) scored.push({ title, content, rank })
+    }
+  }
+  return scored.sort((a, b) => a.rank - b.rank).slice(0, SUGGEST_LORE_ENTRIES).map(({ title, content }) => ({ title, content }))
+}
+
+/** The directions the tab states itself: a proposal never touches these (the Profile's own rows may be replaced, the owner is told). */
+export function statedDirections(c: Character): { from: string; to: string }[] {
+  return statedRows(c).map((r) => ({ from: r.from, to: r.to }))
+}
+
+/** The tab's rows after the owner keeps `picked` proposals: each is saved like a hand edit (the role the card already has is kept, a two-sided tie is mirrored). */
+export function applyProposal(c: Character, picked: readonly ProposedRow[]): RelationRow[] {
+  const profile = effectivePairs(c).filter((p) => p.source === 'profile').map((p) => p.row)
+  let stated = statedRows(c)
+  const canon = nameResolver(c)
+  for (const q of picked) {
+    // a name the model spelled another way is written under the tab's own
+    const from = canon(q.from)
+    const to = canon(q.to)
+    if (!from || !to || same(from, to)) continue
+    const p = { ...q, from, to }
+    const shown = [...stated, ...profile.filter((r) => !stated.some((s) => same(s.from, r.from) && same(s.to, r.to)))]
+    stated = saveDirection(stated, shown, p.from, p.to, { rung: p.rung ?? null, feel: p.feel ?? null, ties: p.ties ?? [], ...(p.role ? { role: p.role } : {}) })
+  }
+  return stated
 }

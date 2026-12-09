@@ -30,10 +30,10 @@ export function resolveCardModel(pick: string | undefined, app: string | undefin
   return { model: '', source: 'none' }
 }
 
-export type TaskKind = 'structure' | 'fill'
+export type TaskKind = 'structure' | 'fill' | 'relations'
 
 /** The reply size each task asks for when nothing else is set. */
-export const TASK_OUTPUT: Record<TaskKind, number> = { structure: 12000, fill: 8000 }
+export const TASK_OUTPUT: Record<TaskKind, number> = { structure: 12000, fill: 8000, relations: 6000 }
 /** The system prompt, the instructions and the part lead share the window with the card. */
 export const TASK_OVERHEAD = 1500
 /** The card's share when the model's window is not known: about what the fixed cut used to allow. */

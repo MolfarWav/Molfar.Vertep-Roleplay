@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.192.0'
+export const APP_VERSION = '4.193.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.card-relations-suggest',
+    since: '4.193.0',
+    help: 'characters',
+    keywords: { en: 'card relations tab suggest from text model propose pairs lorebook closeness feeling ties characters', uk: 'картка стосунки вкладка запропонувати з тексту модель пари лорбук близькість почуття зв’язки персонажі' },
+    title: { en: 'Suggest relations from the card’s text', uk: 'Стосунки з тексту картки одним натиском' },
+    body: {
+      en: 'In the Relations tab, Suggest from text lets a model read the card and its lorebook and propose how its people stand to each other. Each proposal shows the words it rests on; you tick the ones to keep. Nothing is saved until you press Keep and then Save changes.',
+      uk: 'У вкладці «Стосунки» кнопка «Запропонувати з тексту» просить модель прочитати картку та її лорбук і запропонувати, як її люди стоять одне до одного. Кожна пропозиція показує слова, на яких тримається; ви позначаєте ті, що лишити. Нічого не зберігається, доки ви не натиснули «Лишити», а потім «Зберегти зміни».',
+    },
+  },
   {
     id: 'new.card-relations',
     since: '4.192.0',

@@ -599,7 +599,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             {!c.isGroup && (
               <TabsContent value="relations" className="flex flex-col gap-4">
                 <ErrorBoundary resetKey={c.id} what="The relations">
-                  <RelationsTab c={c} up={up} onOpenProfile={() => showPanel('profile')} />
+                  <RelationsTab c={c} up={up} tasks={tasks} onOpenProfile={() => showPanel('profile')} />
                 </ErrorBoundary>
               </TabsContent>
             )}

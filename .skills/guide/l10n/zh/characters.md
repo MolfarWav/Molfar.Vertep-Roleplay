@@ -1,4 +1,4 @@
-<!-- source: bd1834197b60 -->
+<!-- source: 4991b7a8d7eb -->
 # 角色、人设与群组
 
 你游玩的一切都存在于四个板块中：角色、群组、人设和市场。本页说明各自的用途；帮助文章*你的角色*、*卡片编辑器标签页*和*角色群组*有详细说明。
@@ -32,7 +32,7 @@
 
 "Models" 保存此卡片的两项选择，随 "Save changes" 一起保存：文本模型（Structure it、Fill empty、Soul 评分）和 "Reading the portrait"。"Don't send the portrait" 使 Fill empty 仅使用文本；Read from picture 仍然有效。每张卡片的全局选择在 Roleplay 设置中的 "Card tasks"。
 
-**关系。** **Relations** 标签页位于 Profile 和 Soul 旁边，显示与 Dashboard 相同的图和列表，但针对的是这张卡：当**新对话**开始时，它的角色彼此之间是什么立场。其中的人物来自 Profile（卡自身的角色、叙事者卡的每个添加角色，以及 Relationships 行中的每个名字）和卡的 lorebook：若卡自身的文本用到了某个条目的标题，该条目会自行出现在图上，其他任何条目都可以从列表中添加；你也可以直接输入名字。打开一对关系可查看双方，并**编辑**其中一方：亲密度（Stranger 到 Confidant）、感觉（Cold、Cool、Neutral、Warm、Close）以及纽带（sibling、rival、boss 等）；每一项都是可选的，双向纽带也会写到另一方上。仅由 Profile 声明的关系对（其 Relationships 行）会标记为 **From the Profile**；在标签页中保存一方会将其保留在卡上，而 Profile 保持原样。冷淡的感觉会让一对关系停留在 Acquaintance 以下，而从 Acquaintance 起的亲密度需要足够温暖的感觉，这与 Dashboard 遵循的规则相同。它是静态的：对话的 Dashboard 只会在双方都在其上、且这对关系还没有边时复制一次（[[dashboard]]），之后便自行跟随故事发展；此处的更改只会影响新对话。角色对你的感受属于 Soul 标签页。群组卡和 personas 没有这个标签页；Profile 的 Relationships 部分会链接到它。
+**关系。** **Relations** 标签页位于 Profile 和 Soul 旁边，显示与 Dashboard 相同的图和列表，但针对的是这张卡：当**新对话**开始时，它的角色彼此之间是什么立场。其中的人物来自 Profile（卡自身的角色、叙事者卡的每个添加角色，以及 Relationships 行中的每个名字）和卡的 lorebook：若卡自身的文本用到了某个条目的标题，该条目会自行出现在图上，其他任何条目都可以从列表中添加；你也可以直接输入名字。打开一对关系可查看双方，并**编辑**其中一方：亲密度（Stranger 到 Confidant）、感觉（Cold、Cool、Neutral、Warm、Close）以及纽带（sibling、rival、boss 等）；每一项都是可选的，双向纽带也会写到另一方上。仅由 Profile 声明的关系对（其 Relationships 行）会标记为 **From the Profile**；在标签页中保存一方会将其保留在卡上，而 Profile 保持原样。冷淡的感觉会让一对关系停留在 Acquaintance 以下，而从 Acquaintance 起的亲密度需要足够温暖的感觉，这与 Dashboard 遵循的规则相同。它是静态的：对话的 Dashboard 只会在双方都在其上、且这对关系还没有边时复制一次（[[dashboard]]），之后便自行跟随故事发展；此处的更改只会影响新对话。角色对你的感受属于 Soul 标签页。以相同字词写成的两种形式（“Yu Ji-eun”和“Ji-eun Yu”）属于同一个节点，玩家永远不是节点。**Remove** 会将任何人从图上移除，也包括 Profile 或 lorebook 提到的人物：他们的关系对会被移除，新对话也不会再与他们建立关系对；**Bring back** 会让他们重新出现在图上。**Suggest from text** 会让卡自身任务所用的模型（Models）阅读这张卡及其 lorebook 中提到其人物的条目，并提出关系对；每条提议都会显示它所依据的文本原文。勾选要保留的提议并按 **Keep**，然后保存更改。你在标签页中设定的方向不会再被提议；会替换 Profile 行的方向初始时不会勾选。已禁用和秘密的 lorebook 条目不会被发送。过长的卡会分段读取。群组卡和 personas 没有这个标签页；Profile 的 Relationships 部分会链接到它。
 
 ## 人设
 

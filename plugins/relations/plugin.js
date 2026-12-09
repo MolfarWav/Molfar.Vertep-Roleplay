@@ -8082,6 +8082,11 @@ function cardEdge(from, to, pair) {
 /** The most pair rows of a card's Relations tab that are read (the tab keeps a card to this many). */
 const RELATIONS_ROWS_MAX = 200;
 
+/** A name as a set of words (case, punctuation and word order ignored), as the tab's `personKey`: "Yu Ji-eun" and "Ji-eun Yu" are one person. */
+function personWords(s) {
+  return String(s === undefined || s === null ? "" : s).normalize("NFKC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).sort().join(" ");
+}
+
 /**
  * Starts the pairs a card states, for the people on the Dashboard whose pair has no edge yet (#575, #612). Rows come from the card's Relations tab (`extensions.molfar_relations.pairs`, #615) first, then from the card's
  * profile `relationships` (the card's own character) and from each `cast[].relationships` (the other characters of a narrator card); a row is
@@ -8100,12 +8105,15 @@ export function seedCardPairs(ctx, edges, chars) {
     const ext = isObj(card.extensions) ? card.extensions : {};
     // the card's own Relations tab (#615): static pairs, one row per direction, named as the tab names them. They come first, so a pair
     // the tab states wins over the same pair read from a Relationships row of the profile
+    // people the owner removed from the tab's graph: no pair starts with them, whoever stated it (word order and punctuation do not matter)
+    const hiddenWho = new Set((isObj(ext.molfar_relations) ? arr(ext.molfar_relations.hidden) : []).slice(0, 60).map(personWords).filter(Boolean));
+    const isHidden = (n) => hiddenWho.size > 0 && hiddenWho.has(personWords(n));
     for (const r of isObj(ext.molfar_relations) ? arr(ext.molfar_relations.pairs).slice(0, RELATIONS_ROWS_MAX) : []) {
       if (!isObj(r)) continue;
       const from = knownPerson(ctx, r.from);
       const to = knownPerson(ctx, r.to);
       const pair = cardPairOf({ relation: r.role, rung: r.rung, feel: r.feel, ties: r.ties });
-      if (from && to && from !== to && pair && ownKey(chars, from) && ownKey(chars, to)) rows.push({ from, to, pair });
+      if (from && to && from !== to && pair && ownKey(chars, from) && ownKey(chars, to) && ![r.from, r.to, from, to].some(isHidden)) rows.push({ from, to, pair });
     }
     const profile = ext.molfar_profile;
     if (!isObj(profile)) continue;
@@ -8117,11 +8125,11 @@ export function seedCardPairs(ctx, edges, chars) {
     for (const owner of owners) {
       if (!Array.isArray(owner.rows) || !owner.rows.length) continue;
       const from = owner.names.map((n) => knownPerson(ctx, n)).find((n) => n && ownKey(chars, n));
-      if (!from) continue;
+      if (!from || isHidden(from)) continue;
       for (const r of owner.rows.slice(0, 20)) {
         const to = isObj(r) ? knownPerson(ctx, r.name) : null;
         const pair = cardPairOf(r);
-        if (to && to !== from && pair && ownKey(chars, to)) rows.push({ from, to, pair });
+        if (to && to !== from && pair && ownKey(chars, to) && !isHidden(to) && !isHidden(r.name)) rows.push({ from, to, pair });
       }
     }
   }

@@ -471,6 +471,22 @@ describe("pairs from the card's Relations tab", () => {
     expect(edges.filter((e) => e.from === "Aria" && e.to === "Bram")).toHaveLength(1);
   });
 
+  it("a person the owner removed from the tab's graph starts no pair, in either direction, whoever stated it and however the name is ordered", () => {
+    setExt("Aria", {
+      molfar_profile: { v: 1, relationships: [{ name: "Cora Vale", relation: "rival" }, { name: "Bram", relation: "brother" }] },
+      molfar_relations: { v: 1, hidden: ["Vale, Cora"], pairs: [{ from: "Bram", to: "Cora", rung: 4 }, { from: "Aria", to: "Bram", rung: 3, feel: 20 }] },
+    });
+    const { edges } = run(["Aria", "Bram", "Cora Vale"]);
+    expect(edges.filter((e) => e.from === "Cora Vale" || e.to === "Cora Vale")).toHaveLength(0);
+    expect(side(edges, "Aria", "Bram")).toMatchObject({ rung: 3, feel: 20 });
+  });
+
+  it("without a removed person the same card still starts the pair", () => {
+    setExt("Aria", { molfar_profile: { v: 1, relationships: [{ name: "Cora Vale", relation: "rival" }] }, molfar_relations: { v: 1, pairs: [{ from: "Aria", to: "Bram", rung: 3, feel: 20 }] } });
+    const { edges } = run(["Aria", "Bram", "Cora Vale"]);
+    expect(side(edges, "Aria", "Cora Vale")).toBeDefined();
+  });
+
   it("the Profile still starts the pairs the tab does not state", () => {
     setExt("Aria", {
       molfar_profile: { v: 1, relationships: [{ name: "Cora", relation: "school friend", rung: 3 }] },

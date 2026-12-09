@@ -79,7 +79,7 @@ describe("pairRungIndex", () => {
 
 describe("the copy in the plugin", () => {
   it("the plugin carries exactly the source (run: bun scripts/sync-pair-ties.ts)", () => {
-    expect(PLUGINS).toEqual(["plugins/relations/plugin.js"]);
+    expect(PLUGINS).toEqual(["plugins/relations/plugin.js", "plugins/profile/plugin.js"]);
     expect(outOfDate()).toEqual([]);
   });
   it("the block is the source without `export`, and replacing it twice gives the same file", () => {
