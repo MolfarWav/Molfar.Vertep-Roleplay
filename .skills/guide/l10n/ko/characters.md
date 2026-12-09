@@ -1,4 +1,4 @@
-<!-- source: 41fbb94c57fe -->
+<!-- source: bd1834197b60 -->
 # 캐릭터, 페르소나 및 그룹
 
 플레이하는 모든 것은 네 개의 섹션에 있습니다: Characters, Groups, Personas, Marketplace. 이 페이지는 각각의 용도를 설명합니다. 세부 사항은 도움말 문서 *Your characters*, *The card editor tabs*, *Groups of characters*에 있습니다.
@@ -32,7 +32,7 @@ Identity와 Notes를 제외한 모든 섹션에는 "In chats" 스위치가 있�
 
 "Models"는 이 카드에 대한 두 가지 선택을 담고 있으며 "Save changes"로 저장됩니다: 텍스트 모델(Structure it, Fill empty, Soul 등급)과 "Reading the portrait". "Don't send the portrait"는 Fill empty를 텍스트 전용으로 유지하고, Read from picture는 여전히 작동합니다. 모든 카드에 대한 선택은 Roleplay 설정의 "Card tasks"에 있습니다.
 
-**관계 및 시작 쌍.** 각 Relationships 행(이름, 관계, 메모) 아래에는 접힌 **Starting pair** 블록이 있으며, 설정된 내용을 한 줄로 요약해 보여 줍니다. 이 블록은 새 채팅이 시작될 때 이 캐릭터와 그 사람이 서로 어떤 관계로 출발하는지를 나타냅니다. 캐릭터가 당신을 어떻게 느끼는지는 여기에 해당하지 않습니다. 그것은 Soul 탭입니다. 친밀도(Stranger부터 Confidant까지), 감정(Cold, Cool, Neutral, Warm, Close), 유대(형제, 라이벌, 상사 등)를 선택할 수 있으며, 각각은 선택 사항이고 유대를 선택하지 않으면 관계 단어가 하나로 읽힙니다. Cold 감정은 쌍을 Acquaintance 아래로 유지하고, Acquaintance 이상의 친밀도에는 충분히 따뜻한 감정이 필요하므로, 이 블록은 그 쌍이 실제로 시작할 상태를 보여 줍니다. 내레이터 카드는 추가된 각 캐릭터에 고유한 Relationships 행을 부여하므로, 카드 하나로 라이벌과 옛 친구의 전체 관계망을 묘사할 수 있습니다. Dashboard는 두 사람이 모두 그곳에 있고 그 쌍에 아직 엣지가 없을 때 이 정보를 한 번 읽습니다([[dashboard]]). 이미 그 쌍이 있는 채팅은 그 쌍을 유지하므로, 나중에 편집한 카드는 새 쌍에만 영향을 줍니다. 그 쌍은 **from the card**로 표시되며 다른 쌍과 마찬가지로 수동으로 변경할 수 있습니다. 페르소나에는 이 기능이 없습니다.
+**Relations.** Profile 및 Soul 옆에 있는 **Relations** 탭은 Dashboard와 같은 그래프와 목록을 보여 주지만, 카드에 대한 것입니다. 즉, **new chat**이 시작될 때 카드의 캐릭터들이 서로 어떤 관계로 출발하는지를 나타냅니다. 여기에 표시되는 사람은 Profile(카드 자체의 캐릭터와 내레이터 카드에서 추가된 각 캐릭터, 그리고 Relationships 행의 모든 이름)과 카드의 로어북에서 가져옵니다. 즉, 카드 자체의 텍스트가 제목을 사용하는 항목은 저절로 그래프에 포함되고, 다른 항목은 목록에서 추가할 수 있으며, 이름을 직접 입력할 수도 있습니다. 쌍을 열면 양쪽을 볼 수 있고, 한쪽을 **Edit**할 수 있습니다. 친밀도(Stranger부터 Confidant까지), 감정(Cold, Cool, Neutral, Warm, Close), 유대(형제, 라이벌, 상사 등)를 선택할 수 있으며, 각각은 선택 사항이고, 양방향 유대는 반대쪽에도 기록됩니다. Profile만이 나타내는 쌍(그 Relationships 행)은 **From the Profile**로 표시되며, 탭에서 한쪽을 저장하면 그 쌍은 카드와 함께 유지되고 Profile은 그대로 둡니다. Cold 감정은 쌍을 Acquaintance 아래로 유지하고, Acquaintance 이상의 친밀도에는 충분히 따뜻한 감정이 필요하므로, 이는 Dashboard가 따르는 것과 같은 규칙입니다. 이 탭은 정적입니다. 채팅의 Dashboard는 두 사람이 모두 그곳에 있고 그 쌍에 아직 엣지가 없을 때 이 정보를 한 번 복사하며([[dashboard]]), 그다음에는 이야기를 스스로 따라갑니다. 여기에서의 변경은 새 채팅에만 적용됩니다. 캐릭터가 당신을 어떻게 느끼는지는 Soul 탭입니다. 그룹 카드와 페르소나에는 이 탭이 없으며, Profile의 Relationships 섹션에서 이 탭으로 연결됩니다.
 
 ## 페르소나
 

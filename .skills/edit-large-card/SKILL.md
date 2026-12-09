@@ -49,14 +49,14 @@ texts themselves load `card-craft` (characters) or `lorebook-craft` (worlds).
   To change or add a second character, edit `/extensions/molfar_profile/cast/<n>/...` or append
   to `cast`; the texts get a `### Name` part per character. Shared world text stays in the
   profile's `notes`.
-- `/extensions/molfar_profile/relationships` (and the same list on each `cast` member) is how a character is related to others, and it also starts the pairs of the Dashboard's Relations in a new chat:
-  `[{ "name": "Nika", "relation": "rival", "notes": "", "rung": 2, "feel": -40, "ties": [{ "type": "rival" }] }]`. `rung` (0..6: stranger, slight,
-  acquaintance, penfriend, friend, close, confidant) and `feel` (-100..100, or one of the words cold -40, cool -15, neutral 0, warm 25, close 50) are the
-  optional start of the pair BETWEEN the two characters; `ties` are optional too (types: spouse, parent, child, sibling, relative, colleague, boss,
-  subordinate, rival, crush, dating, partner, ex, or `{ "type": "other", "label": "mentor" }`), else the `relation` word is read as one. A feud, a clique or an old
-  friendship between two characters goes here, never into the Soul (the Soul is the character's attitude to the user). Each row sets only its own
-  direction; a cold `feel` (-10 or lower) keeps a `rung` above 2 down to 2, and a `rung` from 2 up lifts a `feel` below what it needs. Only new pairs read
-  it: an existing chat keeps its pairs. Not compiled into the text.
+- `/extensions/molfar_profile/relationships` (and the same list on each `cast` member) names who a character knows (`name`, `relation`, `notes`: it is compiled
+  into the text). How the card's people STAND to each other when a new chat starts (closeness, feeling, ties) is `/extensions/molfar_relations`, the card's Relations
+  tab: `{ "v": 1, "people": ["Pavlo"], "pairs": [{ "from": "Mira", "to": "Nika", "rung": 2, "feel": -40, "ties": [{ "type": "rival" }], "role": "rival" }] }`.
+  One row per direction (`from` sees `to`). `rung` (0..6: stranger, slight, acquaintance, penfriend, friend, close, confidant) and `feel` (-100..100, or one of the
+  words cold -40, cool -15, neutral 0, warm 25, close 50) are both optional; `ties` too (spouse, parent, child, sibling, relative, colleague, boss, subordinate,
+  rival, crush, dating, partner, ex, or `{ "type": "other", "label": "mentor" }`); `role` is the card's word. A feud, a clique or an old friendship between two characters
+  goes here, never into the Soul (the Soul is only the attitude to the user). It is static: only new chats read it, an existing chat keeps its pairs, and nothing
+  is compiled into the text. A cold `feel` (-10 or lower) keeps a `rung` above 2 down to 2, and a `rung` from 2 up lifts a `feel` below what it needs.
 - A card exported with "Mark the profile sections" (the default) carries a heading before each part of
   `description` and `personality` (`## Identity`, `## Appearance`, `## Personality`, `## Behaviors`, ...; a cast
   uses `####` inside its `### Name` parts). The app takes them out again when such a file is imported. In a

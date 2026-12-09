@@ -7,19 +7,19 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.191.0'
+export const APP_VERSION = '4.192.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
   {
-    id: 'new.card-pairs',
-    since: '4.191.0',
+    id: 'new.card-relations',
+    since: '4.192.0',
     help: 'characters',
-    keywords: { en: 'card profile relationships starting pair rival friend feeling closeness ties cast narrator characters relations dashboard', uk: 'картка профіль стосунки стартова пара суперник друг почуття близькість зв’язки трупа оповідач персонажі дашборд' },
-    title: { en: 'A card can start the pairs between its characters', uk: 'Картка може задати пари між своїми персонажами' },
+    keywords: { en: 'card relations tab graph map list pair closeness feeling ties rival friend cast narrator lorebook characters dashboard starting', uk: 'картка стосунки вкладка граф карта список пара близькість почуття зв’язки суперник друг оповідач лорбук персонажі дашборд' },
+    title: { en: 'A Relations tab in the card editor', uk: 'Вкладка «Стосунки» у редакторі картки' },
     body: {
-      en: 'In the card’s Profile tab, each Relationships row now has a "Starting pair" block: closeness, feeling and ties between the two characters, for example rivals who are cold to each other. The other characters of a narrator card have it too. The Dashboard reads it once, when a new chat starts; chats that already have the pair keep it. How a character feels about you is still the Soul tab.',
-      uk: 'У вкладці «Профіль» картки кожен рядок «Стосунки» тепер має блок «Стартова пара»: близькість, почуття й зв’язки між двома персонажами, наприклад суперники, холодні одне до одного. Інші персонажі картки-оповідача мають його теж. Дашборд читає це один раз, коли починається новий чат; чати, де пара вже є, її зберігають. Як персонаж ставиться до вас, як і раніше, задає вкладка «Душа».',
+      en: 'Next to Profile and Soul: the Dashboard’s graph and list for the card itself. Set how its characters stand to each other when a new chat starts (closeness, feeling, ties), for the card’s people and the names in its lorebook. A new chat’s Dashboard copies it once and then follows the story; how a character feels about you is still the Soul tab.',
+      uk: 'Поряд із «Профілем» і «Душею»: граф і список дашборду для самої картки. Задайте, як її персонажі стоять одне до одного, коли починається новий чат (близькість, почуття, зв’язки), для людей картки та імен її лорбука. Дашборд нового чату копіює це один раз і далі йде за історією; як персонаж ставиться до вас, як і раніше, задає вкладка «Душа».',
     },
   },
   {

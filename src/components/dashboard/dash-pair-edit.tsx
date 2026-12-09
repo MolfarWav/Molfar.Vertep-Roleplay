@@ -4,11 +4,11 @@ import { useT } from '@/hooks/use-t'
 import type { Edge } from '@/lib/dashboard'
 import { pairCleanTies, type PairTie } from '@/lib/pair-ties.js'
 import { mirrorBlocked, mirrorChange, tieKey } from './dash-pair-data'
-import { RungField, TiesField, pairSelect, type DraftTie } from './dash-pair-fields'
+import { FeelField, RungField, TiesField, pairSelect, type DraftTie } from './dash-pair-fields'
 
 export { pairSelect }
 
-export function PairEditor({ edge, other, from, to, pending, serverError, onSave, onCancel }: {
+export function PairEditor({ edge, other, from, to, pending, serverError, card = false, onSave, onCancel }: {
   edge?: Edge
   /** the opposite direction: a two-sided tie saved here is written there too */
   other?: Edge
@@ -16,12 +16,15 @@ export function PairEditor({ edge, other, from, to, pending, serverError, onSave
   to: string
   pending: boolean
   serverError?: string
-  onSave: (rung: number, ties: PairTie[]) => void
+  /** on a card (#615): the closeness may stay unset, the feeling is chosen too, and nothing here is "set by you" or "automatic": it is the start of a new chat */
+  card?: boolean
+  onSave: (rung: number, ties: PairTie[], feel?: number | null) => void
   onCancel: () => void
 }) {
   const t = useT()
   // a pair with no closeness yet starts with none chosen: saving would otherwise lock it at "Stranger" by hand
   const [rung, setRung] = useState<number | null>(typeof edge?.rung === 'number' ? edge.rung : null)
+  const [feel, setFeel] = useState<number | null>(typeof edge?.feel === 'number' ? edge.feel : null)
   const [ties, setTies] = useState<DraftTie[]>(() => pairCleanTies(edge?.ties).map((tie, id) => ({ ...tie, id })))
   const [error, setError] = useState('')
   const errorId = useId()
@@ -32,7 +35,7 @@ export function PairEditor({ edge, other, from, to, pending, serverError, onSave
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setMissingTies(false)
-    if (rung === null) {
+    if (rung === null && !card) {
       setError(t('dash.pair.rungRequired'))
       form.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus()
       return
@@ -54,7 +57,7 @@ export function PairEditor({ edge, other, from, to, pending, serverError, onSave
       return
     }
     setError('')
-    onSave(rung, clean)
+    onSave(rung as number, clean, card ? feel : undefined)
   }
 
   // what saving does on the other side, shown before it happens
@@ -70,14 +73,17 @@ export function PairEditor({ edge, other, from, to, pending, serverError, onSave
 
   return (
     <form ref={form} onSubmit={save} className="flex min-w-0 flex-col gap-3" data-testid="dash-pair-edit">
-      <p className="text-xs text-muted-foreground" data-testid="dash-pair-now">{t(edge?.by === 'player' ? 'dash.pair.nowManual' : 'dash.pair.nowAuto')}</p>
+      {card
+        ? <p className="text-xs text-muted-foreground" data-testid="dash-pair-now">{t('ct.rel.editNote', { from, to })}</p>
+        : <p className="text-xs text-muted-foreground" data-testid="dash-pair-now">{t(edge?.by === 'player' ? 'dash.pair.nowManual' : 'dash.pair.nowAuto')}</p>}
       <fieldset disabled={pending} className="flex min-w-0 flex-col gap-3 disabled:opacity-70">
-        <RungField value={rung} onChange={setRung} />
-        <TiesField ties={ties} onChange={setTies} missing={missingTies} errorId={errorId} />
+        <RungField value={rung} onChange={setRung} unsetLabel={card ? t('ct.pair.unset') : undefined} soft={card} />
+        {card && <FeelField value={feel} onChange={setFeel} soft />}
+        <TiesField ties={ties} onChange={setTies} missing={missingTies} errorId={errorId} soft={card} />
       </fieldset>
       {blocked && <p role="alert" className="break-words text-sm text-destructive" data-testid="dash-pair-blocked">{t('dash.pair.reverseTieLimit')}</p>}
       {alsoOther && !blocked && <p className="break-words text-xs font-semibold text-amber-700 dark:text-amber-300" aria-live="polite" data-testid="dash-pair-also">{t('dash.pair.alsoOther', { name: to, changes: alsoOther })}</p>}
-      <p className="text-xs text-muted-foreground">{t('dash.pair.lockHint')}</p>
+      {!card && <p className="text-xs text-muted-foreground">{t('dash.pair.lockHint')}</p>}
       {(error || serverError) && <p role="alert" id={errorId} className="break-words text-sm text-destructive">{error || serverError}</p>}
       <div className="sticky bottom-0 flex flex-wrap gap-2 border-t border-border bg-popover pt-2">
         <Button type="submit" size="lg" className="rounded-none" disabled={pending || blocked}>

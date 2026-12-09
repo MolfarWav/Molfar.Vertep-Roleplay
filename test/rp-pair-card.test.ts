@@ -419,3 +419,74 @@ describe("the card's closeness and feeling, and the cast's pairs", () => {
     expect(line).toContain("Mira to Oleh: friend, warm, old friend");
   });
 });
+
+// ---------- #615: the card's own Relations tab (extensions.molfar_relations) ----------
+
+describe("pairs from the card's Relations tab", () => {
+  const sensor = (present: string[], extra: Record<string, unknown> = {}) =>
+    reply({ present, minutes: 5, chars: Object.fromEntries(present.map((n) => [n, { mood: "calm" }])), ...extra });
+  const lastEdges = (id: string) => {
+    const s = readStateFile(id);
+    return s.snapshots[Object.keys(s.snapshots).at(-1)!].edges as any[];
+  };
+  const side = (edges: any[], from: string, to: string) => edges.find((e) => e.from === from && e.to === to);
+  const setExt = (name: string, ext: Record<string, unknown>) =>
+    fs.writeFileSync(path.join(root, "characters/aria/card.json"), JSON.stringify({ spec: "chara_card_v2", name, extensions: ext }));
+  const run = (present: string[], extra: Record<string, unknown> = {}) => {
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", present.join(", ") + "."), U("m3", "Go on.")]);
+    mock.push(sensor(present, extra));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    return { mock, edges: lastEdges("c1") };
+  };
+
+  it("starts each direction from its own row, with no profile on the card at all", () => {
+    setExt("Aria", { molfar_relations: { v: 1, pairs: [
+      { from: "Aria", to: "Bram", rung: 4, feel: 40, ties: [{ type: "sibling" }], role: "older brother" },
+      { from: "Bram", to: "Aria", rung: 2, feel: -15 },
+      { from: "Aria", to: "Cora", rung: 2, feel: -40, ties: [{ type: "rival" }] },
+    ] } });
+    const { edges } = run(["Aria", "Bram", "Cora"]);
+    expect(side(edges, "Aria", "Bram")).toEqual({ from: "Aria", to: "Bram", role: "older brother", warmth: "", origin: "card", ties: [{ type: "sibling" }], rung: 4, feel: 40 });
+    // the other direction has its own closeness and feeling, and the mirrored tie
+    expect(side(edges, "Bram", "Aria")).toMatchObject({ rung: 2, feel: -15, origin: "card", ties: [{ type: "sibling" }] });
+    expect(side(edges, "Aria", "Cora")).toMatchObject({ rung: 2, feel: -40, ties: [{ type: "rival" }] });
+    expect(side(edges, "Cora", "Aria")).toMatchObject({ ties: [{ type: "rival" }] }); // a rivalry is two-sided
+  });
+
+  it("holds a row to the sensor's numbers, and a row that states nothing starts nothing", () => {
+    setExt("Aria", { molfar_relations: { v: 1, pairs: [{ from: "Aria", to: "Bram", rung: 4, feel: -40 }, { from: "Aria", to: "Cora" }] } });
+    const { edges } = run(["Aria", "Bram", "Cora"]);
+    expect(side(edges, "Aria", "Bram")).toMatchObject({ rung: 2, feel: -40 });
+    expect(edges.filter((e) => e.to === "Cora" || e.from === "Cora")).toHaveLength(0);
+  });
+
+  it("a pair the tab states wins over the same direction in the Profile; the profile's other direction still starts", () => {
+    setExt("Aria", {
+      molfar_profile: { v: 1, relationships: [{ name: "Bram", relation: "rival", rung: 1, feel: 5 }] },
+      molfar_relations: { v: 1, pairs: [{ from: "Aria", to: "Bram", rung: 5, feel: 60 }] },
+    });
+    const { edges } = run(["Aria", "Bram"]);
+    expect(side(edges, "Aria", "Bram")).toMatchObject({ rung: 5, feel: 60 });
+    expect(edges.filter((e) => e.from === "Aria" && e.to === "Bram")).toHaveLength(1);
+  });
+
+  it("the Profile still starts the pairs the tab does not state", () => {
+    setExt("Aria", {
+      molfar_profile: { v: 1, relationships: [{ name: "Cora", relation: "school friend", rung: 3 }] },
+      molfar_relations: { v: 1, pairs: [{ from: "Aria", to: "Bram", rung: 2 }] },
+    });
+    const { edges } = run(["Aria", "Bram", "Cora"]);
+    expect(side(edges, "Aria", "Bram")).toMatchObject({ rung: 2 });
+    expect(side(edges, "Aria", "Cora")).toMatchObject({ rung: 3, feel: 20, ties: [{ type: "other", label: "school friend" }] });
+  });
+
+  it("makes nobody up, and never touches a pair that already has an edge", () => {
+    setExt("Aria", { molfar_relations: { v: 1, pairs: [{ from: "Aria", to: "Zed", rung: 3 }, { from: "Aria", to: "Bram", rung: 5, feel: 70 }, { from: "Aria", to: "Cora", rung: 4 }] } });
+    const { edges } = run(["Aria", "Bram", "Cora"], { edges: [{ from: "Aria", to: "Bram", role: "classmate", warmth: "warm" }] });
+    expect(JSON.stringify(readStateFile("c1"))).not.toContain("Zed");
+    expect(side(edges, "Aria", "Bram")).toMatchObject({ role: "classmate" });
+    expect(side(edges, "Aria", "Bram").rung).toBeUndefined();
+    expect(side(edges, "Aria", "Cora")).toMatchObject({ rung: 4 });
+  });
+});

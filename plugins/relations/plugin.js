@@ -8079,8 +8079,11 @@ function cardEdge(from, to, pair) {
   return edge;
 }
 
+/** The most pair rows of a card's Relations tab that are read (the tab keeps a card to this many). */
+const RELATIONS_ROWS_MAX = 200;
+
 /**
- * Starts the pairs a card states, for the people on the Dashboard whose pair has no edge yet (#575, #612). Rows come from the card's
+ * Starts the pairs a card states, for the people on the Dashboard whose pair has no edge yet (#575, #612). Rows come from the card's Relations tab (`extensions.molfar_relations.pairs`, #615) first, then from the card's
  * profile `relationships` (the card's own character) and from each `cast[].relationships` (the other characters of a narrator card); a row is
  * one direction, from the character who owns it to the person it names. It writes the tie, the closeness and the feeling the row states,
  * `origin: "card"`. A two-sided tie is mirrored onto the other side; closeness and feeling are not (a grudge or a crush stays one-sided),
@@ -8093,8 +8096,19 @@ export function seedCardPairs(ctx, edges, chars) {
   const rows = [];
   for (const id of memberIds(ctx.fsx, ctx.meta)) {
     const card = readCard(ctx.fsx, id);
-    const profile = isObj(card) && isObj(card.extensions) ? card.extensions.molfar_profile : null;
-    if (!isObj(profile) || !str(card.name)) continue;
+    if (!isObj(card) || !str(card.name)) continue;
+    const ext = isObj(card.extensions) ? card.extensions : {};
+    // the card's own Relations tab (#615): static pairs, one row per direction, named as the tab names them. They come first, so a pair
+    // the tab states wins over the same pair read from a Relationships row of the profile
+    for (const r of isObj(ext.molfar_relations) ? arr(ext.molfar_relations.pairs).slice(0, RELATIONS_ROWS_MAX) : []) {
+      if (!isObj(r)) continue;
+      const from = knownPerson(ctx, r.from);
+      const to = knownPerson(ctx, r.to);
+      const pair = cardPairOf({ relation: r.role, rung: r.rung, feel: r.feel, ties: r.ties });
+      if (from && to && from !== to && pair && ownKey(chars, from) && ownKey(chars, to)) rows.push({ from, to, pair });
+    }
+    const profile = ext.molfar_profile;
+    if (!isObj(profile)) continue;
     const owners = [
       // on a narrator card the profile's own fields are its first character: the card's name ("University") is not a person, the identity is
       { names: [card.name, ...castNames(profile)], rows: profile.relationships },

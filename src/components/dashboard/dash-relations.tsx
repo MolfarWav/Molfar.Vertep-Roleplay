@@ -42,7 +42,7 @@ function RungGauge({ rung }: { rung: number }) {
  * One side of a pair as a row of chips: closeness with its gauge, the feeling (colour plus icon plus word), the model's own words in the
  * hue of that feeling, each tie in the hue of its kind. Colour never stands alone: every chip also has a word.
  */
-function RelationSummary({ edge, name }: { edge?: Edge; name?: string }) {
+export function RelationSummary({ edge, name }: { edge?: Edge; name?: string }) {
   const t = useT()
   const label = name && <span className="mr-0.5 min-w-0 break-words text-xs font-semibold">{name}</span>
   if (!edge) {
@@ -69,7 +69,7 @@ function RelationSummary({ edge, name }: { edge?: Edge; name?: string }) {
   )
 }
 
-function PairRows({ pairs, onOpen }: { pairs: readonly DashPair[]; onOpen: (pair: DashPair, trigger: HTMLButtonElement) => void }) {
+export function PairRows({ pairs, onOpen }: { pairs: readonly DashPair[]; onOpen: (pair: DashPair, trigger: HTMLButtonElement) => void }) {
   const t = useT()
   return (
     <ul className="flex min-w-0 flex-col gap-1.5">
@@ -161,7 +161,7 @@ function PairDirection({ from, to, edge, sensor, pending, onEdit, onAutomatic }:
 }
 
 /** A small label: `soft` drops the fill (the model's free words), `dashed` marks something not known yet or not the story's own. */
-function PairTag({ children, tone = 'neutral', icon, soft, dashed }: { children: string; tone?: keyof typeof MARK; icon?: ReactNode; soft?: boolean; dashed?: boolean }) {
+export function PairTag({ children, tone = 'neutral', icon, soft, dashed }: { children: string; tone?: keyof typeof MARK; icon?: ReactNode; soft?: boolean; dashed?: boolean }) {
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-1 break-words border px-1.5 py-0.5 text-xs', MARK[tone], soft && 'bg-transparent', dashed && 'border-dashed')}>
       {icon}{children}
@@ -169,7 +169,7 @@ function PairTag({ children, tone = 'neutral', icon, soft, dashed }: { children:
   )
 }
 
-function ChoosePair({ people, focus, onChoose }: { people: readonly string[]; focus: string; onChoose: (from: string, to: string) => void }) {
+export function ChoosePair({ people, focus, onChoose }: { people: readonly string[]; focus: string; onChoose: (from: string, to: string) => void }) {
   const t = useT()
   const [from, setFrom] = useState(people.includes(focus) ? focus : people[0])
   const [to, setTo] = useState(() => people.find((name) => name !== from) ?? '')

@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Gauge, MagicWand, ArrowLeft, Translate, Star, Chats, Copy, Export, Plus, Trash, ClockCounterClockwise, Palette, Image as ImageIcon, CaretDown, CaretLeft, CaretRight, ClipboardText, Check, X, UserCircle, ListBullets, ChatsCircle, SlidersHorizontal, Sparkle, Brain, BookOpen, Smiley, Images, Code, SpeakerHigh, CircleNotch, type Icon as PhosphorIcon } from '@phosphor-icons/react'
+import { Gauge, MagicWand, ArrowLeft, Translate, Star, Chats, Copy, Export, Plus, Trash, ClockCounterClockwise, Palette, Image as ImageIcon, CaretDown, CaretLeft, CaretRight, ClipboardText, Check, X, UserCircle, ListBullets, ChatsCircle, SlidersHorizontal, Sparkle, Brain, BookOpen, Smiley, Images, Code, SpeakerHigh, CircleNotch, TreeStructure, type Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils'
 import { CardKindMenu } from '@/components/dashboard/card-kind'
 import { CharacterBooks } from '@/components/character/character-books'
 import { ProfileTab } from '@/components/character/profile-tab'
+import { RelationsTab } from '@/components/character/relations-tab'
 import { VoicesEditor } from '@/components/character/voices-editor'
 import { SpritesPanel } from '@/components/character/sprites-panel'
 import { CardPortraitDialog } from '@/components/portraits/portrait-dialogs'
@@ -64,7 +65,7 @@ function TokenBadge({ text }: { text: string }) {
 }
 
 const TAB_ICONS: Record<string, PhosphorIcon> = {
-  core: UserCircle, profile: Smiley, dialogue: ChatsCircle, advanced: SlidersHorizontal, soul: Sparkle, memory: Brain,
+  core: UserCircle, profile: Smiley, relations: TreeStructure, dialogue: ChatsCircle, advanced: SlidersHorizontal, soul: Sparkle, memory: Brain,
   lorebook: BookOpen, colors: Palette, sprites: Images, gallery: ImageIcon, regex: Code, voice: SpeakerHigh,
   more: ListBullets,
 }
@@ -74,6 +75,7 @@ const TAB_ICONS: Record<string, PhosphorIcon> = {
 const GROUP_TINT: Record<string, string> = {
   core: 'border-sky-500/30 bg-sky-500/10 data-active:bg-sky-500/25',
   profile: 'border-emerald-500/30 bg-emerald-500/10 data-active:bg-emerald-500/25',
+  relations: 'border-teal-500/30 bg-teal-500/10 data-active:bg-teal-500/25',
   soul: 'border-violet-500/30 bg-violet-500/10 data-active:bg-violet-500/25',
   memory: 'border-pink-500/30 bg-pink-500/10 data-active:bg-pink-500/25',
   lorebook: 'border-amber-500/30 bg-amber-500/10 data-active:bg-amber-500/25',
@@ -88,7 +90,7 @@ const TAB_BUTTON = 'inline-flex items-center justify-center gap-1.5 rounded-md b
 /** The readable name of one panel: single panels reuse their group label. */
 function panelLabel(panel: string, t: (key: MsgKey) => string): string {
   if (panel === 'soul') return t('soul.tab')
-  if (panel === 'profile' || panel === 'lorebook' || panel === 'memory') return t(`editor.tab.${panel}` as MsgKey)
+  if (panel === 'profile' || panel === 'relations' || panel === 'lorebook' || panel === 'memory') return t(`editor.tab.${panel}` as MsgKey)
   return t(`editor.panel.${panel}` as MsgKey)
 }
 
@@ -404,11 +406,11 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             data-guide="editor.tabs"
             role="tablist"
             aria-label={t('editor.tabs')}
-            onKeyDown={(e) => { const next = panelStep((ALL_PANELS as unknown as readonly string[]).filter((p) => !(c.isGroup && (p === 'profile' || p === 'soul' || p === 'memory'))), tab, e.key); if (next) { e.preventDefault(); showPanel(next); focusTab(e.currentTarget, next) } }}
+            onKeyDown={(e) => { const next = panelStep((ALL_PANELS as unknown as readonly string[]).filter((p) => !(c.isGroup && (p === 'profile' || p === 'relations' || p === 'soul' || p === 'memory'))), tab, e.key); if (next) { e.preventDefault(); showPanel(next); focusTab(e.currentTarget, next) } }}
             // the variant's own h-8 would clip the second row and let the panel overlap it: h-auto has to name the same variant to win
             className={cn(tabsListVariants(), 'h-auto w-full flex-wrap items-center gap-1 group-data-horizontal/tabs:h-auto')}
           >
-            {ALL_PANELS.filter((p) => !(c.isGroup && (p === 'profile' || p === 'soul' || p === 'memory'))).map((p) => {
+            {ALL_PANELS.filter((p) => !(c.isGroup && (p === 'profile' || p === 'relations' || p === 'soul' || p === 'memory'))).map((p) => {
               const Icon = TAB_ICONS[p] ?? UserCircle
               const on = tab === p
               const g = panelGroup(p)
@@ -447,10 +449,10 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
           <div
             role="tablist"
             aria-label={t('editor.tabs')}
-            onKeyDown={(e) => { const next = panelStep((EDITOR_TABS as unknown as readonly string[]).filter((p) => !(c.isGroup && (p === 'profile' || p === 'soul' || p === 'memory'))), tabOfPanel(tab), e.key); if (next) { e.preventDefault(); openPanel(next); focusTab(e.currentTarget, next) } }}
+            onKeyDown={(e) => { const next = panelStep((EDITOR_TABS as unknown as readonly string[]).filter((p) => !(c.isGroup && (p === 'profile' || p === 'relations' || p === 'soul' || p === 'memory'))), tabOfPanel(tab), e.key); if (next) { e.preventDefault(); openPanel(next); focusTab(e.currentTarget, next) } }}
             className={cn(tabsListVariants(), 'h-8 w-max max-w-full flex-nowrap items-center gap-1')}
           >
-            {EDITOR_TABS.filter((tabName) => !(c.isGroup && (tabName === 'profile' || tabName === 'soul' || tabName === 'memory'))).map((tabName) => {
+            {EDITOR_TABS.filter((tabName) => !(c.isGroup && (tabName === 'profile' || tabName === 'relations' || tabName === 'soul' || tabName === 'memory'))).map((tabName) => {
               const panels = TAB_PANELS[tabName]
               const on = tabOfPanel(tab) === tabName
               if (panels.length === 1) {
@@ -589,7 +591,15 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             {!c.isGroup && (
               <TabsContent value="profile" className="flex flex-col gap-4">
                 <ErrorBoundary resetKey={c.id} what="The profile">
-                  <ProfileTab c={c} up={up} tasks={tasks} />
+                  <ProfileTab c={c} up={up} tasks={tasks} onOpenRelations={() => showPanel('relations')} />
+                </ErrorBoundary>
+              </TabsContent>
+            )}
+
+            {!c.isGroup && (
+              <TabsContent value="relations" className="flex flex-col gap-4">
+                <ErrorBoundary resetKey={c.id} what="The relations">
+                  <RelationsTab c={c} up={up} onOpenProfile={() => showPanel('profile')} />
                 </ErrorBoundary>
               </TabsContent>
             )}
