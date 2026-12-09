@@ -1,4 +1,4 @@
-<!-- source: f49f72a53a87 -->
+<!-- source: dd3104b5ea82 -->
 # Agentes e a forja de agentes
 
 Um agente é um pequeno auxiliar que você constrói a partir de cartões e fios. Ele lê parte do chat (antes ou depois de uma resposta, como você escolher), pode fazer ao modelo uma ou mais perguntas curtas, mantém suas próprias anotações e mostra algo: uma nota sob a resposta, botões para tocar, um medidor, um mapa ou uma dica para a próxima resposta. Exemplos: três próximos movimentos sugeridos, um medidor de tensão, um mapa dos lugares visitados. Esta página é para quem quer esses extras. A Ajuda tem três artigos sobre o editor: "Agent editor: how an agent works", "Agent editor: the cards" e "Agent editor: three ready agents".
@@ -28,6 +28,8 @@ Além da faixa, um agente pode rodar a cada N respostas, ou somente quando palav
 ## Agentes prontos
 
 Pressione "New agent" no quadro Agents do **Canvas** (o item **Agents** da barra lateral o abre). "Empty agent" cria um cartão Input e uma nota. "Start from a ready agent" oferece onze prontos para uso: Next moves, Pacing nudge, Story map, Scene recap, Territory board, Tension meter, Character growth (sugere como o personagem mudou, para a aba Memory do cartão; veja a página sobre memória), Repetition guard, Canon guard, Ledger e RPG sheet (descritos abaixo). Em "Drafts" ficam os agentes que o Molfar escreveu no seu espaço de trabalho ("Drafts from Molfar").
+
+Um agente pronto que você instalou mantém sua versão quando o app é atualizado. O card dele (em **Install and manage agents** e no editor) então indica que uma versão mais nova veio com o app e tem **Update**; a aba Agents do chat diz o mesmo na linha dele. A atualização substitui as alterações que você fez nos cards desse agente; seu modelo, limites e permissões permanecem.
 
 ### Agentes prontos em um chat novo
 

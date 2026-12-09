@@ -1,4 +1,4 @@
-<!-- source: 2b1e9609c95c -->
+<!-- source: 65b78925ed39 -->
 # Litopys: o registro da história
 
 Litopys (a crônica) é a memória longa de um chat. Ela lê a história em segundo plano e escreve um capítulo para cada cena encerrada, além dos fatos que a história estabeleceu. Quando um chat fica longo demais para a janela do modelo, o registro leva a história adiante. Use para histórias longas; você não precisa iniciá-lo.
@@ -6,6 +6,7 @@ Litopys (a crônica) é a memória longa de um chat. Ela lê a história em segu
 ## Capítulos e fatos
 
 - Um **capítulo** diz o que mudou em uma cena, não é um reconto. Ele é escrito quando a próxima cena começa, então a cena mais recente pode ainda não ter um. Um lugar novo ou um salto no tempo encerra uma cena; você também pode encerrar cenas você mesmo. Quando seus personagens ficam em um só lugar e a história vira sem mudança de lugar, o registro não vê fronteira; abra o registro do chat na Library, encontre o cartão **Scenes** no topo (ele diz quantas mensagens ainda não estão em nenhuma cena) e pressione **Suggest scenes**: o modelo lê as mensagens que nenhuma cena contém, uma requisição para cada 40, e propõe onde a história vira, com um título e um motivo para cada. Leva um ou dois minutos e você pode fechar a janela. Marque as cenas que quiser e pressione **Save scenes**; **Adjust** abre uma no hand picker. **Pick by hand** (ou o menu "More" de uma mensagem, Story, "Save as a scene…") lista as mensagens: toque na primeira mensagem da cena, depois na última, e salve. As cenas salvas aparecem como uma linha dobrada, com **Take the mark off**. Cada cena salva vira um capítulo próprio, mesmo uma curta, e nunca é dobrada na cena anterior.
+- Se a escrita falhar, um aviso diz por quê e o registro tenta de novo em dez minutos. "The answer was cut: ... output tokens went to thinking" significa que o modelo da Library pensa demais para a resposta curta: escolha um que pense menos.
 - Um **fato** é uma frase curta que permanece verdadeira: "Medli hides her wings at the market." Fatos têm um tipo, um peso (Everyday, Important, Key) e quem os conhece. Você pode adicionar, editar, fixar ou aposentar fatos manualmente.
 - Um fato do tipo **Plan** é algo que um personagem pretende ou concordou em fazer. Quando uma cena posterior mostra como terminou (feito, falhou, recusado ou abandonado), o modelo que escreve os capítulos sugere uma reescrita que conta o final no passado, e aceitá-la também transforma o Plan em um Event, para que ele pare de ser listado como aberto. Em "Ask me first", a sugestão aguarda seu sim; em "Only risky ones", é aplicada imediatamente com um Undo, exceto um plano fixado ou Key, que aguarda. Um plano que a cena não resolve é deixado em paz.
 

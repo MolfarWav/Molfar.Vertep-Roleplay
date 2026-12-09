@@ -672,6 +672,8 @@ const LEGACY_EMBED_STATUS_FILE = "litopys/embed-status.json";
 const ENGINE_EMBED_STATUS_FILE = ".cache/embed-status.json";
 const VAULT_DIR = "vault-chats";
 const RETRY_MS = 600000;
+// output limits of the Library calls; badReply names a cut answer by them
+const WORKER_MAX_TOKENS = 2000, ARC_MAX_TOKENS = 1500, CONSOLIDATE_MAX_TOKENS = 1500, SUGGEST_MAX_TOKENS = 1500, SUMMARY_MAX_TOKENS = 1200;
 /** The most tokens the prompt insert may be given (wave 1 of the memory work; it was 4000). */
 export const BUDGET_MAX = 16000;
 /** Auto memory size: this share of the model's context window, never below AUTO_MIN. A first guess, to be tuned on real chats. */
@@ -3204,7 +3206,7 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   const req = {
     systemPrompt: expandNames(systemPrompt, who.user || str(meta && meta.userName), who.char),
     messages: [{ role: "user", content: expandNames(userText, who.user || str(meta && meta.userName), who.char) }],
-    presetParams: { temperature: 0.3, max_tokens: 2000 },
+    presetParams: { temperature: 0.3, max_tokens: WORKER_MAX_TOKENS },
   };
   if (model) req.model = model;
   // NEVER set a reasoning field (reasoning stays off)
@@ -5497,6 +5499,21 @@ export function applyWorkerResult(st, work, parsed, ctx) {
   return newChapter;
 }
 
+/**
+ * Why a reply could not be used. A model that thinks fills a small output limit with thinking and the JSON comes back cut
+ * (Molfar.Vertep#588): say that, with the numbers, so the reader knows to pick another model. `limit` is the call's
+ * max_tokens; the counts cover every call the engine made for it.
+ */
+export function badReply(reply, limit) {
+  if (reply && reply.error) return str(reply.error);
+  const usage = (reply && reply.usage) || {};
+  const output = Number(usage.output) || 0;
+  const thinking = Number(usage.reasoning) || 0;
+  if (thinking > 0 && thinking >= output * 0.5 && output >= limit * 0.9) return "the answer was cut: " + thinking + " of " + output + " output tokens went to thinking. Pick a model that thinks less";
+  if (output >= limit * 0.9) return "the answer was cut at the token limit (" + output + " tokens)";
+  return "empty or invalid reply";
+}
+
 /** item 8 failure: sets st.worker only. */
 export function failWorker(st, work, message, ctx) {
   const { now, ms, usage } = ctx;
@@ -7147,7 +7164,7 @@ export function onTick(_ctx, host) {
               }
             } else {
               const wasOk = !isObj(g.worker) || g.worker.ok !== false;
-              const message = reply && reply.error ? reply.error : "empty or invalid reply";
+              const message = badReply(reply, WORKER_MAX_TOKENS);
               failWorker(g, w, message, { now, model: reply && reply.model, usage: reply && reply.usage, ms: reply && reply.genTimeMs, reply: reply && reply.text });
               if (wasOk) addActivity(cur, by, "worker.fail", "The worker failed: " + str(message), [], now, { error: str(message) });
               if (!saveChatFile(fsx, cur)) continue;
@@ -7350,7 +7367,7 @@ export function buildArcRequest(job, cfg, meta, who = {}) {
   const req = {
     systemPrompt,
     messages: [{ role: "user", content: expandNames("Chapters\n\n" + parts.join("\n\n"), who.user || str(meta && meta.userName), who.char) }],
-    presetParams: { temperature: 0.3, max_tokens: 1500 },
+    presetParams: { temperature: 0.3, max_tokens: ARC_MAX_TOKENS },
   };
   if (model) req.model = model;
   // NEVER set a reasoning field (reasoning stays off)
@@ -7446,7 +7463,7 @@ function arcStep(fsx, host, chatId, st, line, cfg, meta, now) {
         j = arcWork(cur, line, cfg, now);
         if (!j || arcKey(chatId, j) !== key) break;
       }
-      const why = parsed ? applyArc(cur, j, parsed, { now, model: reply.model, line }) : reply && reply.error ? reply.error : "empty or invalid reply";
+      const why = parsed ? applyArc(cur, j, parsed, { now, model: reply.model, line }) : badReply(reply, ARC_MAX_TOKENS);
       if (why) failArc(cur, why, now);
       if (!saveChatFile(fsx, cur)) continue;
       break;
@@ -7745,7 +7762,7 @@ export function buildConsolidateRequest(facts, cfg, meta, anchorsOf, who = {}, p
   const req = {
     systemPrompt: rules + "\n\nOutput shape\n" + shape,
     messages: [{ role: "user", content: expandNames("Facts\n\n" + lines.join("\n"), who.user || str(meta && meta.userName), who.char) }],
-    presetParams: { temperature: 0.2, max_tokens: 1500 },
+    presetParams: { temperature: 0.2, max_tokens: CONSOLIDATE_MAX_TOKENS },
   };
   if (model) req.model = model;
   // NEVER set a reasoning field (reasoning stays off)
@@ -7861,9 +7878,9 @@ function consolidateStep(fsx, host, chatId, st, cfg, meta, now, line, dash) {
       if (!cur || !isObj(cur.consolidate) || cur.consolidate.state !== "working" || consolidateKey(chatId, cur.consolidate) !== key) break;
       const ops = reply.error ? null : parseConsolidateReply(reply.text, batches[next]);
       if (!ops) {
-        cur.consolidate = { ...cur.consolidate, state: "failed", error: cut(reply.error || "empty or invalid reply", 200), at: now };
+        cur.consolidate = { ...cur.consolidate, state: "failed", error: cut(badReply(reply, CONSOLIDATE_MAX_TOKENS), 200), at: now };
         delete cur.consolidate.batches;
-        addActivity(cur, "worker", "consolidate.fail", "Consolidating facts failed: " + str(reply.error || "empty or invalid reply"), [], now, {});
+        addActivity(cur, "worker", "consolidate.fail", "Consolidating facts failed: " + badReply(reply, CONSOLIDATE_MAX_TOKENS), [], now, {});
       } else {
         const added = addConsolidateProposals(cur, ops, now, factAnchors(cur, line || [], dash), { fold: cfg && cfg.foldFacts === true });
         applyQuiet(cur, cfg, now);
@@ -8006,7 +8023,7 @@ export function buildSummaryRequest(parts, cfg, meta, who = {}) {
   const req = {
     systemPrompt: (cfg.summary || DEFAULT_PROMPTS.summary) + "\n\nSize: at most " + SUMMARY_WORDS + " words.",
     messages: [{ role: "user", content: expandNames("Record\n\n" + body.join("\n\n"), who.user || str(meta && meta.userName), who.char) }],
-    presetParams: { temperature: 0.3, max_tokens: 1200 },
+    presetParams: { temperature: 0.3, max_tokens: SUMMARY_MAX_TOKENS },
   };
   if (model) req.model = model;
   // NEVER set a reasoning field (reasoning stays off)
@@ -8045,8 +8062,8 @@ function summaryStep(fsx, host, chatId, st, cfg, meta, now) {
         cur.storySummary = { state: "done", at: now, sig: str(job.sig), text, model: str(reply.model) };
         addActivity(cur, "worker", "summary.done", "Wrote a story summary for a memory", [], now, {});
       } else {
-        cur.storySummary = { state: "failed", at: now, error: cut(str(reply.error) || "empty or invalid reply", 200) };
-        addActivity(cur, "worker", "summary.fail", "The story summary failed: " + str(reply.error || "empty or invalid reply"), [], now, {});
+        cur.storySummary = { state: "failed", at: now, error: cut(badReply(reply, SUMMARY_MAX_TOKENS), 200) };
+        addActivity(cur, "worker", "summary.fail", "The story summary failed: " + badReply(reply, SUMMARY_MAX_TOKENS), [], now, {});
       }
       if (saveChatFile(fsx, cur)) {
         wake(fsx, chatId, false);
@@ -9929,7 +9946,7 @@ export function buildSuggestRequest(msgs, cfg, meta, who = {}) {
   const req = {
     systemPrompt: SUGGEST_PROMPT + "\n\nOutput shape (JSON only)\n" + SUGGEST_SHAPE,
     messages: [{ role: "user", content: expandNames("Messages\n\n" + lines.join("\n"), who.user || str(meta && meta.userName), who.char) }],
-    presetParams: { temperature: 0.2, max_tokens: 1500 },
+    presetParams: { temperature: 0.2, max_tokens: SUGGEST_MAX_TOKENS },
   };
   if (model) req.model = model;
   // NEVER set a reasoning field (reasoning stays off)
@@ -9999,8 +10016,8 @@ function suggestStep(fsx, host, chatId, st, cfg, meta, now, line) {
       const j = cur.sceneSuggest;
       const found = reply.error ? null : parseSuggestReply(reply.text, b.fromIdx + 1, b.toIdx + 1);
       if (!found) {
-        cur.sceneSuggest = { state: "failed", at: now, error: cut(str(reply.error) || "empty or invalid reply", 200), scenes: [] };
-        addActivity(cur, "worker", "scene.suggest.fail", "Suggesting scenes failed: " + str(reply.error || "empty or invalid reply"), [], now);
+        cur.sceneSuggest = { state: "failed", at: now, error: cut(badReply(reply, SUGGEST_MAX_TOKENS), 200), scenes: [] };
+        addActivity(cur, "worker", "scene.suggest.fail", "Suggesting scenes failed: " + badReply(reply, SUGGEST_MAX_TOKENS), [], now);
       } else {
         for (const f of found) {
           if (arr(j.scenes).length >= SUGGEST_KEEP) break;

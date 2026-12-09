@@ -1,4 +1,4 @@
-<!-- source: f49f72a53a87 -->
+<!-- source: dd3104b5ea82 -->
 # Agents et la forge d'agents
 
 Un agent est un petit assistant que vous assemblez à partir de cartes et de fils. Il lit une partie de la discussion (avant ou après une réponse, au choix), peut poser au modèle une ou plusieurs questions courtes, garde ses propres notes, et montre quelque chose : une note sous la réponse, des boutons à toucher, un compteur, une carte, ou un indice pour la réponse suivante. Exemples : trois mouvements suggérés pour la suite, un compteur de tension, une carte des lieux visités. Cette page s'adresse à ceux qui veulent de tels suppléments. L'aide compte trois articles sur l'éditeur : « Agent editor: how an agent works », « Agent editor: the cards » et « Agent editor: three ready agents ».
@@ -28,6 +28,8 @@ En plus de la voie, un agent peut tourner à chaque N-ième réponse ou seulemen
 ## Agents prêts à l'emploi
 
 Appuyez sur « New agent » dans le tableau Agents du **Canvas** (l'élément **Agents** du rail l'ouvre). « Empty agent » donne une Entrée et une note. « Start from a ready agent » en propose onze qui fonctionnent : Prochains mouvements, Coup de pouce de rythme, Carte de l'histoire, Récapitulatif de scène, Plateau de territoire, Jauge de tension, Character growth (il propose comment le personnage a changé, pour l'onglet Memory de la carte ; voir la page sur la mémoire), Repetition guard, Canon guard, Ledger et RPG sheet (décrits plus bas). Sous « Drafts » se trouvent les agents que Molfar a écrits dans votre espace de travail (« Drafts from Molfar »).
+
+Un agent prêt à l'emploi que vous avez installé conserve sa version lorsque l'application est mise à jour. Sa carte (dans **Install and manage agents**, et dans l'éditeur) indique alors qu'une version plus récente est fournie avec l'application et propose **Update** ; l'onglet Agents de la discussion l'indique de la même façon sur sa ligne. La mise à jour remplace les modifications que vous avez apportées aux cartes de cet agent ; votre modèle, vos limites et vos autorisations sont conservés.
 
 ### Agents prêts à l'emploi dans une nouvelle discussion
 

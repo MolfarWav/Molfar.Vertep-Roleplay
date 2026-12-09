@@ -1,4 +1,4 @@
-<!-- source: f49f72a53a87 -->
+<!-- source: dd3104b5ea82 -->
 # Agents en de agentensmederij
 
 Een agent is een kleine helper die je bouwt uit kaarten en draden. Hij leest een deel van de chat (vóór of na een antwoord, naar keuze), mag een model een of meer korte vragen stellen, houdt eigen aantekeningen bij en laat iets zien: een notitie onder het antwoord, knoppen om op te tikken, een meter, een kaart of een hint voor het volgende antwoord. Voorbeelden: drie voorgestelde volgende zetten, een spanningsmeter, een kaart van de bezochte plaatsen. Deze pagina is voor wie zulke extra's wil. De Help heeft drie artikelen over de editor: "Agent editor: how an agent works", "Agent editor: the cards" en "Agent editor: three ready agents".
@@ -28,6 +28,8 @@ Bovenop de lane kan een agent draaien op elk N-de antwoord, of alleen wanneer ge
 ## Kant-en-klare agents
 
 Druk op "New agent" in het Agents-bord van het **Canvas** (het **Agents**-item van de rail opent het). "Empty agent" geeft een Input en een notitie. "Start from a ready agent" biedt elf werkende aan: Next moves, Pacing nudge, Story map, Scene recap, Territory board, Tension meter, Character growth (hij stelt voor hoe het personage is veranderd, voor het tabblad Memory van de kaart; zie de pagina over het geheugen), Repetition guard, Canon guard, Ledger en RPG sheet (hieronder beschreven). Onder "Drafts" staan agents die Molfar in je werkruimte heeft geschreven ("Drafts from Molfar").
+
+Een kant-en-klare agent die je hebt geïnstalleerd, behoudt zijn versie wanneer de app wordt bijgewerkt. Op de kaart ervan (in **Install and manage agents** en in de editor) staat dan dat er een nieuwere versie met de app is meegekomen, met **Update**; het tabblad Agents van de chat zegt hetzelfde op de rij ervan. Bijwerken vervangt de wijzigingen die je aan de kaarten van die agent hebt aangebracht; je model, limieten en rechten blijven behouden.
 
 ### Kant-en-klare agents in een nieuwe chat
 

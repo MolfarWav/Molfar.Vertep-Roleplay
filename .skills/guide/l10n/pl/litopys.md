@@ -1,4 +1,4 @@
-<!-- source: 2b1e9609c95c -->
+<!-- source: 65b78925ed39 -->
 # Litopys: kronika opowieści
 
 Litopys (kronika) to długa pamięć jednego czatu. Czyta opowieść w tle i pisze rozdział dla każdej zakończonej sceny oraz fakty, które opowieść ustanowiła. Gdy czat staje się zbyt długi dla okna modelu, kronika niesie opowieść dalej. Używaj jej do długich opowieści; nie musisz jej uruchamiać.
@@ -6,6 +6,7 @@ Litopys (kronika) to długa pamięć jednego czatu. Czyta opowieść w tle i pis
 ## Rozdziały i fakty
 
 - **Rozdział** mówi, co zmieniło się w scenie, a nie ją streszcza. Pisze się go, gdy zaczyna się następna scena, więc najnowsza scena może jeszcze go nie mieć. Nowe miejsce lub przeskok w czasie zamyka scenę; możesz też sam zamykać sceny. Gdy twoje postacie zostają w jednym miejscu, a opowieść się zmienia bez przenosin, kronika nie widzi granicy; otwórz kronikę czatu w Library, znajdź kartę **Scenes** na górze (mówi, ile wiadomości nie należy jeszcze do żadnej sceny) i naciśnij **Suggest scenes**: model czyta wiadomości, których nie obejmuje żadna scena, jedno zapytanie na każde 40, i proponuje, gdzie opowieść się zmienia, z tytułem i powodem dla każdej. To zajmuje minutę lub dwie i możesz zamknąć okno. Zaznacz sceny, które chcesz, i naciśnij **Save scenes**; **Adjust** otwiera jedną w ręcznym wyborze. **Pick by hand** (albo menu "More" wiadomości, Story, "Save as a scene…") wyświetla wiadomości: dotknij pierwszej wiadomości sceny, potem ostatniej, i zapisz. Zapisane sceny pokazują się jako jeden zwinięty wiersz, z **Take the mark off**. Każda zapisana scena staje się własnym rozdziałem, nawet krótka, i nigdy nie jest włączana do sceny przed nią.
+- Jeśli zapis się nie powiedzie, komunikat mówi dlaczego, a kronika spróbuje ponownie za dziesięć minut. „The answer was cut: ... output tokens went to thinking” znaczy, że model dla Library myśli za dużo jak na krótką odpowiedź: wybierz taki, który myśli mniej.
 - **Fakt** to jedno krótkie zdanie, które pozostaje prawdziwe: "Medli hides her wings at the market." Fakty mają typ, wagę (Everyday, Important, Key) i to, kto je zna. Możesz dodawać, edytować, przypinać i wycofywać fakty ręcznie.
 - Fakt typu **Plan** to coś, co postać ma zrobić lub na co się zgodziła. Gdy późniejsza scena pokazuje, jak to się zakończyło (zrobione, nieudane, odrzucone lub porzucone), model piszący rozdziały sugeruje przepisanie, które przedstawia zakończenie w czasie przeszłym, a jego zaakceptowanie zamienia Plan w Event, więc nie jest już wyświetlany jako otwarty. Przy "Ask me first" sugestia czeka na twoje „tak”; przy "Only risky ones" jest stosowana natychmiast z opcją Undo, z wyjątkiem przypiętego lub Key planu, który czeka. Plan, którego scena nie rozstrzyga, pozostaje bez zmian.
 

@@ -23,6 +23,7 @@ import {
 } from '@/lib/agents'
 import type { MsgKey } from '@/lib/i18n'
 import { installMessage } from '@/lib/agent-install'
+import { newerRecipe } from '@/lib/agent-newer'
 import { cn } from '@/lib/utils'
 
 const errText = (e: unknown) => String((e as Error)?.message ?? e)
@@ -185,6 +186,7 @@ export function AgentsTabItems({ chatId, data, itemCls, activeItemCls, actionCls
     const w = waitingFor(info, t, installed !== undefined)
     if (w) return { text: w, warn: true }
     if (installed === undefined) return { text: '…', warn: false }
+    if (info && newerRecipe(info)) return { text: t('ag.newer.row'), warn: true }
     const r = lastRun.get(it.agent)
     if (!r) return { text: t('ag.notYet'), warn: false }
     return r.status === 'failed' ? { text: t('ag.failed', { why: r.reason ?? '?' }), warn: true } : { text: t('ag.ranAt', { when: when(r.at) }), warn: false }
@@ -331,6 +333,18 @@ export function InstalledAgent({ agent, focus, onChanged }: { agent: AgentInfo; 
   const added = agent.added ?? []
   const update = waiting && added.length > 0
   useEffect(() => { if (focus && waiting && !asked.current) { asked.current = true; setPermOpen(true) } }, [focus, waiting])
+  const newer = newerRecipe(agent)
+
+  const takeNewer = async () => {
+    if (!newer) return
+    if (!(await confirm({ title: t('ag.newer.title', { name: agent.name, v: newer.version }), description: t('ag.newer.body'), actionLabel: t('ag.newer.update') }))) return
+    setBusy(true)
+    try {
+      await installAgentFile(newer.file)
+      await onChanged()
+      toast.success(t('ag.newer.done', { name: agent.name, v: newer.version }))
+    } catch (e) { toast.error(t('ag.install.failed', { why: errText(e) })) } finally { setBusy(false) }
+  }
 
   const remove = async () => {
     if (!(await confirm({ title: t('ag.removeTitle', { name: agent.name }), description: t('ag.removeBody'), actionLabel: t('ag.removeAgent') }))) return
@@ -352,6 +366,14 @@ export function InstalledAgent({ agent, focus, onChanged }: { agent: AgentInfo; 
       <AgentRunCost agent={agent} />
       {agent.errors.length > 0 && <p className="text-xs text-destructive">{t('ag.wait.errors')}: <AgentIssueText issue={agent.errors[0]} /></p>}
       {update && <p className="rounded-md bg-amber-500/10 px-2 py-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300" data-testid="agent-update">{t('ag.update.lead', { name: agent.name, n: added.length })}</p>}
+      {newer && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md bg-amber-500/10 px-2 py-1.5" data-testid="agent-newer">
+          <p className="min-w-[10rem] flex-1 text-xs font-medium text-amber-700 dark:text-amber-300">{t('ag.newer.lead', { v: newer.version })}</p>
+          <Button size="sm" className="max-md:h-10" disabled={busy} onClick={() => void takeNewer()} data-testid={`agent-newer-${agent.id}`}>
+            <ArrowClockwise className="size-3.5" aria-hidden="true" /> {t('ag.newer.update')}
+          </Button>
+        </div>
+      )}
       {agent.unsupported.length > 0 && (
         <div className="flex flex-col gap-1 text-xs text-amber-600 dark:text-amber-400">
           <p>{t('ag.review.unsupported')}</p>
