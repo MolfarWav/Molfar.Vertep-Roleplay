@@ -1,4 +1,4 @@
-<!-- source: 6ac4197530c9 -->
+<!-- source: 41fbb94c57fe -->
 # Personajes, personas y grupos
 
 Todo con lo que juegas vive en cuatro secciones: Characters, Groups, Personas y Marketplace. Esta página explica para qué sirve cada una; los artículos de ayuda *Your characters*, *The card editor tabs* y *Groups of characters* tienen los detalles.
@@ -31,6 +31,8 @@ Hay tres botones bajo el panel "Models", cada uno con el modelo que usa escrito 
 - "Read from picture" reescribe los campos de Appearance a partir del retrato o de una imagen que adjuntes. "Rewrite fields that are already filled" está marcado a menos que lo desmarques, y la ventana recuerda tu elección.
 
 "Models" contiene dos elecciones para esta tarjeta, guardadas con "Save changes": el modelo de texto (Structure it, Fill empty, la valoración de Soul) y "Reading the portrait". "Don't send the portrait" mantiene Fill empty solo texto; Read from picture sigue funcionando. Una elección para cada tarjeta está en Roleplay settings, "Card tasks".
+
+**Relaciones y la pareja inicial.** Cada fila de Relaciones (un nombre, cómo se relacionan, notas) tiene debajo un bloque **Starting pair**, plegado, con un resumen de una línea de lo que está configurado. Indica cómo se posicionan este personaje y esa persona entre sí cuando empieza un chat nuevo, entre los dos. No es lo que el personaje siente por ti: eso es la pestaña Soul. Elige una cercanía (Stranger a Confidant), un sentimiento (Cold, Cool, Neutral, Warm, Close) y vínculos (sibling, rival, boss, etc.); cada uno es opcional, y sin vínculo elegido la palabra de relación se lee como uno. Un sentimiento frío mantiene a una pareja por debajo de Acquaintance, y una cercanía de Acquaintance en adelante necesita un sentimiento lo bastante cálido, así que el bloque muestra el estado en el que la pareja empezará realmente. Una tarjeta de narrador da a cada personaje añadido sus propias filas de Relaciones, así que una tarjeta puede describir toda una red de rivales y viejos amigos. El Dashboard lee esto una vez, cuando ambas personas están en él y la pareja aún no tiene arista ([[dashboard]]); un chat que ya tiene la pareja la conserva, así que una tarjeta que edites después solo cambia las parejas nuevas. La pareja se marca **from the card** y puede cambiarse a mano como cualquier otra. Las personas no lo tienen.
 
 ## Personas
 

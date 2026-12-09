@@ -1,4 +1,4 @@
-<!-- source: 6ac4197530c9 -->
+<!-- source: 41fbb94c57fe -->
 # Personages, persona's en groepen
 
 Alles waarmee je speelt, staat in vier secties: Personages, Groepen, Persona's en Marktplaats. Deze pagina legt uit waarvoor elk dient; de Help-artikelen *Je personages*, *De tabbladen van de kaarteditor* en *Groepen personages* bevatten de details.
@@ -31,6 +31,8 @@ Drie knoppen staan onder het paneel "Models", elk met het model dat het gebruikt
 - "Read from picture" herschrijft de Appearance-velden vanuit het portret of een afbeelding die je toevoegt. "Rewrite fields that are already filled" is aangevinkt tenzij je het uitvinkt, en het venster onthoudt je keuze.
 
 "Models" bevat twee keuzes voor deze kaart, opgeslagen met "Save changes": het tekstmodel (Structure it, Fill empty, de Soul-beoordeling) en "Reading the portrait". "Don't send the portrait" houdt Fill empty alleen tekst; Read from picture werkt nog steeds. Een keuze voor elke kaart staat in Roleplay settings, "Card tasks".
+
+**Relaties en het startpaar.** Elke rij onder Relaties (een naam, hoe ze verwant zijn, notities) heeft er een **Starting pair**-blok onder, ingeklapt, met een samenvatting van één regel van wat er is ingesteld. Het zegt hoe dit personage en die persoon tegenover elkaar staan wanneer een nieuwe chat begint, tussen hen beiden. Het is niet hoe het personage zich over jou voelt: dat is het tabblad Soul. Kies een nabijheid (Stranger tot Confidant), een gevoel (Cold, Cool, Neutral, Warm, Close) en banden (broer of zus, rivaal, baas enzovoort); elk is optioneel, en zonder gekozen band wordt het verwantschapswoord als één gelezen. Een koud gevoel houdt een paar onder Acquaintance, en een nabijheid vanaf Acquaintance vereist een warm genoeg gevoel, dus het blok toont de staat waarin het paar echt zal beginnen. Een narrator-kaart geeft elk toegevoegd personage zijn eigen rijen onder Relaties, zodat één kaart een heel web van rivalen en oude vrienden kan beschrijven. Het Dashboard leest dit één keer, wanneer beide mensen erop staan en het paar nog geen rand heeft ([[dashboard]]); een chat die het paar al heeft, behoudt het, dus een kaart die je later bewerkt, verandert alleen nieuwe paren. Het paar is gemarkeerd als **from the card** en kan net als elk ander met de hand worden gewijzigd. Persona's hebben het niet.
 
 ## Persona's
 

@@ -189,3 +189,233 @@ describe("pairs from the card", () => {
     expect(last.filter((e: any) => e.from === "Aria" && e.to === "Bram")).toHaveLength(1);
   });
 });
+
+// ---------- #612: the card states the starting closeness and feeling, and a narrator card's cast has pairs too ----------
+
+describe("pairStartState", () => {
+  const s = R.pairStartState;
+  it("leaves out what the card does not state, and what is not a closeness or a feeling", () => {
+    expect(s(undefined, undefined)).toEqual({ note: "" });
+    expect(s("nonsense", "nonsense")).toEqual({ note: "" });
+    expect(s(9, null)).toEqual({ note: "" });
+  });
+  it("a closeness from acquaintance up with no feeling gets the feeling it needs; a lower one stays alone", () => {
+    expect(s(4, undefined)).toEqual({ rung: 4, feel: 35, note: "" });
+    expect(s("friend", undefined)).toEqual({ rung: 4, feel: 35, note: "" });
+    expect(s(2, undefined)).toEqual({ rung: 2, feel: 10, note: "" });
+    expect(s(1, undefined)).toEqual({ rung: 1, note: "" });
+    expect(s(0, undefined)).toEqual({ rung: 0, note: "" });
+  });
+  it("a feeling alone stays alone: no closeness is guessed", () => {
+    expect(s(undefined, 60)).toEqual({ feel: 60, note: "" });
+    expect(s(undefined, -80)).toEqual({ feel: -80, note: "" });
+  });
+  it("reads a feeling as a number or as one of the card's words, and keeps it within -100..100", () => {
+    expect(s(undefined, "cold")).toEqual({ feel: -40, note: "" });
+    expect(s(undefined, " Warm ")).toEqual({ feel: 25, note: "" });
+    expect(s(undefined, 500)?.feel).toBe(100);
+    expect(s(undefined, -500)?.feel).toBe(-100);
+    expect(s(undefined, 12.6)?.feel).toBe(13);
+  });
+  it("a cold feeling holds the closeness under acquaintance, as it does for the sensor", () => {
+    expect(s(4, -40)).toEqual({ rung: 2, feel: -40, note: "cold" });
+    expect(s(2, -40)).toEqual({ rung: 2, feel: -40, note: "" }); // rivals who know each other: kept as it is
+    expect(s(1, -15)).toEqual({ rung: 1, feel: -15, note: "" });
+  });
+  it("a closeness lifts a feeling that is below what it needs, unless the feeling is cold", () => {
+    expect(s(4, 0)).toEqual({ rung: 4, feel: 35, note: "floor" });
+    expect(s(3, 25)).toEqual({ rung: 3, feel: 25, note: "" });
+    expect(s(6, 50)).toEqual({ rung: 6, feel: 75, note: "floor" });
+  });
+  it("every closeness and feeling the card can state is a state the sensor does not undo", () => {
+    for (let rung = 0; rung < R.PAIR_RUNGS.length; rung++) {
+      for (const word of R.PAIR_FEELS) {
+        const start = s(rung, word.feel);
+        const next = P.stepPair({ from: "A", to: "B", role: "", warmth: "", rung: start.rung, feel: start.feel }, "helped", 0, 1);
+        expect(next.rung).toBeGreaterThanOrEqual(start.rung!);
+        expect(next.feel).toBe(start.feel!);
+      }
+    }
+  });
+  it("names the words of the card's feelings in order, each at its own number", () => {
+    expect(R.PAIR_FEELS.map((f: { id: string }) => f.id)).toEqual(["cold", "cool", "neutral", "warm", "close"]);
+    for (const f of R.PAIR_FEELS) expect(R.pairFeelWord(f.feel)).toBe(f.id);
+    expect(R.pairFeelWord(-100)).toBe("cold");
+    expect(R.pairFeelWord(100)).toBe("close");
+    expect(R.pairFeelWord(undefined as any)).toBe("");
+  });
+});
+
+describe("the card's closeness and feeling, and the cast's pairs", () => {
+  const sensor = (present: string[], extra: Record<string, unknown> = {}) =>
+    reply({ present, minutes: 5, chars: Object.fromEntries(present.map((n) => [n, { mood: "calm" }])), ...extra });
+  const lastEdges = (id: string) => {
+    const s = readStateFile(id);
+    return s.snapshots[Object.keys(s.snapshots).at(-1)!].edges as any[];
+  };
+  const side = (edges: any[], from: string, to: string) => edges.find((e) => e.from === from && e.to === to);
+  const setCard = (name: string, profile: Record<string, unknown>) =>
+    fs.writeFileSync(path.join(root, "characters/aria/card.json"), JSON.stringify({ spec: "chara_card_v2", name, extensions: { molfar_profile: { v: 1, ...profile } } }));
+  const first = (name: string, relationships: unknown[]) => ({ identity: { first: name }, relationships });
+
+  it("starts a pair with the closeness and feeling the row states, one direction only; the mirrored tie carries none", () => {
+    setCard("Aria", { relationships: [{ name: "Bram", relation: "older brother", rung: 4, feel: 40 }, { name: "Cora", relation: "rival", rung: 2, feel: -40 }] });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Aria, Bram and Cora."), U("m3", "Go on.")]);
+    mock.push(sensor(["Aria", "Bram", "Cora"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const edges = lastEdges("c1");
+    expect(side(edges, "Aria", "Bram")).toMatchObject({ rung: 4, feel: 40, origin: "card", ties: [{ type: "sibling" }] });
+    expect(side(edges, "Bram", "Aria")).toMatchObject({ ties: [{ type: "sibling" }], origin: "card" });
+    expect(side(edges, "Bram", "Aria").rung).toBeUndefined();
+    expect(side(edges, "Bram", "Aria").feel).toBeUndefined();
+    expect(side(edges, "Aria", "Cora")).toMatchObject({ rung: 2, feel: -40, ties: [{ type: "rival" }] });
+  });
+
+  it("holds the card to the sensor's own numbers: a cold feeling keeps a friend at acquaintance, a closeness gets the feeling it needs", () => {
+    setCard("Aria", { relationships: [{ name: "Bram", rung: 4, feel: -40 }, { name: "Cora", rung: "friend" }, { name: "Dov", rung: 4, feel: 0 }] });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Aria, Bram, Cora, Dov."), U("m3", "Go on.")]);
+    mock.push(sensor(["Aria", "Bram", "Cora", "Dov"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const edges = lastEdges("c1");
+    expect(side(edges, "Aria", "Bram")).toMatchObject({ rung: 2, feel: -40 });
+    expect(side(edges, "Aria", "Cora")).toMatchObject({ rung: 4, feel: 35 });
+    expect(side(edges, "Aria", "Dov")).toMatchObject({ rung: 4, feel: 35 });
+    // none of them has a tie: the rows say no relation word
+    for (const to of ["Bram", "Cora", "Dov"]) expect(side(edges, "Aria", to).ties).toBeUndefined();
+  });
+
+  it("a row with a relation word only starts exactly the pair it started before: no closeness, no feeling", () => {
+    setCard("Aria", { relationships: [{ name: "Bram", relation: "older brother" }] });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Aria and Bram."), U("m3", "Go on.")]);
+    mock.push(sensor(["Aria", "Bram"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    expect(side(lastEdges("c1"), "Aria", "Bram")).toEqual({ from: "Aria", to: "Bram", role: "older brother", warmth: "", ties: [{ type: "sibling" }], origin: "card" });
+  });
+
+  it("takes the row's own ties over the ones its words stand for, and starts a pair with no relation word at all", () => {
+    setCard("Aria", { relationships: [{ name: "Bram", relation: "the one from the old story", ties: [{ type: "rival" }, { type: "colleague" }], rung: 2 }] });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Aria and Bram."), U("m3", "Go on.")]);
+    mock.push(sensor(["Aria", "Bram"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const edges = lastEdges("c1");
+    expect(side(edges, "Aria", "Bram")).toMatchObject({ role: "the one from the old story", ties: [{ type: "rival" }, { type: "colleague" }], rung: 2 });
+    expect(side(edges, "Bram", "Aria")).toMatchObject({ ties: [{ type: "rival" }, { type: "colleague" }] });
+  });
+
+  it("a narrator card's cast has pairs: two rivals and two old friends, each from its own member", () => {
+    setCard("University", {
+      identity: {},
+      cast: [
+        first("Mira", [{ name: "Nika", relation: "rival", rung: 2, feel: -40 }, { name: "Oleh", relation: "old friend", rung: 4, feel: 35 }]),
+        first("Nika", [{ name: "Mira", relation: "rival", rung: 2, feel: -15 }]),
+        first("Oleh", [{ name: "Mira", relation: "old friend", rung: 4, feel: 55 }]),
+      ],
+    });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Mira, Nika and Oleh."), U("m3", "Go on.")]);
+    mock.push(sensor(["Mira", "Nika", "Oleh"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const edges = lastEdges("c1");
+    // each member's own direction carries its own feeling
+    expect(side(edges, "Mira", "Nika")).toMatchObject({ rung: 2, feel: -40, origin: "card", ties: [{ type: "rival" }] });
+    expect(side(edges, "Nika", "Mira")).toMatchObject({ rung: 2, feel: -15, origin: "card", ties: [{ type: "rival" }] });
+    expect(side(edges, "Mira", "Oleh")).toMatchObject({ rung: 4, feel: 35, origin: "card", ties: [{ type: "other", label: "old friend" }] });
+    expect(side(edges, "Oleh", "Mira")).toMatchObject({ rung: 4, feel: 55, origin: "card" });
+    expect(edges.filter((e) => e.from === "Mira" && e.to === "Nika")).toHaveLength(1);
+    expect(edges).toHaveLength(4);
+    // the card's own name is not a person on the Dashboard: it seeds nothing
+    expect(JSON.stringify(edges)).not.toContain("University");
+  });
+
+  it("on a narrator card the profile's own fields are its first character: its rows start pairs too, though the card's name is not a person", () => {
+    setCard("University", {
+      identity: { first: "Mira" },
+      relationships: [{ name: "Nika", relation: "rival", rung: 2, feel: -40 }, { name: "Oleh", relation: "old friend", rung: 4, feel: 25 }],
+      cast: [first("Nika", [{ name: "Mira", relation: "rival", rung: 2, feel: -15 }]), first("Oleh", [{ name: "Mira", relation: "old friend", rung: 4, feel: 50 }])],
+    });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Mira, Nika and Oleh."), U("m3", "Go on.")]);
+    mock.push(sensor(["Mira", "Nika", "Oleh"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const edges = lastEdges("c1");
+    expect(side(edges, "Mira", "Nika")).toMatchObject({ rung: 2, feel: -40 });
+    expect(side(edges, "Nika", "Mira")).toMatchObject({ rung: 2, feel: -15 });
+    expect(side(edges, "Mira", "Oleh")).toMatchObject({ rung: 4, feel: 35 }); // a friend needs at least 35: the card said 25
+    expect(side(edges, "Oleh", "Mira")).toMatchObject({ rung: 4, feel: 50 });
+    expect(edges).toHaveLength(4);
+  });
+
+  it("a cast member is found by the first name when the Dashboard shows it that way, and by the full name when it has one", () => {
+    setCard("University", { cast: [{ identity: { first: "Mira", family: "Koval" }, relationships: [{ name: "Nika", relation: "rival", rung: 2, feel: -40 }] }, { identity: { first: "Oleh" }, relationships: [{ name: "Mira", relation: "old friend", rung: 3 }] }] });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Mira, Nika and Oleh."), U("m3", "Go on.")]);
+    mock.push(sensor(["Mira", "Nika", "Oleh"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const edges = lastEdges("c1");
+    expect(side(edges, "Mira", "Nika")).toMatchObject({ rung: 2, feel: -40 });
+    expect(side(edges, "Oleh", "Mira")).toMatchObject({ rung: 3, feel: 20 });
+  });
+
+  it("makes nobody up: a name the Dashboard does not know, a cast member who is not there, and a row naming the user start nothing", () => {
+    setCard("University", {
+      cast: [first("Mira", [{ name: "Zed", relation: "rival", rung: 2, feel: -40 }, { name: "You", relation: "friend", rung: 4 }, { name: "Nika", relation: "rival" }]), first("Pavlo", [{ name: "Nika", relation: "rival", rung: 2 }])],
+    });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Mira and Nika."), U("m3", "Go on.")]);
+    mock.push(sensor(["Mira", "Nika"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const edges = lastEdges("c1");
+    expect(edges.map((e) => e.from + ">" + e.to).sort()).toEqual(["Mira>Nika", "Nika>Mira"]);
+    const text = JSON.stringify(readStateFile("c1"));
+    expect(text).not.toContain("Zed");
+    expect(text).not.toContain("Pavlo");
+  });
+
+  it("never changes a pair that already has an edge, not the sensor's and not one set by hand", () => {
+    setCard("University", { cast: [first("Mira", [{ name: "Nika", relation: "rival", rung: 2, feel: -40 }, { name: "Oleh", relation: "old friend", rung: 4, feel: 35 }])] });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Mira, Nika and Oleh."), U("m3", "Go on.")]);
+    mock.push(sensor(["Mira", "Nika", "Oleh"], { edges: [{ from: "Mira", to: "Nika", role: "classmate", warmth: "warm", ties: ["colleague"] }] }));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const edges = lastEdges("c1");
+    expect(side(edges, "Mira", "Nika")).toMatchObject({ role: "classmate", ties: [{ type: "colleague" }] });
+    expect(side(edges, "Mira", "Nika").rung).toBeUndefined();
+    expect(side(edges, "Mira", "Nika").origin).toBeUndefined();
+    expect(side(edges, "Mira", "Oleh")).toMatchObject({ rung: 4, feel: 35 }); // the other pair is new and starts from the card
+  });
+
+  it("a card edited after the pair began changes nothing there, and a hand edit stays", () => {
+    setCard("Aria", { relationships: [{ name: "Bram", relation: "older brother" }, { name: "Cora", relation: "rival" }] });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Aria, Bram and Cora."), U("m3", "Go on.")]);
+    mock.push(sensor(["Aria", "Bram", "Cora"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    expect(drive(mock, { method: "POST", path: "/dashboard/pair", body: { chatId: "c1", from: "Aria", to: "Cora", rung: 5, ties: [{ type: "rival" }] } }).json.ok).toBe(true);
+    // the author now gives both rows a closeness and a feeling
+    setCard("Aria", { relationships: [{ name: "Bram", relation: "older brother", rung: 4, feel: 60 }, { name: "Cora", relation: "rival", rung: 2, feel: -50 }] });
+    fs.appendFileSync(path.join(root, "chats", "c1.jsonl"), JSON.stringify(A("m4", "More.")) + "\n");
+    mock.push(sensor(["Aria", "Bram", "Cora"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const edges = lastEdges("c1");
+    expect(side(edges, "Aria", "Bram").rung).toBeUndefined();
+    expect(side(edges, "Aria", "Bram").feel).toBeUndefined();
+    expect(side(edges, "Aria", "Cora")).toMatchObject({ rung: 5, by: "player" });
+    expect(side(edges, "Aria", "Cora").feel).toBeUndefined();
+  });
+
+  it("a seeded pair reaches the reply prompt as words, the cold one as cold", () => {
+    setCard("University", { cast: [first("Mira", [{ name: "Nika", relation: "rival", rung: 2, feel: -40 }, { name: "Oleh", relation: "old friend", rung: 4 }])] });
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Mira, Nika and Oleh."), U("m3", "Go on.")]);
+    mock.push(sensor(["Mira", "Nika", "Oleh"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const snap = { edges: lastEdges("c1") };
+    const line = P.edgesLine(snap, ["Mira", "Nika", "Oleh"], "Mira", []);
+    expect(line).toContain("Mira to Nika: rival, acquaintance, cold");
+    expect(line).toContain("Mira to Oleh: friend, warm, old friend");
+  });
+});

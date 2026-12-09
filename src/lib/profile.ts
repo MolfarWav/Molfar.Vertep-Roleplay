@@ -5,12 +5,15 @@
 // Empty fields never reach the text. Unknown keys survive every pass here.
 
 import type { Character, Persona } from '@/lib/types'
+import type { PairTie } from '@/lib/pair-ties.js'
 
 export const PROFILE_VERSION = 1
 
 export type ProfileText = Record<string, string>
 
-export interface Relationship { name: string; relation: string; notes: string }
+/** One person in a character's life. `rung`, `feel` and `ties` are the optional starting state of the pair between the two characters in a new chat
+ *  (the Dashboard's Relations, #612): closeness 0..6 (`PAIR_RUNGS`), feeling -100..100, and ties (`pair-ties.js`). Not read for a persona. */
+export interface Relationship { name: string; relation: string; notes: string; rung?: number; feel?: number; ties?: PairTie[] }
 
 export interface Profile {
   v?: number

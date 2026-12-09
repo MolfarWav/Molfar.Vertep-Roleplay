@@ -1,4 +1,4 @@
-<!-- source: 6ac4197530c9 -->
+<!-- source: 41fbb94c57fe -->
 # Charaktere, Personas und Gruppen
 
 Alles, womit du spielst, lebt in vier Bereichen: Characters, Groups, Personas und Marketplace. Diese Seite erklärt, wofür jeder da ist; die Hilfeartikel *Your characters*, *The card editor tabs* und *Groups of characters* enthalten die Details.
@@ -31,6 +31,8 @@ Drei Buttons stehen unter dem Panel "Models", jeder mit dem verwendeten Modell d
 - "Read from picture" schreibt die Appearance-Felder aus dem Porträt oder einem von dir angehängten Bild neu. "Rewrite fields that are already filled" ist angehakt, solange du es nicht abhakst, und das Fenster merkt sich deine Wahl.
 
 "Models" enthält zwei Auswahlen für diese Karte, gespeichert mit "Save changes": das Textmodell (Structure it, Fill empty, die Soul-Bewertung) und "Reading the portrait". "Don't send the portrait" hält Fill empty text-only; Read from picture funktioniert trotzdem. Eine Auswahl für jede Karte findest du in den Roleplay-Einstellungen, "Card tasks".
+
+**Relationships and the starting pair.** Jede Relationships-Zeile (ein Name, wie sie zueinander stehen, Notizen) hat darunter einen eingeklappten **Starting pair**-Block mit einer einzeiligen Zusammenfassung des Eingestellten. Er gibt an, wie dieses Wesen und jene Person zueinander stehen, wenn ein neuer Chat beginnt, zwischen den beiden. Es ist nicht, wie das Wesen über dich denkt: das ist der Soul-Tab. Wähle eine Nähe (Stranger bis Confidant), ein Gefühl (Cold, Cool, Neutral, Warm, Close) und Bande (Geschwister, Rivale, Vorgesetzte und so weiter); jedes ist optional, und ohne gewähltes Band wird das Beziehungswort als eines gelesen. Ein kaltes Gefühl hält ein Paar unter Acquaintance, und eine Nähe ab Acquaintance aufwärts braucht ein warmes genug Gefühl, sodass der Block den Zustand zeigt, in dem das Paar wirklich starten wird. Eine Narrator-Karte gibt jedem hinzugefügten Wesen eigene Relationships-Zeilen, sodass eine Karte ein ganzes Netz aus Rivalen und alten Freunden beschreiben kann. Das Dashboard liest dies einmal, wenn beide Personen darauf sind und das Paar noch keine Kante hat ([[dashboard]]); ein Chat, der das Paar bereits hat, behält es, sodass eine später bearbeitete Karte nur neue Paare ändert. Das Paar ist als **from the card** markiert und kann wie jedes andere von Hand geändert werden. Personas haben es nicht.
 
 ## Personas
 

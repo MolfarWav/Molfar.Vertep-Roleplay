@@ -9,3 +9,9 @@ export function pairCleanTies(raw: unknown): PairTie[]
 export function pairMirrorTies(mine: unknown): PairTie[]
 export function pairRungIndex(value: unknown): number
 export function pairMirrorOnto(current: unknown, mine: unknown): PairTie[]
+export const PAIR_RUNG_FEEL: readonly number[]
+export const PAIR_COLD_FEEL: -10
+export type PairFeelWord = 'cold' | 'cool' | 'neutral' | 'warm' | 'close'
+export const PAIR_FEELS: readonly { id: PairFeelWord; feel: number }[]
+export function pairFeelWord(feel: unknown): PairFeelWord | ''
+export function pairStartState(rung: unknown, feel: unknown): { rung?: number; feel?: number; note: '' | 'cold' | 'floor' }

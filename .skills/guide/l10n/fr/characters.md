@@ -1,4 +1,4 @@
-<!-- source: 6ac4197530c9 -->
+<!-- source: 41fbb94c57fe -->
 # Personnages, personas et groupes
 
 Tout ce avec quoi vous jouez se trouve dans quatre sections : Characters, Groups, Personas et Marketplace. Cette page explique à quoi sert chacune ; les articles d'aide *Your characters*, *The card editor tabs* et *Groups of characters* donnent les détails.
@@ -31,6 +31,8 @@ Trois boutons se trouvent sous le panneau "Models", chacun avec le modèle qu'il
 - "Read from picture" réécrit les champs Appearance à partir du portrait ou d'une image que vous joignez. "Rewrite fields that are already filled" est coché sauf si vous le décochez, et la fenêtre retient votre choix.
 
 "Models" contient deux choix pour cette carte, enregistrés avec "Save changes" : le modèle de texte (Structure it, Fill empty, la note Soul) et "Reading the portrait". "Don't send the portrait" garde Fill empty en texte seul ; Read from picture fonctionne toujours. Un choix pour chaque carte se trouve dans Roleplay settings, "Card tasks".
+
+**Relations et la paire de départ.** Chaque ligne de Relations (un nom, le lien de parenté, des notes) comporte en dessous un bloc **Starting pair**, replié, avec un résumé sur une ligne de ce qui est défini. Il indique comment ce personnage et cette personne se situent l'un par rapport à l'autre au début d'une nouvelle conversation, entre eux deux. Ce n'est pas ce que le personnage ressent pour vous : cela se trouve dans l'onglet Soul. Choisissez une proximité (Stranger to Confidant), un sentiment (Cold, Cool, Neutral, Warm, Close) et des liens (sibling, rival, boss, etc.) ; chacun est facultatif, et sans lien choisi, le mot de relation est lu comme un seul. Un sentiment froid maintient une paire sous Acquaintance, et une proximité à partir d'Acquaintance nécessite un sentiment suffisamment chaleureux, de sorte que le bloc affiche l'état dans lequel la paire commencera réellement. Une carte de narrateur donne à chaque personnage ajouté ses propres lignes de Relations, ainsi une seule carte peut décrire tout un réseau de rivaux et de vieux amis. Le Dashboard lit cela une fois, lorsque les deux personnes y figurent et que la paire n'a pas encore de lien ([[dashboard]]) ; une conversation qui a déjà la paire la conserve, donc une carte que vous modifiez plus tard ne change que les nouvelles paires. La paire est marquée **from the card** et peut être modifiée à la main comme n'importe quelle autre. Les personas ne l'ont pas.
 
 ## Personas
 

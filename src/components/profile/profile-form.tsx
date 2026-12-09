@@ -25,6 +25,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
+import { CardPairFields } from './card-pair-fields'
 import { Switch } from '@/components/ui/switch'
 import { useT } from '@/hooks/use-t'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
@@ -310,21 +311,34 @@ function Chips({ p, save, pkey, field, label }: { p: Profile; save: Save; pkey: 
   )
 }
 
-function RelationshipsEditor({ p, save }: { p: Profile; save: Save }) {
+/** `pairs`: a character's card (not a persona) also states how each row stands as a pair in a new chat (#612). */
+function RelationshipsEditor({ p, save, pairs }: { p: Profile; save: Save; pairs: boolean }) {
   const rows = p.relationships ?? []
+  // a cleared field leaves the row, so a card never saves `rung: undefined` or an empty `ties`
   const set = (i: number, patch: Partial<(typeof rows)[number]>) =>
-    save({ ...p, relationships: rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) })
+    save({
+      ...p,
+      relationships: rows.map((r, j) => {
+        if (j !== i) return r
+        const next: Record<string, unknown> = { ...r, ...patch }
+        for (const k of Object.keys(patch)) if (next[k] === undefined) delete next[k]
+        return next as unknown as (typeof rows)[number]
+      }),
+    })
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-3">
       {rows.map((rel, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id; the index is their identity
-        <div key={i} className="grid gap-2 @lg:grid-cols-[1fr_1fr_2fr_auto]">
-          <Input aria-label="Name" placeholder="Name" value={rel.name} onChange={(e) => set(i, { name: e.target.value })} />
-          <Input aria-label="Relation" placeholder="Relation" value={rel.relation} onChange={(e) => set(i, { relation: e.target.value })} />
-          <Textarea aria-label="Notes" placeholder="Notes" rows={1} value={rel.notes} onChange={(e) => set(i, { notes: e.target.value })} className="text-sm" />
-          <Button variant="ghost" size="sm" aria-label="Remove relationship" onClick={() => save({ ...p, relationships: rows.filter((_, j) => j !== i) })}>
-            <Trash className="size-4" aria-hidden="true" />
-          </Button>
+        <div key={i} className="flex min-w-0 flex-col gap-1.5">
+          <div className="grid gap-2 @lg:grid-cols-[1fr_1fr_2fr_auto]">
+            <Input aria-label="Name" placeholder="Name" value={rel.name} onChange={(e) => set(i, { name: e.target.value })} />
+            <Input aria-label="Relation" placeholder="Relation" value={rel.relation} onChange={(e) => set(i, { relation: e.target.value })} />
+            <Textarea aria-label="Notes" placeholder="Notes" rows={1} value={rel.notes} onChange={(e) => set(i, { notes: e.target.value })} className="text-sm" />
+            <Button variant="ghost" size="sm" aria-label="Remove relationship" onClick={() => save({ ...p, relationships: rows.filter((_, j) => j !== i) })}>
+              <Trash className="size-4" aria-hidden="true" />
+            </Button>
+          </div>
+          {pairs && <CardPairFields label={rel.name.trim() || String(i + 1)} row={{ rung: rel.rung, feel: rel.feel, ties: rel.ties }} onChange={(patch) => set(i, patch)} />}
         </div>
       ))}
       <Button variant="outline" size="sm" className="w-fit" onClick={() => save({ ...p, relationships: [...rows, { name: '', relation: '', notes: '' }] })}>
@@ -380,7 +394,7 @@ function SectionFields({ id, p, save, mode }: { id: FormId; p: Profile; save: Sa
         </>,
       )
     case 'relationships':
-      return <RelationshipsEditor p={p} save={save} />
+      return <RelationshipsEditor p={p} save={save} pairs={mode === 'character'} />
     case 'sexuality':
       return grid(
         <>

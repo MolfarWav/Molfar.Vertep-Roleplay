@@ -2,6 +2,11 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.191.0 (2026-12-09)
+
+- Added: **a card can start the pairs between its characters (Molfar.Vertep#612).** Each Relationships row in the Profile tab now has a **Starting pair** block: a closeness (Stranger to Confidant), a feeling (Cold to Close) and ties, which are the Dashboard pair editor's own controls. A narrator card's added characters have the same rows, and the Dashboard now reads them too, so one card can open a chat with rivals and old friends already in place. Each row sets its own side only (a grudge stays one-sided); a cold feeling keeps a pair under Acquaintance and a closeness needs a warm enough feeling, the same numbers the sensor holds, and the block shows the state the pair will really start in. Only new pairs read it: a pair that already has an edge, or was set by hand, is never changed, and a card without these fields behaves as before. Not part of the card text and not read for a persona. Guide pages `characters` and `dashboard`, Help (`kb.dashboard`, `kb.profile-cast`), DATA-FORMATS and the card skills say it.
+- Changed: the closeness choice and the tie list of the Dashboard pair editor are now shared components (`dash-pair-fields.tsx`), used by the card form too. Nothing changes in the editor.
+
 ## 4.190.0 (2026-12-09)
 
 - Fixed: **a card sent outside the system prompt kept the sentence a growth block replaces (Molfar.Vertep#566).** The Memory tab said it was left out, but only system messages were cut. A preset that sends card fields as a user or assistant message now loses the sentence there too; only a whole card field of 80 characters or more is touched, so the chat history stays as written. File: `plugins/agents/plugin.js` (`cutFromPrompt`); test in `rp-agent-growth-cite`.

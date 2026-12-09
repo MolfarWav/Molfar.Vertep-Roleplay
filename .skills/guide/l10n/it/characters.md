@@ -1,4 +1,4 @@
-<!-- source: 6ac4197530c9 -->
+<!-- source: 41fbb94c57fe -->
 # Personaggi, persone e gruppi
 
 Tutto ciò con cui giochi vive in quattro sezioni: Characters, Groups, Personas e Marketplace. Questa pagina spiega a cosa serve ciascuna; gli articoli della Guida *Your characters*, *The card editor tabs* e *Groups of characters* contengono i dettagli.
@@ -31,6 +31,8 @@ Tre pulsanti stanno sotto il pannello "Models", ciascuno con il modello che usa 
 - "Read from picture" riscrive i campi Appearance dal ritratto o da un'immagine che alleghi. "Rewrite fields that are already filled" è spuntato a meno che tu non lo deselezioni, e la finestra ricorda la tua scelta.
 
 "Models" contiene due scelte per questa scheda, salvate con "Save changes": il modello di testo (Structure it, Fill empty, il rating Soul) e "Reading the portrait". "Don't send the portrait" mantiene Fill empty solo testo; Read from picture funziona comunque. Una scelta per ogni scheda è in Roleplay settings, "Card tasks".
+
+**Relazioni e la coppia iniziale.** Ogni riga di Relazioni (un nome, come sono legati, note) ha sotto di sé un blocco **Starting pair**, ripiegato, con un riepilogo su una riga di ciò che è impostato. Indica come questo personaggio e quella persona si pongono l'uno rispetto all'altra quando inizia una nuova chat, tra loro due. Non è come il personaggio si sente nei tuoi confronti: quello è la scheda Soul. Scegli una vicinanza (da Stranger a Confidant), un sentimento (Cold, Cool, Neutral, Warm, Close) e dei legami (sibling, rival, boss e così via); ciascuno è facoltativo, e senza alcun legame scelto la parola della relazione viene letta come uno. Un sentimento freddo mantiene una coppia sotto Acquaintance, e una vicinanza da Acquaintance in su richiede un sentimento sufficientemente caldo, così il blocco mostra lo stato in cui la coppia inizierà davvero. Una scheda narratore assegna a ogni personaggio aggiunto le proprie righe di Relazioni, così una sola scheda può descrivere un'intera rete di rivali e vecchi amici. La Dashboard lo legge una volta, quando entrambe le persone sono presenti e la coppia non ha ancora un legame ([[dashboard]]); una chat che ha già la coppia la mantiene, quindi una scheda che modifichi in seguito cambia solo le nuove coppie. La coppia è contrassegnata **from the card** e può essere modificata a mano come qualsiasi altra. I personas non la hanno.
 
 ## Persone
 

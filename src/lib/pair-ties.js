@@ -87,3 +87,57 @@ export function pairRungIndex(v) {
   const i = PAIR_RUNGS.indexOf(v);
   return i;
 }
+
+/** The feeling a pair needs for the rung at this index. First guesses, like the stages of the user's bond: #546 asks for a long chat to calibrate them. */
+export const PAIR_RUNG_FEEL = [0, 1, 10, 20, 35, 55, 75];
+
+/** A feeling at or under this holds the pair under "acquaintance" (the same cap as Social's quarrel). */
+export const PAIR_COLD_FEEL = -10;
+
+/** The words a card offers for how one person feels about another, and the number each one stands for. A hand-written number is kept as it is. */
+export const PAIR_FEELS = [
+  { id: "cold", feel: -40 },
+  { id: "cool", feel: -15 },
+  { id: "neutral", feel: 0 },
+  { id: "warm", feel: 25 },
+  { id: "close", feel: 50 },
+];
+
+/** The word nearest to a feeling number, or "" when it is not a number. */
+export function pairFeelWord(feel) {
+  if (typeof feel !== "number" || !Number.isFinite(feel)) return "";
+  let best = PAIR_FEELS[0];
+  for (const f of PAIR_FEELS) if (Math.abs(f.feel - feel) < Math.abs(best.feel - feel)) best = f;
+  return best.id;
+}
+
+/**
+ * The starting closeness and feeling a card states for a pair (rung 0..6 by number or name, feel -100..100 by number or by one of
+ * PAIR_FEELS), as the engine would hold them: a pair never starts in a state the first event of the sensor would undo.
+ * A feeling at or under PAIR_COLD_FEEL holds the rung under "acquaintance" (note "cold"); a rung from "acquaintance" up lifts a feeling
+ * that is below what it needs (note "floor"); a rung with no feeling gets the feeling it needs. A feeling with no rung stays alone: no closeness is guessed.
+ * Returns { rung?, feel?, note }, note "" when nothing was changed. Missing and unreadable values are left out.
+ */
+export function pairStartState(rungIn, feelIn) {
+  const out = { note: "" };
+  let rung = pairRungIndex(rungIn);
+  let feel = null;
+  if (typeof feelIn === "number" && Number.isFinite(feelIn)) feel = Math.round(feelIn);
+  else if (typeof feelIn === "string") {
+    const word = PAIR_FEELS.find((f) => f.id === feelIn.trim().toLowerCase());
+    if (word) feel = word.feel;
+  }
+  if (feel !== null) feel = Math.max(-100, Math.min(100, feel));
+  if (rung >= 0 && feel !== null && feel <= PAIR_COLD_FEEL && rung > 2) {
+    rung = 2;
+    out.note = "cold";
+  }
+  if (rung >= 2 && feel === null) feel = PAIR_RUNG_FEEL[rung];
+  else if (rung >= 2 && feel > PAIR_COLD_FEEL && feel < PAIR_RUNG_FEEL[rung]) {
+    feel = PAIR_RUNG_FEEL[rung];
+    out.note = "floor";
+  }
+  if (rung >= 0) out.rung = rung;
+  if (feel !== null) out.feel = feel;
+  return out;
+}
