@@ -1,4 +1,4 @@
-<!-- source: 6ac4197530c9 -->
+<!-- source: 41fbb94c57fe -->
 # Personagens, personas e grupos
 
 Tudo o que você usa para jogar fica em quatro seções: Characters, Groups, Personas e Marketplace. Esta página explica para que serve cada uma; os artigos de Ajuda *Your characters*, *The card editor tabs* e *Groups of characters* têm os detalhes.
@@ -31,6 +31,8 @@ Três botões ficam sob o painel "Models", cada um com o modelo que usa escrito 
 - "Read from picture" reescreve os campos de Appearance a partir do retrato ou de uma imagem que você anexar. "Rewrite fields that are already filled" fica marcado a menos que você desmarque, e a janela lembra sua escolha.
 
 "Models" guarda duas escolhas para este card, salvas com "Save changes": o modelo de texto (Structure it, Fill empty, a avaliação de Soul) e "Reading the portrait". "Don't send the portrait" mantém o Fill empty apenas com texto; Read from picture ainda funciona. Uma escolha para cada card fica em Roleplay settings, "Card tasks".
+
+**Relacionamentos e o par inicial.** Cada linha de Relacionamentos (um nome, como se relacionam, notas) tem um bloco **Starting pair** abaixo dela, recolhido, com um resumo em uma linha do que está definido. Ele diz como este personagem e aquela pessoa se posicionam um em relação ao outro quando uma nova conversa começa, entre os dois. Não é como o personagem se sente em relação a você: isso é a aba Soul. Escolha uma proximidade (Stranger a Confidant), um sentimento (Cold, Cool, Neutral, Warm, Close) e laços (sibling, rival, boss e assim por diante); cada um é opcional, e sem laço escolhido a palavra de relação é lida como um. Um sentimento cold mantém um par em Acquaintance, e uma proximidade de Acquaintance para cima exige um sentimento suficientemente warm, então o bloco mostra o estado em que o par realmente vai começar. Um card de narrador dá a cada personagem adicionado suas próprias linhas de Relacionamentos, então um card pode descrever toda uma teia de rivais e velhos amigos. O Dashboard lê isso uma vez, quando ambas as pessoas estão nele e o par ainda não tem uma aresta ([[dashboard]]); uma conversa que já tem o par o mantém, então um card que você editar depois muda apenas novos pares. O par é marcado **from the card** e pode ser alterado à mão como qualquer outro. Personas não têm isso.
 
 ## Personas
 

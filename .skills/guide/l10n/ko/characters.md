@@ -1,4 +1,4 @@
-<!-- source: 6ac4197530c9 -->
+<!-- source: 41fbb94c57fe -->
 # 캐릭터, 페르소나 및 그룹
 
 플레이하는 모든 것은 네 개의 섹션에 있습니다: Characters, Groups, Personas, Marketplace. 이 페이지는 각각의 용도를 설명합니다. 세부 사항은 도움말 문서 *Your characters*, *The card editor tabs*, *Groups of characters*에 있습니다.
@@ -31,6 +31,8 @@ Identity와 Notes를 제외한 모든 섹션에는 "In chats" 스위치가 있�
 - "Read from picture"는 초상화나 첨부한 그림에서 Appearance 필드를 다시 작성합니다. "Rewrite fields that are already filled"는 체크를 해제하지 않는 한 체크되어 있으며, 창이 선택을 기억합니다.
 
 "Models"는 이 카드에 대한 두 가지 선택을 담고 있으며 "Save changes"로 저장됩니다: 텍스트 모델(Structure it, Fill empty, Soul 등급)과 "Reading the portrait". "Don't send the portrait"는 Fill empty를 텍스트 전용으로 유지하고, Read from picture는 여전히 작동합니다. 모든 카드에 대한 선택은 Roleplay 설정의 "Card tasks"에 있습니다.
+
+**관계 및 시작 쌍.** 각 Relationships 행(이름, 관계, 메모) 아래에는 접힌 **Starting pair** 블록이 있으며, 설정된 내용을 한 줄로 요약해 보여 줍니다. 이 블록은 새 채팅이 시작될 때 이 캐릭터와 그 사람이 서로 어떤 관계로 출발하는지를 나타냅니다. 캐릭터가 당신을 어떻게 느끼는지는 여기에 해당하지 않습니다. 그것은 Soul 탭입니다. 친밀도(Stranger부터 Confidant까지), 감정(Cold, Cool, Neutral, Warm, Close), 유대(형제, 라이벌, 상사 등)를 선택할 수 있으며, 각각은 선택 사항이고 유대를 선택하지 않으면 관계 단어가 하나로 읽힙니다. Cold 감정은 쌍을 Acquaintance 아래로 유지하고, Acquaintance 이상의 친밀도에는 충분히 따뜻한 감정이 필요하므로, 이 블록은 그 쌍이 실제로 시작할 상태를 보여 줍니다. 내레이터 카드는 추가된 각 캐릭터에 고유한 Relationships 행을 부여하므로, 카드 하나로 라이벌과 옛 친구의 전체 관계망을 묘사할 수 있습니다. Dashboard는 두 사람이 모두 그곳에 있고 그 쌍에 아직 엣지가 없을 때 이 정보를 한 번 읽습니다([[dashboard]]). 이미 그 쌍이 있는 채팅은 그 쌍을 유지하므로, 나중에 편집한 카드는 새 쌍에만 영향을 줍니다. 그 쌍은 **from the card**로 표시되며 다른 쌍과 마찬가지로 수동으로 변경할 수 있습니다. 페르소나에는 이 기능이 없습니다.
 
 ## 페르소나
 

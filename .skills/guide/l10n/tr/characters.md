@@ -1,4 +1,4 @@
-<!-- source: 6ac4197530c9 -->
+<!-- source: 41fbb94c57fe -->
 # Karakterler, personalar ve gruplar
 
 Oynadığınız her şey dört bölümde yaşar: Characters, Groups, Personas ve Marketplace. Bu sayfa her birinin ne için olduğunu anlatır; *Your characters*, *The card editor tabs* ve *Groups of characters* Yardım makalelerinde ayrıntılar bulunur.
@@ -31,6 +31,8 @@ Identity ve Notes dışındaki her bölümde bir "In chats" anahtarı vardır. K
 - "Read from picture" Appearance alanlarını portreden veya eklediğiniz bir resimden yeniden yazar. "Rewrite fields that are already filled" siz işareti kaldırmadıkça işaretlidir ve pencere seçiminizi hatırlar.
 
 "Models" bu kart için iki seçenek tutar ve "Save changes" ile kaydedilir: metin modeli (Structure it, Fill empty, Soul derecelendirmesi) ve "Reading the portrait". "Don't send the portrait" Fill empty'ı yalnızca metinle çalıştırır; Read from picture yine de çalışır. Her kart için bir seçim Roleplay settings, "Card tasks" altındadır.
+
+**İlişkiler ve başlangıç çifti.** Her Relationships satırının (bir ad, nasıl akraba oldukları, notlar) altında, katlanmış hâlde, neyin ayarlandığına dair tek satırlık bir özetle birlikte bir **Starting pair** bloğu bulunur. Bu blok, yeni bir sohbet başladığında bu karakter ile o kişinin birbirine karşı nasıl konumlandığını, ikisi arasında söyler. Karakterin size karşı nasıl hissettiği değildir: o Soul sekmesindedir. Bir yakınlık (Stranger ile Confidant arası), bir his (Cold, Cool, Neutral, Warm, Close) ve bağlar (kardeş, rakip, patron vb.) seçin; her biri isteğe bağlıdır ve hiçbir bağ seçilmediğinde ilişki sözcüğü tek başına okunur. Soğuk bir his, bir çifti Acquaintance altında tutar ve Acquaintance ve üzeri bir yakınlık yeterince sıcak bir his gerektirir, böylece blok çiftin gerçekte hangi durumda başlayacağını gösterir. Bir anlatıcı kartı, eklenen her karaktere kendi Relationships satırlarını verir, böylece tek bir kart rakiplerden ve eski dostlardan oluşan bütün bir ağı tanımlayabilir. Dashboard bunu bir kez, her iki kişi de oradayken ve çiftin henüz bir kenarı yokken okur ([[dashboard]]); çifti zaten olan bir sohbet bunu korur, yani sonradan düzenlediğiniz bir kart yalnızca yeni çiftleri değiştirir. Çift **from the card** olarak işaretlenir ve diğerleri gibi elle değiştirilebilir. Personas'ta bu yoktur.
 
 ## Personalar
 

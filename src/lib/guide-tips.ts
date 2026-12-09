@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.190.0'
+export const APP_VERSION = '4.191.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.card-pairs',
+    since: '4.191.0',
+    help: 'characters',
+    keywords: { en: 'card profile relationships starting pair rival friend feeling closeness ties cast narrator characters relations dashboard', uk: 'картка профіль стосунки стартова пара суперник друг почуття близькість зв’язки трупа оповідач персонажі дашборд' },
+    title: { en: 'A card can start the pairs between its characters', uk: 'Картка може задати пари між своїми персонажами' },
+    body: {
+      en: 'In the card’s Profile tab, each Relationships row now has a "Starting pair" block: closeness, feeling and ties between the two characters, for example rivals who are cold to each other. The other characters of a narrator card have it too. The Dashboard reads it once, when a new chat starts; chats that already have the pair keep it. How a character feels about you is still the Soul tab.',
+      uk: 'У вкладці «Профіль» картки кожен рядок «Стосунки» тепер має блок «Стартова пара»: близькість, почуття й зв’язки між двома персонажами, наприклад суперники, холодні одне до одного. Інші персонажі картки-оповідача мають його теж. Дашборд читає це один раз, коли починається новий чат; чати, де пара вже є, її зберігають. Як персонаж ставиться до вас, як і раніше, задає вкладка «Душа».',
+    },
+  },
   {
     id: 'new.put-back-scene',
     since: '4.184.0',

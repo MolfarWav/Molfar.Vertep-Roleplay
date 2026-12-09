@@ -1,4 +1,4 @@
-<!-- source: 6ac4197530c9 -->
+<!-- source: 41fbb94c57fe -->
 # Postacie, persony i grupy
 
 Wszystko, czym grasz, znajduje się w czterech sekcjach: Characters, Groups, Personas i Marketplace. Ta strona mówi, do czego służy każda z nich; szczegóły znajdziesz w artykułach pomocy *Your characters*, *The card editor tabs* i *Groups of characters*.
@@ -31,6 +31,8 @@ Trzy przyciski znajdują się pod panelem „Models", każdy z używanym przez s
 - „Read from picture" przepisuje pola Appearance z portretu lub obrazu, który załączysz. „Rewrite fields that are already filled" jest zaznaczone, dopóki tego nie odznaczysz, a okno pamięta twój wybór.
 
 „Models" zawiera dwa wybory dla tej karty, zapisywane przez „Save changes": model tekstowy (Structure it, Fill empty, ocena Soul) i „Reading the portrait". „Don't send the portrait" utrzymuje Fill empty jako tekstowe; Read from picture nadal działa. Wybór dla każdej karty jest w ustawieniach Roleplay, „Card tasks".
+
+**Relacje i para początkowa.** Każdy wiersz Relacji (imię, kim są dla siebie, notatki) ma pod sobą blok **Starting pair**, zwinięty, z jednolinijkowym podsumowaniem tego, co jest ustawione. Mówi on, jak ta postać i ta osoba stoją wobec siebie, gdy zaczyna się nowy czat, między nimi dwojgiem. To nie jest to, jak postać czuje się wobec ciebie: to zakładka Soul. Wybierz bliskość (Stranger to Confidant), uczucie (Cold, Cool, Neutral, Warm, Close) i więzi (sibling, rival, boss i tak dalej); każde jest opcjonalne, a gdy nie wybrano żadnej więzi, słowo relacji czyta się jako jedną. Zimne uczucie utrzymuje parę poniżej Acquaintance, a bliskość od Acquaintance w górę wymaga wystarczająco ciepłego uczucia, więc blok pokazuje stan, w jakim para naprawdę zacznie. Karta narratora daje każdej dodanej postaci własne wiersze Relacji, więc jedna karta może opisać całą sieć rywali i starych przyjaciół. Dashboard czyta to raz, gdy obie osoby są na nim, a para nie ma jeszcze krawędzi ([[dashboard]]); czat, który już ma tę parę, zachowuje ją, więc karta edytowana później zmienia tylko nowe pary. Para jest oznaczona jako **from the card** i można ją zmienić ręcznie jak każdą inną. Persony tego nie mają.
 
 ## Persony
 

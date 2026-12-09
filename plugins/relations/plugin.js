@@ -2578,6 +2578,60 @@ function pairRungIndex(v) {
   const i = PAIR_RUNGS.indexOf(v);
   return i;
 }
+
+/** The feeling a pair needs for the rung at this index. First guesses, like the stages of the user's bond: #546 asks for a long chat to calibrate them. */
+const PAIR_RUNG_FEEL = [0, 1, 10, 20, 35, 55, 75];
+
+/** A feeling at or under this holds the pair under "acquaintance" (the same cap as Social's quarrel). */
+const PAIR_COLD_FEEL = -10;
+
+/** The words a card offers for how one person feels about another, and the number each one stands for. A hand-written number is kept as it is. */
+const PAIR_FEELS = [
+  { id: "cold", feel: -40 },
+  { id: "cool", feel: -15 },
+  { id: "neutral", feel: 0 },
+  { id: "warm", feel: 25 },
+  { id: "close", feel: 50 },
+];
+
+/** The word nearest to a feeling number, or "" when it is not a number. */
+function pairFeelWord(feel) {
+  if (typeof feel !== "number" || !Number.isFinite(feel)) return "";
+  let best = PAIR_FEELS[0];
+  for (const f of PAIR_FEELS) if (Math.abs(f.feel - feel) < Math.abs(best.feel - feel)) best = f;
+  return best.id;
+}
+
+/**
+ * The starting closeness and feeling a card states for a pair (rung 0..6 by number or name, feel -100..100 by number or by one of
+ * PAIR_FEELS), as the engine would hold them: a pair never starts in a state the first event of the sensor would undo.
+ * A feeling at or under PAIR_COLD_FEEL holds the rung under "acquaintance" (note "cold"); a rung from "acquaintance" up lifts a feeling
+ * that is below what it needs (note "floor"); a rung with no feeling gets the feeling it needs. A feeling with no rung stays alone: no closeness is guessed.
+ * Returns { rung?, feel?, note }, note "" when nothing was changed. Missing and unreadable values are left out.
+ */
+function pairStartState(rungIn, feelIn) {
+  const out = { note: "" };
+  let rung = pairRungIndex(rungIn);
+  let feel = null;
+  if (typeof feelIn === "number" && Number.isFinite(feelIn)) feel = Math.round(feelIn);
+  else if (typeof feelIn === "string") {
+    const word = PAIR_FEELS.find((f) => f.id === feelIn.trim().toLowerCase());
+    if (word) feel = word.feel;
+  }
+  if (feel !== null) feel = Math.max(-100, Math.min(100, feel));
+  if (rung >= 0 && feel !== null && feel <= PAIR_COLD_FEEL && rung > 2) {
+    rung = 2;
+    out.note = "cold";
+  }
+  if (rung >= 2 && feel === null) feel = PAIR_RUNG_FEEL[rung];
+  else if (rung >= 2 && feel > PAIR_COLD_FEEL && feel < PAIR_RUNG_FEEL[rung]) {
+    feel = PAIR_RUNG_FEEL[rung];
+    out.note = "floor";
+  }
+  if (rung >= 0) out.rung = rung;
+  if (feel !== null) out.feel = feel;
+  return out;
+}
 // ==== END GENERATED: pair-ties ====
 const num = (v) => (v === null || v === undefined || v === "" ? NaN : Number(v));
 const unique = (list) => list.filter((x, i) => list.indexOf(x) === i);
@@ -7879,11 +7933,10 @@ export const PAIR_EVENT_ALIASES = {
   betrayed_secret: "betrayal",
   broke_promise: "betrayal",
 };
-// The feeling a pair needs for the rung at this index. First guesses, like the stages of the user's bond: #546 asks for a long chat to calibrate them.
-export const PAIR_RUNG_FEEL = [0, 1, 10, 20, 35, 55, 75];
+// PAIR_RUNG_FEEL (the feeling a rung needs) and PAIR_COLD_FEEL (the cap on a cold feeling) come with the generated pair vocabulary above:
+// a card's starting pair (`pairStartState`) is held to the same numbers as an event (`stepPair`).
+export { PAIR_RUNG_FEEL };
 const PAIR_EVENTS_PER_TURN = 4;
-// A feeling at or under this holds the pair under "acquaintance" (the same cap as Social's quarrel).
-const PAIR_COLD_FEEL = -10;
 
 /**
  * One side of a pair after an event: `feel` moves by `delta`, the rung rises by at most one step and never falls, except that a cold
@@ -7952,9 +8005,10 @@ export function applyPairEvents(ctx, edges, out, turn) {
 }
 
 // ---------- pairs a card states itself (#575) ----------
-// A card's profile (`extensions.molfar_profile.relationships`: [{ name, relation, notes }]) says how its character is related to others.
-// When both are on the Dashboard and the pair has no edge yet, the Dashboard starts the pair from it: the tie, the card's own word as the
-// role, and `origin: "card"` (shown as "from the card"). Nothing else is guessed: no closeness, no feeling.
+// A card's profile (`extensions.molfar_profile.relationships`: [{ name, relation, notes, rung?, feel?, ties? }], and the same on each
+// `cast[]` member of a narrator card) says how its character is related to others. When both are on the Dashboard and the pair has no
+// edge yet, the Dashboard starts the pair from it: the tie, the card's own word as the role, the closeness (`rung`) and feeling (`feel`)
+// when the row states them, and `origin: "card"` (shown as "from the card"). Nothing the row does not say is guessed.
 // The words, first match wins (so "ex-wife" is an ex, not a spouse). English, Ukrainian and Russian.
 // lexicon:start
 const RELATION_WORDS = [
@@ -7993,28 +8047,88 @@ function knownPerson(ctx, raw) {
   return name && !isUser(name) ? name : null;
 }
 
-/** Starts the pairs a card states, for the people on the Dashboard whose pair has no edge yet. Edits `edges` in place. */
+/**
+ * What one card row states for its pair: ties (its own, else the one its relation word stands for), the starting closeness and feeling
+ * (held to the engine's own numbers by `pairStartState`). Null when the row states nothing a pair could start from.
+ * `derived` is the tie read from the words, so that an `other` tie made from them is not said twice (as a role as well).
+ */
+export function cardPairOf(r) {
+  if (!isObj(r)) return null;
+  const own = pairCleanTies(arr(r.ties).map((t) => (typeof t === "string" ? { type: t.trim().toLowerCase() } : t)));
+  const derived = own.length ? null : tieOfRelation(r.relation);
+  const ties = own.length ? own : derived ? [derived] : [];
+  const start = pairStartState(r.rung, r.feel);
+  if (!ties.length && start.rung === undefined && start.feel === undefined) return null;
+  return { ties, start, derived, relation: str(r.relation) };
+}
+
+/** The names a cast member of a narrator card may be on the Dashboard under, most specific first (the full name, then the first name, then the nicknames). */
+function castNames(m) {
+  const id = isObj(m && m.identity) ? m.identity : {};
+  const first = str(id.first);
+  const names = [[first, str(id.family)].filter(Boolean).join(" "), [str(id.title), first, str(id.family)].filter(Boolean).join(" "), first, ...arr(id.nicknames).map(str)];
+  return unique(names.filter(Boolean));
+}
+
+/** The edge one card row starts: its words, ties, and the closeness and feeling it states; `role` is the card's word unless a tie made from it already says it. */
+function cardEdge(from, to, pair) {
+  const edge = { from, to, role: pair.derived && pair.derived.type === "other" ? "" : cut(pair.relation, 40), warmth: "", origin: "card" };
+  if (pair.ties.length) edge.ties = pair.ties;
+  if (pair.start.rung !== undefined) edge.rung = pair.start.rung;
+  if (pair.start.feel !== undefined) edge.feel = pair.start.feel;
+  return edge;
+}
+
+/**
+ * Starts the pairs a card states, for the people on the Dashboard whose pair has no edge yet (#575, #612). Rows come from the card's
+ * profile `relationships` (the card's own character) and from each `cast[].relationships` (the other characters of a narrator card); a row is
+ * one direction, from the character who owns it to the person it names. It writes the tie, the closeness and the feeling the row states,
+ * `origin: "card"`. A two-sided tie is mirrored onto the other side; closeness and feeling are not (a grudge or a crush stays one-sided),
+ * but when the other person's own row names this one, that row starts the other direction in the same moment, so each card says its own
+ * side. A pair that has an edge in either direction is never touched, whoever started it, so a card edited later changes new pairs only.
+ * A person the registry does not know is never made. Edits `edges` in place.
+ */
 export function seedCardPairs(ctx, edges, chars) {
   if (!ctx || !ctx.fsx || !isObj(ctx.meta) || !Array.isArray(edges)) return edges;
+  const rows = [];
   for (const id of memberIds(ctx.fsx, ctx.meta)) {
     const card = readCard(ctx.fsx, id);
     const profile = isObj(card) && isObj(card.extensions) ? card.extensions.molfar_profile : null;
-    if (!isObj(profile) || !Array.isArray(profile.relationships) || !str(card.name)) continue;
-    const from = knownPerson(ctx, card.name);
-    if (!from || !ownKey(chars, from)) continue;
-    for (const r of profile.relationships.slice(0, 20)) {
-      if (!isObj(r)) continue;
-      const to = knownPerson(ctx, r.name);
-      const tie = tieOfRelation(r.relation);
-      if (!to || to === from || !tie || !ownKey(chars, to)) continue;
-      if (edges.some((e) => isObj(e) && ((e.from === from && e.to === to) || (e.from === to && e.to === from)))) continue;
-      // an `other` tie already carries the card's words as its label: the role would say them twice
-      const edge = { from, to, role: tie.type === "other" ? "" : cut(str(r.relation), 40), warmth: "", ties: [tie], origin: "card" };
-      edges.push(edge);
-      mirrorEdgeTies(edges, edge);
-      const back = edges.find((e) => isObj(e) && e.from === to && e.to === from);
-      if (back) back.origin = "card";
+    if (!isObj(profile) || !str(card.name)) continue;
+    const owners = [
+      // on a narrator card the profile's own fields are its first character: the card's name ("University") is not a person, the identity is
+      { names: [card.name, ...castNames(profile)], rows: profile.relationships },
+      ...arr(profile.cast).filter(isObj).slice(0, 20).map((m) => ({ names: castNames(m), rows: m.relationships })),
+    ];
+    for (const owner of owners) {
+      if (!Array.isArray(owner.rows) || !owner.rows.length) continue;
+      const from = owner.names.map((n) => knownPerson(ctx, n)).find((n) => n && ownKey(chars, n));
+      if (!from) continue;
+      for (const r of owner.rows.slice(0, 20)) {
+        const to = isObj(r) ? knownPerson(ctx, r.name) : null;
+        const pair = cardPairOf(r);
+        if (to && to !== from && pair && ownKey(chars, to)) rows.push({ from, to, pair });
+      }
     }
+  }
+  const has = (a, b) => edges.some((e) => isObj(e) && ((e.from === a && e.to === b) || (e.from === b && e.to === a)));
+  for (const { from, to, pair } of rows) {
+    if (has(from, to)) continue;
+    const edge = cardEdge(from, to, pair);
+    edges.push(edge);
+    mirrorEdgeTies(edges, edge);
+    const other = rows.find((o) => o.from === to && o.to === from);
+    const at = edges.findIndex((e) => isObj(e) && e.from === to && e.to === from);
+    if (other && at < 0) edges.push(cardEdge(to, from, other.pair));
+    else if (other) {
+      // the mirrored tie started this side: the other card adds its own words, ties, closeness and feeling on top
+      const own = cardEdge(to, from, other.pair);
+      const mirrored = edges[at];
+      edges[at] = { ...mirrored, ...(own.rung !== undefined ? { rung: own.rung } : {}), ...(own.feel !== undefined ? { feel: own.feel } : {}), role: mirrored.role || own.role, ties: pairCleanTies([...arr(mirrored.ties), ...arr(own.ties)]) };
+      if (!edges[at].ties.length) delete edges[at].ties;
+    }
+    const back = edges.find((e) => isObj(e) && e.from === to && e.to === from);
+    if (back) back.origin = "card";
   }
   return edges;
 }
