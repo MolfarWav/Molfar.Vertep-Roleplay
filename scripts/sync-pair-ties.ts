@@ -13,7 +13,7 @@ const root = new URL('../', import.meta.url)
 const read = (rel: string) => fs.readFileSync(new URL(rel, root), 'utf8')
 const lf = (s: string) => s.replace(/\r\n/g, '\n')
 export const SOURCE = 'src/lib/pair-ties.js'
-export const PLUGINS = ['plugins/relations/plugin.js']
+export const PLUGINS = ['plugins/relations/plugin.js', 'plugins/profile/plugin.js']
 export const BEGIN = '// ==== BEGIN GENERATED: src/lib/pair-ties.js (bun scripts/sync-pair-ties.ts) ===='
 export const END = '// ==== END GENERATED: pair-ties ===='
 

@@ -57,6 +57,8 @@ texts themselves load `card-craft` (characters) or `lorebook-craft` (worlds).
   rival, crush, dating, partner, ex, or `{ "type": "other", "label": "mentor" }`); `role` is the card's word. A feud, a clique or an old friendship between two characters
   goes here, never into the Soul (the Soul is only the attitude to the user). It is static: only new chats read it, an existing chat keeps its pairs, and nothing
   is compiled into the text. A cold `feel` (-10 or lower) keeps a `rung` above 2 down to 2, and a `rung` from 2 up lifts a `feel` below what it needs.
+  `hidden` (optional, a list of names) holds people the owner removed from the graph: no pair is shown or started with them, so never write a row that names one.
+  A name with the same words in another order is the same person ("Yu Ji-eun", "Ji-eun Yu"); `{{user}}` is never a person here.
 - A card exported with "Mark the profile sections" (the default) carries a heading before each part of
   `description` and `personality` (`## Identity`, `## Appearance`, `## Personality`, `## Behaviors`, ...; a cast
   uses `####` inside its `### Name` parts). The app takes them out again when such a file is imported. In a

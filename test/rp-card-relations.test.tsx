@@ -45,7 +45,7 @@ describe("cleanRow and cleanRows", () => {
 describe("relationsOf and withRelations", () => {
   it("reads nothing from a card with none, and writes and removes the object without touching other extensions", () => {
     const bare = card({ talkativeness: 0.4 });
-    expect(R.relationsOf(bare)).toEqual({ people: [], pairs: [] });
+    expect(R.relationsOf(bare)).toEqual({ people: [], hidden: [], pairs: [] });
     const withIt = R.withRelations(bare, { people: ["Zed", "zed", "Eli"], pairs: [{ from: "A", to: "B", rung: 2 }] });
     const ext = (withIt.cardExtras as { extensions: Record<string, unknown> }).extensions;
     expect(ext.talkativeness).toBe(0.4);
@@ -109,7 +109,7 @@ describe("saving one direction", () => {
 });
 
 describe("the Relations tab", () => {
-  const html = (c: never) => renderToStaticMarkup(<RelationsTab c={c} up={() => {}} onOpenProfile={() => {}} />);
+  const html = (c: never) => renderToStaticMarkup(<RelationsTab c={c} up={() => {}} tasks={{ requestFor: () => ({}) } as never} onOpenProfile={() => {}} />);
   it("shows the explanation, the link to the Profile, the map and the people form for a narrator card", () => {
     const out = html(narrator({ pairs: [{ from: "Mira", to: "Oleh", rung: 4, feel: 25 }] }));
     expect(out).toContain('data-testid="relations-tab"');
