@@ -211,9 +211,9 @@ export function readsAsPerson(e: Pick<LoreEntry, 'title' | 'content' | 'folder'>
   if (PERSON_AGE.test(head) || PERSON_FIELD.test(head)) return true
   // "Name Surname: 26, ...": the entry opens with its own name and an age
   const title = loreName(e.title ?? '')
-  const first = /\p{L}+/u.exec(title)?.[0]
-  if (!first || /\d/.test(title)) return false
-  return new RegExp(`^\\W{0,6}[^\\n:]{0,40}${first}[^\\n:]{0,60}[:,(\\u2014-]\\s*\\(?\\s*\\d{2,4}\\s*[,;.)]`, 'iu').test(head)
+  const words = title.match(/\p{L}{3,}/gu)
+  if (!words || /\d/.test(title)) return false
+  return new RegExp(`^\\W{0,6}[^\\n:]{0,40}(?:${words.join('|')})[^\\n:]{0,60}[:,(\\u2014-]\\s*\\(?\\s*\\d{2,4}\\s*[,;.)]`, 'iu').test(head)
 }
 
 /** Entries of the lorebooks linked to the card that read as a person and whose title is a name the card's own text uses, whole-word: people
@@ -234,6 +234,32 @@ export function loreNames(c: Pick<Character, 'description' | 'personality' | 'sc
     }
   }
   return out
+}
+
+const wordsOf = (name: string) => personKey(name).split(' ')
+/** One name inside the other ("Mira" and "Mira Koval"): taken for one person. */
+const partOf = (a: string, b: string) => {
+  const [s, l] = [wordsOf(a), wordsOf(b)].sort((x, y) => x.length - y.length)
+  return s!.every((w) => l!.includes(w))
+}
+
+/** The people of the card's lorebooks who are not on the graph: Suggest reads them too, so a rival the card never names can be proposed.
+ *  Those whose entry names someone on the graph come first (the request takes a limited number). Disabled and secret entries give nobody,
+ *  a removed person stays removed. Pure. */
+export function lorePeople(c: Character, books: readonly Pick<Lorebook, 'entries'>[], onGraph: readonly string[]): string[] {
+  const canon = nameResolver(c)
+  const known = [...new Set(onGraph.flatMap(wordsOf))].filter((w) => w.length >= 3)
+  const mention = known.length ? new RegExp(`(?<![\\p{L}\\p{N}])(?:${known.join('|')})(?![\\p{L}\\p{N}])`, 'iu') : null
+  const found: { name: string; near: boolean }[] = []
+  for (const book of books) {
+    for (const e of book.entries) {
+      if (e.enabled === false || e.secret || !readsAsPerson(e)) continue
+      const name = canon(loreName(e.title))
+      if (!name || name.length < 3 || onGraph.some((p) => partOf(p, name)) || found.some((f) => same(f.name, name))) continue
+      found.push({ name, near: !!mention?.test(`${e.title}\n${e.content}`) })
+    }
+  }
+  return found.sort((a, b) => Number(b.near) - Number(a.near)).map((f) => f.name)
 }
 
 /** Everyone on the graph, in order: the profile's characters, the people the profile and the tab name, the ones added by hand, the lorebook's names that the card uses. */
@@ -332,6 +358,8 @@ export interface RelationsDraft {
   pairs: ProposedRow[]
 }
 
+/** The most people of a Suggest request (the plugin reads no more). */
+export const SUGGEST_PEOPLE_MAX = 40
 /** The most lorebook entries (and characters of each) a Suggest request carries; the plugin cuts further to the model's window. */
 export const SUGGEST_LORE_ENTRIES = 40
 export const SUGGEST_LORE_CHARS = 700
@@ -347,7 +375,9 @@ export function loreForPeople(books: readonly Pick<Lorebook, 'entries'>[], peopl
       const content = text(e.content, SUGGEST_LORE_CHARS)
       if (!title || !content || e.enabled === false || e.secret) continue
       if (scored.some((s) => same(s.title, title))) continue
-      const rank = people.some((p) => same(p, title)) ? 0 : names.some((n) => `${title} ${content}`.toLowerCase().includes(n)) ? 1 : -1
+      // the entries of the people first, in the list's order (the graph's before the lorebook's own), then the ones that name somebody
+      const at = people.findIndex((p) => same(p, loreName(e.title)))
+      const rank = at >= 0 ? at : names.some((n) => `${title} ${content}`.toLowerCase().includes(n)) ? people.length : -1
       if (rank >= 0) scored.push({ title, content, rank })
     }
   }

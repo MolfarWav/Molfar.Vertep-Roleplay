@@ -90,7 +90,7 @@ export function proposalStatus(c: Character, row: ProposedRow): 'new' | 'taken' 
 }
 
 /** The proposal: one line per direction with a box to keep it. A direction set in this tab is never touched; one that replaces a Profile row starts unticked. */
-export function SuggestPanel({ c, draft, onAccept, onDiscard }: { c: Character; draft: RelationsDraft; onAccept: (rows: ProposedRow[]) => void; onDiscard: () => void }) {
+export function SuggestPanel({ c, draft, people, onAccept, onDiscard }: { c: Character; draft: RelationsDraft; people: readonly string[]; onAccept: (rows: ProposedRow[]) => void; onDiscard: () => void }) {
   const t = useT()
   const ref = useRef<HTMLElement>(null)
   const status = (r: ProposedRow) => proposalStatus(c, r)
@@ -121,6 +121,7 @@ export function SuggestPanel({ c, draft, onAccept, onDiscard }: { c: Character; 
       <ul className="flex min-w-0 flex-col gap-1.5">
         {draft.pairs.map((r) => {
           const st = status(r)
+          const added = [r.from, r.to].filter((n) => !people.some((p) => same(p, n)))
           const id = `sugg-${draft.at}-${keyOf(r).replace(/\W+/g, '-')}`
           return (
             <li key={keyOf(r)} className="flex min-w-0 items-start gap-2 border border-border bg-card p-2" data-testid="relations-suggestion-row">
@@ -128,8 +129,9 @@ export function SuggestPanel({ c, draft, onAccept, onDiscard }: { c: Character; 
               <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer flex-col gap-1">
                 <RelationSummary edge={rowsToEdges([r])[0]} name={`${r.from} → ${r.to}`} />
                 {r.why && <span className="break-words text-xs text-muted-foreground">{t('ct.rel.suggestWhy', { why: r.why })}</span>}
-                {(r.clamp || st !== 'new') && (
+                {(r.clamp || st !== 'new' || added.length > 0) && (
                   <span className="flex min-w-0 flex-wrap items-center gap-1">
+                    {added.length > 0 && <PairTag dashed>{t('ct.rel.suggestAdds', { names: added.join(', ') })}</PairTag>}
                     {st === 'taken' && <PairTag dashed>{t('ct.rel.suggestTaken')}</PairTag>}
                     {st === 'replaces' && <PairTag dashed>{t('ct.rel.suggestReplaces')}</PairTag>}
                     {r.clamp && <span className="text-xs text-muted-foreground">{t(r.clamp === 'cold' ? 'ct.rel.suggestClampCold' : 'ct.rel.suggestClampFloor')}</span>}
