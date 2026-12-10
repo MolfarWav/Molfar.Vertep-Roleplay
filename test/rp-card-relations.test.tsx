@@ -83,9 +83,31 @@ describe("the people on the graph", () => {
     expect(R.cardPeople(c, ["Nika", "Dov"])).toEqual(["Mira", "Nika", "Oleh", "Pavlo", "Zed", "Dov"]);
   });
   it("lorebook names count when the card's own text uses them as whole words", () => {
-    const books = [{ entries: [{ title: "Pavlo" }, { title: "Pav" }, { title: "Ol" }, { title: "Marshal Kane" }, { title: "Pavlovsk" }] }] as never;
+    const person = (title: string) => ({ title, content: `${title}: 30, a lecturer.` });
+    const books = [{ entries: [person("Pavlo"), person("Pav"), person("Ol"), person("Marshal Kane"), person("Pavlovsk")] }] as never;
     const c = { description: "Pavlo studies law. Marshal Kane teaches. Pavlovsky is far away.", personality: "", scenario: "", firstMessage: "" };
     expect(R.loreNames(c, books)).toEqual(["Pavlo", "Marshal Kane"]);
+  });
+  it("a title's notes are not part of the name", () => {
+    expect(R.loreName("Dana Roe (Mira's rival)")).toBe("Dana Roe");
+    expect(R.loreName("[NPC] Dana Roe")).toBe("Dana Roe");
+    const books = [{ entries: [{ title: "Dana Roe (Mira's rival)", content: "Dana Roe: 26, a swimmer." }] }] as never;
+    const c = { description: "Dana Roe waits.", personality: "", scenario: "", firstMessage: "" };
+    expect(R.loreNames(c, books)).toEqual(["Dana Roe"]);
+  });
+  it("a place of the lorebook is not put on the graph, a person is", () => {
+    const books = [{ entries: [
+      { title: "Harbor College", content: "Harbor College: a private college by the sea. Mira teaches her classes there." },
+      { title: "Cafe Linden", folder: "01 Places", content: "Cafe Linden: run by a 60-year-old widow." },
+      { title: "Old Mill", content: "Old Mill: a 300-year-old ruin." },
+      { title: "Floors 10-12", content: "Floors 10-12: 13, 14, and the stairs." },
+      { title: "Dana Roe", content: "Dana Roe: 26, a young lecturer." },
+      { title: "Ilko", content: "A quiet 21-year-old student." },
+      { title: "Vesna", content: "Appearance: tall, grey coat." },
+    ] }] as never;
+    const names = ["Harbor College", "Cafe Linden", "Old Mill", "Floors 10-12", "Dana Roe", "Ilko", "Vesna"];
+    const c = { description: names.join(". "), personality: "", scenario: "", firstMessage: "" };
+    expect(R.loreNames(c, books)).toEqual(["Dana Roe", "Ilko", "Vesna"]);
   });
 });
 

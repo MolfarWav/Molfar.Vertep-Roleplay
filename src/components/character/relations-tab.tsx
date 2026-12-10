@@ -15,7 +15,7 @@ import type { CardTasksState } from '@/components/character/use-card-tasks'
 import { SuggestButton, SuggestPanel, useRelationsSuggest } from '@/components/character/relations-suggest'
 import { useT } from '@/hooks/use-t'
 import {
-  applyProposal, cardPeople, dropPerson, effectivePairs, loreNames, relationsOf, rowsToEdges, samePerson, saveDirection, statedRows, withRelations, type RelationRow,
+  applyProposal, cardPeople, dropPerson, effectivePairs, loreName, loreNames, lorePeople, SUGGEST_PEOPLE_MAX, relationsOf, rowsToEdges, samePerson, saveDirection, statedRows, withRelations, type RelationRow,
 } from '@/lib/card-relations'
 import { useApp } from '@/lib/store'
 import type { Character, Lorebook } from '@/lib/types'
@@ -46,7 +46,8 @@ export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up
   const lore = loreNames(c, books)
   const people = cardPeople(c, lore)
   const pairs = dashPairs(people, rowsToEdges(rows))
-  const suggest = useRelationsSuggest(c, tasks, people, books)
+  const asked = [...people, ...lorePeople(c, books, people)].slice(0, SUGGEST_PEOPLE_MAX)
+  const suggest = useRelationsSuggest(c, tasks, asked, books)
   const [view, setView] = useState<'map' | 'list'>('map')
   const [page, setPage] = useState<Page>('overview')
   const [pair, setPair] = useState<{ a: string; b: string } | null>(null)
@@ -85,7 +86,7 @@ export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up
     setPage('pair')
   }
 
-  const bookEntries = books.flatMap((b) => b.entries.map((e) => e.title.trim()).filter(Boolean))
+  const bookEntries = books.flatMap((b) => b.entries.map((e) => loreName(e.title)).filter(Boolean))
   const loreChoices = [...new Set(bookEntries)].filter((n) => !people.some((p) => same(p, n))).slice(0, 300)
 
   return (
@@ -103,11 +104,11 @@ export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up
               <Button variant={view === 'list' ? 'tonal' : 'outline'} aria-pressed={view === 'list'} onClick={() => setView('list')}><ListBullets aria-hidden="true" />{t('dash.pair.list')}</Button>
             </div>
             <Button variant="outline" disabled={people.length < 2} onClick={() => go('add')}><Plus aria-hidden="true" />{t('dash.pair.addPair')}</Button>
-            <SuggestButton s={suggest} disabled={people.length < 2} />
+            <SuggestButton s={suggest} disabled={asked.length < 2} />
           </div>
           {suggest.draft && (
             <SuggestPanel
-              c={c} draft={suggest.draft} onDiscard={suggest.drop}
+              c={c} draft={suggest.draft} people={people} onDiscard={suggest.drop}
               onAccept={(kept) => { write({ pairs: applyProposal(c, kept) }); suggest.drop(); toast.success(t('ct.rel.suggestKept', { count: kept.length })) }}
             />
           )}
@@ -127,7 +128,7 @@ export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up
                 {inMap.length
                   ? <PairRows pairs={inMap} onOpen={(p) => go('pair', { a: p.a, b: p.b })} />
                   : <p className="break-words text-sm text-muted-foreground">{t('dash.pair.emptyFocus', { name: active })}</p>}
-                <Button variant="ghost" className="mt-2 max-md:min-h-10" onClick={() => hide(active)} data-testid="relations-remove"><Trash aria-hidden="true" />{t('ct.rel.removePerson', { name: active })}</Button>
+                <Button variant="outline" className="mt-2 h-auto min-h-8 max-w-full whitespace-normal max-md:min-h-10" onClick={() => hide(active)} data-testid="relations-remove"><Trash aria-hidden="true" />{t('ct.rel.removePerson')}</Button>
                 <p className="mt-1 text-xs text-muted-foreground">{t('ct.rel.removeNote')}</p>
               </Box>
             </div>

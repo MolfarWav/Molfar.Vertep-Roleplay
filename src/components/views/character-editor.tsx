@@ -75,7 +75,6 @@ const TAB_ICONS: Record<string, PhosphorIcon> = {
 const GROUP_TINT: Record<string, string> = {
   core: 'border-sky-500/30 bg-sky-500/10 data-active:bg-sky-500/25',
   profile: 'border-emerald-500/30 bg-emerald-500/10 data-active:bg-emerald-500/25',
-  relations: 'border-teal-500/30 bg-teal-500/10 data-active:bg-teal-500/25',
   soul: 'border-violet-500/30 bg-violet-500/10 data-active:bg-violet-500/25',
   memory: 'border-pink-500/30 bg-pink-500/10 data-active:bg-pink-500/25',
   lorebook: 'border-amber-500/30 bg-amber-500/10 data-active:bg-amber-500/25',
@@ -444,15 +443,15 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
         </div>
         <div className="mt-2 max-w-full md:hidden">
         <ScrollStrip className="px-4">
-          {/* Phone: six groups in one row, no icons so they fit 390px. Groups that hold
+          {/* Phone: six groups in one row, no icons so they stay short. Groups that hold
               more than one panel open a dropdown — nothing overlaps the content anymore. */}
           <div
             role="tablist"
             aria-label={t('editor.tabs')}
-            onKeyDown={(e) => { const next = panelStep((EDITOR_TABS as unknown as readonly string[]).filter((p) => !(c.isGroup && (p === 'profile' || p === 'relations' || p === 'soul' || p === 'memory'))), tabOfPanel(tab), e.key); if (next) { e.preventDefault(); openPanel(next); focusTab(e.currentTarget, next) } }}
+            onKeyDown={(e) => { const next = panelStep((EDITOR_TABS as unknown as readonly string[]).filter((p) => !(c.isGroup && (p === 'profile' || p === 'soul' || p === 'memory'))), tabOfPanel(tab), e.key); if (next) { e.preventDefault(); openPanel(next); focusTab(e.currentTarget, next) } }}
             className={cn(tabsListVariants(), 'h-8 w-max max-w-full flex-nowrap items-center gap-1')}
           >
-            {EDITOR_TABS.filter((tabName) => !(c.isGroup && (tabName === 'profile' || tabName === 'relations' || tabName === 'soul' || tabName === 'memory'))).map((tabName) => {
+            {EDITOR_TABS.filter((tabName) => !(c.isGroup && (tabName === 'profile' || tabName === 'soul' || tabName === 'memory'))).map((tabName) => {
               const panels = TAB_PANELS[tabName]
               const on = tabOfPanel(tab) === tabName
               if (panels.length === 1) {
@@ -499,7 +498,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                       const Icon = TAB_ICONS[p] ?? UserCircle
                       const active = tab === p
                       return (
-                        <DropdownMenuItem key={p} onClick={() => openPanel(p)} className="gap-2">
+                        <DropdownMenuItem key={p} onClick={() => showPanel(p)} className="gap-2">
                           <Icon className="size-3.5 shrink-0" aria-hidden="true" />
                           <span>{panelLabel(p, t)}</span>
                           {changedPanelSet.has(p) && <span className="ml-1 size-1.5 rounded-full bg-amber-500" role="img" aria-label={t('cd.unsavedTab')} title={t('cd.unsavedTab')} data-testid="tab-dot" />}

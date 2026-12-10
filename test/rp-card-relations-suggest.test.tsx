@@ -44,6 +44,29 @@ describe("loreForPeople: what goes with the request", () => {
   });
 });
 
+describe("lorePeople: who Suggest reads besides the graph", () => {
+  const book = [{ entries: [
+    entry("Cafe Linden", "Cafe Linden: a cafe by the station."),
+    entry("Old Hanna", "Old Hanna: 60, the landlady."),
+    entry("Reina Roe (Mira's rival)", "Reina Roe: 21, wants Mira's place on the team."),
+    entry("Coach Sudo", "Aya Sudo: 34, head coach."),
+    entry("Mira", "Mira: 21, a swimmer."),
+    entry("Dana Vale", "Dana Vale: 22, off.", { enabled: false }),
+    entry("Ivo Kern", "Ivo Kern: 23, hidden.", { secret: { knownBy: [], cover: "", reveal: [] } }),
+  ] }] as never;
+  it("takes the lorebook's people who are not on the graph, the ones that name somebody on it first", () => {
+    expect(R.lorePeople(card(), book, ["Mira Koval", "Dara"])).toEqual(["Reina Roe", "Old Hanna", "Coach Sudo"]);
+  });
+  it("a removed person is not read again", () => {
+    expect(R.lorePeople(card({ molfar_relations: { hidden: ["Reina Roe"], pairs: [] } }), book, ["Mira"])).not.toContain("Reina Roe");
+  });
+  it("a proposal that brings a new person says so", () => {
+    const draft = { v: 1, at: 1, kind: "relations" as const, pairs: [{ from: "Reina Roe", to: "Mira", rung: 1 }] };
+    const html = renderToStaticMarkup(<SuggestPanel c={card()} draft={draft} people={["Mira"]} onAccept={() => {}} onDiscard={() => {}} />);
+    expect(html).toContain("Adds to the graph: Reina Roe");
+  });
+});
+
 describe("applyProposal: kept proposals are saved like hand edits", () => {
   const profile = { molfar_profile: { v: 1, identity: { first: "Mira" }, relationships: [{ name: "Dara", relation: "rival", notes: "" }], cast: [{ identity: { first: "Dara" } }, { identity: { first: "Tomas" } }, { identity: { first: "Ilya" } }] } };
   it("writes closeness, feeling and ties, mirrors a two-sided tie onto the other direction, and keeps the Profile's word as the role", () => {
@@ -87,7 +110,7 @@ describe("the proposal panel", () => {
       { from: "Ilya", to: "Tomas", rung: 3 },
     ],
   };
-  const out = renderToStaticMarkup(<SuggestPanel c={c} draft={draft} onAccept={() => {}} onDiscard={() => {}} />);
+  const out = renderToStaticMarkup(<SuggestPanel c={c} draft={draft} people={["Mira", "Dara", "Tomas", "Ilya"]} onAccept={() => {}} onDiscard={() => {}} />);
   it("tells the status of each direction: free, replacing a Profile row, already set here", () => {
     expect(proposalStatus(c, draft.pairs[0]!)).toBe("new");
     expect(proposalStatus(c, draft.pairs[1]!)).toBe("replaces");
