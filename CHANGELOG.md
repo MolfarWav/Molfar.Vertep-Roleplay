@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.193.1 (2026-12-10)
+
+- Fixed: **places from a lorebook stood in the card's Relations tab as people (Molfar.Vertep#615).** Any entry whose title the card's text used became a node, so a university or a cafe got pairs like a person. Now an entry puts itself on the graph only when it reads as a person: it states an age or has a person's fields, and does not sit in a folder of places. A person the test misses is added from **Add from the lorebook**.
+- Fixed: **a note in a lorebook entry's title became part of the person's name** ("Dana Roe (Mira's rival)"). Text in round or square brackets is left out.
+- Changed: **the button that takes someone off the graph is a bordered button, "Remove from the graph".** It carried the name and ran past the box on a long one, and did not look like a button.
+
 ## 4.193.0 (2026-12-09)
 
 - Added: **Suggest from text in the card's Relations tab (Molfar.Vertep#615, step 2).** A button in the tab asks the model of the card's own tasks to read the card and the lorebook entries that mention its people, and to propose the starting pairs: closeness, feeling, ties and a word for each direction, with the words of the text it rests on. The proposal opens as a panel: tick the pairs to keep and press **Keep**, then Save changes. Nothing changes before that. A direction you already set in the tab is never offered again; one that would replace a Profile row starts unticked; the proposal's closeness and feeling are held to what a new chat would really start with, and the panel says when it moved them. Only the people on the graph are used (at most 40), disabled and secret lorebook entries are not sent, and a long card is read in parts like Structure it. The proposal is kept on the server (`data/profile-drafts/relations-<id>.json`), so leaving the tab does not lose it. The profile plugin is 1.2.0 (`POST /profile/relations`, `/profile/relations-draft`); the pair vocabulary it needs is carried in it by `scripts/sync-pair-ties.ts` like in the relations plugin.

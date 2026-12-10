@@ -6,7 +6,7 @@
 // Pure module: no React, no store. Contract: docs/DATA-FORMATS.md, "Card relations".
 
 import type { Edge } from '@/lib/dashboard'
-import type { Character, Lorebook } from '@/lib/types'
+import type { Character, LoreEntry, Lorebook } from '@/lib/types'
 import { PAIR_TIES_MAX, pairCleanTies, pairMirrorOnto, pairRungIndex, pairStartState, type PairTie } from '@/lib/pair-ties.js'
 import { castOf, personName, profileOf, type Profile } from '@/lib/profile'
 
@@ -195,15 +195,36 @@ export function effectivePairs(c: Character): { row: RelationRow; source: 'tab' 
 /** The rows the tab itself states, under the tab's names: what a save starts from. */
 export const statedRows = (c: Character): RelationRow[] => effectivePairs(c).filter((p) => p.source === 'tab').map((p) => p.row)
 
-/** Entries of the lorebooks linked to the card whose title is a name the card's own text uses, whole-word: people the story already mentions.
- *  A title shorter than 3 characters never counts. Pure: the caller passes the books. */
+/** The person's name in an entry's title: "[tag] Name (their rival)" is Name. */
+export const loreName = (title: string): string => text(title.replace(/\([^)]*\)|\[[^\]]*\]/g, ' '), 80)
+
+const PLACE_FOLDER = /place|location|countr|локац|місц|мест/i
+const PERSON_AGE = /\b(?:age|aged)\b\s*:?\s*\d{2,4}\b|\b\d{2}[- ]years?[- ]old\b/i
+const PERSON_FIELD = /^\W*(?:age|gender|sex|appearance|personality|occupation|вік|возраст|зовнішність|внешность)\W*:/imu
+
+/** Whether a lorebook entry reads as a person: it states an age or has a person's fields, and does not sit in a folder of places.
+ *  Entries have no kind of their own, and a wrong place on the graph is worse than a missing person (who is one pick from the list away),
+ *  so anything unsure is not a person. */
+export function readsAsPerson(e: Pick<LoreEntry, 'title' | 'content' | 'folder'>): boolean {
+  if (PLACE_FOLDER.test(e.folder ?? '')) return false
+  const head = (e.content ?? '').slice(0, 700)
+  if (PERSON_AGE.test(head) || PERSON_FIELD.test(head)) return true
+  // "Name Surname: 26, ...": the entry opens with its own name and an age
+  const title = loreName(e.title ?? '')
+  const first = /\p{L}+/u.exec(title)?.[0]
+  if (!first || /\d/.test(title)) return false
+  return new RegExp(`^\\W{0,6}[^\\n:]{0,40}${first}[^\\n:]{0,60}[:,(\\u2014-]\\s*\\(?\\s*\\d{2,4}\\s*[,;.)]`, 'iu').test(head)
+}
+
+/** Entries of the lorebooks linked to the card that read as a person and whose title is a name the card's own text uses, whole-word: people
+ *  the story already mentions. A title shorter than 3 characters never counts. Pure: the caller passes the books. */
 export function loreNames(c: Pick<Character, 'description' | 'personality' | 'scenario' | 'firstMessage'>, books: readonly Pick<Lorebook, 'entries'>[], profileText = ''): string[] {
   const hay = `${c.description}\n${c.personality}\n${c.scenario}\n${c.firstMessage}\n${profileText}`.toLowerCase()
   const out: string[] = []
   for (const book of books) {
     for (const e of book.entries) {
-      const title = text(e.title, 80)
-      if (title.length < 3 || out.some((n) => same(n, title))) continue
+      const title = loreName(e.title)
+      if (title.length < 3 || !readsAsPerson(e) || out.some((n) => same(n, title))) continue
       const at = hay.indexOf(title.toLowerCase())
       if (at < 0) continue
       const before = at === 0 ? ' ' : hay[at - 1]!

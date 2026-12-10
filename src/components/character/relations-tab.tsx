@@ -15,7 +15,7 @@ import type { CardTasksState } from '@/components/character/use-card-tasks'
 import { SuggestButton, SuggestPanel, useRelationsSuggest } from '@/components/character/relations-suggest'
 import { useT } from '@/hooks/use-t'
 import {
-  applyProposal, cardPeople, dropPerson, effectivePairs, loreNames, relationsOf, rowsToEdges, samePerson, saveDirection, statedRows, withRelations, type RelationRow,
+  applyProposal, cardPeople, dropPerson, effectivePairs, loreName, loreNames, relationsOf, rowsToEdges, samePerson, saveDirection, statedRows, withRelations, type RelationRow,
 } from '@/lib/card-relations'
 import { useApp } from '@/lib/store'
 import type { Character, Lorebook } from '@/lib/types'
@@ -85,7 +85,7 @@ export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up
     setPage('pair')
   }
 
-  const bookEntries = books.flatMap((b) => b.entries.map((e) => e.title.trim()).filter(Boolean))
+  const bookEntries = books.flatMap((b) => b.entries.map((e) => loreName(e.title)).filter(Boolean))
   const loreChoices = [...new Set(bookEntries)].filter((n) => !people.some((p) => same(p, n))).slice(0, 300)
 
   return (
@@ -127,7 +127,7 @@ export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up
                 {inMap.length
                   ? <PairRows pairs={inMap} onOpen={(p) => go('pair', { a: p.a, b: p.b })} />
                   : <p className="break-words text-sm text-muted-foreground">{t('dash.pair.emptyFocus', { name: active })}</p>}
-                <Button variant="ghost" className="mt-2 max-md:min-h-10" onClick={() => hide(active)} data-testid="relations-remove"><Trash aria-hidden="true" />{t('ct.rel.removePerson', { name: active })}</Button>
+                <Button variant="outline" className="mt-2 h-auto min-h-8 max-w-full whitespace-normal max-md:min-h-10" onClick={() => hide(active)} data-testid="relations-remove"><Trash aria-hidden="true" />{t('ct.rel.removePerson')}</Button>
                 <p className="mt-1 text-xs text-muted-foreground">{t('ct.rel.removeNote')}</p>
               </Box>
             </div>
