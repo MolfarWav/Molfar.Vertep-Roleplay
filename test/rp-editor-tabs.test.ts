@@ -12,7 +12,7 @@ describe("the card editor's tabs", () => {
   it("maps every old tab to the tab that holds it now", () => {
     const held: Record<string, string> = {
       core: "core", dialogue: "core",
-      profile: "profile", relations: "relations", soul: "soul", memory: "memory", lorebook: "lorebook",
+      profile: "profile", relations: "profile", soul: "soul", memory: "memory", lorebook: "lorebook",
       advanced: "more", colors: "more", sprites: "more", gallery: "more", regex: "more", voice: "more",
     };
     for (const [panel, tab] of Object.entries(held)) expect(tabOfPanel(panel), panel).toBe(tab);
@@ -29,7 +29,7 @@ describe("the card editor's tabs", () => {
       "advanced", "colors", "core", "dialogue", "gallery", "lorebook",
       "memory", "profile", "regex", "relations", "soul", "sprites", "voice",
     ]);
-    expect(panelGroup("relations")).toBe("relations");
+    expect(panelGroup("relations")).toBe("profile");
     expect(panelGroup("dialogue")).toBe("core");
     expect(panelGroup("voice")).toBe("more");
     expect(panelGroup("soul")).toBe("soul");

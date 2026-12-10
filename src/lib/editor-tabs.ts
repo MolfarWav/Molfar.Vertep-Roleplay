@@ -1,19 +1,18 @@
-/** The character editor's seven tabs and the panels each one holds.
+/** The character editor's six tabs and the panels each one holds.
  *
  *  The editor used to show eleven tabs in a single row; on a phone they did not fit, so
  *  they are grouped by purpose now. The panels keep their old names — that is what links,
  *  the store and older builds pass — and `tabOfPanel` maps an old name to the tab that
  *  holds it, so anything that asked for an old tab still opens the panel it named. */
 
-/** The seven tabs, in the order they are shown. */
-export const EDITOR_TABS = ['core', 'profile', 'relations', 'soul', 'memory', 'lorebook', 'more'] as const
+/** The six tabs, in the order they are shown. */
+export const EDITOR_TABS = ['core', 'profile', 'soul', 'memory', 'lorebook', 'more'] as const
 export type EditorTab = (typeof EDITOR_TABS)[number]
 
-/** The panels each tab holds, in order. Core and More hold more than one. */
+/** The panels each tab holds, in order. Core, Profile and More hold more than one. */
 export const TAB_PANELS: Record<EditorTab, readonly string[]> = {
   core: ['core', 'dialogue'],
-  profile: ['profile'],
-  relations: ['relations'],
+  profile: ['profile', 'relations'],
   soul: ['soul'],
   memory: ['memory'],
   lorebook: ['lorebook'],

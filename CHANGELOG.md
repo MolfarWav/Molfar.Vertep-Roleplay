@@ -4,6 +4,8 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## 4.193.1 (2026-12-10)
 
+- Changed: **the card editor's tab row on a phone has one tab less.** Profile and Relations are one list, like Core, so the row no longer runs off the screen (Molfar.Vertep#615). On a desktop Relations has the Profile's colour.
+- Fixed: on a phone, **Core** in its own list did nothing while Example dialogue was open.
 - Changed: **Suggest from text also reads the lorebook's people who are not on the graph yet (Molfar.Vertep#615).** A rival or a coach the card never names could not be proposed. Now the people of the card's lorebooks go with the request after the graph's own (40 together at most), and a proposal that brings one says **Adds to the graph**.
 
 - Fixed: **places from a lorebook stood in the card's Relations tab as people (Molfar.Vertep#615).** Any entry whose title the card's text used became a node, so a university or a cafe got pairs like a person. Now an entry puts itself on the graph only when it reads as a person: it states an age or has a person's fields, and does not sit in a folder of places. A person the test misses is added from **Add from the lorebook**.
