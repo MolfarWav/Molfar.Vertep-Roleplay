@@ -335,7 +335,11 @@ apps/roleplay/
 │                       (portable-format import/export), card-fields.ts, export.ts,
 │                       image-gen.ts, utils.ts (cn)
 ├─ plugins/             engine/ (chats, characters, presets, generation) +
-│                       studio-import/ — import/marketplace backend
+│                       studio-import/ — import/marketplace backend;
+│                       studio-cards/ — field-level card and lorebook reads and
+│                       edits (/card-ops). Its core is src/lib/card-ops.ts; after
+│                       changing that or profile.ts, card-relations.ts,
+│                       pair-ties.js run `bun scripts/sync-card-ops.ts`
 └─ data/                characters/, presets/, personas/, settings.json
 ```
 

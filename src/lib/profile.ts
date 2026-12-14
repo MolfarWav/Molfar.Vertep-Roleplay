@@ -91,7 +91,7 @@ const joined = (v: unknown): string => list(v).map((x) => x.trim()).filter(Boole
 
 /** Where a list lives: section bag -> its list fields. Every other known
  *  field of those bags is one text. */
-const LIST_FIELDS: Record<string, readonly string[]> = {
+export const LIST_FIELDS: Record<string, readonly string[]> = {
   identity: ['nicknames'],
   lists: LISTS.map(([k]) => k),
   background: ['affiliations'],

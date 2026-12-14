@@ -6,6 +6,8 @@ Everything you play with lives in four sections: Characters, Groups, Personas an
 
 A card is a character: description, personality, scenario and a first message. A tag written `group: Guild of Ravens` or `faction: Guild of Ravens` also puts the card's character in that group, so a memory fact told to the group is known to them ([[litopys]]). The Characters section shows your cards as a grid or list, with search, tags, folders, favorites (a star) and several sorts. Open a card to edit it. Edits stay in a draft until "Save changes"; leaving with unsaved edits asks first.
 
+Molfar, the built-in agent, can fix one thing on a card or in a linked lorebook without reading the whole file: it reads the fields it needs, shows the exact change, applies it only if the card has not changed in between, and can undo it. A filled field is replaced only when you asked for that. If a book is shared by several cards, Molfar says which ones the change reaches.
+
 The editor has six tabs:
 
 - **Core**: the card text, dialogue and greeting.
