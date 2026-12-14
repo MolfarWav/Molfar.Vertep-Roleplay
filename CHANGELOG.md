@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.194.0 (2026-12-14)
+
+- Added: **Molfar reads and edits single fields of a card and its lorebooks (Molfar.Vertep#623).** A new plugin, `studio-cards`, gives the agent an outline of a card, up to 8 chosen fields, a preview of the exact change, apply with a revision check, and undo; lorebook entries are found, read, checked and edited by their `uid`. Unknown fields, paths and unknown keys are refused; a filled field needs an explicit replace; values the request does not name stay as they are. The same code (`src/lib/card-ops.ts`) serves the card editor's draft, and a test holds both to the same result. The `edit-large-card` skill and the guide page `characters` say how. A card file over 4 MB cannot be written by a plugin, so such a change is refused with that reason.
+
 ## 4.193.1 (2026-12-10)
 
 - Changed: **the card editor's tab row on a phone has one tab less.** Profile and Relations are one list, like Core, so the row no longer runs off the screen (Molfar.Vertep#615). On a desktop Relations has the Profile's colour.

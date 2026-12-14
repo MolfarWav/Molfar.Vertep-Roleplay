@@ -86,6 +86,32 @@ texts themselves load `card-craft` (characters) or `lorebook-craft` (worlds).
 - The editor keeps a change as a draft until the user presses Save changes: a card you edit on disk while
   it is open in the editor can meet a draft, and the user then chooses which version to keep.
 
+## Field by field: the app's card operations
+For one or a few known fields, use these `app_request` routes (app `roleplay`) instead of reading
+and writing the file. They answer with IDs and short values, check that nothing changed in between,
+keep every other value of the card, and can undo. Plan mode allows only the GETs.
+1. `GET /card-ops/outline?characterId=<id>`: the card's `revision`, subjects (`main`, `cast:1`…),
+   text sizes, soul names, variants, relation pairs, linked books (and which other cards use them).
+2. `GET /card-ops/fields?characterId=<id>&fields=core.scenario,profile.identity.age` (up to 8;
+   `&subject=` for a cast member, a soul name or a variant id; `relations.pair` takes `&from=&to=`).
+3. `POST /card-ops/preview` with `{ "v": 1, "target": { "kind": "card", "id": "<id>" }, "base": "<revision>",
+   "changes": [{ "field": "profile.identity.age", "subject": "main", "value": "31" }] }`. A change writes only
+   an empty field; to replace a filled one add `"mode": "set"`, and only when the user asked for that.
+   Field IDs: `core.*` (name, description, personality, scenario, first_mes, mes_example, system_prompt,
+   post_history_instructions, creator_notes, tags, alternate_greetings), `profile.<section>.<field>` (the two
+   texts are rewritten for you), `soul.class|pronouns|coping|aliases|start.*|traits.*|spectra.*`
+   (subject = soul name; only a soul that exists), `variant.description|personality|scenario`
+   (subject = variant id), `relations.pair` (`from`, `to`, value `{rung, feel, ties, role}`).
+4. Show the returned `diff` in your report, then `POST /card-ops/apply` with `{ "v": 1, "previewId": "…" }`.
+   `POST /card-ops/undo` with `{ "v": 1, "undoId": "…" }` puts those fields back.
+Lorebooks: `GET /card-ops/lore?bookId=<id>&q=<word>` finds entries, `&uids=1,2` reads them, `&check=1`
+reports entries that can never fire and keys that fire several. Preview with `"kind": "lorebook"`, `base`
+from that answer, changes `{ "uid": 2, "field": "keys", "value": ["fog"] }` (content, title, memo, folder,
+keys, secondaryKeys, enabled, order, status). `affects` lists the other cards using the book: say so.
+To see what a line of text would actually trigger, `POST /wi-test`. Agent drafts are checked, without
+running them, by `GET /agents/drafts`.
+Not covered, use the calls below: a new entry or book, a new cast member or soul, habits, pictures, links.
+
 ## The calls
 1. Read: ONE `json_get` with every pointer you need, for example
    `pointers: ["/name", "/description", "/personality", "/scenario", "/first_mes", "/mes_example", "/studio/linkedLorebookIds", "/extensions/molfar_profile"]`.
