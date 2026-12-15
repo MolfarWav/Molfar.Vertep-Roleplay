@@ -91,7 +91,8 @@ For one or a few known fields, use these `app_request` routes (app `roleplay`) i
 and writing the file. They answer with IDs and short values, check that nothing changed in between,
 keep every other value of the card, and can undo. Plan mode allows only the GETs.
 1. `GET /card-ops/outline?characterId=<id>`: the card's `revision`, subjects (`main`, `cast:1`…),
-   text sizes, soul names, variants, relation pairs, linked books (and which other cards use them).
+   text sizes, soul names, variants, relation pairs, linked books (and which other cards use them),
+   the number of habits, and `pictures` (gallery item ids and captions, sprite names; no URLs).
 2. `GET /card-ops/fields?characterId=<id>&fields=core.scenario,profile.identity.age` (up to 8;
    `&subject=` for a cast member, a soul name or a variant id; `relations.pair` takes `&from=&to=`).
 3. `POST /card-ops/preview` with `{ "v": 1, "target": { "kind": "card", "id": "<id>" }, "base": "<revision>",
@@ -102,15 +103,37 @@ keep every other value of the card, and can undo. Plan mode allows only the GETs
    texts are rewritten for you), `soul.class|pronouns|coping|aliases|start.*|traits.*|spectra.*`
    (subject = soul name; only a soul that exists), `variant.description|personality|scenario`
    (subject = variant id), `relations.pair` (`from`, `to`, value `{rung, feel, ties, role}`).
-4. Show the returned `diff` in your report, then `POST /card-ops/apply` with `{ "v": 1, "previewId": "…" }`.
-   `POST /card-ops/undo` with `{ "v": 1, "undoId": "…" }` puts those fields back.
+   Lists take `"op"` instead of a plain value:
+   - `{ "field": "books.linked", "op": "add"|"remove", "value": "<book id>" }`: link or unlink a book.
+   - `{ "field": "profile.cast", "op": "add", "value": "<name>" }`: one more character in the Profile.
+   - `{ "field": "soul", "op": "add", "subject": "<name>", "value": { "class": "ally", "pronouns": "she" } }`:
+     a new soul (value optional); then set its numbers with `soul.*` fields.
+   - `{ "field": "gallery", "op": "add", "value": { "url": "/v1/assets/<id>", "caption": "…" } }`, or
+     `"op": "remove", "subject": "<gallery id>"`.
+   - `{ "field": "sprite", "op": "add", "value": { "name": "joy", "url": "/v1/assets/<id>", "character"?, "outfit"? } }`
+     (`"mode": "set"` replaces the picture of a sprite that is there), or `"op": "remove"` with the same keys and no url.
+   Pictures are only `/v1/assets/<id>` URLs of the asset store (a generated picture comes back as one). The avatar
+   stays with the editor: it needs a picture shrunk to 512 px.
+4. `POST /card-ops/apply` with `{ "v": 1, "previewId": "…" }`. The engine shows the user a card with the diff and
+   writes only on their yes; on "Not sent" nothing changed, so do not retry it unasked.
+   `POST /card-ops/undo` with `{ "v": 1, "undoId": "…" }` puts those fields back (the user confirms it too).
+   An engine older than the card writes at once: then show the `diff` and get the user's yes before apply.
 Lorebooks: `GET /card-ops/lore?bookId=<id>&q=<word>` finds entries, `&uids=1,2` reads them, `&check=1`
 reports entries that can never fire and keys that fire several. Preview with `"kind": "lorebook"`, `base`
 from that answer, changes `{ "uid": 2, "field": "keys", "value": ["fog"] }` (content, title, memo, folder,
-keys, secondaryKeys, enabled, order, status). `affects` lists the other cards using the book: say so.
+keys, secondaryKeys, enabled, order, status), `{ "op": "add", "entry": { "title", "keys", "content", … } }`
+(the next free uid; an entry that could never fire is refused) or `{ "op": "delete", "uid": 2 }`.
+`affects` lists the other cards using the book, `affectsAlso` the groups, personas and chats (and `global`
+for a book in every chat): the user's card names them too.
+A new book: preview `{ "v": 1, "target": { "kind": "new-lorebook", "name": "Docks" }, "changes": [ {op:"add", entry}… ] }`
+(no `base`); apply answers its `bookId`; then link it with `books.linked`. Undo removes the book while nothing links it.
+Habits: `GET /card-ops/habits?characterId=<id>` lists them with a `revision` (`"none"`: no memory file yet).
+Preview with `"kind": "habits", "id": "<card id>"`: `{ "op": "add", "name", "rule" (1 to 6 lines), "when"? }`
+adds a proposal the user confirms in the Memory tab; `{ "op": "edit", "id": "k3", "name"?, "rule"?, "when"?, "on"? }`
+and `{ "op": "remove", "id": "k3" }` touch an accepted habit only with `"mode": "set"`, after the user agrees.
 To see what a line of text would actually trigger, `POST /wi-test`. Agent drafts are checked, without
 running them, by `GET /agents/drafts`.
-Not covered, use the calls below: a new entry or book, a new cast member or soul, habits, pictures, links.
+Not covered, use the calls below or the editor: the avatar, removing a cast member or a soul, a book's settings.
 
 ## The calls
 1. Read: ONE `json_get` with every pointer you need, for example

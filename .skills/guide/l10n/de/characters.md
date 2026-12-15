@@ -1,4 +1,4 @@
-<!-- source: 9fe17e59638e -->
+<!-- source: 610c176ed578 -->
 # Charaktere, Personas und Gruppen
 
 Alles, womit du spielst, lebt in vier Bereichen: Characters, Groups, Personas und Marketplace. Diese Seite erklärt, wofür jeder da ist; die Hilfeartikel *Your characters*, *The card editor tabs* und *Groups of characters* enthalten die Details.
@@ -6,6 +6,8 @@ Alles, womit du spielst, lebt in vier Bereichen: Characters, Groups, Personas un
 ## Karten
 
 Eine Karte ist ein Charakter: Beschreibung, Persönlichkeit, Szenario und eine erste Nachricht. Ein Tag wie `group: Guild of Ravens` oder `faction: Guild of Ravens` ordnet den Charakter der Karte auch dieser Gruppe zu, sodass ein der Gruppe mitgeteiltes Erinnerungsfaktum ihnen bekannt ist ([[litopys]]). Der Bereich Characters zeigt deine Karten als Raster oder Liste, mit Suche, Tags, Ordnern, Favoriten (ein Stern) und mehreren Sortierungen. Öffne eine Karte, um sie zu bearbeiten. Änderungen bleiben in einem Entwurf, bis du auf "Save changes" klickst; beim Verlassen mit ungespeicherten Änderungen wirst du zuerst gefragt.
+
+Molfar, der eingebaute Agent, kann eine einzelne Sache an einer Karte, in ihren Gewohnheiten oder in einem Lorebook ändern, ohne die ganze Datei zu lesen: ein Feld, einen neuen oder gelöschten Lorebook-Eintrag, ein neues Buch, eine Verknüpfung mit einem Buch, eine weitere Figur oder Seele, ein Galeriebild oder ein Sprite. Er zeigt dir die genaue Änderung im Chat und schreibt sie erst, wenn du Apply drückst, und nur, wenn sich inzwischen nichts geändert hat; er kann sie rückgängig machen, wieder nach deinem Ja. Ein ausgefülltes Feld oder eine bereits angenommene Gewohnheit ersetzt er nur, wenn du darum gebeten hast; eine Gewohnheit, die Molfar hinzufügt, wartet im Tab Memory auf dein Ja. Ist ein Buch geteilt, sagt Molfar, welche Karten, Gruppen, Personas und Chats die Änderung erreicht.
 
 Der Editor hat sechs Tabs:
 

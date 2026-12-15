@@ -123,6 +123,25 @@ function profileSubject(profile: Profile | undefined, subject: unknown): { profi
   return { profile: member as Profile, index }
 }
 
+/** Stores `next` as the card's Profile and, unless it is Free write, the description and personality it writes. */
+function writeProfile(c: Json, next: Profile, now: number): void {
+  const root = profileRaw(c)!
+  if (root.v !== undefined && root.v !== PROFILE_VERSION) fail('This Profile was written by a newer version of the app.', 422)
+  const free = !!normalizeProfile(root).free
+  // texts with no stamp and nothing in them are not yet written: there is no hand edit to lose
+  const unwritten = !normalizeProfile(root).compiled && !str(c.description).trim() && !str(c.personality).trim()
+  if (!free && !unwritten && profileOutOfDate(asExtras(c))) fail('The description or personality was edited by hand since the Profile wrote them. Settle that in the Profile tab first.', 422)
+  // the texts are written from the normalized profile; what is stored keeps every unknown key as it was
+  const compiled = applyProfile(asExtras(c), normalizeProfile(next), now)
+  const stamp = (bagOf(compiled.cardExtras?.extensions).molfar_profile as Profile).compiled
+  const stored = withProfile(asExtras(c), free ? next : { ...next, compiled: { ...next.compiled, ...stamp! } })
+  c.extensions = stored.cardExtras!.extensions
+  if (!free) {
+    c.description = compiled.description
+    c.personality = compiled.personality
+  }
+}
+
 export interface FieldRef { field: string; subject?: string; from?: string; to?: string }
 
 function splitField(field: unknown): { group: string; rest: string } {
@@ -172,22 +191,8 @@ function slot(card: Json, ref: FieldRef): Slot {
       put: (c, v, now) => {
         const root = profileRaw(c)!
         const { profile: subject, index } = at(c)
-        if (root.v !== undefined && root.v !== PROFILE_VERSION) fail('This Profile was written by a newer version of the app.', 422)
-        const free = !!normalizeProfile(root).free
-        // texts with no stamp and nothing in them are not yet written: there is no hand edit to lose
-        const unwritten = !normalizeProfile(root).compiled && !str(c.description).trim() && !str(c.personality).trim()
-        if (!free && !unwritten && profileOutOfDate(asExtras(c))) fail('The description or personality was edited by hand since the Profile wrote them. Settle that in the Profile tab first.', 422)
         const changed = { ...subject, [key]: { ...bagOf((subject as unknown as Bag)[key]), [field]: v } }
-        const next = (index < 0 ? changed : { ...root, cast: root.cast!.map((m, i) => (i === index ? changed : m)) }) as Profile
-        // the texts are written from the normalized profile; what is stored keeps every unknown key as it was
-        const compiled = applyProfile(asExtras(c), normalizeProfile(next), now)
-        const stamp = (bagOf(compiled.cardExtras?.extensions).molfar_profile as Profile).compiled
-        const stored = withProfile(asExtras(c), free ? next : { ...next, compiled: { ...next.compiled, ...stamp! } })
-        c.extensions = stored.cardExtras!.extensions
-        if (!free) {
-          c.description = compiled.description
-          c.personality = compiled.personality
-        }
+        writeProfile(c, (index < 0 ? changed : { ...root, cast: root.cast!.map((m, i) => (i === index ? changed : m)) }) as Profile, now)
       },
     }
   }
@@ -330,12 +335,18 @@ export interface CardPlan {
   /** What changes, in the shape PATCH /characters/:id takes. */
   set: Json
   studio: Json
-  diff: (FieldRef & { before: unknown; after: unknown })[]
+  diff: (FieldRef & { op?: 'add' | 'remove'; before: unknown; after: unknown })[]
   /** Stored texts rewritten because the Profile changed. */
   derived: string[]
 }
 
-interface Change extends FieldRef { value: unknown; mode: 'fill' | 'set' }
+interface Change extends FieldRef { value: unknown; mode: 'fill' | 'set'; op?: 'add' | 'remove' }
+
+/** What the caller knows beyond the card: the plugin reads the lorebook a link names. */
+export interface PlanOptions {
+  /** The stored book, or null when there is none. Without it a link is not checked. */
+  book?: (id: string) => Json | null
+}
 
 function changesOf(changes: unknown, keys: string[]): Change[] {
   const list = Array.isArray(changes) && changes.length && changes.length <= MAX_CHANGES ? changes : fail(`changes is a list of 1 to ${MAX_CHANGES}`)
@@ -346,13 +357,135 @@ function changesOf(changes: unknown, keys: string[]): Change[] {
   })
 }
 
+// ---------- lists on a card: links, cast, souls, pictures ----------
+
+const BOOK_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/
+/** A picture of the engine's asset store. A card keeps no other picture a plugin may set (#632). */
+export const ASSET_URL = /^\/v1\/assets\/[a-f0-9]{64}$/
+const validSoulName = (name: string): boolean => name.length > 0 && name.length <= 60 && !UNSAFE.includes(name)
+const MAX_CAST = 31
+const MAX_GALLERY = 200
+const MAX_SPRITES = 400
+/** The fields that take `op: "add" | "remove"` instead of a value to write. */
+export const LIST_OPS: Record<string, ('add' | 'remove')[]> = {
+  'books.linked': ['add', 'remove'],
+  'profile.cast': ['add'],
+  soul: ['add'],
+  gallery: ['add', 'remove'],
+  sprite: ['add', 'remove'],
+}
+const sameName = (a: unknown, b: unknown): boolean => str(a).trim().toLowerCase() === str(b).trim().toLowerCase()
+const oneLine = (value: unknown, field: string, max: number): string => {
+  const text = textValue(value, field, max)
+  return /[\r\n]/.test(text) ? fail(`${field} is one line`) : text
+}
+
+/** One add or remove on a list of the card; writes into `c` (a private copy). */
+function listChange(c: Json, change: Change, now: number, n: number, opts: PlanOptions): { subject?: string; before: unknown; after: unknown } {
+  const { field, op, value, subject, mode } = change
+  const allowed = Object.prototype.hasOwnProperty.call(LIST_OPS, field) ? LIST_OPS[field]! : fail(`${field} takes no op`)
+  if (!op || !allowed.includes(op)) fail(`${field} takes op ${allowed.join(' or ')}`)
+  const studio = bagOf(c.studio)
+
+  if (field === 'books.linked') {
+    const id = typeof value === 'string' && BOOK_ID.test(value) ? value : fail('books.linked takes a lorebook id as value')
+    const linked = listOf(studio.linkedLorebookIds).filter((x): x is string => typeof x === 'string')
+    if (op === 'add') {
+      if (studio.embeddedLorebookId === id) fail("This is the card's own book already.", 422)
+      if (linked.includes(id)) fail('This book is linked already.', 422)
+      if (opts.book) {
+        const book = opts.book(id) ?? fail(`No lorebook ${id}.`, 422)
+        if (book!.ownerChatId) fail("A chat's world book is never linked to a card.", 422)
+      }
+      c.studio = { ...studio, linkedLorebookIds: [...linked, id] }
+    } else {
+      if (!linked.includes(id)) fail('This book is not linked to the card.', 422)
+      c.studio = { ...studio, linkedLorebookIds: linked.filter((x) => x !== id) }
+    }
+    return { before: op === 'add' ? null : id, after: op === 'add' ? id : null }
+  }
+
+  if (field === 'profile.cast') {
+    const root = profileRaw(c) ?? fail('This card has no Profile: start one in the editor first.', 422)
+    const name = oneLine(value, 'profile.cast', 80)
+    const cast = Array.isArray(root!.cast) ? root!.cast : []
+    if (cast.length >= MAX_CAST) fail(`A card's Profile holds ${MAX_CAST} more characters at most.`, 422)
+    if ([root!, ...cast].some((m, i) => isBag(m) && sameName(profileName(normalizeProfile(m), i), name))) fail(`${name} is in the Profile already.`, 422)
+    writeProfile(c, { ...root!, cast: [...cast, { identity: { first: name } }] } as Profile, now)
+    return { subject: `cast:${cast.length + 1}`, before: null, after: name }
+  }
+
+  if (field === 'soul') {
+    const name = str(subject).trim()
+    if (!validSoulName(name)) fail('soul takes the new name as subject: 1 to 60 characters')
+    const extra = value === undefined ? {} : onlyKeys(value, ['class', 'pronouns'], 'soul')
+    if (extra.class !== undefined && !SOUL_CLASSES.includes(extra.class as string)) fail(`soul.class is one of ${SOUL_CLASSES.join(', ')}`)
+    if (extra.pronouns !== undefined && !SOUL_PRONOUNS.includes(extra.pronouns as string)) fail(`soul.pronouns is one of ${SOUL_PRONOUNS.join(', ')}`)
+    if (Object.keys(soulsOf(c)).some((k) => sameName(k, name))) fail(`${name} has a soul already.`, 422)
+    const extensions = clone(extensionsOf(c))
+    const soul = bagOf(extensions.molfar_soul)
+    // as the Soul tab saves one: locked, signed by who set it
+    const fresh = { ...extra, locked: true, ratedBy: 'molfar' }
+    extensions.molfar_soul = { ...soul, v: soul.v ?? 1, characters: { ...bagOf(soul.characters), [name]: fresh } }
+    c.extensions = extensions
+    return { subject: name, before: null, after: fresh }
+  }
+
+  if (field === 'gallery') {
+    const items = listOf(studio.gallery)
+    if (op === 'add') {
+      const input = onlyKeys(value, ['url', 'caption'], 'gallery')
+      const url = typeof input.url === 'string' && ASSET_URL.test(input.url) ? input.url : fail('gallery takes url "/v1/assets/<id>": a picture of the asset store')
+      if (items.some((x) => bagOf(x).url === url)) fail('This picture is in the gallery already.', 422)
+      if (items.length >= MAX_GALLERY) fail(`The gallery holds ${MAX_GALLERY} pictures at most.`, 422)
+      const item = { id: `gal_${(now + n).toString(36)}`, url, type: 'image', caption: input.caption === undefined ? '' : oneLine(input.caption, 'caption', 200) }
+      c.studio = { ...studio, gallery: [...items, item] }
+      return { subject: item.id, before: null, after: item }
+    }
+    const at = items.findIndex((x) => bagOf(x).id === subject)
+    if (at < 0) fail('Unknown gallery item: subject is its id from the outline.', 422)
+    c.studio = { ...studio, gallery: items.filter((_, i) => i !== at) }
+    return { subject, before: items[at], after: null }
+  }
+
+  // sprite: one picture per (character, outfit, name), compared without case
+  const input = onlyKeys(value, op === 'add' ? ['name', 'url', 'character', 'outfit'] : ['name', 'character', 'outfit'], 'sprite')
+  const key = {
+    name: oneLine(input.name, 'sprite name', 40),
+    ...(input.character !== undefined ? { character: oneLine(input.character, 'sprite character', 60) } : {}),
+    ...(input.outfit !== undefined && !sameName(input.outfit, 'default') ? { outfit: oneLine(input.outfit, 'sprite outfit', 40) } : {}),
+  }
+  const sprites = listOf(studio.expressions)
+  const at = sprites.findIndex((s) => sameName(bagOf(s).name, key.name) && sameName(bagOf(s).character, key.character) && sameName(bagOf(s).outfit || 'default', key.outfit || 'default'))
+  if (op === 'remove') {
+    if (at < 0) fail('No such sprite on the card.', 422)
+    c.studio = { ...studio, expressions: sprites.filter((_, i) => i !== at) }
+    return { subject: key.name, before: sprites[at], after: null }
+  }
+  const url = typeof input.url === 'string' && ASSET_URL.test(input.url) ? input.url : fail('sprite takes url "/v1/assets/<id>": a picture of the asset store')
+  if (at >= 0 && mode !== 'set') fail('This sprite is there already. Use mode "set" to replace its picture, after the user agrees.', 422)
+  if (at < 0 && sprites.length >= MAX_SPRITES) fail(`A card holds ${MAX_SPRITES} sprites at most.`, 422)
+  const sprite = { ...(at >= 0 ? bagOf(sprites[at]) : key), url }
+  c.studio = { ...studio, expressions: at >= 0 ? sprites.map((s, i) => (i === at ? sprite : s)) : [...sprites, sprite] }
+  return { subject: key.name, before: at >= 0 ? sprites[at] : null, after: sprite }
+}
+
 /** Works out a change without making it. `fill` (the default) only writes a field that is empty. */
-export function planCard(card: Json, changes: unknown, now = Date.now()): CardPlan {
+export function planCard(card: Json, changes: unknown, now = Date.now(), opts: PlanOptions = {}): CardPlan {
   const next = clone(card)
   const diff: CardPlan['diff'] = []
   const seen = new Set<string>()
-  for (const change of changesOf(changes, ['field', 'subject', 'from', 'to', 'value', 'mode'])) {
-    const { value, mode, ...ref } = change
+  changesOf(changes, ['field', 'subject', 'from', 'to', 'value', 'mode', 'op']).forEach((change, n) => {
+    const { value, mode, op, ...ref } = change
+    if (op !== undefined) {
+      const id = [ref.field, op, ref.subject ?? '', JSON.stringify(value ?? null)].join('|')
+      if (seen.has(id)) fail(`${ref.field} is changed twice`)
+      seen.add(id)
+      const { subject, before, after } = listChange(next, change, now, n, opts)
+      diff.push({ field: ref.field, op, ...(subject !== undefined ? { subject } : {}), before: clipped(before, SHOWN_DIFF).value, after })
+      return
+    }
+    if (Object.prototype.hasOwnProperty.call(LIST_OPS, ref.field)) fail(`${ref.field} takes op ${LIST_OPS[ref.field]!.join(' or ')}`)
     const id = [ref.field, ref.subject ?? (ref.field.startsWith('profile.') ? 'main' : ''), ref.from ?? '', ref.to ?? ''].join('|')
     if (seen.has(id)) fail(`${ref.field} is changed twice`)
     seen.add(id)
@@ -360,10 +493,10 @@ export function planCard(card: Json, changes: unknown, now = Date.now()): CardPl
     const before = access.get(next)
     if (mode === 'fill' && !isEmpty(before)) fail(`${ref.field} is not empty. Use mode "set" to replace it, after the user agrees.`, 422)
     const after = access.check(value)
-    if (equal(before, after)) continue
+    if (equal(before, after)) return
     access.put(next, after, now)
     diff.push({ ...ref, before: clipped(before, SHOWN_DIFF).value, after })
-  }
+  })
   if (!diff.length) fail('Nothing would change.', 422)
   const set: Json = {}
   const studio: Json = {}
@@ -488,42 +621,240 @@ export function readEntries(book: Json, uids: unknown) {
 }
 
 export interface BookPlan {
-  /** The changed entries, whole, by uid. */
+  /** The changed and the new entries, whole, by uid. */
   entries: Bag[]
-  diff: { uid: unknown; field: string; before: unknown; after: unknown }[]
+  /** The uids of the entries to delete. */
+  removed: unknown[]
+  diff: { uid: unknown; field: string; op?: 'add' | 'delete'; before: unknown; after: unknown }[]
 }
 
-/** Works out entry edits by stable uid. New entries and deletions stay with the editor. */
+const NEW_ENTRY_KEYS = ['title', 'content', 'keys', 'secondaryKeys', 'memo', 'folder', 'status', 'order', 'enabled']
+const entrySummary = (e: Bag) => ({ title: str(e.title).slice(0, 80), keys: listOf(e.keys).slice(0, 8), status: str(e.status) || 'normal', length: str(e.content).length })
+
+/** The checked value of one entry field. */
+function entryValue(field: string, value: unknown): unknown {
+  const kind = Object.prototype.hasOwnProperty.call(ENTRY_FIELDS, field) ? ENTRY_FIELDS[field]! : fail(`Unknown entry field "${field}"`)
+  return kind === 'list' ? listValue(value, field)
+    : kind === 'bool' ? (typeof value === 'boolean' ? value : fail(`${field} is true or false`))
+    : kind === 'order' ? intValue(value, field, -100_000, 100_000)
+    : kind === 'status' ? (['normal', 'constant', 'vectorized'].includes(value as string) ? value : fail('status is normal, constant or vectorized'))
+    : textValue(value, field)
+}
+
+/** A new entry in the stored shape, as the editor's New entry makes it, with what the change names. */
+function newEntry(uid: number, raw: unknown): Bag {
+  const input = onlyKeys(raw, NEW_ENTRY_KEYS, 'entry')
+  if (input.content === undefined) fail('A new entry needs content')
+  const named = Object.fromEntries(Object.entries(input).map(([k, v]) => [k, entryValue(k, v)]))
+  const entry: Bag = {
+    uid, title: '', memo: '', keys: [], keysRegex: false, secondaryKeys: [], selectiveLogic: 'AND_ANY', status: 'normal', content: '',
+    position: 'after_char', depth: 4, role: 'system', order: 100, enabled: true, ...named,
+  }
+  const problems = entryProblems(entry)
+  if (problems.length) fail(`The new entry would not work: ${problems.join('; ')}`, 422)
+  return entry
+}
+
+/** Works out entry edits by stable uid, new entries (`{op:"add", entry}`, the next free uid) and deletions
+ *  (`{op:"delete", uid}`). A uid is never reused while its entry is in the book. */
 export function planBook(book: Json, changes: unknown): BookPlan {
   if (book.ownerChatId) fail("This book belongs to one chat's world; the World tab edits it.", 422)
   const changed = new Map<unknown, Bag>()
+  const added: Bag[] = []
+  const removed: unknown[] = []
   const diff: BookPlan['diff'] = []
   const seen = new Set<string>()
-  for (const change of changesOf(changes, ['uid', 'field', 'value', 'mode']) as unknown as (Change & { uid: unknown })[]) {
+  let nextUid = entriesOf(book).reduce((n, e) => (typeof e.uid === 'number' && e.uid >= n ? e.uid + 1 : n), 1)
+  const existing = (uid: unknown): Bag => entriesOf(book).find((e) => e.uid === uid) ?? fail(`No entry ${String(uid)} in this book.`, 422)
+  for (const change of changesOf(changes, ['uid', 'field', 'value', 'mode', 'op', 'entry']) as unknown as (Change & { uid: unknown; op?: string; entry?: unknown })[]) {
     const { uid, field, value, mode } = change
-    const kind = Object.prototype.hasOwnProperty.call(ENTRY_FIELDS, field) ? ENTRY_FIELDS[field]! : fail(`Unknown entry field "${field}"`)
+    const op = change.op as string | undefined
+    if (op === 'add') {
+      onlyKeys(change, ['op', 'entry', 'mode'], 'add')
+      const entry = newEntry(nextUid++, change.entry)
+      added.push(entry)
+      diff.push({ uid: entry.uid, field: 'entry', op: 'add', before: null, after: entrySummary(entry) })
+      continue
+    }
+    if (op === 'delete') {
+      onlyKeys(change, ['op', 'uid', 'mode'], 'delete')
+      if (removed.includes(uid) || changed.has(uid)) fail(`Entry ${String(uid)} is changed twice`)
+      removed.push(uid)
+      diff.push({ uid, field: 'entry', op: 'delete', before: entrySummary(existing(uid)), after: null })
+      continue
+    }
+    if (op !== undefined) fail('op is add or delete; an edit names uid and field')
+    if (removed.includes(uid)) fail(`Entry ${String(uid)} is deleted and changed`)
     if (seen.has(`${String(uid)}|${field}`)) fail(`${field} of entry ${String(uid)} is changed twice`)
     seen.add(`${String(uid)}|${field}`)
-    const entry = changed.get(uid) ?? clone(entriesOf(book).find((e) => e.uid === uid) ?? fail(`No entry ${String(uid)} in this book.`, 422))
-    const before = entry![field]
-    if (mode === 'fill' && !isEmpty(before)) fail(`${field} is not empty. Use mode "set" to replace it, after the user agrees.`, 422)
-    const after =
-      kind === 'list' ? listValue(value, field)
-      : kind === 'bool' ? (typeof value === 'boolean' ? value : fail(`${field} is true or false`))
-      : kind === 'order' ? intValue(value, field, -100_000, 100_000)
-      : kind === 'status' ? (['normal', 'constant', 'vectorized'].includes(value as string) ? value : fail('status is normal, constant or vectorized'))
-      : textValue(value, field)
+    const entry = changed.get(uid) ?? clone(existing(uid))
+    const before = entry[field]
+    if (mode === 'fill' && !isEmpty(before) && Object.prototype.hasOwnProperty.call(ENTRY_FIELDS, field)) fail(`${field} is not empty. Use mode "set" to replace it, after the user agrees.`, 422)
+    const after = entryValue(field, value)
     if (equal(before, after)) continue
-    entry![field] = after
-    changed.set(uid, entry!)
+    entry[field] = after
+    changed.set(uid, entry)
     diff.push({ uid, field, before: clipped(before, SHOWN_DIFF).value, after })
   }
   if (!diff.length) fail('Nothing would change.', 422)
-  return { entries: [...changed.values()], diff }
+  return { entries: [...changed.values(), ...added], removed, diff }
 }
 
-/** The book with these entries in the places of the ones with the same uid. */
-export function putEntries(book: Json, entries: Bag[]): Json {
-  const byUid = new Map(entries.map((e) => [e.uid, e]))
-  return { ...book, entries: listOf(book.entries).map((e) => byUid.get(bagOf(e).uid) ?? e) }
+/** What a book plan replaced: each entry as it was (null: it was new) with its place, and as the plan left it (null: deleted). */
+export interface BookUndo {
+  was: { uid: unknown; entry: Bag | null; index: number }[]
+  now: { uid: unknown; entry: Bag | null }[]
+}
+
+export function applyBook(book: Json, plan: Pick<BookPlan, 'entries' | 'removed'>): { book: Json; undo: BookUndo } {
+  const byUid = new Map(plan.entries.map((e) => [e.uid, e]))
+  const undo: BookUndo = { was: [], now: [] }
+  const entries: unknown[] = []
+  listOf(book.entries).forEach((e, index) => {
+    const uid = bagOf(e).uid
+    if (plan.removed.includes(uid)) {
+      undo.was.push({ uid, entry: clone(e as Bag), index })
+      undo.now.push({ uid, entry: null })
+    } else if (byUid.has(uid)) {
+      undo.was.push({ uid, entry: clone(e as Bag), index })
+      undo.now.push({ uid, entry: clone(byUid.get(uid)!) })
+      entries.push(byUid.get(uid))
+      byUid.delete(uid)
+    } else entries.push(e)
+  })
+  for (const [uid, entry] of byUid) {
+    undo.was.push({ uid, entry: null, index: -1 })
+    undo.now.push({ uid, entry: clone(entry) })
+    entries.push(entry)
+  }
+  return { book: { ...book, entries }, undo }
+}
+
+/** Puts back what a book plan changed; refuses when any of those entries was changed again since. */
+export function undoBook(book: Json, undo: BookUndo): Json {
+  const list = listOf(book.entries)
+  for (const { uid, entry } of undo.now) {
+    if (!equal(list.find((e) => bagOf(e).uid === uid) ?? null, entry)) fail(`Entry ${String(uid)} was changed again since; undo would lose that.`, 409)
+  }
+  const back = new Map(undo.was.map((w) => [w.uid, w.entry]))
+  const entries = list.flatMap((e) => {
+    const uid = bagOf(e).uid
+    if (!back.has(uid)) return [e]
+    const was = back.get(uid)
+    back.delete(uid)
+    return was ? [was] : []
+  })
+  for (const w of undo.was.filter((x) => x.entry && back.has(x.uid)).sort((a, b) => a.index - b.index)) entries.splice(w.index < 0 ? entries.length : Math.min(w.index, entries.length), 0, w.entry)
+  return { ...book, entries }
+}
+
+/** A new book as the app's New lorebook makes it (without its id), with up to 8 new entries. */
+export function planNewBook(name: unknown, changes: unknown): { book: Json; diff: BookPlan['diff'] } {
+  const title = oneLine(name, 'name', 120)
+  const empty: Json = {
+    name: title, folderId: null, globalActive: false, linkedCharacterIds: [], entries: [],
+    settings: { scanDepth: 4, contextPercent: 25, budgetCap: 0, minActivations: 0, maxRecursion: 2, insertionStrategy: 'character_first', caseSensitive: false, wholeWords: true, groupScoring: false, recursiveScan: true, includeNames: true, overflowAlert: true },
+    vectorized: { embedding: 'all-MiniLM-L6-v2', queryMessages: 2, scoreThreshold: 0.35, topK: 10 }, isEmbedded: false, formatTemplate: '',
+  }
+  if (changes === undefined || (Array.isArray(changes) && !changes.length)) return { book: empty, diff: [{ uid: null, field: 'book', op: 'add', before: null, after: { name: title, entries: 0 } }] }
+  if (Array.isArray(changes) && changes.some((c) => bagOf(c).op !== 'add')) fail('A new book takes only {op:"add", entry} changes')
+  const plan = planBook(empty, changes)
+  return { book: { ...empty, entries: plan.entries }, diff: [{ uid: null, field: 'book', op: 'add', before: null, after: { name: title, entries: plan.entries.length } }, ...plan.diff] }
+}
+
+// ---------- habits: characters/<id>/memory.json ----------
+// The same rules as the Litopys plugin's editHabit and normalizeHabit (plugins/litopys/plugin.js): at most 30, ids
+// k<n> from the counter nextHabit, a rule of 1 to 6 lines, no second habit with the same rule. Molfar only proposes:
+// a habit added here waits in the Memory tab for the user's yes.
+
+export const HABIT_MAX = 30
+const DICE_SAME = 0.85
+const APOS = /['’ʼ‘`´ʹ′]/g
+const trigrams = (text: string): Set<string> => {
+  const t = text.normalize('NFD').replace(/́/g, '').normalize('NFC').toLowerCase().replace(APOS, "'").replace(/ё/g, 'е').replace(/\s+/g, ' ').trim()
+  const out = new Set<string>()
+  if (t.length < 3) {
+    if (t) out.add(t)
+    return out
+  }
+  for (let i = 0; i + 3 <= t.length; i++) out.add(t.slice(i, i + 3))
+  return out
+}
+function similar(a: string, b: string): boolean {
+  const x = trigrams(a)
+  const y = trigrams(b)
+  if (!x.size || !y.size) return false
+  let hit = 0
+  for (const g of x) if (y.has(g)) hit++
+  return (2 * hit) / (x.size + y.size) >= DICE_SAME
+}
+
+/** The habits of a memory file (the old key `skills` too), as stored. */
+export function habitsOf(memory: Json | null): Bag[] {
+  const m = bagOf(memory)
+  return listOf(m.habits ?? m.skills).filter((k): k is Bag => isBag(k) && !!str(k.id))
+}
+
+const habitName = (v: unknown) => textValue(str(v).replace(/\s+/g, ' '), 'name', 80)
+function habitRule(v: unknown): string {
+  const lines = str(v).split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
+  if (!lines.length || lines.length > 6) fail('rule takes 1 to 6 lines')
+  return textValue(lines.join('\n'), 'rule', 700)
+}
+const habitWhen = (v: unknown) => (v === '' ? '' : oneLine(str(v).replace(/\s+/g, ' '), 'when', 160))
+
+export interface HabitsPlan {
+  memory: Json
+  diff: { id: string; field: string; op?: 'add' | 'remove'; before: unknown; after: unknown }[]
+}
+
+/** `{op:"add", name, rule, when?}` (a proposal), `{op:"edit", id, name?, rule?, when?, on?}`, `{op:"remove", id}`.
+ *  An accepted habit is the user's: editing or removing one takes mode "set". */
+export function planHabits(memory: Json | null, changes: unknown): HabitsPlan {
+  const m = bagOf(memory)
+  const habits = clone(habitsOf(memory))
+  const top = habits.reduce((n, k) => Math.max(n, Number(str(k.id).replace(/\D/g, '')) || 0), 0)
+  let counter = Math.max(Number(m.nextHabit ?? m.nextSkill) || 0, top)
+  const diff: HabitsPlan['diff'] = []
+  const touched = new Set<string>()
+  for (const change of changesOf(changes, ['op', 'id', 'name', 'rule', 'when', 'on', 'mode']) as unknown as (Bag & { mode: string })[]) {
+    const { op, mode } = change
+    if (op === 'add') {
+      onlyKeys(change, ['op', 'name', 'rule', 'when', 'mode'], 'add')
+      if (habits.length >= HABIT_MAX) fail(`A card holds at most ${HABIT_MAX} habits.`, 422)
+      const rule = habitRule(change.rule)
+      if (habits.some((k) => similar(str(k.rule), rule))) fail('A habit with this rule is already there.', 422)
+      const habit = { id: `k${++counter}`, name: habitName(change.name), rule, when: change.when === undefined ? '' : habitWhen(change.when), on: true, origin: 'molfar', state: 'proposed' }
+      habits.push(habit)
+      diff.push({ id: habit.id, field: 'habit', op: 'add', before: null, after: habit })
+      continue
+    }
+    if (op !== 'edit' && op !== 'remove') fail('op is add, edit or remove')
+    const id = str(change.id)
+    if (touched.has(id)) fail(`Habit ${id} is changed twice`)
+    touched.add(id)
+    const at = habits.findIndex((k) => k.id === id)
+    if (at < 0) fail(`No habit ${id} on this card.`, 422)
+    const habit = habits[at]!
+    if (habit.state !== 'proposed' && mode !== 'set') fail(`Habit ${id} is the user's (accepted). Use mode "set" to change it, after the user agrees.`, 422)
+    if (op === 'remove') {
+      onlyKeys(change, ['op', 'id', 'mode'], 'remove')
+      habits.splice(at, 1)
+      diff.push({ id, field: 'habit', op: 'remove', before: habit, after: null })
+      continue
+    }
+    onlyKeys(change, ['op', 'id', 'name', 'rule', 'when', 'on', 'mode'], 'edit')
+    const next: Bag = { ...habit }
+    if (change.name !== undefined) next.name = habitName(change.name)
+    if (change.rule !== undefined) next.rule = habitRule(change.rule)
+    if (change.when !== undefined) next.when = habitWhen(change.when)
+    if (change.on !== undefined) next.on = typeof change.on === 'boolean' ? change.on : fail('on is true or false')
+    if (change.rule !== undefined && habits.some((k, i) => i !== at && similar(str(k.rule), str(next.rule)))) fail('A habit with this rule is already there.', 422)
+    for (const field of ['name', 'rule', 'when', 'on']) if (!equal(habit[field], next[field])) diff.push({ id, field, before: clipped(habit[field], SHOWN_DIFF).value, after: next[field] })
+    habits[at] = next
+  }
+  if (!diff.length) fail('Nothing would change.', 422)
+  // habits were called skills until 4.67.0: the file is written back with the new keys, as Litopys does
+  const { skills: _s, nextSkill: _n, ...rest } = m
+  return { memory: { ...rest, v: rest.v ?? 1, habits, nextHabit: counter }, diff }
 }

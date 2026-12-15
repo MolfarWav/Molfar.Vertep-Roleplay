@@ -2,6 +2,13 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.195.0 (2026-12-15)
+
+- Added: **Molfar's card operations reach lists, lorebooks and habits (Molfar.Vertep#632).** Besides single fields, the `studio-cards` plugin (1.1.0) now adds or deletes a lorebook entry, creates a new book, links or unlinks a book, adds one more character to the Profile or one more soul, adds or removes a gallery picture or a sprite (only asset-store pictures, `/v1/assets/<id>`; the avatar stays with the editor), and adds, edits or removes habits. A habit Molfar adds is a proposal that waits in the Memory tab; an accepted habit changes only on an explicit replace. A shared book's preview names the groups, personas and chats it reaches, not only the cards. Undo covers each of them; a new book is removed by undo only while nothing links it.
+- Added: **Molfar asks before it writes (Molfar.Vertep#632).** When the built-in agent sends an apply or an undo, the route answers with a card (the question and the diff); the engine shows it and writes only after the user's yes. The editor's own requests are not asked. Needs the engine release that carries the card; an older engine writes at once, as before.
+- Changed: a plugin may write a card of up to 16 MB with the engine release that raises the limit (Molfar.Vertep#631); the refusal names the new limit.
+- Docs: the guide page `characters` says how Molfar changes one thing and asks first, in every language (Molfar.Vertep#633); the `edit-large-card` skill lists the new operations.
+
 ## 4.194.0 (2026-12-14)
 
 - Added: **Molfar reads and edits single fields of a card and its lorebooks (Molfar.Vertep#623).** A new plugin, `studio-cards`, gives the agent an outline of a card, up to 8 chosen fields, a preview of the exact change, apply with a revision check, and undo; lorebook entries are found, read, checked and edited by their `uid`. Unknown fields, paths and unknown keys are refused; a filled field needs an explicit replace; values the request does not name stay as they are. The same code (`src/lib/card-ops.ts`) serves the card editor's draft, and a test holds both to the same result. The `edit-large-card` skill and the guide page `characters` say how. A card file over 4 MB cannot be written by a plugin, so such a change is refused with that reason.
