@@ -1,4 +1,4 @@
-<!-- source: 85cc951eb24d -->
+<!-- source: 310ceef6df11 -->
 # Roleplay : la vue d'ensemble
 
 Roleplay est l'application de récit de Molfar Vertep : vous gardez des fiches de personnages, jouez des conversations avec eux, et laissez l'application suivre la scène, se souvenir de l'histoire et faire tourner le monde autour de vous. Cette page est une carte. Le **Help** de l'application (dans la barre latérale) contient un court article pour presque chaque écran ; ce guide explique comment les parties s'assemblent. Les modèles et les connexions ne se règlent pas ici mais dans les Settings principaux : voir [[vertep:models]].
@@ -39,6 +39,7 @@ Trois assistants surveillent le récit et coûtent des appels de modèle supplé
 - [[places-map]] : la carte flottante des lieux de la conversation, avec des routes et une image de votre cru.
 - [[places-map-levels]] : plusieurs cartes dans une même conversation (un pays, une ville, un donjon) et dessiner une carte avec le modèle d'image.
 - [[memory]] : quel type de mémoire utiliser pour quoi.
+- [[lorebooks]] et [[lorebook-entries]] : ce qu'est un lorebook, comment ses entrées atteignent une réplique, et chaque réglage.
 - [[canvas]] : les liens de conversation, le tableau de prompt et la forge d'agents.
 - [[long-chats]] : pourquoi une longue conversation devient lente ou coûteuse, ce qui la coupe, et comment transporter un récit dans une nouvelle conversation.
 - [[settings]] : où vit chaque réglage.

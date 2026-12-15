@@ -1,4 +1,4 @@
-<!-- source: 85cc951eb24d -->
+<!-- source: 310ceef6df11 -->
 # Juego de rol: la visión general
 
 El juego de rol es la app de historias de Molfar Vertep: guardas cartas de personajes, juegas chats con ellos y dejas que la app siga la escena, recuerde la historia y haga funcionar el mundo a tu alrededor. Esta página es un mapa. El propio **Help** de la app (en la barra lateral) tiene un artículo breve para casi cada pantalla; esta guía explica cómo encajan las partes. Los modelos y las conexiones no se configuran aquí, sino en los Ajustes principales: consulta [[vertep:models]].
@@ -39,6 +39,7 @@ Tres ayudantes vigilan la historia y cuestan llamadas extra al modelo, así que 
 - [[places-map]]: el mapa flotante de los lugares del chat, con caminos y una imagen tuya.
 - [[places-map-levels]]: varios mapas en un chat (un país, una ciudad, una mazmorra) y dibujar un mapa con el modelo de imágenes.
 - [[memory]]: qué tipo de memoria usar para qué.
+- [[lorebooks]] y [[lorebook-entries]]: qué es un lorebook, cómo llegan sus entradas a una respuesta y cada ajuste.
 - [[canvas]]: enlaces de chat, el tablero de prompts y la forja de agentes.
 - [[long-chats]]: por qué un chat largo se vuelve lento o costoso, qué lo recorta y cómo llevar una historia a un chat nuevo.
 - [[settings]]: dónde vive cada ajuste.

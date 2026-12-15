@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.195.1 (2026-12-15)
+
+- Docs: two new guide pages, `lorebooks` (what a lorebook is, every way a book reaches a chat, how an entry gets into a reply, what fired, import and export, Molfar and your books) and `lorebook-entries` (every setting of an entry and of a book's Rules tab, with its default), in every language. Molfar answers lorebook questions from them.
+- Docs: Help articles *Test lore triggers* and *Global lorebook* corrected: the test never rolls the chance and its budget line counts tokens of the lore budget; a chat links no books of its own besides the World DM's. The `memory` guide page names "Active in the open chat" for the dry run.
+- Known, written down for later: Cooldown has no effect without Sticky (Molfar.Vertep#641), regex keys never match with Case sensitive on (#642), the lorebook-craft path writes without the Apply card (#643), three Rules tab hints say more than the code does (#644).
+
 ## 4.195.0 (2026-12-15)
 
 - Added: **Molfar's card operations reach lists, lorebooks and habits (Molfar.Vertep#632).** Besides single fields, the `studio-cards` plugin (1.1.0) now adds or deletes a lorebook entry, creates a new book, links or unlinks a book, adds one more character to the Profile or one more soul, adds or removes a gallery picture or a sprite (only asset-store pictures, `/v1/assets/<id>`; the avatar stays with the editor), and adds, edits or removes habits. A habit Molfar adds is a proposal that waits in the Memory tab; an accepted habit changes only on an explicit replace. A shared book's preview names the groups, personas and chats it reaches, not only the cards. Undo covers each of them; a new book is removed by undo only while nothing links it.

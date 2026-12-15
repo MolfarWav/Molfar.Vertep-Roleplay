@@ -38,6 +38,7 @@ Three helpers watch the story and cost extra model calls, so it is worth knowing
 - [[places-map]]: the floating map of the chat's places, with roads and a picture of your own.
 - [[places-map-levels]]: several maps in one chat (a country, a city, a dungeon) and drawing a map with the image model.
 - [[memory]]: which kind of memory to use for what.
+- [[lorebooks]] and [[lorebook-entries]]: what a lorebook is, how its entries reach a reply, and every setting.
 - [[canvas]]: chat links, the prompt board and the agent forge.
 - [[long-chats]]: why a long chat gets slow or costly, what cuts it, and how to carry a story into a new chat.
 - [[settings]]: where each setting lives.
