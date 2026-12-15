@@ -19,6 +19,9 @@
  *          (mode "fill", the default, writes only an empty field and touches no accepted habit; "set" replaces)
  *   POST /card-ops/apply {v:1, previewId}      writes it if the file is still what was previewed -> {undoId}
  *   POST /card-ops/undo {v:1, undoId}          puts it back unless it changed again (a new book: removes it)
+ * When the built-in agent calls apply or undo (the engine sets req.from "agent"), the route first answers 428
+ * {confirm: {question, detail, yes, no}}; the engine shows that card and repeats the request with req.confirmed only
+ * on the user's yes. A page's request can set neither. Engines before 1.x set no req.from: no card there.
  * A live trigger probe is the app's POST /wi-test; agent drafts are checked by GET /agents/drafts.
  */
 
@@ -1378,7 +1381,7 @@ const save = (fs, kind, id, value) => {
   const text = JSON.stringify(value, null, 2) + "\n";
   try { fs.write(pathOf(kind, id), text); } catch (e) {
     if (!String(e && e.message).includes("too large")) throw e;
-    throw new CardOpError("This " + kind + " file is over the 4 MB a plugin may write (inline images). Nothing was written.", 413);
+    throw new CardOpError("This " + kind + " file is over the 16 MB a plugin may write (inline images). Nothing was written.", 413);
   }
   return revisionAt(fs, pathOf(kind, id), text);
 };
@@ -1636,6 +1639,79 @@ function undo(fs, body) {
   return { ok: true, revision };
 }
 
+// ---------- the user's yes (#632) ----------
+
+/** One diff line for the card the user reads: where, what happens, the old and the new value in short. */
+const shortValue = (v) => {
+  if (v === null || v === undefined || v === "") return "(empty)";
+  const text = typeof v === "string" ? v : JSON.stringify(v);
+  return text.length > 160 ? text.slice(0, 157) + "..." : text;
+};
+function diffLine(d) {
+  const where = [d.field, d.subject, d.uid !== undefined ? "entry " + d.uid : undefined, d.id, d.from && d.to ? d.from + " -> " + d.to : undefined]
+    .filter((x) => x !== undefined && x !== "")
+    .join(" / ");
+  if (d.op === "add") return "+ " + where + ": " + shortValue(d.after);
+  if (d.op === "remove" || d.op === "delete") return "- " + where + ": " + shortValue(d.before);
+  return "~ " + where + ": " + shortValue(d.before) + "  =>  " + shortValue(d.after);
+}
+const MAX_CARD_LINES = 40;
+function cardDetail(lines, footer) {
+  const shown = lines.slice(0, MAX_CARD_LINES);
+  if (lines.length > shown.length) shown.push("... and " + (lines.length - shown.length) + " more");
+  return [...shown, ...(footer ? ["", footer] : [])].join("\n");
+}
+const nameOf = (fs, kind, id, value) => {
+  const own = kind === "card" ? value && value.name : kind === "habits" ? (optionalJson(fs, pathOf("card", id)) || {}).name : value && value.name;
+  return typeof own === "string" && own.trim() ? own.trim().slice(0, 80) : id;
+};
+const where = (kind, name) =>
+  kind === "card" ? name + "'s card" : kind === "habits" ? name + "'s habits" : 'the lorebook "' + name + '"';
+
+/** What the agent shows the user before an apply or an undo it asked for. Checks the request first, so a stale
+ *  preview fails before anyone is asked. The engine sends the request again, marked confirmed, only on yes. */
+function confirmFor(fs, action, body) {
+  if (action === "apply") {
+    exactKeys(body, ["v", "previewId"], "request");
+    const wanted = held(fs, "preview", body.previewId);
+    if (wanted.kind === "new-lorebook") {
+      const { diff } = planNewBook(wanted.name, wanted.changes);
+      return { question: 'Create the lorebook "' + String(wanted.name).slice(0, 80) + '" with ' + diff.length + (diff.length === 1 ? " entry?" : " entries?"), detail: cardDetail(diff.map(diffLine)), yes: "Create", no: "Skip" };
+    }
+    const { value, revision } = load(fs, wanted.kind, wanted.id);
+    if (revision !== wanted.base) throw new CardOpError("The " + wanted.kind + " changed after the preview. Nothing was written; read it again.", 409);
+    const plan = planOf(fs, wanted.kind, value, wanted);
+    const n = plan.diff.length;
+    let footer = "";
+    if (wanted.kind === "lorebook") {
+      const cards = cardsUsing(fs, wanted.id);
+      const others = othersUsing(fs, wanted.id, value);
+      const reach = [
+        cards.length > 1 ? cards.length + " cards" : "",
+        others.groups ? others.groups.length + " groups" : "",
+        others.personas ? others.personas.length + " personas" : "",
+        others.chatCount ? others.chatCount + " chats" : "",
+        others.global ? "every chat (global book)" : "",
+      ].filter(Boolean);
+      if (reach.length) footer = "This book is shared: the change reaches " + reach.join(", ") + ".";
+    }
+    return {
+      question: "Change " + n + (n === 1 ? " thing" : " things") + " in " + where(wanted.kind, nameOf(fs, wanted.kind, wanted.id, value)) + "?",
+      detail: cardDetail(plan.diff.map(diffLine), footer),
+      yes: "Apply",
+      no: "Skip",
+    };
+  }
+  exactKeys(body, ["v", "undoId"], "request");
+  const record = held(fs, "undo", body.undoId);
+  if (record.kind === "new-lorebook") {
+    const book = optionalJson(fs, pathOf("lorebook", record.id));
+    return { question: 'Delete the lorebook "' + nameOf(fs, "lorebook", record.id, book) + '" that Molfar just made?', detail: "Undo of Molfar's change: the new book goes away.", yes: "Undo", no: "Keep it" };
+  }
+  const { value } = load(fs, record.kind, record.id);
+  return { question: "Undo Molfar's change to " + where(record.kind, nameOf(fs, record.kind, record.id, value)) + "?", detail: "Puts back what was there before that change.", yes: "Undo", no: "Keep it" };
+}
+
 export function handleRoute(req, host) {
   const [head, action, rest] = String(req.path || "").replace(/^\/+/, "").split("/");
   if (head !== "card-ops" || rest !== undefined) return null;
@@ -1647,7 +1723,10 @@ export function handleRoute(req, host) {
     else if (req.method === "GET" && action === "lore") json = lore(host.fs, query);
     else if (req.method === "GET" && action === "habits") json = habits(host.fs, query);
     else if (req.method === "POST" && action === "preview") json = preview(host.fs, req.body);
-    else if (req.method === "POST" && action === "apply") json = apply(host.fs, req.body);
+    else if (req.method === "POST" && (action === "apply" || action === "undo") && req.from === "agent" && req.confirmed !== true) {
+      // the agent writes only after the user's yes: the engine shows this card and repeats the request (#632)
+      return { status: 428, json: { error: "This change waits for the user's yes.", confirm: confirmFor(host.fs, action, req.body) } };
+    } else if (req.method === "POST" && action === "apply") json = apply(host.fs, req.body);
     else if (req.method === "POST" && action === "undo") json = undo(host.fs, req.body);
     else return null;
     if (JSON.stringify(json).length > MAX_REPLY) return { status: 413, json: { error: "The answer is too large: ask for fewer fields or entries." } };

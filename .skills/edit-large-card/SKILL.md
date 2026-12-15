@@ -114,15 +114,17 @@ keep every other value of the card, and can undo. Plan mode allows only the GETs
      (`"mode": "set"` replaces the picture of a sprite that is there), or `"op": "remove"` with the same keys and no url.
    Pictures are only `/v1/assets/<id>` URLs of the asset store (a generated picture comes back as one). The avatar
    stays with the editor: it needs a picture shrunk to 512 px.
-4. Show the returned `diff` in your report, then `POST /card-ops/apply` with `{ "v": 1, "previewId": "…" }`.
-   `POST /card-ops/undo` with `{ "v": 1, "undoId": "…" }` puts those fields back.
+4. `POST /card-ops/apply` with `{ "v": 1, "previewId": "…" }`. The engine shows the user a card with the diff and
+   writes only on their yes; on "Not sent" nothing changed, so do not retry it unasked.
+   `POST /card-ops/undo` with `{ "v": 1, "undoId": "…" }` puts those fields back (the user confirms it too).
+   An engine older than the card writes at once: then show the `diff` and get the user's yes before apply.
 Lorebooks: `GET /card-ops/lore?bookId=<id>&q=<word>` finds entries, `&uids=1,2` reads them, `&check=1`
 reports entries that can never fire and keys that fire several. Preview with `"kind": "lorebook"`, `base`
 from that answer, changes `{ "uid": 2, "field": "keys", "value": ["fog"] }` (content, title, memo, folder,
 keys, secondaryKeys, enabled, order, status), `{ "op": "add", "entry": { "title", "keys", "content", … } }`
 (the next free uid; an entry that could never fire is refused) or `{ "op": "delete", "uid": 2 }`.
 `affects` lists the other cards using the book, `affectsAlso` the groups, personas and chats (and `global`
-for a book in every chat): say so before you apply.
+for a book in every chat): the user's card names them too.
 A new book: preview `{ "v": 1, "target": { "kind": "new-lorebook", "name": "Docks" }, "changes": [ {op:"add", entry}… ] }`
 (no `base`); apply answers its `bookId`; then link it with `books.linked`. Undo removes the book while nothing links it.
 Habits: `GET /card-ops/habits?characterId=<id>` lists them with a `revision` (`"none"`: no memory file yet).

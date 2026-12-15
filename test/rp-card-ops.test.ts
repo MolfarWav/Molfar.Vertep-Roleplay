@@ -371,4 +371,39 @@ describe('card operations', () => {
     expect(lore.alsoUsedBy).toEqual({ groups: [{ id: 'g1', name: 'Crew' }], personas: [{ id: 'p1', name: 'Me' }], chats: [{ id: 'ch1', name: 'Night shift' }], chatCount: 1 })
     expect(previewOf(f, [{ uid: 2, field: 'keys', value: ['fog'] }], 'harbour', 'lorebook').json.affectsAlso.groups).toHaveLength(1)
   })
+
+  // #632: the agent writes only after the user's yes; the engine shows the route's card and sends again, confirmed
+  it('asks the user before an apply or an undo the agent sends', () => {
+    const f = files()
+    const agent = (path: string, body: unknown, confirmed = false) =>
+      handleRoute({ method: 'POST', path, query: {}, body, from: 'agent', ...(confirmed ? { confirmed: true } : {}) }, memHost(f)) as { status: number; json: any }
+    const p = previewOf(f, [{ field: 'core.scenario', value: 'A foggy pier.' }])
+    const ask = agent('/card-ops/apply', { v: 1, previewId: p.json.previewId })
+    expect(ask.status).toBe(428)
+    expect(ask.json.confirm.question).toBe("Change 1 thing in Harbour Crew's card?")
+    expect(ask.json.confirm.detail).toContain('~ core.scenario: (empty)  =>  A foggy pier.')
+    expect(ask.json.confirm.yes).toBe('Apply')
+    expect(stored(f).scenario).toBe('')
+    // the preview is still there: the same request, now confirmed, writes it
+    const done = agent('/card-ops/apply', { v: 1, previewId: p.json.previewId }, true)
+    expect(done.status).toBe(200)
+    expect(stored(f).scenario).toBe('A foggy pier.')
+    const back = agent('/card-ops/undo', { v: 1, undoId: done.json.undoId })
+    expect(back.status).toBe(428)
+    expect(back.json.confirm.question).toBe("Undo Molfar's change to Harbour Crew's card?")
+    expect(stored(f).scenario).toBe('A foggy pier.')
+    expect(agent('/card-ops/undo', { v: 1, undoId: done.json.undoId }, true).status).toBe(200)
+    expect(stored(f).scenario).toBe('')
+    // a stale preview fails before anyone is asked
+    const stale = previewOf(f, [{ field: 'core.scenario', value: 'Again.' }])
+    commit(f, [{ field: 'core.personality', value: 'Calm.' }])
+    expect(agent('/card-ops/apply', { v: 1, previewId: stale.json.previewId }).status).toBe(409)
+    // a shared book names who else the change reaches
+    const lp = previewOf(f, [{ uid: 2, field: 'content', value: 'Thin.', mode: 'set' }], 'harbour', 'lorebook')
+    const lask = agent('/card-ops/apply', { v: 1, previewId: lp.json.previewId })
+    expect(lask.json.confirm.question).toBe('Change 1 thing in the lorebook "Harbour"?')
+    expect(lask.json.confirm.detail).toContain('This book is shared: the change reaches 2 cards.')
+    // the editor's own request is not asked
+    expect(call(f, 'POST', '/card-ops/apply', { v: 1, previewId: lp.json.previewId }).status).toBe(200)
+  })
 })

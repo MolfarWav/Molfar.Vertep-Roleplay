@@ -1,4 +1,4 @@
-<!-- source: 9fe17e59638e -->
+<!-- source: 610c176ed578 -->
 # Personnages, personas et groupes
 
 Tout ce avec quoi vous jouez se trouve dans quatre sections : Characters, Groups, Personas et Marketplace. Cette page explique à quoi sert chacune ; les articles d'aide *Your characters*, *The card editor tabs* et *Groups of characters* donnent les détails.
@@ -6,6 +6,8 @@ Tout ce avec quoi vous jouez se trouve dans quatre sections : Characters, Groups
 ## Cartes
 
 Une carte est un personnage : description, personnalité, scénario et un premier message. Un tag écrit `group: Guild of Ravens` ou `faction: Guild of Ravens` place aussi le personnage de la carte dans ce groupe, ainsi un fait de mémoire confié au groupe lui est connu ([[litopys]]). La section Characters affiche vos cartes en grille ou en liste, avec recherche, tags, dossiers, favoris (une étoile) et plusieurs tris. Ouvrez une carte pour la modifier. Les modifications restent en brouillon jusqu'à "Save changes" ; quitter avec des modifications non enregistrées demande d'abord confirmation.
+
+Molfar, l'agent intégré, peut changer une seule chose sur une carte, dans ses habitudes ou dans un lorebook sans lire tout le fichier : un champ, une entrée de lorebook nouvelle ou supprimée, un nouveau livre, un lien vers un livre, un personnage ou une âme de plus, une image de la galerie ou un sprite. Il vous montre le changement exact dans le chat et ne l'écrit que lorsque vous appuyez sur Apply, et seulement si rien n'a changé entre-temps ; il peut l'annuler, là encore après votre oui. Un champ déjà rempli, ou une habitude que vous avez déjà acceptée, n'est remplacé que si vous l'avez demandé ; une habitude ajoutée par Molfar attend votre oui dans l'onglet Memory. Si un livre est partagé, Molfar indique quelles cartes, quels groupes, personas et chats le changement atteint.
 
 L'éditeur a six onglets :
 
