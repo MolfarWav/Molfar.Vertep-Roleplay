@@ -1,4 +1,4 @@
-<!-- source: 85cc951eb24d -->
+<!-- source: 310ceef6df11 -->
 # Rollenspiel: die Übersicht
 
 Rollenspiel ist die Story-App von Molfar Vertep: Du verwaltest Charakterkarten, spielst Chats mit ihnen und lässt die App die Szene verfolgen, die Geschichte erinnern und die Welt um dich herum laufen. Diese Seite ist eine Landkarte. Die **Help** der App (in der Leiste) hat einen kurzen Artikel für fast jeden Bildschirm; dieser Leitfaden erklärt, wie die Teile zusammenpassen. Modelle und Verbindungen werden nicht hier eingerichtet, sondern in den Haupt-Settings: siehe [[vertep:models]].
@@ -39,6 +39,7 @@ Drei Helfer beobachten die Geschichte und kosten zusätzliche Modellaufrufe, des
 - [[places-map]]: die schwebende Karte der Orte des Chats, mit Straßen und einem eigenen Bild.
 - [[places-map-levels]]: mehrere Karten in einem Chat (ein Land, eine Stadt, ein Dungeon) und das Zeichnen einer Karte mit dem Bildmodell.
 - [[memory]]: welche Art von Gedächtnis wofür.
+- [[lorebooks]] und [[lorebook-entries]]: was ein Lorebook ist, wie seine Einträge in eine Antwort gelangen, und jede Einstellung.
 - [[canvas]]: Chat-Verknüpfungen, das Prompt-Board und die Agentenschmiede.
 - [[long-chats]]: warum ein langer Chat langsam oder teuer wird, was ihn kürzt und wie du eine Geschichte in einen neuen Chat überträgst.
 - [[settings]]: wo welche Einstellung liegt.

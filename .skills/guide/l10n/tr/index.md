@@ -1,4 +1,4 @@
-<!-- source: 85cc951eb24d -->
+<!-- source: 310ceef6df11 -->
 # Rol yapma: genel bakış
 
 Rol yapma, Molfar Vertep'in hikâye uygulamasıdır: karakter kartları tutarsınız, onlarla sohbetler oynatırsınız ve uygulamanın sahneyi izlemesine, hikâyeyi hatırlamasına ve etrafınızdaki dünyayı yürütmesine izin verirsiniz. Bu sayfa bir haritadır. Uygulamanın kendi **Help** bölümünde (kenar çubuğunda) neredeyse her ekran için kısa bir makale vardır; bu kılavuz parçaların nasıl bir araya geldiğini açıklar. Modeller ve bağlantılar burada değil, ana Ayarlar'da kurulur: bkz. [[vertep:models]].
@@ -39,6 +39,7 @@ Sohbet başlığı hikâye araçlarını barındırır: **Note** (yazar notu), *
 - [[places-map]]: sohbetin yerlerinin yüzen haritası, yollar ve kendi resminizle.
 - [[places-map-levels]]: bir sohbette birkaç harita (bir ülke, bir şehir, bir zindan) ve görsel modeliyle harita çizme.
 - [[memory]]: hangi hafıza türünün ne için kullanılacağı.
+- [[lorebooks]] ve [[lorebook-entries]]: lorebook nedir, girdileri bir yanıta nasıl ulaşır ve tüm ayarlar.
 - [[canvas]]: sohbet bağlantıları, istem panosu ve ajan dövme ocağı.
 - [[long-chats]]: uzun bir sohbet neden yavaşlar ya da pahalılaşır, bunu ne keser ve bir hikâye yeni bir sohbete nasıl taşınır.
 - [[settings]]: her ayarın nerede olduğu.
