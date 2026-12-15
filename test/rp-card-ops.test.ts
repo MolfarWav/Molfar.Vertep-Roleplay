@@ -259,4 +259,116 @@ describe('card operations', () => {
     expect(working.description).toBe(start.description)
     expect(ops.preview('old', changes)).toEqual({ status: 'conflict' })
   })
+
+  it('adds and deletes entries by uid, and undo puts both back in place', () => {
+    const f = files()
+    const p = previewOf(f, [
+      { op: 'add', entry: { title: 'Pier', keys: ['pier'], content: 'A long pier.' } },
+      { op: 'delete', uid: 1 },
+      { uid: 2, field: 'keys', value: ['fog'] },
+    ], 'harbour', 'lorebook').json
+    expect(p.diff.map((d: any) => [d.uid, d.op ?? d.field])).toEqual([[3, 'add'], [1, 'delete'], [2, 'keys']])
+    const done = call(f, 'POST', '/card-ops/apply', { v: 1, previewId: p.previewId }).json
+    const after = JSON.parse(f['lorebooks/harbour.json']!)
+    expect(after.entries.map((e: any) => e.uid)).toEqual([2, 3])
+    expect(after.entries[1]).toMatchObject({ uid: 3, title: 'Pier', keys: ['pier'], status: 'normal', enabled: true, order: 100, position: 'after_char', selectiveLogic: 'AND_ANY' })
+    expect(after.extra).toEqual({ kept: true })
+    expect(call(f, 'POST', '/card-ops/undo', { v: 1, undoId: done.undoId }).status).toBe(200)
+    expect(JSON.parse(f['lorebooks/harbour.json']!)).toEqual(book())
+    // a new entry that could never fire, an unknown key, a uid that is not there
+    expect(previewOf(f, [{ op: 'add', entry: { content: 'No keys.' } }], 'harbour', 'lorebook').status).toBe(422)
+    expect(previewOf(f, [{ op: 'add', entry: { content: 'x', keys: ['x'], probability: 5 } }], 'harbour', 'lorebook').status).toBe(400)
+    expect(previewOf(f, [{ op: 'delete', uid: 9 }], 'harbour', 'lorebook').status).toBe(422)
+  })
+
+  it('makes a new book, and undo removes it until something links it', () => {
+    const f = files()
+    expect(call(f, 'POST', '/card-ops/preview', { v: 1, target: { kind: 'new-lorebook', name: 'Docks' }, base: 'x' }).status).toBe(400)
+    const p = call(f, 'POST', '/card-ops/preview', { v: 1, target: { kind: 'new-lorebook', name: 'Docks' }, changes: [{ op: 'add', entry: { title: 'Crane', keys: ['crane'], content: 'A rusty crane.' } }] }).json
+    expect(Object.keys(f).some((k) => k.includes(p.bookId))).toBe(false)
+    const done = call(f, 'POST', '/card-ops/apply', { v: 1, previewId: p.previewId }).json
+    const made = JSON.parse(f[`lorebooks/${done.bookId}.json`]!)
+    expect(made).toMatchObject({ id: done.bookId, name: 'Docks', globalActive: false, entries: [{ uid: 1, title: 'Crane' }] })
+    expect(made.settings.scanDepth).toBe(4)
+    commit(f, [{ field: 'books.linked', op: 'add', value: done.bookId }])
+    expect(stored(f).studio.linkedLorebookIds).toEqual(['harbour', done.bookId])
+    expect(call(f, 'POST', '/card-ops/undo', { v: 1, undoId: done.undoId }).status).toBe(409)
+    commit(f, [{ field: 'books.linked', op: 'remove', value: done.bookId }])
+    expect(call(f, 'POST', '/card-ops/undo', { v: 1, undoId: done.undoId }).json).toEqual({ ok: true, removed: done.bookId })
+    expect(f[`lorebooks/${done.bookId}.json`]).toBeUndefined()
+  })
+
+  it('links only a book that is there and is not a chat world', () => {
+    const f = files()
+    f['lorebooks/world-ch1.json'] = pretty({ id: 'world-ch1', name: 'World', ownerChatId: 'ch1', entries: [] })
+    expect(previewOf(f, [{ field: 'books.linked', op: 'add', value: 'nope' }]).status).toBe(422)
+    expect(previewOf(f, [{ field: 'books.linked', op: 'add', value: 'world-ch1' }]).status).toBe(422)
+    expect(previewOf(f, [{ field: 'books.linked', op: 'add', value: 'harbour' }]).status).toBe(422)
+    expect(previewOf(f, [{ field: 'books.linked', value: 'harbour' }]).status).toBe(400)
+  })
+
+  it('adds a cast member, a soul and pictures, and keeps the rest of the card', () => {
+    const f = files()
+    const before = stored(f)
+    const asset = '/v1/assets/' + 'a'.repeat(64)
+    const done = commit(f, [
+      { field: 'profile.cast', op: 'add', value: 'Oskar' },
+      { field: 'soul', op: 'add', subject: 'Oskar', value: { class: 'neutral', pronouns: 'he' } },
+      { field: 'gallery', op: 'add', value: { url: asset, caption: 'At the pier' } },
+      { field: 'sprite', op: 'add', value: { name: 'joy', url: asset } },
+    ]).json
+    const after = stored(f)
+    expect(after.extensions.molfar_profile.cast.map((m: any) => m.identity.first)).toEqual(['Mira', 'Oskar'])
+    expect(after.extensions.molfar_soul.characters.Oskar).toEqual({ class: 'neutral', pronouns: 'he', locked: true, ratedBy: 'molfar' })
+    expect(after.extensions.molfar_soul.characters.Mira).toEqual(before.extensions.molfar_soul.characters.Mira)
+    expect(after.studio.gallery).toEqual([{ id: expect.stringMatching(/^gal_/), url: asset, type: 'image', caption: 'At the pier' }])
+    expect(after.studio.expressions).toEqual([{ name: 'joy', url: asset }])
+    expect(after.studio.unknownBag).toEqual({ a: 1 })
+    expect(after.my_tool).toEqual(before.my_tool)
+    const out = call(f, 'GET', '/card-ops/outline', { characterId: 'c1' }).json
+    expect(out.pictures).toEqual({ gallery: [{ id: after.studio.gallery[0].id, caption: 'At the pier', stored: true }], galleryCount: 1, sprites: [{ name: 'joy' }], spriteCount: 1 })
+    // a picture that is not in the asset store, a second soul of one name, a sprite twice without "set"
+    expect(previewOf(f, [{ field: 'gallery', op: 'add', value: { url: 'data:image/png;base64,AAAA' } }]).status).toBe(400)
+    expect(previewOf(f, [{ field: 'soul', op: 'add', subject: 'oskar' }]).status).toBe(422)
+    expect(previewOf(f, [{ field: 'sprite', op: 'add', value: { name: 'Joy', url: asset } }]).status).toBe(422)
+    expect(previewOf(f, [{ field: 'sprite', op: 'add', value: { name: 'Joy', url: '/v1/assets/' + 'b'.repeat(64) }, mode: 'set' }]).status).toBe(200)
+    expect(call(f, 'POST', '/card-ops/undo', { v: 1, undoId: done.undoId }).status).toBe(200)
+    expect(stored(f)).toEqual(before)
+  })
+
+  it('proposes habits, and leaves an accepted one alone unless told "set"', () => {
+    const f = files()
+    f['characters/c1/memory.json'] = pretty({ v: 1, skills: [{ id: 'k2', name: 'Knots', rule: 'Ties every rope twice.', on: true, origin: 'user', state: 'accepted' }], nextSkill: 2, inject: { habitsMaxTokens: 300 } })
+    const read = call(f, 'GET', '/card-ops/habits', { characterId: 'c1' }).json
+    expect(read.habits.map((k: any) => [k.id, k.state])).toEqual([['k2', 'accepted']])
+    const habit = (changes: unknown) => call(f, 'POST', '/card-ops/preview', { v: 1, target: { kind: 'habits', id: 'c1' }, base: call(f, 'GET', '/card-ops/habits', { characterId: 'c1' }).json.revision, changes })
+    expect(habit([{ op: 'add', name: 'Again', rule: 'Ties every rope twice!' }]).status).toBe(422)
+    expect(habit([{ op: 'edit', id: 'k2', rule: 'Ties it once.' }]).status).toBe(422)
+    const p = habit([{ op: 'add', name: 'Fog  horn', rule: 'Counts the horns.\n\nNever says why.', when: 'in fog' }]).json
+    const done = call(f, 'POST', '/card-ops/apply', { v: 1, previewId: p.previewId }).json
+    const mem = JSON.parse(f['characters/c1/memory.json']!)
+    expect(mem.skills).toBeUndefined()
+    expect(mem.inject).toEqual({ habitsMaxTokens: 300 })
+    expect(mem.nextHabit).toBe(3)
+    expect(mem.habits[1]).toEqual({ id: 'k3', name: 'Fog horn', rule: 'Counts the horns.\nNever says why.', when: 'in fog', on: true, origin: 'molfar', state: 'proposed' })
+    expect(habit([{ op: 'remove', id: 'k3' }, { op: 'edit', id: 'k2', on: false, mode: 'set' }]).status).toBe(200)
+    expect(call(f, 'POST', '/card-ops/undo', { v: 1, undoId: done.undoId }).status).toBe(200)
+    expect(JSON.parse(f['characters/c1/memory.json']!).habits.map((k: any) => k.id)).toEqual(['k2'])
+    expect(JSON.parse(f['characters/c1/memory.json']!).nextHabit).toBe(3)
+    // a card with no memory file yet
+    expect(call(f, 'GET', '/card-ops/habits', { characterId: 'c2' }).json).toEqual({ characterId: 'c2', revision: 'none', habits: [], max: 30 })
+    expect(call(f, 'GET', '/card-ops/habits', { characterId: 'zz' }).status).toBe(404)
+  })
+
+  it('says which groups, personas and chats use a book', () => {
+    const f = files()
+    f['groups/g1.json'] = pretty({ name: 'Crew', memberIds: ['c1'], linkedLorebookIds: ['harbour'] })
+    f['personas/p1.json'] = pretty({ id: 'p1', name: 'Me', lorebookIds: ['harbour'] })
+    f['personas/p2.json'] = pretty({ id: 'p2', name: 'Other', lorebookIds: ['elsewhere'] })
+    f['chats/ch1.meta.json'] = pretty({ title: 'Night shift', lorebookIds: ['harbour'] })
+    f['chats/ch1.jsonl'] = '{"text":"harbour"}\n'
+    const lore = call(f, 'GET', '/card-ops/lore', { bookId: 'harbour', q: 'fog' }).json
+    expect(lore.alsoUsedBy).toEqual({ groups: [{ id: 'g1', name: 'Crew' }], personas: [{ id: 'p1', name: 'Me' }], chats: [{ id: 'ch1', name: 'Night shift' }], chatCount: 1 })
+    expect(previewOf(f, [{ uid: 2, field: 'keys', value: ['fog'] }], 'harbour', 'lorebook').json.affectsAlso.groups).toHaveLength(1)
+  })
 })
