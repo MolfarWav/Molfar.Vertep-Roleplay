@@ -455,7 +455,8 @@ export function LearnedMemoryCard() {
 // ---------- the chat sheet's card ----------
 
 /** "What the DM learns": the switch, the levers in force, the line "N learned rules in force", a way to Memory and the log of every proposal and answer. */
-export function LearningCard({ chatId, view, save, on }: {
+export function LearningCard({ chatId, view, save, on, onNavigate }: {
+  onNavigate?: () => void
   chatId: string
   view: WorldView
   save: (patch: Partial<WorldView['settings']>) => Promise<unknown>
@@ -466,7 +467,10 @@ export function LearningCard({ chatId, view, save, on }: {
   const { data } = useLearned(chatId, `${view.lastRunAt ?? 0}|${view.learn.rules}|${view.learn.waiting}|${view.settings.things}`)
   const log = data?.log ?? []
   const enabled = view.settings.learn !== false
-  const openMemory = () => useApp.getState().focusWorldProfile(`${MEMORY_ID}#${chatId}`)
+  const openMemory = () => {
+    onNavigate?.()
+    useApp.getState().focusWorldProfile(`${MEMORY_ID}#${chatId}`)
+  }
   return (
     <Section variant="tinted" tone="violet" icon={Brain} id="learn" title={t('world.learn.title')} dimmed={!on}>
       <SettingRow label={t('world.learn.switch')} info={t('world.learn.hint')}>

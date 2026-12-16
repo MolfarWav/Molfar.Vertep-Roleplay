@@ -4,7 +4,7 @@ The World DM is a game master for the world of one chat. After replies it reads 
 
 ## Levels
 
-Open it from the chat header "World" (on a phone, Menu, then World), or from the **World** section of the rail. The **DM** item right under World on the rail (on a phone, a tile in All sections) opens the World section straight on its DM tab, with the levels, your own profiles and Memory. Pick what the DM does:
+Open it from the **World** section in the desktop rail's **Create** or **Story & lore** hub, or from the chat's **Story tools** menu (on a phone, open Menu). The separate **World DM** rail shortcut opens the DM controls directly. In a chat, its Overview keeps the common controls close: choose a task tile to open that setting, then return to the overview when done. Open World from the hub for the full set of tabs, including the world book and runs. Pick what the DM does:
 
 - **Off**: no events and no dice. The world book still fills from the story: when the scene names a new place or thing, one small call asks the DM model whether to record it.
 - **Chronicler**: records only, and adds no events of its own.

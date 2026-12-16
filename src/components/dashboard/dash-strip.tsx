@@ -1,14 +1,22 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { ArrowClockwise, ArrowsOut, CaretLeft, CaretRight } from '@phosphor-icons/react'
+import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent, type PointerEvent } from 'react'
+import { ArrowClockwise, ArrowsOut, CaretLeft, CaretRight, DotsThree } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
-import { type DashView } from '@/lib/dashboard'
+import { noteCounts, sortedThreads, type DashView } from '@/lib/dashboard'
 import { useT } from '@/hooks/use-t'
 import { CarriedBanner } from './dash-carried'
-import { AgeText, FooterLine, LiveDot, Notices, useTx } from './dash-common'
-import { DashTabs, DashTop, HerePanel, NotesPanel, PersonPanel, QuestsPanel, type DashTabId } from './dash-tabs'
-import { clampStripWidth, isNarrowStrip, STRIP_DEFAULT, STRIP_MAX, STRIP_MIN, stripWeatherSize } from '@/lib/dash-strip-width'
+import { AgeText, FooterLine, LiveDot, Notices, TONE, useTx } from './dash-common'
+import { DashTabs, DashTop, SinceRow, HerePanel, NotesPanel, PersonPanel, QuestsPanel, type DashTabId } from './dash-tabs'
+import { clampStripWidth, STRIP_DEFAULT, STRIP_MAX, STRIP_MIN, stripWeatherSize } from '@/lib/dash-strip-width'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import { DISPOSITION } from '@/lib/soul'
+import { outfitOf } from '@/lib/dash-outfit'
+import { sinceChanges } from '@/lib/dash-changes'
+import { SignedBar } from './dash-bars'
+import { Constellation } from './constellation'
+import { useChangeSummary } from './change-chips'
+import { PIN_BLOCKS, type DashPin } from './dash-pins'
 import type { WorldHere } from '@/lib/world'
 
 const STRIP_TABS: DashTabId[] = ['person', 'here', 'quests', 'notes']
@@ -69,7 +77,35 @@ export function StripHandle({ width, onWidth }: { width: number; onWidth: (n: nu
   )
 }
 
-export function DashStrip({ chatId, view, here, focus, onFocus, onOpen, onNotebook, onRefresh, onReload, refreshing, collapsed, onCollapse, now, avatars, onPortrait, width, onWidth, tabAsk }: {
+function PinRow({ id, label, count, children, onClick }: {
+  id: DashPin
+  label?: string
+  count?: number | string
+  children: ReactNode
+  onClick: () => void
+}) {
+  const t = useT()
+  const [key, Icon, tone] = PIN_BLOCKS[id]
+  return (
+    <button
+      type="button"
+      data-testid={`dash-summary-${id}`}
+      className={cn('flex min-w-0 flex-col gap-1 rounded-md border px-3 py-2 text-left hover:border-cta focus-visible:ring-2 focus-visible:ring-cta', TONE[tone].bar, 'bg-transparent')}
+      onClick={onClick}
+    >
+      <span className={cn('flex w-full min-w-0 items-center gap-2 text-sm font-semibold', TONE[tone].text)}>
+        <Icon className="size-4 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate">{label || t(key)}</span>
+        <span className="max-w-[45%] truncate font-normal">{count}</span>
+        <CaretRight className="size-3 shrink-0" aria-hidden="true" />
+      </span>
+      {typeof children === 'string' ? <span className="line-clamp-2 w-full text-sm break-words">{children}</span> : children}
+    </button>
+  )
+}
+
+export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, onNotebook, onRefresh, onReload, refreshing, collapsed, onCollapse, now, avatars, onPortrait, width, onWidth, tabAsk }: {
+  pins: DashPin[]
   chatId: string
   view: DashView
   here: WorldHere | null
@@ -97,7 +133,20 @@ export function DashStrip({ chatId, view, here, focus, onFocus, onOpen, onNotebo
   const t = useT()
   const tx = useTx()
   const [tab, setTab] = useState<DashTabId>('person')
-  useEffect(() => { if (tabAsk) setTab(tabAsk.tab) }, [tabAsk])
+  const [open, setOpen] = useState(false)
+  const [priority, setPriority] = useState<'outfit' | 'mood'>()
+  const openTab = (id: DashTabId, first?: 'outfit' | 'mood') => {
+    setTab(id)
+    setPriority(first)
+    setOpen(true)
+  }
+  useEffect(() => {
+    if (!tabAsk) return
+    setTab(tabAsk.tab)
+    setPriority(undefined)
+    setOpen(true)
+  }, [tabAsk])
+  const summary = useChangeSummary()
   const char = view.chars[focus]
   if (!char) return null
   const constName = tx('dash.const', char.constellation)
@@ -124,6 +173,11 @@ export function DashStrip({ chatId, view, here, focus, onFocus, onOpen, onNotebo
     )
   }
 
+  const changes = sinceChanges(view, here, focus)
+  const quests = sortedThreads(view.threads).filter((q) => q.status === 'open' && !q.parent)
+  const firstQuest = quests.find((q) => q.kind === 'main') ?? quests[0]
+  const outfit = outfitOf(focus, char, here)
+  const notes = noteCounts(char)
   return (
     <aside className="relative flex h-full shrink-0 flex-col border-l border-border bg-card" style={{ width }} aria-label={t('dash.title')} data-testid="dash-strip">
       <StripHandle width={width} onWidth={onWidth} />
@@ -142,10 +196,13 @@ export function DashStrip({ chatId, view, here, focus, onFocus, onOpen, onNotebo
       </div>
 
       {/* the way into the full dashboard sits on top, in the accent colour: at the bottom of a long strip it went unseen */}
-      <div className="shrink-0 border-b border-border px-3 py-2">
-        <Button size="sm" className="w-full rounded-none" onClick={onOpen}>
+      <div className="flex shrink-0 gap-2 border-b border-border px-3 py-2">
+        <Button variant="outline" size="sm" className="min-w-0 flex-1 rounded-none border-cta text-cta" onClick={onOpen}>
           <ArrowsOut aria-hidden="true" />
           {t('dash.open')}
+        </Button>
+        <Button size="icon-sm" variant="outline" title={t('tools.more')} aria-label={t('tools.more')} onClick={() => openTab(tab)}>
+          <DotsThree aria-hidden="true" />
         </Button>
       </div>
 
@@ -160,27 +217,87 @@ export function DashStrip({ chatId, view, here, focus, onFocus, onOpen, onNotebo
             avatars={avatars}
             onPortrait={onPortrait}
             weatherSize={stripWeatherSize(width)}
-            onTab={setTab}
+            onTab={openTab}
+            clock={pins.includes('clock')}
+            portraits={pins.includes('people')}
+            changes={false}
           />
-          <DashTabs
-            tabs={STRIP_TABS}
-            value={tab}
-            onValueChange={setTab}
-            view={view}
-            here={here}
-            focus={focus}
-            render={(id) =>
-              id === 'person' ? (
-                <PersonPanel view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} avatars={avatars} narrow={isNarrowStrip(width)} />
-              ) : id === 'here' ? (
-                <HerePanel view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} />
-              ) : id === 'quests' ? (
-                <QuestsPanel view={view} chatId={chatId} focus={focus} onReload={onReload} />
-              ) : (
-                <NotesPanel view={view} focus={focus} onNotebook={onNotebook} />
-              )
-            }
-          />
+          <div className="flex flex-col gap-2 p-2 empty:hidden">
+            {pins.includes('changes') && changes.length > 0 && (
+              <PinRow id="changes" count={changes.length} onClick={() => openTab('person')}>
+                {summary(changes)}
+              </PinRow>
+            )}
+            {pins.includes('attitude') && (
+              <PinRow id="attitude" label={focus} count={constName} onClick={() => openTab('person')}>
+                <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
+                  <Constellation stats={char.stats} prevStats={char.prev?.stats} id={char.constellation} prevId={char.prevConstellation} size={84} />
+                  <div className="flex min-w-0 flex-col gap-1">
+                    {DISPOSITION.map((stat) => (
+                      <SignedBar key={stat} stat={stat} value={char.stats[stat]} prev={char.prev?.stats[stat]} compact slim />
+                    ))}
+                  </div>
+                </div>
+              </PinRow>
+            )}
+            {pins.includes('quests') && (
+              <PinRow id="quests" count={quests.length} onClick={() => openTab('quests')}>
+                {firstQuest?.text || t('dash.threads.none')}
+              </PinRow>
+            )}
+            {pins.includes('here') && (
+              <PinRow id="here" onClick={() => openTab('here')}>
+                {view.clock?.place || t('dash.here.unrecorded')}
+              </PinRow>
+            )}
+            {pins.includes('mood') && (
+              <PinRow id="mood" onClick={() => openTab('person', 'mood')}>
+                {char.mood || char.condition || char.goal || '—'}
+              </PinRow>
+            )}
+            {pins.includes('outfit') && (
+              <PinRow id="outfit" onClick={() => openTab('person', 'outfit')}>
+                {[...outfit.hands, ...outfit.wearing, ...outfit.carried.map((item) => item.what)].join(' · ') || '—'}
+              </PinRow>
+            )}
+            {pins.includes('notes') && (
+              <PinRow id="notes" onClick={onNotebook}>
+                {t('dash.notes.about', { n: notes.about })} · {t('dash.notes.heard', { n: notes.heard })}
+              </PinRow>
+            )}
+          </div>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(1080px,94vw)]">
+              <DialogTitle className="shrink-0 truncate border-b px-4 py-3 pr-12">
+                {t('dash.title')} · {focus}
+              </DialogTitle>
+              <div className="min-h-0 overflow-y-auto overscroll-contain">
+                {tab === 'person' && <SinceRow changes={changes} onPick={(change) => {
+                  if (change.who) onFocus(change.who)
+                  openTab(change.tab, change.kind === 'carry' ? 'outfit' : change.kind === 'mood' ? 'mood' : undefined)
+                }} />}
+                <DashTabs
+                  tabs={STRIP_TABS}
+                  value={tab}
+                  onValueChange={openTab}
+                  view={view}
+                  here={here}
+                  focus={focus}
+                  render={(id) =>
+                    id === 'person' ? (
+                      <PersonPanel priority={priority} view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} avatars={avatars} />
+                    ) : id === 'here' ? (
+                      <HerePanel view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} />
+                    ) : id === 'quests' ? (
+                      <QuestsPanel full allPlans view={view} chatId={chatId} focus={focus} onReload={onReload} />
+                    ) : (
+                      <NotesPanel view={view} focus={focus} onNotebook={() => { setOpen(false); onNotebook() }} />
+                    )
+                  }
+                />
+              </div>
+            </DialogContent>
+          </Dialog>
           <div className="flex flex-col gap-2 px-3 py-2.5 empty:hidden">
             <Notices view={view} />
           </div>

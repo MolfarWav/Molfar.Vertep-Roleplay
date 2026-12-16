@@ -1,5 +1,5 @@
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { CircleNotch, FolderSimplePlus, Plus } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import { useConfirm } from '@/components/ui/confirm'
 import { useApp } from '@/lib/store'
 import { useGuidePlace } from '@/components/guide/place'
 import { GUIDE_DETAIL_EVENT } from '@/components/guide/events'
-import { SectionPage, useSectionHost } from '@/components/shell/section-page'
+import { SectionPage } from '@/components/shell/section-page'
 import { MasterDetail } from '@/components/shell/master-detail'
 import { useT } from '@/hooks/use-t'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -54,12 +54,8 @@ function saveOpen(bookId: string, open: string[]) {
   try { localStorage.setItem(openKey(bookId), JSON.stringify(open)) } catch { /* private window or blocked storage */ }
 }
 
-/** The element the entry panel is drawn into, so it can cover the book list too (a wide panel from the left). Null: draw it in the book pane. */
-const PanelHost = createContext<HTMLElement | null>(null)
-
 export function LorebooksView() {
   const t = useT()
-  const [panelHost, setPanelHost] = useState<HTMLElement | null>(null)
   const lorebooks = useApp((s) => s.lorebooks)
   const characters = useApp((s) => s.characters)
   const updateLorebook = useApp((s) => s.updateLorebook)
@@ -157,9 +153,7 @@ export function LorebooksView() {
 
   return (
     <SectionPage section="lorebooks" count={lorebooks.length} hideOnPhone={detailOpen && !!book}>
-    <PanelHost.Provider value={panelHost}>
-    {/* `relative`: the entry panel is drawn into this box (a portal), over the list and the book together */}
-    <div ref={setPanelHost} className="relative h-full min-h-0">
+    <div className="relative h-full min-h-0">
     <MasterDetail
       detailOpen={detailOpen && !!book}
       onBack={() => setDetailOpen(false)}
@@ -228,7 +222,6 @@ export function LorebooksView() {
       <KeywordTest open={testOpen} onOpenChange={setTestOpen} book={book && !book.stub ? book : null} />
       <ActiveEntriesViewer open={activeViewerOpen} onOpenChange={setActiveViewerOpen} />
       {confirmDialog}
-    </PanelHost.Provider>
     </SectionPage>
   )
 }
@@ -318,17 +311,6 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
   const active = book.entries.find((e) => e.id === activeId) ?? null
   // the panel belongs to the Entries screen: the other tabs have no entry on screen
   const panelOpen = !!active && tab === 'entries'
-  // an open entry is read and edited at length: on a desktop drawer the drawer takes the whole screen while it is open,
-  // and goes back to its own size afterwards
-  const panelHost = useContext(PanelHost)
-  const sectionHost = useSectionHost()
-  const isMobile = useIsMobile()
-  useEffect(() => {
-    if (!panelOpen || isMobile || sectionHost !== 'drawer') return
-    const was = useApp.getState().drawerFull
-    if (!was) useApp.getState().setDrawerFull(true)
-    return () => { if (!was) useApp.getState().setDrawerFull(false) }
-  }, [panelOpen, isMobile, sectionHost])
 
   /** Deleting an entry asks first; the panel closes with it. */
   const deleteEntry = (e: LoreEntry) => void confirm({
@@ -449,8 +431,6 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
     // @container: the detail pane spans from a phone page to a narrow drawer to a full page; the grids below must
     // follow the PANE's width, not the viewport, or fixed-width label+input rows crush into each other
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col @container">
-      {/* The entry panel is a drawer over the page: from the right on desktop (it covers part of the list), the whole page
-          on a phone. The list keeps the full width underneath. */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {/* the header, the tabs and the entries scroll together: a toolbar pinned at the top eats the phone screen */}
       <ScrollArea className="min-h-0 min-w-0 flex-1">
@@ -547,17 +527,21 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
       </ScrollArea>
 
       {panelOpen && active && (
-        <EntryEditor
-          key={active.id}
-          entry={active}
-          host={panelHost}
-          folders={folders}
-          onChange={(patch) => { upEntry(active.id, patch); if (patch.folder) { openFolder(patch.folder); if (!listed.includes(patch.folder)) onUpdate({ folders: addToFolderList(listed, patch.folder) }) } }}
-          onDelete={() => deleteEntry(active)}
-          onDuplicate={() => { onUpdate({ entries: [...book.entries, asCopy(active, { title: `${active.title} (copy)` })] }); toast.success(t('lore.entry.duplicated')) }}
-          onCopyToBook={() => setCopyEntries([active])}
-          onClose={() => setActiveId(null)}
-        />
+        <Dialog open disablePointerDismissal onOpenChange={(open) => { if (!open) setActiveId(null) }}>
+          <DialogContent showCloseButton={false} className="flex h-[var(--vvh,100dvh)] max-h-none max-w-none flex-col gap-0 overflow-hidden rounded-none p-0 sm:max-w-none md:h-[88dvh] md:w-[min(1180px,92vw)] md:rounded-xl">
+            <DialogTitle className="sr-only">{t('lore.ed.panel')}</DialogTitle>
+            <EntryEditor
+              key={active.id}
+              entry={active}
+              folders={folders}
+              onChange={(patch) => { upEntry(active.id, patch); if (patch.folder) { openFolder(patch.folder); if (!listed.includes(patch.folder)) onUpdate({ folders: addToFolderList(listed, patch.folder) }) } }}
+              onDelete={() => deleteEntry(active)}
+              onDuplicate={() => { onUpdate({ entries: [...book.entries, asCopy(active, { title: `${active.title} (copy)` })] }); toast.success(t('lore.entry.duplicated')) }}
+              onCopyToBook={() => setCopyEntries([active])}
+              onClose={() => setActiveId(null)}
+            />
+          </DialogContent>
+        </Dialog>
       )}
       </div>
 

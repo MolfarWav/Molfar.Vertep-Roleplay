@@ -82,8 +82,9 @@ import { OpeningHint } from '@/components/chat/opening-hint'
 import { RequestSizeButton, RequestSizeDialog, useRequestSize } from '@/components/chat/request-size'
 import { shortTokens } from '@/lib/long-chat'
 import { continueInNewChat } from '@/lib/continue-chat'
-import { BackstageButton, BackstagePhoneBlock } from '@/components/chat/backstage-menu'
-import { ChatToolButtons, ChatToolTiles, TOOL_KEYS, useToolMode, type ToolHandlers, type ToolState } from '@/components/chat/chat-tools'
+import { BackstagePhoneBlock } from '@/components/chat/backstage-menu'
+import { ChatHeaderMenus } from './chat-header-menus'
+import { ChatToolTiles, TOOL_KEYS, type ToolHandlers, type ToolState } from '@/components/chat/chat-tools'
 import { DashLiveLine } from '@/components/dashboard/dash-live-line'
 import { AvatarMenu } from './avatar-menu'
 import { ManageChatsDialog } from './manage-chats-dialog'
@@ -266,8 +267,6 @@ export function ChatView() {
   // what the chat carries and the counters of the header's story tools (#109); the width decides how much of them the header shows
   const carries = useCarries(chat?.id ?? '', chat?.authorNote.text ?? '', msgCount)
   const worldDot = useWorldDot(chat?.id ?? '')
-  const [headerEl, setHeaderEl] = useState<HTMLElement | null>(null)
-  const toolMode = useToolMode(headerEl)
   const sendMessage = useApp((s) => s.sendMessage)
   useEffect(() => {
     if (!autoMode || !chat || isStreaming) return
@@ -763,8 +762,7 @@ export function ChatView() {
   ]
   // the story tools sit in the header (desktop, when it is wide enough) or on top of the phone menu; the lists keep the rest
   const inHeader = (a: ChatAction) => a.key === 'carries' || TOOL_KEYS.some((k) => k === a.key)
-  const kebabActions = toolMode === 'none' ? chatActions : chatActions.filter((a) => !inHeader(a))
-  const phoneActions = chatActions.filter((a) => !inHeader(a))
+  const remainingActions = chatActions.filter((a) => !inHeader(a))
   const toolState: ToolState = {
     noteWritten: chat.authorNote.text.trim() !== '',
     loreFired: carries.loreFired,
@@ -780,7 +778,7 @@ export function ChatView() {
   )
   const chatTools = (
     <>
-      <DropdownMenuGroup data-guide="menu.tools">{kebabActions.map(menuItem)}</DropdownMenuGroup>
+      <DropdownMenuGroup data-guide="menu.tools">{remainingActions.map(menuItem)}</DropdownMenuGroup>
       <DropdownMenuSeparator />
       <DropdownMenuGroup data-guide="menu.manage">{chatManage.map(menuItem)}</DropdownMenuGroup>
     </>
@@ -819,7 +817,9 @@ export function ChatView() {
           the top row stays visible at all times (back, name, search, preset
           switcher are crucial chrome). `text-sm` & co are rem-based, so the
           log's fontScale doesn't resize them. */}
-      <header ref={setHeaderEl} className="relative z-10 hidden h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-3 md:flex">
+      <div className="flex shrink-0 flex-col-reverse">
+        <header className="@container/chatbar relative z-10 flex shrink-0 items-center gap-2 border-b border-border bg-card px-1 max-md:py-1 md:h-14 md:px-3">
+          <div className="hidden min-w-0 flex-1 items-center gap-2 md:flex">
           <Button variant="ghost" size="icon-sm" onClick={closeChat} aria-label={t('chat.header.back')}>
             <ArrowLeft aria-hidden="true" />
           </Button>
@@ -864,38 +864,30 @@ export function ChatView() {
               </button>
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {toolMode !== 'none' && <ChatToolButtons state={toolState} on={toolHandlers} labelled={toolMode === 'labelled'} />}
-            <RequestSizeButton rs={requestSize} />
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <div data-guide="chat.switch" className="flex"><ChatQuickSwitch chatId={chat.id} /></div>
-            <ChatDetailsButton
-              title={chat.title}
-              chatIndex={chatIndex}
-              chatCount={charChats.length}
-              model={chatModel || defaultModel || null}
-              cost={chatCost}
-              costMsgs={costMsgs}
-              tokensIn={tokensIn}
-              tokensOut={tokensOut}
-              cache={cache}
-              context={chatContext}
-            />
-            {toolMode === 'none' && <WorldStatusButton chatId={chat.id} onClick={() => setWorldOpen(true)} />}
+          <ChatHeaderMenus
+            chatId={chat.id}
+            character={character}
+            preset={chatPreset}
+            state={toolState}
+            on={toolHandlers}
+            request={requestSize}
+            details={{
+              title: chat.title, chatIndex, chatCount: charChats.length, model: chatModel || defaultModel || null,
+              cost: chatCost, costMsgs, tokensIn, tokensOut, cache, context: chatContext,
+            }}
+          />
+          <div className="hidden shrink-0 items-center gap-1.5 md:flex">
             <HeaderIcon label="Find in chat (Ctrl+F)" tone="teal" onClick={() => setFindOpen((o) => !o)}>
               <MagnifyingGlass aria-hidden="true" />
             </HeaderIcon>
-            {/* The curtain (#448): the Backstage drawers at the objects this chat uses */}
-            <BackstageButton character={character} preset={chatPreset} chatId={chat.id} onFired={toolHandlers.lore} labelled={toolMode === 'labelled'} />
             {/* All chat tools behind one kebab, every width */}
             <div>
               <DropdownMenu open={kebabOpen} onOpenChange={(o, d) => { if (!o && guideTarget(d.event)) return; setKebabOpen(o) }}>
                 <DropdownMenuTrigger
                   render={
-                    <Button data-guide="chat.menu" variant="outline" size={toolMode === 'labelled' ? 'sm' : 'icon-sm'} aria-label={t('chat.header.tools')}>
-                      {toolMode === 'labelled' ? <DotsThree aria-hidden="true" /> : <DotsThreeVertical aria-hidden="true" />}
-                      {toolMode === 'labelled' && t('tools.more')}
+                    <Button data-guide="chat.menu" variant="outline" size="icon-sm" aria-label={t('chat.header.tools')}>
+                      <DotsThreeVertical aria-hidden="true" />
                     </Button>
                   }
                 />
@@ -965,6 +957,7 @@ export function ChatView() {
           <List className="size-4.5" aria-hidden="true" /> {t('chat.header.menu')}
         </Button>
       </nav>
+      </div>
 
       {/* what the chat carries into the prompt besides the history (#107): the panel behind the header's "~N tok" button and the phone menu's row */}
       <RequestSizeDialog rs={requestSize} />
@@ -990,7 +983,7 @@ export function ChatView() {
                 label: t('chat.menu.nextChat', { i: ((chatIndex + 1) % charChats.length) + 1, n: charChats.length }),
                 onSelect: () => { const next = charChats[(chatIndex + 1) % charChats.length]; if (next) openChat(next.id) },
               })}
-              <div data-guide="menu.tools" className="flex flex-col">{phoneActions.map(sheetRow)}</div>
+              <div data-guide="menu.tools" className="flex flex-col">{remainingActions.map(sheetRow)}</div>
               <div className="my-1 h-px bg-border" />
               <BackstagePhoneBlock character={character} preset={chatPreset} chatId={chat.id} onFired={toolHandlers.lore} closeMenu={() => setMenuOpen(false)} />
               <div className="my-1 h-px bg-border" />
@@ -1288,11 +1281,11 @@ export function ChatView() {
       </Dialog>
 
       {/* Author's note sheet */}
-      <Sheet open={notesOpen} onOpenChange={setNotesOpen}>
-        <SheetContent side="right" className="w-full sm:max-w-md">
-          <SheetHeader>
-            <SheetTitle>{"Author's note"}</SheetTitle>
-          </SheetHeader>
+      <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
+        <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+          <DialogHeader className="p-4 pr-12">
+            <DialogTitle>{"Author's note"}</DialogTitle>
+          </DialogHeader>
           <div className="flex flex-col gap-4 overflow-y-auto px-4 pb-4">
             <FieldGroup>
               <Field>
@@ -1417,8 +1410,8 @@ export function ChatView() {
               </Field>
             </FieldGroup>
           </div>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       {/* What fired (#253): the last reply's prompt and the whole chat, by source */}
       <FiredPanel

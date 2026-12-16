@@ -20,6 +20,8 @@ import { CarriedBack, CarriedBanner } from './dash-carried'
 import { DashEmpty } from './dash-empty'
 import { DashPhoneBar, DashPhoneSheet } from './dash-phone'
 import { DashSettings } from './dash-settings'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useStripPins } from './dash-pins'
 import { DashStrip } from './dash-strip'
 import type { DashTabId } from './dash-tabs'
 import { clampStripWidth, readFullscreen, readStripWidth, writeFullscreen, writeStripWidth } from '@/lib/dash-strip-width'
@@ -171,6 +173,7 @@ export function DashStripMount({ chatId }: { chatId: string }) {
   const portrait = usePortraitEdit(avatars)
   const userName = useUserName(chatId)
   const [expanded, setExpanded] = useState(readExpanded)
+  const pinState = useStripPins()
   const [wideOpen, setWideOpen] = useState(false)
   const [settings, setSettings] = useState(false)
   const [notebookSignal, setNotebookSignal] = useState(0)
@@ -245,6 +248,7 @@ export function DashStripMount({ chatId }: { chatId: string }) {
   return (
     <div className="hidden h-full shrink-0 lg:block">
       <DashStrip
+        pins={pinState.pins}
         chatId={chatId}
         view={view}
         here={dash.here}
@@ -265,9 +269,9 @@ export function DashStripMount({ chatId }: { chatId: string }) {
         onWidth={changeWidth}
         tabAsk={tabAsk}
       />
-      {/* inside the sheet while it is open, so its focus trap does not hold the dialog */}
+      {/* inside the full dashboard while it is open, so its focus trap does not hold the dialog */}
       {!wideOpen && portrait.dialog}
-      <Sheet
+      <Dialog
         open={wideOpen}
         onOpenChange={(o) => {
           if (o) { setWideOpen(true); return }
@@ -280,15 +284,14 @@ export function DashStripMount({ chatId }: { chatId: string }) {
           })()
         }}
       >
-        <SheetContent
-          side="right"
+        <DialogContent
           showCloseButton={false}
-          className={cn('gap-0 p-0 data-[side=right]:sm:max-w-none', settings && BACKSTAGE_SURFACE, full ? 'data-[side=right]:w-screen' : 'data-[side=right]:w-[min(1180px,calc(100vw-48px))]')}
+          className={cn('flex flex-col gap-0 overflow-hidden p-0 sm:max-w-none', settings && BACKSTAGE_SURFACE, full ? 'h-dvh max-h-dvh w-screen max-w-none rounded-none' : 'h-[min(920px,94dvh)] w-[min(1250px,95vw)]')}
           data-fullscreen={full ? 'true' : undefined}
         >
-          <SheetHeader className="sr-only">
-            <SheetTitle>{t('dash.title')}</SheetTitle>
-          </SheetHeader>
+          <DialogHeader className="sr-only">
+            <DialogTitle>{t('dash.title')}</DialogTitle>
+          </DialogHeader>
           {settings ? (
             <DashSettings
               chatId={chatId}
@@ -299,6 +302,7 @@ export function DashStripMount({ chatId }: { chatId: string }) {
             />
           ) : (
             <DashWide
+              pinState={pinState}
               chatId={chatId}
               notebookSignal={notebookSignal}
               view={view}
@@ -321,8 +325,8 @@ export function DashStripMount({ chatId }: { chatId: string }) {
           )}
           {guard.dialog}
           {portrait.dialog}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
@@ -379,7 +383,7 @@ export function DashPhoneMount({ chatId }: { chatId: string }) {
   return (
     <div className="lg:hidden">
       <DashPhoneBar view={view} focus={dash.focus} onOpen={() => setOpen(true)} />
-      <Sheet
+      <Dialog
         open={open}
         onOpenChange={(o) => {
           if (o) { setOpen(true); return }
@@ -390,12 +394,12 @@ export function DashPhoneMount({ chatId }: { chatId: string }) {
           })()
         }}
       >
-        <SheetContent side="bottom" className={cn('h-[85dvh] gap-0 p-0', settings && BACKSTAGE_SURFACE)}>
+        <DialogContent className={cn('flex h-[94dvh] max-h-[calc(100dvh-1rem)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(920px,96vw)]', settings && BACKSTAGE_SURFACE)}>
           {settings ? (
             <>
-              <SheetHeader className="sr-only">
-                <SheetTitle>{t('dash.set.title')}</SheetTitle>
-              </SheetHeader>
+              <DialogHeader className="sr-only">
+                <DialogTitle>{t('dash.set.title')}</DialogTitle>
+              </DialogHeader>
               <DashSettings
                 chatId={chatId}
                 view={view}
@@ -406,15 +410,15 @@ export function DashPhoneMount({ chatId }: { chatId: string }) {
             </>
           ) : (
             <>
-              <SheetHeader className="shrink-0 flex-row items-center gap-2 px-4 pt-4 pr-12 pb-2">
-                <SheetTitle className="min-w-0 flex-1 font-heading">{t('dash.title')}</SheetTitle>
+              <DialogHeader className="shrink-0 flex-row items-center gap-2 px-4 pt-4 pr-12 pb-2">
+                <DialogTitle className="min-w-0 flex-1 font-heading">{t('dash.title')}</DialogTitle>
                 <Button variant="ghost" size="icon-sm" onClick={() => { void dash.refresh() }} disabled={dash.refreshing} aria-label={t('dash.refresh')} title={t('dash.refresh')} className="size-10 rounded-none">
                   <ArrowClockwise className={cn(dash.refreshing && 'animate-spin')} />
                 </Button>
                 <Button data-guide="dash.settings" variant="ghost" size="icon-sm" onClick={() => setSettings(true)} aria-label={t('dash.set.open')} title={t('dash.set.open')} className="size-10 rounded-none">
                   <GearSix />
                 </Button>
-              </SheetHeader>
+              </DialogHeader>
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 <DashPhoneSheet
                   chatId={chatId}
@@ -435,8 +439,8 @@ export function DashPhoneMount({ chatId }: { chatId: string }) {
           )}
           {guard.dialog}
           {portrait.dialog}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

@@ -3,10 +3,8 @@
 // of this chat, and What fired. The chat stays under the drawer, so closing it returns to the same message.
 // The targets come from `backstageTargets` (src/lib/backstage-targets.ts), a pure function a test can read.
 
-import { Brain, BookOpenText, Faders, GlobeHemisphereWest, Lightning, MaskHappy, SlidersHorizontal, User } from '@phosphor-icons/react'
+import { Brain, BookOpenText, Faders, GlobeHemisphereWest, Lightning, SlidersHorizontal, User } from '@phosphor-icons/react'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
-import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useT } from '@/hooks/use-t'
 import { useApp } from '@/lib/store'
 import { useDashMaybe } from '@/components/dashboard/dash-context'
@@ -59,35 +57,6 @@ interface MenuProps {
   chatId: string
   /** The chat's own What fired sheet. */
   onFired: () => void
-}
-
-/** The header's curtain button. With `labelled` it carries the word, else an icon whose name is in the aria-label. */
-export function BackstageButton({ labelled, ...p }: MenuProps & { labelled: boolean }) {
-  const t = useT()
-  const rows = useBackstageRows(p.character, p.preset, p.chatId, p.onFired)
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button data-guide="chat.backstage" data-testid="backstage-button" variant="outline" size={labelled ? 'sm' : 'icon-sm'} aria-label={t('backstage.button')} title={t('backstage.hint')}>
-            <MaskHappy aria-hidden="true" />
-            {labelled && t('backstage.button')}
-          </Button>
-        }
-      />
-      <DropdownMenuContent align="end" className="w-72">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="whitespace-normal text-caption font-normal text-muted-foreground">{t('backstage.hint')}</DropdownMenuLabel>
-          {rows.map((r) => (
-            <DropdownMenuItem key={r.id} onClick={r.onSelect}>
-              <r.icon className="size-4 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 truncate">{r.label}</span>
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
 }
 
 /** The same rows in the phone menu (44 px rows), under their own heading; `closeMenu` shuts the menu before the drawer opens. */

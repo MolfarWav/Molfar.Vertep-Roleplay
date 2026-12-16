@@ -1,3 +1,4 @@
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Info } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { headerTint } from '@/components/chat/header-tint'
@@ -36,7 +37,7 @@ export type ChatCache = { last: number; prompt: number; total: number }
 
 /** The header's "i": what used to be two badges (model, spend) plus the chat's numbers.
  *  `ring` shows how full the context is instead of the "i" (the phone header). */
-export function ChatDetailsButton({ title, chatIndex, chatCount, model, cost, costMsgs, tokensIn, tokensOut, cache = null, context, ring = false }: {
+export interface ChatDetailsProps {
   title: string
   /** 0-based */
   chatIndex: number
@@ -49,34 +50,17 @@ export function ChatDetailsButton({ title, chatIndex, chatCount, model, cost, co
   cache?: ChatCache | null
   context: { used: number; total: number } | null
   ring?: boolean
-}) {
+  dialogOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export function ChatDetailsButton({ title, chatIndex, chatCount, model, cost, costMsgs, tokensIn, tokensOut, cache = null, context, ring = false, dialogOpen, onOpenChange }: ChatDetailsProps) {
   const t = useT()
   const none = <span className="text-muted-foreground">{t('details.none')}</span>
   const pct = context && context.total > 0 ? Math.min(100, (context.used / context.total) * 100) : 0
   const row = 'flex items-start justify-between gap-3'
-  return (
-    <Popover>
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <PopoverTrigger
-              render={
-                ring ? (
-                  <Button variant="ghost" size="icon" className="size-10" aria-label={context ? t('details.ring', { n: Math.round(pct) }) : t('details.open')}>
-                    <ContextRing pct={pct} known={!!context && context.total > 0} />
-                  </Button>
-                ) : (
-                  <Button variant="ghost" size="icon-sm" aria-label={t('details.open')} className={headerTint('sky')}>
-                    <Info aria-hidden="true" />
-                  </Button>
-                )
-              }
-            />
-          }
-        />
-        <TooltipContent>{t('details.open')}</TooltipContent>
-      </Tooltip>
-      <PopoverContent align="end" className="w-72 gap-0 p-3">
+  const body = (
+    <>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold" title={title}>{title}</p>
           <p className="text-xs text-muted-foreground">{t('details.chat', { n: chatIndex + 1, m: chatCount })}</p>
@@ -129,6 +113,42 @@ export function ChatDetailsButton({ title, chatIndex, chatCount, model, cost, co
             </div>
           )}
         </dl>
+    </>
+  )
+  if (dialogOpen !== undefined) {
+    return (
+      <Dialog open={dialogOpen} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-md" aria-describedby={undefined}>
+          <DialogTitle>{t('details.open')}</DialogTitle>
+          {body}
+        </DialogContent>
+      </Dialog>
+    )
+  }
+  return (
+    <Popover>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <PopoverTrigger
+              render={
+                ring ? (
+                  <Button variant="ghost" size="icon" className="size-10" aria-label={context ? t('details.ring', { n: Math.round(pct) }) : t('details.open')}>
+                    <ContextRing pct={pct} known={!!context && context.total > 0} />
+                  </Button>
+                ) : (
+                  <Button variant="ghost" size="icon-sm" aria-label={t('details.open')} className={headerTint('sky')}>
+                    <Info aria-hidden="true" />
+                  </Button>
+                )
+              }
+            />
+          }
+        />
+        <TooltipContent>{t('details.open')}</TooltipContent>
+      </Tooltip>
+      <PopoverContent align="end" className="w-72 gap-0 p-3">
+        {body}
       </PopoverContent>
     </Popover>
   )

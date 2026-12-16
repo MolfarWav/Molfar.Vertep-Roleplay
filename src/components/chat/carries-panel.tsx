@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { BookOpenText, ListChecks, ChatCenteredText, GitBranch, GitMerge, Gauge, GlobeHemisphereWest, MapTrifold, Note, Quotes, TrendUp, UserCircle } from '@phosphor-icons/react'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
 import { useT } from '@/hooks/use-t'
 import { buildCarries, flipOff, type CarriesAnswer, type CarriesResult, type CarryKind, type CarryPart, type DashCarries } from '@/lib/carries'
@@ -186,15 +186,15 @@ export function CarriesPanel({ chatId, state, onOpenNote, onOpenFired }: { chatI
   const chipText = (p: CarryPart) => (p.empty ? t('carries.empty') : t('carries.tok', { n: p.tokens }))
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-[420px]" data-testid="carries-panel">
-        <SheetHeader className="border-b border-border p-4 pr-14">
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(46rem,94vw)]" data-testid="carries-panel">
+        <DialogHeader className="shrink-0 border-b border-border p-4 pr-12">
           <div className="flex items-baseline justify-between gap-3">
-            <SheetTitle>{t('carries.title')}</SheetTitle>
+            <DialogTitle>{t('carries.title')}</DialogTitle>
             <span className="shrink-0 text-xs tabular-nums text-muted-foreground" data-testid="carries-total">{t('carries.total', { n: result.total })}</span>
           </div>
-          <SheetDescription className="text-xs">{t('carries.subtitle')}</SheetDescription>
-        </SheetHeader>
+          <DialogDescription className="text-xs">{t('carries.subtitle')}</DialogDescription>
+        </DialogHeader>
         <ul className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           {result.parts.filter((p) => p.kind !== 'note').map((p) => (
             <PartRow
@@ -221,8 +221,8 @@ export function CarriesPanel({ chatId, state, onOpenNote, onOpenFired }: { chatI
             <Button variant="outline" size="sm" className="w-fit max-md:h-10" onClick={() => { setOpen(false); onOpenNote() }}>{t('carries.note.open')}</Button>
           </li>
         </ul>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }
 

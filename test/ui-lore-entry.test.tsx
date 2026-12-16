@@ -46,11 +46,10 @@ const panel = (e: Entry) => renderToStaticMarkup(
 );
 
 describe("entry panel", () => {
-  it("is a non-modal dialog named after the entry panel, with the title inline", () => {
+  it("renders the editor content for its parent dialog, with the title inline", () => {
     const html = panel(entry());
-    expect(html).toContain('role="dialog"');
-    expect(html).toContain('aria-modal="false"');
-    expect(hasEither(html, "lore.ed.panel")).toBe(true);
+    expect(html).toContain('data-testid="entry-panel"');
+    expect(html).not.toContain('role="dialog"');
     expect(html).toContain('value="Smuggler routes"');
   });
 

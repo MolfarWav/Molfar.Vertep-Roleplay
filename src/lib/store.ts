@@ -11,6 +11,7 @@
 // (app_stream) and render live. Stop aborts the request.
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
+import { closeSection, openSection } from './section-path'
 import { guardLeaving } from '@/lib/leave-guard'
 import { readDraft, unsavedKeys } from './drafts'
 import { takeQuote } from './letter-quote'
@@ -79,7 +80,7 @@ const isDesktopViewport = () =>
 /** Sections slide over the page on desktop (Home, Chats or a chat stays put
  *  underneath), and over an open chat on phones; any other phone page is
  *  replaced by the section. */
-const opensAsDrawer = (page: ViewKey) => isDesktopViewport() || page === 'chat'
+const opensAsDrawer = (page: ViewKey) => isDesktopViewport() || page === 'chat' || DRAWER_VIEWS.has(page)
 
 export type BootState = 'loading' | 'ready' | 'error'
 
@@ -153,6 +154,7 @@ interface AppState {
   view: ViewKey
   /** open section drawer (null = closed): any page on desktop, only over an open chat on phones */
   drawer: ViewKey | null
+  drawerParents: ViewKey[]
   activeChatId: ID | null
   activeCharacterId: ID | null
   focusPresetId: ID | null
@@ -701,7 +703,7 @@ export const useApp = create<AppState>()(
       model: null,
       ...localSeed(),
       view: 'home',
-      drawer: null,
+      drawer: null, drawerParents: [],
       activeChatId: null,
       activeCharacterId: null,
       rosterPending: 0,
@@ -1276,18 +1278,18 @@ export const useApp = create<AppState>()(
       },
 
       setView: (v) => {
-        if (DRAWER_VIEWS.has(v) && opensAsDrawer(get().view)) { set({ drawer: v }); return }
-        set({ view: v, drawer: null })
+        if (DRAWER_VIEWS.has(v) && opensAsDrawer(get().view)) { set(openSection(get(), v)); return }
+        set({ view: v, drawer: null, drawerParents: [] })
       },
-      closeDrawer: () => set({ drawer: null }),
+      closeDrawer: () => set(closeSection(get())),
       navigate: (v) => {
         if (v !== 'chats') {
           get().setView(v); return
         }
         const { activeChatId, chats } = get()
         const last = activeChatId ? chats.find((c) => c.id === activeChatId) : null
-        if (last) set({ view: 'chat', activeChatId: last.id, activeCharacterId: last.characterId, drawer: null })
-        else set({ view: 'chats', activeChatId: null, drawer: null })
+        if (last) set({ view: 'chat', activeChatId: last.id, activeCharacterId: last.characterId, drawer: null, drawerParents: [] })
+        else set({ view: 'chats', activeChatId: null, drawer: null, drawerParents: [] })
       },
       dropComposerDraft: (chatId, id) => set((s) => {
         if (s.composerDrafts[chatId]?.id !== id) return {}
@@ -1298,7 +1300,7 @@ export const useApp = create<AppState>()(
       openChat: (chatId) => {
         sessionOpenedChats.add(chatId)
         const chat = get().chats.find((c) => c.id === chatId)
-        set({ view: 'chat', activeChatId: chatId, activeCharacterId: chat?.characterId ?? null, drawer: null })
+        set({ view: 'chat', activeChatId: chatId, activeCharacterId: chat?.characterId ?? null, drawer: null, drawerParents: [] })
         void get().ensureChatMessages(chatId).then(() => {
           void adoptRunningGeneration(set, get, chatId)
           return get().runAutoExecutes('onChatChange', chatId)
@@ -1356,52 +1358,53 @@ export const useApp = create<AppState>()(
       },
       openCharacter: (charId) => set(charId === null ? { activeCharacterId: null, newGroupId: null } : { activeCharacterId: charId }),
       openCard: (charId) => {
-        set({ activeCharacterId: charId })
-        get().setView(get().characters.find((c) => c.id === charId)?.isGroup ? 'groups' : 'characters')
+        const view = get().characters.find((c) => c.id === charId)?.isGroup ? 'groups' : 'characters'
+        set({ activeCharacterId: charId, ...(opensAsDrawer(get().view)
+          ? openSection(get(), view)
+          : { view, drawer: null, drawerParents: [] }) })
       },
       openCharacterOnTab: (charId, tab) => {
-        set({ activeCharacterId: charId, characterEditorTab: tab })
-        get().setView('characters')
+        set({ activeCharacterId: charId, characterEditorTab: tab, ...(opensAsDrawer(get().view) ? openSection(get(), 'characters') : { view: 'characters' as const }) })
       },
       focusPreset: (presetId) => {
-        if (opensAsDrawer(get().view)) set({ focusPresetId: presetId, drawer: 'presets' })
+        if (opensAsDrawer(get().view)) set({ focusPresetId: presetId, ...openSection(get(), 'presets') })
         else set({ view: 'presets', focusPresetId: presetId })
       },
       focusLorebook: (bookId) => {
-        if (opensAsDrawer(get().view)) set({ focusLorebookId: bookId, drawer: 'lorebooks' })
+        if (opensAsDrawer(get().view)) set({ focusLorebookId: bookId, ...openSection(get(), 'lorebooks') })
         else set({ view: 'lorebooks', focusLorebookId: bookId })
       },
       focusPersona: (personaId) => {
-        if (opensAsDrawer(get().view)) set({ focusPersonaId: personaId, drawer: 'personas' })
+        if (opensAsDrawer(get().view)) set({ focusPersonaId: personaId, ...openSection(get(), 'personas') })
         else set({ view: 'personas', focusPersonaId: personaId })
       },
       focusLibraryChat: (chatId) => {
-        if (opensAsDrawer(get().view)) set({ focusLibraryChatId: chatId, drawer: 'litopys' })
+        if (opensAsDrawer(get().view)) set({ focusLibraryChatId: chatId, ...openSection(get(), 'litopys') })
         else set({ view: 'litopys', focusLibraryChatId: chatId })
       },
-      openChatsFor: (characterId) => set({ view: 'chats', drawer: null, chatsCharacterFilter: characterId }),
-      openChatsForPersona: (personaId) => set({ view: 'chats', drawer: null, chatsPersonaFilter: personaId }),
+      openChatsFor: (characterId) => set({ view: 'chats', drawer: null, drawerParents: [], chatsCharacterFilter: characterId }),
+      openChatsForPersona: (personaId) => set({ view: 'chats', drawer: null, drawerParents: [], chatsPersonaFilter: personaId }),
       focusWorldChat: (chatId) => {
-        if (opensAsDrawer(get().view)) set({ focusWorldChatId: chatId, drawer: 'world' })
+        if (opensAsDrawer(get().view)) set({ focusWorldChatId: chatId, ...openSection(get(), 'world') })
         else set({ view: 'world', focusWorldChatId: chatId })
       },
       focusWorldProfile: (profileId) => {
-        if (opensAsDrawer(get().view)) set({ focusWorldProfileId: profileId, drawer: 'world' })
+        if (opensAsDrawer(get().view)) set({ focusWorldProfileId: profileId, ...openSection(get(), 'world') })
         else set({ view: 'world', focusWorldProfileId: profileId })
       },
       focusWorldWorld: (worldId) => {
-        if (opensAsDrawer(get().view)) set({ focusWorldWorldId: worldId, drawer: 'world' })
+        if (opensAsDrawer(get().view)) set({ focusWorldWorldId: worldId, ...openSection(get(), 'world') })
         else set({ view: 'world', focusWorldWorldId: worldId })
       },
       focusBackgroundFolder: (folderId) => {
-        if (opensAsDrawer(get().view)) set({ focusBackgroundFolderId: folderId, drawer: 'extensions' })
+        if (opensAsDrawer(get().view)) set({ focusBackgroundFolderId: folderId, ...openSection(get(), 'extensions') })
         else set({ view: 'extensions', focusBackgroundFolderId: folderId })
       },
       openWorldOpening: (chatId, fresh = false) => set({ worldOpening: { chatId, fresh } }),
       closeWorldOpening: () => set({ worldOpening: null }),
       reloadChat: (chatId) => refreshChat(set, get, chatId),
       setSettingsSection: (s) => {
-        if (opensAsDrawer(get().view)) set({ selectedSettingsSection: s, drawer: 'settings' })
+        if (opensAsDrawer(get().view)) set({ selectedSettingsSection: s, ...openSection(get(), 'settings') })
         else set({ selectedSettingsSection: s, view: 'settings' })
       },
       updateSettings: (patch) => {
@@ -2711,7 +2714,7 @@ export const useApp = create<AppState>()(
         // Folders, backgrounds and connection profiles are collections of the library (data/library.json,
         // written through to the engine) and the engine's data lives in the engine: neither is reset here.
         const { settings, themes, qrSets, tags } = localSeed()
-        set({ settings, themes, qrSets, tags, view: 'home', activeChatId: null, activeCharacterId: null, drawer: null })
+        set({ settings, themes, qrSets, tags, view: 'home', activeChatId: null, activeCharacterId: null, drawer: null, drawerParents: [] })
         toast.success('Local UI state reset, server data (characters, chats, presets…) untouched')
       },
     })

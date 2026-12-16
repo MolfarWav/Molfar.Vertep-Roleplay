@@ -1,0 +1,188 @@
+import { useState } from 'react'
+import { CaretDown, Gauge, Info, Lightning, MaskHappy, SlidersHorizontal, Star, WarningCircle, type Icon } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useT } from '@/hooks/use-t'
+import { cn } from '@/lib/utils'
+import { formatCost } from '@/lib/tokens'
+import { shortTokens } from '@/lib/long-chat'
+import type { TargetInput } from '@/lib/backstage-targets'
+import { useBackstageRows } from './backstage-menu'
+import { requestAria, type RequestSize } from './request-size'
+import { ChatDetailsButton, type ChatDetailsProps } from './chat-details'
+import { ChatQuickSwitch } from './chat-quick-bar'
+import { Dot, ICON, TINT, useToolItems, type ToolHandlers, type ToolState } from './chat-tools'
+
+const PIN_KEY = 'rp.chat.header.pins'
+const PIN_LIMIT = 3
+
+function readPins(): string[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PIN_KEY) ?? '["lore"]')
+    if (Array.isArray(raw)) return [...new Set(raw.filter((s): s is string => typeof s === 'string'))].slice(0, PIN_LIMIT)
+  } catch { /* Storage may be blocked. */ }
+  return ['lore']
+}
+
+export interface HeaderAction {
+  key: string
+  label: string
+  icon: Icon
+  onSelect: () => void
+  value?: string | null
+  title?: string
+  tint?: string
+  dot?: ToolState['world'] | 'note'
+}
+
+interface ActionGroup {
+  id: string
+  title: string
+  icon: Icon
+  tint: string
+  frame: string
+  actions: HeaderAction[]
+  value?: string
+  dot?: ToolState['world']
+}
+
+function ActionMenus({ groups }: { groups: ActionGroup[] }) {
+  const t = useT()
+  const [pins, setPins] = useState(readPins)
+  const [open, setOpen] = useState<string | null>(null)
+  const actions = groups.flatMap((g) => g.actions)
+  // The linked lorebooks depend on the current character. Never store object IDs as global shortcuts.
+  const pinned = pins.map((key) => actions.find((a) => a.key === key)).filter((a): a is HeaderAction => !!a)
+  const toggle = (key: string) => {
+    const next = pins.includes(key) ? pins.filter((k) => k !== key) : [...pins.filter((k) => actions.some((a) => a.key === k)), key]
+    if (next.length > PIN_LIMIT) return
+    setPins(next)
+    try { localStorage.setItem(PIN_KEY, JSON.stringify(next)) } catch { /* Keep the in-memory pin. */ }
+  }
+
+  return (
+    <div className="flex min-w-0 items-center gap-1 md:gap-1.5 max-md:w-full" data-testid="chat-tools">
+      {groups.map((group) => (
+        <Popover key={group.id} open={open === group.id} onOpenChange={(v) => setOpen((prev) => v ? group.id : prev === group.id ? null : prev)}>
+          <PopoverTrigger render={
+            <Button
+              data-guide={group.id}
+              data-testid={group.id === 'chat.backstage' ? 'backstage-button' : undefined}
+              variant="outline"
+              size="sm"
+              title={group.title}
+              aria-label={[group.title, group.value].filter(Boolean).join(' · ')}
+              className={cn('h-8 min-w-0 gap-1 bg-transparent px-2 max-md:h-10 max-md:flex-1 max-md:px-1', group.frame)}
+            >
+              <group.icon aria-hidden="true" className={cn('size-4 shrink-0 max-md:hidden', group.tint)} />
+              <span className="max-w-28 truncate text-xs md:hidden @min-[980px]/chatbar:inline">{group.title}</span>
+              {group.value && <span className="hidden max-w-24 truncate text-xs tabular-nums @min-[1220px]/chatbar:inline">{group.value}</span>}
+              {group.dot && <Dot kind={group.dot} />}
+              <CaretDown aria-hidden="true" className="size-3 shrink-0 text-muted-foreground max-md:hidden" />
+            </Button>
+          } />
+          <PopoverContent align="end" className="w-80 gap-1 p-2" aria-label={group.title}>
+            <div className="flex items-center justify-between gap-2 px-2 py-1 text-caption text-muted-foreground">
+              <span>{group.title}</span>
+              <span>{t('chat.header.pinTool')} · {pinned.length}/{PIN_LIMIT}</span>
+            </div>
+            {group.actions.map((a) => {
+              const isPinned = pins.includes(a.key)
+              const pinLabel = t(isPinned ? 'chat.header.unpinTool' : 'chat.header.pinTool')
+              return (
+                <div key={a.key} className="flex min-w-0 items-center gap-1 border-t border-border/70">
+                  <button
+                    type="button"
+                    data-tool={a.key}
+                    title={a.title ?? a.label}
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-accent"
+                    onClick={() => { setOpen(null); a.onSelect() }}
+                  >
+                    <a.icon className={cn('size-4 shrink-0', a.tint ?? group.tint)} aria-hidden="true" />
+                    <span className="min-w-0 flex-1 break-words">{a.label}</span>
+                    {a.value && <span className="max-w-[46%] truncate text-xs tabular-nums text-muted-foreground" title={a.value}>{a.value}</span>}
+                    {a.dot && <Dot kind={a.dot} />}
+                  </button>
+                  {!a.key.startsWith('edit:book:') && (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={pinLabel + ': ' + a.label}
+                      title={pinLabel}
+                      aria-pressed={isPinned}
+                      className={cn('size-10', isPinned ? 'text-amber-500' : 'text-muted-foreground')}
+                      disabled={!isPinned && pinned.length >= PIN_LIMIT}
+                      onClick={() => toggle(a.key)}
+                    >
+                      <Star aria-hidden="true" weight={isPinned ? 'fill' : 'regular'} />
+                    </Button>
+                  )}
+                </div>
+              )
+            })}
+          </PopoverContent>
+        </Popover>
+      ))}
+      {pinned.length > 0 && (
+        <div className="hidden items-center gap-1 border-l border-border pl-1.5 md:flex">
+          {pinned.map((a) => (
+            <Button
+              key={a.key}
+              data-tool={a.key}
+              variant="outline"
+              size="sm"
+              className="h-8 min-w-0 gap-1 px-2"
+              aria-label={a.title ?? a.label}
+              title={a.title ?? [a.label, a.value].filter(Boolean).join(' · ')}
+              onClick={a.onSelect}
+            >
+              <a.icon className={cn('size-4', a.tint)} aria-hidden="true" />
+              <span className="hidden max-w-20 truncate @min-[1450px]/chatbar:inline">{a.label}</span>
+              {a.dot && <Dot kind={a.dot} />}
+            </Button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export function ChatHeaderMenus({ chatId, state, on, request, details, character, preset }: {
+  chatId: string
+  state: ToolState
+  on: ToolHandlers
+  request: RequestSize
+  details: ChatDetailsProps
+  character: TargetInput['character']
+  preset: TargetInput['preset']
+}) {
+  const t = useT()
+  const [showDetails, setShowDetails] = useState(false)
+  const editors = useBackstageRows(character, preset, chatId, on.lore)
+  const story = useToolItems(state, on, true).map((item): HeaderAction => ({
+    key: item.key, icon: ICON[item.key], tint: TINT[item.key].icon, dot: item.dot,
+    label: item.key === 'carries' ? t('carries.title') : item.short,
+    title: item.aria, onSelect: item.onSelect, value: item.key === 'carries' ? item.short : item.badge,
+  }))
+  const alert = request.level === 'over'
+  const count = request.level === 'none' ? '—' : shortTokens(request.tokens)
+  const size = request.level !== 'none' && details.context ? count + ' / ' + shortTokens(details.context.total) : count
+  const usage: HeaderAction[] = [
+    { key: 'size', icon: alert ? WarningCircle : Gauge, title: requestAria(t, request), label: t('req.label'), value: count, onSelect: () => request.setOpen(true) },
+    ...story.filter((a) => a.key === 'carries'),
+    { key: 'details', icon: Info, label: t('details.open'), value: details.cost == null ? null : formatCost(details.cost), onSelect: () => setShowDetails(true) },
+  ]
+  return (
+    <>
+      <ChatQuickSwitch chatId={chatId} renderHeader={(generation, modelLabel) => (
+        <ActionMenus groups={[
+          { id: 'chat.story-tools', title: t('chat.header.storyTools'), icon: Lightning, tint: 'text-cta', frame: 'border-cta/50', dot: state.world, actions: story.filter((a) => a.key !== 'carries') },
+          { id: 'chat.switch', title: t('chat.header.generation'), icon: SlidersHorizontal, tint: TINT.record.icon, frame: 'border-violet-500/50', value: modelLabel, actions: generation },
+          { id: 'chat.usage', title: t('chat.header.costs'), icon: alert ? WarningCircle : Gauge, tint: alert ? 'text-destructive' : TINT.note.icon, frame: alert ? 'border-destructive text-destructive' : 'border-amber-500/50', value: size, actions: usage },
+          { id: 'chat.backstage', title: t('chat.header.editors'), icon: MaskHappy, tint: TINT.lore.icon, frame: 'border-sky-500/50', actions: editors.map((r) => ({ ...r, key: 'edit:' + r.id, tint: TINT.lore.icon })) },
+        ]} />
+      )} />
+      <ChatDetailsButton {...details} dialogOpen={showDetails} onOpenChange={setShowDetails} />
+    </>
+  )
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowClockwise, ArrowsIn, ArrowsOut, Flag, GearSix, GlobeHemisphereWest, Heart, Star, UsersThree, X } from '@phosphor-icons/react'
+import { ArrowClockwise, ArrowsIn, ArrowsOut, Flag, PushPin, GearSix, GlobeHemisphereWest, Heart, Star, UsersThree, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Constellation } from './constellation'
@@ -22,8 +22,10 @@ import { ManagePerson, PutBackButton, SuggestCallout } from './dash-merge'
 import { useGuidePlace } from '@/components/guide/place'
 import { DashRelations } from './dash-relations'
 import { AgendaBox, leadPlanText } from './dash-agenda'
+import { PinPicker, type useStripPins } from './dash-pins'
 
-export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, onRefresh, onReload, refreshing, onSettings, onClose, onWorld, fullscreen, onFullscreen, now, avatars, onPortrait, userName }: {
+export function DashWide({ pinState, chatId, notebookSignal, view, here, focus, onFocus, onRefresh, onReload, refreshing, onSettings, onClose, onWorld, fullscreen, onFullscreen, now, avatars, onPortrait, userName }: {
+  pinState: ReturnType<typeof useStripPins>
   chatId: string
   /** changes each time the strip's note chips ask for the notebook: scroll it into view */
   notebookSignal?: number
@@ -50,6 +52,7 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
   const t = useT()
   const tx = useTx()
   const char = view.chars[focus]
+  const [picking, setPicking] = useState(false)
   const [chartStat, setChartStat] = useState<DispositionStat>('trust')
   useGuidePlace('dashboard')
   useEffect(() => {
@@ -97,6 +100,10 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
         <Button variant="ghost" size="icon-sm" onClick={onRefresh} disabled={refreshing} aria-label={t('dash.refresh')} title={t('dash.refresh')} className="rounded-none">
           <ArrowClockwise className={cn(refreshing && 'animate-spin')} />
         </Button>
+        <Button variant="outline" size="sm" className="rounded-none" aria-expanded={picking} onClick={() => setPicking(!picking)}>
+          <PushPin weight={picking ? 'fill' : 'regular'} />
+          {t('dash.strip.pins')}
+        </Button>
         <Button variant="ghost" onClick={onWorld} aria-label={t('dash.world.open')} title={t('dash.world.open')} className="rounded-none max-md:size-10" data-testid="dash-world">
           <GlobeHemisphereWest aria-hidden="true" />
           <span className="max-sm:sr-only">{t('dash.world')}</span>
@@ -112,6 +119,7 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
         </Button>
       </div>
 
+      {picking && <PinPicker {...pinState} />}
       <div className="flex flex-col gap-3 p-4">
         <CarriedBanner chatId={chatId} inherit={view.inherit} />
         {(view.clock || here) && (

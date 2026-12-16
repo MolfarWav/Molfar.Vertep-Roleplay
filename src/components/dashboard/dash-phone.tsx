@@ -97,7 +97,7 @@ export function DashPhoneSheet({ chatId, view, here, focus, onFocus, onReload, a
           ) : id === 'here' ? (
             <HerePanel view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} />
           ) : id === 'quests' ? (
-            <QuestsPanel view={view} full chatId={chatId} focus={focus} onReload={onReload} />
+            <QuestsPanel view={view} full allPlans chatId={chatId} focus={focus} onReload={onReload} />
           ) : id === 'notes' ? (
             <div className="flex flex-col gap-3 p-2">
               <Notebook name={focus} char={char} userName={userName} />

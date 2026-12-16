@@ -4,14 +4,14 @@ Roleplay is the story app of Molfar Vertep: you keep character cards, play chats
 
 ## Where things are
 
-The rail on the left (a bar of tabs at the bottom on a phone) groups the sections:
+The desktop rail keeps **Home** and **Chats** in view and groups the rest into three hubs: **Create**, **Story & lore**, and **Game setup**. Open a hub to see its destinations and short descriptions; the **World DM** shortcut opens the DM controls directly. Counts mark work waiting on you. On a phone, use the bottom tabs outside a chat; inside a chat, open **Menu** and choose **Go to**.
 
-- **Home** and **Chats**: continue where you stopped, or open any chat.
-- **Characters**, **Groups**, **Marketplace**, **Personas**: the people. See [[characters]].
-- **Lorebooks**, **Library**, **Canvas**, **World**, **DM**, **Agents**: the story's memory and machinery. DM opens the World section on its DM tab (the DM's levels, profiles and Memory). See [[memory]], [[litopys]], [[canvas]], [[world-dm]] and [[agents]].
-- **Presets**: how the request to the model is built.
-- **Shortcuts** and **Tools**: quick replies, regex, translation, pictures, voice, the Data Bank and more. See [[settings]].
-- **Inbox** and **Help** at the bottom. The Inbox lists what waits on you: failed background jobs, Library suggestions and proposed souls.
+- **Create**: Characters, Groups, Personas, Marketplace, World and Agents.
+- **Story & lore**: Lorebooks, Library, Canvas and World.
+- **Game setup**: World DM, Presets, Shortcuts, Tools and Roleplay settings.
+- **Inbox** and **Help** remain at the bottom. The Inbox lists work waiting on you, such as failed background jobs and suggestions.
+
+Sections open in centered dialogs. Opening a linked section goes one level deeper; **Back** returns one level, and **Escape** closes the current dialog. Reopening a section already on the path returns to its existing dialog. On phones, section pages and navigation outside a chat keep their page layout.
 
 Roleplay's own settings have no rail item. Open them with the "Roleplay settings" button in the Home header (on a phone, in the menu).
 
@@ -19,7 +19,7 @@ On a phone the bottom tabs are hidden inside a chat. Press **Menu**: **Go to** a
 
 ## Inside a chat
 
-The chat header holds the story tools: **Note** (author's note), **Fired** (what went into the prompt, see [[memory]]), **Record** and **World**. The **Backstage** button next to the menu opens, over the chat, the places that make this story: the card of this character, the preset, its lorebooks, the Library and the World of this chat, and what fired. Close the drawer and you are on the same message. The drawers of the maker's side (Lorebooks, Library, World, Presets and the other sections of that floor, and the Dashboard settings) wear a small **Backstage** chip and a slightly different tone of the page, so you can tell at a glance that you are behind the scenes. The pill next to it opens tabs for Preset, Persona, Model and Agents of this chat. In the Preset tab, **Saved setups** keeps your choices for a preset under a name: load one with a tap, save the chat's choices under a new name, and star the one new chats with that preset start from. The "More" button on every message opens its actions, and the "+" menu next to the message box holds Polish, Regenerate with a hint, Stage direction, image generation and more.
+The chat header groups tools into **Story tools**, **Generation**, **Costs**, and **Editors** menus. Each menu lists its actions; star up to three actions to keep shortcuts beside the menus. Editors opens the relevant card, preset, lorebook or other story editor. Generation switches the preset, persona, model or agents. On a phone the same actions are listed in the chat menu. In the Preset picker, **Saved setups** lets you load or save named choices and star the default for new chats. The **More** button on a message opens its actions, and the **+** menu beside the composer holds Polish, Regenerate with a hint, Stage direction, image generation and more.
 
 Three helpers watch the story and cost extra model calls, so it is worth knowing them:
 

@@ -166,13 +166,18 @@ describe("grid widget: a tap on a tile", () => {
   it("a tap puts the text in the composer", () => {
     const seen: unknown[] = [];
     const on = (e: Event) => seen.push((e as CustomEvent).detail);
-    (globalThis as any).window ??= globalThis;
+    const oldWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
     const target = new EventTarget();
-    (globalThis as any).window = Object.assign(target, { dispatchEvent: target.dispatchEvent.bind(target) });
-    target.addEventListener("vertep:composer-insert", on);
-    const { insertIntoComposer } = require("../src/lib/agents");
-    insertIntoComposer("c1", tapText(w.send, 3, 4, "Ours"));
-    expect(seen).toEqual([{ chatId: "c1", text: "We head for column 3, row 4." }]);
+    Object.defineProperty(globalThis, "window", { value: target, configurable: true, writable: true });
+    try {
+      target.addEventListener("vertep:composer-insert", on);
+      const { insertIntoComposer } = require("../src/lib/agents");
+      insertIntoComposer("c1", tapText(w.send, 3, 4, "Ours"));
+      expect(seen).toEqual([{ chatId: "c1", text: "We head for column 3, row 4." }]);
+    } finally {
+      if (oldWindow) Object.defineProperty(globalThis, "window", oldWindow);
+      else Reflect.deleteProperty(globalThis, "window");
+    }
   });
 });
 

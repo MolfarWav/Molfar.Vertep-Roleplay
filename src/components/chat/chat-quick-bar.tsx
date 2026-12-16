@@ -3,7 +3,8 @@ import { toast } from 'sonner'
 import { useApp } from '@/lib/store'
 import type { ID } from '@/lib/types'
 import { DEFAULT_AVATAR, cn, shortModel, storedMediaUrl } from '@/lib/utils'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
+import type { HeaderAction } from './chat-header-menus'
 import {
   Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator,
 } from '@/components/ui/command'
@@ -14,19 +15,10 @@ import { AgentsSheet, AgentsTabContext, AgentsTabItems, useAgentsData } from '@/
 import { useT } from '@/hooks/use-t'
 import { ModelPaletteGroups, setUpModels, itemCls, activeItemCls, actionCls, GROUP_CAP, GroupCapHint } from '@/components/chat/model-palette'
 import {
-  CaretDown, Check, Cpu, GearSix, ListChecks, PencilSimple, Robot, SlidersHorizontal, User,
+  Check, Cpu, GearSix, ListChecks, PencilSimple, Robot, SlidersHorizontal, User,
 } from '@phosphor-icons/react'
 
-/**
- * Chat-header quick switcher: ONE compact pill summarising the whole live
- * context — preset · persona · model — with a tabbed palette behind it.
- * Each tab shows rich rows (preset meta, persona avatar + title, provider
- * mark + model) so the state reads at a glance, and a search narrows it.
- *
- * Profiles are connection profiles: a saved (provider, model) pair. Picking
- * one swaps the model for the NEXT generation — switching mid-RP never
- * touches chat content.
- */
+// Header menus and the phone quick switcher share the same picker and actions.
 type Tab = 'preset' | 'persona' | 'profile' | 'agents'
 
 const TABS: { id: Tab; label: string; icon: typeof SlidersHorizontal }[] = [
@@ -80,7 +72,12 @@ function presetMeta(p: object | undefined, total: PresetTotal, t: ReturnType<typ
  *  `rows` is the phone menu's: your persona (opens its page), then Preset and
  *  Model as two large buttons that unfold the same palette in place.
  *  `onNavigate` runs when a choice leaves the chat for another page. */
-export function ChatQuickSwitch({ chatId, variant = 'pill', onNavigate }: { chatId: ID; variant?: 'pill' | 'rows'; onNavigate?: () => void }) {
+type SwitchProps = { chatId: ID } & (
+  | { variant: 'rows'; onNavigate?: () => void; renderHeader?: never }
+  | { variant?: 'header'; onNavigate?: never; renderHeader: (actions: HeaderAction[], modelLabel: string) => React.ReactNode }
+)
+
+export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: SwitchProps) {
   const chat = useApp((s) => s.chats.find((c) => c.id === chatId))
   const presets = useApp((s) => s.presets)
   const personas = useApp((s) => s.personas)
@@ -375,55 +372,19 @@ export function ChatQuickSwitch({ chatId, variant = 'pill', onNavigate }: { chat
 
   return (
     <>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger
-          className={cn(
-            'flex h-8 min-w-0 max-w-full items-center rounded-lg border border-border bg-card/60 text-[11px]',
-            'overflow-hidden hover:bg-accent/70 hover:text-foreground',
-          )}
-          aria-label={`Switch context: preset ${preset?.name ?? 'none'}, persona ${persona?.name ?? 'none'}, model ${modelLabel}, ${agentsLine}`}
-          title={`Preset: ${preset?.name ?? '—'}\nPersona: ${persona?.name ?? '—'}\nModel: ${current ? `${current.provider} · ${current.id}` : modelLabel}\nAgents: ${agentsLine}`}
-        >
-          {/* labels: the preset from md, persona and model from xl (the header must not be cut off) */}
-          {/* preset segment: each segment opens the palette on its own tab */}
-          <span className="flex min-w-0 items-center gap-1.5 px-2.5 md:px-2" onClick={() => setTab('preset')}>
-            <SlidersHorizontal className="size-3.5 shrink-0 text-amber-500/90" aria-hidden="true" />
-            <span className="hidden max-w-24 truncate font-medium text-foreground/90 md:inline">{preset?.name ?? '—'}</span>
-          </span>
-          <span className="h-4 w-px shrink-0 bg-border" aria-hidden="true" />
-          {/* persona segment */}
-          <span className="flex min-w-0 items-center gap-1.5 px-2.5 md:px-2" onClick={() => setTab('persona')}>
-            {persona?.avatar ? (
-              <img
-                src={storedMediaUrl(persona.avatar) || DEFAULT_AVATAR}
-                alt=""
-                className="size-4 shrink-0 rounded-full object-cover"
-                onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_AVATAR }}
-              />
-            ) : (
-              <User className="size-3.5 shrink-0 text-sky-500/90" aria-hidden="true" />
-            )}
-            <span className="hidden max-w-20 truncate text-muted-foreground xl:inline">{persona?.name ?? '—'}</span>
-          </span>
-          <span className="h-4 w-px shrink-0 bg-border" aria-hidden="true" />
-          {/* model segment */}
-          <span className="flex min-w-0 items-center gap-1.5 px-2.5 md:px-2" onClick={() => setTab('profile')}>
-            <ModelMark model={chat ? (current?.ref ?? model ?? '') : ''} className="size-3.5 shrink-0 text-emerald-500/90" />
-            <span className="hidden max-w-28 truncate font-mono text-muted-foreground xl:inline">{modelLabel}</span>
-          </span>
-          <span className="h-4 w-px shrink-0 bg-border" aria-hidden="true" />
-          {/* agents segment: visible at once, with how many are on once the list is read */}
-          <span className="flex min-w-0 items-center gap-1.5 px-2.5 md:px-2" onClick={() => setTab('agents')} data-testid="quick-bar-agents">
-            <Robot className="size-3.5 shrink-0 text-violet-500/90" aria-hidden="true" />
-            <span className="hidden max-w-24 truncate text-muted-foreground xl:inline">{agents.list ? agentsLine : t('ag.tab')}</span>
-          </span>
-          <CaretDown className="mr-1.5 size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-        </PopoverTrigger>
-
-        <PopoverContent align="end" className="w-[min(340px,calc(100vw-16px))] overflow-hidden p-0">
+      {renderHeader(TABS.map(({ id, icon }) => ({
+        key: id, icon,
+        label: id === 'agents' ? t('ag.tab') : id === 'profile' ? t('details.model') : id === 'persona' ? t('chats.panel.persona') : t('chats.panel.preset'),
+        value: id === 'agents' ? agentsLine : id === 'profile' ? modelLabel : id === 'persona' ? persona?.name : preset?.name,
+        tint: id === 'agents' ? 'text-violet-500' : id === 'profile' ? 'text-emerald-500' : id === 'persona' ? 'text-sky-500' : 'text-amber-500',
+        onSelect: () => { setTab(id); setOpen(true) },
+      })), modelLabel)}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="flex max-h-[92dvh] flex-col gap-0 p-0 sm:max-w-xl" aria-describedby={undefined}>
+          <DialogTitle className="border-b border-border p-3 pr-12">{t('chat.header.generation')}</DialogTitle>
           {body}
-        </PopoverContent>
-      </Popover>
+        </DialogContent>
+      </Dialog>
 
       <PresetPanel chatId={chatId} open={panelOpen} onOpenChange={setPanelOpen} />
       <AgentsSheet chatId={chatId} open={agentsOpen} onOpenChange={setAgentsOpen} data={agents} focusAgent={agentsFocus} />

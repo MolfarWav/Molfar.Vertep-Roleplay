@@ -3,7 +3,6 @@ import { toast } from 'sonner'
 import { ArrowsClockwise, Trash } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useT } from '@/hooks/use-t'
 import { rebuildLitChat } from './litopys-api'
 import { LedgerChat } from './ledger'
@@ -38,11 +37,11 @@ export function ChatRecordSheet({ chat, open, onOpenChange }: { chat: Chat; open
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
-        <SheetHeader>
-          <SheetTitle>{t('lit.recordTitle')}</SheetTitle>
-        </SheetHeader>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(56rem,94vw)]">
+        <DialogHeader className="shrink-0 border-b border-border p-4 pr-12">
+          <DialogTitle>{t('lit.recordTitle')}</DialogTitle>
+        </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col">
           <LedgerChat chatId={chat.id} refreshKey={tick} onLoaded={(c) => setScenes(c.rebuildScenes ?? 0)} />
         </div>
@@ -61,7 +60,7 @@ export function ChatRecordSheet({ chat, open, onOpenChange }: { chat: Chat; open
             {t('lit.rebuild')}
           </Button>
         </div>
-      </SheetContent>
+      </DialogContent>
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
@@ -76,6 +75,6 @@ export function ChatRecordSheet({ chat, open, onOpenChange }: { chat: Chat; open
           </div>
         </DialogContent>
       </Dialog>
-    </Sheet>
+    </Dialog>
   )
 }

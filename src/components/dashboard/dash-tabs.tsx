@@ -15,7 +15,7 @@ import { AgendaBox } from './dash-agenda'
 import { cn } from '@/lib/utils'
 import { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
-import { canEditNotes, noteCounts, sortedThreads, type DashView } from '@/lib/dashboard'
+import { agendaOf, agendaOpen, canEditNotes, noteCounts, sortedThreads, type DashView } from '@/lib/dashboard'
 import { personChanges, sinceChanges, sortChanges, tabCounts, tally, type DashChange } from '@/lib/dash-changes'
 import { ChangeChip, useChangeText } from './change-chips'
 import type { WorldHere } from '@/lib/world'
@@ -119,7 +119,7 @@ export function SinceRow({ changes, onPick }: { changes: DashChange[]; onPick: (
  * The top block: the scene (clock, date, weather, place), the 40 px character switcher with counters on the
  * others, and the "Since your last reply" row. \`onTab\` is told which tab a clicked chip belongs to.
  */
-export function DashTop({ view, here, focus, onFocus, avatars, onPortrait, weatherSize, onTab, awayNames }: {
+export function DashTop({ view, here, focus, onFocus, avatars, onPortrait, weatherSize, onTab, awayNames, clock = true, portraits = true, changes = true }: {
   view: DashView
   here: WorldHere | null
   focus: string
@@ -130,6 +130,9 @@ export function DashTop({ view, here, focus, onFocus, avatars, onPortrait, weath
   onTab: (id: DashTabId) => void
   /** the people the director says are not in the scene; left out, the director's list in the store decides (a test passes it) */
   awayNames?: string[]
+  clock?: boolean
+  portraits?: boolean
+  changes?: boolean
 }) {
   // everyone in the scene gets a portrait; `compact` only trims what the prompt insert says about the fifth and later (#236)
   const present = view.order.filter((n) => view.present.includes(n) && view.chars[n])
@@ -143,10 +146,10 @@ export function DashTop({ view, here, focus, onFocus, avatars, onPortrait, weath
   }
   return (
     <>
-      {(view.clock || present.length > 0) && (
+      {((clock && view.clock) || (portraits && present.length > 0)) && (
         <div className="flex flex-col gap-3 border-b border-border px-3 py-3">
-          <SceneBlock clock={view.clock} prev={view.prevClock} calendar={view.calendar} weatherSize={weatherSize} />
-          {present.length > 0 && (
+          {clock && <SceneBlock clock={view.clock} prev={view.prevClock} calendar={view.calendar} weatherSize={weatherSize} />}
+          {portraits && present.length > 0 && (
             <div className="flex flex-wrap gap-2.5 pt-1">
               {present.map((n) => (
                 <AvatarButton
@@ -163,7 +166,7 @@ export function DashTop({ view, here, focus, onFocus, avatars, onPortrait, weath
               ))}
             </div>
           )}
-          {away.length > 0 && (
+          {portraits && away.length > 0 && (
             <p className="flex items-start gap-1.5 text-caption text-muted-foreground" data-testid="dash-director-away">
               <DoorOpen className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               {t('dash.awayDirector', { names: away.map((n) => n.split(/\s[-—–]\s/)[0]).join(', ') })}
@@ -171,7 +174,7 @@ export function DashTop({ view, here, focus, onFocus, avatars, onPortrait, weath
           )}
         </div>
       )}
-      <SinceRow changes={sinceChanges(view, here, focus)} onPick={pick} />
+      {changes && <SinceRow changes={sinceChanges(view, here, focus)} onPick={pick} />}
     </>
   )
 }
@@ -179,7 +182,7 @@ export function DashTop({ view, here, focus, onFocus, avatars, onPortrait, weath
 // ---------- panels ----------
 
 /** Person: attitude, mood and state, outfit and things, then the other characters present as tiles. */
-export function PersonPanel({ view, here, chatId, onReload, focus, onFocus, avatars, narrow }: {
+export function PersonPanel({ view, here, chatId, onReload, focus, onFocus, avatars, narrow, priority }: {
   view: DashView
   here: WorldHere | null
   chatId: string
@@ -188,16 +191,17 @@ export function PersonPanel({ view, here, chatId, onReload, focus, onFocus, avat
   onFocus: (name: string) => void
   avatars: Record<string, string | undefined>
   narrow?: boolean
+  priority?: 'outfit' | 'mood'
 }) {
   const char = view.chars[focus]
   if (!char) return null
   return (
-    <div className="flex min-w-0 flex-col gap-2 p-2">
+    <div className="flex min-w-0 flex-col gap-2 p-2 lg:grid lg:grid-cols-2 lg:items-start">
       <SuggestCallout focus={focus} />
       <AttitudeCard name={focus} char={char} narrow={narrow} avatars={avatars} />
       <DashRelations view={view} chatId={chatId} focus={focus} avatars={avatars} onReload={onReload} compact />
-      <MoodCard char={char} />
-      <OutfitCard name={focus} char={char} here={here} chatId={chatId} onReload={onReload} />
+      <div className={priority === 'mood' ? 'order-first' : undefined}><MoodCard char={char} /></div>
+      <div className={priority === 'outfit' ? 'order-first' : undefined}><OutfitCard name={focus} char={char} here={here} chatId={chatId} onReload={onReload} /></div>
       <OthersGrid view={view} here={here} focus={focus} onFocus={onFocus} avatars={avatars} />
       <AwayList view={view} avatars={avatars} />
     </div>
@@ -222,10 +226,10 @@ export function HerePanel({ view, here, chatId, onReload, focus, onFocus }: {
 }
 
 /** Quests: the strip's short flat list, or (\`full\`, the phone) the whole list with Add. */
-export function QuestsPanel({ view, full, chatId, focus, onReload }: { view: DashView; full?: boolean; chatId?: string; focus?: string; onReload?: () => void }) {
+export function QuestsPanel({ view, full, chatId, focus, onReload, allPlans }: { view: DashView; full?: boolean; allPlans?: boolean; chatId?: string; focus?: string; onReload?: () => void }) {
   const t = useT()
   return (
-    <div className="flex flex-col gap-2 p-2">
+    <div className={cn('flex flex-col gap-2 p-2', allPlans && view.agendaCfg && 'md:grid md:grid-cols-2 md:items-start')}>
       <Box title={t('dash.threads')} tone="plot" icon={Flag} data-guide={full ? 'dash.threads' : undefined}>
         {full ? (
           <ThreadList threads={sortedThreads(view.threads)} editable={canEditNotes(view)} canAdd maxOpen={view.maxThreads} limits={view.limits} proposals={view.proposals} />
@@ -233,7 +237,14 @@ export function QuestsPanel({ view, full, chatId, focus, onReload }: { view: Das
           <ThreadList threads={sortedThreads(view.threads)} limit={3} openOnly editable={canEditNotes(view)} limits={view.limits} proposals={view.proposals} />
         )}
       </Box>
-      {chatId && focus && onReload && view.chars[focus] && <AgendaBox view={view} chatId={chatId} focus={focus} onReload={onReload} />}
+      {chatId && focus && onReload && view.chars[focus] && (
+        <div className="flex min-w-0 flex-col gap-2">
+          <AgendaBox key={focus} view={view} chatId={chatId} focus={focus} onReload={onReload} />
+          {allPlans && view.agendaCfg?.on && view.order.filter((name) => name !== focus && view.chars[name] && agendaOpen(agendaOf(view, name)).length > 0).map((name) => (
+            <AgendaBox key={name} view={view} chatId={chatId} focus={name} onReload={onReload} />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

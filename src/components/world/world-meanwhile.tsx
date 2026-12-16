@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Hourglass } from '@phosphor-icons/react'
+import { WorldTask } from './world-task'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Fold } from '@/components/ui/fold'
@@ -124,7 +125,7 @@ export function dueText(t: T, due: MeanwhileState['due'], hours: number): string
 
 const FROM_KEY = { meanwhile: 'world.mw.from.meanwhile', world: 'world.mw.from.world', sensor: 'world.mw.from.sensor', litopys: 'world.mw.from.litopys', chat: 'world.mw.from.chat', default: 'world.mw.from.default', none: 'world.mw.from.none' } as const
 
-export function MeanwhileCard({ chatId }: { chatId: string }) {
+export function MeanwhileCard({ chatId, asTask }: { chatId: string; asTask?: boolean }) {
   const t = useT()
   const relativeTime = useRelativeTime()
   const [state, setState] = useState<MeanwhileState | null | undefined>(undefined)
@@ -164,7 +165,7 @@ export function MeanwhileCard({ chatId }: { chatId: string }) {
   const rumours = state.rumours ?? []
   const rumoursOn = cfg.rumours !== false
   const model = state.model.model ? t('world.mw.model', { model: state.model.model, from: t(FROM_KEY[state.model.from]) }) : t('world.mw.model.none')
-  return (
+  const card = (
     <Section variant="tinted" tone="pink" icon={Hourglass} id="meanwhile" title={t('world.mw.title')}>
       <SettingRow label={t('world.mw.switch')} info={t('world.mw.hint')}>
         <Switch checked={cfg.enabled} onCheckedChange={(v) => void save({ enabled: v })} aria-label={t('world.mw.switch')} data-testid="mw-switch" />
@@ -246,4 +247,9 @@ export function MeanwhileCard({ chatId }: { chatId: string }) {
       )}
     </Section>
   )
+  return asTask ? (
+    <WorldTask title={t('world.mw.title')} icon={Hourglass} tone="pink" summary={t(cfg.enabled ? 'world.sum.on' : 'world.sum.off')}>
+      {card}
+    </WorldTask>
+  ) : card
 }

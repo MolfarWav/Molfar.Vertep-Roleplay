@@ -36,23 +36,18 @@ update at all.
 
 ## What this app is
 
-The roleplay studio, v4: a power-user roleplay UI. Left nav rail (components/shell/
-sections.ts is the one list, items carry a `group` and a `hue`: Home, Chats | Characters,
-Groups, Marketplace, Personas (the people) | Lorebooks, Litopys, Canvas, World, Agents (the technical block;
-Agents is a link to Canvas on its Agents board, `board: 'agents'`, current only while that board is open, state in
-lib/canvas-board.ts) | Presets | Shortcuts, Tools; Inbox and Help sit at the bottom; the Roleplay settings page
-(`settings`, group `'none'`) has no rail item: it opens from the Roleplay settings button in Home's header and the phone menu, and the engine
-issue draft docs/ENGINE-ISSUE-shell-settings-apps.md asks for an Apps entry in the shell's Settings) + Ctrl+K command
-palette. Every item has its own icon hue (rail-hues.ts). From 1280px the rail is
-206px with labels (Kurale) and ornament dividers; below that it is icons with
-tooltips; on phones it is the bottom tab bar. On desktop a section always opens
-as a DRAWER over the page (Home, Chats or a chat stays mounted underneath, with
-a running stream). On phones a section is a real PAGE (with a big title and
-count chip, `SectionPage` in components/shell/section-page.tsx), except over an
-open chat, where it is a drawer too (the chat's header becomes a row of section
-icons, tap to drop the section down over the chat, tap again to close) —
-`opensAsDrawer` in lib/store.ts. The user wants the desktop drawers: do not
-turn sections into desktop pages.
+The roleplay studio, v4: a power-user roleplay UI. The desktop rail keeps Home
+and Chats direct and groups destinations into Create, Story & lore and Game
+setup hubs; Inbox and Help sit at the bottom. World DM is a direct shortcut.
+Agents is a link to Canvas on its Agents board (`board: 'agents'`), current only
+while that board is open (`lib/canvas-board.ts`). Roleplay settings opens from
+Home's settings button or the phone menu. Ctrl+K opens the command palette.
+Every item has its own icon hue (`rail-hues.ts`). On desktop, sections open in
+centered dialogs; linked sections may open one level deeper in the same dialog
+path, and re-opening a section returns to its existing instance. On phones,
+navigation outside chat retains the bottom tabs and section pages; inside an
+open chat, sections open over the chat. See `components/shell/app-shell.tsx`
+and `lib/section-path.ts`.
 Nav labels and page titles go through `t()` (lib/i18n.ts, `ui.language` 'en' |
 'uk', default from the browser); the rest of the app is English. Theme: the
 default is the built-in "Vertep" (dark); a theme's optional `cta` color is the
@@ -364,9 +359,7 @@ scroll; rare options folded under "More" like the lorebook entry editor.
 Lorebook entries (Lorebooks > a book > Entries): a flat paged list, or a tree once any entry has a `folder`
 (`lib/lore-folders.ts` is the pure logic, `components/lore/entry-tree.tsx` the tree, `folder-dialogs.tsx` Move and
 Rename, New folder). A folder is only the entry's optional `folder` string plus the book's optional `folders` list (so a folder can
-start empty), a path of up to three levels joined by `/` (`Places/Taverns`; a parent exists once a child does, the tree is built from the flat names in `lore-folders.ts`, `renamePath` moves a folder with everything below it), and an optional `folderTones` map (folder name to a tone name, cosmetic only): the prompt engine never reads any of them and it is not `group` (one entry fires per group). A row drags onto a folder or onto "No folder" with the mouse (`LORE_DRAG` in `entry-tree.tsx`); a phone uses Move to folder. An entry opens in a drawer from the right over the list on
-desktop (`entry-editor.tsx`), a full page below 768 px. Its content box is capped at 55% of the screen height, so a long entry
-never fills a phone screen with one text box (nothing outside it would be left to scroll by).
+start empty), a path of up to three levels joined by `/` (`Places/Taverns`; a parent exists once a child does, the tree is built from the flat names in `lore-folders.ts`, `renamePath` moves a folder with everything below it), and an optional `folderTones` map (folder name to a tone name, cosmetic only): the prompt engine never reads any of them and it is not `group` (one entry fires per group). A row drags onto a folder or onto "No folder" with the mouse (`LORE_DRAG` in `entry-tree.tsx`); a phone uses Move to folder. An entry opens in a centered dialog over the book (`entry-editor.tsx`); its fields autosave and the layout adapts to the available width.
 
 Chat CSS: a chat's own stylesheet, `css` in the chat meta (`chat/chat-css-sheet.tsx`, Chat menu > Chat CSS; `scopeChatCss` in
 `lib/scope-css.ts` scopes it to `[data-chat-id]`, the chat view's root; it mounts after the character's CSS).
