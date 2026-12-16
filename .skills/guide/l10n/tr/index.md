@@ -1,26 +1,47 @@
-<!-- source: 310ceef6df11 -->
+<!-- source: 6ce4b8b16980 -->
 # Rol yapma: genel bakış
 
-Rol yapma, Molfar Vertep'in hikâye uygulamasıdır: karakter kartları tutarsınız, onlarla sohbetler oynatırsınız ve uygulamanın sahneyi izlemesine, hikâyeyi hatırlamasına ve etrafınızdaki dünyayı yürütmesine izin verirsiniz. Bu sayfa bir haritadır. Uygulamanın kendi **Help** bölümünde (kenar çubuğunda) neredeyse her ekran için kısa bir makale vardır; bu kılavuz parçaların nasıl bir araya geldiğini açıklar. Modeller ve bağlantılar burada değil, ana Ayarlar'da kurulur: bkz. [[vertep:models]].
+Rol yapma, Molfar Vertep'in hikâye uygulamasıdır: karakter kartları tutarsınız, onlarla sohbetler oynatırsınız ve uygulamanın sahneyi izlemesine, hikâyeyi hatırlamasına ve etrafınızdaki dünyayı yürütmesine izin verirsiniz. Bu sayfa bir haritadır. Uygulamanın kendi **Help** bölümünde (kenar çubuğunda) neredeyse her ekran için kısa bir makale vardır; bu kılavuz parçaların nasıl bir araya geldiğini açıklar. Sağlayıcıları ana Ayarlar'da bağlayın ([[vertep:models]]). Her görevi hangi mevcut modellerin üstleneceğini seçmek için **Game setup → Models** bölümünü açın.
+
+## Blokları ve panelleri düzenleyin
+
+Karakter düzenleyicide (her sekmenin kendi düzeni vardır), tam dashboard'da, sahne ayrıntılarında, Models veya sohbet dünyası genel görünümünde **Customize layout** seçeneğini seçin. Bir bloğu başlık çubuğundan tutup sürükleyin; yeniden boyutlandırmak için sol kenarından, sağ kenarından, alt kenarından veya köşesinden sürükleyin ve otomatik yükseklik için alt kenara çift tıklayın. **Snap grid** blokları sütunlarda tutar ve diğerlerini yoldan çeker. **Free** her bloğu istediğiniz yere, bir başkasının üzerine de koymanıza izin verir; dokunduğunuz blok öne gelir. Pin, bir bloğu ızgaranın ilk grubunda tutar. **List** blokları üst üste yığar. **Columns** onları sütunlara geri döndürür. Klavyeden tutamacı odaklayın ve okları kullanın (Shift + oklar yeniden boyutlandırır). **Accordion** her bloğa tıklanabilir bir başlık verir. Şapka, içeriğini kaybetmeden tek bir bloğu katlar. **Done** düzenleme modundan çıkar. Düzenlerken **Step back** son değişikliği geri alır, **Undo changes** başladığınız andaki hâline döndürür ve **Default** uygulamanın geldiği düzeni geri yükler. Bu seçimler bu tarayıcıda kalır.
+
+Masaüstünde, liste boyutunu değiştirmek için bir liste ile düzenleyicisi arasındaki ayırıcıyı sürükleyin. Dört tarafta gezinmek veya sıfırlamak için liste başlığındaki **Panels** öğesini kullanın. Şapka listeyi gizler veya geri getirir. Bu, Chats, Lorebooks, Library, World, Presets, Regex ve Roleplay settings bölümlerinde çalışır.
+
+## Görevlere göre model seçin
+
+**Game setup → Models** bölümünde, yanıtlar için bir varsayılan ve Dashboard, World DM, Litopys ve Agents gibi yardımcılar için ayrı modeller seçin. Oynatma modeli bir sohbet sırasında dünyayı günceller. Derleme modeli başlangıç dünyasını oluşturur. Belirli bir kart veya sohbet için yapılan seçim, uygulama varsayılanının önüne geçebilir. **Image generation** resim çizer. **World backgrounds** bu seçimi izleyebilir veya manzaralar için başka bir görsel modeli kullanabilir. **Image recognition** portreleri okur ve arka planları adlandırır. Tanıma için yalnızca görsel kabul eden bağlı modeller sunulur. Automatic, motoru izler. Bir modeli değiştirmek bir üretim başlatmaz.
+
+## Pencereler
+Sohbet başlığı, Scene state şeridi ve **Chats** içindeki bir sohbetin üç bloğu da düzenlenebilir. Başlık için **⋮** menüsünü açın ve **Customize layout**'u seçin: bir düğmeyi başlık ile sağ kenar arasında herhangi bir yere sürükleyin ve **Divider** ile düğmeler arasına çizgiler ekleyin (bir çizgideki × onu kaldırır). Şeridin **Open dashboard** yanında kendi **Customize** düğmesi, sohbet sayfasının ise bir **Customize layout** düğmesi vardır. Karakter düzenleyicisinin başlığındaki düğmeler, bloklarını düzenlerken aynı şekilde hareket eder: iki çizgi boyunca serbestçe, bir çizgiden diğerine, kendi ayırıcılarıyla.
+
+
+Masaüstünde her bölüm bir pencere olarak açılır ve aynı anda birkaç tanesi açık olabilir. Kenar çubuğu ve arkasındaki sayfa kullanılabilir kalır. Bir pencereyi taşımak için başlık çubuğunu, boyutlandırmak için bir kenarını veya köşesini sürükleyin. Ekranın sol veya sağ tarafına sürükleyerek o yarıyı doldurun ya da üstüne sürükleyerek büyütün; başlık çubuğuna çift tıklamak da aynısını yapar. **Keep this window open** (iğne) Home'a veya bir sohbete gittiğinizde pencereyi diğer pencerelerin üzerinde tutar. **Minimize** onu alttaki dock'a koyar; dock'u taşımak için sürükleyin. Diğer açılır pencereler de aynı şekilde davranır: üst şeritlerinden taşınır, kenarlarından boyutlandırılır, bir yana veya üste yapışır ve yerlerini hatırlar. **Dim the background** arkadaki sayfanın ne kadar karanlık olduğunu ayarlar. **Reset** bir pencerenin ilk boyutunu ve yerini geri yükler. Yerler ve boyutlar bu tarayıcıda saklanır. Küçük ekranlar tam ekran bölümleri korur.
+
+Sohbet kısayollarını yeniden sıralamak için başlık menülerindeki yıldızlarla en az iki aracı sabitleyin. **Tools**'u açın ve **Customize pinned tools**'u seçin. Bir satırı sürükleyin veya okları kullanın, ardından **Done**'u seçin.
 
 ## Neler nerede
 
-Soldaki kenar çubuğu (telefonda alttaki sekme çubuğu) bölümleri gruplar:
+Masaüstünde Home'u seçin veya dört menüden birini açın. Telefonda bir sohbetin dışında alttaki sekmeleri, sohbetin içinde **Menu → Go to** yolunu kullanın.
 
-- **Home** ve **Chats**: kaldığınız yerden devam edin veya herhangi bir sohbeti açın.
-- **Characters**, **Groups**, **Marketplace**, **Personas**: kişiler. Bkz. [[characters]].
-- **Lorebooks**, **Library**, **Canvas**, **World**, **DM**, **Agents**: hikâyenin hafızası ve mekanizması. DM, World bölümünü DM sekmesinde açar (DM'in seviyeleri, profilleri ve Memory). Bkz. [[memory]], [[litopys]], [[canvas]], [[world-dm]] ve [[agents]].
-- **Presets**: modele gönderilen isteğin nasıl kurulduğu.
-- **Shortcuts** ve **Tools**: hızlı yanıtlar, regex, çeviri, resimler, ses, Veri Bankası ve daha fazlası. Bkz. [[settings]].
-- En altta **Inbox** ve **Help**. Inbox, sizi bekleyenleri listeler: başarısız arka plan işleri, Library önerileri ve önerilen ruhlar.
+- **Play**; Chats, karakter ve persona galerileri, Groups ve Marketplace'i açar.
+- **Create** yeni bir karakter kartı başlatır veya persona oluşturucuyu yazma, görüşme ve dosya seçenekleriyle açar.
+- **Story & lore**; Lorebooks, Library, Canvas, Chat worlds ve My worlds içerir.
+- **Game setup**; Game Master, Models, Presets, Agents, Shortcuts, Tools ve Roleplay settings içerir. Rozetinde bekleyen Game Master hafıza önerileri yer alır.
+- **Inbox** ve **Help** en altta kalır. Inbox, sizi bekleyen işleri listeler: başarısız arka plan işleri ve öneriler gibi.
+
+Bölümler ortalanmış pencerelerde açılır. Bağlantılı bir bölümü açmak bir seviye derine iner; **Back** bir seviye geri döner ve **Escape** açık olan pencereyi kapatır. Yolda zaten bulunan bir bölümü yeniden açmak, var olan penceresine döner. Telefonlarda bölüm sayfaları ve bir sohbetin dışındaki gezinme, sayfa düzenlerini korur.
 
 Rol yapmanın kendi ayarlarının kenar çubuğunda bir öğesi yoktur. Bunları Home başlığındaki "Roleplay settings" düğmesiyle açın (telefonda menüde).
+
+World bölümünün listesinde üç hedef vardır: **Chats**, **Worlds** ve **DM**. Genel görünümünü açmak için bir sohbet veya kayıtlı bir dünya seçin. Üstündeki düğmeler (**Places**, **World book**, **Backgrounds** ve kayıtlı bir dünya için **Details**) her bir bölümü bir açılır pencerede açar. Yeni bir dünya **Create → New world** ile başlar. **DM** ortak profilleri ve DM hafızasını içerir; dişli simgesi World ayarlarını açar. Bir sohbette **Build world** ve **Run history**, bu düğmelerin üstünde yer alır.
 
 Telefonda bir sohbetin içinde alt sekmeler gizlidir. **Menu** düğmesine basın: sonundaki **Go to** her bölümü listeler. Bir bölüm sohbetin üzerinde açılır, böylece sohbet olduğu yerde kalır. Alttaki **Back to chat** (veya üstteki ok) bölümü kapatır.
 
 ## Bir sohbetin içinde
 
-Sohbet başlığı hikâye araçlarını barındırır: **Note** (yazar notu), **Fired** (istemde yer alanlar, bkz. [[memory]]), **Record** ve **World**. Menünün yanındaki **Backstage** düğmesi, sohbetin üzerinde bu hikâyeyi oluşturan yerleri açar: bu karakterin kartı, preset, lorebook'ları, bu sohbetin Library'si ve World'ü ve istemde yer alanlar. Çekmeceyi kapatırsınız ve aynı mesajda kalırsınız. Yapımcı tarafının çekmeceleri (Lorebooks, Library, World, Presets ve o kattaki diğer bölümler ile Dashboard settings) küçük bir **Backstage** rozeti ve sayfanın biraz farklı bir tonunu taşır, böylece perde arkasında olduğunuzu bir bakışta anlarsınız. Yanındaki hap, bu sohbetin Preset, Persona, Model ve Agents sekmelerini açar. Preset sekmesinde **Saved setups**, bir preset için seçimlerinizi bir adla saklar: birini tek dokunuşla yükleyin, sohbetin seçimlerini yeni bir adla kaydedin ve o presetle başlayan yeni sohbetlerin kullanacağını yıldızla işaretleyin. Her mesajdaki "More" düğmesi eylemlerini açar ve mesaj kutusunun yanındaki "+" menüsü Polish, Regenerate with a hint, Stage direction, görsel üretimi ve daha fazlasını içerir.
+Sohbet başlığı araçları **Tools**, **Generation**, **Usage** ve **Editors** menülerinde gruplar. Her eylem kısa bir açıklama içerir. Sohbetin **⋮** menüsü ve mesaj kutusunun yanındaki **+** menüsü açılır pencere olarak açılır, her eylem grubu kendi rengindedir. Avatar ve More menüleri de komutlarını açıklar. Menülerin yanında kısayol tutmak için üçe kadar eylemi yıldızlayabilirsiniz. Editors ilgili kartı, preseti, lorebook'u veya diğer hikâye düzenleyicisini açar. Generation preseti, personayı, modeli veya agents'ı değiştirir. Bir telefonda böyle bir satır yoktur: **Menu**, aynı eylemleri renkli kutucuklar olarak barındırır (hikâye ve dallar, görünümler, bu sohbet, düzenleyiciler, bul, istek boyutu) ve üstlerinde araç düğmeleri ile Preset, Model ve Agents düğmeleri bulunur, her kutucuk bir açılır pencere açar. **Looks** grubu ayrıca çizim araçlarıyla sohbetin arka planlarını açar ve yüzen portreleri ve yerler haritasını açıp kapatır. Uzun bir mesaj kutusunun üstünde bir tutamak vardır: kutunun ne kadar uzun olabileceğini ayarlamak için sürükleyin, otomatik için çift tıklayın. Preset seçicide **Saved setups**, adlandırılmış seçimleri yüklemenizi veya kaydetmenizi ve yeni sohbetler için varsayılanı yıldızlamanızı sağlar. Bir mesajdaki **More** düğmesi eylemlerini açar ve yazı alanının yanındaki **+** menüsü Polish, Regenerate with a hint, Stage direction, görsel üretimi ve daha fazlasını içerir.
 
 Üç yardımcı hikâyeyi izler ve ek model çağrılarına mal olur, bu yüzden onları bilmeye değer:
 

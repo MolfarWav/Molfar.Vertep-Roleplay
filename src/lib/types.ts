@@ -1010,6 +1010,8 @@ export interface AppSettings {
   /** Image generation via the engine's pi-ai images bridge (POST /v1/images). */
   /** The model for card tasks (Structure it, Fill empty, the Soul rating) when a card names none; empty = the sensor's, then the default. */
   cardTasks?: { model: string }
+  /** Preferred image reader for profiles and background naming. Empty follows the engine. */
+  visionModel?: string
   imageGen?: { enabled: boolean; model: string; promptPrefix: string; negativePrompt: string; interactive: boolean; saveToGallery?: boolean; promptStyle?: 'auto' | 'description' | 'tags'; modelApi?: string; modelStyle?: 'description' | 'tags'; modelInstructions?: string }
 }
 

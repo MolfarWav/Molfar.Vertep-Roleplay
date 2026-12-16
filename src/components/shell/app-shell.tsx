@@ -1,8 +1,8 @@
 
-import { Fragment, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BACKSTAGE_SURFACE } from '@/lib/backstage-tone'
 import { BackstageChip } from '@/components/shell/backstage-chip'
-import { ArrowLeft, ArrowsIn, ArrowsOut, CircleNotch, CaretLeft, CaretRight, Question, Tray } from '@phosphor-icons/react'
+import { GameController, PlusCircle, SlidersHorizontal, ArrowLeft, CircleNotch, CaretLeft, CaretRight, Question, Tray, GlobeStand } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -16,7 +16,7 @@ import { useBackClose } from '@/hooks/use-back-close'
 import { cn } from '@/lib/utils'
 import { ErrorBoundary } from '@/components/ui/error-boundary'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent } from '@/components/ui/sheet'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { HomeView } from '@/components/views/home-view'
 import { CharactersView } from '@/components/views/characters-view'
 import { MarketplaceView } from '@/components/views/marketplace-view'
@@ -30,15 +30,18 @@ import { LorebooksView } from '@/components/views/lorebooks-view'
 import { CanvasView } from '@/components/canvas/canvas-view'
 import { LitopysView } from '@/components/library/litopys-view'
 import { WorldView } from '@/components/world/world-view'
+import { NEW_WORLD } from '@/components/world/world-library'
 import { QuickRepliesView } from '@/components/views/quickreplies-view'
 import { ExtensionsView } from '@/components/views/extensions-view'
+import { DesktopWindows } from '@/components/shell/desktop-windows'
+import { ModelsHub } from '@/components/settings/models-hub'
 import { SettingsView } from '@/components/views/settings-view'
 import { ThemeApplier } from '@/components/theme-applier'
 import { GuideHost } from '@/components/guide/guide-host'
 import { PresetImportReportHost } from '@/components/presets/import-report-dialog'
 import { HelpDialog } from '@/components/chat/help-dialog'
 import { MobileTabBar } from '@/components/shell/mobile-tab-bar'
-import { SECTIONS, itemActive, itemId, prepareItem, sectionItemOf, sectionGroups, type SectionItem } from '@/components/shell/sections'
+import { SECTIONS, itemId, prepareItem, sectionItemOf, type SectionItem } from '@/components/shell/sections'
 import { RAIL_HUES, type RailHue } from '@/components/shell/rail-hues'
 import { useCanvasBoard } from '@/lib/canvas-board'
 import { useWorldTop } from '@/lib/world-nav'
@@ -102,8 +105,8 @@ export function AppShell() {
     const { view: v, drawer } = useApp.getState()
     if (isDesktop) {
       if (DRAWER_VIEWS.has(v)) useApp.setState({ drawer: v, view: 'home' })
-    } else if (drawer && v !== 'chat') {
-      useApp.setState({ view: drawer, drawer: null })
+    } else if (drawer && v !== 'chat' && !DRAWER_VIEWS.has(v) && !useApp.getState().drawerParents.length) {
+      useApp.setState({ view: drawer, drawer: null, drawerParents: [] })
     }
   }, [isDesktop, view])
   // Mobile back, outermost first (declaration order is push order): any tab
@@ -229,109 +232,160 @@ function renderView(v: ViewKey) {
     case 'extensions': return <ExtensionsView />
     // 0.9.2: models are chosen and set up in the shell's Settings; a view saved before lands on Home
     case 'connections': return <HomeView />
+    case 'models': return <div className="h-full min-h-0 overflow-y-auto overscroll-contain"><ModelsHub /></div>
     case 'settings': return <SettingsView />
   }
 }
 
-/** Section drawer: the page behind stays mounted (a chat keeps its scroll and
- *  any running stream) and closing the drawer drops you right back into it.
- *  On phones it opens only over a chat; elsewhere there a section is the page.
- *  Desktop: slides over the left part of the screen beside the rail and stops
- *  short of the right edge; clicking the uncovered side or Esc closes it.
- *  Mobile: covers the open chat below its section bar, full width. */
+/** Keep parent editors in the tree while a linked section has focus. */
 function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboardOpen: boolean }) {
   const drawer = useApp((s) => s.drawer)
+  const parents = useApp((s) => s.drawerParents)
   const closeDrawer = useApp((s) => s.closeDrawer)
-  const full = useApp((s) => s.drawerFull)
-  const setFull = useApp((s) => s.setDrawerFull)
-  const wide = useRailWide()
   const t = useT()
   const canvasBoard = useCanvasBoard()
-  const item = drawer ? sectionItemOf(drawer, canvasBoard) : undefined
-  const label = item ? t(item.labelKey) : ''
-  // a section of the maker's floor (#448): its drawer takes the Backstage surface and a chip in the header
-  const backstage = item?.tier === 'backstage'
-  const railOffset = !isDesktop ? 'top-11' : wide ? 'left-[206px]' : 'left-12'
-  return (
-    // non-modal and without pointer dismissal: the rail (or the chat's section
-    // bar) stays live, since pressing it must not read as an outside-close; the
-    // page area closes via the backdrop's own click, Esc and the X keep working
-    <Sheet modal={false} disablePointerDismissal open={!!drawer} onOpenChange={(open) => { if (!open) closeDrawer() }}>
-      <SheetContent
-        // it comes out of whatever opened it: the rail on desktop, the bar
-        // above it on mobile
-        side={isDesktop ? 'left' : 'top'}
-        aria-label={label}
-        data-tier={item?.tier}
-        // the drawer and its dim sit beside the rail / below the section bar,
-        // never over it: it stays clickable to flip sections or close
-        overlayClassName={cn('bg-black/45', railOffset)}
-        onOverlayClick={closeDrawer}
-        className={cn(
-          'gap-0',
-          backstage && BACKSTAGE_SURFACE,
-          isDesktop
-            ? cn(
-                // the Library holds a timeline, character cards and a ledger side by side: it gets more room
-                // 88vw ran past the screen: the drawer starts after the rail, so its room is the screen minus the rail and a gap
-                // full screen: everything right of the rail
-                // the rest: 980px holds the character editor's whole tab row (720 cut it off)
-                full ? (wide ? 'data-[side=left]:w-[calc(100vw-206px)]' : 'data-[side=left]:w-[calc(100vw-48px)]')
-                : drawer === 'litopys' || drawer === 'canvas' || drawer === 'world' ? (wide ? 'data-[side=left]:w-[min(1200px,calc(100vw-206px-16px))]' : 'data-[side=left]:w-[min(1200px,calc(100vw-48px-16px))]') : drawer === 'personas' ? (wide ? 'data-[side=left]:w-[min(1050px,calc(100vw-206px-16px))]' : 'data-[side=left]:w-[min(1050px,calc(100vw-48px-16px))]')
-                : (wide ? 'data-[side=left]:w-[min(980px,calc(100vw-206px-16px))]' : 'data-[side=left]:w-[min(980px,calc(100vw-48px-16px))]'),
-                'data-[side=left]:border-r-2 data-[side=left]:border-primary data-[side=left]:sm:max-w-none',
-                wide ? 'data-[side=left]:left-[206px]' : 'data-[side=left]:left-12',
-              )
-            : 'data-[side=top]:top-11 data-[side=top]:bottom-0 data-[side=top]:max-h-none',
-        )}
-        // mobile: no X in the corner (it would sit on a section's own buttons), the bar at the bottom closes
-        showCloseButton={isDesktop}
-      >
-        {isDesktop && (
-          <div data-guide={drawer ? `${drawer}.title` : undefined} className="flex h-11 shrink-0 items-center gap-2 border-b border-border pr-12 pl-4 font-heading text-[17px]">
-            <span className="min-w-0 flex-1 truncate">{label}</span>
-            {backstage && <BackstageChip />}
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => setFull(!full)}
-              aria-label={t(full ? 'nav.drawerRestore' : 'nav.drawerFull')}
-              title={t(full ? 'nav.drawerRestore' : 'nav.drawerFull')}
-              aria-pressed={full}
-            >
-              {full ? <ArrowsIn /> : <ArrowsOut />}
-            </Button>
+  const worldTop = useWorldTop()
+  if (!drawer) return null
+  if (isDesktop) return <DesktopWindows render={renderView} chip={<BackstageChip />} surface={BACKSTAGE_SURFACE} />
+
+  const path = [...parents, drawer]
+  function layer(depth: number): React.ReactNode {
+    const key = path[depth]
+    if (!key) return null
+    const item = sectionItemOf(key, canvasBoard, worldTop)
+    const label = item ? t(item.labelKey) : ''
+    const previousKey = depth > 0 ? path[depth - 1] : undefined
+    const previous = previousKey ? sectionItemOf(previousKey, canvasBoard, worldTop) : null
+    const backstage = item?.tier === 'backstage'
+    return (
+      <Dialog key={key} open disablePointerDismissal onOpenChange={(open) => {
+        if (!open && key === useApp.getState().drawer) closeDrawer()
+      }}>
+        <DialogContent
+          data-tier={item?.tier}
+          overlayClassName="bg-black/45"
+          className={cn(
+            'flex min-h-0 max-h-none max-w-none flex-col gap-0 overflow-hidden bg-background p-0 sm:max-w-none',
+            'h-[var(--vvh,100dvh)] w-screen rounded-none',
+            backstage && BACKSTAGE_SURFACE,
+          )}
+        >
+          <div data-guide={`${key}.title`} className="flex h-12 shrink-0 items-center gap-2 border-b border-border pr-12 pl-3">
+            {previous && <Button variant="outline" size="sm" className="max-md:size-10" onClick={closeDrawer}
+              aria-label={t('nav.hub.previous', { name: t(previous.labelKey) })}>
+              <ArrowLeft aria-hidden="true" /><span className="max-w-40 truncate max-md:hidden">{t(previous.labelKey)}</span>
+            </Button>}
+            <DialogTitle className="min-w-0 flex-1 truncate font-heading text-[17px]">{label}</DialogTitle>
           </div>
-        )}
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <SectionHostProvider value="drawer"><ErrorBoundary resetKey={drawer}>{drawer && renderView(drawer)}</ErrorBoundary></SectionHostProvider>
-        </div>
-        {/* a phone's drawer covers the chat whole, so the way back is said in words, where the thumb is (Molfar.Vertep#511) */}
-        {!isDesktop && !keyboardOpen && (
-          <div className="shrink-0 border-t border-border bg-card px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
-            <Button variant="tonal" className="h-11 w-full gap-2" data-testid="drawer-back-to-chat" onClick={closeDrawer}>
-              <ArrowLeft aria-hidden="true" />{t('nav.backToChat')}
-            </Button>
+          <div className="min-h-0 flex-1 overflow-hidden">
+            <SectionHostProvider value="drawer"><ErrorBoundary resetKey={key}>{renderView(key)}</ErrorBoundary></SectionHostProvider>
           </div>
-        )}
-      </SheetContent>
-    </Sheet>
-  )
+          {!keyboardOpen && !previous && useApp.getState().view === 'chat' && (
+            <div className="shrink-0 border-t border-border bg-card px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+              <Button variant="tonal" className="h-11 w-full gap-2" data-testid="drawer-back-to-chat" onClick={closeDrawer}>
+                <ArrowLeft aria-hidden="true" />{t('nav.backToChat')}
+              </Button>
+            </div>
+          )}
+          {layer(depth + 1)}
+        </DialogContent>
+      </Dialog>
+    )
+  }
+  return layer(0)
 }
 
-/** The rail shows labels when the window is wide enough and the user has not
- *  collapsed it; collapsed, it is the slim icon rail. */
-function useRailWide() {
-  const roomy = useIsWideRail()
-  const collapsed = useApp((s) => s.railCollapsed)
-  return roomy && !collapsed
+const HUBS = [
+  { key: 'nav.hub.play', icon: GameController, hue: 'rose', items: ['chats', 'characters', 'personas', 'groups', 'marketplace'] },
+  { key: 'nav.hub.create', icon: PlusCircle, hue: 'violet', items: ['new-character', 'new-persona', 'new-world'] },
+  { key: 'nav.hub.lore', icon: null, hue: 'emerald', items: ['lorebooks', 'litopys', 'canvas', 'chat-worlds', 'worlds'] },
+  { key: 'nav.hub.setup', icon: SlidersHorizontal, hue: 'blue', items: ['dm', 'models', 'presets', 'agents', 'quickreplies', 'extensions', 'settings'] },
+] as const
+
+function RailHubs({ wide }: { wide: boolean }) {
+  const [selected, setSelected] = useState<(typeof HUBS)[number] | null>(null)
+  const t = useT()
+  const canvas = useCanvasBoard()
+  const world = useWorldTop()
+  const waiting = useSectionAttention('litopys')
+  const memory = useMemoryOverview()
+  const count = (id: string) => id === 'dm' ? memory?.waiting ?? 0 : id === 'litopys' ? waiting : 0
+  const playing = useApp(s => !s.drawer && (s.view === 'chat' || s.view === 'chats'))
+  const find = (id: string) => {
+    const key = id === 'new-character' ? 'characters' : id === 'new-persona' ? 'personas' : id === 'new-world' ? 'worlds' : id
+    const item = SECTIONS.find(s => itemId(s) === key)
+    // making a world is its own action: not the look of the list it lands in
+    return item && id === 'new-world' ? { ...item, icon: GlobeStand, hue: 'teal' as const } : item
+  }
+  const title = (id: string, item: SectionItem) => t(id === 'new-character' ? 'characters.createCharacter'
+    : id === 'new-persona' ? 'personas.new' : id === 'new-world' ? 'world.new.button' : id === 'characters' ? 'nav.gallery.characters'
+    : id === 'personas' ? 'nav.gallery.personas' : item.labelKey)
+  return (
+    <>
+      {HUBS.map((hub) => {
+        const first = find(hub.items[0])
+        if (!first) return null
+        const preview = hub.items.slice(0, 3).map((id) => {
+          const item = find(id)
+          return item ? (hub.key === 'nav.hub.create' ? title(id, item) : t(item.labelKey)) : ''
+        }).filter(Boolean).join(' · ')
+        return <RailItem key={hub.key} item={{ icon: hub.icon ?? first.icon }} hue={hub.hue} wide={wide}
+          label={t(hub.key)} hint={preview} active={selected === hub || (!selected && hub.key === 'nav.hub.play' && playing)} data-guide={hub.key}
+          badge={hub.items.reduce<number>((sum, id) => sum + count(id), 0)}
+          onClick={() => setSelected(hub)} />
+      })}
+      <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null) }}>
+        <DialogContent className="gap-5 sm:max-w-[min(900px,94vw)]">
+          <DialogTitle className="pr-10 font-heading text-xl">{selected && t(selected.key)}</DialogTitle>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {selected?.items.map((id) => {
+              const item = find(id)
+              if (!item) return null
+              return (
+                <button type="button" key={id} data-guide={`nav.${id}`}
+                  className="flex min-h-24 items-center gap-3 rounded-xl border border-border p-4 text-left transition-colors hover:border-cta focus-visible:ring-2 focus-visible:ring-ring"
+                  onClick={() => {
+                    setSelected(null)
+                    const app = useApp.getState()
+                    if (id === 'chats') { app.setView('chats'); return }
+                    if (id === 'new-character') {
+                      app.openCharacterOnTab(app.newCharacter(), 'core')
+                      return
+                    }
+                    if (id === 'new-world') {
+                      app.focusWorldWorld(NEW_WORLD)
+                      return
+                    }
+                    if (id === 'new-persona') {
+                      useApp.setState({ focusPersonaId: null, createPersonaOnOpen: true })
+                      app.navigate('personas')
+                      return
+                    }
+                    if (id === 'characters' || id === 'groups') app.openCharacter(null)
+                    if (app.drawer === item.key && (!item.worldTop || world === item.worldTop)) { app.closeDrawer(); return }
+                    prepareItem(item, canvas, world)
+                    app.navigate(item.key)
+                  }}>
+                  <item.icon className={cn('size-6 shrink-0', RAIL_HUES[item.hue])} aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-heading text-lg">{title(id, item)}</span>
+                    <span className="block text-caption text-muted-foreground">{t(`nav.hub.${id}`)}</span>
+                  </span>
+                  <NeedsYouBadge count={count(id)} />
+                </button>
+              )
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
 }
 
 function IconRail() {
   const view = useApp((s) => s.view)
   const drawer = useApp((s) => s.drawer)
   const navigate = useApp((s) => s.navigate)
-  const closeDrawer = useApp((s) => s.closeDrawer)
   const guideHelpOpen = useApp((s) => s.guideHelpOpen)
   const setGuideHelpOpen = useApp((s) => s.setGuideHelpOpen)
   const railCollapsed = useApp((s) => s.railCollapsed)
@@ -340,9 +394,6 @@ function IconRail() {
   const roomy = useIsWideRail()
   const wide = roomy && !railCollapsed
   const t = useT()
-  const canvasBoard = useCanvasBoard()
-  const worldTop = useWorldTop()
-
   const toggleLabel = t(wide ? 'nav.hideRail' : 'nav.showRail')
   const toggle = !roomy ? null : wide ? (
     <button
@@ -374,6 +425,7 @@ function IconRail() {
 
   return (
     <nav
+      data-window-inset=""
       aria-label="Primary sections"
       className={cn(
         // scrolls when the window is shorter than the rail, so the inbox and help at the bottom stay reachable (#120)
@@ -382,34 +434,14 @@ function IconRail() {
       )}
     >
       {toggle}
-      {sectionGroups().map((group, gi) => (
-        <Fragment key={String(group[0]!.group)}>
-          {gi > 0 && <RailDivider wide={wide} pinned={false} />}
-          {group.map((item) => {
-            // Agents and DM are links to a Canvas board and a World tab, not sections: current only while that board or tab is open
-            const open = drawer ? drawer === item.key : view === item.key || (view === 'chat' && item.key === 'chats')
-            const active = itemActive(item, open, canvasBoard, worldTop)
-            const Item = item.worldTop === 'dm' ? DmRailItem : SectionRailItem
-            return (
-              <Item
-                key={itemId(item)}
-                data-guide={`nav.${itemId(item)}`}
-                item={item}
-                wide={wide}
-                label={t(item.labelKey)}
-                active={active}
-                onClick={() => {
-                  // clicking the open drawer's icon toggles it shut; anything
-                  // else navigates (a section over a chat becomes its drawer)
-                  if (active && drawer === item.key) { closeDrawer(); return }
-                  prepareItem(item, canvasBoard, worldTop)
-                  navigate(item.key)
-                }}
-              />
-            )
-          })}
-        </Fragment>
+      {SECTIONS.filter((item) => item.key === 'home').map((item) => (
+        <SectionRailItem key={item.key} data-guide={`nav.${itemId(item)}`} item={item}
+          wide={wide} label={t(item.labelKey)}
+          active={!drawer && view === item.key}
+          onClick={() => navigate(item.key)} />
       ))}
+      <RailDivider wide={wide} pinned={false} />
+      <RailHubs wide={wide} />
       {/* what waits on the player sits at the bottom: the inbox, then the help list (an action, not a view) */}
       <RailDivider wide={wide} pinned />
       <InboxRailItem wide={wide} />
@@ -443,7 +475,7 @@ function RailDivider({ wide, pinned }: { wide: boolean; pinned: boolean }) {
   )
 }
 
-function RailItem({ item, wide, label, active, onClick, 'data-guide': guide, badge = 0, failures = 0, hue }: {
+function RailItem({ item, wide, label, hint, active, onClick, 'data-guide': guide, badge = 0, failures = 0, hue }: {
   /** the icon's own colour; the help and inbox items have none */
   hue?: RailHue
   badge?: number
@@ -453,6 +485,7 @@ function RailItem({ item, wide, label, active, onClick, 'data-guide': guide, bad
   item: Pick<SectionItem, 'icon'>
   wide: boolean
   label: string
+  hint?: string
   active: boolean
   onClick?: () => void
 }) {
@@ -476,7 +509,7 @@ function RailItem({ item, wide, label, active, onClick, 'data-guide': guide, bad
         <item.icon className={cn('shrink-0', wide ? 'size-[19px]' : 'size-5', hue ? RAIL_HUES[hue] : active && 'text-cta')} aria-hidden="true" />
         {!wide && <NeedsYouBadge count={badge} dot failed={failures > 0} />}
       </span>
-      {wide && <span className="min-w-0 flex-1 text-left">{label}</span>}
+      {wide && <span className="min-w-0 flex-1 text-left">{label}{hint && <span className="mt-1 block font-sans text-caption leading-snug text-muted-foreground">{hint}</span>}</span>}
       {wide && <NeedsYouBadge count={badge} failed={failures > 0} />}
     </button>
   )
@@ -493,13 +526,6 @@ function RailItem({ item, wide, label, active, onClick, 'data-guide': guide, bad
 function SectionRailItem(props: Omit<Parameters<typeof RailItem>[0], 'badge'> & { item: SectionItem }) {
   const badge = useSectionAttention(props.item.key)
   return <RailItem {...props} hue={props.item.hue} badge={badge} />
-}
-
-/** The DM link's rail item (#183): its count is the World DM's Memory proposals that wait for an answer (the dot on
- *  the DM tab), so they are seen without opening World. */
-function DmRailItem(props: Omit<Parameters<typeof RailItem>[0], 'badge'> & { item: SectionItem }) {
-  const memory = useMemoryOverview()
-  return <RailItem {...props} hue={props.item.hue} badge={memory?.waiting ?? 0} />
 }
 
 /** The inbox (#55): everything that waits on the player, one button above Help. It opens the inbox drawer. */

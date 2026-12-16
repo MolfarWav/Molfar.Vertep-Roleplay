@@ -3,6 +3,7 @@ import { CircleNotch, Sparkle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { SceneMarkDialog } from '@/components/chat/scene-mark-dialog'
+import { WorldTask } from '@/components/world/world-task'
 import { useT } from '@/hooks/use-t'
 import { useApp } from '@/lib/store'
 import { Switch } from '@/components/ui/switch'
@@ -13,7 +14,7 @@ import { setLitChatConfig, type LitChat } from './litopys-api'
  * by hand: ask the model where the story turns, or pick a run of messages. The suggestion itself is
  * reviewed in the dialog; nothing becomes a scene until the reader saves it.
  */
-export function ScenesCard({ chat, onRefresh }: { chat: LitChat; onRefresh: () => void }) {
+export function ScenesCard({ chat, onRefresh, tile }: { chat: LitChat; onRefresh: () => void; tile?: boolean }) {
   const t = useT()
   const stored = useApp((s) => s.chats.find((c) => c.id === chat.chatId))
   const ensure = useApp((s) => s.ensureChatMessages)
@@ -61,7 +62,7 @@ export function ScenesCard({ chat, onRefresh }: { chat: LitChat; onRefresh: () =
             ? t('scene.card.allDone')
             : t('scene.card.free', { n: sug.free, done: Math.max(0, chat.messages - sug.free), total: chat.messages })
 
-  return (
+  const body = (
     <div data-testid="scenes-card" className="flex flex-col gap-2 rounded-md border border-border bg-card p-3">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-col gap-0.5">
@@ -114,4 +115,7 @@ export function ScenesCard({ chat, onRefresh }: { chat: LitChat; onRefresh: () =
       {dialog && stored && <SceneMarkDialog chat={stored} tab={dialog} onClose={() => { setDialog(null); onRefresh() }} />}
     </div>
   )
+  return tile
+    ? <WorldTask testid="record-scenes" title={t('scene.card.title')} summary={status} icon={Sparkle} tone="sky">{body}</WorldTask>
+    : body
 }

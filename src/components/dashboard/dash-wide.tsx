@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowClockwise, ArrowsIn, ArrowsOut, Flag, GearSix, GlobeHemisphereWest, Heart, Star, UsersThree, X } from '@phosphor-icons/react'
+import { ArrowClockwise, ArrowsIn, ArrowsOut, Flag, PushPin, GearSix, GlobeHemisphereWest, Heart, Star, UsersThree, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Constellation } from './constellation'
@@ -22,8 +22,11 @@ import { ManagePerson, PutBackButton, SuggestCallout } from './dash-merge'
 import { useGuidePlace } from '@/components/guide/place'
 import { DashRelations } from './dash-relations'
 import { AgendaBox, leadPlanText } from './dash-agenda'
+import { PinPicker, type useStripPins } from './dash-pins'
+import { LayoutGrid, LayoutToolbar, useLayoutMode } from '@/components/ui/layout-grid'
 
-export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, onRefresh, onReload, refreshing, onSettings, onClose, onWorld, fullscreen, onFullscreen, now, avatars, onPortrait, userName }: {
+export function DashWide({ pinState, chatId, notebookSignal, view, here, focus, onFocus, onRefresh, onReload, refreshing, onSettings, onClose, onWorld, fullscreen, onFullscreen, now, avatars, onPortrait, userName }: {
+  pinState: ReturnType<typeof useStripPins>
   chatId: string
   /** changes each time the strip's note chips ask for the notebook: scroll it into view */
   notebookSignal?: number
@@ -50,7 +53,9 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
   const t = useT()
   const tx = useTx()
   const char = view.chars[focus]
+  const [picking, setPicking] = useState(false)
   const [chartStat, setChartStat] = useState<DispositionStat>('trust')
+  const mode = useLayoutMode('dashboard.full.v3')
   useGuidePlace('dashboard')
   useEffect(() => {
     if (!notebookSignal) return
@@ -73,14 +78,14 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
   return (
     <div className="flex h-full min-w-0 flex-col overflow-y-auto">
       <div className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center gap-2 border-b border-border bg-card px-4 py-2">
-        <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+        <div className="flex min-w-0 flex-1 basis-72 flex-wrap gap-1.5">
           {fullChars.map((n) => (
             <button
               key={n}
               type="button"
               onClick={() => onFocus(n)}
               className={cn(
-                'relative rounded-none border px-2.5 py-1 font-heading text-[13px] transition-colors max-md:min-h-10',
+                'relative rounded-none border px-2.5 py-1 whitespace-nowrap font-heading text-[13px] transition-colors max-md:min-h-10',
                 n === focus ? 'border-cta bg-cta/15 text-foreground' : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
             >
@@ -97,6 +102,11 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
         <Button variant="ghost" size="icon-sm" onClick={onRefresh} disabled={refreshing} aria-label={t('dash.refresh')} title={t('dash.refresh')} className="rounded-none">
           <ArrowClockwise className={cn(refreshing && 'animate-spin')} />
         </Button>
+        <Button variant="outline" size="sm" className="rounded-none" aria-expanded={picking} onClick={() => setPicking(!picking)}>
+          <PushPin weight={picking ? 'fill' : 'regular'} />
+          {t('dash.strip.pins')}
+        </Button>
+        <LayoutToolbar mode={mode} />
         <Button variant="ghost" onClick={onWorld} aria-label={t('dash.world.open')} title={t('dash.world.open')} className="rounded-none max-md:size-10" data-testid="dash-world">
           <GlobeHemisphereWest aria-hidden="true" />
           <span className="max-sm:sr-only">{t('dash.world')}</span>
@@ -112,7 +122,10 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
         </Button>
       </div>
 
+      {picking && <PinPicker {...pinState} />}
       <div className="flex flex-col gap-3 p-4">
+        <LayoutGrid mode={mode} columns={24} items={[
+          { id: 'scene', label: t('dash.tab.here'), span: 24, content: <>
         <CarriedBanner chatId={chatId} inherit={view.inherit} />
         {(view.clock || here) && (
           <Box>
@@ -149,9 +162,8 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
         )}
 
         <SuggestCallout focus={focus} />
-
-        <div className="grid grid-cols-1 gap-3 min-[1100px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1.1fr)_minmax(0,1fr)]">
-          <Box data-guide="dash.constellation" title={t('dash.tab.constellation')} tone="people" icon={Star} count={statCount}>
+          </> },
+          { id: 'constellation', label: t('dash.tab.constellation'), span: 8, minSpan: 6, content: <Box data-guide="dash.constellation" title={t('dash.tab.constellation')} tone="people" icon={Star} count={statCount}>
             <div className="flex flex-col items-center gap-1 px-10 pt-2">
               <Constellation stats={char.stats} prevStats={char.prev?.stats} id={char.constellation} prevId={char.prevConstellation} size={250} labels />
               <div className={cn('font-heading text-xl', GOLD_TEXT)}>{constName}</div>
@@ -161,9 +173,8 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
                 <div className="text-caption text-muted-foreground">{t('dash.trace', { name: tx('dash.const', char.prevConstellation) })}</div>
               )}
             </div>
-          </Box>
-
-          <div className="flex min-w-0 flex-col gap-3">
+          </Box> },
+          { id: 'attitude', label: t('dash.attitude'), span: 8, minSpan: 6, content: <div className="flex min-w-0 flex-col gap-3">
             <Box data-guide="dash.attitude" title={t('dash.attitude')} tone="people" icon={Heart} count={statCount} right={<ManagePerson name={focus} avatars={avatars} />}>
               <div className="flex flex-col gap-2.5">
                 <div>
@@ -175,32 +186,24 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
                 {char.cls === 'hostile' && char.hostility !== null && <HostilityBar value={char.hostility} />}
               </div>
             </Box>
-            <DashRelations view={view} chatId={chatId} focus={focus} avatars={avatars} onReload={onReload} fullscreen={fullscreen} />
-          </div>
 
-          <div className="flex min-w-0 flex-col gap-3">
+          </div> },
+          { id: 'mood', label: t('dash.mood'), span: 8, minSpan: 6, content: <div className="flex min-w-0 flex-col gap-3">
             <MoodCard char={char} count={tally(mine.filter((c) => c.kind === 'mood'))} />
-            <OutfitCard name={focus} char={char} here={here} chatId={chatId} onReload={onReload} count={tally(mine.filter((c) => c.kind === 'carry'))} />
-          </div>
-        </div>
 
-        <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2">
-          <EventList events={view.events} userName={userName} compact />
-          <div className="flex min-w-0 flex-col gap-3">
-            <StoryList char={char} compact />
-            <StatChart char={char} stat={chartStat} onStat={setChartStat} />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2">
-          <Notebook id="dash-notebook" compact className="scroll-mt-16" name={focus} char={char} userName={userName} />
-          <div className="flex min-w-0 flex-col gap-3">
-            <JournalBox chatId={chatId} name={focus} char={char} turn={view.turn} journal={journalOf(view)} wants={leadPlanText(view, focus)} />
-            <Box data-guide="dash.threads" title={t('dash.threads')} tone="plot" icon={Flag} count={tally(scene.filter((c) => c.tab === 'quests'))}>
-              <ThreadList threads={sortedThreads(view.threads)} editable={canEditNotes(view)} canAdd maxOpen={view.maxThreads} limits={view.limits} proposals={view.proposals} />
-            </Box>
-            <AgendaBox view={view} chatId={chatId} focus={focus} onReload={onReload} />
-
+          </div> },
+          { id: 'relations', label: t('dash.pair.title'), span: 8, minSpan: 6, content: <DashRelations view={view} chatId={chatId} focus={focus} avatars={avatars} onReload={onReload} fullscreen={fullscreen} /> },
+          { id: 'outfit', label: t('dash.outfit.title'), span: 16, minSpan: 6, content: <OutfitCard name={focus} char={char} here={here} chatId={chatId} onReload={onReload} count={tally(mine.filter((c) => c.kind === 'carry'))} /> },
+          { id: 'events', label: t('dash.changed'), span: 12, minSpan: 6, content: <EventList events={view.events} userName={userName} compact /> },
+          { id: 'story', label: t('dash.story'), span: 12, minSpan: 6, content: <StoryList char={char} compact /> },
+          { id: 'turns', label: t('dash.chart'), span: 24, minSpan: 6, content: <StatChart char={char} stat={chartStat} onStat={setChartStat} /> },
+          { id: 'notebook', label: t('dash.notebook', { name: focus }), span: 12, minSpan: 6, content: <Notebook id="dash-notebook" compact className="scroll-mt-16" name={focus} char={char} userName={userName} /> },
+          { id: 'journal', label: t('dash.journal', { name: focus }), span: 12, minSpan: 6, content: <JournalBox chatId={chatId} name={focus} char={char} turn={view.turn} journal={journalOf(view)} wants={leadPlanText(view, focus)} /> },
+          { id: 'threads', label: t('dash.threads'), span: 12, minSpan: 6, content: <Box data-guide="dash.threads" title={t('dash.threads')} tone="plot" icon={Flag} count={tally(scene.filter((c) => c.tab === 'quests'))}>
+            <ThreadList threads={sortedThreads(view.threads)} editable={canEditNotes(view)} canAdd maxOpen={view.maxThreads} limits={view.limits} proposals={view.proposals} />
+          </Box> },
+          { id: 'plans', label: t('dash.plans'), span: 12, minSpan: 6, content: <AgendaBox view={view} chatId={chatId} focus={focus} onReload={onReload} /> },
+          { id: 'ensemble', label: t('dash.ensemble'), span: 24, minSpan: 6, content:
             <Box title={t('dash.ensemble')} tone="people" icon={UsersThree}>
               {others.length === 0 ? (
                 <p className="text-sm text-muted-foreground">{t('dash.ensemble.none')}</p>
@@ -242,11 +245,8 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
                   })}
                 </ul>
               )}
-            </Box>
-
-          </div>
-        </div>
-
+            </Box> },
+          { id: 'details', label: t('dash.err.details'), span: 24, content: <>
         <div className="flex flex-col gap-1 border-t border-border pt-2 text-caption text-muted-foreground">
           <div className="flex flex-wrap gap-x-2">
             {view.fast ? <span>{t('dash.footer.fast')}</span> : <span className="font-mono break-all">{view.sensorModel}</span>}
@@ -257,6 +257,8 @@ export function DashWide({ chatId, notebookSignal, view, here, focus, onFocus, o
           <span>{t('dash.footer.rule')}</span>
           <Notices view={view} />
         </div>
+          </> },
+        ]} />
       </div>
     </div>
   )

@@ -1,7 +1,15 @@
-<!-- source: 610c176ed578 -->
+<!-- source: 8aad64f63504 -->
 # 캐릭터, 페르소나 및 그룹
 
 플레이하는 모든 것은 네 개의 섹션에 있습니다: Characters, Groups, Personas, Marketplace. 이 페이지는 각각의 용도를 설명합니다. 세부 사항은 도움말 문서 *Your characters*, *The card editor tabs*, *Groups of characters*에 있습니다.
+
+## 플레이 또는 만들기
+
+데스크톱에서 **Play**는 캐릭터와 페르소나 갤러리, 그룹 목록, 저장된 채팅, Marketplace를 엽니다. **Create → New character**로 빈 카드를 추가하세요. **Create → New persona**에서는 직접 작성하거나, 짧은 인터뷰를 진행하거나, 파일을 가져올 수 있습니다.
+
+## 편집기 배치 설정
+
+캐릭터 이름 옆의 윤곽선 버튼에서 **Customize layout**을 선택하세요. 데스크톱 탭을 드래그하거나, 하나를 선택한 뒤 화살표를 사용하세요. **Pin tab**은 탭을 고정되지 않은 탭들 앞에 유지합니다. **Tabs on side**는 탭을 편집기 옆에 배치합니다. 모든 탭은 이동하고 크기를 조절할 수 있는 블록으로 이루어져 있습니다: Core에서는 초상화, 이름과 태그, 설명과 인사말; Profile에서는 양식의 각 섹션; Soul, Memory, Relations, Sprites, More에서는 각각의 구성 요소입니다. 각 탭은 자체 레이아웃을 유지합니다. 배치를 조정하는 동안 편집기의 헤더 버튼은 두 줄을 따라 자유롭게 움직입니다. **Accordion**은 블록에 접을 수 있는 제목을 부여합니다. **Reset**은 캐릭터를 바꾸지 않고 탭과 블록 레이아웃을 복원합니다.
 
 ## 카드
 

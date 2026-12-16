@@ -3,6 +3,8 @@ import {
   messageActions,
   type MessageActionCtx,
 } from '../src/lib/message-actions'
+import { actionsEn, actionsUk } from '../src/lib/message-action-labels'
+import { DICTIONARIES } from '../src/lib/i18n'
 
 function baseCtx(overrides: Partial<MessageActionCtx> = {}): MessageActionCtx {
   return {
@@ -92,5 +94,15 @@ describe('messageActions', () => {
     const ctx = baseCtx()
     const deleteGroup = messageActions(ctx).find((g) => g.id === 'delete')
     expect(deleteGroup?.items.every((i) => i.danger === true)).toBe(true)
+  })
+
+  test('composer and message action hints have English and Ukrainian labels', () => {
+    expect(Object.keys(actionsUk).sort()).toEqual(Object.keys(actionsEn).sort())
+    for (const key of Object.keys(actionsEn)) {
+      expect(DICTIONARIES.en[key as keyof typeof DICTIONARIES.en], key).toBe(actionsEn[key as keyof typeof actionsEn])
+      expect(DICTIONARIES.uk[key as keyof typeof DICTIONARIES.uk], key).toBe(actionsUk[key as keyof typeof actionsUk])
+    }
+    const ids = messageActions(baseCtx()).flatMap((group) => group.items.map((item) => item.id))
+    for (const id of ids) expect(actionsEn[`actions.message.${id}` as keyof typeof actionsEn]).toBeTruthy()
   })
 })

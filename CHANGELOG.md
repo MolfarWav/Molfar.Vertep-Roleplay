@@ -2,6 +2,19 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.196.0 (2026-12-16)
+
+A new look for the whole app, on desktop and on a phone. Nothing in your cards, chats, books or settings is converted.
+
+- Changed: **desktop navigation and windows.** The rail has Home and four menus: Play (chats, characters, personas, groups, Marketplace), Create, Story & lore and Game setup. A section opens as a window: move it, resize it, snap it to a side, pin it over the chat, dim the page behind, minimise it to a dock. Other popups move and resize the same way.
+- Added: **Customize layout.** Blocks of the character and group editors (each tab has its own), the dashboard, the scene window and strip, Models, the world overview and the chats page are dragged and resized with the mouse, snapped to a grid or free, with Step back, Undo changes and Default. Header buttons and list panes move too. Layouts stay in this browser.
+- Changed: **chat tools.** The header groups them into Tools, Generation, Usage and Editors; you can pin up to three. The ⋮ and + menus are popups with colour-grouped actions. New in ⋮: a Backgrounds window and switches that hide the sprite window and the places map.
+- Changed: **the chat on a phone.** Menu is a set of coloured tiles that open popups, without the rows the screen already shows. The header tool row is gone. A group chat has one Present button in place of the member chips. A grip over the message box caps its height. The DM button is a crown.
+- Changed: **group chats and groups.** Member, turn, scene, model and Direction controls are popup windows. The group editor has button tabs, its own layout and members you drag to reorder. Converting a chat to a group opens the group's settings.
+- Changed: "Add a book…" is a window with search, kind filters, ticks and a look inside each book. "Since your last reply" folds, and × puts the current changes away.
+- Changed: **World** splits into chat worlds, saved worlds and Game Master; **Models** picks a model for each task.
+- Docs: the guide pages follow the new screens, in every language.
+
 ## 4.195.1 (2026-12-15)
 
 - Docs: two new guide pages, `lorebooks` (what a lorebook is, every way a book reaches a chat, how an entry gets into a reply, what fired, import and export, Molfar and your books) and `lorebook-entries` (every setting of an entry and of a book's Rules tab, with its default), in every language. Molfar answers lorebook questions from them.

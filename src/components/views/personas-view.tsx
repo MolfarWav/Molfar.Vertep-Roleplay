@@ -202,6 +202,13 @@ export function PersonasView() {
 
   // "New persona" asks how to start; a blank page is the first choice
   const [newOpen, setNewOpen] = useState(false)
+  const createRequested = useApp(s => s.createPersonaOnOpen)
+  useEffect(() => {
+    if (!createRequested) return
+    useApp.setState({ createPersonaOnOpen: false })
+    setDetailOpen(false)
+    setNewOpen(true)
+  }, [createRequested])
   const newPersona = () => setNewOpen(true)
   const startTag = folder && folder !== NO_FOLDER ? folder : null
   const blankPersona = () => {

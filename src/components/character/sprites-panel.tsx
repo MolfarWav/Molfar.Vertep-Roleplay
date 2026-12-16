@@ -17,6 +17,9 @@ import {
 } from '@/lib/expressions'
 import { mergeSprites } from '@/lib/sprite-batch'
 import type { Character } from '@/lib/types'
+import { TabBlocks } from '@/components/ui/tab-blocks'
+import type { LayoutMode } from '@/components/ui/layout-grid'
+import { useUk } from '@/components/ui/layout-grid'
 
 type Sprite = Character['expressions'][number]
 
@@ -72,7 +75,8 @@ function SpriteCell({ s, isDefault, onZoom, onDefault, onDelete, onReplace }: {
  * belongs to a voice or an outfit the tab groups them: one section per voice (and "Shared"), one fold per outfit.
  * Adding files goes through the dialog (sprite-batch-dialog.tsx) and then one progress card (#169, #170).
  */
-export function SpritesPanel({ c, up, cRef }: { c: Character; up: (patch: Partial<Character>) => void; cRef: { current: Character } }) {
+export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch: Partial<Character>) => void; cRef: { current: Character }; layout?: LayoutMode }) {
+  const uk = useUk()
   const t = useT()
   const [confirm, confirmDialog] = useConfirm()
   const [newExpression, setNewExpression] = useState('')
@@ -218,6 +222,8 @@ export function SpritesPanel({ c, up, cRef }: { c: Character; up: (patch: Partia
       onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setDragging(false); if (!busy) choose(e.dataTransfer.files) } }}
       data-testid="sprites-panel"
     >
+      <TabBlocks mode={layout} items={[
+        { id: 'add', label: t('sprites.addSlot'), content: (<div className="flex flex-col gap-3">
       <p className="text-xs text-muted-foreground">{t('sprites.intro')}</p>
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">
@@ -245,21 +251,18 @@ export function SpritesPanel({ c, up, cRef }: { c: Character; up: (patch: Partia
         </Button>
       </div>
 
-      {c.expressions.length === 0 && (
+        </div>) },
+        c.expressions.length === 0 && { id: 'empty', label: uk ? 'Ще немає спрайтів' : 'No sprites yet', content: (
         <div className="flex flex-col items-start gap-2 rounded-md border border-dashed border-border p-4 text-xs text-muted-foreground">
           <p>{t('sprites.empty')}</p>
           <Button variant="outline" size="sm" className="max-md:h-10" disabled={busy} onClick={() => input.current?.click()}>
             <UploadSimple className="size-4" aria-hidden="true" /> {t('sprites.addPack')}
           </Button>
         </div>
-      )}
-
-      {!sets && c.expressions.length > 0 && (
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{c.expressions.map(cell)}</div>
-      )}
-
-      {sets && sections.map((sec) => (
-        <section key={sec.key || '__shared__'} className="flex flex-col gap-2" aria-label={sec.label || t('sprites.cardItself')} data-testid="sprite-section">
+        ) },
+        !sets && c.expressions.length > 0 && { id: 'all', label: uk ? 'Спрайти' : 'Sprites', content: <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{c.expressions.map(cell)}</div> },
+        ...(sets ? sections.map((sec) => ({ id: 'set:' + (sec.key || '__shared__'), label: sec.label || t('sprites.cardItself'), content: (
+        <section className="flex flex-col gap-2" aria-label={sec.label || t('sprites.cardItself')} data-testid="sprite-section">
           {sec.label && (
             <header className="flex flex-wrap items-baseline gap-x-2 border-b border-border pb-1">
               <h3 className="text-sm font-medium">{sec.label}</h3>
@@ -300,7 +303,8 @@ export function SpritesPanel({ c, up, cRef }: { c: Character; up: (patch: Partia
             )
           })}
         </section>
-      ))}
+        ) })) : []),
+      ]} />
 
       <SpriteBatchDialog
         files={pending}

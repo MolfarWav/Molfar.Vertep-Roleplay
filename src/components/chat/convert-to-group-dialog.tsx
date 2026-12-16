@@ -8,7 +8,6 @@ import { useApp } from '@/lib/store'
 import type { Chat, Character } from '@/lib/types'
 import { toast } from 'sonner'
 import { DEFAULT_AVATAR } from '@/lib/utils'
-import { useT } from '@/hooks/use-t'
 
 export function ConvertToGroupDialog({
   chat, character, open, onOpenChange,
@@ -16,7 +15,6 @@ export function ConvertToGroupDialog({
   const characters = useApp((s) => s.characters)
   const convertToGroup = useApp((s) => s.convertToGroup)
   const openCard = useApp((s) => s.openCard)
-  const t = useT()
   const [selected, setSelected] = useState<string[]>([])
 
   const candidates = characters.filter((c) => !c.isGroup && c.id !== character.id)
@@ -28,12 +26,14 @@ export function ConvertToGroupDialog({
     const picked = selected
     onOpenChange(false)
     setSelected([])
+    // a long chat takes seconds to save: say that it is under way
+    const wait = toast.loading('Converting…')
     void convertToGroup(chat.id, picked).then((gid) => {
-      if (!gid) return
-      toast.success('Converted to group chat', {
-        action: { label: t('groups.editGroup'), onClick: () => openCard(gid) },
-      })
-    })
+      if (!gid) { toast.dismiss(wait); return }
+      toast.success('Converted to group chat', { id: wait })
+      // its settings open over the chat: who speaks and how is the next thing to set
+      openCard(gid)
+    }).catch((e: unknown) => toast.error(String((e as Error).message ?? e), { id: wait }))
   }
 
   return (

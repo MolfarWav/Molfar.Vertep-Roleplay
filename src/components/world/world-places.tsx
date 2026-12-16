@@ -5,6 +5,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowBendDownRight, CaretDown, ImageSquare, MapPin, Plus, Trash } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { PlaceRecordEditor } from './world-records'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
 import { useT } from '@/hooks/use-t'
@@ -56,6 +58,8 @@ export function WorldPlaces({ wref, gated, folderId: worldFolderId, onOpenRecord
   const folderId = chatId ? viewFolder : worldFolderId ?? null
   const folders = useApp((s) => s.folders)
   const folderName = folders.find((f) => f.id === folderId)?.name ?? t('world.places.bgOwn')
+  const [placeId, setPlaceId] = useState<string | null>(null)
+  const [editId, setEditId] = useState<string | null>(null)
   const [bgFor, setBgFor] = useState<string | null>(null)
   useEffect(() => { if (chatId) void loadWorld(chatId).catch(() => {}) }, [chatId])
   // where the story is now (a chat only)
@@ -88,6 +92,8 @@ export function WorldPlaces({ wref, gated, folderId: worldFolderId, onOpenRecord
     )
   }
 
+  const detail = rows.find(({ node }) => node.place.id === placeId)?.node
+  const editing = records.find((r) => r.id === editId)
   const all = records
   const open = (r: WorldRecord) => onOpenRecord(r, all)
 
@@ -124,6 +130,7 @@ export function WorldPlaces({ wref, gated, folderId: worldFolderId, onOpenRecord
 
   return (
     <div className="flex flex-col gap-3" data-testid="world-places">
+      <p className="border-l-2 border-emerald-400 pl-3 text-sm text-muted-foreground">{t('world.place.explore')}</p>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">{t('world.places.summary', { places: tree.places, things: tree.things })}</p>
         {addButtons}
@@ -131,12 +138,12 @@ export function WorldPlaces({ wref, gated, folderId: worldFolderId, onOpenRecord
 
       <ul className="flex flex-col rounded-md border border-border bg-card">
         {rows.map(({ node, spot }) => (
-          <li key={node.place.id} className={cn('flex flex-col gap-1 border-b border-border px-3 py-2 last:border-b-0', spot && 'pl-8')} data-testid="place-row" data-here={node.here ? 'true' : undefined}>
+          <li key={node.place.id} className={cn('flex flex-col gap-1 border-b border-border px-3 py-2 last:border-b-0', spot && 'pl-8', node.here && 'border-l-2 border-l-emerald-400')} data-testid="place-row" data-here={node.here ? 'true' : undefined}>
             <div className="flex items-start gap-2">
               <button
                 type="button"
-                onClick={() => open(node.place)}
-                title={t('world.places.open', { name: node.place.name })}
+                onClick={() => setPlaceId(node.place.id)}
+                title={t('world.place.detail')}
                 className="flex min-h-8 min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-left max-md:min-h-10"
               >
                 {spot ? <ArrowBendDownRight className="size-3.5 shrink-0 translate-y-0.5 text-muted-foreground" aria-hidden="true" /> : <CaretDown className="size-3.5 shrink-0 translate-y-0.5 text-muted-foreground" aria-hidden="true" />}
@@ -181,7 +188,36 @@ export function WorldPlaces({ wref, gated, folderId: worldFolderId, onOpenRecord
           </div>
         </section>
       )}
-      {bgFor && records.find((r) => r.id === bgFor) && (
+      {detail && (
+        <Dialog open onOpenChange={(open) => { if (!open) setPlaceId(null) }}>
+          <DialogContent className="sm:max-w-2xl">
+            <DialogTitle className="flex items-center gap-2 break-words pr-8 font-heading">
+              <MapPin className="shrink-0 text-emerald-400" />{detail.place.name}
+            </DialogTitle>
+            <DialogDescription className="whitespace-pre-wrap break-words">{detail.place.text || t('world.place.detail')}</DialogDescription>
+            <div className="flex flex-wrap gap-2">
+              {detail.spots.map(({ place }) => (
+                <Button variant="outline" key={place.id} onClick={() => setPlaceId(place.id)} className="h-auto max-w-full whitespace-normal break-words">
+                  <ArrowBendDownRight />{place.name}
+                </Button>
+              ))}
+              {detail.things.map((item) => <ThingChip key={item.id} thing={item} onOpen={(r) => setEditId(r.id)} />)}
+              {!detail.spots.length && !detail.things.length && <p className="text-sm text-muted-foreground">{t('world.place.empty')}</p>}
+            </div>
+            <div className="flex flex-wrap gap-2 border-t border-border pt-3">
+              <Button variant="outline" onClick={() => setEditId(detail.place.id)}>{t('world.rec.edit')}</Button>
+              <Button variant="outline" onClick={() => setBgFor(detail.place.id)}><ImageSquare />{t('world.places.bg')}</Button>
+              <Button variant="ghost" className="h-auto max-w-full whitespace-normal" onClick={() => open(detail.place)}>{t('world.places.open', { name: detail.place.name })}</Button>
+            </div>
+            {editing && <PlaceRecordEditor key={editing.id} record={editing} records={records} wref={wref} close={() => setEditId(null)} saved={setRecords} />}
+            {bgFor === detail.place.id && (
+              <PlaceBackgroundDialog open onOpenChange={(next) => { if (!next) setBgFor(null) }}
+                wref={wref} place={detail.place} folderId={folderId} folderName={folderName} onSaved={setRecords} onOpenBackgrounds={onOpenBackgrounds} />
+            )}
+          </DialogContent>
+        </Dialog>
+      )}
+      {!detail && bgFor && records.find((r) => r.id === bgFor) && (
         <PlaceBackgroundDialog
           open
           onOpenChange={(o) => { if (!o) setBgFor(null) }}

@@ -188,10 +188,13 @@ export function WorldBackgrounds({
   wref,
   worldName,
   onOpenSettings,
+  openBulk = false,
 }: {
   wref: WorldRef;
   worldName: string;
   onOpenSettings?: () => void;
+  /** arrive with the drawing tools unfolded */
+  openBulk?: boolean;
 }) {
   const t = useT();
   const [confirm, ConfirmDialog] = useConfirm();
@@ -208,6 +211,8 @@ export function WorldBackgrounds({
   const [folderId, setFolderId] = useState<string | null | undefined>(undefined);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [existingOpen, setExistingOpen] = useState(false);
+  const [autoSettingsOpen, setAutoSettingsOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(openBulk);
 
   useEffect(() => {
     let stale = false;
@@ -318,12 +323,6 @@ export function WorldBackgrounds({
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">{t('world.bg.lead')}</p>
 
-      {'chatId' in wref && (
-        <section className="rounded-md border p-3" data-testid="bg-auto-section">
-          <AutoBackground chatId={wref.chatId} worldFolderId={folderId === undefined ? undefined : isLinked ? folderId : null} />
-        </section>
-      )}
-
       <section className="rounded-md border p-3">
         <h3 className="mb-2 text-sm font-medium">{t('world.bg.folder')}</h3>
 
@@ -412,12 +411,6 @@ export function WorldBackgrounds({
 
       {isLinked && folderId && (
         <>
-          <MakeSet
-            wref={wref}
-            folderId={folderId}
-            onOpenSettings={onOpenSettings}
-          />
-
           <section
             className="flex flex-col gap-3"
             onDragOver={(e) => e.preventDefault()}
@@ -483,8 +476,30 @@ export function WorldBackgrounds({
             )}
           </section>
 
+          <section className="rounded-md border p-3" data-testid="bg-bulk-tools">
+            <Button variant="outline" className="min-h-10" aria-expanded={bulkOpen} onClick={() => setBulkOpen((v) => !v)}>
+              {t('world.bg.overview.bulk')}
+            </Button>
+            <p className="mt-1 text-xs text-muted-foreground">{t('world.bg.overview.bulkPurpose')}</p>
+            <div className={bulkOpen ? 'mt-3' : 'hidden'}>
+              <MakeSet wref={wref} folderId={folderId} onOpenSettings={onOpenSettings} />
+            </div>
+          </section>
+
           <NameWithVision folderId={folderId} />
         </>
+      )}
+
+      {'chatId' in wref && (
+        <section className="rounded-md border p-3" data-testid="bg-auto-section">
+          <Button variant="outline" className="min-h-10" aria-expanded={autoSettingsOpen} onClick={() => setAutoSettingsOpen((v) => !v)}>
+            {t('world.bg.overview.autoSettings')}
+          </Button>
+          <p className="mt-1 text-xs text-muted-foreground">{t('world.bg.overview.autoPurpose')}</p>
+          <div className={autoSettingsOpen ? 'mt-3' : 'hidden'}>
+            <AutoBackground chatId={wref.chatId} worldFolderId={folderId === undefined ? undefined : isLinked ? folderId : null} />
+          </div>
+        </section>
       )}
 
       {ConfirmDialog}

@@ -1,7 +1,15 @@
-<!-- source: 610c176ed578 -->
+<!-- source: 8aad64f63504 -->
 # Personages, persona's en groepen
 
 Alles waarmee je speelt, staat in vier secties: Personages, Groepen, Persona's en Marktplaats. Deze pagina legt uit waarvoor elk dient; de Help-artikelen *Je personages*, *De tabbladen van de kaarteditor* en *Groepen personages* bevatten de details.
+
+## Spelen of maken
+
+Op desktop open je met **Play** je galerieën met personages en persona's, je groepenlijst, opgeslagen chats en de Marktplaats. Gebruik **Create → New character** om een lege kaart toe te voegen. Met **Create → New persona** kun je zelf schrijven, het korte interview doen of een bestand importeren.
+
+## De editor indelen
+
+Kies **Customize layout** in de omlijnde knop naast de personagensnaam. Sleep de tabbladen op desktop of selecteer er een en gebruik de pijlen. **Pin tab** houdt het tabblad vóór niet-vastgezette tabbladen. **Tabs on side** plaatst de tabbladen naast de editor. Elk tabblad bestaat uit blokken die je kunt verplaatsen en van grootte kunt veranderen: onder Core de portret, naam en tags, beschrijving en begroetingen; onder Profile elk onderdeel van het formulier; onder Soul, Memory, Relations, Sprites en More elk van hun onderdelen. Elk tabblad houdt zijn eigen indeling. De kopknoppen van de editor bewegen vrij over twee regels terwijl je indeelt. **Accordion** geeft blokken inklapbare koppen. **Reset** herstelt de indeling van tabbladen en blokken zonder het personage te wijzigen.
 
 ## Kaarten
 
@@ -59,7 +67,7 @@ Een groep is geen kaart: een groep verwijderen verwijdert zijn chats, nooit zijn
 
 Een kaart die je een tijdje niet hebt gespeeld, kan je een kort briefje in zijn eigen stem schrijven. Het briefje komt in de inbox (Home's "Waiting on you", de inbox-knop in de zijbalk) als een groene Letter. Door hem te openen zie je de hele brief in een lezer: wie hem schreef, wanneer en waarom. Een gelezen brief verdwijnt van de teller maar blijft in de inbox, grijs en gemarkeerd als Read, totdat je hem verwijdert. In de lezer opent **Reply in the chat** de oude chat (of **Reply in a new chat** begint er een met de kaart) met de brief geciteerd in het berichtvak, zodat je eronder kunt antwoorden; er wordt niets verzonden totdat je het verzendt, en de brief is klaar. Een brief van een kaart zonder Soul heeft ook **Open the Soul tab**. **Dismiss** verwijdert de brief, **Stop letters** stopt het schrijven van die kaart. Een brief schrijft nooit zelf in een chat en verzint nooit gebeurtenissen.
 
-Het is **uit tot je het aanzet**. Zolang het uit is, staat er een groene kaart "Let your characters write to you" bovenaan de sectie Personages en in Home's "Waiting on you": **Turn on** zet het meteen aan, **Not now** verbergt de kaart voorgoed. De getallen (dagen inactief, brieven per dag, dagen tussen brieven van één kaart, het schrijfmodel) en de kaarten die je hebt stopgezet, staan in Personages, More, Letters from cards. Brieven worden elke paar uur gecontroleerd terwijl de app open is: een chat die 14 dagen inactief is, een kaart die je 14 dagen niet hebt gespeeld, en een gespeelde kaart zonder Soul (eenmalig). Als het schrijfmodel drie controles op rij faalt (of er is geen ingesteld), toont de inbox een rode "Letters"-fout met de reden, en Open brengt je naar de Letters-instellingen; een brief die aankomt, een ander model of brieven uitzetten wist het. 
+Het is **uit tot je het aanzet**. Zolang het uit is, staat er een groene kaart "Let your characters write to you" bovenaan de sectie Personages en in Home's "Waiting on you": **Turn on** zet het meteen aan, **Not now** verbergt de kaart voorgoed. De getallen (dagen inactief, brieven per dag, dagen tussen brieven van één kaart, het schrijfmodel) en de kaarten die je hebt stopgezet, staan in Personages, More, Letters from cards. Brieven worden elke paar uur gecontroleerd terwijl de app open is: een chat die 14 dagen inactief is, een kaart die je 14 dagen niet hebt gespeeld, en een gespeelde kaart zonder Soul (eenmalig). Als het schrijfmodel drie controles op rij faalt (of er is geen ingesteld), toont de inbox een rode "Letters"-fout met de reden, en Open brengt je naar de Letters-instellingen; een brief die aankomt, een ander model of brieven uitzetten wist het.
 
 ## Portretten voor kaarten zonder
 

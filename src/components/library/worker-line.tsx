@@ -1,3 +1,5 @@
+import { ClockCounterClockwise } from '@phosphor-icons/react'
+import { WorldTask } from '@/components/world/world-task'
 import { useEffect, useState } from 'react'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
@@ -8,7 +10,9 @@ export function WorkerLine({
   worker,
   rebuilding,
   rebuildScenes,
+  tile,
 }: {
+  tile?: boolean
   worker: LitChat['worker']
   rebuilding: LitChat['rebuilding']
   rebuildScenes: number
@@ -72,7 +76,7 @@ export function WorkerLine({
   }
   if (typeof worker?.ms === 'number') detailParts.push(t('lit.worker.ms', { n: worker.ms }))
 
-  return (
+  const body = (
     <div
       data-testid="worker-line"
       data-state={state}
@@ -114,4 +118,7 @@ export function WorkerLine({
       )}
     </div>
   )
+  return tile
+    ? <WorldTask testid="record-state" title={t('lit.tile.state')} summary={main} icon={ClockCounterClockwise} tone={state === 'stalled' || state === 'retry' ? 'amber' : 'emerald'} showTitle>{body}</WorldTask>
+    : body
 }

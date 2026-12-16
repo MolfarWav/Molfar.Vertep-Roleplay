@@ -2,9 +2,9 @@
 // player's own. Prompts are shared by every chat that uses the profile. One Save for the page
 // (with an "unsaved" mark and a warning before leaving); a block resets to its default on its own.
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
-import { CircleNotch, Copy, Eye, EyeSlash, FloppyDisk, Lock, Plus, Star, Trash, ArrowCounterClockwise } from '@phosphor-icons/react'
+import { CaretRight, CircleNotch, Copy, Eye, EyeSlash, FloppyDisk, Lock, Plus, Star, Trash, ArrowCounterClockwise } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
 import { Input } from '@/components/ui/input'
@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
 import { useApp } from '@/lib/store'
@@ -167,7 +168,7 @@ function OptionsSection({ base, options, onChange }: { base: WorldLevel; options
     <section className="flex flex-col gap-3 rounded-md border border-border bg-card p-3" data-testid="profile-options">
       <div>
         <h3 className="text-sm font-medium">{t('world.opt.title')}</h3>
-        <p className="text-xs text-muted-foreground">{t('world.opt.hint')}</p>
+        <p className="text-xs text-muted-foreground">{t('world.profileScope.sharedOptionsHelp')}</p>
       </div>
       <div role="radiogroup" aria-label={t('world.opt.clocks')} className="flex flex-col gap-1.5 text-sm">
         <span className="font-medium">{t('world.opt.clocks')}</span>
@@ -205,21 +206,25 @@ function OptionsSection({ base, options, onChange }: { base: WorldLevel; options
         <span className="min-w-0">{t('world.prof.opt.deck')}<span className="block text-xs text-muted-foreground">{t('world.prof.opt.deckHint')}</span></span>
         <Switch checked={options.deck} onCheckedChange={(v) => onChange({ ...options, deck: v })} aria-label={t('world.prof.opt.deck')} />
       </div>
-      <div className="flex flex-col gap-1.5 text-sm" data-testid="profile-cast">
-        <span className="font-medium">{t('world.prof.opt.cast')}</span>
-        <Segmented
-          label={t('world.prof.opt.cast')}
-          value={options.cast ?? 'normal'}
-          className="w-full [&>button]:flex-1"
-          options={WORLD_CAST_FREQS.map((f) => ({ id: f, label: t(`world.cast.freq.${f}` as MsgKey) }))}
-          onChange={(v) => onChange({ ...options, cast: v })}
-        />
-        <span className="text-xs text-muted-foreground">{t(`world.cast.freq.${options.cast ?? 'normal'}.hint` as MsgKey)} {t('world.prof.opt.castHint')}</span>
-      </div>
-      <div className="flex items-center justify-between gap-3 text-sm" data-testid="profile-cast-deck">
-        <span className="min-w-0">{t('world.prof.opt.castDeck')}<span className="block text-xs text-muted-foreground">{t('world.prof.opt.castDeckHint')}</span></span>
-        <Switch checked={options.castDeck !== false} onCheckedChange={(v) => onChange({ ...options, castDeck: v })} aria-label={t('world.prof.opt.castDeck')} />
-      </div>
+      <fieldset className="flex flex-col gap-3 rounded-md border border-sky-500/40 bg-sky-500/[0.03] p-3" data-testid="profile-cast-start">
+        <legend className="px-1 text-xs font-semibold text-sky-700 dark:text-sky-300">{t('world.profileScope.castStart')}</legend>
+        <p className="text-xs text-muted-foreground">{t('world.profileScope.castStartHelp')}</p>
+        <div className="flex flex-col gap-1.5 text-sm" data-testid="profile-cast">
+          <span className="font-medium">{t('world.prof.opt.cast')}</span>
+          <Segmented
+            label={t('world.prof.opt.cast')}
+            value={options.cast ?? 'normal'}
+            className="w-full [&>button]:flex-1"
+            options={WORLD_CAST_FREQS.map((f) => ({ id: f, label: t(`world.cast.freq.${f}` as MsgKey) }))}
+            onChange={(v) => onChange({ ...options, cast: v })}
+          />
+          <span className="text-xs text-muted-foreground">{t(`world.cast.freq.${options.cast ?? 'normal'}.hint` as MsgKey)}</span>
+        </div>
+        <div className="flex items-center justify-between gap-3 text-sm" data-testid="profile-cast-deck">
+          <span className="min-w-0">{t('world.prof.opt.castDeck')}<span className="block text-xs text-muted-foreground">{t('world.prof.opt.castDeckHint')}</span></span>
+          <Switch checked={options.castDeck !== false} onCheckedChange={(v) => onChange({ ...options, castDeck: v })} aria-label={t('world.prof.opt.castDeck')} />
+        </div>
+      </fieldset>
       <div className="-mx-3 flex flex-col border-t border-border">
         <DiceFields
           mode={options.dice}
@@ -288,6 +293,50 @@ function OutputCard({ text }: { text: string }) {
       <pre className="max-h-56 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-background/60 p-2 font-mono text-xs leading-[1.35rem] text-muted-foreground">{text}</pre>
     </section>
   )
+}
+
+/** Compact scope launcher: its help stays visible while detailed controls live in a focused dialog. */
+function ProfileScope({ id, title, help, summary, tone, children }: { id: string; title: string; help: string; summary: string; tone: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <section className="flex flex-col" data-testid={`profile-scope-${id}`}>
+      <Button variant="outline" size="sm" className={cn('h-auto min-h-9 justify-between gap-3 whitespace-normal border-l-2 text-left max-md:min-h-11', tone)} onClick={() => setOpen(true)}>
+        <span className="flex min-w-0 flex-1 flex-col gap-1 py-1">
+          <span className="font-semibold">{title}</span>
+          <span className="text-xs font-normal leading-snug text-muted-foreground">{help}</span>
+          <span className="text-xs font-medium text-foreground">{summary}</span>
+        </span>
+        <CaretRight className="shrink-0" aria-hidden="true" />
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{help}</DialogDescription></DialogHeader>
+          <div className="flex flex-col gap-3">{children}</div>
+        </DialogContent>
+      </Dialog>
+    </section>
+  )
+}
+
+function ProfileScopes({ base, defaults, options, onDefaults, onOptions, blocks, output, onBlock, onReset }: {
+  base: WorldLevel; defaults: WorldProfileDefaults; options: WorldProfileOptions;
+  onDefaults: (v: WorldProfileDefaults) => void; onOptions: (v: WorldProfileOptions) => void;
+  blocks: Array<{ key: WorldBlockKey; text: string; dflt: string; changed: boolean }>;
+  output: string; onBlock: (key: WorldBlockKey, value: string) => void; onReset?: (key: WorldBlockKey) => void;
+}) {
+  const t = useT()
+  return <div className="flex flex-col gap-3">
+    <ProfileScope id="rules" title={t('world.profileScope.rules')} help={t('world.profileScope.rulesHelp')} summary={t('world.profileScope.interval', { n: defaults.everyN, quiet: defaults.stagnation })} tone="border-l-sky-500">
+      <DefaultsSection base={base} defaults={defaults} onChange={onDefaults} />
+    </ProfileScope>
+    {base !== 'chronicler' && <ProfileScope id="play" title={t('world.profileScope.play')} help={t('world.profileScope.playHelp')} summary={t('world.profileScope.behavior', { clock: t(('world.opt.clocks.' + options.clocks) as MsgKey), dice: t(('world.opt.dice.' + options.dice) as MsgKey) })} tone="border-l-violet-500">
+      <OptionsSection base={base} options={options} onChange={onOptions} />
+    </ProfileScope>}
+    <ProfileScope id="prompts" title={t('world.profileScope.prompts')} help={t('world.profileScope.promptsHelp')} summary={t('world.profileScope.promptCount', { n: blocks.length })} tone="border-l-amber-500">
+      {blocks.map((b) => <BlockCard key={b.key} k={b.key} text={b.text} dflt={b.dflt} changed={b.changed} onChange={(v) => onBlock(b.key, v)} onReset={onReset ? () => onReset(b.key) : undefined} />)}
+      <OutputCard text={output} />
+    </ProfileScope>
+  </div>
 }
 
 // ---------- the editor of an existing profile ----------
@@ -427,25 +476,11 @@ export function ProfileEditor({ profile, onDirty, onGone, onOpenProfile }: { pro
         </section>
       )}
 
-      <DefaultsSection base={profile.base} defaults={draft.defaults} onChange={(defaults) => setDraft({ ...draft, defaults })} />
-      {profile.base !== 'chronicler' && <OptionsSection base={profile.base} options={draft.options} onChange={(options) => setDraft({ ...draft, options })} />}
-
-      <div>
-        <h3 className="text-sm font-medium">{t('world.prof.blocks')}</h3>
-        <p className="text-xs text-muted-foreground">{t('world.prof.blocksHint')}</p>
-      </div>
-      {profile.blocks.map((b) => (
-        <BlockCard
-          key={b.key}
-          k={b.key}
-          text={draft.blocks[b.key] ?? ''}
-          dflt={b.default}
-          changed={b.changed}
-          onChange={(v) => setDraft((d) => ({ ...d, blocks: { ...d.blocks, [b.key]: v } }))}
-          onReset={() => void resetBlock(b.key)}
-        />
-      ))}
-      <OutputCard text={profile.output} />
+      <ProfileScopes base={profile.base} defaults={draft.defaults} options={draft.options}
+        onDefaults={(defaults) => setDraft({ ...draft, defaults })} onOptions={(options) => setDraft({ ...draft, options })}
+        blocks={profile.blocks.map((b) => ({ key: b.key, text: draft.blocks[b.key] ?? '', dflt: b.default, changed: b.changed }))}
+        output={profile.output} onBlock={(key, value) => setDraft((d) => ({ ...d, blocks: { ...d.blocks, [key]: value } }))}
+        onReset={(key) => void resetBlock(key)} />
       <LearnedMemoryCard />
 
       <div className="flex flex-wrap gap-2 border-t border-border pt-3">
@@ -561,17 +596,9 @@ export function NewProfileEditor({ onDirty, onCreated, onCancel }: { onDirty: (d
         </div>
       </section>
 
-      <DefaultsSection base={base} defaults={defaults} onChange={setDefaults} />
-      {base !== 'chronicler' && <OptionsSection base={base} options={options} onChange={setOptions} />}
-
-      <div>
-        <h3 className="text-sm font-medium">{t('world.prof.blocks')}</h3>
-        <p className="text-xs text-muted-foreground">{t('world.prof.blocksHint')}</p>
-      </div>
-      {builtIn && keys.map((k) => (
-        <BlockCard key={`${base}-${k}`} k={k} text={blocks[k] ?? ''} dflt={levelDefaults[k] ?? ''} changed={false} onChange={(v) => setBlocks((b) => ({ ...b, [k]: v }))} />
-      ))}
-      {builtIn && <OutputCard text={builtIn.output} />}
+      {builtIn && <ProfileScopes base={base} defaults={defaults} options={options} onDefaults={setDefaults} onOptions={setOptions}
+        blocks={keys.map((key) => ({ key: key as WorldBlockKey, text: blocks[key] ?? '', dflt: levelDefaults[key] ?? '', changed: false }))}
+        output={builtIn.output} onBlock={(key, value) => setBlocks((b) => ({ ...b, [key]: value }))} />}
     </div>
   )
 }

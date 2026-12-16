@@ -87,9 +87,9 @@ describe("rail groups", () => {
     const groups = sectionGroups().map((g) => g.map(itemId));
     expect(groups).toEqual([
       ["home", "chats"],
-      ["characters", "groups", "marketplace", "personas"],
-      ["lorebooks", "litopys", "canvas", "world", "dm", "agents"],
-      ["presets"],
+      ["characters", "groups", "marketplace", "personas", "worlds"],
+      ["lorebooks", "litopys", "canvas", "chat-worlds", "agents"],
+      ["dm", "presets"],
       ["quickreplies", "extensions"],
     ]);
     // the Roleplay settings page keeps its route and its title, but has no rail item

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { BookOpen, Clock, GlobeHemisphereWest, Sparkle, Warning } from '@phosphor-icons/react'
+import { BookOpen, Brain, Broom, Cards, Clock, DiceFive, EyeSlash, GlobeHemisphereWest, Robot, Sparkle, UsersThree, Warning } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useConfirm } from '@/components/ui/confirm'
@@ -11,6 +11,7 @@ import { NumControl, Segmented, SettingRow } from '@/components/ui/setting-row'
 import { SecretsCard } from '@/components/world/world-secrets'
 import { Switch } from '@/components/ui/switch'
 import { TONES } from '@/components/ui/tone'
+import { WorldTask } from './world-task'
 import { DiceFields } from './dice-fields'
 import { DiceLog } from './dice-log'
 import { CastCard } from './world-cast'
@@ -31,6 +32,7 @@ import { WorldProfilePicker } from './world-profile-picker'
 import { SaveWorldDialog } from './world-library'
 import { NewWorldChatDialog, useChatCharacterId } from './world-new-chat'
 import { DeckLine } from './world-start'
+import { LayoutGrid, LayoutToolbar, useLayoutMode } from '@/components/ui/layout-grid'
 import { canOpenModelSettings, openModelSettings } from '@/lib/shell-bridge'
 import {
   formatK,
@@ -173,7 +175,6 @@ export function WorldControls({
   where,
   onOpenSettings,
   onNavigate,
-  wide,
 }: {
   chatId: string
   where: 'sheet' | 'hub'
@@ -183,6 +184,7 @@ export function WorldControls({
   wide?: boolean
 }) {
   const t = useT()
+  const overviewLayout = useLayoutMode('world.overview')
   const relativeTime = useRelativeTime()
   /** a saved world of the library (the World builder, #569): its own settings and counts, nothing that needs a chat or a run */
   const isWorld = isWorldKey(chatId)
@@ -201,7 +203,8 @@ export function WorldControls({
   const chatCharId = useChatCharacterId(chatId)
   // the chat's own scenario: read again when the opening dialog closes
   const openingOpen = useApp((s) => !!s.worldOpening)
-  const modelSectionRef = useRef<HTMLElement>(null)
+  const [modelOpen, setModelOpen] = useState(false)
+  const [configureOpen, setConfigureOpen] = useState(false)
 
   const [reading, setReading] = useState(false)
   const [readDone, setReadDone] = useState(0)
@@ -321,11 +324,13 @@ export function WorldControls({
     <WorldProfilePicker
       on={isWorld || on}
       bare={isWorld}
+      compact
       profileId={view.profile}
       ready={levels}
       onToggle={(v) => void save(v ? { profile: 'chronicler' } : { level: 'off' })}
       onPick={(id) => void save({ profile: id })}
       onEdit={(id) => {
+        setConfigureOpen(false)
         onNavigate?.()
         useApp.getState().focusWorldProfile(id)
       }}
@@ -450,6 +455,23 @@ export function WorldControls({
     </Section>
   )
 
+  const diceFields = view.dice && (
+    <DiceFields
+      mode={view.dice.mode}
+      stat={view.dice.stat}
+      chance={view.dice.chance}
+      tilt={view.dice.tilt}
+      life={view.dice.life}
+      pace={view.dice.pace}
+      show={view.settings.diceShow}
+      disabled={!on}
+      onShow={(v) => void save({ diceShow: v }).then(() => refreshDice(chatId, true))}
+      onChange={(p) => void save({ ...(p.dice ? { dice: p.dice } : {}), ...(p.diceStat ? { diceStat: p.diceStat } : {}), ...(p.diceChance ? { diceChance: p.diceChance } : {}), ...(p.diceTilt ? { diceTilt: p.diceTilt } : {}), ...(p.diceLife !== undefined ? { diceLife: p.diceLife } : {}), ...(p.dicePace !== undefined ? { dicePace: p.dicePace } : {}) })}
+    >
+      {!isWorld && <DiceLog chatId={chatId} />}
+    </DiceFields>
+  )
+
   // Card 3: events and dice. Shown at an event level, and (dimmed) while the DM is off; hidden at a level without events.
   const addsCard = (events || !on) && (
     <Section
@@ -458,7 +480,7 @@ export function WorldControls({
       icon={Sparkle}
       id="adds"
       title={t('world.card.adds')}
-      chips={addsChips(t, { insert: view.settings.insert, dice: view.dice?.mode, pause: view.pause })}
+      chips={addsChips(t, { insert: view.settings.insert, pause: view.pause })}
       dimmed={!on}
       note={on ? undefined : t('world.card.offAdds')}
     >
@@ -482,22 +504,6 @@ export function WorldControls({
           )}
         </>
       )}
-      {view.dice && (
-        <DiceFields
-          mode={view.dice.mode}
-          stat={view.dice.stat}
-          chance={view.dice.chance}
-          tilt={view.dice.tilt}
-          life={view.dice.life}
-          pace={view.dice.pace}
-          show={view.settings.diceShow}
-          disabled={!on}
-          onShow={(v) => void save({ diceShow: v }).then(() => refreshDice(chatId, true))}
-          onChange={(p) => void save({ ...(p.dice ? { dice: p.dice } : {}), ...(p.diceStat ? { diceStat: p.diceStat } : {}), ...(p.diceChance ? { diceChance: p.diceChance } : {}), ...(p.diceTilt ? { diceTilt: p.diceTilt } : {}), ...(p.diceLife !== undefined ? { diceLife: p.diceLife } : {}), ...(p.dicePace !== undefined ? { dicePace: p.dicePace } : {}) })}
-        >
-          {!isWorld && <DiceLog chatId={chatId} />}
-        </DiceFields>
-      )}
     </Section>
   )
 
@@ -514,10 +520,10 @@ export function WorldControls({
   const tidyCard = !isWorld && <TidyCard chatId={chatId} view={view} save={save} on={on} />
 
   // Card 7: what the DM learns (#425): the switch, the things lever, the rules in force, a way to Memory and the log of every proposal and answer
-  const learnCard = !isWorld && <LearningCard chatId={chatId} view={view} save={save} on={on} />
+  const learnCard = !isWorld && <LearningCard chatId={chatId} view={view} save={save} on={on} onNavigate={onNavigate} />
 
   // Card 8: Meanwhile (#449): people off screen act between scenes. Its own switch for all chats; the DM being off does not dim it
-  const meanwhileCard = !isWorld && <MeanwhileCard chatId={chatId} />
+  const meanwhileCard = !isWorld && <MeanwhileCard chatId={chatId} asTask />
 
   const soFarSection = (
     <section className="flex flex-col gap-3" aria-live="polite">
@@ -567,16 +573,6 @@ export function WorldControls({
         </Card>
       )}
       <div className="flex flex-wrap gap-2">
-        {!isWorld && view.records > 0 && (
-          <Button variant="tonal" size="sm" className="max-md:h-10" onClick={() => setNewChatOpen(true)} data-testid="overview-new-chat">
-            {t('world.newchat.btn')}
-          </Button>
-        )}
-        {!isWorld && view.records > 0 && (
-          <Button variant="outline" size="sm" className="max-md:h-10" onClick={() => setSaveOpen(true)} data-testid="save-world">
-            {t('world.save.btn')}
-          </Button>
-        )}
         {view.records + view.archive > 0 && (
           <Button variant="ghost" size="sm" className="max-md:h-10" onClick={() => openBook('all')} data-testid="look-at-world">
             {t('world.peek')}
@@ -588,7 +584,7 @@ export function WorldControls({
   )
 
   const modelSection = isWorld ? null : (
-    <section id={`world-model-${where}`} ref={modelSectionRef} className="flex flex-col gap-3">
+    <section id={`world-model-${where}`} className="flex flex-col gap-3">
       <h3 className="flex items-center gap-2 text-heading font-semibold">
         <HeadingMark tone="slate" />
         {t('world.model')}
@@ -629,7 +625,7 @@ export function WorldControls({
       onRetry={() => void handleWorldTurn()}
       onPickModel={() => {
         if (where === 'sheet') {
-          modelSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+          setModelOpen(true)
           setModelPickerOpen(true)
         } else {
           onOpenSettings?.()
@@ -638,29 +634,119 @@ export function WorldControls({
     />
   )
 
-  // Phone and sheet: one column, in the order profile, the three cards, So far, model. Hub (wide, >= lg): the cards in the
-  // right column, the rest in the left one.
+  // Keep the chat overview compact. The full World hub still presents the controls inline.
+  const enabled = (value: boolean) => t(value ? 'world.sum.on' : 'world.sum.off')
+  const count = view.settings.secrets ?? 0
+  const every = view.settings.hintEvery ?? 6
+  const schedule = reading
+    ? t('world.readProgress', { done: readDone + 1, total: readTotal })
+    : running ? t('world.running') : !on ? enabled(false) : scheduleChips(t, { everyN: view.settings.everyN, dueIn: view.dueIn }).join(' · ')
+  const tasks = (
+    <>
+      {profileSection}
+      <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3" data-testid="world-tasks">
+        <WorldTask title={t('world.card.when')} icon={Clock} tone="sky" summary={schedule}>
+          {whenCard}
+        </WorldTask>
+        <WorldTask title={t('world.card.writes')} icon={BookOpen} tone="emerald" summary={writesChips(t, { recordsEveryN: view.settings.recordsEveryN, textMax: view.settings.textMax }).join(' · ')}>
+          {writesCard}
+        </WorldTask>
+        {addsCard && (
+          <WorldTask title={t('world.card.adds')} icon={Sparkle} tone="violet" summary={on ? addsChips(t, { insert: view.settings.insert, pause: view.pause }).join(' · ') : enabled(false)}>
+            {addsCard}
+          </WorldTask>
+        )}
+        {addsCard && view.dice && (
+          <WorldTask title={t('world.opt.dice')} icon={DiceFive} tone="amber" summary={on ? t(`world.opt.dice.${view.dice.mode}` as MsgKey) : enabled(false)}>
+            <Card className="gap-0 py-0">{diceFields}</Card>
+          </WorldTask>
+        )}
+        {secretsCard && (
+          <WorldTask title={t('world.secret.title')} icon={EyeSlash} tone="sky" summary={count ? t(every ? 'world.secret.chip' : 'world.secret.chipEvents', { n: count, every }) : t('world.secret.off')}>
+            {secretsCard}
+          </WorldTask>
+        )}
+        <WorldTask title={t('world.card.cast')} icon={UsersThree} tone="pink" summary={t(`world.cast.freq.${view.settings.cast}` as MsgKey)}>
+          {castCard}
+        </WorldTask>
+        <WorldTask title={t('world.card.deck')} icon={Cards} tone="emerald" summary={view.settings.castDeck ? t('world.castdeck.left', { n: view.cast }) : enabled(false)}>
+          {deckCard}
+        </WorldTask>
+        {tidyCard && (
+          <WorldTask title={t('world.tidy.title')} icon={Broom} tone="amber" summary={enabled(view.settings.tidy !== false)}>
+            {tidyCard}
+          </WorldTask>
+        )}
+        {learnCard && (
+          <WorldTask title={t('world.learn.title')} icon={Brain} tone="violet" summary={view.learn?.waiting ? t('world.learn.waiting') : enabled(view.settings.learn !== false)}>
+            {learnCard}
+          </WorldTask>
+        )}
+        {meanwhileCard}
+        <WorldTask title={t('world.status')} icon={GlobeHemisphereWest} tone="teal" summary={view.usage.runs ? t('world.usage.total', { runs: view.usage.runs, tokens: formatK(view.usage.input + view.usage.output) }) : t('world.neverRan')}>
+          {soFarSection}
+        </WorldTask>
+        {modelSection && (
+          <WorldTask
+            title={t('world.model')}
+            icon={Robot}
+            tone="slate"
+            summary={view.play?.model || t('world.chatModel')}
+            open={modelOpen}
+            onOpenChange={(value) => {
+              if (!value) setModelPickerOpen(false)
+              setModelOpen(value)
+            }}
+          >
+            {modelSection}
+          </WorldTask>
+        )}
+      </div>
+    </>
+  )
+
+  const hubOverview = where === 'hub' && (
+    <div className="flex flex-col gap-3" data-testid="world-hub-overview">
+      <div className="flex justify-end"><LayoutToolbar mode={overviewLayout} /></div>
+      <LayoutGrid mode={overviewLayout} items={[
+        { id: 'summary', label: t('world.tab.overview'), span: 3, content: <Card variant="padded" className="h-full gap-4 border-sky-500/30">
+        <div className="flex flex-wrap items-start justify-between gap-3 max-md:flex-col">
+          <div className="min-w-40 flex-1">
+            <p className="text-caption font-medium text-muted-foreground">{t(isWorld ? 'world.overview.savedLabel' : 'world.overview.chatLabel')}</p>
+            <h2 className="mt-1 text-heading font-semibold">{inForce && !inForce.builtIn && on ? inForce.name : t(('world.level.' + level) as MsgKey)}</h2>
+            {!isWorld && on && <p className="mt-1 text-caption text-muted-foreground">{schedule}</p>}
+            {view.direction && <p className="mt-1 text-body text-muted-foreground">{t('world.direction', { d: t(`world.dir.${view.direction}` as MsgKey) })}</p>}
+            {events && view.eventWaiting && <p className="mt-1 text-body text-muted-foreground">{t(view.eventStage === 'seed' ? 'world.eventSeed' : view.eventStage === 'land' ? 'world.eventLand' : 'world.eventWaiting')}</p>}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {!isWorld && <Button onClick={() => void handleWorldTurn()} disabled={!on || running || reading} className="max-md:min-h-11">{running ? t('world.running') : t('world.turn')}</Button>}
+            {!isWorld && view.records > 0 && <Button variant="tonal" onClick={() => setSaveOpen(true)} data-testid="save-world">{t('world.save.btn')}</Button>}
+            {!isWorld && view.records > 0 && <Button variant="outline" onClick={() => setNewChatOpen(true)} data-testid="overview-new-chat">{t('world.newchat.btn')}</Button>}
+          </div>
+        </div>
+        <SoFarTiles kinds={view.kinds} notes={view.notes} archive={view.archive} cast={view.cast} fronts={events ? view.fronts : undefined} runs={view.usage.runs} onOpen={openBook} />
+        {!isWorld && view.lastSummary && <RunSummary text={view.lastSummary} />}
+        {isWorld && <p className="text-caption text-muted-foreground">{t('world.overview.startingConditions')}</p>}
+        </Card> },
+        { id: 'actions', label: t('world.overview.configure'), span: 1, content: <div className="flex h-full flex-col items-start gap-2 rounded-xl border border-border bg-card p-4">
+        <Button variant="outline" onClick={() => setConfigureOpen(true)} data-testid="world-configure">{t('world.overview.configure')}</Button>
+        {view.records + view.archive > 0 && <Button variant="ghost" onClick={() => openBook('all')}>{t('world.peek')}</Button>}
+        </div> },
+      ]} />
+      <Dialog open={configureOpen} onOpenChange={setConfigureOpen}>
+        <DialogContent className="flex max-h-[90dvh] flex-col gap-3 overflow-y-auto sm:max-w-4xl max-md:inset-0 max-md:h-dvh max-md:max-h-dvh max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none">
+          <DialogHeader><DialogTitle>{t('world.overview.configure')}</DialogTitle><DialogDescription>{t(isWorld ? 'world.overview.savedLabel' : 'world.overview.chatLabel')}</DialogDescription></DialogHeader>
+          <div className="flex min-w-0 flex-col gap-3">{tasks}</div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+
   return (
     <>
-      <div className="flex flex-col gap-5">
-        {isWorld && <p className="text-body text-muted-foreground" data-testid="world-overview-lead">{t('world.lib.overviewLead')}</p>}
+      <div className={cn('flex flex-col', where === 'sheet' ? 'gap-3' : 'gap-5')}>
         {errorCard}
-        <div className={cn('flex flex-col gap-5', wide && 'lg:grid lg:grid-cols-2 lg:items-start')}>
-          <div className={cn('flex flex-col', wide && 'lg:col-start-1 lg:row-start-auto')}>{profileSection}</div>
-          <div className={cn('flex flex-col gap-5', wide && 'lg:col-start-2 lg:row-span-3 lg:row-start-1')}>
-            {whenCard}
-            {writesCard}
-            {addsCard}
-            {secretsCard}
-            {castCard}
-            {deckCard}
-            {tidyCard}
-            {learnCard}
-            {meanwhileCard}
-          </div>
-          <div className={cn('flex flex-col', wide && 'lg:col-start-1 lg:row-start-auto')}>{soFarSection}</div>
-          <div className={cn('flex flex-col', wide && 'lg:col-start-1 lg:row-start-auto')}>{modelSection}</div>
-        </div>
+        {where === 'hub' ? hubOverview : tasks}
       </div>
       {confirmDialog}
       <SaveWorldDialog open={saveOpen} onOpenChange={setSaveOpen} chatId={chatId} defaultName={chatTitle} />
@@ -672,7 +758,7 @@ export function WorldControls({
         onCreate={onNavigate}
       />
       <Dialog open={book !== null} onOpenChange={(o) => { if (!o) setBook(null) }}>
-        <DialogContent className="flex max-h-[85vh] flex-col gap-3 overflow-y-auto sm:max-w-[620px] max-md:top-0 max-md:left-0 max-md:h-dvh max-md:max-h-dvh max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:ring-0" data-testid="world-book-dialog">
+        <DialogContent className="flex max-h-[85vh] flex-col gap-3 overflow-y-auto sm:max-w-4xl max-md:top-0 max-md:left-0 max-md:h-dvh max-md:max-h-dvh max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none max-md:ring-0" data-testid="world-book-dialog">
           <DialogHeader>
             <DialogTitle>{t('world.book.title')}</DialogTitle>
             {/* the list below has its own lead line; this one is for screen readers */}
@@ -683,7 +769,7 @@ export function WorldControls({
               {t('world.book.openWorld')}
             </Button>
           )}
-          {book && <WorldRecords wref={refOf(chatId)} initialKind={book.kind} />}
+          {book && <WorldRecords wref={refOf(chatId)} initialKind={book.kind} gated={!isWorld} />}
         </DialogContent>
       </Dialog>
     </>

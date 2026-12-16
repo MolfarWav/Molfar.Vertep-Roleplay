@@ -413,7 +413,7 @@ export function ChatsView() {
 
   return (
     <SectionPage section="chats" count={live.length} hideOnPhone>
-      <MasterDetail
+      <MasterDetail layoutId="chats"
         detailOpen={detailOpen && !!selected}
         onBack={() => setDetailOpen(false)}
         detailTitle={selected?.title}

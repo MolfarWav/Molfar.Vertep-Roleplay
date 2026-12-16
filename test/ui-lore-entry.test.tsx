@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const { EntryEditor } = await import("../src/components/lore/entry-editor");
 const { EntryRowHead } = await import("../src/components/lore/entry-row-head");
 const { KeyChips } = await import("../src/components/lore/key-chips");
+const { KeyBlocks } = await import("../src/components/lore/entry-conditions");
 const { t } = await import("../src/lib/i18n");
 type Entry = import("../src/lib/types").LoreEntry;
 
@@ -28,29 +29,15 @@ const entry = (over: Partial<Entry> = {}): Entry => ({
 
 const noop = () => {};
 
-/** Renders `render` with one fold remembered as open (localStorage `rp.fold.<id>` = "1"), then puts the storage back. */
-function withOpenFold<T>(id: string, render: () => T): T {
-  const g = globalThis as unknown as { localStorage?: unknown };
-  const had = "localStorage" in g;
-  const prev = g.localStorage;
-  g.localStorage = { getItem: (k: string) => (k === `rp.fold.${id}` ? "1" : null), setItem: () => {}, removeItem: () => {} };
-  try {
-    return render();
-  } finally {
-    if (had) g.localStorage = prev;
-    else delete g.localStorage;
-  }
-}
 const panel = (e: Entry) => renderToStaticMarkup(
   <EntryEditor entry={e} folders={[]} onChange={noop} onDelete={noop} onDuplicate={noop} onCopyToBook={noop} onClose={noop} />,
 );
 
 describe("entry panel", () => {
-  it("is a non-modal dialog named after the entry panel, with the title inline", () => {
+  it("renders the editor content for its parent dialog, with the title inline", () => {
     const html = panel(entry());
-    expect(html).toContain('role="dialog"');
-    expect(html).toContain('aria-modal="false"');
-    expect(hasEither(html, "lore.ed.panel")).toBe(true);
+    expect(html).toContain('data-testid="entry-panel"');
+    expect(html).not.toContain('role="dialog"');
     expect(html).toContain('value="Smuggler routes"');
   });
 
@@ -94,17 +81,18 @@ describe("entry panel", () => {
   });
 });
 
-describe("the folds", () => {
-  it("are seven sibling folds, each with its own id, and none inside another", () => {
+describe("the settings tiles", () => {
+  it("are seven tiles, each with its own id, each opening a popup", () => {
     const html = panel(entry());
-    const folds = html.match(/data-slot="fold"/g) ?? [];
-    expect(folds.length).toBe(7);
+    const tiles = html.match(/data-slot="tile"/g) ?? [];
+    expect(tiles.length).toBe(7);
     for (const id of ["lore-entry-where", "lore-entry-only-when", "lore-entry-scene", "lore-entry-secret", "lore-entry-stays", "lore-entry-groups", "lore-entry-match"]) {
-      expect(html).toContain(`data-testid="fold-${id}"`);
+      expect(html).toContain(`data-testid="${id}"`);
     }
+    expect(html.match(/aria-haspopup="dialog"/g)?.length).toBeGreaterThanOrEqual(7);
   });
 
-  it("each fold shows its summary while closed: the default lines of an entry", () => {
+  it("each tile shows its summary: the default lines of an entry", () => {
     const html = panel(entry());
     expect(html).toContain("after char");
     expect(html).toContain("no second keys");
@@ -113,21 +101,17 @@ describe("the folds", () => {
     expect(html).toContain("book defaults");
   });
 
-  it("the fold titles are the five names of the brief", () => {
+  it("the tile titles are the five names of the brief", () => {
     const html = panel(entry());
     for (const key of ["lore.ed.where", "lore.ed.onlyWhen", "lore.ed.stays", "lore.ed.groupsChains", "lore.ed.matchKeys"] as const) {
       expect(hasEither(html, key)).toBe(true);
     }
   });
 
-  it("Chance is named once, inside the Only when fold, and nowhere else", () => {
+  it("Chance is not on the panel itself: it is inside the Only when popup", () => {
     const chance = t("lore.ed.trigger", "en");
     expect(chance).toBe("Chance");
-    // closed: no fold body is rendered, so no Chance field is on the page
     expect(panel(entry()).split(chance).length - 1).toBe(0);
-    // open (its remembered state is "1"): the field is there, exactly once
-    const open = withOpenFold("lore-entry-only-when", () => panel(entry()));
-    expect(open.split(`>${chance}<`).length - 1).toBe(1);
   });
 
   it("the position summary shows the depth and the role only where the position is At depth", () => {
@@ -170,8 +154,11 @@ describe("key chips", () => {
 });
 
 describe("conditions (#547)", () => {
+  // the Only when popup is closed in static markup, so its key blocks are rendered on their own
+  const blocks = (e: Entry) => renderToStaticMarkup(<KeyBlocks entry={e} onChange={noop} />);
+
   it("Only when holds the secondary keys and each added condition, with an add button", () => {
-    const html = withOpenFold("lore-entry-only-when", () => panel(entry({ secondaryKeys: ["lock"], moreKeys: [{ logic: "NOT_ANY", keys: ["guard"] }] })));
+    const html = blocks(entry({ secondaryKeys: ["lock"], moreKeys: [{ logic: "NOT_ANY", keys: ["guard"] }] }));
     expect(html.match(/data-testid="key-block"/g)?.length).toBe(1);
     expect(html).toContain(">guard<");
     expect(hasEither(html, "lore.ed.addCondition")).toBe(true);
@@ -179,11 +166,11 @@ describe("conditions (#547)", () => {
 
   it("at the cap the add button gives way to a line that says so", () => {
     const more = Array.from({ length: 4 }, () => ({ logic: "AND_ANY" as const, keys: ["x"] }));
-    const html = withOpenFold("lore-entry-only-when", () => panel(entry({ moreKeys: more })));
-    expect(hasEither(html, "lore.ed.addCondition")).toBe(false);
+    expect(hasEither(blocks(entry({ moreKeys: more })), "lore.ed.addCondition")).toBe(false);
+    expect(blocks(entry({ moreKeys: more }))).toContain('data-testid="key-block"');
   });
 
-  it("the scene fold says any scene, or what it asks for, while closed", () => {
+  it("the scene tile says any scene, or what it asks for, while closed", () => {
     expect(hasEither(panel(entry()), "lore.sum.anyScene")).toBe(true);
     const html = panel(entry({ sceneFilter: { places: ["Tavern"], placesExclude: false, present: [], presentExclude: false, times: ["night"], weather: [], weatherExclude: false } }));
     expect(html).toContain("Tavern");

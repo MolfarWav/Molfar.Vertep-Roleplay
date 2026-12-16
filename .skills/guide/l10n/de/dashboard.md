@@ -1,11 +1,19 @@
-<!-- source: 3b856d131332 -->
+<!-- source: b2f937711c7d -->
 # Das Szenen-Dashboard
 
-Das Dashboard ist ein Panel neben dem Chat, das die Szene verfolgt: wer anwesend ist, wie jeder Charakter über dich denkt, was sie tragen und wissen, die offenen Handlungsstränge. Es ist für alle, die möchten, dass sich die Geschichte zwischen den Antworten an Beziehungen und Details erinnert. Der Hilfe-Artikel *Scene dashboard* listet seine Felder auf.
+Das Dashboard verfolgt, wer anwesend ist, wie jeder Charakter über dich denkt, was sie tragen und wissen, und die offenen Handlungsstränge. Auf dem Desktop zeigt ein kompakter Streifen neben dem Chat die Blöcke, die du auswählst; öffne **Dashboard** für die vollständige Ansicht. Auf dem Handy öffnest du es über ein Porträt. Der Hilfe-Artikel *Scene dashboard* listet seine Felder auf.
+
+## Vollständiges Dashboard und Szenendetails
+
+**Dashboard öffnen** öffnet das vollständige Dashboard. Benutze **Customize layout** in dessen Kopfzeile, um Blöcke zu verschieben, anzuheften, in der Größe zu ändern oder einzuklappen. **Accordion** fügt klickbare Überschriften hinzu. Layout-Pins halten Blöcke in dieser Ansicht an erster Stelle. Die Leiste neben dem Chat hat ihren eigenen **Customize**-Button, um ihre Blöcke neu anzuordnen, einzuklappen und in der Größe zu ändern; ziehe an einer Seite oder der Unterkante, um einen Block schmaler, breiter, höher oder tiefer zu machen. Wenn du eine Seite über die Leiste hinaus nach außen ziehst, wird die ganze Leiste breiter. Im vollständigen Dashboard ist jede Karte (changes, story, last turns, notebook, journal, quests, plans, ensemble) ein eigener Block. Die Pins der Dashboard-Leiste legen fest, was neben dem Chat bleibt.
+
+## Das Szenenfenster anpassen
+
+Öffne eine Zusammenfassung rechts neben dem Chat. Ziehe die Titelleiste, um das Desktop-Fenster zu verschieben, oder einen Rand, um seine Größe zu ändern. **Customize layout** auf einem Tab ändert nur dessen Karten. Ziehe eine Karte an ihrer Titelleiste und ziehe an ihren Rändern, um ihre Größe zu ändern. **Free** platziert Karten überall. **Step back**, **Undo changes** und **Default** machen Änderungen rückgängig. Layouts werden in diesem Browser gespeichert, unabhängig davon, welche Blöcke an den Chat angeheftet sind.
 
 ## Was es verfolgt
 
-Öffne es, indem du im Chat auf ein Porträt klickst und Dashboard wählst. Das Seitenpanel hat vier Tabs: **Person** (Haltung, Stimmung und Zustand, Outfit und Dinge: was sie tragen, halten und mit sich führen und was in der Nähe liegt), **Here** (Ort, Wetter, wer anwesend ist), **Quests** (die offenen Stränge: Haupt-, Neben-, Alltags-; eine Quest schließt sich von selbst in dem Zug, in dem die Geschichte sie beendet, scheitern lässt oder hinter sich lässt, und eine an eine Szene gebundene endet mit dieser Szene) und **Notes** (das Notizbuch: was ein Charakter weiß und ob er es gesehen, gehört oder vermutet hat). Die "Constellation" benennt, wie ein Charakter zu dir steht, zum Beispiel Friendship oder Romance. Eine Zahl auf einem Tab zählt die Änderungen seit deiner letzten Antwort (rot, wenn etwas gefallen ist). Das Journal enthält den Gedanken und die Erinnerungen eines Charakters und, wenn Meanwhile an ist ([[meanwhile]]), was dieser Charakter abseits des Bildschirms getan hat: in der breiten Ansicht neben dem Notizbuch, auf einem Telefon im Tab Notes darunter. Auf einem Telefon öffnet sich derselbe Inhalt als Sheet.
+Öffne es, indem du im Chat auf ein Porträt klickst und Dashboard wählst. Die Vollansicht hat vier Tabs: **Person** (Haltung, Stimmung und Zustand, Outfit und Dinge), **Here** (Ort, Wetter, wer anwesend ist), **Quests** (offene Handlungsstränge) und **Notes** (was ein Charakter weiß und ob er es gesehen, gehört oder vermutet hat). Auf dem Desktop wählt **Customize**, welche Zusammenfassungsblöcke im Chat-Streifen angeheftet bleiben; klicke auf einen Block, um seine vollständigen Details zu öffnen. Die Constellation benennt, wie ein Charakter zu dir steht, zum Beispiel Friendship oder Romance. Das Journal enthält den Gedanken und die Erinnerungen eines Charakters und, wenn Meanwhile an ist ([[meanwhile]]), was dieser Charakter abseits des Bildschirms getan hat; öffne es aus der Vollansicht.
 
 **Jemand ist in den Porträts, aber nicht in der Szene.** In einem Gruppenchat mit aktivierter Direction ([[direction]]) wird eine Person, von der der Director sagt, dass sie nicht in der Szene ist (zum Beispiel aus einem Auto ausgesperrt oder zurückgelassen), verblasst dargestellt, mit einer kleinen Türmarkierung, und eine Zeile unter den Porträts nennt sie. Das Dashboard führt seine eigene Liste und entfernt sie nicht; das Verblassen ist nur ein Hinweis, dass die beiden uneinig sind. Der Sensor streicht jetzt auch jemanden, den die Szene ausgesperrt oder zurückgelassen hat, sodass dies selten sein sollte. Ohne Direction wird nichts verblasst.
 
@@ -33,7 +41,7 @@ Der Button "Story, move" neben Send rüstet einen einmaligen Anstoß für die n�
 
 ## Was sich geändert hat, im Chat
 
-Unter der neuesten Antwort sagt eine gedämpfte Zeile, was das Dashboard für sie festgehalten hat: "Changed: Ada · trust fell, mood calm → tense, +2". Tippe darauf, um dieselben Chips wie in der Zeile "Since your last reply" des Dashboards aufzuklappen; ein Chip öffnet den passenden Dashboard-Tab (auf einem Telefon dessen Bottom Sheet). Ältere Antworten zeigen nichts, und die Zeile wartet, während eine Antwort geschrieben wird oder das Dashboard noch aktualisiert. Um sie auszublenden, schalte "Show what changed under the newest reply" in Settings > Chat Behavior aus.
+Unter der neuesten Antwort sagt eine gedämpfte Zeile, was das Dashboard für sie festgehalten hat: "Changed: Ada · trust fell, mood calm → tense, +2". Tippe darauf, um dieselben Chips wie in der Zeile "Since your last reply" des Dashboards aufzuklappen; ein Chip öffnet den passenden Dashboard-Tab (auf einem Telefon dessen Bottom Sheet). Im Dashboard lässt sich die Zeile selbst mit dem Pfeil in ihrer Überschrift einklappen, und **×** blendet diese Änderungen aus, bis es neue gibt. Ältere Antworten zeigen nichts, und die Zeile wartet, während eine Antwort geschrieben wird oder das Dashboard noch aktualisiert. Um sie auszublenden, schalte "Show what changed under the newest reply" in Settings > Chat Behavior aus.
 
 ## Wie viele Quests
 
@@ -77,7 +85,7 @@ Es fügt dem Sensor-Aufruf etwa 430 Tokens hinzu, seiner Antwort 60 bis 120 und 
 
 ## Wann es aktualisiert wird
 
-Der Button "Settings" im Dashboard öffnet seine Einstellungen, und **Backstage > Dashboard settings** in der Chat-Kopfzeile (auf einem Telefon: Menu > Backstage) führt direkt dorthin; der Sensor-Tab hat den Modus:
+Der Button "Settings" im Dashboard öffnet seine Einstellungen, und **Backstage > Dashboard settings** in der Chat-Kopfzeile (auf einem Telefon: Menu > Backstage) führt direkt dorthin; der Sensor-Tab hat den Modus. Seine übrigen Teile (wie er liest, Erinnerungen, Quests, Journal, eigene Pläne, Prompts) öffnen sich als Fenster über die farbigen Buttons auf diesem Tab:
 
 - **Sensor** (Standard): Nach jeder Antwort liest ein Modell die neuen Nachrichten und meldet, was passiert ist.
 - **Fast: inside the story reply**: Für starke Modelle. Das Story-Modell schreibt den Bericht selbst am Ende seiner Antwort, ohne separaten Aufruf, was jeder Antwort einige Tokens hinzufügt. Wenn es den Bericht auslässt, läuft der übliche Sensor.

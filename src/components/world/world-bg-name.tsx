@@ -40,7 +40,8 @@ export function NameWithVision({ folderId }: { folderId: string }) {
   );
 
   const [open, setOpen] = useState(false);
-  const [visionModel, setVisionModel] = useState<string | null>(null);
+  const preferred = useApp((s) => s.models.find((m) => m.images && m.ref === s.settings.visionModel)?.ref);
+  const [automatic, setVisionModel] = useState<string | null>(null);
   const [modelLoading, setModelLoading] = useState(false);
   // until the player ticks something, the unnamed-looking images are the selection (it follows the library)
   const [picked, setPicked] = useState<Set<string> | null>(null);
@@ -70,6 +71,7 @@ export function NameWithVision({ folderId }: { folderId: string }) {
     };
   }, [open]);
 
+  const visionModel = preferred ?? automatic;
   const unnamedCount = images.filter((b) => looksUnnamed(b.name)).length;
 
   const toggleSelected = (id: string) => {
@@ -119,7 +121,7 @@ export function NameWithVision({ folderId }: { folderId: string }) {
           .slice(0, 12)
           .join(', ');
 
-        const r = await nameBackgroundImage(small, { hint });
+        const r = await nameBackgroundImage(small, { hint, model: preferred });
 
         if (r.ok && r.file) {
           nextReview.push({

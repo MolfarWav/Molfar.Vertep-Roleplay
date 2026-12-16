@@ -1,11 +1,19 @@
-<!-- source: 3b856d131332 -->
+<!-- source: b2f937711c7d -->
 # La Dashboard della scena
 
-La Dashboard è un pannello accanto alla chat che tiene traccia della scena: chi è presente, come ogni personaggio si sente nei tuoi confronti, cosa indossano e cosa sanno, i fili narrativi aperti. È per chiunque voglia che la storia ricordi relazioni e dettagli tra una risposta e l'altra. L'articolo di aiuto *Scene dashboard* elenca i suoi campi.
+La Dashboard tiene traccia di chi è presente, come ogni personaggio si sente nei tuoi confronti, cosa indossano e cosa sanno, e i fili narrativi aperti. Su desktop, una striscia compatta accanto alla chat mostra i blocchi che scegli; apri **Dashboard** per la vista completa. Su un telefono, aprila da un ritratto. L'articolo di aiuto *Scene dashboard* elenca i suoi campi.
+
+## Dashboard completa e dettagli della scena
+
+**Apri dashboard** apre la dashboard completa. Usa **Personalizza layout** nella sua intestazione per spostare, fissare, ridimensionare o ripiegare i blocchi. **Accordion** aggiunge intestazioni cliccabili. I blocchi fissati dal layout restano per primi in quella vista. La striscia accanto alla chat ha un proprio pulsante **Personalizza** per riordinare, ripiegare e ridimensionare i suoi blocchi; trascina un lato o il bordo inferiore per rendere un blocco più stretto, più largo, più alto o più basso. Trascinando un lato oltre la striscia, l'intera striscia si allarga. Nella dashboard completa ogni scheda (modifiche, storia, ultimi turni, taccuino, diario, quest, piani, ensemble) è un blocco a sé. I blocchi fissati nella striscia della dashboard stabiliscono cosa resta accanto alla chat.
+
+## Personalizza la finestra della scena
+
+Apri un riepilogo sul lato destro della chat. Trascina la barra del titolo per spostare la finestra sul desktop, oppure un bordo per ridimensionarla. **Customize layout** su una scheda cambia solo le sue card. Trascina una card dalla sua barra del titolo e trascina i suoi bordi per ridimensionarla. **Free** mette le card ovunque. **Step back**, **Undo changes** e **Default** annullano le modifiche. I layout sono salvati in questo browser, indipendentemente da quali blocchi sono fissati alla chat.
 
 ## Cosa tiene traccia
 
-Aprila cliccando su un ritratto nella chat e scegliendo Dashboard. Il pannello laterale ha quattro schede: **Person** (atteggiamento, umore e stato, outfit e cose: cosa indossano, tengono e portano con sé, e cosa si trova lì vicino), **Here** (luogo, meteo, chi è presente), **Quests** (i fili aperti: principale, secondario, quotidiano; una quest si chiude da sola nel turno in cui la storia la conclude, la fallisce o la supera, e una legata a una scena finisce con quella scena) e **Notes** (il taccuino: cosa sa un personaggio, e se l'ha visto, sentito o intuito). La "Constellation" dà un nome a come un personaggio si pone verso di te, per esempio Friendship o Romance. Un numero su una scheda conta i cambiamenti dall'ultima tua risposta (rosso quando qualcosa è calato). Il Journal contiene il pensiero e i ricordi di un personaggio, e, quando Meanwhile è attivo ([[meanwhile]]), cosa ha fatto quel personaggio fuori scena: nella vista ampia accanto al taccuino, sul telefono nella scheda Notes sotto di esso. Sul telefono lo stesso contenuto si apre come un foglio.
+Aprila cliccando su un ritratto nella chat e scegliendo Dashboard. La vista completa ha quattro schede: **Person** (atteggiamento, umore e stato, outfit e cose), **Here** (luogo, meteo, chi è presente), **Quests** (fili narrativi aperti) e **Notes** (cosa sa un personaggio, e se l'ha visto, sentito o intuito). Su desktop, **Customize** sceglie quali blocchi riepilogativi restano fissati nella striscia della chat; clicca su un blocco per aprirne i dettagli completi. La "Constellation" dà un nome a come un personaggio si pone verso di te, per esempio Friendship o Romance. Il Journal contiene il pensiero e i ricordi di un personaggio, e, quando Meanwhile è attivo ([[meanwhile]]), cosa ha fatto quel personaggio fuori scena; aprilo dalla vista completa.
 
 **Qualcuno è nei ritratti ma non nella scena.** In una chat di gruppo con Direction attivo ([[direction]]), una persona che il regista dice non essere nella scena (per esempio chiusa fuori da un'auto, o lasciata indietro) è mostrata sbiadita, con un piccolo segno a forma di porta, e una riga sotto i ritratti la nomina. La Dashboard tiene il proprio elenco e non li rimuove; lo sbiadire è solo un indizio che i due non concordano. Ora il sensore segnala anche qualcuno che la scena ha chiuso fuori o lasciato indietro, quindi questo dovrebbe essere raro. Senza Direction nulla è sbiadito.
 
@@ -33,7 +41,7 @@ Il pulsante "Story, move" accanto a Send prepara una spinta una tantum per la pr
 
 ## Cosa è cambiato, nella chat
 
-Sotto la risposta più recente, una riga attenuata dice cosa ha registrato la Dashboard per essa: "Changed: Ada · trust fell, mood calm → tense, +2". Toccala per aprire le stesse targhette della riga "Since your last reply" della Dashboard; una targhetta apre la scheda corrispondente della Dashboard (sul telefono, il suo foglio in basso). Le risposte più vecchie non mostrano nulla, e la riga aspetta mentre una risposta viene scritta o la Dashboard si sta ancora aggiornando. Per nasconderla, disattiva "Show what changed under the newest reply" in Settings > Chat Behavior.
+Sotto la risposta più recente, una riga attenuata dice cosa ha registrato la Dashboard per essa: "Changed: Ada · trust fell, mood calm → tense, +2". Toccala per aprire le stesse targhette della riga "Since your last reply" della Dashboard; una targhetta apre la scheda corrispondente della Dashboard (sul telefono, il suo foglio in basso). Nella Dashboard la riga stessa si ripiega con la freccia nel suo titolo, e **×** mette via queste modifiche finché non ce ne sono di nuove. Le risposte più vecchie non mostrano nulla, e la riga aspetta mentre una risposta viene scritta o la Dashboard si sta ancora aggiornando. Per nasconderla, disattiva "Show what changed under the newest reply" in Settings > Chat Behavior.
 
 ## Quante quest
 
@@ -77,7 +85,7 @@ Aggiunge circa 430 token alla chiamata del sensore, da 60 a 120 alla sua rispost
 
 ## Quando si aggiorna
 
-Il pulsante "Settings" dentro la Dashboard apre le sue impostazioni, e lo fa anche **Backstage > Dashboard settings** nell'intestazione della chat (sul telefono: Menu > Backstage), che va dritto lì; la scheda Sensor ha la modalità:
+Il pulsante "Settings" dentro la Dashboard apre le sue impostazioni, e lo fa anche **Backstage > Dashboard settings** nell'intestazione della chat (sul telefono: Menu > Backstage), che va dritto lì; la scheda Sensor ha la modalità. Le sue altre parti (come legge, promemoria, missioni, diario, piani propri, prompt) si aprono come finestre dai pulsanti colorati su quella scheda:
 
 - **Sensor** (predefinita): dopo ogni risposta un modello legge i nuovi messaggi e segnala cosa è successo.
 - **Fast: inside the story reply**: per modelli forti. Il modello della storia scrive da sé il resoconto alla fine della sua risposta, senza una chiamata separata, aggiungendo qualche token a ogni risposta. Se omette il resoconto, parte il sensore abituale.

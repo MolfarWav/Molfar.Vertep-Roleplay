@@ -36,23 +36,19 @@ update at all.
 
 ## What this app is
 
-The roleplay studio, v4: a power-user roleplay UI. Left nav rail (components/shell/
-sections.ts is the one list, items carry a `group` and a `hue`: Home, Chats | Characters,
-Groups, Marketplace, Personas (the people) | Lorebooks, Litopys, Canvas, World, Agents (the technical block;
-Agents is a link to Canvas on its Agents board, `board: 'agents'`, current only while that board is open, state in
-lib/canvas-board.ts) | Presets | Shortcuts, Tools; Inbox and Help sit at the bottom; the Roleplay settings page
-(`settings`, group `'none'`) has no rail item: it opens from the Roleplay settings button in Home's header and the phone menu, and the engine
-issue draft docs/ENGINE-ISSUE-shell-settings-apps.md asks for an Apps entry in the shell's Settings) + Ctrl+K command
-palette. Every item has its own icon hue (rail-hues.ts). From 1280px the rail is
-206px with labels (Kurale) and ornament dividers; below that it is icons with
-tooltips; on phones it is the bottom tab bar. On desktop a section always opens
-as a DRAWER over the page (Home, Chats or a chat stays mounted underneath, with
-a running stream). On phones a section is a real PAGE (with a big title and
-count chip, `SectionPage` in components/shell/section-page.tsx), except over an
-open chat, where it is a drawer too (the chat's header becomes a row of section
-icons, tap to drop the section down over the chat, tap again to close) —
-`opensAsDrawer` in lib/store.ts. The user wants the desktop drawers: do not
-turn sections into desktop pages.
+The roleplay studio, v4: a power-user roleplay UI. The desktop rail has Home and four
+hubs, each a popup of tiles (`HUBS` in `app-shell.tsx`): Play (chats,
+characters, personas, groups, Marketplace), Create, Story & lore and Game setup
+(Game Master, Models, Presets and the rest); Inbox and Help sit at the bottom.
+Agents is a link to Canvas on its Agents board (`board: 'agents'`), current only
+while that board is open (`lib/canvas-board.ts`). Roleplay settings opens from
+Home's settings button or the phone menu. Ctrl+K opens the command palette.
+Every item has its own icon hue (`rail-hues.ts`). On desktop, sections open in
+centered dialogs; linked sections may open one level deeper in the same dialog
+path, and re-opening a section returns to its existing instance. On phones,
+navigation outside chat retains the bottom tabs and section pages; inside an
+open chat, sections open over the chat. See `components/shell/app-shell.tsx`
+and `lib/section-path.ts`.
 Nav labels and page titles go through `t()` (lib/i18n.ts, `ui.language` 'en' |
 'uk', default from the browser); the rest of the app is English. Theme: the
 default is the built-in "Vertep" (dark); a theme's optional `cta` color is the
@@ -68,11 +64,7 @@ open a dropdown (nothing overlaps the content). The panels keep their old names 
 is what links, the store and older builds pass), and `src/lib/editor-tabs.ts`
 (`tabOfPanel`) maps an old name to the panel it named. The rows are plain
 buttons, not Base UI tabs, because a group holds more than one panel.
-The World section (components/world/, `world` in the rail) is the hub of the World DM plugin: chats
-with a DM on the left (top switch Chats | Profiles), one chat's Overview (the same controls as the chat's
-World DM sheet, `world-controls.tsx`: a DM switch, a profile picker, an Edit profile button; the settings are a list of `SettingRow`s in folds with an (i) popover for the long hint, `ui/setting-row.tsx`), World book (the
-world book's records, editable by hand; `world-records.tsx`) and Runs (history,
-tokens, errors) on the right, and World settings (the play model for all chats, a model test). The Profiles
+The World section (components/world/, `world` in the rail) is the hub of the World DM plugin: the left list switches between Chats, Worlds and DM; the gear opens shared World settings. A chat's tabs are Overview, Places, World book and Backgrounds, with Start and Runs as buttons above them. Overview summarizes current chat state and counts and opens grouped DM settings through Configure DM; World turn runs immediately. Saving a chat creates a separate starting world: later chats have independent records. A saved world has Overview, World book, Places, Start, Backgrounds and Details tabs, and no Runs. Overview describes starting conditions. The DM destination edits shared profiles and memory. The Profiles
 tab (`world-profiles.tsx`, data in `lib/world-profiles.ts`) edits the five built-in levels and the player's
 own profiles: defaults, options (clocks by model or code, news by clock, dice: off, hint or binding, with the stat (auto = by the action, or one fixed) and the share of replies that get a roll); a chat's own dice setting (World DM sheet, `settings.dice/diceStat/diceChance`, empty = the profile's) wins, four prompt blocks with Changed
 badge, reset and Show default, a locked reply format, one Save with a dirty mark and a leave guard.
@@ -80,7 +72,7 @@ The chat's Start tab (`world-start.tsx`) drafts records, fronts and an events de
 removes items and accepts the rest; the Worlds tab (`world-library.tsx`) holds saved worlds, and "New chat in this world"
 (`world-new-chat.tsx`, also a World select in the new-chat step) carries one into a fresh chat, where the opening dialog
 (`world-opening.tsx`, opened through the store's `worldOpening`) edits the DM's drafted scenario and first message. The chat header's globe dot (`world-status.tsx`) shows its state.
-The Places tab (`world-places.tsx`, tree logic in `lib/world-places.ts`: whole places, spots indented by `inside`, things by `place`, the rest under "Not placed") sits between Overview and World book; a row opens the record in the World book (whose editor has size/inside for places, place/holder for things and Delete; Places also has Add a place, Add a thing and a delete button per place, and the things of a deleted place move to "Not placed"). Both tabs read through `use-world-book.tsx`: a world the DM wrote from the played story (no `origin`; a saved world with `from`) opens at once, a built one asks the spoiler question once per session (`lib/world-reveal.ts`). A saved world's detail (World > Worlds) has the tabs Details | World book | Places on the same components (`worldId` instead of `chatId`; no "you are here", no generating). Each place row has a thumbnail and a Background button (`world-place-bg.tsx`): pick a library picture, remove it, or "Generate for this place" (`MakeSet` with `only`); the picture id is the record's `background`, its tags get the place's name and aliases (`placeTags`), and `applySceneBackground` shows it first when "Change the background by scene" is on.
+The Places tab (`world-places.tsx`, tree logic in `lib/world-places.ts`: whole places, spots indented by `inside`, things by `place`, the rest under "Not placed") marks the current location in chats; saved worlds have no current location. Selecting a row opens its record editor in World book; Add a place/Add a thing opens the matching editor there. Place fields include whole/spot and parent; thing fields include place/holder. Each place's picture button opens a location picture dialog (`world-place-bg.tsx`) to choose/search/remove a library image or generate one for that place. Both tabs read through `use-world-book.tsx`: a world the DM wrote from the played story (no `origin`; a saved world with `from`) opens at once, a built one asks the spoiler question once per session (`lib/world-reveal.ts`). Backgrounds (`world-backgrounds.tsx`) shows the linked folder and its gallery first; Add uploads, Add existing copies from other folders. Generate backgrounds for places expands the bulk tool, and Automatic scene backgrounds expands chat-only automation settings. These sections stay mounted while collapsed so generation and settings state continue. Images are stored through `storeBackground` (`lib/webp.ts`, WebP in the asset store); `applySceneBackground` shows a place's picture first when "Change the background by scene" is on.
 The Dashboard's Person / Here / Quests / Notes tabs (strip: `dash-strip.tsx`, 300-420 px wide with a drag handle, remembered in `rp.dashStripWidth`; phone sheet: `dash-phone.tsx`, plus History) share `dash-tabs.tsx` (top block, tabs with tone squares and corner counters, panels) and `dash-cards.tsx` (Attitude, Mood and state, Outfit and things, Here, Things). What changed since the last reply comes from `lib/dash-changes.ts` (mood, stats against `char.prev`, the DM's `changed` ids, new quests); outfit and hands come from `lib/dash-outfit.ts` (the Dashboard sensor by default, the World DM's lists with `carrySource: 'dm'`). The open dashboard (`dash-wide.tsx`) has a World button and a full-screen toggle (`rp.dashFull`). It also holds the Journal box (a character's thought, how they see people, their recollections from Litopys); the journal is only there, not in the strip or the phone sheet (data: `thought`/`journal` in the Dashboard state, see docs/DATA-FORMATS.md).
 The chat's Backgrounds tab and a saved world's Backgrounds section (`world-backgrounds.tsx`, with `world-bg-set.tsx` for planning and drawing a set and `world-bg-name.tsx` for naming with a vision model; pure helpers in `lib/world-backgrounds.ts`) keep one library folder per world; images are stored through `storeBackground` (`lib/webp.ts`, WebP in the asset store) and "Change the background by scene" (`world-auto-bg.tsx`, `applySceneBackground` after each Dashboard update) is the only thing that switches a background by itself.
 The Marketplace (components/views/marketplace-view.tsx) searches chub through
@@ -368,9 +360,7 @@ scroll; rare options folded under "More" like the lorebook entry editor.
 Lorebook entries (Lorebooks > a book > Entries): a flat paged list, or a tree once any entry has a `folder`
 (`lib/lore-folders.ts` is the pure logic, `components/lore/entry-tree.tsx` the tree, `folder-dialogs.tsx` Move and
 Rename, New folder). A folder is only the entry's optional `folder` string plus the book's optional `folders` list (so a folder can
-start empty), a path of up to three levels joined by `/` (`Places/Taverns`; a parent exists once a child does, the tree is built from the flat names in `lore-folders.ts`, `renamePath` moves a folder with everything below it), and an optional `folderTones` map (folder name to a tone name, cosmetic only): the prompt engine never reads any of them and it is not `group` (one entry fires per group). A row drags onto a folder or onto "No folder" with the mouse (`LORE_DRAG` in `entry-tree.tsx`); a phone uses Move to folder. An entry opens in a drawer from the right over the list on
-desktop (`entry-editor.tsx`), a full page below 768 px. Its content box is capped at 55% of the screen height, so a long entry
-never fills a phone screen with one text box (nothing outside it would be left to scroll by).
+start empty), a path of up to three levels joined by `/` (`Places/Taverns`; a parent exists once a child does, the tree is built from the flat names in `lore-folders.ts`, `renamePath` moves a folder with everything below it), and an optional `folderTones` map (folder name to a tone name, cosmetic only): the prompt engine never reads any of them and it is not `group` (one entry fires per group). A row drags onto a folder or onto "No folder" with the mouse (`LORE_DRAG` in `entry-tree.tsx`); a phone uses Move to folder. An entry opens in a centered dialog over the book (`entry-editor.tsx`); its fields autosave and the layout adapts to the available width.
 
 Chat CSS: a chat's own stylesheet, `css` in the chat meta (`chat/chat-css-sheet.tsx`, Chat menu > Chat CSS; `scopeChatCss` in
 `lib/scope-css.ts` scopes it to `[data-chat-id]`, the chat view's root; it mounts after the character's CSS).

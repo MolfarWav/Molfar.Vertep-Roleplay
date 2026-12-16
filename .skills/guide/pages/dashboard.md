@@ -1,10 +1,18 @@
 # The scene Dashboard
 
-The Dashboard is a panel beside the chat that tracks the scene: who is present, how each character feels about you, what they wear and know, the open story threads. It is for anyone who wants the story to remember relationships and details between replies. The Help article *Scene dashboard* lists its fields.
+The Dashboard tracks who is present, how each character feels about you, what they wear and know, and the open story threads. On desktop, a compact strip beside the chat shows the blocks you choose; open **Dashboard** for the full view. On a phone, open it from a portrait. The Help article *Scene dashboard* lists its fields.
+
+## Full dashboard and scene details
+
+**Open dashboard** opens the full dashboard. Use **Customize layout** in its header to move, pin, resize or fold blocks. **Accordion** adds clickable headings. Layout pins keep blocks first in that view. The strip beside the chat has its own **Customize** button to reorder, fold and resize its blocks; drag either side or the bottom edge to make a block narrower, wider, taller or lower. Dragging a side out past the strip makes the whole strip wider. In the full dashboard every card (changes, story, last turns, notebook, journal, quests, plans, ensemble) is a block of its own. The dashboard strip pins control what stays beside chat.
+
+## Customize the scene window
+
+Open a summary on the right side of the chat. Drag the title bar to move the desktop window, or an edge to resize it. **Customize layout** on a tab changes just its cards. Drag a card by its title bar, and drag its edges to resize it. **Free** puts cards anywhere. **Step back**, **Undo changes** and **Default** take changes back. Layouts are stored in this browser, independently of which blocks are pinned to the chat.
 
 ## What it tracks
 
-Open it by clicking a portrait in the chat and choosing Dashboard. The side panel has four tabs: **Person** (attitude, mood and state, outfit and things: what they wear, hold and carry, and what lies nearby), **Here** (place, weather, who is present), **Quests** (the open threads: main, side, everyday; a quest closes by itself on the turn the story finishes it, fails it or moves past it, and one tied to a scene ends with that scene) and **Notes** (the notebook: what a character knows, and whether they saw, heard or guessed it). The "Constellation" names how a character stands toward you, for example Friendship or Romance. A number on a tab counts changes since your last reply (red when something fell). The Journal holds a character's thought and recollections, and, when Meanwhile is on ([[meanwhile]]), what that character did off screen: in the wide view beside the notebook, on a phone in the Notes tab under it. On a phone the same content opens as a sheet.
+Open it by clicking a portrait in the chat and choosing Dashboard. The full view has four tabs: **Person** (attitude, mood and state, outfit and things), **Here** (place, weather, who is present), **Quests** (open story threads) and **Notes** (what a character knows, and whether they saw, heard or guessed it). On desktop, **Customize** chooses which summary blocks stay pinned in the chat strip; click a block to open its full details. The Constellation names how a character stands toward you, for example Friendship or Romance. The Journal holds a character's thought and recollections, and, when Meanwhile is on ([[meanwhile]]), what that character did off screen; open it from the full view.
 
 **Someone is in the portraits but not in the scene.** In a group chat with Direction on ([[direction]]), a person the director says is not in the scene (for example shut out of a car, or left behind) is shown faded, with a small door mark, and a line under the portraits names them. The Dashboard keeps its own list and does not remove them; the fade is only a hint that the two disagree. The sensor now also strikes someone the scene shut out or left behind, so this should be rare. Without Direction nothing is faded.
 
@@ -32,7 +40,7 @@ The "Story, move" button next to Send arms a one-time nudge for the next reply; 
 
 ## What changed, in the chat
 
-Under the newest reply, a muted line says what the Dashboard recorded for it: "Changed: Ada · trust fell, mood calm → tense, +2". Tap it to unfold the same chips as the Dashboard's "Since your last reply" row; a chip opens the matching Dashboard tab (on a phone, its bottom sheet). Older replies show nothing, and the line waits while a reply is being written or the Dashboard is still updating. To hide it, switch off "Show what changed under the newest reply" in Settings > Chat Behavior.
+Under the newest reply, a muted line says what the Dashboard recorded for it: "Changed: Ada · trust fell, mood calm → tense, +2". Tap it to unfold the same chips as the Dashboard's "Since your last reply" row; a chip opens the matching Dashboard tab (on a phone, its bottom sheet). In the Dashboard the row itself folds with the arrow in its title, and **×** puts these changes away until there are new ones. Older replies show nothing, and the line waits while a reply is being written or the Dashboard is still updating. To hide it, switch off "Show what changed under the newest reply" in Settings > Chat Behavior.
 
 ## How many quests
 
@@ -76,7 +84,7 @@ It adds about 430 tokens to the sensor call, 60 to 120 to its answer, and about 
 
 ## When it updates
 
-The "Settings" button inside the Dashboard opens its settings, and so does **Backstage > Dashboard settings** in the chat header (on a phone: Menu > Backstage), which goes straight there; the Sensor tab has the mode:
+The "Settings" button inside the Dashboard opens its settings, and so does **Backstage > Dashboard settings** in the chat header (on a phone: Menu > Backstage), which goes straight there; the Sensor tab has the mode. Its other parts (how it reads, reminders, quests, journal, own plans, prompts) open as windows from the coloured buttons on that tab:
 
 - **Sensor** (default): after each reply a model reads the new messages and reports what happened.
 - **Fast: inside the story reply**: for strong models. The story model writes the report itself at the end of its reply, with no separate call, adding some tokens to every reply. If it leaves the report out, the usual sensor runs.

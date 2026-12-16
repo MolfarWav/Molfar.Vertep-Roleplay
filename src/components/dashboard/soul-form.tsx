@@ -16,6 +16,8 @@ import {
 import { RangeBar, Segmented, SoulCard, SubLabel } from './soul-controls'
 import { effectText, fmtNum, mk, statLabel, type Effect } from './effect-text'
 import { useLang } from './use-lang'
+import { TabBlocks, type TabBlock } from '@/components/ui/tab-blocks'
+import type { LayoutMode } from '@/components/ui/layout-grid'
 
 export interface VocabEvent { id: string; family: string; meaning?: string }
 
@@ -44,7 +46,7 @@ function ValueCell({ now, was, text }: { now: number; was?: number; text: (n: nu
   )
 }
 
-export function SoulForm({ soul, locked, events, effects, was, onChange }: Props) {
+export function SoulForm({ soul, locked, events, effects, was, onChange, layout, before = [] }: Props & { /** the cards become blocks the player arranges, after the ones in `before` */ layout?: LayoutMode; before?: TabBlock[] }) {
   const t = useT()
   const lang = useLang()
   const cls: SoulClass = soul.class ?? 'neutral'
@@ -63,139 +65,151 @@ export function SoulForm({ soul, locked, events, effects, was, onChange }: Props
     return next
   })
 
+  const attitudeCard = (
+    <SoulCard data-guide="soul.attitude" title={t('soul.attitude')} hint={t('soul.attitudeHint')}>
+      <div className="flex flex-col gap-1.5">
+        <SubLabel>{t('soul.class')}</SubLabel>
+        <Segmented
+          label={t('soul.class')}
+          value={cls}
+          onChange={setClass}
+          was={savedCls}
+          wasLabel={savedCls ? t('soul.was', { n: t(mk(`soul.class.${savedCls}`)) }) : undefined}
+          options={CLASSES.map((id) => ({ id, label: t(mk(`soul.class.${id}`)) }))}
+        />
+        <FieldDescription className="text-caption">{t('soul.classHint')}</FieldDescription>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <SubLabel>{t('soul.pronouns')}</SubLabel>
+        <Segmented
+          label={t('soul.pronouns')}
+          value={soul.pronouns ?? 'they'}
+          onChange={(p) => onChange((s) => ({ ...s, pronouns: p }))}
+          was={savedPron}
+          wasLabel={savedPron ? t('soul.was', { n: t(mk(`soul.pron.${savedPron}`)) }) : undefined}
+          options={PRONOUNS.map((id) => ({ id, label: t(mk(`soul.pron.${id}`)) }))}
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <SubLabel>{t('soul.startValues')}</SubLabel>
+        <FieldDescription className="mb-0.5 text-caption">{t('soul.startHint')}</FieldDescription>
+        {DISPOSITION.map((stat) => {
+          const v = soul.start?.[stat] ?? 0
+          return (
+            <div key={stat} className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2 text-xs">
+              <span className="truncate">{statLabel(t, stat)}</span>
+              <RangeBar value={v} min={-20} max={20} fillFrom={0} color={STAT_COLORS[stat]} label={statLabel(t, stat)} was={was ? (was.start?.[stat] ?? 0) : undefined} onChange={(n) => setStart(stat, n)} />
+              <ValueCell now={v} was={was ? (was.start?.[stat] ?? 0) : undefined} text={signed} />
+            </div>
+          )
+        })}
+        {cls === 'hostile' && (
+          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2 text-xs">
+            <span className="truncate">{t('soul.stat.hostility')}</span>
+            <RangeBar value={soul.start?.hostility ?? 0} min={0} max={100} color={STAT_COLORS.hostility} label={t('soul.hostilityStart')} was={was ? (was.start?.hostility ?? 0) : undefined} onChange={(n) => setStart('hostility', n)} />
+            <ValueCell now={soul.start?.hostility ?? 0} was={was ? (was.start?.hostility ?? 0) : undefined} text={String} />
+          </div>
+        )}
+      </div>
+    </SoulCard>
+  )
+  const traitsCard = (
+    <SoulCard data-guide="soul.traits" title={t('soul.traits')} hint={t('soul.traitsHint')}>
+      <div className="flex flex-col gap-1">
+        {TRAITS.map((id) => {
+          const v = soul.traits?.[id] ?? 50
+          return (
+            <div key={id} className="grid grid-cols-[6.5rem_minmax(0,1fr)_3rem] items-center gap-2 text-xs">
+              <span className="truncate" title={t(mk(`soul.trait.${id}`))}>{t(mk(`soul.trait.${id}`))}</span>
+              <RangeBar value={v} min={0} max={100} color="#8b8478" disabled={locked} label={t(mk(`soul.trait.${id}`))} was={was?.traits?.[id]} onChange={(n) => setTrait(id, n)} />
+              <ValueCell now={v} was={was?.traits?.[id]} text={String} />
+            </div>
+          )
+        })}
+      </div>
+    </SoulCard>
+  )
+  const spectraCard = (
+    <SoulCard title={t('soul.spectra')}>
+      <div className="flex flex-col gap-3">
+        {SPECTRA.map(([id, leftKey, rightKey]) => {
+          const v = soul.spectra?.[id] ?? 50
+          const left = t(mk(`soul.spec.${leftKey}`))
+          const right = t(mk(`soul.spec.${rightKey}`))
+          const band = spectrumBand(v)
+          const side = band === 'farLeft' || band === 'left' ? left : right
+          const word = band === 'middle'
+            ? t('soul.band.middle')
+            : t(band === 'farLeft' || band === 'farRight' ? 'soul.band.strong' : 'soul.band.rather', { side })
+          return (
+            <div key={id} className="flex flex-col gap-1">
+              <div className="flex justify-between gap-2 text-xs text-muted-foreground">
+                <span className="min-w-0 break-words">{left}</span>
+                <span className="min-w-0 break-words text-right">{right}</span>
+              </div>
+              <RangeBar value={v} min={0} max={100} fillFrom={50} color="#8b8478" disabled={locked} label={`${left} ↔ ${right}`} was={was?.spectra?.[id]} onChange={(n) => setSpectrum(id, n)} />
+              <div className="pt-0.5 text-center text-caption text-foreground/80">{word}{was?.spectra?.[id] !== undefined && was.spectra[id] !== v && <span className="text-muted-foreground"> · {t('soul.was', { n: was.spectra[id]! })}</span>}</div>
+            </div>
+          )
+        })}
+      </div>
+    </SoulCard>
+  )
+  const triggersCard = (
+    <SoulCard title={t('soul.triggersValues')}>
+      <RuleList kind="triggers" title={t('soul.triggers')} addLabel={t('soul.addTrigger')} soul={soul} events={events} onChange={onChange} />
+      <RuleList kind="values" title={t('soul.values')} addLabel={t('soul.addValue')} soul={soul} events={events} onChange={onChange} />
+      <div className="flex flex-col gap-1">
+        <SubLabel>{t('soul.coping')} · {t('soul.copingHint')}</SubLabel>
+        <Textarea
+          value={soul.coping ?? ''}
+          maxLength={MAX_COPING}
+          rows={2}
+          className="min-h-14 text-xs md:text-xs"
+          aria-label={t('soul.coping')}
+          onChange={(e) => onChange((s) => ({ ...s, coping: e.target.value }))}
+        />
+      </div>
+      <div className="flex flex-col gap-1">
+        <SubLabel>{t('soul.aliases')} · {t('soul.aliasesHint')}</SubLabel>
+        <AliasInput aliases={soul.aliases ?? []} label={t('soul.aliases')} onChange={(aliases) => onChange((s) => ({ ...s, aliases }))} />
+      </div>
+    </SoulCard>
+  )
+  const effectsCard = (
+    <SoulCard title={t('soul.effects')}>
+      {effects === null ? (
+        <p className="text-xs text-muted-foreground">{t('soul.effectsOff')}</p>
+      ) : effects.length === 0 ? (
+        <p className="text-xs text-muted-foreground">{t('soul.effectsNone')}</p>
+      ) : (
+        <ul className="flex flex-col">
+          {effects.map((e, i) => {
+            const { tag, text } = effectText(e, t, lang)
+            return (
+              <li key={i} className="flex gap-2 border-b border-dashed border-border py-1.5 text-xs last:border-b-0">
+                {tag && <b className="min-w-12 shrink-0 pt-px font-mono text-caption font-normal text-emerald-600 dark:text-emerald-400">{tag}</b>}
+                <span className="min-w-0 break-words">{text}</span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <p className="border border-border px-2.5 py-1.5 text-xs text-muted-foreground">{t('soul.lockNote')}</p>
+    </SoulCard>
+  )
+
+  if (layout) return <TabBlocks mode={layout} items={[...before,
+    { id: 'attitude', label: t('soul.attitude'), content: attitudeCard, span: 6 },
+    { id: 'traits', label: t('soul.traits'), content: traitsCard, span: 6 },
+    { id: 'spectra', label: t('soul.spectra'), content: spectraCard, span: 6 },
+    { id: 'triggers', label: t('soul.triggersValues'), content: triggersCard, span: 6 },
+    { id: 'effects', label: t('soul.effects'), content: effectsCard, span: 6 },
+  ]} />
   return (
     <div className="grid min-w-0 gap-3 min-[641px]:grid-cols-2">
-      <div className="flex min-w-0 flex-col gap-3">
-        <SoulCard data-guide="soul.attitude" title={t('soul.attitude')} hint={t('soul.attitudeHint')}>
-          <div className="flex flex-col gap-1.5">
-            <SubLabel>{t('soul.class')}</SubLabel>
-            <Segmented
-              label={t('soul.class')}
-              value={cls}
-              onChange={setClass}
-              was={savedCls}
-              wasLabel={savedCls ? t('soul.was', { n: t(mk(`soul.class.${savedCls}`)) }) : undefined}
-              options={CLASSES.map((id) => ({ id, label: t(mk(`soul.class.${id}`)) }))}
-            />
-            <FieldDescription className="text-caption">{t('soul.classHint')}</FieldDescription>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <SubLabel>{t('soul.pronouns')}</SubLabel>
-            <Segmented
-              label={t('soul.pronouns')}
-              value={soul.pronouns ?? 'they'}
-              onChange={(p) => onChange((s) => ({ ...s, pronouns: p }))}
-              was={savedPron}
-              wasLabel={savedPron ? t('soul.was', { n: t(mk(`soul.pron.${savedPron}`)) }) : undefined}
-              options={PRONOUNS.map((id) => ({ id, label: t(mk(`soul.pron.${id}`)) }))}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <SubLabel>{t('soul.startValues')}</SubLabel>
-            <FieldDescription className="mb-0.5 text-caption">{t('soul.startHint')}</FieldDescription>
-            {DISPOSITION.map((stat) => {
-              const v = soul.start?.[stat] ?? 0
-              return (
-                <div key={stat} className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2 text-xs">
-                  <span className="truncate">{statLabel(t, stat)}</span>
-                  <RangeBar value={v} min={-20} max={20} fillFrom={0} color={STAT_COLORS[stat]} label={statLabel(t, stat)} was={was ? (was.start?.[stat] ?? 0) : undefined} onChange={(n) => setStart(stat, n)} />
-                  <ValueCell now={v} was={was ? (was.start?.[stat] ?? 0) : undefined} text={signed} />
-                </div>
-              )
-            })}
-            {cls === 'hostile' && (
-              <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_3rem] items-center gap-2 text-xs">
-                <span className="truncate">{t('soul.stat.hostility')}</span>
-                <RangeBar value={soul.start?.hostility ?? 0} min={0} max={100} color={STAT_COLORS.hostility} label={t('soul.hostilityStart')} was={was ? (was.start?.hostility ?? 0) : undefined} onChange={(n) => setStart('hostility', n)} />
-                <ValueCell now={soul.start?.hostility ?? 0} was={was ? (was.start?.hostility ?? 0) : undefined} text={String} />
-              </div>
-            )}
-          </div>
-        </SoulCard>
-
-        <SoulCard data-guide="soul.traits" title={t('soul.traits')} hint={t('soul.traitsHint')}>
-          <div className="flex flex-col gap-1">
-            {TRAITS.map((id) => {
-              const v = soul.traits?.[id] ?? 50
-              return (
-                <div key={id} className="grid grid-cols-[6.5rem_minmax(0,1fr)_3rem] items-center gap-2 text-xs">
-                  <span className="truncate" title={t(mk(`soul.trait.${id}`))}>{t(mk(`soul.trait.${id}`))}</span>
-                  <RangeBar value={v} min={0} max={100} color="#8b8478" disabled={locked} label={t(mk(`soul.trait.${id}`))} was={was?.traits?.[id]} onChange={(n) => setTrait(id, n)} />
-                  <ValueCell now={v} was={was?.traits?.[id]} text={String} />
-                </div>
-              )
-            })}
-          </div>
-        </SoulCard>
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-3">
-        <SoulCard title={t('soul.spectra')}>
-          <div className="flex flex-col gap-3">
-            {SPECTRA.map(([id, leftKey, rightKey]) => {
-              const v = soul.spectra?.[id] ?? 50
-              const left = t(mk(`soul.spec.${leftKey}`))
-              const right = t(mk(`soul.spec.${rightKey}`))
-              const band = spectrumBand(v)
-              const side = band === 'farLeft' || band === 'left' ? left : right
-              const word = band === 'middle'
-                ? t('soul.band.middle')
-                : t(band === 'farLeft' || band === 'farRight' ? 'soul.band.strong' : 'soul.band.rather', { side })
-              return (
-                <div key={id} className="flex flex-col gap-1">
-                  <div className="flex justify-between gap-2 text-xs text-muted-foreground">
-                    <span className="min-w-0 break-words">{left}</span>
-                    <span className="min-w-0 break-words text-right">{right}</span>
-                  </div>
-                  <RangeBar value={v} min={0} max={100} fillFrom={50} color="#8b8478" disabled={locked} label={`${left} ↔ ${right}`} was={was?.spectra?.[id]} onChange={(n) => setSpectrum(id, n)} />
-                  <div className="pt-0.5 text-center text-caption text-foreground/80">{word}{was?.spectra?.[id] !== undefined && was.spectra[id] !== v && <span className="text-muted-foreground"> · {t('soul.was', { n: was.spectra[id]! })}</span>}</div>
-                </div>
-              )
-            })}
-          </div>
-        </SoulCard>
-
-        <SoulCard title={t('soul.triggersValues')}>
-          <RuleList kind="triggers" title={t('soul.triggers')} addLabel={t('soul.addTrigger')} soul={soul} events={events} onChange={onChange} />
-          <RuleList kind="values" title={t('soul.values')} addLabel={t('soul.addValue')} soul={soul} events={events} onChange={onChange} />
-          <div className="flex flex-col gap-1">
-            <SubLabel>{t('soul.coping')} · {t('soul.copingHint')}</SubLabel>
-            <Textarea
-              value={soul.coping ?? ''}
-              maxLength={MAX_COPING}
-              rows={2}
-              className="min-h-14 text-xs md:text-xs"
-              aria-label={t('soul.coping')}
-              onChange={(e) => onChange((s) => ({ ...s, coping: e.target.value }))}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <SubLabel>{t('soul.aliases')} · {t('soul.aliasesHint')}</SubLabel>
-            <AliasInput aliases={soul.aliases ?? []} label={t('soul.aliases')} onChange={(aliases) => onChange((s) => ({ ...s, aliases }))} />
-          </div>
-        </SoulCard>
-
-        <SoulCard title={t('soul.effects')}>
-          {effects === null ? (
-            <p className="text-xs text-muted-foreground">{t('soul.effectsOff')}</p>
-          ) : effects.length === 0 ? (
-            <p className="text-xs text-muted-foreground">{t('soul.effectsNone')}</p>
-          ) : (
-            <ul className="flex flex-col">
-              {effects.map((e, i) => {
-                const { tag, text } = effectText(e, t, lang)
-                return (
-                  <li key={i} className="flex gap-2 border-b border-dashed border-border py-1.5 text-xs last:border-b-0">
-                    {tag && <b className="min-w-12 shrink-0 pt-px font-mono text-caption font-normal text-emerald-600 dark:text-emerald-400">{tag}</b>}
-                    <span className="min-w-0 break-words">{text}</span>
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-          <p className="border border-border px-2.5 py-1.5 text-xs text-muted-foreground">{t('soul.lockNote')}</p>
-        </SoulCard>
-      </div>
+      <div className="flex min-w-0 flex-col gap-3">{attitudeCard}{traitsCard}</div>
+      <div className="flex min-w-0 flex-col gap-3">{spectraCard}{triggersCard}{effectsCard}</div>
     </div>
   )
 }

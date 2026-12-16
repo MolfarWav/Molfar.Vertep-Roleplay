@@ -4,8 +4,9 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { X } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowsIn, ArrowsOut, X } from '@phosphor-icons/react'
 import { popupInitialFocus } from "@/lib/popup-focus"
+import { attachPopupDrag, type PopupWindow } from "@/lib/popup-drag"
 import { useBackClosable } from "@/hooks/use-back-close"
 import { useT } from "@/hooks/use-t"
 
@@ -55,12 +56,23 @@ function DialogContent({
 }) {
   // no auto-focus into text fields on open (mobile keyboards) — see popup-focus
   const popupRef = React.useRef<HTMLDivElement | null>(null)
+  // state too: the popup mounts when the dialog opens, after this component does
+  const [popup, setPopup] = React.useState<HTMLDivElement | null>(null)
+  const attach = React.useCallback((node: HTMLDivElement | null) => { popupRef.current = node; setPopup(node) }, [])
+  const [frame, setFrame] = React.useState<{ max: boolean } | null>(null)
+  const controls = React.useRef<PopupWindow | null>(null)
+  React.useEffect(() => {
+    if (!popup) return
+    const window = attachPopupDrag(popup, setFrame)
+    controls.current = window
+    return window.detach
+  }, [popup])
   const t = useT()
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Popup
-        ref={popupRef}
+        ref={attach}
         data-slot="dialog-content"
         initialFocus={initialFocus ?? popupInitialFocus(popupRef)}
         className={cn(
@@ -70,6 +82,13 @@ function DialogContent({
         {...props}
       >
         {children}
+        {showCloseButton && frame && (
+          <div data-popup-tools="" className="absolute top-2 right-10 flex gap-0.5">
+            <Button variant="ghost" size="icon-sm" aria-label={t('window.reset')} title={t('window.reset')} onClick={() => controls.current?.reset()}><ArrowCounterClockwise /></Button>
+            <Button variant="ghost" size="icon-sm" aria-pressed={frame.max} aria-label={t(frame.max ? 'nav.drawerRestore' : 'nav.drawerFull')} title={t(frame.max ? 'nav.drawerRestore' : 'nav.drawerFull')}
+              onClick={() => controls.current?.toggleMax()}>{frame.max ? <ArrowsIn /> : <ArrowsOut />}</Button>
+          </div>
+        )}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"

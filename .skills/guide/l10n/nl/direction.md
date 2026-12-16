@@ -1,11 +1,11 @@
-<!-- source: 60d760b3a3aa -->
+<!-- source: 89d86e30d0e8 -->
 # Richting: wie is er in de scène
 
 Richting is voor groepschats. Na elke reactie leest een klein, goedkoop "director"-model de scène en zegt wat voor soort scène het is (een les, een pauze, een moment alleen, een date) en welke leden erin zitten. Leden die er niet zijn, stoppen met antwoorden en worden uit de prompt weggelaten totdat het verhaal ze terugbrengt.
 
 ## De balk
 
-In een groepschat zit onder de ledenbalk een dunne balk, gemarkeerd met "Direction" (op een smalle telefoon alleen het klapper-pictogram zolang die aan staat). Van links naar rechts:
+In een groepschat zit onder de ledenbalk een dunne balk, gemarkeerd met "Direction" (op een smalle telefoon alleen het klapper-pictogram zolang die aan staat). Elke chip op beide balken opent een pop-upvenster: het portret van een lid (dempen, nu antwoorden, de kaart, verplaatsen; op een telefoon staat één **Present**-knop in de plaats van de portretten, met iedereen erin en wie in de scène zit, en een tik op een naam opent hetzelfde venster), de beurtknop aan het einde van de ledenbalk (beurtstijl, groepsgedrag, automatische modus), en de chips hieronder. Het label "Direction" opent hetzelfde venster als **Rules**. Van links naar rechts:
 
 - **De scènechip**: het soort scène en wie er zijn ("Moment alleen, met Yuzu" of "Les, 4 hier"). De portretten van het Dashboard vervagen voor de leden waarvan hij zegt dat ze niet in de scène zitten. Tik erop om te zien wie er in de scène zitten en wie niet, wanneer het laatste rapport is gemaakt, en een **Report now**-knop die de director opnieuw vraagt. Terwijl de director leest, staat er "Reading the scene…" op de chip.
 - **De modelchip**: het model van de director. Als er nog geen is gekozen, staat er **Pick a model**. Tik erop voor dezelfde modellenlijst die de bovenbalk van de chat heeft: favoriete modellen, dan alle modellen per verbinding, met een zoekvak.
@@ -82,7 +82,9 @@ Als het antwoord van de director niet te lezen is, of de aanroep mislukt, toont 
 
 **New group** opent een breed venster (op een telefoon het hele scherm). Geef de groep een naam, of laat de naam leeg om de eerste drie leden te gebruiken. Zoek, verfijn met **All**, **Favourites** en **Recent**, tagchips en een sortering (Name, Recently used, Most chats), en tik op portretten om te kiezen. De gekozen leden staan bovenaan op een rij, in spreekvolgorde. De pijltjes verplaatsen één plek eerder of later, de x verwijdert. **Next** heeft minstens twee personages nodig.
 
-Na **Next** wordt de groep gemaakt en opent de editor met een notitie: controleer hoe het speelt, en start dan de eerste chat. **Start chat** is de hoofdknop. Het tabblad **Direction** bepaalt of nieuwe chats van deze groep starten met Richting aan, en toont het model van de director. Een groep op de Groups-pagina opent dezelfde editor, net als de groepsnaam bovenaan de chat.
+Na **Next** wordt de groep gemaakt en opent de editor met een notitie: controleer hoe het speelt, en start dan de eerste chat. **Start chat** is de hoofdknop. Het tabblad **Direction** bepaalt of nieuwe chats van deze groep starten met Richting aan, en toont het model van de director. Een groep op de Groups-pagina opent dezelfde editor, net als de groepsnaam bovenaan de chat. **Convert to group** op een solochat opent hem ook, over de chat heen.
+
+In de editor rangschikt **Customize** de blokken van het geopende tabblad: sleep een blok of trek aan de zijkant. Op **Members** sleep je een kaart (op een telefoon aan de puntjes) om de spreekvolgorde te wijzigen, en druk erop om de instellingen van dat lid in een popup te openen.
 
 Wanneer je een latere chat van een groep start, heeft de korte stap vóór de chat een **Direction**-schakelaar: aan wanneer de standaard van de groep aan staat en er een model is gekozen.
 

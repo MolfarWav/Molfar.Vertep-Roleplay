@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { ArrowSquareOut, LinkBreak, MagnifyingGlass, Plus, Swap, Warning } from '@phosphor-icons/react'
+import { ArrowSquareOut, LinkBreak, Plus, Swap, Warning } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
-import { Input } from '@/components/ui/input'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { BookPicker } from '@/components/lore/book-picker'
 import { useApp } from '@/lib/store'
 import { useT } from '@/hooks/use-t'
 import type { Lorebook } from '@/lib/types'
@@ -47,24 +46,23 @@ export function BookLinks({
   const addLorebook = useApp((s) => s.addLorebook)
   const focusLorebook = useApp((s) => s.focusLorebook)
   const [picker, setPicker] = useState<Picker>(null)
-  const [pickQuery, setPickQuery] = useState('')
 
   const attached = new Set([value.ownId, ...value.linkedIds].filter(Boolean))
   const candidates = lorebooks.filter((b) => !attached.has(b.id))
   const globalCount = lorebooks.filter((b) => b.globalActive).length
 
-  const pq = pickQuery.trim().toLowerCase()
-  const shown = pq ? candidates.filter((b) => b.name.toLowerCase().includes(pq)) : candidates
-  const openPicker = (p: Picker) => { setPickQuery(''); setPicker(p) }
+  const openPicker = (p: Picker) => setPicker(p)
 
-  const pick = (b: Lorebook) => {
+  // the box in the picker: replacing the own book closes it, linking stays open for more
+  const pick = (b: Lorebook, on: boolean) => {
     if (picker === 'replace') {
       // the old own book stays in the library; the picked one stops being a plain link
       onChange({ ownId: b.id, linkedIds: value.linkedIds.filter((x) => x !== b.id) })
+      setPicker(null)
     } else {
-      onChange({ ...value, linkedIds: [...value.linkedIds, b.id] })
+      const rest = value.linkedIds.filter((x) => x !== b.id)
+      onChange({ ...value, linkedIds: on ? [...rest, b.id] : rest })
     }
-    setPicker(null)
   }
 
   const createBook = () => {
@@ -125,7 +123,7 @@ export function BookLinks({
       {rows.length === 0 && <p className="text-xs text-muted-foreground">{empty}</p>}
       <ul className="flex flex-col gap-1.5">{rows}</ul>
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" className="h-8 text-xs max-md:h-11" disabled={candidates.length === 0} onClick={() => openPicker('add')}>
+        <Button variant="outline" size="sm" className="h-8 text-xs max-md:h-11" disabled={lorebooks.length === 0} onClick={() => openPicker('add')}>
           <Plus className="size-3.5" aria-hidden="true" />{t('lore.cb.add')}
         </Button>
         <Button variant="outline" size="sm" className="h-8 text-xs max-md:h-11" onClick={createBook}>
@@ -134,36 +132,14 @@ export function BookLinks({
       </div>
       {globalCount > 0 && <p className="text-caption text-muted-foreground">{t('lore.cb.globals', { n: globalCount })}</p>}
 
-      <Dialog open={picker != null} onOpenChange={(o) => { if (!o) setPicker(null) }}>
-        <DialogContent className="max-h-[70dvh] overflow-y-auto sm:max-w-sm">
-          <DialogHeader><DialogTitle>{picker === 'replace' ? t('lore.cb.replaceTitle') : t('lore.cb.addTitle')}</DialogTitle></DialogHeader>
-          {candidates.length > 0 && (
-            <div className="relative">
-              <MagnifyingGlass className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <Input
-                autoFocus
-                value={pickQuery}
-                onChange={(e) => setPickQuery(e.target.value)}
-                placeholder={t('lore.books.search')}
-                aria-label={t('lore.books.search')}
-                className="h-8 pl-8 text-sm"
-              />
-            </div>
-          )}
-          <ul className="flex max-h-[45dvh] flex-col gap-1 overflow-y-auto overscroll-contain">
-            {shown.map((b) => (
-              <li key={b.id}>
-                <Button variant="outline" size="sm" className="w-full justify-start max-md:h-11" onClick={() => pick(b)}>
-                  <span className="truncate">{b.name}</span>
-                  <span className="ml-auto shrink-0 text-caption text-muted-foreground">{t(entriesKey(bookEntryCount(b)), { n: bookEntryCount(b) })}</span>
-                </Button>
-              </li>
-            ))}
-            {candidates.length === 0 && <p className="text-xs text-muted-foreground">{t('lore.cb.noMore')}</p>}
-            {candidates.length > 0 && shown.length === 0 && <p className="text-xs text-muted-foreground">{t('lore.books.noMatch')}</p>}
-          </ul>
-        </DialogContent>
-      </Dialog>
+      <BookPicker
+        open={picker != null}
+        onOpenChange={(o) => { if (!o) setPicker(null) }}
+        title={picker === 'replace' ? t('lore.cb.replaceTitle') : t('lore.cb.addTitle')}
+        books={lorebooks.filter((b) => (picker === 'replace' ? !attached.has(b.id) : b.id !== (allowOwn ? value.ownId : null)))}
+        checked={new Set(value.linkedIds)}
+        onCheck={pick}
+      />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 (globalThis as unknown as { location: unknown }).location = { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
 const { ProfileEditor } = await import("../src/components/world/world-profiles");
+const { t } = await import("../src/lib/i18n");
 type Profile = import("../src/lib/world").WorldProfile;
 
 const profile = (id: string, base: Profile["base"], isDefault: boolean, builtIn = true): Profile => ({
@@ -38,5 +39,16 @@ describe("the default profile in the Profiles tab", () => {
 
   it("an own profile gets the same button", () => {
     expect(count(editor(profile("p-calm", "living", false, false)), "profile-make-default")).toBe(1);
+  });
+
+  it("keeps profile scopes visible while their detailed controls stay inside the dialogs", () => {
+    const html = editor(profile("living", "living", true));
+    for (const scope of ["rules", "play", "prompts"]) expect(count(html, `profile-scope-${scope}`)).toBe(1);
+    expect(html).toContain(t("world.profileScope.rulesHelp" as never, "en"));
+    expect(html).toContain(t("world.profileScope.playHelp" as never, "en"));
+    expect(html).toContain(t("world.profileScope.promptsHelp" as never, "en"));
+    // Dialog details are not dumped into the editor page before the user opens a task.
+    expect(count(html, "profile-cast")).toBe(0);
+    expect(count(html, "block-keeper")).toBe(0);
   });
 });

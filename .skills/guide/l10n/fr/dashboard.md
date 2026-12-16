@@ -1,11 +1,19 @@
-<!-- source: 3b856d131332 -->
+<!-- source: b2f937711c7d -->
 # Le tableau de bord de scène
 
-Le tableau de bord est un panneau à côté du chat qui suit la scène : qui est présent, ce que chaque personnage ressent pour vous, ce qu'ils portent et savent, les intrigues ouvertes. Il est fait pour quiconque veut que l'histoire se souvienne des relations et des détails entre les réponses. L'article d'aide *Scene dashboard* énumère ses champs.
+Le tableau de bord suit qui est présent, ce que chaque personnage ressent pour vous, ce qu'ils portent et savent, ainsi que les intrigues ouvertes. Sur ordinateur, une bande compacte à côté du chat affiche les blocs que vous choisissez ; ouvrez **Dashboard** pour la vue complète. Sur téléphone, ouvrez-le depuis un portrait. L'article d'aide *Scene dashboard* énumère ses champs.
+
+## Détails du tableau de bord complet et de la scène
+
+**Open dashboard** ouvre le tableau de bord complet. Utilisez **Customize layout** dans son en-tête pour déplacer, épingler, redimensionner ou replier des blocs. **Accordion** ajoute des titres cliquables. Les épingles de mise en page maintiennent les blocs en premier dans cette vue. La bande à côté du chat a son propre bouton **Customize** pour réorganiser, replier et redimensionner ses blocs ; faites glisser un côté ou le bord inférieur pour rendre un bloc plus étroit, plus large, plus haut ou plus bas. Faire glisser un côté au-delà de la bande élargit toute la bande. Dans le tableau de bord complet, chaque carte (changements, histoire, derniers tours, carnet, journal, quêtes, plans, ensemble) est un bloc à part entière. Les épingles de la bande du tableau de bord déterminent ce qui reste à côté du chat.
+
+## Personnaliser la fenêtre de scène
+
+Ouvrez un résumé sur le côté droit du chat. Faites glisser la barre de titre pour déplacer la fenêtre sur ordinateur, ou un bord pour la redimensionner. **Customize layout** sur un onglet ne modifie que ses cartes. Faites glisser une carte par sa barre de titre, et faites glisser ses bords pour la redimensionner. **Free** place les cartes n'importe où. **Step back**, **Undo changes** et **Default** annulent les modifications. Les dispositions sont stockées dans ce navigateur, indépendamment des blocs épinglés au chat.
 
 ## Ce qu'il suit
 
-Ouvrez-le en cliquant sur un portrait dans le chat et en choisissant Dashboard. Le panneau latéral a quatre onglets : **Person** (attitude, humeur et état, tenue et objets : ce qu'ils portent, tiennent et transportent, et ce qui se trouve à proximité), **Here** (lieu, météo, qui est présent), **Quests** (les intrigues ouvertes : principale, secondaire, quotidienne ; une quête se ferme d'elle-même au tour où l'histoire la termine, la fait échouer ou la dépasse, et une quête liée à une scène se termine avec cette scène) et **Notes** (le carnet : ce qu'un personnage sait, et s'il l'a vu, entendu ou deviné). La « Constellation » nomme la façon dont un personnage se situe envers vous, par exemple Friendship ou Romance. Un nombre sur un onglet compte les changements depuis votre dernière réponse (en rouge quand quelque chose a baissé). Le Journal contient la pensée et les souvenirs d'un personnage, et, quand Meanwhile est activé ([[meanwhile]]), ce que ce personnage a fait hors écran : dans la vue large à côté du carnet, sur un téléphone dans l'onglet Notes en dessous. Sur un téléphone, le même contenu s'ouvre sous forme de feuille.
+Ouvrez-le en cliquant sur un portrait dans le chat et en choisissant Dashboard. La vue complète a quatre onglets : **Person** (attitude, humeur et état, tenue et objets), **Here** (lieu, météo, qui est présent), **Quests** (les intrigues ouvertes) et **Notes** (ce qu'un personnage sait, et s'il l'a vu, entendu ou deviné). Sur ordinateur, **Customize** choisit quels blocs de résumé restent épinglés dans la bande du chat ; cliquez sur un bloc pour ouvrir tous ses détails. La Constellation nomme la façon dont un personnage se situe envers vous, par exemple Friendship ou Romance. Le Journal contient la pensée et les souvenirs d'un personnage, et, quand Meanwhile est activé ([[meanwhile]]), ce que ce personnage a fait hors écran ; ouvrez-le depuis la vue complète.
 
 **Quelqu'un est dans les portraits mais pas dans la scène.** Dans un chat de groupe avec Direction activé ([[direction]]), une personne dont le directeur dit qu'elle n'est pas dans la scène (par exemple exclue d'une voiture, ou laissée derrière) est affichée estompée, avec une petite marque de porte, et une ligne sous les portraits la nomme. Le tableau de bord garde sa propre liste et ne les retire pas ; l'estompage n'est qu'un indice que les deux ne sont pas d'accord. Le capteur signale désormais aussi quelqu'un que la scène a exclu ou laissé derrière, donc cela devrait être rare. Sans Direction, rien n'est estompé.
 
@@ -33,7 +41,7 @@ Le bouton « Story, move » à côté de Send arme une relance unique pour la r�
 
 ## Ce qui a changé, dans le chat
 
-Sous la réponse la plus récente, une ligne discrète indique ce que le tableau de bord a enregistré pour elle : « Changed: Ada · trust fell, mood calm → tense, +2 ». Appuyez dessus pour déplier les mêmes puces que la ligne « Since your last reply » du tableau de bord ; une puce ouvre l'onglet correspondant du tableau de bord (sur un téléphone, sa feuille inférieure). Les réponses plus anciennes n'affichent rien, et la ligne attend pendant qu'une réponse s'écrit ou que le tableau de bord est encore en train de se mettre à jour. Pour la masquer, désactivez « Show what changed under the newest reply » dans Settings > Chat Behavior.
+Sous la réponse la plus récente, une ligne discrète indique ce que le tableau de bord a enregistré pour elle : « Changed: Ada · trust fell, mood calm → tense, +2 ». Appuyez dessus pour déplier les mêmes puces que la ligne « Since your last reply » du tableau de bord ; une puce ouvre l'onglet correspondant du tableau de bord (sur un téléphone, sa feuille inférieure). Dans le tableau de bord, la ligne elle-même se replie avec la flèche de son titre, et **×** masque ces changements jusqu'à ce qu'il y en ait de nouveaux. Les réponses plus anciennes n'affichent rien, et la ligne attend pendant qu'une réponse s'écrit ou que le tableau de bord est encore en train de se mettre à jour. Pour la masquer, désactivez « Show what changed under the newest reply » dans Settings > Chat Behavior.
 
 ## Combien de quêtes
 
@@ -77,7 +85,7 @@ Cela ajoute environ 430 tokens à l'appel du capteur, 60 à 120 à sa réponse, 
 
 ## Quand il se met à jour
 
-Le bouton « Settings » dans le tableau de bord ouvre ses réglages, et **Backstage > Dashboard settings** dans l'en-tête du chat aussi (sur un téléphone : Menu > Backstage), ce qui y mène directement ; l'onglet Sensor contient le mode :
+Le bouton « Settings » dans le tableau de bord ouvre ses réglages, et **Backstage > Dashboard settings** dans l'en-tête du chat aussi (sur un téléphone : Menu > Backstage), ce qui y mène directement ; l'onglet Sensor contient le mode. Ses autres parties (comment il lit, les rappels, les quêtes, le journal, ses propres plans, les prompts) s'ouvrent sous forme de fenêtres à partir des boutons colorés de cet onglet :
 
 - **Sensor** (par défaut) : après chaque réponse, un modèle lit les nouveaux messages et rapporte ce qui s'est passé.
 - **Fast: inside the story reply** : pour les modèles puissants. Le modèle d'histoire écrit lui-même le rapport à la fin de sa réponse, sans appel séparé, ce qui ajoute quelques tokens à chaque réponse. S'il omet le rapport, le capteur habituel s'exécute.

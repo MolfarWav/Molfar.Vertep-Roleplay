@@ -4,7 +4,9 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useConfirm } from '@/components/ui/confirm'
 import { Switch } from '@/components/ui/switch'
-import { Fold } from '@/components/ui/fold'
+import { ArrowsDownUp, Funnel, Hourglass, Key, LinkSimple, LockKey, MapPinArea, type Icon } from '@phosphor-icons/react'
+import { PHONE_FULL, WorldTask } from '@/components/world/world-task'
+import type { ToneName } from '@/components/ui/tone'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { NumControl, Segmented, SettingRow } from '@/components/ui/setting-row'
 import { BAND_KEY, KeyBlocks, SceneConditions } from '@/components/lore/entry-conditions'
@@ -37,8 +39,18 @@ const SOURCE_KEY = {
 type SourceName = keyof typeof SOURCE_KEY
 const SOURCES = Object.keys(SOURCE_KEY) as SourceName[]
 
+/** One group of settings: a tile with its one-line summary, the rows in a popup. Outside EntryFolds so that it
+ *  keeps its identity between renders and a field in it keeps the focus. */
+function SettingsTile({ id, title, summary, tone, icon, children }: { id: string; title: string; summary: string; tone: ToneName; icon: Icon; children: ReactNode }) {
+  return (
+    <WorldTask testid={id} title={title} summary={summary} tone={tone} icon={icon} showTitle className={PHONE_FULL}>
+      <div className="flex flex-col divide-y divide-border rounded-xl border border-border bg-card">{children}</div>
+    </WorldTask>
+  )
+}
+
 /**
- * The folds under the always-visible part of the entry panel. Each is a sibling (no fold inside a fold), shows a
+ * The tiles under the always-visible part of the entry panel. Each is a sibling (no fold inside a fold), shows a
  * one-line summary while closed and remembers its own open state. Every setting of the old editor is here, grouped by
  * what it does for the player: where the entry goes, when it is allowed, how long it stays, how it chains with other
  * entries, and how its keys are matched.
@@ -109,9 +121,10 @@ export function EntryFolds({ entry: e, onChange }: { entry: LoreEntry; onChange:
   )
 
   return (
-    <div className="flex flex-col gap-2">
-      <Fold
+    <div className="grid grid-cols-2 gap-2" data-testid="entry-settings">
+      <SettingsTile
         id="lore-entry-where"
+        icon={ArrowsDownUp}
         title={t('lore.ed.where')}
         tone="sky"
         summary={whereSummary({ positionLabel, roleLabel: atDepth ? t(`lore.ed.role.${e.role}` as MsgKey) : null, order: e.order, ignoreBudget: e.ignoreBudget }, t)}
@@ -137,10 +150,11 @@ export function EntryFolds({ entry: e, onChange }: { entry: LoreEntry; onChange:
         {atDepth && numRow(t('lore.ed.depth'), e.depth, 0, 10000, (v) => onChange({ depth: v }))}
         {numRow(t('lore.ed.order'), e.order, 0, 1000000, (v) => onChange({ order: v }), t('lore.ed.orderHint'))}
         {swRow(t('lore.ed.ignoreBudget'), e.ignoreBudget, (v) => onChange({ ignoreBudget: v }), t('lore.ed.ignoreBudgetHint'))}
-      </Fold>
+      </SettingsTile>
 
-      <Fold
+      <SettingsTile
         id="lore-entry-only-when"
+        icon={Funnel}
         title={t('lore.ed.onlyWhen')}
         tone="violet"
         summary={onlyWhenSummary({
@@ -180,10 +194,11 @@ export function EntryFolds({ entry: e, onChange }: { entry: LoreEntry; onChange:
           </div>,
           t('lore.ed.triggersHint'),
         )}
-      </Fold>
+      </SettingsTile>
 
-      <Fold
+      <SettingsTile
         id="lore-entry-scene"
+        icon={MapPinArea}
         title={t('lore.ed.scene')}
         tone="emerald"
         summary={sceneSummary({
@@ -197,10 +212,11 @@ export function EntryFolds({ entry: e, onChange }: { entry: LoreEntry; onChange:
         }, t)}
       >
         <SceneConditions entry={e} onChange={onChange} />
-      </Fold>
+      </SettingsTile>
 
-      <Fold
+      <SettingsTile
         id="lore-entry-secret"
+        icon={LockKey}
         title={t('lore.ed.secret')}
         tone="amber"
         summary={secretSummary(secret, t)}
@@ -256,10 +272,11 @@ export function EntryFolds({ entry: e, onChange }: { entry: LoreEntry; onChange:
           t('lore.ed.secretHappensHint'),
         )}
         {confirmDialog}
-      </Fold>
+      </SettingsTile>
 
-      <Fold
+      <SettingsTile
         id="lore-entry-stays"
+        icon={Hourglass}
         title={t('lore.ed.stays')}
         tone="teal"
         summary={staysSummary({ sticky: e.sticky, latch: e.latch, cooldown: e.cooldown, delay: e.delay }, t)}
@@ -268,10 +285,11 @@ export function EntryFolds({ entry: e, onChange }: { entry: LoreEntry; onChange:
         {numRow(t('lore.ed.sticky'), e.sticky, 0, 10000, (v) => onChange({ sticky: v }), t('lore.ed.stickyHint'))}
         {numRow(t('lore.ed.cooldown'), e.cooldown, 0, 10000, (v) => onChange({ cooldown: v }), t('lore.ed.cooldownHint'))}
         {numRow(t('lore.ed.delay'), e.delay, 0, 10000, (v) => onChange({ delay: v }), t('lore.ed.delayHint'))}
-      </Fold>
+      </SettingsTile>
 
-      <Fold
+      <SettingsTile
         id="lore-entry-groups"
+        icon={LinkSimple}
         title={t('lore.ed.groupsChains')}
         tone="pink"
         summary={groupsSummary({ group: e.group, chainLimits: hasChainLimits(e) }, t)}
@@ -286,10 +304,11 @@ export function EntryFolds({ entry: e, onChange }: { entry: LoreEntry; onChange:
         {swRow(t('lore.ed.nonRecursable'), e.nonRecursable, (v) => onChange({ nonRecursable: v }))}
         {swRow(t('lore.ed.preventFurther'), e.preventFurtherRecursion, (v) => onChange({ preventFurtherRecursion: v }))}
         {numRow(t('lore.ed.waitsLevel'), waits, 0, 100, (v) => onChange({ delayUntilRecursion: waitsValue(v) }), t('lore.ed.waitsLevelHint'))}
-      </Fold>
+      </SettingsTile>
 
-      <Fold
+      <SettingsTile
         id="lore-entry-match"
+        icon={Key}
         title={t('lore.ed.matchKeys')}
         tone="slate"
         summary={matchSummary({
@@ -323,7 +342,7 @@ export function EntryFolds({ entry: e, onChange }: { entry: LoreEntry; onChange:
         {block(t('lore.ed.automation'),
           <Input value={e.automationId} onChange={(ev) => onChange({ automationId: ev.target.value })} aria-label={t('lore.ed.automation')} className="h-8 text-body max-md:h-10" />,
         )}
-      </Fold>
+      </SettingsTile>
     </div>
   )
 }

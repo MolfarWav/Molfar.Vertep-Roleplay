@@ -2,6 +2,14 @@
 
 Everything you play with lives in four sections: Characters, Groups, Personas and Marketplace. This page says what each is for; the Help articles *Your characters*, *The card editor tabs* and *Groups of characters* have the details.
 
+## Play or create
+
+On desktop **Play** opens your character and persona galleries, group list, saved chats and Marketplace. Use **Create → New character** to add a blank card. **Create → New persona** lets you write, take the short interview or import a file.
+
+## Arrange the editor
+
+Choose **Customize layout** in the outlined button beside the character name. Drag desktop tabs or select one and use the arrows. **Pin tab** keeps it before unpinned tabs. **Tabs on side** puts the tabs alongside the editor. Every tab is made of blocks you can move and resize: under Core the portrait, name and tags, description and greetings; under Profile each section of the form; under Soul, Memory, Relations, Sprites and More each of their parts. Each tab keeps its own layout. The editor's header buttons move freely along two lines while you arrange. **Accordion** gives blocks collapsible headings. **Reset** restores tab and block layouts without changing the character.
+
 ## Cards
 
 A card is a character: description, personality, scenario and a first message. A tag written `group: Guild of Ravens` or `faction: Guild of Ravens` also puts the card's character in that group, so a memory fact told to the group is known to them ([[litopys]]). The Characters section shows your cards as a grid or list, with search, tags, folders, favorites (a star) and several sorts. Open a card to edit it. Edits stay in a draft until "Save changes"; leaving with unsaved edits asks first.

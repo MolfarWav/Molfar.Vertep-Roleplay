@@ -62,7 +62,7 @@ export function SoFarTiles({ kinds, notes, archive, cast = 0, fronts, runs, onOp
         <span className="text-heading font-semibold tabular-nums">{tile.value}</span>
       </>
     )
-    const cls = cn('flex min-w-0 flex-col gap-1 rounded-xl border px-2.5 py-2 text-left', TONES[tile.tone].fill, TONES[tile.tone].ink, tile.dim && 'opacity-60')
+    const cls = cn('flex min-w-0 flex-col gap-1 rounded-xl border px-2.5 py-2 text-left', TONES[tile.tone].fill, 'bg-transparent', TONES[tile.tone].ink, tile.dim && 'opacity-60')
     if (!tile.open) return <div key={tile.id} data-testid={`tile-${tile.id}`} className={cls}>{body}</div>
     const key = tile.open
     return (

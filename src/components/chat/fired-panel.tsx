@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowClockwise, ArrowRight, Copy, Lightning } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ScrollStrip } from '@/components/ui/scroll-strip'
 import { TONES } from '@/components/ui/tone'
 import { useRelativeTime, useT } from '@/hooks/use-t'
@@ -188,14 +188,14 @@ export function FiredPanel({ chatId, title, open, onOpenChange, wantTab, onOpenC
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-lg" data-testid="fired-panel">
-        <SheetHeader className="border-b border-border pb-3">
-          <SheetTitle className="flex items-center gap-2">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(56rem,94vw)]" data-testid="fired-panel">
+        <DialogHeader className="shrink-0 border-b border-border p-4 pr-12">
+          <DialogTitle className="flex items-center gap-2">
             <Lightning className={cn('size-5', TONES.sky.ink)} aria-hidden="true" />
             {t('fired.title')}
-          </SheetTitle>
-          <SheetDescription>{t('fired.subtitle')}</SheetDescription>
+          </DialogTitle>
+          <DialogDescription>{t('fired.subtitle')}</DialogDescription>
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {/* kept (invisible) on the Vectors tab, so the tabs below do not jump */}
             <div role="group" aria-label={t('fired.scope')} aria-hidden={!showScope} className={cn('inline-flex rounded-lg bg-muted p-[3px]', !showScope && 'invisible')} data-testid="fired-scope">
@@ -223,7 +223,7 @@ export function FiredPanel({ chatId, title, open, onOpenChange, wantTab, onOpenC
               </Button>
             </span>
           </div>
-        </SheetHeader>
+        </DialogHeader>
 
         <ScrollStrip className="border-b border-border px-3 py-2">
           <div role="tablist" aria-label={t('fired.tabs')} className="flex w-max gap-1">
@@ -272,8 +272,8 @@ export function FiredPanel({ chatId, title, open, onOpenChange, wantTab, onOpenC
             </Button>
           ) : null}
         </div>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }
 

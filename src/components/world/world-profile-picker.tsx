@@ -6,6 +6,7 @@ import { useEffect } from 'react'
 import { PencilSimple } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { InfoTip } from '@/components/ui/info-tip'
 import { Switch } from '@/components/ui/switch'
 import { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
@@ -27,6 +28,7 @@ export function WorldProfilePicker({
   onPick,
   onEdit,
   bare = false,
+  compact = false,
 }: {
   on: boolean
   /** the profile in force (WorldView.profile); null when the DM is off */
@@ -37,6 +39,7 @@ export function WorldProfilePicker({
   onEdit: (id: string) => void
   /** only the Profile select (a new world: no chat to switch the DM on in, nothing to edit from here) */
   bare?: boolean
+  compact?: boolean
 }) {
   const t = useT()
   const list = useWorldProfiles((s) => s.list)
@@ -49,17 +52,24 @@ export function WorldProfilePicker({
   const picked = options.find((p) => p.id === profileId)
   const items = Object.fromEntries(options.map((p) => [p.id, nameOf(p)]))
   return (
-    <section className="flex flex-col gap-3">
+    <section className={cn('flex flex-col gap-3', compact && 'sm:grid sm:grid-cols-[1fr_1.4fr] sm:items-start sm:gap-5')}>
       {!bare && <div className="flex items-center justify-between gap-3">
         <span className="min-w-0 text-body font-semibold">
           {t('world.dmHere')}
-          <span className="block text-caption font-normal text-muted-foreground">{on ? t('world.dmHere.on') : t('world.dmHere.off')}</span>
+          {compact && on ? (
+            <InfoTip label={t('ui.info', { label: t('world.dmHere') })} className="ml-1 align-middle">
+              {t('world.dmHere.on')}
+              {picked && <p className="mt-2">{hintOf(picked)}</p>}
+            </InfoTip>
+          ) : (
+            <span className="block text-caption font-normal text-muted-foreground">{on ? t('world.dmHere.on') : t('world.dmHere.off')}</span>
+          )}
         </span>
         <Switch checked={on} onCheckedChange={onToggle} aria-label={t('world.dmHere')} />
       </div>}
 
-      <div className={cn('flex flex-col gap-1.5', !on && 'opacity-60')}>
-        <label id="world-profile-label" className="text-body font-semibold">{t('world.profile')}</label>
+      <div className={cn('flex flex-col gap-1.5', !on && 'opacity-60', compact && 'min-w-0 grid grid-cols-[minmax(0,1fr)_auto] items-center')}>
+        <span id="world-profile-label" className={compact ? 'sr-only' : 'text-body font-semibold'}>{t('world.profile')}</span>
         <Select
           value={on && profileId ? profileId : ''}
           items={items}
@@ -112,18 +122,20 @@ export function WorldProfilePicker({
             })}
           </SelectContent>
         </Select>
-        {on && picked && <p className="text-caption text-muted-foreground">{hintOf(picked)}</p>}
-        {!on && <p className="text-caption text-muted-foreground">{t('world.profile.offHint')}</p>}
+        {on && !compact && picked && <p className="col-span-full text-caption text-muted-foreground">{hintOf(picked)}</p>}
+        {!on && <p className="col-span-full text-caption text-muted-foreground">{t('world.profile.offHint')}</p>}
         {!bare && (
           <Button
             variant="outline"
             size="sm"
-            className="mt-1 self-start max-md:h-10"
+            className={cn('mt-1 self-start max-md:h-10', compact && 'col-start-2 row-start-1 mt-0 md:h-9')}
+            aria-label={t('world.profile.edit')}
+            title={t('world.profile.edit')}
             disabled={!on || !picked}
             onClick={() => picked && onEdit(picked.id)}
           >
             <PencilSimple className="size-4" aria-hidden="true" />
-            {t('world.profile.edit')}
+            <span className={compact ? 'max-md:sr-only' : undefined}>{t('world.profile.edit')}</span>
           </Button>
         )}
       </div>

@@ -7,7 +7,7 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.195.1'
+export const APP_VERSION = '4.196.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
@@ -282,14 +282,14 @@ const HAND_TIPS: Tip[] = [
   {
     id: 'new.dm-rail',
     since: '4.145.0',
-    target: 'nav.dm',
+    target: 'nav.hub.setup',
     open: { view: 'home' },
     help: 'world',
     keywords: { en: 'dm game master rail world levels profiles memory proposals mask', uk: 'дм майстер гри панель світ рівні профілі пам’ять пропозиції маска' },
-    title: { en: 'The DM has its own place on the rail', uk: 'У ДМ тепер своє місце на панелі' },
+    title: { en: 'Game Master in Game setup', uk: 'Ведучий у налаштуваннях гри' },
     body: {
-      en: 'The DM item right under World (on a phone, a tile in All sections) opens the World section straight on its DM tab: the levels, your own profiles and Memory. Its number shows how many Memory proposals wait for your answer.',
-      uk: 'Пункт ДМ одразу під World (на телефоні — плитка в All sections) відкриває розділ World одразу на вкладці DM: рівні, ваші профілі й Memory. Число на ньому показує, скільки пропозицій Memory чекають на вашу відповідь.',
+      en: 'Open Game setup and choose Game Master to review profiles, rules and Memory proposals. On a phone, find Game Master in All sections.',
+      uk: 'У налаштуваннях гри відкрийте ведучого, щоб переглянути профілі, правила й пропозиції пам’яті. На телефоні ведучий є у списку всіх розділів.',
     },
   },
   {
@@ -875,8 +875,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'chat', narrowPanel: 'chat-menu' },
     title: { en: 'A game master for the world', uk: 'Майстер гри для світу' },
     body: {
-      en: 'Chat header → World (on a phone: Menu → World): pick a level. Chronicler keeps the story’s people and places in the chat’s own lorebook; from Living world up the world moves and events reach the next reply. Off by default.',
-      uk: 'Шапка чату → «Світ» (на телефоні: Меню → «Світ»): оберіть рівень. «Літописець» записує людей і місця історії у власний лорбук чату; від «Живого світу» світ рухається, а події потрапляють у наступну відповідь. Типово вимкнений.',
+      en: 'Chat header → Tools → DM (on a phone: Menu → DM): pick a level. Chronicler keeps the story’s people and places in the chat’s own lorebook; from Living world up the world moves and events reach the next reply. Off by default.',
+      uk: 'Шапка чату → «Інструменти» → «ДМ» (на телефоні: Меню → «ДМ»): оберіть рівень. «Літописець» записує людей і місця історії у власний лорбук чату; від «Живого світу» світ рухається, а події потрапляють у наступну відповідь. Типово вимкнений.',
     },
   },
   // ── What's new: the dice for the World DM (#155)

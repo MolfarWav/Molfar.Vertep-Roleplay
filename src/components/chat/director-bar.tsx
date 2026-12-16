@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { ClockCountdown, DoorOpen, FilmSlate, Lock, SlidersHorizontal, Warning, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
 import { ModelMark } from '@/components/model-mark'
 import { ModelPalette, setUpModels, useModelEntry } from '@/components/chat/model-palette'
@@ -87,10 +87,17 @@ export function DirectorBarView({ chatId, state, running, onPickModel, onToggle,
     >
       {/* the chips scroll inside this strip; the switch stays in view beside it */}
       <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
-      <span className="flex shrink-0 items-center gap-1.5 pl-1 pr-0.5 text-xs font-medium text-muted-foreground" aria-label={t('dir.title')}>
-        <FilmSlate className="size-4" aria-hidden="true" />
-        <span className={cn(mode !== 'off' && 'max-[479px]:hidden')}>{mode === 'off' ? t('dir.offLabel') : t('dir.title')}</span>
-      </span>
+      {chatId && mode !== 'off' && !noModel ? (
+        <button type="button" className={cn(chipCls, 'font-medium')} aria-label={t('dir.title')} aria-haspopup="dialog" data-testid="director-title" onClick={() => setSheet({ open: true, tab: 'rules' })}>
+          <FilmSlate className="size-4" aria-hidden="true" />
+          <span className="max-[479px]:hidden">{t('dir.title')}</span>
+        </button>
+      ) : (
+        <span className="flex shrink-0 items-center gap-1.5 pl-1 pr-0.5 text-xs font-medium text-muted-foreground" aria-label={t('dir.title')}>
+          <FilmSlate className="size-4" aria-hidden="true" />
+          <span className={cn(mode !== 'off' && 'max-[479px]:hidden')}>{mode === 'off' ? t('dir.offLabel') : t('dir.title')}</span>
+        </span>
+      )}
 
       {mode !== 'off' && lock && (
         <span className="inline-flex min-h-8 shrink-0 items-center rounded-full border border-cta/40 bg-cta/15 text-xs font-medium max-md:min-h-10" data-testid="director-lock">
@@ -169,8 +176,8 @@ function SceneChip({ state, mode, running, onReport }: { state: DirectionState; 
   const run = lastRun(state.log)
   const at = state.report?.at
   return (
-    <Popover>
-      <PopoverTrigger
+    <Dialog>
+      <DialogTrigger
         render={
           <button
             type="button"
@@ -184,8 +191,8 @@ function SceneChip({ state, mode, running, onReport }: { state: DirectionState; 
           </button>
         }
       />
-      <PopoverContent className="w-72 max-w-[calc(100vw-1rem)] p-3" align="start">
-        <p className="text-sm font-medium">{t('dir.scene.title')}</p>
+      <DialogContent data-testid="director-scene-popup" className="max-h-[92dvh] overflow-y-auto sm:max-w-md" aria-describedby={undefined}>
+        <DialogTitle className="pr-16">{t('dir.scene.title')}</DialogTitle>
         {failed && (
           <p className="mt-1 text-xs text-destructive" data-testid="director-error">
             {t(errorKey(run?.reason))}{run?.message ? ` (${run.message})` : ''}. {t('dir.scene.fallback')}
@@ -220,8 +227,8 @@ function SceneChip({ state, mode, running, onReport }: { state: DirectionState; 
         <Button size="sm" variant="outline" className="mt-3 w-full max-md:h-10" disabled={running} onClick={onReport} data-testid="director-report-now">
           {running ? t('dir.scene.reading') : t('dir.report')}
         </Button>
-      </PopoverContent>
-    </Popover>
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -230,8 +237,8 @@ function ModelChip({ model, onPick }: { model: string; onPick: (ref: string, lab
   const [open, setOpen] = useState(false)
   const { current, label } = useModelEntry(model)
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
         render={
           model ? (
             <button type="button" className={cn(chipCls, 'max-w-48 max-[479px]:min-w-12 max-[479px]:shrink')} data-testid="director-model" aria-label={t('dir.model.aria', { name: label ?? model })}>
@@ -245,13 +252,13 @@ function ModelChip({ model, onPick }: { model: string; onPick: (ref: string, lab
           )
         }
       />
-      <PopoverContent className="w-80 max-w-[calc(100vw-1rem)] p-0" align="start">
-        <div className="border-b border-border px-3 py-2">
-          <p className="text-sm font-medium">{t('dir.model.title')}</p>
+      <DialogContent data-testid="director-model-popup" className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-md" aria-describedby={undefined}>
+        <div className="border-b border-border px-4 py-3 pr-24">
+          <DialogTitle>{t('dir.model.title')}</DialogTitle>
           <p className="text-xs text-muted-foreground">{t('dir.model.hint')}</p>
         </div>
         <ModelPalette value={model} onPick={(ref, name, provider) => { setOpen(false); onPick(ref, name, provider) }} onSettings={() => { setOpen(false); setUpModels(null) }} />
-      </PopoverContent>
-    </Popover>
+      </DialogContent>
+    </Dialog>
   )
 }

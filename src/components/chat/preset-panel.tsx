@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { ArrowCounterClockwise, Star } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { PresetChoices, usePresetCosts, type PresetValues } from '@/components/chat/preset-choices'
 import { PresetSetupsBlock } from '@/components/chat/preset-setups'
 import { useApp } from '@/lib/store'
@@ -40,28 +40,28 @@ export function PresetPanel({ chatId, open, onOpenChange }: { chatId: ID; open: 
   // an archived chat (#263) keeps its preset: the panel only says which one
   if (chat.archived === true) {
     return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="data-[side=right]:w-full sm:max-w-md" aria-describedby={undefined}>
-          <SheetHeader>
-            <SheetTitle>{t('pc.title')}</SheetTitle>
-          </SheetHeader>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(44rem,94vw)]" aria-describedby={undefined}>
+          <DialogHeader className="shrink-0 border-b border-border p-4 pr-12">
+            <DialogTitle>{t('pc.title')}</DialogTitle>
+          </DialogHeader>
           <div className="flex flex-col gap-2 px-4 pb-4" data-testid="preset-panel">
             <span className="text-xs font-medium">{t('pc.thisChat')}</span>
             <p className="text-sm font-medium">{preset.name}</p>
             <p className="text-sm text-muted-foreground">{t('chats.archive.readOnly')}</p>
           </div>
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
     )
   }
   const hasPicks = Object.keys(stored).length > 0
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="data-[side=right]:w-full sm:max-w-md" aria-describedby={undefined}>
-        <SheetHeader>
-          <SheetTitle>{t('pc.title')}</SheetTitle>
-        </SheetHeader>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(44rem,94vw)]" aria-describedby={undefined}>
+        <DialogHeader className="shrink-0 border-b border-border p-4 pr-12">
+          <DialogTitle>{t('pc.title')}</DialogTitle>
+        </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4" data-testid="preset-panel">
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-medium">{t('pc.thisChat')}</span>
@@ -123,8 +123,8 @@ export function PresetPanel({ chatId, open, onOpenChange }: { chatId: ID; open: 
             <p className="text-[11px] text-muted-foreground">{t('pc.hint')}</p>
           </div>
         </div>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }
 

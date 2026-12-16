@@ -1,26 +1,47 @@
-<!-- source: 310ceef6df11 -->
+<!-- source: 6ce4b8b16980 -->
 # Roleplay: przegląd
 
-Roleplay to aplikacja do opowiadania historii w Molfar Vertep: przechowujesz karty postaci, prowadzisz z nimi czaty, a aplikacja śledzi scenę, pamięta historię i prowadzi świat wokół ciebie. Ta strona to mapa. Wbudowana **Help** aplikacji (w panelu bocznym) ma krótki artykuł do niemal każdego ekranu; ten przewodnik wyjaśnia, jak wszystko do siebie pasuje. Modele i połączenia ustawia się nie tutaj, lecz w głównych Ustawieniach: zobacz [[vertep:models]].
+Roleplay to aplikacja do opowiadania historii w Molfar Vertep: przechowujesz karty postaci, prowadzisz z nimi czaty, a aplikacja śledzi scenę, pamięta historię i prowadzi świat wokół ciebie. Ta strona to mapa. Wbudowana **Help** aplikacji (w panelu bocznym) ma krótki artykuł do niemal każdego ekranu; ten przewodnik wyjaśnia, jak wszystko do siebie pasuje. Połączenia z dostawcami skonfigurujesz w głównych Ustawieniach ([[vertep:models]]). Otwórz **Game setup → Models**, aby wybrać, które dostępne modele obsługują poszczególne zadania.
+
+## Rozmieszczanie bloków i paneli
+
+Wybierz **Customize layout** w edytorze postaci (każda zakładka ma własny układ), pełnym dashboardzie, szczegółach sceny, Models lub w przeglądzie świata czatu. Chwyć blok za jego pasek tytułu i przeciągnij go; przeciągnij jego lewą krawędź, prawą krawędź, dolną krawędź lub róg, aby zmienić jego rozmiar, a dwukrotnie kliknij dolną krawędź, aby ustawić automatyczną wysokość. **Snap grid** utrzymuje bloki w kolumnach i usuwa inne z drogi. **Free** pozwala umieścić każdy blok w dowolnym miejscu, także na innym; ten, którego dotkniesz, wysuwa się na wierzch. Pin utrzymuje blok w pierwszej grupie siatki. **List** układa bloki jeden pod drugim. **Columns** przywraca je do kolumn. Z klawiatury ustaw fokus na uchwycie i używaj strzałek (Shift + strzałki zmienia rozmiar). **Accordion** nadaje każdemu blokowi klikalny nagłówek. Strzałka zwija pojedynczy blok bez odrzucania jego zawartości. **Done** opuszcza tryb edycji. Podczas rozmieszczania **Step back** cofa ostatnią zmianę, **Undo changes** przywraca stan z chwili rozpoczęcia, a **Default** przywraca układ, z którym przyszła aplikacja. Te wybory pozostają w tej przeglądarce.
+
+Na komputerze przeciągnij separator między listą a jej edytorem, aby zmienić rozmiar listy. Użyj **Panels** w nagłówku listy, aby przełączać się między czterema stronami lub zresetować. Strzałka ukrywa lub przywraca listę. Działa to w Chats, Lorebooks, Library, World, Presets, Regex i Roleplay settings.
+
+## Wybór modeli według zadania
+
+W **Game setup → Models** wybierz model domyślny do odpowiedzi oraz osobne modele dla pomocników, takich jak Dashboard, World DM, Litopys i Agents. Model rozgrywki aktualizuje świat w trakcie czatu. Model budowania tworzy świat początkowy. Wybór dla konkretnej karty lub czatu może mieć pierwszeństwo przed domyślnym ustawieniem aplikacji. **Image generation** rysuje obrazki. **World backgrounds** mogą korzystać z tego wyboru albo używać innego modelu obrazów do scenerii. **Image recognition** odczytuje portrety i rozpoznaje tła. Do rozpoznawania oferowane są tylko podłączone modele, które przyjmują obrazy. Automatyczny podąża za silnikiem. Zmiana modelu nie uruchamia generowania.
+
+## Okna
+Nagłówek czatu, pasek stanu Sceny i trzy bloki czatu w **Chats** również można układać. Dla nagłówka otwórz menu **⋮** i wybierz **Customize layout**: przeciągnij przycisk w dowolne miejsce między tytułem a prawą krawędzią, a między przyciskami dodawaj linie przyciskiem **Divider** (× na linii ją usuwa). Pasek ma własny przycisk **Customize** obok **Open dashboard**, a strona czatu przycisk **Customize layout**. Przyciski nagłówka edytora postaci przesuwają się tak samo, gdy układasz jego bloki: swobodnie wzdłuż dwóch linii, z jednej linii na drugą, z własnymi separatorami.
+
+
+Na komputerze każda sekcja otwiera się jako okno, a kilka może być otwartych naraz. Panel boczny i strona w tle pozostają użyteczne. Przeciągnij pasek tytułu, aby przesunąć okno, albo krawędź lub róg, aby zmienić jego rozmiar. Przeciągnij je na lewą lub prawą stronę ekranu, aby wypełniło tę połowę, albo na górę, aby je zmaksymalizować; dwukrotne kliknięcie paska tytułu robi to samo. **Keep this window open** (pinezka) zachowuje je, gdy przechodzisz do Home lub czatu, ponad innymi oknami. **Minimize** umieszcza je w doku na dole; przeciągnij dok, aby go przesunąć. Inne wyskakujące okna zachowują się tak samo: przesuwają się za górny pasek, zmieniają rozmiar za krawędzie, przyciągają do boku lub góry i pamiętają swoje miejsce. **Dim the background** ustawia, jak ciemna jest strona w tle. **Reset** przywraca oknu pierwotny rozmiar i położenie. Miejsca i rozmiary są zapamiętywane w tej przeglądarce. Małe ekrany zachowują sekcje na pełnym ekranie.
+
+Aby zmienić kolejność skrótów czatu, przypnij co najmniej dwa narzędzia gwiazdkami w menu nagłówka. Otwórz **Tools** i wybierz **Customize pinned tools**. Przeciągnij wiersz lub użyj strzałek, a następnie wybierz **Done**.
 
 ## Gdzie co jest
 
-Panel po lewej (na telefonie pasek zakładek na dole) grupuje sekcje:
+Na komputerze wybierz Home albo otwórz jedno z czterech menu. Na telefonie używaj dolnych zakładek poza czatem lub **Menu → Go to** wewnątrz czatu.
 
-- **Home** i **Chats**: kontynuuj tam, gdzie skończysz, albo otwórz dowolny czat.
-- **Characters**, **Groups**, **Marketplace**, **Personas**: ludzie. Zobacz [[characters]].
-- **Lorebooks**, **Library**, **Canvas**, **World**, **DM**, **Agents**: pamięć i maszyneria historii. DM otwiera sekcję World na jej zakładce DM (poziomy MG, profile i Memory). Zobacz [[memory]], [[litopys]], [[canvas]], [[world-dm]] i [[agents]].
-- **Presets**: jak budowane jest zapytanie do modelu.
-- **Shortcuts** i **Tools**: szybkie odpowiedzi, regex, tłumaczenie, obrazki, głos, Data Bank i więcej. Zobacz [[settings]].
-- **Inbox** i **Help** na dole. Inbox pokazuje, co na ciebie czeka: nieudane zadania w tle, sugestie z Library i proponowane dusze.
+- **Play** otwiera Chats, galerie postaci i person, Groups oraz Marketplace.
+- **Create** rozpoczyna nową kartę postaci albo otwiera kreator person z opcjami pisania, wywiadu i pliku.
+- **Story & lore** zawiera Lorebooks, Library, Canvas, Chat worlds i My worlds.
+- **Game setup** zawiera Game Master, Models, Presets, Agents, Shortcuts, Tools i Roleplay settings. Jego plakietka uwzględnia oczekujące propozycje pamięci Game Mastera.
+- **Inbox** i **Help** pozostają na dole. Inbox pokazuje pracę, która na ciebie czeka, np. nieudane zadania w tle i sugestie.
+
+Sekcje otwierają się w wyśrodkowanych oknach. Otwarcie powiązanej sekcji przechodzi o jeden poziom głębiej; **Back** wraca o jeden poziom, a **Escape** zamyka bieżące okno. Ponowne otwarcie sekcji, która już jest na ścieżce, wraca do jej istniejącego okna. Na telefonach strony sekcji i nawigacja poza czatem zachowują swój układ strony.
 
 Ustawienia samego Roleplay nie mają pozycji w panelu. Otwórz je przyciskiem "Roleplay settings" w nagłówku Home (na telefonie w menu).
+
+Sekcja World ma trzy miejsca na swojej liście: **Chats**, **Worlds** i **DM**. Wybierz czat lub zapisany świat, aby otworzyć jego przegląd. Przyciski nad nim (**Places**, **World book**, **Backgrounds** i **Details** dla zapisanego świata) otwierają każdą część w okienku. Nowy świat zaczyna się od **Create → New world**. **DM** zawiera współdzielone profile i pamięć MG; zębatka otwiera ustawienia World. W czacie **Build world** i **Run history** znajdują się nad tymi przyciskami.
 
 Na telefonie dolne zakładki są ukryte wewnątrz czatu. Naciśnij **Menu**: **Go to** na jego końcu wylicza każdą sekcję. Sekcja otwiera się nad czatem, więc czat pozostaje tam, gdzie był. **Back to chat** na dole (lub strzałka u góry) zamyka sekcję.
 
 ## Wewnątrz czatu
 
-Nagłówek czatu zawiera narzędzia historii: **Note** (notatka autora), **Fired** (co trafiło do promptu, zobacz [[memory]]), **Record** i **World**. Przycisk **Backstage** obok menu otwiera nad czatem miejsca, które tworzą tę historię: kartę tej postaci, preset, jej lorebooki, Library i World tego czatu oraz co trafiło do promptu. Zamknij szufladę, a zostaniesz na tej samej wiadomości. Szuflady po stronie twórcy (Lorebooks, Library, World, Presets i pozostałe sekcje tego piętra oraz Dashboard settings) noszą mały znaczek **Backstage** i nieco inny odcień strony, więc na pierwszy rzut oka widać, że jesteś za kulisami. Pigułka obok otwiera zakładki Preset, Persona, Model i Agents tego czatu. W karcie Preset **Saved setups** zapisuje twoje wybory dla presetu pod nazwą: wczytaj jeden jednym dotknięciem, zapisz wybory czatu pod nową nazwą i oznacz gwiazdką ten, od którego zaczynają nowe czaty z tym presetem. Przycisk "More" przy każdej wiadomości otwiera jej akcje, a menu "+" obok pola wiadomości zawiera Polish, Regenerate with a hint, Stage direction, generowanie obrazów i więcej.
+Nagłówek czatu grupuje narzędzia w menu **Tools**, **Generation**, **Usage** i **Editors**. Każda akcja zawiera krótki opis. Menu **⋮** czatu oraz menu **+** przy polu wiadomości otwierają się jako wyskakujące okienka, a każda grupa akcji ma własny kolor. Menu awatara i More również objaśniają swoje polecenia. Możesz oznaczyć gwiazdką do trzech akcji, aby zachować skróty obok menu. Editors otwiera odpowiednią kartę, preset, lorebook lub inny edytor historii. Generation przełącza preset, personę, model lub agentów. Telefon nie ma takiego rzędu: **Menu** zawiera te same akcje jako kolorowe kafelki (historia i odgałęzienia, wyglądy, ten czat, edytory, wyszukiwanie, rozmiar zapytania) z przyciskami narzędzi oraz przyciskami Preset, Model i Agents nad nimi, a każdy kafelek otwiera wyskakujące okienko. Grupa **Looks** otwiera też tła czatu z narzędziami do rysowania oraz włącza i wyłącza pływające portrety i mapę miejsc. Wysokie pole wiadomości ma na górze uchwyt: przeciągnij go, aby ustawić, jak wysokie może być pole, kliknij dwukrotnie, aby ustawić automatycznie. W wyborze presetu **Saved setups** pozwala wczytywać i zapisywać nazwane wybory oraz oznaczyć gwiazdką domyślny dla nowych czatów. Przycisk **More** przy wiadomości otwiera jej akcje, a menu **+** obok pola wiadomości zawiera Polish, Regenerate with a hint, Stage direction, generowanie obrazów i więcej.
 
 Trzej pomocnicy obserwują historię i kosztują dodatkowe wywołania modelu, więc warto ich znać:
 

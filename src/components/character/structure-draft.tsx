@@ -1,3 +1,4 @@
+import { useApp } from '@/lib/store'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { CircleNotch, MagicWand } from '@phosphor-icons/react'
@@ -131,7 +132,8 @@ const LEGACY_VISION_KEY = 'rp.profile.visionModel'
  *  Vision model when the choice is 'none'. */
 export function useVisionModel(tasks: Pick<CardTasksState, 'edit' | 'setEdit'>) {
   const [models, setModels] = useState<ModelInfo[]>([])
-  const [engineRef, setEngineRef] = useState<string | null>(null)
+  const preferred = useApp((s) => s.settings.visionModel)
+  const [automatic, setEngineRef] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const [legacy] = useState<string | null>(() => {
     try { return localStorage.getItem(LEGACY_VISION_KEY) } catch { return null }
@@ -144,12 +146,14 @@ export function useVisionModel(tasks: Pick<CardTasksState, 'edit' | 'setEdit'>) 
     ]).catch(() => {}).finally(() => { if (alive) setReady(true) })
     return () => { alive = false }
   }, [])
+  const selected = preferred && (!ready || models.some((m) => m.ref === preferred)) ? preferred : undefined
+  const engineRef = selected ?? automatic
   const raw = tasks.edit.visionModel ?? legacy ?? 'settings'
   // a saved model that is no longer connected falls back to Settings; until the list has loaded the choice is trusted,
   // so a press right after the tab opens does not go to another model
   const value = raw === 'none' || raw === 'settings' || !ready || models.some((m) => m.ref === raw) ? raw : 'settings'
   const setValue = (v: string) => tasks.setEdit({ visionModel: v || 'settings' })
-  const override = value === 'none' || value === 'settings' ? undefined : value
+  const override = value === 'none' || value === 'settings' ? selected : value
   /** the model Fill empty sends the portrait to: '' = it does not */
   const active = value === 'none' ? '' : (override ?? engineRef ?? '')
   /** the model Read from picture uses: '' = no connected model reads pictures */

@@ -2,9 +2,10 @@
 // spoiler question as "Look at the world" (once per visit to the tab). The DM keeps editing the
 // records too; a record you write or change is marked "by you".
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { ArrowCounterClockwise, Archive, CircleNotch, MagnifyingGlass, PencilSimple, PushPin, Plus, Trash, X } from '@phosphor-icons/react'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
 import { Input } from '@/components/ui/input'
@@ -174,16 +175,17 @@ function KeysInput({ value, onChange, label, placeholder, removeLabel, hint, max
 function RecordForm({ initial, past, busy, onSave, onCancel, onDelete, placeNames }: { initial: Form; past: boolean; busy: boolean; onSave: (f: Form) => void; onCancel: () => void; onDelete?: () => void; placeNames: string[] }) {
   const t = useT()
   const [f, setF] = useState(initial)
-  const ref = useRef<HTMLFormElement>(null)
-  useEffect(() => { ref.current?.scrollIntoView({ block: 'nearest' }) }, [])
   // the DM may write a record longer than the form's usual limit (its own `textMax`, up to 3000; a record that carries a lorebook entry is
   // long): such a record can be saved as it is, without growing, so a switch or a key can still be changed
   const limit = past ? Math.max(TEXT_LIMIT.past, initial.text.length) : Math.max(TEXT_LIMIT.active, initial.text.length)
   const over = f.text.length > limit
   const ok = f.name.trim() !== '' && f.text.trim() !== '' && !over
   return (
+    <Dialog open disablePointerDismissal onOpenChange={(open) => { if (!open && !busy) onCancel() }}>
+    <DialogContent className="sm:max-w-3xl">
+    <DialogTitle className="break-words pr-8 font-heading">{initial.name || t('world.rec.add')}</DialogTitle>
+    <DialogDescription>{t('world.record.editHint')}</DialogDescription>
     <form
-      ref={ref}
       className="flex flex-col gap-3 rounded-md border border-primary/40 bg-card p-3"
       onSubmit={(e) => { e.preventDefault(); if (ok && !busy) onSave(f) }}
       data-testid="record-form"
@@ -370,6 +372,34 @@ function RecordForm({ initial, past, busy, onSave, onCancel, onDelete, placeName
         )}
       </div>
     </form>
+    </DialogContent>
+    </Dialog>
+  )
+}
+
+export function PlaceRecordEditor({ record, records, wref, close, saved }: {
+  record: WorldRecord
+  records: WorldRecord[]
+  wref: WorldRef
+  close: () => void
+  saved: (next: WorldRecord[]) => void
+}) {
+  const [busy, setBusy] = useState(false)
+  const t = useT()
+  return (
+    <FolderNames.Provider value={[...new Set(records.flatMap((r) => r.lore?.folder ? [r.lore.folder] : []))].sort()}>
+      <RecordForm initial={formOf(record)} past={record.status === 'past'} busy={busy}
+        placeNames={records.filter((r) => r.kind === 'place' && r.status === 'active').map((r) => r.name)}
+        onCancel={close} onSave={async (form) => {
+          setBusy(true)
+          try {
+            saved(await editWorldRecord(wref, 'update', { id: record.id, name: form.name.trim(), kind: form.kind, aliases: form.aliases, text: form.text.trim(), ...spaceOf(form) }))
+            close()
+          } catch (e) {
+            toast.error(e instanceof ApiError && e.status === 409 ? t('world.rec.clash') : String(e))
+          } finally { setBusy(false) }
+        }} />
+    </FolderNames.Provider>
   )
 }
 
@@ -417,7 +447,7 @@ function RecordCard({ r, editing, busy, onEdit, onCancel, onSave, onOp, onPin, p
   return (
     <li className={cn('rounded-md border border-l-4 border-border bg-card p-3 text-sm', STRIPE[r.kind], (past || dormant) && 'bg-muted/40')} data-testid="world-record" data-status={r.status}>
       <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', past && 'opacity-70')}>
-        <span className="min-w-0 break-words font-medium">{r.name}</span>
+        <button type="button" className="min-w-0 break-words text-left font-medium hover:underline" onClick={onEdit} disabled={busy}>{r.name}</button>
         <KindChip kind={r.kind} />
         {past && <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-caption leading-none text-muted-foreground">{t('world.past')}</span>}
         {r.by === 'player' && <span className="rounded-full border border-primary/40 bg-primary/10 px-1.5 py-0.5 text-caption leading-none text-primary">{t('world.rec.byYou')}</span>}
@@ -644,7 +674,7 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
   return (
     <FolderNames.Provider value={folderNames}>
     <div className="flex flex-col gap-3">
-      <p className="text-xs text-muted-foreground">{t('world.rec.lead')}</p>
+      <p className="border-l-2 border-violet-400 pl-3 text-sm text-muted-foreground">{t('world.rec.lead')}</p>
 
       {kind !== 'cast' && kind !== 'fronts' && kind !== 'deck' && (
       <div className="flex flex-wrap items-center gap-2">

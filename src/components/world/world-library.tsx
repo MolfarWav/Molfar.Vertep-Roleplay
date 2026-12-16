@@ -109,9 +109,10 @@ export function WorldList({
   return (
     <ScrollArea className="h-full">
       <div className="flex flex-col gap-1 p-2">
+        {/* on a desktop it is in the rail's Create; here for the phone, and while there is nothing else to press */}
         <Button
           variant={selectedId === NEW_WORLD ? 'secondary' : 'outline'}
-          className="mb-1 justify-start max-md:h-11"
+          className={cn('mb-1 justify-start max-md:h-11', (list.length > 0 || building.length > 0) && 'md:hidden')}
           aria-current={selectedId === NEW_WORLD ? 'true' : undefined}
           onClick={() => onSelect(NEW_WORLD)}
           data-testid="new-world"

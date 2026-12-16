@@ -1,26 +1,47 @@
-<!-- source: 310ceef6df11 -->
+<!-- source: 6ce4b8b16980 -->
 # Juego de rol: la visión general
 
-El juego de rol es la app de historias de Molfar Vertep: guardas cartas de personajes, juegas chats con ellos y dejas que la app siga la escena, recuerde la historia y haga funcionar el mundo a tu alrededor. Esta página es un mapa. El propio **Help** de la app (en la barra lateral) tiene un artículo breve para casi cada pantalla; esta guía explica cómo encajan las partes. Los modelos y las conexiones no se configuran aquí, sino en los Ajustes principales: consulta [[vertep:models]].
+El juego de rol es la app de historias de Molfar Vertep: guardas cartas de personajes, juegas chats con ellos y dejas que la app siga la escena, recuerde la historia y haga funcionar el mundo a tu alrededor. Esta página es un mapa. El propio **Help** de la app (en la barra lateral) tiene un artículo breve para casi cada pantalla; esta guía explica cómo encajan las partes. Conecta los proveedores en los Ajustes principales ([[vertep:models]]). Abre **Game setup → Models** para elegir qué modelos disponibles se encargan de cada tarea.
+
+## Organizar bloques y paneles
+
+Elige **Customize layout** en el editor de personajes (cada pestaña tiene su propio diseño), el dashboard completo, los detalles de la escena, Models o la vista general del World del chat. Agarra un bloque por su barra de título y arrástralo; arrastra su borde izquierdo, borde derecho, borde inferior o esquina para redimensionarlo, y haz doble clic en el borde inferior para la altura automática. **Snap grid** mantiene los bloques en columnas y aparta los demás del camino. **Free** te deja poner cada bloque donde quieras, también encima de otro; el que tocas pasa al frente. Pin mantiene un bloque en el primer grupo de la cuadrícula. **List** apila los bloques. **Columns** los devuelve a columnas. Desde el teclado, enfoca el asa y usa las flechas (Mayús + flechas redimensiona). **Accordion** da a cada bloque un encabezado en el que se puede hacer clic. El caret pliega un bloque individual sin descartar su contenido. **Done** sale del modo de edición. Mientras organizas, **Step back** deshace el último cambio, **Undo changes** vuelve a como estaba cuando empezaste y **Default** restaura el diseño con el que venía la app. Estas elecciones se quedan en este navegador.
+
+En el escritorio, arrastra el separador entre una lista y su editor para cambiar el tamaño de la lista. Usa **Panels** en la cabecera de la lista para recorrer los cuatro lados o restablecer. El caret oculta o restaura la lista. Esto funciona en Chats, Lorebooks, Library, World, Presets, Regex y los ajustes de Roleplay.
+
+## Elegir modelos por tarea
+
+En **Game setup → Models**, elige un modelo predeterminado para las respuestas y modelos distintos para los ayudantes como el Dashboard, el World DM, Litopys y Agents. El modelo de juego actualiza el mundo durante un chat. El modelo de construcción crea el mundo inicial. Una elección para una carta o un chat concretos puede tener prioridad sobre el predeterminado de la app. **Image generation** dibuja las imágenes. **World backgrounds** puede seguir esa elección o usar otro modelo de imagen para el escenario. **Image recognition** lee los retratos e identifica los fondos. Para el reconocimiento solo se ofrecen modelos conectados que aceptan imágenes. Automatic sigue al motor. Cambiar un modelo no inicia una generación.
+
+## Ventanas
+
+La cabecera del chat, la franja del estado de la escena y los tres bloques de un chat en **Chats** también se pueden organizar. Para la cabecera, abre el menú **⋮** y elige **Customize layout**: arrastra un botón a cualquier punto entre el título y el borde derecho, y añade líneas entre botones con **Divider** (la × de una línea la elimina). La franja tiene su propio botón **Customize** junto a **Open dashboard**, y la página del chat un botón **Customize layout**. Los botones de la cabecera del editor de personajes se mueven igual mientras organizas sus bloques: libremente por dos líneas, de una línea a la otra, con sus propios divisores.
+
+En el escritorio, cada sección se abre como una ventana, y puede haber varias abiertas a la vez. La barra lateral y la página de detrás siguen siendo utilizables. Arrastra la barra de título para mover una ventana, o un borde o una esquina para cambiar su tamaño. Arrástrala al lado izquierdo o derecho de la pantalla para que ocupe esa mitad, o arriba para maximizarla; un doble clic en la barra de título hace lo mismo. **Keep this window open** (el alfiler) la mantiene al ir a Home o a un chat, por encima de las demás ventanas. **Minimize** la pone en el dock de abajo; arrastra el dock para moverlo. Los demás popups se comportan igual: se mueven por su franja superior, se redimensionan por sus bordes, se ajustan a un lado o arriba, y recuerdan su sitio. **Dim the background** establece cómo de oscura está la página de detrás. **Reset** restaura el tamaño y el sitio iniciales de una ventana. Los sitios y los tamaños se guardan en este navegador. Las pantallas pequeñas mantienen las secciones a pantalla completa.
+
+Para reordenar los atajos del chat, fija al menos dos herramientas con las estrellas de los menús de la cabecera. Abre **Tools** y elige **Customize pinned tools**. Arrastra una fila o usa las flechas, y luego elige **Done**.
 
 ## Dónde está cada cosa
 
-La barra de la izquierda (una barra de pestañas en la parte inferior en un teléfono) agrupa las secciones:
+En el escritorio, elige Home o abre uno de los cuatro menús. En un teléfono, usa las pestañas inferiores fuera de un chat o **Menu → Go to** dentro de un chat.
 
-- **Home** y **Chats**: continúa donde lo dejaste o abre cualquier chat.
-- **Characters**, **Groups**, **Marketplace**, **Personas**: las personas. Consulta [[characters]].
-- **Lorebooks**, **Library**, **Canvas**, **World**, **DM**, **Agents**: la memoria y la maquinaria de la historia. DM abre la sección World en su pestaña DM (los niveles del DM, los perfiles y la Memory). Consulta [[memory]], [[litopys]], [[canvas]], [[world-dm]] y [[agents]].
-- **Presets**: cómo se construye la petición al modelo.
-- **Shortcuts** y **Tools**: respuestas rápidas, regex, traducción, imágenes, voz, el Data Bank y más. Consulta [[settings]].
-- **Inbox** y **Help** abajo del todo. El Inbox enumera lo que te espera: trabajos en segundo plano fallidos, sugerencias de la Library y almas propuestas.
+- **Play** abre Chats, las galerías de personajes y personas, Groups y Marketplace.
+- **Create** inicia una nueva tarjeta de personaje o abre el creador de personas con opciones de escritura, entrevista y archivo.
+- **Story & lore** contiene Lorebooks, Library, Canvas, Chat worlds y My worlds.
+- **Game setup** contiene Game Master, Models, Presets, Agents, Shortcuts, Tools y Roleplay settings. Su insignia incluye las propuestas de memoria de Game Master pendientes.
+- **Inbox** y **Help** permanecen abajo del todo. El Inbox enumera el trabajo que te espera, como trabajos en segundo plano fallidos y sugerencias.
+
+Las secciones se abren en diálogos centrados. Abrir una sección enlazada va un nivel más adentro; **Back** vuelve un nivel y **Escape** cierra el diálogo actual. Volver a abrir una sección que ya está en la ruta devuelve a su diálogo existente. En teléfonos, las páginas de sección y la navegación fuera de un chat mantienen su diseño de página.
 
 Los ajustes propios del juego de rol no tienen elemento en la barra. Ábrelos con el botón "Roleplay settings" en la cabecera de Home (en un teléfono, en el menú).
+
+La sección World tiene tres destinos en su lista: **Chats**, **Worlds** y **DM**. Elige un chat o un mundo guardado para abrir su resumen. Los botones de encima (**Places**, **World book**, **Backgrounds** y **Details** para un mundo guardado) abren cada parte en una ventana emergente. Un mundo nuevo se empieza desde **Create → New world**. **DM** contiene perfiles compartidos y la memoria del DM; el engranaje abre los ajustes de World. En un chat, **Build world** y **Run history** están encima de esos botones.
 
 En un teléfono, las pestañas inferiores están ocultas dentro de un chat. Pulsa **Menu**: **Go to** al final enumera todas las secciones. Una sección se abre sobre el chat, así que el chat se queda donde estaba. **Back to chat** en la parte inferior (o la flecha de arriba) cierra la sección.
 
 ## Dentro de un chat
 
-La cabecera del chat contiene las herramientas de la historia: **Note** (nota del autor), **Fired** (lo que entró en el prompt, consulta [[memory]]), **Record** y **World**. El botón **Backstage** que hay junto al menú abre, sobre el chat, los lugares que hacen esta historia: la carta de este personaje, el preset, sus lorebooks, la Library y el World de este chat, y lo que se disparó. Cierra el cajón y sigues en el mismo mensaje. Los cajones del lado del creador (Lorebooks, Library, World, Presets y las demás secciones de ese piso, y los Dashboard settings) llevan un pequeño chip **Backstage** y un tono de página ligeramente distinto, para que sepas de un vistazo que estás detrás del escenario. La píldora que hay al lado abre pestañas para Preset, Persona, Model y Agents de este chat. En la pestaña Preset, **Saved setups** guarda tus elecciones de un preset con un nombre: carga una con un toque, guarda las elecciones del chat con un nombre nuevo y marca con una estrella aquella con la que empiezan los chats nuevos con ese preset. El botón "More" de cada mensaje abre sus acciones, y el menú "+" junto al cuadro de mensaje contiene Polish, Regenerate with a hint, Stage direction, generación de imágenes y más.
+La cabecera del chat agrupa las herramientas en los menús **Tools**, **Generation**, **Usage** y **Editors**. Cada acción incluye una breve descripción. El menú **⋮** del chat y el menú **+** junto al cuadro de mensaje se abren como ventanas emergentes, cada grupo de acciones con su propio color. Los menús del avatar y de More también explican sus comandos. Puedes marcar con una estrella hasta tres acciones para mantener accesos directos junto a los menús. Editors abre la carta, el preset, el lorebook o el otro editor de la historia correspondiente. Generation cambia el preset, la persona, el modelo o los agents. Un teléfono no tiene esa fila: **Menu** contiene las mismas acciones como mosaicos de colores (story and branches, looks, this chat, editors, find, request size) con los botones de herramientas y los botones Preset, Model y Agents encima, y cada mosaico abre una ventana emergente. El grupo **Looks** también abre los fondos del chat con las herramientas de dibujo, y activa o desactiva los retratos flotantes y el mapa de lugares. Un cuadro de mensaje alto tiene un agarre en la parte superior: arrástralo para definir la altura máxima que puede alcanzar el cuadro, doble clic para automático. En el selector de Preset, **Saved setups** te permite cargar o guardar elecciones con nombre y marcar con una estrella la predeterminada para los chats nuevos. El botón **More** de un mensaje abre sus acciones, y el menú **+** junto al compositor contiene Polish, Regenerate with a hint, Stage direction, generación de imágenes y más.
 
 Tres ayudantes vigilan la historia y cuestan llamadas extra al modelo, así que vale la pena conocerlos:
 

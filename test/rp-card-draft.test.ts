@@ -150,6 +150,42 @@ describe("the leave guard", () => {
     off();
   });
 
+  it("keeps a dirty card editor mounted while another section covers it", () => {
+    const { set, state } = make();
+    Object.assign(state, { view: "home", drawer: "lorebooks", drawerParents: ["characters"] });
+    const off = setLeaveGuard({ dirty: () => true, ask: () => { throw new Error("must keep the parent editor"); } });
+    set({ drawer: "settings", drawerParents: ["characters", "lorebooks"] });
+    expect(state.drawer).toBe("settings");
+    expect(state.drawerParents).toEqual(["characters", "lorebooks"]);
+    off();
+  });
+
+  it("asks when the root route changes even if the card section stays in the drawer path", () => {
+    const { set, state } = make();
+    Object.assign(state, { view: "home", drawer: "lorebooks", drawerParents: ["characters"] });
+    let go: (() => void) | null = null;
+    const off = setLeaveGuard({ dirty: () => true, ask: (fn) => { go = fn; } });
+    set({ view: "chat", drawer: "settings", drawerParents: ["characters", "lorebooks"] });
+    expect(state.view).toBe("home");
+    expect(go).not.toBeNull();
+    go!();
+    expect(state.view).toBe("chat");
+    off();
+  });
+
+  it("still asks before switching cards while a child section is open", () => {
+    const { set, state } = make();
+    Object.assign(state, { view: "home", drawer: "lorebooks", drawerParents: ["characters"] });
+    let go: (() => void) | null = null;
+    const off = setLeaveGuard({ dirty: () => true, ask: (fn) => { go = fn; } });
+    set({ activeCharacterId: "c2" });
+    expect(state.activeCharacterId).toBe("c1");
+    expect(go).not.toBeNull();
+    go!();
+    expect(state.activeCharacterId).toBe("c2");
+    off();
+  });
+
   it("a stay (no replay) leaves the place as it was", () => {
     const { set, state } = make();
     const off = setLeaveGuard({ dirty: () => true, ask: () => { /* the user stays */ } });

@@ -1,11 +1,19 @@
-<!-- source: 3b856d131332 -->
+<!-- source: b2f937711c7d -->
 # Het scènepaneel
 
-Het Dashboard is een paneel naast de chat dat de scène bijhoudt: wie aanwezig is, hoe elk personage zich tegenover jou voelt, wat ze dragen en weten, de open verhaallijnen. Het is voor iedereen die wil dat het verhaal relaties en details tussen antwoorden onthoudt. Het Help-artikel *Scene dashboard* somt de velden op.
+Het Dashboard houdt bij wie aanwezig is, hoe elk personage zich tegenover jou voelt, wat ze dragen en weten, en de open verhaallijnen. Op desktop toont een compacte strook naast de chat de blokken die je kiest; open **Dashboard** voor het volledige overzicht. Op een telefoon open je het vanuit een portret. Het Help-artikel *Scene dashboard* somt de velden op.
+
+## Volledig dashboard en scènedetails
+
+**Dashboard openen** opent het volledige dashboard. Gebruik **Lay-out aanpassen** in de kop ervan om blokken te verplaatsen, vast te zetten, van grootte te veranderen of in te klappen. **Accordion** voegt aanklikbare koppen toe. Vastgezette lay-outblokken blijven bovenaan in die weergave staan. De strook naast de chat heeft een eigen **Aanpassen**-knop om de blokken ervan te herordenen, in te klappen en van grootte te veranderen; sleep aan een zijkant of de onderrand om een blok smaller, breder, hoger of lager te maken. Als je een zijkant voorbij de strook sleept, wordt de hele strook breder. In het volledige dashboard is elke kaart (wijzigingen, verhaal, laatste beurten, notitieboek, journaal, quests, plannen, ensemble) een eigen blok. De vastzettingen van de dashboardstrook bepalen wat naast de chat blijft staan.
+
+## Pas het scènevenster aan
+
+Open een samenvatting aan de rechterkant van de chat. Sleep de titelbalk om het venster op het bureaublad te verplaatsen, of een rand om het te vergroten of te verkleinen. **Customize layout** op een tabblad wijzigt alleen de kaarten van dat tabblad. Sleep een kaart aan de titelbalk en sleep aan de randen om die te vergroten of te verkleinen. **Free** zet kaarten overal neer. **Step back**, **Undo changes** en **Default** draaien wijzigingen terug. Lay-outs worden in deze browser opgeslagen, los van welke blokken aan de chat zijn vastgemaakt.
 
 ## Wat het bijhoudt
 
-Open het door op een portret in de chat te klikken en Dashboard te kiezen. Het zijpaneel heeft vier tabbladen: **Person** (houding, stemming en toestand, outfit en dingen: wat ze dragen, vasthouden en bij zich hebben, en wat in de buurt ligt), **Here** (plaats, weer, wie aanwezig is), **Quests** (de open verhaallijnen: hoofd, zij, alledaags; een quest sluit zichzelf op de beurt waarop het verhaal hem afrondt, laat mislukken of voorbijgaat, en een quest die aan een scène gebonden is eindigt met die scène) en **Notes** (het notitieboek: wat een personage weet, en of die het zag, hoorde of raadde). De "Constellation" benoemt hoe een personage tegenover je staat, bijvoorbeeld Friendship of Romance. Een getal op een tabblad telt de veranderingen sinds je laatste antwoord (rood wanneer iets daalde). De Journal bevat de gedachte en herinneringen van een personage, en, wanneer Meanwhile aanstaat ([[meanwhile]]), wat dat personage buiten beeld deed: in de brede weergave naast het notitieboek, op een telefoon in het tabblad Notes eronder. Op een telefoon opent dezelfde inhoud als een sheet.
+Open het door op een portret in de chat te klikken en Dashboard te kiezen. De volledige weergave heeft vier tabbladen: **Person** (houding, stemming en toestand, outfit en dingen), **Here** (plaats, weer, wie aanwezig is), **Quests** (open verhaallijnen) en **Notes** (wat een personage weet, en of die het zag, hoorde of raadde). Op desktop kiest **Customize** welke samenvattingsblokken vastgezet blijven in de chatstrook; klik op een blok om de volledige details te openen. De Constellation benoemt hoe een personage tegenover je staat, bijvoorbeeld Friendship of Romance. De Journal bevat de gedachte en herinneringen van een personage, en, wanneer Meanwhile aanstaat ([[meanwhile]]), wat dat personage buiten beeld deed; open hem vanuit de volledige weergave.
 
 **Iemand staat in de portretten maar niet in de scène.** In een groepschat met Direction aan ([[direction]]) wordt iemand van wie de regisseur zegt dat die niet in de scène is (bijvoorbeeld buiten een auto gesloten, of achtergelaten) vervaagd weergegeven, met een klein deurmerk, en een regel onder de portretten noemt hen. Het Dashboard houdt zijn eigen lijst bij en verwijdert hen niet; de vervaging is alleen een hint dat de twee het oneens zijn. De sensor slaat nu ook iemand over die de scène buitensloot of achterliet, dus dit zou zeldzaam moeten zijn. Zonder Direction is niets vervaagd.
 
@@ -33,7 +41,7 @@ De knop "Story, move" naast Send zet een eenmalige zetje klaar voor het volgende
 
 ## Wat veranderde, in de chat
 
-Onder het nieuwste antwoord zegt een gedempte regel wat het Dashboard daarvoor vastlegde: "Changed: Ada · trust fell, mood calm → tense, +2". Tik erop om dezelfde chips uit te klappen als de rij "Since your last reply" van het Dashboard; een chip opent het bijbehorende Dashboard-tabblad (op een telefoon de bijbehorende bottom sheet). Oudere antwoorden tonen niets, en de regel wacht terwijl een antwoord wordt geschreven of het Dashboard nog bijwerkt. Om hem te verbergen, schakel "Show what changed under the newest reply" uit in Settings > Chat Behavior.
+Onder het nieuwste antwoord zegt een gedempte regel wat het Dashboard daarvoor vastlegde: "Changed: Ada · trust fell, mood calm → tense, +2". Tik erop om dezelfde chips uit te klappen als de rij "Since your last reply" van het Dashboard; een chip opent het bijbehorende Dashboard-tabblad (op een telefoon de bijbehorende bottom sheet). In het Dashboard klapt de rij zelf in met het pijltje in de titel, en **×** legt deze wijzigingen weg tot er nieuwe zijn. Oudere antwoorden tonen niets, en de regel wacht terwijl een antwoord wordt geschreven of het Dashboard nog bijwerkt. Om hem te verbergen, schakel "Show what changed under the newest reply" uit in Settings > Chat Behavior.
 
 ## Hoeveel quests
 
@@ -77,7 +85,7 @@ Het voegt ongeveer 430 tokens toe aan de sensor-call, 60 tot 120 aan zijn antwoo
 
 ## Wanneer het bijwerkt
 
-De knop "Settings" in het Dashboard opent de instellingen, en **Backstage > Dashboard settings** in de chatkop (op een telefoon: Menu > Backstage) gaat er direct naartoe; het tabblad Sensor heeft de modus:
+De knop "Settings" in het Dashboard opent de instellingen, en **Backstage > Dashboard settings** in de chatkop (op een telefoon: Menu > Backstage) gaat er direct naartoe; het tabblad Sensor heeft de modus. De andere onderdelen ervan (hoe het leest, herinneringen, quests, journaal, eigen plannen, prompts) openen als vensters via de gekleurde knoppen op dat tabblad:
 
 - **Sensor** (standaard): na elk antwoord leest een model de nieuwe berichten en meldt wat er gebeurde.
 - **Fast: inside the story reply**: voor sterke modellen. Het verhaalmodel schrijft het rapport zelf aan het einde van zijn antwoord, zonder aparte aanroep, wat tokens aan elk antwoord toevoegt. Als het het rapport weglaat, draait de gebruikelijke sensor.

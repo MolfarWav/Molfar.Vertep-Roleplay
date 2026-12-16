@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
 import { Fold } from '@/components/ui/fold'
 import { NumTile, Segmented, SettingRow } from '@/components/ui/setting-row'
 import { GenreSelect } from '@/components/chat/genre-select'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DirectionLog } from '@/components/chat/direction-log'
@@ -15,7 +15,6 @@ import { PlanTab } from '@/components/chat/direction-plan'
 import { useT } from '@/hooks/use-t'
 import { resolveLanguage } from '@/lib/i18n'
 import { useApp } from '@/lib/store'
-import { useIsMobile } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 import { DIRECTION_FROMS, fireDirectionRule, setDirectionRules, skipDirectionNext, RULE_LIMITS, type DirectionFrom, type DirectionRule, type DirectionRules, type DirectionState, type RuleNumber } from '@/lib/direction'
 import { barMode, fireBlockedKey, needText, ruleEdited, ruleFrom, ruleRestorePatch, ruleSentence, ruleStatusLine, ruleTitle, worldPeople } from '@/lib/direction-ui'
@@ -40,18 +39,13 @@ export function DirectionSheet({ chatId, state, open, onOpenChange, tab, onTab }
   onTab: (tab: DirectionTab) => void
 }) {
   const t = useT()
-  const mobile = useIsMobile()
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side={mobile ? 'bottom' : 'right'}
-        data-testid="direction-sheet"
-        className={cn('gap-0 p-0', mobile ? 'h-[calc(100dvh-1rem)] rounded-t-xl data-[side=bottom]:max-h-[calc(100dvh-1rem)]' : 'w-full sm:max-w-[620px]')}
-      >
-        <SheetHeader className="pr-14 pb-2">
-          <SheetTitle>{t('dir.title')}</SheetTitle>
-          <SheetDescription className="sr-only">{t('dir.rules.aria')}</SheetDescription>
-        </SheetHeader>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent data-testid="direction-sheet" className="flex h-[min(820px,92dvh)] max-w-[calc(100vw-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+        <div className="p-4 pr-24 pb-2">
+          <DialogTitle>{t('dir.title')}</DialogTitle>
+          <DialogDescription className="sr-only">{t('dir.rules.aria')}</DialogDescription>
+        </div>
         <Tabs value={tab} onValueChange={(v) => onTab(v === 'log' ? 'log' : v === 'plan' ? 'plan' : 'rules')} className="min-h-0 flex-1 gap-3">
           <TabsList className="mx-4 h-10 w-[calc(100%-2rem)] group-data-horizontal/tabs:h-10 max-md:h-12 max-md:group-data-horizontal/tabs:h-12">
             <TabsTrigger value="rules" className="text-body" data-testid="director-rules-tab">{t('dir.rules')}</TabsTrigger>
@@ -70,8 +64,8 @@ export function DirectionSheet({ chatId, state, open, onOpenChange, tab, onTab }
             <DirectionLog state={state} />
           </TabsContent>
         </Tabs>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }
 

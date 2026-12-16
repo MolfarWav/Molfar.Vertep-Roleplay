@@ -1,7 +1,15 @@
-<!-- source: 610c176ed578 -->
+<!-- source: 8aad64f63504 -->
 # Karakterler, personalar ve gruplar
 
 Oynadığınız her şey dört bölümde yaşar: Characters, Groups, Personas ve Marketplace. Bu sayfa her birinin ne için olduğunu anlatır; *Your characters*, *The card editor tabs* ve *Groups of characters* Yardım makalelerinde ayrıntılar bulunur.
+
+## Oyna veya oluştur
+
+Masaüstünde **Play**, karakter ve persona galerilerinizi, grup listenizi, kaydedilmiş sohbetleri ve Marketplace'i açar. Boş bir kart eklemek için **Create → New character** kullanın. **Create → New persona** ile kendiniz yazabilir, kısa görüşmeyi yapabilir veya bir dosya içe aktarabilirsiniz.
+
+## Düzenleyiciyi düzenle
+
+Karakter adının yanındaki çerçeveli düğmede **Customize layout** seçeneğini seçin. Masaüstü sekmelerini sürükleyin ya da birini seçip okları kullanın. **Pin tab** sekmeyi sabitlenmemiş sekmelerin önünde tutar. **Tabs on side** sekmeleri düzenleyicinin yanına koyar. Her sekme, taşıyıp yeniden boyutlandırabileceğiniz bloklardan oluşur: Core altında portre, ad ve etiketler, açıklama ve karşılamalar; Profile altında formun her bölümü; Soul, Memory, Relations, Sprites ve More altında her birinin kendi parçaları. Her sekme kendi düzenini korur. Düzenleme yaparken düzenleyicinin başlık düğmeleri iki satır boyunca serbestçe hareket eder. **Accordion** bloklara daraltılabilir başlıklar verir. **Reset** karakteri değiştirmeden sekme ve blok düzenlerini geri yükler.
 
 ## Kartlar
 

@@ -1,25 +1,46 @@
 # Roleplay: the overview
 
-Roleplay is the story app of Molfar Vertep: you keep character cards, play chats with them, and let the app track the scene, remember the story and run the world around you. This page is a map. The app's own **Help** (in the rail) has a short article for nearly every screen; this guide explains how the parts fit together. Models and connections are not set up here but in the main Settings: see [[vertep:models]].
+Roleplay is the story app of Molfar Vertep: you keep character cards, play chats with them, and let the app track the scene, remember the story and run the world around you. This page is a map. The app's own **Help** (in the rail) has a short article for nearly every screen; this guide explains how the parts fit together. Connect providers in the main Settings ([[vertep:models]]). Open **Game setup → Models** to choose which available models handle each task.
+
+## Arrange blocks and panes
+
+Choose **Customize layout** in the character editor (every tab has its own layout), full dashboard, scene details, Models or chat world overview. Grab a block by its title bar and drag it; drag its left edge, right edge, bottom edge or corner to resize it, and double-click the bottom edge for automatic height. **Snap grid** keeps blocks in columns and moves the others out of the way. **Free** lets you put each block anywhere, also over another; the one you touch comes to the front. Pin keeps a block in the first group of the grid. **List** stacks the blocks. **Columns** returns them to columns. From the keyboard, focus the handle and use the arrows (Shift + arrows resize). **Accordion** gives each block a clickable heading. The caret folds an individual block without discarding its contents. **Done** leaves edit mode. While arranging, **Step back** takes back the last change, **Undo changes** returns to how it was when you began, and **Default** restores the layout the app came with. These choices stay in this browser.
+
+On desktop, drag the divider between a list and its editor to change the list size. Use **Panels** in the list header to cycle through the four sides or reset. The caret hides or restores the list. This works in Chats, Lorebooks, Library, World, Presets, Regex and Roleplay settings.
+
+## Choose models by task
+
+In **Game setup → Models**, choose a default for replies and separate models for helpers such as the Dashboard, World DM, Litopys and Agents. The play model updates the world during a chat. The build model creates the initial world. A choice for a specific card or chat can take precedence over the app default. **Image generation** draws pictures. **World backgrounds** can follow that choice or use another image model for scenery. **Image recognition** reads portraits and names backgrounds. Only connected models that accept images are offered for recognition. Automatic follows the engine. Changing a model does not start a generation.
+
+## Windows
+The chat header, the Scene state strip and the three blocks of a chat in **Chats** can be arranged too. For the header open the **⋮** menu and choose **Customize layout**: drag a button anywhere between the title and the right edge, and add lines between buttons with **Divider** (the × on a line removes it). The strip has its own **Customize** button beside **Open dashboard**, and the chat page a **Customize layout** button. Buttons of the character editor's header move the same way while you arrange its blocks: freely along two lines, from one line to the other, with their own dividers.
+
+
+On desktop every section opens as a window, and several can be open at once. The rail and the page behind stay usable. Drag the title bar to move a window, or an edge or corner to resize it. Drag it to the left or right side of the screen to fill that half, or to the top to maximize it; a double click on the title bar does the same. **Keep this window open** (the pin) keeps it when you go to Home or a chat, above the other windows. **Minimize** puts it in the dock at the bottom; drag the dock to move it. Other popups behave the same way: they move by their top strip, resize by their edges, snap to a side or the top, and remember their place. **Dim the background** sets how dark the page behind is. **Reset** restores a window's first size and place. Places and sizes stay in this browser. Small screens keep full screen sections.
+
+To reorder chat shortcuts, pin at least two tools with the stars in the header menus. Open **Tools** and choose **Customize pinned tools**. Drag a row or use the arrows, then choose **Done**.
 
 ## Where things are
 
-The rail on the left (a bar of tabs at the bottom on a phone) groups the sections:
+On desktop choose Home or open one of four menus. On a phone use the bottom tabs outside a chat or **Menu → Go to** inside a chat.
 
-- **Home** and **Chats**: continue where you stopped, or open any chat.
-- **Characters**, **Groups**, **Marketplace**, **Personas**: the people. See [[characters]].
-- **Lorebooks**, **Library**, **Canvas**, **World**, **DM**, **Agents**: the story's memory and machinery. DM opens the World section on its DM tab (the DM's levels, profiles and Memory). See [[memory]], [[litopys]], [[canvas]], [[world-dm]] and [[agents]].
-- **Presets**: how the request to the model is built.
-- **Shortcuts** and **Tools**: quick replies, regex, translation, pictures, voice, the Data Bank and more. See [[settings]].
-- **Inbox** and **Help** at the bottom. The Inbox lists what waits on you: failed background jobs, Library suggestions and proposed souls.
+- **Play** opens Chats, the character and persona galleries, Groups and Marketplace.
+- **Create** starts a new character card or opens the persona creator with writing, interview and file options.
+- **Story & lore** contains Lorebooks, Library, Canvas, Chat worlds and My worlds.
+- **Game setup** contains Game Master, Models, Presets, Agents, Shortcuts, Tools and Roleplay settings. Its badge includes pending Game Master memory proposals.
+- **Inbox** and **Help** remain at the bottom. The Inbox lists work waiting on you, such as failed background jobs and suggestions.
+
+Sections open in centered dialogs. Opening a linked section goes one level deeper; **Back** returns one level, and **Escape** closes the current dialog. Reopening a section already on the path returns to its existing dialog. On phones, section pages and navigation outside a chat keep their page layout.
 
 Roleplay's own settings have no rail item. Open them with the "Roleplay settings" button in the Home header (on a phone, in the menu).
+
+The World section has three destinations in its list: **Chats**, **Worlds** and **DM**. Choose a chat or saved world to open its overview. The buttons above it (**Places**, **World book**, **Backgrounds**, and **Details** for a saved world) open each part in a popup. A new world starts from **Create → New world**. **DM** contains shared profiles and DM memory; the gear opens World settings. In a chat, **Build world** and **Run history** sit above those buttons.
 
 On a phone the bottom tabs are hidden inside a chat. Press **Menu**: **Go to** at its end lists every section. A section opens over the chat, so the chat stays where it was. **Back to chat** at the bottom (or the arrow at the top) closes the section.
 
 ## Inside a chat
 
-The chat header holds the story tools: **Note** (author's note), **Fired** (what went into the prompt, see [[memory]]), **Record** and **World**. The **Backstage** button next to the menu opens, over the chat, the places that make this story: the card of this character, the preset, its lorebooks, the Library and the World of this chat, and what fired. Close the drawer and you are on the same message. The drawers of the maker's side (Lorebooks, Library, World, Presets and the other sections of that floor, and the Dashboard settings) wear a small **Backstage** chip and a slightly different tone of the page, so you can tell at a glance that you are behind the scenes. The pill next to it opens tabs for Preset, Persona, Model and Agents of this chat. In the Preset tab, **Saved setups** keeps your choices for a preset under a name: load one with a tap, save the chat's choices under a new name, and star the one new chats with that preset start from. The "More" button on every message opens its actions, and the "+" menu next to the message box holds Polish, Regenerate with a hint, Stage direction, image generation and more.
+The chat header groups tools into **Tools**, **Generation**, **Usage**, and **Editors** menus. Each action includes a short description. The **⋮** menu of the chat and the **+** menu by the message box open as popups, each group of actions in its own colour. The avatar and More menus also explain their commands. You can star up to three actions to keep shortcuts beside the menus. Editors opens the relevant card, preset, lorebook or other story editor. Generation switches the preset, persona, model or agents. A phone has no such row: **Menu** holds the same actions as coloured tiles (story and branches, looks, this chat, editors, find, request size) with the tool buttons and the Preset, Model and Agents buttons above them, and each tile opens a popup. The **Looks** group also opens the chat's backgrounds with the drawing tools, and turns the floating portraits and the places map on or off. A tall message box has a grip on top: drag it to set how tall the box may get, double click for automatic. In the Preset picker, **Saved setups** lets you load or save named choices and star the default for new chats. The **More** button on a message opens its actions, and the **+** menu beside the composer holds Polish, Regenerate with a hint, Stage direction, image generation and more.
 
 Three helpers watch the story and cost extra model calls, so it is worth knowing them:
 

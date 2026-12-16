@@ -13,7 +13,7 @@ import { allowedCount } from '@/lib/agent-permissions'
 import { useSetUsage } from '@/hooks/use-set-usage'
 import { AgentIssueText } from '@/components/chat/agent-issue'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useConfirm } from '@/components/ui/confirm'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import {
@@ -463,12 +463,12 @@ export function AgentsSheet({ chatId, open, onOpenChange, data, focusAgent = nul
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-md">
-        <SheetHeader>
-          <SheetTitle className="flex items-center gap-2 pr-8"><Robot className="size-4 shrink-0" aria-hidden="true" />{t('ag.sheet.title')}</SheetTitle>
-          <SheetDescription>{t('ag.sheet.lead')}</SheetDescription>
-        </SheetHeader>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(48rem,94vw)]">
+        <DialogHeader className="shrink-0 border-b border-border p-4 pr-12">
+          <DialogTitle className="flex items-center gap-2 pr-8"><Robot className="size-4 shrink-0" aria-hidden="true" />{t('ag.sheet.title')}</DialogTitle>
+          <DialogDescription>{t('ag.sheet.lead')}</DialogDescription>
+        </DialogHeader>
         {open && (
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
             {installed === null ? (
@@ -555,7 +555,7 @@ export function AgentsSheet({ chatId, open, onOpenChange, data, focusAgent = nul
           </div>
         )}
         {confirmDialog}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }

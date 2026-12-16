@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { MagnifyingGlass } from '@phosphor-icons/react'
+import { WorldTask } from '@/components/world/world-task'
 import { Button } from '@/components/ui/button'
 import { TONES, type ToneName } from '@/components/ui/tone'
 import { useT } from '@/hooks/use-t'
@@ -17,7 +19,9 @@ const POLL_MS = 3000
  * and a button that says what embedding the rest costs. The engine also fills the gaps by itself once embedding works (a limit of 300,000 tokens), the click does it at once.
  * Used in Canvas > Prompt > Memory and in Library > Litopys.
  */
-export function MeaningCard({ chatId, shelf, refreshKey, onView, className }: {
+export function MeaningCard({ chatId, shelf, refreshKey, onView, className, tile }: {
+  /** a colored tile with the state in one line; the card opens in a popup */
+  tile?: boolean
   chatId?: string
   /** the Data Bank's passages instead of a chat's record (then `chatId` is ignored) */
   shelf?: boolean
@@ -90,7 +94,7 @@ export function MeaningCard({ chatId, shelf, refreshKey, onView, className }: {
     : state === 'working' ? t('meaning.working', { have: view.have, items: view.items })
     : t(shelf ? 'meaning.shelf.all' : 'meaning.all', { items: view.items })
 
-  return (
+  const body = (
     <section className={cn('rounded-xl border border-border bg-card p-3', className)} data-testid="meaning-card" data-state={state} aria-label={t(shelf ? 'meaning.shelf.title' : 'meaning.title')}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-body font-semibold">{t(shelf ? 'meaning.shelf.title' : 'meaning.title')}</h3>
@@ -118,4 +122,7 @@ export function MeaningCard({ chatId, shelf, refreshKey, onView, className }: {
       {canEmbed && <p className="mt-2 text-caption text-muted-foreground">{t(shelf ? 'meaning.shelf.note' : 'meaning.note')}</p>}
     </section>
   )
+  return tile
+    ? <WorldTask testid="record-meaning" title={t(shelf ? 'meaning.shelf.title' : 'meaning.title')} summary={line} icon={MagnifyingGlass} tone={TONE[state]}>{body}</WorldTask>
+    : body
 }

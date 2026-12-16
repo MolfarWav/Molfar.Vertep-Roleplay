@@ -186,10 +186,12 @@ export function LedgerChat({
         </div>
 
         {/* with no record yet, an idle chronicler's "Up to date" would contradict the empty state below */}
-        {(!empty || chat.rebuilding || (chat.worker && chat.worker.state !== 'idle')) && <WorkerLine worker={chat.worker} rebuilding={chat.rebuilding} rebuildScenes={chat.rebuildScenes} />}
+        <div className="grid gap-2 empty:hidden sm:grid-cols-3" data-testid="record-tiles">
+          {(!empty || chat.rebuilding || (chat.worker && chat.worker.state !== 'idle')) && <WorkerLine tile worker={chat.worker} rebuilding={chat.rebuilding} rebuildScenes={chat.rebuildScenes} />}
+          <ScenesCard tile chat={chat} onRefresh={refresh} />
+          {!empty && <MeaningCard tile chatId={chat.chatId} refreshKey={`${chat.chapters.length}:${activeFacts}`} />}
+        </div>
         <ArcNotice chat={chat} onChat={onChat} onRefresh={refresh} />
-        <ScenesCard chat={chat} onRefresh={refresh} />
-        {!empty && <MeaningCard chatId={chat.chatId} refreshKey={`${chat.chapters.length}:${activeFacts}`} />}
 
         {chat.cut.count > 0 && (
           <div className="text-xs text-muted-foreground">
