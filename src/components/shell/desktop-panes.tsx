@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ArrowsClockwise, CaretDown, CaretRight, ArrowCounterClockwise, SidebarSimple, X } from '@phosphor-icons/react'
 import { useApp } from '@/lib/store'
 import { resolveLanguage } from '@/lib/i18n'
+import { MOBILE_BREAKPOINT } from '@/hooks/use-mobile'
 import { cn } from '@/lib/utils'
 
 const sides = ['left','top','right','bottom'] as const
@@ -16,8 +17,10 @@ function read(key: string): PaneState {
   return defaults
 }
 
-export function DesktopPanes({ name, masterWidth, master, detail }: {
+export function DesktopPanes({ name, masterWidth, master, detail, detailOpen, backBar, onCompact }: {
   name: string; masterWidth: string; master: ReactNode; detail: ReactNode
+  /** Which pane a narrow area shows, and the row that leads back to the list. */
+  detailOpen: boolean; backBar: ReactNode; onCompact?: (compact: boolean) => void
 }) {
   const key = 'vertep.panes.v1.' + name
   const uk = useApp(s => resolveLanguage(s.settings.language) === 'uk')
@@ -31,7 +34,24 @@ export function DesktopPanes({ name, masterWidth, master, detail }: {
   const side = sides[state.side]
   const horizontal = side === 'left' || side === 'right'
   const reverse = side === 'right' || side === 'bottom'
-  const { collapsed } = state
+  // the browser can be wide while this area is not: a window snapped to half the
+  // screen. Side by side would leave a strip, so one pane shows at a time. Both
+  // stay mounted, so resizing the window loses no draft.
+  const root = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(0)
+  useLayoutEffect(() => {
+    const el = root.current!
+    // a hidden window measures 0: keep the last real width
+    const measure = () => { if (el.offsetWidth) setWidth(el.offsetWidth) }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const compact = horizontal && width > 0 && width < MOBILE_BREAKPOINT
+  useEffect(() => { onCompact?.(compact) }, [compact, onCompact])
+  const collapsed = !compact && state.collapsed
   const size = horizontal ? state.width : state.height
   const label = (uk ? ['Зліва','Зверху','Справа','Знизу'] : ['Left','Top','Right','Bottom'])[state.side]
   const toggle = collapsed ? (uk ? 'Розгорнути список' : 'Expand list') : (uk ? 'Згорнути список' : 'Collapse list')
@@ -45,13 +65,13 @@ export function DesktopPanes({ name, masterWidth, master, detail }: {
     update(horizontal ? { width: next } : { height: next })
   }
   const icon = 'inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-cta'
-  return <div data-panes={name} data-side={side} className={cn('flex h-full min-h-0 min-w-0 overflow-hidden',
+  return <div ref={root} data-panes={name} data-side={side} data-compact={compact || undefined} className={cn('flex h-full min-h-0 min-w-0 overflow-hidden',
     horizontal ? reverse ? 'flex-row-reverse' : 'flex-row' : reverse ? 'flex-col-reverse' : 'flex-col')}>
-    <div className={cn('flex min-h-0 min-w-0 shrink-0 flex-col border-border',
-        horizontal ? [reverse ? 'border-l' : 'border-r', collapsed ? 'w-10' : masterWidth] :
-        [reverse ? 'border-t' : 'border-b', collapsed ? 'h-10' : 'h-1/3'])}
-      style={collapsed ? undefined : horizontal ? { width: size || undefined, maxWidth: '66%' } : { height: size || undefined, maxHeight: '66%' }}>
-      <div className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border px-1 py-0.5 text-xs text-muted-foreground">
+    <div className={cn('min-h-0 min-w-0 flex-col border-border', compact && detailOpen ? 'hidden' : 'flex',
+        compact ? 'flex-1' : horizontal ? ['shrink-0', reverse ? 'border-l' : 'border-r', collapsed ? 'w-10' : masterWidth] :
+        ['shrink-0', reverse ? 'border-t' : 'border-b', collapsed ? 'h-10' : 'h-1/3'])}
+      style={compact || collapsed ? undefined : horizontal ? { width: size || undefined, maxWidth: '66%' } : { height: size || undefined, maxHeight: '66%' }}>
+      <div className={cn('shrink-0 flex-wrap items-center gap-1 border-b border-border px-1 py-0.5 text-xs text-muted-foreground', compact ? 'hidden' : 'flex')}>
         <button type="button" className={icon} title={toggle} aria-label={toggle} aria-expanded={!collapsed} onClick={() => update({ collapsed: !collapsed })}>
           {collapsed ? <CaretRight /> : <CaretDown />}
         </button>
@@ -69,7 +89,7 @@ export function DesktopPanes({ name, masterWidth, master, detail }: {
       </div>
       <div hidden={collapsed} className={cn("min-h-0 min-w-0 flex-1 overflow-hidden", !collapsed && "flex flex-col")}>{master}</div>
     </div>
-    {!collapsed && <button type="button" aria-label={grip} title={grip} className={cn('shrink-0 touch-none hover:bg-cta/60 focus-visible:bg-cta', edit && 'bg-cta/40',
+    {!collapsed && !compact && <button type="button" aria-label={grip} title={grip} className={cn('shrink-0 touch-none hover:bg-cta/60 focus-visible:bg-cta', edit && 'bg-cta/40',
       horizontal ? 'w-1.5 cursor-ew-resize' : 'h-1.5 cursor-ns-resize')}
       onPointerDown={e => {
         if (e.button !== 0) return
@@ -94,6 +114,9 @@ export function DesktopPanes({ name, masterWidth, master, detail }: {
         const step = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 20 : -20
         adjust((horizontal ? rect.width : rect.height) + step * (reverse ? -1 : 1), horizontal ? area.width : area.height)
       }} />}
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">{detail}</div>
+    <div className={cn('min-h-0 min-w-0 flex-1 flex-col', compact && !detailOpen ? 'hidden' : 'flex')}>
+      {compact && backBar}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">{detail}</div>
+    </div>
   </div>
 }
