@@ -2,9 +2,13 @@
 
 Everything you play with lives in four sections: Characters, Groups, Personas and Marketplace. This page says what each is for; the Help articles *Your characters*, *The card editor tabs* and *Groups of characters* have the details.
 
+## Play or create
+
+On desktop **Play** opens your character and persona galleries, group list, saved chats and Marketplace. Use **Create → New character** to add a blank card. **Create → New persona** lets you write, take the short interview or import a file.
+
 ## Arrange the editor
 
-Choose **Customize layout** in the editor header. Drag desktop tabs or select one and use the arrows. **Pin tab** keeps it before unpinned tabs. **Tabs on side** puts the tabs alongside the editor. Under Core, arrange the portrait, name and tags, description and greetings independently. **Accordion** gives blocks collapsible headings. **Reset** restores tab and block layouts without changing the character.
+Choose **Customize layout** in the outlined button beside the character name. Drag desktop tabs or select one and use the arrows. **Pin tab** keeps it before unpinned tabs. **Tabs on side** puts the tabs alongside the editor. Under Core, arrange the portrait, name and tags, description and greetings independently. **Accordion** gives blocks collapsible headings. **Reset** restores tab and block layouts without changing the character.
 
 ## Cards
 

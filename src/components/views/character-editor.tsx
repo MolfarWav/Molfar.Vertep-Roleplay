@@ -316,6 +316,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
         <img src={c.avatar || DEFAULT_AVATAR} alt="" className="size-8 rounded-md object-cover" />
         <h1 className="text-sm font-semibold max-md:min-w-0 max-md:flex-1 max-md:truncate" style={{ color: c.colors.name || undefined }}>{c.name}</h1>
         {!c.isGroup && <CardKindMenu c={character} />}
+        <LayoutToolbar mode={layoutMode} className="ml-auto max-md:w-full max-md:justify-start" />
         {/* phone: the three counts are one line, the tools one row under it, so the header is three rows, not a pile of chips */}
         <div className="grid basis-full grid-cols-3 gap-2 md:hidden max-md:order-1" data-testid="card-facts">
           <div className="flex min-w-0 flex-col rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5" title={t('editor.chipTokensTitle')}>
@@ -430,7 +431,6 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
         <Button size="sm" variant={dirty ? 'outline' : 'default'} className="max-md:h-10 max-md:shrink-0" onClick={() => { void startChatAndOpen(c.id) }}>
           <Chats className="size-4" aria-hidden="true" />{t('ce.chat')}
         </Button>
-        <LayoutToolbar mode={layoutMode} />
       </header>
 
         {layoutMode.editing && <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-xs" data-testid="edit-panel-tabs">

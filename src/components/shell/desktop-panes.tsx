@@ -62,7 +62,7 @@ export function DesktopPanes({ name, masterWidth, master, detail }: {
             </button>
             <button type="button" className={icon} title={reset} aria-label={reset} onClick={() => update(defaults)}><ArrowCounterClockwise /></button>
           </>}
-          <button type="button" className={cn(icon,'ml-auto w-auto gap-1 px-1')} aria-pressed={edit} onClick={() => setEdit(!edit)}>
+          <button type="button" className={cn(icon,'ml-auto w-auto gap-1.5 border border-cta/60 px-2 font-semibold text-cta hover:bg-cta/10')} aria-pressed={edit} onClick={() => setEdit(!edit)}>
             {edit ? <X /> : <SidebarSimple />}{edit ? done : change}
           </button>
         </>}

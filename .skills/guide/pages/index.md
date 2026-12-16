@@ -20,11 +20,12 @@ To reorder chat shortcuts, pin at least two tools with the stars in the header m
 
 ## Where things are
 
-The desktop rail keeps **Home** and **Chats** in view and groups the rest into three hubs: **Create**, **Story & lore**, and **Game setup**. Open a hub to see its destinations and short descriptions; the **World DM** shortcut opens the DM controls directly. Counts mark work waiting on you. On a phone, use the bottom tabs outside a chat; inside a chat, open **Menu** and choose **Go to**.
+On desktop choose Home or open one of four menus. On a phone use the bottom tabs outside a chat or **Menu → Go to** inside a chat.
 
-- **Create**: Characters, Groups, Personas, Marketplace, World and Agents.
-- **Story & lore**: Lorebooks, Library, Canvas and World.
-- **Game setup**: Game Master, Models, Presets, Shortcuts, Tools and Roleplay settings.
+- **Play** opens Chats, the character and persona galleries, Groups and Marketplace.
+- **Create** starts a new character card or opens the persona creator with writing, interview and file options.
+- **Story & lore** contains Lorebooks, Library, Canvas, Chat worlds and My worlds.
+- **Game setup** contains Game Master, Models, Presets, Agents, Shortcuts, Tools and Roleplay settings. Its badge includes pending Game Master memory proposals.
 - **Inbox** and **Help** remain at the bottom. The Inbox lists work waiting on you, such as failed background jobs and suggestions.
 
 Sections open in centered dialogs. Opening a linked section goes one level deeper; **Back** returns one level, and **Escape** closes the current dialog. Reopening a section already on the path returns to its existing dialog. On phones, section pages and navigation outside a chat keep their page layout.

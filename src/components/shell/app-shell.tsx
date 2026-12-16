@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { BACKSTAGE_SURFACE } from '@/lib/backstage-tone'
 import { BackstageChip } from '@/components/shell/backstage-chip'
-import { ArrowLeft, ArrowsIn, ArrowsOut, CircleNotch, CaretLeft, CaretRight, Question, Tray } from '@phosphor-icons/react'
+import { GameController, PlusCircle, SlidersHorizontal, ArrowLeft, ArrowsIn, ArrowsOut, CircleNotch, CaretLeft, CaretRight, Question, Tray } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -40,7 +40,7 @@ import { GuideHost } from '@/components/guide/guide-host'
 import { PresetImportReportHost } from '@/components/presets/import-report-dialog'
 import { HelpDialog } from '@/components/chat/help-dialog'
 import { MobileTabBar } from '@/components/shell/mobile-tab-bar'
-import { SECTIONS, itemActive, itemId, prepareItem, sectionItemOf, type SectionItem } from '@/components/shell/sections'
+import { SECTIONS, itemId, prepareItem, sectionItemOf, type SectionItem } from '@/components/shell/sections'
 import { RAIL_HUES, type RailHue } from '@/components/shell/rail-hues'
 import { useCanvasBoard } from '@/lib/canvas-board'
 import { useWorldTop } from '@/lib/world-nav'
@@ -308,9 +308,10 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
 }
 
 const HUBS = [
-  { key: 'nav.hub.create', items: ['characters', 'groups', 'personas', 'marketplace', 'worlds', 'agents'] },
-  { key: 'nav.hub.lore', items: ['lorebooks', 'litopys', 'canvas', 'chat-worlds'] },
-  { key: 'nav.hub.setup', items: ['dm', 'models', 'presets', 'quickreplies', 'extensions', 'settings'] },
+  { key: 'nav.hub.play', icon: GameController, hue: 'rose', items: ['chats', 'characters', 'personas', 'groups', 'marketplace'] },
+  { key: 'nav.hub.create', icon: PlusCircle, hue: 'violet', items: ['new-character', 'new-persona'] },
+  { key: 'nav.hub.lore', icon: null, hue: 'emerald', items: ['lorebooks', 'litopys', 'canvas', 'chat-worlds', 'worlds'] },
+  { key: 'nav.hub.setup', icon: SlidersHorizontal, hue: 'blue', items: ['dm', 'models', 'presets', 'agents', 'quickreplies', 'extensions', 'settings'] },
 ] as const
 
 function RailHubs({ wide }: { wide: boolean }) {
@@ -321,7 +322,14 @@ function RailHubs({ wide }: { wide: boolean }) {
   const waiting = useSectionAttention('litopys')
   const memory = useMemoryOverview()
   const count = (id: string) => id === 'dm' ? memory?.waiting ?? 0 : id === 'litopys' ? waiting : 0
-  const find = (id: string) => SECTIONS.find((item) => itemId(item) === id) ?? null
+  const playing = useApp(s => !s.drawer && (s.view === 'chat' || s.view === 'chats'))
+  const find = (id: string) => {
+    const key = id === 'new-character' ? 'characters' : id === 'new-persona' ? 'personas' : id
+    return SECTIONS.find(item => itemId(item) === key)
+  }
+  const title = (id: string, item: SectionItem) => t(id === 'new-character' ? 'characters.createCharacter'
+    : id === 'new-persona' ? 'personas.new' : id === 'characters' ? 'nav.gallery.characters'
+    : id === 'personas' ? 'nav.gallery.personas' : item.labelKey)
   return (
     <>
       {HUBS.map((hub) => {
@@ -329,17 +337,17 @@ function RailHubs({ wide }: { wide: boolean }) {
         if (!first) return null
         const preview = hub.items.slice(0, 3).map((id) => {
           const item = find(id)
-          return item ? t(item.labelKey) : ''
+          return item ? (hub.key === 'nav.hub.create' ? title(id, item) : t(item.labelKey)) : ''
         }).filter(Boolean).join(' · ')
-        return <RailItem key={hub.key} item={first} hue={first.hue} wide={wide}
-          label={t(hub.key)} hint={preview} active={selected === hub} data-guide={hub.key}
+        return <RailItem key={hub.key} item={{ icon: hub.icon ?? first.icon }} hue={hub.hue} wide={wide}
+          label={t(hub.key)} hint={preview} active={selected === hub || (!selected && hub.key === 'nav.hub.play' && playing)} data-guide={hub.key}
           badge={hub.items.reduce<number>((sum, id) => sum + count(id), 0)}
           onClick={() => setSelected(hub)} />
       })}
       <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null) }}>
         <DialogContent className="gap-5 sm:max-w-[min(900px,94vw)]">
           <DialogTitle className="pr-10 font-heading text-xl">{selected && t(selected.key)}</DialogTitle>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={cn('grid gap-3 sm:grid-cols-2', selected?.key !== 'nav.hub.create' && 'lg:grid-cols-3')}>
             {selected?.items.map((id) => {
               const item = find(id)
               if (!item) return null
@@ -349,13 +357,24 @@ function RailHubs({ wide }: { wide: boolean }) {
                   onClick={() => {
                     setSelected(null)
                     const app = useApp.getState()
+                    if (id === 'chats') { app.setView('chats'); return }
+                    if (id === 'new-character') {
+                      app.openCharacterOnTab(app.newCharacter(), 'core')
+                      return
+                    }
+                    if (id === 'new-persona') {
+                      useApp.setState({ focusPersonaId: null, createPersonaOnOpen: true })
+                      app.navigate('personas')
+                      return
+                    }
+                    if (id === 'characters' || id === 'groups') app.openCharacter(null)
                     if (app.drawer === item.key && (!item.worldTop || world === item.worldTop)) { app.closeDrawer(); return }
                     prepareItem(item, canvas, world)
                     app.navigate(item.key)
                   }}>
                   <item.icon className={cn('size-6 shrink-0', RAIL_HUES[item.hue])} aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-heading text-lg">{t(item.labelKey)}</span>
+                    <span className="block font-heading text-lg">{title(id, item)}</span>
                     <span className="block text-caption text-muted-foreground">{t(`nav.hub.${id}`)}</span>
                   </span>
                   <NeedsYouBadge count={count(id)} />
@@ -381,9 +400,6 @@ function IconRail() {
   const roomy = useIsWideRail()
   const wide = roomy && !railCollapsed
   const t = useT()
-  const canvasBoard = useCanvasBoard()
-  const worldTop = useWorldTop()
-
   const toggleLabel = t(wide ? 'nav.hideRail' : 'nav.showRail')
   const toggle = !roomy ? null : wide ? (
     <button
@@ -423,24 +439,14 @@ function IconRail() {
       )}
     >
       {toggle}
-      {SECTIONS.filter((item) => item.group === 0).map((item) => (
+      {SECTIONS.filter((item) => item.key === 'home').map((item) => (
         <SectionRailItem key={item.key} data-guide={`nav.${itemId(item)}`} item={item}
           wide={wide} label={t(item.labelKey)}
-          active={!drawer && (view === item.key || (view === 'chat' && item.key === 'chats'))}
+          active={!drawer && view === item.key}
           onClick={() => navigate(item.key)} />
       ))}
       <RailDivider wide={wide} pinned={false} />
       <RailHubs wide={wide} />
-      <RailDivider wide={wide} pinned={false} />
-      {SECTIONS.filter((item) => item.worldTop === 'dm').map((item) => (
-        <DmRailItem key={itemId(item)} data-guide="nav.dm" item={item} wide={wide} label={t(item.labelKey)}
-          active={itemActive(item, drawer === item.key, canvasBoard, worldTop)}
-          onClick={() => {
-            if (drawer === item.key) { useApp.getState().closeDrawer(); return }
-            prepareItem(item, canvasBoard, worldTop)
-            navigate(item.key)
-          }} />
-      ))}
       {/* what waits on the player sits at the bottom: the inbox, then the help list (an action, not a view) */}
       <RailDivider wide={wide} pinned />
       <InboxRailItem wide={wide} />
@@ -525,13 +531,6 @@ function RailItem({ item, wide, label, hint, active, onClick, 'data-guide': guid
 function SectionRailItem(props: Omit<Parameters<typeof RailItem>[0], 'badge'> & { item: SectionItem }) {
   const badge = useSectionAttention(props.item.key)
   return <RailItem {...props} hue={props.item.hue} badge={badge} />
-}
-
-/** The DM link's rail item (#183): its count is the World DM's Memory proposals that wait for an answer (the dot on
- *  the DM tab), so they are seen without opening World. */
-function DmRailItem(props: Omit<Parameters<typeof RailItem>[0], 'badge'> & { item: SectionItem }) {
-  const memory = useMemoryOverview()
-  return <RailItem {...props} hue={props.item.hue} badge={memory?.waiting ?? 0} />
 }
 
 /** The inbox (#55): everything that waits on the player, one button above Help. It opens the inbox drawer. */

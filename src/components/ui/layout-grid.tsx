@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type PointerEvent } from 'react'
-import { ArrowCounterClockwise, ArrowDown, ArrowUp, DotsSixVertical, PencilSimple, Check, PushPin, CaretDown, CaretRight, ArrowsHorizontal, ArrowsVertical, Rows, SquaresFour } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, ArrowDown, ArrowUp, DotsSixVertical, Layout as LayoutIcon, Check, PushPin, CaretDown, CaretRight, ArrowsHorizontal, ArrowsVertical, Rows, SquaresFour } from '@phosphor-icons/react'
 import { Button } from './button'
 import { cn } from '@/lib/utils'
 import { useApp } from '@/lib/store'
@@ -53,8 +53,10 @@ export function LayoutToolbar({ mode, className }: { mode: LayoutMode; className
       </Button>
       <Button type="button" variant="ghost" size="sm" onClick={mode.reset}><ArrowCounterClockwise />{uk ? 'Скинути' : 'Reset'}</Button>
     </>}
-    <Button type="button" variant={mode.editing ? 'outline' : 'ghost'} size="sm" aria-pressed={mode.editing} onClick={mode.toggle}>
-      {mode.editing ? <Check /> : <PencilSimple />}{label}
+    <Button type="button" variant="outline" size="sm" aria-pressed={mode.editing} onClick={mode.toggle}
+      className="min-h-9 shrink-0 gap-2 border-cta/70 bg-transparent px-3 font-semibold text-cta hover:border-cta hover:bg-cta/10 hover:text-cta focus-visible:ring-cta">
+
+      {mode.editing ? <Check /> : <LayoutIcon weight="duotone" className="size-4" />}{label}
     </Button>
   </div>
 }
