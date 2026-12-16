@@ -54,7 +54,7 @@ export function PersonaPreviewPanel({ item, a }: { item: PersonaItem; a: Preview
   const t = useT()
   const { p } = item
   return (
-    <aside className="flex min-h-0 w-[360px] shrink-0 flex-col gap-3 overflow-y-auto border-l border-border bg-card/40 p-4 max-md:hidden" aria-label={t('personas.preview.aria')} data-testid="persona-preview">
+    <aside className="flex min-h-0 w-[min(360px,45%)] shrink-0 flex-col gap-3 overflow-y-auto border-l border-border bg-card/40 p-4 max-md:hidden" aria-label={t('personas.preview.aria')} data-testid="persona-preview">
       <img src={p.avatar || DEFAULT_AVATAR} alt="" className="h-[250px] w-full rounded-xl bg-muted object-cover object-top" />
       <div className="flex min-w-0 items-center gap-2">
         <h2 className="min-w-0 truncate text-lg font-bold">{p.name}</h2>

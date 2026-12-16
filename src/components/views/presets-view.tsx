@@ -320,7 +320,7 @@ export function PresetsView() {
             </div>
           </header>
 
-            <div data-guide="presets.tabs" className="grid grid-cols-2 gap-2 px-4 pt-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div data-guide="presets.tabs" className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,45%),1fr))] gap-2 px-4 pt-3">
               <WorldTask showTitle testid="preset-part-samplers" title="Samplers" tone="sky" icon={Faders} className="max-h-[90dvh] sm:max-w-3xl"
                 summary={'Temperature, length and the rest'}>
                 <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>

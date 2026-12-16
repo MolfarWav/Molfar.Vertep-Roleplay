@@ -1,11 +1,15 @@
-<!-- source: 8aad64f63504 -->
+<!-- source: e06faa0ae680 -->
 # Personajes, personas y grupos
 
 Todo con lo que juegas vive en cuatro secciones: Characters, Groups, Personas y Marketplace. Esta página explica para qué sirve cada una; los artículos de ayuda *Your characters*, *The card editor tabs* y *Groups of characters* tienen los detalles.
 
 ## Jugar o crear
 
-En escritorio, **Play** abre tus galerías de personajes y personas, la lista de grupos, los chats guardados y Marketplace. Usa **Create → New character** para añadir una tarjeta en blanco. **Create → New persona** te permite escribir, responder a la entrevista breve o importar un archivo.
+En escritorio, **Play** abre tus galerías de personajes y personas, la lista de grupos, los chats guardados y Marketplace. Usa **Create → New character** para empezar un personaje: **From an idea** crea uno con un modelo, **Write it myself** abre una tarjeta en blanco, **Import a card** toma una tarjeta PNG o JSON de otra app. El botón **New character** en la página Characters y en Home abre la misma elección. **Create → New persona** te permite escribir, responder a la entrevista breve o importar un archivo; se abre donde estés, y el botón **New persona** en la galería de personas abre el mismo popup.
+
+## A partir de una idea
+
+Escribe unas palabras sobre el personaje y fija los datos que deben permanecer, como un nombre o una edad. **Show concepts** da tres versiones distintas. Cada una muestra qué dio forma al personaje, su conflicto interno y el gancho hacia una primera escena. Pulsa **New one** en un concepto para reemplazarlo, o **Three new** para un conjunto nuevo, y responde a las preguntas rápidas para dirigir la tarjeta. Luego elige una profundidad: **Quick** escribe solo la tarjeta, **Full** y **Deep** añaden diálogo de ejemplo y ofrecen un lorebook para las personas, lugares y secretos que la tarjeta señala. **Adult details** está desactivado por defecto y nunca se ofrece para un personaje menor de 18. Nada se guarda hasta **Save**; la tarjeta se abre entonces en el editor. En **Models** puedes dar a las ideas y a la escritura sus propios modelos; vacío significa el modelo de Card tasks. Si un dato fijado falta en el resultado, la revisión dice cuál.
 
 ## Organizar el editor
 

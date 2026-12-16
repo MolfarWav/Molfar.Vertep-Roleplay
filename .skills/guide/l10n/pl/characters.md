@@ -1,11 +1,15 @@
-<!-- source: 8aad64f63504 -->
+<!-- source: e06faa0ae680 -->
 # Postacie, persony i grupy
 
 Wszystko, czym grasz, znajduje się w czterech sekcjach: Characters, Groups, Personas i Marketplace. Ta strona mówi, do czego służy każda z nich; szczegóły znajdziesz w artykułach pomocy *Your characters*, *The card editor tabs* i *Groups of characters*.
 
 ## Zagraj lub twórz
 
-Na komputerze **Play** otwiera galerie postaci i person, listę grup, zapisane czaty oraz Marketplace. Użyj **Create → New character**, aby dodać pustą kartę. **Create → New persona** pozwala napisać personę, wziąć udział w krótkim wywiadzie lub zaimportować plik.
+Na komputerze **Play** otwiera galerie postaci i person, listę grup, zapisane czaty oraz Marketplace. Użyj **Create → New character**, aby zacząć postać: **From an idea** buduje ją z modelem, **Write it myself** otwiera pustą kartę, **Import a card** przyjmuje kartę PNG lub JSON z innej aplikacji. Przycisk **New character** na stronie Characters i na Home otwiera ten sam wybór. **Create → New persona** pozwala napisać personę, wziąć udział w krótkim wywiadzie lub zaimportować plik; otwiera się tam, gdzie jesteś, a przycisk **New persona** w galerii person otwiera to samo okno.
+
+## Z pomysłu
+
+Napisz kilka słów o postaci i przypnij fakty, które muszą zostać, takie jak imię lub wiek. **Show concepts** daje trzy różne ujęcia. Każde pokazuje, co ukształtowało postać, jej wewnętrzny konflikt i zaczepkę do pierwszej sceny. Naciśnij **New one** przy koncepcie, aby go zastąpić, albo **Three new** dla świeżego zestawu, i odpowiedz na szybkie pytania, aby pokierować kartą. Potem wybierz głębokość: **Quick** pisze tylko kartę, **Full** i **Deep** dodają przykładowy dialog i oferują lorebook o ludziach, miejscach i sekretach, na które wskazuje karta. **Adult details** jest domyślnie wyłączone i nigdy nie jest oferowane dla postaci poniżej 18 lat. Nic nie jest zapisywane, dopóki nie naciśniesz **Save**; karta otwiera się wtedy w edytorze. Pod **Models** możesz dać pomysłom i pisaniu własne modele; puste oznacza model Card tasks. Jeśli przypięty fakt brakuje w wyniku, przegląd mówi który.
 
 ## Rozmieszczanie edytora
 

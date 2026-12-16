@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.197.2 (2026-12-16)
+
+- Fixed: **A narrow window shows one thing at a time (Molfar.Vertep#650).** A section snapped to half the screen kept its list and the open item side by side, so a lorebook got a strip about 200 px wide. Now a window too narrow for both shows the list, then what you pick on the whole width, with a back button, as on a phone. This covers Lorebooks, Presets, Library, Game Master, Regex and Roleplay settings (and its search). In the same half window, a preset's five parts wrap into rows instead of breaking words, and the persona preview leaves room for the cards.
+
 ## 4.197.1 (2026-12-16)
 
 - Card operations list the field names a reader may ask for (`GET card-ops/catalogue`). Molfar Vertep uses it for the

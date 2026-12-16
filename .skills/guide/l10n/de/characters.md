@@ -1,11 +1,15 @@
-<!-- source: 8aad64f63504 -->
+<!-- source: e06faa0ae680 -->
 # Charaktere, Personas und Gruppen
 
 Alles, womit du spielst, lebt in vier Bereichen: Characters, Groups, Personas und Marketplace. Diese Seite erklärt, wofür jeder da ist; die Hilfeartikel *Your characters*, *The card editor tabs* und *Groups of characters* enthalten die Details.
 
 ## Spielen oder erstellen
 
-Auf dem Desktop öffnet **Play** deine Charakter- und Persona-Galerien, die Gruppenliste, gespeicherte Chats und den Marketplace. Über **Create → New character** fügst du eine leere Karte hinzu. Mit **Create → New persona** kannst du selbst schreiben, das kurze Interview machen oder eine Datei importieren.
+Auf dem Desktop öffnet **Play** deine Charakter- und Persona-Galerien, die Gruppenliste, gespeicherte Chats und den Marketplace. Über **Create → New character** startest du einen Charakter: **From an idea** baut einen mit einem Modell, **Write it myself** öffnet eine leere Karte, **Import a card** übernimmt eine PNG- oder JSON-Karte aus einer anderen App. Die Schaltfläche **New character** auf der Seite Characters und auf Home öffnet dieselbe Auswahl. Mit **Create → New persona** kannst du selbst schreiben, das kurze Interview machen oder eine Datei importieren; es öffnet sich dort, wo du bist, und die Schaltfläche **New persona** in der Persona-Galerie öffnet dasselbe Popup.
+
+## From an idea
+
+Schreibe ein paar Worte über den Charakter und halte die Fakten fest, die bleiben müssen, etwa einen Namen oder ein Alter. **Show concepts** liefert drei verschiedene Ansätze. Jeder zeigt, was den Charakter geformt hat, seinen inneren Konflikt und den Aufhänger für eine erste Szene. Drücke **New one** bei einem Konzept, um es zu ersetzen, oder **Three new** für einen frischen Satz, und beantworte die kurzen Fragen, um die Karte zu steuern. Dann wähle eine Tiefe: **Quick** schreibt nur die Karte, **Full** und **Deep** fügen Beispieldialoge hinzu und bieten ein Lorebook für die Personen, Orte und Geheimnisse an, auf die die Karte zeigt. **Adult details** ist standardmäßig aus und wird für einen Charakter unter 18 nie angeboten. Nichts wird gespeichert, bis du **Save** drückst; die Karte öffnet sich dann im Editor. Unter **Models** kannst du Ideen und dem Schreiben eigene Modelle geben; leer bedeutet das Card tasks-Modell. Fehlt ein festgehaltener Fakt im Ergebnis, sagt die Überprüfung, welcher.
 
 ## Den Editor anordnen
 

@@ -1,11 +1,15 @@
-<!-- source: 8aad64f63504 -->
+<!-- source: e06faa0ae680 -->
 # Personnages, personas et groupes
 
 Tout ce avec quoi vous jouez se trouve dans quatre sections : Characters, Groups, Personas et Marketplace. Cette page explique à quoi sert chacune ; les articles d'aide *Your characters*, *The card editor tabs* et *Groups of characters* donnent les détails.
 
 ## Jouer ou créer
 
-Sur ordinateur, **Play** ouvre vos galeries de personnages et de personas, la liste des groupes, les conversations enregistrées et le Marketplace. Utilisez **Create → New character** pour ajouter une carte vierge. **Create → New persona** vous permet d'écrire, de répondre au court entretien ou d'importer un fichier.
+Sur ordinateur, **Play** ouvre vos galeries de personnages et de personas, la liste des groupes, les conversations enregistrées et le Marketplace. Utilisez **Create → New character** pour créer un personnage : **From an idea** en construit un avec un modèle, **Write it myself** ouvre une carte vierge, **Import a card** prend une carte PNG ou JSON d'une autre application. Le bouton **New character** sur la page Characters et sur Home ouvre le même choix. **Create → New persona** vous permet d'écrire, de répondre au court entretien ou d'importer un fichier ; il s'ouvre là où vous êtes, et le bouton **New persona** dans la galerie de personas ouvre la même fenêtre.
+
+## À partir d'une idée
+
+Écrivez quelques mots sur le personnage et épinglez les faits qui doivent rester, comme un nom ou un âge. **Show concepts** donne trois versions différentes. Chacune montre ce qui a façonné le personnage, son conflit intérieur et l'accroche vers une première scène. Appuyez sur **New one** sur un concept pour le remplacer, ou sur **Three new** pour un ensemble tout neuf, et répondez aux questions rapides pour orienter la carte. Choisissez ensuite une profondeur : **Quick** écrit seulement la carte, **Full** et **Deep** ajoutent des exemples de dialogue et proposent un lorebook pour les personnes, lieux et secrets que la carte évoque. **Adult details** est désactivé par défaut et n'est jamais proposé pour un personnage de moins de 18 ans. Rien n'est enregistré avant **Save** ; la carte s'ouvre alors dans l'éditeur. Sous **Models**, vous pouvez donner aux idées et à la rédaction leurs propres modèles ; vide signifie le modèle Card tasks. Si un fait épinglé manque au résultat, la relecture indique lequel.
 
 ## Organiser l'éditeur
 

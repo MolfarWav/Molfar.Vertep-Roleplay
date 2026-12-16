@@ -126,6 +126,8 @@ export function SettingsView() {
   const [confirm, confirmDialog] = useConfirm()
   const [query, setQuery] = useState("")
   const [detailOpen, setDetailOpen] = useState(false)
+  // a narrow window shows the section list first, like a phone
+  const [compact, setCompact] = useState(false)
   // deep-links (palette "Settings: …") open the section directly; the plain
   // Settings tab opens on the section LIST first — one tap to pick, like Chats.
   const initialSection = useRef(section)
@@ -268,8 +270,8 @@ export function SettingsView() {
     </div>
   )
 
-  // the search-results block, shared by the detail pane and (on mobile,
-  // where the detail pane is a separate page that typing never opens) the
+  // the search-results block, shared by the detail pane and (on a phone or in a
+  // narrow window, where typing never opens the detail pane) the
   // master pane itself — otherwise the section list just sits there and
   // search reads as dead
   const searchResults = filtered ? (
@@ -306,6 +308,7 @@ export function SettingsView() {
       onBack={() => setDetailOpen(false)}
       detailTitle={activeLabel}
       masterWidth="w-56"
+      onCompact={setCompact}
       master={
         <div className="flex h-full min-h-0 flex-col">
           <div className="border-b border-border p-2">
@@ -321,7 +324,7 @@ export function SettingsView() {
             </div>
           </div>
           <ScrollArea className="min-h-0 flex-1">
-            {isMobile && searchResults ? (
+            {(isMobile || compact) && searchResults ? (
               <div className="flex flex-col gap-4 p-3">{searchResults}</div>
             ) : (
               <nav className="flex flex-col gap-0.5 p-1.5" aria-label="Settings sections">
