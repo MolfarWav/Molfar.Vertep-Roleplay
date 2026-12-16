@@ -1,11 +1,15 @@
-<!-- source: 8aad64f63504 -->
+<!-- source: e06faa0ae680 -->
 # Karakterler, personalar ve gruplar
 
 Oynadığınız her şey dört bölümde yaşar: Characters, Groups, Personas ve Marketplace. Bu sayfa her birinin ne için olduğunu anlatır; *Your characters*, *The card editor tabs* ve *Groups of characters* Yardım makalelerinde ayrıntılar bulunur.
 
 ## Oyna veya oluştur
 
-Masaüstünde **Play**, karakter ve persona galerilerinizi, grup listenizi, kaydedilmiş sohbetleri ve Marketplace'i açar. Boş bir kart eklemek için **Create → New character** kullanın. **Create → New persona** ile kendiniz yazabilir, kısa görüşmeyi yapabilir veya bir dosya içe aktarabilirsiniz.
+Masaüstünde **Play**, karakter ve persona galerilerinizi, grup listenizi, kaydedilmiş sohbetleri ve Marketplace'i açar. Bir karakter başlatmak için **Create → New character** kullanın: **From an idea** bir modelle bir tane oluşturur, **Write it myself** boş bir kart açar, **Import a card** başka bir uygulamadan PNG veya JSON kart alır. Characters sayfasındaki ve Home'daki **New character** düğmesi de aynı seçimi açar. **Create → New persona** yazmanıza, kısa görüşmeyi yapmanıza veya bir dosya içe aktarmanıza izin verir; bulunduğunuz yerde açılır ve persona galerisindeki **New persona** düğmesi de aynı açılır pencereyi açar.
+
+## Bir fikirden
+
+Karakter hakkında birkaç sözcük yazın ve ad ya da yaş gibi kalması gereken gerçekleri sabitleyin. **Show concepts** üç farklı yorum verir. Her biri karakteri neyin şekillendirdiğini, iç çatışmasını ve bir ilk sahneye açılan kapıyı gösterir. Bir konsepti değiştirmek için **New one** tuşuna basın veya yepyeni bir set için **Three new** ve kartı yönlendirmek için hızlı soruları yanıtlayın. Sonra bir derinlik seçin: **Quick** yalnızca kartı yazar, **Full** ve **Deep** örnek diyalog ekler ve kartın işaret ettiği kişiler, yerler ve sırlar için bir lorebook sunar. **Adult details** varsayılan olarak kapalıdır ve 18 yaş altı bir karakter için asla sunulmaz. **Save** denene kadar hiçbir şey kaydedilmez; kart sonra düzenleyicide açılır. **Models** altında fikirlere ve yazmaya kendi modellerini verebilirsiniz; boş, Card tasks modeli anlamına gelir. Sonuçta sabitlenmiş bir gerçek eksikse, inceleme hangisi olduğunu söyler.
 
 ## Düzenleyiciyi düzenle
 

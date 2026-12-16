@@ -1,11 +1,15 @@
-<!-- source: 8aad64f63504 -->
+<!-- source: e06faa0ae680 -->
 # Personagens, personas e grupos
 
 Tudo o que você usa para jogar fica em quatro seções: Characters, Groups, Personas e Marketplace. Esta página explica para que serve cada uma; os artigos de Ajuda *Your characters*, *The card editor tabs* e *Groups of characters* têm os detalhes.
 
 ## Jogar ou criar
 
-No desktop, **Play** abre suas galerias de personagens e personas, a lista de grupos, os chats salvos e o Marketplace. Use **Create → New character** para adicionar um card em branco. **Create → New persona** permite escrever, fazer a entrevista curta ou importar um arquivo.
+No desktop, **Play** abre suas galerias de personagens e personas, a lista de grupos, os chats salvos e o Marketplace. Use **Create → New character** para começar um personagem: **From an idea** cria um com um modelo, **Write it myself** abre um card em branco, **Import a card** pega um card PNG ou JSON de outro app. O botão **New character** na página Characters e no Home abre a mesma escolha. **Create → New persona** permite escrever, fazer a entrevista curta ou importar um arquivo; ele abre onde você está, e o botão **New persona** na galeria de personas abre o mesmo popup.
+
+## A partir de uma ideia
+
+Escreva algumas palavras sobre o personagem e fixe os fatos que devem permanecer, como um nome ou uma idade. **Show concepts** dá três versões diferentes. Cada uma mostra o que moldou o personagem, seu conflito interno e o gancho para uma primeira cena. Pressione **New one** em um conceito para substituí-lo, ou **Three new** para um conjunto novo, e responda às perguntas rápidas para direcionar o card. Depois escolha uma profundidade: **Quick** escreve apenas o card, **Full** e **Deep** adicionam diálogo de exemplo e oferecem um lorebook para as pessoas, lugares e segredos que o card aponta. **Adult details** fica desligado por padrão e nunca é oferecido para um personagem menor de 18 anos. Nada é salvo até **Save**; o card então abre no editor. Em **Models** você pode dar às ideias e à escrita seus próprios modelos; vazio significa o modelo de Card tasks. Se um fato fixado estiver faltando no resultado, a revisão diz qual.
 
 ## Organizar o editor
 

@@ -1,11 +1,15 @@
-<!-- source: 8aad64f63504 -->
+<!-- source: e06faa0ae680 -->
 # Personages, persona's en groepen
 
 Alles waarmee je speelt, staat in vier secties: Personages, Groepen, Persona's en Marktplaats. Deze pagina legt uit waarvoor elk dient; de Help-artikelen *Je personages*, *De tabbladen van de kaarteditor* en *Groepen personages* bevatten de details.
 
 ## Spelen of maken
 
-Op desktop open je met **Play** je galerieën met personages en persona's, je groepenlijst, opgeslagen chats en de Marktplaats. Gebruik **Create → New character** om een lege kaart toe te voegen. Met **Create → New persona** kun je zelf schrijven, het korte interview doen of een bestand importeren.
+Op desktop open je met **Play** je galerieën met personages en persona's, je groepenlijst, opgeslagen chats en de Marktplaats. Gebruik **Create → New character** om een personage te beginnen: **From an idea** bouwt er een met een model, **Write it myself** opent een lege kaart, **Import a card** neemt een PNG- of JSON-kaart over uit een andere app. De knop **New character** op de pagina Personages en op Home opent dezelfde keuze. Met **Create → New persona** kun je zelf schrijven, het korte interview doen of een bestand importeren; het opent waar je bent, en de knop **New persona** in de persona-galerie opent dezelfde popup.
+
+## From an idea
+
+Schrijf een paar woorden over het personage en leg de feiten vast die moeten blijven, zoals een naam of een leeftijd. **Show concepts** geeft drie verschillende invalshoeken. Elk toont wat het personage vormde, hun innerlijke conflict en de haak naar een eerste scène. Druk op **New one** bij een concept om het te vervangen, of op **Three new** voor een nieuwe set, en beantwoord de snelle vragen om de kaart bij te sturen. Kies dan een diepte: **Quick** schrijft alleen de kaart, **Full** en **Deep** voegen voorbeelddialoog toe en bieden een lorebook voor de mensen, plaatsen en geheimen waarnaar de kaart verwijst. **Adult details** staat standaard uit en wordt nooit aangeboden voor een personage onder de 18. Niets wordt opgeslagen tot **Save**; de kaart opent dan in de editor. Onder **Models** kun je ideeën en schrijven hun eigen modellen geven; leeg betekent het Card tasks-model. Als een vastgelegd feit ontbreekt in het resultaat, zegt de beoordeling welke.
 
 ## De editor indelen
 

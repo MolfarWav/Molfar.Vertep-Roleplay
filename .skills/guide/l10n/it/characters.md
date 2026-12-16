@@ -1,11 +1,15 @@
-<!-- source: 8aad64f63504 -->
+<!-- source: e06faa0ae680 -->
 # Personaggi, persone e gruppi
 
 Tutto ciò con cui giochi vive in quattro sezioni: Characters, Groups, Personas e Marketplace. Questa pagina spiega a cosa serve ciascuna; gli articoli della Guida *Your characters*, *The card editor tabs* e *Groups of characters* contengono i dettagli.
 
 ## Gioca o crea
 
-Su desktop **Play** apre le tue gallerie di personaggi e persone, l'elenco dei gruppi, le chat salvate e il Marketplace. Usa **Create → New character** per aggiungere una scheda vuota. **Create → New persona** ti permette di scrivere, fare la breve intervista o importare un file.
+Su desktop **Play** apre le tue gallerie di personaggi e persone, l'elenco dei gruppi, le chat salvate e il Marketplace. Usa **Create → New character** per iniziare un personaggio: **From an idea** ne costruisce uno con un modello, **Write it myself** apre una scheda vuota, **Import a card** prende una scheda PNG o JSON da un'altra app. Il pulsante **New character** nella pagina Characters e in Home apre la stessa scelta. **Create → New persona** ti permette di scrivere, fare la breve intervista o importare un file; si apre dove ti trovi, e il pulsante **New persona** nella galleria delle persone apre la stessa finestra.
+
+## From an idea
+
+Scrivi qualche parola sul personaggio e fissa i fatti che devono restare, come un nome o un'età. **Show concepts** dà tre versioni diverse. Ognuna mostra cosa ha plasmato il personaggio, il suo conflitto interiore e l'aggancio a una prima scena. Premi **New one** su un concetto per sostituirlo, o **Three new** per un set nuovo, e rispondi alle domande rapide per guidare la scheda. Poi scegli una profondità: **Quick** scrive solo la scheda, **Full** e **Deep** aggiungono dialoghi di esempio e offrono un lorebook per le persone, i luoghi e i segreti a cui la scheda rimanda. **Adult details** è disattivato per impostazione predefinita e non viene mai offerto per un personaggio sotto i 18 anni. Nulla viene salvato finché non premi **Save**; la scheda poi si apre nell'editor. Sotto **Models** puoi dare a idee e scrittura modelli propri; vuoto significa il modello Card tasks. Se un fatto fissato manca dal risultato, la revisione dice quale.
 
 ## Disporre l'editor
 

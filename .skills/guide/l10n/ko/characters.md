@@ -1,11 +1,15 @@
-<!-- source: 8aad64f63504 -->
+<!-- source: e06faa0ae680 -->
 # 캐릭터, 페르소나 및 그룹
 
 플레이하는 모든 것은 네 개의 섹션에 있습니다: Characters, Groups, Personas, Marketplace. 이 페이지는 각각의 용도를 설명합니다. 세부 사항은 도움말 문서 *Your characters*, *The card editor tabs*, *Groups of characters*에 있습니다.
 
 ## 플레이 또는 만들기
 
-데스크톱에서 **Play**는 캐릭터와 페르소나 갤러리, 그룹 목록, 저장된 채팅, Marketplace를 엽니다. **Create → New character**로 빈 카드를 추가하세요. **Create → New persona**에서는 직접 작성하거나, 짧은 인터뷰를 진행하거나, 파일을 가져올 수 있습니다.
+데스크톱에서 **Play**는 캐릭터와 페르소나 갤러리, 그룹 목록, 저장된 채팅, Marketplace를 엽니다. **Create → New character**로 캐릭터를 시작하세요: **From an idea**는 모델로 하나를 만들고, **Write it myself**는 빈 카드를 열며, **Import a card**는 다른 앱의 PNG 또는 JSON 카드를 가져옵니다. Characters 페이지와 Home의 **New character** 버튼도 같은 선택을 엽니다. **Create → New persona**에서는 직접 작성하거나, 짧은 인터뷰를 진행하거나, 파일을 가져올 수 있습니다. 현재 있는 곳에서 열리며, 페르소나 갤러리의 **New persona** 버튼도 같은 팝업을 엽니다.
+
+## 아이디어에서
+
+캐릭터에 대해 몇 마디 쓰고 이름이나 나이처럼 반드시 유지해야 할 사실을 고정하세요. **Show concepts**는 세 가지 다른 해석을 보여 줍니다. 각각은 캐릭터를 형성한 것, 내적 갈등, 첫 장면으로 이어지는 고리를 보여 줍니다. 컨셉에서 **New one**을 눌러 교체하거나, **Three new**로 새 세트를 받고, 빠른 질문에 답해 카드를 이끄세요. 그런 다음 깊이를 고르세요: **Quick**은 카드만 작성하고, **Full**과 **Deep**은 예시 대화를 추가하며 카드가 가리키는 사람, 장소, 비밀에 대한 로어북을 제공합니다. **Adult details**는 기본적으로 꺼져 있으며 18세 미만 캐릭터에는 절대 제공되지 않습니다. **Save** 전까지는 아무것도 저장되지 않으며, 그 후 카드가 편집기에서 열립니다. **Models** 아래에서 아이디어와 작성에 각자의 모델을 지정할 수 있습니다. 비어 있으면 Card tasks 모델을 의미합니다. 고정한 사실이 결과에서 빠져 있으면 검토에서 어느 것인지 알려 줍니다.
 
 ## 편집기 배치 설정
 
