@@ -40,6 +40,7 @@ import { ThemeApplier } from '@/components/theme-applier'
 import { GuideHost } from '@/components/guide/guide-host'
 import { PresetImportReportHost } from '@/components/presets/import-report-dialog'
 import { HelpDialog } from '@/components/chat/help-dialog'
+import { CharacterNewDialog } from '@/components/create/character-new-dialog'
 import { MobileTabBar } from '@/components/shell/mobile-tab-bar'
 import { SECTIONS, itemId, prepareItem, sectionItemOf, type SectionItem } from '@/components/shell/sections'
 import { RAIL_HUES, type RailHue } from '@/components/shell/rail-hues'
@@ -203,6 +204,7 @@ export function AppShell() {
       )}
       {/* the /help reference (commands + macros): also reachable from the help list, with no chat open */}
       <HelpDialog />
+      <CharacterNewDialog />
       <GuideHost />
       <PresetImportReportHost />
       {/* phones: the "needs you" toasts ride bottom-center, above the composer and the tab bar */}
@@ -349,7 +351,7 @@ function RailHubs({ wide }: { wide: boolean }) {
                     const app = useApp.getState()
                     if (id === 'chats') { app.setView('chats'); return }
                     if (id === 'new-character') {
-                      app.openCharacterOnTab(app.newCharacter(), 'core')
+                      useApp.setState({ newCharacterOpen: true })
                       return
                     }
                     if (id === 'new-world') {

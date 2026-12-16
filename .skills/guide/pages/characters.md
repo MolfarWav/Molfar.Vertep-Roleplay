@@ -4,7 +4,7 @@ Everything you play with lives in four sections: Characters, Groups, Personas an
 
 ## Play or create
 
-On desktop **Play** opens your character and persona galleries, group list, saved chats and Marketplace. Use **Create → New character** to add a blank card. **Create → New persona** lets you write, take the short interview or import a file.
+On desktop **Play** opens your character and persona galleries, group list, saved chats and Marketplace. Use **Create → New character** to start a character: **Write it myself** opens a blank card, **Import a card** takes a PNG or JSON card from another app. The **New character** button on the Characters page and on Home opens the same choice. **Create → New persona** lets you write, take the short interview or import a file.
 
 ## Arrange the editor
 
