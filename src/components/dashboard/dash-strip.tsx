@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent, type PointerEvent } from 'react'
-import { ArrowClockwise, ArrowsOut, CaretLeft, CaretRight, DotsThree } from '@phosphor-icons/react'
+import { ArrowClockwise, ArrowsOut, CaretLeft, CaretRight, Rows } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
@@ -197,13 +197,13 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
       </div>
 
       {/* the way into the full dashboard sits on top, in the accent colour: at the bottom of a long strip it went unseen */}
-      <div className="flex shrink-0 gap-2 border-b border-border px-3 py-2">
+      <div className="flex shrink-0 flex-wrap gap-1 border-b border-border px-2 py-2">
         <Button variant="outline" size="sm" className="min-w-0 flex-1 rounded-none border-cta text-cta" onClick={onOpen}>
           <ArrowsOut aria-hidden="true" />
           {t('dash.open')}
         </Button>
-        <Button size="icon-sm" variant="outline" title={t('tools.more')} aria-label={t('tools.more')} onClick={() => openTab(tab)}>
-          <DotsThree aria-hidden="true" />
+        <Button size="sm" variant="outline" data-testid="scene-details" onClick={() => openTab(tab)}>
+          <Rows aria-hidden="true" />{t('dash.detailsButton')}
         </Button>
       </div>
 

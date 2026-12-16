@@ -261,7 +261,7 @@ export function RegexView() {
 
   return (
     <>
-    <MasterDetail
+    <MasterDetail layoutId="regex"
       detailOpen={detailOpen && !!selected}
       onBack={() => setDetailOpen(false)}
       detailTitle={selected?.name}

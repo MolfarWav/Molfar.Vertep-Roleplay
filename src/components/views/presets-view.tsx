@@ -158,7 +158,7 @@ export function PresetsView() {
 
   return (
     <SectionPage section="presets" count={presets.length} hideOnPhone={detailOpen && !!preset}>
-    <MasterDetail
+    <MasterDetail layoutId="presets"
       detailOpen={detailOpen && !!preset}
       onBack={() => setDetailOpen(false)}
       detailTitle={preset?.name}

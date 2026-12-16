@@ -2,6 +2,12 @@
 
 Roleplay is the story app of Molfar Vertep: you keep character cards, play chats with them, and let the app track the scene, remember the story and run the world around you. This page is a map. The app's own **Help** (in the rail) has a short article for nearly every screen; this guide explains how the parts fit together. Connect providers in the main Settings ([[vertep:models]]). Open **Game setup → Models** to choose which available models handle each task.
 
+## Arrange blocks and panes
+
+Choose **Customize layout** in the character editor, full dashboard, scene details, Models or chat world overview. Drag a block by the dotted handle, or use the arrows. Pin keeps it in the first group. Drag the width control or click to cycle widths. Drag the height control or click to return to automatic height. **List** stacks the blocks. **Grid** returns them to columns. **Accordion** gives each block a clickable heading. The caret folds an individual block without discarding its contents. **Done** leaves edit mode. **Reset** restores the current layout. These choices stay in this browser.
+
+On desktop, drag the divider between a list and its editor to change the list size. Use **Panels** in the list header to cycle through the four sides or reset. The caret hides or restores the list. This works in Chats, Lorebooks, Library, World, Presets, Regex and Roleplay settings.
+
 ## Choose models by task
 
 In **Game setup → Models**, choose a default for replies and separate models for helpers such as the Dashboard, World DM, Litopys and Agents. The play model updates the world during a chat. The build model creates the initial world. A choice for a specific card or chat can take precedence over the app default. **Image generation** draws pictures. **World backgrounds** can follow that choice or use another image model for scenery. **Image recognition** reads portraits and names backgrounds. Only connected models that accept images are offered for recognition. Automatic follows the engine. Changing a model does not start a generation.

@@ -133,7 +133,7 @@ export function LitopysView() {
 
   return (
     <SectionPage section="litopys" count={withData} hideOnPhone={detailOpen && !!selectedId}>
-      <MasterDetail
+      <MasterDetail layoutId="litopys"
         detailOpen={detailOpen && (!!selectedId || showMap)}
         onBack={() => setDetailOpen(false)}
         detailTitle={showMap ? t('lit.map.title') : current?.title}

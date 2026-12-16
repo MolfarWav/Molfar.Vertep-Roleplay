@@ -380,7 +380,7 @@ export function WorldView() {
 
   return (
     <SectionPage section="world" title={t(top === 'worlds' ? 'nav.worlds' : top === 'chats' ? 'nav.chatWorlds' : 'nav.gameMaster')} count={top === 'chats' ? count : undefined} hideOnPhone={detailOpen && hasSelection}>
-      <MasterDetail
+      <MasterDetail layoutId="world"
         detailOpen={detailOpen && hasSelection}
         onBack={() => void guard(() => setDetailOpen(false))}
         detailTitle={top === 'chats' ? current?.title || storeTitle : top === 'worlds' ? (worldId === NEW_WORLD ? t('world.new.title') : world?.name ?? buildingWorld?.name) : onMemory ? t('world.mem.row') : profileId === NEW_PROFILE ? t('world.prof.new') : profile ? (profile.builtIn ? t(`world.level.${profile.id}` as MsgKey) : profile.name) : undefined}

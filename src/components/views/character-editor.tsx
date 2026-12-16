@@ -1,5 +1,8 @@
+import { PushPin as TabPin, ArrowsClockwise as RotateTabs } from '@phosphor-icons/react'
+import { useLang as useLayoutLang } from '@/components/dashboard/use-lang'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { LayoutGrid, LayoutToolbar, useLayoutMode } from '@/components/ui/layout-grid'
 import { Gauge, MagicWand, ArrowLeft, Translate, Star, Chats, Copy, Export, Plus, Trash, ClockCounterClockwise, Palette, Image as ImageIcon, CaretDown, CaretLeft, CaretRight, ClipboardText, Check, X, UserCircle, ListBullets, ChatsCircle, SlidersHorizontal, Sparkle, Brain, BookOpen, Smiley, Images, Code, SpeakerHigh, CircleNotch, TreeStructure, type Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -97,6 +100,38 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
   const t = useT()
   // the open panel (core, dialogue, advanced…); the six tabs are derived from it
   const [tab, setTab] = useState('core')
+  const layoutMode = useLayoutMode('character.core')
+  const ukrainian = useLayoutLang() === 'uk'
+  const allTabs: string[] = [...ALL_PANELS]
+  const [dragTab, setDragTab] = useState('')
+  const [tabPrefs, setTabPrefs] = useState(() => {
+    const initial = { order: allTabs, pinned: [] as string[], vertical: false }
+    try {
+      const saved = JSON.parse(localStorage.getItem('rp.character-editor-tabs') || '{}')
+      const valid = (v: unknown) => Array.isArray(v) ? v.filter((k): k is string => allTabs.includes(k)) : []
+      return { order: [...new Set([...valid(saved.order), ...allTabs])], pinned: valid(saved.pinned), vertical: saved.vertical === true }
+    } catch { return initial }
+  })
+  useEffect(() => { try { localStorage.setItem('rp.character-editor-tabs', JSON.stringify(tabPrefs)) } catch { /* Session only */ } }, [tabPrefs])
+  const resetTabs = useRef(layoutMode.resetToken)
+  useEffect(() => {
+    if (resetTabs.current === layoutMode.resetToken) return
+    resetTabs.current = layoutMode.resetToken
+    setTabPrefs({ order: allTabs, pinned: [], vertical: false })
+  }, [layoutMode.resetToken])
+  const isPinned = (p: string) => tabPrefs.pinned.includes(p)
+  const sorted = [...tabPrefs.order].sort((a,b) => Number(isPinned(b)) - Number(isPinned(a)))
+  const orderedGroups = <T extends string,>(groups: readonly T[]) => [...groups].sort((a,b) =>
+    sorted.findIndex(p => tabOfPanel(p) === a) - sorted.findIndex(p => tabOfPanel(p) === b))
+  const moveTab = (from: string, to: string) => {
+    if (!from || !to || from === to || isPinned(from) !== isPinned(to)) return
+    const order = [...sorted]
+    order.splice(sorted.indexOf(from), 1)
+    order.splice(sorted.indexOf(to), 0, from)
+    setTabPrefs({ ...tabPrefs, order })
+  }
+  const pinTab = (p: string) => setTabPrefs({ ...tabPrefs, pinned: isPinned(p) ? tabPrefs.pinned.filter(k => k !== p) : [...tabPrefs.pinned, p] })
+
   // the last panel of the More tab, so that tab opens where the user left it
   const [lastMore, setLastMore] = useState('advanced')
   // the Soul tab stays mounted while hidden: only its own visit counts for the tour
@@ -395,9 +430,28 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
         <Button size="sm" variant={dirty ? 'outline' : 'default'} className="max-md:h-10 max-md:shrink-0" onClick={() => { void startChatAndOpen(c.id) }}>
           <Chats className="size-4" aria-hidden="true" />{t('ce.chat')}
         </Button>
+        <LayoutToolbar mode={layoutMode} />
       </header>
 
-        <div className="mt-2 hidden max-w-full px-4 md:block">
+        {layoutMode.editing && <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-xs" data-testid="edit-panel-tabs">
+          <Button type="button" size="sm" variant="outline" className="max-md:hidden" onClick={() => setTabPrefs({ ...tabPrefs, vertical: !tabPrefs.vertical })}>
+            <RotateTabs />{tabPrefs.vertical ? (ukrainian ? 'Вкладки зверху' : 'Tabs on top') : (ukrainian ? 'Вкладки збоку' : 'Tabs on side')}
+          </Button>
+          <span className="font-medium">{panelLabel(tab, t)}</span>
+          {([-1, 1] as const).map(step => {
+            const targets = sorted.filter(p => !(c.isGroup && ['profile','relations','soul','memory'].includes(p)))
+            const to = targets[targets.indexOf(tab) + step]
+            return <Button key={step} type="button" variant="outline" size="icon-sm" disabled={!to || isPinned(to) !== isPinned(tab)}
+              aria-label={step < 0 ? (ukrainian ? 'Перемістити раніше' : 'Move earlier') : (ukrainian ? 'Перемістити пізніше' : 'Move later')}
+              onClick={() => moveTab(tab, to)}>{step < 0 ? '←' : '→'}</Button>
+          })}
+          <Button type="button" variant="outline" size="sm" aria-pressed={isPinned(tab)} onClick={() => pinTab(tab)}>
+            <TabPin weight={isPinned(tab) ? 'fill' : 'regular'} />
+            {isPinned(tab) ? (ukrainian ? 'Відкріпити' : 'Unpin tab') : (ukrainian ? 'Закріпити' : 'Pin tab')}
+          </Button>
+        </div>}
+        <div className={cn('min-w-0', tabPrefs.vertical && 'md:grid md:grid-cols-[12rem_minmax(0,1fr)] md:items-start')}>
+        <div className={cn('mt-2 hidden max-w-full md:block', tabPrefs.vertical ? 'px-2' : 'px-4')}>
           {/* Desktop: all twelve panels, wrapping to two rows so every tab fits without
               scrolling. Plain buttons, not Base UI tabs — the panels stay the editor
               Tabs' content. */}
@@ -405,11 +459,11 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             data-guide="editor.tabs"
             role="tablist"
             aria-label={t('editor.tabs')}
-            onKeyDown={(e) => { const next = panelStep((ALL_PANELS as unknown as readonly string[]).filter((p) => !(c.isGroup && (p === 'profile' || p === 'relations' || p === 'soul' || p === 'memory'))), tab, e.key); if (next) { e.preventDefault(); showPanel(next); focusTab(e.currentTarget, next) } }}
+            onKeyDown={(e) => { const next = panelStep(sorted.filter((p) => !(c.isGroup && (p === 'profile' || p === 'relations' || p === 'soul' || p === 'memory'))), tab, e.key); if (next) { e.preventDefault(); showPanel(next); focusTab(e.currentTarget, next) } }}
             // the variant's own h-8 would clip the second row and let the panel overlap it: h-auto has to name the same variant to win
-            className={cn(tabsListVariants(), 'h-auto w-full flex-wrap items-center gap-1 group-data-horizontal/tabs:h-auto')}
+            className={cn(tabsListVariants(), 'h-auto w-full flex-wrap items-center gap-1 group-data-horizontal/tabs:h-auto', tabPrefs.vertical && 'w-full flex-col flex-nowrap items-stretch justify-start')}
           >
-            {ALL_PANELS.filter((p) => !(c.isGroup && (p === 'profile' || p === 'relations' || p === 'soul' || p === 'memory'))).map((p) => {
+            {sorted.filter((p) => !(c.isGroup && (p === 'profile' || p === 'relations' || p === 'soul' || p === 'memory'))).map((p) => {
               const Icon = TAB_ICONS[p] ?? UserCircle
               const on = tab === p
               const g = panelGroup(p)
@@ -417,6 +471,11 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 <button
                   key={p}
                   type="button"
+                  draggable={layoutMode.editing}
+                  onDragStart={e => { e.dataTransfer.setData('text/plain', p); setDragTab(p) }}
+                  onDragOver={e => { if (layoutMode.editing && dragTab) e.preventDefault() }}
+                  onDrop={e => { if (dragTab) { e.preventDefault(); moveTab(dragTab, p); setDragTab('') } }}
+                  onDragEnd={() => setDragTab('')}
                   role="tab"
                   data-tab={p}
                   tabIndex={on ? 0 : -1}
@@ -426,12 +485,12 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                   className={cn(
                     TAB_BUTTON,
                     GROUP_TINT[g],
-                    'h-8 flex-none',
+                    'h-8 flex-none', layoutMode.editing && 'cursor-grab',
                     p === 'soul' && soulStatus === 'unrated' && 'outline-1 -outline-offset-1 outline-dashed outline-amber-500',
                   )}
                 >
                   <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                  {panelLabel(p, t)}
+                  {panelLabel(p, t)}{isPinned(p) && <TabPin weight="fill" className="size-3 text-cta" />}
                   {p === 'soul' && soulStatus === 'unrated' && <span className="ml-1 size-1.5 animate-pulse rounded-full bg-amber-500 motion-reduce:animate-none" role="img" aria-label={t('soul.unratedDot')} title={t('soul.unratedDot')} />}
                   {p === 'soul' && soulStatus === 'pending' && <span className="ml-1 size-1.5 rounded-full bg-amber-500" role="img" aria-label={t('soul.proposalDot')} title={t('soul.proposalDot')} />}
                   {p === 'soul' && soulStatus === 'failed' && <span className="ml-1 size-1.5 rounded-full bg-red-500" role="img" aria-label={t('soul.failedDot')} title={t('soul.failedDot')} />}
@@ -448,10 +507,10 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
           <div
             role="tablist"
             aria-label={t('editor.tabs')}
-            onKeyDown={(e) => { const next = panelStep((EDITOR_TABS as unknown as readonly string[]).filter((p) => !(c.isGroup && (p === 'profile' || p === 'soul' || p === 'memory'))), tabOfPanel(tab), e.key); if (next) { e.preventDefault(); openPanel(next); focusTab(e.currentTarget, next) } }}
+            onKeyDown={(e) => { const next = panelStep(orderedGroups(EDITOR_TABS.filter((p) => !(c.isGroup && (p === 'profile' || p === 'soul' || p === 'memory')))), tabOfPanel(tab), e.key); if (next) { e.preventDefault(); openPanel(next); focusTab(e.currentTarget, next) } }}
             className={cn(tabsListVariants(), 'h-8 w-max max-w-full flex-nowrap items-center gap-1')}
           >
-            {EDITOR_TABS.filter((tabName) => !(c.isGroup && (tabName === 'profile' || tabName === 'soul' || tabName === 'memory'))).map((tabName) => {
+            {orderedGroups(EDITOR_TABS.filter((tabName) => !(c.isGroup && (tabName === 'profile' || tabName === 'soul' || tabName === 'memory')))).map((tabName) => {
               const panels = TAB_PANELS[tabName]
               const on = tabOfPanel(tab) === tabName
               if (panels.length === 1) {
@@ -513,35 +572,24 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
           </div>
         </ScrollStrip>
         </div>
-          <fieldset disabled={!!preview} className={`mx-auto flex w-full min-w-0 flex-col gap-4 border-0 p-4 ${tab === 'soul' ? 'max-w-5xl' : 'max-w-3xl'} ${preview ? 'bg-sky-500/5 ring-1 ring-sky-500/40' : ''}`}>
-            <TabsContent value="core" className="flex flex-col gap-4">
-              <div className="grid grid-cols-[84px_1fr] gap-3 sm:grid-cols-[120px_1fr] sm:gap-4">
-                <div className="flex flex-col items-center gap-2">
-                  <input ref={avatarInput} type="file" accept="image/*" className="hidden" onChange={(e) => { void changeAvatar(e.target.files?.[0]); e.target.value = '' }} />
-                  {c.avatar ? (
-                    <button type="button" onClick={() => setZoom({ src: c.avatar, title: t('ce.portraitOf', { name: c.name }) })} className="cursor-zoom-in rounded-lg" aria-label={t('ce.openPortrait')}>
-                      <img src={c.avatar} alt={t('ce.avatarAlt', { name: c.name })} className="size-20 rounded-lg object-cover sm:size-28" />
-                    </button>
-                  ) : (
-                    <img src={DEFAULT_AVATAR} alt={t('ce.avatarAlt', { name: c.name })} className="size-20 rounded-lg object-cover sm:size-28" />
-                  )}
-                  <Button variant="outline" size="sm" className="text-xs max-md:h-10" onClick={() => avatarInput.current?.click()}>{t('ce.change')}</Button>
-                  <Button variant="ghost" size="sm" className="text-xs max-md:h-10" onClick={() => setPortraitOpen(true)} data-testid="draw-card-portrait">
-                    <MagicWand className="size-3.5" aria-hidden="true" />{t('ce.draw')}
-                  </Button>
-                </div>
-                <div className="flex flex-col gap-3">
-                  <div className="flex flex-col gap-1">
-                    <Label className="flex items-center gap-2 text-xs">{t('ce.name')} <TokenBadge text={c.name} /></Label>
-                    <Input value={c.name} onChange={(e) => up({ name: e.target.value })} aria-label={t('ce.characterName')} />
+          <fieldset disabled={!!preview} className={`mx-auto flex w-full min-w-0 flex-col gap-4 border-0 p-4 ${tab === 'core' ? 'max-w-6xl' : tab === 'soul' ? 'max-w-5xl' : 'max-w-3xl'} ${preview ? 'bg-sky-500/5 ring-1 ring-sky-500/40' : ''}`}>
+            <TabsContent value="core">
+              <LayoutGrid mode={layoutMode} items={[
+                { id: 'portrait', label: t('ce.openPortrait'), span: 1, content: (
+                  <div className="flex flex-col items-center gap-2">
+                    <input ref={avatarInput} type="file" accept="image/*" className="hidden" onChange={(e) => { void changeAvatar(e.target.files?.[0]); e.target.value = '' }} />
+                    {c.avatar ? <button type="button" onClick={() => setZoom({ src: c.avatar, title: t('ce.portraitOf', { name: c.name }) })} className="cursor-zoom-in rounded-lg" aria-label={t('ce.openPortrait')}><img src={c.avatar} alt={t('ce.avatarAlt', { name: c.name })} className="size-20 rounded-lg object-cover sm:size-28" /></button> : <img src={DEFAULT_AVATAR} alt={t('ce.avatarAlt', { name: c.name })} className="size-20 rounded-lg object-cover sm:size-28" />}
+                    <Button variant="outline" size="sm" className="text-xs max-md:h-10" onClick={() => avatarInput.current?.click()}>{t('ce.change')}</Button>
+                    <Button variant="ghost" size="sm" className="text-xs max-md:h-10" onClick={() => setPortraitOpen(true)} data-testid="draw-card-portrait"><MagicWand className="size-3.5" aria-hidden="true" />{t('ce.draw')}</Button>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <Label className="text-xs">{t('ce.tagsLabel')}</Label>
-                    <Input value={c.tags.join(', ')} onChange={(e) => up({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} aria-label={t('ce.tags')} />
+                ) },
+                { id: 'name-tags', label: t('ce.characterName'), span: 3, content: (
+                  <div className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-1"><Label className="flex items-center gap-2 text-xs">{t('ce.name')} <TokenBadge text={c.name} /></Label><Input value={c.name} onChange={(e) => up({ name: e.target.value })} aria-label={t('ce.characterName')} /></div>
+                    <div className="flex flex-col gap-1"><Label className="text-xs">{t('ce.tagsLabel')}</Label><Input value={c.tags.join(', ')} onChange={(e) => up({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} aria-label={t('ce.tags')} /></div>
                   </div>
-                </div>
-              </div>
-              <VariantField
+                ) },
+                { id: 'description', label: t('ce.description'), content: (<VariantField
                 label={t('ce.description')}
                 value={c.description}
                 onChange={(v) => up({ description: v })}
@@ -549,8 +597,9 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 onVariantsChange={(descVariants) => up({ descVariants })}
                 rows={5}
                 translate
-              />
-              <Field label={t('ce.firstMessage')} value={c.firstMessage} onChange={(v) => up({ firstMessage: v })} rows={4} translate />
+              />) },
+                { id: 'messages', label: t('ce.firstMessage'), content: (<>
+<Field label={t('ce.firstMessage')} value={c.firstMessage} onChange={(v) => up({ firstMessage: v })} rows={4} translate />
               <div className="flex flex-col gap-2">
                 <Label className="text-xs">{t('ce.altGreetings')} <span className="text-muted-foreground">{t('ce.altGreetingsHint')}</span></Label>
                 {c.altGreetings.map((g, i) => (
@@ -585,6 +634,8 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                   <Plus className="size-4" aria-hidden="true" />{t('ce.addGroupGreeting')}
                 </Button>
               </div>
+                </>) },
+              ]} />
             </TabsContent>
 
             {!c.isGroup && (
@@ -871,6 +922,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               }}>{t('ce.testVoice')}</Button>
             </TabsContent>
           </fieldset>
+        </div>
         </ScrollArea>
       </Tabs>
 

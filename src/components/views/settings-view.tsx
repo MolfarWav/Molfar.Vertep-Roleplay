@@ -301,7 +301,7 @@ export function SettingsView() {
 
   return (
     <SectionPage section="settings" hideOnPhone={detailOpen}>
-    <MasterDetail
+    <MasterDetail layoutId="settings"
       detailOpen={detailOpen}
       onBack={() => setDetailOpen(false)}
       detailTitle={activeLabel}

@@ -2,6 +2,10 @@
 
 The Dashboard tracks who is present, how each character feels about you, what they wear and know, and the open story threads. On desktop, a compact strip beside the chat shows the blocks you choose; open **Dashboard** for the full view. On a phone, open it from a portrait. The Help article *Scene dashboard* lists its fields.
 
+## Full dashboard and scene details
+
+**Open dashboard** opens the full dashboard. Use **Customize layout** in its header to move, pin, resize or fold blocks. **Scene details** beside it opens a smaller window with independent layouts for Person, Here, Quests and Notes. **Accordion** adds clickable headings. Layout pins keep blocks first in that view. The dashboard strip pins control what stays beside chat.
+
 ## Customize the scene window
 
 Open a summary on the right side of the chat. **Customize window** in the title bar moves or resizes the entire desktop window. **Customize layout** on a tab changes just its cards. Drag a card by its handle or use the move buttons. Adjust width and height in edit mode. **Reset** restores that tab. Layouts are stored in this browser, independently of which blocks are pinned to the chat.

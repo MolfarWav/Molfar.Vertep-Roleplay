@@ -2,6 +2,10 @@
 
 The World DM is a game master for the world of one chat. After replies it reads the story and keeps the people, places and things it meets in the chat's own lorebook, called the world book. At higher levels it also moves the world and sends events into the scene. Use it when you want the world to feel alive and consistent.
 
+## Arrange the overview
+
+In a chat world, use **Customize layout** on Overview to arrange the summary and actions. Use **Panels** above the list to change its side or reset its size. These changes stay in this browser and leave the world and its rules untouched.
+
 ## Levels
 
 Open **World** from the desktop rail's **Create** or **Story & lore** hub, or from the chat's **Story tools** menu (on a phone, open Menu). The **World DM** rail shortcut opens the DM controls. In the World section, the list switches between **Chats**, **Worlds** and **DM**; the gear opens shared World settings. A chat overview shows its current world state and record counts. Press **Configure DM** to open grouped settings; **World turn** runs the DM now. **Save world** copies this chat's current world book into a saved world, and **New chat** starts another chat from its records. A saved world overview shows its starting conditions; changes in chats made from it belong to those chats, not back to the saved starting world. Pick what the DM does:

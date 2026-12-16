@@ -1,4 +1,5 @@
 
+import { DesktopPanes } from './desktop-panes'
 import type { ReactNode } from 'react'
 import { CaretLeft } from '@phosphor-icons/react'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -19,6 +20,7 @@ import { useT } from '@/hooks/use-t'
  *                    scroller, so there is exactly one scroll: the page.
  */
 export function MasterDetail({
+  layoutId,
   detailOpen,
   onBack,
   detailTitle,
@@ -27,6 +29,7 @@ export function MasterDetail({
   master,
   detail,
 }: {
+  layoutId: string
   /** True when the detail pane should take over the screen on mobile. */
   detailOpen: boolean
   onBack: () => void
@@ -72,15 +75,5 @@ export function MasterDetail({
     )
   }
 
-  return (
-    // `min-h-0` on both panes is load-bearing: a flex item defaults to
-    // `min-height:auto`, which refuses to shrink below its content. Without it
-    // a tall pane grows past the viewport, its inner ScrollArea inherits that
-    // grown height, and the overflow becomes unreachable instead of scrolling
-    // (the Lorebooks / Presets / Regex "can't scroll down" bug).
-    <div className="flex h-full min-h-0 overflow-hidden">
-      <div className={cn('flex min-h-0 shrink-0 flex-col border-r border-border', masterWidth)}>{master}</div>
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">{detail}</div>
-    </div>
-  )
+  return <DesktopPanes key={layoutId} name={layoutId} masterWidth={masterWidth} master={master} detail={detail} />
 }

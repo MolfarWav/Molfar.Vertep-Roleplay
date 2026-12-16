@@ -13,7 +13,7 @@ import { SuggestCallout } from './dash-merge'
 import { DashRelations } from './dash-relations'
 import { AgendaBox } from './dash-agenda'
 import { cn } from '@/lib/utils'
-import { DashCustomGrid, DashLayoutToolbar } from './dash-custom-layout'
+import { DashCustomGrid, SceneLayout } from './dash-custom-layout'
 import type { DashLayoutItem } from './dash-custom-layout'
 import { useLang } from './use-lang'
 import { useT } from '@/hooks/use-t'
@@ -42,12 +42,9 @@ export function DashTabs({ tabs, value, onValueChange, view, here, focus, render
   render: (id: DashTabId, editing?: boolean, resetToken?: number) => ReactNode
 }) {
   const t = useT()
-  const [editing, setEditing] = useState(false)
-  const [resetToken, setResetToken] = useState(0)
   const counts = tabCounts(view, here, focus)
   return (
     <Tabs value={value} onValueChange={(v) => onValueChange(v as DashTabId)} className="gap-0">
-      <DashLayoutToolbar tab={value} editing={editing} onToggle={() => setEditing((v) => !v)} onReset={() => setResetToken((v) => v + 1)} />
       <TabsList variant="line" className="group-data-horizontal/tabs:h-[46px] w-full gap-0 rounded-none border-b border-border p-0">
         {tabs.map((id) => {
           const look = TONE_TAB[TAB_TONE[id]]
@@ -68,7 +65,7 @@ export function DashTabs({ tabs, value, onValueChange, view, here, focus, render
         })}
       </TabsList>
       {tabs.map((id) => (
-        <TabsContent key={id} value={id}>{render(id, editing, resetToken)}</TabsContent>
+        <TabsContent key={id} value={id}><SceneLayout key={id} tab={id}>{render(id)}</SceneLayout></TabsContent>
       ))}
     </Tabs>
   )

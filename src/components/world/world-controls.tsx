@@ -32,6 +32,7 @@ import { WorldProfilePicker } from './world-profile-picker'
 import { SaveWorldDialog } from './world-library'
 import { NewWorldChatDialog, useChatCharacterId } from './world-new-chat'
 import { DeckLine } from './world-start'
+import { LayoutGrid, LayoutToolbar, useLayoutMode } from '@/components/ui/layout-grid'
 import { canOpenModelSettings, openModelSettings } from '@/lib/shell-bridge'
 import {
   formatK,
@@ -183,6 +184,7 @@ export function WorldControls({
   wide?: boolean
 }) {
   const t = useT()
+  const overviewLayout = useLayoutMode('world.overview')
   const relativeTime = useRelativeTime()
   /** a saved world of the library (the World builder, #569): its own settings and counts, nothing that needs a chat or a run */
   const isWorld = isWorldKey(chatId)
@@ -704,8 +706,10 @@ export function WorldControls({
   )
 
   const hubOverview = where === 'hub' && (
-    <div className="flex flex-col gap-5" data-testid="world-hub-overview">
-      <Card variant="padded" className="gap-4 border-sky-500/30">
+    <div className="flex flex-col gap-3" data-testid="world-hub-overview">
+      <div className="flex justify-end"><LayoutToolbar mode={overviewLayout} /></div>
+      <LayoutGrid mode={overviewLayout} items={[
+        { id: 'summary', label: t('world.tab.overview'), span: 3, content: <Card variant="padded" className="h-full gap-4 border-sky-500/30">
         <div className="flex flex-wrap items-start justify-between gap-3 max-md:flex-col">
           <div className="min-w-40 flex-1">
             <p className="text-caption font-medium text-muted-foreground">{t(isWorld ? 'world.overview.savedLabel' : 'world.overview.chatLabel')}</p>
@@ -723,11 +727,12 @@ export function WorldControls({
         <SoFarTiles kinds={view.kinds} notes={view.notes} archive={view.archive} cast={view.cast} fronts={events ? view.fronts : undefined} runs={view.usage.runs} onOpen={openBook} />
         {!isWorld && view.lastSummary && <RunSummary text={view.lastSummary} />}
         {isWorld && <p className="text-caption text-muted-foreground">{t('world.overview.startingConditions')}</p>}
-      </Card>
-      <div className="flex flex-wrap items-center gap-2">
+        </Card> },
+        { id: 'actions', label: t('world.overview.configure'), span: 1, content: <div className="flex h-full flex-col items-start gap-2 rounded-xl border border-border bg-card p-4">
         <Button variant="outline" onClick={() => setConfigureOpen(true)} data-testid="world-configure">{t('world.overview.configure')}</Button>
         {view.records + view.archive > 0 && <Button variant="ghost" onClick={() => openBook('all')}>{t('world.peek')}</Button>}
-      </div>
+        </div> },
+      ]} />
       <Dialog open={configureOpen} onOpenChange={setConfigureOpen}>
         <DialogContent className="flex max-h-[90dvh] flex-col gap-3 overflow-y-auto sm:max-w-4xl max-md:inset-0 max-md:h-dvh max-md:max-h-dvh max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none">
           <DialogHeader><DialogTitle>{t('world.overview.configure')}</DialogTitle><DialogDescription>{t(isWorld ? 'world.overview.savedLabel' : 'world.overview.chatLabel')}</DialogDescription></DialogHeader>

@@ -154,7 +154,7 @@ export function LorebooksView() {
   return (
     <SectionPage section="lorebooks" count={lorebooks.length} hideOnPhone={detailOpen && !!book}>
     <div className="relative h-full min-h-0">
-    <MasterDetail
+    <MasterDetail layoutId="lorebooks"
       detailOpen={detailOpen && !!book}
       onBack={() => setDetailOpen(false)}
       detailTitle={book?.name}
