@@ -9,6 +9,7 @@ import { CarriedBanner } from './dash-carried'
 import { AgeText, FooterLine, LiveDot, Notices, TONE, useTx } from './dash-common'
 import { DashTabs, DashTop, SinceRow, HerePanel, NotesPanel, PersonPanel, QuestsPanel, type DashTabId } from './dash-tabs'
 import { clampStripWidth, STRIP_DEFAULT, STRIP_MAX, STRIP_MIN, stripWeatherSize } from '@/lib/dash-strip-width'
+import { WindowTools } from '@/components/ui/window-tools'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { DISPOSITION } from '@/lib/soul'
 import { outfitOf } from '@/lib/dash-outfit'
@@ -268,9 +269,12 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
           </div>
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(1080px,94vw)]">
-              <DialogTitle className="shrink-0 truncate border-b px-4 py-3 pr-12">
+              <div className="flex shrink-0 items-center gap-2 border-b px-4 py-2 pr-12">
+                <DialogTitle className="min-w-0 flex-1 truncate">
                 {t('dash.title')} · {focus}
-              </DialogTitle>
+                </DialogTitle>
+                <WindowTools name="scene-state" />
+              </div>
               <div className="min-h-0 overflow-y-auto overscroll-contain">
                 {tab === 'person' && <SinceRow changes={changes} onPick={(change) => {
                   if (change.who) onFocus(change.who)
@@ -283,15 +287,15 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
                   view={view}
                   here={here}
                   focus={focus}
-                  render={(id) =>
+                  render={(id, editing, resetToken) =>
                     id === 'person' ? (
-                      <PersonPanel priority={priority} view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} avatars={avatars} />
+                      <PersonPanel editing={editing} resetToken={resetToken} priority={priority} view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} avatars={avatars} />
                     ) : id === 'here' ? (
-                      <HerePanel view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} />
+                      <HerePanel editing={editing} resetToken={resetToken} view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} />
                     ) : id === 'quests' ? (
-                      <QuestsPanel full allPlans view={view} chatId={chatId} focus={focus} onReload={onReload} />
+                      <QuestsPanel editing={editing} resetToken={resetToken} full allPlans view={view} chatId={chatId} focus={focus} onReload={onReload} />
                     ) : (
-                      <NotesPanel view={view} focus={focus} onNotebook={() => { setOpen(false); onNotebook() }} />
+                      <NotesPanel editing={editing} resetToken={resetToken} view={view} focus={focus} onNotebook={() => { setOpen(false); onNotebook() }} />
                     )
                   }
                 />

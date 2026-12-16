@@ -2,6 +2,10 @@
 
 The Dashboard tracks who is present, how each character feels about you, what they wear and know, and the open story threads. On desktop, a compact strip beside the chat shows the blocks you choose; open **Dashboard** for the full view. On a phone, open it from a portrait. The Help article *Scene dashboard* lists its fields.
 
+## Customize the scene window
+
+Open a summary on the right side of the chat. **Customize window** in the title bar moves or resizes the entire desktop window. **Customize layout** on a tab changes just its cards. Drag a card by its handle or use the move buttons. Adjust width and height in edit mode. **Reset** restores that tab. Layouts are stored in this browser, independently of which blocks are pinned to the chat.
+
 ## What it tracks
 
 Open it by clicking a portrait in the chat and choosing Dashboard. The full view has four tabs: **Person** (attitude, mood and state, outfit and things), **Here** (place, weather, who is present), **Quests** (open story threads) and **Notes** (what a character knows, and whether they saw, heard or guessed it). On desktop, **Customize** chooses which summary blocks stay pinned in the chat strip; click a block to open its full details. The Constellation names how a character stands toward you, for example Friendship or Romance. The Journal holds a character's thought and recollections, and, when Meanwhile is on ([[meanwhile]]), what that character did off screen; open it from the full view.

@@ -1,6 +1,16 @@
 # Roleplay: the overview
 
-Roleplay is the story app of Molfar Vertep: you keep character cards, play chats with them, and let the app track the scene, remember the story and run the world around you. This page is a map. The app's own **Help** (in the rail) has a short article for nearly every screen; this guide explains how the parts fit together. Models and connections are not set up here but in the main Settings: see [[vertep:models]].
+Roleplay is the story app of Molfar Vertep: you keep character cards, play chats with them, and let the app track the scene, remember the story and run the world around you. This page is a map. The app's own **Help** (in the rail) has a short article for nearly every screen; this guide explains how the parts fit together. Connect providers in the main Settings ([[vertep:models]]). Open **Game setup → Models** to choose which available models handle each task.
+
+## Choose models by task
+
+In **Game setup → Models**, choose a default for replies and separate models for helpers such as the Dashboard, World DM, Litopys and Agents. The play model updates the world during a chat. The build model creates the initial world. A choice for a specific card or chat can take precedence over the app default. **Image generation** draws pictures. **World backgrounds** can follow that choice or use another image model for scenery. **Image recognition** reads portraits and names backgrounds. Only connected models that accept images are offered for recognition. Automatic follows the engine. Changing a model does not start a generation.
+
+## Customize windows
+
+On desktop, select **Customize window** next to the expand button of a section. Drag the title to move the window or its edges and corners to resize it. With the edit button focused, arrow keys move and Shift + arrows resize. Choose **Done** to leave edit mode or **Reset** to restore the original size and position. Each section remembers its own layout in this browser. Full screen and small screens use the available space.
+
+To reorder chat shortcuts, pin at least two tools with the stars in the header menus. Open **Tools** and choose **Customize pinned tools**. Drag a row or use the arrows, then choose **Done**.
 
 ## Where things are
 
@@ -8,7 +18,7 @@ The desktop rail keeps **Home** and **Chats** in view and groups the rest into t
 
 - **Create**: Characters, Groups, Personas, Marketplace, World and Agents.
 - **Story & lore**: Lorebooks, Library, Canvas and World.
-- **Game setup**: World DM, Presets, Shortcuts, Tools and Roleplay settings.
+- **Game setup**: Game Master, Models, Presets, Shortcuts, Tools and Roleplay settings.
 - **Inbox** and **Help** remain at the bottom. The Inbox lists work waiting on you, such as failed background jobs and suggestions.
 
 Sections open in centered dialogs. Opening a linked section goes one level deeper; **Back** returns one level, and **Escape** closes the current dialog. Reopening a section already on the path returns to its existing dialog. On phones, section pages and navigation outside a chat keep their page layout.

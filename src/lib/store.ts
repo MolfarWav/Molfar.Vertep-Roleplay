@@ -66,12 +66,12 @@ import { chatTail, hasOlder, mergeTail, messageTotal, pageFields, prependPage } 
 
 export type ViewKey =
   | 'home' | 'chats' | 'characters' | 'groups' | 'marketplace' | 'personas' | 'presets' | 'lorebooks' | 'litopys' | 'canvas' | 'world'
-  | 'quickreplies' | 'extensions' | 'connections' | 'settings' | 'chat'
+  | 'quickreplies' | 'extensions' | 'connections' | 'models' | 'settings' | 'chat'
 
 /** Sections that can be a drawer (see opensAsDrawer). Home and the chat
  *  surfaces are always pages. */
 export const DRAWER_VIEWS = new Set<ViewKey>([
-  'characters', 'groups', 'marketplace', 'personas', 'presets', 'lorebooks', 'litopys', 'canvas', 'world', 'quickreplies', 'extensions', 'connections', 'settings',
+  'characters', 'groups', 'marketplace', 'personas', 'presets', 'lorebooks', 'litopys', 'canvas', 'world', 'quickreplies', 'extensions', 'connections', 'models', 'settings',
 ])
 
 const isDesktopViewport = () =>

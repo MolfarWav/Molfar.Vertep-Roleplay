@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CaretDown, Gauge, Info, Lightning, MaskHappy, SlidersHorizontal, Star, WarningCircle, type Icon } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp, CaretDown, Gauge, Info, Lightning, MaskHappy, SlidersHorizontal, Star, WarningCircle, type Icon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { MsgKey } from '@/lib/i18n'
@@ -51,6 +51,8 @@ function ActionMenus({ groups }: { groups: ActionGroup[] }) {
   const t = useT()
   const [pins, setPins] = useState(readPins)
   const [open, setOpen] = useState<string | null>(null)
+  const [customizingPins, setCustomizingPins] = useState(false)
+  const [draggedPin, setDraggedPin] = useState<string | null>(null)
   const actions = groups.flatMap((g) => g.actions)
   // The linked lorebooks depend on the current character. Never store object IDs as global shortcuts.
   const pinned = pins.map((key) => actions.find((a) => a.key === key)).filter((a): a is HeaderAction => !!a)
@@ -59,6 +61,24 @@ function ActionMenus({ groups }: { groups: ActionGroup[] }) {
     if (next.length > PIN_LIMIT) return
     setPins(next)
     try { localStorage.setItem(PIN_KEY, JSON.stringify(next)) } catch { /* Keep the in-memory pin. */ }
+  }
+  const reorderPins = (key: string, beforeKey: string) => {
+    if (key === beforeKey) return
+    const next = pins.filter((pin) => pin !== key)
+    const target = next.indexOf(beforeKey)
+    if (target < 0) return
+    next.splice(target, 0, key)
+    setPins(next)
+    try { localStorage.setItem(PIN_KEY, JSON.stringify(next)) } catch { /* Keep the in-memory order. */ }
+  }
+  const movePin = (key: string, offset: -1 | 1) => {
+    const index = pins.indexOf(key)
+    const target = index + offset
+    if (index < 0 || target < 0 || target >= pins.length) return
+    const next = [...pins]
+    ;[next[index], next[target]] = [next[target]!, next[index]!]
+    setPins(next)
+    try { localStorage.setItem(PIN_KEY, JSON.stringify(next)) } catch { /* Keep the in-memory order. */ }
   }
 
   return (
@@ -85,8 +105,39 @@ function ActionMenus({ groups }: { groups: ActionGroup[] }) {
           <PopoverContent align="end" className="max-h-[min(76dvh,var(--available-height,76dvh))] w-[min(24rem,calc(100vw-1rem))] gap-1 overflow-y-auto p-2" aria-label={group.title}>
             <div className="flex items-center justify-between gap-2 px-2 py-1 text-caption text-muted-foreground">
               <span>{group.title}</span>
-              <span>{t('chat.header.pinTool')} · {pinned.length}/{PIN_LIMIT}</span>
+              <div className="flex items-center gap-2">
+                <span>{t('chat.header.pinTool')} · {pinned.length}/{PIN_LIMIT}</span>
+                {pinned.length >= 2 && group.id === 'chat.story-tools' && (
+                  <button type="button" className="rounded px-1.5 py-1 text-foreground hover:bg-accent" onClick={() => setCustomizingPins((value) => !value)}>
+                    {t(customizingPins ? 'chat.header.donePins' : 'chat.header.customizePins')}
+                  </button>
+                )}
+              </div>
             </div>
+            {customizingPins && group.id === 'chat.story-tools' && pinned.length >= 2 && (
+              <div className="border-t border-border/70 py-1" aria-label={t('chat.header.customizePins')}>
+                {pinned.map((a, index) => (
+                  <div
+                    key={a.key}
+                    draggable
+                    onDragStart={(event) => { setDraggedPin(a.key); event.dataTransfer.effectAllowed = 'move' }}
+                    onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'move' }}
+                    onDrop={(event) => { event.preventDefault(); if (draggedPin) reorderPins(draggedPin, a.key); setDraggedPin(null) }}
+                    onDragEnd={() => setDraggedPin(null)}
+                    className={cn('flex min-h-11 items-center gap-2 rounded-md px-2', draggedPin === a.key && 'opacity-50')}
+                  >
+                    <a.icon aria-hidden="true" className={cn('size-4 shrink-0', a.tint ?? group.tint)} />
+                    <span className="min-w-0 flex-1 truncate text-sm">{a.label}</span>
+                    <Button size="icon" variant="ghost" className="size-9" aria-label={t('chat.header.movePinUp', { name: a.label })} title={t('chat.header.movePinUp', { name: a.label })} disabled={index === 0} onClick={() => movePin(a.key, -1)}>
+                      <ArrowUp aria-hidden="true" />
+                    </Button>
+                    <Button size="icon" variant="ghost" className="size-9" aria-label={t('chat.header.movePinDown', { name: a.label })} title={t('chat.header.movePinDown', { name: a.label })} disabled={index === pinned.length - 1} onClick={() => movePin(a.key, 1)}>
+                      <ArrowDown aria-hidden="true" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
             {group.actions.map((a) => {
               const hintKey = a.key.startsWith('edit:book:') ? 'edit:book' : a.key
               const isPinned = pins.includes(a.key)

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { DashCustomGrid, type DashLayoutItem } from './dash-custom-layout'
+import { noteCounts } from '@/lib/dashboard'
 import { CaretDown, Gauge } from '@phosphor-icons/react'
 import { Notebook } from './dash-notebook'
 import { JournalBox } from './dash-journal'
@@ -91,19 +93,15 @@ export function DashPhoneSheet({ chatId, view, here, focus, onFocus, onReload, a
         here={here}
         focus={focus}
         guide
-        render={(id) =>
+        render={(id, editing, resetToken) =>
           id === 'person' ? (
-            <PersonPanel view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} avatars={avatars} />
+            <PersonPanel editing={editing} resetToken={resetToken} view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} avatars={avatars} />
           ) : id === 'here' ? (
-            <HerePanel view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} />
+            <HerePanel editing={editing} resetToken={resetToken} view={view} here={here} chatId={chatId} onReload={onReload} focus={focus} onFocus={onFocus} />
           ) : id === 'quests' ? (
-            <QuestsPanel view={view} full allPlans chatId={chatId} focus={focus} onReload={onReload} />
+            <QuestsPanel editing={editing} resetToken={resetToken} view={view} full allPlans chatId={chatId} focus={focus} onReload={onReload} />
           ) : id === 'notes' ? (
-            <div className="flex flex-col gap-3 p-2">
-              <Notebook name={focus} char={char} userName={userName} />
-              {/* the character's thoughts, recollections and off-screen events: on a phone too, beside what they know (#511) */}
-              <JournalBox chatId={chatId} name={focus} char={char} turn={view.turn} journal={journalOf(view)} wants={leadPlanText(view, focus)} />
-            </div>
+            <DashCustomGrid tab="notes" items={[{ id: 'notebook', label: 'Notebook', content: <Notebook name={focus} char={char} userName={userName} /> }, { id: 'journal', label: 'Journal', content: <JournalBox chatId={chatId} name={focus} char={char} turn={view.turn} journal={journalOf(view)} wants={leadPlanText(view, focus)} /> }]} editing={editing} resetToken={resetToken} defaultSpan={4} />
           ) : (
             <div className="flex flex-col gap-3 p-2">
               <EventList events={view.events} userName={userName} />

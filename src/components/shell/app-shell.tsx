@@ -32,6 +32,8 @@ import { LitopysView } from '@/components/library/litopys-view'
 import { WorldView } from '@/components/world/world-view'
 import { QuickRepliesView } from '@/components/views/quickreplies-view'
 import { ExtensionsView } from '@/components/views/extensions-view'
+import { WindowTools } from '@/components/ui/window-tools'
+import { ModelsHub } from '@/components/settings/models-hub'
 import { SettingsView } from '@/components/views/settings-view'
 import { ThemeApplier } from '@/components/theme-applier'
 import { GuideHost } from '@/components/guide/guide-host'
@@ -229,6 +231,7 @@ function renderView(v: ViewKey) {
     case 'extensions': return <ExtensionsView />
     // 0.9.2: models are chosen and set up in the shell's Settings; a view saved before lands on Home
     case 'connections': return <HomeView />
+    case 'models': return <div className="h-full min-h-0 overflow-y-auto overscroll-contain"><ModelsHub /></div>
     case 'settings': return <SettingsView />
   }
 }
@@ -276,6 +279,7 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
             </Button>}
             <DialogTitle className="min-w-0 flex-1 truncate font-heading text-[17px]">{label}</DialogTitle>
             {backstage && isDesktop && <BackstageChip />}
+            {isDesktop && !full && <WindowTools name={key === 'world' ? 'world-' + worldTop : key} />}
             {isDesktop && <Button
               variant="ghost" size="icon-sm" onClick={() => setFull(!full)}
               aria-label={t(full ? 'nav.drawerRestore' : 'nav.drawerFull')}
@@ -306,7 +310,7 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
 const HUBS = [
   { key: 'nav.hub.create', items: ['characters', 'groups', 'personas', 'marketplace', 'worlds', 'agents'] },
   { key: 'nav.hub.lore', items: ['lorebooks', 'litopys', 'canvas', 'chat-worlds'] },
-  { key: 'nav.hub.setup', items: ['dm', 'presets', 'quickreplies', 'extensions', 'settings'] },
+  { key: 'nav.hub.setup', items: ['dm', 'models', 'presets', 'quickreplies', 'extensions', 'settings'] },
 ] as const
 
 function RailHubs({ wide }: { wide: boolean }) {

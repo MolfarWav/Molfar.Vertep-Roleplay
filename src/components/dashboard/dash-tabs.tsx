@@ -13,6 +13,9 @@ import { SuggestCallout } from './dash-merge'
 import { DashRelations } from './dash-relations'
 import { AgendaBox } from './dash-agenda'
 import { cn } from '@/lib/utils'
+import { DashCustomGrid, DashLayoutToolbar } from './dash-custom-layout'
+import type { DashLayoutItem } from './dash-custom-layout'
+import { useLang } from './use-lang'
 import { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
 import { agendaOf, agendaOpen, canEditNotes, noteCounts, sortedThreads, type DashView } from '@/lib/dashboard'
@@ -36,12 +39,15 @@ export function DashTabs({ tabs, value, onValueChange, view, here, focus, render
   view: DashView
   here: WorldHere | null
   focus: string
-  render: (id: DashTabId) => ReactNode
+  render: (id: DashTabId, editing?: boolean, resetToken?: number) => ReactNode
 }) {
   const t = useT()
+  const [editing, setEditing] = useState(false)
+  const [resetToken, setResetToken] = useState(0)
   const counts = tabCounts(view, here, focus)
   return (
     <Tabs value={value} onValueChange={(v) => onValueChange(v as DashTabId)} className="gap-0">
+      <DashLayoutToolbar tab={value} editing={editing} onToggle={() => setEditing((v) => !v)} onReset={() => setResetToken((v) => v + 1)} />
       <TabsList variant="line" className="group-data-horizontal/tabs:h-[46px] w-full gap-0 rounded-none border-b border-border p-0">
         {tabs.map((id) => {
           const look = TONE_TAB[TAB_TONE[id]]
@@ -62,7 +68,7 @@ export function DashTabs({ tabs, value, onValueChange, view, here, focus, render
         })}
       </TabsList>
       {tabs.map((id) => (
-        <TabsContent key={id} value={id}>{render(id)}</TabsContent>
+        <TabsContent key={id} value={id}>{render(id, editing, resetToken)}</TabsContent>
       ))}
     </Tabs>
   )
@@ -182,88 +188,58 @@ export function DashTop({ view, here, focus, onFocus, avatars, onPortrait, weath
 // ---------- panels ----------
 
 /** Person: attitude, mood and state, outfit and things, then the other characters present as tiles. */
-export function PersonPanel({ view, here, chatId, onReload, focus, onFocus, avatars, narrow, priority }: {
-  view: DashView
-  here: WorldHere | null
-  chatId: string
-  onReload: () => void
-  focus: string
-  onFocus: (name: string) => void
-  avatars: Record<string, string | undefined>
-  narrow?: boolean
-  priority?: 'outfit' | 'mood'
+export function PersonPanel({ view, here, chatId, onReload, focus, onFocus, avatars, narrow, priority, editing, resetToken }: {
+  view: DashView; here: WorldHere | null; chatId: string; onReload: () => void; focus: string; onFocus: (name: string) => void
+  avatars: Record<string, string | undefined>; narrow?: boolean; priority?: 'outfit' | 'mood'; editing?: boolean; resetToken?: number
 }) {
   const char = view.chars[focus]
+  const lang = useLang()
   if (!char) return null
-  return (
-    <div className="flex min-w-0 flex-col gap-2 p-2 lg:grid lg:grid-cols-2 lg:items-start">
-      <SuggestCallout focus={focus} />
-      <AttitudeCard name={focus} char={char} narrow={narrow} avatars={avatars} />
-      <DashRelations view={view} chatId={chatId} focus={focus} avatars={avatars} onReload={onReload} compact />
-      <div className={priority === 'mood' ? 'order-first' : undefined}><MoodCard char={char} /></div>
-      <div className={priority === 'outfit' ? 'order-first' : undefined}><OutfitCard name={focus} char={char} here={here} chatId={chatId} onReload={onReload} /></div>
-      <OthersGrid view={view} here={here} focus={focus} onFocus={onFocus} avatars={avatars} />
-      <AwayList view={view} avatars={avatars} />
-    </div>
-  )
+  const labels = lang === 'uk' ? ['Пропозиція', 'Ставлення', 'Стосунки', 'Настрій', 'Одяг і речі', 'Інші присутні', 'Відсутні'] : ['Suggestion', 'Attitude', 'Relations', 'Mood', 'Outfit and things', 'Others present', 'Away']
+  const items: DashLayoutItem[] = [
+    { id: 'attitude', label: labels[1], content: <AttitudeCard name={focus} char={char} narrow={narrow} avatars={avatars} /> },
+    { id: 'relations', label: labels[2], content: <DashRelations view={view} chatId={chatId} focus={focus} avatars={avatars} onReload={onReload} compact /> },
+    { id: 'mood', label: labels[3], content: <MoodCard char={char} /> },
+    { id: 'outfit', label: labels[4], content: <OutfitCard name={focus} char={char} here={here} chatId={chatId} onReload={onReload} /> },
+    { id: 'others', label: labels[5], content: <OthersGrid view={view} here={here} focus={focus} onFocus={onFocus} avatars={avatars} /> },
+    { id: 'away', label: labels[6], content: <AwayList view={view} avatars={avatars} /> },
+  ]
+  if (priority) { const index = items.findIndex((item) => item.id === priority); if (index > 0) items.unshift(...items.splice(index, 1)) }
+  return <>
+    <SuggestCallout focus={focus} />
+    <DashCustomGrid tab="person" items={items} editing={editing} resetToken={resetToken} />
+  </>
 }
 
 /** Here: the place and what is in it, then the things. */
-export function HerePanel({ view, here, chatId, onReload, focus, onFocus }: {
-  view: DashView
-  here: WorldHere | null
-  chatId: string
-  onReload: () => void
-  focus: string
-  onFocus: (name: string) => void
+export function HerePanel({ view, here, chatId, onReload, focus, onFocus, editing, resetToken }: {
+  view: DashView; here: WorldHere | null; chatId: string; onReload: () => void; focus: string; onFocus: (name: string) => void; editing?: boolean; resetToken?: number
 }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-2 p-2">
-      <HereCard here={here} scenePlace={view.clock?.place} chatId={chatId} onReload={onReload} />
-      <ThingsCard view={view} here={here} focus={focus} onFocus={onFocus} />
-    </div>
-  )
+  const lang = useLang()
+  const items: DashLayoutItem[] = [
+    { id: 'place', label: lang === 'uk' ? 'Місце' : 'Place', content: <HereCard here={here} scenePlace={view.clock?.place} chatId={chatId} onReload={onReload} /> },
+    { id: 'things', label: lang === 'uk' ? 'Речі' : 'Things', content: <ThingsCard view={view} here={here} focus={focus} onFocus={onFocus} /> },
+  ]
+  return <DashCustomGrid tab="here" items={items} editing={editing} resetToken={resetToken} defaultSpan={4} />
 }
 
-/** Quests: the strip's short flat list, or (\`full\`, the phone) the whole list with Add. */
-export function QuestsPanel({ view, full, chatId, focus, onReload, allPlans }: { view: DashView; full?: boolean; allPlans?: boolean; chatId?: string; focus?: string; onReload?: () => void }) {
+/** Quests: the strip's short flat list, or the phone's whole list with Add. */
+export function QuestsPanel({ view, full, chatId, focus, onReload, allPlans, editing, resetToken }: { view: DashView; full?: boolean; allPlans?: boolean; chatId?: string; focus?: string; onReload?: () => void; editing?: boolean; resetToken?: number }) {
   const t = useT()
-  return (
-    <div className={cn('flex flex-col gap-2 p-2', allPlans && view.agendaCfg && 'md:grid md:grid-cols-2 md:items-start')}>
-      <Box title={t('dash.threads')} tone="plot" icon={Flag} data-guide={full ? 'dash.threads' : undefined}>
-        {full ? (
-          <ThreadList threads={sortedThreads(view.threads)} editable={canEditNotes(view)} canAdd maxOpen={view.maxThreads} limits={view.limits} proposals={view.proposals} />
-        ) : (
-          <ThreadList threads={sortedThreads(view.threads)} limit={3} openOnly editable={canEditNotes(view)} limits={view.limits} proposals={view.proposals} />
-        )}
-      </Box>
-      {chatId && focus && onReload && view.chars[focus] && (
-        <div className="flex min-w-0 flex-col gap-2">
-          <AgendaBox key={focus} view={view} chatId={chatId} focus={focus} onReload={onReload} />
-          {allPlans && view.agendaCfg?.on && view.order.filter((name) => name !== focus && view.chars[name] && agendaOpen(agendaOf(view, name)).length > 0).map((name) => (
-            <AgendaBox key={name} view={view} chatId={chatId} focus={name} onReload={onReload} />
-          ))}
-        </div>
-      )}
-    </div>
-  )
+  const lang = useLang()
+  const items: DashLayoutItem[] = [
+    { id: 'threads', label: t('dash.threads'), content: <Box title={t('dash.threads')} tone="plot" icon={Flag} data-guide={full ? 'dash.threads' : undefined}>{full ? <ThreadList threads={sortedThreads(view.threads)} editable={canEditNotes(view)} canAdd maxOpen={view.maxThreads} limits={view.limits} proposals={view.proposals} /> : <ThreadList threads={sortedThreads(view.threads)} limit={3} openOnly editable={canEditNotes(view)} limits={view.limits} proposals={view.proposals} />}</Box> },
+  ]
+  if (chatId && focus && onReload && view.chars[focus]) items.push({ id: 'agenda', label: lang === 'uk' ? 'Плани' : 'Agenda', content: <div className="flex min-w-0 flex-col gap-2"><AgendaBox key={focus} view={view} chatId={chatId} focus={focus} onReload={onReload} />{allPlans && view.agendaCfg?.on && view.order.filter((name) => name !== focus && view.chars[name] && agendaOpen(agendaOf(view, name)).length > 0).map((name) => <AgendaBox key={name} view={view} chatId={chatId} focus={name} onReload={onReload} />)}</div> })
+  return <DashCustomGrid tab="quests" items={items} editing={editing} resetToken={resetToken} defaultSpan={4} />
 }
 
 /** Notes (the strip): the note counts and the name chip; each opens the notebook in the wide view. */
-export function NotesPanel({ view, focus, onNotebook }: { view: DashView; focus: string; onNotebook: () => void }) {
+export function NotesPanel({ view, focus, onNotebook, editing, resetToken }: { view: DashView; focus: string; onNotebook: () => void; editing?: boolean; resetToken?: number }) {
   const t = useT()
   const char = view.chars[focus]
   if (!char) return null
   const counts = noteCounts(char)
-  return (
-    <div className="p-2">
-      <Box title={t('dash.tab.notebook')} tone="memory" icon={NotebookIcon}>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Badge render={<button type="button" onClick={onNotebook} title={t('dash.notes.open')} />} variant="outline" className="cursor-pointer rounded-none text-caption hover:bg-muted">{t('dash.notes.about', { n: counts.about })}</Badge>
-          <Badge render={<button type="button" onClick={onNotebook} title={t('dash.notes.open')} />} variant="outline" className="cursor-pointer rounded-none text-caption hover:bg-muted">{t('dash.notes.heard', { n: counts.heard })}</Badge>
-          <NameChip char={char} onClick={onNotebook} />
-        </div>
-      </Box>
-    </div>
-  )
+  const item: DashLayoutItem = { id: 'notes-summary', label: t('dash.tab.notebook'), content: <Box title={t('dash.tab.notebook')} tone="memory" icon={NotebookIcon}><div className="flex flex-wrap items-center gap-1.5"><Badge render={<button type="button" onClick={onNotebook} title={t('dash.notes.open')} />} variant="outline" className="cursor-pointer rounded-none text-caption hover:bg-muted">{t('dash.notes.about', { n: counts.about })}</Badge><Badge render={<button type="button" onClick={onNotebook} title={t('dash.notes.open')} />} variant="outline" className="cursor-pointer rounded-none text-caption hover:bg-muted">{t('dash.notes.heard', { n: counts.heard })}</Badge><NameChip char={char} onClick={onNotebook} /></div></Box> }
+  return <DashCustomGrid tab="notes" items={[item]} editing={editing} resetToken={resetToken} defaultSpan={4} />
 }

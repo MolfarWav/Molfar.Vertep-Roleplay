@@ -1,4 +1,4 @@
-import { House, Chats, User, UsersThree, UserCircle, SlidersHorizontal, BookOpenText, Scroll, Lightning, PuzzlePiece, Gear, Storefront, Graph, GlobeHemisphereWest, Robot, MaskHappy } from '@phosphor-icons/react'
+import { House, Chats, User, UsersThree, UserCircle, SlidersHorizontal, BookOpenText, Scroll, Lightning, PuzzlePiece, Gear, Storefront, Graph, GlobeHemisphereWest, Robot, Cpu, MaskHappy } from '@phosphor-icons/react'
 import type { ViewKey } from '@/lib/store'
 import type { MsgKey } from '@/lib/i18n'
 import { writeCanvasBoard, type CanvasBoardKey } from '@/lib/canvas-board'
@@ -73,6 +73,7 @@ export const SECTIONS: SectionItem[] = [
   { key: 'world', id: 'chat-worlds', worldTop: 'chats', label: 'Chat worlds', labelKey: 'nav.chatWorlds', icon: GlobeHemisphereWest, group: 2, tier: 'backstage', hue: 'pink' },
   { key: 'canvas', id: 'agents', board: 'agents', label: 'Agents', labelKey: 'nav.agents', icon: Robot, group: 2, tier: 'backstage', hue: 'teal' },
   { key: 'world', id: 'dm', worldTop: 'dm', label: 'Game Master', labelKey: 'nav.gameMaster', icon: MaskHappy, group: 3, tier: 'backstage', hue: 'red' },
+  { key: 'models', label: 'Models', labelKey: 'nav.models', icon: Cpu, group: 'none', tier: 'backstage', hue: 'cyan' },
   { key: 'presets', label: 'Presets', labelKey: 'nav.presets', icon: SlidersHorizontal, group: 3, tier: 'backstage', hue: 'blue' },
   { key: 'quickreplies', label: 'Shortcuts', labelKey: 'nav.quickreplies', icon: Lightning, group: 4, tier: 'backstage', hue: 'yellow' },
   { key: 'extensions', label: 'Tools', labelKey: 'nav.extensions', icon: PuzzlePiece, group: 4, tier: 'backstage', hue: 'zinc' },
