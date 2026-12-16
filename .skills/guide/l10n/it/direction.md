@@ -1,17 +1,17 @@
-<!-- source: 60d760b3a3aa -->
+<!-- source: 89d86e30d0e8 -->
 # Direzione: chi è nella scena
 
 La Direzione è per le chat di gruppo. Dopo ogni risposta, un piccolo ed economico modello "direttore" legge la scena e dice che tipo di scena è (una lezione, una pausa, un momento da soli, un appuntamento) e quali membri sono presenti. I membri che non ci sono smettono di rispondere e vengono esclusi dal prompt finché la storia non li riporta.
 
 ## La barra
 
-In una chat di gruppo c'è una barra sottile sotto la barra dei membri, contrassegnata "Direction" (su un telefono stretto solo l'icona della clapper mentre è attiva). Da sinistra a destra:
+In una chat di gruppo c'è una barra sottile sotto la barra dei membri, contrassegnata "Direction" (su un telefono stretto solo l'icona della clapper mentre è attiva). Ogni chip di entrambe le barre apre una finestra popup: il ritratto di un membro (mute, rispondi ora, la carta, sposta; su un telefono un solo pulsante **Present** sostituisce i ritratti, elenca tutti con chi è nella scena, e un tocco su un nome apre la stessa finestra), il pulsante del turno alla fine della barra dei membri (stile del turno, comportamento di gruppo, modalità automatica), e i chip qui sotto. L'etichetta "Direction" apre la stessa finestra di **Rules**. Da sinistra a destra:
 
 - **Il chip della scena**: il tipo di scena e chi è qui ("Alone moment, with Yuzu" o "Lesson, 4 here"). I ritratti della Dashboard si attenuano per i membri che dice non essere nella scena. Toccalo per vedere chi è qui e chi non è nella scena, quando è stato fatto l'ultimo rapporto, e un pulsante **Report now** che chiede di nuovo al direttore. Mentre il direttore legge, il chip dice "Reading the scene…".
 - **Il chip del modello**: il modello del direttore. Se non ne è selezionato nessuno, mostra **Pick a model**. Toccalo per avere la stessa lista di modelli della barra superiore della chat: modelli preferiti, poi tutti i modelli per connessione, con una casella di ricerca.
 - **L'interruttore**: Direzione attivata o disattivata per questa chat. Finché non viene scelto un modello, è disattivato e dice "Pick a model first".
 - **Next**: un chip che compare mentre una regola di genere o un beat del tuo piano ha una nota in attesa della risposta successiva ("Next: Yuzu"). La x la salta.
-- **Rules**: apre il foglio Direction con tre schede, **Rules**, **Plan** e **Log**. Sta accanto all'interruttore, così resta visibile su un telefono, con un puntino mentre le regole sono attive.
+- **Rules**: apre la finestra Direction con tre schede, **Rules**, **Plan** e **Log**. Sta accanto all'interruttore, così resta visibile su un telefono, con un puntino mentre le regole sono attive.
 
 Con l'interruttore spento, la barra si ripiega in "Direction: off" e la chat funziona come prima.
 
@@ -82,7 +82,9 @@ Se la risposta del direttore non può essere letta, o la chiamata fallisce, il c
 
 **New group** apre una finestra ampia (a schermo intero su telefono). Dai un nome al gruppo, o lascia il nome vuoto per usare i primi tre membri. Cerca, restringi con **All**, **Favourites** e **Recent**, usa i chip dei tag e un ordinamento (Name, Recently used, Most chats), e tocca i ritratti per scegliere. I membri scelti stanno in una riga in alto, in ordine di parola; le frecce spostano uno prima o dopo, la x lo rimuove. **Next** richiede due caratteri.
 
-Dopo **Next** il gruppo viene creato e il suo editor si apre con una nota: controlla come funziona, poi avvia la prima chat. **Start chat** è il pulsante principale. La scheda **Direction** imposta se le nuove chat di questo gruppo partono con la Direzione attiva, e mostra il modello del direttore. Un gruppo nella pagina dei gruppi apre lo stesso editor, e così fa il nome del gruppo in cima alla sua chat.
+Dopo **Next** il gruppo viene creato e il suo editor si apre con una nota: controlla come funziona, poi avvia la prima chat. **Start chat** è il pulsante principale. La scheda **Direction** imposta se le nuove chat di questo gruppo partono con la Direzione attiva, e mostra il modello del direttore. Un gruppo nella pagina dei gruppi apre lo stesso editor, e così fa il nome del gruppo in cima alla sua chat. **Convert to group** su una chat singola apre anch'esso l'editor, sopra la chat.
+
+Nell'editor, **Customize** dispone i blocchi della scheda aperta: trascina un blocco o tira il suo lato. In **Members**, trascina una scheda (su telefono dai puntini) per cambiare l'ordine di parola, e premila per aprire le impostazioni di quel membro in un popup.
 
 Quando avvii una chat successiva di un gruppo, il breve passaggio prima della chat ha un interruttore **Direction**: attivo quando l'impostazione predefinita del gruppo è attiva e un modello è stato scelto.
 

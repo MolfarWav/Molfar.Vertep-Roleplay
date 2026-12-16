@@ -1,7 +1,15 @@
-<!-- source: 610c176ed578 -->
+<!-- source: 8aad64f63504 -->
 # Personaggi, persone e gruppi
 
 Tutto ciò con cui giochi vive in quattro sezioni: Characters, Groups, Personas e Marketplace. Questa pagina spiega a cosa serve ciascuna; gli articoli della Guida *Your characters*, *The card editor tabs* e *Groups of characters* contengono i dettagli.
+
+## Gioca o crea
+
+Su desktop **Play** apre le tue gallerie di personaggi e persone, l'elenco dei gruppi, le chat salvate e il Marketplace. Usa **Create → New character** per aggiungere una scheda vuota. **Create → New persona** ti permette di scrivere, fare la breve intervista o importare un file.
+
+## Disporre l'editor
+
+Scegli **Customize layout** nel pulsante con contorno accanto al nome del personaggio. Trascina le schede sul desktop oppure selezionane una e usa le frecce. **Pin tab** la mantiene prima delle schede non fissate. **Tabs on side** mette le schede accanto all'editor. Ogni scheda è composta da blocchi che puoi spostare e ridimensionare: sotto Core il ritratto, il nome e i tag, la descrizione e i saluti; sotto Profile ogni sezione del modulo; sotto Soul, Memory, Relations, Sprites e More ciascuna delle loro parti. Ogni scheda mantiene il proprio layout. I pulsanti dell'intestazione dell'editor si spostano liberamente lungo due righe mentre disponi. **Accordion** dà ai blocchi intestazioni comprimibili. **Reset** ripristina i layout di schede e blocchi senza modificare il personaggio.
 
 ## Schede
 

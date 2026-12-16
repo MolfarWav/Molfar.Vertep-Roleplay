@@ -1,11 +1,19 @@
-<!-- source: 3b856d131332 -->
+<!-- source: b2f937711c7d -->
 # Sahne Panosu
 
-Pano, sohbetin yanında yer alan ve sahneyi takip eden bir panel: kimlerin orada olduğunu, her karakterin size karşı ne hissettiğini, ne giydiklerini ve neleri bildiklerini, açık hikâye konularını gösterir. Hikâyenin yanıtlar arasında ilişkileri ve ayrıntıları hatırlamasını isteyen herkes içindir. *Scene dashboard* Yardım makalesi alanlarını listeler.
+Pano; kimlerin orada olduğunu, her karakterin size karşı ne hissettiğini, ne giydiklerini ve neleri bildiklerini ve açık hikâye konularını takip eder. Masaüstünde, sohbetin yanındaki kompakt bir şerit seçtiğiniz blokları gösterir; tam görünüm için **Dashboard**'u açın. Telefonda ise bir portreden açın. *Scene dashboard* Yardım makalesi alanlarını listeler.
+
+## Tam pano ve sahne ayrıntıları
+
+**Open dashboard** tam panoyu açar. Blokları taşımak, sabitlemek, yeniden boyutlandırmak veya katlamak için başlığındaki **Customize layout**'u kullanın. **Accordion** tıklanabilir başlıklar ekler. Düzen sabitlemeleri blokları o görünümde en başa koyar. Sohbetin yanındaki şeridin bloklarını yeniden sıralamak, katlamak ve yeniden boyutlandırmak için kendi **Customize** düğmesi vardır; bir bloğu daha dar, daha geniş, daha uzun veya daha alçak yapmak için iki yanından ya da alt kenarından sürükleyin. Bir yanı şeridin dışına doğru sürüklemek tüm şeridi genişletir. Tam panoda her kart (değişiklikler, hikâye, son turlar, not defteri, günlük, görevler, planlar, topluluk) kendi başına bir bloktur. Pano şeridindeki sabitlemeler sohbetin yanında neyin kalacağını denetler.
+
+## Sahne penceresini özelleştirme
+
+Sohbetin sağ tarafında bir özet açın. Masaüstü penceresini taşımak için başlık çubuğunu, yeniden boyutlandırmak için bir kenarını sürükleyin. Bir sekmedeki **Customize layout** yalnızca o sekmenin kartlarını değiştirir. Bir kartı başlık çubuğundan sürükleyin ve yeniden boyutlandırmak için kenarlarını sürükleyin. **Free** kartları herhangi bir yere yerleştirir. **Step back**, **Undo changes** ve **Default** değişiklikleri geri alır. Düzenler, sohbete hangi blokların sabitlendiğinden bağımsız olarak bu tarayıcıda saklanır.
 
 ## Neleri takip ediyor
 
-Sohbette bir portreye tıklayıp Dashboard'u seçerek açın. Yan panelin dört sekmesi vardır: **Person** (tutum, ruh hali ve durum, kıyafet ve eşyalar: ne giydikleri, ne tuttukları ve taşıdıkları ve yakınlarda ne olduğu), **Here** (yer, hava durumu, kimlerin orada olduğu), **Quests** (açık konular: ana, yan, gündelik; bir görev hikâyenin onu bitirdiği, başarısız kıldığı veya geride bıraktığı turda kendi kendine kapanır ve bir sahneye bağlı olan görev o sahneyle birlikte sona erer) ve **Notes** (not defteri: bir karakterin ne bildiği ve bunu görüp mü, duyup mu yoksa tahmin mi ettiği). "Constellation" bir karakterin size karşı nasıl durduğunu adlandırır, örneğin Friendship veya Romance. Bir sekmedeki sayı son yanıtınızdan bu yana olan değişiklikleri sayar (bir şey düştüğünde kırmızı). Journal bir karakterin düşüncesini ve hatıralarını içerir ve Meanwhile açıkken ([[meanwhile]]) o karakterin ekran dışında ne yaptığını gösterir: geniş görünümde not defterinin yanında, telefonda ise Notes sekmesinde onun altında. Telefonda aynı içerik bir sayfa olarak açılır.
+Sohbette bir portreye tıklayıp Dashboard'u seçerek açın. Tam görünümün dört sekmesi vardır: **Person** (tutum, ruh hali ve durum, kıyafet ve eşyalar), **Here** (yer, hava durumu, kimlerin orada olduğu), **Quests** (açık hikâye konuları) ve **Notes** (bir karakterin ne bildiği ve bunu görüp mü, duyup mu yoksa tahmin mi ettiği). Masaüstünde **Customize**, hangi özet bloklarının sohbet şeridinde sabit kalacağını seçer; bir bloğa tıklayarak tüm ayrıntılarını açın. "Constellation" bir karakterin size karşı nasıl durduğunu adlandırır, örneğin Friendship veya Romance. Journal bir karakterin düşüncesini ve hatıralarını içerir ve Meanwhile açıkken ([[meanwhile]]) o karakterin ekran dışında ne yaptığını gösterir; tam görünümden açın.
 
 **Portrelerde var ama sahnede yok.** Direction açıkken ([[direction]]) bir grup sohbetinde, yönetmenin sahnede olmadığını söylediği biri (örneğin bir arabaya kapatılmış veya geride bırakılmış) soluk gösterilir, küçük bir kapı işareti taşır ve portrelerin altındaki bir satır onları adlandırır. Pano kendi listesini tutar ve onları çıkarmaz; solukluk yalnızca ikisinin anlaşamadığına dair bir ipucudur. Sensör artık sahnenin dışladığı veya geride bıraktığı birini de işaretler, bu yüzden bu nadir olmalıdır. Direction olmadan hiçbir şey soluk gösterilmez.
 
@@ -33,7 +41,7 @@ Send'in yanındaki "Story, move" düğmesi sonraki yanıt için tek seferlik bir
 
 ## Sohbette neler değişti
 
-En yeni yanıtın altında, soluk bir satır Pano'nun onun için ne kaydettiğini söyler: "Changed: Ada · trust fell, mood calm → tense, +2". Pano'nun "Since your last reply" satırındaki aynı etiketleri açmak için ona dokunun; bir etiket ilgili Pano sekmesini açar (telefonda alt sayfasını). Daha eski yanıtlar hiçbir şey göstermez ve bir yanıt yazılırken veya Pano hâlâ güncellenirken satır bekler. Gizlemek için Settings > Chat Behavior içinde "Show what changed under the newest reply" seçeneğini kapatın.
+En yeni yanıtın altında, soluk bir satır Pano'nun onun için ne kaydettiğini söyler: "Changed: Ada · trust fell, mood calm → tense, +2". Pano'nun "Since your last reply" satırındaki aynı etiketleri açmak için ona dokunun; bir etiket ilgili Pano sekmesini açar (telefonda alt sayfasını). Panoda satırın kendisi başlığındaki oka tıklanarak katlanır ve **×** yeni değişiklikler olana kadar bu değişiklikleri ortadan kaldırır. Daha eski yanıtlar hiçbir şey göstermez ve bir yanıt yazılırken veya Pano hâlâ güncellenirken satır bekler. Gizlemek için Settings > Chat Behavior içinde "Show what changed under the newest reply" seçeneğini kapatın.
 
 ## Kaç görev
 
@@ -77,7 +85,7 @@ Sensör çağrısına yaklaşık 430 token, cevabına 60 ila 120 ve her yanıta 
 
 ## Ne zaman güncellenir
 
-Pano içindeki "Settings" düğmesi ayarlarını açar; sohbet başlığındaki **Backstage > Dashboard settings** de aynısını yapar (telefonda: Menu > Backstage) ve doğrudan oraya gider; Sensor sekmesinde mod vardır:
+Pano içindeki "Settings" düğmesi ayarlarını açar; sohbet başlığındaki **Backstage > Dashboard settings** de aynısını yapar (telefonda: Menu > Backstage) ve doğrudan oraya gider; Sensor sekmesinde mod vardır. Diğer bölümleri (nasıl okuduğu, hatırlatıcılar, görevler, günlük, kendi planları, istemler) o sekmedeki renkli düğmelerden pencere olarak açılır:
 
 - **Sensor** (varsayılan): her yanıttan sonra bir model yeni mesajları okur ve ne olduğunu bildirir.
 - **Fast: inside the story reply**: güçlü modeller için. Hikâye modeli raporu yanıtının sonunda kendisi yazar, ayrı bir çağrı olmadan, her yanıta biraz token ekleyerek. Raporu atlarsa olağan sensör çalışır.

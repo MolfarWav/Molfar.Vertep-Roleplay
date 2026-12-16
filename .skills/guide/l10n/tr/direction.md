@@ -1,17 +1,17 @@
-<!-- source: 60d760b3a3aa -->
+<!-- source: 89d86e30d0e8 -->
 # Yön: sahnede kim var
 
 Yön, grup sohbetleri içindir. Her cevaptan sonra küçük ve ucuz bir "yönetici" model sahneyi okur, ne tür bir sahne olduğunu (bir ders, bir ara, baş başa bir an, bir randevu) ve hangi üyelerin içinde olduğunu söyler. Orada olmayan üyeler cevap vermeyi bırakır ve hikâye onları geri getirene kadar istemden çıkarılır.
 
 ## Çubuk
 
-Bir grup sohbetinde, üye çubuğunun altında "Yön" yazan ince bir çubuk vardır (dar bir telefonda yalnızca açıkken klaket simgesi). Soldan sağa:
+Bir grup sohbetinde, üye çubuğunun altında "Yön" yazan ince bir çubuk vardır (dar bir telefonda yalnızca açıkken klaket simgesi). Her iki çubuktaki her etiket bir açılır pencere açar: bir üyenin portresi (sessize al, şimdi yanıtla, kart, taşı; telefonda portrelerin yerini tek bir **Present** düğmesi alır, sahnede kimin olduğuyla birlikte herkesi listeler ve bir ada dokunmak aynı pencereyi açar), üye çubuğunun sonundaki sıra düğmesi (sıra stili, grup davranışı, otomatik mod) ve aşağıdaki etiketler. "Yön" etiketi, **Rules** ile aynı pencereyi açar. Soldan sağa:
 
 - **Sahne etiketi**: sahnenin türü ve kimin burada olduğu ("Baş başa an, Yuzu ile" veya "Ders, 4 kişi"). Dashboard'un portreleri, sahnede olmadığını söylediği üyeler için soluklaşır. Üzerine dokunarak kimin sahnede olduğunu, kimin olmadığını, son raporun ne zaman yapıldığını ve yöneticiye yeniden soran bir **Report now** düğmesini görebilirsiniz. Yönetici okurken etiket "Reading the scene…" yazar.
 - **Model etiketi**: yöneticinin modeli. Hiçbiri seçilmediyse **Pick a model** yazar. Dokunduğunuzda sohbetin üst çubuğundakiyle aynı model listesi açılır: yıldızlı modeller, ardından bağlantıya göre tüm modeller, arama kutusuyla.
 - **Anahtar**: bu sohbet için Yön açık ya da kapalı. Bir model seçilene kadar soluk görünür ve "Pick a model first" yazar.
 - **Next**: bir tür kuralının ya da planınızdaki bir beat'in bir sonraki cevap için bekleyen bir notu olduğunda görünen etiket ("Next: Yuzu"). x onu atlar.
-- **Rules**: **Rules**, **Plan** ve **Log** olmak üzere üç sekmesi olan Yön panelini açar. Anahtarın yanında durur, böylece telefonda da görünür kalır, kurallar açıkken üzerinde nokta olur.
+- **Rules**: **Rules**, **Plan** ve **Log** olmak üzere üç sekmesi olan Yön penceresini açar. Anahtarın yanında durur, böylece telefonda da görünür kalır, kurallar açıkken üzerinde nokta olur.
 
 Anahtar kapalıyken çubuk "Direction: off" olarak katlanır ve sohbet eskisi gibi çalışır.
 
@@ -82,7 +82,9 @@ Yöneticinin cevabı okunamazsa ya da çağrı başarısız olursa sahne etiketi
 
 **New group** geniş bir pencere açar (telefonda tam ekran). Grubu adlandırın ya da ilk üç üyeyi kullanmak için adı boş bırakın. **All**, **Favourites** ve **Recent** ile arayın ve daraltın, etiket çiplerini ve bir sıralamayı (Name, Recently used, Most chats) kullanın, seçmek için portrelere dokunun. Seçilen üyeler konuşma sırasıyla üstte bir sırada durur; oklar birini bir önceki ya da sonraki konuma taşır, x ise kaldırır. **Next** iki karakter gerektirir.
 
-**Next**'ten sonra grup oluşturulur ve düzenleyicisi bir notla açılır: nasıl oynandığına bakın, sonra ilk sohbeti başlatın. **Start chat** ana düğmedir. **Direction** sekmesi, bu grubun yeni sohbetlerinin Direction açık olarak başlayıp başlamayacağını ayarlar ve yöneticinin modelini gösterir. Groups sayfasındaki bir grup aynı düzenleyiciyi açar; sohbetin üstündeki grup adı da öyle.
+**Next**'ten sonra grup oluşturulur ve düzenleyicisi bir notla açılır: nasıl oynandığına bakın, sonra ilk sohbeti başlatın. **Start chat** ana düğmedir. **Direction** sekmesi, bu grubun yeni sohbetlerinin Direction açık olarak başlayıp başlamayacağını ayarlar ve yöneticinin modelini gösterir. Groups sayfasındaki bir grup aynı düzenleyiciyi açar; sohbetin üstündeki grup adı da öyle. Bireysel bir sohbetteki **Convert to group** da düzenleyiciyi sohbetin üzerinde açar.
+
+Düzenleyicide **Customize**, açık sekmenin bloklarını düzenler: bir bloğu sürükleyin ya da kenarından çekin. **Members** sekmesinde, konuşma sırasını değiştirmek için bir kartı sürükleyin (telefonda noktalardan) ve o üyenin ayarlarını bir açılır pencerede açmak için karta basın.
 
 Bir grubun sonraki bir sohbetini başlattığınızda, sohbetten önceki kısa adımda bir **Direction** anahtarı bulunur: grubun varsayılanı açık ve bir model seçiliyse açıktır.
 

@@ -1,7 +1,15 @@
-<!-- source: 610c176ed578 -->
+<!-- source: 8aad64f63504 -->
 # Postacie, persony i grupy
 
 Wszystko, czym grasz, znajduje się w czterech sekcjach: Characters, Groups, Personas i Marketplace. Ta strona mówi, do czego służy każda z nich; szczegóły znajdziesz w artykułach pomocy *Your characters*, *The card editor tabs* i *Groups of characters*.
+
+## Zagraj lub twórz
+
+Na komputerze **Play** otwiera galerie postaci i person, listę grup, zapisane czaty oraz Marketplace. Użyj **Create → New character**, aby dodać pustą kartę. **Create → New persona** pozwala napisać personę, wziąć udział w krótkim wywiadzie lub zaimportować plik.
+
+## Rozmieszczanie edytora
+
+Wybierz **Customize layout** w przycisku z obramowaniem obok imienia postaci. Przeciągaj zakładki na komputerze albo wybierz jedną i użyj strzałek. **Pin tab** przytrzymuje ją przed nieprzypiętymi zakładkami. **Tabs on side** umieszcza zakładki obok edytora. Każda zakładka składa się z bloków, które możesz przenosić i zmieniać ich rozmiar: w Core portret, imię i tagi, opis i powitania; w Profile każda sekcja formularza; w Soul, Memory, Relations, Sprites i More każda z ich części. Każda zakładka zachowuje własny układ. Przyciski nagłówka edytora poruszają się swobodnie wzdłuż dwóch linii, gdy rozmieszczasz. **Accordion** daje blokom zwijane nagłówki. **Reset** przywraca układy zakładek i bloków bez zmieniania postaci.
 
 ## Karty
 

@@ -1,26 +1,47 @@
-<!-- source: 310ceef6df11 -->
+<!-- source: 6ce4b8b16980 -->
 # Roleplay: het overzicht
 
-Roleplay is de verhalen-app van Molfar Vertep: je bewaart personagekaarten, speelt chats met ze en laat de app het tafereel volgen, het verhaal onthouden en de wereld om je heen laten draaien. Deze pagina is een kaart. De eigen **Help** van de app (in de rail) heeft een kort artikel voor bijna elk scherm; deze gids legt uit hoe de onderdelen samenhangen. Modellen en verbindingen stel je niet hier in maar in de hoofdinstellingen: zie [[vertep:models]].
+Roleplay is de verhalen-app van Molfar Vertep: je bewaart personagekaarten, speelt chats met ze en laat de app het tafereel volgen, het verhaal onthouden en de wereld om je heen laten draaien. Deze pagina is een kaart. De eigen **Help** van de app (in de rail) heeft een kort artikel voor bijna elk scherm; deze gids legt uit hoe de onderdelen samenhangen. Verbind providers in de hoofdinstellingen ([[vertep:models]]). Open **Game setup → Models** om te kiezen welke beschikbare modellen elke taak uitvoeren.
+
+## Blokken en panelen schikken
+
+Kies **Customize layout** in de personage-editor (elk tabblad heeft zijn eigen layout), het volledige dashboard, de scènedetails, Models of het wereldoverzicht van de chat. Pak een blok bij de titelbalk en sleep het; sleep aan de linkerrand, rechterrand, onderrand of hoek om het te vergroten of verkleinen, en dubbelklik op de onderrand voor automatische hoogte. **Snap grid** houdt blokken in kolommen en schuift de andere opzij. **Free** laat je elk blok overal neerzetten, ook over een ander heen; degene die je aanraakt komt naar voren. Pin houdt een blok in de eerste groep van het raster. **List** stapelt de blokken. **Columns** zet ze terug in kolommen. Via het toetsenbord focus je de greep en gebruik je de pijltjes (Shift + pijltjes past de grootte aan). **Accordion** geeft elk blok een aanklikbare kop. Het pijltje klapt een afzonderlijk blok in zonder de inhoud ervan weg te gooien. **Done** verlaat de bewerkmodus. Tijdens het schikken neemt **Step back** de laatste wijziging terug, brengt **Undo changes** alles terug naar hoe het was toen je begon, en herstelt **Default** de layout zoals de app hem meebrengt. Deze keuzes blijven bewaard in deze browser.
+
+Sleep op de desktop de scheidingslijn tussen een lijst en de bijbehorende editor om de lijstgrootte te wijzigen. Gebruik **Panels** in de kop van de lijst om door de vier zijden te wisselen of te resetten. Het pijltje verbergt of herstelt de lijst. Dit werkt in Chats, Lorebooks, Library, World, Presets, Regex en Roleplay settings.
+
+## Kies modellen per taak
+
+Kies in **Game setup → Models** een standaard voor antwoorden en afzonderlijke modellen voor helpers zoals het Dashboard, World DM, Litopys en Agents. Het speelmodel werkt de wereld bij tijdens een chat. Het bouwmodel maakt de beginwereld. Een keuze voor een specifieke kaart of chat kan voorrang krijgen op de standaard van de app. **Image generation** tekent plaatjes. **World backgrounds** kunnen die keuze volgen of een ander beeldmodel voor decors gebruiken. **Image recognition** leest portretten en benoemt achtergronden. Voor herkenning worden alleen verbonden modellen aangeboden die afbeeldingen accepteren. Automatisch volgt de engine. Een model wijzigen start geen generatie.
+
+## Vensters
+Ook de chatkop, de Scene state-strip en de drie blokken van een chat in **Chats** kun je indelen. Open voor de kop het **⋮**-menu en kies **Customize layout**: sleep een knop naar een plek tussen de titel en de rechterrand, en voeg tussen knoppen lijnen toe met **Divider** (de × op een lijn verwijdert die). De strip heeft een eigen **Customize**-knop naast **Open dashboard**, en de chatpagina een knop **Customize layout**. De knoppen in de kop van de personage-editor verplaats je op dezelfde manier terwijl je de blokken ervan indeelt: vrij over twee regels, van de ene regel naar de andere, met hun eigen scheidingslijnen.
+
+
+Op de desktop opent elke sectie als een venster, en er kunnen er meerdere tegelijk openstaan. De rail en de pagina erachter blijven bruikbaar. Sleep de titelbalk om een venster te verplaatsen, of een rand of hoek om het te vergroten of verkleinen. Sleep het naar de linker- of rechterkant van het scherm om die helft te vullen, of naar boven om het te maximaliseren; een dubbelklik op de titelbalk doet hetzelfde. **Keep this window open** (de pin) houdt het open wanneer je naar Home of een chat gaat, boven de andere vensters. **Minimize** zet het in de dock onderaan; sleep de dock om die te verplaatsen. Andere popups werken hetzelfde: ze bewegen met hun bovenste strook, worden met hun randen vergroot of verkleind, klikken vast aan een zijkant of de bovenkant en onthouden hun plek. **Dim the background** bepaalt hoe donker de pagina erachter is. **Reset** herstelt de eerste grootte en plek van een venster. Plekken en groottes blijven in deze browser bewaard. Kleine schermen houden secties op volledig scherm.
+
+Om chat-shortcuts te herordenen, pin je minstens twee tools met de sterren in de kopmenu's. Open **Tools** en kies **Customize pinned tools**. Sleep een rij of gebruik de pijlen en kies dan **Done**.
 
 ## Waar alles staat
 
-De rail links (op een telefoon een balk met tabs onderaan) groepeert de secties:
+Kies op desktop Home of open een van de vier menu's. Gebruik op een telefoon de onderste tabbladen buiten een chat of **Menu → Go to** in een chat.
 
-- **Home** en **Chats**: ga verder waar je gebleven was, of open een chat.
-- **Characters**, **Groups**, **Marketplace**, **Personas**: de mensen. Zie [[characters]].
-- **Lorebooks**, **Library**, **Canvas**, **World**, **DM**, **Agents**: het geheugen en de machinerie van het verhaal. DM opent het World-gedeelte op het DM-tabblad (de levels, profielen en Memory van de DM). Zie [[memory]], [[litopys]], [[canvas]], [[world-dm]] en [[agents]].
-- **Presets**: hoe het verzoek aan het model wordt opgebouwd.
-- **Shortcuts** en **Tools**: snelle antwoorden, regex, vertaling, plaatjes, stem, de Data Bank en meer. Zie [[settings]].
-- **Inbox** en **Help** onderaan. De Inbox laat zien wat op je wacht: mislukte achtergrondtaken, Library-suggesties en voorgestelde souls.
+- **Play** opent Chats, de galerijen met personages en persona's, Groups en Marketplace.
+- **Create** start een nieuwe personagekaart of opent de persona-maker met opties voor schrijven, interview en bestand.
+- **Story & lore** bevat Lorebooks, Library, Canvas, Chat worlds en My worlds.
+- **Game setup** bevat Game Master, Models, Presets, Agents, Shortcuts, Tools en Roleplay settings. De badge ervan bevat wachtende geheugenvoorstellen van Game Master.
+- **Inbox** en **Help** blijven onderaan. De Inbox laat zien welk werk op je wacht, zoals mislukte achtergrondtaken en suggesties.
+
+Secties openen in gecentreerde dialoogvensters. Een gekoppelde sectie openen gaat een niveau dieper; **Back** gaat een niveau terug, en **Escape** sluit het huidige dialoogvenster. Een sectie die al op het pad staat opnieuw openen, brengt je terug naar het bestaande dialoogvenster. Op telefoons behouden sectiepagina's en navigatie buiten een chat hun pagina-indeling.
 
 De eigen instellingen van Roleplay hebben geen plek in de rail. Open ze met de knop "Roleplay settings" in de kop van Home (op een telefoon in het menu).
+
+Het World-gedeelte heeft drie bestemmingen in de lijst: **Chats**, **Worlds** en **DM**. Kies een chat of opgeslagen world om het overzicht ervan te openen. De knoppen erboven (**Places**, **World book**, **Backgrounds**, en **Details** voor een opgeslagen world) openen elk onderdeel in een pop-up. Een nieuwe world begin je met **Create → New world**. **DM** bevat gedeelde profielen en DM-geheugen; het tandwiel opent World settings. In een chat staan **Build world** en **Run history** boven die knoppen.
 
 Op een telefoon zijn de onderste tabbladen in een chat verborgen. Druk op **Menu**: **Go to** aan het einde ervan toont elke sectie. Een sectie opent over de chat, zodat de chat blijft waar die was. **Back to chat** onderaan (of de pijl bovenaan) sluit de sectie.
 
 ## In een chat
 
-De kop van de chat bevat de verhaalgereedschappen: **Note** (auteursnotitie), **Fired** (wat in de prompt terechtkwam, zie [[memory]]), **Record** en **World**. De **Backstage**-knop naast het menu opent, over de chat heen, de plekken die dit verhaal maken: de kaart van dit personage, de preset, de bijbehorende lorebooks, de Library en de World van deze chat, en wat er is afgevuurd. Sluit de lade en je staat op hetzelfde bericht. De lades aan de makerskant (Lorebooks, Library, World, Presets en de andere secties van die verdieping, en de Dashboard settings) dragen een kleine **Backstage**-chip en een iets andere toon van de pagina, zodat je in één oogopslag ziet dat je achter de schermen bent. De pil ernaast opent tabs voor Preset, Persona, Model en Agents van deze chat. In het tabblad Preset bewaart **Saved setups** je keuzes voor een preset onder een naam: laad er een met een tik, sla de keuzes van de chat op onder een nieuwe naam en geef een ster aan de setup waarmee nieuwe chats met die preset beginnen. De knop "More" op elk bericht opent de acties ervan, en het "+"-menu naast het berichtvak bevat Polish, Regenerate with a hint, Stage direction, beeldgeneratie en meer.
+De kop van de chat groepeert de gereedschappen in de menu's **Tools**, **Generation**, **Usage** en **Editors**. Elke actie heeft een korte beschrijving. Het **⋮**-menu van de chat en het **+**-menu bij het berichtvak openen als popups, elke groep acties in zijn eigen kleur. De avatar- en More-menu's leggen hun opdrachten ook uit. Je kunt maximaal drie acties van een ster voorzien om snelkoppelingen naast de menu's te houden. Editors opent de betreffende kaart, preset, lorebook of andere verhaal-editor. Generation wisselt de preset, persona, model of agents. Een telefoon heeft zo'n rij niet: **Menu** bevat dezelfde acties als gekleurde tegels (verhaal en branches, looks, deze chat, editors, zoeken, requestgrootte) met de gereedschapsknoppen en de knoppen Preset, Model en Agents erboven, en elke tegel opent een popup. De groep **Looks** opent ook de achtergronden van de chat met de tekengereedschappen, en zet de zwevende portretten en de plekkenkaart aan of uit. Een hoog berichtvak heeft bovenop een greep: sleep eraan om in te stellen hoe hoog het vak mag worden, dubbelklik voor automatisch. In de preset-kiezer kun je met **Saved setups** benoemde keuzes laden of opslaan en de standaard voor nieuwe chats van een ster voorzien. De knop **More** op een bericht opent de acties ervan, en het **+**-menu naast het invoervak bevat Polish, Regenerate with a hint, Stage direction, beeldgeneratie en meer.
 
 Drie helpers kijken mee met het verhaal en kosten extra modelaanroepen, dus het loont ze te kennen:
 

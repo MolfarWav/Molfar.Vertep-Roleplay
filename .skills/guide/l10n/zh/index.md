@@ -1,26 +1,46 @@
-<!-- source: 310ceef6df11 -->
+<!-- source: 6ce4b8b16980 -->
 # 角色扮演：总览
 
-角色扮演是 Molfar Vertep 的故事应用：你保存角色卡，与他们进行聊天扮演，并让应用追踪场景、记住故事、运行你周围的世界。本页是一张地图。应用自带的 **Help**（在侧边栏中）几乎为每个界面都有一篇短文；本指南解释各部分如何组合在一起。模型和连接不在这里设置，而是在主设置中：参见 [[vertep:models]]。
+角色扮演是 Molfar Vertep 的故事应用：你保存角色卡，与他们进行聊天扮演，并让应用追踪场景、记住故事、运行你周围的世界。本页是一张地图。应用自带的 **Help**（在侧边栏中）几乎为每个界面都有一篇短文；本指南解释各部分如何组合在一起。在主设置中连接提供方（[[vertep:models]]）。打开 **Game setup → Models** 选择由哪些可用模型处理各项任务。
+
+## 排列区块和面板
+
+在角色编辑器（每个标签页都有自己的布局）、完整 Dashboard、场景详情、Models 或聊天的 World 总览中选择 **Customize layout**。抓住区块的标题栏即可拖动它；拖动它的左边缘、右边缘、底边或角落来调整大小，双击底边可获得自动高度。**Snap grid** 让区块保持成列，并把其他区块挪开。**Free** 允许你把每个区块放到任何地方，也可以叠在另一个上面；你触碰的那个会来到最前面。Pin 把区块固定在网格的第一组中。**List** 将区块堆叠起来。**Columns** 让它们恢复成列。用键盘操作时，聚焦拖动柄并使用方向键（Shift + 方向键调整大小）。**Accordion** 给每个区块一个可点击的标题。折叠箭头可以单独折叠某个区块，而不会丢弃它的内容。**Done** 退出编辑模式。排列时，**Step back** 撤销最后一次更改，**Undo changes** 恢复到你开始时的样子，**Default** 则恢复应用自带的布局。这些选择会保存在此浏览器中。
+
+在桌面上，拖动列表与其编辑器之间的分隔条可以更改列表的大小。使用列表标题栏中的 **Panels** 在四个侧面之间循环切换，或进行重置。折叠箭头会隐藏或恢复列表。这适用于 Chats、Lorebooks、Library、World、Presets、Regex 和 Roleplay settings。
+
+## 按任务选择模型
+
+在 **Game setup → Models** 中，为回复选择一个默认模型，并为 Dashboard、World DM、Litopys 和 Agents 等助手分别选择模型。游玩模型会在聊天期间更新世界。构建模型会创建初始世界。针对特定角色卡或聊天的选择可以优先于应用默认值。**Image generation** 负责绘制图片。**World backgrounds** 可以沿用该选择，也可以使用另一个图像模型来生成场景。**Image recognition** 会读取肖像并命名背景。识别功能只提供接受图像的已连接模型。Automatic 会跟随引擎。更改模型不会启动生成。
+
+## Windows
+聊天标题栏、Scene 状态条以及 **Chats** 中聊天的三个区块也可以排列。要调整标题栏，打开 **⋮** 菜单并选择 **Customize layout**：在标题与右边缘之间任意拖动按钮，并用 **Divider** 在按钮之间添加分隔线（分隔线上的 × 可将其移除）。状态条在 **Open dashboard** 旁有自己的 **Customize** 按钮，聊天页面则有 **Customize layout** 按钮。在排列角色编辑器标题栏的区块时，其按钮也会以相同方式移动：可在两行内自由拖动，也可从一行移到另一行，并带有各自的分隔线。
+
+在桌面上，每个分区都以窗口形式打开，并且可以同时打开多个。侧边栏和后面的页面仍可正常使用。拖动标题栏可移动窗口，拖动边缘或角可调整其大小。将其拖到屏幕左侧或右侧可填满该半屏，拖到顶部可最大化；双击标题栏效果相同。**Keep this window open**（图钉）会在你前往 Home 或聊天时保留该窗口，并置于其他窗口之上。**Minimize** 会将其放入底部停靠栏；拖动停靠栏可移动它。其他弹出窗口也是如此：通过顶部条移动、通过边缘调整大小、吸附到侧边或顶部，并记住自己的位置。**Dim the background** 设置后面页面的暗度。**Reset** 恢复窗口的初始大小和位置。位置和大小会保存在此浏览器中。小屏幕保持全屏分区。
+
+要重新排列聊天快捷方式，请先用标题栏菜单中的星标固定至少两个工具。打开 **Tools** 并选择 **Customize pinned tools**。拖动某一行或使用箭头，然后选择 **Done**。
 
 ## 各部分在哪里
 
-左侧的侧边栏（在手机上是一排底部标签）对各个部分进行了分组：
+在桌面端，选择 Home 或打开四个菜单之一。在手机上，聊天外使用底部标签页，聊天内使用 **Menu → Go to**。
 
-- **Home** 和 **Chats**：从你停下的地方继续，或打开任意聊天。
-- **Characters**、**Groups**、**Marketplace**、**Personas**：人物。参见 [[characters]]。
-- **Lorebooks**、**Library**、**Canvas**、**World**、**DM**、**Agents**：故事的记忆和机制。DM 会打开 World 部分的 DM 标签页（DM 的等级、配置文件和 Memory）。参见 [[memory]]、[[litopys]]、[[canvas]]、[[world-dm]] 和 [[agents]]。
-- **Presets**：发给模型的请求是如何构建的。
-- **Shortcuts** 和 **Tools**：快捷回复、正则、翻译、图片、语音、Data Bank 等。参见 [[settings]]。
-- **Inbox** 和 **Help** 在底部。Inbox 列出等待你处理的事项：失败的后台任务、Library 建议和提议的灵魂。
+- **Play** 打开 Chats、角色和人格画廊、Groups 和 Marketplace。
+- **Create** 开始新建角色卡，或打开人格创建器，其中包含写作、访谈和文件选项。
+- **Story & lore** 包含 Lorebooks、Library、Canvas、Chat worlds 和 My worlds。
+- **Game setup** 包含 Game Master、Models、Presets、Agents、Shortcuts、Tools 和 Roleplay settings。其徽标包含待处理的 Game Master 记忆提议。
+- **Inbox** 和 **Help** 仍在底部。Inbox 列出等待你处理的事项，例如失败的后台任务和建议。
+
+分区会在居中的对话框中打开。打开链接的分区会进入更深一层；**Back** 返回上一层，**Escape** 关闭当前对话框。重新打开已在路径上的分区会返回到它现有的对话框。在手机上，聊天外的分区页面和导航保持其页面布局。
 
 角色扮演自己的设置没有侧边栏条目。用 Home 标题栏中的 "Roleplay settings" 按钮打开它们（在手机上，在菜单中）。
+
+World 部分的列表中有三个目标：**Chats**、**Worlds** 和 **DM**。选择一个聊天或已保存的世界以打开其概览。其上方的按钮（**Places**、**World book**、**Backgrounds**，以及已保存世界的 **Details**）会在弹窗中打开各部分。新世界从 **Create → New world** 开始。**DM** 包含共享配置文件和 DM 记忆；齿轮会打开 World 设置。在聊天中，**Build world** 和 **Run history** 位于那些按钮上方。
 
 在手机上，聊天内的底部标签页是隐藏的。按 **Menu**：末尾的 **Go to** 会列出所有分区。分区会覆盖在聊天之上打开，因此聊天会停留在原来的位置。底部的 **Back to chat**（或顶部的箭头）会关闭该分区。
 
 ## 在聊天内部
 
-聊天标题栏中放着故事工具：**Note**（作者注）、**Fired**（进入了提示词的内容，参见 [[memory]]）、**Record** 和 **World**。菜单旁边的 **Backstage** 按钮会在聊天上方打开构成这个故事的地方：这个角色的卡片、预设、它的 lorebook、Library 和此聊天的 World，以及进入了什么。关闭抽屉后，你仍在同一条消息上。制作者一侧的抽屉（Lorebooks、Library、World、Presets 以及那一层的其他部分，还有 Dashboard settings）带有一个小小的 **Backstage** 标签和略微不同的页面色调，这样你一眼就能看出自己身处幕后。旁边的胶囊按钮打开此聊天的 Preset、Persona、Model 和 Agents 标签。在 Preset 标签中，**Saved setups** 以名称保存你对某个预设的选择：轻点即可加载，把聊天的选择以新名称保存，并给使用该预设的新聊天默认采用的那一个加星标。每条消息上的 "More" 按钮打开其操作，消息框旁边的 "+" 菜单包含 Polish、Regenerate with a hint、Stage direction、图像生成等。
+聊天标题栏将工具归入 **Tools**、**Generation**、**Usage** 和 **Editors** 菜单。每个操作都附有简短说明。聊天的 **⋮** 菜单和消息框旁的 **+** 菜单以弹窗形式打开，每组操作各有自己的颜色。头像菜单和 More 菜单也会说明其命令。你可以给最多三个操作加星标，让快捷方式留在菜单旁边。Editors 打开相关的卡片、预设、lorebook 或其他故事编辑器。Generation 切换预设、persona、模型或 agents。手机上没有这样一行：**Menu** 以彩色磁贴的形式容纳同样的操作（故事与分支、外观、此聊天、编辑器、查找、请求大小），其上方是工具按钮以及 Preset、Model 和 Agents 按钮，每个磁贴都会打开一个弹窗。**Looks** 组还会用绘图工具打开聊天的背景，并开或关浮动头像和地点地图。较高的消息框顶部有一个把手：拖动它可设置消息框的最大高度，双击则设为自动。在 Preset 选择器中，**Saved setups** 让你加载或保存带名称的选择，并为新聊天加星标设置默认项。消息上的 **More** 按钮打开其操作，输入框旁的 **+** 菜单包含 Polish、Regenerate with a hint、Stage direction、图像生成等。
 
 有三个助手会观察故事并消耗额外的模型调用，所以值得了解它们：
 

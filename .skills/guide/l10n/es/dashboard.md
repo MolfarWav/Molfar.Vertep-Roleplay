@@ -1,11 +1,19 @@
-<!-- source: 3b856d131332 -->
+<!-- source: b2f937711c7d -->
 # El panel de escena
 
-El panel de escena es un panel junto al chat que sigue la escena: quién está presente, cómo se siente cada personaje hacia ti, qué llevan puesto y qué saben, los hilos narrativos abiertos. Es para cualquiera que quiera que la historia recuerde relaciones y detalles entre respuestas. El artículo de ayuda *Scene dashboard* enumera sus campos.
+El panel de escena sigue quién está presente, cómo se siente cada personaje hacia ti, qué llevan puesto y qué saben, y los hilos narrativos abiertos. En el escritorio, una franja compacta junto al chat muestra los bloques que elijas; abre **Dashboard** para verlo completo. En el teléfono, ábrelo desde un retrato. El artículo de ayuda *Scene dashboard* enumera sus campos.
+
+## Panel completo y detalles de la escena
+
+**Open dashboard** abre el panel completo. Usa **Customize layout** en su encabezado para mover, fijar, redimensionar o plegar bloques. **Accordion** añade encabezados en los que se puede hacer clic. Los bloques fijados por el diseño se mantienen primero en esa vista. La franja junto al chat tiene su propio botón **Customize** para reordenar, plegar y redimensionar sus bloques; arrastra cualquiera de los lados o el borde inferior para hacer un bloque más estrecho, más ancho, más alto o más bajo. Arrastrar un lado hacia fuera más allá de la franja hace que toda la franja se ensanche. En el panel completo, cada tarjeta (cambios, historia, últimos turnos, cuaderno, diario, misiones, planes, elenco) es un bloque propio. Los bloques fijados de la franja del panel controlan qué se queda junto al chat.
+
+## Personalizar la ventana de escena
+
+Abre un resumen en el lado derecho del chat. Arrastra la barra de título para mover la ventana de escritorio, o un borde para cambiar su tamaño. **Customize layout** en una pestaña cambia solo sus tarjetas. Arrastra una tarjeta por su barra de título, y arrastra sus bordes para cambiar su tamaño. **Free** coloca las tarjetas en cualquier parte. **Step back**, **Undo changes** y **Default** deshacen los cambios. Los diseños se guardan en este navegador, independientemente de qué bloques estén anclados al chat.
 
 ## Qué sigue
 
-Ábrelo haciendo clic en un retrato del chat y eligiendo Dashboard. El panel lateral tiene cuatro pestañas: **Person** (actitud, ánimo y estado, atuendo y cosas: lo que llevan puesto, sostienen y cargan, y lo que hay cerca), **Here** (lugar, clima, quién está presente), **Quests** (los hilos abiertos: principal, secundario, cotidiano; una misión se cierra sola en el turno en que la historia la termina, la falla o la deja atrás, y una ligada a una escena termina con esa escena) y **Notes** (el cuaderno: lo que sabe un personaje, y si lo vio, lo oyó o lo supuso). La "Constellation" nombra cómo se posiciona un personaje hacia ti, por ejemplo Friendship o Romance. Un número en una pestaña cuenta los cambios desde tu última respuesta (en rojo cuando algo bajó). El Journal guarda el pensamiento y los recuerdos de un personaje y, cuando Meanwhile está activado ([[meanwhile]]), lo que ese personaje hizo fuera de pantalla: en la vista amplia junto al cuaderno, en un teléfono en la pestaña Notes debajo de él. En un teléfono el mismo contenido se abre como una hoja.
+Ábrelo haciendo clic en un retrato del chat y eligiendo Dashboard. La vista completa tiene cuatro pestañas: **Person** (actitud, ánimo y estado, atuendo y cosas), **Here** (lugar, clima, quién está presente), **Quests** (hilos abiertos de la historia) y **Notes** (lo que sabe un personaje, y si lo vio, lo oyó o lo supuso). En escritorio, **Customize** elige qué bloques de resumen permanecen fijados en la franja del chat; haz clic en un bloque para abrir sus detalles completos. La Constellation nombra cómo se posiciona un personaje hacia ti, por ejemplo Friendship o Romance. El Journal guarda el pensamiento y los recuerdos de un personaje y, cuando Meanwhile está activado ([[meanwhile]]), lo que ese personaje hizo fuera de pantalla; ábrelo desde la vista completa.
 
 **Alguien está en los retratos pero no en la escena.** En un chat de grupo con Direction activado ([[direction]]), una persona de la que el director dice que no está en la escena (por ejemplo, encerrada fuera de un coche, o dejada atrás) se muestra atenuada, con una pequeña marca de puerta, y una línea bajo los retratos la nombra. El panel de escena mantiene su propia lista y no los elimina; la atenuación es solo una pista de que los dos no coinciden. El sensor ahora también marca a alguien que la escena dejó fuera o atrás, así que esto debería ser raro. Sin Direction no se atenúa nada.
 
@@ -33,7 +41,7 @@ El botón "Story, move" junto a Send arma un empujón de una sola vez para la si
 
 ## Qué cambió, en el chat
 
-Bajo la respuesta más reciente, una línea atenuada dice lo que el panel de escena registró para ella: "Changed: Ada · trust fell, mood calm → tense, +2". Púlsala para desplegar los mismos chips que la fila "Since your last reply" del panel; un chip abre la pestaña correspondiente del panel (en un teléfono, su hoja inferior). Las respuestas más antiguas no muestran nada, y la línea espera mientras se escribe una respuesta o el panel aún se está actualizando. Para ocultarla, desactiva "Show what changed under the newest reply" en Settings > Chat Behavior.
+Bajo la respuesta más reciente, una línea atenuada dice lo que el panel de escena registró para ella: "Changed: Ada · trust fell, mood calm → tense, +2". Púlsala para desplegar los mismos chips que la fila "Since your last reply" del panel; un chip abre la pestaña correspondiente del panel (en un teléfono, su hoja inferior). En el panel, la propia fila se pliega con la flecha de su título, y **×** oculta estos cambios hasta que haya nuevos. Las respuestas más antiguas no muestran nada, y la línea espera mientras se escribe una respuesta o el panel aún se está actualizando. Para ocultarla, desactiva "Show what changed under the newest reply" en Settings > Chat Behavior.
 
 ## Cuántas misiones
 
@@ -77,7 +85,7 @@ Añade unos 430 tokens a la llamada del sensor, de 60 a 120 a su respuesta, y un
 
 ## Cuándo se actualiza
 
-El botón "Settings" dentro del panel de escena abre sus ajustes, y también lo hace **Backstage > Dashboard settings** en el encabezado del chat (en un teléfono: Menu > Backstage), que va directo allí; la pestaña Sensor tiene el modo:
+El botón "Settings" dentro del panel de escena abre sus ajustes, y también lo hace **Backstage > Dashboard settings** en el encabezado del chat (en un teléfono: Menu > Backstage), que va directo allí; la pestaña Sensor tiene el modo. Sus demás partes (cómo lee, recordatorios, misiones, diario, planes propios, prompts) se abren como ventanas desde los botones de colores de esa pestaña:
 
 - **Sensor** (por defecto): tras cada respuesta un modelo lee los mensajes nuevos y reporta lo que pasó.
 - **Fast: inside the story reply**: para modelos fuertes. El modelo de historia escribe el reporte él mismo al final de su respuesta, sin llamada aparte, añadiendo algunos tokens a cada respuesta. Si omite el reporte, se ejecuta el sensor habitual.

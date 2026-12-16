@@ -1,7 +1,15 @@
-<!-- source: 610c176ed578 -->
+<!-- source: 8aad64f63504 -->
 # Charaktere, Personas und Gruppen
 
 Alles, womit du spielst, lebt in vier Bereichen: Characters, Groups, Personas und Marketplace. Diese Seite erklärt, wofür jeder da ist; die Hilfeartikel *Your characters*, *The card editor tabs* und *Groups of characters* enthalten die Details.
+
+## Spielen oder erstellen
+
+Auf dem Desktop öffnet **Play** deine Charakter- und Persona-Galerien, die Gruppenliste, gespeicherte Chats und den Marketplace. Über **Create → New character** fügst du eine leere Karte hinzu. Mit **Create → New persona** kannst du selbst schreiben, das kurze Interview machen oder eine Datei importieren.
+
+## Den Editor anordnen
+
+Wähle **Customize layout** in der umrandeten Schaltfläche neben dem Charakternamen. Ziehe Desktop-Tabs oder wähle einen aus und benutze die Pfeile. **Pin tab** hält ihn vor nicht angehefteten Tabs. **Tabs on side** setzt die Tabs neben den Editor. Jeder Tab besteht aus Blöcken, die du verschieben und in der Größe ändern kannst: unter Core das Porträt, Name und Tags, Beschreibung und Begrüßungen; unter Profile jeder Abschnitt des Formulars; unter Soul, Memory, Relations, Sprites und More jeweils ihre Teile. Jeder Tab behält sein eigenes Layout. Die Kopfzeilen-Schaltflächen des Editors lassen sich während des Anordnens frei entlang zweier Zeilen verschieben. **Accordion** gibt Blöcken einklappbare Überschriften. **Reset** stellt Tab- und Block-Layouts wieder her, ohne den Charakter zu ändern.
 
 ## Karten
 

@@ -1,7 +1,15 @@
-<!-- source: 610c176ed578 -->
+<!-- source: 8aad64f63504 -->
 # Personajes, personas y grupos
 
 Todo con lo que juegas vive en cuatro secciones: Characters, Groups, Personas y Marketplace. Esta página explica para qué sirve cada una; los artículos de ayuda *Your characters*, *The card editor tabs* y *Groups of characters* tienen los detalles.
+
+## Jugar o crear
+
+En escritorio, **Play** abre tus galerías de personajes y personas, la lista de grupos, los chats guardados y Marketplace. Usa **Create → New character** para añadir una tarjeta en blanco. **Create → New persona** te permite escribir, responder a la entrevista breve o importar un archivo.
+
+## Organizar el editor
+
+Elige **Customize layout** en el botón contorneado junto al nombre del personaje. Arrastra las pestañas de escritorio o selecciona una y usa las flechas. **Pin tab** la mantiene antes de las pestañas no fijadas. **Tabs on side** coloca las pestañas junto al editor. Cada pestaña está hecha de bloques que puedes mover y redimensionar: en Core, el retrato, el nombre y las etiquetas, la descripción y los saludos; en Profile, cada sección del formulario; en Soul, Memory, Relations, Sprites y More, cada una de sus partes. Cada pestaña mantiene su propio diseño. Los botones de la cabecera del editor se mueven libremente a lo largo de dos líneas mientras organizas. **Accordion** da a los bloques encabezados plegables. **Reset** restaura los diseños de pestañas y bloques sin cambiar el personaje.
 
 ## Tarjetas
 

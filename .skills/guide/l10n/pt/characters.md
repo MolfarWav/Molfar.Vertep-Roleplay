@@ -1,7 +1,15 @@
-<!-- source: 610c176ed578 -->
+<!-- source: 8aad64f63504 -->
 # Personagens, personas e grupos
 
 Tudo o que você usa para jogar fica em quatro seções: Characters, Groups, Personas e Marketplace. Esta página explica para que serve cada uma; os artigos de Ajuda *Your characters*, *The card editor tabs* e *Groups of characters* têm os detalhes.
+
+## Jogar ou criar
+
+No desktop, **Play** abre suas galerias de personagens e personas, a lista de grupos, os chats salvos e o Marketplace. Use **Create → New character** para adicionar um card em branco. **Create → New persona** permite escrever, fazer a entrevista curta ou importar um arquivo.
+
+## Organizar o editor
+
+Escolha **Customize layout** no botão contornado ao lado do nome do personagem. Arraste as abas do desktop ou selecione uma e use as setas. **Pin tab** mantém-na antes das abas não fixadas. **Tabs on side** coloca as abas ao lado do editor. Cada aba é composta por blocos que você pode mover e redimensionar: em Core, o retrato, o nome e as tags, a descrição e as saudações; em Profile, cada seção do formulário; em Soul, Memory, Relations, Sprites e More, cada uma das suas partes. Cada aba mantém o seu próprio layout. Os botões do cabeçalho do editor movem-se livremente ao longo de duas linhas enquanto organiza. **Accordion** dá aos blocos cabeçalhos recolhíveis. **Reset** restaura os layouts das abas e dos blocos sem alterar o personagem.
 
 ## Cards
 

@@ -1,17 +1,17 @@
-<!-- source: 60d760b3a3aa -->
+<!-- source: 89d86e30d0e8 -->
 # Direction : qui est dans la scène
 
 Direction est conçue pour les discussions de groupe. Après chaque réponse, un petit modèle « directeur » peu coûteux lit la scène et indique de quel type de scène il s'agit (une leçon, une pause, un moment seul, un rendez-vous) et quels membres y participent. Les membres qui ne sont pas présents cessent de répondre et sont exclus du prompt jusqu'à ce que l'histoire les ramène.
 
 ## La barre
 
-Dans une discussion de groupe, une fine barre se trouve sous la barre des membres, marquée « Direction » (sur un téléphone étroit, seule l'icône clapper apparaît tant qu'elle est active). De gauche à droite :
+Dans une discussion de groupe, une fine barre se trouve sous la barre des membres, marquée « Direction » (sur un téléphone étroit, seule l'icône clapper apparaît tant qu'elle est active). Chaque chip des deux barres ouvre une fenêtre contextuelle : le portrait d'un membre (rendre muet, répondre maintenant, la fiche, déplacer ; sur un téléphone, un seul bouton **Present** remplace les portraits, liste tout le monde avec qui est dans la scène, et toucher un nom ouvre la même fenêtre), le bouton de tour à la fin de la barre des membres (style de tour, comportement de groupe, mode auto), et les chips en dessous. Le libellé « Direction » ouvre la même fenêtre que **Rules**. De gauche à droite :
 
 - **Le chip de scène** : le type de scène et qui est présent (« Moment seul, avec Yuzu » ou « Leçon, 4 ici »). Les portraits du Dashboard s'atténuent pour les membres qu'il dit ne pas être dans la scène. Touchez-le pour voir qui est présent et qui n'est pas dans la scène, la date du dernier rapport, et un bouton **Report now** qui interroge à nouveau le directeur. Pendant que le directeur lit, le chip affiche « Lecture de la scène… ».
 - **Le chip de modèle** : le modèle du directeur. Si aucun n'est choisi, il affiche **Pick a model**. Touchez-le pour obtenir la même liste de modèles que la barre supérieure de la discussion : modèles favoris, puis tous les modèles par connexion, avec une zone de recherche.
 - **L'interrupteur** : Direction activée ou désactivée pour cette discussion. Tant qu'aucun modèle n'est choisi, il est grisé et indique « Choisissez d'abord un modèle ».
 - **Next** : un chip qui apparaît lorsqu'une règle de genre ou un beat de votre plan a une note en attente pour la prochaine réponse (« Next : Yuzu »). La croix l'ignore.
-- **Rules** : ouvre la feuille Direction avec trois onglets, **Rules**, **Plan** et **Log**. Il se trouve à côté de l'interrupteur, donc toujours visible sur un téléphone, avec un point tant que les règles sont actives.
+- **Rules** : ouvre la fenêtre Direction avec trois onglets, **Rules**, **Plan** et **Log**. Il se trouve à côté de l'interrupteur, donc toujours visible sur un téléphone, avec un point tant que les règles sont actives.
 
 Avec l'interrupteur désactivé, la barre se replie en « Direction : off » et la discussion fonctionne comme avant.
 
@@ -82,7 +82,9 @@ Si la réponse du directeur ne peut pas être lue, ou si l'appel échoue, le chi
 
 **New group** ouvre une large fenêtre (plein écran sur un téléphone). Nommez le groupe, ou laissez le nom vide pour utiliser les trois premiers membres. Recherchez, filtrez avec **All**, **Favourites** et **Recent**, utilisez des chips de tags et un tri (Name, Recently used, Most chats), et touchez les portraits pour choisir. Les membres choisis s'alignent en haut, dans l'ordre de parole ; les flèches déplacent un membre plus tôt ou plus tard, la croix le retire. **Next** demande deux caractères.
 
-Après **Next**, le groupe est créé et son éditeur s'ouvre avec une note : vérifiez comment il se joue, puis démarrez la première discussion. **Start chat** est le bouton principal. L'onglet **Direction** détermine si les nouvelles discussions de ce groupe démarrent avec Direction activée, et affiche le modèle du directeur. Un groupe sur la page des groupes ouvre le même éditeur, tout comme le nom du groupe en haut de sa discussion.
+Après **Next**, le groupe est créé et son éditeur s'ouvre avec une note : vérifiez comment il se joue, puis démarrez la première discussion. **Start chat** est le bouton principal. L'onglet **Direction** détermine si les nouvelles discussions de ce groupe démarrent avec Direction activée, et affiche le modèle du directeur. Un groupe sur la page des groupes ouvre le même éditeur, tout comme le nom du groupe en haut de sa discussion. **Convert to group** sur une discussion solo l'ouvre aussi, par-dessus la discussion.
+
+Dans l'éditeur, **Customize** organise les blocs de l'onglet ouvert : faites glisser un bloc ou tirez sur son côté. Sur **Members**, faites glisser une carte (sur un téléphone par les points) pour changer l'ordre de parole, et appuyez dessus pour ouvrir les réglages de ce membre dans une popup.
 
 Lorsque vous démarrez une discussion ultérieure d'un groupe, l'étape courte qui précède la discussion comporte un interrupteur **Direction** : activé lorsque la valeur par défaut du groupe est activée et qu'un modèle est choisi.
 

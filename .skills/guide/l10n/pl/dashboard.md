@@ -1,11 +1,19 @@
-<!-- source: 3b856d131332 -->
+<!-- source: b2f937711c7d -->
 # Panel sceny
 
-Panel to panel obok czatu, który śledzi scenę: kto jest obecny, co każda postać do ciebie czuje, co noszą i wiedzą, otwarte wątki fabularne. Jest dla każdego, kto chce, aby historia pamiętała relacje i szczegóły między odpowiedziami. Artykuł pomocy *Panel sceny* wymienia jego pola.
+Panel śledzi, kto jest obecny, co każda postać do ciebie czuje, co noszą i wiedzą, oraz otwarte wątki fabularne. Na komputerze kompaktowy pasek obok czatu pokazuje wybrane przez ciebie bloki; otwórz **Dashboard**, aby zobaczyć pełny widok. W telefonie otwórz go z portretu. Artykuł pomocy *Panel sceny* wymienia jego pola.
+
+## Pełny panel i szczegóły sceny
+
+**Open dashboard** otwiera pełny panel. Użyj **Customize layout** w jego nagłówku, aby przenosić, przypinać, zmieniać rozmiar lub zwijać bloki. **Accordion** dodaje klikalne nagłówki. Przypięcia układu trzymają bloki na początku w tym widoku. Pasek obok czatu ma własny przycisk **Customize** do zmiany kolejności, zwijania i zmiany rozmiaru swoich bloków; przeciągnij dowolny bok lub dolną krawędź, aby blok stał się węższy, szerszy, wyższy lub niższy. Przeciągnięcie boku poza pasek poszerza cały pasek. W pełnym panelu każda karta (zmiany, historia, ostatnie tury, notatnik, dziennik, zadania, plany, zespół) jest osobnym blokiem. Przypięcia paska panelu kontrolują, co zostaje obok czatu.
+
+## Dostosuj okno sceny
+
+Otwórz podsumowanie po prawej stronie czatu. Przeciągnij pasek tytułu, aby przesunąć okno na komputerze, lub krawędź, aby zmienić jego rozmiar. **Customize layout** na karcie zmienia tylko jej karty. Przeciągnij kartę za pasek tytułu, a jej krawędzie, aby zmienić jej rozmiar. **Free** umieszcza karty w dowolnym miejscu. **Step back**, **Undo changes** i **Default** cofają zmiany. Układy są przechowywane w tej przeglądarce, niezależnie od tego, które bloki są przypięte do czatu.
 
 ## Co śledzi
 
-Otwórz go, klikając portret na czacie i wybierając Panel. Panel boczny ma cztery karty: **Person** (nastawienie, nastrój i stan, strój i rzeczy: co noszą, trzymają i noszą przy sobie, oraz co leży w pobliżu), **Here** (miejsce, pogoda, kto jest obecny), **Quests** (otwarte wątki: główne, poboczne, codzienne; zadanie zamyka się samo w turze, w której historia je kończy, przegrywa lub je pomija, a jedno powiązane ze sceną kończy się wraz z nią) i **Notes** (notatnik: co postać wie i czy to zobaczyła, usłyszała czy zgadła). "Constellation" nazywa, jak postać stoi wobec ciebie, na przykład Friendship lub Romance. Liczba na karcie zlicza zmiany od twojej ostatniej odpowiedzi (na czerwono, gdy coś spadło). Dziennik zawiera myśli i wspomnienia postaci, a gdy Meanwhile jest włączone ([[meanwhile]]), co ta postać robiła poza ekranem: w widoku szerokim obok notatnika, na telefonie na karcie Notes pod nim. Na telefonie ta sama treść otwiera się jako arkusz.
+Otwórz go, klikając portret na czacie i wybierając Panel. Pełny widok ma cztery karty: **Person** (nastawienie, nastrój i stan, strój i rzeczy), **Here** (miejsce, pogoda, kto jest obecny), **Quests** (otwarte wątki historii) i **Notes** (co postać wie i czy to zobaczyła, usłyszała czy zgadła). Na komputerze **Customize** wybiera, które bloki podsumowania zostają przypięte w pasku czatu; kliknij blok, aby otworzyć jego pełne szczegóły. "Constellation" nazywa, jak postać stoi wobec ciebie, na przykład Friendship lub Romance. Dziennik zawiera myśli i wspomnienia postaci, a gdy Meanwhile jest włączone ([[meanwhile]]), co ta postać robiła poza ekranem; otwórz go z pełnego widoku.
 
 **Ktoś jest na portretach, ale nie w scenie.** W czacie grupowym z włączonym Direction ([[direction]]) osoba, o której reżyser mówi, że nie ma jej w scenie (na przykład zamknięta poza samochodem albo pozostawiona z tyłu), jest pokazana wyblakła, z małym znacznikiem drzwi, a linia pod portretami wymienia ją z nazwy. Panel prowadzi własną listę i nie usuwa ich; wyblaknięcie to tylko podpowiedź, że oboje się nie zgadzają. Sensor teraz także wykreśla kogoś, kogo scena wykluczyła lub pozostawiła z tyłu, więc powinno to być rzadkie. Bez Direction nic nie jest wyblakłe.
 
@@ -33,7 +41,7 @@ Przycisk "Story, move" obok Send uzbraja jednorazowe szturchnięcie dla następn
 
 ## Co się zmieniło, na czacie
 
-Pod najnowszą odpowiedzią przygaszona linia mówi, co Panel dla niej zarejestrował: "Changed: Ada · trust fell, mood calm → tense, +2". Naciśnij ją, aby rozwinąć te same chipy co rząd "Since your last reply" w Panelu; chip otwiera pasującą kartę Panelu (na telefonie jego dolny arkusz). Starsze odpowiedzi nie pokazują nic, a linia czeka, gdy odpowiedź jest pisana lub Panel wciąż się aktualizuje. Aby ją ukryć, wyłącz "Show what changed under the newest reply" w Settings > Chat Behavior.
+Pod najnowszą odpowiedzią przygaszona linia mówi, co Panel dla niej zarejestrował: "Changed: Ada · trust fell, mood calm → tense, +2". Naciśnij ją, aby rozwinąć te same chipy co rząd "Since your last reply" w Panelu; chip otwiera pasującą kartę Panelu (na telefonie jego dolny arkusz). W Panelu sam rząd zwija się strzałką w swoim tytule, a **×** odkłada te zmiany do czasu, aż pojawią się nowe. Starsze odpowiedzi nie pokazują nic, a linia czeka, gdy odpowiedź jest pisana lub Panel wciąż się aktualizuje. Aby ją ukryć, wyłącz "Show what changed under the newest reply" w Settings > Chat Behavior.
 
 ## Ile zadań
 
@@ -77,7 +85,7 @@ Dodaje około 430 tokenów do wywołania sensora, 60 do 120 do jego odpowiedzi i
 
 ## Kiedy się aktualizuje
 
-Przycisk "Settings" w Panelu otwiera jego ustawienia, a **Backstage > Dashboard settings** w nagłówku czatu (na telefonie: Menu > Backstage) prowadzi prosto tam; karta Sensor ma tryb:
+Przycisk "Settings" w Panelu otwiera jego ustawienia, a **Backstage > Dashboard settings** w nagłówku czatu (na telefonie: Menu > Backstage) prowadzi prosto tam; karta Sensor ma tryb. Jej pozostałe części (sposób odczytywania, przypomnienia, zadania, dziennik, własne plany, prompty) otwierają się jako okna z kolorowych przycisków na tej karcie:
 
 - **Sensor** (domyślnie): po każdej odpowiedzi model czyta nowe wiadomości i zgłasza, co się stało.
 - **Fast: inside the story reply**: dla mocnych modeli. Model historii sam pisze raport na końcu swojej odpowiedzi, bez osobnego wywołania, dodając trochę tokenów do każdej odpowiedzi. Jeśli pominie raport, uruchamia się zwykły sensor.

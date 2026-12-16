@@ -1,11 +1,19 @@
-<!-- source: 3b856d131332 -->
+<!-- source: b2f937711c7d -->
 # O Painel da cena
 
-O Painel é um painel ao lado do chat que acompanha a cena: quem está presente, como cada personagem se sente em relação a você, o que vestem e sabem, os fios da história em aberto. É para quem quer que a história lembre relacionamentos e detalhes entre respostas. O artigo de Ajuda *Scene dashboard* lista seus campos.
+O Painel acompanha quem está presente, como cada personagem se sente em relação a você, o que vestem e sabem, e os fios da história em aberto. No computador, uma faixa compacta ao lado do chat mostra os blocos que você escolher; abra **Dashboard** para a visualização completa. No celular, abra-o a partir de um retrato. O artigo de Ajuda *Scene dashboard* lista seus campos.
+
+## Painel completo e detalhes da cena
+
+**Open dashboard** abre o painel completo. Use **Customize layout** no cabeçalho dele para mover, fixar, redimensionar ou recolher blocos. **Accordion** adiciona títulos clicáveis. Os pinos de layout mantêm os blocos primeiro naquela visão. A faixa ao lado do chat tem seu próprio botão **Customize** para reordenar, recolher e redimensionar seus blocos; arraste qualquer um dos lados ou a borda inferior para deixar um bloco mais estreito, mais largo, mais alto ou mais baixo. Arrastar um lado para fora além da faixa deixa a faixa inteira mais larga. No painel completo, cada cartão (mudanças, história, últimos turnos, caderno, journal, missões, planos, ensemble) é um bloco próprio. Os pinos da faixa do painel controlam o que fica ao lado do chat.
+
+## Personalizar a janela da cena
+
+Abra um resumo no lado direito do chat. Arraste a barra de título para mover a janela do desktop, ou uma borda para redimensioná-la. **Customize layout** em uma aba altera apenas os cartões dela. Arraste um cartão pela barra de título e arraste suas bordas para redimensioná-lo. **Free** coloca os cartões em qualquer lugar. **Step back**, **Undo changes** e **Default** desfazem as alterações. Os layouts são armazenados neste navegador, independentemente de quais blocos estão fixados no chat.
 
 ## O que ele acompanha
 
-Abra-o clicando em um retrato no chat e escolhendo Dashboard. O painel lateral tem quatro abas: **Person** (atitude, humor e estado, roupa e coisas: o que vestem, seguram e carregam, e o que está por perto), **Here** (lugar, clima, quem está presente), **Quests** (os fios em aberto: principal, secundário, cotidiano; uma missão se fecha sozinha no turno em que a história a termina, falha ou a ultrapassa, e uma ligada a uma cena termina com essa cena) e **Notes** (o caderno: o que um personagem sabe, e se viu, ouviu ou deduziu). A "Constellation" nomeia como um personagem se posiciona em relação a você, por exemplo Friendship ou Romance. Um número em uma aba conta as mudanças desde sua última resposta (vermelho quando algo caiu). O Journal guarda o pensamento e as lembranças de um personagem e, quando Meanwhile está ligado ([[meanwhile]]), o que aquele personagem fez fora da tela: na visão ampla ao lado do caderno, no celular na aba Notes abaixo dele. No celular, o mesmo conteúdo abre como uma folha.
+Abra-o clicando em um retrato no chat e escolhendo Dashboard. A visão completa tem quatro abas: **Person** (atitude, humor e estado, roupa e coisas), **Here** (lugar, clima, quem está presente), **Quests** (fios da história em aberto) e **Notes** (o que um personagem sabe, e se viu, ouviu ou deduziu). No desktop, **Customize** escolhe quais blocos de resumo ficam fixados na faixa do chat; clique em um bloco para abrir seus detalhes completos. A Constellation nomeia como um personagem se posiciona em relação a você, por exemplo Friendship ou Romance. O Journal guarda o pensamento e as lembranças de um personagem e, quando Meanwhile está ligado ([[meanwhile]]), o que aquele personagem fez fora da tela; abra-o a partir da visão completa.
 
 **Alguém está nos retratos mas não na cena.** Em um chat em grupo com Direction ligado ([[direction]]), uma pessoa que o diretor diz não estar na cena (por exemplo, trancada fora de um carro, ou deixada para trás) é mostrada esmaecida, com uma pequena marca de porta, e uma linha sob os retratos a nomeia. O Painel mantém sua própria lista e não as remove; o esmaecimento é apenas uma dica de que os dois discordam. O sensor agora também marca alguém que a cena trancou fora ou deixou para trás, então isso deve ser raro. Sem Direction, nada fica esmaecido.
 
@@ -33,7 +41,7 @@ O botão "Story, move" ao lado de Send arma um empurrão único para a próxima 
 
 ## O que mudou, no chat
 
-Sob a resposta mais recente, uma linha discreta diz o que o Painel registrou para ela: "Changed: Ada · trust fell, mood calm → tense, +2". Toque nela para desdobrar os mesmos chips da linha "Since your last reply" do Painel; um chip abre a aba correspondente do Painel (no celular, sua folha inferior). Respostas mais antigas não mostram nada, e a linha espera enquanto uma resposta está sendo escrita ou o Painel ainda está atualizando. Para escondê-la, desligue "Show what changed under the newest reply" em Settings > Chat Behavior.
+Sob a resposta mais recente, uma linha discreta diz o que o Painel registrou para ela: "Changed: Ada · trust fell, mood calm → tense, +2". Toque nela para desdobrar os mesmos chips da linha "Since your last reply" do Painel; um chip abre a aba correspondente do Painel (no celular, sua folha inferior). No Painel, a própria linha se recolhe com a seta no título, e **×** dispensa essas mudanças até que haja novas. Respostas mais antigas não mostram nada, e a linha espera enquanto uma resposta está sendo escrita ou o Painel ainda está atualizando. Para escondê-la, desligue "Show what changed under the newest reply" em Settings > Chat Behavior.
 
 ## Quantas missões
 
@@ -77,7 +85,7 @@ Acrescenta cerca de 430 tokens à chamada do sensor, 60 a 120 à sua resposta, e
 
 ## Quando ele atualiza
 
-O botão "Settings" dentro do Painel abre suas configurações, e **Backstage > Dashboard settings** no cabeçalho do chat também (no celular: Menu > Backstage), que vai direto para lá; a aba Sensor tem o modo:
+O botão "Settings" dentro do Painel abre suas configurações, e **Backstage > Dashboard settings** no cabeçalho do chat também (no celular: Menu > Backstage), que vai direto para lá; a aba Sensor tem o modo. Suas outras partes (como ele lê, lembretes, missões, diário, planos próprios, prompts) abrem como janelas a partir dos botões coloridos daquela aba:
 
 - **Sensor** (padrão): após cada resposta, um modelo lê as novas mensagens e relata o que aconteceu.
 - **Fast: inside the story reply**: para modelos fortes. O modelo da história escreve o relato ele mesmo no fim de sua resposta, sem uma chamada separada, adicionando alguns tokens a cada resposta. Se ele deixar o relato de fora, o sensor usual roda.

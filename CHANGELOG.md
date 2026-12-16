@@ -13,6 +13,7 @@ A new look for the whole app, on desktop and on a phone. Nothing in your cards, 
 - Changed: **group chats and groups.** Member, turn, scene, model and Direction controls are popup windows. The group editor has button tabs, its own layout and members you drag to reorder. Converting a chat to a group opens the group's settings.
 - Changed: "Add a book…" is a window with search, kind filters, ticks and a look inside each book. "Since your last reply" folds, and × puts the current changes away.
 - Changed: **World** splits into chat worlds, saved worlds and Game Master; **Models** picks a model for each task.
+- Docs: the guide pages follow the new screens, in every language.
 
 ## 4.195.1 (2026-12-15)
 

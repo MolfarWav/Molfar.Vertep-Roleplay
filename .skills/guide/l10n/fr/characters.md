@@ -1,7 +1,15 @@
-<!-- source: 610c176ed578 -->
+<!-- source: 8aad64f63504 -->
 # Personnages, personas et groupes
 
 Tout ce avec quoi vous jouez se trouve dans quatre sections : Characters, Groups, Personas et Marketplace. Cette page explique à quoi sert chacune ; les articles d'aide *Your characters*, *The card editor tabs* et *Groups of characters* donnent les détails.
+
+## Jouer ou créer
+
+Sur ordinateur, **Play** ouvre vos galeries de personnages et de personas, la liste des groupes, les conversations enregistrées et le Marketplace. Utilisez **Create → New character** pour ajouter une carte vierge. **Create → New persona** vous permet d'écrire, de répondre au court entretien ou d'importer un fichier.
+
+## Organiser l'éditeur
+
+Choisissez **Customize layout** dans le bouton encadré à côté du nom du personnage. Faites glisser les onglets sur ordinateur ou sélectionnez-en un et utilisez les flèches. **Pin tab** le maintient avant les onglets non épinglés. **Tabs on side** place les onglets à côté de l'éditeur. Chaque onglet est composé de blocs que vous pouvez déplacer et redimensionner : sous Core, le portrait, le nom et les tags, la description et les messages d'accueil ; sous Profile, chaque section du formulaire ; sous Soul, Memory, Relations, Sprites et More, chacune de leurs parties. Chaque onglet conserve sa propre disposition. Les boutons d'en-tête de l'éditeur se déplacent librement sur deux lignes pendant que vous organisez. **Accordion** donne aux blocs des titres repliables. **Reset** restaure la disposition des onglets et des blocs sans modifier le personnage.
 
 ## Cartes
 
