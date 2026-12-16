@@ -1,18 +1,20 @@
-import { useRef } from 'react'
-import { PencilSimple, UploadSimple } from '@phosphor-icons/react'
+import { useRef, useState } from 'react'
+import { Lightbulb, PencilSimple, UploadSimple } from '@phosphor-icons/react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { CharacterCreator } from '@/components/create/character-creator'
 import { SHEET, SourceTile } from '@/components/create/source-tile'
 import { useT } from '@/hooks/use-t'
 import { importCardFiles } from '@/lib/card-import'
 import { useApp } from '@/lib/store'
 
 /** "New character" (#629): the ways to start a character. Opening and closing it writes nothing;
- *  a card is only made when a way is picked. Guided ways (an idea, notes, a picture) join later. */
+ *  a card is only made when a way is picked, or when the Creator's wizard ("From an idea") saves. */
 export function CharacterNewDialog() {
   const t = useT()
   const open = useApp((s) => s.newCharacterOpen)
   const importRef = useRef<HTMLInputElement>(null)
-  const close = () => useApp.setState({ newCharacterOpen: false })
+  const [mode, setMode] = useState<'choose' | 'idea'>('choose')
+  const close = () => { useApp.setState({ newCharacterOpen: false }); setMode('choose') }
 
   const writeIt = () => {
     close()
@@ -32,12 +34,14 @@ export function CharacterNewDialog() {
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) close() }}>
-      <DialogContent className={`${SHEET} flex flex-col sm:max-w-md`} data-testid="character-new-dialog">
+      <DialogContent className={`${SHEET} flex flex-col ${mode === 'idea' ? 'sm:max-w-3xl' : 'sm:max-w-md'}`} data-testid="character-new-dialog">
+        {mode === 'idea' ? <CharacterCreator onBack={() => setMode('choose')} onClose={close} onBlank={writeIt} /> : <>
         <DialogHeader>
           <DialogTitle>{t('characters.new.title')}</DialogTitle>
           <DialogDescription>{t('characters.new.hint')}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
+          <SourceTile icon={<Lightbulb className="size-5" aria-hidden="true" />} title={t('characters.new.idea')} hint={t('characters.new.ideaHint')} onClick={() => setMode('idea')} testId="character-new-idea" />
           <SourceTile icon={<PencilSimple className="size-5" aria-hidden="true" />} title={t('characters.new.blank')} hint={t('characters.new.blankHint')} onClick={writeIt} testId="character-new-blank" />
           <SourceTile icon={<UploadSimple className="size-5" aria-hidden="true" />} title={t('characters.new.import')} hint={t('characters.new.importHint')} onClick={() => importRef.current?.click()} testId="character-new-import" />
         </div>
@@ -50,6 +54,7 @@ export function CharacterNewDialog() {
           aria-label={t('characters.new.import')}
           onChange={(e) => { void importFiles(e.target.files); e.target.value = '' }}
         />
+        </>}
       </DialogContent>
     </Dialog>
   )

@@ -413,6 +413,8 @@ interface AppState {
   updateLorebook: (id: ID, patch: Partial<Lorebook>) => void
   /** A new empty book; the name gets " 2", " 3"… when a book already has it */
   addLorebook: (name?: string) => ID
+  /** A whole new book made elsewhere (the Creator, #629): added once by its id (a second save replaces it), then written */
+  saveNewLorebook: (book: Lorebook, onDone?: (saved: boolean) => void) => void
   duplicateLorebook: (id: ID) => ID
   deleteLorebook: (id: ID) => void
   updateRegex: (id: ID, patch: Partial<RegexScript>) => void
@@ -2601,6 +2603,13 @@ export const useApp = create<AppState>()(
         set((s) => ({ lorebooks: [...s.lorebooks, book] }))
         writeThrough('lorebook', j(`/lorebooks/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...lorebookToEngine(book), id }) }))
         return id
+      },
+      saveNewLorebook: (book, onDone) => {
+        bumpMutate()
+        const named: Lorebook = { ...book, name: uniqueName(book.name.trim() || 'New Lorebook', get().lorebooks.filter((b) => b.id !== book.id).map((b) => b.name)) }
+        set((s) => ({ lorebooks: s.lorebooks.some((b) => b.id === named.id) ? s.lorebooks.map((b) => (b.id === named.id ? named : b)) : [...s.lorebooks, named] }))
+        void j(`/lorebooks/${encodeURIComponent(named.id)}`, { method: 'PUT', body: JSON.stringify({ ...lorebookToEngine(named), id: named.id }) })
+          .then(() => onDone?.(true), (e) => { toast.error(String((e as Error).message ?? e)); onDone?.(false) })
       },
       duplicateLorebook: (id) => {
         const b = get().lorebooks.find((x) => x.id === id)
