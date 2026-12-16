@@ -2,6 +2,11 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.197.1 (2026-12-16)
+
+- Card operations list the field names a reader may ask for (`GET card-ops/catalogue`). Molfar Vertep uses it for the
+  read-only access of external apps (Molfar.Vertep#626).
+
 ## 4.197.0 (2026-12-16)
 
 - Added: **New character is a popup with three ways in (Molfar.Vertep#629).** Create, New character no longer opens the editor at once: write it yourself, import a card, or start from an idea.

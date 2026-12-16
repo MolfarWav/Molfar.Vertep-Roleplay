@@ -95,6 +95,13 @@ describe('card operations', () => {
     expect(read.fields).toEqual([{ field: 'profile.identity.age', subject: 'cast:1', missing: false, value: '40' }])
   })
 
+  it('names the fields a reader may ask for', () => {
+    const out = call(files(), 'GET', '/card-ops/catalogue').json
+    expect(out.fields.core).toContain('description')
+    expect(out.fields.profile).toContain('identity.age')
+    expect(out.fields.soul).toContain('class')
+  })
+
   it('stays small on a large card', () => {
     const f = files()
     const big = card()
