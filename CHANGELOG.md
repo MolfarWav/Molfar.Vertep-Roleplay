@@ -2,6 +2,14 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.197.0 (2026-12-16)
+
+- Added: **New character is a popup with three ways in (Molfar.Vertep#629).** Create, New character no longer opens the editor at once: write it yourself, import a card, or start from an idea.
+- Added: **From an idea, the Creator (Molfar.Vertep#629).** A guided wizard built into the app: type an idea (with things it must keep and a wish), pick one of a few concepts (each can be rerolled, with questions to sharpen it), choose the depth and the language, and the Creator writes the Profile, the first message, example dialogue and, when the character needs one, an embedded lorebook linked to the card. You review everything, keep or drop each lore entry, and save; the editor opens on the new card. Adult details are written only when asked for and never for a minor. Two models can be chosen, one for ideas and one for writing; left empty, the card's task chain is used. The profile plugin is 1.3.0 (`POST /profile/create/concepts`, `/expand`, `/dialogue`, `/lorebook`); its prompt pack `character@1` is carried in it by `scripts/sync-creator.ts`.
+- Changed: **New persona is a popup that opens where you are.** It no longer lives inside the persona gallery: Create, New persona opens it over the current page, and the gallery's own button opens the same popup.
+- Docs: the guide page `characters` has a From an idea section.
+- Not yet: the Deep extras (Soul, Relations), resuming a draft, a picture as a source and a Creator block in Model settings come later.
+
 ## 4.196.0 (2026-12-16)
 
 A new look for the whole app, on desktop and on a phone. Nothing in your cards, chats, books or settings is converted.

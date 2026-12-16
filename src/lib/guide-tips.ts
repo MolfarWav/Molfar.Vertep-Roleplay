@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.196.0'
+export const APP_VERSION = '4.197.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.creator-idea',
+    since: '4.197.0',
+    help: 'characters',
+    keywords: { en: 'new character from an idea creator wizard concepts profile first message example dialogue lorebook model', uk: 'новий персонаж з ідеї креатор майстер концепти профіль перше повідомлення приклад діалогу лорбук модель' },
+    title: { en: 'Build a character from an idea', uk: 'Персонаж з однієї ідеї' },
+    body: {
+      en: 'Create, New character, From an idea: type an idea, pick one of a few concepts, choose the depth and language, and the Creator writes the Profile, the first message, example dialogue and, when the character needs one, a lorebook linked to the card. You review it all and keep or drop each lore entry before you save.',
+      uk: 'Створити, Новий персонаж, «З ідеї»: напишіть ідею, оберіть один із кількох концептів, глибину й мову, і Creator напише профіль, перше повідомлення, приклад діалогу та, якщо персонажу треба, лорбук, прив’язаний до картки. Перед збереженням ви все переглядаєте і лишаєте чи прибираєте кожен запис лору.',
+    },
+  },
   {
     id: 'new.card-relations-suggest',
     since: '4.193.0',
