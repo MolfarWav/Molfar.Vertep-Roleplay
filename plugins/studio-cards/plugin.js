@@ -1722,6 +1722,8 @@ export function handleRoute(req, host) {
     else if (req.method === "GET" && action === "fields") json = fields(host.fs, query);
     else if (req.method === "GET" && action === "lore") json = lore(host.fs, query);
     else if (req.method === "GET" && action === "habits") json = habits(host.fs, query);
+    // the field ids a reader may ask for (the engine's access for external apps, Molfar.Vertep#626)
+    else if (req.method === "GET" && action === "catalogue") json = { fields: fieldCatalogue() };
     else if (req.method === "POST" && action === "preview") json = preview(host.fs, req.body);
     else if (req.method === "POST" && (action === "apply" || action === "undo") && req.from === "agent" && req.confirmed !== true) {
       // the agent writes only after the user's yes: the engine shows this card and repeats the request (#632)
