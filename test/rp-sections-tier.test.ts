@@ -17,8 +17,8 @@ describe("section tiers", () => {
   });
 
   it("the rail's lobby is Home, Chats and the people", () => {
-    const lobby = RAIL_SECTIONS.filter((s) => s.tier === "playbill").map((s) => s.key);
-    expect(lobby).toEqual(["home", "chats", "characters", "groups", "marketplace", "personas"]);
+    const lobby = RAIL_SECTIONS.filter((s) => s.tier === "playbill").map(itemId);
+    expect(lobby).toEqual(["home", "chats", "characters", "groups", "marketplace", "personas", "worlds"]);
   });
 });
 

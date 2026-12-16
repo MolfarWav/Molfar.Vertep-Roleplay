@@ -17,7 +17,7 @@ describe("phone menus", () => {
   it("every More tile has a hue class, and no section is lost", () => {
     for (const s of PHONE_MORE_TILES) expect(RAIL_HUES[s.hue]).toContain("text-");
     const ids = PHONE_MORE_TILES.map(itemId);
-    for (const key of ["groups", "marketplace", "personas", "lorebooks", "litopys", "canvas", "world", "presets", "quickreplies", "extensions", "settings"]) {
+    for (const key of ["groups", "marketplace", "personas", "lorebooks", "litopys", "canvas", "worlds", "chat-worlds", "dm", "presets", "quickreplies", "extensions", "settings"]) {
       expect(ids).toContain(key);
     }
   });

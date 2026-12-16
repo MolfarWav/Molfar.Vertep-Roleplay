@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CaretRight, GearSix, GlobeHemisphereWest } from '@phosphor-icons/react'
+import { ArrowLeft, CaretRight, GearSix } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
+import { Tabs } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { WorldTabsList } from './world-tabs'
 import { MasterDetail } from '@/components/shell/master-detail'
-import { PaneTitle, SectionPage } from '@/components/shell/section-page'
+import { SectionPage } from '@/components/shell/section-page'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 import type { MsgKey } from '@/lib/i18n'
@@ -30,6 +30,7 @@ import { useConfirm } from '@/components/ui/confirm'
 import { refreshWorldProfiles, useWorldProfiles } from '@/lib/world-profiles'
 import { MEMORY_ID, MemoryView, WaitingDot, useMemoryOverview } from '@/components/world/world-memory'
 import { WorldSettingsDialog } from '@/components/world/world-settings'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 
 const TAB_KEY = WORLD_TAB_KEY
 
@@ -39,7 +40,7 @@ const isTab = (v: string | null): v is Tab => v === 'overview' || v === 'places'
 function readTab(): Tab {
   try {
     const v = sessionStorage.getItem(TAB_KEY)
-    return isTab(v) ? v : 'overview'
+    return isTab(v) && v !== 'start' && v !== 'runs' ? v : 'overview'
   } catch {
     return 'overview'
   }
@@ -66,10 +67,15 @@ type Top = WorldTop
 /** The left pane's head: the section title, World settings, and the switch Chats | Worlds | DM (a dot on DM when a proposal waits). */
 function PaneHeader({ top, onTop, onOpenSettings, waiting }: { top: Top; onTop: (v: Top) => void; onOpenSettings: () => void; waiting: boolean }) {
   const t = useT()
+  const titles: Record<Top, MsgKey> = { chats: 'nav.chatWorlds', worlds: 'nav.worlds', dm: 'nav.gameMaster' }
+  const descriptions: Record<Top, MsgKey> = { chats: 'nav.hub.chat-worlds', worlds: 'nav.hub.worlds', dm: 'nav.hub.dm' }
   return (
     <div className="flex flex-col gap-2 border-b border-border px-3 py-2">
       <div className="flex items-center gap-2">
-        <PaneTitle section="world" icon={<GlobeHemisphereWest className="size-4 text-primary" aria-hidden="true" />} />
+        <div className="min-w-0 flex-1">
+          <h1 className="font-heading text-lg leading-tight">{t(titles[top])}</h1>
+          <p className="text-xs leading-4 text-muted-foreground">{t(descriptions[top])}</p>
+        </div>
         <Button
           variant="ghost"
           size="sm"
@@ -81,13 +87,13 @@ function PaneHeader({ top, onTop, onOpenSettings, waiting }: { top: Top; onTop: 
           <GearSix className="size-4" aria-hidden="true" />
         </Button>
       </div>
-      <Tabs value={top} onValueChange={(v) => { if (v === 'chats' || v === 'worlds' || v === 'dm') onTop(v) }}>
-        <TabsList className="w-full max-md:h-10">
-          <TabsTrigger value="chats" className="flex-1 max-md:h-10" data-testid="world-top-chats">{t('world.top.chats')}</TabsTrigger>
-          <TabsTrigger value="worlds" className="flex-1 max-md:h-10" data-testid="world-top-worlds">{t('world.top.worlds')}</TabsTrigger>
-          <TabsTrigger value="dm" className="flex-1 gap-1.5 max-md:h-10" data-testid="world-top-dm">{t('world.top.dm')}{waiting && <WaitingDot />}</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs" aria-label={t('nav.world')}>
+        {(['chats', 'worlds', 'dm'] as const).filter((destination) => destination !== top).map((destination) => (
+          <button key={destination} type="button" className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => onTop(destination)}>
+            {t(titles[destination])}{destination === 'dm' && waiting && <WaitingDot />}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -160,23 +166,34 @@ type ChatDetailProps = {
 
 function ChatDetail({ chatId, items, tab, onTabChange, onOpenSettings }: ChatDetailProps) {
   const t = useT()
+  const [actionDialog, setActionDialog] = useState<'start' | 'runs' | null>(null)
   const chat = Array.isArray(items) ? items.find((c) => c.chatId === chatId) : undefined
   // a chat with the DM off and no records is not in the list, but a sheet can send you to it
   const storeTitle = useApp((s) => s.chats.find((c) => c.id === chatId)?.title)
   // a row of Places opens its record in Records, with the records already read
   const [openRec, setOpenRec] = useState<{ records: WorldRecord[]; editId?: string; add?: 'place' | 'thing' } | undefined>(undefined)
   const toRecords = (o: { records: WorldRecord[]; editId?: string; add?: 'place' | 'thing' }) => { setOpenRec(o); onTabChange('records') }
+  useEffect(() => {
+    if (tab === 'start' || tab === 'runs') {
+      setActionDialog(tab)
+      onTabChange('overview')
+    }
+  }, [tab, onTabChange])
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="border-b border-border p-3 md:p-5">
         <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <h2 className="truncate font-heading text-xl max-md:sr-only">{chat?.title || storeTitle || ''}</h2>
-            {chat && chat.cards.length > 0 && <p className="truncate text-sm text-muted-foreground">{chat.cards.join(', ')}</p>}
+            {chat && chat.cards.length > 0 && chat.cards.join(', ') !== (chat.title || storeTitle) && <p className="truncate text-sm text-muted-foreground">{chat.cards.join(', ')}</p>}
           </div>
-          <Button variant="outline" onClick={() => useApp.getState().openChat(chatId)} className="self-start max-md:h-10">
-            {t('world.openChat')}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setActionDialog('start')}>{t('world.action.build')}</Button>
+            <Button variant="outline" size="sm" onClick={() => setActionDialog('runs')}>{t('world.action.runs')}</Button>
+            <Button variant="outline" onClick={() => useApp.getState().openChat(chatId)} className="self-start max-md:h-10">
+              {t('world.openChat')}
+            </Button>
+          </div>
         </div>
         <Tabs value={tab} onValueChange={(v) => { if (isTab(v)) { setOpenRec(undefined); onTabChange(v) } }} className="mt-3">
           <WorldTabsList
@@ -184,9 +201,7 @@ function ChatDetail({ chatId, items, tab, onTabChange, onOpenSettings }: ChatDet
               { value: 'overview', label: t('world.tab.overview'), tone: 'scene' },
               { value: 'places', label: t('world.tab.places'), tone: 'place', testid: 'world-tab-places' },
               { value: 'records', label: t('world.tab.records'), tone: 'memory' },
-              { value: 'start', label: t('world.tab.start'), tone: 'people', testid: 'world-tab-start' },
               { value: 'backgrounds', label: t('world.tab.backgrounds'), tone: 'plot', testid: 'world-tab-backgrounds' },
-              { value: 'runs', label: t('world.tab.runs'), tone: 'grey' },
             ]}
           />
         </Tabs>
@@ -195,10 +210,20 @@ function ChatDetail({ chatId, items, tab, onTabChange, onOpenSettings }: ChatDet
         {tab === 'overview' && <WorldControls key={chatId} chatId={chatId} where="hub" wide onOpenSettings={onOpenSettings} />}
         {tab === 'places' && <WorldPlaces key={chatId} wref={{ chatId }} onOpenBackgrounds={() => onTabChange('backgrounds')} onOpenRecord={(r, all) => toRecords({ records: all, editId: r.id })} onAdd={(kind, all) => toRecords({ records: all, add: kind })} />}
         {tab === 'records' && <WorldRecords key={`${chatId}:${openRec?.editId ?? ''}${openRec?.add ?? ''}`} wref={{ chatId }} initial={openRec} />}
-        {tab === 'start' && <WorldStart key={chatId} chatId={chatId} onOpenSettings={onOpenSettings} onAccepted={() => onTabChange('records')} />}
         {tab === 'backgrounds' && <WorldBackgrounds key={chatId} wref={{ chatId }} worldName={chat?.title || storeTitle || ''} onOpenSettings={onOpenSettings} />}
-        {tab === 'runs' && <WorldRuns key={chatId} chatId={chatId} />}
       </div>
+      <Dialog open={actionDialog === 'start'} onOpenChange={(open) => { if (!open) setActionDialog(null) }}>
+        <DialogContent className="max-h-[calc(var(--vvh,100dvh)-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto sm:max-w-3xl">
+          <DialogTitle>{t('world.action.build')}</DialogTitle>
+          <WorldStart key={chatId} chatId={chatId} onOpenSettings={onOpenSettings} onAccepted={() => { onTabChange('records'); setActionDialog(null) }} />
+        </DialogContent>
+      </Dialog>
+      <Dialog open={actionDialog === 'runs'} onOpenChange={(open) => { if (!open) setActionDialog(null) }}>
+        <DialogContent className="max-h-[calc(var(--vvh,100dvh)-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto sm:max-w-3xl">
+          <DialogTitle>{t('world.action.runs')}</DialogTitle>
+          <WorldRuns key={chatId} chatId={chatId} />
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
@@ -220,6 +245,7 @@ export function WorldView() {
   const top = useWorldTop()
   const setTop = writeWorldTop
   const [profileId, setProfileId] = useState<string | null>(null)
+  const [profileReturnTop, setProfileReturnTop] = useState<Top | null>(null)
   // the chat the Memory view is read for: the one asked for, else the chat open in the Chats tab
   const [memoryPick, setMemoryPick] = useState<string | null>(null)
   const memoryChat = memoryPick ?? selectedId
@@ -328,6 +354,7 @@ export function WorldView() {
   // "Edit profile" in the Overview or the chat's sheet lands here
   // the id may be MEMORY_ID or MEMORY_ID#<chatId> (the chat's card asks for Memory read for that chat)
   useFocusedProfile((id) => void guard(() => {
+    setProfileReturnTop(top === 'dm' ? null : top)
     setTop('dm')
     if (id.startsWith(MEMORY_ID)) {
       setProfileId(MEMORY_ID)
@@ -352,7 +379,7 @@ export function WorldView() {
   }
 
   return (
-    <SectionPage section="world" count={top === 'chats' ? count : undefined} hideOnPhone={detailOpen && hasSelection}>
+    <SectionPage section="world" title={t(top === 'worlds' ? 'nav.worlds' : top === 'chats' ? 'nav.chatWorlds' : 'nav.gameMaster')} count={top === 'chats' ? count : undefined} hideOnPhone={detailOpen && hasSelection}>
       <MasterDetail
         detailOpen={detailOpen && hasSelection}
         onBack={() => void guard(() => setDetailOpen(false))}
@@ -409,6 +436,12 @@ export function WorldView() {
               </div>
             ) : profile ? (
               <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-5">
+                {profileReturnTop && <Button variant="ghost" size="sm" className="mb-2 gap-2" onClick={() => void guard(() => {
+                  const destination = profileReturnTop
+                  setProfileReturnTop(null)
+                  setTop(destination)
+                  setDetailOpen(true)
+                })}><ArrowLeft aria-hidden="true" />{t('nav.hub.previous', { name: t(profileReturnTop === 'worlds' ? 'nav.worlds' : profileReturnTop === 'chats' ? 'nav.chatWorlds' : 'nav.gameMaster') })}</Button>}
                 <ProfileEditor key={profile.id} profile={profile} onDirty={onDirty} onGone={() => { setProfileId(null); setDetailOpen(false) }} onOpenProfile={(id) => void guard(() => setProfileId(id))} />
               </div>
             ) : (

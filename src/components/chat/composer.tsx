@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { PaperPlaneRight, Square, ArrowsClockwise, CaretDoubleRight, User, Paperclip, X, FileText, Plus, Image as ImageIcon, Lightning, ArrowsOut, MagicWand, CircleNotch, ChatTeardropText, Sparkle, Translate, FilmSlate, Clock } from '@phosphor-icons/react'
 import { Button } from "@/components/ui/button"
 import {
@@ -36,6 +36,20 @@ import { DEFAULT_AVATAR } from '../../lib/utils'
 import { MAX_DRAFT_ATTACHMENTS, discardDraft, draftKey, fillAction, flushDraft, liveAttachments, readAttachmentDraft, readDraft, saveDraft, unsavedKeys, writeAttachmentDraft } from '@/lib/drafts'
 
 type Attachment = NonNullable<Message["attachments"]>[number]
+
+function ComposerActionItem({ label, hint, icon, onClick, disabled, shortcut, testId }: { label: string; hint: string; icon: ReactNode; onClick: () => void; disabled?: boolean; shortcut?: ReactNode; testId?: string }) {
+  const hintId = useId()
+  return (
+    <DropdownMenuItem aria-label={label} aria-describedby={hintId} data-testid={testId} onClick={onClick} disabled={disabled} className="min-h-11 items-center gap-2 py-1">
+      {icon}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span>{label}</span>
+        <span id={hintId} className="text-[11px] font-normal leading-snug text-muted-foreground">{hint}</span>
+      </span>
+      {shortcut}
+    </DropdownMenuItem>
+  )
+}
 
 // Unsent text is saved per chat (lib/drafts). Attachments are saved as small
 // handles to the engine's asset store (#31); data-URL bytes would blow the
@@ -609,50 +623,33 @@ export function Composer({ chatId }: { chatId: ID }) {
               </Button>
             }
           />
-          <DropdownMenuContent align="start" side="top" className="w-56">
+          <DropdownMenuContent align="start" side="top" className="w-64 max-w-[calc(100vw-1rem)]">
             <DropdownMenuGroup>
               <DropdownMenuLabel>{t('composer.group.generate')}</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => regenerate(chatId)} disabled={isStreaming}>
-                <ArrowsClockwise className="size-4" /> {t('composer.regenerate')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setHintOpen(true)} disabled={isStreaming || !hasReply}>
-                <ChatTeardropText className="size-4" /> {t('regen.hint.menu')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => continueReply(chatId)} disabled={isStreaming}>
-                <CaretDoubleRight className="size-4" /> {t('composer.continue')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => impersonate(chatId)} disabled={isStreaming}>
-                <User className="size-4" /> {t('composer.impersonate')}
-              </DropdownMenuItem>
+              <ComposerActionItem label={t('composer.regenerate')} hint={t('actions.composer.regenerate')} icon={<ArrowsClockwise className="size-4" />} onClick={() => regenerate(chatId)} disabled={isStreaming} />
+              <ComposerActionItem label={t('regen.hint.menu')} hint={t('actions.composer.hint')} icon={<ChatTeardropText className="size-4" />} onClick={() => setHintOpen(true)} disabled={isStreaming || !hasReply} />
+              <ComposerActionItem label={t('composer.continue')} hint={t('actions.composer.continue')} icon={<CaretDoubleRight className="size-4" />} onClick={() => continueReply(chatId)} disabled={isStreaming} />
+              <ComposerActionItem label={t('composer.impersonate')} hint={t('actions.composer.impersonate')} icon={<User className="size-4" />} onClick={() => impersonate(chatId)} disabled={isStreaming} />
               <PovSubmenu chatId={chatId} disabled={isStreaming} onSomeoneElse={insertPovDirection} />
-              <DropdownMenuItem onClick={() => setTimeSkipOpen(true)} disabled={isStreaming} data-testid="time-skip-menu">
-                <Clock className="size-4" /> {t('timeskip.menu')}
-              </DropdownMenuItem>
+              <ComposerActionItem label={t('timeskip.menu')} hint={t('actions.composer.timeSkip')} icon={<Clock className="size-4" />} onClick={() => setTimeSkipOpen(true)} disabled={isStreaming} testId="time-skip-menu" />
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
             <DropdownMenuLabel>{t('composer.group.compose')}</DropdownMenuLabel>
-            <DropdownMenuItem onClick={polish} disabled={isStreaming || !canPolish}>
-              <Sparkle className="size-4" /> {t('composer.polish')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setExpandOpen(true)}>
-              <ArrowsOut className="size-4" /> {t('composer.expandEditor')}
-              <span className="ml-auto text-[10px] text-muted-foreground">⇧Tab</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={insertDirection}>
-              <FilmSlate className="size-4" /> {t('sd.menu')}
-              <span className="ml-auto font-mono text-xs text-muted-foreground" aria-hidden="true">[[ ]]</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => imageRef.current?.click()}>
-              <ImageIcon className="size-4" /> {t('composer.sendImage')}
-            </DropdownMenuItem>
+            <ComposerActionItem label={t('composer.polish')} hint={t('actions.composer.polish')} icon={<Sparkle className="size-4" />} onClick={polish} disabled={isStreaming || !canPolish} />
+            <ComposerActionItem label={t('composer.expandEditor')} hint={t('actions.composer.expand')} icon={<ArrowsOut className="size-4" />} onClick={() => setExpandOpen(true)} shortcut={<span className="ml-auto shrink-0 text-[10px] text-muted-foreground">⇧Tab</span>} />
+            <ComposerActionItem label={t('sd.menu')} hint={t('actions.composer.direction')} icon={<FilmSlate className="size-4" />} onClick={insertDirection} shortcut={<span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground" aria-hidden="true">[[ ]]</span>} />
+            <ComposerActionItem label={t('composer.sendImage')} hint={t('actions.composer.sendImage')} icon={<ImageIcon className="size-4" />} onClick={() => imageRef.current?.click()} />
             {/* Only offered once the extension is switched on, so the menu does
                 not advertise a feature that would just error. */}
             {imageGen?.enabled && (
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger disabled={imgBusy}>
+                <DropdownMenuSubTrigger disabled={imgBusy} className="min-h-11 items-start py-1">
                   {imgBusy ? <CircleNotch className="size-4 animate-spin" /> : <MagicWand className="size-4" />}
-                  {t('composer.generateImage')}
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span>{t('composer.generateImage')}</span>
+                    <span className="text-[11px] font-normal leading-snug text-muted-foreground">{t('actions.composer.generateImage')}</span>
+                  </span>
                 </DropdownMenuSubTrigger>
                 <DropdownMenuSubContent className="w-48">
                   {IMAGE_MODES.map((m) => (
@@ -664,12 +661,8 @@ export function Composer({ chatId }: { chatId: ID }) {
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
             )}
-            <DropdownMenuItem onClick={() => fileRef.current?.click()}>
-              <Paperclip className="size-4" /> {t('composer.attachFiles')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setQrOpen((v) => !v)}>
-              <Lightning className="size-4" /> {qrOpen ? t('composer.hideShortcuts') : t('composer.shortcuts')}
-            </DropdownMenuItem>
+            <ComposerActionItem label={t('composer.attachFiles')} hint={t('actions.composer.attachFiles')} icon={<Paperclip className="size-4" />} onClick={() => fileRef.current?.click()} />
+            <ComposerActionItem label={qrOpen ? t('composer.hideShortcuts') : t('composer.shortcuts')} hint={t(qrOpen ? 'actions.composer.hideShortcuts' : 'actions.composer.shortcuts')} icon={<Lightning className="size-4" />} onClick={() => setQrOpen((v) => !v)} />
             {/* Dictate (STT) and draft translation need engine-side services
                 that don't exist yet — the menu doesn't offer them rather than
                 fake them. */}

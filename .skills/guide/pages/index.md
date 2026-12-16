@@ -15,11 +15,13 @@ Sections open in centered dialogs. Opening a linked section goes one level deepe
 
 Roleplay's own settings have no rail item. Open them with the "Roleplay settings" button in the Home header (on a phone, in the menu).
 
+The World section has three destinations in its list: **Chats**, **Worlds** and **DM**. Choose a chat or saved world to open its overview and tabs. **DM** contains shared profiles and DM memory; the gear opens World settings. In a chat, **Start** and **Runs** are buttons above the tabs, while saved worlds have a **Start** tab and no Runs.
+
 On a phone the bottom tabs are hidden inside a chat. Press **Menu**: **Go to** at its end lists every section. A section opens over the chat, so the chat stays where it was. **Back to chat** at the bottom (or the arrow at the top) closes the section.
 
 ## Inside a chat
 
-The chat header groups tools into **Story tools**, **Generation**, **Costs**, and **Editors** menus. Each menu lists its actions; star up to three actions to keep shortcuts beside the menus. Editors opens the relevant card, preset, lorebook or other story editor. Generation switches the preset, persona, model or agents. On a phone the same actions are listed in the chat menu. In the Preset picker, **Saved setups** lets you load or save named choices and star the default for new chats. The **More** button on a message opens its actions, and the **+** menu beside the composer holds Polish, Regenerate with a hint, Stage direction, image generation and more.
+The chat header groups tools into **Tools**, **Generation**, **Usage**, and **Editors** menus. Each action includes a short description. The avatar, More and composer action menus also explain their commands. You can star up to three actions to keep shortcuts beside the menus. Editors opens the relevant card, preset, lorebook or other story editor. Generation switches the preset, persona, model or agents. On a phone the same actions are listed in the chat menu. In the Preset picker, **Saved setups** lets you load or save named choices and star the default for new chats. The **More** button on a message opens its actions, and the **+** menu beside the composer holds Polish, Regenerate with a hint, Stage direction, image generation and more.
 
 Three helpers watch the story and cost extra model calls, so it is worth knowing them:
 

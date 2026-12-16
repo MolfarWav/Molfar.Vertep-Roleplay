@@ -10,9 +10,11 @@ import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
 import { Input } from '@/components/ui/input'
 import { Tabs } from '@/components/ui/tabs'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { MemorySection } from '@/components/character/memory-section'
 import { useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { deleteSavedWorld, renameSavedWorld, setWorldLorebooks, useWorldLive, type SavedWorld, type WorldRecord } from '@/lib/world'
 import { useApp } from '@/lib/store'
@@ -43,6 +45,7 @@ export function WorldDetail({
   const [name, setName] = useState(world.name)
   const [description, setDescription] = useState(world.description)
   const [busy, setBusy] = useState(false)
+  const [extendOpen, setExtendOpen] = useState(false)
   const [tab, setTab] = useState<WorldDetailTab>('overview')
   // a row of Places opens its record in the World book, with the records already read
   const [openRec, setOpenRec] = useState<{ records: WorldRecord[]; editId?: string; add?: 'place' | 'thing' } | undefined>(undefined)
@@ -106,14 +109,17 @@ export function WorldDetail({
     <div className="flex flex-col gap-4 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 className="font-heading text-xl">{world.name}</h2>
-        <Button
-          data-testid="world-new-chat"
-          onClick={() => onNewChat(world)}
-          disabled={busy}
-          className="max-md:h-10"
-        >
-          {t('world.lib.newChat')}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setExtendOpen(true)} disabled={busy} className="max-md:h-10">{t('world.action.extend')}</Button>
+          <Button
+            data-testid="world-new-chat"
+            onClick={() => onNewChat(world)}
+            disabled={busy}
+            className="max-md:h-10"
+          >
+            {t('world.lib.newChat')}
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -137,9 +143,8 @@ export function WorldDetail({
         <WorldTabsList
           tabs={[
             { value: 'overview', label: t('world.tab.overview'), tone: 'scene', testid: 'world-lib-tab-overview' },
-            { value: 'book', label: t('world.tab.records'), tone: 'memory', testid: 'world-lib-tab-book' },
             { value: 'places', label: t('world.tab.places'), tone: 'place', testid: 'world-lib-tab-places' },
-            { value: 'start', label: t('world.tab.start'), tone: 'people', testid: 'world-lib-tab-start' },
+            { value: 'book', label: t('world.tab.records'), tone: 'memory', testid: 'world-lib-tab-book' },
             { value: 'backgrounds', label: t('world.tab.backgrounds'), tone: 'plot', testid: 'world-lib-tab-backgrounds' },
             { value: 'details', label: t('world.lib.tab.details'), tone: 'grey', testid: 'world-lib-tab-details' },
           ]}
@@ -159,7 +164,6 @@ export function WorldDetail({
           onAdd={(kind, all) => toBook({ records: all, add: kind })}
         />
       )}
-      {tab === 'start' && <WorldExtend key={world.id} worldId={world.id} name={world.name} onOpenSettings={(f) => onOpenSettings?.(f)} onAccepted={() => setTab('book')} />}
       {tab === 'backgrounds' && <WorldBackgrounds key={world.id} wref={{ worldId: world.id }} worldName={world.name} onOpenSettings={onOpenSettings} />}
 
       {tab === 'details' && (
@@ -210,6 +214,12 @@ export function WorldDetail({
       )}
 
       {confirmDialog}
+      <Dialog open={extendOpen} onOpenChange={setExtendOpen}>
+        <DialogContent className="max-h-[calc(var(--vvh,100dvh)-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto sm:max-w-3xl">
+          <DialogTitle>{t('world.action.extend')}</DialogTitle>
+          <WorldExtend key={world.id} worldId={world.id} name={world.name} onOpenSettings={(f) => onOpenSettings?.(f)} onAccepted={() => { setTab('book'); setExtendOpen(false) }} />
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

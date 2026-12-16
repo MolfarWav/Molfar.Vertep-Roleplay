@@ -42,7 +42,7 @@ export const isLinkItem = (item: SectionItem): boolean => !!item.board || !!item
 export function itemActive(item: SectionItem, open: boolean, canvasBoard: CanvasBoardKey, worldTop: WorldTop): boolean {
   if (!open) return false
   if (item.key === 'canvas') return (canvasBoard === 'agents') === !!item.board
-  if (item.key === 'world') return (worldTop === 'dm') === !!item.worldTop
+  if (item.key === 'world') return item.worldTop ? worldTop === item.worldTop : worldTop === 'chats'
   return true
 }
 
@@ -66,12 +66,13 @@ export const SECTIONS: SectionItem[] = [
   { key: 'groups', label: 'Groups', labelKey: 'nav.groups', icon: UsersThree, group: 1, tier: 'playbill', hue: 'cyan' },
   { key: 'marketplace', label: 'Marketplace', labelKey: 'nav.marketplace', icon: Storefront, group: 1, tier: 'playbill', hue: 'amber' },
   { key: 'personas', label: 'Personas', labelKey: 'nav.personas', icon: UserCircle, group: 1, tier: 'playbill', hue: 'fuchsia' },
+  { key: 'world', id: 'worlds', worldTop: 'worlds', label: 'My worlds', labelKey: 'nav.worlds', icon: GlobeHemisphereWest, group: 1, tier: 'playbill', hue: 'lime' },
   { key: 'lorebooks', label: 'Lorebooks', labelKey: 'nav.lorebooks', icon: BookOpenText, group: 2, tier: 'backstage', hue: 'emerald' },
   { key: 'litopys', label: 'Library', labelKey: 'nav.litopys', icon: Scroll, group: 2, tier: 'backstage', hue: 'orange' },
   { key: 'canvas', label: 'Canvas', labelKey: 'nav.canvas', icon: Graph, group: 2, tier: 'backstage', hue: 'indigo' },
-  { key: 'world', label: 'World', labelKey: 'nav.world', icon: GlobeHemisphereWest, group: 2, tier: 'backstage', hue: 'lime' },
-  { key: 'world', id: 'dm', worldTop: 'dm', label: 'DM', labelKey: 'nav.dm', icon: MaskHappy, group: 2, tier: 'backstage', hue: 'red' },
+  { key: 'world', id: 'chat-worlds', worldTop: 'chats', label: 'Chat worlds', labelKey: 'nav.chatWorlds', icon: GlobeHemisphereWest, group: 2, tier: 'backstage', hue: 'pink' },
   { key: 'canvas', id: 'agents', board: 'agents', label: 'Agents', labelKey: 'nav.agents', icon: Robot, group: 2, tier: 'backstage', hue: 'teal' },
+  { key: 'world', id: 'dm', worldTop: 'dm', label: 'Game Master', labelKey: 'nav.gameMaster', icon: MaskHappy, group: 3, tier: 'backstage', hue: 'red' },
   { key: 'presets', label: 'Presets', labelKey: 'nav.presets', icon: SlidersHorizontal, group: 3, tier: 'backstage', hue: 'blue' },
   { key: 'quickreplies', label: 'Shortcuts', labelKey: 'nav.quickreplies', icon: Lightning, group: 4, tier: 'backstage', hue: 'yellow' },
   { key: 'extensions', label: 'Tools', labelKey: 'nav.extensions', icon: PuzzlePiece, group: 4, tier: 'backstage', hue: 'zinc' },
@@ -105,8 +106,10 @@ export const CHAT_MENU_TILES: SectionItem[] = SECTIONS.filter((s) => s.key !== '
 
 /** The item whose title a section shows: Agents is a Canvas board, so while that board is open the Canvas drawer and page
  *  carry the Agents item (its own name), not Canvas's. */
-export const sectionItemOf = (key: ViewKey, canvasBoard?: CanvasBoardKey): SectionItem | undefined =>
-  (canvasBoard ? SECTIONS.find((s) => s.key === key && s.board === canvasBoard) : undefined) ?? SECTIONS.find((s) => s.key === key)
+export const sectionItemOf = (key: ViewKey, canvasBoard?: CanvasBoardKey, worldTop?: WorldTop): SectionItem | undefined =>
+  (key === 'world' ? SECTIONS.find((s) => s.key === key && s.worldTop === (worldTop ?? 'chats')) : undefined) ??
+  (canvasBoard ? SECTIONS.find((s) => s.key === key && s.board === canvasBoard) : undefined) ??
+  SECTIONS.find((s) => s.key === key)
 
-export const sectionsFor =(keys: ViewKey[]): SectionItem[] =>
-  keys.flatMap((k) => SECTIONS.filter((s) => s.key === k && !isLinkItem(s)))
+export const sectionsFor = (keys: ViewKey[]): SectionItem[] =>
+  keys.flatMap((k) => SECTIONS.filter((s) => s.key === k && (!isLinkItem(s) || s.worldTop === 'chats')))

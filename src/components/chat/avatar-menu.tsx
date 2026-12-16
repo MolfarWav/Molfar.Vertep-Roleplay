@@ -7,6 +7,7 @@ import {
 import { CardKindBadge } from '@/components/dashboard/card-kind'
 import { useDashMaybe } from '@/components/dashboard/dash-context'
 import { useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
 import { useApp } from '@/lib/store'
 import { cardTypeOf } from '@/lib/soul'
 import type { ID } from '@/lib/types'
@@ -30,6 +31,20 @@ export function AvatarMenu({ characterId, children, onViewPortrait, align = 'cen
   const dashAvailable = dash?.status === 'empty' || dash?.status === 'ready'
   // an empty dashboard has a sheet only on wide screens (there the strip unfolds); a phone shows its empty bar already
   const dashItem = dash?.status === 'ready' || (dash?.status === 'empty' && window.matchMedia('(min-width: 1024px)').matches)
+  const item = (key: string, label: string, icon: ReactElement, onClick: () => void) => (
+    <DropdownMenuItem
+      onClick={onClick}
+      aria-label={label}
+      aria-description={t(('avatar.more.' + key) as MsgKey)}
+      className="min-h-12 w-full min-w-0 items-start whitespace-normal py-2"
+    >
+      {icon}
+      <span className="flex min-w-0 flex-1 flex-col break-words pt-0.5">
+        <span className="break-words">{label}</span>
+        <span className="text-[11px] font-normal leading-snug text-muted-foreground">{t(('avatar.more.' + key) as MsgKey)}</span>
+      </span>
+    </DropdownMenuItem>
+  )
 
   // a speaker whose card was deleted: the trigger stays, there is nothing to open
   if (!card) return children
@@ -45,27 +60,15 @@ export function AvatarMenu({ characterId, children, onViewPortrait, align = 'cen
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => openCharacterOnTab(characterId, 'core')}>
-          <IdentificationCard className="size-4" aria-hidden="true" />
-          {t('avatar.card')}
-        </DropdownMenuItem>
+        {item('card', t('avatar.card'), <IdentificationCard className="size-4 shrink-0" aria-hidden="true" />, () => openCharacterOnTab(characterId, 'core'))}
         {!card.isGroup && dashAvailable && (
-          <DropdownMenuItem onClick={() => openCharacterOnTab(characterId, 'soul')}>
-            <Sparkle className="size-4" aria-hidden="true" />
-            {t('avatar.soul')}
-          </DropdownMenuItem>
+          item('soul', t('avatar.soul'), <Sparkle className="size-4 shrink-0" aria-hidden="true" />, () => openCharacterOnTab(characterId, 'soul'))
         )}
         {dashItem && (
-          <DropdownMenuItem onClick={() => openDashboard()}>
-            <Gauge className="size-4" aria-hidden="true" />
-            {t('avatar.dashboard')}
-          </DropdownMenuItem>
+          item('dashboard', t('avatar.dashboard'), <Gauge className="size-4 shrink-0" aria-hidden="true" />, () => openDashboard())
         )}
         {onViewPortrait && (
-          <DropdownMenuItem onClick={onViewPortrait}>
-            <ArrowsOut className="size-4" aria-hidden="true" />
-            {t('avatar.portrait')}
-          </DropdownMenuItem>
+          item('portrait', t('avatar.portrait'), <ArrowsOut className="size-4 shrink-0" aria-hidden="true" />, onViewPortrait)
         )}
       </DropdownMenuContent>
     </DropdownMenu>

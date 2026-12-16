@@ -2,6 +2,7 @@
 // have split up. It sends a stage direction alone ([[...]], Molfar.Vertep#368: an out-of-character instruction
 // for that reply, no words of the player's own), so nothing is said in the story and no scene is held back.
 
+import { useId } from 'react'
 import { Eye } from '@phosphor-icons/react'
 import { useDashMaybe } from '@/components/dashboard/dash-context'
 import {
@@ -27,6 +28,7 @@ export function PovSubmenu({ chatId, disabled, onSomeoneElse }: {
   onSomeoneElse: () => void
 }) {
   const t = useT()
+  const hintId = useId()
   const dash = useDashMaybe()
   const sendMessage = useApp((s) => s.sendMessage)
   const characters = useApp((s) => s.characters)
@@ -36,8 +38,12 @@ export function PovSubmenu({ chatId, disabled, onSomeoneElse }: {
   const cast = povCast(view, cardNamesOf(characters, characterId))
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger disabled={disabled} data-testid="pov-menu">
-        <Eye className="size-4" /> {t('composer.pov')}
+      <DropdownMenuSubTrigger disabled={disabled} data-testid="pov-menu" aria-label={t('composer.pov')} aria-describedby={hintId} className="min-h-11 items-start py-1">
+        <Eye className="mt-0.5 size-4" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span>{t('composer.pov')}</span>
+          <span id={hintId} className="text-[11px] font-normal leading-snug text-muted-foreground">{t('actions.composer.pov')}</span>
+        </span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="max-h-72 w-56 overflow-y-auto">
         {cast.map((p) => (

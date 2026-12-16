@@ -657,9 +657,15 @@ export const MessageRow = memo(function MessageRow({
                     variant={item.danger ? 'destructive' : 'default'}
                     disabled={item.disabled}
                     onClick={() => runAction(item.id)}
+                    aria-label={t(item.labelKey, { lang: settings.translation.targetLanguage })}
+                    aria-describedby={`message-action-hint-${chat.id}-${message.id}-${item.id}`}
+                    className="min-h-11 items-start gap-2 py-1"
                   >
-                    <Icon className="size-4" aria-hidden="true" />
-                    {t(item.labelKey, { lang: settings.translation.targetLanguage })}
+                    <Icon className="mt-0.5 size-4" aria-hidden="true" />
+                    <span className="flex min-w-0 flex-col">
+                      <span>{t(item.labelKey, { lang: settings.translation.targetLanguage })}</span>
+                      <span id={`message-action-hint-${chat.id}-${message.id}-${item.id}`} className="text-[11px] font-normal leading-snug text-muted-foreground">{t(`actions.message.${item.id}` as never)}</span>
+                    </span>
                   </DropdownMenuItem>
                 )
               })}

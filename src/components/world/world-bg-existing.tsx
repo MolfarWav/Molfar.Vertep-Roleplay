@@ -51,7 +51,7 @@ export function AddExistingDialog({ open, onOpenChange, folderId, folderName }: 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[85dvh] flex-col sm:max-w-2xl" data-testid="bg-existing-dialog">
+      <DialogContent className="flex max-h-[85dvh] flex-col sm:max-w-2xl max-md:inset-0 max-md:h-dvh max-md:max-h-dvh max-md:w-full max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-none">
         <DialogHeader>
           <DialogTitle>{t('world.bg.existingTitle')}</DialogTitle>
           <DialogDescription>{t('world.bg.existingHint')}</DialogDescription>
@@ -83,7 +83,7 @@ export function AddExistingDialog({ open, onOpenChange, folderId, folderName }: 
                           onClick={() => toggle(b.id)}
                           title={b.name}
                           className={cn(
-                            'group relative flex flex-col overflow-hidden rounded-md border text-left',
+                            'group relative flex min-h-28 flex-col overflow-hidden rounded-md border text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                             on ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-muted-foreground',
                           )}
                         >

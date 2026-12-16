@@ -242,16 +242,17 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
   const setFull = useApp((s) => s.setDrawerFull)
   const t = useT()
   const canvasBoard = useCanvasBoard()
+  const worldTop = useWorldTop()
   if (!drawer) return null
 
   const path = [...parents, drawer]
   function layer(depth: number): React.ReactNode {
     const key = path[depth]
     if (!key) return null
-    const item = sectionItemOf(key, canvasBoard)
+    const item = sectionItemOf(key, canvasBoard, worldTop)
     const label = item ? t(item.labelKey) : ''
     const previousKey = depth > 0 ? path[depth - 1] : undefined
-    const previous = previousKey ? sectionItemOf(previousKey, canvasBoard) : null
+    const previous = previousKey ? sectionItemOf(previousKey, canvasBoard, worldTop) : null
     const backstage = item?.tier === 'backstage'
     return (
       <Dialog key={key} open disablePointerDismissal onOpenChange={(open) => {
@@ -303,8 +304,8 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
 }
 
 const HUBS = [
-  { key: 'nav.hub.create', items: ['characters', 'groups', 'personas', 'marketplace', 'world', 'agents'] },
-  { key: 'nav.hub.lore', items: ['lorebooks', 'litopys', 'canvas', 'world'] },
+  { key: 'nav.hub.create', items: ['characters', 'groups', 'personas', 'marketplace', 'worlds', 'agents'] },
+  { key: 'nav.hub.lore', items: ['lorebooks', 'litopys', 'canvas', 'chat-worlds'] },
   { key: 'nav.hub.setup', items: ['dm', 'presets', 'quickreplies', 'extensions', 'settings'] },
 ] as const
 
@@ -344,7 +345,7 @@ function RailHubs({ wide }: { wide: boolean }) {
                   onClick={() => {
                     setSelected(null)
                     const app = useApp.getState()
-                    if (app.drawer === item.key) { app.closeDrawer(); return }
+                    if (app.drawer === item.key && (!item.worldTop || world === item.worldTop)) { app.closeDrawer(); return }
                     prepareItem(item, canvas, world)
                     app.navigate(item.key)
                   }}>

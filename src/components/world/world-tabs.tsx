@@ -22,8 +22,8 @@ export function WorldTabsList({ tabs, perRow = tabs.length }: { tabs: WorldTabIt
       variant="line"
       className={cn(
         'grid h-auto w-full gap-0 rounded-none border-b border-border p-0 group-data-horizontal/tabs:h-auto',
-        'grid-cols-3',
-        perRow === 3 ? 'md:grid-cols-3' : 'md:grid-cols-6',
+        tabs.length === 4 ? 'grid-cols-2' : 'grid-cols-3',
+        perRow === 3 ? 'md:grid-cols-3' : perRow === 4 ? 'md:grid-cols-4' : perRow === 5 ? 'md:grid-cols-5' : 'md:grid-cols-6',
       )}
     >
       {tabs.map((tab) => {

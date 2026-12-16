@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CaretDown, Gauge, Info, Lightning, MaskHappy, SlidersHorizontal, Star, WarningCircle, type Icon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import type { MsgKey } from '@/lib/i18n'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 import { formatCost } from '@/lib/tokens'
@@ -81,12 +82,13 @@ function ActionMenus({ groups }: { groups: ActionGroup[] }) {
               <CaretDown aria-hidden="true" className="size-3 shrink-0 text-muted-foreground max-md:hidden" />
             </Button>
           } />
-          <PopoverContent align="end" className="w-80 gap-1 p-2" aria-label={group.title}>
+          <PopoverContent align="end" className="max-h-[min(76dvh,var(--available-height,76dvh))] w-[min(24rem,calc(100vw-1rem))] gap-1 overflow-y-auto p-2" aria-label={group.title}>
             <div className="flex items-center justify-between gap-2 px-2 py-1 text-caption text-muted-foreground">
               <span>{group.title}</span>
               <span>{t('chat.header.pinTool')} · {pinned.length}/{PIN_LIMIT}</span>
             </div>
             {group.actions.map((a) => {
+              const hintKey = a.key.startsWith('edit:book:') ? 'edit:book' : a.key
               const isPinned = pins.includes(a.key)
               const pinLabel = t(isPinned ? 'chat.header.unpinTool' : 'chat.header.pinTool')
               return (
@@ -94,13 +96,17 @@ function ActionMenus({ groups }: { groups: ActionGroup[] }) {
                   <button
                     type="button"
                     data-tool={a.key}
+                    aria-label={a.label}
                     title={a.title ?? a.label}
                     className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-accent"
                     onClick={() => { setOpen(null); a.onSelect() }}
                   >
                     <a.icon className={cn('size-4 shrink-0', a.tint ?? group.tint)} aria-hidden="true" />
-                    <span className="min-w-0 flex-1 break-words">{a.label}</span>
-                    {a.value && <span className="max-w-[46%] truncate text-xs tabular-nums text-muted-foreground" title={a.value}>{a.value}</span>}
+                    <span className="min-w-0 flex-1 break-words py-1">
+                      <span className="block font-medium">{a.label}</span>
+                      <span className="mt-0.5 block text-xs font-normal leading-snug text-muted-foreground">{t(('chat.hint.' + hintKey) as MsgKey)}</span>
+                    </span>
+                    {a.value && <span className="max-w-[32%] truncate text-xs tabular-nums text-muted-foreground" title={a.value}>{a.value}</span>}
                     {a.dot && <Dot kind={a.dot} />}
                   </button>
                   {!a.key.startsWith('edit:book:') && (

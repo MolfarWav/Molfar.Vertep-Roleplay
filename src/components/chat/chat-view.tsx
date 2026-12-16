@@ -35,6 +35,7 @@ import { useCanvasBoard } from '@/lib/canvas-board'
 import { useWorldTop } from '@/lib/world-nav'
 import { RAIL_HUES } from '@/components/shell/rail-hues'
 import { useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
 import { cleanPreview } from '@/lib/preview'
 import type { ID } from '@/lib/types'
 import { DEFAULT_AVATAR, cn, readableNameColor } from '@/lib/utils'
@@ -772,8 +773,19 @@ export function ChatView() {
   }
   const toolHandlers: ToolHandlers = { note: () => setNotesOpen(true), lore: () => { setFiredTab(null); setLoreOpen(true) }, record: () => setSummaryOpen(true), world: () => setWorldOpen(true), carries: () => carries.setOpen(true) }
   const menuItem = (a: ChatAction) => (
-    <DropdownMenuItem key={a.key} onClick={a.onSelect} disabled={a.disabled}>
-      <a.icon className="size-4" aria-hidden="true" /> {a.label}
+    <DropdownMenuItem
+      key={a.key}
+      onClick={a.onSelect}
+      disabled={a.disabled}
+      aria-label={a.label}
+      aria-description={t(('chat.more.' + a.key) as MsgKey)}
+      className="min-h-12 w-full min-w-0 items-start whitespace-normal py-2"
+    >
+      <a.icon className="size-4 shrink-0" aria-hidden="true" />
+      <span className="flex min-w-0 flex-1 flex-col break-words pt-0.5">
+        <span className="break-words">{a.label}</span>
+        <span className="text-[11px] font-normal leading-snug text-muted-foreground">{t(('chat.more.' + a.key) as MsgKey)}</span>
+      </span>
     </DropdownMenuItem>
   )
   const chatTools = (
@@ -790,10 +802,13 @@ export function ChatView() {
       type="button"
       disabled={a.disabled}
       onClick={() => { setMenuOpen(false); a.onSelect() }}
-      className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm hover:bg-accent disabled:opacity-50"
+      className="flex min-h-12 w-full items-start gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-accent disabled:opacity-50"
     >
       <a.icon className="size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-      {a.label}
+      <span className="flex min-w-0 flex-1 flex-col break-words pt-0.5">
+        <span className="break-words">{a.label}</span>
+        <span className="text-[11px] font-normal leading-snug text-muted-foreground">{t(('chat.more.' + a.key) as MsgKey)}</span>
+      </span>
     </button>
   )
   const chatContext = lastInput != null && windowKnown ? { used: lastInput, total: contextSize } : null
