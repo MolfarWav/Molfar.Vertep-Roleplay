@@ -93,9 +93,9 @@ export function EntryEditor({ entry: e, folders, onChange, onDelete, onDuplicate
           <Segmented
             label={t('lore.ed.appears')}
             value={appearance}
-            options={APPEARANCES.map((a) => ({ id: a, label: t(APPEARANCE_KEY[a]), className: 'flex-1 justify-center' }))}
+            options={APPEARANCES.map((a) => ({ id: a, label: t(APPEARANCE_KEY[a]), className: 'flex-auto justify-center px-1' }))}
             onChange={(a) => onChange({ status: statusOf(a) })}
-            className="flex w-full"
+            className="flex w-full flex-wrap"
           />
           <p className="text-caption text-muted-foreground">{t(APPEARANCE_HINT_KEY[appearance])}</p>
         </section>

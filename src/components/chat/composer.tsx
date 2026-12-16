@@ -1,15 +1,11 @@
 
-import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { PaperPlaneRight, Square, ArrowsClockwise, CaretDoubleRight, User, Paperclip, X, FileText, Plus, Image as ImageIcon, Lightning, ArrowsOut, MagicWand, CircleNotch, ChatTeardropText, Sparkle, Translate, FilmSlate, Clock } from '@phosphor-icons/react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { PaperPlaneRight, Square, ArrowsClockwise, CaretDoubleRight, User, Paperclip, X, FileText, Plus, Image as ImageIcon, Lightning, ArrowsOut, MagicWand, CircleNotch, ChatTeardropText, Sparkle, Translate, FilmSlate, Clock, Eye } from '@phosphor-icons/react'
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel,
-  DropdownMenuSeparator, DropdownMenuTrigger, DropdownMenuSub, DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-} from "@/components/ui/dropdown-menu"
+import { ColorMenu, type ColorAction, type ColorSection } from "@/components/ui/color-menu"
 import { QuickReplyBar } from "@/components/chat/qr-bar"
 import { StoryNudgeButton, StoryNudgeChip } from "@/components/chat/story-nudge"
-import { PovSubmenu } from "@/components/chat/pov-menu"
+import { usePovChoices } from "@/components/chat/pov-menu"
 import { useDashMaybe } from "@/components/dashboard/dash-context"
 import { ExpandedEditor } from "@/components/chat/expanded-editor"
 import { ImageGenDialog, type ImageGenStart } from "@/components/chat/image-gen-dialog"
@@ -20,6 +16,7 @@ import {
   type AcItem, type Trigger,
 } from "@/components/chat/composer-autocomplete"
 import { useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
 import { RegenerateHintDialog } from '@/components/chat/regenerate-hint-dialog'
 import { TimeSkipDialog } from '@/components/chat/time-skip-dialog'
 import { useApp } from "@/lib/store"
@@ -34,22 +31,9 @@ import { toast } from "sonner"
 import { useGuidePlace } from '@/components/guide/place'
 import { DEFAULT_AVATAR } from '../../lib/utils'
 import { MAX_DRAFT_ATTACHMENTS, discardDraft, draftKey, fillAction, flushDraft, liveAttachments, readAttachmentDraft, readDraft, saveDraft, unsavedKeys, writeAttachmentDraft } from '@/lib/drafts'
+import { ComposerGrip, useComposerCap } from './composer-resize'
 
 type Attachment = NonNullable<Message["attachments"]>[number]
-
-function ComposerActionItem({ label, hint, icon, onClick, disabled, shortcut, testId }: { label: string; hint: string; icon: ReactNode; onClick: () => void; disabled?: boolean; shortcut?: ReactNode; testId?: string }) {
-  const hintId = useId()
-  return (
-    <DropdownMenuItem aria-label={label} aria-describedby={hintId} data-testid={testId} onClick={onClick} disabled={disabled} className="min-h-11 items-center gap-2 py-1">
-      {icon}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span>{label}</span>
-        <span id={hintId} className="text-[11px] font-normal leading-snug text-muted-foreground">{hint}</span>
-      </span>
-      {shortcut}
-    </DropdownMenuItem>
-  )
-}
 
 // Unsent text is saved per chat (lib/drafts). Attachments are saved as small
 // handles to the engine's asset store (#31); data-URL bytes would blow the
@@ -118,6 +102,7 @@ export function Composer({ chatId }: { chatId: ID }) {
   // a hint regenerates the newest reply, so there must be one
   const hasReply = !!chat?.messages.some((m) => m.role === 'assistant' && !m.picture)
   const [qrOpen, setQrOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [attached, setAttached] = useState<{ chatId: ID; list: Attachment[] }>(() => ({ chatId, list: readAttachmentDraft(chatId) }))
   const attachments = attached.chatId === chatId ? attached.list : readAttachmentDraft(chatId)
   const setAttachments = useCallback((change: (prev: Attachment[]) => Attachment[]) => {
@@ -167,6 +152,7 @@ export function Composer({ chatId }: { chatId: ID }) {
   // on fewer lines and flip the layout back and forth while typing.
   const [wide, setWide] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
+  const cap = useComposerCap(textareaRef)
   const imageRef = useRef<HTMLInputElement>(null)
 
   const isStreaming = useApp((s) => s.streaming?.chatId === chatId)
@@ -551,6 +537,41 @@ export function Composer({ chatId }: { chatId: ID }) {
 
   const spanFull = chatWidth === 'full'
 
+  const povChoices = usePovChoices(chatId, insertPovDirection)
+  // the + menu: one colour per kind of move. Start a new chat, delete messages, manage chat files and the persona
+  // live in the chat menu: this one keeps the quick actions on the message being written or the next reply.
+  // Dictate (STT) and draft translation need engine-side services that don't exist yet, so they are not offered.
+  const act = (key: string, label: string, hint: string, icon: ReactNode, onSelect: () => void, more?: Partial<ColorAction>): ColorAction =>
+    ({ key, label, hint: t(hint as MsgKey), icon, onSelect, ...more })
+  const menuSections: ColorSection[] = [{
+    groups: [
+      { id: 'generate', title: t('composer.group.generate'), tone: 'violet', actions: [
+        act('regenerate', t('composer.regenerate'), 'actions.composer.regenerate', <ArrowsClockwise />, () => regenerate(chatId), { disabled: isStreaming }),
+        act('hint', t('regen.hint.menu'), 'actions.composer.hint', <ChatTeardropText />, () => setHintOpen(true), { disabled: isStreaming || !hasReply }),
+        act('continue', t('composer.continue'), 'actions.composer.continue', <CaretDoubleRight />, () => continueReply(chatId), { disabled: isStreaming }),
+        act('impersonate', t('composer.impersonate'), 'actions.composer.impersonate', <User />, () => impersonate(chatId), { disabled: isStreaming }),
+        { key: 'pov', label: t('composer.pov'), hint: t('actions.composer.pov'), icon: <Eye />, disabled: isStreaming, testId: 'pov-menu', choices: povChoices },
+        act('timeskip', t('timeskip.menu'), 'actions.composer.timeSkip', <Clock />, () => setTimeSkipOpen(true), { disabled: isStreaming, testId: 'time-skip-menu' }),
+      ] },
+      { id: 'write', title: t('composer.group.compose'), tone: 'sky', actions: [
+        act('polish', t('composer.polish'), 'actions.composer.polish', <Sparkle />, polish, { disabled: isStreaming || !canPolish }),
+        act('expand', t('composer.expandEditor'), 'actions.composer.expand', <ArrowsOut />, () => setExpandOpen(true), { note: <span className="shrink-0 text-[10px] text-muted-foreground">⇧Tab</span> }),
+        act('direction', t('sd.menu'), 'actions.composer.direction', <FilmSlate />, insertDirection, { note: <span className="shrink-0 font-mono text-xs text-muted-foreground" aria-hidden="true">[[ ]]</span> }),
+        // only offered once the extension is switched on, so the menu does not advertise a feature that would just error
+        ...(imageGen?.enabled ? [{
+          key: 'image', label: t('composer.generateImage'), hint: t('actions.composer.generateImage'), disabled: imgBusy,
+          icon: imgBusy ? <CircleNotch className="animate-spin" /> : <MagicWand />,
+          choices: IMAGE_MODES.map((m) => ({ key: m.mode, label: m.label, note: `/imagine ${m.words[0]}`, onSelect: () => void startImageGen(m.words[0]) })),
+        }] : []),
+      ] },
+      { id: 'add', title: t('composer.group.add'), tone: 'emerald', actions: [
+        act('send-image', t('composer.sendImage'), 'actions.composer.sendImage', <ImageIcon />, () => imageRef.current?.click()),
+        act('files', t('composer.attachFiles'), 'actions.composer.attachFiles', <Paperclip />, () => fileRef.current?.click()),
+        act('shortcuts', qrOpen ? t('composer.hideShortcuts') : t('composer.shortcuts'), qrOpen ? 'actions.composer.hideShortcuts' : 'actions.composer.shortcuts', <Lightning />, () => setQrOpen((v) => !v)),
+      ] },
+    ],
+  }]
+
   return (
     // Full width: the classic edge-to-edge bar. Narrower chat styles: the bar
     // is a floating card that matches the chat column, with rounded edges
@@ -615,63 +636,18 @@ export function Composer({ chatId }: { chatId: ID }) {
 
       {/* Menu · input · "Story, move" (only with the dashboard plugin) · send. */}
       <div className="flex flex-wrap items-end gap-1.5">
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button data-guide="composer.options" variant="ghost" size="icon" className="size-9 shrink-0" aria-label={t('composer.options')}>
-                <Plus className="size-4.5" />
-              </Button>
-            }
-          />
-          <DropdownMenuContent align="start" side="top" className="w-64 max-w-[calc(100vw-1rem)]">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>{t('composer.group.generate')}</DropdownMenuLabel>
-              <ComposerActionItem label={t('composer.regenerate')} hint={t('actions.composer.regenerate')} icon={<ArrowsClockwise className="size-4" />} onClick={() => regenerate(chatId)} disabled={isStreaming} />
-              <ComposerActionItem label={t('regen.hint.menu')} hint={t('actions.composer.hint')} icon={<ChatTeardropText className="size-4" />} onClick={() => setHintOpen(true)} disabled={isStreaming || !hasReply} />
-              <ComposerActionItem label={t('composer.continue')} hint={t('actions.composer.continue')} icon={<CaretDoubleRight className="size-4" />} onClick={() => continueReply(chatId)} disabled={isStreaming} />
-              <ComposerActionItem label={t('composer.impersonate')} hint={t('actions.composer.impersonate')} icon={<User className="size-4" />} onClick={() => impersonate(chatId)} disabled={isStreaming} />
-              <PovSubmenu chatId={chatId} disabled={isStreaming} onSomeoneElse={insertPovDirection} />
-              <ComposerActionItem label={t('timeskip.menu')} hint={t('actions.composer.timeSkip')} icon={<Clock className="size-4" />} onClick={() => setTimeSkipOpen(true)} disabled={isStreaming} testId="time-skip-menu" />
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-            <DropdownMenuLabel>{t('composer.group.compose')}</DropdownMenuLabel>
-            <ComposerActionItem label={t('composer.polish')} hint={t('actions.composer.polish')} icon={<Sparkle className="size-4" />} onClick={polish} disabled={isStreaming || !canPolish} />
-            <ComposerActionItem label={t('composer.expandEditor')} hint={t('actions.composer.expand')} icon={<ArrowsOut className="size-4" />} onClick={() => setExpandOpen(true)} shortcut={<span className="ml-auto shrink-0 text-[10px] text-muted-foreground">⇧Tab</span>} />
-            <ComposerActionItem label={t('sd.menu')} hint={t('actions.composer.direction')} icon={<FilmSlate className="size-4" />} onClick={insertDirection} shortcut={<span className="ml-auto shrink-0 font-mono text-xs text-muted-foreground" aria-hidden="true">[[ ]]</span>} />
-            <ComposerActionItem label={t('composer.sendImage')} hint={t('actions.composer.sendImage')} icon={<ImageIcon className="size-4" />} onClick={() => imageRef.current?.click()} />
-            {/* Only offered once the extension is switched on, so the menu does
-                not advertise a feature that would just error. */}
-            {imageGen?.enabled && (
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger disabled={imgBusy} className="min-h-11 items-start py-1">
-                  {imgBusy ? <CircleNotch className="size-4 animate-spin" /> : <MagicWand className="size-4" />}
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span>{t('composer.generateImage')}</span>
-                    <span className="text-[11px] font-normal leading-snug text-muted-foreground">{t('actions.composer.generateImage')}</span>
-                  </span>
-                </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="w-48">
-                  {IMAGE_MODES.map((m) => (
-                    <DropdownMenuItem key={m.mode} onClick={() => void startImageGen(m.words[0])}>
-                      {m.label}
-                      <span className="ml-auto text-[10px] text-muted-foreground">/imagine {m.words[0]}</span>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuSubContent>
-              </DropdownMenuSub>
-            )}
-            <ComposerActionItem label={t('composer.attachFiles')} hint={t('actions.composer.attachFiles')} icon={<Paperclip className="size-4" />} onClick={() => fileRef.current?.click()} />
-            <ComposerActionItem label={qrOpen ? t('composer.hideShortcuts') : t('composer.shortcuts')} hint={t(qrOpen ? 'actions.composer.hideShortcuts' : 'actions.composer.shortcuts')} icon={<Lightning className="size-4" />} onClick={() => setQrOpen((v) => !v)} />
-            {/* Dictate (STT) and draft translation need engine-side services
-                that don't exist yet — the menu doesn't offer them rather than
-                fake them. */}
-            </DropdownMenuGroup>
-            {/* Start a new chat, delete messages, manage chat files and the
-                persona live in the chat menu: this menu keeps the quick
-                actions on the message being written or the next reply. */}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <ColorMenu
+          testId="composer-menu"
+          title={t('composer.options')}
+          open={menuOpen}
+          onOpenChange={setMenuOpen}
+          sections={menuSections}
+          trigger={
+            <Button data-guide="composer.options" variant="ghost" size="icon" className="size-9 shrink-0" aria-label={t('composer.options')}>
+              <Plus className="size-4.5" />
+            </Button>
+          }
+        />
 
         {characterId && (
           <>
@@ -692,8 +668,10 @@ export function Composer({ chatId }: { chatId: ID }) {
           {trigger && acItems.length > 0 && (
             <AutocompletePopup items={acItems} activeIndex={acIndex} onSelect={applyAcItem} onHover={setAcIndex} />
           )}
+          {wide && <ComposerGrip box={textareaRef} set={cap.set} />}
           <textarea
             ref={textareaRef}
+            style={cap.style}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             onBlur={flushDraft}

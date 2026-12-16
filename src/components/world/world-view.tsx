@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, CaretRight, GearSix } from '@phosphor-icons/react'
+import { ArrowLeft, BookOpenText, CaretRight, GearSix, Image, MapPin } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
-import { Tabs } from '@/components/ui/tabs'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { WorldTabsList } from './world-tabs'
+import { PHONE_FULL, WorldTask } from './world-task'
 import { MasterDetail } from '@/components/shell/master-detail'
 import { SectionPage } from '@/components/shell/section-page'
 import { useRelativeTime, useT } from '@/hooks/use-t'
@@ -34,6 +33,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 
 const TAB_KEY = WORLD_TAB_KEY
 
+const WIDE = 'sm:max-w-4xl ' + PHONE_FULL
 type Tab = 'overview' | 'places' | 'records' | 'start' | 'backgrounds' | 'runs'
 const isTab = (v: string | null): v is Tab => v === 'overview' || v === 'places' || v === 'records' || v === 'start' || v === 'backgrounds' || v === 'runs'
 
@@ -173,6 +173,11 @@ function ChatDetail({ chatId, items, tab, onTabChange, onOpenSettings }: ChatDet
   // a row of Places opens its record in Records, with the records already read
   const [openRec, setOpenRec] = useState<{ records: WorldRecord[]; editId?: string; add?: 'place' | 'thing' } | undefined>(undefined)
   const toRecords = (o: { records: WorldRecord[]; editId?: string; add?: 'place' | 'thing' }) => { setOpenRec(o); onTabChange('records') }
+  // 'overview' is the page itself; the other parts are the popups of their tiles
+  const part = (name: Tab) => ({
+    open: tab === name,
+    onOpenChange: (open: boolean) => { setOpenRec(undefined); onTabChange(open ? name : 'overview') },
+  })
   useEffect(() => {
     if (tab === 'start' || tab === 'runs') {
       setActionDialog(tab)
@@ -195,22 +200,20 @@ function ChatDetail({ chatId, items, tab, onTabChange, onOpenSettings }: ChatDet
             </Button>
           </div>
         </div>
-        <Tabs value={tab} onValueChange={(v) => { if (isTab(v)) { setOpenRec(undefined); onTabChange(v) } }} className="mt-3">
-          <WorldTabsList
-            tabs={[
-              { value: 'overview', label: t('world.tab.overview'), tone: 'scene' },
-              { value: 'places', label: t('world.tab.places'), tone: 'place', testid: 'world-tab-places' },
-              { value: 'records', label: t('world.tab.records'), tone: 'memory' },
-              { value: 'backgrounds', label: t('world.tab.backgrounds'), tone: 'plot', testid: 'world-tab-backgrounds' },
-            ]}
-          />
-        </Tabs>
+        <div className="mt-3 grid grid-cols-3 gap-2" data-testid="world-parts">
+          <WorldTask testid="world-tab-places" title={t('world.tab.places')} summary={t('world.part.places')} icon={MapPin} tone="teal" showTitle className={WIDE} {...part('places')}>
+            <WorldPlaces key={chatId} wref={{ chatId }} onOpenBackgrounds={() => onTabChange('backgrounds')} onOpenRecord={(r, all) => toRecords({ records: all, editId: r.id })} onAdd={(kind, all) => toRecords({ records: all, add: kind })} />
+          </WorldTask>
+          <WorldTask testid="world-tab-records" title={t('world.tab.records')} summary={t('world.part.book')} icon={BookOpenText} tone="emerald" showTitle className={WIDE} {...part('records')}>
+            <WorldRecords key={`${chatId}:${openRec?.editId ?? ''}${openRec?.add ?? ''}`} wref={{ chatId }} initial={openRec} />
+          </WorldTask>
+          <WorldTask testid="world-tab-backgrounds" title={t('world.tab.backgrounds')} summary={t('world.part.backgrounds')} icon={Image} tone="pink" showTitle className={WIDE} {...part('backgrounds')}>
+            <WorldBackgrounds key={chatId} wref={{ chatId }} worldName={chat?.title || storeTitle || ''} onOpenSettings={onOpenSettings} />
+          </WorldTask>
+        </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-5">
-        {tab === 'overview' && <WorldControls key={chatId} chatId={chatId} where="hub" wide onOpenSettings={onOpenSettings} />}
-        {tab === 'places' && <WorldPlaces key={chatId} wref={{ chatId }} onOpenBackgrounds={() => onTabChange('backgrounds')} onOpenRecord={(r, all) => toRecords({ records: all, editId: r.id })} onAdd={(kind, all) => toRecords({ records: all, add: kind })} />}
-        {tab === 'records' && <WorldRecords key={`${chatId}:${openRec?.editId ?? ''}${openRec?.add ?? ''}`} wref={{ chatId }} initial={openRec} />}
-        {tab === 'backgrounds' && <WorldBackgrounds key={chatId} wref={{ chatId }} worldName={chat?.title || storeTitle || ''} onOpenSettings={onOpenSettings} />}
+        <WorldControls key={chatId} chatId={chatId} where="hub" wide onOpenSettings={onOpenSettings} />
       </div>
       <Dialog open={actionDialog === 'start'} onOpenChange={(open) => { if (!open) setActionDialog(null) }}>
         <DialogContent className="max-h-[calc(var(--vvh,100dvh)-1rem)] max-w-[calc(100vw-1rem)] overflow-y-auto sm:max-w-3xl">

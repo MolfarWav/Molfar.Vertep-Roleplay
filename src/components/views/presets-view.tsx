@@ -2,7 +2,7 @@
 import { beginImport, forEachImport } from '@/lib/import-progress'
 import { t as tNow } from '@/lib/i18n'
 import { useEffect, useRef, useState } from 'react'
-import { SlidersHorizontal, Plus, Copy, Trash, Lock, SealCheck, Eye, CaretDown, DownloadSimple, UploadSimple, ArrowsOut, X, GitDiff, Books as LibraryIcon, DotsSixVertical, Star, DotsThreeVertical, PencilSimple, ChatCircle, CaretRight } from '@phosphor-icons/react'
+import { BracketsCurly, CodeSimple, Faders, MagicWand, Wrench, SlidersHorizontal, Plus, Copy, Trash, Lock, SealCheck, Eye, DownloadSimple, UploadSimple, ArrowsOut, X, GitDiff, Books as LibraryIcon, DotsSixVertical, Star, DotsThreeVertical, PencilSimple, ChatCircle, CaretRight } from '@phosphor-icons/react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -13,7 +13,6 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Pager, clampPage } from '@/components/ui/pager'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -27,7 +26,6 @@ import { SectionPage, PaneTitle } from '@/components/shell/section-page'
 import { useDragList } from '@/lib/drag-list'
 import { presetExport, downloadJson } from '@/lib/interop'
 import { estimateTokens, formatTokens, uid } from '@/lib/tokens'
-import { ScrollStrip } from '@/components/ui/scroll-strip'
 import { cn } from '@/lib/utils'
 import { DEFAULT_UTILITY_PROMPTS } from '@/lib/seed'
 import type { Preset, PromptSection, SectionGroup, ID } from '@/lib/types'
@@ -37,6 +35,8 @@ import { PresetDiffDialog } from '@/components/presets/preset-diff-dialog'
 import { ShapingPanel } from '@/components/presets/shaping-panel'
 import { VariablesPanel } from '@/components/presets/variables-panel'
 import { PromptPeekDialog } from '@/components/chat/prompt-peek-dialog'
+import { TONES } from '@/components/ui/tone'
+import { WorldTask } from '@/components/world/world-task'
 
 const triggerOptions = ['normal', 'continue', 'impersonate', 'swipe', 'regenerate', 'quiet']
 
@@ -249,15 +249,14 @@ export function PresetsView() {
       detail={
         preset ? (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {/* header + section tabs scroll WITH the editor (mobile keyboard room) */}
-          <Tabs defaultValue="prompts" className="flex min-h-0 flex-1 flex-col">
+          {/* header + part buttons scroll WITH the editor (mobile keyboard room) */}
           <ScrollArea className="min-h-0 flex-1">
           <header className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
             <Input
               value={preset.name}
               disabled={preset.readOnly}
               onChange={(e) => updatePreset(preset.id, { name: e.target.value })}
-              className="h-8 w-full text-sm font-medium md:w-52"
+              className="h-9 w-full text-sm font-medium md:w-auto md:min-w-72 md:flex-1"
               aria-label="Preset name"
             />
             {preset.readOnly && <Badge variant="outline">stock · read-only</Badge>}
@@ -321,36 +320,22 @@ export function PresetsView() {
             </div>
           </header>
 
-          {/* scrollable strip: padding lives INSIDE the scroller so the
-              first/last tabs stop short of the walls instead of clipping */}
-            <div className="mt-2">
-            <ScrollStrip className="px-4">
-              <TabsList data-guide="presets.tabs" className="h-8 w-max flex-nowrap md:h-auto md:w-full md:flex-wrap md:gap-y-1">
-                <TabsTrigger value="prompts" className="flex-none px-2.5 text-xs">Prompt manager</TabsTrigger>
-                <TabsTrigger value="samplers" className="flex-none px-2.5 text-xs">Samplers</TabsTrigger>
-                <TabsTrigger value="shaping" className="flex-none px-2.5 text-xs">Shaping</TabsTrigger>
-                <TabsTrigger value="utility" className="flex-none px-2.5 text-xs">Utility prompts</TabsTrigger>
-                <TabsTrigger value="variables" className="flex-none px-2.5 text-xs">Variables</TabsTrigger>
-                <TabsTrigger value="regex" className="flex-none px-2.5 text-xs">{t('preset.regexTab')}</TabsTrigger>
-              </TabsList>
-            </ScrollStrip>
-            </div>
-            <div className={cn('p-4', preset.readOnly && 'pointer-events-none opacity-60')}>
-                {preset.readOnly && (
-                  <p role="note" className="mb-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                    Stock preset: everything below is read-only. Use “Create editable copy” above to change it.
-                  </p>
-                )}
-                <TabsContent value="prompts">
-                  <SectionEditor preset={preset} onSelect={select} />
-                </TabsContent>
-                <TabsContent value="samplers">
+            <div data-guide="presets.tabs" className="grid grid-cols-2 gap-2 px-4 pt-3 sm:grid-cols-3 lg:grid-cols-5">
+              <WorldTask showTitle testid="preset-part-samplers" title="Samplers" tone="sky" icon={Faders} className="max-h-[90dvh] sm:max-w-3xl"
+                summary={'Temperature, length and the rest'}>
+                <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>
                   <SamplersPanel preset={preset} />
-                </TabsContent>
-                <TabsContent value="shaping">
+                </div>
+              </WorldTask>
+              <WorldTask showTitle testid="preset-part-shaping" title="Shaping" tone="violet" icon={MagicWand} className="max-h-[90dvh] sm:max-w-3xl"
+                summary={'How the reply is formed'}>
+                <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>
                   <ShapingPanel preset={preset} />
-                </TabsContent>
-                <TabsContent value="utility" className="mx-auto flex max-w-2xl flex-col gap-3">
+                </div>
+              </WorldTask>
+              <WorldTask showTitle testid="preset-part-utility" title="Utility prompts" tone="amber" icon={Wrench} className="max-h-[90dvh] sm:max-w-3xl"
+                summary={'Continue, impersonate, polish…'}>
+                <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>
                   {(Object.entries(preset.utilityPrompts) as [keyof Preset['utilityPrompts'], string][]).map(([key, val]) => (
                     <div key={key} className="flex flex-col gap-1">
                       <div className="flex min-h-6 items-center justify-between gap-2">
@@ -382,16 +367,30 @@ export function PresetsView() {
                       )}
                     </div>
                   ))}
-                </TabsContent>
-                <TabsContent value="variables" className="mx-auto flex max-w-2xl flex-col gap-2">
+                </div>
+              </WorldTask>
+              <WorldTask showTitle testid="preset-part-variables" title="Variables" tone="emerald" icon={BracketsCurly} className="max-h-[90dvh] sm:max-w-3xl"
+                summary={preset.variables?.length ? preset.variables.length + ' variables' : 'None yet'}>
+                <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>
                   <VariablesPanel preset={preset} />
-                </TabsContent>
-                <TabsContent value="regex" className="mx-auto flex max-w-2xl flex-col gap-2">
+                </div>
+              </WorldTask>
+              <WorldTask showTitle testid="preset-part-regex" title={t('preset.regexTab')} tone="pink" icon={CodeSimple} className="max-h-[90dvh] sm:max-w-3xl"
+                summary={'Scripts that run with this preset'}>
+                <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>
                   <PresetRegexPanel preset={preset} />
-                </TabsContent>
+                </div>
+              </WorldTask>
+            </div>
+            <div className={cn('p-4', preset.readOnly && 'pointer-events-none opacity-60')}>
+                {preset.readOnly && (
+                  <p role="note" className="mb-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                    Stock preset: everything below is read-only. Use “Create editable copy” above to change it.
+                  </p>
+                )}
+                <SectionEditor preset={preset} onSelect={select} />
               </div>
             </ScrollArea>
-          </Tabs>
 
           <PromptPeekDialog
             open={peekOpen}
@@ -464,6 +463,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
     updatePreset(preset.id, { library: library.filter((l) => l.id !== id) })
   // Known marker identifiers that aren't currently placed (in order or library)
   const maximized = preset.sections.find((s) => s.id === maximizedId) ?? null
+  const opened = preset.sections.find((s) => s.id === expandedId) ?? null
 
   const addGroup = () => {
     const g: SectionGroup = { id: uid('grp'), name: 'New group', wrapFormat: 'xml' }
@@ -513,26 +513,26 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
         </Button>
       )}
       {ordered.map((s) => {
-        const expanded = expandedId === s.id
         return (
           <div
             key={s.id}
             data-rowid={s.id}
             className={cn(
-              'flex flex-col rounded-md border border-border',
+              'flex flex-col rounded-md border border-l-4',
+              TONES[s.marker ? 'sky' : s.role === 'user' ? 'amber' : s.role === 'assistant' ? 'emerald' : 'violet'].fill,
               !s.enabled && 'opacity-50',
-              expanded && 'border-primary/40',
+              expandedId === s.id && 'border-primary/60',
               dragId === s.id && 'opacity-50 ring-1 ring-primary/50',
             )}
           >
             {/* Row header — grab anywhere to drag, click to expand */}
             <div
-              {...(ro ? {} : rowProps(s.id, () => setExpandedId(expanded ? null : s.id)))}
+              {...(ro ? {} : rowProps(s.id, () => setExpandedId(s.id)))}
               className={cn('flex flex-wrap items-center gap-2 px-2.5 py-2', !ro && 'cursor-grab active:cursor-grabbing')}
             >
               {!ro && <DotsSixVertical className="size-3.5 shrink-0 text-muted-foreground/60" aria-hidden="true" />}
               <Switch checked={s.enabled} disabled={ro} onCheckedChange={(v) => upSection(s.id, { enabled: v })} aria-label={`Enable ${s.name}`} />
-              <span className="flex min-w-0 flex-1 items-center gap-2" aria-expanded={expanded}>
+              <span className="flex min-w-0 flex-1 items-center gap-2">
                 <span className="truncate text-sm font-medium">{s.name}</span>
                 {s.locked && (
                   <span className="shrink-0 text-muted-foreground" role="img" aria-label="Locked by the preset's author" title="The preset's author says to leave this block as it is">
@@ -557,28 +557,69 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                   variant="ghost"
                   size="sm"
                   className="h-8 w-8 shrink-0 p-0"
-                  onClick={() => setExpandedId(expanded ? null : s.id)}
-                  aria-label={expanded ? `Collapse ${s.name}` : `Edit ${s.name}`}
-                  aria-expanded={expanded}
+                  onClick={() => setExpandedId(s.id)}
+                  aria-label={`Edit ${s.name}`}
+                  aria-haspopup="dialog"
                 >
-                  {expanded
-                    ? <CaretDown className="size-4 rotate-180" aria-hidden="true" />
-                    : <PencilSimple className="size-4" aria-hidden="true" />}
+                  <PencilSimple className="size-4" aria-hidden="true" />
                 </Button>
               )}
             </div>
 
-            {/* Expanded editor — Main Prompt is fully editable CUSTOM text
-                (its content is the fallback when the character card has no
-                system prompt of its own). Other engine markers are built by
-                the engine (card fields, world info, history), but the
-                engine HONORS typed content as an override — the nsfw
-                marker's engine text is empty, so its text lives entirely
-                here. Chat history is the one exception: its turns are
-                inherently user/assistant, so its role stays fixed and
-                there is nothing to override. */}
-            {expanded && s.marker && s.marker !== 'main' ? (
-              <div className="flex flex-col gap-2 border-t border-border px-2.5 py-2.5">
+          </div>
+        )
+      })}
+      <Popover open={addOpen} onOpenChange={(o) => !ro && setAddOpen(o)}>
+        <PopoverTrigger render={
+          <Button variant="outline" size="sm" className="mt-1 w-fit text-xs" disabled={ro} aria-label="Add prompt">
+            <Plus className="size-3.5" aria-hidden="true" />Add prompt
+          </Button>
+        } />
+        <PopoverContent align="start" className="w-72 p-2">
+          <div className="flex flex-col gap-1">
+            <button type="button" onClick={addBlank} className="flex items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent">
+              <span>New custom prompt</span>
+              <Badge variant="secondary" className="text-[10px]">text</Badge>
+            </button>
+            {library.length > 0 && (
+              <>
+                <p className="mt-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Removed
+                </p>
+                {library.map((l) => (
+                  <div key={l.id} className="flex items-center gap-1">
+                    <button type="button" onClick={() => addFromLibrary(l)} className="flex min-w-0 flex-1 items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent">
+                      <span className="truncate">{l.name}</span>
+                      {l.marker && <Badge variant="outline" className="shrink-0 text-[10px]">{l.marker}</Badge>}
+                    </button>
+                    <Button
+                      variant="ghost" size="sm" className="size-6 shrink-0 p-0 text-muted-foreground hover:text-destructive"
+                      aria-label={`Delete ${l.name} forever`} onClick={() => deleteFromLibrary(l.id)}
+                    >
+                      <Trash className="size-3" aria-hidden="true" />
+                    </Button>
+                  </div>
+                ))}
+              </>
+            )}
+
+          </div>
+        </PopoverContent>
+      </Popover>
+
+      {/* One prompt's editor. Main Prompt is fully editable CUSTOM text (its content is the fallback when the
+          character card has no system prompt of its own). Other engine markers are built by the engine (card
+          fields, world info, history), but the engine HONORS typed content as an override — the nsfw marker's
+          engine text is empty, so its text lives entirely here. Chat history is the one exception: its turns are
+          inherently user/assistant, so its role stays fixed and there is nothing to override. */}
+      <Dialog open={!!opened} onOpenChange={(o) => !o && setExpandedId(null)}>
+        <DialogContent data-testid="prompt-popup" className="flex max-h-[90dvh] flex-col gap-3 overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="pr-10">{opened?.name}</DialogTitle>
+          </DialogHeader>
+          {opened && ((s: PromptSection) => (
+            s.marker && s.marker !== 'main' ? (
+              <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {s.marker === 'chatHistory' ? (
                     <span className="text-[11px] text-muted-foreground">
@@ -620,8 +661,8 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                   />
                 )}
               </div>
-            ) : expanded && (
-              <div className="flex flex-col gap-2.5 border-t border-border px-2.5 py-2.5">
+            ) : (
+              <div className="flex flex-col gap-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Input
                     value={s.name}
@@ -731,47 +772,10 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                   </div>
                 </div>
               </div>
-            )}
-          </div>
-        )
-      })}
-      <Popover open={addOpen} onOpenChange={(o) => !ro && setAddOpen(o)}>
-        <PopoverTrigger render={
-          <Button variant="outline" size="sm" className="mt-1 w-fit text-xs" disabled={ro} aria-label="Add prompt">
-            <Plus className="size-3.5" aria-hidden="true" />Add prompt
-          </Button>
-        } />
-        <PopoverContent align="start" className="w-72 p-2">
-          <div className="flex flex-col gap-1">
-            <button type="button" onClick={addBlank} className="flex items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent">
-              <span>New custom prompt</span>
-              <Badge variant="secondary" className="text-[10px]">text</Badge>
-            </button>
-            {library.length > 0 && (
-              <>
-                <p className="mt-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Removed
-                </p>
-                {library.map((l) => (
-                  <div key={l.id} className="flex items-center gap-1">
-                    <button type="button" onClick={() => addFromLibrary(l)} className="flex min-w-0 flex-1 items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent">
-                      <span className="truncate">{l.name}</span>
-                      {l.marker && <Badge variant="outline" className="shrink-0 text-[10px]">{l.marker}</Badge>}
-                    </button>
-                    <Button
-                      variant="ghost" size="sm" className="size-6 shrink-0 p-0 text-muted-foreground hover:text-destructive"
-                      aria-label={`Delete ${l.name} forever`} onClick={() => deleteFromLibrary(l.id)}
-                    >
-                      <Trash className="size-3" aria-hidden="true" />
-                    </Button>
-                  </div>
-                ))}
-              </>
-            )}
-
-          </div>
-        </PopoverContent>
-      </Popover>
+            )
+          ))(opened)}
+        </DialogContent>
+      </Dialog>
 
       {/* Maximized editor */}
       <Dialog open={!!maximized} onOpenChange={(o) => !o && setMaximizedId(null)}>

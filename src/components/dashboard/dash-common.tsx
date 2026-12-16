@@ -86,7 +86,8 @@ export function SceneBlock({ clock, calendar, weatherSize = 52, prev }: { clock:
   const hasWeather = !!clock.weather?.trim()
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div className={cn('grid min-w-0 items-center gap-x-3 gap-y-1', hasWeather ? 'grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1')}>
+      {/* the weather drops under the clock in a narrow block instead of standing one letter wide */}
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
         <div data-guide="dash.clock" className={cn('flex min-w-0 flex-col gap-1', hasWeather && 'max-w-[150px]')}>
           {clock.time && prev && (prev.time !== clock.time || prev.day !== clock.day) && (
             // the clock before, small, above the new one: the time is seen running (12:51 → 12:56)
@@ -117,7 +118,7 @@ export function SceneBlock({ clock, calendar, weatherSize = 52, prev }: { clock:
             <DateEdit clock={clock} calendar={calendar ?? null} />
           </div>
         </div>
-        {hasWeather && <WeatherTile text={clock.weather} night={clock.band === 'night'} size={weatherSize} />}
+        {hasWeather && <div className="min-w-32 flex-1"><WeatherTile text={clock.weather} night={clock.band === 'night'} size={weatherSize} /></div>}
       </div>
       {clock.place && <div className="min-w-0 text-sm break-words">{clock.place}</div>}
     </div>

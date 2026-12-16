@@ -15,7 +15,7 @@ import { saveMeanwhileConfig, type MeanwhileConfig } from '@/lib/meanwhile'
 import { saveDirectionModel } from '@/lib/direction'
 import { saveLettersConfig, useLetters } from '@/lib/letters'
 import { loadAgentsModel, saveAgentsModel } from '@/lib/agents'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { SearchSelect } from '@/components/ui/search-select'
 import { cn, shortModel } from '@/lib/utils'
 import { VisionChoice } from './vision-choice'
 import { LayoutGrid, LayoutToolbar, useLayoutMode } from '@/components/ui/layout-grid'
@@ -155,10 +155,7 @@ export function ModelsHub() {
 
   const backgroundTitle = language === 'uk' ? 'Фони світу' : 'World backgrounds'
   const inheritImage = language === 'uk' ? 'Використовувати модель малювання' : 'Use image generation model'
-  const imageOptions = imageModels.map(m => {
-    const ref = m.provider + '/' + m.id
-    return <SelectItem key={ref} value={ref}>{m.favorite?.name || m.label} · {m.connectionName ?? m.provider}</SelectItem>
-  })
+  const imageOptions = imageModels.map(m => ({ value: m.provider + '/' + m.id, label: m.favorite?.name || m.label, group: m.connectionName ?? m.provider }))
   const imageName = (ref: string) => {
     const entry = imageModels.find(m => m.provider + '/' + m.id === ref)
     return entry?.favorite?.name || entry?.label || ref
@@ -183,9 +180,8 @@ export function ModelsHub() {
         { id: 'agents', span: 1, label: t.agents, content: <ModelRow id="agents" title={t.agents} description={t.agentsDesc} icon={Brain} tone="text-purple-600 dark:text-purple-400" value={agents} onChange={(v) => void save('agents', async () => { await saveAgentsModel(v); setAgents(v) })} fallback={liveLabel('agents')} busy={saving === 'agents'} /> },
         { id: 'image', span: 1, label: t.image, content: <section className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4" data-testid="models-hub-image">
           <div className="flex min-w-0 items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-rose-600 dark:text-rose-400"><ImageSquare className="size-5" weight="duotone" aria-hidden="true" /></span><div><h3 className="text-sm font-semibold">{t.image}</h3><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t.imageDesc}</p><p className="mt-1.5 break-all font-mono text-caption text-muted-foreground">{t.current}: {imageRef ? imageModels.find((x) => `${x.provider}/${x.id}` === imageRef)?.label ?? imageRef : t.useApp}</p></div></div>
-          <Select value={imageRef || '__engine_default'} onValueChange={(v) => { if (v) { imagePick(v === '__engine_default' ? '' : v); toast.success(t.changed) } }}>
-            <SelectTrigger className="w-full" aria-label={t.image}><SelectValue>{imageRef ? imageName(imageRef) : t.useApp}</SelectValue></SelectTrigger><SelectContent><SelectItem value="__engine_default">{t.useApp}</SelectItem>{imageOptions}</SelectContent>
-          </Select>
+          <SearchSelect value={imageRef} ariaLabel={t.image} display={imageName(imageRef)} options={[{ value: '', label: t.useApp }, ...imageOptions]}
+            onChange={(v) => { imagePick(v); toast.success(t.changed) }} />
         </section> },
         { id: 'vision', span: 1, label: language === 'uk' ? 'Розпізнавання зображень' : 'Image recognition', content: <VisionChoice /> },
         { id: 'backgrounds', span: 1, label: backgroundTitle, content: <section className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4" data-testid="models-hub-backgrounds">
@@ -195,12 +191,9 @@ export function ModelsHub() {
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{language === 'uk' ? 'Малює локації. Можна вибрати окрему модель для пейзажів.' : 'Draws locations. Choose a separate model for scenery if needed.'}</p>
             </div>
           </div>
-          <Select disabled={!world} value={world?.imageModel || '__inherit'} onValueChange={v => {
-            if (v) void save('backgrounds', async () => setWorld(await saveWorldConfig({ imageModel: v === '__inherit' ? '' : v })))
-          }}>
-            <SelectTrigger className="w-full" aria-label={backgroundTitle}><SelectValue>{world?.imageModel ? imageName(world.imageModel) : inheritImage}</SelectValue></SelectTrigger>
-            <SelectContent><SelectItem value="__inherit">{inheritImage}</SelectItem>{imageOptions}</SelectContent>
-          </Select>
+          <SearchSelect disabled={!world} value={world?.imageModel ?? ''} ariaLabel={backgroundTitle} display={imageName(world?.imageModel ?? '')}
+            options={[{ value: '', label: inheritImage }, ...imageOptions]}
+            onChange={v => void save('backgrounds', async () => setWorld(await saveWorldConfig({ imageModel: v })))} />
         </section> },
         { id: 'embeddings', span: 1, label: t.embeddings, content: <section className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4" data-testid="models-hub-embeddings">
           <div className="flex min-w-0 items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-teal-600 dark:text-teal-400"><BookOpenText className="size-5" weight="duotone" aria-hidden="true" /></span><div><h3 className="text-sm font-semibold">{t.embeddings}</h3><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t.embeddingsDesc}</p><p className="mt-1.5 break-all font-mono text-caption text-muted-foreground">{embedModel || t.noModel}</p></div></div>

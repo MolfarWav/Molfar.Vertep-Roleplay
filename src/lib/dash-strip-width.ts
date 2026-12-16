@@ -1,7 +1,7 @@
-// The width of the Dashboard strip beside the chat: 340 px by default, dragged between 300 and 420, remembered.
+// The width of the Dashboard strip beside the chat: 340 px by default, dragged between 300 and 640, remembered.
 
 export const STRIP_MIN = 300
-export const STRIP_MAX = 420
+export const STRIP_MAX = 640
 export const STRIP_DEFAULT = 340
 /** Below this width the weather icon and the constellation shrink so nothing overlaps. */
 export const STRIP_NARROW = 322

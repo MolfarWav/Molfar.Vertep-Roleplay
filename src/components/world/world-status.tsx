@@ -2,7 +2,7 @@
 // Green = fine, red = the last run failed, pulsing = a run is going. It opens the DM sheet.
 
 import { useEffect } from 'react'
-import { GlobeHemisphereWest } from '@phosphor-icons/react'
+import { CrownSimple } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
@@ -40,7 +40,7 @@ export function WorldStatusButton({ chatId, onClick, phone }: { chatId: string; 
       data-testid="world-status"
       data-state={running ? 'running' : failed ? 'failed' : 'ok'}
     >
-      <GlobeHemisphereWest aria-hidden="true" />
+      <CrownSimple aria-hidden="true" />
       <span
         aria-hidden="true"
         className={cn(

@@ -5,20 +5,21 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { BackstageChip } from '@/components/shell/backstage-chip'
-import { ArrowClockwise, ArrowLeft, BookOpenText, CaretDown, CaretRight, Check, Compass, Eye, Plus, Sparkle, Trash, Warning } from '@phosphor-icons/react'
+import { ArrowClockwise, ArrowLeft, BookOpenText, CaretDown, CaretRight, Check, Compass, Eye, Plus, Sparkle, Trash, Warning, Wrench, type Icon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { useConfirm } from '@/components/ui/confirm'
-import { Fold } from '@/components/ui/fold'
 import { Input } from '@/components/ui/input'
 import { Chip, Section } from '@/components/ui/section'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { NumTile, Segmented, SettingRow } from '@/components/ui/setting-row'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import type { ToneName } from '@/components/ui/tone'
+import { WorldTask } from '@/components/world/world-task'
 import { ToggleChip } from '@/components/ui/toggle-chip'
 import { useT } from '@/hooks/use-t'
 import { j } from '@/lib/engine'
@@ -518,6 +519,25 @@ function SaveBar({ dirty, saving, onSave, children }: { dirty: boolean; saving: 
 
 // ---------- Sensor ----------
 
+/** One group of sensor settings: a tile on the page, its rows in a popup that can save too. */
+function Group({ id, title, tone, icon, summary, chips, save, children }: {
+  id: string
+  title: string
+  tone: ToneName
+  icon: Icon
+  summary: string
+  chips?: string[]
+  save: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <WorldTask testid={`sensor-tile-${id}`} title={title} summary={summary} tone={tone} icon={icon}>
+      <Section variant="tinted" tone={tone} icon={icon} id={`sensor-${id}`} title={title} chips={chips}>{children}</Section>
+      {save}
+    </WorldTask>
+  )
+}
+
 function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSave, onRestorePrompts, onRestorePart, onRestorePrompt, onSplit }: {
   meta: Meta
   form: Form
@@ -555,6 +575,7 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
   const questsChipText = questsChip(t, sum)
   const promptCount = (meta.sensorMode === 'parts' ? meta.partList.length : 1) + OTHER_PROMPTS.filter((k) => typeof form.prompts[k] === 'string').length
   const promptsChanged = meta.custom.length
+  const save = dirty ? <SaveBar dirty={dirty} saving={saving} onSave={onSave} /> : null
   return (
     <>
       <div className="flex max-w-3xl flex-col gap-6 p-5 max-md:p-3">
@@ -578,7 +599,8 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
           )}
         </Card>
 
-        <Section variant="tinted" tone="sky" icon={Eye} id="sensor-how" title={t('dash.set.card.how')} chips={howChips(t, sum)}>
+        <div className="grid grid-cols-2 gap-3 max-md:grid-cols-1" data-testid="sensor-tiles">
+        <Group id="how" tone="sky" icon={Eye} title={t('dash.set.card.how')} chips={howChips(t, sum)} summary={howChips(t, sum).join(' · ')} save={save}>
           <div className="flex flex-col gap-2 px-4 py-3">
             <span className="text-body font-semibold">{t('dash.set.mode')}</span>
             <Segmented
@@ -612,9 +634,9 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
           <SettingRow label={t('dash.set.autoSoul')} info={t('dash.set.autoSoul.hint')}>
             <Switch checked={form.autoSoul} onCheckedChange={(v) => patch({ autoSoul: v })} aria-label={t('dash.set.autoSoul')} />
           </SettingRow>
-        </Section>
+        </Group>
 
-        <Section variant="tinted" tone="violet" icon={Sparkle} id="sensor-reminded" title={t('dash.set.card.reminded')} chips={remindedChips(t, sum)}>
+        <Group id="reminded" tone="violet" icon={Sparkle} title={t('dash.set.card.reminded')} chips={remindedChips(t, sum)} summary={remindedChips(t, sum).join(' · ')} save={save}>
           <SettingRow label={t('dash.set.insert')} info={t('dash.set.insert.hint')}>
             <Switch checked={form.injection.enabled} onCheckedChange={(v) => patch({ injection: { ...form.injection, enabled: v } })} aria-label={t('dash.set.insert')} />
           </SettingRow>
@@ -645,10 +667,10 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
               ))}
             </div>
           </div>
-        </Section>
+        </Group>
 
         {meta.threadCfg && (
-          <Section variant="tinted" tone="pink" icon={Compass} id="sensor-quests" title={t('dash.set.card.quests')} chips={questsChipText ? [questsChipText] : undefined}>
+          <Group id="quests" tone="pink" icon={Compass} title={t('dash.set.card.quests')} chips={questsChipText ? [questsChipText] : undefined} summary={questsChipText ?? ''} save={save}>
             <div className="grid grid-cols-2 gap-3 p-4 max-md:grid-cols-1">
               {meta.questCfg && (
                 <NumTile label={t('dash.set.maxMain')} hint={t('dash.set.hint.mainQuests')} value={form.maxMain} min={1} max={10} onCommit={(n) => patch({ maxMain: n })} />
@@ -664,11 +686,12 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
               )}
               <NumTile label={t('dash.set.threadCheck')} hint={t('dash.set.hint.never')} value={form.threadCheckEvery} min={0} max={50} onCommit={(n) => patch({ threadCheckEvery: n })} />
             </div>
-          </Section>
+          </Group>
         )}
 
-        <Fold
-          id="sensor-journal"
+        <Group
+          id="journal"
+          save={save}
           title={t('dash.set.card.journal')}
           tone="violet"
           icon={BookOpenText}
@@ -684,10 +707,11 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
             <NumTile label={t('dash.set.journalTurns')} hint={t('dash.set.hint.journalTurns')} value={form.journal.thoughtTurns} min={1} max={10} disabled={!form.journal.on} onCommit={(n) => patch({ journal: { ...form.journal, thoughtTurns: n } })} />
             <NumTile label={t('dash.set.journalTokens')} hint={t('dash.set.hint.journalTokens')} value={form.journal.maxTokens} min={40} max={400} step={10} disabled={!form.journal.on} onCommit={(n) => patch({ journal: { ...form.journal, maxTokens: n } })} />
           </div>
-        </Fold>
+        </Group>
 
-        <Fold
-          id="sensor-plans"
+        <Group
+          save={save}
+          id="plans"
           title={t('dash.set.card.plans')}
           tone="violet"
           icon={Compass}
@@ -726,13 +750,14 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
           </div>
           <h4 className="px-4 pb-1 text-sm font-semibold">{t('dash.set.plansLog')}</h4>
           <AgendaLog lines={planLog} />
-        </Fold>
+        </Group>
 
-        <Fold
-          id="sensor-prompts"
+        <Group
+          save={save}
+          id="prompts"
           title={t('dash.set.advanced')}
           tone="slate"
-          count={promptsChanged}
+          icon={Wrench}
           summary={promptsChanged > 0 ? t('dash.set.prompts.sumChanged', { n: promptCount, c: promptsChanged }) : t('dash.set.prompts.sum', { n: promptCount })}
         >
           <div className="flex flex-col gap-2 p-4">
@@ -807,7 +832,8 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
               </div>
             ))}
           </div>
-        </Fold>
+        </Group>
+        </div>
       </div>
       <SaveBar dirty={dirty} saving={saving} onSave={onSave} />
     </>

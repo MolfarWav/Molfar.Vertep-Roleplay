@@ -4,11 +4,11 @@ The Dashboard tracks who is present, how each character feels about you, what th
 
 ## Full dashboard and scene details
 
-**Open dashboard** opens the full dashboard. Use **Customize layout** in its header to move, pin, resize or fold blocks. **Scene details** beside it opens a smaller window with independent layouts for Person, Here, Quests and Notes. **Accordion** adds clickable headings. Layout pins keep blocks first in that view. The dashboard strip pins control what stays beside chat.
+**Open dashboard** opens the full dashboard. Use **Customize layout** in its header to move, pin, resize or fold blocks. **Accordion** adds clickable headings. Layout pins keep blocks first in that view. The strip beside the chat has its own **Customize** button to reorder, fold and resize its blocks; drag either side or the bottom edge to make a block narrower, wider, taller or lower. Dragging a side out past the strip makes the whole strip wider. In the full dashboard every card (changes, story, last turns, notebook, journal, quests, plans, ensemble) is a block of its own. The dashboard strip pins control what stays beside chat.
 
 ## Customize the scene window
 
-Open a summary on the right side of the chat. **Customize window** in the title bar moves or resizes the entire desktop window. **Customize layout** on a tab changes just its cards. Drag a card by its handle or use the move buttons. Adjust width and height in edit mode. **Reset** restores that tab. Layouts are stored in this browser, independently of which blocks are pinned to the chat.
+Open a summary on the right side of the chat. Drag the title bar to move the desktop window, or an edge to resize it. **Customize layout** on a tab changes just its cards. Drag a card by its title bar, and drag its edges to resize it. **Free** puts cards anywhere. **Step back**, **Undo changes** and **Default** take changes back. Layouts are stored in this browser, independently of which blocks are pinned to the chat.
 
 ## What it tracks
 
@@ -40,7 +40,7 @@ The "Story, move" button next to Send arms a one-time nudge for the next reply; 
 
 ## What changed, in the chat
 
-Under the newest reply, a muted line says what the Dashboard recorded for it: "Changed: Ada · trust fell, mood calm → tense, +2". Tap it to unfold the same chips as the Dashboard's "Since your last reply" row; a chip opens the matching Dashboard tab (on a phone, its bottom sheet). Older replies show nothing, and the line waits while a reply is being written or the Dashboard is still updating. To hide it, switch off "Show what changed under the newest reply" in Settings > Chat Behavior.
+Under the newest reply, a muted line says what the Dashboard recorded for it: "Changed: Ada · trust fell, mood calm → tense, +2". Tap it to unfold the same chips as the Dashboard's "Since your last reply" row; a chip opens the matching Dashboard tab (on a phone, its bottom sheet). In the Dashboard the row itself folds with the arrow in its title, and **×** puts these changes away until there are new ones. Older replies show nothing, and the line waits while a reply is being written or the Dashboard is still updating. To hide it, switch off "Show what changed under the newest reply" in Settings > Chat Behavior.
 
 ## How many quests
 
@@ -84,7 +84,7 @@ It adds about 430 tokens to the sensor call, 60 to 120 to its answer, and about 
 
 ## When it updates
 
-The "Settings" button inside the Dashboard opens its settings, and so does **Backstage > Dashboard settings** in the chat header (on a phone: Menu > Backstage), which goes straight there; the Sensor tab has the mode:
+The "Settings" button inside the Dashboard opens its settings, and so does **Backstage > Dashboard settings** in the chat header (on a phone: Menu > Backstage), which goes straight there; the Sensor tab has the mode. Its other parts (how it reads, reminders, quests, journal, own plans, prompts) open as windows from the coloured buttons on that tab:
 
 - **Sensor** (default): after each reply a model reads the new messages and reports what happened.
 - **Fast: inside the story reply**: for strong models. The story model writes the report itself at the end of its reply, with no separate call, adding some tokens to every reply. If it leaves the report out, the usual sensor runs.

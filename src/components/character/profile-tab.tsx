@@ -25,8 +25,12 @@ import { ReadPictureDialog } from '@/components/profile/read-picture-dialog'
 import { ProfileActions, ProfileIntro } from '@/components/profile/profile-actions'
 import { ProfileDraftPanel, StructureButton, hasPortrait, useFillEmpty, useProfileDraft, useVisionModel } from '@/components/character/structure-draft'
 import { shortModel } from '@/lib/utils'
+import { TabBlocks } from '@/components/ui/tab-blocks'
+import type { LayoutMode } from '@/components/ui/layout-grid'
+import { useUk } from '@/components/ui/layout-grid'
 
-export function ProfileTab({ c, up, tasks, onOpenRelations }: { c: Character; up: (patch: Partial<Character>) => void; tasks: CardTasksState; onOpenRelations?: () => void }) {
+export function ProfileTab({ c, up, tasks, onOpenRelations, layout }: { c: Character; up: (patch: Partial<Character>) => void; tasks: CardTasksState; onOpenRelations?: () => void; layout?: LayoutMode }) {
+  const uk = useUk()
   const p = profileOf(c)
   const [adoptMsg, setAdoptMsg] = useState<string | null>(null)
   // the working text goes with the request, so a proposal reads what is on screen, not only what was saved
@@ -66,7 +70,9 @@ export function ProfileTab({ c, up, tasks, onOpenRelations }: { c: Character; up
   if (!p) {
     return (
       <div className="flex flex-col gap-4">
-        {modelPanel}
+        <TabBlocks mode={layout} items={[
+          { id: 'models', label: uk ? 'Моделі' : 'Models', content: modelPanel },
+          { id: 'start', label: uk ? 'Почати профіль' : 'Start a profile', content: (<div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">
           A profile splits the card into fields (identity, looks, personality, background). It writes Description and Personality for you; the text they hold now is kept as notes.
         </p>
@@ -76,6 +82,8 @@ export function ProfileTab({ c, up, tasks, onOpenRelations }: { c: Character; up
         </div>
         <p className="text-xs text-muted-foreground">Structure it asks the model to sort the text into the fields; you see the result before anything changes.</p>
         {draftPanel}
+          </div>) },
+        ]} />
       </div>
     )
   }
@@ -103,8 +111,12 @@ export function ProfileTab({ c, up, tasks, onOpenRelations }: { c: Character; up
 
   return (
     <div className="flex flex-col gap-4">
-      <ProfileIntro mode="character" free={!!p.free} onFree={(v) => save({ ...p, free: v })} />
-      {modelPanel}
+      <ProfileForm
+        layout={layout}
+        before={[
+          { id: 'intro', label: uk ? 'Про профіль' : 'About the profile', content: <ProfileIntro mode="character" free={!!p.free} onFree={(v) => save({ ...p, free: v })} /> },
+          { id: 'models', label: uk ? 'Моделі' : 'Models', content: modelPanel },
+          { id: 'actions', label: uk ? 'Дії' : 'Actions', content: (<div className="flex flex-col gap-4">
       <ProfileActions
         textModel={textModel}
         vision={vision}
@@ -117,6 +129,8 @@ export function ProfileTab({ c, up, tasks, onOpenRelations }: { c: Character; up
       {!fillable && <p className="text-xs text-muted-foreground">Type this character's first name in Identity, then Fill empty finds them in the text by that name.</p>}
       {!structurable && <p className="text-xs text-muted-foreground">Structure it is off while the other characters have fields filled: it would replace them.</p>}
 
+          </div>) },
+          { id: 'people', label: uk ? 'Персонажі картки' : 'Characters', content: (
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Characters in this profile">
           {[p, ...cast].map((m, i) => (
@@ -149,6 +163,8 @@ export function ProfileTab({ c, up, tasks, onOpenRelations }: { c: Character; up
             : 'The first name is this card\'s own character. A narrator card can describe several: Add character, and each gets its own part of the text.'}
         </p>
       </div>
+          ) },
+          (!!draft.draft || (!p.free && profileOutOfDate(c))) && { id: 'review', label: uk ? 'Перевірити' : 'To review', content: (<div className="flex flex-col gap-4">
       {draftPanel}
 
       {!p.free && profileOutOfDate(c) && (
@@ -180,7 +196,8 @@ export function ProfileTab({ c, up, tasks, onOpenRelations }: { c: Character; up
         </div>
       )}
 
-      <ProfileForm
+          </div>) },
+        ]}
         key={at}
         p={shown}
         save={saveShown}

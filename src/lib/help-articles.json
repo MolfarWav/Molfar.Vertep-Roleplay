@@ -1506,8 +1506,8 @@
         "uk": "Майстер світу має рівні від Вимкнено до Повного хаосу. Кожен рівень керує, як рухається світ і чи доходять події до наступної відповіді. Сюжетний чат починає з рівня Хроніст; щоб вимкнути, оберіть Вимкнено в листі майстра."
       },
       "where": {
-        "en": "Chat header → World (on a phone: Menu → World). Pick a level to turn it on.",
-        "uk": "Шапка чату → «Світ» (на телефоні: Меню → «Світ»). Оберіть рівень, щоб увімкнути."
+        "en": "Chat header → Tools → DM (on a phone: Menu → DM). Pick a level to turn it on.",
+        "uk": "Шапка чату → «Інструменти» → «ДМ» (на телефоні: Меню → «ДМ»). Оберіть рівень, щоб увімкнути."
       },
       "details": {
         "en": "Off: no DM runs; nothing extra reaches the model.\n\nChronicler: records people, places and events in the chat’s own lorebook. It adds no events of its own.\n\nLiving world: factions and threats move off screen. News may reach the characters as a rumour, but nothing is forced.\n\nStoryteller: brings hooks and complications, mostly from the scene itself; the next reply must use them.\n\nAntagonist: applies consequences and pressure aimed at what the characters care about. It also acts in a fight.\n\nAnime fantasy: the extraordinary slips into an ordinary story step by step: an omen, then a sign, then the reveal. It also acts in a fight.\n\nFan-service comedy: light, teasing situation comedy, a little lewd, made from the scene at hand. Lewd moments only between adult characters. It waits out fights.\n\nTotal chaos: anything may happen, whatever the genre. It never rewrites the story and waits out explicit scenes.\n\nThe DM runs after replies (or on a manual World turn) and writes records into the chat’s world book. An event says what happens, never how the characters take it: the reply plays that from their cards and relations. An event that must happen is set up by one reply and comes in the next (Total chaos excepted; the switch Set an event up first). The DM also sees the last five events and sends a different kind of thing next. A chat picks its profile in the DM sheet; each profile holds prompts for one level. Delete a reply or swipe to another one and the DM takes its changes back: records, clocks and a waiting event return to how they were, and it reads the story again from there. Records you edited by hand stay.\n\nA person who is also a lorebook entry: when a World person has the same name as an entry in the chat's lorebooks, the DM sees that entry's text and rewrites the record to carry who they are and what the story changed. Then the entry is skipped in this chat, so the start and the present do not contradict each other. The record shows \"replaces a lorebook entry\"; turn off \"Speaks for the lorebook entry\" in its form to bring the entry back. The lorebook itself is not changed.",
@@ -1611,8 +1611,8 @@
         "uk": "Вкладка «Старт» складає чернетку записів і фронтів із карток або короткого інтервʼю. Ви прибираєте зайве й приймаєте решту. Збережіть світ і починайте в ньому нові чати."
       },
       "where": {
-        "en": "World → Start tab (in a chat) or World → Worlds → New world.",
-        "uk": "Світ → вкладка Старт (у чаті) або Світ → Світи → Новий світ."
+        "en": "Create → New world, or My worlds → New world. In a chat: its world → Build world.",
+        "uk": "«Створити» → «Новий світ» або «Мої світи» → «Новий світ». У чаті: його світ → «Побудувати світ»."
       },
       "details": {
         "en": "From cards: the DM reads the cards you tick and writes what they imply: places, people, factions and a conflict. It does not copy the cards; it invents the world around them. You review each draft record and front, remove unwanted ones, and accept the rest.\n\nFrom interview: a short form asks about genre, conflict and tone. You can pick from options or write your own words. The same review step applies.\n\nWhen you accept, the world is saved; any character can start a new chat in it. The DM drafts that chat’s scenario and first message; you edit both before play begins. A saved world keeps its folder and settings; new chats in it copy them.\n\nA saved world is a place to build in, not only a copy: in Worlds, pick it and use the same tabs as a chat has. Overview holds the DM settings a chat starts with, the events deck and the cast deck. World book and Places edit the records. Start can add to the world from cards or an interview: you accept the draft, and what the world already has stays. Backgrounds and Details (name, description, Memory, delete) are there too. There is no Runs tab, because nothing was played, and no question before the world book opens.\n\nNew world also has two ways without a draft. From a lorebook: upload a lorebook JSON or pick one from Lorebooks, then give each entry a kind (Person, Place, Faction, Thing) or leave it as Stays in the book. Sort with the DM suggests the kinds in one call. Records keep the entry's names, text and conditions; the rest is the world's lore, copied into the world book of each new chat in the world. Empty: the world is saved with no records, and you write them in the World book tab. A saved world's Start tab can add from a lorebook too.",
@@ -2084,12 +2084,12 @@
         "uk": "Верхня кнопка «Ще» відкриває меню чату: інструменти історії, налаштування чату й дії. Друге натискання закриває."
       },
       "where": {
-        "en": "Top-right of the chat view; on a phone it is the Menu button.",
-        "uk": "Угорі праворуч перегляду чату; на телефоні — кнопка «Меню»."
+        "en": "Top-right of the chat view (⋮); on a phone it is the Menu button.",
+        "uk": "Угорі праворуч перегляду чату (⋮); на телефоні — кнопка «Меню»."
       },
       "details": {
-        "en": "The menu splits into two sections. The first holds Convert to group, Branches, Bookmarks, and Display settings, plus Author's note, Fired, Record, and World (on desktop these sit in the header; on a phone they sit above the rest of this menu). The second holds Start new chat, Delete messages, and Manage chat files.\n\nOn desktop, the story tools are also shown as buttons in the header bar when there is enough width; the menu duplicates them for access on narrower screens. Delete messages opens a selection mode rather than removing anything immediately.",
-        "uk": "Меню поділено на дві частини. Перша група: Конвертувати в групу, Гілки, Закладки, Налаштування відображення. Ще тут Нотатка, Спрацювало, Запис і Світ. На десктопі ці кнопки в шапці; на телефоні — над рештою меню. Друга група: Почати новий чат, Видалити повідомлення, Керувати файлами чату.\n\nНа десктопі інструменти історії також показуються в шапці при достатній ширині. Меню дублює їх для вузьких екранів. «Видалити повідомлення» відкриває режим вибору, а не видаляє негайно."
+        "en": "The menu opens as a popup in coloured groups: Story and branches (Convert to group, Branches, Bookmarks), Looks (Voice colours, Chat CSS, Backgrounds, Display settings, Portraits and Places map switches), This chat (Start new chat, Continue in a new chat, Manage chat files) and Put away (Archive, Delete messages). Backgrounds opens the chat's background folder and drawing tools.\n\nOn a phone the header has no tool row: Menu holds the tool buttons, the Preset, Model and Agents buttons, and one tile for each group, plus Editors, Find in chat and Request size. Each tile opens a popup. Delete messages opens a selection mode rather than removing anything immediately.",
+        "uk": "Меню відкривається попапом із кольоровими групами: історія й гілки (конвертувати в групу, гілки, закладки), вигляд (кольори реплік, CSS чату, тла, відображення, перемикачі портретів і мапи місць), цей чат (новий чат, продовжити в новому, файли) і прибирання (архів, видалення повідомлень). «Тла» відкриває папку тла чату та засоби малювання.\n\nНа телефоні в шапці немає ряду інструментів: у «Меню» є кнопки інструментів, кнопки пресету, моделі й агентів та по плитці на кожну групу, а ще редактори, пошук і розмір запиту. Кожна плитка відкриває попап. «Видалити повідомлення» відкриває режим вибору, а не видаляє негайно."
       },
       "related": [
         "kb.branch",
@@ -3343,8 +3343,8 @@
         "uk": "«Причесати» в меню «+» або в ряді під полем переписує чернетку. «Повернути» відновлює ваш текст."
       },
       "details": {
-        "en": "Polish sits in the + menu by the box, as an item named Polish. It is greyed out while the box is empty or a reply is being written.\n\nOnce your draft wraps onto a second line, the box takes a full row and a row of buttons moves under it. Polish is in that row too.\n\nPolish replaces your draft with the rewritten text. A notice then offers Undo, and Undo puts your own text back.\n\nThe instruction that Polish follows is in Presets, on the Utility prompts tab.",
-        "uk": "«Причесати» є в меню «+» біля поля. Коли поле порожнє або модель пише відповідь, кнопка неактивна.\n\nЯкщо чернетка переходить на другий рядок, поле займає весь рядок, а під ним з’являється ряд кнопок. «Причесати» є й там.\n\nПричесаний текст замінює чернетку. Після цього з’являється повідомлення з кнопкою «Повернути», і вона відновлює ваш текст.\n\nІнструкцію, за якою працює «Причесати», шукайте в «Пресети» на вкладці «Utility prompts»."
+        "en": "Polish sits in the + menu by the box, as an item named Polish. It is greyed out while the box is empty or a reply is being written.\n\nOnce your draft wraps onto a second line, the box takes a full row and a row of buttons moves under it. Polish is in that row too.\n\nPolish replaces your draft with the rewritten text. A notice then offers Undo, and Undo puts your own text back.\n\nThe instruction that Polish follows is in Presets: the Utility prompts button opens it.",
+        "uk": "«Причесати» є в меню «+» біля поля. Коли поле порожнє або модель пише відповідь, кнопка неактивна.\n\nЯкщо чернетка переходить на другий рядок, поле займає весь рядок, а під ним з’являється ряд кнопок. «Причесати» є й там.\n\nПричесаний текст замінює чернетку. Після цього з’являється повідомлення з кнопкою «Повернути», і вона відновлює ваш текст.\n\nІнструкцію, за якою працює «Причесати», шукайте в «Пресети»: її відкриває кнопка «Utility prompts»."
       },
       "sources": [
         {
@@ -3365,7 +3365,7 @@
         {
           "path": "src/components/views/presets-view.tsx",
           "lines": "326-326",
-          "quote": "<TabsTrigger value=\"utility\" className=\"flex-none px-2.5 text-xs\">Utility prompts</TabsTrigger>"
+          "quote": "<WorldTask showTitle testid=\"preset-part-utility\""
         }
       ],
       "where": {
@@ -3458,7 +3458,7 @@
         {
           "path": "src/components/chat/composer.tsx",
           "lines": "648-648",
-          "quote": "Only offered once the extension is switched on, so the menu does"
+          "quote": "only offered once the extension is switched on, so the menu does"
         },
         {
           "path": "src/components/chat/composer-autocomplete.tsx",
@@ -4520,12 +4520,12 @@
         "uk": "Кнопка «+» біля поля повідомлення має «Продовжити», «Написати за мене», «Причесати», «Великий редактор» і «Надіслати зображення». «Продовжити» дописує останню відповідь."
       },
       "where": {
-        "en": "The round + button by the message box. Its groups are Generate and Compose.",
-        "uk": "Кругла кнопка «+» біля поля повідомлення. Її групи: «Генерація» і «Написання»."
+        "en": "The round + button by the message box. It opens a popup with three coloured groups: Generate, Compose and Add.",
+        "uk": "Кругла кнопка «+» біля поля повідомлення. Вона відкриває попап із трьома кольоровими групами: «Генерація», «Написання» і «Додати»."
       },
       "details": {
-        "en": "Generate. Continue, Impersonate and Regenerate sit here. Continue writes on from the last reply, into that same message. Impersonate has the model write your next message. Regenerate is here too; its hint version has its own article.\n\nContinue. It extends the last reply in place. It is greyed out while a reply is being written. When the draft wraps onto a second line, Continue also sits in the row under the box.\n\nImpersonate. The model writes your next message. The text goes into the message box and nothing is sent. If you typed something meanwhile, a notice offers it with a \"Put it in\" button instead. Impersonate is greyed out while a reply is being written.\n\nCompose. Polish is here too; its own article explains it. Expand editor opens a full-height writing area on the same draft. Shift+Tab in the box opens it, and Shift+Tab in it closes it. Ctrl+Enter sends when there is something to send.\n\nSend image. It opens a file picker for images, and you can pick several. Each one can be up to 2 MB, and a message takes up to 8 attachments. The pictures wait in the box until you send.\n\nGenerate image. It appears in this menu only when the image extension is on.",
-        "uk": "Генерація. Тут «Продовжити», «Написати за мене» і «Перегенерувати». «Продовжити» дописує останню відповідь у ту саму відповідь. «Написати за мене» доручає моделі написати ваше наступне повідомлення. «Перегенерувати» теж тут; варіант з підказкою має окрему статтю.\n\nПродовжити. Продовжує останню відповідь на місці. Кнопка неактивна, поки модель пише відповідь. Коли чернетка переходить на другий рядок, «Продовжити» є також у ряді під полем.\n\nНаписати за мене. Модель пише ваше наступне повідомлення. Текст іде в поле, нічого не надсилається. Якщо ви встигли щось надрукувати, з’явиться повідомлення з кнопкою «Вставити». Кнопка неактивна, поки модель пише відповідь. Команда /impersonate робить те саме.\n\nНаписання. «Причесати» — тут теж, але про нього окрема стаття. «Великий редактор» відкриває повноекранне поле з тією самою чернеткою. Shift+Tab у полі відкриває його, а в ньому Shift+Tab закриває. Ctrl+Enter надсилає, коли є що надсилати.\n\nНадіслати зображення. Відкриває вибір зображень; можна обрати кілька. Кожне може бути до 2 MB, а в одному повідомленні до 8 вкладень. Зображення чекають у полі, доки ви не надішлете повідомлення.\n\nСтворити зображення. З’являється в цьому меню, лише коли ввімкнено розширення зображень."
+        "en": "Generate. Continue, Impersonate and Regenerate sit here. Continue writes on from the last reply, into that same message. Impersonate has the model write your next message. Regenerate is here too; its hint version has its own article.\n\nContinue. It extends the last reply in place. It is greyed out while a reply is being written. When the draft wraps onto a second line, Continue also sits in the row under the box.\n\nImpersonate. The model writes your next message. The text goes into the message box and nothing is sent. If you typed something meanwhile, a notice offers it with a \"Put it in\" button instead. Impersonate is greyed out while a reply is being written.\n\nCompose. Polish is here too; its own article explains it. Expand editor opens a full-height writing area on the same draft. Shift+Tab in the box opens it, and Shift+Tab in it closes it. Ctrl+Enter sends when there is something to send.\n\nAdd holds Send image, Attach files and Shortcuts.\n\nSend image. It opens a file picker for images, and you can pick several. Each one can be up to 2 MB, and a message takes up to 8 attachments. The pictures wait in the box until you send.\n\nGenerate image. It appears in this menu only when the image extension is on.",
+        "uk": "Генерація. Тут «Продовжити», «Написати за мене» і «Перегенерувати». «Продовжити» дописує останню відповідь у ту саму відповідь. «Написати за мене» доручає моделі написати ваше наступне повідомлення. «Перегенерувати» теж тут; варіант з підказкою має окрему статтю.\n\nПродовжити. Продовжує останню відповідь на місці. Кнопка неактивна, поки модель пише відповідь. Коли чернетка переходить на другий рядок, «Продовжити» є також у ряді під полем.\n\nНаписати за мене. Модель пише ваше наступне повідомлення. Текст іде в поле, нічого не надсилається. Якщо ви встигли щось надрукувати, з’явиться повідомлення з кнопкою «Вставити». Кнопка неактивна, поки модель пише відповідь. Команда /impersonate робить те саме.\n\nНаписання. «Причесати» — тут теж, але про нього окрема стаття. «Великий редактор» відкриває повноекранне поле з тією самою чернеткою. Shift+Tab у полі відкриває його, а в ньому Shift+Tab закриває. Ctrl+Enter надсилає, коли є що надсилати.\n\nГрупа «Додати» має надсилання зображень, файли й швидкі відповіді.\n\nНадіслати зображення. Відкриває вибір зображень; можна обрати кілька. Кожне може бути до 2 MB, а в одному повідомленні до 8 вкладень. Зображення чекають у полі, доки ви не надішлете повідомлення.\n\nСтворити зображення. З’являється в цьому меню, лише коли ввімкнено розширення зображень."
       },
       "related": [
         "kb.polish",
@@ -4542,7 +4542,7 @@
         {
           "path": "src/components/chat/composer.tsx",
           "lines": "613-613",
-          "quote": "<DropdownMenuLabel>{t('composer.group.generate')}</DropdownMenuLabel>"
+          "quote": "{ id: 'generate', title: t('composer.group.generate'), tone: 'violet', actions: ["
         },
         {
           "path": "src/components/chat/composer.tsx",
@@ -4552,7 +4552,7 @@
         {
           "path": "src/components/chat/composer.tsx",
           "lines": "620-620",
-          "quote": "onClick={() => continueReply(chatId)} disabled={isStreaming}"
+          "quote": "() => continueReply(chatId), { disabled: isStreaming }"
         },
         {
           "path": "src/components/chat/composer.tsx",
@@ -4572,7 +4572,7 @@
         {
           "path": "src/components/chat/composer.tsx",
           "lines": "623-623",
-          "quote": "onClick={() => impersonate(chatId)} disabled={isStreaming}"
+          "quote": "() => impersonate(chatId), { disabled: isStreaming }"
         },
         {
           "path": "src/components/chat/composer.tsx",
@@ -4607,7 +4607,7 @@
         {
           "path": "src/components/chat/composer.tsx",
           "lines": "633-633",
-          "quote": "<DropdownMenuLabel>{t('composer.group.compose')}</DropdownMenuLabel>"
+          "quote": "{ id: 'write', title: t('composer.group.compose'), tone: 'sky', actions: ["
         },
         {
           "path": "src/components/chat/composer.tsx",
@@ -7109,24 +7109,24 @@
       "id": "kb.world-tabs",
       "group": "world",
       "title": {
-        "en": "World tabs: Overview, Places, World book, Runs",
-        "uk": "Вкладки «Світу»: Огляд, Місця, Книга світу, Запуски"
+        "en": "A world's parts: Places, World book, Backgrounds, Runs",
+        "uk": "Частини світу: Місця, Книга світу, Тла, Запуски"
       },
       "aliases": {
         "en": "world tabs overview places world book records runs show places show the world book spoiler look at the world what changed taken back retire always in the prompt",
         "uk": "світ вкладки огляд місця книга світу записи запуски показати місця спойлер подивитись світ що змінилося відкочено"
       },
       "short": {
-        "en": "A chat's World section has six tabs. Overview runs the DM, Places shows places and things, World book lists every record and Runs logs each run. Places and World book may ask once before they show a world that Start built.",
-        "uk": "У розділі «Світ» для кожного чату шість вкладок. Огляд керує майстром, Місця показують місця й речі, Книга світу — усі записи, Запуски — журнал запусків. Місця й Книга світу можуть спершу запитати перед показом світу, який зібрав Старт."
+        "en": "A chat's World page runs the DM and has a button for each part of the world. Places shows places and things, World book lists every record and Backgrounds holds the pictures; each opens in a popup. Run history logs each run.",
+        "uk": "Сторінка світу чату керує майстром і має кнопку для кожної частини. «Місця» показують місця й речі, «Книга світу» — всі записи, «Тла» — картинки; кожна відкривається в попапі. «Журнал запусків» показує кожен запуск."
       },
       "where": {
-        "en": "World section → pick a chat in the list → the tabs under its name.",
-        "uk": "Розділ «Світ» → оберіть чат у списку → вкладки під його назвою."
+        "en": "World section → pick a chat in the list → the coloured buttons under its name.",
+        "uk": "Розділ «Світ» → оберіть чат у списку → кольорові кнопки під його назвою."
       },
       "details": {
-        "en": "The open tab stays open when you pick another chat. On a phone the tabs sit in two rows of three.\n\n- Overview: the DM's controls. When it runs (the schedule and the World turn button), What it writes (how often records are written, limits), What it adds to the story (Send events to the story). Then So far: the counts and the last run. Look at the world shows the records in a dialog, after a question.\n- Places: the world's places as a tree. Each place shows its spots, how often the story visited it, and \"you are here\" where the story is now. Things lying in a place sit under it; the rest are under \"Not placed\". Background sets a picture for a place, the trash button deletes it after a confirmation, and the name opens its World book record.\n- World book: every person, place, group, thing and fact. Search and filter by kind. Retire moves a record to the past with a shorter text. Always in the prompt sends a record with every reply, at a token cost.\n- Runs: one entry per DM run: when, why, the changes, tokens and cost. A run whose reply was deleted or swiped shows \"taken back\". Its summary stays hidden until you confirm \"Show what changed\".\n\nPlaces and the World book may ask first. A world that Start built, or a chat started from a saved world or from another chat, keeps its records hidden until you press \"Show places\" or \"Show the world book\" and confirm. The answer holds for this chat in this session, and both tabs share it. A world the DM wrote from your story opens at once. In Worlds, a saved world opens its tabs at once: it is yours to build.\n\nTwo more chips sit in the World book: Fronts (factions, threats and powers with a clock; add one, set its goal, clock size and clock, retire or delete it) and Events (the cards the DM may deal; add, edit, delete). In a chat both wait behind \"Show them\", because they are the DM’s plans. In a saved world they open at once.\n\nA record can ask more of the scan. In its editor, \"When it comes up\" lets you add other words that must (or must not) be in the scene, a place, a person present, a time of day or the weather, make it stay on once mentioned, give it a priority and a folder. \"Try it\" pastes a line and shows which records the scan brings up, and why.",
-        "uk": "Вкладка, яку ви відкрили, лишається відкритою, коли вибираєте інший чат. На телефоні вкладки стоять у два рядки по три.\n\n- Огляд: керування майстром. «Коли запускається» задає розклад і кнопку «Хід світу». «Що пише» — як часто писати записи й ліміти. «Що додає до історії» — «Надсилати події в історію». Нижче «Поки що» показує лічильники й останній запуск. «Подивитись світ» показує записи у вікні, але спершу питає.\n- Місця: місця світу деревом. Кожне місце показує свої кімнати й куточки, скільки разів історія туди заходила і «ви тут», де історія зараз. Речі, що лежать у місці, стоять під ним; решта — у «Без місця». «Тло» ставить картинку місцю, кошик видаляє місце з підтвердженням, а назва відкриває його запис у Книзі світу.\n- Книга світу: кожна людина, місце, група, річ і факт. Пошук за назвою, фільтр за видом. «У минуле» переносить запис у минуле: текст стає коротшим. «Завжди в промпті» додає запис до кожної відповіді, і це коштує токени.\n- Запуски: один запис на кожен запуск майстра: коли, чому, скільки змін, токени й вартість. Запуск, чию відповідь видалили або перемкнули, позначено «відкочено». Підсумок змін прихований, доки ви не натиснете «Показати, що змінилося» й не підтвердите.\n\nМісця та Книга світу можуть спершу запитати. Світ, який зібрав Старт, ховає записи. Так само чат, розпочатий зі збереженого світу або з іншого чату. Записи лишаються сховані, доки ви не натиснете «Показати місця» чи «Показати книгу світу» і не підтвердите. Відповідь діє для цього чату в цій сесії, і обидві вкладки її спільно використовують. Світ, який майстер написав із вашої історії, відкривається одразу. У «Світах» збережений світ відкриває свої вкладки одразу: це ваш власний світ для побудови.\n\nУ Книзі світу є ще дві мітки: «Фронти» (фракції, загрози й сили з годинником; додайте, задайте мету, розмір і положення годинника, відправте у відставку чи видаліть) та «Події» (картки, які Майстер може розіграти; додавайте, правте, видаляйте). У чаті обидві чекають за кнопкою «Показати», бо це плани Майстра. У збереженому світі вони відкриваються одразу.\n\nЗапис може більше просити в сканування. У його редакторі «Коли виринає» дає додати інші слова, які мають (або не мають) бути в сцені, місце, присутню людину, пору дня чи погоду, зробити так, щоб запис лишався після згадки, дати йому пріоритет і теку. «Спробувати» вставляє рядок і показує, які записи сканування виймає, і чому."
+        "en": "The page itself holds the DM's controls. Places, World book and Backgrounds are buttons above them: each opens a popup you can move and resize, and closing it returns you to the page. A saved world in My worlds has one more button, Details.\n\n- Overview: the DM's controls. When it runs (the schedule and the World turn button), What it writes (how often records are written, limits), What it adds to the story (Send events to the story). Then So far: the counts and the last run. Look at the world shows the records in a dialog, after a question.\n- Places: the world's places as a tree. Each place shows its spots, how often the story visited it, and \"you are here\" where the story is now. Things lying in a place sit under it; the rest are under \"Not placed\". Background sets a picture for a place, the trash button deletes it after a confirmation, and the name opens its World book record.\n- World book: every person, place, group, thing and fact. Search and filter by kind. Retire moves a record to the past with a shorter text. Always in the prompt sends a record with every reply, at a token cost.\n- Runs: one entry per DM run: when, why, the changes, tokens and cost. A run whose reply was deleted or swiped shows \"taken back\". Its summary stays hidden until you confirm \"Show what changed\".\n\nPlaces and the World book may ask first. A world that Start built, or a chat started from a saved world or from another chat, keeps its records hidden until you press \"Show places\" or \"Show the world book\" and confirm. The answer holds for this chat in this session, and both parts share it. A world the DM wrote from your story opens at once. In Worlds, a saved world opens its parts at once: it is yours to build.\n\nTwo more chips sit in the World book: Fronts (factions, threats and powers with a clock; add one, set its goal, clock size and clock, retire or delete it) and Events (the cards the DM may deal; add, edit, delete). In a chat both wait behind \"Show them\", because they are the DM’s plans. In a saved world they open at once.\n\nA record can ask more of the scan. In its editor, \"When it comes up\" lets you add other words that must (or must not) be in the scene, a place, a person present, a time of day or the weather, make it stay on once mentioned, give it a priority and a folder. \"Try it\" pastes a line and shows which records the scan brings up, and why.",
+        "uk": "На самій сторінці — керування майстром. «Місця», «Книга світу» й «Тла» — кнопки над ним: кожна відкриває попап, який можна рухати й розтягувати, а закриття повертає на сторінку. У збереженого світу в «Моїх світах» є ще кнопка «Деталі».\n\n- Огляд: керування майстром. «Коли запускається» задає розклад і кнопку «Хід світу». «Що пише» — як часто писати записи й ліміти. «Що додає до історії» — «Надсилати події в історію». Нижче «Поки що» показує лічильники й останній запуск. «Подивитись світ» показує записи у вікні, але спершу питає.\n- Місця: місця світу деревом. Кожне місце показує свої кімнати й куточки, скільки разів історія туди заходила і «ви тут», де історія зараз. Речі, що лежать у місці, стоять під ним; решта — у «Без місця». «Тло» ставить картинку місцю, кошик видаляє місце з підтвердженням, а назва відкриває його запис у Книзі світу.\n- Книга світу: кожна людина, місце, група, річ і факт. Пошук за назвою, фільтр за видом. «У минуле» переносить запис у минуле: текст стає коротшим. «Завжди в промпті» додає запис до кожної відповіді, і це коштує токени.\n- Запуски: один запис на кожен запуск майстра: коли, чому, скільки змін, токени й вартість. Запуск, чию відповідь видалили або перемкнули, позначено «відкочено». Підсумок змін прихований, доки ви не натиснете «Показати, що змінилося» й не підтвердите.\n\nМісця та Книга світу можуть спершу запитати. Світ, який зібрав Старт, ховає записи. Так само чат, розпочатий зі збереженого світу або з іншого чату. Записи лишаються сховані, доки ви не натиснете «Показати місця» чи «Показати книгу світу» і не підтвердите. Відповідь діє для цього чату в цій сесії, і обидві частини її спільно використовують. Світ, який майстер написав із вашої історії, відкривається одразу. У «Світах» збережений світ відкриває свої частини одразу: це ваш власний світ для побудови.\n\nУ Книзі світу є ще дві мітки: «Фронти» (фракції, загрози й сили з годинником; додайте, задайте мету, розмір і положення годинника, відправте у відставку чи видаліть) та «Події» (картки, які Майстер може розіграти; додавайте, правте, видаляйте). У чаті обидві чекають за кнопкою «Показати», бо це плани Майстра. У збереженому світі вони відкриваються одразу.\n\nЗапис може більше просити в сканування. У його редакторі «Коли виринає» дає додати інші слова, які мають (або не мають) бути в сцені, місце, присутню людину, пору дня чи погоду, зробити так, щоб запис лишався після згадки, дати йому пріоритет і теку. «Спробувати» вставляє рядок і показує, які записи сканування виймає, і чому."
       },
       "related": [
         "kb.world-dm",
@@ -7142,7 +7142,7 @@
         },
         {
           "path": "src/components/world/world-view.tsx",
-          "quote": "{tab === 'places' && <WorldPlaces",
+          "quote": "<WorldTask testid=\"world-tab-places\"",
           "lines": "194-194"
         },
         {
@@ -7194,11 +7194,6 @@
           "path": "src/components/world/world-runs.tsx",
           "quote": "const [shown, setShown] = useState(false)",
           "lines": "101-101"
-        },
-        {
-          "path": "src/components/world/world-tabs.tsx",
-          "quote": "the tabs spread evenly over the width (two rows of three on a phone)",
-          "lines": "1-1"
         }
       ]
     },

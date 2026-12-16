@@ -142,13 +142,12 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                 onClick={() => setTab(tb.id)}
                 className={cn(
                   'flex min-w-0 items-center justify-center gap-1.5 rounded-md px-1.5 py-1.5 text-[11px] font-medium transition-colors',
-                  variant === 'rows' && tab !== tb.id ? 'flex-none px-3' : 'flex-1',
+                  'flex-1',
                   tab === tb.id ? 'bg-card text-foreground shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                 )}
               >
                 <tb.icon className="size-3.5 shrink-0" aria-hidden="true" />
-                {/* the phone menu is narrow: only the open tab keeps its name */}
-                <span className={cn('truncate', variant === 'rows' && tab !== tb.id && 'sr-only')}>{tb.id === 'agents' ? t('ag.tab') : tb.label}</span>
+                <span className="truncate">{tb.id === 'agents' ? t('ag.tab') : tb.label}</span>
               </button>
             ))}
           </div>
@@ -321,7 +320,6 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
 
   if (variant === 'rows') {
     const unfold = (next: Tab) => {
-      if (open && tab === next) { setOpen(false); return }
       setTab(next)
       setOpen(true)
     }
@@ -363,7 +361,13 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
           <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-violet-500"><Robot className="size-3" aria-hidden="true" />Agents</span>
           <span className="w-full truncate text-sm">{agentsLine}</span>
         </button>
-        {open && <div className="overflow-hidden rounded-lg border border-border">{body}</div>}
+        {/* the tiles open their list over the menu, as the header buttons do on a wide screen */}
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent data-testid="quick-switch-popup" className="flex max-h-[92dvh] flex-col gap-0 overflow-y-auto p-0 sm:max-w-xl" aria-describedby={undefined}>
+            <DialogTitle className="border-b border-border p-3 pr-12">{t('chat.header.generation')}</DialogTitle>
+            {body}
+          </DialogContent>
+        </Dialog>
         <PresetPanel chatId={chatId} open={panelOpen} onOpenChange={setPanelOpen} />
         <AgentsSheet chatId={chatId} open={agentsOpen} onOpenChange={setAgentsOpen} data={agents} focusAgent={agentsFocus} />
       </div>

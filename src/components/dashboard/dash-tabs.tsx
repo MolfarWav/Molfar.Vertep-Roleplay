@@ -2,7 +2,7 @@
 // reply"), the tabs with their tone squares and corner counters, and the panels the tabs open.
 
 import { useState, type ReactNode } from 'react'
-import { DoorOpen, Flag, Notebook as NotebookIcon, Sparkle } from '@phosphor-icons/react'
+import { CaretDown, DoorOpen, Flag, Notebook as NotebookIcon, Sparkle, X } from '@phosphor-icons/react'
 import { Badge } from '@/components/ui/badge'
 import { TONES } from '@/components/ui/tone'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -74,13 +74,21 @@ export function DashTabs({ tabs, value, onValueChange, view, here, focus, render
 // ---------- Since your last reply ----------
 
 const SINCE_SHOWN = 3
+const SINCE_FOLD = 'rp.dash.since.folded'
+const SINCE_PUT = 'rp.dash.since.put'
+const readLocal = (key: string) => { try { return localStorage.getItem(key) ?? '' } catch { return '' } }
+const writeLocal = (key: string, value: string) => { try { localStorage.setItem(key, value) } catch { /* this visit only */ } }
 
 /** One chip per change (the first three, the rest behind "+N more"); a click opens the tab that holds it (and focuses the character it is about). Hidden when nothing changed. */
 export function SinceRow({ changes, onPick }: { changes: DashChange[]; onPick: (c: DashChange) => void }) {
   const t = useT()
   const text = useChangeText()
   const [all, setAll] = useState(false)
-  if (changes.length === 0) return null
+  // folded stays folded on this device; × puts away these changes only, the next ones show again
+  const [folded, setFolded] = useState(() => readLocal(SINCE_FOLD) === '1')
+  const [put, setPut] = useState(() => readLocal(SINCE_PUT))
+  const mark = JSON.stringify(changes)
+  if (changes.length === 0 || put === mark) return null
   // what fell comes first, and only a few chips show at once: a long row would push the tabs off a phone's screen
   const sorted = sortChanges(changes)
   const shown = all ? sorted : sorted.slice(0, SINCE_SHOWN)
@@ -88,17 +96,26 @@ export function SinceRow({ changes, onPick }: { changes: DashChange[]; onPick: (
   const hidden = sorted.length - shown.length
   return (
     <div className="flex flex-col gap-1.5 border-b border-border bg-muted/40 px-3 py-2" data-testid="dash-since">
-      <div className={cn('flex min-h-10 items-center gap-2 rounded-[10px] border px-3 py-1 font-semibold', TONES.sky.fill, TONES.sky.ink)} data-testid="dash-since-title">
-        <Sparkle aria-hidden="true" className="size-4 shrink-0" />
-        <span className="min-w-0 text-body">{t('dash.since.title')}</span>
-        <span
-          data-testid="dash-since-count"
-          data-negative={negative ? 'true' : undefined}
-          className={cn('ml-auto grid h-[22px] min-w-[22px] shrink-0 place-items-center rounded-full px-1.5 text-caption font-bold text-white', negative ? 'bg-red-600' : 'bg-sky-600')}
-        >
-          {sorted.length}
-        </span>
+      <div className={cn('flex min-h-10 items-center rounded-[10px] border font-semibold', TONES.sky.fill, TONES.sky.ink)} data-testid="dash-since-title">
+        <button type="button" aria-expanded={!folded} data-testid="dash-since-fold" className="flex min-h-10 min-w-0 flex-1 items-center gap-2 px-3 py-1 text-left"
+          onClick={() => { writeLocal(SINCE_FOLD, folded ? '' : '1'); setFolded(!folded) }}>
+          <CaretDown aria-hidden="true" className={cn('size-4 shrink-0 transition-transform', folded && '-rotate-90')} />
+          <Sparkle aria-hidden="true" className="size-4 shrink-0" />
+          <span className="min-w-0 text-body">{t('dash.since.title')}</span>
+          <span
+            data-testid="dash-since-count"
+            data-negative={negative ? 'true' : undefined}
+            className={cn('ml-auto grid h-[22px] min-w-[22px] shrink-0 place-items-center rounded-full px-1.5 text-caption font-bold text-white', negative ? 'bg-red-600' : 'bg-sky-600')}
+          >
+            {sorted.length}
+          </span>
+        </button>
+        <button type="button" aria-label={t('dash.since.put')} title={t('dash.since.put')} data-testid="dash-since-put" className="grid size-10 shrink-0 place-items-center text-muted-foreground hover:text-foreground"
+          onClick={() => { writeLocal(SINCE_PUT, mark); setPut(mark) }}>
+          <X aria-hidden="true" className="size-4" />
+        </button>
       </div>
+      {!folded && (
       <div className="flex flex-wrap gap-1.5">
         {shown.map((c, i) => (
           <ChangeChip key={`${c.kind}-${c.who ?? ''}-${i}`} change={c} text={text(c)} onPick={onPick} />
@@ -114,6 +131,7 @@ export function SinceRow({ changes, onPick }: { changes: DashChange[]; onPick: (
           </button>
         )}
       </div>
+      )}
     </div>
   )
 }

@@ -28,22 +28,17 @@ const PLACE_KEYS = ['view', 'drawer', 'activeCharacterId', 'activeChatId'] as co
 /** Whether `next` (a state change) moves the user to another place than `current`. */
 export function movesAway(current: Record<string, unknown>, next: Record<string, unknown> | null | undefined): boolean {
   if (!next) return false
-  // A covered editor stays mounted only when its route prefix remains identical.
-  const cardPrefix = (place: Record<string, unknown>) => {
-    const path = [
-      place.view,
-      ...(Array.isArray(place.drawerParents) ? place.drawerParents : []),
-      place.drawer,
-    ]
-    const index = path.findIndex((key) => key === 'characters' || key === 'groups')
-    return index < 0 ? null : path.slice(0, index + 1)
-  }
+  // An open section stays mounted however its window is stacked, so the editor in it keeps its changes.
+  const cardSection = (place: Record<string, unknown>) =>
+    [...(Array.isArray(place.drawerParents) ? place.drawerParents : []), place.drawer]
+      .find((key) => key === 'characters' || key === 'groups')
   if ('drawerParents' in next) {
-    const before = cardPrefix(current)
-    const after = cardPrefix({ ...current, ...next })
-    if (before && after
-      && before.length === after.length
-      && before.every((key, index) => key === after[index])
+    const before = cardSection(current)
+    const after = cardSection({ ...current, ...next })
+    // closing the window under the front one leaves `drawer` alone, so say it here
+    if (before && !after) return true
+    if (before && before === after
+      && !('view' in next && next.view !== current.view)
       && !('activeCharacterId' in next && next.activeCharacterId !== current.activeCharacterId)
       && !('activeChatId' in next && next.activeChatId !== current.activeChatId)) return false
   }

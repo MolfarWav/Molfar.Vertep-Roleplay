@@ -875,8 +875,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'chat', narrowPanel: 'chat-menu' },
     title: { en: 'A game master for the world', uk: 'Майстер гри для світу' },
     body: {
-      en: 'Chat header → World (on a phone: Menu → World): pick a level. Chronicler keeps the story’s people and places in the chat’s own lorebook; from Living world up the world moves and events reach the next reply. Off by default.',
-      uk: 'Шапка чату → «Світ» (на телефоні: Меню → «Світ»): оберіть рівень. «Літописець» записує людей і місця історії у власний лорбук чату; від «Живого світу» світ рухається, а події потрапляють у наступну відповідь. Типово вимкнений.',
+      en: 'Chat header → Tools → DM (on a phone: Menu → DM): pick a level. Chronicler keeps the story’s people and places in the chat’s own lorebook; from Living world up the world moves and events reach the next reply. Off by default.',
+      uk: 'Шапка чату → «Інструменти» → «ДМ» (на телефоні: Меню → «ДМ»): оберіть рівень. «Літописець» записує людей і місця історії у власний лорбук чату; від «Живого світу» світ рухається, а події потрапляють у наступну відповідь. Типово вимкнений.',
     },
   },
   // ── What's new: the dice for the World DM (#155)

@@ -3,6 +3,7 @@ import { Eye } from '@phosphor-icons/react'
 import { useApp } from '@/lib/store'
 import { resolveLanguage } from '@/lib/i18n'
 import { fetchVisionModel } from '@/lib/engine'
+import { SearchSelect } from '@/components/ui/search-select'
 
 export function VisionChoice() {
   const lang = useApp(s => resolveLanguage(s.settings.language))
@@ -28,10 +29,8 @@ export function VisionChoice() {
         {!models.length && !automatic && <p className="mt-1 text-xs text-muted-foreground">{uk ? 'Підключіть модель, що читає зображення.' : 'Connect a model that can read images.'}</p>}
       </div>
     </div>
-    <select aria-label={title} className="h-10 w-full min-w-0 truncate rounded-lg border border-input bg-background px-2 text-sm" value={value} onChange={e => update({ visionModel: e.target.value })}>
-      <option value="">{auto}{automatic ? ' · ' + automatic : ''}</option>
-      {unknown && <option value={value} disabled>{uk ? 'Недоступна' : 'Unavailable'} · {auto}</option>}
-      {models.map(m => <option key={m.ref} value={m.ref}>{m.provider} · {m.id}</option>)}
-    </select>
+    <SearchSelect ariaLabel={title} value={value} onChange={v => update({ visionModel: v })}
+      display={unknown ? (uk ? 'Недоступна' : 'Unavailable') + ' · ' + value : undefined}
+      options={[{ value: '', label: auto + (automatic ? ' · ' + automatic : '') }, ...models.map(m => ({ value: m.ref, label: m.id, group: m.provider }))]} />
   </section>
 }

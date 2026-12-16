@@ -32,6 +32,9 @@ import { GrowthBlock } from './memory-growth'
 import { MemoryImportDialog } from './memory-import-dialog'
 import { StoryLines } from './memory-story-lines'
 import { TokenField } from './memory-token-field'
+import { TabBlocks } from '@/components/ui/tab-blocks'
+import type { LayoutMode } from '@/components/ui/layout-grid'
+import { useUk } from '@/components/ui/layout-grid'
 
 // the card keeps its old key; a persona's and a world's carry their kind
 const openKey = (o: MemoryOwner) => (o.kind === 'card' ? `rp-mem-open:${o.id}` : `rp-mem-open:${o.kind}:${o.id}`)
@@ -53,7 +56,8 @@ const message = (e: unknown, t: ReturnType<typeof useT>) => {
  *  a persona or a saved World DM world keeps stories: the ones it remembers, importing a chat into that memory, and how much
  *  room the memory takes in chats (a chat takes those in only when it opts in). Changes act at once (like the
  *  favourite star and the Soul tab); there is no draft and no Save. */
-export function MemoryPanel({ owner, card }: { owner: MemoryOwner; card?: Character }) {
+export function MemoryPanel({ owner, card, layout }: { owner: MemoryOwner; card?: Character; layout?: LayoutMode }) {
+  const uk = useUk()
   const t = useT()
   const txt = storyText(owner.kind)
   const isCard = owner.kind === 'card'
@@ -133,7 +137,8 @@ export function MemoryPanel({ owner, card }: { owner: MemoryOwner; card?: Charac
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">{t(txt ? txt.intro : 'mem.intro', { name: owner.name })}</p>
 
-      {txt && (
+      <TabBlocks mode={layout} items={[
+        !!txt && { id: 'stories', label: t('mem.stories'), content: (
       <Block tone="sky" icon={BookOpenText} title={t('mem.stories')} count={sources.length}>
         {sources.length === 0 ? (
           <Empty className="gap-3 border border-dashed border-border p-5" data-testid="mem-empty">
@@ -195,13 +200,11 @@ export function MemoryPanel({ owner, card }: { owner: MemoryOwner; card?: Charac
           </>
         )}
       </Block>
-      )}
-
-      {isCard && card && <HabitsBlock c={card} data={data} t={t} apply={apply} />}
-
-      {isCard && card && <GrowthBlock card={card} />}
-
-      <InjectBlock owner={owner} txt={txt} data={data} t={t} apply={apply} />
+        ) },
+        isCard && !!card && { id: 'habits', label: uk ? 'Звички' : 'Habits', content: <HabitsBlock c={card} data={data} t={t} apply={apply} /> },
+        isCard && !!card && { id: 'growth', label: uk ? 'Зміни характеру' : 'Growth', content: <GrowthBlock card={card} /> },
+        { id: 'inject', label: uk ? 'Що йде в модель' : 'What goes to the model', content: <InjectBlock owner={owner} txt={txt} data={data} t={t} apply={apply} /> },
+      ]} />
 
       <p className="text-xs text-muted-foreground">{t('mem.saved')}</p>
 

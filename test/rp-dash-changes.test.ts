@@ -176,7 +176,7 @@ describe("strip width", () => {
   };
 
   it("keeps 300 to 420 and defaults to 340", () => {
-    expect([100, 299, 300, 340, 421, 999].map(clampStripWidth)).toEqual([300, 300, 300, 340, 420, 420]);
+    expect([100, 299, 300, 340, 641, 999].map(clampStripWidth)).toEqual([300, 300, 300, 340, 640, 640]);
     expect(clampStripWidth(Number.NaN)).toBe(STRIP_DEFAULT);
     expect(STRIP_DEFAULT).toBe(340);
   });
@@ -187,7 +187,7 @@ describe("strip width", () => {
     writeStripWidth(390, s);
     expect(readStripWidth(s)).toBe(390);
     writeStripWidth(9999, s);
-    expect(readStripWidth(s)).toBe(420);
+    expect(readStripWidth(s)).toBe(640);
     const broken = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
     expect(readStripWidth(broken)).toBe(340);
     expect(() => writeStripWidth(350, broken)).not.toThrow();

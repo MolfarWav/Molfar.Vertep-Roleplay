@@ -5,11 +5,10 @@
 
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { Trash, X } from '@phosphor-icons/react'
+import { BookOpenText, Image, Info, MapPin, Trash, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
 import { Input } from '@/components/ui/input'
-import { Tabs } from '@/components/ui/tabs'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { MemorySection } from '@/components/character/memory-section'
@@ -25,9 +24,10 @@ import { refreshSavedWorlds, useSavedWorlds } from './world-library'
 import { WorldPlaces } from './world-places'
 import { WorldRecords } from './world-records'
 import { WorldExtend } from './world-start'
-import { WorldTabsList } from './world-tabs'
+import { PHONE_FULL, WorldTask } from './world-task'
 
 export type WorldDetailTab = 'overview' | 'book' | 'places' | 'start' | 'backgrounds' | 'details'
+const WIDE = 'sm:max-w-4xl ' + PHONE_FULL
 
 export function WorldDetail({
   world,
@@ -50,6 +50,11 @@ export function WorldDetail({
   // a row of Places opens its record in the World book, with the records already read
   const [openRec, setOpenRec] = useState<{ records: WorldRecord[]; editId?: string; add?: 'place' | 'thing' } | undefined>(undefined)
   const toBook = (o: { records: WorldRecord[]; editId?: string; add?: 'place' | 'thing' }) => { setOpenRec(o); setTab('book') }
+  // 'overview' is the page itself; every other part is the popup of its tile
+  const part = (name: WorldDetailTab) => ({
+    open: tab === name,
+    onOpenChange: (open: boolean) => { setOpenRec(undefined); setTab(open ? name : 'overview') },
+  })
   // the header's counts and level follow what a tab changed (a new deck, a switched level, a draft accepted)
   const sig = useWorldLive((s) => { const v = s.views[world.id]; return v ? `${v.settings.level}|${v.records}|${v.fronts}|${v.deck}` : '' })
   useEffect(() => {
@@ -139,35 +144,26 @@ export function WorldDetail({
         </p>
       )}
 
-      <Tabs value={tab} onValueChange={(v) => { setOpenRec(undefined); setTab(v as WorldDetailTab) }}>
-        <WorldTabsList
-          tabs={[
-            { value: 'overview', label: t('world.tab.overview'), tone: 'scene', testid: 'world-lib-tab-overview' },
-            { value: 'places', label: t('world.tab.places'), tone: 'place', testid: 'world-lib-tab-places' },
-            { value: 'book', label: t('world.tab.records'), tone: 'memory', testid: 'world-lib-tab-book' },
-            { value: 'backgrounds', label: t('world.tab.backgrounds'), tone: 'plot', testid: 'world-lib-tab-backgrounds' },
-            { value: 'details', label: t('world.lib.tab.details'), tone: 'grey', testid: 'world-lib-tab-details' },
-          ]}
-        />
-      </Tabs>
-
-      {tab === 'overview' && <WorldControls key={world.id} chatId={world.id} where="hub" wide onOpenSettings={onOpenSettings} />}
-      {tab === 'book' && <WorldRecords key={`${world.id}:${openRec?.editId ?? ''}${openRec?.add ?? ''}`} wref={{ worldId: world.id }} gated={false} initial={openRec} />}
-      {tab === 'places' && (
-        <WorldPlaces
-          key={world.id}
-          wref={{ worldId: world.id }}
-          gated={false}
-          folderId={world.backgroundFolderId}
-          onOpenBackgrounds={() => setTab('backgrounds')}
-          onOpenRecord={(r, all) => toBook({ records: all, editId: r.id })}
-          onAdd={(kind, all) => toBook({ records: all, add: kind })}
-        />
-      )}
-      {tab === 'backgrounds' && <WorldBackgrounds key={world.id} wref={{ worldId: world.id }} worldName={world.name} onOpenSettings={onOpenSettings} />}
-
-      {tab === 'details' && (
-        <>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="world-lib-parts">
+        <WorldTask testid="world-lib-tab-places" title={t('world.tab.places')} summary={t('world.part.places')} icon={MapPin} tone="teal" showTitle className={WIDE} {...part('places')}>
+          <WorldPlaces
+            key={world.id}
+            wref={{ worldId: world.id }}
+            gated={false}
+            folderId={world.backgroundFolderId}
+            onOpenBackgrounds={() => setTab('backgrounds')}
+            onOpenRecord={(r, all) => toBook({ records: all, editId: r.id })}
+            onAdd={(kind, all) => toBook({ records: all, add: kind })}
+          />
+        </WorldTask>
+        <WorldTask testid="world-lib-tab-book" title={t('world.tab.records')} summary={t('world.lib.stats', { r: world.records, f: world.fronts, d: world.deck })} icon={BookOpenText} tone="emerald" showTitle className={WIDE} {...part('book')}>
+          <WorldRecords key={`${world.id}:${openRec?.editId ?? ''}${openRec?.add ?? ''}`} wref={{ worldId: world.id }} gated={false} initial={openRec} />
+        </WorldTask>
+        <WorldTask testid="world-lib-tab-backgrounds" title={t('world.tab.backgrounds')} summary={t('world.part.backgrounds')} icon={Image} tone="pink" showTitle className={WIDE} {...part('backgrounds')}>
+          <WorldBackgrounds key={world.id} wref={{ worldId: world.id }} worldName={world.name} onOpenSettings={onOpenSettings} />
+        </WorldTask>
+        <WorldTask testid="world-lib-tab-details" title={t('world.lib.tab.details')} summary={t('world.part.details')} icon={Info} tone="slate" showTitle className={PHONE_FULL} {...part('details')}>
+          <div className="flex flex-col gap-4">
           <label className="flex flex-col gap-1.5 text-sm">
             <span className="font-medium">{t('world.lib.name')}</span>
             <Input
@@ -210,8 +206,11 @@ export function WorldDetail({
           <WorldLorebooks world={world} />
 
           <MemorySection key={world.id} owner={{ kind: 'world', id: world.id, name: world.name }} />
-        </>
-      )}
+          </div>
+        </WorldTask>
+      </div>
+
+      <WorldControls key={world.id} chatId={world.id} where="hub" wide onOpenSettings={onOpenSettings} />
 
       {confirmDialog}
       <Dialog open={extendOpen} onOpenChange={setExtendOpen}>

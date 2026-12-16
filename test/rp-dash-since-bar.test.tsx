@@ -49,14 +49,16 @@ describe("SinceRow", () => {
     expect(countText(html)).toBe("5");
     // three chips, each with the dot before its text
     expect(html.match(/<span class="size-1\.5 shrink-0 rounded-full bg-current"/g)?.length).toBe(3);
-    // the buttons are the three chips and the one "more" button, which is collapsed (aria-expanded false)
-    expect(html.match(/<button /g)?.length).toBe(4);
+    // the buttons are fold and put away, the three chips and the one "more" button, which is collapsed (aria-expanded false)
+    expect(html.match(/<button /g)?.length).toBe(6);
     expect(html.match(/aria-expanded="false"/g)?.length).toBe(1);
   });
 
   it("two changes show no more button", () => {
     const html = render([mood, place]);
-    expect(html.match(/<button /g)?.length).toBe(2);
-    expect(html).not.toContain("aria-expanded");
+    expect(html.match(/<button /g)?.length).toBe(4);
+    expect(html).toContain('data-testid="dash-since-fold"');
+    expect(html).toContain('data-testid="dash-since-put"');
+    expect(html).not.toContain('aria-expanded="false"');
   });
 });

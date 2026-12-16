@@ -188,10 +188,13 @@ export function WorldBackgrounds({
   wref,
   worldName,
   onOpenSettings,
+  openBulk = false,
 }: {
   wref: WorldRef;
   worldName: string;
   onOpenSettings?: () => void;
+  /** arrive with the drawing tools unfolded */
+  openBulk?: boolean;
 }) {
   const t = useT();
   const [confirm, ConfirmDialog] = useConfirm();
@@ -209,7 +212,7 @@ export function WorldBackgrounds({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [existingOpen, setExistingOpen] = useState(false);
   const [autoSettingsOpen, setAutoSettingsOpen] = useState(false);
-  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(openBulk);
 
   useEffect(() => {
     let stale = false;

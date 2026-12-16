@@ -20,6 +20,8 @@ import {
 import { useApp } from '@/lib/store'
 import type { Character, Lorebook } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { TabBlocks } from '@/components/ui/tab-blocks'
+import type { LayoutMode } from '@/components/ui/layout-grid'
 
 type Page = 'overview' | 'pair' | 'edit' | 'add'
 const same = samePerson
@@ -36,7 +38,7 @@ function useCardBooks(c: Character): Lorebook[] {
   return books
 }
 
-export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up: (patch: Partial<Character>) => void; tasks: Pick<CardTasksState, 'requestFor'>; onOpenProfile: () => void }) {
+export function RelationsTab({ c, up, tasks, onOpenProfile, layout }: { layout?: LayoutMode; c: Character; up: (patch: Partial<Character>) => void; tasks: Pick<CardTasksState, 'requestFor'>; onOpenProfile: () => void }) {
   const t = useT()
   const books = useCardBooks(c)
   const rel = relationsOf(c)
@@ -89,6 +91,16 @@ export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up
   const bookEntries = books.flatMap((b) => b.entries.map((e) => loreName(e.title)).filter(Boolean))
   const loreChoices = [...new Set(bookEntries)].filter((n) => !people.some((p) => same(p, n))).slice(0, 300)
 
+  const pairsBox = people.length >= 2 ? (
+            <Box title={t('dash.pair.of', { name: active })} tone="people" icon={LinkSimple}>
+              {inMap.length
+                ? <PairRows pairs={inMap} onOpen={(p) => go('pair', { a: p.a, b: p.b })} />
+                : <p className="break-words text-sm text-muted-foreground">{t('dash.pair.emptyFocus', { name: active })}</p>}
+              <Button variant="outline" className="mt-2 h-auto min-h-8 max-w-full whitespace-normal max-md:min-h-10" onClick={() => hide(active)} data-testid="relations-remove"><Trash aria-hidden="true" />{t('ct.rel.removePerson')}</Button>
+              <p className="mt-1 text-xs text-muted-foreground">{t('ct.rel.removeNote')}</p>
+            </Box>
+  ) : null
+
   return (
     <div className="flex min-w-0 flex-col gap-3" data-testid="relations-tab">
       <p className="text-xs text-muted-foreground">{t('ct.rel.hint')}</p>
@@ -97,7 +109,8 @@ export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up
       </div>
 
       {page === 'overview' && (
-        <>
+        <TabBlocks mode={layout} items={[
+          { id: 'view', label: t('dash.pair.map') + ' / ' + t('dash.pair.list'), content: (<div className="flex min-w-0 flex-col gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <div className="flex gap-1" role="group" aria-label={t('ct.rel.title')}>
               <Button variant={view === 'map' ? 'tonal' : 'outline'} aria-pressed={view === 'map'} onClick={() => setView('map')}><TreeStructure aria-hidden="true" />{t('dash.pair.map')}</Button>
@@ -112,6 +125,8 @@ export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up
               onAccept={(kept) => { write({ pairs: applyProposal(c, kept) }); suggest.drop(); toast.success(t('ct.rel.suggestKept', { count: kept.length })) }}
             />
           )}
+          </div>) },
+          { id: 'people', label: t('ct.rel.addPerson'), content: (<div className="flex min-w-0 flex-col gap-3">
           <PeopleBar loreChoices={loreChoices} onAdd={addPerson} />
           {rel.hidden.length > 0 && (
             <div className="flex min-w-0 flex-wrap items-center gap-1.5 text-xs" data-testid="relations-removed">
@@ -119,25 +134,23 @@ export function RelationsTab({ c, up, tasks, onOpenProfile }: { c: Character; up
               {rel.hidden.map((n) => <Button key={n} variant="outline" size="sm" className="max-md:min-h-10" onClick={() => restore(n)}>{t('ct.rel.restore', { name: n })}</Button>)}
             </div>
           )}
-          {people.length < 2 ? (
+          </div>) },
+          { id: 'graph', label: t('ct.rel.title'), content: (
+          people.length < 2 ? (
             <p className="text-sm text-muted-foreground">{t('ct.rel.fewPeople')}</p>
           ) : view === 'map' ? (
-            <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+            <div className={cn('grid min-w-0 gap-3', !layout && 'lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]')}>
               <PairMap people={people} present={people} pairs={pairs} selected={active} onSelect={setFocus} avatars={NO_AVATARS} />
-              <Box title={t('dash.pair.of', { name: active })} tone="people" icon={LinkSimple}>
-                {inMap.length
-                  ? <PairRows pairs={inMap} onOpen={(p) => go('pair', { a: p.a, b: p.b })} />
-                  : <p className="break-words text-sm text-muted-foreground">{t('dash.pair.emptyFocus', { name: active })}</p>}
-                <Button variant="outline" className="mt-2 h-auto min-h-8 max-w-full whitespace-normal max-md:min-h-10" onClick={() => hide(active)} data-testid="relations-remove"><Trash aria-hidden="true" />{t('ct.rel.removePerson')}</Button>
-                <p className="mt-1 text-xs text-muted-foreground">{t('ct.rel.removeNote')}</p>
-              </Box>
+              {!layout && pairsBox}
             </div>
           ) : pairs.length ? (
             <PairRows pairs={pairs} onOpen={(p) => go('pair', { a: p.a, b: p.b })} />
           ) : (
             <p className="text-sm text-muted-foreground">{t('ct.rel.empty')}</p>
-          )}
-        </>
+          )
+          ) },
+          !!layout && people.length >= 2 && view === 'map' && { id: 'pairs', label: t('dash.pair.of', { name: active }), content: pairsBox },
+        ]} />
       )}
 
       {page !== 'overview' && (

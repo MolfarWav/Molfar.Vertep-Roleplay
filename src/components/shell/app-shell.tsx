@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { BACKSTAGE_SURFACE } from '@/lib/backstage-tone'
 import { BackstageChip } from '@/components/shell/backstage-chip'
-import { GameController, PlusCircle, SlidersHorizontal, ArrowLeft, ArrowsIn, ArrowsOut, CircleNotch, CaretLeft, CaretRight, Question, Tray } from '@phosphor-icons/react'
+import { GameController, PlusCircle, SlidersHorizontal, ArrowLeft, CircleNotch, CaretLeft, CaretRight, Question, Tray, GlobeStand } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -30,9 +30,10 @@ import { LorebooksView } from '@/components/views/lorebooks-view'
 import { CanvasView } from '@/components/canvas/canvas-view'
 import { LitopysView } from '@/components/library/litopys-view'
 import { WorldView } from '@/components/world/world-view'
+import { NEW_WORLD } from '@/components/world/world-library'
 import { QuickRepliesView } from '@/components/views/quickreplies-view'
 import { ExtensionsView } from '@/components/views/extensions-view'
-import { WindowTools } from '@/components/ui/window-tools'
+import { DesktopWindows } from '@/components/shell/desktop-windows'
 import { ModelsHub } from '@/components/settings/models-hub'
 import { SettingsView } from '@/components/views/settings-view'
 import { ThemeApplier } from '@/components/theme-applier'
@@ -241,12 +242,11 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
   const drawer = useApp((s) => s.drawer)
   const parents = useApp((s) => s.drawerParents)
   const closeDrawer = useApp((s) => s.closeDrawer)
-  const full = useApp((s) => s.drawerFull)
-  const setFull = useApp((s) => s.setDrawerFull)
   const t = useT()
   const canvasBoard = useCanvasBoard()
   const worldTop = useWorldTop()
   if (!drawer) return null
+  if (isDesktop) return <DesktopWindows render={renderView} chip={<BackstageChip />} surface={BACKSTAGE_SURFACE} />
 
   const path = [...parents, drawer]
   function layer(depth: number): React.ReactNode {
@@ -266,9 +266,7 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
           overlayClassName="bg-black/45"
           className={cn(
             'flex min-h-0 max-h-none max-w-none flex-col gap-0 overflow-hidden bg-background p-0 sm:max-w-none',
-            !isDesktop || full
-              ? 'h-[var(--vvh,100dvh)] w-screen rounded-none'
-              : 'h-[92dvh] w-[min(1340px,95vw)] border border-border',
+            'h-[var(--vvh,100dvh)] w-screen rounded-none',
             backstage && BACKSTAGE_SURFACE,
           )}
         >
@@ -278,21 +276,11 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
               <ArrowLeft aria-hidden="true" /><span className="max-w-40 truncate max-md:hidden">{t(previous.labelKey)}</span>
             </Button>}
             <DialogTitle className="min-w-0 flex-1 truncate font-heading text-[17px]">{label}</DialogTitle>
-            {backstage && isDesktop && <BackstageChip />}
-            {isDesktop && !full && <WindowTools name={key === 'world' ? 'world-' + worldTop : key} />}
-            {isDesktop && <Button
-              variant="ghost" size="icon-sm" onClick={() => setFull(!full)}
-              aria-label={t(full ? 'nav.drawerRestore' : 'nav.drawerFull')}
-              title={t(full ? 'nav.drawerRestore' : 'nav.drawerFull')}
-              aria-pressed={full}
-            >
-              {full ? <ArrowsIn /> : <ArrowsOut />}
-            </Button>}
           </div>
           <div className="min-h-0 flex-1 overflow-hidden">
             <SectionHostProvider value="drawer"><ErrorBoundary resetKey={key}>{renderView(key)}</ErrorBoundary></SectionHostProvider>
           </div>
-          {!isDesktop && !keyboardOpen && !previous && useApp.getState().view === 'chat' && (
+          {!keyboardOpen && !previous && useApp.getState().view === 'chat' && (
             <div className="shrink-0 border-t border-border bg-card px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
               <Button variant="tonal" className="h-11 w-full gap-2" data-testid="drawer-back-to-chat" onClick={closeDrawer}>
                 <ArrowLeft aria-hidden="true" />{t('nav.backToChat')}
@@ -309,7 +297,7 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
 
 const HUBS = [
   { key: 'nav.hub.play', icon: GameController, hue: 'rose', items: ['chats', 'characters', 'personas', 'groups', 'marketplace'] },
-  { key: 'nav.hub.create', icon: PlusCircle, hue: 'violet', items: ['new-character', 'new-persona'] },
+  { key: 'nav.hub.create', icon: PlusCircle, hue: 'violet', items: ['new-character', 'new-persona', 'new-world'] },
   { key: 'nav.hub.lore', icon: null, hue: 'emerald', items: ['lorebooks', 'litopys', 'canvas', 'chat-worlds', 'worlds'] },
   { key: 'nav.hub.setup', icon: SlidersHorizontal, hue: 'blue', items: ['dm', 'models', 'presets', 'agents', 'quickreplies', 'extensions', 'settings'] },
 ] as const
@@ -324,11 +312,13 @@ function RailHubs({ wide }: { wide: boolean }) {
   const count = (id: string) => id === 'dm' ? memory?.waiting ?? 0 : id === 'litopys' ? waiting : 0
   const playing = useApp(s => !s.drawer && (s.view === 'chat' || s.view === 'chats'))
   const find = (id: string) => {
-    const key = id === 'new-character' ? 'characters' : id === 'new-persona' ? 'personas' : id
-    return SECTIONS.find(item => itemId(item) === key)
+    const key = id === 'new-character' ? 'characters' : id === 'new-persona' ? 'personas' : id === 'new-world' ? 'worlds' : id
+    const item = SECTIONS.find(s => itemId(s) === key)
+    // making a world is its own action: not the look of the list it lands in
+    return item && id === 'new-world' ? { ...item, icon: GlobeStand, hue: 'teal' as const } : item
   }
   const title = (id: string, item: SectionItem) => t(id === 'new-character' ? 'characters.createCharacter'
-    : id === 'new-persona' ? 'personas.new' : id === 'characters' ? 'nav.gallery.characters'
+    : id === 'new-persona' ? 'personas.new' : id === 'new-world' ? 'world.new.button' : id === 'characters' ? 'nav.gallery.characters'
     : id === 'personas' ? 'nav.gallery.personas' : item.labelKey)
   return (
     <>
@@ -347,7 +337,7 @@ function RailHubs({ wide }: { wide: boolean }) {
       <Dialog open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null) }}>
         <DialogContent className="gap-5 sm:max-w-[min(900px,94vw)]">
           <DialogTitle className="pr-10 font-heading text-xl">{selected && t(selected.key)}</DialogTitle>
-          <div className={cn('grid gap-3 sm:grid-cols-2', selected?.key !== 'nav.hub.create' && 'lg:grid-cols-3')}>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {selected?.items.map((id) => {
               const item = find(id)
               if (!item) return null
@@ -360,6 +350,10 @@ function RailHubs({ wide }: { wide: boolean }) {
                     if (id === 'chats') { app.setView('chats'); return }
                     if (id === 'new-character') {
                       app.openCharacterOnTab(app.newCharacter(), 'core')
+                      return
+                    }
+                    if (id === 'new-world') {
+                      app.focusWorldWorld(NEW_WORLD)
                       return
                     }
                     if (id === 'new-persona') {
@@ -431,6 +425,7 @@ function IconRail() {
 
   return (
     <nav
+      data-window-inset=""
       aria-label="Primary sections"
       className={cn(
         // scrolls when the window is shorter than the rail, so the inbox and help at the bottom stay reachable (#120)

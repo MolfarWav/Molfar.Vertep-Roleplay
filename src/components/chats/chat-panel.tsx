@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { LayoutGrid, LayoutToolbar, useLayoutMode, type LayoutItem } from '@/components/ui/layout-grid'
 import { toast } from 'sonner'
 import {
   Archive as ArchiveIcon, ArrowRight, BookOpenText, ChatCircleText, DotsThree, DownloadSimple, Folder as FolderIcon, GitBranch,
@@ -50,7 +51,7 @@ export function ChatAvatar({ owner, members, size }: { owner: Character | undefi
 /** A section of the panel: a readable heading with an icon, then its body. */
 function Section({ icon, title, action, children }: { icon: ReactNode; title: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="border-b border-border px-5 py-4 last:border-b-0 sm:px-6">
+    <section className="h-full border-b border-border px-5 py-4 sm:px-6">
       <div className="mb-3 flex items-center gap-2">
         <span className="text-primary" aria-hidden="true">{icon}</span>
         <h3 className="flex-1 text-xs font-semibold uppercase tracking-wider text-foreground">{title}</h3>
@@ -147,6 +148,102 @@ export function ChatPanel({ chat, onDelete, onRename, onArchive }: { chat: Chat;
   const story = (chapters ?? []).slice(-3)
   const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
   const firstNo = Math.max(0, (chapters?.length ?? 0) - story.length)
+  // the three blocks under the header can be moved, resized and folded
+  const layout = useLayoutMode('chats.panel')
+
+  const blocks: LayoutItem[] = [
+    { id: 'story', label: t('chats.panel.story'), content: (
+          <Section
+            icon={<BookOpenText className="size-4" weight="fill" />}
+            title={t('chats.panel.story')}
+            action={(chapters?.length ?? 0) > 0 && (
+              <button type="button" onClick={() => setRecordOpen(true)} className="flex min-h-8 items-center gap-1 text-xs max-sm:min-h-10 text-muted-foreground hover:text-foreground">
+                {t('chats.panel.openRecord')}<ArrowRight className="size-3" aria-hidden="true" />
+              </button>
+            )}
+          >
+            {chapters === null ? (
+              <p className="text-sm text-muted-foreground">{t('chats.panel.loading')}</p>
+            ) : story.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('chats.panel.noStory')}</p>
+            ) : (
+              <ol className="space-y-2.5">
+                {story.map((c, i) => (
+                  <li key={c.id} className="flex max-w-prose gap-3 text-sm leading-relaxed">
+                    <span className="w-7 shrink-0 font-heading text-muted-foreground">{roman[firstNo + i] ?? firstNo + i + 1}</span>
+                    <span className="min-w-0">
+                      {c.label && <span className="font-medium">{c.label}. </span>}
+                      <span className="line-clamp-3">{c.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Section>
+    ) },
+    { id: 'last', label: t('chats.panel.last'), content: (
+          <Section icon={<ListBullets className="size-4" weight="bold" />} title={t('chats.panel.last')}>
+            {last.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{msgCount > 0 ? t('chats.panel.loading') : t('chats.panel.empty')}</p>
+            ) : (
+              <div className="space-y-3">
+                {last.map((m) => {
+                  const who = speaker(m)
+                  return (
+                    <div key={m.id} className="max-w-prose border-l-2 pl-3" style={{ borderColor: who.color ?? 'var(--border)' }}>
+                      <p className={cn('text-xs font-semibold', !who.color && 'text-muted-foreground')} style={who.color ? { color: `color-mix(in oklab, ${who.color} 70%, var(--foreground))` } : undefined}>{who.name}</p>
+                      <p className="line-clamp-4 text-sm leading-relaxed"><MessagePreviewText chat={chat} message={m} max={420} /></p>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </Section>
+    ) },
+    { id: 'details', label: t('chats.panel.details'), content: (
+          <Section icon={<Users className="size-4" weight="fill" />} title={t('chats.panel.details')}>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-cols-3">
+              <Detail label={t('chats.panel.persona')}>
+                {persona ? <GoTo onClick={() => focusPersona(persona.id)} label={t('chats.panel.openPersona', { name: persona.name })}>{persona.name}</GoTo> : '—'}
+              </Detail>
+              <Detail label={t('chats.panel.preset')}>
+                {preset ? <GoTo onClick={() => focusPreset(preset.id)} label={t('chats.panel.openPreset', { name: preset.name })}>{preset.name}</GoTo> : '—'}
+              </Detail>
+              <Detail label={t('chats.panel.model')}>{model ? model.id : modelRef.replace(/^c_[^/]*\//, '') || '—'}</Detail>
+              <div className="min-w-0">
+                <dt className="text-xs text-muted-foreground">{t('chats.panel.history')}</dt>
+                <dd className="text-sm font-medium">
+                  {chat.messages.length > 0 ? `≈ ${formatTokens(history)}${model?.context ? ` / ${formatTokens(model.context)}` : ''}` : '—'}
+                </dd>
+                {chat.messages.length > 0 && model?.context ? (
+                  <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                    <div className={cn('h-full rounded-full', history > model.context * 0.8 ? 'bg-destructive' : 'bg-muted-foreground')} style={{ width: `${Math.min(100, (history / model.context) * 100)}%` }} />
+                  </div>
+                ) : null}
+              </div>
+              <div className="min-w-0">
+                <dt className="text-xs text-muted-foreground">{t('chats.panel.books')}</dt>
+                <dd className="text-sm">
+                  {books.length ? (
+                    <ul className="flex flex-wrap gap-x-3 gap-y-0.5">
+                      {books.map((b) => (
+                        <li key={b.id} className="min-w-0 max-w-full">
+                          <GoTo onClick={() => focusLorebook(b.id)} label={t('chats.panel.openBook', { name: b.name })}>{b.name}</GoTo>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : <span className="font-medium">—</span>}
+                </dd>
+              </div>
+              {isGroup ? (
+                <Detail label={t('chats.panel.turns')}>{t((chat.groupSettings?.generationMode ?? owner?.group?.generationMode) === 'narrator' ? 'chats.panel.turnsNarrator' : 'chats.panel.turnsEach')}</Detail>
+              ) : (
+                <Detail label={t('chats.panel.branches')}>{chat.branches.length || '—'}</Detail>
+              )}
+            </dl>
+          </Section>
+    ) },
+  ]
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -262,93 +359,8 @@ export function ChatPanel({ chat, onDelete, onRename, onArchive }: { chat: Chat;
           )}
         </header>
 
-        <Section
-          icon={<BookOpenText className="size-4" weight="fill" />}
-          title={t('chats.panel.story')}
-          action={(chapters?.length ?? 0) > 0 && (
-            <button type="button" onClick={() => setRecordOpen(true)} className="flex min-h-8 items-center gap-1 text-xs max-sm:min-h-10 text-muted-foreground hover:text-foreground">
-              {t('chats.panel.openRecord')}<ArrowRight className="size-3" aria-hidden="true" />
-            </button>
-          )}
-        >
-          {chapters === null ? (
-            <p className="text-sm text-muted-foreground">{t('chats.panel.loading')}</p>
-          ) : story.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('chats.panel.noStory')}</p>
-          ) : (
-            <ol className="space-y-2.5">
-              {story.map((c, i) => (
-                <li key={c.id} className="flex max-w-prose gap-3 text-sm leading-relaxed">
-                  <span className="w-7 shrink-0 font-heading text-muted-foreground">{roman[firstNo + i] ?? firstNo + i + 1}</span>
-                  <span className="min-w-0">
-                    {c.label && <span className="font-medium">{c.label}. </span>}
-                    <span className="line-clamp-3">{c.text}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Section>
-
-        <Section icon={<ListBullets className="size-4" weight="bold" />} title={t('chats.panel.last')}>
-          {last.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{msgCount > 0 ? t('chats.panel.loading') : t('chats.panel.empty')}</p>
-          ) : (
-            <div className="space-y-3">
-              {last.map((m) => {
-                const who = speaker(m)
-                return (
-                  <div key={m.id} className="max-w-prose border-l-2 pl-3" style={{ borderColor: who.color ?? 'var(--border)' }}>
-                    <p className={cn('text-xs font-semibold', !who.color && 'text-muted-foreground')} style={who.color ? { color: `color-mix(in oklab, ${who.color} 70%, var(--foreground))` } : undefined}>{who.name}</p>
-                    <p className="line-clamp-4 text-sm leading-relaxed"><MessagePreviewText chat={chat} message={m} max={420} /></p>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </Section>
-
-        <Section icon={<Users className="size-4" weight="fill" />} title={t('chats.panel.details')}>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-cols-3">
-            <Detail label={t('chats.panel.persona')}>
-              {persona ? <GoTo onClick={() => focusPersona(persona.id)} label={t('chats.panel.openPersona', { name: persona.name })}>{persona.name}</GoTo> : '—'}
-            </Detail>
-            <Detail label={t('chats.panel.preset')}>
-              {preset ? <GoTo onClick={() => focusPreset(preset.id)} label={t('chats.panel.openPreset', { name: preset.name })}>{preset.name}</GoTo> : '—'}
-            </Detail>
-            <Detail label={t('chats.panel.model')}>{model ? model.id : modelRef.replace(/^c_[^/]*\//, '') || '—'}</Detail>
-            <div className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{t('chats.panel.history')}</dt>
-              <dd className="text-sm font-medium">
-                {chat.messages.length > 0 ? `≈ ${formatTokens(history)}${model?.context ? ` / ${formatTokens(model.context)}` : ''}` : '—'}
-              </dd>
-              {chat.messages.length > 0 && model?.context ? (
-                <div className="mt-1 h-1 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                  <div className={cn('h-full rounded-full', history > model.context * 0.8 ? 'bg-destructive' : 'bg-muted-foreground')} style={{ width: `${Math.min(100, (history / model.context) * 100)}%` }} />
-                </div>
-              ) : null}
-            </div>
-            <div className="min-w-0">
-              <dt className="text-xs text-muted-foreground">{t('chats.panel.books')}</dt>
-              <dd className="text-sm">
-                {books.length ? (
-                  <ul className="flex flex-wrap gap-x-3 gap-y-0.5">
-                    {books.map((b) => (
-                      <li key={b.id} className="min-w-0 max-w-full">
-                        <GoTo onClick={() => focusLorebook(b.id)} label={t('chats.panel.openBook', { name: b.name })}>{b.name}</GoTo>
-                      </li>
-                    ))}
-                  </ul>
-                ) : <span className="font-medium">—</span>}
-              </dd>
-            </div>
-            {isGroup ? (
-              <Detail label={t('chats.panel.turns')}>{t((chat.groupSettings?.generationMode ?? owner?.group?.generationMode) === 'narrator' ? 'chats.panel.turnsNarrator' : 'chats.panel.turnsEach')}</Detail>
-            ) : (
-              <Detail label={t('chats.panel.branches')}>{chat.branches.length || '—'}</Detail>
-            )}
-          </dl>
-        </Section>
+        <LayoutToolbar mode={layout} className="px-4 pt-2 max-md:hidden" />
+        <LayoutGrid mode={layout} items={blocks} columns={2} className={cn('pb-2', layout.editing ? 'px-3 pt-2' : 'gap-0')} />
       </div>
       <ChatRecordSheet chat={chat} open={recordOpen} onOpenChange={setRecordOpen} />
     </div>

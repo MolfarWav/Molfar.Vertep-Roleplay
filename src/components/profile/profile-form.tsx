@@ -45,6 +45,8 @@ import {
   type Profile,
   type SectionId,
 } from '@/lib/profile'
+import { TabBlocks, type TabBlock } from '@/components/ui/tab-blocks'
+import type { LayoutMode } from '@/components/ui/layout-grid'
 
 // The profile's field form, shared by the character Profile tab and the persona
 // editor. Every field helper lives at MODULE level: one defined inside a render
@@ -524,7 +526,7 @@ function scrollToSection(anchor: string) {
   document.getElementById(anchor)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
 
-export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations }: { p: Profile; save: Save; mode: Mode; fill?: FillControl; /** fold each section into a row (Identity open at first) */ fold?: boolean; /** a character's card: opens its Relations tab from the Relationships section */ onOpenRelations?: () => void }) {
+export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations, layout, before = [] }: { p: Profile; save: Save; mode: Mode; fill?: FillControl; /** the sections become blocks the player arranges, after the ones in `before` */ layout?: LayoutMode; before?: TabBlock[]; /** fold each section into a row (Identity open at first) */ fold?: boolean; /** a character's card: opens its Relations tab from the Relationships section */ onOpenRelations?: () => void }) {
   const uid = useId()
   const [opened, setOpened] = useState<ReadonlySet<FormId>>(() => new Set<FormId>(['identity']))
   const toggle = (id: FormId) => setOpened((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -538,10 +540,10 @@ export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations }: { p:
     // character editor, the narrow persona pane), so it follows its own width
     <OpenRelations.Provider value={onOpenRelations ?? null}>
     <div className="@container min-w-0">
-    <div className={cn("flex min-w-0 flex-col gap-3", !fold && "@2xl:grid @2xl:grid-cols-[170px_minmax(0,1fr)] @2xl:items-start @2xl:gap-4")}>
+    <div className={cn("flex min-w-0 flex-col gap-3", !fold && !layout && "@2xl:grid @2xl:grid-cols-[170px_minmax(0,1fr)] @2xl:items-start @2xl:gap-4")}>
       {!fold && (
       <>
-      <nav aria-label="Profile sections" className="hidden @2xl:sticky @2xl:top-2 @2xl:flex @2xl:flex-col @2xl:gap-0.5">
+      {!layout && <nav aria-label="Profile sections" className="hidden @2xl:sticky @2xl:top-2 @2xl:flex @2xl:flex-col @2xl:gap-0.5">
         {meta.map(({ s, on, done }) => (
           <button
             key={s.id}
@@ -556,8 +558,8 @@ export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations }: { p:
             {done && <Check className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Has filled fields" />}
           </button>
         ))}
-      </nav>
-      <nav aria-label="Profile sections" className="no-scrollbar sticky top-0 z-10 -mx-1 flex min-w-0 max-w-full gap-1.5 overflow-x-auto bg-background px-1 py-1.5 @2xl:hidden">
+      </nav>}
+      <nav aria-label="Profile sections" className={cn("no-scrollbar sticky top-0 z-10 -mx-1 flex min-w-0 max-w-full gap-1.5 overflow-x-auto bg-background px-1 py-1.5", !layout && "@2xl:hidden")}>
         {meta.map(({ s, on, done }) => (
           <button
             key={s.id}
@@ -574,9 +576,9 @@ export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations }: { p:
       </>
       )}
       <div className="flex min-w-0 flex-col gap-3">
-        {meta.map(({ s, on, count }) => (
-          <SectionCard key={s.id} s={s} p={p} save={save} mode={mode} fill={fill} anchor={anchor(s.id)} on={on} count={count} fold={fold ? { open: opened.has(s.id), toggle: () => toggle(s.id) } : undefined} />
-        ))}
+        <TabBlocks mode={layout} items={[...before, ...meta.map(({ s, on, count }) => ({
+          id: s.id, label: s.title, content: <SectionCard key={s.id} s={s} p={p} save={save} mode={mode} fill={fill} anchor={anchor(s.id)} on={on} count={count} fold={fold ? { open: opened.has(s.id), toggle: () => toggle(s.id) } : undefined} />
+        }))]} />
       </div>
     </div>
     </div>

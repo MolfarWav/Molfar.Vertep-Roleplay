@@ -11,7 +11,7 @@
 // (app_stream) and render live. Stop aborts the request.
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
-import { closeSection, openSection } from './section-path'
+import { closeSection, keepSections, lowerSection, openSection, raiseSection, removeSection, type SectionPath } from './section-path'
 import { guardLeaving } from '@/lib/leave-guard'
 import { readDraft, unsavedKeys } from './drafts'
 import { takeQuote } from './letter-quote'
@@ -81,6 +81,16 @@ const isDesktopViewport = () =>
  *  underneath), and over an open chat on phones; any other phone page is
  *  replaced by the section. */
 const opensAsDrawer = (page: ViewKey) => isDesktopViewport() || page === 'chat' || DRAWER_VIEWS.has(page)
+
+type WindowState = SectionPath & { pinnedWindows: ViewKey[]; minimizedWindows: ViewKey[] }
+/** Desktop sections are windows that stay open side by side; on a phone they stack, one over another. */
+const openWindow = (s: WindowState, key: ViewKey) => (isDesktopViewport()
+  ? { ...raiseSection(s, key), minimizedWindows: s.minimizedWindows.filter((k) => k !== key) }
+  : openSection(s, key))
+/** The page behind changes: pinned windows stay, the rest close. */
+const leaveWindows = (s: WindowState): SectionPath => (isDesktopViewport()
+  ? keepSections(s, s.pinnedWindows)
+  : { drawer: null, drawerParents: [] })
 
 export type BootState = 'loading' | 'ready' | 'error'
 
@@ -215,9 +225,16 @@ interface AppState {
    *  windows only); persisted between sessions */
   railCollapsed: boolean
   setRailCollapsed: (v: boolean) => void
-  /** the desktop section drawer fills the screen beside the rail; persisted */
-  drawerFull: boolean
-  setDrawerFull: (v: boolean) => void
+  /** desktop windows that stay open when the page behind changes, and stay above the others; persisted */
+  pinnedWindows: ViewKey[]
+  minimizedWindows: ViewKey[]
+  /** how dark the page behind open windows is, 0 to 0.7; persisted */
+  windowDim: number
+  focusWindow: (key: ViewKey) => void
+  closeWindow: (key: ViewKey) => void
+  minimizeWindow: (key: ViewKey) => void
+  togglePinWindow: (key: ViewKey) => void
+  setWindowDim: (v: number) => void
   // lifecycle
   hydrate: () => Promise<void>
   /** Refresh ONLY the lorebooks list — the light path imports and single-book
@@ -753,8 +770,19 @@ export const useApp = create<AppState>()(
       guideHelpOpen: false,
       railCollapsed: false,
       setRailCollapsed: (v) => set({ railCollapsed: v }),
-      drawerFull: false,
-      setDrawerFull: (v) => set({ drawerFull: v }),
+      pinnedWindows: [],
+      minimizedWindows: [],
+      windowDim: 0.25,
+      focusWindow: (key) => {
+        const s = get()
+        if (s.drawer !== key || s.minimizedWindows.includes(key)) set(openWindow(s, key))
+      },
+      closeWindow: (key) => set({ ...removeSection(get(), key), minimizedWindows: get().minimizedWindows.filter((k) => k !== key) }),
+      minimizeWindow: (key) => set({ ...lowerSection(get(), key), minimizedWindows: [...get().minimizedWindows.filter((k) => k !== key), key] }),
+      togglePinWindow: (key) => set((s) => ({
+        pinnedWindows: s.pinnedWindows.includes(key) ? s.pinnedWindows.filter((k) => k !== key) : [...s.pinnedWindows, key],
+      })),
+      setWindowDim: (v) => set({ windowDim: Math.min(0.7, Math.max(0, v)) }),
 
       // ─────────────────────────────────────────────────────────── lifecycle ──
       hydrate: async () => {
@@ -1280,8 +1308,8 @@ export const useApp = create<AppState>()(
       },
 
       setView: (v) => {
-        if (DRAWER_VIEWS.has(v) && opensAsDrawer(get().view)) { set(openSection(get(), v)); return }
-        set({ view: v, drawer: null, drawerParents: [] })
+        if (DRAWER_VIEWS.has(v) && opensAsDrawer(get().view)) { set(openWindow(get(), v)); return }
+        set({ view: v, ...leaveWindows(get()) })
       },
       closeDrawer: () => set(closeSection(get())),
       navigate: (v) => {
@@ -1290,8 +1318,8 @@ export const useApp = create<AppState>()(
         }
         const { activeChatId, chats } = get()
         const last = activeChatId ? chats.find((c) => c.id === activeChatId) : null
-        if (last) set({ view: 'chat', activeChatId: last.id, activeCharacterId: last.characterId, drawer: null, drawerParents: [] })
-        else set({ view: 'chats', activeChatId: null, drawer: null, drawerParents: [] })
+        if (last) set({ view: 'chat', activeChatId: last.id, activeCharacterId: last.characterId, ...leaveWindows(get()) })
+        else set({ view: 'chats', activeChatId: null, ...leaveWindows(get()) })
       },
       dropComposerDraft: (chatId, id) => set((s) => {
         if (s.composerDrafts[chatId]?.id !== id) return {}
@@ -1302,7 +1330,7 @@ export const useApp = create<AppState>()(
       openChat: (chatId) => {
         sessionOpenedChats.add(chatId)
         const chat = get().chats.find((c) => c.id === chatId)
-        set({ view: 'chat', activeChatId: chatId, activeCharacterId: chat?.characterId ?? null, drawer: null, drawerParents: [] })
+        set({ view: 'chat', activeChatId: chatId, activeCharacterId: chat?.characterId ?? null, ...leaveWindows(get()) })
         void get().ensureChatMessages(chatId).then(() => {
           void adoptRunningGeneration(set, get, chatId)
           return get().runAutoExecutes('onChatChange', chatId)
@@ -1362,51 +1390,51 @@ export const useApp = create<AppState>()(
       openCard: (charId) => {
         const view = get().characters.find((c) => c.id === charId)?.isGroup ? 'groups' : 'characters'
         set({ activeCharacterId: charId, ...(opensAsDrawer(get().view)
-          ? openSection(get(), view)
-          : { view, drawer: null, drawerParents: [] }) })
+          ? openWindow(get(), view)
+          : { view, ...leaveWindows(get()) }) })
       },
       openCharacterOnTab: (charId, tab) => {
-        set({ activeCharacterId: charId, characterEditorTab: tab, ...(opensAsDrawer(get().view) ? openSection(get(), 'characters') : { view: 'characters' as const }) })
+        set({ activeCharacterId: charId, characterEditorTab: tab, ...(opensAsDrawer(get().view) ? openWindow(get(), 'characters') : { view: 'characters' as const }) })
       },
       focusPreset: (presetId) => {
-        if (opensAsDrawer(get().view)) set({ focusPresetId: presetId, ...openSection(get(), 'presets') })
+        if (opensAsDrawer(get().view)) set({ focusPresetId: presetId, ...openWindow(get(), 'presets') })
         else set({ view: 'presets', focusPresetId: presetId })
       },
       focusLorebook: (bookId) => {
-        if (opensAsDrawer(get().view)) set({ focusLorebookId: bookId, ...openSection(get(), 'lorebooks') })
+        if (opensAsDrawer(get().view)) set({ focusLorebookId: bookId, ...openWindow(get(), 'lorebooks') })
         else set({ view: 'lorebooks', focusLorebookId: bookId })
       },
       focusPersona: (personaId) => {
-        if (opensAsDrawer(get().view)) set({ focusPersonaId: personaId, ...openSection(get(), 'personas') })
+        if (opensAsDrawer(get().view)) set({ focusPersonaId: personaId, ...openWindow(get(), 'personas') })
         else set({ view: 'personas', focusPersonaId: personaId })
       },
       focusLibraryChat: (chatId) => {
-        if (opensAsDrawer(get().view)) set({ focusLibraryChatId: chatId, ...openSection(get(), 'litopys') })
+        if (opensAsDrawer(get().view)) set({ focusLibraryChatId: chatId, ...openWindow(get(), 'litopys') })
         else set({ view: 'litopys', focusLibraryChatId: chatId })
       },
-      openChatsFor: (characterId) => set({ view: 'chats', drawer: null, drawerParents: [], chatsCharacterFilter: characterId }),
-      openChatsForPersona: (personaId) => set({ view: 'chats', drawer: null, drawerParents: [], chatsPersonaFilter: personaId }),
+      openChatsFor: (characterId) => set({ view: 'chats', ...leaveWindows(get()), chatsCharacterFilter: characterId }),
+      openChatsForPersona: (personaId) => set({ view: 'chats', ...leaveWindows(get()), chatsPersonaFilter: personaId }),
       focusWorldChat: (chatId) => {
-        if (opensAsDrawer(get().view)) set({ focusWorldChatId: chatId, ...openSection(get(), 'world') })
+        if (opensAsDrawer(get().view)) set({ focusWorldChatId: chatId, ...openWindow(get(), 'world') })
         else set({ view: 'world', focusWorldChatId: chatId })
       },
       focusWorldProfile: (profileId) => {
-        if (opensAsDrawer(get().view)) set({ focusWorldProfileId: profileId, ...openSection(get(), 'world') })
+        if (opensAsDrawer(get().view)) set({ focusWorldProfileId: profileId, ...openWindow(get(), 'world') })
         else set({ view: 'world', focusWorldProfileId: profileId })
       },
       focusWorldWorld: (worldId) => {
-        if (opensAsDrawer(get().view)) set({ focusWorldWorldId: worldId, ...openSection(get(), 'world') })
+        if (opensAsDrawer(get().view)) set({ focusWorldWorldId: worldId, ...openWindow(get(), 'world') })
         else set({ view: 'world', focusWorldWorldId: worldId })
       },
       focusBackgroundFolder: (folderId) => {
-        if (opensAsDrawer(get().view)) set({ focusBackgroundFolderId: folderId, ...openSection(get(), 'extensions') })
+        if (opensAsDrawer(get().view)) set({ focusBackgroundFolderId: folderId, ...openWindow(get(), 'extensions') })
         else set({ view: 'extensions', focusBackgroundFolderId: folderId })
       },
       openWorldOpening: (chatId, fresh = false) => set({ worldOpening: { chatId, fresh } }),
       closeWorldOpening: () => set({ worldOpening: null }),
       reloadChat: (chatId) => refreshChat(set, get, chatId),
       setSettingsSection: (s) => {
-        if (opensAsDrawer(get().view)) set({ selectedSettingsSection: s, ...openSection(get(), 'settings') })
+        if (opensAsDrawer(get().view)) set({ selectedSettingsSection: s, ...openWindow(get(), 'settings') })
         else set({ selectedSettingsSection: s, view: 'settings' })
       },
       updateSettings: (patch) => {
@@ -2757,7 +2785,8 @@ export const useApp = create<AppState>()(
         selectedSettingsSection: s.selectedSettingsSection,
         inputHistory: s.inputHistory,
         railCollapsed: s.railCollapsed,
-        drawerFull: s.drawerFull,
+        pinnedWindows: s.pinnedWindows,
+        windowDim: s.windowDim,
       }) as never,
     },
   ),

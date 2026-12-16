@@ -3,7 +3,8 @@
 // of this chat, and What fired. The chat stays under the drawer, so closing it returns to the same message.
 // The targets come from `backstageTargets` (src/lib/backstage-targets.ts), a pure function a test can read.
 
-import { Brain, BookOpenText, Faders, GlobeHemisphereWest, Lightning, SlidersHorizontal, User } from '@phosphor-icons/react'
+import { Brain, BookOpenText, Faders, GlobeHemisphereWest, Lightning, MaskHappy, SlidersHorizontal, User } from '@phosphor-icons/react'
+import { MenuTile } from './menu-tile'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { useT } from '@/hooks/use-t'
 import { useApp } from '@/lib/store'
@@ -59,25 +60,14 @@ interface MenuProps {
   onFired: () => void
 }
 
-/** The same rows in the phone menu (44 px rows), under their own heading; `closeMenu` shuts the menu before the drawer opens. */
+/** The same targets in the phone menu: one tile that opens them; `closeMenu` shuts the menu before the drawer opens. */
 export function BackstagePhoneBlock({ closeMenu, ...p }: MenuProps & { closeMenu: () => void }) {
   const t = useT()
-  const rows = useBackstageRows(p.character, p.preset, p.chatId, p.onFired)
+  // What fired has its tile above; the card is behind the portrait and the preset behind the Preset button's Edit
+  const rows = useBackstageRows(p.character, p.preset, p.chatId, p.onFired).filter((r) => r.id !== 'fired' && !r.id.startsWith('card') && !r.id.startsWith('preset'))
+  const actions = rows.map((r) => ({ key: r.id, label: r.label, icon: <r.icon />, onSelect: () => { closeMenu(); r.onSelect() } }))
   return (
-    <div className="flex flex-col" data-guide="chat.backstage" data-testid="backstage-phone">
-      <p className="px-3 pt-2 pb-1 text-caption uppercase tracking-wider text-muted-foreground">{t('backstage.button')}</p>
-      {/* What fired already has its tile at the top of this menu */}
-      {rows.filter((r) => r.id !== 'fired').map((r) => (
-        <button
-          key={r.id}
-          type="button"
-          onClick={() => { closeMenu(); r.onSelect() }}
-          className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm hover:bg-accent"
-        >
-          <r.icon className="size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-          <span className="min-w-0 truncate">{r.label}</span>
-        </button>
-      ))}
-    </div>
+    <MenuTile testId="backstage-phone" guide={'chat.backstage'} tone="sky" icon={<MaskHappy />} title={t('chat.header.editors')}
+      hint={actions.map((a) => a.label).join(', ')} sections={[{ groups: [{ id: 'editors', title: t('backstage.button'), tone: 'sky', actions }] }]} />
   )
 }

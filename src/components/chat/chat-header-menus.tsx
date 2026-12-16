@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, CaretDown, Gauge, Info, Lightning, MaskHappy, SlidersHorizontal, Star, WarningCircle, type Icon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
+import { SortableRow, type SortableItem } from '@/components/ui/sortable-row'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import type { MsgKey } from '@/lib/i18n'
 import { useT } from '@/hooks/use-t'
@@ -47,7 +48,10 @@ interface ActionGroup {
   dot?: ToolState['world']
 }
 
-function ActionMenus({ groups }: { groups: ActionGroup[] }) {
+/** The header's own buttons that stand in the same row (find, the chat menu), and whether the row is being arranged. */
+export interface HeaderRow { scope: string; editing: boolean; extra: SortableItem[] }
+
+function ActionMenus({ groups, row }: { groups: ActionGroup[]; row: HeaderRow }) {
   const t = useT()
   const [pins, setPins] = useState(readPins)
   const [open, setOpen] = useState<string | null>(null)
@@ -81,9 +85,7 @@ function ActionMenus({ groups }: { groups: ActionGroup[] }) {
     try { localStorage.setItem(PIN_KEY, JSON.stringify(next)) } catch { /* Keep the in-memory order. */ }
   }
 
-  return (
-    <div className="flex min-w-0 items-center gap-1 md:gap-1.5 max-md:w-full" data-testid="chat-tools">
-      {groups.map((group) => (
+  const groupNode = (group: ActionGroup) => (
         <Popover key={group.id} open={open === group.id} onOpenChange={(v) => setOpen((prev) => v ? group.id : prev === group.id ? null : prev)}>
           <PopoverTrigger render={
             <Button
@@ -179,32 +181,36 @@ function ActionMenus({ groups }: { groups: ActionGroup[] }) {
             })}
           </PopoverContent>
         </Popover>
-      ))}
-      {pinned.length > 0 && (
-        <div className="hidden items-center gap-1 border-l border-border pl-1.5 md:flex">
-          {pinned.map((a) => (
-            <Button
-              key={a.key}
-              data-tool={a.key}
-              variant="outline"
-              size="sm"
-              className="h-8 min-w-0 gap-1 px-2"
-              aria-label={a.title ?? a.label}
-              title={a.title ?? [a.label, a.value].filter(Boolean).join(' · ')}
-              onClick={a.onSelect}
-            >
-              <a.icon className={cn('size-4', a.tint)} aria-hidden="true" />
-              <span className="hidden max-w-20 truncate @min-[1450px]/chatbar:inline">{a.label}</span>
-              {a.dot && <Dot kind={a.dot} />}
-            </Button>
-          ))}
-        </div>
-      )}
+  )
+  const pinNode = (a: HeaderAction) => (
+    <Button
+      data-tool={a.key}
+      variant="outline"
+      size="sm"
+      className="h-8 min-w-0 gap-1 px-2 max-md:hidden"
+      aria-label={a.title ?? a.label}
+      title={a.title ?? [a.label, a.value].filter(Boolean).join(' · ')}
+      onClick={a.onSelect}
+    >
+      <a.icon className={cn('size-4', a.tint)} aria-hidden="true" />
+      <span className="hidden max-w-20 truncate @min-[1450px]/chatbar:inline">{a.label}</span>
+      {a.dot && <Dot kind={a.dot} />}
+    </Button>
+  )
+  const items: SortableItem[] = [
+    ...groups.map((group) => ({ id: group.id, label: group.title, node: groupNode(group) })),
+    ...pinned.map((a) => ({ id: 'pin:' + a.key, label: a.label, node: pinNode(a) })),
+    ...row.extra,
+  ]
+  return (
+    <div className="flex min-w-0 items-center gap-1 md:flex-auto md:justify-end md:gap-1.5 max-md:w-full" data-testid="chat-tools">
+      <SortableRow free id="chat.header" scope={row.scope} editing={row.editing} items={items} />
     </div>
   )
 }
 
-export function ChatHeaderMenus({ chatId, state, on, request, details, character, preset }: {
+export function ChatHeaderMenus({ chatId, state, on, request, details, character, preset, row }: {
+  row: HeaderRow
   chatId: string
   state: ToolState
   on: ToolHandlers
@@ -232,7 +238,7 @@ export function ChatHeaderMenus({ chatId, state, on, request, details, character
   return (
     <>
       <ChatQuickSwitch chatId={chatId} renderHeader={(generation, modelLabel) => (
-        <ActionMenus groups={[
+        <ActionMenus row={row} groups={[
           { id: 'chat.story-tools', title: t('chat.header.storyTools'), icon: Lightning, tint: 'text-cta', frame: 'border-cta/50', dot: state.world, actions: story.filter((a) => a.key !== 'carries') },
           { id: 'chat.switch', title: t('chat.header.generation'), icon: SlidersHorizontal, tint: TINT.record.icon, frame: 'border-violet-500/50', value: modelLabel, actions: generation },
           { id: 'chat.usage', title: t('chat.header.costs'), icon: alert ? WarningCircle : Gauge, tint: alert ? 'text-destructive' : TINT.note.icon, frame: alert ? 'border-destructive text-destructive' : 'border-amber-500/50', value: size, actions: usage },

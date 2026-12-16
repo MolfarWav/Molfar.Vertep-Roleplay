@@ -841,3 +841,6 @@ h1 {
   @keyframes wx-glow { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
   .wx-glow { animation: wx-glow 3s ease-in-out infinite; }
 }
+
+/* a popup with window buttons beside its close button keeps its title clear of them */
+[data-popup-window] [data-slot="dialog-header"], [data-popup-window] > [data-slot="dialog-title"] { padding-right: 6rem; }

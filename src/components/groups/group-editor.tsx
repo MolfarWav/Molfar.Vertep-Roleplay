@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import {
   ArrowLeft,
   Star,
@@ -19,6 +19,8 @@ import {
   Trash,
   FilmSlate,
   SpeakerSlash,
+  SquaresFour,
+  DotsSixVertical,
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -66,6 +68,8 @@ import { ScrollStrip } from '@/components/ui/scroll-strip'
 import { DEFAULT_AVATAR, cn } from '@/lib/utils'
 import { cardTalkativeness, guessTalkativeness } from '@/lib/talkativeness'
 import { useT } from '@/hooks/use-t'
+import { LayoutBar, useLayoutMode, useUk } from '@/components/ui/layout-grid'
+import { TabBlocks, TabWiden, useTabWidth } from '@/components/ui/tab-blocks'
 import { CharacterBooks } from '@/components/character/character-books'
 import { OpeningGenerator, ScenarioGenerator, useSceneDraft } from '@/components/groups/scene-generate'
 import { DynamicsFields, VoiceFields } from '@/components/groups/dynamics-fields'
@@ -150,7 +154,53 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
   const scene = useSceneDraft(group.id)
 
   const [draftDelay, setDraftDelay] = useState(String(g.autoDelaySec ?? 5))
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+  const [openMember, setOpenMember] = useState<string | null>(null)
+  const [tab, setTab] = useState('overview')
+  const widthKey = 'vertep.layout.v2.group.width.' + tab
+  const layout = useLayoutMode('group.' + tab, [widthKey])
+  const tabWidth = useTabWidth(widthKey)
+  const uk = useUk()
+  // members are dragged into place; a press that did not move is a click and opens the member
+  const [drag, setDrag] = useState<{ id: string; order: string[] } | null>(null)
+  const moved = useRef(false)
+  const stopDrag = useRef(() => {})
+  useEffect(() => () => stopDrag.current(), [])
+  const startDrag = (e: PointerEvent<HTMLElement>, id: string) => {
+    moved.current = false
+    const target = e.target as HTMLElement
+    if (e.button !== 0 || target.closest('[data-no-drag]')) return
+    // a finger scrolls the list, so on touch only the grip drags
+    if (e.pointerType !== 'mouse' && !target.closest('[data-grip]')) return
+    e.preventDefault()
+    const from = { x: e.clientX, y: e.clientY }
+    let order = [...g.memberIds]
+    const move = (ev: globalThis.PointerEvent) => {
+      if (!moved.current && Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < 6) return
+      moved.current = true
+      const over = document.elementsFromPoint(ev.clientX, ev.clientY)
+        .map((el) => el.closest<HTMLElement>('[data-member]')?.dataset.member).find(Boolean)
+      if (over && over !== id) {
+        const at = order.indexOf(over)
+        order = order.filter((key) => key !== id)
+        order.splice(at, 0, id)
+      }
+      setDrag({ id, order })
+    }
+    const up = () => {
+      stopDrag.current()
+      setDrag(null)
+      if (moved.current && order.join() !== g.memberIds.join()) updateGroup(group.id, { memberIds: order })
+    }
+    stopDrag.current = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+      stopDrag.current = () => {}
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
   const [addOpen, setAddOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [warnRemove, setWarnRemove] = useState<string | null>(null)
@@ -326,6 +376,11 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
         <Badge variant="outline">{t('group.ed.chatsCount', { n: groupChats.length })}</Badge>
 
         <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
+          <Button variant={layout.editing ? 'tonal' : 'outline'} size="sm" className="max-md:h-10" onClick={layout.toggle} aria-pressed={layout.editing} data-testid="group-arrange">
+            <SquaresFour className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">{uk ? 'Налаштувати' : 'Customize'}</span>
+            <span className="sr-only sm:hidden">{uk ? 'Налаштувати макет' : 'Customize layout'}</span>
+          </Button>
           <Button variant="ghost" size="sm" onClick={toggleFavorite} aria-pressed={group.favorite}>
             <Star
               weight={group.favorite ? 'fill' : 'regular'}
@@ -352,22 +407,29 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
         </div>
       )}
 
-      <Tabs defaultValue="overview" className="flex min-h-0 flex-1 flex-col">
+      <Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="flex min-h-0 flex-1 flex-col">
         <div className="max-w-full py-2">
         <ScrollStrip className="px-3">
-          <TabsList className="h-8 w-max flex-nowrap">
+          <TabsList className="h-auto w-max flex-nowrap gap-1.5 bg-transparent p-0 group-data-horizontal/tabs:h-auto">
             {tabs.map(({ id, icon: Icon, label }) => (
-              <TabsTrigger key={id} value={id} className="flex-none gap-1.5 px-2.5 text-xs">
-                <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+              <TabsTrigger key={id} value={id} data-testid={`group-tab-${id}`}
+                className="h-10 flex-none gap-2 rounded-lg border border-border bg-card px-3 text-sm text-foreground shadow-sm after:hidden hover:border-primary/60 data-active:border-primary data-active:bg-primary data-active:text-primary-foreground dark:text-foreground dark:data-active:border-primary dark:data-active:bg-primary dark:data-active:text-primary-foreground">
+                <Icon className="size-4 shrink-0" aria-hidden="true" />
                 <span>{label}</span>
               </TabsTrigger>
             ))}
           </TabsList>
         </ScrollStrip>
         </div>
+        {layout.editing && <LayoutBar mode={layout} />}
 
         <ScrollArea className="min-h-0 flex-1">
-          <TabsContent value="overview" className="space-y-4 max-w-3xl px-3 pb-6">
+          <TabWiden.Provider value={tabWidth.widen}>
+          <fieldset ref={tabWidth.ref} style={tabWidth.style} className="m-0 mx-auto w-full min-w-0 max-w-3xl border-0 p-0">
+          <TabsContent value="overview" className="px-3 pb-6">
+            <TabBlocks mode={layout} items={[
+              { id: 'picture', label: t('group.ed.changePicture'), content: (
+                <div className="space-y-1.5">
             <div className="flex items-center gap-4">
               {g.avatar ? (
                 <img src={g.avatar} alt="" className="size-32 rounded-lg object-cover" />
@@ -395,7 +457,10 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 </Button>
               </div>
             </div>
-
+                </div>
+              ) },
+              { id: 'name', label: t('group.ed.name'), content: (
+                <div className="space-y-1.5">
             <div className="space-y-1.5">
               <Label htmlFor="group-name">{t('group.ed.name')}</Label>
               <Input
@@ -408,7 +473,10 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 }}
               />
             </div>
-
+                </div>
+              ) },
+              { id: 'tags', label: t('group.ed.tags'), content: (
+                <div className="space-y-1.5">
             <div className="space-y-1.5">
               <Label htmlFor="group-tags">{t('group.ed.tags')}</Label>
               <Input
@@ -420,7 +488,10 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
               />
               <p className="text-xs text-muted-foreground">{t('group.ed.tagsHint')}</p>
             </div>
-
+                </div>
+              ) },
+              { id: 'note', label: t('group.ed.note'), content: (
+                <div className="space-y-1.5">
             <div className="space-y-1.5">
               <Label htmlFor="group-note">{t('group.ed.note')}</Label>
               <Textarea
@@ -432,9 +503,15 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
               />
               <p className="text-xs text-muted-foreground">{t('group.ed.noteHint')}</p>
             </div>
+                </div>
+              ) },
+            ]} />
           </TabsContent>
 
-          <TabsContent value="members" className="space-y-3 max-w-3xl px-3 pb-6">
+          <TabsContent value="members" className="px-3 pb-6">
+            <TabBlocks mode={layout} items={[
+              { id: 'list', label: t('group.ed.members'), content: (
+                <div className="space-y-1.5">
             <p
               className={cn('text-xs', members.length > 0 && members.every((m) => (g.mutedIds ?? []).includes(m.id)) ? 'font-medium text-destructive' : 'text-muted-foreground')}
               data-testid="group-mute-hint"
@@ -443,7 +520,7 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
               {members.length > 0 && members.every((m) => (g.mutedIds ?? []).includes(m.id)) ? t('group.ed.allMuted') : t('group.ed.muteHint')}
             </p>
             <div className="space-y-2">
-              {members.map((m, idx) => {
+              {(drag ? drag.order.map((key) => members.find((m) => m.id === key)!).filter(Boolean) : members).map((m, idx) => {
                 const id = m.id
                 const muted = (g.mutedIds ?? []).includes(id)
                 const ms = g.memberSettings?.[id] ?? {}
@@ -452,7 +529,7 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 const ownTalk = cardTalkativeness((m.cardExtras?.extensions as { talkativeness?: unknown } | undefined)?.talkativeness)
                 const baseTalk = ownTalk ?? guessTalkativeness(`${m.description}\n${m.personality}`)
                 const talk = ms.talkativeness ?? baseTalk
-                const isOpen = expanded[id]
+                const isOpen = openMember === id
 
                 const openingOptions = [
                   { value: 'group', label: t('group.ed.openingGroup') },
@@ -473,14 +550,21 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                       : String(ms.opening)
 
                 return (
-                  <div key={id} className="rounded-lg border border-border bg-card">
+                  <Fragment key={id}>
+                  <div data-member={id} data-testid={`group-member-${id}`} onPointerDown={(e) => startDrag(e, id)}
+                    onClick={(e) => { if (moved.current) { moved.current = false; return } if (!(e.target as HTMLElement).closest('[data-no-drag]')) setOpenMember(id) }}
+                    className={cn('cursor-pointer rounded-lg border bg-card select-none hover:border-primary/60', drag?.id === id ? 'border-primary opacity-70 shadow-lg' : 'border-border')}>
                     <div className="flex flex-wrap items-center gap-2 p-2">
+                      <span data-grip aria-hidden="true" className="-ml-1 flex size-10 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground md:size-6">
+                        <DotsSixVertical className="size-4" />
+                      </span>
                       <img
+                        draggable={false}
                         src={m.avatar || DEFAULT_AVATAR}
                         alt=""
                         className="size-10 rounded-md object-cover"
                       />
-                      <div className="min-w-0 flex-1 basis-36">
+                      <button type="button" className="min-w-0 flex-1 basis-36 rounded text-left outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-haspopup="dialog">
                         <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium">
                           <span className={cn('min-w-0 break-words', muted && 'text-muted-foreground line-through decoration-1')}>{m.name}</span>
                           {muted && (
@@ -499,28 +583,9 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                             style={{ backgroundColor: color }}
                           />
                         ) : null}
-                      </div>
+                      </button>
 
-                      <div className="ml-auto flex flex-wrap items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          disabled={idx === 0}
-                          aria-label={t('group.ed.moveUp')}
-                          onClick={() => reorderGroupMember(group.id, id, -1)}
-                        >
-                          <CaretUp className="size-3.5" aria-hidden="true" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          disabled={idx === members.length - 1}
-                          aria-label={t('group.ed.moveDown')}
-                          onClick={() => reorderGroupMember(group.id, id, 1)}
-                        >
-                          <CaretDown className="size-3.5" aria-hidden="true" />
-                        </Button>
-
+                      <div data-no-drag className="ml-auto flex flex-wrap items-center gap-1">
                         <div className="flex items-center gap-1.5">
                           <Switch
                             id={`mute-${id}`}
@@ -543,23 +608,24 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                           <X className="size-3.5" aria-hidden="true" />
                         </Button>
 
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={t('group.ed.inThisGroup')}
-                          onClick={() => setExpanded((p) => ({ ...p, [id]: !p[id] }))}
-                        >
-                          {isOpen ? (
-                            <CaretUp className="size-3.5" aria-hidden="true" />
-                          ) : (
-                            <CaretDown className="size-3.5" aria-hidden="true" />
-                          )}
-                        </Button>
                       </div>
                     </div>
-
-                    {isOpen && (
-                      <div className="space-y-4 border-t border-border p-3">
+                  </div>
+                    <Dialog open={isOpen} onOpenChange={(o) => { if (!o) setOpenMember(null) }}>
+                      <DialogContent data-testid="group-member-popup" className="max-h-[92dvh] overflow-y-auto sm:max-w-lg" aria-describedby={undefined}>
+                        <DialogHeader>
+                          <DialogTitle className="pr-10">{m.name}</DialogTitle>
+                        </DialogHeader>
+                        <div className="flex items-center gap-2">
+                          <img src={m.avatar || DEFAULT_AVATAR} alt="" className="size-14 rounded-md object-cover" />
+                          <Button variant="outline" size="sm" className="ml-auto max-md:h-10" disabled={idx === 0} onClick={() => reorderGroupMember(group.id, id, -1)}>
+                            <CaretUp className="size-3.5" aria-hidden="true" />{t('group.ed.moveUp')}
+                          </Button>
+                          <Button variant="outline" size="sm" className="max-md:h-10" disabled={idx === members.length - 1} onClick={() => reorderGroupMember(group.id, id, 1)}>
+                            <CaretDown className="size-3.5" aria-hidden="true" />{t('group.ed.moveDown')}
+                          </Button>
+                        </div>
+                      <div className="space-y-4 border-t border-border pt-3">
                         <p className="text-xs font-medium uppercase text-muted-foreground">
                           {t('group.ed.inThisGroup')}
                         </p>
@@ -652,12 +718,16 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                           </div>
                         </div>
                       </div>
-                    )}
-                  </div>
+                      </DialogContent>
+                    </Dialog>
+                  </Fragment>
                 )
               })}
             </div>
-
+                </div>
+              ) },
+              { id: 'add', label: t('group.ed.addMember'), content: (
+                <div className="space-y-1.5">
             <Dialog open={addOpen} onOpenChange={setAddOpen}>
               <DialogTrigger render={<Button size="sm" variant="secondary" />}>
                   <Plus className="size-4" aria-hidden="true" />
@@ -725,9 +795,15 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
+                </div>
+              ) },
+            ]} />
           </TabsContent>
 
-          <TabsContent value="scene" className="space-y-5 max-w-3xl px-3 pb-6">
+          <TabsContent value="scene" className="px-3 pb-6">
+            <TabBlocks mode={layout} items={[
+              { id: 'scenario', label: t('group.ed.sharedScenario'), content: (
+                <div className="space-y-1.5">
             <div className="space-y-1.5">
               <Label htmlFor="group-scenario">{t('group.ed.sharedScenario')}</Label>
               <Textarea
@@ -745,7 +821,10 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
               hasScenario={!!draftScenario.trim()}
               onAccept={(text) => { setDraftScenario(text); updateGroup(group.id, { scenario: text }) }}
             />
-
+                </div>
+              ) },
+              { id: 'openings', label: t('group.ed.openings'), content: (
+                <div className="space-y-1.5">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>{t('group.ed.openings')}</Label>
@@ -788,10 +867,15 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 ))}
               </div>
             </div>
-
+                </div>
+              ) },
+            ]} />
           </TabsContent>
 
-          <TabsContent value="turns" className="space-y-5 max-w-3xl px-3 pb-6">
+          <TabsContent value="turns" className="px-3 pb-6">
+            <TabBlocks mode={layout} items={[
+              { id: 'mode', label: t('group.ed.generationMode'), content: (
+                <div className="space-y-1.5">
             <p className="text-xs text-muted-foreground">{t('group.ed.turnsDefaults')}</p>
             <div className="space-y-1.5">
               <Label htmlFor="generation-mode">{t('group.ed.generationMode')}</Label>
@@ -811,7 +895,10 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 </SelectContent>
               </Select>
             </div>
-
+                </div>
+              ) },
+              { id: 'colour', label: t('group.ed.colorDialogue'), content: (
+                <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
               <div className="min-w-0">
                 <Label htmlFor="color-dialogue" className="mb-0">{t('group.ed.colorDialogue')}</Label>
@@ -823,7 +910,10 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 onCheckedChange={(v) => updateGroup(group.id, { colorDialogue: v })}
               />
             </div>
-
+                </div>
+              ) },
+              { id: 'dynamics', label: t('group.dyn.title'), content: (
+                <div className="space-y-1.5">
             <div className="space-y-3 rounded-lg border border-border p-3" data-testid="group-dynamics">
               <p className="text-sm font-medium">{t('group.dyn.title')}</p>
               <DynamicsFields
@@ -832,8 +922,10 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 onChange={(patch) => updateGroup(group.id, patch)}
               />
             </div>
-
-            {g.generationMode !== 'narrator' && (<>
+                </div>
+              ) },
+              g.generationMode !== 'narrator' && { id: 'who', label: t('group.ed.whoAnswers'), content: (
+                <div className="space-y-1.5">
             <div className="space-y-1.5">
               <Label htmlFor="who-answers">{t('group.ed.whoAnswers')}</Label>
               <Select
@@ -867,9 +959,10 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
             </div>
             )}
             {g.mode === 'manual' && <p className="text-xs text-muted-foreground">{t('turns.manualHint')}</p>}
-            </>)}
-
-            {!(g.mode === 'manual' && g.generationMode !== 'narrator') && (
+                </div>
+              ) },
+              !(g.mode === 'manual' && g.generationMode !== 'narrator') && { id: 'auto', label: t('group.ed.autoMode'), content: (
+                <div className="space-y-1.5">
             <div className="space-y-3 rounded-lg border border-border p-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -904,19 +997,33 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 </div>
               )}
             </div>
-            )}
+                </div>
+              ) },
+            ]} />
           </TabsContent>
 
-          <TabsContent value="direction" className="max-w-3xl px-3 pb-6">
-            <GroupDirectionTab group={group} />
+          <TabsContent value="direction" className="px-3 pb-6">
+            <TabBlocks mode={layout} items={[
+              { id: 'direction', label: t('group.ed.direction'), content: (
+                <div className="space-y-1.5">
+                  <GroupDirectionTab group={group} />
+                </div>
+              ) },
+            ]} />
           </TabsContent>
 
-          <TabsContent value="lore" className="space-y-5 max-w-3xl px-3 pb-6">
+          <TabsContent value="lore" className="px-3 pb-6">
+            <TabBlocks mode={layout} items={[
+              { id: 'own', label: t('group.ed.ownBooks'), content: (
+                <div className="space-y-1.5">
             <div className="space-y-2">
               <h3 className="text-sm font-medium">{t('group.ed.ownBooks')}</h3>
               <CharacterBooks c={group} />
             </div>
-
+                </div>
+              ) },
+              { id: 'members', label: t('group.ed.membersBooks'), content: (
+                <div className="space-y-1.5">
             <div className="space-y-1.5">
               <Label htmlFor="member-books">{t('group.ed.membersBooks')}</Label>
               <Select
@@ -936,9 +1043,15 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
               </Select>
               <p className="text-xs text-muted-foreground">{t('group.ed.membersBooksHint')}</p>
             </div>
+                </div>
+              ) },
+            ]} />
           </TabsContent>
 
-          <TabsContent value="chats" className="space-y-3 max-w-3xl px-3 pb-6">
+          <TabsContent value="chats" className="px-3 pb-6">
+            <TabBlocks mode={layout} items={[
+              { id: 'chats', label: t('group.ed.chats'), content: (
+                <div className="space-y-1.5">
             <Button size="sm" onClick={() => void startChatAndOpen(group.id)}>
               <Plus className="size-4" aria-hidden="true" />
               {t('group.ed.newChat')}
@@ -986,7 +1099,10 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 <p className="text-sm text-muted-foreground">{t('group.ed.noChats')}</p>
               )}
             </div>
-
+                </div>
+              ) },
+              { id: 'delete', label: t('group.ed.deleteGroup'), content: (
+                <div className="space-y-1.5">
             <div className="border-t border-border pt-6">
               <AlertDialog>
                 <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
@@ -1014,7 +1130,12 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 </AlertDialogContent>
               </AlertDialog>
             </div>
+                </div>
+              ) },
+            ]} />
           </TabsContent>
+          </fieldset>
+          </TabWiden.Provider>
         </ScrollArea>
       </Tabs>
     </div>

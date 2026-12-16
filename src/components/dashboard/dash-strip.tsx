@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent, type PointerEvent } from 'react'
-import { ArrowClockwise, ArrowsOut, CaretLeft, CaretRight, Rows } from '@phosphor-icons/react'
+import { ArrowClockwise, ArrowsOut, CaretLeft, CaretRight, SquaresFour } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
@@ -10,6 +10,7 @@ import { AgeText, FooterLine, LiveDot, Notices, TONE, useTx } from './dash-commo
 import { DashTabs, DashTop, SinceRow, HerePanel, NotesPanel, PersonPanel, QuestsPanel, type DashTabId } from './dash-tabs'
 import { clampStripWidth, STRIP_DEFAULT, STRIP_MAX, STRIP_MIN, stripWeatherSize } from '@/lib/dash-strip-width'
 import { WindowTools } from '@/components/ui/window-tools'
+import { LayoutBar, LayoutGrid, useLayoutMode, useUk, type LayoutItem } from '@/components/ui/layout-grid'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { DISPOSITION } from '@/lib/soul'
 import { outfitOf } from '@/lib/dash-outfit'
@@ -148,6 +149,15 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
     setOpen(true)
   }, [tabAsk])
   const summary = useChangeSummary()
+  const layout = useLayoutMode('scene.strip.v3')
+  // a block's side pulled past the panel pulls the panel with it
+  const widthBefore = useRef<number | null>(null)
+  const widen = (extra: number, final: boolean) => {
+    widthBefore.current ??= width
+    onWidth(clampStripWidth(widthBefore.current + extra), final)
+    if (final) widthBefore.current = null
+  }
+  const uk = useUk()
   const char = view.chars[focus]
   if (!char) return null
   const constName = tx('dash.const', char.constellation)
@@ -179,6 +189,55 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
   const firstQuest = quests.find((q) => q.kind === 'main') ?? quests[0]
   const outfit = outfitOf(focus, char, here)
   const notes = noteCounts(char)
+  const top = { view, here, focus, onFocus, avatars, onPortrait, weatherSize: stripWeatherSize(width), onTab: openTab, changes: false }
+  const pinned = (id: DashPin, node: ReactNode): LayoutItem[] =>
+    pins.includes(id) ? [{ id, label: t(PIN_BLOCKS[id][0]), minSpan: 12, content: <div className="flex flex-col px-2 pt-2">{node}</div> }] : []
+  const blocks: LayoutItem[] = [
+    ...(pins.includes('clock') && view.clock ? [{ id: 'clock', label: t(PIN_BLOCKS.clock[0]), minSpan: 12, content: <DashTop {...top} portraits={false} /> }] : []),
+    ...(pins.includes('people') ? [{ id: 'people', label: t(PIN_BLOCKS.people[0]), minSpan: 12, content: <DashTop {...top} clock={false} /> }] : []),
+    ...(changes.length > 0 ? pinned('changes', (
+      <PinRow id="changes" count={changes.length} onClick={() => openTab('person')}>
+        {summary(changes)}
+      </PinRow>
+    )) : []),
+    ...pinned('attitude', (
+      <PinRow id="attitude" label={focus} count={constName} onClick={() => openTab('person')}>
+        <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
+          <Constellation stats={char.stats} prevStats={char.prev?.stats} id={char.constellation} prevId={char.prevConstellation} size={84} />
+          <div className="flex min-w-0 flex-col gap-1">
+            {DISPOSITION.map((stat) => (
+              <SignedBar key={stat} stat={stat} value={char.stats[stat]} prev={char.prev?.stats[stat]} compact slim />
+            ))}
+          </div>
+        </div>
+      </PinRow>
+    )),
+    ...pinned('quests', (
+      <PinRow id="quests" count={quests.length} onClick={() => openTab('quests')}>
+        {firstQuest?.text || t('dash.threads.none')}
+      </PinRow>
+    )),
+    ...pinned('here', (
+      <PinRow id="here" onClick={() => openTab('here')}>
+        {view.clock?.place || t('dash.here.unrecorded')}
+      </PinRow>
+    )),
+    ...pinned('mood', (
+      <PinRow id="mood" onClick={() => openTab('person', 'mood')}>
+        {char.mood || char.condition || char.goal || '—'}
+      </PinRow>
+    )),
+    ...pinned('outfit', (
+      <PinRow id="outfit" onClick={() => openTab('person', 'outfit')}>
+        {[...outfit.hands, ...outfit.wearing, ...outfit.carried.map((item) => item.what)].join(' · ') || '—'}
+      </PinRow>
+    )),
+    ...pinned('notes', (
+      <PinRow id="notes" onClick={onNotebook}>
+        {t('dash.notes.about', { n: notes.about })} · {t('dash.notes.heard', { n: notes.heard })}
+      </PinRow>
+    )),
+  ]
   return (
     <aside className="relative flex h-full shrink-0 flex-col border-l border-border bg-card" style={{ width }} aria-label={t('dash.title')} data-testid="dash-strip">
       <StripHandle width={width} onWidth={onWidth} />
@@ -202,71 +261,19 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
           <ArrowsOut aria-hidden="true" />
           {t('dash.open')}
         </Button>
-        <Button size="sm" variant="outline" data-testid="scene-details" onClick={() => openTab(tab)}>
-          <Rows aria-hidden="true" />{t('dash.detailsButton')}
+        {/* a labelled button: a bare icon in the header went unseen */}
+        <Button variant={layout.editing ? 'tonal' : 'outline'} size="sm" className="shrink-0 rounded-none" onClick={layout.toggle}
+          aria-pressed={layout.editing} data-testid="dash-strip-arrange" title={uk ? 'Налаштувати макет' : 'Customize layout'}>
+          <SquaresFour aria-hidden="true" />
+          {uk ? 'Налаштувати' : 'Customize'}
         </Button>
       </div>
 
+      {layout.editing && <LayoutBar mode={layout} />}
       <ScrollArea className="min-h-0 flex-1">
         <div className="flex flex-col" style={{ width: width - 1 }}>
           {view.inherit && <CarriedBanner chatId={chatId} inherit={view.inherit} className="m-3" />}
-          <DashTop
-            view={view}
-            here={here}
-            focus={focus}
-            onFocus={onFocus}
-            avatars={avatars}
-            onPortrait={onPortrait}
-            weatherSize={stripWeatherSize(width)}
-            onTab={openTab}
-            clock={pins.includes('clock')}
-            portraits={pins.includes('people')}
-            changes={false}
-          />
-          <div className="flex flex-col gap-2 p-2 empty:hidden">
-            {pins.includes('changes') && changes.length > 0 && (
-              <PinRow id="changes" count={changes.length} onClick={() => openTab('person')}>
-                {summary(changes)}
-              </PinRow>
-            )}
-            {pins.includes('attitude') && (
-              <PinRow id="attitude" label={focus} count={constName} onClick={() => openTab('person')}>
-                <div className="grid w-full min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2">
-                  <Constellation stats={char.stats} prevStats={char.prev?.stats} id={char.constellation} prevId={char.prevConstellation} size={84} />
-                  <div className="flex min-w-0 flex-col gap-1">
-                    {DISPOSITION.map((stat) => (
-                      <SignedBar key={stat} stat={stat} value={char.stats[stat]} prev={char.prev?.stats[stat]} compact slim />
-                    ))}
-                  </div>
-                </div>
-              </PinRow>
-            )}
-            {pins.includes('quests') && (
-              <PinRow id="quests" count={quests.length} onClick={() => openTab('quests')}>
-                {firstQuest?.text || t('dash.threads.none')}
-              </PinRow>
-            )}
-            {pins.includes('here') && (
-              <PinRow id="here" onClick={() => openTab('here')}>
-                {view.clock?.place || t('dash.here.unrecorded')}
-              </PinRow>
-            )}
-            {pins.includes('mood') && (
-              <PinRow id="mood" onClick={() => openTab('person', 'mood')}>
-                {char.mood || char.condition || char.goal || '—'}
-              </PinRow>
-            )}
-            {pins.includes('outfit') && (
-              <PinRow id="outfit" onClick={() => openTab('person', 'outfit')}>
-                {[...outfit.hands, ...outfit.wearing, ...outfit.carried.map((item) => item.what)].join(' · ') || '—'}
-              </PinRow>
-            )}
-            {pins.includes('notes') && (
-              <PinRow id="notes" onClick={onNotebook}>
-                {t('dash.notes.about', { n: notes.about })} · {t('dash.notes.heard', { n: notes.heard })}
-              </PinRow>
-            )}
-          </div>
+          <LayoutGrid mode={layout} items={blocks} columns={24} compactAt={0} onWiden={widen} className={cn('gap-0 pb-2 empty:hidden', layout.editing && 'px-1.5')} />
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(1080px,94vw)]">
               <div className="flex shrink-0 items-center gap-2 border-b px-4 py-2 pr-12">

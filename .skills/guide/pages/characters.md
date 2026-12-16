@@ -8,7 +8,7 @@ On desktop **Play** opens your character and persona galleries, group list, save
 
 ## Arrange the editor
 
-Choose **Customize layout** in the outlined button beside the character name. Drag desktop tabs or select one and use the arrows. **Pin tab** keeps it before unpinned tabs. **Tabs on side** puts the tabs alongside the editor. Under Core, arrange the portrait, name and tags, description and greetings independently. **Accordion** gives blocks collapsible headings. **Reset** restores tab and block layouts without changing the character.
+Choose **Customize layout** in the outlined button beside the character name. Drag desktop tabs or select one and use the arrows. **Pin tab** keeps it before unpinned tabs. **Tabs on side** puts the tabs alongside the editor. Every tab is made of blocks you can move and resize: under Core the portrait, name and tags, description and greetings; under Profile each section of the form; under Soul, Memory, Relations, Sprites and More each of their parts. Each tab keeps its own layout. The editor's header buttons move freely along two lines while you arrange. **Accordion** gives blocks collapsible headings. **Reset** restores tab and block layouts without changing the character.
 
 ## Cards
 

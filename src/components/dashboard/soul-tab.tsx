@@ -30,6 +30,7 @@ import { SoulGuests } from './soul-guests'
 import { SoulModelPicker } from './soul-model-picker'
 import type { CardTasksState } from '@/components/character/use-card-tasks'
 import { mk, type Effect } from './effect-text'
+import type { LayoutMode } from '@/components/ui/layout-grid'
 
 const CLASS_COLORS: Record<SoulClass, string> = {
   romantic: '#d4577f', ally: '#5fae86', neutral: '#8b8478', hostile: '#c9545a',
@@ -56,7 +57,7 @@ export type SoulStatus = 'unrated' | 'pending' | 'failed' | null
 const UNRATED_POLL_MS = 10_000
 const UNRATED_POLL_FOR_MS = 5 * 60_000
 
-export function SoulTab({ c, tasks, active, onStatus }: { c: Character; tasks: CardTasksState; active: boolean; onStatus?: (status: SoulStatus) => void }) {
+export function SoulTab({ c, tasks, active, onStatus, layout }: { layout?: LayoutMode; c: Character; tasks: CardTasksState; active: boolean; onStatus?: (status: SoulStatus) => void }) {
   const t = useT()
   const updateCharacter = useApp((s) => s.updateCharacter)
   const updateSettings = useApp((s) => s.updateSettings)
@@ -721,6 +722,7 @@ export function SoulTab({ c, tasks, active, onStatus }: { c: Character; tasks: C
         </div>
       ) : selSoul && selName ? (
         <SoulForm
+          layout={layout}
           key={selName}
           soul={selSoul}
           locked={lockedNow}

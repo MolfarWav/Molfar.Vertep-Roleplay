@@ -2,7 +2,7 @@
 // as tinted buttons with their live state in the middle of the chat header; the phone shows the same as tiles at the
 // top of the chat menu. The tools open the sheets chat-view owns; this file only draws them.
 
-import { Brain, CaretRight, GlobeHemisphereWest, Lightning, Note, Stack } from '@phosphor-icons/react'
+import { Brain, CaretRight, CrownSimple, Lightning, Note, Stack } from '@phosphor-icons/react'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
@@ -21,7 +21,7 @@ export const TINT: Record<ToolKey | 'carries', { box: string; icon: string }> = 
   world: { box: 'border-emerald-500/40 bg-emerald-500/10', icon: 'text-emerald-600 dark:text-emerald-300' },
   carries: { box: 'border-dashed border-border bg-muted/40', icon: 'text-muted-foreground' },
 }
-export const ICON: Record<ToolKey | 'carries', PhosphorIcon> = { note: Note, lore: Lightning, record: Brain, world: GlobeHemisphereWest, carries: Stack }
+export const ICON: Record<ToolKey | 'carries', PhosphorIcon> = { note: Note, lore: Lightning, record: Brain, world: CrownSimple, carries: Stack }
 
 export interface ToolState {
   noteWritten: boolean
@@ -100,10 +100,10 @@ function Badge({ children }: { children: string }) {
 }
 
 /** The same tools as tiles for the phone menu (40 px and up), and the carries row under them. */
-export function ChatToolTiles({ state, on, closeMenu }: { state: ToolState; on: ToolHandlers; closeMenu: () => void }) {
+export function ChatToolTiles({ state, on, closeMenu, hideWorld = false }: { state: ToolState; on: ToolHandlers; closeMenu: () => void; hideWorld?: boolean }) {
   const t = useT()
   const items = useToolItems(state, on, false)
-  const tiles = items.filter((i) => i.key !== 'carries')
+  const tiles = items.filter((i) => i.key !== 'carries' && !(hideWorld && i.key === 'world'))
   const carries = items.find((i) => i.key === 'carries')
   return (
     <div className="flex flex-col gap-1.5 px-1 pb-1" data-guide="chat.story-tools" data-testid="chat-tool-tiles">
