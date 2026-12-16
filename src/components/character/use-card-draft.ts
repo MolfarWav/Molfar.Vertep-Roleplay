@@ -4,6 +4,7 @@ import { useApp } from '@/lib/store'
 import { useT } from '@/hooks/use-t'
 import type { Character } from '@/lib/types'
 import { FIELD_LABEL, changedPanels, effectivePatch, mergeDraft, sameValue, conflictLabels, type CardPatch } from '@/lib/card-draft'
+import { cardOperations } from '@/lib/card-operations'
 import { setLeaveGuard } from '@/lib/leave-guard'
 import type { DraftPrompt } from '@/components/character/draft-dialogs'
 
@@ -77,6 +78,12 @@ export function useCardDraft(character: Character, opts: { frozen: boolean; side
     draftRef.current = { ...draftRef.current, ...patch }
     setDraft(draftRef.current)
   }, [])
+
+  const operations = useMemo(() => cardOperations({
+    read: () => ({ ...characterRef.current, ...draftRef.current }),
+    canEdit: () => characterRef.current.id === character.id && !frozenRef.current && !savingRef.current && !promptRef.current,
+    stage: up,
+  }), [character.id, up])
 
   const clearAll = () => {
     draftRef.current = {}
@@ -173,5 +180,5 @@ export function useCardDraft(character: Character, opts: { frozen: boolean; side
     return () => window.removeEventListener('beforeunload', h)
   }, [dirty])
 
-  return { c, cRef, up, dirty, dirtyNow, count, labels, panels, saving, savedFlash, saveNow, discard, prompt, closePrompt, saveThen, discardThen, withSavedCard }
+  return { c, cRef, up, operations, dirty, dirtyNow, count, labels, panels, saving, savedFlash, saveNow, discard, prompt, closePrompt, saveThen, discardThen, withSavedCard }
 }

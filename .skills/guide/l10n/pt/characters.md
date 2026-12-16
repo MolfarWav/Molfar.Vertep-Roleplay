@@ -1,4 +1,4 @@
-<!-- source: 9fe17e59638e -->
+<!-- source: 610c176ed578 -->
 # Personagens, personas e grupos
 
 Tudo o que você usa para jogar fica em quatro seções: Characters, Groups, Personas e Marketplace. Esta página explica para que serve cada uma; os artigos de Ajuda *Your characters*, *The card editor tabs* e *Groups of characters* têm os detalhes.
@@ -6,6 +6,8 @@ Tudo o que você usa para jogar fica em quatro seções: Characters, Groups, Per
 ## Cards
 
 Um card é um personagem: descrição, personalidade, cenário e uma primeira mensagem. Uma tag escrita `group: Guild of Ravens` ou `faction: Guild of Ravens` também coloca o personagem do card nesse grupo, então um fato de memória contado ao grupo é conhecido por eles ([[litopys]]). A seção Characters mostra seus cards como grade ou lista, com busca, tags, pastas, favoritos (uma estrela) e várias ordenações. Abra um card para editá-lo. As edições ficam em um rascunho até "Save changes"; sair com edições não salvas pergunta antes.
+
+Molfar, o agente integrado, pode mudar uma única coisa num cartão, nos seus hábitos ou num lorebook sem ler o arquivo inteiro: um campo, uma entrada de lorebook nova ou apagada, um livro novo, uma ligação a um livro, mais uma personagem ou alma, uma imagem da galeria ou um sprite. Ele mostra a mudança exata no chat e só a grava quando você clica em Apply, e só se nada mudou entretanto; pode desfazê-la, de novo depois do seu sim. Um campo já preenchido, ou um hábito que você já aceitou, só é substituído quando você pediu; um hábito que o Molfar adiciona espera o seu sim na aba Memory. Se um livro for partilhado, o Molfar diz quais cartões, grupos, personas e chats a mudança alcança.
 
 O editor tem seis abas:
 

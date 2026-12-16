@@ -1,4 +1,4 @@
-<!-- source: 9fe17e59638e -->
+<!-- source: 610c176ed578 -->
 # Postacie, persony i grupy
 
 Wszystko, czym grasz, znajduje się w czterech sekcjach: Characters, Groups, Personas i Marketplace. Ta strona mówi, do czego służy każda z nich; szczegóły znajdziesz w artykułach pomocy *Your characters*, *The card editor tabs* i *Groups of characters*.
@@ -6,6 +6,8 @@ Wszystko, czym grasz, znajduje się w czterech sekcjach: Characters, Groups, Per
 ## Karty
 
 Karta to postać: opis, osobowość, scena i pierwsza wiadomość. Tag zapisany jako `group: Guild of Ravens` lub `faction: Guild of Ravens` umieszcza postać z karty w tej grupie, więc fakt pamięci przekazany grupie jest im znany ([[litopys]]). Sekcja Characters pokazuje twoje karty jako siatkę lub listę, z wyszukiwaniem, tagami, folderami, ulubionymi (gwiazdka) i kilkoma sortowaniami. Otwórz kartę, aby ją edytować. Zmiany pozostają w wersji roboczej do momentu „Save changes"; wyjście z niezapisanymi zmianami najpierw pyta o potwierdzenie.
+
+Molfar, wbudowany agent, może zmienić jedną rzecz na karcie, w jej nawykach lub w lorebooku bez czytania całego pliku: pole, nowy lub usunięty wpis lorebooka, nową księgę, powiązanie z księgą, jeszcze jedną postać lub duszę, obrazek galerii albo sprite. Pokazuje dokładną zmianę na czacie i zapisuje ją dopiero, gdy naciśniesz Apply, i tylko jeśli w międzyczasie nic się nie zmieniło; może ją cofnąć, znowu po twoim „tak”. Wypełnione pole albo nawyk, który już zaakceptowałeś, zastępuje tylko na twoją prośbę; nawyk dodany przez Molfara czeka na twoje „tak” w zakładce Memory. Jeśli księga jest wspólna, Molfar mówi, do których kart, grup, person i czatów dociera zmiana.
 
 Edytor ma sześć zakładek:
 

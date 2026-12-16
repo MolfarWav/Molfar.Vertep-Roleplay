@@ -1,4 +1,4 @@
-<!-- source: 9fe17e59638e -->
+<!-- source: 610c176ed578 -->
 # Personages, persona's en groepen
 
 Alles waarmee je speelt, staat in vier secties: Personages, Groepen, Persona's en Marktplaats. Deze pagina legt uit waarvoor elk dient; de Help-artikelen *Je personages*, *De tabbladen van de kaarteditor* en *Groepen personages* bevatten de details.
@@ -6,6 +6,8 @@ Alles waarmee je speelt, staat in vier secties: Personages, Groepen, Persona's e
 ## Kaarten
 
 Een kaart is een personage: beschrijving, persoonlijkheid, scenario en een eerste bericht. Een tag `group: Guild of Ravens` of `faction: Guild of Ravens` plaatst het personage van de kaart ook in die groep, zodat een geheugenfeit dat aan de groep wordt verteld, bij hen bekend is ([[litopys]]). De sectie Personages toont je kaarten als een raster of lijst, met zoeken, tags, mappen, favorieten (een ster) en verschillende sorteermogelijkheden. Open een kaart om hem te bewerken. Bewerkingen blijven in een concept tot "Save changes"; weggaan met niet-opgeslagen bewerkingen vraagt eerst om bevestiging.
+
+Molfar, de ingebouwde agent, kan één ding op een kaart, in haar gewoonten of in een lorebook veranderen zonder het hele bestand te lezen: een veld, een nieuw of verwijderd lorebook-item, een nieuw boek, een koppeling aan een boek, nog een personage of ziel, een galerijafbeelding of een sprite. Hij toont je de precieze wijziging in de chat en schrijft die pas als je op Apply drukt, en alleen als er intussen niets veranderd is; hij kan haar ongedaan maken, weer na jouw ja. Een ingevuld veld, of een gewoonte die je al hebt geaccepteerd, vervangt hij alleen als je daarom vroeg; een gewoonte die Molfar toevoegt, wacht in het tabblad Memory op jouw ja. Is een boek gedeeld, dan zegt Molfar welke kaarten, groepen, persona's en chats de wijziging bereikt.
 
 De editor heeft zes tabbladen:
 

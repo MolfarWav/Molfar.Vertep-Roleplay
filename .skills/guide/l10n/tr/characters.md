@@ -1,4 +1,4 @@
-<!-- source: 9fe17e59638e -->
+<!-- source: 610c176ed578 -->
 # Karakterler, personalar ve gruplar
 
 Oynadığınız her şey dört bölümde yaşar: Characters, Groups, Personas ve Marketplace. Bu sayfa her birinin ne için olduğunu anlatır; *Your characters*, *The card editor tabs* ve *Groups of characters* Yardım makalelerinde ayrıntılar bulunur.
@@ -6,6 +6,8 @@ Oynadığınız her şey dört bölümde yaşar: Characters, Groups, Personas ve
 ## Kartlar
 
 Kart bir karakterdir: açıklama, kişilik, senaryo ve bir ilk mesaj. `group: Guild of Ravens` veya `faction: Guild of Ravens` şeklinde yazılmış bir etiket, kartın karakterini o gruba da koyar; böylece gruba söylenen bir hafıza bilgisi onlar tarafından da bilinir ([[litopys]]). Characters bölümü kartlarınızı ızgara veya liste olarak gösterir; arama, etiketler, klasörler, favoriler (bir yıldız) ve çeşitli sıralamalarla. Düzenlemek için bir kart açın. Düzenlemeler "Save changes" denene kadar taslakta kalır; kaydedilmemiş düzenlemelerle ayrılmak önce sorar.
+
+Yerleşik ajan Molfar, tüm dosyayı okumadan bir kartta, onun alışkanlıklarında ya da bir lorebook'ta tek bir şeyi değiştirebilir: bir alan, yeni ya da silinmiş bir lorebook girdisi, yeni bir kitap, bir kitaba bağlantı, bir karakter ya da ruh daha, bir galeri resmi ya da bir sprite. Tam değişikliği sohbette gösterir ve onu yalnızca Apply'a bastığınızda, arada hiçbir şey değişmediyse yazar; değişikliği yine sizin onayınızla geri alabilir. Dolu bir alanı ya da zaten kabul ettiğiniz bir alışkanlığı yalnızca siz istediğinizde değiştirir; Molfar'ın eklediği bir alışkanlık Memory sekmesinde onayınızı bekler. Bir kitap paylaşılıyorsa Molfar değişikliğin hangi kartlara, gruplara, personalara ve sohbetlere ulaştığını söyler.
 
 Düzenleyicinin altı sekmesi vardır:
 

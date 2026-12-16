@@ -1,4 +1,4 @@
-<!-- source: 85cc951eb24d -->
+<!-- source: 310ceef6df11 -->
 # Roleplay: il quadro generale
 
 Roleplay è l'app di narrazione di Molfar Vertep: tieni le schede dei personaggi, giochi le chat con loro e lasci che l'app segua la scena, ricordi la storia e faccia girare il mondo intorno a te. Questa pagina è una mappa. L'**Help** dell'app stessa (nella barra laterale) ha un breve articolo per quasi ogni schermata; questa guida spiega come le parti stanno insieme. I modelli e le connessioni non si impostano qui ma nelle impostazioni principali: vedi [[vertep:models]].
@@ -39,6 +39,7 @@ Tre aiutanti osservano la storia e costano chiamate extra al modello, quindi val
 - [[places-map]]: la mappa fluttuante dei luoghi della chat, con strade e un'immagine tua.
 - [[places-map-levels]]: diverse mappe in una chat (un paese, una città, un dungeon) e disegnare una mappa con il modello di immagini.
 - [[memory]]: quale tipo di memoria usare e per cosa.
+- [[lorebooks]] e [[lorebook-entries]]: cos'è un lorebook, come le sue voci arrivano in una risposta, e ogni impostazione.
 - [[canvas]]: collegamenti tra chat, la board del prompt e la forge degli agenti.
 - [[long-chats]]: perché una chat lunga diventa lenta o costosa, cosa la riduce, e come portare una storia in una nuova chat.
 - [[settings]]: dove si trova ogni impostazione.

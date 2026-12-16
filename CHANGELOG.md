@@ -2,6 +2,35 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.196.0 (2026-12-16)
+
+A new look for the whole app, on desktop and on a phone. Nothing in your cards, chats, books or settings is converted.
+
+- Changed: **desktop navigation and windows.** The rail keeps Home and Chats and groups the rest under Create, Story & lore and Game setup. A section opens as a window: move it, resize it, snap it to a side, pin it over the chat, dim the page behind, minimise it to a dock. Other popups move and resize the same way.
+- Added: **Customize layout.** Blocks of the character and group editors (each tab has its own), the dashboard, the scene window and strip, Models, the world overview and the chats page are dragged and resized with the mouse, snapped to a grid or free, with Step back, Undo changes and Default. Header buttons and list panes move too. Layouts stay in this browser.
+- Changed: **chat tools.** The header groups them into Tools, Generation, Usage and Editors; you can pin up to three. The ⋮ and + menus are popups with colour-grouped actions. New in ⋮: a Backgrounds window and switches that hide the sprite window and the places map.
+- Changed: **the chat on a phone.** Menu is a set of coloured tiles that open popups, without the rows the screen already shows. The header tool row is gone. A group chat has one Present button in place of the member chips. A grip over the message box caps its height. The DM button is a crown.
+- Changed: **group chats and groups.** Member, turn, scene, model and Direction controls are popup windows. The group editor has button tabs, its own layout and members you drag to reorder. Converting a chat to a group opens the group's settings.
+- Changed: "Add a book…" is a window with search, kind filters, ticks and a look inside each book. "Since your last reply" folds, and × puts the current changes away.
+- Changed: **World** splits into chat worlds, saved worlds and Game Master; **Models** picks a model for each task.
+
+## 4.195.1 (2026-12-15)
+
+- Docs: two new guide pages, `lorebooks` (what a lorebook is, every way a book reaches a chat, how an entry gets into a reply, what fired, import and export, Molfar and your books) and `lorebook-entries` (every setting of an entry and of a book's Rules tab, with its default), in every language. Molfar answers lorebook questions from them.
+- Docs: Help articles *Test lore triggers* and *Global lorebook* corrected: the test never rolls the chance and its budget line counts tokens of the lore budget; a chat links no books of its own besides the World DM's. The `memory` guide page names "Active in the open chat" for the dry run.
+- Known, written down for later: Cooldown has no effect without Sticky (Molfar.Vertep#641), regex keys never match with Case sensitive on (#642), the lorebook-craft path writes without the Apply card (#643), three Rules tab hints say more than the code does (#644).
+
+## 4.195.0 (2026-12-15)
+
+- Added: **Molfar's card operations reach lists, lorebooks and habits (Molfar.Vertep#632).** Besides single fields, the `studio-cards` plugin (1.1.0) now adds or deletes a lorebook entry, creates a new book, links or unlinks a book, adds one more character to the Profile or one more soul, adds or removes a gallery picture or a sprite (only asset-store pictures, `/v1/assets/<id>`; the avatar stays with the editor), and adds, edits or removes habits. A habit Molfar adds is a proposal that waits in the Memory tab; an accepted habit changes only on an explicit replace. A shared book's preview names the groups, personas and chats it reaches, not only the cards. Undo covers each of them; a new book is removed by undo only while nothing links it.
+- Added: **Molfar asks before it writes (Molfar.Vertep#632).** When the built-in agent sends an apply or an undo, the route answers with a card (the question and the diff); the engine shows it and writes only after the user's yes. The editor's own requests are not asked. Needs the engine release that carries the card; an older engine writes at once, as before.
+- Changed: a plugin may write a card of up to 16 MB with the engine release that raises the limit (Molfar.Vertep#631); the refusal names the new limit.
+- Docs: the guide page `characters` says how Molfar changes one thing and asks first, in every language (Molfar.Vertep#633); the `edit-large-card` skill lists the new operations.
+
+## 4.194.0 (2026-12-14)
+
+- Added: **Molfar reads and edits single fields of a card and its lorebooks (Molfar.Vertep#623).** A new plugin, `studio-cards`, gives the agent an outline of a card, up to 8 chosen fields, a preview of the exact change, apply with a revision check, and undo; lorebook entries are found, read, checked and edited by their `uid`. Unknown fields, paths and unknown keys are refused; a filled field needs an explicit replace; values the request does not name stay as they are. The same code (`src/lib/card-ops.ts`) serves the card editor's draft, and a test holds both to the same result. The `edit-large-card` skill and the guide page `characters` say how. A card file over 4 MB cannot be written by a plugin, so such a change is refused with that reason.
+
 ## 4.193.1 (2026-12-10)
 
 - Changed: **the card editor's tab row on a phone has one tab less.** Profile and Relations are one list, like Core, so the row no longer runs off the screen (Molfar.Vertep#615). On a desktop Relations has the Profile's colour.

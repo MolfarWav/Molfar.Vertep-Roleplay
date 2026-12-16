@@ -1,4 +1,4 @@
-<!-- source: 85cc951eb24d -->
+<!-- source: 310ceef6df11 -->
 # Roleplay: het overzicht
 
 Roleplay is de verhalen-app van Molfar Vertep: je bewaart personagekaarten, speelt chats met ze en laat de app het tafereel volgen, het verhaal onthouden en de wereld om je heen laten draaien. Deze pagina is een kaart. De eigen **Help** van de app (in de rail) heeft een kort artikel voor bijna elk scherm; deze gids legt uit hoe de onderdelen samenhangen. Modellen en verbindingen stel je niet hier in maar in de hoofdinstellingen: zie [[vertep:models]].
@@ -39,6 +39,7 @@ Drie helpers kijken mee met het verhaal en kosten extra modelaanroepen, dus het 
 - [[places-map]]: de zwevende kaart van de plekken in de chat, met wegen en een eigen plaatje.
 - [[places-map-levels]]: meerdere kaarten in één chat (een land, een stad, een dungeon) en een kaart tekenen met het beeldmodel.
 - [[memory]]: welk soort geheugen waarvoor.
+- [[lorebooks]] en [[lorebook-entries]]: wat een lorebook is, hoe de items ervan in een antwoord komen, en elke instelling.
 - [[canvas]]: chatlinks, het promptbord en de agent-smederij.
 - [[long-chats]]: waarom een lange chat traag of duur wordt, wat dat beperkt, en hoe je een verhaal meeneemt naar een nieuwe chat.
 - [[settings]]: waar elke instelling zit.
