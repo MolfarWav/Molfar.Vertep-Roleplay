@@ -1,6 +1,6 @@
 {
   "name": "Card operations",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Field-level reads and edits of a card and its lorebooks for the built-in agent and the editors: an outline, selected fields by ID, a preview of the exact change, apply with a revision check, and undo. No model calls.",
   "origin": "local",
   "permissions": [
