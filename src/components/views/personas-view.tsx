@@ -23,18 +23,16 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { useBackClose } from '@/hooks/use-back-close'
 import { useT } from '@/hooks/use-t'
 import { PersonaPage } from '@/components/persona/persona-page'
-import { PersonaNewDialog } from '@/components/persona/persona-new-dialog'
 import { parsePersonaFile } from '@/lib/persona-new'
-import { adoptInlineBook, personaForExport, storeInlineBook } from '@/lib/persona-book'
-import { uid } from '@/lib/tokens'
-import { bookUsage } from '@/lib/lore-usage'
+import { personaForExport } from '@/lib/persona-book'
+import { addPersonaRecords } from '@/lib/persona-records'
 import { PersonaGrid, PersonaRows, type PersonaItem } from '@/components/persona/persona-list'
 import { PersonaPreviewPanel, PersonaPreviewSheet } from '@/components/persona/persona-preview'
 import { ActiveFilters, AllTagsPanel, FolderList, FolderStrip, NameDialog, SelectBar, TagFilterRow, type SelectActions } from '@/components/persona/persona-filters'
 import { TagManager } from '@/components/tags/tag-manager'
 import { folderCounts, folderTags, resolveFolder } from '@/lib/character-folders'
 import {
-  NO_FOLDER, PERSONA_SORTS, cleanTags, filterPersonas, folderNamesOf, moveToFolder, noFolderCount, personaLine, personaTagChips,
+  NO_FOLDER, PERSONA_SORTS, filterPersonas, folderNamesOf, moveToFolder, noFolderCount, personaLine, personaTagChips,
   personaTagCounts, personaTokens, profileFill, sortPersonas, tagsOf, withTag, type PersonaSort,
 } from '@/lib/persona-list'
 
@@ -65,17 +63,22 @@ export function PersonasView() {
   const allTags = useApp((s) => s.tags)
   const updatePersona = useApp((s) => s.updatePersona)
   const switchTo = useApp((s) => s.usePersona)
-  const addPersona = useApp((s) => s.addPersona)
   const duplicatePersona = useApp((s) => s.duplicatePersona)
   const deletePersona = useApp((s) => s.deletePersona)
   const addTag = useApp((s) => s.addTag)
   const updateTag = useApp((s) => s.updateTag)
   const openChatsForPersona = useApp((s) => s.openChatsForPersona)
-  const __focus = useApp.getState().focusPersonaId
-  useEffect(() => { if (__focus) useApp.setState({ focusPersonaId: null }) }, [])
-  // a persona opened from elsewhere (a chat's persona link) goes straight to its page
-  const [selectedId, setSelectedId] = useState<string | null>(__focus ?? null)
-  const [detailOpen, setDetailOpen] = useState(!!__focus)
+  // a persona opened from elsewhere (a chat's persona link, the New persona popup) goes straight to its page,
+  // also while the gallery is already open
+  const focusId = useApp((s) => s.focusPersonaId)
+  const [selectedId, setSelectedId] = useState<string | null>(focusId ?? null)
+  const [detailOpen, setDetailOpen] = useState(!!focusId)
+  useEffect(() => {
+    if (!focusId) return
+    setSelectedId(focusId)
+    setDetailOpen(true)
+    useApp.setState({ focusPersonaId: null })
+  }, [focusId])
   const [confirm, confirmDialog] = useConfirm()
   const importInput = useRef<HTMLInputElement>(null)
   const p = personas.find((x) => x.id === selectedId) ?? personas[0]
@@ -200,55 +203,14 @@ export function PersonasView() {
     return true
   }
 
-  // "New persona" asks how to start; a blank page is the first choice
-  const [newOpen, setNewOpen] = useState(false)
-  const createRequested = useApp(s => s.createPersonaOnOpen)
-  useEffect(() => {
-    if (!createRequested) return
-    useApp.setState({ createPersonaOnOpen: false })
-    setDetailOpen(false)
-    setNewOpen(true)
-  }, [createRequested])
-  const newPersona = () => setNewOpen(true)
+  // "New persona" asks how to start (the popup is mounted app-wide, components/create/persona-new-host); inside a folder,
+  // the new persona starts in it
   const startTag = folder && folder !== NO_FOLDER ? folder : null
-  const blankPersona = () => {
-    // inside a folder, the new persona starts in it
-    const id = addPersona(startTag ? { tags: [startTag] } : undefined)
-    setSelectedId(id)
-    setDetailOpen(true)
-  }
+  const newPersona = () => useApp.setState({ newPersonaOpen: true, newPersonaTag: startTag })
   /** Persona records (a backup, a file): each one is added, its tags kept clean. Returns how many. */
   const addRecords = async (records: Record<string, unknown>[]): Promise<number> => {
-    let added = 0
-    for (const rec of records) {
-      if (typeof rec.name !== 'string') continue
-      // a persona's own book rides inside its file: it becomes a book of the library again, under a new id, and is linked
-      // restoring a backup over the same persona (same id) refills that persona's own book instead of making a second one, unless
-      // someone else carries the book (a card or another persona): then the file's book becomes a new one
-      const { personas: now, lorebooks: library, characters } = useApp.getState()
-      const before = now.find((x) => x.id === rec.id)
-      const wasOwn = library.find((b) => b.id === before?.ownLorebookId)
-      const shared = !!wasOwn && (bookUsage(characters, wasOwn.id).users.length > 0 || now.some((x) => x.id !== rec.id && x.lorebookIds.includes(wasOwn.id)))
-      const reuse = wasOwn && !shared && rec.lorebook ? wasOwn : null
-      const adopted = adoptInlineBook(rec, reuse?.id ?? uid('book'), library.filter((b) => b.id !== reuse?.id).map((b) => b.name))
-      let item = adopted.record
-      if (adopted.book) {
-        try {
-          await storeInlineBook(String(item.ownLorebookId), adopted.book)
-        } catch (e) {
-          toast.error(`${String(item.name)}: ${(e as Error).message ?? 'the book could not be saved'}`)
-          const { ownLorebookId: _own, ...rest } = item
-          item = { ...rest, lorebookIds: Array.isArray(rest.lorebookIds) ? rest.lorebookIds.filter((x) => x !== item.ownLorebookId) : [] }
-        }
-      }
-      const have = new Set(useApp.getState().lorebooks.map((b) => b.id))
-      const tags = cleanTags(item.tags)
-      setSelectedId(addPersona({ ...item, tags: tags?.length ? tags : undefined } as never))
-      added++
-      // a persona that names books the library does not have yet (it came before the book files): say so, not silently
-      const missing = Array.isArray(item.lorebookIds) ? item.lorebookIds.filter((id): id is string => typeof id === 'string' && !have.has(id) && id !== item.ownLorebookId) : []
-      if (missing.length) toast.warning(t('personas.import.missingBooks', { n: missing.length, name: String(item.name), ids: missing.join(', ') }))
-    }
+    const { added, lastId } = await addPersonaRecords(records)
+    if (lastId) setSelectedId(lastId)
     return added
   }
   const switchPersona = (id: string, name: string) => { switchTo(id); toast.success(t('personas.using', { name })) }
@@ -486,14 +448,6 @@ export function PersonasView() {
           </DialogContent>
         </Dialog>
       )}
-      <PersonaNewDialog
-        open={newOpen}
-        onOpenChange={setNewOpen}
-        startTag={startTag}
-        onBlank={blankPersona}
-        onCreated={(id) => { setSelectedId(id); setDetailOpen(true) }}
-        onImportRecords={addRecords}
-      />
       <TagManager open={tagManagerOpen} onOpenChange={setTagManagerOpen} tags={ptags} scope="persona" usage={(name) => tagCounts.get(name) ?? 0} />
       <NameDialog
         open={naming === 'folder' || naming === 'folder-move'}

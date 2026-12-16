@@ -41,6 +41,7 @@ import { GuideHost } from '@/components/guide/guide-host'
 import { PresetImportReportHost } from '@/components/presets/import-report-dialog'
 import { HelpDialog } from '@/components/chat/help-dialog'
 import { CharacterNewDialog } from '@/components/create/character-new-dialog'
+import { PersonaNewHost } from '@/components/create/persona-new-host'
 import { MobileTabBar } from '@/components/shell/mobile-tab-bar'
 import { SECTIONS, itemId, prepareItem, sectionItemOf, type SectionItem } from '@/components/shell/sections'
 import { RAIL_HUES, type RailHue } from '@/components/shell/rail-hues'
@@ -205,6 +206,7 @@ export function AppShell() {
       {/* the /help reference (commands + macros): also reachable from the help list, with no chat open */}
       <HelpDialog />
       <CharacterNewDialog />
+      <PersonaNewHost />
       <GuideHost />
       <PresetImportReportHost />
       {/* phones: the "needs you" toasts ride bottom-center, above the composer and the tab bar */}
@@ -359,8 +361,7 @@ function RailHubs({ wide }: { wide: boolean }) {
                       return
                     }
                     if (id === 'new-persona') {
-                      useApp.setState({ focusPersonaId: null, createPersonaOnOpen: true })
-                      app.navigate('personas')
+                      useApp.setState({ newPersonaOpen: true, newPersonaTag: null })
                       return
                     }
                     if (id === 'characters' || id === 'groups') app.openCharacter(null)

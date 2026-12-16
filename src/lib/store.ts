@@ -189,7 +189,9 @@ interface AppState {
   focusBackgroundFolderId: ID | null
   /** the opening dialog (scenario and first message) is open on this chat; fresh = the chat is not opened yet */
   worldOpening: { chatId: ID; fresh: boolean } | null
-  createPersonaOnOpen: boolean
+  /** the New persona popup (#629): open anywhere, like New character; `newPersonaTag` = the folder a new persona starts in */
+  newPersonaOpen: boolean
+  newPersonaTag: string | null
   focusPersonaId: ID | null
   /** Set when a persona is made from a file: its page opens on the Profile tab and starts Structure it, then clears this. Never saved. */
   pendingStructure: ID | null
@@ -750,7 +752,8 @@ export const useApp = create<AppState>()(
       focusWorldWorldId: null,
       focusBackgroundFolderId: null,
       worldOpening: null,
-      createPersonaOnOpen: false,
+      newPersonaOpen: false,
+      newPersonaTag: null,
       newCharacterOpen: false,
       focusPersonaId: null,
       pendingStructure: null,

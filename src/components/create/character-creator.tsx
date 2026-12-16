@@ -186,7 +186,7 @@ export function CharacterCreator({ onBack, onClose, onBlank }: { onBack: () => v
             </div>
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-medium">{t('characters.create.pinsTitle')}</span>
-              <span className="text-[11px] text-muted-foreground">{t('characters.create.pinsHint')}</span>
+              <span className="text-caption text-muted-foreground">{t('characters.create.pinsHint')}</span>
               <div className="flex gap-2">
                 <Input value={pinDraft} onChange={(e) => setPinDraft(e.target.value.slice(0, 120))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); pin() } }} placeholder={t('characters.create.pinPlaceholder')} aria-label={t('characters.create.pinsTitle')} className="h-11 text-base md:h-8 md:text-sm" data-testid="creator-pin-input" />
                 <Button variant="outline" className="h-11 md:h-8" disabled={!pinDraft.trim() || pins.length >= 12} onClick={pin}><PushPin className="size-4" aria-hidden="true" />{t('characters.create.pinAdd')}</Button>
@@ -218,7 +218,7 @@ export function CharacterCreator({ onBack, onClose, onBlank }: { onBack: () => v
                   <ModelPicker value={models.writing} onChange={(v) => setModels({ ...models, writing: v })} allowChatDefault chatDefaultLabel={t('characters.create.modelDefault')} ariaLabel={t('characters.create.modelWriting')} />
                 </div>
               </div>
-              <p className="mt-2 text-[11px] text-muted-foreground">{t('characters.create.modelsHint')}</p>
+              <p className="mt-2 text-caption text-muted-foreground">{t('characters.create.modelsHint')}</p>
             </details>
           </>
         )}
@@ -229,7 +229,7 @@ export function CharacterCreator({ onBack, onClose, onBlank }: { onBack: () => v
               <div role="tablist" aria-label={t('characters.create.conceptsAria')} className="flex gap-1.5 overflow-x-auto">
                 {concepts.map((c, i) => (
                   <button key={`${i}|${c.name}`} type="button" role="tab" aria-selected={i === at} onClick={() => setAt(i)} className={cn('flex min-h-11 min-w-0 flex-1 flex-col items-start rounded-lg border px-2.5 py-1 text-left', i === at ? 'border-primary bg-primary/10' : 'border-border text-muted-foreground hover:text-foreground')} data-testid="creator-concept-tab">
-                    <span className="max-w-full truncate text-[10px] uppercase tracking-wider">{c.angle}</span>
+                    <span className="max-w-full truncate text-caption uppercase tracking-wider">{c.angle}</span>
                     <span className="max-w-full truncate text-sm font-semibold text-foreground">{c.name}</span>
                   </button>
                 ))}
@@ -238,7 +238,7 @@ export function CharacterCreator({ onBack, onClose, onBlank }: { onBack: () => v
                 <div role="tabpanel" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3" data-testid="creator-concept">
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1">
-                      <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{concept.angle}{concept.arc && ` · ${t(`characters.create.arc.${concept.arc}` as Key)}`}{concept.ageBand && ` · ${concept.ageBand}`}</span>
+                      <span className="text-caption uppercase tracking-wider text-muted-foreground">{concept.angle}{concept.arc && ` · ${t(`characters.create.arc.${concept.arc}` as Key)}`}{concept.ageBand && ` · ${concept.ageBand}`}</span>
                       <h3 className="text-lg font-bold">{concept.name}{concept.pronouns && <span className="ml-2 text-xs font-normal text-muted-foreground">{concept.pronouns}</span>}</h3>
                     </div>
                     <Button variant="ghost" className="h-11 shrink-0 md:h-8" disabled={busy !== null} onClick={() => void askConcepts(at)} data-testid="creator-reroll-one">
@@ -246,7 +246,7 @@ export function CharacterCreator({ onBack, onClose, onBlank }: { onBack: () => v
                     </Button>
                   </div>
                   <p className="text-sm">{concept.summary}</p>
-                  {concept.traits.length > 0 && <div className="flex flex-wrap gap-1.5">{concept.traits.map((tr) => <span key={tr} className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">{tr}</span>)}</div>}
+                  {concept.traits.length > 0 && <div className="flex flex-wrap gap-1.5">{concept.traits.map((tr) => <span key={tr} className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground">{tr}</span>)}</div>}
                   <dl className="grid gap-1 text-xs">
                     {concept.pressure && <div><dt className="inline font-medium">{t('characters.create.pressure')}: </dt><dd className="inline text-muted-foreground">{concept.pressure}</dd></div>}
                     {concept.contradiction && <div><dt className="inline font-medium">{t('characters.create.contradiction')}: </dt><dd className="inline text-muted-foreground">{concept.contradiction}</dd></div>}
@@ -259,7 +259,7 @@ export function CharacterCreator({ onBack, onClose, onBlank }: { onBack: () => v
             <div className="flex min-w-0 flex-col gap-3">
               {questions.length > 0 && <h4 className="text-sm font-semibold">{t('characters.create.questionsTitle')}</h4>}
               {questions.map((q, qi) => <Chips key={q.q} label={q.q} options={q.options} value={answers[qi] ?? ''} onChange={(v) => setAnswers((a) => ({ ...a, [qi]: v }))} />)}
-              {pins.length > 0 && <p className="text-[11px] text-muted-foreground">{t('characters.create.pinsKept', { n: pins.length })}</p>}
+              {pins.length > 0 && <p className="text-caption text-muted-foreground">{t('characters.create.pinsKept', { n: pins.length })}</p>}
             </div>
           </div>
         )}
@@ -272,7 +272,7 @@ export function CharacterCreator({ onBack, onClose, onBlank }: { onBack: () => v
                 {CR_DEPTHS.map((d) => (
                   <button key={d} type="button" role="radio" aria-checked={depth === d} onClick={() => setDepth(d)} className={cn('flex min-h-14 flex-col items-start justify-center rounded-lg border px-2.5 py-1.5 text-left', depth === d ? 'border-primary bg-primary/10' : 'border-border text-muted-foreground hover:text-foreground')} data-testid={`creator-depth-${d}`}>
                     <span className="text-sm font-semibold text-foreground">{t(depthKey(d))}</span>
-                    <span className="text-[11px]">{t(`${depthKey(d)}Hint` as Key)}</span>
+                    <span className="text-caption">{t(`${depthKey(d)}Hint` as Key)}</span>
                   </button>
                 ))}
               </div>
@@ -284,7 +284,7 @@ export function CharacterCreator({ onBack, onClose, onBlank }: { onBack: () => v
             <label className={cn('flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border px-3', minor && 'opacity-60')}>
               <span className="flex flex-col">
                 <span className="text-sm">{t('characters.create.adult')}</span>
-                <span className="text-[11px] text-muted-foreground">{minor ? t('characters.create.adultMinor') : t('characters.create.adultHint')}</span>
+                <span className="text-caption text-muted-foreground">{minor ? t('characters.create.adultMinor') : t('characters.create.adultHint')}</span>
               </span>
               <Switch checked={adult && !minor} disabled={minor} onCheckedChange={(v) => setAdult(!!v)} aria-label={t('characters.create.adult')} />
             </label>
@@ -302,7 +302,7 @@ export function CharacterCreator({ onBack, onClose, onBlank }: { onBack: () => v
           <div className="flex flex-col gap-3" data-testid="creator-review">
             <div className="rounded-xl border border-border bg-card p-3">
               <h3 className="text-lg font-bold">{card.name}</h3>
-              {card.tags.length > 0 && <div className="mt-1 flex flex-wrap gap-1.5">{card.tags.map((tg) => <span key={tg} className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">{tg}</span>)}</div>}
+              {card.tags.length > 0 && <div className="mt-1 flex flex-wrap gap-1.5">{card.tags.map((tg) => <span key={tg} className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground">{tg}</span>)}</div>}
               {card.scenario && <p className="mt-2 text-xs text-muted-foreground">{card.scenario}</p>}
             </div>
             {lost.length > 0 && (
