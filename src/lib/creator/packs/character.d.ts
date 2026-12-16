@@ -1,0 +1,62 @@
+export type CrArc = 'warming' | 'erosion' | 'escalation' | 'steadfast' | 'revelation' | 'duty' | 'comedy' | 'rules'
+export type CrAgeBand = 'child' | 'teen' | 'young adult' | 'adult' | 'middle-aged' | 'old' | 'ageless'
+export type CrDepth = 'quick' | 'full' | 'deep'
+export interface CrConcept {
+  angle: string
+  arc: CrArc | ''
+  name: string
+  pronouns?: string
+  ageBand: CrAgeBand | ''
+  summary: string
+  traits: string[]
+  pressure: string
+  contradiction: string
+  hook: string
+  look?: string
+}
+export interface CrQuestion { q: string; options: string[] }
+export interface CrExpansion {
+  name: string
+  tags: string[]
+  profile: Record<string, unknown>
+  notes: { personality: string; description: string }
+  scenario: string
+  first_mes: string
+  lore: { needed: boolean; reason: string }
+}
+export type CrLoreKind = 'person' | 'place' | 'faction' | 'thing' | 'lore'
+export interface CrLoreEntry {
+  kind: CrLoreKind
+  title: string
+  keys: string[]
+  content: string
+  constant: boolean
+  secret?: { knownBy: string[]; cover: string; reveal: string[] }
+}
+export const CR_PACK_ID: 'character@1'
+export const CR_ARCS: readonly CrArc[]
+export const CR_AGE_BANDS: readonly CrAgeBand[]
+export const CR_DEPTHS: readonly CrDepth[]
+export const CR_IDEA_MAX: number
+export const CR_NOTES_MAX: number
+export const CR_WISH_MAX: number
+export const CR_PINS_MAX: number
+export const CR_PIN_MAX: number
+export const CR_AVOID_MAX: number
+export const CR_LORE_KINDS: readonly CrLoreKind[]
+export const CR_LORE_MAX: number
+export function crIsMinor(ageBand: unknown, ageText: unknown): boolean
+export function crCleanPins(v: unknown): string[]
+export const CR_CONCEPTS_SYSTEM: string
+export function crConceptsMessage(input: unknown): string
+export function crCleanConcepts(parsed: unknown, want?: number): { concepts: CrConcept[]; questions: CrQuestion[]; error?: undefined } | { error: string }
+export function crExpandSystem(fieldLines: string[], depth: unknown): string
+export function crExpandMessage(input: unknown): string
+export function crCleanExpansion(parsed: unknown, cleanProfile: (raw: unknown) => Record<string, unknown>, concept?: unknown, adult?: boolean): CrExpansion | { error: string }
+export function crCardText(card: unknown): string
+export const CR_DIALOGUE_SYSTEM: string
+export function crDialogueMessage(input: unknown): string
+export function crCleanDialogue(parsed: unknown): { mes_example: string } | { error: string }
+export const CR_LORE_SYSTEM: string
+export function crLoreMessage(input: unknown): string
+export function crCleanLore(parsed: unknown): { name: string; entries: CrLoreEntry[] } | { error: string }

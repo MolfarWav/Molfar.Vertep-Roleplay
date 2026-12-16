@@ -1,10 +1,11 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { CaretRight, ChatsCircle, FileText, PencilSimple, UploadSimple } from '@phosphor-icons/react'
+import { ChatsCircle, FileText, PencilSimple, UploadSimple } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { SHEET, SourceTile } from '@/components/create/source-tile'
 import { PersonaQuestionnaire } from '@/components/persona/persona-questionnaire'
 import { PersonaNewInterview } from '@/components/persona/persona-new-interview'
 import { useT } from '@/hooks/use-t'
@@ -20,22 +21,6 @@ type Mode = 'choose' | 'interview' | 'file'
 const BLANK: Persona = {
   id: 'new', name: '', avatar: '', title: '', description: '', pronouns: '', lorebookIds: [], isDefault: false, folderId: null,
   binding: 'default', boundCharacterIds: [], autoLock: false, createdAt: 0,
-}
-
-/** Phones get a sheet pinned to the bottom edge; desktop keeps the centred dialog. */
-const SHEET = 'max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:max-h-[92dvh] max-md:w-full max-md:max-w-full max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-b-none'
-
-function Choice({ icon, title, hint, onClick, testId }: { icon: ReactNode; title: string; hint: string; onClick: () => void; testId: string }) {
-  return (
-    <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-colors hover:border-primary/60 hover:bg-accent/40" data-testid={testId}>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">{icon}</span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold">{title}</span>
-        <span className="block text-xs text-muted-foreground">{hint}</span>
-      </span>
-      <CaretRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-    </button>
-  )
 }
 
 /** "New persona": three ways in. Write it yourself (a blank page), a short interview (a model proposes three
@@ -112,9 +97,9 @@ export function PersonaNewDialog({ open, onOpenChange, startTag, onBlank, onCrea
                 <DialogDescription>{t('personas.new.hint')}</DialogDescription>
               </DialogHeader>
               <div className="flex flex-col gap-2">
-                <Choice testId="persona-new-blank" icon={<PencilSimple className="size-5" aria-hidden="true" />} title={t('personas.new.writeMyself')} hint={t('personas.new.writeMyselfHint')} onClick={() => { close(); onBlank() }} />
-                <Choice testId="persona-new-interview" icon={<ChatsCircle className="size-5" aria-hidden="true" />} title={t('personas.new.interview')} hint={t('personas.new.interviewHint')} onClick={() => setMode('interview')} />
-                <Choice testId="persona-new-file" icon={<FileText className="size-5" aria-hidden="true" />} title={t('personas.new.fromFile')} hint={t('personas.new.fromFileHint')} onClick={() => setMode('file')} />
+                <SourceTile testId="persona-new-blank" icon={<PencilSimple className="size-5" aria-hidden="true" />} title={t('personas.new.writeMyself')} hint={t('personas.new.writeMyselfHint')} onClick={() => { close(); onBlank() }} />
+                <SourceTile testId="persona-new-interview" icon={<ChatsCircle className="size-5" aria-hidden="true" />} title={t('personas.new.interview')} hint={t('personas.new.interviewHint')} onClick={() => setMode('interview')} />
+                <SourceTile testId="persona-new-file" icon={<FileText className="size-5" aria-hidden="true" />} title={t('personas.new.fromFile')} hint={t('personas.new.fromFileHint')} onClick={() => setMode('file')} />
               </div>
               <div className="flex justify-end"><Button variant="ghost" className="h-11 md:h-8" onClick={close}>{t('personas.cancel')}</Button></div>
             </>

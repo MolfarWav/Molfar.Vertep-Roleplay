@@ -74,7 +74,6 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
   const openCharacter = useApp((s) => s.openCharacter)
   const startChatAndOpen = useApp((s) => s.startChatAndOpen)
   const updateCharacter = useApp((s) => s.updateCharacter)
-  const newCharacter = useApp((s) => s.newCharacter)
   const hydrate = useApp((s) => s.hydrate)
   const duplicateCharacter = useApp((s) => s.duplicateCharacter)
   const deleteCharacter = useApp((s) => s.deleteCharacter)
@@ -392,7 +391,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
       <Plus className="size-4" aria-hidden="true" />{t('groups.create')}
     </Button>
   ) : (
-    <Button size="lg" data-guide="characters.new" className="max-md:h-10 shrink-0" data-testid="new-character" onClick={() => { const id = newCharacter(); openCharacter(id) }}>
+    <Button size="lg" data-guide="characters.new" className="max-md:h-10 shrink-0" data-testid="new-character" onClick={() => useApp.setState({ newCharacterOpen: true })}>
       <Plus className="size-4" aria-hidden="true" />{t('characters.createCharacter')}
     </Button>
   )

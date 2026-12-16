@@ -4,7 +4,11 @@ Everything you play with lives in four sections: Characters, Groups, Personas an
 
 ## Play or create
 
-On desktop **Play** opens your character and persona galleries, group list, saved chats and Marketplace. Use **Create → New character** to add a blank card. **Create → New persona** lets you write, take the short interview or import a file.
+On desktop **Play** opens your character and persona galleries, group list, saved chats and Marketplace. Use **Create → New character** to start a character: **From an idea** builds one with a model, **Write it myself** opens a blank card, **Import a card** takes a PNG or JSON card from another app. The **New character** button on the Characters page and on Home opens the same choice. **Create → New persona** lets you write, take the short interview or import a file; it opens where you are, and the **New persona** button in the persona gallery opens the same popup.
+
+## From an idea
+
+Write a few words about the character and pin the facts that must stay, such as a name or an age. **Show concepts** gives three different takes. Each shows what shaped the character, their inner conflict and the hook into a first scene. Press **New one** on a concept to replace it, or **Three new** for a fresh set, and answer the quick questions to steer the card. Then pick a depth: **Quick** writes the card only, **Full** and **Deep** add example dialogue and offer a lorebook for the people, places and secrets the card points to. **Adult details** is off by default and is never offered for a character under 18. Nothing is saved until **Save**; the card then opens in the editor. Under **Models** you can give ideas and writing their own models; empty means the Card tasks model. If a pinned fact is missing from the result, the review says which one.
 
 ## Arrange the editor
 

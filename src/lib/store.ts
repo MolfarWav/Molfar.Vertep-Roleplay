@@ -33,6 +33,7 @@ import { ceilingQuery } from './ceiling-query'
 import { DIRECTIONS_MAX, splitDirections, withDirections } from './stage-directions'
 import { uid } from './tokens'
 import { DEFAULT_AVATAR } from './utils'
+import { blankCharacter, upsertCharacter } from './character-new'
 import { adoptMarkedSections, compileIfWrittenElsewhere } from './profile'
 import { canOpenModelSettings, openModelSettings, shellLocale } from './shell-bridge'
 import { contextNotice, parseTooSmall, type TooSmall } from './context-notice'
@@ -188,7 +189,9 @@ interface AppState {
   focusBackgroundFolderId: ID | null
   /** the opening dialog (scenario and first message) is open on this chat; fresh = the chat is not opened yet */
   worldOpening: { chatId: ID; fresh: boolean } | null
-  createPersonaOnOpen: boolean
+  /** the New persona popup (#629): open anywhere, like New character; `newPersonaTag` = the folder a new persona starts in */
+  newPersonaOpen: boolean
+  newPersonaTag: string | null
   focusPersonaId: ID | null
   /** Set when a persona is made from a file: its page opens on the Profile tab and starts Structure it, then clears this. Never saved. */
   pendingStructure: ID | null
@@ -389,6 +392,11 @@ interface AppState {
   /** `onDone` hears whether the engine took the change (the editor keeps its draft when it did not). */
   updateCharacter: (id: ID, patch: Partial<Character>, onDone?: (saved: boolean) => void) => void
   newCharacter: () => ID
+  /** Save a new character under its reserved id. One PUT to that id: saving the same draft again
+   *  replaces the record, never adds a second one (#629). */
+  saveNewCharacter: (char: Character, onDone?: (saved: boolean) => void) => void
+  /** the New character popup (Write it myself / Import a card) */
+  newCharacterOpen: boolean
   duplicateCharacter: (id: ID) => void
   /** withBook: also delete the card's own lorebook when no other card uses it */
   deleteCharacter: (id: ID, opts?: { withBook?: boolean }) => void
@@ -407,6 +415,8 @@ interface AppState {
   updateLorebook: (id: ID, patch: Partial<Lorebook>) => void
   /** A new empty book; the name gets " 2", " 3"… when a book already has it */
   addLorebook: (name?: string) => ID
+  /** A whole new book made elsewhere (the Creator, #629): added once by its id (a second save replaces it), then written */
+  saveNewLorebook: (book: Lorebook, onDone?: (saved: boolean) => void) => void
   duplicateLorebook: (id: ID) => ID
   deleteLorebook: (id: ID) => void
   updateRegex: (id: ID, patch: Partial<RegexScript>) => void
@@ -742,7 +752,9 @@ export const useApp = create<AppState>()(
       focusWorldWorldId: null,
       focusBackgroundFolderId: null,
       worldOpening: null,
-      createPersonaOnOpen: false,
+      newPersonaOpen: false,
+      newPersonaTag: null,
+      newCharacterOpen: false,
       focusPersonaId: null,
       pendingStructure: null,
       focusLorebookId: null,
@@ -2347,22 +2359,15 @@ export const useApp = create<AppState>()(
       },
       newCharacter: () => {
         bumpMutate()
-        const id = uid('char')
-        const char: Character = {
-          id, name: 'New character', avatar: DEFAULT_AVATAR, altAvatars: [],
-          description: '', personality: '', scenario: '', firstMessage: '', altGreetings: [], groupGreetings: [],
-          exampleDialogue: '', systemPromptOverride: '', postHistoryInstructions: '',
-          depthPrompt: { text: '', depth: 4, role: 'system' }, creatorNotes: '', creator: '', version: '1.0',
-          tags: [], favorite: false, folderId: null, createdAt: Date.now(), lastChatAt: 0, css: '',
-          embeddedLorebookId: null, linkedLorebookIds: [], colors: { name: '', dialogue: '', bubble: '' },
-          stats: [], isGroup: false, descVariants: [], personalityVariants: [], scenarioVariants: [],
-          versions: [], voiceProvider: '', voiceId: '', gallery: [], expressions: [],
-          defaultExpression: 'neutral', characterRegexIds: [],
-        }
-        set((s) => ({ characters: [...s.characters, char] }))
-        void j(`/characters/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(characterToCard(char)) })
-          .catch((e) => toast.error(String((e as Error).message ?? e)))
-        return id
+        const char = blankCharacter(uid('char'), Date.now())
+        get().saveNewCharacter(char)
+        return char.id
+      },
+      saveNewCharacter: (char, onDone) => {
+        bumpMutate()
+        set((s) => ({ characters: upsertCharacter(s.characters, char) }))
+        void j(`/characters/${encodeURIComponent(char.id)}`, { method: 'PUT', body: JSON.stringify(characterToCard(char)) })
+          .then(() => onDone?.(true), (e) => { toast.error(String((e as Error).message ?? e)); onDone?.(false) })
       },
       duplicateCharacter: (id) => {
         const c = get().characters.find((x) => x.id === id)
@@ -2601,6 +2606,13 @@ export const useApp = create<AppState>()(
         set((s) => ({ lorebooks: [...s.lorebooks, book] }))
         writeThrough('lorebook', j(`/lorebooks/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...lorebookToEngine(book), id }) }))
         return id
+      },
+      saveNewLorebook: (book, onDone) => {
+        bumpMutate()
+        const named: Lorebook = { ...book, name: uniqueName(book.name.trim() || 'New Lorebook', get().lorebooks.filter((b) => b.id !== book.id).map((b) => b.name)) }
+        set((s) => ({ lorebooks: s.lorebooks.some((b) => b.id === named.id) ? s.lorebooks.map((b) => (b.id === named.id ? named : b)) : [...s.lorebooks, named] }))
+        void j(`/lorebooks/${encodeURIComponent(named.id)}`, { method: 'PUT', body: JSON.stringify({ ...lorebookToEngine(named), id: named.id }) })
+          .then(() => onDone?.(true), (e) => { toast.error(String((e as Error).message ?? e)); onDone?.(false) })
       },
       duplicateLorebook: (id) => {
         const b = get().lorebooks.find((x) => x.id === id)

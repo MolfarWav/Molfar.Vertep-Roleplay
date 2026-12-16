@@ -41,9 +41,6 @@ export function WithMolfarButton() {
 /** New character, Import card, With Molfar. `primary` makes New character the page's one filled button. */
 export function CreateButtons({ primary = true, className }: { primary?: boolean; className?: string }) {
   const t = useT()
-  const newCharacter = useApp((s) => s.newCharacter)
-  const openCharacter = useApp((s) => s.openCharacter)
-  const setView = useApp((s) => s.setView)
   const hydrate = useApp((s) => s.hydrate)
   const importRef = useRef<HTMLInputElement>(null)
   return (
@@ -51,7 +48,7 @@ export function CreateButtons({ primary = true, className }: { primary?: boolean
       <Button
         variant={primary ? 'default' : 'tonal'}
         size="lg"
-        onClick={() => { const id = newCharacter(); openCharacter(id); setView('characters') }}
+        onClick={() => useApp.setState({ newCharacterOpen: true })}
       >
         <Plus aria-hidden="true" /> {t('home.newCharacter')}
       </Button>
