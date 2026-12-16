@@ -36,9 +36,10 @@ update at all.
 
 ## What this app is
 
-The roleplay studio, v4: a power-user roleplay UI. The desktop rail keeps Home
-and Chats direct and groups destinations into Create, Story & lore and Game
-setup hubs; Inbox and Help sit at the bottom. World DM is a direct shortcut.
+The roleplay studio, v4: a power-user roleplay UI. The desktop rail has Home and four
+hubs, each a popup of tiles (`HUBS` in `app-shell.tsx`): Play (chats,
+characters, personas, groups, Marketplace), Create, Story & lore and Game setup
+(Game Master, Models, Presets and the rest); Inbox and Help sit at the bottom.
 Agents is a link to Canvas on its Agents board (`board: 'agents'`), current only
 while that board is open (`lib/canvas-board.ts`). Roleplay settings opens from
 Home's settings button or the phone menu. Ctrl+K opens the command palette.
