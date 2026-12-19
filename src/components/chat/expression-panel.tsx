@@ -205,6 +205,7 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
             member={member}
             said={member ? said.get(member.key) ?? null : null}
             outfits={chat.spriteOutfits}
+            views={chat.spriteViews}
             hideEmpty={layout.hideEmpty}
             place={place}
             visible={phone ? 100 : layout.visible}
@@ -223,6 +224,7 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
           keys={scene}
           said={said}
           outfits={chat.spriteOutfits}
+          views={chat.spriteViews}
           pinned={pinned}
           bottom={limit ? window.innerHeight - limit.bottom + 6 : null}
           onPin={(k) => setPinned((p) => (p === k ? null : k))}
@@ -238,12 +240,13 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
  * The one in the window has a ring; a tap puts another there and pins them (a pin badge), a tap on the pinned one
  * or on Auto lets the window follow whoever speaks again (Molfar.Vertep#464).
  */
-function CastStrip({ members, shown, keys, said, outfits, pinned, bottom, onPin, onAuto }: {
+function CastStrip({ members, shown, keys, said, outfits, views, pinned, bottom, onPin, onAuto }: {
   members: StageMember[]
   shown: string | null
   keys: string[]
   said: ReadonlyMap<string, Contribution | null>
   outfits: Record<string, string> | undefined
+  views: Record<string, string> | undefined
   pinned: string | null
   /** px from the bottom of the screen; null until the message box is measured */
   bottom: number | null
@@ -273,7 +276,7 @@ function CastStrip({ members, shown, keys, said, outfits, pinned, bottom, onPin,
         {t('sprites.win.auto')}
       </button>
       {list.map((m) => {
-        const sp = memberSprite(m, said.get(m.key) ?? null, outfits)
+        const sp = memberSprite(m, said.get(m.key) ?? null, outfits, views)
         if (!sp) return null
         return (
           <div key={m.key} className="relative shrink-0">
@@ -299,17 +302,21 @@ function CastStrip({ members, shown, keys, said, outfits, pinned, bottom, onPin,
   )
 }
 
+/** The outfit and view pickers at the foot of a sprite window. */
+const switchClass = 'pointer-events-auto h-8 min-w-0 max-w-full cursor-pointer rounded-full border border-border/60 bg-background/85 px-2 text-xs text-foreground shadow backdrop-blur max-md:h-10 max-md:text-sm'
+
 /**
  * One sprite window: drag it anywhere, resize it from its lower corner, fold it into a small chip (a click on the
  * chip brings it back). A transparent window has no frame and lets clicks through to the chat; it is moved by its
  * grip. A window with nobody to show stays as an empty slot, or disappears when "Hide empty windows" is on.
  */
-function SpriteWindow({ chatId, win, member, said, outfits, hideEmpty, place, visible, phone, limit, anchorBottom, onPatch, menu }: {
+function SpriteWindow({ chatId, win, member, said, outfits, views, hideEmpty, place, visible, phone, limit, anchorBottom, onPatch, menu }: {
   chatId: string
   win: StageWindow
   member: StageMember | null
   said: Contribution | null
   outfits: Record<string, string> | undefined
+  views: Record<string, string> | undefined
   hideEmpty: boolean
   place: StagePlace
   /** percent of each picture that shows from the top (100 = all of it); the window's height is the part that shows */
@@ -325,6 +332,7 @@ function SpriteWindow({ chatId, win, member, said, outfits, hideEmpty, place, vi
 }) {
   const t = useT()
   const setSpriteOutfit = useApp((s) => s.setSpriteOutfit)
+  const setSpriteView = useApp((s) => s.setSpriteView)
   const dragRef = useRef<{ dx: number; dy: number; sx: number; sy: number } | null>(null)
   const limitRef = useRef(limit)
   limitRef.current = limit
@@ -344,7 +352,7 @@ function SpriteWindow({ chatId, win, member, said, outfits, hideEmpty, place, vi
   const [brokenUrls, setBrokenUrls] = useState<ReadonlySet<string>>(() => new Set())
   const markBroken = (url: string) => setBrokenUrls((prev) => (prev.has(url) ? prev : new Set(prev).add(url)))
 
-  const picked = useMemo(() => (member ? memberSprite(member, said, outfits) : null), [member, said, outfits])
+  const picked = useMemo(() => (member ? memberSprite(member, said, outfits, views) : null), [member, said, outfits, views])
   const sprite = picked?.sprite ?? null
 
   useEffect(() => {
@@ -508,19 +516,36 @@ function SpriteWindow({ chatId, win, member, said, outfits, hideEmpty, place, vi
             </div>
             {controls && (
               <>
-                {/* the outfit: only when this character has more than one; the choice is kept for this chat */}
-                {picked && picked.outfits.length > 1 && (
-                  <select
-                    value={picked.outfit}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onChange={(e) => setSpriteOutfit(chatId, member.outfitKey, e.target.value)}
-                    aria-label={t('sprites.outfitSwitchAria', { name: who })}
-                    title={t('sprites.outfitSwitchAria', { name: who })}
-                    data-testid="outfit-switch"
-                    className={cn('pointer-events-auto absolute bottom-1 left-1 h-8 max-w-[calc(100%-3rem)] cursor-pointer rounded-full border border-border/60 bg-background/85 px-2 text-xs text-foreground shadow backdrop-blur max-md:h-10 max-md:text-sm', loose && !phone && 'opacity-60 hover:opacity-100 focus-visible:opacity-100')}
-                  >
-                    {picked.outfits.map((o) => <option key={o} value={o}>{o.toLowerCase() === DEFAULT_OUTFIT ? t('sprites.outfitDefault') : o}</option>)}
-                  </select>
+                {/* the outfit and the view: each only when this character has more than one; the choice is kept for this chat */}
+                {picked && (picked.outfits.length > 1 || picked.views.length > 1) && (
+                  <div className="pointer-events-none absolute bottom-1 left-1 flex max-w-[calc(100%-3rem)] flex-wrap gap-1">
+                    {picked.outfits.length > 1 && (
+                      <select
+                        value={picked.outfit}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onChange={(e) => setSpriteOutfit(chatId, member.outfitKey, e.target.value)}
+                        aria-label={t('sprites.outfitSwitchAria', { name: who })}
+                        title={t('sprites.outfitSwitchAria', { name: who })}
+                        data-testid="outfit-switch"
+                        className={cn(switchClass, loose && !phone && 'opacity-60 hover:opacity-100 focus-visible:opacity-100')}
+                      >
+                        {picked.outfits.map((o) => <option key={o} value={o}>{o.toLowerCase() === DEFAULT_OUTFIT ? t('sprites.outfitDefault') : o}</option>)}
+                      </select>
+                    )}
+                    {picked.views.length > 1 && (
+                      <select
+                        value={picked.view}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onChange={(e) => setSpriteView(chatId, member.outfitKey, e.target.value || null)}
+                        aria-label={t('sprites.viewSwitchAria', { name: who })}
+                        title={t('sprites.viewSwitchAria', { name: who })}
+                        data-testid="view-switch"
+                        className={cn(switchClass, loose && !phone && 'opacity-60 hover:opacity-100 focus-visible:opacity-100')}
+                      >
+                        {picked.views.map((v) => <option key={v || 'none'} value={v}>{t(`sprites.view.${v || 'none'}` as 'sprites.view.none')}</option>)}
+                      </select>
+                    )}
+                  </div>
                 )}
                 <WindowControls t={t} grip={loose} faint={loose && !phone} startDrag={startDrag} menu={menu} onFold={() => setFolded(true)} onResizeStart={(e) => { resizeRef.current = { y: e.clientY, h } }} onResetSize={() => onPatch({ h: null })} />
               </>

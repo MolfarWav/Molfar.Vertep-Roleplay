@@ -6,7 +6,8 @@ import type { Character, Lorebook } from './types'
 /** CHARX export: a zip with `card.json` (character card V3) and the pictures
  *  as files under `assets/`, the package RisuAI writes and this app's own
  *  importer reads (src/lib/card-import.ts `charxExtras`). The portrait is the
- *  `icon` named `main`, each expression an `emotion` (named `joy`, `<outfit>__joy` or `<character>__<outfit>__joy`), gallery images `other`.
+ *  `icon` named `main`, each expression an `emotion` (named `joy`, `<outfit>__joy` or `<character>__<outfit>__joy`; a view rides on
+ *  the outfit part, `default@full__joy`), gallery images `other`.
  *  URIs use RisuAI's own spelling, `embeded://`. */
 
 export interface CharxAsset { type: 'icon' | 'emotion' | 'other'; name: string; uri: string; ext: string }

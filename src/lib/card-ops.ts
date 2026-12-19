@@ -375,6 +375,11 @@ export const LIST_OPS: Record<string, ('add' | 'remove')[]> = {
   sprite: ['add', 'remove'],
 }
 const sameName = (a: unknown, b: unknown): boolean => str(a).trim().toLowerCase() === str(b).trim().toLowerCase()
+/** A sprite view: "portrait", "bust" or "full". */
+const spriteViewOf = (value: unknown): string => {
+  const v = typeof value === 'string' ? value.trim().toLowerCase() : ''
+  return ['portrait', 'bust', 'full'].includes(v) ? v : fail('sprite view is "portrait", "bust" or "full" (or leave it out)', 422)
+}
 const oneLine = (value: unknown, field: string, max: number): string => {
   const text = textValue(value, field, max)
   return /[\r\n]/.test(text) ? fail(`${field} is one line`) : text
@@ -448,15 +453,16 @@ function listChange(c: Json, change: Change, now: number, n: number, opts: PlanO
     return { subject, before: items[at], after: null }
   }
 
-  // sprite: one picture per (character, outfit, name), compared without case
-  const input = onlyKeys(value, op === 'add' ? ['name', 'url', 'character', 'outfit'] : ['name', 'character', 'outfit'], 'sprite')
+  // sprite: one picture per (character, outfit, view, name), compared without case
+  const input = onlyKeys(value, op === 'add' ? ['name', 'url', 'character', 'outfit', 'view'] : ['name', 'character', 'outfit', 'view'], 'sprite')
   const key = {
     name: oneLine(input.name, 'sprite name', 40),
     ...(input.character !== undefined ? { character: oneLine(input.character, 'sprite character', 60) } : {}),
     ...(input.outfit !== undefined && !sameName(input.outfit, 'default') ? { outfit: oneLine(input.outfit, 'sprite outfit', 40) } : {}),
+    ...(input.view !== undefined && input.view !== '' ? { view: spriteViewOf(input.view) } : {}),
   }
   const sprites = listOf(studio.expressions)
-  const at = sprites.findIndex((s) => sameName(bagOf(s).name, key.name) && sameName(bagOf(s).character, key.character) && sameName(bagOf(s).outfit || 'default', key.outfit || 'default'))
+  const at = sprites.findIndex((s) => sameName(bagOf(s).name, key.name) && sameName(bagOf(s).character, key.character) && sameName(bagOf(s).outfit || 'default', key.outfit || 'default') && sameName(bagOf(s).view, key.view))
   if (op === 'remove') {
     if (at < 0) fail('No such sprite on the card.', 422)
     c.studio = { ...studio, expressions: sprites.filter((_, i) => i !== at) }

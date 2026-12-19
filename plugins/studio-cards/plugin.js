@@ -26,7 +26,7 @@
  */
 
 // ==== BEGIN GENERATED: src/lib/card-ops.ts (bun scripts/sync-card-ops.ts) ====
-// sources=87ea4d4ee6412e81 block=834d5c5c47887ec4
+// sources=5e659c8b0f085334 block=9b1fbfdf0f00b087
 // src/lib/pair-ties.js
 var PAIR_RUNGS = ["stranger", "slight", "acquaintance", "penfriend", "friend", "close", "confidant"];
 var PAIR_TIE_TYPES = {
@@ -824,6 +824,10 @@ var LIST_OPS = {
   sprite: ["add", "remove"]
 };
 var sameName = (a, b) => str(a).trim().toLowerCase() === str(b).trim().toLowerCase();
+var spriteViewOf = (value) => {
+  const v = typeof value === "string" ? value.trim().toLowerCase() : "";
+  return ["portrait", "bust", "full"].includes(v) ? v : fail('sprite view is "portrait", "bust" or "full" (or leave it out)', 422);
+};
 var oneLine = (value, field, max) => {
   const text = textValue(value, field, max);
   return /[\r\n]/.test(text) ? fail(`${field} is one line`) : text;
@@ -903,14 +907,15 @@ function listChange(c, change, now, n, opts) {
     c.studio = { ...studio, gallery: items.filter((_, i) => i !== at) };
     return { subject, before: items[at], after: null };
   }
-  const input = onlyKeys(value, op === "add" ? ["name", "url", "character", "outfit"] : ["name", "character", "outfit"], "sprite");
+  const input = onlyKeys(value, op === "add" ? ["name", "url", "character", "outfit", "view"] : ["name", "character", "outfit", "view"], "sprite");
   const key = {
     name: oneLine(input.name, "sprite name", 40),
     ...input.character !== undefined ? { character: oneLine(input.character, "sprite character", 60) } : {},
-    ...input.outfit !== undefined && !sameName(input.outfit, "default") ? { outfit: oneLine(input.outfit, "sprite outfit", 40) } : {}
+    ...input.outfit !== undefined && !sameName(input.outfit, "default") ? { outfit: oneLine(input.outfit, "sprite outfit", 40) } : {},
+    ...input.view !== undefined && input.view !== "" ? { view: spriteViewOf(input.view) } : {}
   };
   const sprites = listOf(studio.expressions);
-  const at = sprites.findIndex((s) => sameName(bagOf(s).name, key.name) && sameName(bagOf(s).character, key.character) && sameName(bagOf(s).outfit || "default", key.outfit || "default"));
+  const at = sprites.findIndex((s) => sameName(bagOf(s).name, key.name) && sameName(bagOf(s).character, key.character) && sameName(bagOf(s).outfit || "default", key.outfit || "default") && sameName(bagOf(s).view, key.view));
   if (op === "remove") {
     if (at < 0)
       fail("No such sprite on the card.", 422);
@@ -1491,7 +1496,7 @@ function outline(fs, characterId) {
   const pictures = {
     gallery: gallery.slice(0, 20).map((g) => ({ id: String(g.id || ""), caption: String(g.caption || "").slice(0, 60), stored: ASSET_URL.test(String(g.url || "")) })),
     galleryCount: gallery.length,
-    sprites: sprites.slice(0, 40).map((s) => ({ name: String(s.name || ""), ...(s.character ? { character: String(s.character) } : {}), ...(s.outfit ? { outfit: String(s.outfit) } : {}) })),
+    sprites: sprites.slice(0, 40).map((s) => ({ name: String(s.name || ""), ...(s.character ? { character: String(s.character) } : {}), ...(s.outfit ? { outfit: String(s.outfit) } : {}), ...(s.view ? { view: String(s.view) } : {}) })),
     spriteCount: sprites.length,
   };
   return { characterId, revision, ...cardOutline(card), books, habits, pictures };

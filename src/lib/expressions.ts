@@ -159,10 +159,15 @@ export function expressionNameFromFile(filename: string): string {
 
 // ── Outfits and characters (a sprite set per character and per outfit) ─────────────────────────────
 
+/** How much of the character a sprite shows: head and shoulders, a cut between chest and knees, the whole body. */
+export const SPRITE_VIEWS = ['portrait', 'bust', 'full'] as const
+export type SpriteView = (typeof SPRITE_VIEWS)[number]
+
 /** A sprite as the card keeps it (`studio.expressions`). `character` names one of the card's `voices`
- *  (absent: the card itself, or sprites shared by everyone); `outfit` names a set of clothes (absent: "default").
- *  The identity of a sprite is (character, outfit, name), all compared without case. */
-export interface SpriteLike { name: string; url: string | null; character?: string; outfit?: string }
+ *  (absent: the card itself, or sprites shared by everyone); `outfit` names a set of clothes (absent: "default");
+ *  `view` says how much of the character the picture shows (absent: not said, as every sprite before views).
+ *  The identity of a sprite is (character, outfit, view, name), all compared without case. */
+export interface SpriteLike { name: string; url: string | null; character?: string; outfit?: string; view?: string }
 
 export const DEFAULT_OUTFIT = 'default'
 
@@ -171,13 +176,34 @@ const low = (s: string | undefined) => (s ?? '').trim().toLowerCase()
 /** The outfit a sprite is in: its own, else "default". */
 export const outfitName = (s: { outfit?: string }): string => s.outfit?.trim() || DEFAULT_OUTFIT
 
-/** Two sprites with the same key are the same slot: the later one replaces the earlier. */
-export const spriteKey = (s: { name: string; character?: string; outfit?: string }): string =>
-  `${low(s.character)}\u0001${low(outfitName(s))}\u0001${low(s.name)}`
+/** A sprite's view when it is one of `SPRITE_VIEWS`, else '' (not said). */
+export const viewOf = (s: { view?: unknown }): SpriteView | '' => {
+  const v = typeof s.view === 'string' ? low(s.view) : ''
+  return (SPRITE_VIEWS as readonly string[]).includes(v) ? (v as SpriteView) : ''
+}
 
-/** Does the card have sprites that tell characters or outfits apart? An old card does not. */
+/** Two sprites with the same key are the same slot: the later one replaces the earlier. A waist-up `joy` and a
+ *  full-length `joy` are two slots. */
+export const spriteKey = (s: { name: string; character?: string; outfit?: string; view?: string }): string =>
+  `${low(s.character)}\u0001${low(outfitName(s))}\u0001${viewOf(s)}\u0001${low(s.name)}`
+
+/** Does the card have sprites that tell characters, outfits or views apart? An old card does not. */
 export const hasSpriteSets = (sprites: readonly SpriteLike[]): boolean =>
-  sprites.some((s) => !!s.character?.trim() || (!!s.outfit?.trim() && low(s.outfit) !== DEFAULT_OUTFIT))
+  sprites.some((s) => !!s.character?.trim() || (!!s.outfit?.trim() && low(s.outfit) !== DEFAULT_OUTFIT) || !!viewOf(s))
+
+/** The views of a set of sprites in the order they first appear; '' stands for sprites that do not say one. */
+export function viewsIn(sprites: readonly SpriteLike[]): (SpriteView | '')[] {
+  const seen: (SpriteView | '')[] = []
+  for (const s of sprites) if (!seen.includes(viewOf(s))) seen.push(viewOf(s))
+  return seen
+}
+
+/** The view to show from a list: the wanted one, else sprites that say none (the old behaviour), else the first. */
+export function pickView(views: readonly (SpriteView | '')[], wanted?: string): SpriteView | '' | null {
+  const w = viewOf({ view: wanted })
+  if (w && views.includes(w)) return w
+  return views.includes('') ? '' : (views[0] ?? null)
+}
 
 /** The sprites a character can show: its own, else the shared ones (no `character`). `character` '' = the card itself. */
 export function spritePool<T extends SpriteLike>(sprites: readonly T[], character = ''): T[] {
@@ -202,26 +228,31 @@ export function pickOutfit(outfits: readonly string[], wanted?: string): string 
 
 /**
  * The sprite for a speaker: the character's pool, inside it the wanted outfit (else "default", else any), and
- * inside that outfit the emotion (the plain resolver: matched labels, then default, neutral, first). The outfit
+ * inside that outfit the view (the wanted one, else sprites that say none, else the first), and inside that the emotion (the plain resolver: matched labels, then default, neutral, first). The outfit
  * wins over the emotion: a girl in pyjamas stays in pyjamas when the pyjama set lacks "love".
  * `outfit` is a parameter, never read from anywhere: the chat's choice today, the Dashboard's record later.
  */
 export function resolveSprite<T extends SpriteLike>(
   labels: string[] | null,
   sprites: readonly T[],
-  opts: { character?: string; outfit?: string; defaultExpression?: string } = {},
+  opts: { character?: string; outfit?: string; view?: string; defaultExpression?: string } = {},
 ): (T & { url: string }) | null {
   const pool = spritePool(sprites, opts.character)
   if (!pool.length) return null
   const chosen = pickOutfit(outfitsIn(pool), opts.outfit)
-  const set = pool.filter((s) => low(outfitName(s)) === low(chosen ?? ''))
+  const worn = pool.filter((s) => low(outfitName(s)) === low(chosen ?? ''))
+  // the view wins over the emotion as the outfit does: a full-length set stays full-length when it lacks "love"
+  const view = pickView(viewsIn(worn), opts.view)
+  const set = worn.filter((s) => viewOf(s) === view)
   return resolveExpressionSprite(labels, set, opts.defaultExpression)
 }
 
 // ── Reading a sprite file's name ──
 
 /** Words in a file name that say nothing about the emotion, the character or the outfit. */
-const NOISE = new Set(['sprite', 'sprites', 'expression', 'expressions', 'emotion', 'emotions', 'face', 'faces', 'img', 'image', 'portrait', 'char', 'character'])
+const NOISE = new Set(['sprite', 'sprites', 'expression', 'expressions', 'emotion', 'emotions', 'face', 'faces', 'img', 'image', 'char', 'character'])
+/** The words in a file name that say the view. "full body", "waist up" are read as one word. */
+const VIEW_WORDS: Record<string, SpriteView> = { portrait: 'portrait', avatar: 'portrait', bust: 'bust', waist: 'bust', waistup: 'bust', full: 'full', fullbody: 'full' }
 /** The informal words (happy, angry…) that name an emotion as well as the labels do. */
 const SYNONYMS = new Set(RULES.flatMap(([, , syn]) => syn.split(/\s+/).map(norm)).filter((w) => w.length >= 3))
 
@@ -235,6 +266,8 @@ export interface ParsedSpriteFile {
   character: string
   /** the outfit, '' = default */
   outfit: string
+  /** the view the name says ("portrait", "avatar", "bust", "waist", "full", "fullbody"), '' = none */
+  view: SpriteView | ''
   /** "joy2", "joy (1)", "joy_2": a duplicate marker, not an outfit */
   copy: number | null
   /** was an emotion word recognized? */
@@ -286,6 +319,15 @@ export function parseSpriteFile(filename: string, owners: readonly SpriteOwner[]
     break
   }
 
+  // the view: a view word, if a word is left for the emotion ("portrait.png" stays an emotion slot named portrait)
+  let view: SpriteView | '' = ''
+  const vi = tokens.findIndex((t) => t in VIEW_WORDS)
+  if (vi >= 0) {
+    const next = tokens[vi + 1]
+    const span = (tokens[vi] === 'full' && next === 'body') || (tokens[vi] === 'waist' && next === 'up') ? 2 : 1
+    if (tokens.length - span >= 1) { view = VIEW_WORDS[tokens[vi]!]!; tokens = [...tokens.slice(0, vi), ...tokens.slice(vi + span)] }
+  }
+
   const rest = tokens.filter((t) => !NOISE.has(t))
   let at = -1
   let emotion = ''
@@ -304,7 +346,7 @@ export function parseSpriteFile(filename: string, owners: readonly SpriteOwner[]
   if (!known && rest.length) { at = rest.length - 1; emotion = rest[at]! }
   if (!emotion) emotion = (stem.trim().replace(/\s+/g, '_') || 'sprite').toLowerCase()
   const outfit = rest.filter((_, i) => i !== at).join(' ')
-  return { emotion, character, outfit: outfit === DEFAULT_OUTFIT ? '' : outfit, copy, known }
+  return { emotion, character, outfit: outfit === DEFAULT_OUTFIT ? '' : outfit, view, copy, known }
 }
 
 // ── The sprite's name inside a CHARX package ──
@@ -312,20 +354,29 @@ export function parseSpriteFile(filename: string, owners: readonly SpriteOwner[]
 const flat = (s: string) => s.trim().replace(/_{2,}/g, '_')
 
 /** The name an emotion asset gets in a CHARX: the emotion alone for the plain case, `<outfit>__<emotion>` in an
- *  outfit, `<character>__<outfit>__<emotion>` for a character's sprite. Other tools see a harmless name. */
-export function emotionAssetName(s: { name: string; character?: string; outfit?: string }): string {
+ *  outfit, `<character>__<outfit>__<emotion>` for a character's sprite. A view rides on the outfit part:
+ *  `<outfit>@<view>` (`default@full__joy`). Other tools see a harmless name. */
+export function emotionAssetName(s: { name: string; character?: string; outfit?: string; view?: string }): string {
   const character = flat(s.character ?? '')
-  const outfit = low(outfitName(s)) === DEFAULT_OUTFIT ? '' : flat(s.outfit ?? '')
+  const view = viewOf(s)
+  let outfit = low(outfitName(s)) === DEFAULT_OUTFIT ? '' : flat(s.outfit ?? '')
+  if (view) outfit = `${outfit || DEFAULT_OUTFIT}@${view}`
   const name = flat(s.name)
   if (character) return `${character}__${outfit || DEFAULT_OUTFIT}__${name}`
   return outfit ? `${outfit}__${name}` : name
 }
 
-/** The inverse of `emotionAssetName`: a name with `__` in it carries an outfit (two parts) or a character and an outfit (three). */
-export function parseEmotionAssetName(asset: string): { name: string; character?: string; outfit?: string } {
+/** The inverse of `emotionAssetName`: a name with `__` in it carries an outfit (two parts) or a character and an
+ *  outfit (three); an outfit part ending in `@<view>` carries the view. */
+export function parseEmotionAssetName(asset: string): { name: string; character?: string; outfit?: string; view?: SpriteView } {
   const parts = asset.split('__')
   if (parts.length < 2 || parts.some((p) => !p.trim())) return { name: asset }
-  const outfitOf = (o: string) => (low(o) === DEFAULT_OUTFIT ? {} : { outfit: o.trim() })
+  const outfitOf = (raw: string) => {
+    const m = /^(.*)@([a-z]+)$/i.exec(raw.trim())
+    const view = m ? viewOf({ view: m[2] }) : ''
+    const o = view ? m![1]! : raw
+    return { ...(low(o) === DEFAULT_OUTFIT || !o.trim() ? {} : { outfit: o.trim() }), ...(view ? { view } : {}) }
+  }
   if (parts.length === 2) return { name: parts[1]!.trim(), ...outfitOf(parts[0]!) }
   return { name: parts.slice(2).join('__').trim(), character: parts[0]!.trim(), ...outfitOf(parts[1]!) }
 }

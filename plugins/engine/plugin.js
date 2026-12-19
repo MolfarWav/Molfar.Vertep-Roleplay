@@ -4809,6 +4809,17 @@ function cleanChatCss(v) {
   return v.slice(0, 20000);
 }
 
+/** A chat's sprite views: { speaker: "portrait" | "bust" | "full" }, other values dropped; null when empty. */
+function cleanSpriteViews(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out = {};
+  for (const [k, w] of Object.entries(v)) {
+    const view = typeof w === "string" ? w.trim().toLowerCase() : "";
+    if (k.length <= 120 && ["portrait", "bust", "full"].includes(view)) out[k] = view;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
 function cleanSpriteOutfits(v) {
   if (!v || typeof v !== "object" || Array.isArray(v)) return null;
   const out = {};
@@ -6827,8 +6838,8 @@ function keepStoredSpriteImages(prev, card) {
   const before = prev && prev.studio && Array.isArray(prev.studio.expressions) ? prev.studio.expressions : null;
   const after = card && card.studio && Array.isArray(card.studio.expressions) ? card.studio.expressions : null;
   if (!before || !after) return;
-  // a sprite is (character, outfit, name): the same emotion in two outfits are two sprites
-  const idOf = (e) => [e.character, e.outfit, e.name].map((x) => (typeof x === "string" ? x : "")).join("");
+  // a sprite is (character, outfit, view, name): the same emotion in two outfits or two views are two sprites
+  const idOf = (e) => [e.character, e.outfit, e.view, e.name].map((x) => (typeof x === "string" ? x : "")).join("");
   const stored = new Map();
   for (const e of before) if (e && typeof e.name === "string" && e.url) stored.set(idOf(e), e.url);
   if (!stored.size) return;
@@ -8541,9 +8552,11 @@ const toolX = (r) => ({
       const same = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
       const keys = ["title", "presetId", "personaId", "model", "authorNote", "lorebookIds", "userName", "characterId", "groupId",
         "authorNoteObject", "folderId", "pinned", "archived", "chatTags", "backgroundId", "autoBackground", "temporary",
-        "fieldVariantSelection", "parentChatId", "parentMessageId", "spriteOutfits", "placeMap", "css"];
+        "fieldVariantSelection", "parentChatId", "parentMessageId", "spriteOutfits", "spriteViews", "placeMap", "css"];
       // spriteOutfits: the outfit each speaker's sprite wears in this chat, { voiceName | "": outfit }; null or {} clears it
       if ("spriteOutfits" in b) b.spriteOutfits = cleanSpriteOutfits(b.spriteOutfits);
+      // spriteViews: the view each speaker's sprite shows in this chat, same keys; null or {} clears it
+      if ("spriteViews" in b) b.spriteViews = cleanSpriteViews(b.spriteViews);
       // placeMap: the places map of this chat (#454), cleaned like cleanPlaceMap in src/lib/place-map.ts; null clears it
       if ("placeMap" in b) b.placeMap = cleanPlaceMapMeta(b.placeMap);
       // css: this chat's own stylesheet (the chat view scopes it to the chat); a string up to 20000 characters, null or blank clears it

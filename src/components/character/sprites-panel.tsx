@@ -12,8 +12,8 @@ import { useT } from '@/hooks/use-t'
 import { storeImageAsset, SPRITE_MAX_PX, SPRITE_QUALITY } from '@/lib/engine'
 import { beginImport } from '@/lib/import-progress'
 import {
-  DEFAULT_OUTFIT, STANDARD_EXPRESSIONS, hasSpriteSets, outfitName, spriteKey,
-  type SpriteLike, type SpriteOwner,
+  DEFAULT_OUTFIT, SPRITE_VIEWS, STANDARD_EXPRESSIONS, hasSpriteSets, outfitName, spriteKey, viewOf, viewsIn,
+  type SpriteLike, type SpriteOwner, type SpriteView,
 } from '@/lib/expressions'
 import { mergeSprites } from '@/lib/sprite-batch'
 import type { Character } from '@/lib/types'
@@ -72,7 +72,7 @@ function SpriteCell({ s, isDefault, onZoom, onDefault, onDelete, onReplace }: {
 
 /**
  * The card editor's Sprites tab. A card with no characters or outfits keeps the flat grid it always had; once a sprite
- * belongs to a voice or an outfit the tab groups them: one section per voice (and "Shared"), one fold per outfit.
+ * belongs to a voice or an outfit the tab groups them: one section per voice (and "Shared"), one fold per outfit, a grid per view inside it (portrait, bust, full; a picker moves a whole view group).
  * Adding files goes through the dialog (sprite-batch-dialog.tsx) and then one progress card (#169, #170).
  */
 export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch: Partial<Character>) => void; cRef: { current: Character }; layout?: LayoutMode }) {
@@ -109,18 +109,18 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
   /** Stores the planned files one by one under the progress card, then puts them on the card in one edit. */
   const addBatch = async ({ plan, files }: SpriteBatchResult) => {
     setPending(null)
-    const items = plan.adds.map((a) => ({ file: files[a.id]!, name: a.name, character: a.character, outfit: a.outfit }))
+    const items = plan.adds.map((a) => ({ file: files[a.id]!, name: a.name, character: a.character, outfit: a.outfit, view: a.view }))
     if (!items.length) return
     setBusy(true)
     const job = beginImport(t('sprites.job'), items.length)
-    const stored: { name: string; character: string; outfit: string; url: string }[] = []
+    const stored: { name: string; character: string; outfit: string; view: string; url: string }[] = []
     let summary: string | undefined
     try {
       for (const it of items) {
         if (job.cancelled()) break
         job.start(it.file.name)
         try {
-          stored.push({ name: it.name, character: it.character, outfit: it.outfit, url: await storeSprite(it.file) })
+          stored.push({ name: it.name, character: it.character, outfit: it.outfit, view: it.view, url: await storeSprite(it.file) })
           job.finish()
         } catch (e) {
           job.finish(false, String((e as Error)?.message ?? e))
@@ -177,7 +177,7 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
       key={spriteKey(s)}
       s={s}
       isDefault={c.defaultExpression === s.name}
-      onZoom={() => setZoom({ src: s.url!, title: `${c.name}: ${[s.character, s.outfit, s.name].filter(Boolean).join(' · ')}` })}
+      onZoom={() => setZoom({ src: s.url!, title: `${c.name}: ${[s.character, s.outfit, viewOf(s) && t(`sprites.view.${viewOf(s)}` as 'sprites.view.none'), s.name].filter(Boolean).join(' · ')}` })}
       onDefault={() => up({ defaultExpression: s.name })}
       onDelete={() => removeWhere((e) => spriteKey(e) === spriteKey(s))}
       onReplace={(file) => { void replaceOne(s, file) }}
@@ -213,6 +213,45 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
   }
 
   const foldKey = (character: string, outfit: string) => `${character}\u0001${outfit}`
+
+  /** Gives every sprite of one (character, outfit, view) group another view; refused when a slot would be taken twice. */
+  const setView = (character: string, outfit: string, from: SpriteView | '', to: string) => {
+    const inGroup = (e: Sprite) => low(e.character ?? '') === low(character) && low(outfitName(e)) === low(outfit) && viewOf(e) === from
+    const moved = (e: Sprite): Sprite => {
+      const { view: _v, ...rest } = e
+      return viewOf({ view: to }) ? { ...rest, view: viewOf({ view: to }) } : rest
+    }
+    const others = new Set(c.expressions.filter((e) => !inGroup(e)).map(spriteKey))
+    if (c.expressions.some((e) => inGroup(e) && others.has(spriteKey(moved(e))))) { toast.warning(t('sprites.viewClash')); return }
+    up({ expressions: c.expressions.map((e) => (inGroup(e) ? moved(e) : e)) })
+  }
+
+  /** One outfit's sprites, a grid per view with a picker that moves the whole group to another view. */
+  const viewBlocks = (character: string, outfit: string, list: Sprite[]) => {
+    const views = viewsIn(list)
+    return views.map((v) => {
+      const group = list.filter((e) => viewOf(e) === v)
+      return (
+        <div key={v || 'none'} className="flex flex-col gap-1.5" data-testid="sprite-view">
+          <div className="flex flex-wrap items-center gap-2">
+            {(views.length > 1 || v) && <h4 className="text-xs font-medium text-muted-foreground">{t(`sprites.view.${v || 'none'}` as 'sprites.view.none')}</h4>}
+            <select
+              value={v}
+              onChange={(e) => setView(character, outfit, v, e.target.value)}
+              aria-label={t('sprites.viewSetAria', { n: group.length })}
+              title={t('sprites.viewSetAria', { n: group.length })}
+              data-testid="sprite-view-set"
+              className="h-7 cursor-pointer rounded-md border border-border bg-background px-1.5 text-xs text-foreground max-md:h-10 max-md:text-sm"
+            >
+              <option value="">{t('sprites.view.none')}</option>
+              {SPRITE_VIEWS.map((o) => <option key={o} value={o}>{t(`sprites.view.${o}`)}</option>)}
+            </select>
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{group.map(cell)}</div>
+        </div>
+      )
+    })
+  }
 
   return (
     <div
@@ -260,7 +299,7 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
           </Button>
         </div>
         ) },
-        !sets && c.expressions.length > 0 && { id: 'all', label: uk ? 'Спрайти' : 'Sprites', content: <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{c.expressions.map(cell)}</div> },
+        !sets && c.expressions.length > 0 && { id: 'all', label: uk ? 'Спрайти' : 'Sprites', content: <div className="flex flex-col gap-2">{viewBlocks('', DEFAULT_OUTFIT, c.expressions)}</div> },
         ...(sets ? sections.map((sec) => ({ id: 'set:' + (sec.key || '__shared__'), label: sec.label || t('sprites.cardItself'), content: (
         <section className="flex flex-col gap-2" aria-label={sec.label || t('sprites.cardItself')} data-testid="sprite-section">
           {sec.label && (
@@ -298,7 +337,7 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
                     <Trash className="size-3.5" aria-hidden="true" /> {t('sprites.deleteOutfit')}
                   </Button>
                 </div>
-                {open && <div className="grid grid-cols-3 gap-2 border-t border-border p-2 sm:grid-cols-5">{list.map(cell)}</div>}
+                {open && <div className="flex flex-col gap-2 border-t border-border p-2">{viewBlocks(sec.key, outfit, list)}</div>}
               </div>
             )
           })}

@@ -17,6 +17,7 @@ import { flushDraft } from './drafts'
 import { cleanFolder, cleanFolderList, cleanFolderTones } from './lore-folders'
 import { cleanMoreKeys, cleanSceneFilter } from './lore-conditions'
 import { beginImport } from './import-progress'
+import { viewOf } from './expressions'
 import { t } from './i18n'
 import { defaultSamplers, DEFAULT_COMPACT_HISTORY, EMPTY_PROMPT_FORMAT, GENERATION_TYPES } from './seed'
 import { DEFAULT_AVATAR, storedMediaUrl } from './utils'
@@ -113,6 +114,7 @@ export interface EngineChatMeta {
   turns?: ChatTurns
   agents?: Chat['agents']
   spriteOutfits?: Record<string, string>
+  spriteViews?: Record<string, string>
   placeMap?: unknown
   parentChatId?: string | null
   parentMessageId?: string | null
@@ -796,8 +798,9 @@ export function cardToCharacter(card: EngineCard, id: string, lastChatAt = 0): C
       const url = text(e.url)
       const character = text(e.character).trim()
       const outfit = text(e.outfit).trim()
-      const { character: _c, outfit: _o, ...rest } = e
-      return name ? { ...rest, name, url: url ? storedMediaUrl(url) : null, ...(character ? { character } : {}), ...(outfit ? { outfit } : {}) } : null
+      const view = viewOf(e)
+      const { character: _c, outfit: _o, view: _v, ...rest } = e
+      return name ? { ...rest, name, url: url ? storedMediaUrl(url) : null, ...(character ? { character } : {}), ...(outfit ? { outfit } : {}), ...(view ? { view } : {}) } : null
     }),
     defaultExpression: text(studio.defaultExpression) || 'neutral',
     ...(text(studio.outfit) ? { outfit: text(studio.outfit) } : {}),
@@ -1088,6 +1091,7 @@ export function engineChatToUI(meta: EngineChatMeta, msgs: EngineMessage[]): Cha
     ...(meta.turns && Object.keys(meta.turns).length ? { turns: meta.turns } : {}),
     ...(meta.agents && (meta.agents.preset || meta.agents.own) ? { agents: { ...(meta.agents.preset ? { preset: meta.agents.preset } : {}), ...(meta.agents.own ? { own: meta.agents.own.map((i) => ({ agent: i.agent })) } : {}) } } : {}),
     ...(meta.spriteOutfits && Object.keys(meta.spriteOutfits).length ? { spriteOutfits: meta.spriteOutfits } : {}),
+    ...(meta.spriteViews && Object.keys(meta.spriteViews).length ? { spriteViews: meta.spriteViews } : {}),
     ...(placeMapOf(meta.placeMap) ? { placeMap: placeMapOf(meta.placeMap)! } : {}),
     chatTags: meta.chatTags ?? [],
     backgroundId: meta.backgroundId ?? null,
@@ -1121,6 +1125,7 @@ export function chatPatchOf(p: Partial<Chat>): Record<string, unknown> {
   if ('fieldVariantSelection' in p) out.fieldVariantSelection = p.fieldVariantSelection
   if ('turns' in p) out.turns = p.turns && Object.keys(p.turns).length ? p.turns : null
   if ('spriteOutfits' in p) out.spriteOutfits = p.spriteOutfits && Object.keys(p.spriteOutfits).length ? p.spriteOutfits : null
+  if ('spriteViews' in p) out.spriteViews = p.spriteViews && Object.keys(p.spriteViews).length ? p.spriteViews : null
   if ('placeMap' in p) out.placeMap = placeMapOf(p.placeMap)
   return out
 }

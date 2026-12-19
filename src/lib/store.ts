@@ -365,6 +365,8 @@ interface AppState {
   setChatTurns: (chatId: ID, patch: ChatTurns | null) => void
   /** Change the outfit of one speaker's sprite in this chat (null: back to the card's); saved in the chat meta. */
   setSpriteOutfit: (chatId: ID, character: string, outfit: string | null) => void
+  /** Change the view (portrait, bust, full) of one speaker's sprite in this chat (null: back to the default); saved in the chat meta. */
+  setSpriteView: (chatId: ID, character: string, view: string | null) => void
   /** move a member earlier or later in this chat's order */
   moveChatMember: (chatId: ID, memberId: ID, dir: -1 | 1) => void
   triggerMember: (chatId: ID, memberId: ID) => void
@@ -2161,6 +2163,17 @@ export const useApp = create<AppState>()(
         bumpMutate()
         set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, spriteOutfits } : c)) }))
         writeThrough('the sprite outfit', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ spriteOutfits: spriteOutfits ?? null }) }))
+      },
+      setSpriteView: (chatId, character, view) => {
+        const chat = get().chats.find((c) => c.id === chatId)
+        if (!chat) return
+        const next = { ...(chat.spriteViews ?? {}) }
+        if (view) next[character] = view
+        else delete next[character]
+        const spriteViews = Object.keys(next).length ? next : undefined
+        bumpMutate()
+        set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, spriteViews } : c)) }))
+        writeThrough('the sprite view', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ spriteViews: spriteViews ?? null }) }))
       },
       moveChatMember: (chatId, memberId, dir) => {
         const order = [...(get().chats.find((c) => c.id === chatId)?.groupSettings?.order ?? [])]
