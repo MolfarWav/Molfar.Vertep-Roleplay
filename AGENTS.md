@@ -84,7 +84,11 @@ src/components/markdown.tsx is the `img` component of the markdown renderer, so
 a picture a card writes in its text (`![alt](https://…)` in a greeting, or a raw
 <img>) is fetched through the proxy with `credentials: 'include'` (the route
 needs the session cookie) and degrades to its alt text as a link — never to the
-browser's broken-image icon — when the proxy or the link fails. The other sources (RisuRealm, CharaVault, Wyvern, Pygmalion,
+browser's broken-image icon — when the proxy or the link fails. The proxy address
+is an `/v1/` one, so its first plain load always fails in the cookieless frame and the bridge swaps in a
+blob: `MessageImage` gives up only through `onImageError` (lib/utils.ts), which waits for that swap. The
+Marketplace's creator notes render through `<Markdown css={false}>` (Markdown and safe HTML, no style blocks or
+inline styles). The other sources (RisuRealm, CharaVault, Wyvern, Pygmalion,
 JannyAI) use the same two routes with a `source`; their installs go through
 /fetch/card and importCardFromLink (src/lib/card-import.ts), one importer for
 dropped files, pasted links and the Store. State per source (query, page, sort,

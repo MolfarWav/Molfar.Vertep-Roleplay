@@ -19,6 +19,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { useApp } from '@/lib/store'
 import { SectionPage, PaneTitle } from '@/components/shell/section-page'
 import { cn } from '@/lib/utils'
+import { Markdown } from '@/components/markdown'
 import { ProxyImage } from '@/components/marketplace/proxy-image'
 import { j, downscaleRemoteImage } from '@/lib/engine'
 import { clearMarketOpen, peekMarketOpen } from '@/lib/home-market'
@@ -1313,7 +1314,7 @@ export function MarketplaceView() {
                     <CardSection title="Description" text={shown.data!.personality} />
                     <CardSection title="Scenario" text={shown.data!.scenario} />
                     <CardSection title="Example dialogue" text={shown.data!.exampleDialogs} />
-                    <CardSection title={detailData.partial ? 'Description by the author' : 'Creator notes'} text={shown.data!.creatorNotes} />
+                    <CardSection title={detailData.partial ? 'Description by the author' : 'Creator notes'} text={shown.data!.creatorNotes} markdown />
                     <CardSection title="System prompt" text={shown.data!.systemPrompt} />
                     <CardSection title="Post-history instructions" text={shown.data!.postHistoryInstructions} />
                     {detailData.lorebookEntries !== 0 && (
@@ -1445,14 +1446,16 @@ function FeatureBadges({ item }: { item: Pick<MarketplaceItem, 'hasLore' | 'hasE
   )
 }
 
-function CardSection({ title, text }: { title: string; text: string }) {
+/** `markdown` renders the text as Markdown (pictures included) with the
+ *  author's CSS kept off: a stranger's styles have no place in the store. */
+function CardSection({ title, text, markdown = false }: { title: string; text: string; markdown?: boolean }) {
   const trimmed = text.trim()
   if (!trimmed) return null
   return (
     <section className="flex flex-col gap-1.5">
       <h4 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{title}</h4>
-      <div className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-md bg-accent/40 px-3 py-2 text-xs leading-5">
-        {trimmed}
+      <div className={cn('max-h-56 overflow-y-auto rounded-md bg-accent/40 px-3 py-2 text-xs leading-5', !markdown && 'whitespace-pre-wrap')}>
+        {markdown ? <Markdown content={trimmed} css={false} /> : trimmed}
       </div>
     </section>
   )

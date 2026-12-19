@@ -11,7 +11,7 @@ import rehypeKatex from 'rehype-katex'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeRaw from 'rehype-raw'
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize'
-import { cn, storedMediaUrl } from '@/lib/utils'
+import { cn, onImageError, storedMediaUrl } from '@/lib/utils'
 import { proxyUrl } from '@/lib/engine'
 import { scopeCss } from '@/lib/scope-css'
 import { rehypeSafeStyle, safeRuleBody, stripRiskyAtRules } from '@/lib/safe-style'
@@ -32,6 +32,19 @@ const htmlSchema = {
     '*': [...(defaultSchema.attributes?.['*'] ?? []), 'className', 'style', 'align'],
     font: ['color', 'face', 'size'],
   },
+}
+
+/** The same allowlist with CSS off (the Marketplace's creator notes): no `style`
+ *  blocks and no inline `style`, and a style block's text is dropped with it
+ *  instead of showing up as plain text. */
+const noCssSchema = {
+  ...htmlSchema,
+  tagNames: (htmlSchema.tagNames ?? []).filter((t) => t !== 'style'),
+  attributes: {
+    ...htmlSchema.attributes,
+    '*': (htmlSchema.attributes['*'] ?? []).filter((a) => a !== 'style'),
+  },
+  strip: [...(defaultSchema.strip ?? []), 'style'],
 }
 
 /** Finds what changes the dialogue state inside a text: a quote mark ("straight", “curly”, «guillemets»),
@@ -435,7 +448,11 @@ const REMOTE_IMAGE = /^https?:\/\//i
 /** A picture inside a message. Remote pictures go through the engine's image
  *  proxy because the app page's image policy is same-origin only; a proxy
  *  failure (or a dead link) degrades to the alt text as a link, never to a
- *  broken-image icon. Same-origin, data: and blob: sources render directly. */
+ *  broken-image icon. Same-origin, data: and blob: sources render directly.
+ *  The proxy address is an `/v1/` one: the frame has no cookies, so the
+ *  browser's own load of it always fails first and the bridge then swaps in a
+ *  blob. `onImageError` waits for that swap; giving up on the first error
+ *  turned every picture into a link. */
 function MessageImage({ src, alt, title }: { src?: string; alt?: string; title?: string }) {
   const remote = typeof src === 'string' && REMOTE_IMAGE.test(src) ? src : null
   // a failure belongs to the source that failed: a changed link gets its own try
@@ -462,7 +479,7 @@ function MessageImage({ src, alt, title }: { src?: string; alt?: string; title?:
       // the sandbox never sends a referrer; say so explicitly, some CDNs
       // (Cloudflare Image Delivery among them) refuse a foreign one
       referrerPolicy="no-referrer"
-      onError={() => setFailedSrc(src ?? "")}
+      onError={(e) => onImageError(e.currentTarget, () => setFailedSrc(src ?? ""))}
       className="my-1"
     />
   )
@@ -470,7 +487,9 @@ function MessageImage({ src, alt, title }: { src?: string; alt?: string; title?:
 
 // memoized: re-parses markdown (remark/rehype/KaTeX/highlight) ONLY when the
 // content string actually changes — not on every parent re-render
-export const Markdown = memo(function Markdown({ content, className, scope }: { content: string; className?: string; scope?: string }) {
+/** `css={false}` renders Markdown and the safe HTML subset without any of the
+ *  text's own CSS (no style blocks, no inline style). */
+export const Markdown = memo(function Markdown({ content, className, scope, css = true }: { content: string; className?: string; scope?: string; css?: boolean }) {
   const voices = useContext(DialogueVoices)
   const leadOnly = useContext(VoiceLeadOnly)
   // a fresh book for every render of the reply: the paragraphs below fill it in reading order
@@ -505,9 +524,9 @@ export const Markdown = memo(function Markdown({ content, className, scope }: { 
             // raw HTML parsed, then sanitized BEFORE katex/highlight so their
             // generated markup isn't stripped by the allowlist
             rehypeRaw,
-            [rehypeSanitize, htmlSchema],
+            [rehypeSanitize, css ? htmlSchema : noCssSchema],
             // a reply may dress itself, not leave its box (position:fixed, vw widths, off-site urls)
-            rehypeSafeStyle,
+            ...(css ? [rehypeSafeStyle] : []),
             rehypeKatex,
             [rehypeHighlight, { detect: false, ignoreMissing: true }],
             ...(voices.length && !leadOnly ? [[rehypeVoiceCarry, voices] as [typeof rehypeVoiceCarry, DialogueVoice[]]] : []),

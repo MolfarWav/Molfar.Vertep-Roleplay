@@ -31,6 +31,9 @@
     "assets.pygmalion.chat",
     "search.jannyai.com",
     "image.jannyai.com",
-    "botbooru.com"
+    "botbooru.com",
+    "i.imgur.com",
+    "i.ibb.co",
+    "i.postimg.cc"
   ]
 }
