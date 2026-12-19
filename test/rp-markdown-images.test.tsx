@@ -59,3 +59,11 @@ describe("Markdown with css off", () => {
     expect(html(src)).toContain("color:red");
   });
 });
+
+describe("image hosts the proxy takes", () => {
+  it("studio-import lists imgur, ImgBB and Postimages direct-image hosts", async () => {
+    const manifest = JSON.parse(await Bun.file(new URL("../plugins/studio-import/manifest.json", import.meta.url)).text()) as { networkHosts: string[]; permissions: string[] };
+    expect(manifest.permissions).toContain("network");
+    for (const host of ["i.imgur.com", "i.ibb.co", "i.postimg.cc", "files.catbox.moe"]) expect(manifest.networkHosts).toContain(host);
+  });
+});

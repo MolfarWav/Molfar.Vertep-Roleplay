@@ -5,6 +5,7 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 ## 4.198.1 (2026-12-19)
 
 - Fixed: **Pictures written in Markdown show as pictures.** `![alt](https://…)` in a greeting or a reply showed as a link. The picture comes through the engine's image proxy, whose first load in the app frame always fails (no cookies) until the bridge swaps in the bytes; the message gave up on that first error. It now waits for the swap, like avatars and sprites do. A picture from a host the app's plugins do not list, or a dead link, still turns into a link, as before.
+- Changed: **Pictures from imgur, ImgBB and Postimages load in messages.** The image proxy takes `i.imgur.com`, `i.ibb.co` and `i.postimg.cc` (https only), listed in the studio-import plugin's `networkHosts`.
 - Fixed: **Marketplace creator notes render Markdown.** Headings, lists, links and pictures show as such; the author's CSS stays off there (no style blocks, no inline styles).
 
 ## 4.198.0 (2026-12-19)
