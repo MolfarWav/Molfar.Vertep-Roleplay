@@ -1,4 +1,4 @@
-import { DEFAULT_OUTFIT, outfitName, parseSpriteFile, spriteKey, type SpriteLike, type SpriteOwner } from '@/lib/expressions'
+import { DEFAULT_OUTFIT, outfitName, parseSpriteFile, spriteKey, viewOf, type SpriteLike, type SpriteOwner, type SpriteView } from '@/lib/expressions'
 
 /**
  * Adding many sprite files at once (issue #170): the pure part. The dialog shows `BatchFile`s read from the
@@ -15,6 +15,8 @@ export interface BatchFile {
   character: string
   /** '' = default */
   outfit: string
+  /** how much of the character the picture shows, '' = not said */
+  view: SpriteView | ''
   emotion: string
   skip: boolean
   /** the emotion word was recognized in the name */
@@ -27,37 +29,43 @@ export type ClashMode = 'replace' | 'both' | 'skip'
 export function batchFromNames(names: readonly string[], owners: readonly SpriteOwner[]): BatchFile[] {
   return names.map((name, id) => {
     const p = parseSpriteFile(name, owners)
-    return { id, name, character: p.character, outfit: p.outfit, emotion: p.emotion, skip: false, known: p.known }
+    return { id, name, character: p.character, outfit: p.outfit, view: p.view, emotion: p.emotion, skip: false, known: p.known }
   })
 }
 
-const keyOf = (f: Pick<BatchFile, 'character' | 'outfit' | 'emotion'>) => spriteKey({ name: f.emotion, character: f.character, outfit: f.outfit })
+const keyOf = (f: Pick<BatchFile, 'character' | 'outfit' | 'view' | 'emotion'>) => spriteKey({ name: f.emotion, character: f.character, outfit: f.outfit, view: f.view })
 
 export interface BatchGroup {
   character: string
   outfit: string
+  view: SpriteView | ''
   ids: number[]
   /** files not skipped */
   active: number
 }
 
-/** Files grouped by (character, outfit), in the order the groups first appear. */
+/** Files grouped by (character, outfit, view), in the order the groups first appear. */
 export function batchGroups(files: readonly BatchFile[]): BatchGroup[] {
   const map = new Map<string, BatchGroup>()
   for (const f of files) {
-    const key = `${f.character.toLowerCase()}\u0001${outfitName(f).toLowerCase()}`
+    const key = `${f.character.toLowerCase()}\u0001${outfitName(f).toLowerCase()}\u0001${f.view}`
     let g = map.get(key)
-    if (!g) map.set(key, (g = { character: f.character, outfit: f.outfit, ids: [], active: 0 }))
+    if (!g) map.set(key, (g = { character: f.character, outfit: f.outfit, view: f.view, ids: [], active: 0 }))
     g.ids.push(f.id)
     if (!f.skip) g.active++
   }
   return [...map.values()]
 }
 
-/** Move every file of one group to another character and/or outfit (the group's header edit, or the bulk action). */
-export function setGroup(files: readonly BatchFile[], ids: readonly number[], to: { character?: string; outfit?: string }): BatchFile[] {
+/** Move every file of one group to another character, outfit and/or view (the group's header edit, or the bulk action). */
+export function setGroup(files: readonly BatchFile[], ids: readonly number[], to: { character?: string; outfit?: string; view?: string }): BatchFile[] {
   const set = new Set(ids)
-  return files.map((f) => (set.has(f.id) ? { ...f, ...(to.character !== undefined ? { character: to.character } : {}), ...(to.outfit !== undefined ? { outfit: to.outfit.trim() } : {}) } : f))
+  return files.map((f) => (set.has(f.id) ? {
+    ...f,
+    ...(to.character !== undefined ? { character: to.character } : {}),
+    ...(to.outfit !== undefined ? { outfit: to.outfit.trim() } : {}),
+    ...(to.view !== undefined ? { view: viewOf({ view: to.view }) } : {}),
+  } : f))
 }
 
 export function setSkip(files: readonly BatchFile[], ids: readonly number[], skip: boolean): BatchFile[] {
@@ -88,7 +96,7 @@ export function countClashes(files: readonly BatchFile[], existing: readonly Spr
   return { replaces, shared }
 }
 
-export interface PlannedSprite { id: number; name: string; character: string; outfit: string }
+export interface PlannedSprite { id: number; name: string; character: string; outfit: string; view: SpriteView | '' }
 
 export interface BatchPlan {
   adds: PlannedSprite[]
@@ -108,12 +116,12 @@ export interface BatchPlan {
 export function planBatch(files: readonly BatchFile[], existing: readonly SpriteLike[], mode: ClashMode): BatchPlan {
   const active = files.filter((f) => !f.skip)
   const have = new Set(existing.map(spriteKey))
-  const plan = (f: BatchFile, outfit = f.outfit): PlannedSprite => ({ id: f.id, name: f.emotion, character: f.character, outfit })
+  const plan = (f: BatchFile, outfit = f.outfit): PlannedSprite => ({ id: f.id, name: f.emotion, character: f.character, outfit, view: f.view })
   if (mode === 'replace') {
     const winner = new Map<string, BatchFile>()
     for (const f of active) winner.set(keyOf(f), f)
     const adds = active.filter((f) => winner.get(keyOf(f)) === f).map((f) => plan(f))
-    return { adds, replaced: adds.filter((a) => have.has(spriteKey({ name: a.name, character: a.character, outfit: a.outfit }))).length, moved: 0, dropped: active.length - adds.length }
+    return { adds, replaced: adds.filter((a) => have.has(spriteKey({ name: a.name, character: a.character, outfit: a.outfit, view: a.view }))).length, moved: 0, dropped: active.length - adds.length }
   }
   const taken = new Set(have)
   const adds: PlannedSprite[] = []
@@ -126,7 +134,7 @@ export function planBatch(files: readonly BatchFile[], existing: readonly Sprite
     const base = outfitName(f)
     for (let n = 2; ; n++) {
       const outfit = `${base} ${n}`
-      const k2 = spriteKey({ name: f.emotion, character: f.character, outfit })
+      const k2 = spriteKey({ name: f.emotion, character: f.character, outfit, view: f.view })
       if (taken.has(k2)) continue
       taken.add(k2)
       adds.push(plan(f, outfit))
@@ -138,7 +146,7 @@ export function planBatch(files: readonly BatchFile[], existing: readonly Sprite
 }
 
 /** Puts stored pictures into the card's list: a slot that exists takes the new picture in its place, a new one is added at the end. */
-export function mergeSprites<T extends SpriteLike>(existing: readonly T[], added: readonly { name: string; character: string; outfit: string; url: string }[]): { list: (T | SpriteLike)[]; replaced: number } {
+export function mergeSprites<T extends SpriteLike>(existing: readonly T[], added: readonly { name: string; character: string; outfit: string; view?: string; url: string }[]): { list: (T | SpriteLike)[]; replaced: number } {
   const list: (T | SpriteLike)[] = [...existing]
   const at = new Map<string, number>()
   list.forEach((s, i) => at.set(spriteKey(s), i))
@@ -151,6 +159,7 @@ export function mergeSprites<T extends SpriteLike>(existing: readonly T[], added
       url: a.url,
       ...(a.character ? { character: a.character } : {}),
       ...(a.outfit && a.outfit.toLowerCase() !== DEFAULT_OUTFIT ? { outfit: a.outfit } : {}),
+      ...(viewOf(a) ? { view: viewOf(a) } : {}),
     }
     const k = spriteKey(sprite)
     const i = at.get(k)

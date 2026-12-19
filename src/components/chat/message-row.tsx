@@ -539,9 +539,9 @@ export const MessageRow = memo(function MessageRow({
   const spriteAvatar = useMemo(
     () =>
       settings.showExpressionSprites && sprites?.length
-        ? (pickSprite(content, { expressions: sprites, defaultExpression: spriteDefault, outfit: spriteOutfit }, spriteVoices, outfitsFor(chat.spriteOutfits, spriteOwnerId, !!groupChar))?.sprite.url ?? null)
+        ? (pickSprite(content, { expressions: sprites, defaultExpression: spriteDefault, outfit: spriteOutfit }, spriteVoices, outfitsFor(chat.spriteOutfits, spriteOwnerId, !!groupChar), outfitsFor(chat.spriteViews, spriteOwnerId, !!groupChar))?.sprite.url ?? null)
         : null,
-    [settings.showExpressionSprites, sprites, spriteDefault, spriteOutfit, spriteVoices, chat.spriteOutfits, spriteOwnerId, groupChar, content],
+    [settings.showExpressionSprites, sprites, spriteDefault, spriteOutfit, spriteVoices, chat.spriteOutfits, chat.spriteViews, spriteOwnerId, groupChar, content],
   )
   const shownAvatar = spriteAvatar || avatar
   // Without provider-reported usage (stopped generations keep their partial

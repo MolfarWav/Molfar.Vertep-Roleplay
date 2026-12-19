@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.197.2'
+export const APP_VERSION = '4.198.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.sprite-views',
+    since: '4.198.0',
+    help: 'characters',
+    keywords: { en: 'sprites view portrait bust waist up full body expression panel chat card editor pack file names', uk: 'спрайти ракурс портрет по пояс повний зріст панель емоцій чат редактор картки пак назви файлів' },
+    title: { en: 'Sprites in three views', uk: 'Спрайти у трьох ракурсах' },
+    body: {
+      en: 'A sprite can now say its view: Portrait, Waist up or Full body, so a waist-up joy and a full-length joy live side by side. In the card\'s Sprites tab each outfit shows a grid per view, and the picker above a grid moves the whole group to another view. A pack reads the view from file names (portrait or avatar, bust or waist, full or fullbody). In a chat, the sprite window gets a View picker when the card has more than one, and the choice is kept for that chat.',
+      uk: 'Спрайт тепер може мати ракурс: портрет, по пояс або повний зріст, тож «радість» по пояс і «радість» на повний зріст живуть поруч. У вкладці «Спрайти» кожен одяг показує окрему сітку на ракурс, а перемикач над сіткою переносить усю групу в інший ракурс. Пак читає ракурс із назв файлів (portrait або avatar, bust або waist, full або fullbody). У чаті вікно спрайта отримує вибір ракурсу, коли їх у картки кілька, і вибір запам’ятовується для цього чату.',
+    },
+  },
   {
     id: 'new.creator-idea',
     since: '4.197.0',

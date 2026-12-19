@@ -24,7 +24,7 @@ export interface StageMember {
   name: string
   card: SpriteCard
   character: string
-  /** where the chat keeps this one's outfit choice (`Chat.spriteOutfits`) */
+  /** where the chat keeps this one's outfit and view choice (`Chat.spriteOutfits`, `Chat.spriteViews`) */
   outfitKey: string
   /** how this one's lines are recognised in a narrator message; null = the whole message when it is theirs */
   voice: DialogueVoice | null
@@ -36,7 +36,7 @@ export interface StageMember {
 export const memberOutfitKey = (cardId: string) => `@${cardId}`
 
 /**
- * The outfit record `pickSprite` reads for a card that is a member of a group: the member's own choice stands in
+ * The outfit (or view) record `pickSprite` reads for a card that is a member of a group: the member's own choice stands in
  * for the '' key. Outside a group the record is returned as it is.
  */
 export function outfitsFor(outfits: Record<string, string> | undefined, cardId: string, inGroup: boolean): Record<string, string> | undefined {
@@ -415,11 +415,11 @@ export function resolveWindows(layout: StageLayout, members: readonly StageMembe
 }
 
 /** The sprite a member shows: their last line decides the emotion, and it stays until they speak again. */
-export function memberSprite(m: StageMember, said: Contribution | null, outfits: Record<string, string> | undefined): PickedSprite | null {
+export function memberSprite(m: StageMember, said: Contribution | null, outfits: Record<string, string> | undefined, views?: Record<string, string>): PickedSprite | null {
   let labels = said ? detectExpressionLabels(said.text) : []
   // their own lines show no emotion: the whole message does, as the message's own picture reads it
   if (!labels.length && said?.whole) labels = detectExpressionLabels(said.whole)
-  return pickSpriteFor(labels, m.card, m.character, outfits?.[m.outfitKey])
+  return pickSpriteFor(labels, m.card, m.character, outfits?.[m.outfitKey], views?.[m.outfitKey])
 }
 
 /** A box (`size`) moved the least that puts it wholly inside `bounds`; a box larger than the bounds sticks to their top-left. */

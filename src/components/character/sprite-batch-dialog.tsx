@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useT } from '@/hooks/use-t'
-import { STANDARD_EXPRESSIONS, outfitName, type SpriteLike, type SpriteOwner } from '@/lib/expressions'
+import { SPRITE_VIEWS, STANDARD_EXPRESSIONS, outfitName, type SpriteLike, type SpriteOwner } from '@/lib/expressions'
 import {
   batchFromNames, batchGroups, countClashes, planBatch, setGroup, setSkip,
   type BatchFile, type BatchPlan, type ClashMode,
@@ -149,7 +149,7 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
           {groups.map((g) => {
             const gid = g.ids[0]!
             const isOpen = open.has(gid)
-            const title = multi ? `${labelOf(g.character)} · ${outfitName(g)}` : outfitName(g)
+            const title = [multi ? labelOf(g.character) : '', outfitName(g), g.view ? t(`sprites.view.${g.view}`) : ''].filter(Boolean).join(' · ')
             const skipped = g.ids.length - g.active
             const unknown = g.ids.filter((id) => !items[id]!.skip && !standard.has(items[id]!.emotion.toLowerCase())).length
             const count = shown[gid] ?? PAGE
@@ -175,7 +175,7 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
                 )}
                 {isOpen && (
                   <div className="flex flex-col gap-3 border-t border-border p-3">
-                    <div className={`grid gap-2 ${multi ? 'sm:grid-cols-2' : ''}`}>
+                    <div className={`grid gap-2 ${multi ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
                       {multi && (
                         <div className="flex min-w-0 flex-col gap-1">
                           <Label className="text-xs">{t('spriteDlg.character')}</Label>
@@ -192,6 +192,19 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
                           className="max-md:h-10"
                           onCommit={(v) => setItems((list) => setGroup(list, g.ids, { outfit: v }))}
                         />
+                      </div>
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <Label className="text-xs" htmlFor={`sprite-view-${gid}`}>{t('spriteDlg.view')}</Label>
+                        <select
+                          id={`sprite-view-${gid}`}
+                          value={g.view}
+                          onChange={(e) => setItems((list) => setGroup(list, g.ids, { view: e.target.value }))}
+                          data-testid="sprite-batch-view"
+                          className="h-8 w-full min-w-0 cursor-pointer rounded-lg border border-input bg-transparent px-2 text-sm max-md:h-10"
+                        >
+                          <option value="">{t('sprites.view.none')}</option>
+                          {SPRITE_VIEWS.map((o) => <option key={o} value={o}>{t(`sprites.view.${o}`)}</option>)}
+                        </select>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">

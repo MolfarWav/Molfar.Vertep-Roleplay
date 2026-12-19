@@ -152,8 +152,9 @@ export interface Character {
   cardExtras?: Record<string, unknown>
   gallery: { id: ID; url: string; type: 'image' | 'video'; caption: string }[]
   /** Sprites. `character` is the name of one of the card's `voices` (absent: the card itself, or sprites shared by all);
-   *  `outfit` a set of clothes (absent: "default"). A sprite is identified by (character, outfit, name), without case. */
-  expressions: { name: string; url: string | null; character?: string; outfit?: string }[]
+   *  `outfit` a set of clothes (absent: "default"); `view` 'portrait' | 'bust' | 'full' (absent: not said).
+   *  A sprite is identified by (character, outfit, view, name), without case. */
+  expressions: { name: string; url: string | null; character?: string; outfit?: string; view?: string }[]
   defaultExpression: string
   /** The outfit shown by default (`studio.outfit`); a chat's own choice (`Chat.spriteOutfits`) wins. Absent: "default". */
   outfit?: string
@@ -327,6 +328,8 @@ export interface Chat {
   agents?: { preset?: string; own?: { agent: string }[] }
   /** the outfit each speaker's sprite wears in this chat (chat meta `spriteOutfits`): key = a voice's name, '' = the card itself */
   spriteOutfits?: Record<string, string>
+  /** the view each speaker's sprite shows in this chat (chat meta `spriteViews`), same keys as `spriteOutfits` */
+  spriteViews?: Record<string, string>
   /** the places map of this chat (chat meta `placeMap`): node positions, routes, the map picture (src/lib/place-map.ts) */
   placeMap?: PlaceMapData
   /** how this group chat plays: the group's defaults with `turns` on top (derived, never saved) */

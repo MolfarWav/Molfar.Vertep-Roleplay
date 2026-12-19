@@ -474,6 +474,12 @@ describe("rp studio engine: chats + swipes", () => {
     await drive(engineUrl, { method: "PATCH", path: `/chats/${id}`, body: { spriteOutfits: null } }, m);
     const cleared = await drive(engineUrl, { method: "GET", path: `/chats/${id}` }, m);
     expect((cleared.json.meta as { spriteOutfits?: unknown }).spriteOutfits ?? null).toBeNull();
+    // the view per speaker rides the meta the same way; a word that is not a view is dropped
+    await drive(engineUrl, { method: "PATCH", path: `/chats/${id}`, body: { spriteViews: { Aria: "Full", "": "bust", Bo: "legs", junk: 5 } } }, m);
+    const views = await drive(engineUrl, { method: "GET", path: `/chats/${id}` }, m);
+    expect((views.json.meta as { spriteViews?: unknown }).spriteViews).toEqual({ Aria: "full", "": "bust" });
+    await drive(engineUrl, { method: "PATCH", path: `/chats/${id}`, body: { spriteViews: null } }, m);
+    expect(((await drive(engineUrl, { method: "GET", path: `/chats/${id}` }, m)).json.meta as { spriteViews?: unknown }).spriteViews ?? null).toBeNull();
 
     // the places map (#454) rides the meta: positions clamped to the board, routes joined once, junk dropped, null clears it
     await drive(engineUrl, { method: "PATCH", path: `/chats/${id}`, body: { placeMap: { nodes: { n1: { x: 5, y: 400.6 }, n2: { x: "q", y: 1 } }, routes: [{ a: "n2", b: "n1", minutes: 25, via: "  Old  Lane " }, { a: "n1", b: "n2" }, { a: "n1", b: "n1" }], picture: { id: "bg1" }, at: "n1", labels: { n1: "  Home   sweet home ", n2: "", n3: 7 }, icons: { n1: "inn-2", n2: "Bad Key" } } } }, m);

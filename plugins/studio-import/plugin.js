@@ -953,11 +953,17 @@ function expressionName(name, cardName) {
 }
 
 /** The name of an emotion asset as this app exports it (src/lib/expressions.ts `emotionAssetName`): `<outfit>__<emotion>` or
- *  `<character>__<outfit>__<emotion>`. Returns null for any other name (RisuAI's, a plain emotion). */
+ *  `<character>__<outfit>__<emotion>`, the outfit part ending in `@<view>` for a sprite with a view (`default@full__joy`).
+ *  Returns null for any other name (RisuAI's, a plain emotion). */
 function spriteAssetName(asset) {
   const parts = String(asset).split("__");
   if (parts.length < 2 || parts.some((p) => !p.trim())) return null;
-  const outfitOf = (o) => (o.trim().toLowerCase() === "default" ? {} : { outfit: o.trim() });
+  const outfitOf = (raw) => {
+    const m = /^(.*)@([a-z]+)$/i.exec(raw.trim());
+    const view = m && ["portrait", "bust", "full"].includes(m[2].toLowerCase()) ? m[2].toLowerCase() : "";
+    const o = view ? m[1] : raw;
+    return { ...(o.trim().toLowerCase() === "default" || !o.trim() ? {} : { outfit: o.trim() }), ...(view ? { view } : {}) };
+  };
   if (parts.length === 2) return { name: parts[1].trim(), ...outfitOf(parts[0]) };
   return { name: parts.slice(2).join("__").trim(), character: parts[0].trim(), ...outfitOf(parts[1]) };
 }
@@ -992,12 +998,12 @@ function resolveCardAssets(card, assetDict, sourceAvatar) {
       // RisuAI keeps its emotion images as "x-risu-asset" entries
       const own = spriteAssetName(a.name);
       const name = own ? own.name : expressionName(a.name, card.name);
-      const seenKey = own ? [own.character || "", own.outfit || "", name].join("").toLowerCase() : "" + name.toLowerCase();
+      const seenKey = own ? [own.character || "", own.outfit || "", own.view || "", name].join("").toLowerCase() : "" + name.toLowerCase();
       if (seen.has(seenKey)) continue;
       if (url.length >= MAX_EMOTION || spent + url.length > EXPRESSIONS_BUDGET) { out.skipped++; continue; }
       seen.add(seenKey);
       spent += url.length;
-      out.expressions.push({ name, url, ...(own && own.character ? { character: own.character } : {}), ...(own && own.outfit ? { outfit: own.outfit } : {}) });
+      out.expressions.push({ name, url, ...(own && own.character ? { character: own.character } : {}), ...(own && own.outfit ? { outfit: own.outfit } : {}), ...(own && own.view ? { view: own.view } : {}) });
     }
   }
   return out;

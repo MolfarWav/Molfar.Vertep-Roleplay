@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.198.0 (2026-12-19)
+
+- Added: **Sprite views (portrait, waist up, full body).** A sprite may carry `view` (`portrait`, `bust`, `full`); a sprite is now (character, outfit, view, name), so a waist-up `joy` and a full-length `joy` no longer replace each other. Cards without views work as before. The Sprites tab shows a grid per view inside each outfit, with a picker that moves a whole group to another view. Adding a pack reads the view from file names (portrait/avatar, bust/waist, full/fullbody) and each group in the dialog has a View field. A chat's sprite window shows a View picker when the card has more than one; the choice is kept per chat in `spriteViews` (chat meta, same keys as `spriteOutfits`). Saving, loading and CHARX keep the view (`<outfit>@<view>` on the asset name's outfit part). Card operations take `view` on a sprite.
+
 ## 4.197.2 (2026-12-16)
 
 - Fixed: **A narrow window shows one thing at a time (Molfar.Vertep#650).** A section snapped to half the screen kept its list and the open item side by side, so a lorebook got a strip about 200 px wide. Now a window too narrow for both shows the list, then what you pick on the whole width, with a back button, as on a phone. This covers Lorebooks, Presets, Library, Game Master, Regex and Roleplay settings (and its search). In the same half window, a preset's five parts wrap into rows instead of breaking words, and the persona preview leaves room for the cards.

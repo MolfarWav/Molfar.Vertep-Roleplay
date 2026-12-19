@@ -1,5 +1,5 @@
 import { leadVoiceIn, type DialogueVoice } from '@/lib/dialogue-voices'
-import { detectExpressionLabels, outfitsIn, pickOutfit, resolveSprite, spritePool, type SpriteLike } from '@/lib/expressions'
+import { detectExpressionLabels, outfitName, outfitsIn, pickOutfit, pickView, resolveSprite, spritePool, viewsIn, type SpriteLike, type SpriteView } from '@/lib/expressions'
 
 /** The parts of a card the sprite pick reads. */
 export interface SpriteCard {
@@ -16,6 +16,9 @@ export interface PickedSprite {
   /** the outfits this speaker has, and the one shown */
   outfits: string[]
   outfit: string
+  /** the views this speaker has in that outfit ('' = sprites that say none), and the one shown */
+  views: (SpriteView | '')[]
+  view: SpriteView | ''
 }
 
 const low = (s: string) => s.trim().toLowerCase()
@@ -45,13 +48,15 @@ export function lastSpeaker(text: string, voices: readonly DialogueVoice[], spri
  * The sprite a message shows. A card without characters or outfits behaves as it always did; a Narrator card
  * with sprites per voice shows the voice that speaks last, and its emotion comes from that voice's own lines
  * (the whole message when they say nothing). `outfits` is the chat's choice per speaker (key: the voice's name,
- * '' for the card itself); a card's `outfit` is the default for everyone who has it.
+ * '' for the card itself); a card's `outfit` is the default for everyone who has it. `views` is the chat's view
+ * choice per speaker, same keys.
  */
 export function pickSprite(
   text: string,
   card: SpriteCard,
   voices: readonly DialogueVoice[] = [],
   outfits?: Record<string, string>,
+  views?: Record<string, string>,
 ): PickedSprite | null {
   const sprites = card.expressions
   if (!sprites.some((s) => s.url)) return null
@@ -59,20 +64,22 @@ export function pickSprite(
   const character = who?.name ?? ''
   const own = who ? detectExpressionLabels(who.text) : []
   const labels = own.length ? own : detectExpressionLabels(text)
-  return pickSpriteFor(labels, card, character, outfits?.[character])
+  return pickSpriteFor(labels, card, character, outfits?.[character], views?.[character])
 }
 
 /**
  * The sprite of one known speaker (`character`: a voice's name, '' = the card itself), from emotion labels already
- * read. `wanted` is the outfit chosen for this speaker, else the card's `outfit`. `pickSprite` ends here, and so do
+ * read. `wanted` is the outfit chosen for this speaker, else the card's `outfit`; `wantedView` the view chosen. `pickSprite` ends here, and so do
  * the sprite windows, which know whom they show before they look at any text.
  */
-export function pickSpriteFor(labels: string[], card: SpriteCard, character: string, wanted?: string): PickedSprite | null {
+export function pickSpriteFor(labels: string[], card: SpriteCard, character: string, wanted?: string, wantedView?: string): PickedSprite | null {
   const sprites = card.expressions
   const pool = spritePool(sprites, character)
   if (!pool.length) return null
   const list = outfitsIn(pool)
   const outfit = pickOutfit(list, wanted ?? card.outfit) ?? ''
-  const sprite = resolveSprite(labels, sprites, { character, outfit, defaultExpression: card.defaultExpression })
-  return sprite ? { sprite, character, outfits: list, outfit } : null
+  const views = viewsIn(pool.filter((s) => outfitName(s).toLowerCase() === outfit.toLowerCase()))
+  const view = pickView(views, wantedView) ?? ''
+  const sprite = resolveSprite(labels, sprites, { character, outfit, view, defaultExpression: card.defaultExpression })
+  return sprite ? { sprite, character, outfits: list, outfit, views, view } : null
 }
