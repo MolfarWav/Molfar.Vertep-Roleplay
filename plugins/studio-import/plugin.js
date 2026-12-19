@@ -895,6 +895,14 @@ function depthPromptOf(dp) {
   return { text: dp.prompt, depth, role };
 }
 
+/** Card v3 `source`: adds the link a card was imported from (https only, once), after what the card already lists. */
+export function withSource(card, url) {
+  const link = typeof url === "string" ? url.trim() : "";
+  if (!card || !/^https:\/\/[^\s]+$/i.test(link) || link.length > 2000) return card;
+  const had = Array.isArray(card.source) ? card.source.filter((x) => typeof x === "string" && x.trim()) : typeof card.source === "string" && card.source.trim() ? [card.source] : [];
+  return had.includes(link) ? { ...card, source: had } : { ...card, source: [...had, link] };
+}
+
 function normalizeCard(raw, avatarDataUrl) {
   if (!raw) return null;
   if (isMarinaraWrapper(raw)) raw = raw.data;
@@ -2395,7 +2403,8 @@ export function handleRoute(req, host) {
       if (detail && !detail.ok) why.push("detail " + (detail.status || detail.error || "failed"));
       return { status: 502, json: { error: "no character card found at that URL" + (why.length ? " (" + why.join("; ") + ")" : "") } };
     }
-    const n = normalizeCard(card, avatar || undefined);
+    // the card lists the page it was imported from (card v3 `source`)
+    const n = withSource(normalizeCard(card, avatar || undefined), url);
         if (!n) return { status: 502, json: { error: "the card at that URL was not recognizable" } };
     writeCardWithBook(n, card, null, avatar || undefined);
     return { status: 200, json: { ...summary, name: n.name } };
@@ -2652,8 +2661,10 @@ export function handleRoute(req, host) {
             }
           }
         }
-        const n = normalizeCard(raw, avatar);
+        let n = normalizeCard(raw, avatar);
         if (!n) { summary.errors.push("card skipped: no name or unparseable"); continue; }
+        // an import from a link: the card lists where it came from
+        if (c && typeof c === "object" && typeof c.source === "string") n = withSource(n, c.source);
         writeCardWithBook(n, raw, assetDict, avatar || undefined);
       } catch (err) { summary.errors.push("card failed: " + String((err && err.message) || err).slice(0, 100)); }
     }
@@ -2737,9 +2748,10 @@ export function handleRoute(req, host) {
           if (b64) assetDict[name] = b64;
         }
         const parsed = JSON.parse(entries["card.json"]);
-        const card = normalizeCard(parsed);
-        // optional downscaled portrait from the browser (it can unzip and resize)
         const body = req.body && typeof req.body === "object" ? req.body : {};
+        // an import from a link: the card lists where it came from
+        const card = typeof body.source === "string" ? withSource(normalizeCard(parsed), body.source) : normalizeCard(parsed);
+        // optional downscaled portrait from the browser (it can unzip and resize)
         const fallback = typeof body.avatar === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(body.avatar) && body.avatar.length < 900 * 1024 ? body.avatar : null;
         // downscaled images from the browser win over the package originals
         if (body.assets && typeof body.assets === "object" && !Array.isArray(body.assets)) {

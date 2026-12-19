@@ -90,6 +90,7 @@ const SECTIONS: SectionDef[] = [
       { kind: "switch", key: "confirmDeletions", label: "Confirm Deletions" },
       { kind: "switch", key: "askPresetOnNewChat", label: "Ask for the preset when a chat starts", labelKey: "pc.settings.ask", defaultOn: true },
       { kind: "switch", key: "showChanges", label: "Show what changed under the newest reply", labelKey: "dash.since.setting", hintKey: "dash.since.settingHint", defaultOn: true },
+      { kind: "switch", key: "nicknameMacroOnly", label: "Nickname only in {{char}}", labelKey: "settings.nicknameMacroOnly", hintKey: "settings.nicknameMacroOnlyHint" },
       { kind: "switch", key: "showTimestamps", label: "Show Timestamps" },
       { kind: "switch", key: "showMessageIds", label: "Show Message IDs" },
       { kind: "switch", key: "showEdited", label: "Show Edited Markers" },

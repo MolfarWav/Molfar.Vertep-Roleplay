@@ -95,6 +95,7 @@ import { MarqueeText } from '@/components/ui/marquee-text'
 import { ChatDetailsButton, type ChatCache } from './chat-details'
 import { SceneBefore } from './scene-heading'
 import { hasOlder, messageTotal } from '@/lib/chat-page'
+import { chatNameOf } from '@/lib/nickname'
 
 /** The chat look. Only 'stage' exists today; a later 'vn' look switches the class and the markup here. */
 const look: 'stage' | 'vn' = 'stage'
@@ -873,7 +874,7 @@ export function ChatView() {
               </button>
             ) : (
               <p className="truncate font-heading text-title" style={{ color: readableNameColor(character.colors.name) }}>
-                {character.name}
+                {chatNameOf(character, settings.nicknameMacroOnly)}
               </p>
             )}
             <p className="flex items-center gap-1 text-caption text-muted-foreground">
@@ -965,7 +966,7 @@ export function ChatView() {
             </button>
           ) : (
             <MarqueeText className="font-heading text-[15px] leading-tight" style={{ color: readableNameColor(character.colors.name) }}>
-              {character.name}
+              {chatNameOf(character, settings.nicknameMacroOnly)}
             </MarqueeText>
           )}
           <p className="truncate text-[11px] leading-tight text-muted-foreground">

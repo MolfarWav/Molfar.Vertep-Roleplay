@@ -25,7 +25,8 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { CreatorNotesView } from '@/components/character/creator-notes-view'
+import { SourceField } from '@/components/character/source-field'
 import { loadOwnBooks, useApp } from '@/lib/store'
 import { useGuidePlace } from '@/components/guide/place'
 import { useBackClose } from '@/hooks/use-back-close'
@@ -606,6 +607,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
           <fieldset ref={tabWidth.ref} disabled={!!preview} style={tabWidth.style} className={`mx-auto flex w-full min-w-0 flex-col gap-4 border-0 p-4 ${tab === 'core' ? 'max-w-6xl' : tab === 'soul' ? 'max-w-5xl' : 'max-w-3xl'} ${preview ? 'bg-sky-500/5 ring-1 ring-sky-500/40' : ''}`}>
           <TabWiden.Provider value={tabWidth.widen}>
             <TabsContent value="core">
+              {!c.isGroup && <div className="mb-4"><CreatorNotesView key={c.id} id={c.id} notes={c.creatorNotes} multilingual={c.creatorNotesMultilingual} creator={c.creator} /></div>}
               <LayoutGrid mode={layoutMode} onWiden={tabWidth.widen} widenRight items={[
                 { id: 'portrait', label: ukrainian ? 'Портрет' : 'Portrait', span: 1, content: (
                   <div className="flex flex-col items-center gap-2">
@@ -618,6 +620,13 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 { id: 'name-tags', label: t('ce.characterName'), span: 3, content: (
                   <div className="flex flex-col gap-3">
                     <div className="flex flex-col gap-1"><Label className="flex items-center gap-2 text-xs">{t('ce.name')} <TokenBadge text={c.name} /></Label><Input value={c.name} onChange={(e) => up({ name: e.target.value })} aria-label={t('ce.characterName')} /></div>
+                    {!c.isGroup && (
+                      <div className="flex flex-col gap-1" data-guide="card-nickname">
+                        <Label className="text-xs" htmlFor="ce-nickname">{t('ce.nickname')}</Label>
+                        <Input id="ce-nickname" value={c.nickname ?? ''} placeholder={c.name} onChange={(e) => up({ nickname: e.target.value })} />
+                        <p className="text-xs text-muted-foreground">{t('ce.nicknameHint')}</p>
+                      </div>
+                    )}
                     <div className="flex flex-col gap-1"><Label className="text-xs">{t('ce.tagsLabel')}</Label><Input value={c.tags.join(', ')} onChange={(e) => up({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} aria-label={t('ce.tags')} /></div>
                   </div>
                 ) },
@@ -745,12 +754,10 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               />
                 ) },
                 { id: 'notes', label: t('ce.creatorNotes'), content: (
-              <Collapsible>
-                <CollapsibleTrigger render={<Button variant="outline" size="sm" className="text-xs">{t('ce.creatorNotesButton')}</Button>} />
-                <CollapsibleContent className="pt-2">
-                  <Textarea value={c.creatorNotes} rows={3} onChange={(e) => up({ creatorNotes: e.target.value })} aria-label={t('ce.creatorNotes')} className="text-sm" />
-                </CollapsibleContent>
-              </Collapsible>
+              <div className="flex flex-col gap-1">
+                <Textarea value={c.creatorNotes} rows={4} onChange={(e) => up({ creatorNotes: e.target.value })} aria-label={t('ce.creatorNotes')} className="text-sm" />
+                <p className="text-xs text-muted-foreground">{t('ce.creatorNotesHint')}</p>
+              </div>
                 ) },
                 { id: 'talk', label: ukrainian ? 'Балакучість' : 'Talkativeness', content: (
               <TalkativenessField
@@ -769,6 +776,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                   <Label className="text-xs">{t('ce.version')}</Label>
                   <Input value={c.version} onChange={(e) => up({ version: e.target.value })} aria-label={t('ce.version')} />
                 </div>
+                <SourceField value={c.source ?? []} onChange={(source) => up({ source })} />
               </div>
                 ) },
               ]} />

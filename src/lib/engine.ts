@@ -705,6 +705,8 @@ const CARD_KNOWN = new Set([
   'id', 'spec', 'spec_version', 'studio', 'name', 'description', 'personality', 'scenario',
   'first_mes', 'mes_example', 'alternate_greetings', 'group_only_greetings', 'creator_notes', 'tags',
   'system_prompt', 'post_history_instructions', 'avatar', 'creator', 'character_version', 'character_book',
+  // card v3 fields the editor shows
+  'nickname', 'source', 'creator_notes_multilingual',
   // a start-up summary's own fields (the plugin's cardSummary), never card data
   'stub', 'blurb', 'tokens', 'spriteCount', 'avatarLazy', 'rev',
 ])
@@ -765,7 +767,12 @@ export function cardToCharacter(card: EngineCard, id: string, lastChatAt = 0): C
     postHistoryInstructions: text(card.post_history_instructions),
     depthPrompt: { text: text(depth.text), depth: num(depth.depth, 4), role },
     creatorNotes: text(card.creator_notes),
+    ...(isRecord(card.creator_notes_multilingual) && Object.keys(card.creator_notes_multilingual).length
+      ? { creatorNotesMultilingual: Object.fromEntries(Object.entries(card.creator_notes_multilingual).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : []))) }
+      : {}),
     creator: text(card.creator),
+    ...(text(card.nickname).trim() ? { nickname: text(card.nickname) } : {}),
+    ...(texts(card.source).length ? { source: texts(card.source) } : {}),
     version: text(card.character_version),
     tags: texts(card.tags, /[,;\n]/),
     favorite: studio.favorite === true,
@@ -819,6 +826,10 @@ export function cardToCharacter(card: EngineCard, id: string, lastChatAt = 0): C
   }
 }
 
+const V3_OWNED = ['nickname', 'source', 'creator_notes_multilingual']
+const withoutKeys = (o: Record<string, unknown> | undefined, keys: string[]): Record<string, unknown> | undefined =>
+  o && keys.some((k) => k in o) ? Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k))) : o
+
 export function characterToCard(c: Character): EngineCard {
   return {
     // the engine refuses to write a summary as a whole card: it would blank the texts
@@ -838,9 +849,13 @@ export function characterToCard(c: Character): EngineCard {
     ...(c.tags.length ? { tags: c.tags } : {}),
     ...(c.avatar && c.avatar !== PLACEHOLDER ? { avatar: c.avatar } : {}),
     ...(c.creator ? { creator: c.creator } : {}),
+    ...(c.nickname?.trim() ? { nickname: c.nickname } : {}),
+    ...(c.source?.length ? { source: c.source } : {}),
+    ...(c.creatorNotesMultilingual && Object.keys(c.creatorNotesMultilingual).length ? { creator_notes_multilingual: c.creatorNotesMultilingual } : {}),
     ...(c.version ? { character_version: c.version } : {}),
-    // preserved unknown card-spec fields go back where they came from
-    ...c.cardExtras,
+    // preserved unknown card-spec fields go back where they came from (not the v3 fields the editor now owns: an
+    // extras bag read by an older build may still hold them, and it must not undo an edit)
+    ...withoutKeys(c.cardExtras, V3_OWNED),
     studio: {
       avatar: c.avatar, altAvatars: c.altAvatars, depthPrompt: c.depthPrompt,
       favorite: c.favorite, folderId: c.folderId, createdAt: c.createdAt, lastChatAt: c.lastChatAt,
