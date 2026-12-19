@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.198.1'
+export const APP_VERSION = '4.199.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.card-v3-fields',
+    since: '4.199.0',
+    help: 'characters',
+    keywords: { en: 'creator notes author nickname source char macro card v3 import link css markdown', uk: 'нотатки творця автор прізвисько джерело char макрос картка v3 імпорт посилання css markdown' },
+    title: { en: 'Creator notes first, nickname and source', uk: 'Нотатки автора першими, прізвисько й джерело' },
+    body: {
+      en: 'Opening a card now shows its creator notes first, with the author\'s Markdown and CSS, and the author\'s name beside them; fold them away if they spoil the story. A card can have a Nickname (under the name in Core): the chat calls the character by it and {{char}} reads it, so the name can describe the idea of the card. In Settings, Chat Behavior, "Nickname only in {{char}}" keeps the card name in the chat. Source (More, Advanced) lists where the card came from; an import from a link fills it.',
+      uk: 'Картка тепер відкривається з нотаток автора, з його Markdown і CSS та ім’ям поруч; згорніть їх, якщо вони спойлерять сюжет. Картка може мати прізвисько (під ім’ям у вкладці Core): чат називає ним персонажа, і {{char}} бере його, тож ім’я може описувати ідею картки. У Settings, Chat Behavior перемикач «Прізвисько лише в {{char}}» лишає в чаті ім’я картки. Джерело (More, Advanced) показує, звідки картка; імпорт за посиланням заповнює його сам.',
+    },
+  },
   {
     id: 'new.sprite-views',
     since: '4.198.0',

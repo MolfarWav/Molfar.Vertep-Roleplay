@@ -123,7 +123,13 @@ export interface Character {
   postHistoryInstructions: string
   depthPrompt: { text: string; depth: number; role: 'system' | 'user' | 'assistant' }
   creatorNotes: string
+  /** Card v3 `creator_notes_multilingual`: the creator's notes by language code ("en", "ja"…), beside `creatorNotes`. */
+  creatorNotesMultilingual?: Record<string, string>
   creator: string
+  /** Card v3 `nickname`: what the chat calls the character; `{{char}}` reads it. Empty: the card name. */
+  nickname?: string
+  /** Card v3 `source`: where the card came from (links or ids). An import from a link adds that link. */
+  source?: string[]
   version: string
   tags: string[]
   favorite: boolean
@@ -940,6 +946,9 @@ export interface AppSettings {
   messageSpacing: 'compact' | 'cozy' | 'roomy'
   hideAvatars: boolean
   showTimestamps: boolean
+  /** A card's nickname (card v3) only fills {{char}}; the chat keeps showing the card name. Off (default): the chat
+   *  shows and speaks with the nickname too. The engine reads it from settings.json `ui`. */
+  nicknameMacroOnly?: boolean
   showMessageIds: boolean
   /** "edited" tag on messages that were edited — off by default */
   showEdited: boolean

@@ -1956,7 +1956,7 @@ function saveMacros(fsx, meta, msgs, speaker) {
   const card = speaker && speaker.card ? speaker.card : null;
   return transcriptMacros(msgs, {
     userName: chatUserName(fsx, meta),
-    charName: speaker ? speaker.name : "",
+    charName: card ? macroNameOf(card) : speaker ? speaker.name : "",
     chatId: meta.id,
     card: card ? {
       description: card.description ? String(card.description) : "",
@@ -1994,7 +1994,7 @@ function groupOpenings(fsx, meta, g, userName, keep) {
   // group-only greetings, "none" = no opening, a number = that greeting of the card
   // (0 = first message, then the alternates), every greeting as a swipe
   for (const mid of g.memberIds || []) {
-    const card = readJsonFile(fsx, "characters/" + mid + "/card.json");
+    const card = chatCard(fsx, readJsonFile(fsx, "characters/" + mid + "/card.json"));
     if (!card) continue;
     if ((g.mutedIds || []).includes(mid)) continue;
     const pickOpening = g.memberSettings && g.memberSettings[mid] ? g.memberSettings[mid].opening : undefined;
@@ -2003,7 +2003,7 @@ function groupOpenings(fsx, meta, g, userName, keep) {
       const all = cardGreetings(fsx, meta, mid, card);
       if (!all.length) continue;
       const at = stay(mid, all.length, Math.min(Math.floor(pickOpening), all.length - 1));
-      const swipes = all.map((t) => t.split("{{user}}").join(userName).split("{{char}}").join(card.name));
+      const swipes = all.map((t) => t.split("{{user}}").join(userName).split("{{char}}").join(macroNameOf(card)));
       msgs.push({ id: uid(), name: card.name, charId: mid, role: "char", text: swipes[at], at: Date.now(), swipes, swipe: at, greeting: true });
       continue;
     }
@@ -2013,7 +2013,7 @@ function groupOpenings(fsx, meta, g, userName, keep) {
     const list = gg.map(String).filter((t) => t.trim()).map((t) => regexOnSave(fsx, meta, [who], t, "ai_output", saveMacros(fsx, meta, [], who)));
     if (!list.length) continue;
     const pick = stay(mid, list.length, Math.floor(Math.random() * list.length));
-    const text = list[pick].split("{{user}}").join(userName).split("{{char}}").join(card.name);
+    const text = list[pick].split("{{user}}").join(userName).split("{{char}}").join(macroNameOf(card));
     msgs.push({ id: uid(), name: card.name, charId: mid, role: "char", text, at: Date.now(), swipes: list, swipe: pick, greeting: true });
   }
   return msgs;
@@ -4462,6 +4462,8 @@ function cardSummary(card, id) {
   return {
     id, stub: true, name: text(card.name) || id, spec: card.spec || "chara_card_v2",
     ...(typeof card.creator === "string" && card.creator ? { creator: card.creator } : {}),
+    // card v3: the chat may show it in place of the name (a group's members come as summaries)
+    ...(typeof card.nickname === "string" && card.nickname.trim() ? { nickname: card.nickname } : {}),
     ...(typeof card.character_version === "string" && card.character_version ? { character_version: card.character_version } : {}),
     tags: Array.isArray(card.tags) ? card.tags.map(String) : [],
     // the card's kind is a badge on the list
@@ -4495,10 +4497,12 @@ function indexedSummaries(fsx, spec, budgetMs) {
   const started = Date.now();
   const readJson = (rel, fb) => { try { return JSON.parse(fsx.read(rel)); } catch { return fb; } };
   const { ids, rel, indexDir, summarize } = spec;
+  // a summary that gained a field invalidates the old index of that folder only
+  const version = spec.version || 2;
   const shards = [];
   for (let i = 0; i < INDEX_SHARDS; i++) {
     const s = readJson(indexDir + "/" + i + ".json", null);
-    shards.push({ entries: s && s.v === 2 && s.entries && typeof s.entries === "object" ? s.entries : {}, next: {}, dirty: false });
+    shards.push({ entries: s && s.v === version && s.entries && typeof s.entries === "object" ? s.entries : {}, next: {}, dirty: false });
   }
   // all in one call: one call per file cost ~3 ms, seconds for a big library
   const rels = ids.map(rel);
@@ -4533,7 +4537,7 @@ function indexedSummaries(fsx, spec, budgetMs) {
   shards.forEach((s, i) => {
     // a file that is gone leaves its shard too
     if (!s.dirty && Object.keys(s.entries).length === Object.keys(s.next).length) return;
-    try { fsx.write(indexDir + "/" + i + ".json", JSON.stringify({ v: 2, entries: s.next })); } catch { /* the index is only a cache */ }
+    try { fsx.write(indexDir + "/" + i + ".json", JSON.stringify({ v: version, entries: s.next })); } catch { /* the index is only a cache */ }
   });
   return { items: out, pending };
 }
@@ -4552,7 +4556,7 @@ function characterSummaries(fsx, budgetMs) {
     }
     return { characters: out, pending: 0 };
   }
-  const r = indexedSummaries(fsx, { ids, rel: (cid) => "characters/" + cid + "/card.json", indexDir: INDEX_DIR, summarize: cardSummary }, budgetMs);
+  const r = indexedSummaries(fsx, { ids, rel: (cid) => "characters/" + cid + "/card.json", indexDir: INDEX_DIR, summarize: cardSummary, version: 3 }, budgetMs);
   return { characters: r.items, pending: r.pending };
 }
 
@@ -5188,6 +5192,27 @@ export function directionScene(fsx, meta, members, msgs) {
   return { source: "dashboard", present };
 }
 
+/** Card v3 `nickname`. The setting `ui.nicknameMacroOnly` (settings.json) says where it counts: off (default) the chat
+ *  calls the character by it (its replies, greetings, the prompt) and {{char}} reads it; on, only {{char}} reads it and
+ *  the chat keeps the card name. A copy of the card: `name` becomes the nickname for the chat, `_macroName` is what
+ *  {{char}} reads. The card file is untouched. */
+export function withNickname(card, macroOnly) {
+  const nick = card && typeof card.nickname === "string" ? card.nickname.trim() : "";
+  if (!nick) return card;
+  return macroOnly ? { ...card, _macroName: nick } : { ...card, name: nick, _macroName: nick };
+}
+/** What {{char}} reads for a card (after withNickname): its nickname, else its name. */
+export function macroNameOf(card) {
+  return card ? String(card._macroName || card.name || "") : "";
+}
+function nicknameMacroOnly(fsx) {
+  try { const ui = JSON.parse(fsx.read("settings.json")).ui; return !!(ui && ui.nicknameMacroOnly === true); } catch { return false; }
+}
+/** A card as a chat uses it: its nickname applied by the user's setting. */
+function chatCard(fsx, card) {
+  return card && typeof card.nickname === "string" && card.nickname.trim() ? withNickname(card, nicknameMacroOnly(fsx)) : card;
+}
+
 function chatMembers(fsx, meta) {
   // returns [{id, name, card}] the bots participating in this chat, each card
   // resolved through the chat's own field-variant selection
@@ -5199,7 +5224,7 @@ function chatMembers(fsx, meta) {
     for (const mid of g.memberIds || []) {
       try {
         const card = JSON.parse(fsx.read("characters/" + mid + "/card.json"));
-        const rcard = groupCardOverrides(g, mid, resolveCardVariants(card, sel));
+        const rcard = chatCard(fsx, groupCardOverrides(g, mid, resolveCardVariants(card, sel)));
         out.push({ id: mid, name: rcard.name, card: rcard });
       } catch { /* member deleted */ }
     }
@@ -5208,7 +5233,7 @@ function chatMembers(fsx, meta) {
   if (meta.characterId) {
     try {
       const card = JSON.parse(fsx.read("characters/" + meta.characterId + "/card.json"));
-      const rcard = resolveCardVariants(card, sel);
+      const rcard = chatCard(fsx, resolveCardVariants(card, sel));
       return [{ id: meta.characterId, name: rcard.name, card: rcard }];
     } catch {}
   }
@@ -5608,7 +5633,8 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   const features = chatFeatures(fsx, meta);
   const mc = transcriptMacros(msgs, {
     userName,
-    charName,
+    // {{char}}: the nickname (card v3) when the card has one, also when the chat keeps the card name
+    charName: speakerCard ? macroNameOf(speakerCard) : charName,
     personaText: persona ? String(persona.description || "") : "",
     chatId: meta.id,
     card: {
@@ -8378,14 +8404,15 @@ export function handleRoute(req, host) {
       // seed the greeting (all greetings as swipes → swipe chevrons rotate them)
       const msgs = [];
       if (meta.characterId) {
-        const card = readJson("characters/" + meta.characterId + "/card.json", null);
+        const raw = readJson("characters/" + meta.characterId + "/card.json", null);
+        const card = chatCard(fsx, raw);
         if (card) {
           const greetings = cardGreetings(fsx, meta, meta.characterId, card);
           if (greetings.length) {
-            const g = expandMacros(greetings[0], transcriptMacros([], { userName: chatUserName(fsx, meta), charName: card.name, personaText: "", chatId: meta.id, vars: {}, summary: "" }));
+            const g = expandMacros(greetings[0], transcriptMacros([], { userName: chatUserName(fsx, meta), charName: macroNameOf(card), personaText: "", chatId: meta.id, vars: {}, summary: "" }));
             msgs.push({ id: uid(), name: card.name, charId: meta.characterId, role: "char", text: g, at: Date.now(), swipes: greetings, swipe: 0, greeting: true });
           }
-          meta.title = card.name;
+          meta.title = raw.name;
         }
       }
       if (meta.groupId) {
@@ -9372,11 +9399,12 @@ const toolX = (r) => ({
     if (op === "reset" && req.method === "POST") {
       let msgs = [];
       if (meta.characterId) {
-        const card = readJson("characters/" + meta.characterId + "/card.json", null);
+        const raw = readJson("characters/" + meta.characterId + "/card.json", null);
+        const card = chatCard(fsx, raw);
         if (card) {
           const greetings = cardGreetings(fsx, meta, meta.characterId, card);
           if (greetings.length) {
-            const g = expandMacros(greetings[0], transcriptMacros([], { userName: chatUserName(fsx, meta), charName: card.name, personaText: "", chatId: id, vars: meta.chatVars || (meta.chatVars = {}) }));
+            const g = expandMacros(greetings[0], transcriptMacros([], { userName: chatUserName(fsx, meta), charName: macroNameOf(card), personaText: "", chatId: id, vars: meta.chatVars || (meta.chatVars = {}) }));
             msgs = [{ id: uid(), name: card.name, charId: meta.characterId, role: "char", text: g, at: Date.now(), swipes: greetings, swipe: 0, greeting: true }];
           }
         }

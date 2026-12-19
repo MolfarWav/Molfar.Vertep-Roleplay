@@ -42,6 +42,7 @@ import { estimateTokens, formatCost, formatTokens, knownCost } from '@/lib/token
 import { DEFAULT_AVATAR, cn, copyText, onImageError, readableNameColor, shortModel } from '@/lib/utils'
 import { toast } from 'sonner'
 import { messageTotal } from '@/lib/chat-page'
+import { chatNameOf, macroNameOf } from '@/lib/nickname'
 
 const ACTION_ICONS: Record<MessageActionId, typeof Copy> = {
   copy: Copy, translate: Translate, speak: SpeakerHigh, bookmark: BookmarkSimple, fork: GitBranch, genData: Info, peek: Scan,
@@ -418,7 +419,9 @@ export const MessageRow = memo(function MessageRow({
   useLayoutEffect(() => {
     if (isStreamingThis) pinAtCommitRef.current = readerAtBottom()
   })
-  const speakerName = characters.find((c) => c.id === (message.characterId ?? chat.characterId))?.name ?? character.name
+  // the name the reply may echo at its start: the chat's name for the card (its nickname, by the user's setting)
+  const speakerCard = characters.find((c) => c.id === (message.characterId ?? chat.characterId)) ?? character
+  const speakerName = chatNameOf(speakerCard, settings.nicknameMacroOnly)
   const rawContent = isStreamingThis ? streamingFull.slice(0, streamingShown) : message.swipes[shownSwipe]?.content ?? ''
   // Display-only regex runs CLIENT-SIDE on the rendered text; the saved
   // message is never touched. Saved-text scripts ran engine-side when the
@@ -437,7 +440,7 @@ export const MessageRow = memo(function MessageRow({
       members: character.isGroup ? character.members ?? [] : [],
       depth: chat.messages.length - 1 - index,
       userName: persona?.name ?? 'User',
-      charName: character.name,
+      charName: macroNameOf(character),
     })
   }, [regexScripts, message.role, personas, chat, character, index])
   // while streaming, unclosed emphasis/fence markers get synthetic closers
@@ -493,7 +496,7 @@ export const MessageRow = memo(function MessageRow({
   const speaker = isUser
     ? authorPersona ?? currentPersona
     : characters.find((c) => c.id === (message.characterId ?? chat.characterId))
-  const name = isUser ? (message.authorName ?? currentPersona?.name ?? 'You') : (speaker?.name ?? character.name)
+  const name = isUser ? (message.authorName ?? currentPersona?.name ?? 'You') : chatNameOf((speaker as Character | undefined) ?? character, settings.nicknameMacroOnly)
   const avatar = isUser ? ((authorPersona ?? currentPersona)?.avatar ?? DEFAULT_AVATAR) : (speaker && 'avatar' in speaker ? speaker.avatar : character.avatar)
   // group dialogue colours: a member's own message takes that member's colour;
   // the group's own (narrator) messages colour each quote by who says it

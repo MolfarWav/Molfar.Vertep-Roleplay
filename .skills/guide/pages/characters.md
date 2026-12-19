@@ -22,7 +22,7 @@ Molfar, the built-in agent, can change one thing on a card, in its habits or in 
 
 The editor has six tabs:
 
-- **Core**: the card text, dialogue and greeting.
+- **Core**: the card text, dialogue and greeting. When the card has creator notes, they come first, rendered with the author's Markdown and CSS (kept inside that panel) and the author's name; fold them away if they spoil the story, and the card remembers it on this device. A card with notes in several languages shows a language row. Under the name, **Nickname** (card v3) is what the chat calls the character and what {{char}} reads, so the name itself can describe the idea of the card. Settings, Chat Behavior, "Nickname only in {{char}}" keeps the card name in the chat and uses the nickname for {{char}} alone.
 - **Profile**: the same description split into structured fields (identity, appearance, goals). Every save writes them back into the card text. A narrator card can describe a whole cast here. See "The Profile tab" below.
 - **Soul**: how the character reacts to you, plus habits. See [[soul]].
 - **Memory**: finished chats the character remembers. See [[memory]].
@@ -63,6 +63,7 @@ A group is not a card: deleting a group deletes its chats, never its members. Me
 
 - "Import card" accepts PNG or JSON files, one or many, and links to Chub, RisuRealm, CharaVault, Botbooru or a direct file.
 - The Marketplace searches several sources at once; open a result to read the full card before importing. Each source has its own sort order and adult filter, and some need a manual download.
+- A card imported from a link keeps that link in **Source** (More, Advanced, next to Creator and Version), one entry per line; you can add your own.
 - Export writes a PNG with the card inside.
 - "With Molfar" on Home (and in Lorebooks) asks Molfar to draft a card or a lorebook with you. See [[vertep:molfar]].
 

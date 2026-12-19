@@ -2,6 +2,13 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.199.0 (2026-12-19)
+
+- Added: **Creator notes come first.** Opening a card shows its creator notes above the fields, rendered: Markdown, safe HTML and the author's CSS. The CSS is rewritten under the panel's own selector and filtered like a message's (no scripts, no fixed boxes, no viewport sizes), so it cannot restyle the app. The author's name stands beside them. The panel folds away per card (kept on this device), for notes with spoilers. Card v3 `creator_notes_multilingual` shows a language row. In More, Advanced the notes are a plain field now, no longer hidden behind a button.
+- Added: **Nickname (card v3 `nickname`).** Under the name in Core. The chat calls the character by it: replies, greetings, the prompt's speaker and {{char}}. The card name can then describe the idea of the card. Setting "Nickname only in {{char}}" (Settings, Chat Behavior; off by default) keeps the card name in the chat and uses the nickname only for {{char}}. Empty nickname: as before. The engine reads the setting from `settings.json` `ui.nicknameMacroOnly`; the characters index is rebuilt once (its summaries now carry the nickname).
+- Added: **Source (card v3 `source`).** In More, Advanced, one entry per line, links open in a new tab. An import from a link (Import card, the Marketplace, Chub links) adds that link, after what the card already lists.
+- Nickname, source and multilingual notes are explicit card fields now (they were kept as unknown extras before) and survive PNG, JSON and CHARX export and import.
+
 ## 4.198.1 (2026-12-19)
 
 - Fixed: **Pictures written in Markdown show as pictures.** `![alt](https://…)` in a greeting or a reply showed as a link. The picture comes through the engine's image proxy, whose first load in the app frame always fails (no cookies) until the bridge swaps in the bytes; the message gave up on that first error. It now waits for the swap, like avatars and sprites do. A picture from a host the app's plugins do not list, or a dead link, still turns into a link, as before.

@@ -182,9 +182,11 @@ function nameOfCard(card: unknown): string {
  *  are listed on the progress card and never thrown. `quiet` leaves the
  *  success toasts to the caller (the problems stay in the result); `avatars` maps a file name to a
  *  data URL, for JSON cards (they have no picture of their own). */
-export async function importCardFiles(files: FileList | File[] | null, hydrate: () => Promise<void>, opts?: { quiet?: boolean; avatars?: Record<string, string> }): Promise<ImportResult> {
+/** `opts.source`: the link the files came from; each card lists it in its v3 `source`. */
+export async function importCardFiles(files: FileList | File[] | null, hydrate: () => Promise<void>, opts?: { quiet?: boolean; avatars?: Record<string, string>; source?: string }): Promise<ImportResult> {
   const out: ImportResult = { characters: [], names: [], errors: [], notes: [] }
   const quiet = opts?.quiet === true
+  const source = opts?.source ? { source: opts.source } : {}
   if (!files?.length) return out
   const cards: unknown[] = []
   const cardNames: string[] = []
@@ -208,7 +210,7 @@ export async function importCardFiles(files: FileList | File[] | null, hydrate: 
         let avatar: string | undefined
         try { avatar = await fileToDataUrl(f, 512) } catch { /* keep card without avatar */ }
         const assets = await pngCardAssets(f, card)
-        cards.push({ card, ...(avatar ? { avatar } : {}), ...(assets ? { assets } : {}) })
+        cards.push({ card, ...(avatar ? { avatar } : {}), ...(assets ? { assets } : {}), ...source })
         cardNames.push(nameOfCard(card) || f.name.replace(/\.png$/i, ''))
       } else if (lower.endsWith('.charx')) {
         // a charx package IS a zip with card.json; the plugin unpacks it
@@ -220,7 +222,7 @@ export async function importCardFiles(files: FileList | File[] | null, hydrate: 
         const { avatar, assets, slim } = await charxExtras(zipBytes)
         run.step(t('imp.step.saving'), 0.5)
         const r = await j<{ characters?: string[]; name?: string; notes?: string[] }>('/import/zip', {
-          method: 'POST', body: JSON.stringify({ zipBase64: await fileToRawBase64(slim ? new Blob([slim as Uint8Array<ArrayBuffer>]) : zip), ...(avatar ? { avatar } : {}), ...(assets ? { assets } : {}) }),
+          method: 'POST', body: JSON.stringify({ zipBase64: await fileToRawBase64(slim ? new Blob([slim as Uint8Array<ArrayBuffer>]) : zip), ...(avatar ? { avatar } : {}), ...(assets ? { assets } : {}), ...source }),
         })
         notes.push(...(r.notes ?? []))
         const got = r.characters ?? []
@@ -232,7 +234,7 @@ export async function importCardFiles(files: FileList | File[] | null, hydrate: 
         const parsed: unknown = JSON.parse(await f.text())
         // a JSON card has no picture of its own: the caller may bring one
         const avatar = opts?.avatars?.[f.name]
-        cards.push(avatar ? { card: parsed, avatar } : parsed)
+        cards.push(avatar || opts?.source ? { card: parsed, ...(avatar ? { avatar } : {}), ...source } : parsed)
         cardNames.push(nameOfCard(parsed) || f.name.replace(/\.json$/i, ''))
       }
     } catch (e) {
@@ -376,7 +378,7 @@ async function importFromLinkIn(run: ImportRun, url: string, hydrate: () => Prom
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
     run.drop()
     // quiet: the caller shows one result (success or the thrown message)
-    const res = await importCardFiles([new File([bytes], r.fileName)], hydrate, { quiet: true, ...(avatars ? { avatars } : {}) })
+    const res = await importCardFiles([new File([bytes], r.fileName)], hydrate, { quiet: true, source: url.trim(), ...(avatars ? { avatars } : {}) })
     if (!res.characters.length) throw new Error(res.errors[0] ?? `The card from ${r.sourceLabel} could not be imported.`)
     return { ...res, sourceLabel: r.sourceLabel, ...(r.skippedBooks ? { skippedBooks: r.skippedBooks } : {}) }
   }
@@ -393,7 +395,7 @@ async function importFromLinkIn(run: ImportRun, url: string, hydrate: () => Prom
   if ('error' in kind) throw new Error(kind.error)
   const name = `${where.fileBase || 'card'}.${kind.ext}`
   run.drop()
-  const out = await importCardFiles([new File([bytes], name)], hydrate, { quiet: true })
+  const out = await importCardFiles([new File([bytes], name)], hydrate, { quiet: true, source: url.trim() })
   if (!out.characters.length) throw new Error(out.errors[0] ?? `The card from ${where.sourceLabel} could not be imported.`)
   return { ...out, sourceLabel: where.sourceLabel }
 }
