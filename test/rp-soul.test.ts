@@ -65,7 +65,8 @@ describe("withSouls round trip", () => {
     expect(ext.talkativeness).toBe("0.5");
     expect(ext.other_mod).toEqual({ a: 1 });
     expect((ext.molfar_soul as { v: number }).v).toBe(1);
-    expect(again.cardExtras!.nickname).toBe("x");
+    // card v3 nickname is a field of its own now (4.199.0), still kept through the round trip
+    expect(again.nickname).toBe("x");
   });
 
   it("saving twice keeps everything", () => {
