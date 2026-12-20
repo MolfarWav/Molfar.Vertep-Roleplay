@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.201.0'
+export const APP_VERSION = '4.202.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.wardrobe-slots',
+    since: '4.202.0',
+    help: 'story',
+    keywords: { en: 'wardrobe slots outfit clothes dashboard card editor save to card wet torn open', uk: 'гардероб слоти одяг вбрання дашборд редактор картки зберегти в картку мокре порване розстебнуте' },
+    title: { en: 'Wardrobe by slots', uk: 'Гардероб по слотах' },
+    body: {
+      en: 'The Dashboard\'s "Outfit and things" shows what is worn by slot (top, bottom, footwear...) with wet, torn and open marks. The pencil lets you move a thing to another slot and set its state. "Save to card" makes what you see the card\'s wardrobe, and the card editor\'s Profile tab has a Wardrobe section to set it by hand.',
+      uk: '«Одяг і речі» на Дашборді показує вбрання по слотах (верх, низ, взуття...) з позначками «мокре», «порване», «розстебнуте». Олівець дає перенести річ в інший слот і поставити їй стан. «Зберегти в картку» робить побачене гардеробом картки, а на вкладці профілю в редакторі картки є розділ «Гардероб», щоб задати його вручну.',
+    },
+  },
   {
     id: 'new.phone-sprite-behind',
     since: '4.201.0',

@@ -2,6 +2,11 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.202.0 (2026-12-21)
+
+- Added: **Wardrobe slots on screen (PR 288).** The Dashboard's "Outfit and things" shows what is worn by slot (head, outerwear, top, bottom, underwear, footwear and the rest), with small wet, torn and open marks. Hair, makeup and marks show only in the card editor. In the card's edit mode (the pencil) every worn thing has a slot picker and wet, torn and open toggles: new Dashboard ops `item-slot` and `item-state` change it in every snapshot, and a thing pushed out of its slot lies nearby in the scene. "Save to card" makes what the Dashboard shows the card's wardrobe. The card editor's Profile tab has a Wardrobe section to set the base by slot, body first, then clothes; with no base yet it shows the card's Attire line sorted into slots.
+- Changed: **Profile section chips wrap.** The row of section buttons in the Profile tab (Identity, Appearance...) shows all of them on one or two lines instead of a sideways scroll that hid its end.
+
 ## 4.201.0 (2026-12-20)
 
 - Added: **A big sprite behind the text on a phone.** The gear on a sprite window shows "Windows are" on a phone too, with "In front of the text" and "Behind the text". Behind, the chat text is drawn over the picture and each message gets a backing (the Text backing slider), so the window can be dragged as tall as the chat and the text stays readable. The strip under the text stays a tablet and computer choice; a layout saved with it shows in front on a phone.
