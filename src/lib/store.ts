@@ -368,10 +368,11 @@ interface AppState {
   setSpriteOutfit: (chatId: ID, character: string, outfit: string | null) => void
   /** Change the view (portrait, bust, full) of one speaker's sprite in this chat (null: back to the default); saved in the chat meta. */
   setSpriteView: (chatId: ID, character: string, view: string | null) => void
-  /** Set one character's wardrobe in this chat (`key` as in Chat.wardrobes); null drops the chat's copy, so it reads the card base again. Saved in the chat meta. */
+  /** Set what one character wears when this chat starts (`key` as in Chat.wardrobes); null drops it, so the chat starts from the card base again. Saved in the chat meta. */
   setChatWardrobe: (chatId: ID, key: string, wardrobe: Wardrobe | null) => void
   /** "Save to card": copy this chat's wardrobe of one character (without nearby things) to that card's base. `shown` is what the
-   *  screen shows when the chat has no copy yet (chatWardrobe). False when the key has no card or there is nothing to save. */
+   *  screen shows (chatWardrobe: the sensor's live items once there are any); without it the chat's own start is saved.
+   *  False when the key has no card or there is nothing to save. */
   saveWardrobeToCard: (chatId: ID, key: string, shown?: Wardrobe | null) => boolean
   /** move a member earlier or later in this chat's order */
   moveChatMember: (chatId: ID, memberId: ID, dir: -1 | 1) => void
@@ -2193,7 +2194,7 @@ export const useApp = create<AppState>()(
         const chat = get().chats.find((c) => c.id === chatId)
         const cardId = chat ? cardIdOfKey(chat.characterId, key) : null
         const card = cardId ? get().characters.find((c) => c.id === cardId) : undefined
-        const own = chat?.wardrobes?.[key] ?? shown
+        const own = shown ?? chat?.wardrobes?.[key]
         if (!card || card.isGroup || !own) return false
         get().updateCharacter(card.id, { wardrobe: baseOf(own) })
         return true

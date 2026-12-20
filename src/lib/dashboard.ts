@@ -181,6 +181,10 @@ export interface DashItem {
   id: string
   kind: 'wear' | 'hold'
   text: string
+  /** a worn thing's wardrobe slot (src/lib/wardrobe.ts SLOTS, never 'held'); absent on items from before Block 2B */
+  slot?: string
+  /** a worn thing's state: wet, torn, open */
+  state?: string[]
 }
 
 export interface DashChar {

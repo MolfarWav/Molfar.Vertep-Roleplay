@@ -1,10 +1,9 @@
 // Wardrobe slots (Block 2, pass 2A): what a character wears, as fixed slots instead of free text.
 //
-// The card holds the base (`studio.wardrobe`). Each chat keeps its own copy per character in its meta
-// (`wardrobes`, keyed like `spriteOutfits`: "" = the chat's own card, "@<card id>" = a member of a group).
-// Only the chat copy changes in play; the card changes only when the user saves a chat's wardrobe back to it.
-// A chat with no copy yet reads the card base (or, in a chat that already ran, the Dashboard sensor's items),
-// and the first change writes the copy.
+// The card holds the base (`studio.wardrobe`). A chat may keep its own start per character in its meta (`wardrobes`, keyed
+// like `spriteOutfits`: "" = the chat's own card, "@<card id>" = a member of a group). In play the live copy is the Dashboard
+// sensor's items in the chat's snapshots (each worn thing with its slot, Block 2B), so a swipe rolls clothes back with the turn.
+// The card changes only when the user saves a chat's wardrobe back to it (saveWardrobeToCard).
 //
 // Pure: no React, no store. The engine keeps the same cleaning rules in plugins/engine/plugin.js
 // (`cleanWardrobesMeta`); test/rp-wardrobe.test.ts checks that both agree.
@@ -265,14 +264,15 @@ export function baseOf(w: Wardrobe): Wardrobe {
 
 // ── migration from the free-text outfit ──
 
-/** Word stems per slot (English, Ukrainian, Russian), checked in this order: the first slot with a match wins. */
-const SLOT_WORDS: [SlotKey, string[]][] = [
+/** Word stems per slot (English, Ukrainian, Russian), checked in this order: the first slot with a match wins.
+ *  The Dashboard sensor keeps the same table (plugins/relations/plugin.js WEAR_SLOT_WORDS; a test compares them). */
+export const SLOT_WORDS: [SlotKey, string[]][] = [
   ['underTop', ['bra', 'bralette', 'бюстгальт', 'ліфчик', 'лифчик']],
   ['underBottom', ['panties', 'briefs', 'boxers', 'thong', 'knickers', 'underwear', 'lingerie', 'труси', 'трусик', 'трусы', 'стрінг', 'стринг', 'білизн', 'белье', 'бельё']],
   ['legwear', ['stocking', 'tights', 'pantyhose', 'sock', 'панчох', 'колгот', 'шкарпет', 'чулк', 'чулок', 'носк', 'носок']],
   ['full', ['dress', 'gown', 'sundress', 'robe', 'bathrobe', 'kimono', 'yukata', 'jumpsuit', 'overalls', 'armour', 'armor', 'uniform',
     'сукн', 'плаття', 'платт', 'платье', 'платья', 'халат', 'кімоно', 'кимоно', 'комбінезон', 'комбинезон', 'обладунк', 'броня', 'латы', 'уніформ', 'униформ']],
-  ['outer', ['coat', 'jacket', 'blazer', 'parka', 'windbreaker', 'cloak', 'cape', 'mantle', 'raincoat', 'trench', 'пальт', 'куртк', 'піджак', 'пиджак', 'плащ',
+  ['outer', ['coat', 'jacket', 'blazer', 'parka', 'windbreaker', 'cloak', 'cape', 'cardigan', 'кардиган', 'mantle', 'raincoat', 'trench', 'пальт', 'куртк', 'піджак', 'пиджак', 'плащ',
     'жакет', 'мантія', 'мантия', 'шуба', 'кожух']],
   ['feet', ['shoe', 'sneaker', 'trainer', 'boot', 'heels', 'sandal', 'slipper', 'loafer', 'flats', 'взутт', 'обув', 'кросівк', 'кроссовк', 'черевик', 'ботин',
     'чобот', 'сапог', 'туфл', 'босоніж', 'сандал', 'капц', 'тапоч', 'тапк', 'кед']],
@@ -283,12 +283,12 @@ const SLOT_WORDS: [SlotKey, string[]][] = [
   ['hair', ['hair', 'braid', 'ponytail', 'pigtail', 'волосс', 'волос', 'коса', 'коси', 'косичк', 'зачіск', 'прическ']],
   ['makeup', ['makeup', 'lipstick', 'mascara', 'eyeliner', 'blush', 'макіяж', 'макияж', 'помад']],
   ['marks', ['tattoo', 'scar', 'piercing', 'birthmark', 'тату', 'шрам', 'пірсинг', 'пирсинг', 'рубец']],
-  ['top', ['shirt', 'blouse', 'top', 'tee', 'tank', 'camisole', 'sweater', 'jumper', 'pullover', 'hoodie', 'sweatshirt', 'cardigan', 'tunic', 'corset', 'вишиванк',
-    'сороч', 'блуз', 'футбол', 'майк', 'светр', 'свитер', 'худі', 'толстовк', 'кофт', 'топ', 'тунік', 'туник', 'водолазк', 'кардиган', 'корсет']],
+  ['top', ['shirt', 'blouse', 'top', 'tee', 'tank', 'camisole', 'sweater', 'jumper', 'pullover', 'hoodie', 'sweatshirt', 'tunic', 'вишиванк',
+    'сороч', 'блуз', 'футбол', 'майк', 'светр', 'свитер', 'худі', 'толстовк', 'кофт', 'топ', 'тунік', 'туник', 'водолазк']],
   ['bottom', ['skirt', 'pants', 'trousers', 'jeans', 'slacks', 'leggings', 'shorts', 'спідниц', 'юбк', 'штан', 'брюк', 'джинс', 'шорт', 'лосин', 'легінс', 'леггинс']],
 ]
 
-const STATE_WORDS: [ItemState, string[]][] = [
+export const STATE_WORDS: [ItemState, string[]][] = [
   ['wet', ['wet', 'soaked', 'damp', 'drenched', 'мокр', 'вологий', 'вологі', 'промок', 'влажн']],
   ['torn', ['torn', 'ripped', 'tattered', 'shredded', 'порван', 'рван', 'розірван', 'розідран', 'подран', 'драний']],
   ['open', ['open', 'unbuttoned', 'unzipped', 'undone', 'розстебн', 'расстегн', 'відкрит', 'открыт']],
@@ -337,13 +337,13 @@ export function splitOutfit(text: string | null | undefined): string[] {
 }
 
 /** Sort labels into slots. A label no slot word matches goes to accessories, so nothing is lost; the user can move it. */
-function sortInto(w: Wardrobe, labels: { id?: string; label: string; slot?: SlotKey }[]): Wardrobe {
+function sortInto(w: Wardrobe, labels: { id?: string; label: string; slot?: SlotKey; state?: ItemState[] }[]): Wardrobe {
   let next = w
   for (const l of labels) {
     const slot = l.slot ?? slotOf(l.label) ?? 'accessories'
     // migration keeps what it finds: a second item for a one-item slot goes to accessories instead of pushing the first out
     const target = SLOT_MAX[slot] === 1 && next.slots[slot]?.length ? 'accessories' : slot
-    const state = statesOf(l.label)
+    const state = l.state ?? statesOf(l.label)
     const id = l.id && ID_RE.test(l.id) && !whereIs(next, l.id) ? l.id : nextWardrobeId(next)
     if (target === 'held' && (next.slots.held?.length ?? 0) >= SLOT_MAX.held) continue
     next = putItem(next, target, { id, label: l.label, ...(state.length ? { state } : {}) })
@@ -357,11 +357,22 @@ export function wardrobeFromText(text: string | null | undefined): Wardrobe | nu
   return labels.length ? cleanWardrobe(sortInto(emptyWardrobe(), labels.map((label) => ({ label }))), { base: true }) : null
 }
 
-/** A wardrobe from the Dashboard sensor's items of one character (worn things to slots, held things to `held`); ids are kept. */
-export function wardrobeFromItems(items: { id: string; kind: 'wear' | 'hold'; text: string }[] | null | undefined): Wardrobe | null {
+export type SensorItem = { id: string; kind: 'wear' | 'hold'; text: string; slot?: string; state?: string[] }
+
+/**
+ * A wardrobe from the Dashboard sensor's items of one character; ids are kept. A worn thing goes to the slot the sensor gave it
+ * (Block 2B), else the one its words point to; held things: the newest two go to `held` (the sensor's holding also lists what is
+ * carried, which the wardrobe does not show).
+ */
+export function wardrobeFromItems(items: SensorItem[] | null | undefined): Wardrobe | null {
   const list = (items ?? []).filter((i) => i.text?.trim())
   if (!list.length) return null
-  const labels = list.map((i) => ({ id: i.id, label: i.text.trim().slice(0, LABEL_MAX), ...(i.kind === 'hold' ? { slot: 'held' as const } : {}) }))
+  const held = list.filter((i) => i.kind === 'hold').slice(-SLOT_MAX.held)
+  const labels = [...list.filter((i) => i.kind === 'wear'), ...held].map((i) => {
+    const slot = i.kind === 'hold' ? 'held' as const : isSlot(i.slot) && i.slot !== 'held' ? i.slot : undefined
+    const state = Array.isArray(i.state) ? ITEM_STATES.filter((s) => i.state!.includes(s)) : undefined
+    return { id: i.id, label: i.text.trim().slice(0, LABEL_MAX), ...(slot ? { slot } : {}), ...(state ? { state } : {}) }
+  })
   return cleanWardrobe(sortInto(emptyWardrobe(), labels))
 }
 
@@ -389,18 +400,18 @@ export const wardrobeKey = (chatCardId: string, cardId: string, isGroup: boolean
 export const cardIdOfKey = (chatCardId: string, key: string): string | null => (key === '' ? chatCardId : key.startsWith('@') ? key.slice(1) || null : null)
 
 /**
- * What this chat shows for a character: the chat's own copy; else, in a chat that already ran, the Dashboard sensor's
- * items of that character; else the card base. Null: nothing is known.
+ * What this chat shows for a character now: once the Dashboard sensor has recorded their things, its items (the live copy: a swipe
+ * or a regenerated reply rolls it back with the turn); before that, the chat's own start (`wardrobes` in the meta), else the card
+ * base, else the card's Attire line. The sensor is given that start on its first turn, so the story picks it up (Block 2B).
+ * Null: nothing is known.
  */
 export function chatWardrobe(
   chat: { wardrobes?: Record<string, Wardrobe> } | null | undefined,
   key: string,
   card: { wardrobe?: Wardrobe; description?: string } | null | undefined,
-  sensorItems?: { id: string; kind: 'wear' | 'hold'; text: string }[] | null,
+  sensorItems?: SensorItem[] | null,
 ): Wardrobe | null {
-  const own = chat?.wardrobes?.[key]
-  if (own) return own
-  return wardrobeFromItems(sensorItems) ?? cardWardrobe(card)
+  return wardrobeFromItems(sensorItems) ?? chat?.wardrobes?.[key] ?? cardWardrobe(card)
 }
 
 /** The chat's `wardrobes` with one key set (a copy, empty included) or removed (null: the chat goes back to the card base). */

@@ -18,7 +18,7 @@ describe("contact events and deeds (#394)", () => {
     expect(text).toContain("cheats on them");
     expect(text).toContain("\"tender_kiss\"");
     const past = P.PAST_DEFAULT_PROMPTS.sensor as string[];
-    expect(past.at(-8)).not.toContain("tender_kiss");
-    expect(past.at(-8)!.length).toBeLessThan(past.at(-7)!.length);
+    expect(past.at(-9)).not.toContain("tender_kiss");
+    expect(past.at(-9)!.length).toBeLessThan(past.at(-8)!.length);
   });
 });

@@ -1347,6 +1347,9 @@ const THREADS_RULE_14 = "- Keep open threads, up to the open thread limit given 
 // What the sensor does with clothes, hands and places (#185). It reports changes only; code keeps the lists, so the sensor
 // never rewrites a garment it was not asked about (a colour drifted, "pink soft knit cardigan" became "a cardigan").
 const OUTFIT_RULE =
+  "- outfit and holding: the Previous state lists what each character wears (Wearing) and holds (Holding), and the things lying in the scene (Objects here), every one with an id (o3, o4 ...). Per character report { \"see\": [...], \"off\": [...] } under outfit (clothes, shoes, accessories) and under holding (things in the hands or carried). see: each garment or thing the new messages show this character wearing or holding now. For one that is listed, give its id as { \"id\": \"o3\" }, and add \"text\" only when the messages give more detail or a new state of it (torn, wet, dirty): that is the same item, not a new one. The text names the item as it is, in a few words (colour, fabric, cut, a lasting state such as torn or burnt), never what it touches, where it drags or what the character does in it: \"torn white silk gown\", not \"white silk gown dragging in wet grass gathering leaves\". A thing the character picks up from Objects here, or is handed by another character, is given by its id too. For one that is not listed anywhere, give { \"text\": \"...\" } with no id, the exact wording of the text (colour, fabric, cut). A worn thing has a slot, shown in brackets in the lists: give \"slot\" with a new one, and with a listed one only when it moves (a jacket tied round the waist is accessories). Slots: hair, makeup, marks (tattoo, scar, piercing), head, face (glasses, mask), outer, top, bottom, full (dress, robe, jumpsuit, armour: in place of top and bottom), underTop, underBottom, legwear, feet, hands, accessories; hair, makeup and marks only when the messages describe them. Code takes off what a new thing pushes out of its slot. \"state\": any of \"wet\", \"torn\", \"open\" (unbuttoned, unzipped) when the messages show it, [] when it no longer holds. Leave out what the messages do not mention. off: { \"id\": \"o3\", \"where\": \"...\" } for an item the text says was taken off, put down, dropped or lost. Give where only when the text says where it lies: the thing then lies there under the same id. Without where the item just leaves the character. Handing a thing to someone is off on the giver and see with its id on the receiver. When the Previous state says nothing is recorded yet, report everything the messages show on the character under see. When the messages show nothing, leave the key out.";
+// The rule of the twenty-eighth sensor prompt (before worn things had slots and states, Block 2B).
+const OUTFIT_RULE_28 =
   "- outfit and holding: the Previous state lists what each character wears (Wearing) and holds (Holding), and the things lying in the scene (Objects here), every one with an id (o3, o4 ...). Per character report { \"see\": [...], \"off\": [...] } under outfit (clothes, shoes, accessories) and under holding (things in the hands or carried). see: each garment or thing the new messages show this character wearing or holding now. For one that is listed, give its id as { \"id\": \"o3\" }, and add \"text\" only when the messages give more detail or a new state of it (torn, wet, dirty): that is the same item, not a new one. The text names the item as it is, in a few words (colour, fabric, cut, a lasting state such as torn or burnt), never what it touches, where it drags or what the character does in it: \"torn white silk gown\", not \"white silk gown dragging in wet grass gathering leaves\". A thing the character picks up from Objects here, or is handed by another character, is given by its id too. For one that is not listed anywhere, give { \"text\": \"...\" } with no id, the exact wording of the text (colour, fabric, cut). Leave out what the messages do not mention. off: { \"id\": \"o3\", \"where\": \"...\" } for an item the text says was taken off, put down, dropped or lost. Give where only when the text says where it lies: the thing then lies there under the same id. Without where the item just leaves the character. Handing a thing to someone is off on the giver and see with its id on the receiver. When the Previous state says nothing is recorded yet, report everything the messages show on the character under see. When the messages show nothing, leave the key out.";
 const OUTFIT_RULE_18 =
   "- outfit and holding: the Previous state lists what each character wears (Wearing) and holds (Holding), every item with an id (i1, i2 ...). Per character report { \"see\": [...], \"off\": [...] } under outfit (clothes, shoes, accessories) and under holding (things in the hands or carried). see: each garment or thing the new messages show this character wearing or holding now. For one that is listed, give its id as { \"id\": \"i1\" }, and add \"text\" only when the messages give more detail or a new state of it (torn, wet, dirty): that is the same item, not a new one. For one that is not listed, give { \"text\": \"...\" } with no id, the exact wording of the text (colour, fabric, cut). Leave out what the messages do not mention. off: { \"id\": \"i1\", \"where\": \"...\" } for an item the text says was taken off, put down, dropped or lost, with where it lies when the text says. When the Previous state says nothing is recorded yet, report everything the messages show on the character under see. When the messages show nothing, leave the key out.";
@@ -1490,7 +1493,9 @@ export const DEFAULT_PROMPTS = {
 // The twenty-fifth sensor prompt (before the user's character's admitted or discovered wrongs were named, Molfar.Vertep#394).
 // The twenty-sixth sensor prompt (before events between two other characters were asked for, and ties on an edge; Molfar.Vertep#574).
 // The twenty-seventh sensor prompt (before each pair event had a trigger line and the rule said where a deed between two other characters goes, Molfar.Vertep#575).
-const SENSOR_PROMPT_27 = DEFAULT_PROMPTS.sensor.replace(PAIR_EVENTS_RULE, PAIR_EVENTS_RULE_OLD);
+// The twenty-eighth sensor prompt (before worn things had slots and states, Block 2B).
+const SENSOR_PROMPT_28 = DEFAULT_PROMPTS.sensor.replace(OUTFIT_RULE, OUTFIT_RULE_28);
+const SENSOR_PROMPT_27 = SENSOR_PROMPT_28.replace(PAIR_EVENTS_RULE, PAIR_EVENTS_RULE_OLD);
 const SENSOR_PROMPT_26 = SENSOR_PROMPT_27
   .replace(PAIR_EVENTS_RULE_OLD + "\n", "")
   .replace('- Between two other characters, name no event in "events": describe how they stand in "edges".', '- Between two other characters, name no event: describe it in "edges".')
@@ -1509,7 +1514,7 @@ const SENSOR_PROMPT_20 = SENSOR_PROMPT_21.replace(EVENT_DEEDS_RULE + "\n" + EVEN
 // The nineteenth sensor prompt (before an object was defined as a thing a hand can pick up or move).
 const SENSOR_PROMPT_19 = SENSOR_PROMPT_20.replace(LAYOUT_RULE, LAYOUT_RULE_19);
 // The eighteenth sensor prompt (before things got registry ids that follow them between hands and the floor: i1 per character, objects as words).
-const SENSOR_PROMPT_18 = SENSOR_PROMPT_19.replace(OUTFIT_RULE, OUTFIT_RULE_18).replace(LAYOUT_RULE_19, LAYOUT_RULE_18);
+const SENSOR_PROMPT_18 = SENSOR_PROMPT_19.replace(OUTFIT_RULE_28, OUTFIT_RULE_18).replace(LAYOUT_RULE_19, LAYOUT_RULE_18);
 // The sixteenth sensor prompt (before the character journal: a thought per present character and the people lines, Dashboard).
 // The seventeenth sensor prompt (before outfit and holding became a ledger of items with ids, #236).
 const SENSOR_PROMPT_17 = SENSOR_PROMPT_18.replace(OUTFIT_RULE_18, OUTFIT_RULE_17).replace(LAYOUT_RULE_18, LAYOUT_RULE_17);
@@ -1577,7 +1582,7 @@ const sensorFromParts = (stored) =>
 // "Story, move" before 4.26.1: no anchor in the scene
 const NUDGE_PROMPT_1 =
   "[For this reply only: do not just react to the last message. Let the world or another character act on their own and make something concrete happen that moves the story forward{threads}. Stay in character and in the scene; never mention this note.]";
-export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25, SENSOR_PROMPT_26, SENSOR_PROMPT_27], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
+export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25, SENSOR_PROMPT_26, SENSOR_PROMPT_27, SENSOR_PROMPT_28], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
 const PROMPT_KEYS = Object.keys(DEFAULT_PROMPTS);
 
 // the journal's two fields in the output shape: a thought in each chars entry, and the people lines (one list, top level)
@@ -1589,7 +1594,7 @@ export const OUTPUT_SHAPE = [
   "  \"place\": \"text\", \"weather\": \"text\",",
   "  \"scene\": { \"new\": false, \"label\": \"2-5 words\", \"direction\": \"domestic|social|intrigue|investigation|travel|combat|explicit|transition\" },",
   "  \"events\": [ { \"id\": \"event id\", \"weight\": \"routine|significant|pivotal\", \"from\": \"name or user\", \"to\": \"name or user\", \"quote\": \"text\" } ],",
-  "  \"chars\": { \"name\": { \"mood\": \"text\", \"condition\": \"text\", \"outfit\": { \"see\": [ { \"id\": \"o1\" }, { \"text\": \"new item\" } ], \"off\": [ { \"id\": \"o2\", \"where\": \"text\" } ] }, \"holding\": { \"see\": [ { \"id\": \"o4\" }, { \"text\": \"item\" } ], \"off\": [ { \"id\": \"o3\" } ] }, \"at\": \"text\", \"goal\": \"text\", \"leads\": \"name or user\", \"contact\": \"in person|text|call|video|letter\"" + SHAPE_THOUGHT + " } },",
+  "  \"chars\": { \"name\": { \"mood\": \"text\", \"condition\": \"text\", \"outfit\": { \"see\": [ { \"id\": \"o1\" }, { \"text\": \"new item\", \"slot\": \"top\", \"state\": [] } ], \"off\": [ { \"id\": \"o2\", \"where\": \"text\" } ] }, \"holding\": { \"see\": [ { \"id\": \"o4\" }, { \"text\": \"item\" } ], \"off\": [ { \"id\": \"o3\" } ] }, \"at\": \"text\", \"goal\": \"text\", \"leads\": \"name or user\", \"contact\": \"in person|text|call|video|letter\"" + SHAPE_THOUGHT + " } },",
   "  \"userAt\": \"text\", \"userGone\": \"text\", \"objects\": { \"add\": [ { \"text\": \"text\", \"where\": \"text\" } ], \"move\": [ { \"id\": \"o9\", \"where\": \"text\" } ], \"remove\": [\"o9\"] },",
   "  \"learned\": [ { \"who\": \"name\", \"text\": \"text\", \"how\": \"saw|heard|guess\", \"from\": \"name or null\", \"weight\": \"everyday|important|key\" } ],",
   "  \"said\": [ { \"who\": \"name\", \"text\": \"quote\", \"kind\": \"vow|promise|threat|confession|secret|order|refusal|lie\", \"strength\": 2, \"lie\": false } ],",
@@ -4737,7 +4742,7 @@ function previousStateText(ctx) {
     if (c.mood) line += " Mood: " + c.mood + ".";
     // what the character holds and wears, each item with its id: the sensor refers to the ids (#236)
     const its = itemsOf(c);
-    const listing = (kind) => its.filter((x) => x.kind === kind).map((x) => x.id + " " + x.text).join("; ");
+    const listing = (kind) => its.filter((x) => x.kind === kind).map(listedItem).join("; ");
     if (listing("hold")) line += " Holding: " + listing("hold") + ".";
     if (listing("wear")) line += " Wearing: " + listing("wear") + ".";
     // nothing recorded yet: say how to report it, or the sensor skips a garment that is merely worn
@@ -4753,7 +4758,7 @@ function previousStateText(ctx) {
     .slice(0, AWAY_LISTED);
   for (const name of away) {
     const its = itemsOf(B.chars[name]);
-    const listing = (kind) => its.filter((x) => x.kind === kind).map((x) => x.id + " " + x.text).join("; ");
+    const listing = (kind) => its.filter((x) => x.kind === kind).map(listedItem).join("; ");
     lines.push(name + " (not in the scene before; if the new messages show them, these are their things, report them by these ids):" + (listing("hold") ? " Holding: " + listing("hold") + "." : "") + (listing("wear") ? " Wearing: " + listing("wear") + "." : ""));
   }
   // the user's character away: the sensor is told, so it can say when they are back ("" in userGone)
@@ -5121,12 +5126,32 @@ const sameName = (a, b) => {
   return x.length > 0 && y.length > 0 && x.some((t) => y.includes(t));
 };
 
-/** The Attire lines of the chat's cards: [{ name, text }]; a "### Name" heading in the description starts a section of its own. */
+/** A wardrobe base as one line: "grey coat [outer]; white top [top]" (worn slots; held things are left to the story). */
+export function wardrobeLine(w) {
+  const slots = isObj(w) && isObj(w.slots) ? w.slots : {};
+  const bits = [];
+  for (const slot of WEAR_SLOTS) {
+    for (const i of arr(slots[slot])) {
+      if (isObj(i) && str(i.label)) bits.push(cut(str(i.label), 120) + " [" + slot + "]");
+    }
+  }
+  return bits.slice(0, 16).join("; ");
+}
+
+/**
+ * The Attire lines of the chat's cards: [{ name, text, base? }]; a "### Name" heading in the description starts a section of its own.
+ * A card with a wardrobe (the chat's own start in the meta `wardrobes`, else the card's `studio.wardrobe`, Block 2B) gives that
+ * instead of its own Attire line, with `base: true`: it is what the character wears when the chat starts.
+ */
 export function cardAttires(fsx, meta) {
   const out = [];
   for (const id of memberIds(fsx, meta)) {
     const card = readCard(fsx, id);
     if (!isObj(card) || !str(card.name)) continue;
+    const key = meta.groupId ? "@" + id : "";
+    const own = isObj(meta.wardrobes) && isObj(meta.wardrobes[key]) ? meta.wardrobes[key] : null;
+    const base = wardrobeLine(own || (isObj(card.studio) ? card.studio.wardrobe : null));
+    if (base) out.push({ name: str(card.name), text: base, base: true });
     const desc = str(isObj(card.data) ? card.data.description : card.description);
     const parts = desc.split(/^(?=#{1,4}[ \t]+\S)/m);
     for (const part of parts) {
@@ -5134,7 +5159,7 @@ export function cardAttires(fsx, meta) {
       const who = head ? head[1].trim() : str(card.name);
       ATTIRE_LABEL.lastIndex = 0;
       const m = ATTIRE_LABEL.exec(part);
-      if (m && str(m[1])) out.push({ name: who, text: cut(str(m[1]).replace(/[*_]+/g, ""), ATTIRE_MAX) });
+      if (m && str(m[1]) && !(base && sameName(who, str(card.name)))) out.push({ name: who, text: cut(str(m[1]).replace(/[*_]+/g, ""), ATTIRE_MAX) });
     }
   }
   return out;
@@ -5148,19 +5173,37 @@ function cardAttireText(ctx, hits) {
   const attires = cardAttires(ctx.fsx, ctx.meta);
   if (!attires.length) return "";
   const lines = [];
+  const starts = [];
   for (const name of present) {
-    if (lines.length >= ATTIRE_CHARS_MAX) break;
+    if (lines.length + starts.length >= ATTIRE_CHARS_MAX) break;
     const c = B && B.chars && B.chars[name];
-    if (c && c.outfitSet && !clothesInText) continue;
     const a = attires.find((x) => sameName(x.name, name));
-    if (a) lines.push("- " + name + ": " + a.text);
+    if (!a) continue;
+    // a wardrobe base is the outfit the chat starts with: given while nothing is recorded for the character (Block 2B)
+    if (a.base) {
+      if (!(c && c.outfitSet)) starts.push("- " + name + ": " + a.text);
+      continue;
+    }
+    if (c && c.outfitSet && !clothesInText) continue;
+    lines.push("- " + name + ": " + a.text);
   }
-  if (!lines.length) return "";
-  return [
-    "Card attire",
-    "What the cards say these characters usually wear. It is only a reference for wording: use it to give the exact garment (colour, fabric, cut) when the new messages show or clearly imply that garment on the character (a skirt tugged at, a top named in passing). Never add a garment the new messages do not show, and where the card lists several outfits (daily, work, sleep) take the one the scene fits.",
-    ...lines,
-  ].join("\n");
+  const out = [];
+  if (starts.length) {
+    out.push(
+      "Start outfit",
+      "What these characters wear when the story starts, with the slot of each thing. Nothing is recorded for them yet: report these under outfit see with their slots, as they are, unless the new messages show the character in something else or without it.",
+      ...starts,
+    );
+  }
+  if (lines.length) {
+    if (out.length) out.push("");
+    out.push(
+      "Card attire",
+      "What the cards say these characters usually wear. It is only a reference for wording: use it to give the exact garment (colour, fabric, cut) when the new messages show or clearly imply that garment on the character (a skirt tugged at, a top named in passing). Never add a garment the new messages do not show, and where the card lists several outfits (daily, work, sleep) take the one the scene fits.",
+      ...lines,
+    );
+  }
+  return out.join("\n");
 }
 
 /** The scan's blocks of the sensor input: the hints, and the card's Attire for the characters they may concern. */
@@ -6757,6 +6800,87 @@ export function sameKindOfGarment(a, b) {
   const cb = coloursIn(b);
   return !ca.size || !cb.size || [...ca].some((c) => cb.has(c));
 }
+// ---------- wardrobe slots (Block 2B): the slot of a worn thing and its state ----------
+// The same slots and word tables as src/lib/wardrobe.ts (test/rp-wardrobe-sensor.test.ts compares them). Held things are the
+// holding ledger; a worn thing carries `slot` (one of WEAR_SLOTS) and may carry `state` (wet, torn, open).
+export const WEAR_SLOTS = ["hair", "makeup", "marks", "head", "face", "outer", "top", "bottom", "full", "underTop", "underBottom", "legwear", "feet", "hands", "accessories"];
+const WEAR_SLOT_MAX = { marks: 12, accessories: 12 };
+const WEAR_STATES = ["wet", "torn", "open"];
+/** Where a thing that a new one pushed out of its slot lies: it is not lost, it is in the scene (Block 2B). */
+const NEARBY_WHERE = "nearby";
+// lexicon:start (garment words in English, Ukrainian and Russian: data, like the word scan's lists)
+export const WEAR_SLOT_WORDS = [
+  ["underTop", ["bra", "bralette", "бюстгальт", "ліфчик", "лифчик"]],
+  ["underBottom", ["panties", "briefs", "boxers", "thong", "knickers", "underwear", "lingerie", "труси", "трусик", "трусы", "стрінг", "стринг", "білизн", "белье", "бельё"]],
+  ["legwear", ["stocking", "tights", "pantyhose", "sock", "панчох", "колгот", "шкарпет", "чулк", "чулок", "носк", "носок"]],
+  ["full", ["dress", "gown", "sundress", "robe", "bathrobe", "kimono", "yukata", "jumpsuit", "overalls", "armour", "armor", "uniform",
+    "сукн", "плаття", "платт", "платье", "платья", "халат", "кімоно", "кимоно", "комбінезон", "комбинезон", "обладунк", "броня", "латы", "уніформ", "униформ"]],
+  ["outer", ["coat", "jacket", "blazer", "parka", "windbreaker", "cloak", "cape", "cardigan", "кардиган", "mantle", "raincoat", "trench", "пальт", "куртк", "піджак", "пиджак", "плащ",
+    "жакет", "мантія", "мантия", "шуба", "кожух"]],
+  ["feet", ["shoe", "sneaker", "trainer", "boot", "heels", "sandal", "slipper", "loafer", "flats", "взутт", "обув", "кросівк", "кроссовк", "черевик", "ботин",
+    "чобот", "сапог", "туфл", "босоніж", "сандал", "капц", "тапоч", "тапк", "кед"]],
+  ["hands", ["glove", "mitten", "gauntlet", "рукавич", "перчат", "рукавиц"]],
+  ["head", ["hat", "cap", "beanie", "hood", "helmet", "crown", "tiara", "headband", "bandana", "beret", "капелюх", "шапк", "кепк", "шолом", "шлем", "корон",
+    "берет", "капюшон", "хустк", "платок"]],
+  ["face", ["glasses", "spectacles", "sunglasses", "mask", "veil", "goggles", "monocle", "окуляр", "очки", "маск", "вуаль"]],
+  ["hair", ["hair", "braid", "ponytail", "pigtail", "волосс", "волос", "коса", "коси", "косичк", "зачіск", "прическ"]],
+  ["makeup", ["makeup", "lipstick", "mascara", "eyeliner", "blush", "макіяж", "макияж", "помад"]],
+  ["marks", ["tattoo", "scar", "piercing", "birthmark", "тату", "шрам", "пірсинг", "пирсинг", "рубец"]],
+  ["top", ["shirt", "blouse", "top", "tee", "tank", "camisole", "sweater", "jumper", "pullover", "hoodie", "sweatshirt", "tunic", "вишиванк",
+    "сороч", "блуз", "футбол", "майк", "светр", "свитер", "худі", "толстовк", "кофт", "топ", "тунік", "туник", "водолазк"]],
+  ["bottom", ["skirt", "pants", "trousers", "jeans", "slacks", "leggings", "shorts", "спідниц", "юбк", "штан", "брюк", "джинс", "шорт", "лосин", "легінс", "леггинс"]],
+];
+export const WEAR_STATE_WORDS = [
+  ["wet", ["wet", "soaked", "damp", "drenched", "мокр", "вологий", "вологі", "промок", "влажн"]],
+  ["torn", ["torn", "ripped", "tattered", "shredded", "порван", "рван", "розірван", "розідран", "подран", "драний"]],
+  ["open", ["open", "unbuttoned", "unzipped", "undone", "розстебн", "расстегн", "відкрит", "открыт"]],
+];
+// lexicon:end
+const slotWords = (s) => str(s).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const stemHits = (word, stem) => word.startsWith(stem) && word.length - stem.length <= (stem.length <= 3 ? 1 : 4);
+const hasStem = (words, stems) => words.some((w) => stems.some((s) => stemHits(w, s)));
+/** The slot a garment's words point to, or null. */
+export function wearSlotOf(text) {
+  const words = slotWords(text);
+  for (const [slot, stems] of WEAR_SLOT_WORDS) if (hasStem(words, stems)) return slot;
+  return null;
+}
+/** The states a garment's words name. */
+export const wearStatesOf = (text) => WEAR_STATE_WORDS.filter(([, stems]) => hasStem(slotWords(text), stems)).map(([s]) => s);
+const slotOfEntry = (v) => (typeof v === "string" && WEAR_SLOTS.includes(v.trim()) ? v.trim() : null);
+/** A sensor's state value: a list (or one word) of wet, torn, open; [] clears; undefined = not said. */
+const statesOfEntry = (v) => (v === undefined || v === null ? undefined : WEAR_STATES.filter((s) => (Array.isArray(v) ? v : [v]).map((x) => str(x).toLowerCase()).includes(s)));
+
+/**
+ * Give every worn item a slot and keep the slot rules (Block 2B). fresh = ids put on or moved this turn: they win.
+ * A one-item slot keeps its fresh item and the others come off; a full outfit (dress, robe, armour) takes off top and bottom,
+ * and a top or bottom takes off the full outfit; marks and accessories keep the newest 12. An item with no slot (from before the
+ * slots, or one the sensor gave none) is counted in the slot its words point to (accessories when none does); that guess is not
+ * written. Returns { items, off: [{ id, item }] }: what came off goes to the scene.
+ */
+export const slotOfItem = (i) => slotOfEntry(i.slot) || wearSlotOf(i.text) || "accessories";
+export function settleSlots(items0, fresh = new Set()) {
+  let items = items0.map((i) => ({ ...i }));
+  const off = [];
+  const drop = (i) => {
+    items = items.filter((x) => x !== i);
+    off.push({ id: i.id, item: i.text });
+  };
+  const worn = (slot) => items.filter((i) => i.kind === "wear" && slotOfItem(i) === slot);
+  const freshIn = (slot) => worn(slot).some((i) => fresh.has(i.id));
+  if (freshIn("full")) for (const i of [...worn("top"), ...worn("bottom")]) drop(i);
+  else if (freshIn("top") || freshIn("bottom")) for (const i of worn("full")) drop(i);
+  for (const slot of WEAR_SLOTS) {
+    const list = worn(slot);
+    const max = WEAR_SLOT_MAX[slot] || 1;
+    if (list.length <= max) continue;
+    // keep the fresh ones first, then the newest; an old pair that was never settled stays as it is unless something fresh came
+    if (!list.some((i) => fresh.has(i.id))) continue;
+    const keep = [...list.filter((i) => fresh.has(i.id)), ...list.filter((i) => !fresh.has(i.id)).reverse()].slice(0, max);
+    for (const i of list) if (!keep.includes(i)) drop(i);
+  }
+  return { items, off };
+}
 // Words that say an item is no longer on the character. A sensor wrote them as a "new state" of a listed item
 // ({ id, text: "grey wool skirt, left behind in the room" }) instead of `off`, and the skirt stayed worn. A garment thrown
 // over her shoulders is still worn: a body part after the preposition does not count.
@@ -6784,10 +6908,22 @@ const LEGACY_ID = /^i\d+$/;
 const idNum = (id) => Number(String(id).replace(/^\D+/, "")) || 0;
 const idOfEntry = (e) => (isObj(e) ? str(e.id) : "");
 
-/** The items of a character entry: [{ id, kind, text }]. */
+/** One item as the sensor's Previous state lists it: "o3 white top [top]" (a worn thing with its slot, Block 2B). */
+const listedItem = (x) => {
+  const slot = x.kind === "wear" ? slotOfItem(x) : null;
+  return x.id + " " + x.text + (slot ? " [" + slot + "]" : "") + (x.state && x.state.length ? " (" + x.state.join(", ") + ")" : "");
+};
+
+/** The items of a character entry: [{ id, kind, text, slot?, state? }] (slot and state on worn things only, Block 2B). */
 export function itemsOf(c) {
   if (!isObj(c)) return [];
-  if (Array.isArray(c.items)) return c.items.filter((i) => isObj(i) && str(i.id) && str(i.text) && (i.kind === "wear" || i.kind === "hold")).map((i) => ({ id: str(i.id), kind: i.kind, text: str(i.text) }));
+  if (Array.isArray(c.items)) {
+    return c.items.filter((i) => isObj(i) && str(i.id) && str(i.text) && (i.kind === "wear" || i.kind === "hold")).map((i) => {
+      const slot = i.kind === "wear" ? slotOfEntry(i.slot) : null;
+      const state = i.kind === "wear" ? statesOfEntry(i.state) : undefined;
+      return { id: str(i.id), kind: i.kind, text: str(i.text), ...(slot ? { slot } : {}), ...(state && state.length ? { state } : {}) };
+    });
+  }
   let n = 0;
   const make = (kind, text) => stackItems(text).map((t) => ({ id: "i" + ++n, kind, text: t }));
   return [...make("wear", c.outfit), ...make("hold", c.holding)];
@@ -6824,8 +6960,27 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
   let changed = false;
   const of = (id) => items.find((i) => i.id === id && i.kind === kind);
   const pool = lying.filter((o) => isObj(o) && str(o.id) && str(o.item)).map((o) => ({ id: str(o.id), text: str(o.item) }));
+  // the slot and state the sensor gave with the `see` entry being read (worn things only, Block 2B). Only a slot the sensor
+  // named makes a thing fresh, so it may push another out: a slot guessed from words never takes a garment off
+  let said = { slot: null, state: undefined };
+  const fresh = new Set();
+  const dress = (item) => {
+    if (kind !== "wear") return;
+    if (said.slot && item.slot !== said.slot) {
+      item.slot = said.slot;
+      fresh.add(item.id);
+      changed = true;
+    }
+    const state = said.state !== undefined ? said.state : wearStatesOf(item.text).length ? [...new Set([...(item.state || []), ...wearStatesOf(item.text)])] : undefined;
+    if (state !== undefined && JSON.stringify(state) !== JSON.stringify(item.state || [])) {
+      if (state.length) item.state = WEAR_STATES.filter((s) => state.includes(s));
+      else delete item.state;
+      changed = true;
+    }
+  };
   const put = (id, text) => {
     items.push({ id, kind, text });
+    dress(items[items.length - 1]);
     added.push(text);
     picked.push({ id, text });
     seen.push(id);
@@ -6843,6 +6998,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     const id = idOfEntry(entry);
     const text = itemText(isObj(entry) ? (entry.text ?? entry.item ?? "") : entry);
     const mine = id ? of(id) : null;
+    said = isObj(entry) ? { slot: slotOfEntry(entry.slot), state: statesOfEntry(entry.state) } : { slot: null, state: undefined };
     if (mine) {
       const raw = str(isObj(entry) ? (entry.text ?? entry.item ?? "") : "");
       // "left behind in the room", "thrown on the hanger" as the new state of a listed item: it was taken off, the text is where it lies
@@ -6861,6 +7017,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
         mine.text = text;
         changed = true;
       }
+      dress(mine);
       seen.push(id);
       return;
     }
@@ -6879,12 +7036,14 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     // the sensor forgot the id of a listed item: the words find it, once
     const same = items.find((i) => i.kind === kind && covers(i.text, text));
     if (same) {
+      dress(same);
       seen.push(same.id);
       return;
     }
     const poorer = items.find((i) => i.kind === kind && covers(text, i.text));
     if (poorer) {
       poorer.text = text;
+      dress(poorer);
       seen.push(poorer.id);
       changed = true;
       return;
@@ -6894,6 +7053,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     if (kind === "wear") {
       const alike = items.filter((i) => i.kind === kind && sameKindOfGarment(i.text, text));
       if (alike.length === 1) {
+        dress(alike[0]);
         seen.push(alike[0].id);
         return;
       }
@@ -6931,6 +7091,13 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
         changed = true;
       } else see(e);
     }
+  }
+  // worn things keep the slot rules (Block 2B): what a fresh item pushes out comes off and lies in the scene
+  if (kind === "wear") {
+    const settled = settleSlots(items, fresh);
+    if (settled.off.length) changed = true;
+    items = settled.items;
+    for (const o of settled.off) off.push({ id: o.id, item: o.item, where: NEARBY_WHERE });
   }
   // too many: the oldest of this kind go first
   const mine = items.filter((i) => i.kind === kind);
