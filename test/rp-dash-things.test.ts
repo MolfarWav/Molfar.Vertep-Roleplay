@@ -454,4 +454,41 @@ describe("the user corrects worn and held items by hand", () => {
     expect(act(mock, { op: "item-rename", name: "Aria", id: "o1", text: "  " }).status).toBe(400);
     expect(itemsOf(lastSnap("c1"), "Aria")).toEqual(["o1 white top"]);
   });
+
+  it("slot moves a worn thing, and what it pushes out lies nearby in every snapshot", () => {
+    const { mock, play, lastPrompt } = story();
+    play({ chars: { Aria: { outfit: { see: [{ text: "white top" }, { text: "silk scarf" }] } } } });
+    play({ chars: { Aria: { mood: "calm" } } });
+    const out = act(mock, { op: "item-slot", name: "Aria", id: "o2", slot: "top" });
+    expect(out.json.ok).toBe(true);
+    for (const s of snaps("c1")) {
+      expect(itemsOf(s, "Aria")).toEqual(["o2 silk scarf"]);
+      expect(s.chars.Aria.items[0].slot).toBe("top");
+      expect(s.layout.objects).toContainEqual({ id: "o1", item: "white top", where: "nearby" });
+    }
+    play({ chars: { Aria: { mood: "calm" } } });
+    expect(lastPrompt()).toContain("Wearing: o2 silk scarf [top].");
+  });
+
+  it("state sets and clears wet, torn and open on a worn thing", () => {
+    const { mock, play, lastPrompt } = story();
+    play({ chars: { Aria: { outfit: { see: [{ text: "white top" }] }, holding: { see: [{ text: "phone" }] } } } });
+    expect(act(mock, { op: "item-state", name: "Aria", id: "o1", state: ["torn", "wet"] }).json.ok).toBe(true);
+    expect(lastSnap("c1").chars.Aria.items[0].state).toEqual(["wet", "torn"]);
+    play({ chars: { Aria: { mood: "calm" } } });
+    expect(lastPrompt()).toContain("o1 white top [top] (wet, torn)");
+    expect(act(mock, { op: "item-state", name: "Aria", id: "o1", state: [] }).json.ok).toBe(true);
+    expect(lastSnap("c1").chars.Aria.items[0].state).toBeUndefined();
+  });
+
+  it("slot and state refuse a held thing, an unknown slot or state, and an unknown item", () => {
+    const { mock, play } = story();
+    play({ chars: { Aria: { outfit: { see: [{ text: "white top" }] }, holding: { see: [{ text: "phone" }] } } } });
+    expect(act(mock, { op: "item-slot", name: "Aria", id: "o2", slot: "top" }).status).toBe(400);
+    expect(act(mock, { op: "item-slot", name: "Aria", id: "o1", slot: "pocket" }).status).toBe(400);
+    expect(act(mock, { op: "item-state", name: "Aria", id: "o1", state: ["muddy"] }).status).toBe(400);
+    expect(act(mock, { op: "item-state", name: "Aria", id: "o1" }).status).toBe(400);
+    expect(act(mock, { op: "item-slot", name: "Aria", id: "o9", slot: "top" }).status).toBe(404);
+    expect(act(mock, { op: "item-state", name: "Nobody", id: "o1", state: [] }).status).toBe(404);
+  });
 });

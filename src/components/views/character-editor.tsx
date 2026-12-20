@@ -40,6 +40,7 @@ import { cn } from '@/lib/utils'
 import { CardKindMenu } from '@/components/dashboard/card-kind'
 import { CharacterBooks } from '@/components/character/character-books'
 import { ProfileTab } from '@/components/character/profile-tab'
+import { WardrobeEditor } from '@/components/character/wardrobe-editor'
 import { RelationsTab } from '@/components/character/relations-tab'
 import { VoicesEditor } from '@/components/character/voices-editor'
 import { SpritesPanel } from '@/components/character/sprites-panel'
@@ -684,6 +685,9 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               <TabsContent value="profile" className="flex flex-col gap-4">
                 <ErrorBoundary resetKey={c.id} what="The profile">
                   <ProfileTab layout={layoutMode} c={c} up={up} tasks={tasks} onOpenRelations={() => showPanel('relations')} />
+                </ErrorBoundary>
+                <ErrorBoundary resetKey={c.id} what="The wardrobe">
+                  <TabBlocks mode={layoutMode} items={[{ id: 'wardrobe', label: t('ce.wardrobe.title'), content: <WardrobeEditor c={c} up={up} /> }]} />
                 </ErrorBoundary>
               </TabsContent>
             )}

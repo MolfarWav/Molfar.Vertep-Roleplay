@@ -2,7 +2,7 @@
 // them from here, so a change is made once. Each card has its tone: attitude violet, mood and state sky,
 // outfit and things amber, the place teal.
 
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { Check, Compass, DoorOpen, Flag, Hand, Handbag, Heart, MapPin, Package, PencilSimple, Pulse, Trash, TShirt, X, type Icon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import { Constellation } from './constellation'
 import { HostilityBar, PulseBar, SignedBar } from './dash-bars'
 import { AvatarImg, Box, ChangeBadge, CLASS_MARK, GOLD_TEXT, MARK, useTx } from './dash-common'
 import { ManagePerson, PutBackButton } from './dash-merge'
+import { SaveToCardButton, SlotControls, SlotRows, wornSlots } from './dash-wardrobe'
 import { useDashMaybe, type NotesAct } from './dash-context'
 import { cn } from '@/lib/utils'
 import { withKeys } from '@/lib/unique-keys'
@@ -179,6 +180,8 @@ export function OutfitBody({ name, char, here, chatId, onReload }: { name: strin
   const t = useT()
   const o = outfitOf(name, char, here)
   const diff = sensorDifference(name, here)
+  // the Dashboard's own items carry slots (Block 2B): show what is worn by slot; the DM's lists stay plain
+  const slotted = here?.carrySource !== 'dm' && wornSlots(ledgerOf(char)).length > 0
   if (outfitEmpty(o)) {
     return (
       <div className="flex flex-col gap-2" data-testid="dash-outfit-empty">
@@ -189,7 +192,12 @@ export function OutfitBody({ name, char, here, chatId, onReload }: { name: strin
   }
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      {o.wearing.length > 0 && (
+      {slotted ? (
+        <>
+          <GroupLabel icon={TShirt}>{t('dash.outfit.wearing')}</GroupLabel>
+          <SlotRows items={ledgerOf(char)} />
+        </>
+      ) : o.wearing.length > 0 && (
         <>
           <GroupLabel icon={TShirt}>{t('dash.outfit.wearing')}</GroupLabel>
           <Chips>{withKeys(o.wearing, String).map(({ item: w, key: k }) => <Chip key={k}>{w}</Chip>)}</Chips>
@@ -309,7 +317,12 @@ function OutfitEdit({ name, items, act }: { name: string; items: DashItem[]; act
           <div key={g.kind} className="flex min-w-0 flex-col gap-1">
             <GroupLabel icon={g.icon}>{g.label}</GroupLabel>
             <ul className="flex min-w-0 flex-col gap-1">
-              {mine.map((i) => <ItemRow key={i.id} name={name} item={i} act={act} />)}
+              {mine.map((i) => (
+                <Fragment key={i.id}>
+                  <ItemRow name={name} item={i} act={act} />
+                  {i.kind === 'wear' && <li className="-mt-0.5"><SlotControls name={name} item={i} act={act} /></li>}
+                </Fragment>
+              ))}
             </ul>
           </div>
         )
@@ -342,6 +355,7 @@ export function OutfitCard({ name, char, here, chatId, onReload, count }: { name
   return (
     <Box title={t('dash.outfit.title')} tone="thing" icon={TShirt} count={count} right={toggle}>
       {edit && dash ? <OutfitEdit name={name} items={items} act={dash.act} /> : <OutfitBody name={name} char={char} here={here} chatId={chatId} onReload={onReload} />}
+      {!edit && dash && here?.carrySource !== 'dm' && items.some((i) => i.kind === 'wear') && <SaveToCardButton chatId={chatId} name={name} items={items} />}
     </Box>
   )
 }

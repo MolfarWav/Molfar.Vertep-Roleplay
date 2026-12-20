@@ -11732,6 +11732,46 @@ function notesRoute(req, fsx) {
       }
     }
     fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
+  } else if (op === "item-slot" || op === "item-state") {
+    // a worn thing in the wrong slot or with the wrong state (Block 2C): the user moves it or sets its state. The slot rules hold
+    // as if it was put on this turn, so what it pushes out of the slot comes off and lies nearby in the scene.
+    const name = str(b.name);
+    const id = str(b.id);
+    if (!existed || !snap || !isObj(snap.chars) || !ownKey(snap.chars, name) || !isObj(snap.chars[name])) return bad("no such character in the scene state", 404);
+    if (!THING_ID.test(id) && !LEGACY_ID.test(id)) return bad("id required");
+    const slot = op === "item-slot" ? slotOfEntry(b.slot) : null;
+    if (op === "item-slot" && !slot) return bad("slot must be one of " + WEAR_SLOTS.join(", "));
+    const states = op === "item-state" ? (Array.isArray(b.state) ? b.state : [b.state]).map((x) => str(x).toLowerCase()) : [];
+    if (op === "item-state" && (b.state === undefined || states.some((x) => !WEAR_STATES.includes(x)))) return bad("state must be a list of " + WEAR_STATES.join(", "));
+    const mine = itemsOf(snap.chars[name]).find((i) => i.id === id);
+    if (!mine) return bad("no such item", 404);
+    if (mine.kind !== "wear") return bad("only a worn item has a slot and a state");
+    // every snapshot that holds it, as rename does: a swipe reads the turn again from the snapshot before
+    for (const sn of Object.values(state.snapshots)) {
+      const c = isObj(sn) && isObj(sn.chars) && ownKey(sn.chars, name) ? sn.chars[name] : null;
+      if (!isObj(c)) continue;
+      let its = itemsOf(c);
+      if (!its.some((i) => i.id === id && i.kind === "wear")) continue;
+      its = its.map((i) => {
+        if (i.id !== id) return i;
+        if (op === "item-slot") return { ...i, slot };
+        const { state: _old, ...rest } = i;
+        return states.length ? { ...rest, state: WEAR_STATES.filter((x) => states.includes(x)) } : rest;
+      });
+      if (op === "item-slot") {
+        const settled = settleSlots(its, new Set([id]));
+        its = settled.items;
+        if (settled.off.length) {
+          if (!isObj(sn.layout)) sn.layout = {};
+          const lying = arr(sn.layout.objects).filter((o) => isObj(o));
+          for (const o of settled.off) if (!lying.some((x) => str(x.id) === o.id)) lying.push(objectOf(o.id, o.item, NEARBY_WHERE));
+          sn.layout.objects = lying;
+        }
+      }
+      c.items = its;
+      setItemTexts(c);
+    }
+    fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
   } else if (op === "merge-character" || op === "apart-characters") {
     if (!existed) return bad("no Dashboard state yet", 404);
     const refused = peopleOp(fsx, chatId, state, ov, op, b);
