@@ -2,6 +2,13 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.200.0 (2026-12-20)
+
+- Added: **Creator and nickname in Characters.** Under each card's name the list shows its nickname (when it differs from the name) and "by" its creator, in the grid and in the list. The search finds a card by name, nickname, creator, tag or description; every word typed must match somewhere. A Creator chip beside All tags opens a searchable list of the authors in the library, with how many cards each wrote, and keeps one author's cards.
+- Added: **A card's chats from the card.** "N chats" in an open card shows its chats in a popup (its own and the group chats it is in, newest first, archived last); a tap opens one, "All in Chats" opens Chats with the card chosen. The count now includes its group chats, like the Chats filter.
+- Added: **Chats by character.** A new sort in Chats, "By character", puts each character's chats under one heading with its portrait, the most recently played first; pinned chats stay on top. The choice is kept like the other sorts.
+- Changed: **Chats filters are popups with a search.** Character and Persona are chips that open a list with a search field, portraits and chat counts; a chosen one shows its name and an x to clear it. The filter block is two rows now: All / Single / Group as one switch with the Character and Persona chips beside it, then the folders.
+
 ## 4.199.0 (2026-12-19)
 
 - Added: **Creator notes come first.** Opening a card shows its creator notes above the fields, rendered: Markdown, safe HTML and the author's CSS. The CSS is rewritten under the panel's own selector and filtered like a message's (no scripts, no fixed boxes, no viewport sizes), so it cannot restyle the app. The author's name stands beside them. The panel folds away per card (kept on this device), for notes with spoilers. Card v3 `creator_notes_multilingual` shows a language row. In More, Advanced the notes are a plain field now, no longer hidden behind a button.

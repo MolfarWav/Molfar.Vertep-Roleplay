@@ -1,71 +1,59 @@
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useMemo } from 'react'
+import { UserCircle, UserFocus } from '@phosphor-icons/react'
 import { useApp } from '@/lib/store'
 import { useT } from '@/hooks/use-t'
-import { ALL, characterOptions, type ChatFilter } from '@/lib/chat-filters'
-import { cn } from '@/lib/utils'
+import { ALL, characterOptions, chatHasCharacter, type ChatFilter } from '@/lib/chat-filters'
+import { PickerChip } from '@/components/ui/picker-chip'
+import { DEFAULT_AVATAR } from '@/lib/utils'
 
-/** Persona and Character selects for a chat list. Personas list every defined
- *  persona (there are only a few); characters list only what the chats
- *  actually use. "All" is the default. Shared by Home and Chats. */
-export function ChatFilters({ value, onChange, className }: {
+/** Character and Persona chips for a chat list, each a searchable popup. Personas list every defined
+ *  persona (there are only a few); characters list only what the chats actually use, with how many
+ *  chats each has. "All" is the default. Renders bare chips: the caller puts them in its filter row. */
+export function ChatFilters({ value, onChange }: {
   value: ChatFilter
   onChange: (next: ChatFilter) => void
-  className?: string
 }) {
   const t = useT()
   const chats = useApp((s) => s.chats)
   const personas = useApp((s) => s.personas)
   const characters = useApp((s) => s.characters)
-  // every persona: when all visible chats share one, a used-only list would hide the filter
-  const personaOpts = personas
-  const characterOpts = characterOptions(chats, characters)
-  // nothing to choose between yet
-  if (personaOpts.length < 2 && characterOpts.length < 2) return null
+  const characterOpts = useMemo(() => characterOptions(chats, characters).map((c) => ({
+    value: c.id,
+    label: c.name,
+    avatar: c.avatar || DEFAULT_AVATAR,
+    count: chats.filter((chat) => chatHasCharacter(chat, characters, c.id)).length,
+  })), [chats, characters])
+  const personaOpts = useMemo(() => personas.map((p) => ({
+    value: p.id,
+    label: p.name,
+    avatar: p.avatar || DEFAULT_AVATAR,
+    count: chats.filter((c) => c.personaId === p.id).length,
+  })), [personas, chats])
   return (
-    <div role="group" aria-label={t('home.filterBy')} className={cn('flex flex-wrap items-center gap-2', className)}>
-      {personaOpts.length > 1 && (
-        <FilterSelect
-          label={t('home.persona')}
-          allLabel={t('home.all')}
-          value={value.personaId}
-          options={personaOpts.map((p) => [p.id, p.name])}
-          onChange={(personaId) => onChange({ ...value, personaId })}
-        />
-      )}
+    <>
       {characterOpts.length > 1 && (
-        <FilterSelect
+        <PickerChip
+          testId="chats-character-filter"
           label={t('home.character')}
+          icon={<UserFocus className="size-3.5 shrink-0" aria-hidden="true" />}
           allLabel={t('home.all')}
-          value={value.characterId}
-          options={characterOpts.map((c) => [c.id, c.name])}
-          onChange={(characterId) => onChange({ ...value, characterId })}
+          value={value.characterId === ALL ? null : value.characterId}
+          options={characterOpts}
+          onChange={(v) => onChange({ ...value, characterId: v ?? ALL })}
         />
       )}
-    </div>
-  )
-}
-
-function FilterSelect({ label, allLabel, value, options, onChange }: {
-  label: string
-  allLabel: string
-  value: string
-  options: [string, string][]
-  onChange: (v: string) => void
-}) {
-  const active = value !== ALL
-  return (
-    <Select value={value} onValueChange={(v) => v && onChange(v)}>
-      <SelectTrigger
-        aria-label={label}
-        className={cn('h-8 w-auto min-w-0 max-w-[11rem] gap-1.5 font-heading text-[13px] max-sm:h-10', active && 'border-primary/60 text-foreground')}
-      >
-        <span className="text-muted-foreground">{label}:</span>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={ALL}>{allLabel}</SelectItem>
-        {options.map(([id, name]) => <SelectItem key={id} value={id}>{name}</SelectItem>)}
-      </SelectContent>
-    </Select>
+      {/* every persona: when all visible chats share one, a used-only list would hide the filter */}
+      {personaOpts.length > 1 && (
+        <PickerChip
+          testId="chats-persona-filter"
+          label={t('home.persona')}
+          icon={<UserCircle className="size-3.5 shrink-0" aria-hidden="true" />}
+          allLabel={t('home.all')}
+          value={value.personaId === ALL ? null : value.personaId}
+          options={personaOpts}
+          onChange={(v) => onChange({ ...value, personaId: v ?? ALL })}
+        />
+      )}
+    </>
   )
 }

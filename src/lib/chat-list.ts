@@ -2,7 +2,8 @@ import { messageTotal } from './chat-page'
 // The Chats page list: sorting and the time groups (pinned, today, this week,
 // earlier). Pure, so the page and the tests share one definition.
 
-export type ChatSort = 'recent' | 'messages' | 'name'
+/** 'character': one section per character, the one played most recently first (the Chats page's "By character"). */
+export type ChatSort = 'recent' | 'messages' | 'name' | 'character'
 export type ChatKind = 'all' | 'single' | 'group'
 export type TimeGroup = 'pinned' | 'today' | 'week' | 'earlier'
 
@@ -41,12 +42,28 @@ export function sortChats<T extends ListChat>(chats: T[], sort: ChatSort, sizeOf
   return out
 }
 
-/** Pinned chats first, then (sorting by recent only) one group per period; other sorts keep one list after the pins. */
-export function groupChats<T extends ListChat>(chats: T[], sort: ChatSort, now: number = Date.now()): { key: TimeGroup | 'all'; chats: T[] }[] {
+/** A section's key: a time group, one list, or `char:<characterId>` when grouping by character. */
+export type SectionKey = TimeGroup | 'all' | `char:${string}`
+
+/** Pinned chats first, then (sorting by recent) one group per period, (by character) one group per character
+ *  in the order of their newest chat; other sorts keep one list after the pins. `ownerOf` names a chat's
+ *  character (its card or group); only the character grouping reads it. */
+export function groupChats<T extends ListChat>(chats: T[], sort: ChatSort, now: number = Date.now(), ownerOf?: (c: T) => string): { key: SectionKey; chats: T[] }[] {
   const pinned = chats.filter((c) => c.pinned)
   const rest = chats.filter((c) => !c.pinned)
-  const out: { key: TimeGroup | 'all'; chats: T[] }[] = []
+  const out: { key: SectionKey; chats: T[] }[] = []
   if (pinned.length) out.push({ key: 'pinned', chats: pinned })
+  if (sort === 'character' && ownerOf) {
+    const byOwner = new Map<string, T[]>()
+    for (const c of [...rest].sort((a, b) => b.updatedAt - a.updatedAt)) {
+      const id = ownerOf(c)
+      const list = byOwner.get(id)
+      if (list) list.push(c)
+      else byOwner.set(id, [c])
+    }
+    for (const [id, list] of byOwner) out.push({ key: `char:${id}`, chats: list })
+    return out
+  }
   if (sort !== 'recent') {
     if (rest.length) out.push({ key: 'all', chats: rest })
     return out

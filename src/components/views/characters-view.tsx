@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MagnifyingGlass, Star, SquaresFour, List, Plus, Chats, Copy, Trash, Tag, DotsThree, CheckSquare, DownloadSimple, EnvelopeSimple, Users, FileCode, LinkSimple, UserCircle, Funnel, X, CircleNotch, Check, SortAscending, Folder as FolderIcon, MagicWand } from '@phosphor-icons/react'
+import { MagnifyingGlass, Star, SquaresFour, List, Plus, Chats, Copy, Trash, Tag, DotsThree, CheckSquare, DownloadSimple, EnvelopeSimple, Users, FileCode, LinkSimple, UserCircle, Funnel, X, CircleNotch, Check, SortAscending, Folder as FolderIcon, MagicWand, PenNib } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -44,6 +44,8 @@ import { folderCounts, folderTags, inFolder, moveToFolder, noFolder, removeFromF
 import { ownBookOnlyFor } from '@/lib/lore-usage'
 import { TagManager } from '@/components/tags/tag-manager'
 import { TagRow } from '@/components/tags/tag-row'
+import { PickerChip } from '@/components/ui/picker-chip'
+import { cardMatches, creatorKey, creatorsOf } from '@/lib/character-search'
 import { CreateGroupDialog } from '@/components/chat/create-group-dialog'
 import { GroupEditor } from '@/components/groups/group-editor'
 import { CardMarkers, FolderStrip, MoveToFolderItems, NewFolderDialog } from '@/components/views/characters-list-parts'
@@ -94,6 +96,8 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
   // "No folder" is a choice of its own; Favourites is a filter that stacks with the folder
   const [unfiled, setUnfiled] = useState(false)
   const [favOnly, setFavOnly] = useState(false)
+  // the Creator popup: a creator key (creatorKey), or null for every author
+  const [creator, setCreator] = useState<string | null>(null)
   // the New folder dialog: the card ids to move into the new folder ([] = just make it); null = closed
   const [newFolderFor, setNewFolderFor] = useState<string[] | null>(null)
   const [batchMode, setBatchMode] = useState(false)
@@ -230,10 +234,10 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
   }, [folderChoice, folder])
 
   const filtered = useMemo(() => {
-    const q = query.toLowerCase()
     let list = characters.filter((c) =>
       !!c.isGroup === (mode === 'groups') &&
-      (!q || c.name.toLowerCase().includes(q) || listText(c).toLowerCase().includes(q) || c.tags.some((t) => t.includes(q))) &&
+      cardMatches(c, query, listText(c)) &&
+      (mode === 'groups' || !creator || creatorKey(c.creator) === creator) &&
       (tagFilter.every((t) => c.tags.includes(t))) &&
       (mode === 'groups' || !favOnly || !!c.favorite) &&
       (mode === 'groups' || (unfiled ? noFolder(c, folders) : inFolder(c, folder))),
@@ -250,9 +254,10 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
       case 'random': list = [...list].sort(() => Math.random() - 0.5); break
     }
     return list
-  }, [characters, chatCounts, query, sort, tagFilter, mode, folder, folders, unfiled, favOnly])
+  }, [characters, chatCounts, query, sort, tagFilter, mode, folder, folders, unfiled, favOnly, creator])
 
   const soloCards = useMemo(() => characters.filter((c) => !c.isGroup), [characters])
+  const creators = useMemo(() => creatorsOf(soloCards), [soloCards])
   const groupCards = useMemo(() => characters.filter((c) => c.isGroup), [characters])
   const shownCount = mode === 'groups' ? groupCards.length : soloCards.length
   const favorites = soloCards.filter((c) => c.favorite)
@@ -576,6 +581,17 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
           <div className="flex items-start gap-2 px-3 py-2 md:gap-1.5 md:px-4 md:py-1.5">
             {!isMobile && <TagRow chips={tagChips} counts={tagCounts} render={(name, tag) => tagChip(name, tag)} />}
             <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-1 md:pt-0.5">
+              {creators.length > 0 && (
+                <PickerChip
+                  testId="creator-filter"
+                  label={t('characters.creator')}
+                  icon={<PenNib className="size-3.5 shrink-0" aria-hidden="true" />}
+                  allLabel={t('home.all')}
+                  value={creator}
+                  options={creators.map((r) => ({ value: r.key, label: r.name, count: r.count }))}
+                  onChange={(v) => { setCreator(v); setPage(0) }}
+                />
+              )}
               <Button variant="outline" size="sm" className="h-10 px-2.5 text-caption md:h-6 md:px-2" onClick={() => setFilterOpen(true)} data-testid="all-tags">
                 <Funnel className="size-3.5" aria-hidden="true" />{t('characters.allTags', { n: tagChips.length })}
                 {tagFilter.length > 0 && <Badge className="h-4 min-w-4 px-1 text-caption">{tagFilter.length}</Badge>}
@@ -674,6 +690,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                         {c.favorite && <Star weight="fill" className="size-3 text-primary" aria-hidden="true" />}
                         {c.isGroup && <Badge variant="outline" className="border-group/50 text-caption text-group">group</Badge>}
                       </span>
+                      <CardByline c={c} />
                       <CardKindBadge type={cardTypeOf(c)} className="w-fit" />
                       <span className="mt-1 flex flex-wrap gap-1">
                         {c.tags.slice(0, 3).map((t) => <Badge key={t} variant="secondary" className="text-caption">{t}</Badge>)}
@@ -755,6 +772,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                       {c.favorite && <Star weight="fill" className="size-3 text-primary" aria-hidden="true" />}
                       <CardKindBadge type={cardTypeOf(c)} className="px-1.5 py-0 text-caption" />
                     </span>
+                    <CardByline c={c} inline />
                     <span className="line-clamp-1 text-xs text-muted-foreground">{listText(c)}</span>
                   </span>
                   <span className="hidden gap-1 sm:flex">
@@ -888,6 +906,21 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
       </AlertDialog>
     </div>
     </SectionPage>
+  )
+}
+
+/** Under a card's name in the list: its nickname (what the chat calls it) when it differs, and who made it. */
+function CardByline({ c, inline }: { c: Character; inline?: boolean }) {
+  const t = useT()
+  const nick = c.nickname?.trim()
+  const by = c.creator?.trim()
+  const showNick = !!nick && nick !== c.name.trim()
+  if (!showNick && !by) return null
+  return (
+    <span className={cn('flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground', !inline && 'flex-col items-start gap-0.5')} data-testid="card-byline">
+      {showNick && <span className="max-w-full truncate" title={t('characters.nicknameTitle')}>“{nick}”</span>}
+      {by && <span className="max-w-full truncate">{t('characters.byCreator', { name: by })}</span>}
+    </span>
   )
 }
 

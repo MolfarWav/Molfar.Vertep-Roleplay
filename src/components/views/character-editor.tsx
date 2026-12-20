@@ -52,6 +52,7 @@ import { useCardDraft } from '@/components/character/use-card-draft'
 import { useCardTasks } from '@/components/character/use-card-tasks'
 import { DraftDialogs } from '@/components/character/draft-dialogs'
 import { estimateTokens, formatTokens, uid } from '@/lib/tokens'
+import { CardChatsPopover, useCardChats } from '@/components/character/card-chats'
 import { characterToExportCard, fileToDataUrl, fetchEdgeVoices, imageAsDataUrl, storeImageAsset } from '@/lib/engine'
 import { dominantColor } from '@/lib/image-gen'
 import { ImageViewer } from '@/components/ui/image-viewer'
@@ -192,7 +193,6 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
   // the phone's back gesture asks about unsaved changes and stays when there are some
   useBackClose(true, () => { onClose(); return dirtyNow() ? false : undefined })
   const regexScripts = useApp((s) => s.regexScripts)
-  const chats = useApp((s) => s.chats)
   const startChatAndOpen = useApp((s) => s.startChatAndOpen)
   const [tokenReportOpen, setTokenReportOpen] = useState(false)
   const [versionsOpen, setVersionsOpen] = useState(false)
@@ -302,8 +302,8 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
   const lightboxItem = lightboxIndex >= 0 ? c.gallery[lightboxIndex]! : null
   const totalTokens = estimateTokens(c.description + c.personality + c.scenario + c.firstMessage + c.exampleDialogue + c.systemPromptOverride + c.postHistoryInstructions)
   const permanentTokens = estimateTokens(c.description + c.personality)
-  const chatCount = chats.filter((ch) => ch.characterId === c.id).length
-  const openChatsFor = useApp((s) => s.openChatsFor)
+  // its own chats and the group chats it is in: the same list the popover shows and the Chats filter keeps
+  const chatCount = useCardChats(c.id).length
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -344,10 +344,10 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             <span className="truncate text-[11px] text-muted-foreground">{t('editor.chipPermanent')}</span>
             <span className="text-sm font-semibold tabular-nums">{formatTokens(permanentTokens)}</span>
           </div>
+          <CardChatsPopover characterId={c.id} name={c.name} trigger={
           <button
             type="button"
             disabled={chatCount === 0}
-            onClick={() => openChatsFor(c.id)}
             aria-label={t('editor.chipChatsAria', { name: c.name, n: chatCount })}
             className="flex min-h-10 min-w-0 items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-60"
           >
@@ -356,7 +356,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               <span className="text-sm font-semibold tabular-nums">{chatCount}</span>
             </span>
             {chatCount > 0 && <CaretRight className="size-4 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />}
-          </button>
+          </button>} />
         </div>
         {/* two lines the player arranges freely: the card's facts, then its tools. On a phone they are one
             scrolling row under the counts. */}
@@ -370,16 +370,17 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               <Badge variant="outline" title={t('editor.chipPermanentTitle')} className="max-md:hidden">{t('editor.chipPermanentTokens', { n: formatTokens(permanentTokens) })}</Badge>
             ) },
             { id: 'facts.chats', label: t('editor.chipChats'), line: 0, wideOnly: true, node: (
+              <CardChatsPopover characterId={c.id} name={c.name} trigger={
               <button
           type="button"
           disabled={chatCount === 0}
-          onClick={() => openChatsFor(c.id)}
           title={t('editor.chipChatsTitle')}
           aria-label={t('editor.chipChatsAria', { name: c.name, n: chatCount })}
           className="rounded-4xl outline-none focus-visible:ring-2 focus-visible:ring-ring/60 max-md:hidden"
+         
         >
           <Badge variant="outline" className="font-semibold hover:bg-muted">{t('editor.chipChatsCount', { n: chatCount })}</Badge>
-        </button>
+        </button>} />
             ) },
             // the id is the card's folder: what to give Molfar so it edits this card and not one with a similar name
             { id: 'facts.id', label: t('editor.copyId'), line: 0, node: (
