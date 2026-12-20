@@ -55,6 +55,7 @@ import { offerShown } from './agent-offer'
 import { MOBILE_BREAKPOINT } from '@/hooks/use-mobile'
 import { buildImagePrompt, generateImage, modelHints, postPicture, type GeneratedImage } from './image-gen'
 import { triggerDashUpdate } from './dash-live'
+import { baseOf, cardIdOfKey, withChatWardrobe, type Wardrobe } from './wardrobe'
 import { applySceneBackground } from './world-backgrounds'
 import { presetImportFull } from './import-shapes'
 import { uniquePresetName, type ImportReport } from './preset-report'
@@ -367,6 +368,11 @@ interface AppState {
   setSpriteOutfit: (chatId: ID, character: string, outfit: string | null) => void
   /** Change the view (portrait, bust, full) of one speaker's sprite in this chat (null: back to the default); saved in the chat meta. */
   setSpriteView: (chatId: ID, character: string, view: string | null) => void
+  /** Set one character's wardrobe in this chat (`key` as in Chat.wardrobes); null drops the chat's copy, so it reads the card base again. Saved in the chat meta. */
+  setChatWardrobe: (chatId: ID, key: string, wardrobe: Wardrobe | null) => void
+  /** "Save to card": copy this chat's wardrobe of one character (without nearby things) to that card's base. `shown` is what the
+   *  screen shows when the chat has no copy yet (chatWardrobe). False when the key has no card or there is nothing to save. */
+  saveWardrobeToCard: (chatId: ID, key: string, shown?: Wardrobe | null) => boolean
   /** move a member earlier or later in this chat's order */
   moveChatMember: (chatId: ID, memberId: ID, dir: -1 | 1) => void
   triggerMember: (chatId: ID, memberId: ID) => void
@@ -2174,6 +2180,23 @@ export const useApp = create<AppState>()(
         bumpMutate()
         set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, spriteViews } : c)) }))
         writeThrough('the sprite view', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ spriteViews: spriteViews ?? null }) }))
+      },
+      setChatWardrobe: (chatId, key, wardrobe) => {
+        const chat = get().chats.find((c) => c.id === chatId)
+        if (!chat) return
+        const wardrobes = withChatWardrobe(chat.wardrobes, key, wardrobe)
+        bumpMutate()
+        set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, wardrobes } : c)) }))
+        writeThrough('the wardrobe', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ wardrobes: wardrobes ?? null }) }))
+      },
+      saveWardrobeToCard: (chatId, key, shown) => {
+        const chat = get().chats.find((c) => c.id === chatId)
+        const cardId = chat ? cardIdOfKey(chat.characterId, key) : null
+        const card = cardId ? get().characters.find((c) => c.id === cardId) : undefined
+        const own = chat?.wardrobes?.[key] ?? shown
+        if (!card || card.isGroup || !own) return false
+        get().updateCharacter(card.id, { wardrobe: baseOf(own) })
+        return true
       },
       moveChatMember: (chatId, memberId, dir) => {
         const order = [...(get().chats.find((c) => c.id === chatId)?.groupSettings?.order ?? [])]

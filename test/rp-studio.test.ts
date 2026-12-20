@@ -481,6 +481,20 @@ describe("rp studio engine: chats + swipes", () => {
     await drive(engineUrl, { method: "PATCH", path: `/chats/${id}`, body: { spriteViews: null } }, m);
     expect(((await drive(engineUrl, { method: "GET", path: `/chats/${id}` }, m)).json.meta as { spriteViews?: unknown }).spriteViews ?? null).toBeNull();
 
+    // the chat's own wardrobe per character rides the meta: unknown slots, broken items and a second id drop; an empty copy stays; null clears it
+    await drive(engineUrl, { method: "PATCH", path: `/chats/${id}`, body: { wardrobes: {
+      "": { v: 1, slots: { top: [{ id: "w1", label: " white top ", state: ["wet", "shiny"] }, { id: "w2", label: "second" }], tail: [{ id: "w3", label: "x" }] }, nearby: [{ id: "w1", label: "dup", from: "top" }, { id: "w4", label: "coat", from: "outer", place: "l2" }] },
+      "@bo": { v: 1, slots: {} },
+      junk: 5,
+    } } }, m);
+    const dressed = (await drive(engineUrl, { method: "GET", path: `/chats/${id}` }, m)).json.meta as { wardrobes?: unknown };
+    expect(dressed.wardrobes).toEqual({
+      "": { v: 1, slots: { top: [{ id: "w1", label: "white top", state: ["wet"] }] }, nearby: [{ id: "w4", label: "coat", from: "outer", place: "l2" }] },
+      "@bo": { v: 1, slots: {} },
+    });
+    await drive(engineUrl, { method: "PATCH", path: `/chats/${id}`, body: { wardrobes: null } }, m);
+    expect(((await drive(engineUrl, { method: "GET", path: `/chats/${id}` }, m)).json.meta as { wardrobes?: unknown }).wardrobes ?? null).toBeNull();
+
     // the places map (#454) rides the meta: positions clamped to the board, routes joined once, junk dropped, null clears it
     await drive(engineUrl, { method: "PATCH", path: `/chats/${id}`, body: { placeMap: { nodes: { n1: { x: 5, y: 400.6 }, n2: { x: "q", y: 1 } }, routes: [{ a: "n2", b: "n1", minutes: 25, via: "  Old  Lane " }, { a: "n1", b: "n2" }, { a: "n1", b: "n1" }], picture: { id: "bg1" }, at: "n1", labels: { n1: "  Home   sweet home ", n2: "", n3: 7 }, icons: { n1: "inn-2", n2: "Bad Key" } } } }, m);
     const mapped = (await drive(engineUrl, { method: "GET", path: `/chats/${id}` }, m)).json.meta as { placeMap?: unknown };

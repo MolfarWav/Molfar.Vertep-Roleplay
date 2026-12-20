@@ -494,6 +494,12 @@ Characters: alternates, versions, per-chat choice — exact shapes:
   personality?, scenario? }` (values are variant ids; absent key = base text).
   Generation and prompt peek resolve through it, so editing the meta switches
   that one conversation immediately.
+- Wardrobe slots (Block 2, pass 2A): `card.studio.wardrobe` is the base, the
+  chat meta `wardrobes` (keys like `spriteOutfits`) holds each chat's own copy;
+  only the copy changes in play, `saveWardrobeToCard` writes it back. Model,
+  changes and the read-from-old-outfit fallback: `src/lib/wardrobe.ts`; the
+  engine's cleaner (`cleanWardrobesMeta`) must match it (test/rp-wardrobe.test.ts).
+  No screen and no sensor writes it yet (passes 2B-2D).
 
 Rules of thumb:
 - JSON edits: keep the exact same shape the files already use; the app's
