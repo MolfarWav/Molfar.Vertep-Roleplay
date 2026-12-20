@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.200.0'
+export const APP_VERSION = '4.201.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.phone-sprite-behind',
+    since: '4.201.0',
+    help: 'characters',
+    keywords: { en: 'sprites phone mobile behind the text big sprite window text backing readable', uk: 'спрайти телефон мобільний позаду тексту великий спрайт вікно підкладка читабельно' },
+    title: { en: 'A big sprite behind the text on a phone', uk: 'Великий спрайт позаду тексту на телефоні' },
+    body: {
+      en: 'On a phone the gear on a sprite window now has "Windows are": choose "Behind the text" and the chat text is drawn over the picture with a backing under each message (the Text backing slider). Drag the window\'s corner to make it as tall as the chat and keep reading.',
+      uk: 'На телефоні шестірня на вікні спрайта тепер має пункт «Вікна»: виберіть «Позаду тексту», і текст чату малюється поверх картинки з підкладкою під кожним повідомленням (повзунок «Підкладка»). Потягніть кут вікна, щоб зробити його заввишки з чат, і читайте далі.',
+    },
+  },
   {
     id: 'new.library-chats',
     since: '4.200.0',

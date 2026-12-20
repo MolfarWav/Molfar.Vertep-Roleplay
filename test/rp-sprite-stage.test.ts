@@ -18,6 +18,7 @@ import {
   normalizeLayout,
   outfitsFor,
   patchWindow,
+  phoneVisiblePlace,
   removeWindow,
   resolveWindows,
   sameName,
@@ -202,6 +203,13 @@ describe("layout", () => {
     const l = normalizeLayout({ windows: [{ id: "a", x: "far", h: 300 }, { id: "a" }], slots: { a: "m:x", zzz: "m:y" } });
     expect(l.windows).toEqual([{ id: "a", who: "speaker", x: null, y: null, h: 300, folded: false, transparent: false }]);
     expect(l.slots).toEqual({ a: "m:x" });
+  });
+  it("a phone keeps behind the text and shows the strip in front", () => {
+    expect(phoneVisiblePlace(true, "behind")).toBe("behind");
+    expect(phoneVisiblePlace(true, "front")).toBe("front");
+    expect(phoneVisiblePlace(true, "reserve")).toBe("front");
+    expect(phoneVisiblePlace(false, "reserve")).toBe("reserve");
+    expect(phoneVisiblePlace(false, "behind")).toBe("behind");
   });
   it("windows sit in front of the text unless the layout says otherwise", () => {
     expect(defaultLayout().place).toBe("front");

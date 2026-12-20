@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.201.0 (2026-12-20)
+
+- Added: **A big sprite behind the text on a phone.** The gear on a sprite window shows "Windows are" on a phone too, with "In front of the text" and "Behind the text". Behind, the chat text is drawn over the picture and each message gets a backing (the Text backing slider), so the window can be dragged as tall as the chat and the text stays readable. The strip under the text stays a tablet and computer choice; a layout saved with it shows in front on a phone.
+- Added: **Wardrobe slots, the data model (PR 285).** What a character wears can live in 16 fixed slots (hair, top, bottom, full, outer, legwear, feet, held and the rest) with wet, torn and open marks and a "nearby" list for things taken off. The card keeps the base (`studio.wardrobe`), each chat its own copy per character (`wardrobes` in the chat meta, keyed like `spriteOutfits`). A chat with no copy reads the Dashboard sensor's items, else the card base, else the card's `Attire:` line sorted into slots by English, Ukrainian and Russian garment words. No screen uses it yet; the Dashboard and card editor part comes next.
+- Changed: **The Dashboard sensor gives worn things slots (PR 286).** A new worn thing comes with its slot and state, and code keeps the rules: a dress takes off the shirt and trousers, a new top pushes the old one to "nearby" instead of losing it, only a slot the sensor named takes a garment off. While nothing is recorded for a present character, the sensor starts from their wardrobe in place of the Attire line. The sensor's default prompt is a new version (about 170 tokens longer), so a saved copy of the old default follows it.
+
 ## 4.200.0 (2026-12-20)
 
 - Added: **Creator and nickname in Characters.** Under each card's name the list shows its nickname (when it differs from the name) and "by" its creator, in the grid and in the list. The search finds a card by name, nickname, creator, tag or description; every word typed must match somewhere. A Creator chip beside All tags opens a searchable list of the authors in the library, with how many cards each wrote, and keeps one author's cards.
