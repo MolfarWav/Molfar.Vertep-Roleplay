@@ -222,6 +222,14 @@ export const DEFAULT_SCRIM = 55
 export const MIN_VISIBLE = 35
 export const STAGE_PLACES: readonly StagePlace[] = ['front', 'behind', 'reserve']
 
+/**
+ * Where the windows actually sit. A phone offers in front and behind the text; the strip under the text needs more
+ * height than a phone has, so a layout saved with it (on a wider screen of the same browser) shows in front there.
+ */
+export function phoneVisiblePlace(phone: boolean, place: StagePlace): StagePlace {
+  return phone && place === 'reserve' ? 'front' : place
+}
+
 export interface StageLayout {
   windows: StageWindow[]
   place: StagePlace

@@ -9,6 +9,7 @@ import {
   MAX_WINDOWS, MIN_VISIBLE, SPRITE_WIDTH_RATIO, addWindow, arrange, contributions, defaultLayout, fitIn, loadLayout, memberSprite, patchWindow, removeWindow, resolveWindows,
   saveLayout, sceneKeys, speakerOf, stageMembers,
   type Area, type Contribution, type StageLayout, type StageMember, type StagePlace, type StageWindow,
+  phoneVisiblePlace,
 } from '@/lib/sprite-stage'
 import { usePlaceMapOpen } from '@/lib/place-map-open'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -144,8 +145,8 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slotsNow])
 
-  // where the windows sit against the chat text; a phone keeps them in front
-  const place: StagePlace = phone ? 'front' : layout.place
+  // where the windows sit against the chat text; a phone has no room for the strip, so it shows that choice in front
+  const place: StagePlace = phoneVisiblePlace(phone, layout.place)
   const strip = place === 'reserve' && show && members.length > 0
   // the strip: as tall as the tallest window that shows, never more than 60% of the chat
   const reserve = !strip ? 0 : Math.min(
@@ -647,6 +648,7 @@ function StageMenu({ layout, members, current, phone, update, area }: {
   const t = useT()
   const list = phone ? layout.windows.slice(0, 1) : layout.windows
   const full = layout.windows.length >= MAX_WINDOWS
+  const shownPlace = phoneVisiblePlace(phone, layout.place)
   return (
     <div className="flex flex-col gap-2.5" data-testid="stage-menu">
       <div className="flex flex-col gap-0.5">
@@ -666,32 +668,30 @@ function StageMenu({ layout, members, current, phone, update, area }: {
           <span className="w-9 shrink-0 text-right tabular-nums text-muted-foreground">{layout.visible}%</span>
         </label>
       )}
-      {!phone && (
-        <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1">
+        <label className="flex items-center gap-2 text-xs">
+          <span className="w-14 shrink-0 text-muted-foreground">{t('sprites.win.place')}</span>
+          <select value={shownPlace} onChange={(e) => update((l) => ({ ...l, place: e.target.value as StagePlace }))} className={selectClass} data-testid="stage-place">
+            <option value="front">{t('sprites.win.placeFront')}</option>
+            <option value="behind">{t('sprites.win.placeBehind')}</option>
+            {!phone && <option value="reserve">{t('sprites.win.placeReserve')}</option>}
+          </select>
+        </label>
+        {shownPlace !== 'front' && <p className="text-xs text-muted-foreground">{t(phone ? 'sprites.win.placeHintPhone' : 'sprites.win.placeHint')}</p>}
+        {shownPlace === 'behind' && (
           <label className="flex items-center gap-2 text-xs">
-            <span className="w-14 shrink-0 text-muted-foreground">{t('sprites.win.place')}</span>
-            <select value={layout.place} onChange={(e) => update((l) => ({ ...l, place: e.target.value as StagePlace }))} className={selectClass} data-testid="stage-place">
-              <option value="front">{t('sprites.win.placeFront')}</option>
-              <option value="behind">{t('sprites.win.placeBehind')}</option>
-              <option value="reserve">{t('sprites.win.placeReserve')}</option>
-            </select>
+            <span className="w-14 shrink-0 text-muted-foreground">{t('sprites.win.scrim')}</span>
+            <input
+              type="range" min={0} max={100} step={5} value={layout.scrim}
+              onChange={(e) => update((l) => ({ ...l, scrim: Number(e.target.value) }))}
+              aria-label={t('sprites.win.scrim')}
+              className="h-8 min-w-0 flex-1 accent-primary max-md:h-10"
+              data-testid="stage-scrim"
+            />
+            <span className="w-9 shrink-0 text-right tabular-nums text-muted-foreground">{layout.scrim}%</span>
           </label>
-          {layout.place !== 'front' && <p className="text-xs text-muted-foreground">{t('sprites.win.placeHint')}</p>}
-          {layout.place === 'behind' && (
-            <label className="flex items-center gap-2 text-xs">
-              <span className="w-14 shrink-0 text-muted-foreground">{t('sprites.win.scrim')}</span>
-              <input
-                type="range" min={0} max={100} step={5} value={layout.scrim}
-                onChange={(e) => update((l) => ({ ...l, scrim: Number(e.target.value) }))}
-                aria-label={t('sprites.win.scrim')}
-                className="h-8 min-w-0 flex-1 accent-primary max-md:h-10"
-                data-testid="stage-scrim"
-              />
-              <span className="w-9 shrink-0 text-right tabular-nums text-muted-foreground">{layout.scrim}%</span>
-            </label>
-          )}
-        </div>
-      )}
+        )}
+      </div>
       <div className="flex max-h-64 flex-col gap-2 overflow-y-auto overscroll-contain">
         {list.map((w, i) => (
           <div key={w.id} className={cn('flex flex-col gap-1.5 rounded-md border p-2', w.id === current ? 'border-primary/60 bg-primary/5' : 'border-border')} data-testid="stage-window-row">
