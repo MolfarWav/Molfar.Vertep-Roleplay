@@ -494,6 +494,14 @@ Characters: alternates, versions, per-chat choice — exact shapes:
   personality?, scenario? }` (values are variant ids; absent key = base text).
   Generation and prompt peek resolve through it, so editing the meta switches
   that one conversation immediately.
+- Wardrobe slots (Block 2): `card.studio.wardrobe` is the base, the chat meta
+  `wardrobes` (keys like `spriteOutfits`) a chat's own start; in play the live
+  copy is the Dashboard sensor's `items`, each worn thing with a `slot` (2B:
+  `settleSlots`, `WEAR_SLOT_WORDS` in plugins/relations/plugin.js; the start goes
+  to the sensor as a "Start outfit" block). `saveWardrobeToCard` writes back.
+  Model, rules and reading order: `src/lib/wardrobe.ts`; the engine's cleaner
+  (`cleanWardrobesMeta`) and the sensor's word table must match it (tests
+  rp-wardrobe and rp-wardrobe-sensor). No screen shows it yet (2C).
 
 Rules of thumb:
 - JSON edits: keep the exact same shape the files already use; the app's

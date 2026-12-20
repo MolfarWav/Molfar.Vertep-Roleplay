@@ -368,7 +368,7 @@ describe("clothes do not pile up", () => {
     play({ present: ["Aria"], chars: { Aria: { mood: "calm" } } });
     const text = lastPrompt();
     expect(text).toContain("Present: .");
-    expect(text).toContain("Aria (not in the scene before; if the new messages show them, these are their things, report them by these ids): Wearing: o1 white form-fitting spaghetti-strap top; o2 dark blue knit cardigan.");
+    expect(text).toContain("Aria (not in the scene before; if the new messages show them, these are their things, report them by these ids): Wearing: o1 white form-fitting spaghetti-strap top [top]; o2 dark blue knit cardigan [outer].");
   });
 
   it("the same garment in other words and with no id is the listed one; another colour is a second garment", () => {
@@ -429,7 +429,7 @@ describe("the user corrects worn and held items by hand", () => {
     expect(out.json.view.chars.Aria.outfit).toBe("white top");
     expect(snaps("c1").map((s: any) => itemsOf(s, "Aria").join(" | "))).toEqual(["o1 white top | o3 phone", "o1 white top | o3 phone"]);
     play({ chars: { Aria: { mood: "calm" } } });
-    expect(lastPrompt()).toContain("Wearing: o1 white top.");
+    expect(lastPrompt()).toContain("Wearing: o1 white top [top].");
     expect(lastPrompt()).not.toContain("grey wool skirt");
     out = act(mock, { op: "item-put", name: "Aria", id: "o2", kind: "wear", text: "grey wool skirt" });
     expect(out.json.view.chars.Aria.outfit).toBe("white top, grey wool skirt");

@@ -18,6 +18,7 @@ import { cleanFolder, cleanFolderList, cleanFolderTones } from './lore-folders'
 import { cleanMoreKeys, cleanSceneFilter } from './lore-conditions'
 import { beginImport } from './import-progress'
 import { viewOf } from './expressions'
+import { cleanWardrobe, cleanWardrobes } from './wardrobe'
 import { t } from './i18n'
 import { defaultSamplers, DEFAULT_COMPACT_HISTORY, EMPTY_PROMPT_FORMAT, GENERATION_TYPES } from './seed'
 import { DEFAULT_AVATAR, storedMediaUrl } from './utils'
@@ -115,6 +116,7 @@ export interface EngineChatMeta {
   agents?: Chat['agents']
   spriteOutfits?: Record<string, string>
   spriteViews?: Record<string, string>
+  wardrobes?: unknown
   placeMap?: unknown
   parentChatId?: string | null
   parentMessageId?: string | null
@@ -811,6 +813,7 @@ export function cardToCharacter(card: EngineCard, id: string, lastChatAt = 0): C
     }),
     defaultExpression: text(studio.defaultExpression) || 'neutral',
     ...(text(studio.outfit) ? { outfit: text(studio.outfit) } : {}),
+    ...(cleanWardrobe(studio.wardrobe, { base: true }) ? { wardrobe: cleanWardrobe(studio.wardrobe, { base: true })! } : {}),
     characterRegexIds: texts(studio.characterRegexIds),
     css: text(studio.css),
     // the card file's size and change time as the engine saw them (absent on an engine without fs.stat)
@@ -865,6 +868,7 @@ export function characterToCard(c: Character): EngineCard {
       versions: c.versions, voiceProvider: c.voiceProvider, voiceId: c.voiceId,
       gallery: c.gallery, expressions: c.expressions, defaultExpression: c.defaultExpression,
       ...(c.outfit ? { outfit: c.outfit } : {}),
+      ...(c.wardrobe ? { wardrobe: c.wardrobe } : {}),
       characterRegexIds: c.characterRegexIds, css: c.css,
     },
   }
@@ -1107,6 +1111,7 @@ export function engineChatToUI(meta: EngineChatMeta, msgs: EngineMessage[]): Cha
     ...(meta.agents && (meta.agents.preset || meta.agents.own) ? { agents: { ...(meta.agents.preset ? { preset: meta.agents.preset } : {}), ...(meta.agents.own ? { own: meta.agents.own.map((i) => ({ agent: i.agent })) } : {}) } } : {}),
     ...(meta.spriteOutfits && Object.keys(meta.spriteOutfits).length ? { spriteOutfits: meta.spriteOutfits } : {}),
     ...(meta.spriteViews && Object.keys(meta.spriteViews).length ? { spriteViews: meta.spriteViews } : {}),
+    ...(cleanWardrobes(meta.wardrobes) ? { wardrobes: cleanWardrobes(meta.wardrobes)! } : {}),
     ...(placeMapOf(meta.placeMap) ? { placeMap: placeMapOf(meta.placeMap)! } : {}),
     chatTags: meta.chatTags ?? [],
     backgroundId: meta.backgroundId ?? null,
@@ -1141,6 +1146,7 @@ export function chatPatchOf(p: Partial<Chat>): Record<string, unknown> {
   if ('turns' in p) out.turns = p.turns && Object.keys(p.turns).length ? p.turns : null
   if ('spriteOutfits' in p) out.spriteOutfits = p.spriteOutfits && Object.keys(p.spriteOutfits).length ? p.spriteOutfits : null
   if ('spriteViews' in p) out.spriteViews = p.spriteViews && Object.keys(p.spriteViews).length ? p.spriteViews : null
+  if ('wardrobes' in p) out.wardrobes = cleanWardrobes(p.wardrobes)
   if ('placeMap' in p) out.placeMap = placeMapOf(p.placeMap)
   return out
 }

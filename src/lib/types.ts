@@ -1,6 +1,7 @@
 // ─── Core domain types for the roleplay chat frontend (server-backed via lib/engine.ts) ───
 
 import type { PlaceMapData } from './place-map'
+import type { Wardrobe } from './wardrobe'
 
 export type ID = string
 
@@ -164,6 +165,9 @@ export interface Character {
   defaultExpression: string
   /** The outfit shown by default (`studio.outfit`); a chat's own choice (`Chat.spriteOutfits`) wins. Absent: "default". */
   outfit?: string
+  /** The wardrobe base (`studio.wardrobe`, src/lib/wardrobe.ts): fixed slots. A chat keeps its own copy (`Chat.wardrobes`);
+   *  only "save to card" writes back here. Absent: read from the card's Attire line until one is saved. */
+  wardrobe?: Wardrobe
   characterRegexIds: ID[]
   /** Per-character CSS, applied only while one of this character's chats is open. */
   css: string
@@ -336,6 +340,9 @@ export interface Chat {
   spriteOutfits?: Record<string, string>
   /** the view each speaker's sprite shows in this chat (chat meta `spriteViews`), same keys as `spriteOutfits` */
   spriteViews?: Record<string, string>
+  /** this chat's own wardrobe per character (chat meta `wardrobes`), keys like `spriteOutfits` ("" the chat's card, "@<card id>" a
+   *  group member); a key that is absent reads the card base (src/lib/wardrobe.ts chatWardrobe) */
+  wardrobes?: Record<string, Wardrobe>
   /** the places map of this chat (chat meta `placeMap`): node positions, routes, the map picture (src/lib/place-map.ts) */
   placeMap?: PlaceMapData
   /** how this group chat plays: the group's defaults with `turns` on top (derived, never saved) */

@@ -34,6 +34,7 @@ describe("docs/DATA-FORMATS.md names every field the app writes", () => {
       avatar: "data:image/png;base64,AA",
       creator: "c",
       version: "1",
+      wardrobe: { v: 1, slots: { top: [{ id: "w1", label: "white top" }] } },
     };
     const card = characterToCard(c) as Record<string, unknown>;
     expect(missing(Object.keys(card))).toEqual([]);

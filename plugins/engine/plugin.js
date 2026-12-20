@@ -4438,7 +4438,7 @@ function wiFormat(fmt, c) {
 const APP_STUDIO_KEYS = [
   "avatar", "altAvatars", "depthPrompt", "favorite", "folderId", "createdAt", "lastChatAt", "embeddedLorebookId",
   "linkedLorebookIds", "colors", "stats", "descVariants", "personalityVariants", "scenarioVariants", "versions",
-  "voiceProvider", "voiceId", "gallery", "expressions", "defaultExpression", "outfit", "characterRegexIds", "css",
+  "voiceProvider", "voiceId", "gallery", "expressions", "defaultExpression", "outfit", "wardrobe", "characterRegexIds", "css",
 ];
 // ---------- character summaries (the start-up list) ----------
 /** Studio keys a summary keeps: small, and read by lists, filters and the chat list. The rest
@@ -4830,6 +4830,69 @@ function cleanSpriteOutfits(v) {
   for (const [k, o] of Object.entries(v)) {
     if (typeof o !== "string" || !o.trim() || k.length > 120) continue;
     out[k] = o.trim().slice(0, 120);
+    if (Object.keys(out).length >= 50) break;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+// ---------- wardrobe slots (the same rules as src/lib/wardrobe.ts; test/rp-wardrobe.test.ts compares them) ----------
+const WARDROBE_SLOT_MAX = {
+  hair: 1, makeup: 1, marks: 12, head: 1, face: 1, outer: 1, top: 1, bottom: 1, full: 1, underTop: 1, underBottom: 1,
+  legwear: 1, feet: 1, hands: 1, accessories: 12, held: 2,
+};
+const WARDROBE_SLOTS = Object.keys(WARDROBE_SLOT_MAX);
+const WARDROBE_STATES = ["wet", "torn", "open"];
+const WARDROBE_ID = /^[A-Za-z0-9_-]{1,24}$/;
+
+function cleanWardrobeItem(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const id = typeof v.id === "string" ? v.id.trim() : "";
+  const label = typeof v.label === "string" ? v.label.trim().slice(0, 120) : "";
+  if (!WARDROBE_ID.test(id) || !label) return null;
+  const state = Array.isArray(v.state) ? WARDROBE_STATES.filter((s) => v.state.includes(s)) : [];
+  return { id, label, ...(state.length ? { state } : {}) };
+}
+
+/** One wardrobe: fixed slots of items { id, label, state? }, plus `nearby` (things taken off) unless `base` (a card). Empty is kept. */
+export function cleanWardrobeMeta(v, base = false) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const seen = new Set();
+  const slots = {};
+  const raw = v.slots && typeof v.slots === "object" && !Array.isArray(v.slots) ? v.slots : {};
+  for (const slot of WARDROBE_SLOTS) {
+    const out = [];
+    for (const r of Array.isArray(raw[slot]) ? raw[slot] : []) {
+      const it = cleanWardrobeItem(r);
+      if (!it || seen.has(it.id)) continue;
+      if (out.length >= WARDROBE_SLOT_MAX[slot]) break;
+      seen.add(it.id);
+      out.push(it);
+    }
+    if (out.length) slots[slot] = out;
+  }
+  const nearby = [];
+  if (!base && Array.isArray(v.nearby)) {
+    for (const r of v.nearby) {
+      const it = cleanWardrobeItem(r);
+      if (!it || seen.has(it.id) || !WARDROBE_SLOTS.includes(r.from)) continue;
+      if (nearby.length >= 20) break;
+      seen.add(it.id);
+      const place = typeof r.place === "string" ? r.place.trim().slice(0, 80) : "";
+      nearby.push({ ...it, from: r.from, ...(place ? { place } : {}) });
+    }
+  }
+  return { v: 1, slots, ...(nearby.length ? { nearby } : {}) };
+}
+
+/** A chat meta's `wardrobes`: { "" | "@<card id>" | voice name: wardrobe }, at most 50 keys; null when none is left. */
+export function cleanWardrobesMeta(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out = {};
+  for (const [k, w] of Object.entries(v)) {
+    if (k.length > 120) continue;
+    const c = cleanWardrobeMeta(w);
+    if (!c) continue;
+    out[k] = c;
     if (Object.keys(out).length >= 50) break;
   }
   return Object.keys(out).length ? out : null;
@@ -8579,11 +8642,13 @@ const toolX = (r) => ({
       const same = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
       const keys = ["title", "presetId", "personaId", "model", "authorNote", "lorebookIds", "userName", "characterId", "groupId",
         "authorNoteObject", "folderId", "pinned", "archived", "chatTags", "backgroundId", "autoBackground", "temporary",
-        "fieldVariantSelection", "parentChatId", "parentMessageId", "spriteOutfits", "spriteViews", "placeMap", "css"];
+        "fieldVariantSelection", "parentChatId", "parentMessageId", "spriteOutfits", "spriteViews", "wardrobes", "placeMap", "css"];
       // spriteOutfits: the outfit each speaker's sprite wears in this chat, { voiceName | "": outfit }; null or {} clears it
       if ("spriteOutfits" in b) b.spriteOutfits = cleanSpriteOutfits(b.spriteOutfits);
       // spriteViews: the view each speaker's sprite shows in this chat, same keys; null or {} clears it
       if ("spriteViews" in b) b.spriteViews = cleanSpriteViews(b.spriteViews);
+      // wardrobes: this chat's own wardrobe per character (wardrobe slots), keys like spriteOutfits; null or {} clears it
+      if ("wardrobes" in b) b.wardrobes = cleanWardrobesMeta(b.wardrobes);
       // placeMap: the places map of this chat (#454), cleaned like cleanPlaceMap in src/lib/place-map.ts; null clears it
       if ("placeMap" in b) b.placeMap = cleanPlaceMapMeta(b.placeMap);
       // css: this chat's own stylesheet (the chat view scopes it to the chat); a string up to 20000 characters, null or blank clears it

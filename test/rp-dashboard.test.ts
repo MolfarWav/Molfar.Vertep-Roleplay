@@ -1720,7 +1720,7 @@ describe("prompt insert", () => {
     // the next sensor call is shown the lists, and told to report changes only
     text = step(mock, 1, { present: ["Aria"], chars: { Aria: { outfit: { add: ["cardigan", "a leather belt"] } } } });
     const req = mock.requests[mock.requests.length - 1]!.req;
-    expect(req.messages[0].content).toContain("Wearing: o1 pink soft knit cardigan; o2 white tee; o3 grey jeans.");
+    expect(req.messages[0].content).toContain("Wearing: o1 pink soft knit cardigan [outer]; o2 white tee [top]; o3 grey jeans [bottom].");
     expect(req.messages[0].content).toContain("At: by the fireplace.");
     expect(req.messages[0].content).toContain("Objects here: o4 leather armchair (by the window).");
     expect(req.messages[0].content).toContain("You: at the table.");
@@ -3565,12 +3565,12 @@ describe("presence guard", () => {
 describe("the sensor prompt default", () => {
   it("names the user's character's admitted or discovered wrongs; the version before is a past default (#394)", () => {
     const text = P.DEFAULT_PROMPTS.sensor as string;
-    const before = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-3)!;
+    const before = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-4)!;
     expect(text).toContain('is that wrong, never "told_truth"');
     expect(before).not.toContain("told_truth");
     expect(before).toContain("Events are only what the user's character does");
     // the version just before the current default (#574 added the pair rules after it) differs from `before` by the admitted rule only
-    const next = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-2)!;
+    const next = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-3)!;
     expect(next.split("\n").filter((l) => !before.split("\n").includes(l))).toHaveLength(1);
   });
 
@@ -3580,7 +3580,7 @@ describe("the sensor prompt default", () => {
     expect(text).toContain("or the scene shutting them out");
     expect(text).toContain("the doors close on them, the car drives off");
     expect(text).toContain("struck: anyone who left, was shut out or left behind");
-    const before = past.at(-4)!;
+    const before = past.at(-5)!;
     expect(before).not.toContain("shut out");
     expect(before).toContain("stays present unless the text shows them leaving or the talk ending. A narrator");
     expect(before).not.toBe(text);
@@ -3591,7 +3591,7 @@ describe("the sensor prompt default", () => {
     expect(text).toContain("acts, speaks or is addressed");
     expect(text).toContain("Everyone in the Previous state stays present");
     const past = P.PAST_DEFAULT_PROMPTS.sensor as string[];
-    expect(past.length).toBe(27);
+    expect(past.length).toBe(28);
     expect(past[4]).toContain("Keep up to three open threads");
     expect(text).toContain("the open thread limits given in the input");
     expect(text).not.toContain("three open threads");
@@ -5099,9 +5099,9 @@ describe("scene boundary and note weight (memory M2)", () => {
     expect(P.readScene({ new: false }, { new: false, direction: "explicit", before: "domestic" })).toEqual({ new: false, label: "", direction: "explicit", before: "domestic" });
     expect(P.readScene({ new: true, direction: "domestic" }, { direction: "explicit", before: "domestic" })).toEqual({ new: true, label: "", direction: "domestic" });
     // the ninth default (before the direction) still counts as the default
-    const ninth = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-19)!;
+    const ninth = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-20)!;
     expect(ninth).not.toContain("Direction:");
-    expect((P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-18)!.replace(/\n\nDirection:[\s\S]*?(?=\n\nKnowledge:)/, "")).toBe(ninth);
+    expect((P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-19)!.replace(/\n\nDirection:[\s\S]*?(?=\n\nKnowledge:)/, "")).toBe(ninth);
     writeChat("c1", three());
     update(mockHost([withScene(null)]), "c1");
     expect(readStateFile("c1").snapshots["m3#0"].scene).toEqual({ new: false });
@@ -5131,7 +5131,7 @@ describe("scene boundary and note weight (memory M2)", () => {
     const system = String(mock.requests[0].req.systemPrompt);
     expect(system).toContain('"scene": { "new": false');
     expect(system).toContain("everyday|important|key");
-    const old = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).slice(-22)[0];
+    const old = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).slice(-23)[0];
     expect(old).not.toContain("scene: new is true");
     expect(old).toContain("Keep open threads, up to the open thread limit");
   });
@@ -5185,10 +5185,10 @@ describe("facts the sensor wrote that cannot be kept (#97)", () => {
     expect(text).toContain("the full list of the other characters, never the user's character itself");
     expect(text).toContain("who: the character who learned it, one of those present and never the user's character");
     const past = P.PAST_DEFAULT_PROMPTS.sensor as string[];
-    const before = past.at(-17)!;
+    const before = past.at(-18)!;
     expect(before).not.toContain("never the user's character itself");
     expect(before).toContain("(who, what)");
-    expect(before.replace(" Never list a thread you resolve in the same report.", "")).toBe(past.at(-18));
+    expect(before.replace(" Never list a thread you resolve in the same report.", "")).toBe(past.at(-19));
   });
 
   it("counts the facts written for the user's character and for someone not in the scene, and says so in the view", () => {
@@ -5566,6 +5566,23 @@ describe("the word scan of the new messages (#236)", () => {
     expect(String(mock.requests[1]!.req.messages[0].content)).not.toContain("Card attire");
   });
 
+  it("a card's wardrobe is the Start outfit while nothing is recorded, with slots; the slots come back on the items (Block 2B)", () => {
+    fs.mkdirSync(path.join(root, "characters", "aria"), { recursive: true });
+    fs.writeFileSync(path.join(root, "characters", "aria", "card.json"), JSON.stringify({ spec: "chara_card_v2", name: "Aria", description: "Attire: a green cloak", studio: { wardrobe: { v: 1, slots: { top: [{ id: "w1", label: "white top" }], feet: [{ id: "w2", label: "black boots" }] } } }, extensions: {} }));
+    writeChat("c1", [U("m1", "Hello."), A("m2", "She smiles.")]);
+    const mock = mockHost([reply({ present: ["Aria"], chars: { Aria: { outfit: { see: [{ text: "white top", slot: "top" }, { text: "black boots", slot: "feet" }] } } } }), reply({ present: ["Aria"] })]);
+    update(mock, "c1");
+    const first = String(mock.requests[0]!.req.messages[0].content);
+    expect(first).toContain("Start outfit");
+    expect(first).toContain("- Aria: white top [top]; black boots [feet]");
+    expect(first).not.toContain("a green cloak");
+    writeChat("c1", [U("m1", "Hello."), A("m2", "She smiles."), U("m3", "Tea?"), A("m4", "She nods.")]);
+    update(mock, "c1");
+    const second = String(mock.requests[1]!.req.messages[0].content);
+    expect(second).not.toContain("Start outfit");
+    expect(second).toMatch(/Wearing: o\d+ white top \[top\]; o\d+ black boots \[feet\]\./);
+  });
+
   it("a user's lexicon file adds words, or switches the scan off", () => {
     fs.mkdirSync(path.join(root, "dashboard"), { recursive: true });
     const fsx = { read: (f: string) => fs.readFileSync(path.join(root, f), "utf8"), list: () => [], write: () => {} };
@@ -5662,7 +5679,7 @@ describe("the ledger of worn and held items (#236)", () => {
     writeChat("c1", [U("m1", "Hello."), A("m2", "She wears a gown and boots and holds an axe."), U("m3", "Go on."), A("m4", "The gown tears; she kicks off her boots.")]);
     update(mock, "c1");
     const second = String(mock.requests[1]!.req.messages[0].content);
-    expect(second).toContain("Wearing: o1 white and gold gown; o2 black boots.");
+    expect(second).toContain("Wearing: o1 white and gold gown [full]; o2 black boots [feet].");
     expect(second).toContain("Holding: o3 an axe.");
     const st = readStateFile("c1");
     const snap = st.snapshots[Object.keys(st.snapshots).pop()!];
