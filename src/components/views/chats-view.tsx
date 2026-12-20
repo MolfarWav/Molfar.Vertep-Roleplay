@@ -29,7 +29,7 @@ import { MasterDetail } from '@/components/shell/master-detail'
 import { ChatAvatar, ChatPanel } from '@/components/chats/chat-panel'
 import { timeAgo } from '@/lib/tokens'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
+import { cn, DEFAULT_AVATAR } from '@/lib/utils'
 import { useAttention } from '@/lib/attention'
 import { NeedsYouBadge } from '@/components/shell/needs-you-badge'
 import type { Character, Chat } from '@/lib/types'
@@ -39,7 +39,7 @@ const SORT_KEY = 'rp.chats.sort'
 const readSort = (): ChatSort => {
   try {
     const v = localStorage.getItem(SORT_KEY)
-    return v === 'messages' || v === 'name' ? v : 'recent'
+    return v === 'messages' || v === 'name' || v === 'character' ? v : 'recent'
   } catch { return 'recent' }
 }
 
@@ -136,7 +136,7 @@ export function ChatsView() {
       })
     return sortChats(list, sort, (c) => messageTotal(c), (c) => byId.get(c.characterId)?.name ?? '')
   }, [chats, characters, query, activeFolderId, filter, kind, sort, byId, personaOnly, showArchive])
-  const sections = useMemo(() => groupChats(filtered, sort), [filtered, sort])
+  const sections = useMemo(() => groupChats(filtered, sort, Date.now(), (c) => c.characterId), [filtered, sort])
 
   // desktop: the panel always shows a chat, the top one until another is picked
   const selected = filtered.find((c) => c.id === selectedId) ?? (isMobile ? undefined : sections[0]?.chats[0])
@@ -153,7 +153,9 @@ export function ChatsView() {
     setDetailOpen(true)
   }
   const stopSelecting = () => { setSelecting(false); setPicked(new Set()) }
-  const groupLabel = (key: string) => t(`chats.when.${key}` as Parameters<typeof t>[0])
+  const groupLabel = (key: string) => key.startsWith('char:')
+    ? byId.get(key.slice(5))?.name ?? t('chats.panel.unknown')
+    : t(`chats.when.${key}` as Parameters<typeof t>[0])
 
   const row = (chat: Chat) => {
     const owner = ownerOf(chat)
@@ -241,6 +243,7 @@ export function ChatsView() {
                 <SelectItem value="recent">{t('chats.sortRecent')}</SelectItem>
                 <SelectItem value="messages">{t('chats.sortMessages')}</SelectItem>
                 <SelectItem value="name">{t('chats.sortName')}</SelectItem>
+                <SelectItem value="character">{t('chats.sortCharacter')}</SelectItem>
               </SelectContent>
             </Select>
             <Button variant={selecting ? 'tonal' : 'outline'} className="h-9 min-w-[4.75rem] shrink-0 gap-1.5 font-medium max-sm:h-10" onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
@@ -248,26 +251,33 @@ export function ChatsView() {
               {selecting ? t('chats.done') : t('chats.select')}
             </Button>
           </div>
+          {/* who: the kind as one segmented switch, then the Character and Persona popups (search inside) */}
+          <div role="group" aria-label={t('home.filterBy')} className="flex flex-wrap items-center gap-1.5" data-testid="chats-filter-row">
+            <div className="flex h-8 shrink-0 items-center rounded-full border border-border bg-muted/50 p-0.5 max-sm:h-10">
+              {(['all', 'single', 'group'] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={kind === k}
+                  onClick={() => setKind(k)}
+                  className={cn(
+                    'flex h-full items-center gap-1 rounded-full px-2.5 text-xs transition-colors',
+                    kind === k
+                      ? k === 'group' ? 'bg-group/20 font-medium text-group' : 'bg-background font-medium text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {k === 'group' && <Users className="size-3" aria-hidden="true" />}
+                  {t(`chats.kind.${k}` as Parameters<typeof t>[0])}
+                  <span className="tabular-nums opacity-70">{counts[k]}</span>
+                </button>
+              ))}
+            </div>
+            <ChatFilters value={filter} onChange={setFilter} />
+          </div>
+          {/* where: the folders, scrolling sideways */}
           <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain px-4 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(['all', 'single', 'group'] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={kind === k}
-                onClick={() => setKind(k)}
-                className={cn(
-                  'flex h-8 shrink-0 items-center gap-1 rounded-full border px-2.5 text-xs max-sm:h-10',
-                  kind === k
-                    ? k === 'group' ? 'border-group/60 bg-group/15 text-group' : 'border-primary bg-primary/10 text-primary'
-                    : 'border-border text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {k === 'group' && <Users className="size-3" aria-hidden="true" />}
-                {t(`chats.kind.${k}` as Parameters<typeof t>[0])}
-                <span className="tabular-nums opacity-70">{counts[k]}</span>
-              </button>
-            ))}
-            <span className="mx-0.5 h-4 w-px shrink-0 bg-border" aria-hidden="true" />
+            <FolderIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             {chatFolders.map((f) => (
               <span key={f.id} className="flex shrink-0 items-center">
                 <button
@@ -328,7 +338,6 @@ export function ChatsView() {
               <X className="size-3 shrink-0" aria-hidden="true" />
             </button>
           )}
-          <ChatFilters value={filter} onChange={setFilter} />
         </div>
 
         {filtered.length === 0 ? (
@@ -343,11 +352,12 @@ export function ChatsView() {
           sections.map((sec) => (
             <section key={sec.key} aria-label={sec.key === 'all' ? undefined : groupLabel(sec.key)}>
               {sec.key !== 'all' && (
-                <h3 className={cn('flex items-center gap-2 px-4 pb-1 pt-3.5 text-xs font-semibold uppercase tracking-wider', GROUP_TONE[sec.key])}>
+                <h3 className={cn('flex items-center gap-2 px-4 pb-1 pt-3.5 text-xs font-semibold', sec.key.startsWith('char:') ? 'text-foreground/90' : 'uppercase tracking-wider', GROUP_TONE[sec.key])}>
                   {sec.key === 'pinned' && <PushPin className="size-3.5" weight="fill" aria-hidden="true" />}
+                  {sec.key.startsWith('char:') && <img src={byId.get(sec.key.slice(5))?.avatar || DEFAULT_AVATAR} alt="" className="size-5 shrink-0 rounded object-cover" />}
                   {groupLabel(sec.key)}
                   <span className="tabular-nums font-normal opacity-80">{sec.chats.length}</span>
-                  <span className={cn('h-px flex-1', GROUP_LINE[sec.key])} aria-hidden="true" />
+                  <span className={cn('h-px flex-1', GROUP_LINE[sec.key] ?? 'bg-border')} aria-hidden="true" />
                 </h3>
               )}
               <ul>{sec.chats.map(row)}</ul>

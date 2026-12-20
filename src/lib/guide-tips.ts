@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.199.0'
+export const APP_VERSION = '4.200.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.library-chats',
+    since: '4.200.0',
+    help: 'characters',
+    keywords: { en: 'creator author nickname search filter chats by character group popup', uk: 'автор прізвисько пошук фільтр чати за персонажем групування попап' },
+    title: { en: 'Creators in Characters, chats by character', uk: 'Автори в Персонажах, чати за персонажем' },
+    body: {
+      en: 'Each card in Characters shows its nickname and creator under the name, the search finds both, and the Creator chip keeps one author\'s cards. A card\'s "N chats" opens its chats right there. In Chats, the Character and Persona chips open a list with a search, and the sort "By character" puts each character\'s chats under one heading.',
+      uk: 'Кожна картка в Characters показує під ім’ям прізвисько й автора, пошук знаходить обидва, а фішка Creator лишає картки одного автора. «N чатів» картки відкриває її чати просто там. У Chats фішки Character і Persona відкривають список із пошуком, а сортування «За персонажем» збирає чати кожного персонажа під одним заголовком.',
+    },
+  },
   {
     id: 'new.card-v3-fields',
     since: '4.199.0',
