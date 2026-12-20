@@ -198,13 +198,16 @@ describe("the sensor prompt asks for them", () => {
     expect(P.OUTPUT_SHAPE).toContain('"ties": ["type"]');
   });
 
+  // the default those versions led to, before the wardrobe slots (Block 2B) changed the outfit rule
+  const pairDefault = past.at(-1)!;
+
   it("the version before is a past default without the rule, and it differs by exactly the three pair lines", () => {
-    const before = past.at(-2)!;
+    const before = past.at(-3)!;
     expect(before).not.toContain("pairEvents");
     expect(before).toContain('- Between two other characters, name no event: describe it in "edges".');
-    const extra = text.split("\n").filter((l) => !before.split("\n").includes(l));
+    const extra = pairDefault.split("\n").filter((l) => !before.split("\n").includes(l));
     expect(extra).toHaveLength(3);
-    expect(before.split("\n").filter((l) => !text.split("\n").includes(l))).toHaveLength(2);
+    expect(before.split("\n").filter((l) => !pairDefault.split("\n").includes(l))).toHaveLength(2);
   });
 
 
@@ -214,12 +217,12 @@ describe("the sensor prompt asks for them", () => {
     expect(rule).toContain('is never an entry in "events": it is one entry in pairEvents');
   });
 
-  it("the previous wording is the newest past default and differs from the default by that one line", () => {
-    const newest = past.at(-1)!;
+  it("the previous wording is a past default and differs from the default it led to by that one line", () => {
+    const newest = past.at(-2)!;
     expect(newest).toContain("(first real contact)");
     expect(newest).not.toContain('is never an entry in "events"');
-    const extra = text.split("\n").filter((l) => !newest.split("\n").includes(l));
+    const extra = pairDefault.split("\n").filter((l) => !newest.split("\n").includes(l));
     expect(extra).toHaveLength(1);
-    expect(newest.split("\n").filter((l) => !text.split("\n").includes(l))).toHaveLength(1);
+    expect(newest.split("\n").filter((l) => !pairDefault.split("\n").includes(l))).toHaveLength(1);
   });
 });

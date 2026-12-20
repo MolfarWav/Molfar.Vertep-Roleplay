@@ -6,7 +6,7 @@
 // Two parts, both invented Ukrainian scenes (no user data), both with the system prompt a real call builds (`sensorSystem` with the
 // default config and the default Event vocabulary) and a short Previous state in the plugin's style:
 // - pair events: 12 scenes, 8 with one wanted pair event and 4 where nothing may be reported (two of them a deed of the user's character);
-// - general quality: 8 scenes with hand labels (present list, an outfit or holding change, a thread opened or resolved, an event with the
+// - general quality: 10 scenes with hand labels (two of them a wardrobe slot to name, Block 2B) (present list, an outfit or holding change, a thread opened or resolved, an event with the
 //   user's character as a party).
 // Also counted: answers that are not JSON, pair rows with the user's character, pair-event ids outside PAIR_EVENTS (and how many of them
 // PAIR_EVENT_ALIASES reads), and text values written in Cyrillic where the Language rule asks for English (outfit and holding text, mood,
@@ -113,6 +113,28 @@ function cyrillicValues(out: any): number {
   return n;
 }
 
+/** Wardrobe slots (Block 2B): new worn things (outfit `see` with no id), how many name a known slot, and how many of those agree with
+ *  the slot the plugin's word table gives (where it gives one). */
+function slotStats(out: any): { fresh: number; given: number; agree: number; known: number } {
+  const r = { fresh: 0, given: 0, agree: 0, known: 0 };
+  const chars = out?.chars && typeof out.chars === "object" ? out.chars : {};
+  for (const c of Object.values<any>(chars)) {
+    const see = c && typeof c.outfit === "object" && Array.isArray(c.outfit?.see) ? c.outfit.see : [];
+    for (const x of see) {
+      if (!x || typeof x !== "object" || x.id || !String(x.text ?? "").trim()) continue;
+      r.fresh++;
+      if (!P.WEAR_SLOTS.includes(x.slot)) continue;
+      r.given++;
+      const words = P.wearSlotOf(String(x.text));
+      if (words) {
+        r.known++;
+        if (words === x.slot) r.agree++;
+      }
+    }
+  }
+  return r;
+}
+
 // ---------- part 1: pair events ----------
 type PairScene = { id: string; present: string[]; text: string; pair?: [string, string]; want?: string; ok?: string[]; noUser?: boolean };
 const PAIR_SCENES: PairScene[] = [
@@ -145,10 +167,28 @@ const pairUser = (s: PairScene) =>
   `Previous state\nEvening, day 4.\nPresent: ${s.present.join(", ")}.\n${s.present.map((n) => `${n} toward Марко: no history yet. Wearing: nothing recorded yet, so report in outfit any garment the new messages show on ${n}, not only a change.`).join("\n")}\nOpen thread limits: main 1/2, side 0/3, steps per main thread 4 (everyday threads are not counted).\n\nNew messages:\n${s.text}`;
 
 // ---------- part 2: general quality ----------
-type Change = { who: string; kind: "outfit" | "holding"; op: "off" | "see"; id?: string; re?: RegExp; or?: Change };
+// slot (Block 2B): a `see` entry must also name this wardrobe slot
+type Change = { who: string; kind: "outfit" | "holding"; op: "off" | "see"; id?: string; re?: RegExp; slot?: string; or?: Change };
 type QualityScene = { id: string; previous: string; text: string; present: string[]; change?: Change; open?: RegExp; resolved?: string; userInEvent: boolean };
 const LIM = "Open thread limits: main 1/2, side 0/3, steps per main thread 4 (everyday threads are not counted).";
 const QUALITY: QualityScene[] = [
+  // wardrobe slots (Block 2B): a full outfit in place of top and bottom, and an outer layer over a top
+  {
+    id: "slot-dress",
+    previous: `Previous state\nMorning, day 2.\nA farmhouse bedroom.\nPresent: Дарина.\nДарина toward Марко: no history yet. Wearing: o20 grey linen shirt [top]; o21 brown trousers [bottom]; o22 leather boots [feet].\n${LIM}`,
+    text: `[Марко] Я чекаю за дверима, поки вона перевдягнеться до свята.\n[Дарина] Дарина скидає сорочку й штани на лаву і вбирається в червону вишиту сукню до самих щиколоток. Чоботи лишає ті самі. «Ну як? Можна йти?»`,
+    present: ["Дарина"],
+    change: { who: "Дарина", kind: "outfit", op: "see", re: /dress|сукн/i, slot: "full" },
+    userInEvent: false,
+  },
+  {
+    id: "slot-jacket",
+    previous: `Previous state\nEvening, day 5.\nA windy pier.\nPresent: Олесь.\nОлесь toward Марко: no history yet. Wearing: o30 white cotton shirt [top]; o31 dark jeans [bottom].\n${LIM}`,
+    text: `[Марко] Вітер з моря стає дедалі холоднішим.\n[Олесь] Олесь дістає з рюкзака шкіряну куртку і натягує її поверх сорочки, застібаючи до підборіддя. «Отепер можна й постояти.»`,
+    present: ["Олесь"],
+    change: { who: "Олесь", kind: "outfit", op: "see", re: /jacket|куртк/i, slot: "outer" },
+    userInEvent: false,
+  },
   {
     id: "cloak-handover",
     previous: `Previous state\nEvening, day 3.\nA village inn; rain.\nPresent: Соломія, Олесь.\nСоломія toward Марко: no history yet. Wearing: o1 grey wool cloak; o2 leather boots.\nОлесь toward Марко: no history yet. Wearing: nothing recorded yet, so report in outfit any garment the new messages show on Олесь, not only a change.\n${LIM}`,
@@ -225,7 +265,7 @@ function checkChange(out: any, c: Change): boolean {
   let ok = false;
   if (node && typeof node === "object") {
     if (c.op === "off") ok = (Array.isArray(node.off) ? node.off : []).some((x: any) => norm(x?.id) === norm(c.id));
-    else ok = (Array.isArray(node.see) ? node.see : []).some((x: any) => c.re!.test(String(x?.text ?? "")));
+    else ok = (Array.isArray(node.see) ? node.see : []).some((x: any) => c.re!.test(String(x?.text ?? "")) && (!c.slot || x?.slot === c.slot));
   } else if (typeof node === "string" && c.op === "see") ok = c.re!.test(node);
   return ok || (c.or ? checkChange(out, c.or) : false);
 }
@@ -314,6 +354,10 @@ async function runModel(model: string) {
     threadResolved: q.resolved.join("/"),
     userEvent: q.userEvent.join("/"),
     cyrillicValues: ok.reduce((a, c) => a + cyrillicValues(c.out), 0),
+    ...(() => {
+      const t = ok.filter((c) => c.part === "quality").map((c) => slotStats(c.out)).reduce((a, b) => ({ fresh: a.fresh + b.fresh, given: a.given + b.given, agree: a.agree + b.agree, known: a.known + b.known }), { fresh: 0, given: 0, agree: 0, known: 0 });
+      return { slotsGiven: `${t.given}/${t.fresh}`, slotsAgree: `${t.agree}/${t.known}` };
+    })(),
     secP50: +((ms[Math.floor(ms.length / 2)] ?? 0) / 1000).toFixed(1),
     secMax: +((ms[ms.length - 1] ?? 0) / 1000).toFixed(1),
     inTok: avg((c) => c.res.inTok),
@@ -340,6 +384,8 @@ const cols: [string, string][] = [
   ["threadResolved", "Thread resolved"],
   ["userEvent", "User's event"],
   ["cyrillicValues", "Cyrillic values"],
+  ["slotsGiven", "New worn things with a slot"],
+  ["slotsAgree", "Slots the word table agrees with"],
   ["secP50", "s p50"],
   ["secMax", "s max"],
   ["inTok", "In tokens"],
