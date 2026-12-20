@@ -559,7 +559,8 @@ export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations, layout
           </button>
         ))}
       </nav>}
-      <nav aria-label="Profile sections" className={cn("no-scrollbar sticky top-0 z-10 -mx-1 flex min-w-0 max-w-full gap-1.5 overflow-x-auto bg-background px-1 py-1.5", !layout && "@2xl:hidden")}>
+      {/* all section chips at once, wrapping to a second line: a scrolled row hid its end and could not be moved with a mouse */}
+      <nav aria-label="Profile sections" className={cn("sticky top-0 z-10 -mx-1 flex min-w-0 max-w-full flex-wrap gap-1.5 bg-background px-1 py-1.5", !layout && "@2xl:hidden")}>
         {meta.map(({ s, on, done }) => (
           <button
             key={s.id}
