@@ -35,7 +35,11 @@ A card may play several characters at once (a narrator or game master). Under Co
 
 The tab is a form that writes the card's Description and Personality, which is what chats read. It opens with a line saying so, and the "Free write" switch under it: with Free write on you write Description and Personality yourself and the fields stop changing them (they are kept, but chats do not see them). Accepting "Structure it" switches Free write off again.
 
-Every section except Identity and Notes has an "In chats" switch. A section switched off keeps its fields but writes no text, so chats do not see it and every chat carries fewer tokens; "Fill empty" skips it too. Sexuality, Trauma and Circles start off until you turn them on or fill them.
+Every section except Identity and Notes has an "In chats" switch. A section switched off keeps its fields but writes no text, so chats do not see it and every chat carries fewer tokens; "Fill empty" skips it too. Sexuality, Trauma, Circles and Cognition start off until you turn them on or fill them.
+
+**Cognition** sits right after Personality: what the character knows from living it (concrete situations they have handled, and what is still new to them), how they see themselves, their blind spots (where that view and what they do part; leave it empty unless the card gives grounds) and how they think (what they notice and how they judge). It is written into Personality right after the trait lists. Every character of a card has it, also the added characters of a narrator card; personas do not. Turn it on and press its "Fill empty" for a proposal to review, or let "Structure it" take what the card already says.
+
+A few old fields are retired: Scent, Quirks, Habits, Body language, Motivations and Under stress. A card that has one filled keeps it, still in the text, with a line saying where it belongs now (Motivations in Goals, Under stress in the Soul's coping, the others in Speech, Socially, Background or Notes); an empty one is hidden and no button fills it again. Habits that Litopys learns from your chats are a separate thing and stay ([[litopys]]).
 
 Three buttons sit under the "Models" panel, each with the model it uses written beneath it:
 

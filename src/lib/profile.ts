@@ -20,6 +20,8 @@ export interface Profile {
   identity?: { first?: string; family?: string; title?: string; occupation?: string; nicknames?: string[]; age?: string; birthday?: string; gender?: string; pronouns?: string; comment?: string }
   appearance?: ProfileText
   lists?: Record<string, string[]>
+  /** how the character knows and sees things (COGNITION); characters and cast members only, not personas */
+  cognition?: ProfileText
   behaviors?: ProfileText
   goals?: ProfileText
   /** origin fields (BACKGROUND), the circles (CIRCLES, `affiliations` a list) and the backstory */
@@ -57,6 +59,11 @@ export const LISTS: readonly (readonly [string, string])[] = [
   ['fears', 'Fears'], ['wishes', 'Wishes'], ['secrets', 'Secrets'],
   ['petPeeves', 'Pet peeves'], ['guiltyPleasures', 'Guilty pleasures'], ['coreBeliefs', 'Core beliefs'],
 ]
+/** Cognition: what the character knows from living it, how they see themselves and where that view misses.
+ *  Compiled into `personality` right after the Personality lists. */
+export const COGNITION: readonly (readonly [string, string])[] = [
+  ['livedExperience', 'Lived experience'], ['selfPerception', 'Self-perception'], ['blindSpots', 'Blind spots'], ['thinkingStyle', 'Thinking style'],
+]
 export const BEHAVIORS: readonly (readonly [string, string])[] = [
   ['speech', 'Speech'], ['quirks', 'Quirks'], ['habits', 'Habits'], ['motivations', 'Motivations'], ['social', 'Socially'],
   ['underStress', 'Under stress'], ['bodyLanguage', 'Body language'], ['hobbies', 'Hobbies'],
@@ -79,9 +86,30 @@ export const SEXUALITY: readonly (readonly [string, string])[] = [
   ['libido', 'Libido'], ['position', 'Position'], ['experience', 'Experience'],
 ]
 
+/**
+ * Retired fields (`section.field`): no longer offered, asked for or written by a model, but never deleted. A card
+ * that has one filled keeps it, the form shows it with a hint (`RETIRED_HINTS`), and it still compiles into the
+ * text exactly as before, so the card's text, its hash and everything that reads those lines stay the same.
+ */
+export const RETIRED: ReadonlySet<string> = new Set([
+  'appearance.scent', 'behaviors.quirks', 'behaviors.habits', 'behaviors.bodyLanguage', 'behaviors.motivations', 'behaviors.underStress',
+])
+/** Where what a retired field held belongs now, by field id (one line under the field in the form). */
+export const RETIRED_HINTS: Readonly<Record<string, string>> = {
+  motivations: 'Retired field: motivations now belong in Goals.',
+  underStress: 'Retired field: how they cope now belongs in the Soul (Dashboard > Soul, coping).',
+  scent: 'Retired field: keep the essential fact in Background or Notes.',
+  quirks: 'Retired field: keep the essential fact in Speech, Socially, Background or Notes.',
+  habits: 'Retired field: keep the essential fact in Speech, Socially, Background or Notes. Habits the story earns (Litopys memory) are a separate thing and stay.',
+  bodyLanguage: 'Retired field: keep the essential fact in Speech, Socially or Notes.',
+}
+const RETIRED_IDS = [...RETIRED].map((k) => k.split('.')[1]!)
+
 /** The sections a switch turns off, in the order the form shows them (identity has none). */
-export const SECTION_IDS = ['appearance', 'personality', 'behaviors', 'goals', 'background', 'circles', 'trauma', 'relationships', 'sexuality'] as const
+export const SECTION_IDS = ['appearance', 'personality', 'cognition', 'behaviors', 'goals', 'background', 'circles', 'trauma', 'relationships', 'sexuality'] as const
 export type SectionId = (typeof SECTION_IDS)[number]
+/** The sections a persona has: every one but Cognition (a persona is the user's own character, played by the user). */
+export const PERSONA_SECTION_IDS: readonly SectionId[] = SECTION_IDS.filter((id) => id !== 'cognition')
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const s = (v: unknown): string => (typeof v === 'string' ? v : '')
@@ -101,6 +129,7 @@ export const LIST_FIELDS: Record<string, readonly string[]> = {
 const TEXT_FIELDS: Record<string, readonly string[]> = {
   identity: ['first', 'family', 'title', 'occupation', 'age', 'birthday', 'gender', 'pronouns', 'comment'],
   appearance: APPEARANCE.map(([k]) => k),
+  cognition: COGNITION.map(([k]) => k),
   behaviors: BEHAVIORS.map(([k]) => k),
   goals: GOALS.map(([k]) => k),
   background: [...BACKGROUND.map(([k]) => k), ...CIRCLES.map(([k]) => k), 'summary'],
@@ -130,7 +159,7 @@ function asText(v: unknown): string | undefined {
  *  tool may write), so known fields are coerced or dropped; unknown keys stay. */
 export function normalizeProfile(raw: unknown): Profile {
   const p: Profile = isObj(raw) ? { ...raw } : {}
-  for (const k of ['identity', 'appearance', 'lists', 'behaviors', 'goals', 'background', 'trauma', 'sexuality', 'sections', 'notes', 'compiled'] as const) {
+  for (const k of ['identity', 'appearance', 'lists', 'cognition', 'behaviors', 'goals', 'background', 'trauma', 'sexuality', 'sections', 'notes', 'compiled'] as const) {
     if (k in p && !isObj(p[k])) delete p[k]
   }
   for (const k of new Set([...Object.keys(LIST_FIELDS), ...Object.keys(TEXT_FIELDS)])) {
@@ -192,16 +221,18 @@ const hasAny = (bag: unknown, keys: readonly string[]): boolean => {
   return keys.some((k) => (Array.isArray(b[k]) ? joined(b[k]) : filled(b[k])) !== '')
 }
 const CIRCLE_KEYS = ['affiliations', ...CIRCLES.map(([k]) => k)]
+const COGNITION_KEYS = COGNITION.map(([k]) => k)
 
 /** Whether a section writes into the text. Its own switch wins; without one,
- *  sexuality follows its old `enabled`, trauma and circles are on only once
- *  something is filled, and the rest are on. */
+ *  sexuality follows its old `enabled`, trauma, circles and cognition are on only
+ *  once something is filled, and the rest are on. */
 export function sectionOn(p: Profile, id: SectionId): boolean {
   const set = isObj(p.sections) ? p.sections[id] : undefined
   if (typeof set === 'boolean') return set
   if (id === 'sexuality') return isObj(p.sexuality) && p.sexuality.enabled === true
   if (id === 'trauma') return hasAny(p.trauma, ['experiences', 'triggers', 'coping'])
   if (id === 'circles') return hasAny(p.background, CIRCLE_KEYS)
+  if (id === 'cognition') return hasAny(p.cognition, COGNITION_KEYS)
   return true
 }
 
@@ -301,6 +332,7 @@ function partsOf(p: Profile): { description: Part[]; personality: Part[] } {
     ],
     personality: [
       { title: 'Personality', lines: part('personality', LISTS, p.lists, joined) },
+      { title: 'Cognition', lines: part('cognition', COGNITION, p.cognition, filled) },
       { title: 'Behaviors', lines: part('behaviors', BEHAVIORS, p.behaviors, filled) },
       { title: 'Goals', lines: part('goals', GOALS, p.goals, filled) },
       { title: 'Trauma', lines: trauma },
@@ -323,7 +355,7 @@ function compileOne(p: Profile): { description: string; personality: string } {
  * The same text with a heading in front of each section's lines (GitHub #105), for the exported card only:
  * the live `description` and `personality` stay as they are. One character: `## Identity`, `## Appearance`,
  * `## Background`, `## Circles`, `## Relationships`, `## Notes` in the description; `## Personality`,
- * `## Behaviors`, `## Goals`, `## Trauma`, `## Sexuality`, `## Notes` in the personality. A cast keeps its
+ * `## Cognition`, `## Behaviors`, `## Goals`, `## Trauma`, `## Sexuality`, `## Notes` in the personality. A cast keeps its
  * `### <name>` parts and puts the headings inside each at `####`, the shared notes last at `##`.
  * Taking the heading lines out gives `compileProfile` exactly.
  */
@@ -353,7 +385,7 @@ export function markedExport(c: Pick<Character, 'cardExtras' | 'description' | '
   return m.description || m.personality ? m : null
 }
 
-const MARK_TITLES = ['Identity', 'Appearance', 'Background', 'Circles', 'Relationships', 'Personality', 'Behaviors', 'Goals', 'Trauma', 'Sexuality', 'Notes']
+const MARK_TITLES = ['Identity', 'Appearance', 'Background', 'Circles', 'Relationships', 'Personality', 'Cognition', 'Behaviors', 'Goals', 'Trauma', 'Sexuality', 'Notes']
 const MARK = new RegExp(`^#{2,4} (?:${MARK_TITLES.join('|')})[ \\t]*$`)
 
 /** Whether the text carries one of the section headings the export writes. */
@@ -466,6 +498,8 @@ export function profileFromMarked(description: string, personality: string): Pro
     if (!f) return null
     p.lists = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, items(v)]))
   }
+  const cg = pe.get('Cognition')
+  if (cg) { const f = readLabeled(cg, toLabels(COGNITION)); if (!f) return null; p.cognition = f }
   const bh = pe.get('Behaviors')
   if (bh) { const f = readLabeled(bh, toLabels(BEHAVIORS)); if (!f) return null; p.behaviors = f }
   const gl = pe.get('Goals')
@@ -624,7 +658,7 @@ export interface ProfileDraft {
   leftover?: { description?: string; personality?: string }
 }
 
-const SECTIONS = ['identity', 'appearance', 'lists', 'behaviors', 'goals', 'background', 'trauma', 'relationships', 'sexuality'] as const
+const SECTIONS = ['identity', 'appearance', 'lists', 'cognition', 'behaviors', 'goals', 'background', 'trauma', 'relationships', 'sexuality'] as const
 
 /** Accepting a draft: the card's whole text was split again, so the draft's sections
  *  replace the old ones (a section the draft lacks is dropped, or its text would show
@@ -634,21 +668,51 @@ export function acceptDraft(c: Pick<Character, 'cardExtras' | 'versions'> & Reco
   const prev = profileOf(c) ?? {}
   const next: Profile = { ...prev }
   for (const k of SECTIONS) delete next[k]
-  Object.assign(next, normalizeProfile(draft.profile))
+  const kept = draftKeepingRetired(prev, draft)
+  Object.assign(next, kept.profile)
   for (const k of ['notes', 'free', 'compiled', 'v'] as const) delete next[k]
   const comment = prev.identity?.comment
   if (comment) next.identity = { ...next.identity, comment }
   next.notes = { description: draft.leftover?.description ?? '', personality: draft.leftover?.personality ?? '' }
   // a narrator card: the other characters come with it (the old cast was blank, or Structure it was not offered)
-  if (draft.cast?.length) next.cast = normalizeProfile({ cast: draft.cast }).cast
+  if (kept.cast?.length) next.cast = kept.cast
   return { ...applyProfile(c, next, now), versions: [versionOf(c, 'Before Structure it', now), ...c.versions] }
 }
 
+/** `next` with the retired fields `prev` has filled and `next` lacks put back: Structure it no longer proposes
+ *  them, and accepting its draft replaces whole sections, which would otherwise drop them (`RETIRED`). */
+export function keepRetired(prev: Profile, next: Profile): Profile {
+  let out = next
+  for (const k of RETIRED) {
+    const [key, field] = k.split('.') as [string, string]
+    const was = isObj(prev[key]) ? (prev[key] as Record<string, unknown>)[field] : undefined
+    const bag = isObj(out[key]) ? (out[key] as Record<string, unknown>) : {}
+    if (!filled(was) || filled(bag[field])) continue
+    out = { ...out, [key]: { ...bag, [field]: was } }
+  }
+  return out
+}
+
+/** A Structure it draft with the retired fields of `prev` carried over (`keepRetired`): the profile's own, and
+ *  each cast member's that is found again by its name. What accepting writes, and what its preview shows. */
+export function draftKeepingRetired(prev: Profile, draft: ProfileDraft): ProfileDraft {
+  const before = castOf(prev)
+  const key = (m: Profile) => personName(m).toLowerCase()
+  const cast = draft.cast?.length
+    ? (normalizeProfile({ cast: draft.cast }).cast ?? []).map((m) => {
+      const was = key(m) ? before.find((b) => key(b) === key(m)) : undefined
+      return was ? keepRetired(was, m) : m
+    })
+    : draft.cast
+  return { ...draft, profile: keepRetired(prev, normalizeProfile(draft.profile)), ...(cast ? { cast } : {}) }
+}
+
 /** Where each form section keeps its fields: the profile key and the field ids. */
-export const SECTION_FIELDS: Record<'identity' | Exclude<SectionId, 'relationships'>, { key: 'identity' | 'appearance' | 'lists' | 'behaviors' | 'goals' | 'background' | 'trauma' | 'sexuality'; fields: readonly string[] }> = {
+export const SECTION_FIELDS: Record<'identity' | Exclude<SectionId, 'relationships'>, { key: 'identity' | 'appearance' | 'lists' | 'cognition' | 'behaviors' | 'goals' | 'background' | 'trauma' | 'sexuality'; fields: readonly string[] }> = {
   identity: { key: 'identity', fields: ['first', 'family', 'title', 'occupation', 'age', 'birthday', 'gender', 'pronouns', 'nicknames'] },
   appearance: { key: 'appearance', fields: APPEARANCE.map(([k]) => k) },
   personality: { key: 'lists', fields: LISTS.map(([k]) => k) },
+  cognition: { key: 'cognition', fields: COGNITION.map(([k]) => k) },
   behaviors: { key: 'behaviors', fields: BEHAVIORS.map(([k]) => k) },
   goals: { key: 'goals', fields: GOALS.map(([k]) => k) },
   background: { key: 'background', fields: [...BACKGROUND.map(([k]) => k), 'summary'] },
@@ -668,9 +732,10 @@ export function isMale(p: Profile): boolean {
   return HE.test(filled(p.identity?.pronouns).toLowerCase())
 }
 
-/** Fields that do not apply to this character; still shown when someone filled them. */
+/** Fields not offered for this character (by field id): one that does not apply, and the retired ones
+ *  (`RETIRED`). Each is still shown, counted and written when someone filled it. */
 export function skippedFields(p: Profile): Set<string> {
-  return new Set(isMale(p) ? ['measurements'] : [])
+  return new Set([...RETIRED_IDS, ...(isMale(p) ? ['measurements'] : [])])
 }
 
 /** The empty fields "Fill empty" asks the model for, by profile key: one section
@@ -693,7 +758,7 @@ export function emptyFields(p: Profile, only?: keyof typeof SECTION_FIELDS): Rec
 export function mergeFill(prev: Profile, fill: Profile, replace = false): Profile {
   const next: Profile = { ...prev }
   const f = normalizeProfile(fill)
-  for (const k of ['identity', 'appearance', 'lists', 'behaviors', 'goals', 'background', 'trauma', 'sexuality'] as const) {
+  for (const k of ['identity', 'appearance', 'lists', 'cognition', 'behaviors', 'goals', 'background', 'trauma', 'sexuality'] as const) {
     const add = f[k]
     if (!isObj(add)) continue
     const have: Record<string, unknown> = isObj(prev[k]) ? { ...(prev[k] as Record<string, unknown>) } : {}
@@ -831,7 +896,9 @@ export function acceptPersonaDraft(p: Pick<Persona, 'name' | 'profile'>, draft: 
   const prev: Profile = p.profile ? normalizeProfile(p.profile) : {}
   const next: Profile = { ...prev }
   for (const k of SECTIONS) delete next[k]
-  Object.assign(next, normalizeProfile(draft.profile))
+  // a persona has no Cognition: the draft's is dropped, one written there before stays as it was
+  const { cognition: _c, ...proposed } = draftKeepingRetired(prev, draft).profile
+  Object.assign(next, proposed, prev.cognition ? { cognition: prev.cognition } : {})
   for (const k of ['notes', 'free', 'compiled', 'v'] as const) delete next[k]
   const comment = prev.identity?.comment
   if (comment) next.identity = { ...next.identity, comment }

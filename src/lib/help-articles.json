@@ -14,8 +14,8 @@
         "uk": "Профіль (вкладка картки)"
       },
       "aliases": {
-        "en": "profile structure identity appearance personality behavior goals background free write cast",
-        "uk": "профіль структура особистість зовнішність характер поведінка цілі фон вільний текст трупа"
+        "en": "profile structure identity appearance personality behavior goals background free write cast cognition lived experience self-perception blind spots thinking style retired quirks habits body language under stress scent motivations",
+        "uk": "профіль структура особистість зовнішність характер поведінка цілі фон вільний текст трупа мислення досвід самосприйняття сліпі плями стиль мислення застарілі поля звички"
       },
       "short": {
         "en": "The Profile tab splits a card into fields (identity, appearance, goals and more). Every save writes them back into Description and Personality.",
@@ -26,8 +26,8 @@
         "uk": "Відкрийте картку, потім вкладку Profile."
       },
       "details": {
-        "en": "The fields are only a form. The model and every export still read plain Description and Personality, so cards stay compatible. Empty fields write nothing; a section switched off with its \"In chats\" switch keeps its fields but writes no text, so chats do not see them (this saves tokens), and Fill empty skips it. Sexuality, Trauma and Circles start off until you turn them on or fill them. The tab opens with a line saying that the fields write Description and Personality, and Free write sits under it. Three buttons act on the card: Structure it sorts the text into the fields, Fill empty proposes values for empty fields, and Read from picture rewrites Appearance from the portrait; under each is the model it uses (the Models panel sets them). If you edit Description or Personality by hand after Profile wrote them, the tab notices and asks: keep your additions, rewrite, or switch to Free write (Profile stays but stops writing the card). One card can hold several characters — a narrator card — and each gets the same fields. Fill empty on a card longer than the model's window sends the parts that matter for the fields it fills (the Personality text for traits, fears and goals, the Description for looks and background), and the proposal says how much of the card was read.",
-        "uk": "Поля — лише форма. Модель та експорт читають звичайний текст опису й характеру, тож картки лишаються сумісними. Порожні поля нічого не пишуть; секція, вимкнена перемикачем «In chats», зберігає поля, але тексту не додає, тож чати їх не бачать (це заощаджує токени), а «Fill empty» її пропускає. «Sexuality», «Trauma» і «Circles» спершу вимкнені, доки їх не ввімкнете або не заповните. Вкладка починається рядком про те, що поля пишуть опис і характер, а під ним — «Free write». Три кнопки діють на картку: «Structure it» розкладає текст по полях, «Fill empty» пропонує значення для порожніх полів, «Read from picture» переписує Appearance за портретом; під кожною написано, яку модель вона бере (їх задає панель «Моделі»). Змінили опис чи характер вручну після запису з Profile? Вкладка помітить і спитає, що робити. Варіанти: лишити ваші доповнення, переписати чи перейти у «Вільний текст» — профіль лишається, але картку більше не пише. На одній картці може бути кілька персонажів — картка оповідача — кожен має ті самі поля. «Fill empty» на картці, довшій за вікно моделі, надсилає частини, що важливі для полів, які він заповнює (текст Personality для рис, страхів і цілей, Description для вигляду й минулого), і пропозиція каже, скільки картки прочитано."
+        "en": "The fields are only a form. The model and exports read plain Description and Personality. Empty fields write nothing; a section switched off with its \"In chats\" switch keeps its fields but writes no text, so chats do not see them, and Fill empty skips it. Sexuality, Trauma, Circles and Cognition start off until you turn them on or fill them. Cognition, after Personality, holds lived experience, self-perception, blind spots and thinking style; personas have none. Retired fields (Scent, Quirks, Habits, Body language, Motivations, Under stress) stay and still write when filled, with a hint where they belong now; empty ones are hidden. The tab opens with a line saying that the fields write Description and Personality, and Free write sits under it. Three buttons act on the card: Structure it sorts the text into the fields, Fill empty proposes values for empty fields, and Read from picture rewrites Appearance from the portrait; under each is the model it uses (the Models panel sets them). If you edit Description or Personality by hand after Profile wrote them, the tab notices and asks: keep your additions, rewrite, or switch to Free write. One card can hold several characters — a narrator card — and each gets the same fields. Fill empty on a card longer than the model's window sends the parts that matter for the fields it fills (the Personality text for traits, fears and goals, the Description for looks and background), and the proposal says how much of the card was read.",
+        "uk": "Поля — лише форма. Модель та експорт читають звичайний текст опису й характеру, тож картки лишаються сумісними. Порожні поля нічого не пишуть; секція, вимкнена перемикачем «In chats», зберігає поля, але тексту не додає, тож чати їх не бачать (це заощаджує токени), а «Fill empty» її пропускає. «Sexuality», «Trauma», «Circles» і «Cognition» спершу вимкнені, доки їх не ввімкнете або не заповните. «Cognition» іде після «Personality»: пережитий досвід, самосприйняття, сліпі плями і стиль мислення. Персони цієї секції не мають. Застарілі поля (Scent, Quirks, Habits, Body language, Motivations, Under stress) лишаються й пишуть текст, якщо заповнені. Поруч рядок підказує, куди вони тепер належать. Порожні приховано. Вкладка починається рядком про те, що поля пишуть опис і характер, а під ним — «Free write». Три кнопки діють на картку: «Structure it» розкладає текст по полях, «Fill empty» пропонує значення для порожніх полів, «Read from picture» переписує Appearance за портретом; під кожною написано, яку модель вона бере (їх задає панель «Моделі»). Змінили опис чи характер вручну після запису з Profile? Вкладка помітить і спитає, що робити. Варіанти: лишити ваші доповнення, переписати чи перейти у «Вільний текст» — профіль лишається, але картку більше не пише. На одній картці може бути кілька персонажів — картка оповідача — кожен має ті самі поля. «Fill empty» на картці, довшій за вікно моделі, надсилає частини, що важливі для полів, які він заповнює (текст Personality для рис, страхів і цілей, Description для вигляду й минулого), і пропозиція каже, скільки картки прочитано."
       },
       "related": [
         "help.card-editor",
@@ -36,38 +36,48 @@
       "sources": [
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "71-71",
+          "lines": "72-72",
           "quote": "Every save COMPILES it into `description` and `personality`"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "72-73",
+          "lines": "73-74",
           "quote": "Empty fields never reach the text"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "98-98",
+          "lines": "101-101",
           "quote": "An off section keeps its fields and writes nothing"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "100-100",
+          "lines": "103-103",
           "quote": "Free write: the profile is kept but no longer writes the card"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "102-102",
+          "lines": "105-105",
           "quote": "A different hash means the text was edited by hand"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "101-101",
+          "lines": "104-104",
           "quote": "More characters on the same card (a narrator card that describes several people)"
         },
         {
           "path": "src/components/character/card-model-panel.tsx",
           "lines": "21-21",
           "quote": "\"Model for this card's tasks\" (GitHub #104): the model Structure it"
+        },
+        {
+          "path": "src/lib/profile.ts",
+          "lines": "94-94",
+          "quote": "export const RETIRED: ReadonlySet<string> = new Set(["
+        },
+        {
+          "path": "src/lib/profile.ts",
+          "lines": "235-235",
+          "quote": "if (id === 'cognition') return hasAny(p.cognition, COGNITION_KEYS)"
         }
       ]
     },
@@ -276,8 +286,8 @@
         "uk": "Вкладка «Профіль» → Додати персонажа (на картці з профілем)."
       },
       "details": {
-        "en": "The profile's own fields describe the first character. Each added member has identity, appearance, personality, behavior, goals, background, trauma, relationships and notes. A member that writes something produces a part in Description and Personality, labeled with its name. A blank member writes nothing; if all members are blank, the text stays the same as without cast. The model's Structure it and Fill empty work on any member. A member's Relationships rows name people it knows; closeness, feeling and ties between the card's characters are set in the Relations tab.",
-        "uk": "Поля самого профілю описують першого персонажа. Кожен доданий учасник має особистість, зовнішність, характер, поведінку, цілі, фон, травму, стосунки й нотатки. Учасник, який має текст, створює частину в описі й характері з позначкою імені. Порожній учасник нічого не пише; якщо всі учасники порожні, текст лишається таким, як без трупи. «Структурувати» й «Заповнити порожні» працюють з будь-яким учасником. Рядки «Стосунки» учасника називають людей, яких він знає; близькість, почуття й зв’язки між персонажами картки задаються у вкладці «Стосунки»."
+        "en": "The profile's own fields describe the first character. Each added member has identity, appearance, personality, cognition, behavior, goals, background, trauma, relationships and notes. A member that writes something produces a part in Description and Personality, labeled with its name. A blank member writes nothing; if all members are blank, the text stays the same as without cast. The model's Structure it and Fill empty work on any member. A member's Relationships rows name people it knows; closeness, feeling and ties between the card's characters are set in the Relations tab.",
+        "uk": "Поля самого профілю описують першого персонажа. Кожен доданий учасник має особистість, зовнішність, характер, мислення, поведінку, цілі, фон, травму, стосунки й нотатки. Учасник, який має текст, створює частину в описі й характері з позначкою імені. Порожній учасник нічого не пише; якщо всі учасники порожні, текст лишається таким, як без трупи. «Структурувати» й «Заповнити порожні» працюють з будь-яким учасником. Рядки «Стосунки» учасника називають людей, яких він знає; близькість, почуття й зв’язки між персонажами картки задаються у вкладці «Стосунки»."
       },
       "extends": "new.profile-cast",
       "related": [
@@ -286,12 +296,12 @@
       "sources": [
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "101-101",
+          "lines": "104-104",
           "quote": "More characters on the same card (a narrator card that describes several people)"
         },
         {
           "path": "src/components/profile/profile-form.tsx",
-          "lines": "87-87",
+          "lines": "93-93",
           "quote": "{ id: 'identity', title: 'Identity', Icon: IdentificationCard, accent: 'sky', switchable: false }"
         },
         {
@@ -337,7 +347,7 @@
         },
         {
           "path": "src/components/views/character-editor.tsx",
-          "lines": "188-188",
+          "lines": "189-189",
           "quote": "every edit goes to the draft; the card is written once, by Save changes (GitHub #103)"
         },
         {
@@ -378,7 +388,7 @@
       "sources": [
         {
           "path": "src/components/views/character-editor.tsx",
-          "lines": "807-807",
+          "lines": "811-811",
           "quote": "TabsContent value=\"colors\" className=\"flex flex-col gap-3\""
         },
         {
@@ -388,12 +398,12 @@
         },
         {
           "path": "src/components/views/character-editor.tsx",
-          "lines": "847-847",
+          "lines": "851-851",
           "quote": "VoicesEditor voices={c.voices ?? []} onChange={(voices) => up({ voices })}"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5735-5735",
+          "lines": "5751-5751",
           "quote": "'voices.title': 'Voices',"
         },
         {
@@ -539,12 +549,12 @@
       "sources": [
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5736-5736",
+          "lines": "5752-5752",
           "quote": "List who speaks: each one\\'s lines get their own colour."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5741-5741",
+          "lines": "5757-5757",
           "quote": "Colours not picked yet come from a built-in palette, in this order."
         },
         {
@@ -591,12 +601,12 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1176-1176",
+          "lines": "1220-1220",
           "quote": "Dialogue set off by a dash (— Hello) is coloured like quoted speech, with the author\\'s words between two dashes left plain."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1176-1176",
+          "lines": "1220-1220",
           "quote": "A voice is found when the story spells its name in the other script (Ember as Эмбер)."
         },
         {
@@ -639,22 +649,22 @@
       "sources": [
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6731-6731",
+          "lines": "6748-6748",
           "quote": "Short rules for how {name} acts, written once and used in every chat. Not abilities: reactions and manners."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14498-14498",
+          "lines": "14565-14565",
           "quote": "\"Чекають на ваше «так» ({n})\""
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "148-148",
+          "lines": "151-151",
           "quote": "called skills until Roleplay 4.67.0, and files with the old keys `skills`, `nextSkill`,"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6970-6970",
+          "lines": "6987-6987",
           "quote": "'lit.set.habitsAfter': 'Formed after (scenes)',"
         }
       ]
@@ -692,22 +702,22 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1595-1595",
+          "lines": "1639-1639",
           "quote": "A persona is who you play: name, pronouns and description. “Use this persona” makes it your default and switches the open chat to it."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7623-7623",
+          "lines": "7673-7673",
           "quote": "chats keep their messages."
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "2496-2496",
+          "lines": "2525-2525",
           "quote": "usePersona: (id) => {"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "480-480",
+          "lines": "486-486",
           "quote": "card's `molfar_profile`, written by the Personas page's five questions, its Profile section,"
         }
       ]
@@ -744,12 +754,12 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1572-1572",
+          "lines": "1616-1616",
           "quote": "A group puts several characters into one chat. Create one with New group; its editor has Overview, Members, Scene, Turns, Lore and Chats."
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "515-515",
+          "lines": "521-521",
           "quote": "chat's meta has `groupId` and no `characterId`. Deleting a group deletes its chats; its members stay."
         },
         {
@@ -759,7 +769,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "3963-3963",
+          "lines": "3965-3965",
           "quote": "'group.ed.noteHint': 'Never sent to the model',"
         }
       ]
@@ -796,22 +806,22 @@
       "sources": [
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4125-4125",
+          "lines": "4127-4127",
           "quote": "'group.ed.generationModeNarrator': 'Narrator: one reply voices everyone',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4169-4169",
+          "lines": "4171-4171",
           "quote": "'turns.short.manual': 'You pick',"
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1583-1583",
+          "lines": "1627-1627",
           "quote": "In a group’s Turns tab, Generation mode is either Narrator (one reply voices everyone) or Each in turn."
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "521-521",
+          "lines": "527-527",
           "quote": "Who answers: `natural` (whoever the user names, else one pick by talkativeness), `list` (everyone in order), `manual` (only a triggered member)."
         }
       ]
@@ -919,17 +929,17 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1380-1380",
+          "lines": "1424-1424",
           "quote": "Quests are the open questions and promises that drive the story: main ones (what it is about now), side ones, and small everyday ones that end by themselves."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1165-1165",
+          "lines": "1209-1209",
           "quote": "Story, move can pick a quest or a step, or add a Twist: something outside the quests."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1404-1404",
+          "lines": "1448-1448",
           "quote": "The arrow beside it picks one open quest to pull on."
         }
       ]
@@ -971,7 +981,7 @@
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1392-1392",
+          "lines": "1436-1436",
           "quote": "You can add a note, edit one, pin it or mark it important or everyday, and remove it or bring it back."
         }
       ]
@@ -1008,17 +1018,17 @@
       "sources": [
         {
           "path": "src/lib/dashboard.ts",
-          "lines": "495-495",
+          "lines": "499-499",
           "quote": "export async function armNudge(chatId: string, threadId: string | null, twist = false): Promise<Nudge | null> {"
         },
         {
           "path": "src/lib/dashboard.ts",
-          "lines": "494-494",
+          "lines": "498-498",
           "quote": "Throws with the server's message (409 when the thread is no longer open)."
         },
         {
           "path": "src/lib/dashboard.ts",
-          "lines": "500-500",
+          "lines": "504-504",
           "quote": "/** Cancel the pending nudge (DELETE /dashboard/nudge); the new nudge is always null. */"
         }
       ]
@@ -1055,17 +1065,17 @@
       "sources": [
         {
           "path": "src/lib/types.ts",
-          "lines": "293-293",
+          "lines": "297-297",
           "quote": "authorNote: {"
         },
         {
           "path": "src/lib/types.ts",
-          "lines": "295-295",
+          "lines": "299-299",
           "quote": "position: 'before-system' | 'after-system' | 'in-chat'"
         },
         {
           "path": "src/lib/types.ts",
-          "lines": "298-298",
+          "lines": "302-302",
           "quote": "frequency: number"
         }
       ]
@@ -1107,7 +1117,7 @@
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "128-128",
+          "lines": "131-131",
           "quote": "**The card's long memory.** Not part of the card either: `characters/<id>/memory.json`, written by the Litopys"
         },
         {
@@ -1122,7 +1132,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4541-4541",
+          "lines": "4543-4543",
           "quote": "'lit.set.sizeAuto': 'Auto',"
         }
       ]
@@ -1159,22 +1169,22 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1486-1486",
+          "lines": "1530-1530",
           "quote": "Record in the chat header (on a phone: Menu) opens the Library record of this chat in a side panel: chapters, facts and proposals, with an option to rebuild"
         },
         {
           "path": "CHANGELOG.md",
-          "lines": "1668-1668",
+          "lines": "1695-1695",
           "quote": "which writes a new record beside the old one and swaps it in when done (your own, edited and pinned facts and your edited chapters stay)."
         },
         {
           "path": "CHANGELOG.md",
-          "lines": "1217-1217",
+          "lines": "1244-1244",
           "quote": "Rebuild from scratch no longer empties a chat's record: with no closed scene it refuses to start"
         },
         {
           "path": "CHANGELOG.md",
-          "lines": "1663-1663",
+          "lines": "1690-1690",
           "quote": "**Litopys is the chat's memory.** It cuts the story into scenes and, in the background, writes one chapter per finished scene (what changed, not a retelling)"
         }
       ]
@@ -1211,12 +1221,12 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1208-1208",
+          "lines": "1252-1252",
           "quote": "Litopys follows the scenes you see"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "342-342",
+          "lines": "345-345",
           "quote": "A marked run of messages is always a scene of its own: the sensor's boundaries inside it are dropped, `scene.minMessages`"
         },
         {
@@ -1259,17 +1269,17 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1440-1440",
+          "lines": "1484-1484",
           "quote": "Litopys, the chronicler, writes a chapter after each scene closes and keeps facts about the story."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4520-4520",
+          "lines": "4522-4522",
           "quote": "'lit.set.proposalsQuiet': 'Apply pins and rewrites quietly',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4535-4535",
+          "lines": "4537-4537",
           "quote": "'lit.set.autoConsolidate': 'Tidy facts automatically',"
         },
         {
@@ -1279,7 +1289,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4541-4541",
+          "lines": "4543-4543",
           "quote": "'lit.set.sizeAuto': 'Auto',"
         }
       ]
@@ -1321,12 +1331,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4393-4393",
+          "lines": "4395-4395",
           "quote": "'lit.mode': 'Library view',"
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1452-1452",
+          "lines": "1496-1496",
           "quote": "Overview shows a chat’s story as a timeline of chapters with its characters beside it."
         }
       ]
@@ -1363,22 +1373,22 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1462-1462",
+          "lines": "1506-1506",
           "quote": "Facts are things the story has established, each with a type, a weight and who knows it; pin the important ones."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4444-4444",
+          "lines": "4446-4446",
           "quote": "'lit.type.event': 'Event',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4451-4451",
+          "lines": "4453-4453",
           "quote": "'lit.weight.everyday': 'Everyday',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4469-4469",
+          "lines": "4471-4471",
           "quote": "'lit.pstatus.auto': 'Applied by itself',"
         }
       ]
@@ -1418,7 +1428,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4733-4733",
+          "lines": "4735-4735",
           "quote": "'lit.msgs.searchToggle': 'Search the messages',"
         },
         {
@@ -1428,17 +1438,17 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4460-4460",
+          "lines": "4462-4462",
           "quote": "'lit.status.superseded': 'Replaced',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4874-4874",
+          "lines": "4876-4876",
           "quote": "'lit.factsShown': '{n} of {total} shown',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4875-4875",
+          "lines": "4877-4877",
           "quote": "'lit.clear': 'Clear',"
         }
       ]
@@ -1475,7 +1485,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1474-1474",
+          "lines": "1518-1518",
           "quote": "The map shows which chats continue which, and it is view-only."
         },
         {
@@ -1485,7 +1495,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4747-4747",
+          "lines": "4749-4749",
           "quote": "'lit.map.hint': 'The map of this chat: the chats it continues above, the ones that continue it below."
         }
       ]
@@ -1523,12 +1533,12 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1498-1498",
+          "lines": "1542-1542",
           "quote": "World in the chat header (on a phone: Menu) switches on a game master for this chat."
         },
         {
           "path": "plugins/world/plugin.js",
-          "lines": "9007-9007",
+          "lines": "9053-9053",
           "quote": "must not switch off a chat that is on by default"
         },
         {
@@ -1543,7 +1553,7 @@
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "686-686",
+          "lines": "701-701",
           "quote": "The World DM plugin (`plugins/world/`) keeps the world around the characters for one chat."
         }
       ]
@@ -1580,7 +1590,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "935-935",
+          "lines": "979-979",
           "quote": "In World, the Profiles tab holds the built-in DMs and your own: open one, change its prompts, roll a block back to the default."
         },
         {
@@ -1590,7 +1600,7 @@
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "689-689",
+          "lines": "704-704",
           "quote": "the chat's world book, a normal lorebook with `ownerChatId`"
         }
       ]
@@ -1627,7 +1637,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "945-945",
+          "lines": "989-989",
           "quote": "Start tab drafts records and fronts from its cards or a short interview"
         },
         {
@@ -1637,12 +1647,12 @@
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "919-919",
+          "lines": "934-934",
           "quote": "state.draft` holds a Start in progress or waiting for the player"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "931-931",
+          "lines": "946-946",
           "quote": "world/library/w-<id>.json`: a saved world"
         }
       ]
@@ -1679,12 +1689,12 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "978-978",
+          "lines": "1022-1022",
           "quote": "Backgrounds tab links a folder, plans a set of pictures for its places"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1132-1132",
+          "lines": "1133-1133",
           "quote": "'world.bg.setHint': 'The DM plans names and prompts for the places you pick; you check the plan, then the pictures are drawn one by one.',"
         },
         {
@@ -1694,12 +1704,12 @@
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "899-899",
+          "lines": "914-914",
           "quote": "Backgrounds of a world: a folder of the app's Backgrounds library"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1242-1242",
+          "lines": "1243-1243",
           "quote": "'world.bg.auto': 'Change the background by scene'"
         }
       ]
@@ -1736,7 +1746,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1247-1247",
+          "lines": "1291-1291",
           "quote": "the arrows flip between its versions (swipes). The right arrow on the last version asks the model for a new one"
         },
         {
@@ -1788,7 +1798,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1259-1259",
+          "lines": "1303-1303",
           "quote": "press Edit to change its text, then Save. The buttons appear when you point at a message"
         },
         {
@@ -1840,7 +1850,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1271-1271",
+          "lines": "1315-1315",
           "quote": "redoes the last reply and lets you say what to change. The hint goes to the model for that one reply"
         },
         {
@@ -1892,7 +1902,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1283-1283",
+          "lines": "1327-1327",
           "quote": "holds Copy text, Translate, Speak, Bookmark, Fork here, Generation data, Prompt peek, Hide from AI, Move up and down"
         },
         {
@@ -1944,7 +1954,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1295-1295",
+          "lines": "1339-1339",
           "quote": "starts a new chat from that message and leaves the original unchanged"
         },
         {
@@ -1959,7 +1969,7 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "1890-1890",
+          "lines": "1901-1901",
           "quote": "toast.success('Forked into a new chat')"
         }
       ]
@@ -1996,7 +2006,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1307-1307",
+          "lines": "1351-1351",
           "quote": "shows the request behind that reply, and Generation data shows its model, tokens, cost and time"
         },
         {
@@ -2048,7 +2058,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1318-1318",
+          "lines": "1362-1362",
           "quote": "such as /continue, /impersonate, /regenerate and your own shortcuts. Macros like {{char}}, {{user}} and {{roll:d20}} are filled in"
         },
         {
@@ -2058,7 +2068,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6639-6639",
+          "lines": "6656-6656",
           "quote": "'guide.help.reference': 'All commands and macros',"
         },
         {
@@ -2100,7 +2110,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1330-1330",
+          "lines": "1374-1374",
           "quote": "holds Convert to group, Branches, Bookmarks and Display settings, then Start new chat, Delete messages and Manage chat files"
         },
         {
@@ -2151,7 +2161,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "820-820",
+          "lines": "864-864",
           "quote": "the second continues the first and gets the earlier story as backstory. Dashed wires are branches forked from a message."
         },
         {
@@ -2193,7 +2203,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "725-725",
+          "lines": "769-769",
           "quote": "See every part of a chat’s request to the model with its tokens, and switch parts off for that chat only."
         },
         {
@@ -2203,7 +2213,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2479-2479",
+          "lines": "2481-2481",
           "quote": "'canvas.prompt.state.presetOff': 'Off in the preset'"
         }
       ]
@@ -2239,7 +2249,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "738-738",
+          "lines": "782-782",
           "quote": "only the last N messages, whose messages (everyone’s, only the player’s, only the character’s), and whether to send thinking blocks"
         },
         {
@@ -2249,7 +2259,7 @@
         },
         {
           "path": "src/lib/engine.ts",
-          "lines": "1208-1208",
+          "lines": "1214-1214",
           "quote": "export const DEFAULT_PROMPT_HISTORY: PromptBoardHistory = { lastN: 0, only: 'all', thinking: true }"
         }
       ]
@@ -2286,22 +2296,22 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "852-852",
+          "lines": "896-896",
           "quote": "Each card is one part: preset sections, card fields, persona, lorebooks. Most have a switch that turns the part off for this chat only."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "840-840",
+          "lines": "884-884",
           "quote": "The board shows what this chat sends to the model with its next reply."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "861-861",
+          "lines": "905-905",
           "quote": "Everything that stays on, in order, with the total tokens."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "870-870",
+          "lines": "914-914",
           "quote": "Details list what was taken and why something was left out, and show the text itself."
         }
       ]
@@ -2338,17 +2348,17 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1621-1621",
+          "lines": "1665-1665",
           "quote": "A lorebook is a set of entries about your world. An entry joins the request when its keywords show up in the chat, or always if you set it so."
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "667-667",
+          "lines": "682-682",
           "quote": "Percent chance to fire when keyed; omit for always."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5125-5125",
+          "lines": "5127-5127",
           "quote": "Grey keywords: words in the chat that trigger the entry."
         }
       ]
@@ -2385,17 +2395,17 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1633-1633",
+          "lines": "1677-1677",
           "quote": "The Global switch adds a book to every chat, whichever character or persona is in it."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5122-5122",
+          "lines": "5124-5124",
           "quote": "'lore.global.info': 'A global book is added to every chat, whichever character or persona is in it."
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "633-633",
+          "lines": "648-648",
           "quote": "Links live on the card (or the group) only"
         }
       ]
@@ -2432,17 +2442,17 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1645-1645",
+          "lines": "1689-1689",
           "quote": "Paste a message to see which entries of a book would fire and why, or what was held back."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5126-5126",
+          "lines": "5128-5128",
           "quote": "'lore.testKeys': 'Test triggers'"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "656-656",
+          "lines": "671-671",
           "quote": "Words of 3 letters or fewer match only exactly."
         }
       ]
@@ -2479,17 +2489,17 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1681-1681",
+          "lines": "1725-1725",
           "quote": "A preset is the set of instructions and settings the model gets with every reply."
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "955-955",
+          "lines": "976-976",
           "quote": "A preset is the prompt the model gets around the chat, plus sampler settings."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1858-1858",
+          "lines": "1902-1902",
           "quote": "Shows the final request this preset builds for a chat, so you can see what the model really gets."
         },
         {
@@ -2504,7 +2514,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6136-6136",
+          "lines": "6153-6153",
           "quote": "'pc.worksWith': 'Works with: {list}',"
         }
       ]
@@ -2601,7 +2611,7 @@
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "1106-1106",
+          "lines": "1127-1127",
           "quote": "Global scripts run first, then preset, then character and chat."
         },
         {
@@ -2664,17 +2674,17 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "2213-2213",
+          "lines": "2242-2242",
           "quote": ".filter((r) => r.mode === 'send' && r.autoExecute?.[event])"
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "3371-3371",
+          "lines": "3400-3400",
           "quote": "Auto-execute runs /continue, /impersonate, /regenerate, /swipe, or plain text."
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "2211-2211",
+          "lines": "2240-2240",
           "quote": ".filter((set) => set.enabled)"
         }
       ],
@@ -2711,7 +2721,7 @@
       "sources": [
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4792-4792",
+          "lines": "4794-4794",
           "quote": "Failures, Library suggestions and proposed souls show up here."
         },
         {
@@ -2721,12 +2731,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4849-4849",
+          "lines": "4851-4851",
           "quote": "Dismiss (the proposal is deleted)"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4860-4860",
+          "lines": "4862-4862",
           "quote": "a background job fails: the World DM, the Library, the scene state or a soul rating"
         }
       ],
@@ -2827,7 +2837,7 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "2761-2761",
+          "lines": "2790-2790",
           "quote": "chats: s.chats.map((c) => (c.folderId === id ? { ...c, folderId: null } : c))"
         },
         {
@@ -2995,7 +3005,7 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "3336-3336",
+          "lines": "3365-3365",
           "quote": "Turn on Tools → Image Generation to see it."
         }
       ]
@@ -3081,12 +3091,12 @@
       "sources": [
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5586-5586",
+          "lines": "5588-5588",
           "quote": "'bank.scope.global': 'Everywhere',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5593-5593",
+          "lines": "5595-5595",
           "quote": "'bank.scope.change': 'Where this file applies',"
         },
         {
@@ -3106,7 +3116,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5596-5596",
+          "lines": "5598-5598",
           "quote": "'bank.searchChat': 'Search as this chat',"
         },
         {
@@ -3162,7 +3172,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1259-1259",
+          "lines": "1260-1260",
           "quote": "Stores each image again as WebP in the asset store: smaller, and out of library.json. GIFs and animated images stay as they are."
         }
       ]
@@ -3538,7 +3548,7 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "3696-3696",
+          "lines": "3725-3725",
           "quote": "the old connection profiles (library.json) become the engine's quick"
         }
       ]
@@ -3585,7 +3595,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5686-5686",
+          "lines": "5688-5688",
           "quote": "'ct.app.title': 'Model for card tasks',"
         },
         {
@@ -3634,7 +3644,7 @@
       "sources": [
         {
           "path": "src/lib/store.ts",
-          "lines": "2044-2044",
+          "lines": "2055-2055",
           "quote": "a short step with the preset and its choices, unless the user turned it off or there is"
         },
         {
@@ -3644,7 +3654,7 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "2055-2055",
+          "lines": "2066-2066",
           "quote": "set({ newChatStep: { charId, greetingIndex } })"
         },
         {
@@ -3684,42 +3694,42 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6600-6600",
+          "lines": "6617-6617",
           "quote": "'pc.step.title': 'New chat with {name}',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6601-6601",
+          "lines": "6618-6618",
           "quote": "Pick a preset for this chat: the set of instructions and settings the model gets."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6604-6604",
+          "lines": "6621-6621",
           "quote": "\"Don't ask again\","
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6605-6605",
+          "lines": "6622-6622",
           "quote": "You can turn this back on in Settings › Chat Behavior."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6135-6135",
+          "lines": "6152-6152",
           "quote": "'pc.total': '≈ {n} tokens of instructions',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7109-7109",
+          "lines": "7126-7126",
           "quote": "'ag.new.trigger': 'Agents: {what}',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4181-4181",
+          "lines": "4183-4183",
           "quote": "'turns.step': 'How they answer',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1321-1321",
+          "lines": "1323-1323",
           "quote": "'world.step.world': 'World',"
         },
         {
@@ -3739,7 +3749,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2540-2540",
+          "lines": "2542-2542",
           "quote": "'home.startChat': 'Start chat',"
         },
         {
@@ -3754,22 +3764,22 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6602-6602",
+          "lines": "6619-6619",
           "quote": "'pc.step.start': 'Start',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14370-14370",
+          "lines": "14437-14437",
           "quote": "Знову ввімкнути можна в Налаштуваннях › Chat Behavior."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14378-14378",
+          "lines": "14445-14445",
           "quote": "'pc.settings.ask': 'Питати про пресет на початку чату',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10305-10305",
+          "lines": "10357-10357",
           "quote": "'home.startChat': 'Почати чат',"
         }
       ]
@@ -3811,7 +3821,7 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "2071-2071",
+          "lines": "2082-2082",
           "quote": "const { setLitLink } = await import('@/components/library/litopys-api')"
         },
         {
@@ -3933,7 +3943,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "3995-3995",
+          "lines": "3997-3997",
           "quote": "'chats.search': 'Search chats',"
         },
         {
@@ -3943,12 +3953,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4004-4004",
+          "lines": "4006-4006",
           "quote": "'chats.sortMessages': 'Most messages',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4005-4005",
+          "lines": "4007-4007",
           "quote": "'chats.sortName': 'By name',"
         },
         {
@@ -3978,12 +3988,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4019-4019",
+          "lines": "4021-4021",
           "quote": "'chats.kind.single': 'One-on-one',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4020-4020",
+          "lines": "4022-4022",
           "quote": "'chats.kind.group': 'Groups',"
         },
         {
@@ -4003,7 +4013,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4030-4030",
+          "lines": "4032-4032",
           "quote": "'chats.selected': '{n} selected',"
         },
         {
@@ -4013,7 +4023,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4033-4033",
+          "lines": "4035-4035",
           "quote": "'chats.moveTo': 'Move to…',"
         },
         {
@@ -4033,12 +4043,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4083-4083",
+          "lines": "4085-4085",
           "quote": "'chats.panel.delete': 'Delete',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4036-4036",
+          "lines": "4038-4038",
           "quote": "This permanently removes the messages too. It cannot be undone."
         },
         {
@@ -4048,7 +4058,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1354-1354",
+          "lines": "1356-1356",
           "quote": "'home.newChat': 'New chat',"
         },
         {
@@ -4063,12 +4073,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4022-4022",
+          "lines": "4024-4024",
           "quote": "'chats.when.pinned': 'Pinned',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4024-4024",
+          "lines": "4026-4026",
           "quote": "'chats.when.week': 'This week',"
         },
         {
@@ -4078,17 +4088,17 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "9233-9233",
+          "lines": "9285-9285",
           "quote": "Закріплені"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "11789-11789",
+          "lines": "11841-11841",
           "quote": "'chats.when.week': 'Цього тижня',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "11848-11848",
+          "lines": "11900-11900",
           "quote": "'chats.panel.delete': 'Видалити',"
         }
       ]
@@ -4235,12 +4245,12 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "1894-1894",
+          "lines": "1905-1905",
           "quote": "const id = await get().forkChat(chatId, messageId)"
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "1895-1895",
+          "lines": "1906-1906",
           "quote": "get().openChat(id)"
         },
         {
@@ -4314,7 +4324,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7005-7005",
+          "lines": "7022-7022",
           "quote": "What goes into the prompt besides the history. A switch applies to this chat only."
         },
         {
@@ -4324,7 +4334,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7006-7006",
+          "lines": "7023-7023",
           "quote": "'carries.total': 'About {n} tok',"
         },
         {
@@ -4344,7 +4354,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7000-7000",
+          "lines": "7017-7017",
           "quote": "'tools.carries': '~{n} tok',"
         },
         {
@@ -4359,22 +4369,22 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7099-7099",
+          "lines": "7116-7116",
           "quote": "\"Off in this chat until you turn it on\","
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6926-6926",
+          "lines": "6943-6943",
           "quote": "\"Habits of {name}\","
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7009-7009",
+          "lines": "7026-7026",
           "quote": "'carries.memory.show': 'Show lines',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7027-7027",
+          "lines": "7044-7044",
           "quote": "'carries.text': 'The text that goes into the prompt',"
         },
         {
@@ -4409,7 +4419,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7024-7024",
+          "lines": "7041-7041",
           "quote": "\"Author's note and card\","
         },
         {
@@ -4419,22 +4429,22 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7011-7011",
+          "lines": "7028-7028",
           "quote": "'carries.memory.edit': 'Edit in the card',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6982-6982",
+          "lines": "6999-6999",
           "quote": "'carries.label.litopys': 'Litopys',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6983-6983",
+          "lines": "7000-7000",
           "quote": "'carries.label.dashboard': 'Dashboard',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7028-7028",
+          "lines": "7045-7045",
           "quote": "'carries.label.world': 'World DM · {level}',"
         },
         {
@@ -4444,17 +4454,17 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14769-14769",
+          "lines": "14836-14836",
           "quote": "'carries.title': 'Що несе цей чат',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14771-14771",
+          "lines": "14838-14838",
           "quote": "'carries.total': 'Близько {n} ток.',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14864-14864",
+          "lines": "14931-14931",
           "quote": "У цьому чаті вимкнено, доки ви не ввімкнете"
         },
         {
@@ -4464,42 +4474,42 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14774-14774",
+          "lines": "14841-14841",
           "quote": "'carries.memory.show': 'Показати рядки',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14776-14776",
+          "lines": "14843-14843",
           "quote": "'carries.memory.edit': 'Змінити в картці',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14802-14802",
+          "lines": "14869-14869",
           "quote": "\"Змінити в Бібліотеці\","
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14867-14867",
+          "lines": "14934-14934",
           "quote": "\"Змінити в персоні\","
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14868-14868",
+          "lines": "14935-14935",
           "quote": "\"Змінити у світі\","
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14782-14782",
+          "lines": "14849-14849",
           "quote": "'carries.backstory.open': 'Відкрити той чат',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14786-14786",
+          "lines": "14853-14853",
           "quote": "'carries.dashboard.open': 'Відкрити дашборд',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14791-14791",
+          "lines": "14858-14858",
           "quote": "'carries.note.open': 'Відкрити',"
         }
       ]
@@ -4561,7 +4571,7 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "1878-1878",
+          "lines": "1889-1889",
           "quote": "continue extends the LAST assistant message — stream it in place"
         },
         {
@@ -4581,12 +4591,12 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "1496-1496",
+          "lines": "1507-1507",
           "quote": "const r = await j<{ text: string }>"
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "1835-1835",
+          "lines": "1846-1846",
           "quote": "the result belongs to this chat and to the draft as it reads now"
         },
         {
@@ -4596,12 +4606,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6248-6248",
+          "lines": "6265-6265",
           "quote": "'composer.putIn': 'Put it in',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14013-14013",
+          "lines": "14080-14080",
           "quote": "'composer.putIn': 'Вставити',"
         },
         {
@@ -4616,7 +4626,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "14014-14014",
+          "lines": "14081-14081",
           "quote": "'composer.polish': 'Причесати',"
         },
         {
@@ -4656,7 +4666,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6163-6163",
+          "lines": "6180-6180",
           "quote": "'composer.attachmentsMax': 'A message takes up to 8 attachments.',"
         },
         {
@@ -4813,137 +4823,137 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2533-2533",
+          "lines": "2535-2535",
           "quote": "'home.customize': 'Customize',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2535-2535",
+          "lines": "2537-2537",
           "quote": "'home.reset': 'Reset to default',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2534-2534",
+          "lines": "2536-2536",
           "quote": "'home.done': 'Done',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2567-2567",
+          "lines": "2569-2569",
           "quote": "'home.edit.hint': 'Move, resize or hide blocks. Changes are saved as you make them.',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2568-2568",
+          "lines": "2570-2570",
           "quote": "'home.edit.earlier': 'Move earlier',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2569-2569",
+          "lines": "2571-2571",
           "quote": "'home.edit.later': 'Move later',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2570-2570",
+          "lines": "2572-2572",
           "quote": "'home.edit.size': 'Change size (now {size})',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2571-2571",
+          "lines": "2573-2573",
           "quote": "'home.edit.sizeSm': 'Narrow',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2573-2573",
+          "lines": "2575-2575",
           "quote": "'home.edit.sizeLg': 'Full width',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2574-2574",
+          "lines": "2576-2576",
           "quote": "'home.edit.hide': 'Hide this block',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2575-2575",
+          "lines": "2577-2577",
           "quote": "'home.edit.hidden': 'Hidden blocks',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2576-2576",
+          "lines": "2578-2578",
           "quote": "'home.edit.noHidden': 'No hidden blocks.',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2577-2577",
+          "lines": "2579-2579",
           "quote": "'home.edit.restore': 'Restore',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2579-2579",
+          "lines": "2581-2581",
           "quote": "'home.suggestMarket': 'Suggestions from the Marketplace',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10298-10298",
+          "lines": "10350-10350",
           "quote": "'home.customize': 'Налаштувати',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10300-10300",
+          "lines": "10352-10352",
           "quote": "'home.reset': 'Скинути до типового',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10299-10299",
+          "lines": "10351-10351",
           "quote": "'home.done': 'Готово',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10333-10333",
+          "lines": "10385-10385",
           "quote": "'home.edit.earlier': 'Посунути вище',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10334-10334",
+          "lines": "10386-10386",
           "quote": "'home.edit.later': 'Посунути нижче',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10335-10335",
+          "lines": "10387-10387",
           "quote": "'home.edit.size': 'Змінити розмір (зараз {size})',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10336-10336",
+          "lines": "10388-10388",
           "quote": "'home.edit.sizeSm': 'Вузький',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10338-10338",
+          "lines": "10390-10390",
           "quote": "'home.edit.sizeLg': 'На всю ширину',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10339-10339",
+          "lines": "10391-10391",
           "quote": "'home.edit.hide': 'Сховати блок',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10340-10340",
+          "lines": "10392-10392",
           "quote": "'home.edit.hidden': 'Приховані блоки',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10341-10341",
+          "lines": "10393-10393",
           "quote": "'home.edit.noHidden': 'Прихованих блоків немає.',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10342-10342",
+          "lines": "10394-10394",
           "quote": "'home.edit.restore': 'Повернути',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "10344-10344",
+          "lines": "10396-10396",
           "quote": "'home.suggestMarket': 'Підбірки з Маркетплейсу',"
         }
       ]
@@ -4985,72 +4995,72 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "3584-3584",
+          "lines": "3586-3586",
           "quote": "'editor.tab.more': 'More',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "3589-3589",
+          "lines": "3591-3591",
           "quote": "'editor.panel.sprites': 'Sprites',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "11349-11349",
+          "lines": "11401-11401",
           "quote": "'editor.tab.more': 'Ще',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "11354-11354",
+          "lines": "11406-11406",
           "quote": "'editor.panel.sprites': 'Спрайти',"
         },
         {
           "path": "src/components/views/character-editor.tsx",
-          "lines": "589-589",
+          "lines": "590-590",
           "quote": "{panels.map((p) => {"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5775-5775",
+          "lines": "5791-5791",
           "quote": "Add a whole pack at once: each file name says the emotion"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5779-5779",
+          "lines": "5795-5795",
           "quote": "'sprites.addPack': 'Add sprite pack',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13544-13544",
+          "lines": "13610-13610",
           "quote": "'sprites.addPack': 'Додати пак спрайтів',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5776-5776",
+          "lines": "5792-5792",
           "quote": "'sprites.addSlot': 'Add expression',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13541-13541",
+          "lines": "13607-13607",
           "quote": "'sprites.addSlot': 'Додати емоцію',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5778-5778",
+          "lines": "5794-5794",
           "quote": "'sprites.addSlotBtn': 'Add',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13543-13543",
+          "lines": "13609-13609",
           "quote": "'sprites.addSlotBtn': 'Додати',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6051-6051",
+          "lines": "6068-6068",
           "quote": "Nothing is stored until you press Add"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13816-13816",
+          "lines": "13883-13883",
           "quote": "Нічого не зберігається, доки ви не натиснете «Додати»"
         },
         {
@@ -5065,22 +5075,22 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5794-5794",
+          "lines": "5810-5810",
           "quote": "'sprites.slotDefault': 'Set as default expression',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13559-13559",
+          "lines": "13625-13625",
           "quote": "'sprites.slotDefault': 'Зробити емоцією за замовчуванням',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5799-5799",
+          "lines": "5815-5815",
           "quote": "'sprites.defBadge': 'def',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13564-13564",
+          "lines": "13630-13630",
           "quote": "'sprites.defBadge': 'за зам.',"
         },
         {
@@ -5090,27 +5100,27 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5797-5797",
+          "lines": "5813-5813",
           "quote": "'sprites.slotReplace': 'replace',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13562-13562",
+          "lines": "13628-13628",
           "quote": "'sprites.slotReplace': 'замінити',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5783-5783",
+          "lines": "5799-5799",
           "quote": "Shown for the card itself and for any voice that has no sprites of its own."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5788-5788",
+          "lines": "5804-5804",
           "quote": "'sprites.wear': 'Wear by default',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13553-13553",
+          "lines": "13619-13619",
           "quote": "'sprites.wear': 'Носити за замовчуванням',"
         },
         {
@@ -5120,37 +5130,37 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5789-5789",
+          "lines": "5805-5805",
           "quote": "'sprites.deleteOutfit': 'Delete outfit',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13554-13554",
+          "lines": "13620-13620",
           "quote": "'sprites.deleteOutfit': 'Видалити одяг',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5791-5791",
+          "lines": "5807-5807",
           "quote": "Nothing is written until you press Save changes."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13556-13556",
+          "lines": "13622-13622",
           "quote": "Нічого не записується, поки ви не натиснете «Зберегти зміни»."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6091-6091",
+          "lines": "6108-6108",
           "quote": "'cd.save': 'Save changes',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13856-13856",
+          "lines": "13923-13923",
           "quote": "'cd.save': 'Зберегти зміни',"
         },
         {
           "path": "src/components/chat/expression-panel.tsx",
-          "lines": "309-309",
+          "lines": "310-310",
           "quote": "resize it from its lower corner"
         },
         {
@@ -5160,12 +5170,12 @@
         },
         {
           "path": "src/components/chat/expression-panel.tsx",
-          "lines": "615-615",
+          "lines": "616-616",
           "quote": "title=\"Fold into a small chip\""
         },
         {
           "path": "src/components/chat/expression-panel.tsx",
-          "lines": "89-89",
+          "lines": "90-90",
           "quote": "Settings turns every window off"
         },
         {
@@ -5254,12 +5264,12 @@
       "sources": [
         {
           "path": "src/components/chat/expression-panel.tsx",
-          "lines": "311-311",
+          "lines": "312-312",
           "quote": "A window with nobody to show stays as an empty slot"
         },
         {
           "path": "src/components/chat/expression-panel.tsx",
-          "lines": "100-100",
+          "lines": "101-101",
           "quote": "the character the user tapped in the strip"
         },
         {
@@ -5274,47 +5284,47 @@
         },
         {
           "path": "src/lib/sprite-stage.ts",
-          "lines": "284-284",
+          "lines": "292-292",
           "quote": "rp.stage.${chatId}"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5834-5834",
+          "lines": "5851-5851",
           "quote": "'sprites.win.add': 'Add window',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5831-5831",
+          "lines": "5848-5848",
           "quote": "'sprites.win.whoAuto': 'Next in the scene',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5839-5839",
+          "lines": "5856-5856",
           "quote": "'sprites.win.hideEmpty': 'Hide empty windows',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5832-5832",
+          "lines": "5849-5849",
           "quote": "'sprites.win.transparent': 'Transparent background',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2694-2694",
+          "lines": "2696-2696",
           "quote": "'dash.present': 'Present',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13599-13599",
+          "lines": "13666-13666",
           "quote": "'sprites.win.add': 'Додати вікно',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "13607-13607",
+          "lines": "13674-13674",
           "quote": "'sprites.win.empty': 'Тут нікого',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5823-5823",
+          "lines": "5839-5839",
           "quote": "'sprites.win.placeReserve': 'In a strip under the text',"
         }
       ],
@@ -5431,12 +5441,12 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "459-459",
+          "lines": "468-468",
           "quote": "themes: seedThemes,"
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "2772-2772",
+          "lines": "2801-2801",
           "quote": "set({ settings, themes, qrSets, tags, view: 'home'"
         }
       ]
@@ -5943,197 +5953,197 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4671-4671",
+          "lines": "4673-4673",
           "quote": "The older chapters take {tokens} tokens, more than the {threshold} allowed."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12436-12436",
+          "lines": "12488-12488",
           "quote": "Старіші розділи займають ~{tokens} ток., більше за дозволені {threshold}"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4672-4672",
+          "lines": "4674-4674",
           "quote": "The chapters stay in the record; the prompt carries the arc in their place."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4677-4677",
+          "lines": "4679-4679",
           "quote": "Arcs now merge by themselves. Change it in the Litopys settings."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4691-4691",
+          "lines": "4693-4693",
           "quote": "Its chapters stay and go back into the prompt one by one."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4673-4673",
+          "lines": "4675-4675",
           "quote": "'lit.arc.merge': 'Merge',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12438-12438",
+          "lines": "12490-12490",
           "quote": "'lit.arc.merge': 'Злити',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4674-4674",
+          "lines": "4676-4676",
           "quote": "'lit.arc.notNow': 'Not now',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12439-12439",
+          "lines": "12491-12491",
           "quote": "'lit.arc.notNow': 'Не зараз',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4675-4675",
+          "lines": "4677-4677",
           "quote": "'lit.arc.always': 'Always merge automatically',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12440-12440",
+          "lines": "12492-12492",
           "quote": "'lit.arc.always': 'Завжди зливати автоматично',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4687-4687",
+          "lines": "4689-4689",
           "quote": "'lit.arc.menu': 'Arc menu',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12452-12452",
+          "lines": "12504-12504",
           "quote": "'lit.arc.menu': 'Меню арки',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4688-4688",
+          "lines": "4690-4690",
           "quote": "'lit.arc.rewrite': 'Merge again',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12453-12453",
+          "lines": "12505-12505",
           "quote": "'lit.arc.rewrite': 'Злити знову',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4689-4689",
+          "lines": "4691-4691",
           "quote": "'lit.arc.delete': 'Delete the arc',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12454-12454",
+          "lines": "12506-12506",
           "quote": "'lit.arc.delete': 'Видалити арку',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4694-4694",
+          "lines": "4696-4696",
           "quote": "'lit.arc.chapters': 'Chapters ({n})',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12459-12459",
+          "lines": "12511-12511",
           "quote": "'lit.arc.chapters': 'Розділи ({n})',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4678-4678",
+          "lines": "4680-4680",
           "quote": "'lit.arcsOffer.title': 'Arcs can merge by themselves now',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12443-12443",
+          "lines": "12495-12495",
           "quote": "'lit.arcsOffer.title': 'Арки тепер можуть зливатися самі',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4680-4680",
+          "lines": "4682-4682",
           "quote": "'lit.arcsOffer.on': 'Merge automatically',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12445-12445",
+          "lines": "12497-12497",
           "quote": "'lit.arcsOffer.on': 'Зливати автоматично',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4681-4681",
+          "lines": "4683-4683",
           "quote": "'lit.arcsOffer.keep': 'Keep asking me',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12446-12446",
+          "lines": "12498-12498",
           "quote": "'lit.arcsOffer.keep': 'Питати й далі',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4714-4714",
+          "lines": "4716-4716",
           "quote": "'lit.set.arcMode': 'Arcs',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12479-12479",
+          "lines": "12531-12531",
           "quote": "'lit.set.arcMode': 'Арки',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4715-4715",
+          "lines": "4717-4717",
           "quote": "'lit.set.arcAsk': 'Ask me first',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12480-12480",
+          "lines": "12532-12532",
           "quote": "'lit.set.arcAsk': 'Спершу питати',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4716-4716",
+          "lines": "4718-4718",
           "quote": "'lit.set.arcAuto': 'Merge automatically',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12481-12481",
+          "lines": "12533-12533",
           "quote": "'lit.set.arcAuto': 'Зливати автоматично',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4717-4717",
+          "lines": "4719-4719",
           "quote": "'lit.set.arcOff': 'Off',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12482-12482",
+          "lines": "12534-12534",
           "quote": "'lit.set.arcOff': 'Вимкнено',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4485-4485",
+          "lines": "4487-4487",
           "quote": "'lit.settingsTitle': 'Story record (Litopys)',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12250-12250",
+          "lines": "12302-12302",
           "quote": "'lit.settingsTitle': 'Запис історії (Літопис)',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4655-4655",
+          "lines": "4657-4657",
           "quote": "'lit.settings.open': 'Litopys settings',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12420-12420",
+          "lines": "12472-12472",
           "quote": "'lit.settings.open': 'Налаштування Літопису',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4394-4394",
+          "lines": "4396-4396",
           "quote": "'lit.mode.overview': 'Overview',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4395-4395",
+          "lines": "4397-4397",
           "quote": "'lit.mode.ledger': 'Details',"
         }
       ]
@@ -6175,27 +6185,27 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1608-1608",
+          "lines": "1610-1610",
           "quote": "'fg.new': 'New agent'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1609-1609",
+          "lines": "1611-1611",
           "quote": "'fg.new.empty': 'Empty agent'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1611-1611",
+          "lines": "1613-1613",
           "quote": "'fg.new.recipes': 'Start from a ready agent'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1610-1610",
+          "lines": "1612-1612",
           "quote": "'fg.new.emptyHint': 'An Input and a note, nothing wired'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1644-1644",
+          "lines": "1646-1646",
           "quote": "An agent is cards joined by wires."
         },
         {
@@ -6210,7 +6220,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1945-1945",
+          "lines": "1947-1947",
           "quote": "'fg.board.call': '{n} {n|call|calls}'"
         },
         {
@@ -6220,7 +6230,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2139-2139",
+          "lines": "2141-2141",
           "quote": "Draw it from an output (right side) to an input (left side)."
         },
         {
@@ -6245,17 +6255,17 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1882-1882",
+          "lines": "1884-1884",
           "quote": "'fg.io.type.signal': 'a go signal'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1881-1881",
+          "lines": "1883-1883",
           "quote": "'fg.io.type.flag': 'yes or no'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1880-1880",
+          "lines": "1882-1882",
           "quote": "'fg.io.type.number': 'number'"
         },
         {
@@ -6285,7 +6295,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1993-1993",
+          "lines": "1995-1995",
           "quote": "'fg.tab.try': 'Try'"
         },
         {
@@ -6295,7 +6305,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1631-1631",
+          "lines": "1633-1633",
           "quote": "'fg.check.ok': 'Passes the check'"
         },
         {
@@ -6305,12 +6315,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1630-1630",
+          "lines": "1632-1632",
           "quote": "Fix {n} {n|problem|problems} before installing."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1634-1634",
+          "lines": "1636-1636",
           "quote": "'fg.check.calls': '{n} model {n|call|calls} per run'"
         },
         {
@@ -6325,7 +6335,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7173-7173",
+          "lines": "7190-7190",
           "quote": "Up to {n} model {n|call|calls} per run, on your model."
         },
         {
@@ -6335,57 +6345,57 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1654-1654",
+          "lines": "1656-1656",
           "quote": "'fg.trigger.after': 'After every reply'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1655-1655",
+          "lines": "1657-1657",
           "quote": "This version does not run “{when}” agents yet; the agent will wait."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1656-1656",
+          "lines": "1658-1658",
           "quote": "'fg.trigger.every': 'Every Nth reply'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1657-1657",
+          "lines": "1659-1659",
           "quote": "3 means every third reply: a third of the cost."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1658-1658",
+          "lines": "1660-1660",
           "quote": "'fg.trigger.keywords': 'Only when these words appear'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1652-1652",
+          "lines": "1654-1654",
           "quote": "'fg.trigger': 'When it runs'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1653-1653",
+          "lines": "1655-1655",
           "quote": "'fg.trigger.when': 'Runs'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1993-1993",
+          "lines": "1995-1995",
           "quote": "'fg.tab.try': 'Try'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2007-2007",
+          "lines": "2009-2009",
           "quote": "A trial turn. Unless you run it with a model, none is called"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2007-2007",
+          "lines": "2009-2009",
           "quote": "and nothing is written to a chat or to the agent."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7124-7124",
+          "lines": "7141-7141",
           "quote": "'ag.drafts.install': 'Install'"
         },
         {
@@ -6500,32 +6510,32 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1771-1771",
+          "lines": "1773-1773",
           "quote": "'fg.input.give': 'What the agent may read'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1772-1772",
+          "lines": "1774-1774",
           "quote": "Each ticked source is a permission the player must allow."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1773-1773",
+          "lines": "1775-1775",
           "quote": "'fg.source.lastReply': 'The last reply'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1775-1775",
+          "lines": "1777-1777",
           "quote": "'fg.source.history': 'The chat history'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1780-1780",
+          "lines": "1782-1782",
           "quote": "'fg.source.litopysFacts': 'Facts from Litopys'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1787-1787",
+          "lines": "1789-1789",
           "quote": "'fg.input.tokens': 'Most tokens'"
         },
         {
@@ -6540,27 +6550,27 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1833-1833",
+          "lines": "1835-1835",
           "quote": "'fg.kind.note': 'A note under the reply'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1834-1834",
+          "lines": "1836-1836",
           "quote": "'fg.kind.choices': 'Buttons to tap'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1835-1835",
+          "lines": "1837-1837",
           "quote": "'fg.kind.prompt-insert': 'A hint for the next reply'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1836-1836",
+          "lines": "1838-1838",
           "quote": "'fg.kind.state-patch': 'A value from memory'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1853-1853",
+          "lines": "1855-1855",
           "quote": "The one result that goes to the model."
         },
         {
@@ -6570,7 +6580,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1793-1793",
+          "lines": "1795-1795",
           "quote": "Write {{name}} where a wired value goes; each one becomes an input below."
         },
         {
@@ -6585,27 +6595,27 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1796-1796",
+          "lines": "1798-1798",
           "quote": "'fg.ask.asText': 'Free text'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1797-1797",
+          "lines": "1799-1799",
           "quote": "'fg.ask.asYesno': 'Yes or no'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1798-1798",
+          "lines": "1800-1800",
           "quote": "'fg.ask.asJson': 'Fields (JSON)'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1804-1804",
+          "lines": "1806-1806",
           "quote": "the player picks the real model for it."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1863-1863",
+          "lines": "1865-1865",
           "quote": "'fg.hint.model.ask': 'Asks the model one question (costs a call)'"
         },
         {
@@ -6620,7 +6630,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1864-1864",
+          "lines": "1866-1866",
           "quote": "'fg.hint.data.parse': 'Splits a JSON text into values'"
         },
         {
@@ -6640,17 +6650,17 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1719-1719",
+          "lines": "1721-1721",
           "quote": "'fg.if.match': 'The branch fires when'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1720-1720",
+          "lines": "1722-1722",
           "quote": "'fg.if.all': 'all rules hold'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1721-1721",
+          "lines": "1723-1723",
           "quote": "'fg.if.any': 'any rule holds'"
         },
         {
@@ -6660,12 +6670,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1866-1866",
+          "lines": "1868-1868",
           "quote": "'fg.hint.logic.merge': 'Fires when any of its inputs fires'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1808-1808",
+          "lines": "1810-1810",
           "quote": "'fg.merge.count': 'Number of inputs'"
         },
         {
@@ -6675,7 +6685,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1867-1867",
+          "lines": "1869-1869",
           "quote": "Reads a field of the agent’s memory"
         },
         {
@@ -6690,7 +6700,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1868-1868",
+          "lines": "1870-1870",
           "quote": "'fg.hint.state.set': 'Writes a value into memory'"
         },
         {
@@ -6705,22 +6715,22 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1811-1811",
+          "lines": "1813-1813",
           "quote": "A negative number subtracts. The field’s lowest and highest values still apply."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1869-1869",
+          "lines": "1871-1871",
           "quote": "'fg.hint.state.add': 'Adds a number to a field; the code counts'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1870-1870",
+          "lines": "1872-1872",
           "quote": "'fg.hint.state.list': 'Adds, changes or removes a list entry'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1817-1817",
+          "lines": "1819-1819",
           "quote": "'fg.list.key': 'Entry is found by'"
         },
         {
@@ -6735,17 +6745,17 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1915-1915",
+          "lines": "1917-1917",
           "quote": "Wire “when” to roll only when a signal comes."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2043-2043",
+          "lines": "2045-2045",
           "quote": "'fg.try.reroll': 'Roll again'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2044-2044",
+          "lines": "2046-2046",
           "quote": "Dice and picks keep their result while you edit."
         },
         {
@@ -6765,7 +6775,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1917-1917",
+          "lines": "1919-1919",
           "quote": "A line with weight 3 comes up three times as often as one with weight 1."
         },
         {
@@ -6780,12 +6790,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1935-1935",
+          "lines": "1937-1937",
           "quote": "'fg.extract.none': 'When nothing matches, “none” fires and the cards after “match” are skipped.'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1925-1925",
+          "lines": "1927-1927",
           "quote": "A regular expression. Example:"
         },
         {
@@ -6800,7 +6810,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1940-1940",
+          "lines": "1942-1942",
           "quote": "'fg.cut.unit': 'Count in'"
         },
         {
@@ -6815,7 +6825,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1832-1832",
+          "lines": "1834-1834",
           "quote": "Only a reminder on the board; it does nothing when the agent runs."
         }
       ]
@@ -6915,17 +6925,17 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1985-1985",
+          "lines": "1987-1987",
           "quote": "'fg.wk.meter': 'Meter (a number with a bar)'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1840-1840",
+          "lines": "1842-1842",
           "quote": "'fg.place.top1': 'the top bar'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "7173-7173",
+          "lines": "7190-7190",
           "quote": "Up to {n} model {n|call|calls} per run, on your model."
         },
         {
@@ -6935,7 +6945,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1811-1811",
+          "lines": "1813-1813",
           "quote": "A negative number subtracts. The field’s lowest and highest values still apply."
         },
         {
@@ -6970,17 +6980,17 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1834-1834",
+          "lines": "1836-1836",
           "quote": "'fg.kind.choices': 'Buttons to tap'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1845-1845",
+          "lines": "1847-1847",
           "quote": "'fg.place.bottom': 'above the composer'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1851-1851",
+          "lines": "1853-1853",
           "quote": "A tap puts the text in the box; nothing is sent."
         },
         {
@@ -7010,27 +7020,27 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1835-1835",
+          "lines": "1837-1837",
           "quote": "'fg.kind.prompt-insert': 'A hint for the next reply'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1844-1844",
+          "lines": "1846-1846",
           "quote": "'fg.place.inspector': 'the prompt inspector'"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1853-1853",
+          "lines": "1855-1855",
           "quote": "It is always visible in the prompt inspector, with the agent’s name."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1825-1825",
+          "lines": "1827-1827",
           "quote": "Short; shown beside the hint in the inspector."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2022-2022",
+          "lines": "2024-2024",
           "quote": "It starts with an example in the format the card wants."
         }
       ]
@@ -7095,12 +7105,12 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2268-2268",
+          "lines": "2270-2270",
           "quote": "'canvas.shelf.addChain': 'Put on the board with its linked chats',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2264-2264",
+          "lines": "2266-2266",
           "quote": "'canvas.shelf.sortRecent': 'Recent first',"
         }
       ]
@@ -7168,7 +7178,7 @@
         {
           "path": "src/lib/i18n.ts",
           "quote": "'world.places.show': 'Show places',",
-          "lines": "7468-7468"
+          "lines": "7518-7518"
         },
         {
           "path": "src/lib/i18n.ts",
@@ -7233,7 +7243,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "3141-3141",
+          "lines": "3143-3143",
           "quote": "'dash.tab.constellation': 'Constellation',"
         },
         {
@@ -7243,12 +7253,12 @@
         },
         {
           "path": "src/components/dashboard/dash-cards.tsx",
-          "lines": "81-81",
+          "lines": "82-82",
           "quote": "<Constellation stats={char.stats} prevStats={char.prev?.stats}"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "2589-2589",
+          "lines": "2591-2591",
           "quote": "'dash.title': 'Scene state',"
         },
         {
@@ -7263,7 +7273,7 @@
         },
         {
           "path": "plugins/relations/plugin.js",
-          "lines": "3008-3008",
+          "lines": "3044-3044",
           "quote": "return CONSTELLATIONS.find((c) => c.test(stats, cls));"
         },
         {
@@ -7283,22 +7293,22 @@
         },
         {
           "path": "src/lib/dashboard.ts",
-          "lines": "481-481",
+          "lines": "485-485",
           "quote": "export const ZERO_RADIUS = 21.5"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "3275-3275",
+          "lines": "3277-3277",
           "quote": "'dash.const.legend': 'Further out = warmer; the dashed ring is zero.',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "3247-3247",
+          "lines": "3249-3249",
           "quote": "'dash.set.mode.manual.hint': 'The state updates only when you press Refresh.',"
         },
         {
           "path": "plugins/relations/plugin.js",
-          "lines": "7419-7419",
+          "lines": "7624-7624",
           "quote": "if (was !== entry.constellation) lines.push({ turn, kind: \"constellation\", from: was, to: entry.constellation, src: K });"
         },
         {
@@ -7350,22 +7360,22 @@
       "sources": [
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5685-5685",
+          "lines": "5687-5687",
           "quote": "'ct.app.nav': 'Card tasks',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5687-5687",
+          "lines": "5689-5689",
           "quote": "Structure it, Fill empty and the Soul rating use this model when a card has none of its own."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5688-5688",
+          "lines": "5690-5690",
           "quote": "'ct.app.follow': 'Dashboard sensor model, then the app default',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6190-6190",
+          "lines": "6207-6207",
           "quote": "'ct.picTitle': 'Reading the portrait',"
         },
         {
@@ -7380,12 +7390,12 @@
         },
         {
           "path": "plugins/profile/plugin.js",
-          "lines": "251-251",
+          "lines": "258-258",
           "quote": "if (app) return { model: app, source: \"app\" };"
         },
         {
           "path": "plugins/relations/plugin.js",
-          "lines": "8868-8868",
+          "lines": "9074-9074",
           "quote": "(isObj(ui.cardTasks) ? str(ui.cardTasks.model) : \"\")"
         },
         {
@@ -7473,32 +7483,32 @@
         },
         {
           "path": "src/lib/store.ts",
-          "lines": "2072-2072",
+          "lines": "2083-2083",
           "quote": "const linked = await setLitLink(id, opts.continues)"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4501-4501",
+          "lines": "4503-4503",
           "quote": "'opening.hint': 'This chat continues “{title}”, but it opens with the card’s first greeting.',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4503-4503",
+          "lines": "4505-4505",
           "quote": "'opening.edit': 'Edit the first message',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4504-4504",
+          "lines": "4506-4506",
           "quote": "'opening.dismiss': 'Leave it',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "12268-12268",
+          "lines": "12320-12320",
           "quote": "'opening.edit': 'Редагувати перше повідомлення',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "9992-9992",
+          "lines": "10044-10044",
           "quote": "'canvas.board.links': \"Зв'язки чатів\","
         }
       ]
@@ -7581,7 +7591,7 @@
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "3590-3590",
+          "lines": "3592-3592",
           "quote": "'editor.panel.gallery': 'Gallery',"
         },
         {
@@ -7591,7 +7601,7 @@
         },
         {
           "path": "src/components/views/character-editor.tsx",
-          "lines": "929-929",
+          "lines": "933-933",
           "quote": "up({ gallery: c.gallery.filter((x) => x.id !== lightboxItem.id) })"
         }
       ]

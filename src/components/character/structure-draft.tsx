@@ -10,7 +10,7 @@ import { useT } from '@/hooks/use-t'
 import { readImage } from '@/lib/charx'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { DEFAULT_AVATAR } from '@/lib/utils'
-import { compileProfile, compileProfileText, emptyFields, profileName, type Profile, type ProfileDraft } from '@/lib/profile'
+import { compileProfile, compileProfileText, draftKeepingRetired, emptyFields, profileName, type Profile, type ProfileDraft } from '@/lib/profile'
 import { fieldLabel, type SectionKey } from '@/components/profile/profile-form'
 import type { ModelInfo } from '@/lib/types'
 
@@ -229,23 +229,26 @@ function fillLines(profile: Profile): string[] {
 
 /** The proposal: the text it would write (Structure it) or the values for the
  *  empty fields (Fill empty), with Accept and Discard. */
-export function ProfileDraftPanel({ draft, before, mode, free, onAccept, onDiscard }: {
+export function ProfileDraftPanel({ draft: proposed, before, prev, mode, free, onAccept, onDiscard }: {
   draft: ProfileDraft
   before: { description: string; personality: string }
+  /** the profile the draft replaces: a Structure it preview keeps its retired fields, as accepting does */
+  prev?: Profile | null
   mode: 'character' | 'persona'
   /** Free write is on: Accept on a Fill empty leaves the text alone, on a Structure it switches Free write off */
   free?: boolean
   onAccept: () => void
   onDiscard: () => void
 }) {
-  const fill = draft.kind === 'fill'
+  const fill = proposed.kind === 'fill'
+  const draft = fill || !prev ? proposed : draftKeepingRetired(prev, proposed)
   // the panel opens at the top of the card, often far above the section whose
   // "Fill empty" was pressed: bring it into view so the proposal is not missed
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
     const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     ref.current?.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
-  }, [draft])
+  }, [proposed])
   const names = [...new Set((draft.models?.length ? draft.models : draft.model ? [draft.model] : []).map(modelName))]
   const by = names.length ? ` by ${names.join(' and ')}` : ''
   const partial = fill && draft.read

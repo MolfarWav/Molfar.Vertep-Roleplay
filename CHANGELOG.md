@@ -4,6 +4,7 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Profile: a new **Cognition** section after Personality (lived experience, self-perception, blind spots, thinking style) for every character of a card, written into Personality right after the trait lists; it starts off until a field is filled, and personas do not have it. Six old fields are retired: Scent, Quirks, Habits, Body language, Motivations and Under stress. A card that has one filled keeps it in its text, unchanged, with a hint where it belongs now; an empty one is hidden, and Structure it, Fill empty and the Creator no longer write them (accepting Structure it keeps the values a card already had). The model hints for Occupation, Speech, Socially, Hobbies, Relationships and the relationship goal are clearer.
 - Dashboard relationship scores now retain fractions between turns. Repeating a routine player action toward the same character in one turn or on the very next turn no longer grants a second immediate bonus. Earlier snapshots still load. Existing scores stay in place.
 
 ## 4.203.0 (2026-12-21)
