@@ -282,6 +282,8 @@ describe("the profile's relationships for the rating call", () => {
 
 describe("the Dashboard's word for it", () => {
   it("barely, a little, fairly well, well, through and through", async () => {
+    // src/lib/dashboard pulls the store (and the engine's window layer) in, which reads location once at load
+    (globalThis as { location?: unknown }).location ??= { pathname: "/app/user/roleplay/", search: "", hash: "" };
     const { familiarityBand } = await import("../src/lib/dashboard");
     expect([0, 9, 10, 24, 25, 59, 60, 84, 85, 100].map(familiarityBand)).toEqual(["barely", "barely", "little", "little", "fair", "fair", "well", "well", "through", "through"]);
   });
