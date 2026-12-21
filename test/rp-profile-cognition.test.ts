@@ -120,6 +120,19 @@ describe("retired fields", () => {
     expect(patch.personality).toContain("Quirks: Taps the rail");
   });
 
+  it("follows each character by name when Structure it puts another one first", () => {
+    const prev: Profile = { identity: { first: "Mara" }, behaviors: { quirks: "Taps the rail" }, cast: [{ identity: { first: "Ivo" }, behaviors: { quirks: "Hums" } }] };
+    const draft = { kind: "structure" as const, profile: { identity: { first: "Ivo" }, behaviors: { speech: "Loud" } }, cast: [{ identity: { first: "Mara" }, behaviors: { speech: "Clipped" } }], leftover: { description: "", personality: "" } };
+    const next = profileOf(acceptDraft(card(prev) as never, draft, 1) as never)!;
+    expect(next.behaviors).toEqual({ speech: "Loud", quirks: "Hums" });
+    expect(next.cast![0]!.behaviors).toEqual({ speech: "Clipped", quirks: "Taps the rail" });
+    // a new first character, the old one found again in the cast: nothing of the old one's is put on the new one
+    const moved = { ...draft, profile: { identity: { first: "Lene" } } };
+    const after = profileOf(acceptDraft(card(prev) as never, moved, 1) as never)!;
+    expect(after.behaviors).toBeUndefined();
+    expect(after.cast![0]!.behaviors).toEqual({ speech: "Clipped", quirks: "Taps the rail" });
+  });
+
   it("a value the draft has wins over the kept one", () => {
     expect(keepRetired({ behaviors: { quirks: "old" } }, { behaviors: { quirks: "new" } }).behaviors).toEqual({ quirks: "new" });
     expect(keepRetired({}, { behaviors: { speech: "x" } })).toEqual({ behaviors: { speech: "x" } });

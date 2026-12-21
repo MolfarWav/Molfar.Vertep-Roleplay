@@ -26,7 +26,7 @@
  */
 
 // ==== BEGIN GENERATED: src/lib/card-ops.ts (bun scripts/sync-card-ops.ts) ====
-// sources=9fc698d127733c15 block=01b75c27f444dd55
+// sources=680770f1003b5967 block=01b75c27f444dd55
 // src/lib/pair-ties.js
 var PAIR_RUNGS = ["stranger", "slight", "acquaintance", "penfriend", "friend", "close", "confidant"];
 var PAIR_TIE_TYPES = {

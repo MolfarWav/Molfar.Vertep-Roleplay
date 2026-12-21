@@ -693,18 +693,24 @@ export function keepRetired(prev: Profile, next: Profile): Profile {
   return out
 }
 
-/** A Structure it draft with the retired fields of `prev` carried over (`keepRetired`): the profile's own, and
- *  each cast member's that is found again by its name. What accepting writes, and what its preview shows. */
+/** A Structure it draft with the retired fields of `prev` carried over (`keepRetired`): each character of the
+ *  draft (its own profile and each cast member) takes the ones of the earlier character with the same name, wherever
+ *  that one stood (Structure it may put another character first). The draft's own profile without such a match takes
+ *  the earlier profile's, unless that one is found again by name elsewhere in the draft. What accepting writes, and
+ *  what its preview shows. */
 export function draftKeepingRetired(prev: Profile, draft: ProfileDraft): ProfileDraft {
-  const before = castOf(prev)
+  const before = [prev, ...castOf(prev)]
   const key = (m: Profile) => personName(m).toLowerCase()
-  const cast = draft.cast?.length
-    ? (normalizeProfile({ cast: draft.cast }).cast ?? []).map((m) => {
-      const was = key(m) ? before.find((b) => key(b) === key(m)) : undefined
-      return was ? keepRetired(was, m) : m
-    })
-    : draft.cast
-  return { ...draft, profile: keepRetired(prev, normalizeProfile(draft.profile)), ...(cast ? { cast } : {}) }
+  const byName = (m: Profile) => (key(m) ? before.find((b) => key(b) === key(m)) : undefined)
+  const main = normalizeProfile(draft.profile)
+  const cast = draft.cast?.length ? (normalizeProfile({ cast: draft.cast }).cast ?? []) : undefined
+  const prevMoved = !!key(prev) && !!cast?.some((m) => key(m) === key(prev))
+  const mainWas = byName(main) ?? (prevMoved ? undefined : prev)
+  const keptCast = cast?.map((m) => {
+    const was = byName(m)
+    return was ? keepRetired(was, m) : m
+  })
+  return { ...draft, profile: mainWas ? keepRetired(mainWas, main) : main, ...(keptCast ? { cast: keptCast } : draft.cast ? { cast: draft.cast } : {}) }
 }
 
 /** Where each form section keeps its fields: the profile key and the field ids. */
