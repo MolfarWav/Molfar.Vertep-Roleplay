@@ -122,10 +122,11 @@ export function WorldList({
   return (
     <ScrollArea className="h-full">
       <div className="flex flex-col gap-1 p-2">
-        {/* on a desktop it is in the rail's Create; here for the phone, and while there is nothing else to press */}
+        {/* always here, beside Import (owner, 2026-12-21: with it hidden on a desktop the list read as import-only);
+            the rail's Create opens the same form */}
         <Button
           variant={selectedId === NEW_WORLD ? 'secondary' : 'outline'}
-          className={cn('mb-1 justify-start max-md:h-11', (list.length > 0 || building.length > 0) && 'md:hidden')}
+          className="mb-1 justify-start max-md:h-11"
           aria-current={selectedId === NEW_WORLD ? 'true' : undefined}
           onClick={() => onSelect(NEW_WORLD)}
           data-testid="new-world"
