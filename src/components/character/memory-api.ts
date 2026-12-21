@@ -148,7 +148,7 @@ export const importMemory = (o: MemoryOwner, body: { chatId: string; arc: boolea
 
 // ---- how a character changed (#396): the living portrait, characters/<id>/growth.json, served by the agents plugin (/agents/growth)
 
-export type GrowthSection = 'background' | 'relationships' | 'personality' | 'behaviors' | 'goals' | 'trauma' | 'sexuality' | 'other'
+export type GrowthSection = 'background' | 'relationships' | 'personality' | 'cognition' | 'behaviors' | 'goals' | 'trauma' | 'sexuality' | 'other'
 export type GrowthKind = 'changed' | 'added'
 
 /** One block of the portrait, written like the card's own text. An agent proposes; nothing is used until the user accepts. */

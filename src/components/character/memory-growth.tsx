@@ -45,7 +45,7 @@ type T = ReturnType<typeof useT>
 /** Runs one change on the server; true when it went through (a failure is already a toast). */
 type Act = (patch: GrowthPatch) => Promise<boolean>
 
-export const SECTION_ORDER: GrowthSection[] = ['background', 'relationships', 'personality', 'behaviors', 'goals', 'trauma', 'sexuality', 'other']
+export const SECTION_ORDER: GrowthSection[] = ['background', 'relationships', 'personality', 'cognition', 'behaviors', 'goals', 'trauma', 'sexuality', 'other']
 const KINDS: GrowthKind[] = ['changed', 'added']
 
 /** A block longer than this is folded behind "Show more" (about six lines at the width the tab has). */
@@ -213,7 +213,9 @@ export function GrowthBlock({ card }: { card: Character }) {
       // the answer is about the whole card: read it again for the chosen chat, so the numbers are that chat's
       if (alive.current) { setData(v); if (chatId) load() }
       if (v.added > 0) toast.success(t('mem.grow.update.done', { n: v.added }))
-      else toast(t('mem.grow.update.none'))
+      else if (!v.refused?.length) toast(t('mem.grow.update.none'))
+      // what was left out and why (a repeat, a full list, no member named): the plugin's own words, so a quiet "nothing" is never a guess
+      if (v.refused?.length) toast(t('mem.grow.update.skipped', { n: v.refused.length, why: v.refused[0]!.replace(/^growth:\s*/, '') }))
     } catch (e) {
       toast.error(e instanceof Error && e.message ? e.message : String(e))
     } finally {
