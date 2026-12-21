@@ -26,6 +26,8 @@ export interface Soul {
   pronouns?: Pronouns
   aliases?: string[]
   start?: Partial<Record<DispositionStat | 'hostility', number>>
+  /** how well the character knows the user when the story starts, 0..100; absent = unknown (never read as 0) */
+  familiarity?: number
   traits?: Partial<Record<TraitId, number>>
   spectra?: Partial<Record<SpectrumId, number>>
   triggers?: SoulRule[]
@@ -86,6 +88,8 @@ export const MAX_TRIGGERS = 12
 export const MAX_ALIASES = 16
 export const MAX_COPING = 300
 export const START_LIMIT = 20
+/** The familiarity scale (its own, outside the ±START_LIMIT start values). */
+export const FAMILIARITY_MAX = 100
 export const RULE_X: readonly number[] = [1.5, 2]
 /** Keys that must never become a soul name (prototype pollution). */
 const FORBIDDEN_NAMES = new Set(['__proto__', 'constructor', 'prototype'])
@@ -259,6 +263,12 @@ export function clampSoul(s: Soul): Soul {
     if (start && out.class !== 'hostile') delete start.hostility
     if (start) out.start = start as Soul['start']
     else delete out.start
+  }
+  if (out.familiarity !== undefined) {
+    // read like the plugin's normalizeSoul: a number or a numeric string, rounded and clamped
+    const f = clampInt(out.familiarity, 0, FAMILIARITY_MAX)
+    if (f !== undefined) out.familiarity = f
+    else delete out.familiarity
   }
   if (out.traits !== undefined) {
     const traits = clampNumbers(out.traits, TRAITS, 0, 100)

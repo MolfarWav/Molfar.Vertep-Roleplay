@@ -193,6 +193,8 @@ export interface DashChar {
   pulse: Pulse
   /** 0..100 for the hostile class, else null */
   hostility: number | null
+  /** how well the character knows the user, 0..100 (grows with meetings and shared experience); absent on an older plugin */
+  familiarity?: number
   constellation: string
   prevConstellation: string | null
   mood: string | null
@@ -372,6 +374,16 @@ export function tierIndex(v: number): 0 | 1 | 2 | 3 {
   if (v < 0) return 1
   if (v <= 50) return 2
   return 3
+}
+
+export type FamiliarityBand = 'barely' | 'little' | 'fair' | 'well' | 'through'
+/** The word for how well a character knows the user (`dash.knows.<band>`). */
+export function familiarityBand(v: number): FamiliarityBand {
+  if (v < 10) return 'barely'
+  if (v < 25) return 'little'
+  if (v < 60) return 'fair'
+  if (v < 85) return 'well'
+  return 'through'
 }
 
 /** Stats each constellation rule reads, in ray order; the widget joins these stars. */

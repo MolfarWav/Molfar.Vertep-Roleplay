@@ -191,6 +191,8 @@ describe("the bond in the reply prompt", () => {
     st.snapshots[last].chars.Aria.stats = stats({ trust: 60, respect: 50, attraction: attractionTrail[attractionTrail.length - 1] });
     st.snapshots[last].chars.Aria.cls = "ally";
     st.snapshots[last].chars.Aria.pulse = { excitement: 12, arousal: 9 };
+    // a loyal ally the user knows fairly well: the familiarity says nothing more about this bond
+    st.snapshots[last].chars.Aria.familiarity = 45;
     fs.writeFileSync(file, JSON.stringify(st));
     return mock;
   };

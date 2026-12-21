@@ -1013,6 +1013,18 @@ const HAND_TIPS: Tip[] = [
     },
   },
   {
+    id: 'new.dash-familiarity',
+    target: 'dash.familiarity',
+    open: { view: 'chat', panel: 'dashboard' },
+    help: 'story',
+    keywords: { en: 'familiarity knows you stranger acquainted meetings bond soul', uk: 'знайомство знає вас незнайомець зустрічі звʼязок душа' },
+    title: { en: 'How well they know you', uk: 'Наскільки добре вас знають' },
+    body: {
+      en: 'Under the constellation, Knows you says how well a character knows you. It grows with separate meetings and what you live through together, not with every reply, and a card can set where it starts in the Soul tab (Familiarity).',
+      uk: 'Під сузірʼям рядок «Знає вас» каже, наскільки добре персонаж вас знає. Він росте з окремими зустрічами й тим, що ви пережили разом, а не з кожною відповіддю. Звідки він починається, картка задає у вкладці «Душа» (Знайомство).',
+    },
+  },
+  {
     id: 'new.dash-tabs',
     since: '4.78.0',
     open: { view: 'chat', panel: 'dashboard' },

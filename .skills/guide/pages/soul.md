@@ -4,7 +4,7 @@ A soul is a character's temperament toward you: how they treat you when the stor
 
 ## What a soul holds
 
-Class (romantic, ally, neutral or hostile), pronouns, start values for trust, comfort, attraction, respect and affection (from -20 to +20; 0 is a stranger), traits (dominance, confidence, shyness, patience, curiosity), spectra that tilt how fast a feeling grows, triggers and values (things that hit harder or please more), a line about coping under strain, and other names the character goes by. The Help article *Soul of a character* explains each field.
+Class (romantic, ally, neutral or hostile), pronouns, start values for trust, comfort, attraction, respect and affection (from -20 to +20; 0 is a stranger), familiarity (how well the character knows you when the story starts, 0 to 100, apart from how they feel; empty means unknown), traits (dominance, confidence, shyness, patience, curiosity), spectra that tilt how fast a feeling grows, triggers and values (things that hit harder or please more), a line about coping under strain, and other names the character goes by. The Help article *Soul of a character* explains each field.
 
 The soul does not store what happens in a story. It never changes during play; the Dashboard keeps the changing numbers for each chat. A character with no soul simply plays neutral, with every multiplier at 1 and start values of 0.
 

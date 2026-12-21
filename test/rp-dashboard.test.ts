@@ -1220,9 +1220,12 @@ describe("config", () => {
     const mock = mockHost();
     const past = P.PAST_DEFAULT_PROMPTS.soul as string[];
     const previous = past[past.length - 1]!;
-    expect(past.length).toBe(3);
-    expect(previous).toContain("rate those characters again under the same keys");
+    expect(past.length).toBe(4);
+    expect(past[2]).toContain("rate those characters again under the same keys");
+    expect(previous).toContain("do what the message says about them");
+    expect(previous).not.toContain("- familiarity:");
     expect(P.DEFAULT_PROMPTS.soul).toContain("do what the message says about them");
+    expect(P.DEFAULT_PROMPTS.soul).toContain("- familiarity: how well the character knows the user when the story begins");
     expect(P.DEFAULT_PROMPTS.soul).toContain("Always give cardType.");
     expect(previous).not.toBe(P.DEFAULT_PROMPTS.soul);
     fs.mkdirSync(path.join(root, "dashboard"), { recursive: true });
@@ -3511,6 +3514,150 @@ describe("seed: soul start values saved after a character entered", () => {
     const st = readStateFile("c1");
     expect(stats(st, "x1#0")).toEqual({ ...ZERO, trust: 6, affection: 4 });
     expect(seedLines(st).length).toBe(1);
+  });
+});
+
+describe("familiarity in a chat (P1-B)", () => {
+  const setSoul = (soul?: any, extra: Record<string, unknown> = {}) =>
+    fs.writeFileSync(path.join(root, "characters/aria/card.json"), JSON.stringify({ spec: "chara_card_v2", name: "Aria", ...extra, extensions: { ...(soul ? { molfar_soul: { v: 1, characters: { Aria: soul } } } : {}), ...((extra.extensions as object) || {}) } }));
+  const turns = (n: number) => [...three(), ...Array.from({ length: n }, (_, i) => (i % 2 === 0 ? A("x" + i, "Hm " + i) : U("x" + i, "Yes " + i)))];
+  const fam = (key: string, c = "c1") => readStateFile(c).snapshots[key].chars.Aria;
+  const say = (id: string, o: Record<string, unknown> = {}) => reply({ present: ["Aria"], minutes: 5, events: [{ ...ev(id, "routine", "Aria"), quote: "q" }], ...o });
+
+  it("starts from the soul's value, kept beside the stats; the view shows it as a whole number", () => {
+    setSoul({ class: "ally", familiarity: 70 });
+    writeChat("c1", three());
+    const mock = mockHost([reply({ present: ["Aria"], minutes: 1 })]);
+    update(mock, "c1");
+    const c = fam("m3#0");
+    expect(c.familiarity).toBe(70);
+    expect(c.familiaritySeed).toBe(70);
+    expect(c.stats).not.toHaveProperty("familiarity");
+    const view = drive(mock, { method: "GET", path: "/dashboard/state", query: { chatId: "c1", view: "1" } }).json.view;
+    expect(view.chars.Aria.familiarity).toBe(70);
+  });
+
+  it("an unknown soul starts from a low estimate of the start values; a shared experience adds to it", () => {
+    setSoul({ class: "ally", start: { trust: 15, comfort: 10, affection: 20 } });
+    writeChat("c1", three());
+    const mock = mockHost([say("shared_secret")]);
+    update(mock, "c1");
+    const c = fam("m3#0");
+    expect(c.familiaritySeed).toBe(12);
+    expect(c.familiarity).toBeGreaterThan(12);
+    expect(c.familiarity).toBeLessThan(20);
+    expect(c.familiarityIds).toEqual(["shared_secret"]);
+  });
+
+  it("a later edit of the soul's familiarity shifts it by the difference", () => {
+    setSoul({ class: "ally", familiarity: 10 });
+    writeChat("c1", three());
+    const mock = mockHost([reply({ present: ["Aria"], minutes: 1 })]);
+    update(mock, "c1");
+    expect(fam("m3#0").familiarity).toBe(10);
+    setSoul({ class: "ally", familiarity: 40 });
+    writeChat("c1", turns(2));
+    mock.push(reply({ present: ["Aria"], minutes: 1 }));
+    update(mock, "c1");
+    expect(fam("x1#0")).toMatchObject({ familiarity: 40, familiaritySeed: 40 });
+  });
+
+  it("a legacy entry without the field is backfilled from its numbers, not reset to strangers", () => {
+    setSoul({ class: "ally" });
+    writeChat("c1", three());
+    const mock = mockHost([reply({ present: ["Aria"], minutes: 1 })]);
+    update(mock, "c1");
+    const legacy = readStateFile("c1");
+    const old = legacy.snapshots["m3#0"].chars.Aria;
+    for (const k of ["familiarity", "familiaritySeed", "familiarityRun", "familiarityNew", "familiarityIds"]) delete old[k];
+    old.stats = { trust: 60, comfort: 50, attraction: 0, respect: 20, affection: 55 };
+    fs.writeFileSync(stateFile("c1"), JSON.stringify(legacy));
+    // the view and the prompt read the estimate before any new turn
+    expect(drive(mock, { method: "GET", path: "/dashboard/state", query: { chatId: "c1", view: "1" } }).json.view.chars.Aria.familiarity).toBe(44);
+    writeChat("c1", turns(2));
+    mock.push(reply({ present: ["Aria"], minutes: 1 }));
+    update(mock, "c1");
+    expect(fam("x1#0")).toMatchObject({ familiarity: 44, familiaritySeed: 0 });
+  });
+
+  it("the same experiences on separate days teach more than in one sitting", () => {
+    setSoul({ class: "ally" });
+    const ids = ["shared_secret", "comforted_her", "told_truth", "fair_argument", "shared_vulnerability", "kept_promise"];
+    const run = (chat: string, apart: boolean) => {
+      writeChat(chat, three());
+      const mock = mockHost([say(ids[0]!, { day: 1 })]);
+      update(mock, chat);
+      for (let i = 1; i < ids.length; i++) {
+        writeChat(chat, turns(i * 2));
+        mock.push(say(ids[i]!, { day: apart ? i + 1 : 1 }));
+        update(mock, chat);
+      }
+      return fam("x" + ((ids.length - 1) * 2 - 1) + "#0", chat).familiarity as number;
+    };
+    const evening = run("c1", false);
+    const days = run("c2", true);
+    expect(days).toBeGreaterThan(evening * 1.5);
+  });
+
+  it("a swipe is computed from the snapshot before: the same report gives the same familiarity", () => {
+    setSoul({ class: "ally" });
+    writeChat("c1", three());
+    const mock = mockHost([say("shared_secret")]);
+    update(mock, "c1");
+    writeChat("c1", [...three(), A("m4", "Thank you.")]);
+    mock.push(say("shared_vulnerability"));
+    update(mock, "c1");
+    writeChat("c1", [...three(), { ...A("m4", "You are welcome."), swipe: 1 }]);
+    mock.push(say("shared_vulnerability"));
+    update(mock, "c1");
+    const st = readStateFile("c1");
+    expect(st.snapshots["m4#1"].chars.Aria.familiarity).toBe(st.snapshots["m4#0"].chars.Aria.familiarity);
+    expect(st.snapshots["m4#1"].chars.Aria.familiarity).toBeGreaterThan(st.snapshots["m3#0"].chars.Aria.familiarity);
+  });
+
+  it("an empty turn and a character out of the scene keep the value", () => {
+    setSoul({ class: "ally" });
+    writeChat("c1", three());
+    const mock = mockHost([say("shared_secret")]);
+    update(mock, "c1");
+    const was = fam("m3#0").familiarity;
+    writeChat("c1", turns(2));
+    mock.push(reply({ present: ["Aria"], minutes: 1 }));
+    update(mock, "c1");
+    expect(fam("x1#0").familiarity).toBe(was);
+    writeChat("c1", turns(4));
+    mock.push(reply({ present: [], struck: ["Aria"], minutes: 1 }));
+    update(mock, "c1");
+    expect(fam("x3#0")).toMatchObject({ compact: true, familiarity: was });
+  });
+
+  it("in the reply prompt: a stranger drawn to the user is not deeply in love, and no number is said", () => {
+    setSoul({ class: "romantic", familiarity: 5 });
+    writeChat("c1", three());
+    const mock = mockHost([reply({ present: ["Aria"], minutes: 1 })]);
+    update(mock, "c1");
+    const st = readStateFile("c1");
+    st.snapshots["m3#0"].chars.Aria.stats = { trust: 50, comfort: 50, attraction: 70, respect: 10, affection: 60 };
+    fs.writeFileSync(stateFile("c1"), JSON.stringify(st));
+    const text = P.buildInsert(mock.host.fs, "c1", { op: "send", speakerName: "Aria", targetId: "", userText: "Hi" }, { injection: {} }).text as string;
+    const bond = text.split("\n").find((l) => l.startsWith("Bond with"))!;
+    expect(bond).toBe("Bond with You: intensely drawn to You and fond of You, though they still know little of each other.");
+    expect(bond).not.toMatch(/[0-9]/);
+    expect(text).not.toContain("familiarity");
+  });
+
+  it("the rating call reads the profile's relationships first, whatever the length of the description", () => {
+    setSoul(undefined, {
+      description: "d".repeat(10000),
+      extensions: { molfar_profile: { identity: { first: "Aria" }, relationships: [{ name: "Robin", relation: "sister", notes: "" }, { name: "You", relation: "childhood friend", notes: "grew up together" }], goals: { relationships: "make peace with You" } } },
+    });
+    writeChat("c1", three());
+    const mock = mockHost();
+    P.handleRoute({ method: "POST", path: "/dashboard/soul/rate", query: {}, body: { characterId: "aria", chatId: "c1" } }, mock.host);
+    const user = mock.requests[0]!.req.messages[0].content as string;
+    expect(user.startsWith("Relationships (from the profile):\n- You: childhood friend; grew up together\n- Robin: sister\nRelationship goal: make peace with You\n\nCard: Aria")).toBe(true);
+    expect(user).toContain("Description\n" + "d".repeat(4000));
+    expect(mock.requests[0]!.req.systemPrompt).toContain('"familiarity": 0');
   });
 });
 

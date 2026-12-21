@@ -33,6 +33,7 @@ Only the card editor (tab "Soul") writes this. The plugin reads it and never wri
 | `pronouns` | `she` \| `he` \| `they` | Used in the words injected into the prompt. Missing = `they`. |
 | `aliases` | up to 16 strings | The name in every language and spelling the story may use, like lorebook keys (`Medli`, `Медли`, `Мэдли`, `Медлі`). Matched case-insensitively. On top of these, the plugin reads the lorebooks of the card and its chats at lookup time: when an entry's keys include the name or an alias, its other name-like keys (capitalized, up to 3 words, not a regex) count as aliases too; they are not written to the card. As a last resort names are compared transliterated to Latin. |
 | `start` | `{ trust, comfort, attraction, respect, affection }` integers −20…20, plus `hostility` 0…100 for a hostile class | Attitude toward the user when the story begins, as the card and its first message set it up (a sworn advisor already trusts and respects; a rival distrusts). Missing = 0 (stranger). Start values saved after a character already entered a chat still apply: each dashboard entry keeps a `seed` (the start it was seeded with), and a later edit moves the stats by the difference, shown as a "seed" line in the history. |
+| `familiarity` | integer 0…100 | How well the character knows the user when the story begins: 0 strangers, about 25 met a few times, about 50 know each other well, 80 or more years of close life together (spouses, siblings, lifelong friends). Its own scale, outside the ±20 `start` clamp. Missing = unknown, never read as 0: a chat then starts from an estimate of the start values (low, at most 16). Separate from the feelings: a stranger can be strongly attracted, an estranged childhood friend can distrust and still know the user well. Each dashboard entry keeps `familiaritySeed`, and a later edit moves the chat's value by the difference, like `start`. In play it grows only with distinct meetings, shared experiences, what the character sees of the user's reliability and story days together (docs/DATA-FORMATS.md, "Familiarity"); the prompt never says the number, it only qualifies the bond words. |
 | `traits` | `{ dominance, confidence, shyness, patience, curiosity }` integers 0…100 | Fixed temperament. `shyness` > 60 caps trust and comfort growth at +1 per turn. `curiosity` above 60 raises resting excitement. A trait at 70 or more, or 30 or less, also goes into the prompt as a word on the `Temperament:` line. |
 | `spectra` | `{ introvert_extrovert, cautious_reckless, reserved_emotional, lawful_rebellious, suspicious_trusting, pessimist_optimist }` integers 0…100 (0 = the left word, 100 = the right word, 50 = middle) | Tilt how fast a stat grows (see below). Outside 45…55 they also go on the `Temperament:` line: below 25 or above 75 as the word, otherwise as "rather <word>". |
 | `triggers` | up to 12 `{ cue, event, stat, x }` | Things that hurt her more: `cue` in plain words, `event` an id from the event vocabulary, `stat` the stat it hits, `x` 1.5 or 2. |
@@ -64,7 +65,7 @@ A proposal never touches `card.json`. It is one file per card,
 { "v": 1, "at": 1791059367670, "by": "auto", "model": "provider/model-id",
   "note": "one or two lines on what was chosen and why",
   "characters": { "Medli": { "class": "ally", "pronouns": "she", "aliases": ["Медли"],
-    "start": { "trust": 5, "respect": 10, "affection": 10 },
+    "start": { "trust": 5, "respect": 10, "affection": 10 }, "familiarity": 20,
     "traits": { "dominance": 15, "confidence": 30, "shyness": 72, "patience": 60, "curiosity": 80 },
     "spectra": { "introvert_extrovert": 30, "cautious_reckless": 35, "reserved_emotional": 75,
                  "lawful_rebellious": 40, "suspicious_trusting": 45, "pessimist_optimist": 65 },
@@ -99,14 +100,24 @@ The plugin rates by itself (setting "Rate characters automatically", on by defau
 card is imported, and on the first update of a chat whose card has no soul and no proposal
 file. In that update it rates first, then runs the sensor with the new souls, so start values
 count from the first snapshot. One call per card, on the model for the card's tasks (`soulModel`: the card's own, the app-wide Card tasks,
-the sensor model, the chat's, the app default).
+the sensor model, the chat's, the app default). The call's message starts with "Relationships (from
+the profile):" when the card has a Profile: its rows about the user first (the card's `{{user}}`,
+"user", "you" or the persona's name), then the others, then each Relationship goal, a narrator
+card's cast members' rows labelled by member; it has its own limit (2000 characters) outside the
+card's 8000, so a long description does not cut it away.
 
 Molfar ("Rate with Molfar" in the Soul tab) writes the same file with `"by": "molfar"`.
 Rate from what the sources say: the card's description, personality, scenario and first
 message; the lorebooks the card and its chats use (`data/lorebooks/<id>.json`, entries that
 describe the character); recent chat messages when nothing else describes her. Start values
 come from how the card and its first message set up the relationship (within ±20); 0 only
-where they give no lean; 50 means "no lean" for a trait or spectrum. Key each soul by the
+where they give no lean; 50 means "no lean" for a trait or spectrum. `familiarity` is how well
+she knows the user at the start (0…100): only what she lived through with the user counts (years
+together, shared history, a long acquaintance); hearsay, a reputation, admiration from afar,
+plans for the future or feelings alone do not, and a long separation keeps what she knew before
+but nothing newer. Read the Profile's relationships (`extensions.molfar_profile.relationships`,
+and each `cast[].relationships`), the background and the lore about the two. Leave it out when
+the sources say nothing (unknown); never replace a known history with a guess. Key each soul by the
 spelling the story's chats use (`GET /dashboard/guests` lists the names seen); other spellings
 go to `aliases`; put seen names that deserve no soul in `minor`. Write `cue`, `coping` and
 `note` in the story's language; ids and keys stay English. Never edit `card.json` or `src/`.

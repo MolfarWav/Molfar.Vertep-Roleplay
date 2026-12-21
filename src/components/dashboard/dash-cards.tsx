@@ -17,7 +17,7 @@ import { useDashMaybe, type NotesAct } from './dash-context'
 import { cn } from '@/lib/utils'
 import { withKeys } from '@/lib/unique-keys'
 import { useT } from '@/hooks/use-t'
-import { canEditNotes, DISPOSITION, PULSE, type DashChar, type DashItem, type DashView } from '@/lib/dashboard'
+import { canEditNotes, DISPOSITION, familiarityBand, PULSE, type DashChar, type DashItem, type DashView } from '@/lib/dashboard'
 import { outfitEmpty, outfitOf, sensorDifference, thingCount } from '@/lib/dash-outfit'
 import { personChanges, tally, type ChangeCount } from '@/lib/dash-changes'
 import { saveWorldSettings, type WorldHere } from '@/lib/world'
@@ -58,6 +58,17 @@ const sameWord = (a: string | null | undefined, b: string | null | undefined) =>
 
 // ---------- Attitude ----------
 
+/** How well the character knows you, as a word (familiarity grows with meetings and what you live through together). */
+export function KnowsLine({ char, className }: { char: DashChar; className?: string }) {
+  const t = useT()
+  if (typeof char.familiarity !== 'number') return null
+  return (
+    <div className={cn('text-caption text-muted-foreground', className)}>
+      {t('dash.knows', { how: t(`dash.knows.${familiarityBand(char.familiarity)}`) })}
+    </div>
+  )
+}
+
 /** The name and class in the bar; the radar on the left, the five stats on the right, the constellation's name and line under them. */
 export function AttitudeCard({ name, char, narrow, count, avatars }: { name: string; char: DashChar; narrow?: boolean; count?: ChangeCount | null; avatars?: Record<string, string | undefined> }) {
   const t = useT()
@@ -92,6 +103,7 @@ export function AttitudeCard({ name, char, narrow, count, avatars }: { name: str
           <span className={cn('font-heading text-[15px]', GOLD_TEXT)}>{tx('dash.const', char.constellation)}</span>
           <span className="text-caption text-muted-foreground">{tx('dash.constLine', char.constellation)}</span>
         </div>
+        <KnowsLine char={char} />
       </div>
     </Box>
   )
