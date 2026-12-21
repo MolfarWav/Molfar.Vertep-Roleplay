@@ -68,16 +68,16 @@ describe("the same act at different stages", () => {
     expect(P.stageOf(stats(acquaintance))).toBe(1);
     expect(P.stageOf(stats(friends))).toBe(2);
     expect(P.stageOf(stats(couple))).toBe(3);
-    // hug: comfort +2, affection +1 (a whole point is the least a number moves: 1 x 1.5 stays 1, 1 x 0.5 stays 1)
+    // hug: comfort +2, affection +1 (the couple banks 1 x 0.5 x 0.5 = 0.25 affection)
     expect(step(acquaintance, "hug")).toMatchObject({ comfort: 3, affection: 1 });
     expect(step(friends, "hug")).toMatchObject({ comfort: 2, affection: 1 });
-    expect(step(couple, "hug")).toMatchObject({ comfort: 1, affection: 1 });
+    expect(step(couple, "hug")).toMatchObject({ comfort: 1, affection: 0 });
   });
 
   it("a kiss (intimate) between strangers counts a half more on the bond numbers", () => {
     // kiss: attraction +2, affection +1
     expect(step({}, "kiss")).toMatchObject({ attraction: 3, affection: 1 });
-    expect(step(couple, "kiss")).toMatchObject({ attraction: 2, affection: 1 });
+    expect(step(couple, "kiss")).toMatchObject({ attraction: 2, affection: 0 });
   });
 
   it("the math line says why, and only when something was scaled", () => {
