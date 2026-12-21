@@ -408,6 +408,16 @@ a tip in the same change; without one, nobody finds it.
   A change to what a user sees or can do updates its guide page in the same
   change, like a Help article. Translations in `.skills/guide/l10n/` go stale on
   their own (English is shown until refreshed).
+- Guide translations: 13 languages (`de es fr it ja ko nl pl pt ru tr uk zh`),
+  one file per page at `.skills/guide/l10n/<lang>/<page>.md`. Each starts with
+  `<!-- source: <12 hex> -->`: the first 12 hex of the **sha256 of the English
+  page at the commit it was translated from** (`git show
+  <commit>:.skills/guide/pages/<page>.md | sha256sum`). Nothing checks it, so a
+  stale marker is silent — a page changes in English, the translations do not
+  follow, and nothing goes red. When the English page changes, translate the
+  changed part in all 13 and set the marker to the sha256 of the new English
+  page. Keep UI labels and product words in English exactly as the source has
+  them; translate only the prose.
 
 ## Engine contract (wired in v4.1)
 
