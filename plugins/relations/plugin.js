@@ -2657,7 +2657,7 @@ function noteKept(ctx, why, who, text) {
   if (rows.length < 8) rows.push({ why, who: cut(str(who), 60), text: cut(str(text), 140) });
 }
 
-/** Truncate toward zero; a real change never rounds away to nothing. */
+/** Pulse and hostility keep their minimum step. Dispositions accumulate fractions instead. */
 export function roundStep(sum) {
   const s = round6(sum);
   const t = Math.trunc(s);
@@ -2831,8 +2831,7 @@ export function stageOf(stats) {
  * The factor on the good effects (on the five numbers) of an event of closeness `level` between two at `stage`: ahead of the
  * relationship the first time counts more (x1.5), at its stage as it is, below it less (x0.5: what is everyday at this stage).
  * Level 0 (anyone), no level and a cold bond (-1) are never scaled. Harm is never scaled either; the caller decides that.
- * A number moves in whole points: the turn's sum is rounded as always (toward zero, never below 1), so a x1.5 shows on an effect
- * of 2 or more (a hug's comfort 2 becomes 3) and not on a single point.
+ * The whole part moves the visible number. The rest can contribute to the next change of the same stat.
  */
 export function stageFactor(level, stage) {
   if (!Number.isInteger(level) || level < 1 || !Number.isInteger(stage) || stage < 0) return 1;
@@ -2937,8 +2936,8 @@ function eventDelta(soul, e, stat, base, weightName, prevValue, lines, stage) {
   return x;
 }
 
-/** Cap and round the summed stat. Returns the integer step. */
-function settleDisposition(stat, sum, soul, turnLines) {
+/** Cap this turn's contribution before adding the remainder, so excess beyond a cap cannot spill into future turns. */
+function capDisposition(stat, sum, soul, turnLines) {
   let s = sum;
   const shy = num(soul && soul.traits ? soul.traits.shyness : undefined);
   if ((stat === "trust" || stat === "comfort") && Number.isFinite(shy) && shy > SHYNESS_BRAKE && s > 1) {
@@ -2952,7 +2951,14 @@ function settleDisposition(stat, sum, soul, turnLines) {
     turnLines.push(stat + " capped at -12 (was " + fmt(s) + ")");
     s = -12;
   }
-  return roundStep(s);
+  return s;
+}
+
+// Old snapshots have neither carry nor routineGains. Never bank a change beyond a full scale.
+function remainderAt(value, fraction) {
+  if (!Number.isFinite(fraction) || Math.abs(fraction) >= 1) return 0;
+  if ((value >= 100 && fraction > 0) || (value <= -100 && fraction < 0)) return 0;
+  return fraction;
 }
 
 const towardBase = (value, base) => (value > base ? Math.max(base, value - 5) : Math.min(base, value + 5));
@@ -2968,6 +2974,8 @@ export function applyTurn({ name, prev, soul, cls, events, vocab }) {
   const hostile = cls === "hostile";
   const sums = {};
   const stimulated = {};
+  const priorGains = new Set(arr(before.routineGains));
+  const routineGains = new Set();
   const math = { events: events.map(() => []), turn: [] };
   // the stage the two were at when the turn began: every event of the turn is weighed against the same one
   const stageAt = stageOf(before.stats);
@@ -2977,10 +2985,20 @@ export function applyTurn({ name, prev, soul, cls, events, vocab }) {
     const def = table[e.id];
     if (!mine || !def) return;
     const weightName = WEIGHTS[e.weight] ? e.weight : "routine";
+    // Same routine deed toward this character, once per two turns. A skipped repeat does not renew the cooldown.
+    const routine = e.from === "user" && weightName === "routine";
+    const repeat = routine && (priorGains.has(e.id) || routineGains.has(e.id));
     const stage = { at: stageAt, level: Number.isInteger(def.level) ? def.level : null };
     for (const stat of DELTA_KEYS) {
       const d = def.deltas[stat];
       if (!d || (stat === "hostility" && !hostile)) continue;
+      if (routine && d > 0 && DISPOSITION.includes(stat)) {
+        if (repeat) {
+          math.events[i].push(stat + " +0 repeated routine act");
+          continue;
+        }
+        routineGains.add(e.id);
+      }
       const prevValue = DISPOSITION.includes(stat) ? (before.stats[stat] ?? 0) : 0;
       sums[stat] = (sums[stat] || 0) + eventDelta(soul, e, stat, d, weightName, prevValue, math.events[i], stage);
       stimulated[stat] = true;
@@ -2988,9 +3006,19 @@ export function applyTurn({ name, prev, soul, cls, events, vocab }) {
   });
 
   const stats = {};
+  const carry = {};
   for (const stat of DISPOSITION) {
-    const step = stimulated[stat] ? settleDisposition(stat, sums[stat], soul, math.turn) : 0;
-    stats[stat] = clamp((before.stats[stat] ?? 0) + step, -100, 100);
+    const was = before.stats[stat] ?? 0;
+    const pending = remainderAt(was, before.carry && before.carry[stat]);
+    const change = stimulated[stat] ? capDisposition(stat, sums[stat], soul, math.turn) : 0;
+    const total = round6(pending + change);
+    const step = Math.trunc(total);
+    stats[stat] = clamp(was + step, -100, 100);
+    const rest = remainderAt(stats[stat], round6(total - step));
+    if (rest) carry[stat] = rest;
+    if (stimulated[stat] && (pending || total !== step)) {
+      math.turn.push(stat + " carry " + pending + " + (" + round6(change) + ") => " + signed(stats[stat] - was) + ", carry " + rest);
+    }
   }
   const bases = pulseBases(soul);
   const pulse = {};
@@ -2999,7 +3027,10 @@ export function applyTurn({ name, prev, soul, cls, events, vocab }) {
     pulse[stat] = clamp(stimulated[stat] ? was + roundStep(sums[stat]) : towardBase(was, bases[stat]), 0, 100);
   }
   const hostility = hostile ? clamp((before.hostility ?? 0) + (stimulated.hostility ? roundStep(sums.hostility) : 0), 0, 100) : null;
-  return { stats, pulse, hostility, math };
+  const result = { stats, pulse, hostility, math };
+  if (Object.keys(carry).length) result.carry = carry;
+  if (routineGains.size) result.routineGains = [...routineGains];
+  return result;
 }
 
 export function tierIndex(v) {
@@ -7452,9 +7483,11 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
   // start values saved after the character entered shift the stats by the difference
   const re = old0 ? reseed(ctx, name, old0, soul) : null;
   const old = re ? re.entry : old0;
-  const prev = old ? { stats: old.stats, pulse: old.pulse, hostility: old.hostility ?? null } : startChar(soul, cls);
+  const prev = old || startChar(soul, cls);
   const turn = applyTurn({ name, prev, soul, cls, events, vocab: ctx.vocab });
   const entry = { cls, stats: turn.stats, pulse: turn.pulse, hostility: turn.hostility, seed: old ? old.seed : startChar(soul, cls).stats };
+  if (turn.carry) entry.carry = turn.carry;
+  if (turn.routineGains) entry.routineGains = turn.routineGains;
   for (const f of TEXT_FIELDS) entry[f] = (isObj(sensorChar) && str(sensorChar[f]) ? cut(str(sensorChar[f]), 300) : old ? old[f] : null) ?? null;
   // what the sensor saw THIS turn; carried values are stale for the prompt insert
   entry.fresh = TEXT_FIELDS.filter((f) => f !== "outfit" && f !== "holding" && isObj(sensorChar) && str(sensorChar[f]));
@@ -7570,6 +7603,11 @@ function reseed(ctx, name, c, soul) {
   const stats = { ...c.stats };
   for (const k of DISPOSITION) stats[k] = clamp((num(stats[k]) || 0) + (start[k] - seed[k]), -100, 100);
   const entry = { ...c, stats, seed: start, constellation: constellationOf(stats, cls).id };
+  if (isObj(c.carry)) {
+    entry.carry = { ...c.carry };
+    for (const k of DISPOSITION) if (!remainderAt(stats[k], entry.carry[k])) delete entry.carry[k];
+    if (!Object.keys(entry.carry).length) delete entry.carry;
+  }
   if (entry.constellation !== c.constellation) entry.prevConstellation = c.constellation ?? null;
   return { entry, line: { turn: ((ctx.base && ctx.base.snap && ctx.base.snap.turn) || 0) + 1, kind: "seed", from: seed, to: start, src: ctx.K } };
 }
@@ -8780,6 +8818,7 @@ function applySensor(ctx, out, op, model, unknownIds) {
     if (!present.includes(name) && !targets.includes(name) && B && B.chars[name]) {
       const re = reseed(ctx, name, B.chars[name], soulFor(ctx, name));
       chars[name] = { ...re.entry, compact: true };
+      delete chars[name].routineGains;
       if (re.line) state.history[name] = [...arr(state.history[name]), re.line];
       continue;
     }

@@ -92,7 +92,7 @@ describe("physics", () => {
     expect([r.stats.affection, r.stats.comfort]).toEqual([58, -1]);
   });
 
-  it("E. rounding: a real change never rounds to nothing", () => {
+  it("E. pulse rounding keeps its minimum step, disposition banks signed fractions", () => {
     expect(P.roundStep(0.9)).toBe(1);
     expect(P.roundStep(-0.4)).toBe(-1);
     expect(P.roundStep(2.7)).toBe(2);
@@ -105,8 +105,55 @@ describe("physics", () => {
     ]);
     const soul = { spectra: { suspicious_trusting: 45 } };
     const r = turn("Guest", zero(), [ev("nudge", "routine", "Guest"), ev("sting", "routine", "Guest")], soul, "neutral", vocab);
-    expect(r.stats.trust).toBe(1);
-    expect(r.stats.comfort).toBe(-1);
+    expect(r.stats).toMatchObject({ trust: 0, comfort: 0 });
+    expect(r.carry).toEqual({ trust: 0.9, comfort: -0.4 });
+    const quiet = turn("Guest", r, []);
+    expect(quiet.carry).toEqual(r.carry);
+    const next = turn("Guest", quiet, [ev("nudge", "routine", "Guest"), ev("sting", "significant", "Guest")], soul, "neutral", vocab);
+    expect(next.stats).toMatchObject({ trust: 1, comfort: -1 });
+    expect(next.carry).toEqual({ trust: 0.8, comfort: -0.2 });
+  });
+
+  it("five eligible 0.225 gains earn one point, with a skipped duplicate between them", () => {
+    const soul = { spectra: { reserved_emotional: 40 } };
+    const state = zero();
+    Object.assign(state.stats, { trust: 60, comfort: 60, affection: 60 });
+    const praise = ev("compliment", "routine", "Guest");
+    let prev: any = state;
+    for (let i = 1; i <= 9; i++) {
+      prev = turn("Guest", prev, [praise, praise], soul);
+      expect(prev.stats.affection).toBe(i === 9 ? 61 : 60);
+      expect(prev.carry.affection).toBeCloseTo((0.225 * Math.ceil(i / 2)) % 1);
+    }
+  });
+
+  it("repeats suppress only positive disposition from routine player events of that ID", () => {
+    const vocab = P.buildVocab([{ id: "banter", family: "warmth", meaning: "x", deltas: { trust: 1, respect: -1, excitement: 2 } }]);
+    const say = (prev: any, weight = "routine", from: string | null = "user") =>
+      turn("Guest", prev, [ev("banter", weight, "Guest", from)], undefined, "neutral", vocab);
+    const first = say(zero());
+    const repeated = say(first);
+    expect(repeated.stats).toMatchObject({ trust: 1, respect: -2 });
+    expect(repeated.pulse.excitement).toBe(16);
+    expect(say(first, "significant").stats.trust).toBe(3);
+    expect(say(first, "pivotal").stats.trust).toBe(5);
+    expect(say(first, "routine", null).stats.trust).toBe(2);
+    expect(turn("Guest", first, [ev("kept_promise", "routine", "Guest")]).stats.trust).toBe(2);
+    expect(say(turn("Guest", first, [])).stats.trust).toBe(2);
+  });
+
+  it("caps do not bank overflow and saturation clears outward carry", () => {
+    const prev = { ...zero(), carry: { trust: 0.75, comfort: -0.75 } };
+    const vocab = P.buildVocab([{ id: "trial", family: "trust", meaning: "x", deltas: { trust: 4, comfort: -4 } }]);
+    const act = (soul?: any) => turn("Guest", prev, [ev("trial", "pivotal", "Guest")], soul, "neutral", vocab);
+    expect(act().stats).toMatchObject({ trust: 6, comfort: -12 });
+    expect(act().carry).toEqual(prev.carry);
+    expect(act({ traits: { shyness: 75 } }).stats.trust).toBe(1);
+    Object.assign(prev.stats, { trust: 99, comfort: -99 });
+    const full = act();
+    expect(full.stats).toMatchObject({ trust: 100, comfort: -100 });
+    expect(full.carry ?? {}).toEqual({});
+    expect(prev.carry).toEqual({ trust: 0.75, comfort: -0.75 });
   });
 
   it("F. hostility moves only for a hostile class", () => {
@@ -549,6 +596,30 @@ describe("update route", () => {
     expect(req.systemPrompt).not.toContain("body: ");
     expect(req.systemPrompt).not.toContain("gentle_touch");
     expect(req.systemPrompt).toContain("conflict: raised_voice");
+  });
+
+  it("persists fractions and cooldown on each swipe and resumes the selected branch", () => {
+    const praise = reply({ present: ["Aria"], events: [ev("compliment", "routine", "Aria")] });
+    const gift = reply({ present: ["Aria"], events: [ev("gift", "routine", "Aria")] });
+    const mock = mockHost([praise, praise, gift, praise]);
+    const line = [...three(), A("m4", "Thank you.")];
+    const read = (msgs: Msg[], key: string) => {
+      writeChat("c1", msgs);
+      update(mock, "c1");
+      return readStateFile("c1").snapshots[key].chars.Aria;
+    };
+    const first = read(three(), "m3#0");
+    expect(first.carry.affection).toBe(0.5);
+    expect(first.routineGains).toEqual(["compliment"]);
+    const same = read(line, "m4#0");
+    expect(same.stats.affection).toBe(1);
+    expect(same.carry.affection).toBe(0.5);
+    const other = read([...three(), { ...A("m4", "A gift?"), swipe: 1 }], "m4#1");
+    expect(other.stats.affection).toBe(3);
+    expect(other.routineGains).toEqual(["gift"]);
+    const resumed = read([...line, U("m5", "Wonderful.")], "m5#0");
+    expect(resumed.stats).toMatchObject({ affection: 3, attraction: 3, comfort: 0 });
+    expect(readStateFile("c1").snapshots["m3#0"].chars.Aria).toEqual(first);
   });
 
   it("a swipe is computed from the snapshot before that message, and its notes go inactive", () => {

@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Dashboard relationship scores now retain fractions between turns. Repeating a routine player action toward the same character in one turn or on the very next turn no longer grants a second immediate bonus. Earlier snapshots still load. Existing scores stay in place.
+
 ## 4.203.0 (2026-12-21)
 
 - Added: **World packages.** World > Worlds > "Import a world package" reads one `vertep.world-package` v1 JSON file (contract and fixture: `docs/WORLD-PACKAGE.md`, `test/fixtures/world-package-v1.json`) that another app or game writes, and makes, in order: the persona (profile kept, an empty description compiled from it), the characters with their avatars (an empty description or personality compiled from `molfar_profile`), the lorebooks, a saved world with its records, fronts, events deck, general lore and its own opening, and a group of the characters (narrator by default). Then it opens "New chat in this world" with the group (or one character) and the persona. Each part is a step on the import progress card; if one fails, what came before it stays and the summary names the step. Lists and texts over the limits are cut, never refused; a wrong `format` or `v` is refused. A card import of such a JSON file (Characters, Home, New character) goes the same way.
