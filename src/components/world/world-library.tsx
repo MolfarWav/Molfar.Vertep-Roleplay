@@ -2,9 +2,9 @@
 // current chat's world, rename or delete stored copies, and start a new chat
 // from any saved world.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { CircleNotch, Plus, WarningCircle } from '@phosphor-icons/react'
+import { CircleNotch, Plus, UploadSimple, WarningCircle } from '@phosphor-icons/react'
 import { create } from 'zustand'
 import { Button } from '@/components/ui/button'
 import {
@@ -71,6 +71,19 @@ export function WorldList({
   const t = useT()
   const relative = useRelativeTime()
   const { list, building, error } = useSavedWorlds()
+  const packageRef = useRef<HTMLInputElement>(null)
+  const [importing, setImporting] = useState(false)
+  // a world package (docs/WORLD-PACKAGE.md): persona, cards, lorebooks, this world and a group in one file
+  const importPackage = async (file: File | undefined) => {
+    if (!file) return
+    setImporting(true)
+    try {
+      const { importWorldPackageFile } = await import('@/lib/world-package-import')
+      await importWorldPackageFile(file)
+    } finally {
+      setImporting(false)
+    }
+  }
 
   useEffect(() => {
     void refreshSavedWorlds()
@@ -119,6 +132,24 @@ export function WorldList({
         >
           <Plus className="size-4" aria-hidden="true" />
           {t('world.new.button')}
+        </Button>
+        <input
+          ref={packageRef}
+          type="file"
+          accept=".json,application/json"
+          className="sr-only"
+          aria-label={t('world.pkg.import')}
+          onChange={(e) => { void importPackage(e.target.files?.[0]); e.target.value = '' }}
+        />
+        <Button
+          variant="outline"
+          className="mb-1 justify-start max-md:h-11"
+          disabled={importing}
+          onClick={() => packageRef.current?.click()}
+          data-testid="import-world-package"
+        >
+          <UploadSimple className="size-4" aria-hidden="true" />
+          {t('world.pkg.import')}
         </Button>
 
         {building.length > 0 && (

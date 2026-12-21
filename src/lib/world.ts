@@ -651,7 +651,7 @@ export async function listLibrary(): Promise<{ worlds: SavedWorld[]; building: B
 }
 
 /** A saved world of the library (records, fronts, deck, settings), as the list shows it. */
-export interface SavedWorld { id: string; name: string; description: string; at: number; from: { chatId: string; title: string } | null; backgroundFolderId: string | null; level: WorldLevel; records: number; fronts: number; deck: number; /** lorebooks whose general lore a new chat in this world gets (a lorebook import) */ lorebookIds?: string[] }
+export interface SavedWorld { id: string; name: string; description: string; at: number; from: { chatId: string; title: string } | null; backgroundFolderId: string | null; level: WorldLevel; records: number; fronts: number; deck: number; /** lorebooks whose general lore a new chat in this world gets (a lorebook import) */ lorebookIds?: string[]; /** the world has its own start (a world package): the opening dialog offers it */ opening?: boolean }
 
 export async function listSavedWorlds(): Promise<SavedWorld[] | null> {
   try {
@@ -699,9 +699,11 @@ export async function deleteSavedWorld(id: string): Promise<SavedWorld[]> {
   return (await j<{ worlds: SavedWorld[] }>(`/world/library?id=${encodeURIComponent(id)}`, { method: 'DELETE' })).worlds
 }
 
-/** A world into a chat, from the library or another chat. 409 code 'has-world' unless replace. */
-export async function carryWorld(toChatId: string, from: { worldId: string } | { fromChatId: string }, replace = false): Promise<WorldView> {
-  const v = await j<WorldView>('/world/carry', { method: 'POST', body: JSON.stringify({ toChatId, ...from, ...(replace ? { replace } : {}) }) })
+/** A saved world's own start (a world package): what the opening dialog offers in place of a drafted one. */
+export interface WorldOpeningPreset { scenario: string; firstMessage: string }
+/** A world into a chat, from the library or another chat. 409 code 'has-world' unless replace. `opening`: the saved world's own start, when it has one (carried from the library only). */
+export async function carryWorld(toChatId: string, from: { worldId: string } | { fromChatId: string }, replace = false): Promise<WorldView & { opening?: WorldOpeningPreset }> {
+  const v = await j<WorldView & { opening?: WorldOpeningPreset }>('/world/carry', { method: 'POST', body: JSON.stringify({ toChatId, ...from, ...(replace ? { replace } : {}) }) })
   keepView(toChatId, v)
   return v
 }

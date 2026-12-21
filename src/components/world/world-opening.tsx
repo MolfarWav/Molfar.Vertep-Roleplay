@@ -1,6 +1,7 @@
 // The chat's own opening: its scenario and first message, drafted by the DM from the chat's world and
 // edited by the player. Used when a chat is made in a world (before it opens) and from a chat's Start
-// tab and Overview. One dialog, mounted once in the app shell and opened through the store.
+// tab and Overview. One dialog, mounted once in the app shell and opened through the store. A saved world
+// with its own start (a world package) fills both fields with it in place of a drafted one.
 
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -15,7 +16,7 @@ import { ApiError } from '@/lib/engine'
 import { resolveLanguage } from '@/lib/i18n'
 import { useApp } from '@/lib/store'
 import { LANG_ENGLISH } from '@/lib/world-start'
-import { draftWorldOpening, loadWorldScenario, setWorldOverride, type WorldErrorCode } from '@/lib/world'
+import { draftWorldOpening, loadWorldScenario, setWorldOverride, type WorldErrorCode, type WorldOpeningPreset } from '@/lib/world'
 import { WorldErrorCard } from './world-controls'
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
@@ -24,17 +25,17 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 export function WorldOpeningDialog() {
   const o = useApp((s) => s.worldOpening)
   if (!o) return null
-  return <OpeningBody key={`${o.chatId}:${o.fresh}`} chatId={o.chatId} fresh={o.fresh} />
+  return <OpeningBody key={`${o.chatId}:${o.fresh}`} chatId={o.chatId} fresh={o.fresh} preset={o.preset} />
 }
 
-function OpeningBody({ chatId, fresh }: { chatId: string; fresh: boolean }) {
+function OpeningBody({ chatId, fresh, preset }: { chatId: string; fresh: boolean; preset?: WorldOpeningPreset }) {
   const t = useT()
   const lang = resolveLanguage(useApp((s) => s.settings.language))
   const close = useApp((s) => s.closeWorldOpening)
   const [started, setStarted] = useState(false)
   const [wish, setWish] = useState('')
-  const [scenario, setScenario] = useState('')
-  const [opening, setOpening] = useState('')
+  const [scenario, setScenario] = useState(preset?.scenario ?? '')
+  const [opening, setOpening] = useState(preset?.firstMessage ?? '')
   const [append, setAppend] = useState(false)
   const [drafting, setDrafting] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -113,6 +114,7 @@ function OpeningBody({ chatId, fresh }: { chatId: string; fresh: boolean }) {
           <DialogTitle>{t('world.open.title')}</DialogTitle>
           <DialogDescription>{t('world.open.lead')}</DialogDescription>
         </DialogHeader>
+        {preset && <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-sm" data-testid="opening-from-world">{t('world.open.fromWorld')}</p>}
 
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-medium">{t('world.open.wish')}</span>

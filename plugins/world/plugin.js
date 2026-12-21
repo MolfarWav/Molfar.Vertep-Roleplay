@@ -57,8 +57,11 @@
  *  GET  /world/cast?chatId=|worldId=  the cast as the chat stands (a saved world: its cards and settings, no people, #569): Frequency, who is due, the entrance, the last one
  *  GET|POST|PUT|DELETE /world/library  saved worlds: list, save a chat's world {chatId, name?, description?},
  *                                     rename {id, name?, description?}, remove ?id=
+ *  POST /world/library/package {name, description?, level?, entities?, fronts?, deck?, lorebookIds?, opening?}   a saved world
+ *                                     from a world package (docs/WORLD-PACKAGE.md); the app resolved the keys
  *  POST /world/carry {toChatId, fromChatId? | worldId?, replace?}   a world into a chat (records, fronts, clocks; a saved
- *                                     world's general lore into the chat's world book, copyWorldLore)
+ *                                     world's general lore into the chat's world book, copyWorldLore); answers the
+ *                                     saved world's `opening` when it has one
  *  GET  /world/import?book=&worldId=  the entries of a library lorebook an import can take
  *  POST /world/import {worldId | name, description?, level?, profile?, book?, items?: [{uid, kind}]}   a saved world by hand:
  *                                     an empty one, or records made from a lorebook's entries; the rest stays as the world's lore
@@ -92,7 +95,7 @@
  *  world/config.json           only what differs from the defaults
  *  world/profiles/<id>.json    a built-in profile's changes (only blocks that differ) or a player's own profile
  *  world/recipes/<id>.json     a recipe of the player's (an id of a built-in replaces it)
- *  world/library/w-<id>.json   a saved world: records, fronts, deck, settings
+ *  world/library/w-<id>.json   a saved world: records, fronts, deck, settings, lorebookIds, opening
  *  world/library/w-<id>.draft.json   a world being built without a chat, until accepted
  *  lorebooks/world-<chatId>.json  the chat's world book: ownerChatId = the chat, so the app's
  *                              library never lists it; the chat's meta names it as worldBookId,
@@ -6643,6 +6646,7 @@ function startTarget(fsx, b) {
   const head = {
     name: cut(str(raw.name), NAME_LEN) || "World", description: cut(str(raw.description), DESC_LEN), at: num(raw.at) || Date.now(), ...(isObj(raw.from) ? { from: raw.from } : {}),
     ...(arr(raw.lorebookIds).length ? { lorebookIds: arr(raw.lorebookIds) } : {}),
+    ...(cleanOpening(raw.opening) ? { opening: cleanOpening(raw.opening) } : {}),
   };
   const cardIds = state.draft ? state.draft.cardIds : arr(b.cardIds).filter((x) => typeof x === "string" && CHAT_ID.test(x));
   return { worldId: id, head, meta: { cardIds }, state, title: head.name, save: (st) => writeJson(fsx, draftPath(id), { ...st, ...head }) };
@@ -8066,9 +8070,19 @@ function cleanWorld(raw, id) {
     ...(FOLDER_ID.test(str(raw.backgroundFolderId)) ? { backgroundFolderId: str(raw.backgroundFolderId) } : {}),
     // the lorebooks whose general lore a chat started in this world gets (copyWorldLore)
     ...(arr(raw.lorebookIds).some((x) => CHAT_ID.test(str(x))) ? { lorebookIds: [...new Set(arr(raw.lorebookIds).map(str).filter((x) => CHAT_ID.test(x)))].slice(-WORLD_BOOKS_MAX) } : {}),
+    // the world's own start (a world package, docs/WORLD-PACKAGE.md): the opening dialog offers it in place of a drafted one
+    ...(cleanOpening(raw.opening) ? { opening: cleanOpening(raw.opening) } : {}),
   };
 }
-const worldRow = (w) => ({ id: w.id, name: w.name, description: w.description, at: w.at, from: w.from, backgroundFolderId: w.backgroundFolderId || null, lorebookIds: w.lorebookIds || [], level: w.settings.level, records: w.entities.filter((e) => e.status === "active").length, fronts: w.fronts.filter((f) => f.status === "active").length, deck: w.deck.length, cast: w.cast.length });
+
+/** A saved world's opening: the chat's scenario and first message, cut to what a chat keeps. Null when both are empty. */
+export function cleanOpening(v) {
+  if (!isObj(v)) return null;
+  const scenario = cut(str(v.scenario), SCENARIO_MAX);
+  const firstMessage = cut(str(v.firstMessage), OPENING_MAX);
+  return scenario || firstMessage ? { scenario, firstMessage } : null;
+}
+const worldRow = (w) => ({ id: w.id, name: w.name, description: w.description, at: w.at, from: w.from, backgroundFolderId: w.backgroundFolderId || null, lorebookIds: w.lorebookIds || [], opening: !!w.opening, level: w.settings.level, records: w.entities.filter((e) => e.status === "active").length, fronts: w.fronts.filter((f) => f.status === "active").length, deck: w.deck.length, cast: w.cast.length });
 
 /**
  * What a route works on: a chat (`chatId`) or a saved world of the library (`worldId`, Molfar.Vertep#569: the World
@@ -8199,7 +8213,9 @@ function carryRoute(req, host) {
   }
   saveState(fsx, s);
   const cfg = loadConfig(fsx);
-  return ok({ ok: true, ...stateView(s, chat.msgs, cfg, sceneOf(fsx, toChatId, chat.msgs), playModel(fsx, cfg, chat.meta), fsx) });
+  // a saved world with its own start: the opening dialog offers it (a chat's world has none)
+  const opening = origin.kind === "library" ? cleanOpening(src.opening) : null;
+  return ok({ ok: true, ...stateView(s, chat.msgs, cfg, sceneOf(fsx, toChatId, chat.msgs), playModel(fsx, cfg, chat.meta), fsx), ...(opening ? { opening } : {}) });
 }
 
 // ---------- a world from a lorebook, or an empty one (user, 2026-12-05) ----------
@@ -8365,6 +8381,36 @@ function importRoute(req, host) {
   w.at = now;
   writeJson(fsx, LIBRARY_DIR + worldId + ".json", cleanWorld(w, worldId));
   return ok({ ok: true, worldId, added, skipped, kept, worlds: listWorlds(fsx).map(worldRow) });
+}
+
+/**
+ * POST /world/library/package {name, description?, level?, entities?, fronts?, deck?, lorebookIds?, opening?}: a saved world from a
+ * world package (docs/WORLD-PACKAGE.md). The app has read the file, cut it to the limits, made the books and linked the keys: the
+ * records' links (members, inside, place, holder) are names, as everywhere in the World DM. Here each record and front gets a new
+ * id, and cleanWorld keeps what it trusts. No model call.
+ */
+function packageRoute(req, host) {
+  const fsx = host.fs;
+  const b = body(req);
+  const now = Date.now();
+  if (listWorlds(fsx).length + listBuilding(fsx).length >= LIBRARY_MAX) return ok({ error: "the library is full" }, 409);
+  const worldId = "w-" + now.toString(36) + Math.random().toString(36).slice(2, 6);
+  const level = LEVELS.includes(str(b.level)) ? str(b.level) : "living";
+  const entities = [];
+  for (const e of arr(b.entities).slice(0, ENTITIES_MAX)) {
+    if (!isObj(e)) continue;
+    const rec = cleanEntity({ ...e, id: "n" + (entities.length + 1), uid: 0, at: now, by: "player", status: e.status === "past" ? "past" : "active" });
+    if (rec) entities.push(rec);
+  }
+  const fronts = arr(b.fronts).slice(0, FRONTS_MAX).map((f, i) => (isObj(f) ? cleanFront({ ...f, id: "f" + (i + 1), status: "active", at: now }) : null)).filter(Boolean);
+  const deck = arr(b.deck).map((c, i) => (isObj(c) ? { id: "e" + (i + 1), text: c.text } : null)).filter(Boolean);
+  const books = arr(b.lorebookIds).filter((id) => CHAT_ID.test(str(id)) && isObj(readJson(fsx, "lorebooks/" + str(id) + ".json", null)));
+  const w = cleanWorld({
+    name: cut(str(b.name), NAME_LEN) || "World", description: cut(str(b.description), DESC_LEN), at: now,
+    settings: { level }, entities, fronts, deck, lorebookIds: books, opening: b.opening,
+  }, worldId);
+  writeJson(fsx, LIBRARY_DIR + worldId + ".json", w);
+  return ok({ ok: true, id: worldId, records: w.entities.length, fronts: w.fronts.length, deck: w.deck.length, worlds: listWorlds(fsx).map(worldRow) });
 }
 
 /**
@@ -9626,6 +9672,7 @@ export function handleRoute(req, host) {
   if (path.startsWith("/world/learned/") && req.method === "POST") return learnedRoute(req, host, path.slice("/world/learned/".length));
   if (path === "/world/library" && ["GET", "POST", "PUT", "DELETE"].includes(req.method)) return libraryRoute(req, host);
   if (path === "/world/carry" && req.method === "POST") return carryRoute(req, host);
+  if (path === "/world/library/package" && req.method === "POST") return packageRoute(req, host);
   if (path === "/world/import" && req.method === "GET") return importPreviewRoute(req, host);
   if (path === "/world/import" && req.method === "POST") return importRoute(req, host);
   if (path === "/world/import/kinds" && req.method === "POST") return importKindsRoute(req, host);

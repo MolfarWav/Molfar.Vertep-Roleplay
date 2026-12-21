@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.202.0'
+export const APP_VERSION = '4.203.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.world-package',
+    since: '4.203.0',
+    help: 'world',
+    keywords: { en: 'world package import campaign export game persona cards lorebooks group opening first message scenario vertep-world json', uk: 'пакет світу імпорт кампанія експорт гра персона картки лорбуки група початок перше повідомлення сценарій vertep-world json' },
+    title: { en: 'Import a whole world from one file', uk: 'Цілий світ з одного файлу' },
+    body: {
+      en: 'Worlds > Import a world package reads a .vertep-world.json file that another app or game wrote: it makes the persona, the characters, the lorebooks, a saved world with its records, fronts and events, and a group, then opens "New chat in this world" with them. The world\'s own scenario and first message wait in the opening dialog for you to edit. Import card on the Characters page takes the same file.',
+      uk: '«Світи» > «Імпортувати пакет світу» читає файл .vertep-world.json, який записала інша програма чи гра: створює персону, персонажів, лорбуки, збережений світ із записами, фронтами й подіями та групу, а тоді відкриває «Новий чат у цьому світі» з ними. Власні сценарій і перше повідомлення світу чекають у вікні початку, щоб ви їх поправили. «Імпорт картки» на сторінці персонажів теж бере такий файл.',
+    },
+  },
   {
     id: 'new.wardrobe-slots',
     since: '4.202.0',

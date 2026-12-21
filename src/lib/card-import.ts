@@ -232,6 +232,14 @@ export async function importCardFiles(files: FileList | File[] | null, hydrate: 
         if (!quiet) toast.success(`Imported ${r.name ?? f.name}`)
       } else {
         const parsed: unknown = JSON.parse(await f.text())
+        // a world package (docs/WORLD-PACKAGE.md) is more than cards: its own import makes all of it and opens the world
+        if (parsed && typeof parsed === 'object' && (parsed as { format?: unknown }).format === 'vertep.world-package') {
+          const { importWorldPackageFile } = await import('@/lib/world-package-import')
+          // its cards are not in this result: the package import refreshes the app and opens the world itself
+          const r = await importWorldPackageFile(f)
+          run.finish(!!r?.ok, r?.ok ? '' : r?.error ?? 'not imported')
+          continue
+        }
         // a JSON card has no picture of its own: the caller may bring one
         const avatar = opts?.avatars?.[f.name]
         cards.push(avatar || opts?.source ? { card: parsed, ...(avatar ? { avatar } : {}), ...source } : parsed)

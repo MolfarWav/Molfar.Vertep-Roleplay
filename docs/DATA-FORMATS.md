@@ -939,7 +939,7 @@ player switches it on for that chat. It writes:
   `from-cards` (invent: setting, people, trouble, then fronts) and `interview` (invent); a file with a built-in's id
   replaces it (without `mode` it becomes a learning recipe), any other id adds one.
 - `world/library/w-<id>.json`: a saved world: `{ v: 1, id, name, description, at, from: { chatId, title },
-  settings, entities, fronts, deck, lorebookIds? }`. "New chat in this world" copies it (or another chat's world) into a chat's
+  settings, entities, fronts, deck, lorebookIds?, opening? }`. "New chat in this world" copies it (or another chat's world) into a chat's
   state: records and fronts as they stand, clocks included; the run fields start fresh. `from` is null for a world
   built without a chat. A world made by hand (`POST /world/import`, 2026-12-05) is saved at once: empty, or with
   records made from a library lorebook's entries. Such a record carries `fromEntry: { book, uid, title }` (any kind; the
@@ -949,6 +949,12 @@ player switches it on for that chat. It writes:
   them, as the library book is then, into the chat's world book with `memo: "lore:<book>#<uid>"` and new uids (a second
   carry replaces the copy; `writeBook` keeps them, their memo is not `world:`). A book with no entries left out of the
   records is not kept. A secret entry never becomes a record.
+  `opening` (optional, 2026-12-21): `{ scenario, firstMessage }` (4000 and 6000 characters, the chat's own limits), the
+  world's own start, written by a world package (`docs/WORLD-PACKAGE.md`, `POST /world/library/package`, which mints
+  record ids `n1...` and front ids `f1...`, marks records `by: "player"` and keeps only books that exist). `/world/carry`
+  from such a world answers it as `opening`, and the opening dialog of "New chat in this world" fills its fields with it in
+  place of a drafted one; the player edits them before the chat starts. The list row (`GET /world/library`) has
+  `opening: true` when the world has one.
 - `world/library/w-<id>.draft.json`: a world being built without a chat ("New world" in the Worlds tab): `{ name,
   description, at, settings, draft, usage, log }`, the same draft as a chat's start. Accepting it writes
   `w-<id>.json` and removes this file; discarding removes it. The Worlds list shows it until then.

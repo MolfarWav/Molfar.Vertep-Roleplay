@@ -14,11 +14,13 @@ export function useChatCharacterId(chatId: string | null | undefined): string | 
   return useApp((s) => (chatId ? s.chats.find((c) => c.id === chatId)?.characterId ?? null : null))
 }
 
-export function NewWorldChatDialog({ open, onOpenChange, source, defaultCharId, onCreate }: {
+export function NewWorldChatDialog({ open, onOpenChange, source, defaultCharId, personaId, onCreate }: {
   open: boolean
   onOpenChange: (o: boolean) => void
   source: WorldSource
   defaultCharId: string | null
+  /** the chat's persona (a world package names one); absent = the usual choice for the character */
+  personaId?: string | null
   /** called when the chat is about to be made (the chat's sheet closes itself) */
   onCreate?: () => void
 }) {
@@ -37,7 +39,7 @@ export function NewWorldChatDialog({ open, onOpenChange, source, defaultCharId, 
     if (!charId) return
     onOpenChange(false)
     onCreate?.()
-    void startChatWith(charId, 0, { world: source })
+    void startChatWith(charId, 0, { world: source, ...(personaId ? { personaId } : {}) })
   }
 
   return (

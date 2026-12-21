@@ -253,7 +253,7 @@ export function WorldView() {
   const [memoryPick, setMemoryPick] = useState<string | null>(null)
   const memoryChat = memoryPick ?? selectedId
   const [worldId, setWorldId] = useState<string | null>(null)
-  const [newChatFor, setNewChatFor] = useState<{ source: WorldSource; charId: string | null } | null>(null)
+  const [newChatFor, setNewChatFor] = useState<{ source: WorldSource; charId: string | null; personaId?: string | null } | null>(null)
   const saved = useSavedWorlds((s) => s.list)
   const building = useSavedWorlds((s) => s.building)
   const focusWorld = useApp((s) => s.focusWorldWorldId)
@@ -349,9 +349,16 @@ export function WorldView() {
   // "Open" in the toast after "Save world" lands on that world
   useEffect(() => {
     if (!focusWorld) return
-    useApp.setState({ focusWorldWorldId: null })
+    // a world package import asks for "New chat in this world" on it at once
+    const newChat = useApp.getState().focusWorldNewChat
+    useApp.setState({ focusWorldWorldId: null, focusWorldNewChat: null })
     void refreshSavedWorlds()
-    void guard(() => { setTop('worlds'); setWorldId(focusWorld); setDetailOpen(true) })
+    void guard(() => {
+      setTop('worlds')
+      setWorldId(focusWorld)
+      setDetailOpen(true)
+      if (newChat) setNewChatFor({ source: { worldId: focusWorld }, charId: newChat.charId, personaId: newChat.personaId })
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusWorld])
   // "Edit profile" in the Overview or the chat's sheet lands here
@@ -460,7 +467,7 @@ export function WorldView() {
         }
       />
       {confirmDialog}
-      {newChatFor && <NewWorldChatDialog open onOpenChange={(o) => { if (!o) setNewChatFor(null) }} source={newChatFor.source} defaultCharId={newChatFor.charId} />}
+      {newChatFor && <NewWorldChatDialog open onOpenChange={(o) => { if (!o) setNewChatFor(null) }} source={newChatFor.source} defaultCharId={newChatFor.charId} personaId={newChatFor.personaId} />}
       <WorldSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} focus={settingsFocus} chatId={top === 'chats' ? selectedId : null} chatTitle={current?.title || storeTitle || ''} />
     </SectionPage>
   )
