@@ -26,7 +26,7 @@
  */
 
 // ==== BEGIN GENERATED: src/lib/card-ops.ts (bun scripts/sync-card-ops.ts) ====
-// sources=5e659c8b0f085334 block=9b1fbfdf0f00b087
+// sources=680770f1003b5967 block=01b75c27f444dd55
 // src/lib/pair-ties.js
 var PAIR_RUNGS = ["stranger", "slight", "acquaintance", "penfriend", "friend", "close", "confidant"];
 var PAIR_TIE_TYPES = {
@@ -110,6 +110,12 @@ var LISTS = [
   ["guiltyPleasures", "Guilty pleasures"],
   ["coreBeliefs", "Core beliefs"]
 ];
+var COGNITION = [
+  ["livedExperience", "Lived experience"],
+  ["selfPerception", "Self-perception"],
+  ["blindSpots", "Blind spots"],
+  ["thinkingStyle", "Thinking style"]
+];
 var BEHAVIORS = [
   ["speech", "Speech"],
   ["quirks", "Quirks"],
@@ -151,6 +157,17 @@ var SEXUALITY = [
   ["position", "Position"],
   ["experience", "Experience"]
 ];
+var RETIRED = new Set([
+  "appearance.scent",
+  "behaviors.quirks",
+  "behaviors.habits",
+  "behaviors.bodyLanguage",
+  "behaviors.motivations",
+  "behaviors.underStress"
+]);
+var RETIRED_IDS = [...RETIRED].map((k) => k.split(".")[1]);
+var SECTION_IDS = ["appearance", "personality", "cognition", "behaviors", "goals", "background", "circles", "trauma", "relationships", "sexuality"];
+var PERSONA_SECTION_IDS = SECTION_IDS.filter((id) => id !== "cognition");
 var isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var s = (v) => typeof v === "string" ? v : "";
 var list = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
@@ -166,6 +183,7 @@ var LIST_FIELDS = {
 var TEXT_FIELDS = {
   identity: ["first", "family", "title", "occupation", "age", "birthday", "gender", "pronouns", "comment"],
   appearance: APPEARANCE.map(([k]) => k),
+  cognition: COGNITION.map(([k]) => k),
   behaviors: BEHAVIORS.map(([k]) => k),
   goals: GOALS.map(([k]) => k),
   background: [...BACKGROUND.map(([k]) => k), ...CIRCLES.map(([k]) => k), "summary"],
@@ -193,7 +211,7 @@ function asText(v) {
 }
 function normalizeProfile(raw) {
   const p = isObj(raw) ? { ...raw } : {};
-  for (const k of ["identity", "appearance", "lists", "behaviors", "goals", "background", "trauma", "sexuality", "sections", "notes", "compiled"]) {
+  for (const k of ["identity", "appearance", "lists", "cognition", "behaviors", "goals", "background", "trauma", "sexuality", "sections", "notes", "compiled"]) {
     if (k in p && !isObj(p[k]))
       delete p[k];
   }
@@ -255,6 +273,7 @@ var hasAny = (bag, keys) => {
   return keys.some((k) => (Array.isArray(b[k]) ? joined(b[k]) : filled(b[k])) !== "");
 };
 var CIRCLE_KEYS = ["affiliations", ...CIRCLES.map(([k]) => k)];
+var COGNITION_KEYS = COGNITION.map(([k]) => k);
 function sectionOn(p, id) {
   const set = isObj(p.sections) ? p.sections[id] : undefined;
   if (typeof set === "boolean")
@@ -265,6 +284,8 @@ function sectionOn(p, id) {
     return hasAny(p.trauma, ["experiences", "triggers", "coping"]);
   if (id === "circles")
     return hasAny(p.background, CIRCLE_KEYS);
+  if (id === "cognition")
+    return hasAny(p.cognition, COGNITION_KEYS);
   return true;
 }
 function profileName(p, index = 0) {
@@ -332,6 +353,7 @@ function partsOf(p) {
     ],
     personality: [
       { title: "Personality", lines: part("personality", LISTS, p.lists, joined) },
+      { title: "Cognition", lines: part("cognition", COGNITION, p.cognition, filled) },
       { title: "Behaviors", lines: part("behaviors", BEHAVIORS, p.behaviors, filled) },
       { title: "Goals", lines: part("goals", GOALS, p.goals, filled) },
       { title: "Trauma", lines: trauma },
@@ -345,7 +367,7 @@ function compileOne(p) {
   const parts = partsOf(p);
   return { description: plain(parts.description), personality: plain(parts.personality) };
 }
-var MARK_TITLES = ["Identity", "Appearance", "Background", "Circles", "Relationships", "Personality", "Behaviors", "Goals", "Trauma", "Sexuality", "Notes"];
+var MARK_TITLES = ["Identity", "Appearance", "Background", "Circles", "Relationships", "Personality", "Cognition", "Behaviors", "Goals", "Trauma", "Sexuality", "Notes"];
 var MARK = new RegExp(`^#{2,4} (?:${MARK_TITLES.join("|")})[ \\t]*$`);
 function textHash(description, personality) {
   let h = 2166136261;
@@ -386,6 +408,7 @@ var SECTION_FIELDS = {
   identity: { key: "identity", fields: ["first", "family", "title", "occupation", "age", "birthday", "gender", "pronouns", "nicknames"] },
   appearance: { key: "appearance", fields: APPEARANCE.map(([k]) => k) },
   personality: { key: "lists", fields: LISTS.map(([k]) => k) },
+  cognition: { key: "cognition", fields: COGNITION.map(([k]) => k) },
   behaviors: { key: "behaviors", fields: BEHAVIORS.map(([k]) => k) },
   goals: { key: "goals", fields: GOALS.map(([k]) => k) },
   background: { key: "background", fields: [...BACKGROUND.map(([k]) => k), "summary"] },

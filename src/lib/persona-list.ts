@@ -4,7 +4,7 @@
 
 import { estimateTokens } from './tokens'
 import { inFolder } from './character-folders'
-import { SECTION_FIELDS, SECTION_IDS, answersOf, normalizeProfile, type Profile } from './profile'
+import { PERSONA_SECTION_IDS, SECTION_FIELDS, answersOf, normalizeProfile, type Profile } from './profile'
 import type { Persona, Tag } from './types'
 
 export type PersonaSort = 'recent' | 'name' | 'used' | 'tokens'
@@ -38,14 +38,14 @@ export function personaTokens(p: Pick<Persona, 'description'>): number {
   return estimateTokens(p.description)
 }
 
-/** How many of the profile form's nine sections have something filled in
- *  (a section counts once one of its fields does, as the form's check mark does). */
+/** How many of the persona form's nine sections have something filled in (a persona has no Cognition;
+ *  a section counts once one of its fields does, as the form's check mark does). */
 export function profileFill(p: Pick<Persona, 'profile'>): { filled: number; total: number; label: string } {
-  const total = SECTION_IDS.length
+  const total = PERSONA_SECTION_IDS.length
   if (!p.profile) return { filled: 0, total, label: `0/${total}` }
   const profile: Profile = normalizeProfile(p.profile)
   let n = 0
-  for (const id of SECTION_IDS) {
+  for (const id of PERSONA_SECTION_IDS) {
     if (id === 'relationships') {
       if ((profile.relationships ?? []).some((r) => r.name.trim())) n++
       continue

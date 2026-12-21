@@ -12,6 +12,16 @@ export const APP_VERSION = '4.203.0'
 const HAND_TIPS: Tip[] = [
   // What's new
   {
+    id: 'new.profile-cognition',
+    help: 'characters',
+    keywords: { en: 'profile cognition lived experience self-perception blind spots thinking style retired fields quirks habits body language under stress scent motivations', uk: 'профіль мислення пережитий досвід самосприйняття сліпі плями стиль мислення застарілі поля звички мова тіла стрес запах мотивація' },
+    title: { en: 'Cognition in the Profile', uk: 'Cognition у профілі' },
+    body: {
+      en: 'The Profile tab has a Cognition section after Personality: lived experience, self-perception, blind spots and thinking style. It starts off; turn on "In chats" and press its Fill empty for a proposal. Scent, Quirks, Habits, Body language, Motivations and Under stress are retired: a filled one stays in the text, an empty one is hidden.',
+      uk: 'На вкладці Profile після Personality з\'явилася секція Cognition: пережитий досвід, самосприйняття, сліпі плями і стиль мислення. Спершу вона вимкнена; увімкніть «In chats» і натисніть її «Fill empty», щоб отримати пропозицію. Поля Scent, Quirks, Habits, Body language, Motivations і Under stress застаріли: заповнене лишається в тексті, порожнє приховане.',
+    },
+  },
+  {
     id: 'new.world-package',
     since: '4.203.0',
     help: 'world',

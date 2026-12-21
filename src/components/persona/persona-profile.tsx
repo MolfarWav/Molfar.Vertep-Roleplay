@@ -113,7 +113,7 @@ export function PersonaProfilePanel({ p, state, tasks, onAsk }: { p: Persona; st
         }
       />
       {draft.draft && (
-        <ProfileDraftPanel draft={draft.draft} before={{ description: p.description, personality: '' }} mode="persona" free={!!profile.free} onAccept={draft.accept} onDiscard={draft.drop} />
+        <ProfileDraftPanel draft={draft.draft} before={{ description: p.description, personality: '' }} prev={profile} mode="persona" free={!!profile.free} onAccept={draft.accept} onDiscard={draft.drop} />
       )}
       <ProfileForm
         p={profile}

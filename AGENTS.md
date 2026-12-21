@@ -129,7 +129,7 @@ are names; their colours, order and "folder" flag live in the same `tags` list a
 folder it has a tag for. The shared tag manager is `components/tags/tag-manager.tsx`. "N chats" on the preview sets
 `chatsPersonaFilter` (not saved) and opens Chats, which shows a removable "Persona: name" chip. "Open" shows the persona's page.
 The persona's page (`persona-page.tsx`, keyed by persona id) is a hero (`persona-hero.tsx`: portrait, inline name, pronouns, title, tag editor,
-Generate image, Use) over seven tabs (`persona-tabs.tsx`; sections and their tones in `lib/persona-page.ts`: Core, Profile n/9, Bindings, Lorebooks,
+Generate image, Use) over seven tabs (`persona-tabs.tsx`; sections and their tones in `lib/persona-page.ts`: Core, Profile n/9 (a persona has no Cognition section), Bindings, Lorebooks,
 Memory, Colours, Gallery; the open tab is kept in sessionStorage). On a phone the same bodies are pages behind a list of sections. The Profile tab
 holds "Model for this card's tasks" (`useCardTasks` takes a persona owner: the choice is `Persona.cardTasks`, written at once, and goes with
 Fill empty / Structure it as `taskModel`) and the profile form with folded sections (`ProfileForm fold`). `Persona.gallery` is the generated portraits;

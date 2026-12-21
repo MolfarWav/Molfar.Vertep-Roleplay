@@ -77,6 +77,7 @@ text. Every key is optional; unknown keys are kept. Code: `src/lib/profile.ts`.
       "identity":   { "first": "", "family": "", "title": "", "occupation": "", "nicknames": [], "age": "", "birthday": "", "gender": "", "pronouns": "", "comment": "" },
       "appearance": { "face": "", "eyes": "", "hair": "", "body": "", "height": "", "weight": "", "measurements": "", "skin": "", "marks": "", "attire": "", "voice": "", "scent": "", "other": "" },
       "lists":      { "strengths": [], "flaws": [], "traits": [], "values": [], "fears": [], "wishes": [], "secrets": [], "petPeeves": [], "guiltyPleasures": [], "coreBeliefs": [] },
+      "cognition":  { "livedExperience": "", "selfPerception": "", "blindSpots": "", "thinkingStyle": "" },
       "behaviors":  { "speech": "", "quirks": "", "habits": "", "motivations": "", "social": "", "underStress": "", "bodyLanguage": "", "hobbies": "" },
       "goals":      { "life": "", "shortTerm": "", "career": "", "growth": "", "relationships": "", "unfinished": "" },
       "background": { "birthplace": "", "nationality": "", "ethnicity": "", "culture": "", "socialClass": "", "location": "", "living": "", "neighborhood": "", "summary": "",
@@ -85,18 +86,19 @@ text. Every key is optional; unknown keys are kept. Code: `src/lib/profile.ts`.
       "relationships": [ { "name": "", "relation": "", "notes": "", "rung": 0, "feel": 0, "ties": [] } ],
       "sexuality":  { "enabled": false, "orientation": "", "romantic": "", "relationshipStyle": "", "libido": "", "position": "", "experience": "",
                       "turnOns": [], "turnOffs": [], "kinks": [], "boundaries": "", "notes": "" },
-      "sections":   { "appearance": true, "personality": true, "behaviors": true, "goals": true, "background": true, "circles": false, "trauma": false, "relationships": true, "sexuality": false },
+      "sections":   { "appearance": true, "personality": true, "cognition": false, "behaviors": true, "goals": true, "background": true, "circles": false, "trauma": false, "relationships": true, "sexuality": false },
       "notes":      { "description": "", "personality": "" },
       "free": false,
       "compiled":   { "at": 0, "hash": "" },
-      "cast":       [ { "identity": { "first": "" }, "appearance": {}, "lists": {}, "behaviors": {}, "goals": {}, "background": {}, "trauma": {},
+      "cast":       [ { "identity": { "first": "" }, "appearance": {}, "lists": {}, "cognition": {}, "behaviors": {}, "goals": {}, "background": {}, "trauma": {},
                         "relationships": [], "sexuality": {}, "sections": {}, "notes": { "description": "", "personality": "" } } ] }
 | Key | What it is |
 |---|---|
 | `identity`, `appearance`, `background`, `relationships`, `notes.description` | Compiled into `description` as labeled lines (`Eyes: grey`), in this order: identity, appearance, origin and backstory, circles (`affiliations`, `circle`, `politics`, `religion`), relationships, notes. `identity.comment` is private: never compiled. `measurements` is bust-waist-hips. |
-| `lists`, `behaviors`, `goals`, `trauma`, `sexuality`, `notes.personality` | Compiled into `personality`. Lists are joined with commas. |
+| `lists`, `cognition`, `behaviors`, `goals`, `trauma`, `sexuality`, `notes.personality` | Compiled into `personality`, in this order. Lists are joined with commas. `cognition` (labels `Lived experience`, `Self-perception`, `Blind spots`, `Thinking style`) comes once, right after the lists: lived experience is concrete and local (situations handled, and what is still unfamiliar), self-perception is what the character believes about themselves, blind spots are supported differences between that belief and how they act, thinking style is what they notice and how they judge. Characters and cast members only: a persona's form neither shows nor counts it, and Structure it on a persona drops it. |
+| Retired fields | `appearance.scent`, `behaviors.quirks`, `behaviors.habits`, `behaviors.bodyLanguage`, `behaviors.motivations`, `behaviors.underStress` (`RETIRED` in `src/lib/profile.ts`). Never deleted: a filled one is still read, compiled into the text with its old label (`Quirks: ...`, `Under stress: ...`), round-trips through the export headings and is shown in the form with a hint where it belongs now (motivations in Goals, coping under stress in the Soul's coping, the rest in Speech, Socially, Background or Notes). An empty one is hidden, and Fill empty, Structure it, Read from picture and the Creator never ask for or write one (the profile plugin's `SHAPE` leaves them out, so a model's value is dropped). Accepting a Structure it draft keeps the retired values the profile (and each cast member found again by name) already had. |
 | `relationships[]` | `name`, `relation` and `notes` are compiled (`- Mira (sister): notes`). The optional `rung`, `feel` and `ties` (Molfar.Vertep#612, Roleplay 4.191.0) are the starting state of the pair between this character and `name` in a new chat; they are never compiled into the text. Since 4.192.0 the app no longer writes them: the card's Relations tab does ("Card relations", below). The Dashboard still reads them as a fallback for a pair the tab does not state. `rung` 0..6 (an index into `PAIR_RUNGS`, or its name), `feel` -100..100 (a number, or one of the words `cold` -40, `cool` -15, `neutral` 0, `warm` 25, `close` 50), `ties` a list as in `edges[].ties` (up to four, `{ type, label? }`). A persona's rows carry none of them. |
-| `sections` | Section switches. An off section keeps its fields and writes nothing. Keys: `appearance`, `personality` (the `lists`), `behaviors`, `goals`, `background` (origin and backstory), `circles`, `trauma`, `relationships`, `sexuality`. A missing key: `sexuality` follows the old `sexuality.enabled` (off by default, adult characters only), `trauma` and `circles` are on once one of their fields is filled, the rest are on. |
+| `sections` | Section switches. An off section keeps its fields and writes nothing. Keys: `appearance`, `personality` (the `lists`), `cognition`, `behaviors`, `goals`, `background` (origin and backstory), `circles`, `trauma`, `relationships`, `sexuality`. A missing key: `sexuality` follows the old `sexuality.enabled` (off by default, adult characters only), `trauma`, `circles` and `cognition` are on once one of their fields is filled, the rest are on. |
 | `notes` | Text that fits no field; it follows the fields. Starting a profile moves the card's old text here, so nothing changes until fields are filled. |
 | `free` | Free write: the profile is kept but no longer writes the card. |
 | `cast` | More characters on the same card (a narrator card that describes several people). Each member has the same keys as the profile itself, except `free`, `compiled`, `v` and `cast`. The profile's own fields are the first character. With a member that writes something, both texts are written in parts: `### <name>` and that character's lines, the first character first, then each member in order. The profile's own `notes` come after all parts as shared text; a member's `notes` stay inside its part. The name is `title first family`, else the first nickname, else `Character <n>`. A member that writes nothing is skipped; with no such member, the text is the same as without `cast`. Structure it on a card that describes several named characters files the first as the profile and the rest as `cast` (the draft in `profile-drafts/<id>.json` has `cast`); it is offered while every member is still blank. Fill empty works on any character: a member is found in the text by the name in its Identity (the draft carries `member`, its place in `cast`, 1 = the first); Read from picture fills the first character only. |
@@ -106,7 +108,7 @@ text. Every key is optional; unknown keys are kept. Code: `src/lib/profile.ts`.
 When a card is exported (PNG, CHARX, JSON) with "Mark the profile sections" on (the default, kept per browser),
 the exported text gets a heading before each section's lines, so another client shows where a line comes from:
 `description`: `## Identity`, `## Appearance`, `## Background`, `## Circles`, `## Relationships`, `## Notes`;
-`personality`: `## Personality`, `## Behaviors`, `## Goals`, `## Trauma`, `## Sexuality`, `## Notes`. A section that writes
+`personality`: `## Personality`, `## Cognition`, `## Behaviors`, `## Goals`, `## Trauma`, `## Sexuality`, `## Notes`. A section that writes
 nothing has no heading. With a `cast`, each `### <name>` part keeps its place and has `####` headings inside, and the
 shared notes come last under `## Notes`. The exported card still carries `extensions.molfar_profile`. A card with
 Free write, or whose text was edited by hand after the profile wrote it, is exported as it is. Taking the heading
@@ -124,7 +126,7 @@ request (an unsaved pick) -> the card's `model` -> the app-wide `ui.cardTasks.mo
 Card tasks) -> the Dashboard's `sensorModel` -> the app's default `model` (the automatic Soul rating of a chat's characters,
 `soulModel` in the relations plugin, also tries the chat's own model between `sensorModel` and the default; Rate now has no chat). The editor sends the model's real limits
 with a request (`limits: { inputChars, outputTokens }`); a card longer than `inputChars` is read in parts
-(`/profile/structure` with `part`, answers `{ part, parts, done }`) and the parts' proposals are merged into one draft. Fill empty is one call: on a card longer than `inputChars` it sends the pieces that matter for the fields it asks (sections that write Personality: lists, behaviors, goals, trauma, sexuality read the Personality text first; the others the Description; a request for both takes pieces from each) and the draft carries `read: { used, total }`, the characters of Description and Personality sent and held.
+(`/profile/structure` with `part`, answers `{ part, parts, done }`) and the parts' proposals are merged into one draft. Fill empty is one call: on a card longer than `inputChars` it sends the pieces that matter for the fields it asks (sections that write Personality: lists, cognition, behaviors, goals, trauma, sexuality read the Personality text first; the others the Description; a request for both takes pieces from each) and the draft carries `read: { used, total }`, the characters of Description and Personality sent and held.
 
 **The card's long memory.** Not part of the card either: `characters/<id>/memory.json`, written by the Litopys
 plugin (`GET/PUT/DELETE /litopys/card-memory`) and edited in the card's Memory tab; it is never in `card.json` or in
@@ -468,9 +470,12 @@ app loads, it writes `description` and `personality` from the profile and keeps 
 version. A profile that would write nothing is left alone.
 "Structure it" (button in the tab) asks the model to split the card's text into fields and files a
 proposal in `data/profile-drafts/<id>.json` (`kind: "structure"`); accepting it replaces the profile's
-sections, puts the text that fit no field in `notes`, and saves the old text as a version.
+sections (keeping the retired fields' values), puts the text that fit no field in `notes`, and saves the old text as a version.
+It takes only what the text supports (cognition included; `blindSpots` only with grounds), keeps an exaggeration the
+concept rests on, and adds no diagnosis, hidden trauma or contradiction the text lacks.
 "Fill empty" asks the model for the empty fields of the switched-on sections (or one section) and files
-`kind: "fill"`; accepting it writes only fields that are still empty, never relationships, and saves the
+`kind: "fill"` (Cognition is off until a field is filled, so a whole-profile Fill empty skips it; its own section's
+Fill empty may suggest detail that fits the text, for review); accepting it writes only fields that are still empty, never relationships, and saves the
 old text as a version, unless Free write is on (the text did not change). The app sends the portrait only with the `appearance` fields, to the card's picture model (the request's `model`, else the engine's Vision model) with that model's own `limits`; every other field is a call without the picture to the card's task model. A request for both is two calls: the second names the draft the first filed with `mergeAt` (its `at`), and its values join that draft (`models` lists both models). "Read from picture" (`replace: true`) rewrites filled appearance fields.
 
 ## Personas: `data/personas/<id>.json`

@@ -64,7 +64,7 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, layout }: { c: Chara
   const modelPanel = <CardModelPanel tasks={tasks} c={c} vision={vision} hasPortrait={hasPortrait(c.avatar)} />
   const textModel = tasks.resolved.model ? shortModel(tasks.resolved.model) : ''
   const draftPanel = draft.draft && (
-    <ProfileDraftPanel draft={draft.draft} before={c} mode="character" free={!!p?.free} onAccept={draft.accept} onDiscard={draft.drop} />
+    <ProfileDraftPanel draft={draft.draft} before={c} prev={p} mode="character" free={!!p?.free} onAccept={draft.accept} onDiscard={draft.drop} />
   )
 
   if (!p) {

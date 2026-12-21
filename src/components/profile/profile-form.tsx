@@ -11,6 +11,7 @@ import {
   House,
   IdentificationCard,
   Image as ImageIcon,
+  Lightbulb,
   MagicWand,
   NotePencil,
   PersonSimple,
@@ -26,6 +27,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
+import { FieldDescription } from '@/components/ui/field'
 import { useT } from '@/hooks/use-t'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { cn } from '@/lib/utils'
@@ -35,8 +37,11 @@ import {
   BACKGROUND,
   BEHAVIORS,
   CIRCLES,
+  COGNITION,
   GOALS,
   LISTS,
+  RETIRED,
+  RETIRED_HINTS,
   SECTION_FIELDS,
   SEXUALITY,
   compileProfile,
@@ -77,6 +82,7 @@ const ACCENTS = {
   red: { border: 'border-l-red-500', chip: 'bg-red-500/15 text-red-600 dark:text-red-400', ring: 'border-red-500 text-red-600 dark:text-red-400' },
   rose: { border: 'border-l-rose-500', chip: 'bg-rose-500/15 text-rose-600 dark:text-rose-400', ring: 'border-rose-500 text-rose-600 dark:text-rose-400' },
   fuchsia: { border: 'border-l-fuchsia-500', chip: 'bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400', ring: 'border-fuchsia-500 text-fuchsia-600 dark:text-fuchsia-400' },
+  cyan: { border: 'border-l-cyan-500', chip: 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400', ring: 'border-cyan-500 text-cyan-600 dark:text-cyan-400' },
   slate: { border: 'border-l-slate-500', chip: 'bg-slate-500/15 text-slate-600 dark:text-slate-400', ring: 'border-slate-500 text-slate-600 dark:text-slate-400' },
 } as const
 
@@ -87,6 +93,7 @@ const SECTIONS: readonly SectionMeta[] = [
   { id: 'identity', title: 'Identity', Icon: IdentificationCard, accent: 'sky', switchable: false },
   { id: 'appearance', title: 'Appearance', Icon: PersonSimple, accent: 'pink', switchable: true },
   { id: 'personality', title: 'Personality', Icon: Brain, accent: 'violet', switchable: true },
+  { id: 'cognition', title: 'Cognition', Icon: Lightbulb, accent: 'cyan', switchable: true, hint: 'What they know from living it, how they see themselves, and where that view is wrong. Leave Blind spots empty unless the card gives grounds.' },
   { id: 'behaviors', title: 'Behaviors', Icon: HandWaving, accent: 'amber', switchable: true },
   { id: 'goals', title: 'Goals', Icon: Target, accent: 'emerald', switchable: true },
   { id: 'background', title: 'Background', Icon: House, accent: 'orange', switchable: true },
@@ -109,7 +116,7 @@ const EXTRA_LABELS: Record<string, Record<string, string>> = {
   sexuality: { turnOns: 'Turn-ons', turnOffs: 'Turn-offs', kinks: 'Kinks', boundaries: 'Boundaries', notes: 'Intimacy notes' },
 }
 const ROWS: Record<string, readonly (readonly [string, string])[]> = {
-  appearance: APPEARANCE, lists: LISTS, behaviors: BEHAVIORS, goals: GOALS, background: [...BACKGROUND, ...CIRCLES], sexuality: SEXUALITY,
+  appearance: APPEARANCE, lists: LISTS, cognition: COGNITION, behaviors: BEHAVIORS, goals: GOALS, background: [...BACKGROUND, ...CIRCLES], sexuality: SEXUALITY,
 }
 const CIRCLE_KEYS = new Set(['affiliations', ...CIRCLES.map(([k]) => k)])
 
@@ -124,7 +131,7 @@ export function fieldLabel(key: string, field: string): string {
   return `${section} · ${label ?? field}`
 }
 
-const LONG = new Set(['marks', 'attire', 'other', 'summary', 'coping', 'boundaries', 'notes', ...BEHAVIORS.map(([k]) => k), ...GOALS.map(([k]) => k)])
+const LONG = new Set(['marks', 'attire', 'other', 'summary', 'coping', 'boundaries', 'notes', ...COGNITION.map(([k]) => k), ...BEHAVIORS.map(([k]) => k), ...GOALS.map(([k]) => k)])
 const SUGGEST: Record<string, string[]> = {
   orientation: ['Heterosexual', 'Homosexual', 'Bisexual', 'Pansexual', 'Asexual'],
   romantic: ['Heteroromantic', 'Homoromantic', 'Biromantic', 'Panromantic', 'Demiromantic', 'Aromantic'],
@@ -178,6 +185,7 @@ function blurb(id: FormId): string {
     id === 'identity' ? IDENTITY_ROWS
     : id === 'appearance' ? ROWS.appearance
     : id === 'personality' ? ROWS.lists
+    : id === 'cognition' ? ROWS.cognition
     : id === 'behaviors' ? ROWS.behaviors
     : id === 'goals' ? ROWS.goals
     : id === 'background' ? ROWS.background?.filter(([k]) => !CIRCLE_KEYS.has(k))
@@ -288,7 +296,7 @@ type Save = (next: Profile) => void
 function RowsGrid({ p, save, pkey, rows }: { p: Profile; save: Save; pkey: string; rows: readonly (readonly [string, string])[] }) {
   const bag = bagOf(p, pkey)
   const set = (field: string, v: string) => save({ ...p, [pkey]: { ...bag, [field]: v } })
-  // a field that does not apply (measurements on a male character) hides unless it holds something
+  // a field that does not apply (measurements on a male character) or is retired hides unless it holds something
   const skip = skippedFields(p)
   return (
     <>
@@ -297,6 +305,7 @@ function RowsGrid({ p, save, pkey, rows }: { p: Profile; save: Save; pkey: strin
           {LONG.has(field)
             ? <AreaField label={label} value={bag[field] as string | undefined} onChange={(v) => set(field, v)} rows={field === 'summary' ? 5 : 2} />
             : <TextField label={label} value={bag[field] as string | undefined} placeholder={PLACEHOLDER[field]} options={pkey === 'sexuality' ? SUGGEST[field] : undefined} onChange={(v) => set(field, v)} />}
+          {RETIRED.has(`${pkey}.${field}`) && RETIRED_HINTS[field] && <FieldDescription className="pt-1 text-xs">{RETIRED_HINTS[field]}</FieldDescription>}
         </div>
       ))}
     </>
@@ -382,6 +391,8 @@ function SectionFields({ id, p, save, mode }: { id: FormId; p: Profile; save: Sa
           <ChipField label={label} value={p.lists?.[field]} onChange={(v) => save({ ...p, lists: { ...p.lists, [field]: v } })} />
         </div>
       )))
+    case 'cognition':
+      return grid(<RowsGrid p={p} save={save} pkey="cognition" rows={COGNITION} />)
     case 'behaviors':
       return grid(<RowsGrid p={p} save={save} pkey="behaviors" rows={BEHAVIORS} />)
     case 'goals':
@@ -430,7 +441,7 @@ function SectionFields({ id, p, save, mode }: { id: FormId; p: Profile; save: Sa
 /** What a switched-off section means, in the words of the screen. Some sections start off by themselves. */
 function offText(id: string, mode: Mode): string {
   const text = mode === 'persona' ? 'the description' : 'Description and Personality'
-  const why = id === 'sexuality' ? ' It starts off until you turn it on.' : id === 'trauma' || id === 'circles' ? ' It starts off until one of its fields is filled.' : ''
+  const why = id === 'sexuality' ? ' It starts off until you turn it on.' : id === 'trauma' || id === 'circles' || id === 'cognition' ? ' It starts off until one of its fields is filled.' : ''
   return `Off: these fields are kept but not written into ${text}, so chats do not see them. Fill empty skips this section.${why}`
 }
 
@@ -531,7 +542,8 @@ export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations, layout
   const [opened, setOpened] = useState<ReadonlySet<FormId>>(() => new Set<FormId>(['identity']))
   const toggle = (id: FormId) => setOpened((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const anchor = (id: FormId) => `${uid}-section-${id}`
-  const meta = SECTIONS.map((s) => {
+  // a persona has no Cognition section (the user plays it)
+  const meta = SECTIONS.filter((s) => mode !== 'persona' || s.id !== 'cognition').map((s) => {
     const count = counts(p, s.id, mode)
     return { s, on: !s.switchable || sectionOn(p, s.id as SectionId), count, done: !!count && count[0] > 0 }
   })

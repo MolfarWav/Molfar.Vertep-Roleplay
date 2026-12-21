@@ -44,6 +44,11 @@ texts themselves load `card-craft` (characters) or `lorebook-craft` (worlds).
   rewrites the two texts from the profile on its next load. When the profile has `"free": true`,
   edit the texts as usual. A section switched off
   in `sections` (`"trauma": false`) keeps its fields but writes nothing into the text.
+  `cognition` (lived experience, self-perception, blind spots, thinking style) writes into
+  `personality` right after the lists; personas have none. The retired fields
+  (`appearance.scent`, `behaviors.quirks`, `behaviors.habits`, `behaviors.bodyLanguage`,
+  `behaviors.motivations`, `behaviors.underStress`) are kept and still written when filled:
+  never delete or move them on your own, and do not fill an empty one.
 - A narrator card may describe several characters in one profile: the profile's own fields are
   the first character, `/extensions/molfar_profile/cast` is a list of the others (same keys).
   To change or add a second character, edit `/extensions/molfar_profile/cast/<n>/...` or append
@@ -60,7 +65,7 @@ texts themselves load `card-craft` (characters) or `lorebook-craft` (worlds).
   `hidden` (optional, a list of names) holds people the owner removed from the graph: no pair is shown or started with them, so never write a row that names one.
   A name with the same words in another order is the same person ("Yu Ji-eun", "Ji-eun Yu"); `{{user}}` is never a person here.
 - A card exported with "Mark the profile sections" (the default) carries a heading before each part of
-  `description` and `personality` (`## Identity`, `## Appearance`, `## Personality`, `## Behaviors`, ...; a cast
+  `description` and `personality` (`## Identity`, `## Appearance`, `## Personality`, `## Cognition`, `## Behaviors`, ...; a cast
   uses `####` inside its `### Name` parts). The app takes them out again when such a file is imported. In a
   card that is already installed the two texts have no headings: never add them by hand, and do not move
   text between them.
