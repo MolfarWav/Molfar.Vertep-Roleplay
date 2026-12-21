@@ -136,6 +136,58 @@ describe("a rejected change", () => {
   });
 });
 
+describe("a dismissed proposal is not offered again", () => {
+  const dismissed = (text = "Aria is now openly affectionate.", chat = "c1") => {
+    update(blocks({ section: "personality", kind: "changed", text, basis: "" }), chat);
+    const id = growthOf().entries.find((e: Json) => e.state === "proposed").id;
+    put({ op: "delete", id });
+    return id;
+  };
+
+  it("is remembered: the next question lists it, and the same text (any case or spacing) is refused", () => {
+    setCard(profile());
+    dismissed();
+    expect(growthOf().declined).toHaveLength(1);
+    expect(growthOf().declined[0]).toMatchObject({ text: "Aria is now openly affectionate.", section: "personality", scope: "story", from: { chatId: "c1" } });
+    const r = update(blocks({ section: "personality", kind: "changed", text: "aria  is NOW openly affectionate.", basis: "" }));
+    expect(r.asked[0][1].messages[0].content).toContain("DECLINED these proposals");
+    expect(r.asked[0][1].messages[0].content).toContain("[personality] Aria is now openly affectionate.");
+    expect(r.done.json!.added).toBe(0);
+    expect((r.done.json!.refused as string[]).join(" ")).toContain("declined before");
+    expect(growthOf().entries).toHaveLength(0);
+  });
+
+  it("holds in that story only: another story of the card is not told, and may propose it", () => {
+    setCard(profile());
+    dismissed();
+    write("chats/c2.meta.json", { id: "c2", title: "Another night", characterId: "aria" });
+    write("chats/c2.jsonl", JSON.stringify({ id: "m0", role: "user", text: "Hello again.", swipe: 0 }) + "\n");
+    const r = update(blocks({ section: "personality", kind: "changed", text: "Aria is now openly affectionate.", basis: "" }), "c2");
+    expect(r.asked[0][1].messages[0].content).not.toContain("DECLINED");
+    expect(r.done.json!.added).toBe(1);
+  });
+
+  it("a block the user had accepted and later removes is not a decline; the list keeps the newest 20", () => {
+    setCard(profile());
+    put({ op: "add", section: "goals", text: "Wants to leave the guild." });
+    put({ op: "delete", id: "g1" });
+    expect(growthOf().declined).toEqual([]);
+    dismissed();
+    expect(growthOf().declined).toHaveLength(1);
+    for (let i = 0; i < 25; i++) dismissed("Aria changed in way number " + i + ".");
+    const d = growthOf().declined;
+    expect(d).toHaveLength(20);
+    expect(d.at(-1).text).toBe("Aria changed in way number 24.");
+  });
+
+  it("a file written before the list existed reads as an empty one", () => {
+    setCard(profile());
+    write("characters/aria/growth.json", { v: 3, next: 2, entries: [{ id: "g1", section: "goals", kind: "changed", text: "Wants out.", state: "accepted", on: true, at: 1, origin: "user" }], inject: { enabled: true, maxTokens: 1500 } });
+    expect(view().growth.declined ?? []).toEqual([]);
+    expect(update(blocks()).asked[0][1].messages[0].content).not.toContain("DECLINED");
+  });
+});
+
 describe("a revelation that only changes what another person knows", () => {
   it("makes no block: an answer with nothing lasting writes no file, and the Litopys facts are not touched", () => {
     setCard(profile());

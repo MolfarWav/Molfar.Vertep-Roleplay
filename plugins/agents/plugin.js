@@ -3811,7 +3811,7 @@ export function handleRoute(req, host) {
 // they win over what the card says. A proposed block about a section that already has an accepted one REVISES it: accepting
 // it replaces the text and keeps the old one in `prev`, from where the user can revert.
 
-const GROWTH = { entries: 200, text: 1200, title: 80, basis: 500, quote: 500, perRun: 2, roomMin: 100, roomMax: 8000, room: 1500, prev: 3, chats: 60, locateCard: 16000 };
+const GROWTH = { entries: 200, text: 1200, title: 80, basis: 500, quote: 500, perRun: 2, roomMin: 100, roomMax: 8000, room: 1500, prev: 3, chats: 60, locateCard: 16000, declined: 20, declinedShown: 8 };
 /** The card fields a block can replace a part of, in the order they are searched. */
 const GROWTH_FIELDS = ["description", "personality", "scenario"];
 /** The shortest text a quote may be: below this a match is too likely to be chance. */
@@ -4015,6 +4015,23 @@ function growthContinues(e, links) {
   return Object.keys(links).filter((c) => c !== e.from.chatId && chatAncestors(links, c).includes(e.from.chatId)).slice(0, 100);
 }
 
+/**
+ * A proposal the user dismissed, kept so the next run is told and does not offer it again: the text, its section and character,
+ * and the story it was proposed in (it holds there and in the chats that continue it, like a story block). The newest 20.
+ */
+function cleanDeclined(x) {
+  if (!isObj(x)) return null;
+  const text = clip(str(x.text).replace(/\s+/g, " ").trim(), GROWTH.text);
+  if (!text) return null;
+  const out = { text, section: GROWTH_SECTIONS.includes(str(x.section)) ? str(x.section) : "other", at: Number.isFinite(Number(x.at)) ? Number(x.at) : 0 };
+  if (str(x.of)) out.of = clip(str(x.of), 80);
+  if (x.scope === "story" && isObj(x.from) && AG_CHAT.test(str(x.from.chatId))) { out.scope = "story"; out.from = { chatId: str(x.from.chatId) }; }
+  return out;
+}
+const sameGrowthText = (a, b) => str(a).replace(/\s+/g, " ").trim().toLowerCase() === str(b).replace(/\s+/g, " ").trim().toLowerCase();
+/** The declined proposals that hold in this chat (all of them when no chat is given). */
+const declinedHere = (g, chatId, links) => g.declined.filter((d) => growthActs(growthReach(d, chatId, links)));
+
 function readGrowth(fsx, cardId) {
   const raw = AG_CHAT.test(cardId) ? readJsonAt(fsx, growthPath(cardId), null) : null;
   const o = isObj(raw) ? raw : {};
@@ -4033,7 +4050,8 @@ function readGrowth(fsx, cardId) {
     };
     for (const e of entries) if (e.origin === "agent" && !e.scope && e.from && AG_CHAT.test(e.from.chatId) && exists(e.from.chatId)) e.scope = "story";
   }
-  return { v: 3, next, entries, inject: { enabled: inj.enabled !== false, maxTokens: room, remind: inj.remind === true } };
+  const declined = (Array.isArray(o.declined) ? o.declined : []).map(cleanDeclined).filter(Boolean).slice(-GROWTH.declined);
+  return { v: 3, next, entries, declined, inject: { enabled: inj.enabled !== false, maxTokens: room, remind: inj.remind === true } };
 }
 
 const cardExists = (fsx, cardId) => AG_CHAT.test(cardId) && isObj(readJsonAt(fsx, "characters/" + cardId + "/card.json", null));
@@ -4291,7 +4309,9 @@ function growthTextOf(fsx, cardId, chatId) {
   const cast = castOf(fsx, cardId);
   // a card that voices several characters says so here, so an agent that reads this knows whom a block may be about (#450)
   const note = cast ? "This card voices several characters: " + cast.map((c) => c.name).join(", ") + ". A block is about exactly ONE of them (not the narrator itself): name it in `who`, spelled as written here. Blocks below with no name were written about the card as a whole.\n" : "";
-  return note + (rows.length ? rows.join("\n") : "(nothing yet)");
+  const no = declinedHere(g, AG_CHAT.test(str(chatId)) ? str(chatId) : "", readLinks(fsx)).slice(-GROWTH.declinedShown).map((d) => "- [" + (d.of ? d.of + ", " : "") + d.section + "] " + clip(d.text, 160));
+  const declined = no.length ? "\nThe user DECLINED these proposals. Do not propose them again, nor anything that says the same:\n" + no.join("\n") : "";
+  return note + (rows.length ? rows.join("\n") : "(nothing yet)") + declined;
 }
 
 /**
@@ -4353,6 +4373,7 @@ function applyGrowthWrites(fsx, view, agentId, writes, turnKey, perRun = GROWTH.
     const g = f.g;
     // "already there" means already in THIS story: the same text in another chat's block does not stop it (#540)
     if (g.entries.some((e) => e.text.toLowerCase() === text.toLowerCase() && growthActs(growthReach(e, str(view.chatId), readLinks(fsx))))) { refused.push("growth: already there"); continue; }
+    if (declinedHere(g, str(view.chatId), readLinks(fsx)).some((d) => (d.of || "") === (of || "") && sameGrowthText(d.text, text))) { refused.push("growth: declined before"); continue; }
     if (g.entries.length >= GROWTH.entries) { refused.push("growth: the list is full (" + GROWTH.entries + ")"); break; }
     const section = GROWTH_SECTIONS.includes(str(w.section)) ? str(w.section) : "other";
     // what it replaces: kept as the card's own sentences when the card says it word for word, else as the model's few words.
@@ -4581,7 +4602,14 @@ function growthRoute(req, host) {
       if (!e.quote) return bad("this block quotes no sentence of the card");
       if (b.cut === false) e.cut = false; else delete e.cut;
     }
-    else if (op === "delete") g.entries = g.entries.filter((x) => x !== e);
+    else if (op === "delete") {
+      // dismissing a proposal (not removing a block the user accepted) is remembered, so it is not offered again
+      if (e.state === "proposed") {
+        const d = cleanDeclined({ text: e.text, section: e.section, of: e.of, scope: e.scope, from: e.from, at: Date.now() });
+        if (d) g.declined = [...g.declined.filter((x) => !(sameGrowthText(x.text, d.text) && (x.of || "") === (d.of || ""))), d].slice(-GROWTH.declined);
+      }
+      g.entries = g.entries.filter((x) => x !== e);
+    }
     else if (op === "revert") {
       if (!e.prev || !e.prev.length) return bad("nothing to go back to");
       e.text = e.prev[0];
