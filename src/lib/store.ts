@@ -186,10 +186,12 @@ interface AppState {
   focusWorldProfileId: string | null
   /** the World section opens its Worlds tab on this saved world */
   focusWorldWorldId: string | null
+  /** with focusWorldWorldId: open "New chat in this world" on it, with this character and persona (a world package import) */
+  focusWorldNewChat: { charId: ID | null; personaId: ID | null } | null
   /** Extensions opens its Backgrounds tab filtered to this folder */
   focusBackgroundFolderId: ID | null
   /** the opening dialog (scenario and first message) is open on this chat; fresh = the chat is not opened yet */
-  worldOpening: { chatId: ID; fresh: boolean } | null
+  worldOpening: { chatId: ID; fresh: boolean; preset?: { scenario: string; firstMessage: string } } | null
   /** the New persona popup (#629): open anywhere, like New character; `newPersonaTag` = the folder a new persona starts in */
   newPersonaOpen: boolean
   newPersonaTag: string | null
@@ -283,7 +285,7 @@ interface AppState {
   openChatsFor: (characterId: ID) => void
   openChatsForPersona: (personaId: ID) => void
   focusWorldProfile: (profileId: string) => void
-  focusWorldWorld: (worldId: string) => void
+  focusWorldWorld: (worldId: string, newChat?: { charId: ID | null; personaId: ID | null }) => void
   focusBackgroundFolder: (folderId: ID) => void
   openWorldOpening: (chatId: ID, fresh?: boolean) => void
   closeWorldOpening: () => void
@@ -759,6 +761,7 @@ export const useApp = create<AppState>()(
       chatsPersonaFilter: null,
       focusWorldProfileId: null,
       focusWorldWorldId: null,
+      focusWorldNewChat: null,
       focusBackgroundFolderId: null,
       worldOpening: null,
       newPersonaOpen: false,
@@ -1443,9 +1446,10 @@ export const useApp = create<AppState>()(
         if (opensAsDrawer(get().view)) set({ focusWorldProfileId: profileId, ...openWindow(get(), 'world') })
         else set({ view: 'world', focusWorldProfileId: profileId })
       },
-      focusWorldWorld: (worldId) => {
-        if (opensAsDrawer(get().view)) set({ focusWorldWorldId: worldId, ...openWindow(get(), 'world') })
-        else set({ view: 'world', focusWorldWorldId: worldId })
+      focusWorldWorld: (worldId, newChat) => {
+        const focus = { focusWorldWorldId: worldId, focusWorldNewChat: newChat ?? null }
+        if (opensAsDrawer(get().view)) set({ ...focus, ...openWindow(get(), 'world') })
+        else set({ view: 'world', ...focus })
       },
       focusBackgroundFolder: (folderId) => {
         if (opensAsDrawer(get().view)) set({ focusBackgroundFolderId: folderId, ...openWindow(get(), 'extensions') })
@@ -2084,10 +2088,11 @@ export const useApp = create<AppState>()(
           if (opts?.world) {
             // a chat in a world: the world goes in first, then the player writes the start (the chat opens after that)
             try {
-              await carryWorld(id, opts.world)
+              const carried = await carryWorld(id, opts.world)
               // a continuation carries the world and goes straight on: no opening dialog (#262)
               if (!opts.quietWorld) {
-                set({ worldOpening: { chatId: id, fresh: true } })
+                // a saved world with its own start (a world package) offers it in place of a drafted one
+                set({ worldOpening: { chatId: id, fresh: true, ...(carried.opening ? { preset: carried.opening } : {}) } })
                 return
               }
             } catch (e) { toast.error(String((e as Error).message ?? e)) }

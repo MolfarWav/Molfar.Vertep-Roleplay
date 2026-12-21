@@ -1,0 +1,321 @@
+{
+  "format": "vertep.world-package",
+  "v": 1,
+  "source": {
+    "app": "fixture",
+    "title": "The Salt Road",
+    "exportedAt": "2026-12-21T12:00:00Z"
+  },
+  "lang": "en",
+  "persona": {
+    "key": "hero",
+    "name": "Tarn",
+    "description": "",
+    "title": "Captain of the Grey Lantern band",
+    "pronouns": "he/him",
+    "profile": {
+      "v": 1,
+      "identity": {
+        "first": "Tarn",
+        "occupation": "sellsword captain"
+      },
+      "appearance": {
+        "face": "weathered, a scar over the left brow",
+        "attire": "patched mail under a grey cloak"
+      },
+      "goals": {
+        "shortTerm": "get the salt caravan to Westmere before the thaw"
+      },
+      "background": {
+        "summary": "Left the city guard after a bribe he would not take; has led the band for two years."
+      }
+    }
+  },
+  "cards": [
+    {
+      "key": "mira",
+      "card": {
+        "spec": "chara_card_v2",
+        "name": "Mira",
+        "description": "",
+        "personality": "",
+        "scenario": "",
+        "first_mes": "",
+        "alternate_greetings": [],
+        "mes_example": "",
+        "tags": [
+          "world-package-fixture"
+        ],
+        "creator_notes": "",
+        "extensions": {
+          "molfar_card_type": "single",
+          "molfar_profile": {
+            "v": 1,
+            "identity": {
+              "first": "Mira",
+              "occupation": "scout"
+            },
+            "lists": {
+              "traits": [
+                "quiet",
+                "sharp-eyed"
+              ],
+              "fears": [
+                "being left behind"
+              ]
+            },
+            "behaviors": {
+              "speech": "Short sentences, dry jokes."
+            },
+            "background": {
+              "summary": "Grew up on the salt flats; joined the band after the raid on her village."
+            },
+            "relationships": [],
+            "notes": {
+              "description": "",
+              "personality": ""
+            }
+          },
+          "molfar_soul": {
+            "v": 1,
+            "characters": {
+              "Mira": {
+                "start": {
+                  "trust": 8,
+                  "respect": 6
+                }
+              }
+            }
+          }
+        }
+      },
+      "avatar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    },
+    {
+      "key": "oskar",
+      "card": {
+        "spec": "chara_card_v2",
+        "name": "Oskar",
+        "description": "",
+        "personality": "",
+        "scenario": "",
+        "first_mes": "",
+        "alternate_greetings": [],
+        "mes_example": "",
+        "tags": [
+          "world-package-fixture"
+        ],
+        "creator_notes": "",
+        "extensions": {
+          "molfar_card_type": "single",
+          "molfar_profile": {
+            "v": 1,
+            "identity": {
+              "first": "Oskar",
+              "occupation": "healer"
+            },
+            "lists": {
+              "traits": [
+                "gentle",
+                "stubborn"
+              ],
+              "fears": [
+                "blood magic"
+              ]
+            },
+            "behaviors": {
+              "speech": "Slow and careful, quotes old proverbs."
+            },
+            "background": {
+              "summary": "A former temple acolyte who left over a quarrel with the abbot."
+            },
+            "relationships": [],
+            "notes": {
+              "description": "",
+              "personality": ""
+            }
+          },
+          "molfar_soul": {
+            "v": 1,
+            "characters": {
+              "Oskar": {
+                "start": {
+                  "trust": 5,
+                  "comfort": 4
+                }
+              }
+            }
+          }
+        }
+      },
+      "avatar": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    }
+  ],
+  "lorebooks": [
+    {
+      "key": "lore",
+      "book": {
+        "name": "The Salt Road: lore",
+        "globalActive": false,
+        "settings": {
+          "scanDepth": 4,
+          "contextPercent": 25,
+          "budgetCap": 0,
+          "minActivations": 0,
+          "maxRecursion": 2,
+          "insertionStrategy": "character_first",
+          "caseSensitive": false,
+          "wholeWords": true,
+          "groupScoring": false,
+          "recursiveScan": true,
+          "includeNames": true,
+          "overflowAlert": true
+        },
+        "entries": [
+          {
+            "uid": 1,
+            "title": "Salt tithe",
+            "memo": "",
+            "keys": [
+              "salt tithe",
+              "tithe"
+            ],
+            "secondaryKeys": [],
+            "selectiveLogic": "AND_ANY",
+            "status": "normal",
+            "content": "Every caravan on the Salt Road pays a tenth of its salt at the Westmere gate.",
+            "enabled": true,
+            "position": "after_char",
+            "order": 100
+          },
+          {
+            "uid": 2,
+            "title": "Who robbed the abbey",
+            "memo": "",
+            "keys": [
+              "abbey",
+              "robbery"
+            ],
+            "secondaryKeys": [],
+            "selectiveLogic": "AND_ANY",
+            "status": "normal",
+            "content": "Oskar's old abbot sold the abbey's relics and blamed the raiders.",
+            "enabled": true,
+            "position": "after_char",
+            "order": 100,
+            "secret": {
+              "knownBy": [
+                "Oskar"
+              ],
+              "cover": "The abbey was robbed by raiders last winter.",
+              "reveal": [
+                "relics"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "world": {
+    "name": "The Salt Road",
+    "description": "A cold trade road between the salt flats and the walled town of Westmere, late winter.",
+    "settings": {
+      "level": "living"
+    },
+    "entities": [
+      {
+        "key": "westmere",
+        "kind": "place",
+        "name": "Westmere",
+        "aliases": [
+          "the walled town"
+        ],
+        "text": "A walled market town at the end of the Salt Road; its gate takes the salt tithe."
+      },
+      {
+        "key": "inn",
+        "kind": "place",
+        "name": "The Drowned Lamp",
+        "aliases": [
+          "the inn"
+        ],
+        "text": "A smoky inn by the west gate where caravan masters drink.",
+        "inside": "westmere"
+      },
+      {
+        "key": "vey",
+        "kind": "person",
+        "name": "Magistrate Vey",
+        "aliases": [
+          "Vey"
+        ],
+        "text": "Westmere's magistrate; owes the band money and avoids them.",
+        "relation": "wary"
+      },
+      {
+        "key": "guild",
+        "kind": "group",
+        "name": "The Brine Guild",
+        "aliases": [
+          "the guild"
+        ],
+        "text": "Salt merchants who hire bands to guard their caravans.",
+        "members": [
+          "vey"
+        ]
+      },
+      {
+        "key": "seal",
+        "kind": "thing",
+        "name": "The guild seal",
+        "aliases": [
+          "seal"
+        ],
+        "text": "A brass seal that lets its holder pass the gate tithe-free.",
+        "holder": "vey"
+      }
+    ],
+    "fronts": [
+      {
+        "name": "Raiders in the dunes",
+        "goal": "take a caravan before it reaches the gate",
+        "clock": 2,
+        "size": 6
+      },
+      {
+        "name": "Vey's debt",
+        "goal": "get rid of the band before they press for payment",
+        "clock": 1,
+        "size": 4
+      }
+    ],
+    "deck": [
+      {
+        "text": "A sandstorm closes the road for a day."
+      },
+      {
+        "text": "A guild rider arrives with an urgent letter."
+      }
+    ],
+    "lorebooks": [
+      "lore"
+    ],
+    "opening": {
+      "scenario": "Story so far: the Grey Lantern band brought the salt caravan across the flats and beat off one raid. Westmere is a day ahead; Magistrate Vey still owes them for last season.",
+      "firstMessage": "Snow hisses on the inn's shutters. Mira drops into the chair across from you and slides a torn guild letter over the table. \"Vey's seal is on it,\" she says. \"And he's not paying us.\""
+    }
+  },
+  "group": {
+    "name": "The Grey Lantern band",
+    "members": [
+      "mira",
+      "oskar"
+    ],
+    "generationMode": "narrator"
+  },
+  "chat": {
+    "persona": "hero",
+    "with": "group"
+  }
+}

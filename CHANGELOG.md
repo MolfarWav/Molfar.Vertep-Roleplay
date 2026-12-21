@@ -2,6 +2,11 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.203.0 (2026-12-21)
+
+- Added: **World packages.** World > Worlds > "Import a world package" reads one `vertep.world-package` v1 JSON file (contract and fixture: `docs/WORLD-PACKAGE.md`, `test/fixtures/world-package-v1.json`) that another app or game writes, and makes, in order: the persona (profile kept, an empty description compiled from it), the characters with their avatars (an empty description or personality compiled from `molfar_profile`), the lorebooks, a saved world with its records, fronts, events deck, general lore and its own opening, and a group of the characters (narrator by default). Then it opens "New chat in this world" with the group (or one character) and the persona. Each part is a step on the import progress card; if one fails, what came before it stays and the summary names the step. Lists and texts over the limits are cut, never refused; a wrong `format` or `v` is refused. A card import of such a JSON file (Characters, Home, New character) goes the same way.
+- Added: **A saved world's own opening.** A saved world can carry `opening` (scenario and first message); new route `POST /world/library/package`. A chat started in such a world gets them in the opening dialog in place of a drafted one, to edit before it starts; "Draft" still asks the DM for others.
+
 ## 4.202.0 (2026-12-21)
 
 - Added: **Wardrobe slots on screen (PR 288).** The Dashboard's "Outfit and things" shows what is worn by slot (head, outerwear, top, bottom, underwear, footwear and the rest), with small wet, torn and open marks. Hair, makeup and marks show only in the card editor. In the card's edit mode (the pencil) every worn thing has a slot picker and wet, torn and open toggles: new Dashboard ops `item-slot` and `item-state` change it in every snapshot, and a thing pushed out of its slot lies nearby in the scene. "Save to card" makes what the Dashboard shows the card's wardrobe. The card editor's Profile tab has a Wardrobe section to set the base by slot, body first, then clothes; with no base yet it shows the card's Attire line sorted into slots.
