@@ -14,7 +14,7 @@ import { DISPOSITION, type DispositionStat } from '@/lib/soul'
 import { useT } from '@/hooks/use-t'
 import { CarriedBanner } from './dash-carried'
 import { AgeText, AvatarButton, AvatarImg, BandMark, bandTextClass, Box, ChangeBadge, CLASS_MARK, FooterLine, LiveDot, MARK, Notices, SceneBlock, useTx, GOLD_TEXT } from './dash-common'
-import { HereCard, MoodCard, OutfitCard } from './dash-cards'
+import { HereCard, KnowsLine, MoodCard, OutfitCard } from './dash-cards'
 import { personChanges, sceneChanges, tally } from '@/lib/dash-changes'
 import type { WorldHere } from '@/lib/world'
 import { ThreadList } from './dash-threads'
@@ -168,6 +168,7 @@ export function DashWide({ pinState, chatId, notebookSignal, view, here, focus, 
               <Constellation stats={char.stats} prevStats={char.prev?.stats} id={char.constellation} prevId={char.prevConstellation} size={250} labels />
               <div className={cn('font-heading text-xl', GOLD_TEXT)}>{constName}</div>
               <div className="text-center text-xs text-muted-foreground">{tx('dash.constLine', char.constellation)}</div>
+              <div data-guide="dash.familiarity"><KnowsLine char={char} className="text-center" /></div>
               <div className="text-center text-caption text-muted-foreground/80">{t('dash.const.legend')}</div>
               {char.prevConstellation && char.prevConstellation !== char.constellation && (
                 <div className="text-caption text-muted-foreground">{t('dash.trace', { name: tx('dash.const', char.prevConstellation) })}</div>

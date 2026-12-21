@@ -1033,6 +1033,23 @@ const SOUL_PROMPT_3 = [
   "Write cue, coping and note in the language of the story; ids, keys and class words stay English. Write letters as they are, never as \\u escapes.",
 ].join("\n");
 
+// The fourth soul rating prompt (before familiarity: how well a character knows the user at the start).
+const SOUL_PROMPT_4 = [
+  "You read a roleplay card and its lorebook and rate its main characters for a relationship tracker.",
+  "Rate only recurring characters the sources describe as people with a name and a personality of their own: the card's own character, and for a narrator card the main named characters its story is about. Skip the narrator itself, the user's character (the player, \"you\", {{user}}), and minor figures: unnamed or one-scene people such as guards, servants, merchants and passers-by. At most six characters; fewer is fine; none when no one fits.",
+  "Judge from what the sources say, not from stereotypes. When the sources say nothing about a quality, use 50 (no lean) for a trait or a spectrum.",
+  "- class: how the character relates to the user at the start: romantic (a love interest), ally, neutral or hostile.",
+  "- start: how the character feels about the user when the story begins, as the card and its first message set it up (a sworn advisor or an old friend already trusts and respects the user; a rival or a captor distrusts them; a stranger stays near 0). Numbers from -20 to 20; leave a stat out only when the sources give it no lean.",
+  "- traits, 0 to 100: dominance, confidence, shyness, patience, curiosity.",
+  "- spectra, 0 to 100 (0 = the first word, 100 = the second): introvert_extrovert, cautious_reckless, reserved_emotional, lawful_rebellious, suspicious_trusting, pessimist_optimist.",
+  "- triggers: up to four things that hurt this character more than most people; values: up to four things they prize. Each names one event id from the list below, the stat it hits, and x = 1.5 (strong) or 2 (very strong); cue is a few words.",
+  "- coping: one short line on how they behave under strain.",
+  "- pronouns: she, he or they. aliases: other spellings of the name the sources use.",
+  "- cardType: what the card is: single (one character), narrator (a narrator or game master voicing several characters), group (a fixed ensemble), assistant (an AI assistant, not a story character) or other. Always give cardType.",
+  "- Names: the message lists the names already seen in this card's chats with counts. Key each soul by the spelling those chats use; put other spellings of the same character (another script, a transliteration, a nickname) in aliases. When the message lists souls this card already has, do what the message says about them; a name that is the same character in another spelling is not a new character. Put every seen name that gets no soul (a minor figure, the narrator, the user) in minor. A name seen only once and not described in the card or lorebook is minor.",
+  "Write cue, coping and note in the language of the story; ids, keys and class words stay English. Write letters as they are, never as \\u escapes.",
+].join("\n");
+
 // The first sensor prompt, kept so a stored copy of it follows the current default.
 const SENSOR_PROMPT_1 = [
   "You are the scene sensor of an ongoing roleplay story. Read the New messages and the Previous state, and report what happened in the new messages. Code turns your report into numbers. You never give numbers for relationships. The only number you give is \"minutes\".",
@@ -1466,6 +1483,7 @@ export const DEFAULT_PROMPTS = {
     "Judge from what the sources say, not from stereotypes. When the sources say nothing about a quality, use 50 (no lean) for a trait or a spectrum.",
     "- class: how the character relates to the user at the start: romantic (a love interest), ally, neutral or hostile.",
     "- start: how the character feels about the user when the story begins, as the card and its first message set it up (a sworn advisor or an old friend already trusts and respects the user; a rival or a captor distrusts them; a stranger stays near 0). Numbers from -20 to 20; leave a stat out only when the sources give it no lean.",
+    "- familiarity: how well the character knows the user when the story begins, 0 to 100 (0 strangers, about 25 met a few times, about 50 know each other well, 80 or more years of close life together such as spouses, siblings or lifelong friends). Only what the character has lived through with the user counts: years together, shared history, a long acquaintance. Hearsay, a reputation, admiration from afar, plans for the future or feelings alone do not make the character know the user; a long separation leaves what they knew before but nothing newer. Use the profile's relationships, the background and the lore that bear on the two as evidence. Leave familiarity out when the sources say nothing about how well they know each other (unknown); never replace a known history with a guess.",
     "- traits, 0 to 100: dominance, confidence, shyness, patience, curiosity.",
     "- spectra, 0 to 100 (0 = the first word, 100 = the second): introvert_extrovert, cautious_reckless, reserved_emotional, lawful_rebellious, suspicious_trusting, pessimist_optimist.",
     "- triggers: up to four things that hurt this character more than most people; values: up to four things they prize. Each names one event id from the list below, the stat it hits, and x = 1.5 (strong) or 2 (very strong); cue is a few words.",
@@ -1582,7 +1600,7 @@ const sensorFromParts = (stored) =>
 // "Story, move" before 4.26.1: no anchor in the scene
 const NUDGE_PROMPT_1 =
   "[For this reply only: do not just react to the last message. Let the world or another character act on their own and make something concrete happen that moves the story forward{threads}. Stay in character and in the scene; never mention this note.]";
-export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25, SENSOR_PROMPT_26, SENSOR_PROMPT_27, SENSOR_PROMPT_28], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
+export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25, SENSOR_PROMPT_26, SENSOR_PROMPT_27, SENSOR_PROMPT_28], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3, SOUL_PROMPT_4], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
 const PROMPT_KEYS = Object.keys(DEFAULT_PROMPTS);
 
 // the journal's two fields in the output shape: a thought in each chars entry, and the people lines (one list, top level)
@@ -3105,14 +3123,187 @@ export function trendTails(trail, who, close) {
   });
 }
 
-/** The bond line for one character: the constellation said to the model, with the tails; "" when there is nothing to say. */
-export function bondLine(stats, cls, user, tails) {
+/**
+ * The bond line for one character: the constellation said to the model, with the tails; "" when there is nothing to say.
+ * `familiarity` (0..100, undefined = unknown) adds at most one qualifier where it changes what the bond means (bondWords).
+ */
+export function bondLine(stats, cls, user, tails, familiarity) {
   if (!isObj(stats) || DISPOSITION.every((k) => !num(stats[k]))) return "";
   const id = constellationOf(stats, cls).id;
-  const words = BOND_WORDS[id];
+  const words = bondWords(id, familiarity);
   if (!words) return "";
   const main = words.split("{user}").join(user || "the user");
   return "Bond with " + (user || "the user") + ": " + main + (arr(tails).length ? "; lately " + arr(tails).join(", ") : "") + ".";
+}
+
+// ---------- familiarity (P1-B): how well a character knows the user ----------
+// Separate from the five feelings: attraction, trust or affection can run ahead of knowledge (a stranger one is drawn to) or
+// lag behind it (an estranged childhood friend). The soul may give the start (`familiarity`, 0..100, absent = unknown); the
+// chat keeps the value on each character's entry (`familiarity`, not inside `stats`) and grows it only from what the two
+// lived through: distinct meetings, shared experiences, what the character saw of the user's reliability and story days spent
+// together. It never grows on an empty turn and never falls (a long separation is a matter for the start rating).
+// Everything is worked out from the previous snapshot, so a swipe, a retry or a fork gives the same number.
+export const FAMILIARITY = {
+  // a known start (the soul's) or an estimate from the five numbers: this share of the mean positive trust, comfort and affection
+  estimate: 0.8,
+  estimateCap: 50,
+  // the raw worth of one shared experience by its weight; observed reliability (a kept or broken word, a lie found out) counts more
+  weight: { routine: 0.9, significant: 1.8, pivotal: 2.7 },
+  reliability: 1.5,
+  // the most one turn's experiences add (raw), before the returns below
+  turnCap: 3.6,
+  // inside one encounter each experience is worth less as the encounter goes on: raw / (1 + run / runSoft)
+  runSoft: 20,
+  // a distinct meeting, paid with the first exchange between the two; a story day spent together, up to `daysCap` days a turn
+  meet: 2.4,
+  day: 1,
+  daysCap: 3,
+  // the more the character already knows, the less each new thing adds: gain x (1 - familiarity / 100) ^ curve
+  curve: 2,
+};
+// families whose events teach the character something about the user at any weight; the others only when significant or pivotal
+const KNOWING_FAMILIES = ["knowledge", "trust", "care", "conflict"];
+// warmth events that are the two learning about each other (talking about real things, a shared interest, ordinary life,
+// what one remembers of the other): they teach at any weight too. Praise, gifts, flirting and touch stay out.
+const KNOWING_IDS = ["long_talk", "inside_joke", "remembered_detail", "shared_interest", "checked_on_her", "shared_routine"];
+// what the character sees of the user's word: their reliability
+const RELIABILITY_IDS = ["kept_promise", "broke_promise", "told_truth", "caught_lying", "owned_mistake", "kept_her_secret", "betrayed_secret", "manipulated_her"];
+const round2 = (n) => Math.round(n * 100) / 100;
+
+/** The soul's known familiarity (an integer 0..100), or undefined when the soul says nothing. A card read as it is: rounded and clamped. */
+export function soulFamiliarity(soul) {
+  // the same reading as normalizeSoul and clampSoul (src/lib/soul.ts): a number or a numeric string, rounded and clamped
+  return isObj(soul) ? intIn(soul.familiarity, 0, 100) : undefined;
+}
+
+/** An estimate from the five numbers, for a start the soul does not give and for an entry made before familiarity existed. */
+export function familiarityEstimate(stats) {
+  const s = isObj(stats) ? stats : {};
+  const pos = (k) => Math.max(0, num(s[k]) || 0);
+  const mean = (pos("trust") + pos("comfort") + pos("affection")) / 3;
+  return clamp(Math.round(mean * FAMILIARITY.estimate), 0, FAMILIARITY.estimateCap);
+}
+
+/** The familiarity a character starts a chat with: the soul's, else the estimate from the start values. */
+export function familiarityStart(soul, cls) {
+  const known = soulFamiliarity(soul);
+  return known !== undefined ? known : familiarityEstimate(startChar(soul, cls).stats);
+}
+
+/**
+ * An entry's familiarity: its own, else (an entry from before familiarity) the estimate from its numbers, never below the start.
+ * Such an entry whose numbers already make a warm bond is taken to know the user at least a little: an old long chat does not
+ * start to say "they still know little of each other".
+ */
+export function familiarityOf(entry, soul) {
+  if (!isObj(entry)) return 0;
+  const own = num(entry.familiarity);
+  if (Number.isFinite(own)) return clamp(own, 0, 100);
+  const cls = CLASSES.includes(entry.cls) ? entry.cls : classOf(soul);
+  const start = soul === undefined || soul === null ? 0 : familiarityStart(soul, cls);
+  const stats = isObj(entry.stats) ? entry.stats : {};
+  const warm = DISPOSITION.some((k) => num(stats[k])) && WARM_BONDS.includes(constellationOf(stats, cls).id) ? FAMILIARITY_BANDS.low : 0;
+  return Math.max(familiarityEstimate(stats), start, warm);
+}
+
+/**
+ * The entry with its familiarity fields settled before the turn: a legacy entry gets the estimate (and the start as its seed);
+ * a soul whose familiarity was saved or changed after the entry was made moves it by the difference, like the start values.
+ * Returns a copy (or the entry itself when nothing changes).
+ */
+export function familiarityReseed(entry, soul) {
+  if (!isObj(entry)) return entry;
+  const cls = CLASSES.includes(entry.cls) ? entry.cls : classOf(soul);
+  let out = entry;
+  if (!Number.isFinite(num(entry.familiarity)) || !Number.isFinite(num(entry.familiaritySeed))) {
+    out = { ...entry, familiarity: familiarityOf(entry, soul), familiaritySeed: Number.isFinite(num(entry.familiaritySeed)) ? num(entry.familiaritySeed) : familiarityStart(soul, cls) };
+  }
+  const known = soulFamiliarity(soul);
+  if (known !== undefined && known !== out.familiaritySeed) {
+    out = { ...out, familiarity: round2(clamp(out.familiarity + (known - out.familiaritySeed), 0, 100)), familiaritySeed: known };
+  }
+  return out;
+}
+
+/** Is this event something the user and `name` went through together? */
+function sharedEvent(e, name, present) {
+  if (!isObj(e)) return false;
+  const from = e.from === undefined || e.from === null ? "" : e.from;
+  if ((from === "user" && e.to === name) || (from === name && e.to === "user")) return true;
+  // the scene acting on either of them (a danger, a surprise) while the character is there
+  return from === "" && present && e.family === "knowledge" && (e.to === name || e.to === "user");
+}
+
+/**
+ * One turn of familiarity for one character. prev = the entry before the turn ({ familiarity, familiarityRun, familiarityNew,
+ * familiarityIds }); events = this turn's events (with `family`); present = in the scene now; met = a distinct meeting began
+ * this turn (they were apart, a new scene, or a new story day); days = story days that passed with the two together.
+ * Returns { familiarity, run, pending, ids, gain, lines }: `run` the experience counted in this encounter so far, `pending` the
+ * meeting's worth still to be paid with the first exchange, `ids` the event ids counted (the same id again next turn is not).
+ */
+export function familiarityStep({ name, prev, events, present, met, days }) {
+  const p = isObj(prev) ? prev : {};
+  const f0 = clamp(num(p.familiarity) || 0, 0, 100);
+  const F = FAMILIARITY;
+  const lines = [];
+  let run = met ? 0 : Math.max(0, num(p.familiarityRun) || 0);
+  // a new meeting replaces what an earlier one still owed: idle meetings and idle days do not pile up
+  let pending = met ? F.meet + F.day * clamp(Math.floor(num(days) || 0), 0, F.daysCap) : Math.max(0, num(p.familiarityNew) || 0);
+  const before = new Set(arr(p.familiarityIds));
+  const ids = [];
+  let exchange = false;
+  let raw = 0;
+  for (const e of arr(events)) {
+    if (!sharedEvent(e, name, present)) continue;
+    exchange = true;
+    const weight = F.weight[e.weight] ? e.weight : "routine";
+    if (!KNOWING_FAMILIES.includes(e.family) && !KNOWING_IDS.includes(e.id) && weight === "routine") continue;
+    if (before.has(e.id) || ids.includes(e.id)) continue;
+    ids.push(e.id);
+    raw += F.weight[weight] * (RELIABILITY_IDS.includes(e.id) ? F.reliability : 1);
+  }
+  raw = Math.min(raw, F.turnCap);
+  let gain = 0;
+  if (raw > 0) {
+    const worth = raw / (1 + run / F.runSoft);
+    run = round2(run + raw);
+    gain += worth;
+    lines.push("familiarity +" + round2(worth) + " shared experience");
+  }
+  if (exchange && pending > 0) {
+    gain += pending;
+    lines.push("familiarity +" + round2(pending) + (met ? " a meeting" : " the meeting before"));
+    pending = 0;
+  }
+  // the more the character already knows, the less each new thing adds
+  const familiarity = round2(clamp(f0 + gain * Math.pow(1 - f0 / 100, F.curve), 0, 100));
+  return { familiarity, run, pending: round2(pending), ids, gain: round2(familiarity - f0), lines };
+}
+
+// the band words of familiarity: under `low` the warm bonds say they still know little of each other; from `known` passion is
+// said in full; from `high` a cold bond says the character knows the user well
+export const FAMILIARITY_BANDS = { low: 25, known: 40, high: 60 };
+const WARM_BONDS = ["passion", "romance", "devoted", "infatuation", "family", "loyal", "friendship", "admiration"];
+const COLD_BONDS = ["wary", "outsider", "distant", "betrayed", "resentment", "hatred", "dangerous_pull", "honor_without_trust", "contempt"];
+const KNOW_LITTLE = "they still know little of each other";
+// passion before the two know each other: attraction and affection, without the word for love
+const PASSION_MODERATE = "intensely drawn to {user} and fond of {user}";
+const DEVOTED_LOW = "strongly attached to {user}";
+
+/** The bond words for a constellation, with at most one qualifier from the familiarity (undefined = unknown). */
+export function bondWords(id, familiarity) {
+  const words = BOND_WORDS[id];
+  if (!words) return "";
+  const known = typeof familiarity === "number" && Number.isFinite(familiarity);
+  const B = FAMILIARITY_BANDS;
+  const low = known && familiarity < B.low;
+  if (id === "passion" && !(known && familiarity >= B.known)) return PASSION_MODERATE + (low ? ", though " + KNOW_LITTLE : "");
+  if (id === "devoted" && low) return DEVOTED_LOW + ", though " + KNOW_LITTLE;
+  if (WARM_BONDS.includes(id) && low) return words + (words.includes(", though ") ? " and " : ", though ") + KNOW_LITTLE;
+  if (COLD_BONDS.includes(id) && known && familiarity >= B.high) return words + "; knows {user} well";
+  // friendly says they are still getting to know each other: not once they know each other
+  if (id === "friendly" && known && familiarity >= B.known) return "friendly with {user}";
+  return words;
 }
 
 // ---------- chat: messages, active line, characters ----------
@@ -3278,7 +3469,7 @@ function cueList(raw) {
 export function normalizeSoul(raw) {
   if (!isObj(raw)) return {};
   const out = { ...raw };
-  for (const k of ["class", "pronouns", "aliases", "start", "traits", "spectra", "triggers", "values", "coping", "pulseBase", "locked", "ratedBy"]) delete out[k];
+  for (const k of ["class", "pronouns", "aliases", "start", "familiarity", "traits", "spectra", "triggers", "values", "coping", "pulseBase", "locked", "ratedBy"]) delete out[k];
   if (CLASSES.includes(raw.class)) out.class = raw.class;
   if (PRONOUN_KEYS.includes(raw.pronouns)) out.pronouns = raw.pronouns;
   if (Array.isArray(raw.aliases)) {
@@ -3295,6 +3486,9 @@ export function normalizeSoul(raw) {
     if (h !== undefined) start.hostility = h;
     if (Object.keys(start).length) out.start = start;
   }
+  // how well the character knows the user when the story starts: its own scale, outside the start values; absent = unknown
+  const familiarity = intIn(raw.familiarity, 0, 100);
+  if (familiarity !== undefined) out.familiarity = familiarity;
   const traits = scaleOf(raw.traits, TRAIT_KEYS, 0, 100);
   if (traits) out.traits = traits;
   const spectra = scaleOf(raw.spectra, SPECTRUM_KEYS, 0, 100);
@@ -3358,7 +3552,7 @@ function cardSoulsOf(card) {
 }
 
 // the value keys of a soul that a proposal can differ in
-const SOUL_VALUE_KEYS = ["start", "traits", "spectra", "triggers", "values", "coping", "pulseBase"];
+const SOUL_VALUE_KEYS = ["start", "familiarity", "traits", "spectra", "triggers", "values", "coping", "pulseBase"];
 
 /** JSON with the keys of every object sorted, so equal values give equal text. */
 function canonJson(v) {
@@ -7488,6 +7682,29 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
   const entry = { cls, stats: turn.stats, pulse: turn.pulse, hostility: turn.hostility, seed: old ? old.seed : startChar(soul, cls).stats };
   if (turn.carry) entry.carry = turn.carry;
   if (turn.routineGains) entry.routineGains = turn.routineGains;
+  // familiarity (P1-B): kept beside the stats, grown only by what the two lived through since the previous snapshot
+  const famStart = familiarityStart(soul, cls);
+  const famPrev = old ? familiarityReseed(old, soul) : { familiarity: famStart, familiaritySeed: famStart };
+  const here = arr(ctx.presentNow).includes(name);
+  const wasHere = !!(B && arr(B.present).includes(name));
+  const dayBefore = num(B && B.clock ? B.clock.day : undefined);
+  const dayNow = num(ctx.clockNow ? ctx.clockNow.day : undefined);
+  const dayMoved = Number.isFinite(dayBefore) && Number.isFinite(dayNow) && dayNow > dayBefore;
+  const boundary = !!ctx.placeMoved || (isObj(ctx.outScene) && (ctx.outScene.new === true || ctx.outScene.new === "true"));
+  const fam = familiarityStep({
+    name,
+    prev: famPrev,
+    events,
+    present: here,
+    met: here && (!old || !wasHere || boundary || dayMoved),
+    days: here && wasHere && dayMoved ? dayNow - dayBefore : 0,
+  });
+  entry.familiarity = fam.familiarity;
+  entry.familiaritySeed = famPrev.familiaritySeed;
+  if (fam.run) entry.familiarityRun = fam.run;
+  if (fam.pending) entry.familiarityNew = fam.pending;
+  if (fam.ids.length) entry.familiarityIds = fam.ids;
+  turn.math.turn.push(...fam.lines);
   for (const f of TEXT_FIELDS) entry[f] = (isObj(sensorChar) && str(sensorChar[f]) ? cut(str(sensorChar[f]), 300) : old ? old[f] : null) ?? null;
   // what the sensor saw THIS turn; carried values are stale for the prompt insert
   entry.fresh = TEXT_FIELDS.filter((f) => f !== "outfit" && f !== "holding" && isObj(sensorChar) && str(sensorChar[f]));
@@ -8804,6 +9021,11 @@ function applySensor(ctx, out, op, model, unknownIds) {
   if (ctx.notHere.length) state.notHere = ctx.notHere.filter((n) => !present.some((p) => p.toLowerCase() === n.toLowerCase()));
   // charEntry writes a thought only for a character present this turn
   ctx.presentNow = present;
+  // what the player's own lines say about time (how long, what time, a jump of days) wins over a sensor that missed it.
+  // Worked out before the characters: a new story day is a new meeting for familiarity (charEntry)
+  const timeHint = settleHint(B && B.clock, timeHintOf(ctx.newMsgs, true));
+  const clock = advanceClock(B && B.clock, withTimeHints(out, B && B.clock, timeHint), op, timeHint);
+  ctx.clockNow = clock;
   const events = readEvents(out.events, ctx, known, unknownIds);
 
   const sensorChars = {};
@@ -8816,9 +9038,12 @@ function applySensor(ctx, out, op, model, unknownIds) {
   const chars = {};
   for (const name of names) {
     if (!present.includes(name) && !targets.includes(name) && B && B.chars[name]) {
-      const re = reseed(ctx, name, B.chars[name], soulFor(ctx, name));
-      chars[name] = { ...re.entry, compact: true };
+      const soul = soulFor(ctx, name);
+      const re = reseed(ctx, name, B.chars[name], soul);
+      // out of the scene: familiarity keeps its value (a soul edit still moves it), and the encounter is over
+      chars[name] = { ...familiarityReseed(re.entry, soul), compact: true };
       delete chars[name].routineGains;
+      delete chars[name].familiarityIds;
       if (re.line) state.history[name] = [...arr(state.history[name]), re.line];
       continue;
     }
@@ -8837,9 +9062,6 @@ function applySensor(ctx, out, op, model, unknownIds) {
   applyBeliefEnd(ctx, out, turn, K);
   applyJournal(ctx, out, present, turn, K);
   applyNames(ctx, out, present, turn, K);
-  // what the player's own lines say about time (how long, what time, a jump of days) wins over a sensor that missed it
-  const timeHint = settleHint(B && B.clock, timeHintOf(ctx.newMsgs, true));
-  const clock = advanceClock(B && B.clock, withTimeHints(out, B && B.clock, timeHint), op, timeHint);
   noteCalendar(state, clock.day, out.date, ctx.today);
   const prevLayout = isObj(B && B.layout) ? B.layout : {};
   // one place for every thing: what a character reports in `see` this turn leaves where it was
@@ -8931,7 +9153,7 @@ function applySensor(ctx, out, op, model, unknownIds) {
 // the stat names and the output shape, so no edit of the prompt can break the format.
 const SOUL_SHAPE =
   "{\"characters\": {\"<name>\": {\"class\": \"romantic|ally|neutral|hostile\", \"pronouns\": \"she|he|they\", \"aliases\": [\"other spelling\"], " +
-  "\"start\": {\"trust\": 0, \"respect\": 0}, \"traits\": {\"dominance\": 50, \"shyness\": 50}, \"spectra\": {\"introvert_extrovert\": 50}, " +
+  "\"start\": {\"trust\": 0, \"respect\": 0}, \"familiarity\": 0, \"traits\": {\"dominance\": 50, \"shyness\": 50}, \"spectra\": {\"introvert_extrovert\": 50}, " +
   "\"triggers\": [{\"cue\": \"a few words\", \"event\": \"event id\", \"stat\": \"stat name\", \"x\": 1.5}], \"values\": [{\"cue\": \"a few words\", \"event\": \"event id\", \"stat\": \"stat name\", \"x\": 1.5}], " +
   "\"coping\": \"one short line\"}}, \"minor\": [\"<seen name>\"], \"cardType\": \"single|narrator|group|assistant|other\", \"note\": \"one or two lines on what you chose and why\"}";
 
@@ -8964,6 +9186,50 @@ function entryLine(e) {
   const keys = (Array.isArray(e.keys) ? e.keys : Array.isArray(e.key) ? e.key : []).filter((k) => typeof k === "string");
   const title = str(e.comment) || str(e.name) || keys.join(", ");
   return cut("- " + (title ? title + ": " : "") + content, ENTRY_LIMIT);
+}
+
+// the profile's relationships go first in the rating call, under their own limit: a long description cut at the head limit
+// no longer takes with it what the card says about the user (familiarity is rated from it)
+const PROFILE_RELATIONS_LIMIT = 2000;
+const PROFILE_ROW_LIMIT = 400;
+// the card's own word for the player (the same test as isUserName in src/lib/card-relations.ts)
+const USER_WORD = /^(\{\{\s*user\s*\}\}|<\s*user\s*>|user|you)$/i;
+
+/** A profile's relationship rows, from a list or an object keyed by name, as { name, text }. */
+function profileRows(raw) {
+  const list = Array.isArray(raw) ? raw : isObj(raw) ? Object.entries(raw).map(([name, r]) => (isObj(r) ? { name, ...r } : { name, relation: str(r) })) : [];
+  return list
+    .filter(isObj)
+    .slice(0, 60)
+    .map((r) => ({ name: cut(str(r.name), 80), text: [str(r.relation), str(r.notes)].filter(Boolean).join("; ") }))
+    .filter((r) => r.name && r.text);
+}
+
+/**
+ * "Relationships (from the profile):" for the rating call, or "": the rows about the user first (the card's {{user}} or the
+ * persona's name), then the others, then each Relationship goal; a narrator card's cast members' rows are labelled by member.
+ */
+export function profileRelationsText(card, userNames) {
+  const ext = isObj(card) && isObj(card.extensions) ? card.extensions : {};
+  const profile = isObj(ext.molfar_profile) ? ext.molfar_profile : null;
+  if (!profile) return "";
+  const users = arr(userNames).map((n) => str(n).toLowerCase()).filter(Boolean);
+  const aboutUser = (n) => USER_WORD.test(n) || users.includes(n.toLowerCase());
+  const cast = arr(profile.cast).filter(isObj).slice(0, 20);
+  const owners = [profile, ...cast].map((m, i) => ({ who: i === 0 && !cast.length ? "" : castNames(m)[0] || "", rows: profileRows(m.relationships), goal: isObj(m.goals) ? str(m.goals.relationships) : "" }));
+  const line = (who, r) => cut("- " + (who ? who + ", toward " : "") + r.name + ": " + r.text, PROFILE_ROW_LIMIT);
+  const first = [];
+  const rest = [];
+  for (const o of owners) for (const r of o.rows) (aboutUser(r.name) ? first : rest).push(line(o.who, r));
+  const goals = owners.filter((o) => o.goal).map((o) => cut((o.who ? o.who + ", relationship goal: " : "Relationship goal: ") + o.goal, PROFILE_ROW_LIMIT));
+  const lines = [];
+  let used = 0;
+  for (const l of [...first, ...rest, ...goals]) {
+    if (used + l.length + 1 > PROFILE_RELATIONS_LIMIT) break;
+    used += l.length + 1;
+    lines.push(l);
+  }
+  return lines.length ? "Relationships (from the profile):\n" + lines.join("\n") : "";
 }
 
 /** What the rating call reads: the card and the lorebooks it uses. opts = { lorebookIds, userName }. */
@@ -9063,6 +9329,9 @@ function soulUser(fsx, cardId, opts) {
     ? "The user's character is " + userNamesList[0] + " (also written " + userNamesList.slice(1).join(", ") + "): never rate them."
     : userNamesList.length === 1 ? "The user's character is " + userNamesList[0] + ": never rate them." : "";
   if (userMsg) sections.push(userMsg);
+  // what the profile says about the card's relationships comes first, outside the head limit
+  const relations = profileRelationsText(card, userNamesList);
+  if (relations) sections.unshift(relations);
   return sections.join("\n\n");
 }
 
@@ -9809,7 +10078,7 @@ function characterBlock(ctx, name, withNotes, limit) {
   const bases = pulseBases(soul);
   // the bond first (the constellation, said short), with what has been rising or falling lately; then the five feelings
   const closeBy = isObj(c.pulse) && pulseBand(c.pulse.arousal, bases.arousal) !== "low";
-  const bond = bondLine(c.stats, c.cls, user, trendTails(typeof ctx.trailOf === "function" ? ctx.trailOf(name) : [], { user }, closeBy));
+  const bond = bondLine(c.stats, c.cls, user, trendTails(typeof ctx.trailOf === "function" ? ctx.trailOf(name) : [], { user }, closeBy), familiarityOf(c, soul));
   if (bond && ctx.bondOn !== false) lines.push(bond);
   lines.push("Toward " + user + ": " + feelingsLine(c, user, who) + (hostile ? "; " + hostile : "") + ".");
   const pulse = PULSE.map((p) => PULSE_BANDS[p][pulseBand(c.pulse[p], bases[p])]).filter(Boolean);
@@ -10916,6 +11185,8 @@ export function stateView(fsx, chatId, state, keys, cfg) {
       pronouns: soul && soul.pronouns ? soul.pronouns : null,
       rated: !!soul,
       pulseBase: pulseBases(soul),
+      // how well the character knows the user, 0..100 (an entry from before familiarity: the estimate)
+      familiarity: Math.round(familiarityOf(c, soul || {})),
       prev: isObj(p) ? { stats: p.stats, pulse: p.pulse, hostility: p.hostility ?? null, constellation: p.constellation ?? null, outfit: p.outfit ?? null, holding: p.holding ?? null } : null,
       notebook: arr(book.live[name]).map(noteItem),
       retired: arr(book.retired[name]).map(noteItem),

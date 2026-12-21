@@ -161,6 +161,19 @@ describe("clampSoul", () => {
   it("leaves a clean soul alone", () => {
     expect(clampSoul(medli)).toEqual(medli);
   });
+
+  it("familiarity: its own 0..100 scale outside the ±20 start, unknown stays absent", () => {
+    expect(clampSoul({ familiarity: 75, start: { trust: 50 } })).toEqual({ familiarity: 75, start: { trust: 20 } });
+    expect(clampSoul({ familiarity: 140 }).familiarity).toBe(100);
+    expect(clampSoul({ familiarity: -3 }).familiarity).toBe(0);
+    expect(clampSoul({ familiarity: 33.6 }).familiarity).toBe(34);
+    expect(clampSoul({ familiarity: 0 }).familiarity).toBe(0);
+    expect(clampSoul({ familiarity: Number.NaN })).not.toHaveProperty("familiarity");
+    // a numeric string reads as its number, as the start values do and as the plugin's normalizeSoul reads it
+    expect(clampSoul({ familiarity: "50" as never }).familiarity).toBe(50);
+    expect(clampSoul({ familiarity: "lots" as never })).not.toHaveProperty("familiarity");
+    expect(clampSoul({ class: "ally" })).not.toHaveProperty("familiarity");
+  });
 });
 
 describe("spectrumBand", () => {

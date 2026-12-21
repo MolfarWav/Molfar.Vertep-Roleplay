@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useT } from '@/hooks/use-t'
 import {
-  CLASSES, DISPOSITION, MAX_ALIASES, MAX_COPING, MAX_TRIGGERS, PRONOUNS, RULE_X, SPECTRA, STATS, STAT_COLORS, TRAITS,
+  CLASSES, DISPOSITION, FAMILIARITY_MAX, MAX_ALIASES, MAX_COPING, MAX_TRIGGERS, PRONOUNS, RULE_X, SPECTRA, STATS, STAT_COLORS, TRAITS,
   spectrumBand, type DispositionStat, type Soul, type SoulClass, type SoulRule, type SpectrumId, type Stat, type TraitId,
 } from '@/lib/soul'
 import { RangeBar, Segmented, SoulCard, SubLabel } from './soul-controls'
@@ -34,6 +34,34 @@ interface Props {
 }
 
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0')
+
+/** Familiarity at the start (0..100) with its own empty state: unknown is not 0, and the rating leaves it out when the sources say nothing. */
+function FamiliarityRow({ soul, was, onChange }: { soul: Soul; was?: Soul | null; onChange: Props['onChange'] }) {
+  const t = useT()
+  const v = soul.familiarity
+  const savedV = was ? was.familiarity : undefined
+  const set = (n: number | undefined) => onChange((s) => {
+    const next: Soul = { ...s }
+    if (n === undefined) delete next.familiarity
+    else next.familiarity = n
+    return next
+  })
+  return (
+    <div className="flex flex-col gap-1" data-guide="soul.familiarity">
+      <SubLabel>{t('soul.familiarity')}</SubLabel>
+      <FieldDescription className="mb-0.5 text-caption">{t('soul.familiarityHint')}</FieldDescription>
+      <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_1.5rem] items-center gap-2 text-xs">
+        <RangeBar value={v ?? 0} min={0} max={FAMILIARITY_MAX} color={STAT_COLORS.respect} label={t('soul.familiarity')} was={was ? savedV : undefined} onChange={(n) => set(n)} />
+        {v === undefined
+          ? <span className="text-right text-caption text-muted-foreground">{t('soul.familiarityUnknown')}</span>
+          : <ValueCell now={v} was={was && savedV !== undefined ? savedV : undefined} text={String} />}
+        {v !== undefined
+          ? <Button variant="ghost" size="icon-xs" aria-label={t('soul.familiarityClear')} title={t('soul.familiarityClear')} onClick={() => set(undefined)}><X aria-hidden="true" /></Button>
+          : <span aria-hidden="true" />}
+      </div>
+    </div>
+  )
+}
 
 /** The value cell: the number, and under it "was N" when the saved soul had another one. */
 function ValueCell({ now, was, text }: { now: number; was?: number; text: (n: number) => string }) {
@@ -111,6 +139,7 @@ export function SoulForm({ soul, locked, events, effects, was, onChange, layout,
           </div>
         )}
       </div>
+      <FamiliarityRow soul={soul} was={was} onChange={onChange} />
     </SoulCard>
   )
   const traitsCard = (
