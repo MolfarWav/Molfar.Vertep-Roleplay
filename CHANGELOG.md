@@ -2,6 +2,11 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.204.1 (2026-12-22)
+
+- Fixed: **New world is back in the Worlds list on a desktop (PR 298).** The button hid once any world existed and stayed only in the rail's Create, so with "Import a world package" beside it the list read as import-only. It now always shows at the top of the list, above Import, on a desktop and on a phone.
+- Guide: the Memory page's sentence about Cognition is translated into every language.
+
 ## 4.204.0 (2026-12-21)
 
 - Growth (how a character changed, Memory tab): **Cognition** is now a section of the portrait, right after Personality, so a character who only notices a trait they already had changes how they see themself and nothing else. The "Update from the story" button and the ready agent "Character growth" (2.4.0, installs are offered the update) sort before they propose: a mood of one scene is Dashboard state, what happened, was said or came out is story memory, and another character learning something about them changes what that person knows, not the character; only a lasting change is a block, and it still waits for your yes. A proposal no longer revises a block you switched off (it becomes a block of its own, the switch stays), and "Update from the story" now says why a block was left out. A proposal you dismiss is remembered (the newest 20, per story): the next run is told, and the same text is not offered again. Nothing written before changes.
