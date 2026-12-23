@@ -9,6 +9,7 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Changed: **the first reply knows the relationships.** The Dashboard had nothing to say before it read a reply. Until then the model is now told what the cards state: how the speaker starts out toward you and the pairs of the Relations tab.
 - Fixed: an empty send repeated the stage direction of your last message, so a time skip could jump twice.
 - Fixed: in a group, "Bob, sit down." right after Bob's own reply went to somebody else, because whoever spoke last skipped a turn. A member you name now always answers.
+- Fixed: on a phone the chat's Turns window was wider than the screen and slid sideways.
 
 ## 4.204.2 (2026-12-23)
 

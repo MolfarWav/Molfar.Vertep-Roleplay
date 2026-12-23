@@ -255,7 +255,7 @@ function TurnsButton({ chat, gs, onChange, onOpenGroup }: {
           </Button>
         }
       />
-      <DialogContent data-testid="chat-turns-popup" className="max-h-[92dvh] max-w-[calc(100vw-1rem)] overflow-y-auto sm:max-w-lg" aria-describedby={undefined}>
+      <DialogContent data-testid="chat-turns-popup" className="max-h-[92dvh] max-w-[calc(100vw-1rem)] overflow-y-auto sm:max-w-lg [&>*]:min-w-0" aria-describedby={undefined}>
         <div className="pr-16">
           <DialogTitle>{t('turns.title')}</DialogTitle>
           <p className="mt-0.5 text-xs text-muted-foreground">{own ? t('turns.own') : t('turns.follows')}</p>
@@ -265,7 +265,7 @@ function TurnsButton({ chat, gs, onChange, onOpenGroup }: {
           <Field>
             <FieldLabel>{t('group.ed.generationMode')}</FieldLabel>
             <Select value={gs.generationMode ?? 'swap'} onValueChange={(v) => v && onChange({ generationMode: v as never })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger className="max-w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectGroup>
                   {(['narrator', 'swap', 'append'] as const).map((v) => (
@@ -281,7 +281,7 @@ function TurnsButton({ chat, gs, onChange, onOpenGroup }: {
             <Field>
               <FieldLabel>{t('group.ed.whoAnswers')}</FieldLabel>
               <Select value={gs.activation} onValueChange={(v) => v && onChange({ mode: v as never })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="max-w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     {(['natural', 'list', 'manual'] as const).map((v) => (
