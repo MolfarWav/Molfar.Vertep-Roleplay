@@ -149,20 +149,24 @@ export const importMemory = (o: MemoryOwner, body: { chatId: string; arc: boolea
 // ---- how a character changed (#396): the living portrait, characters/<id>/growth.json, served by the agents plugin (/agents/growth)
 
 export type GrowthSection = 'background' | 'relationships' | 'personality' | 'cognition' | 'behaviors' | 'goals' | 'trauma' | 'sexuality' | 'other'
-export type GrowthKind = 'changed' | 'added'
+export type GrowthKind = 'changed' | 'except' | 'added'
 
 /** One block of the portrait, written like the card's own text. An agent proposes; nothing is used until the user accepts. */
 export interface GrowthEntry {
   id: string
   section: GrowthSection
-  /** changed = updates what the card says; added = something new. */
+  /** changed = updates what the card says; except = holds only with one person (`toward`), the card stays true with everyone else; added = something new. */
   kind: GrowthKind
+  /** An exception: the person it is about. */
+  toward?: string
   title?: string
   text: string
   /** A few words: what in the card this replaces (when the card does not say them word for word). */
   basis?: string
   /** The card's own sentences this block replaces; they are left out of the prompt unless `cut` is false. */
   quote?: string
+  /** The quote is items of a list line of the Profile ("Flaws: a, b"): the line's label. Only those items are left out. */
+  list?: string
   cut?: false
   /** A card that voices several characters keeps a portrait of each: the one this block is about. None = the card as a whole (#450). */
   of?: string
@@ -213,7 +217,7 @@ export interface GrowthView {
 }
 
 /** The fields of a block the user writes or edits. */
-export interface GrowthFields { section: GrowthSection; kind: GrowthKind; title?: string; text: string; basis?: string; of?: string }
+export interface GrowthFields { section: GrowthSection; kind: GrowthKind; title?: string; text: string; basis?: string; of?: string; toward?: string }
 
 export type GrowthPatch =
   /** `scope: 'story'` with `chatId` writes the block for that chat's story only (#542); without it, every chat */
@@ -231,6 +235,7 @@ export type GrowthPatch =
 export const GROWTH_TEXT_MAX = 1200
 export const GROWTH_TITLE_MAX = 80
 export const GROWTH_BASIS_MAX = 500
+export const GROWTH_TOWARD_MAX = 60
 export const GROWTH_MIN_TOKENS = 100
 export const GROWTH_MAX_TOKENS = 8000
 
