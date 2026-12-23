@@ -1,0 +1,209 @@
+// "Scene and story": what kind of scene this is, what kind of story, and how large an event the World DM may bring into it.
+// The switch, the two pickers (the player's word goes over the Dashboard's and the card's), the types the story borders on,
+// one line about a big event that waits, and the log: what was drawn, sent, made smaller or held, and why.
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
+import { FilmSlate } from '@phosphor-icons/react'
+import { Fold } from '@/components/ui/fold'
+import { Section } from '@/components/ui/section'
+import { SettingRow } from '@/components/ui/setting-row'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Switch } from '@/components/ui/switch'
+import { ToggleChip } from '@/components/ui/toggle-chip'
+import { useRelativeTime, useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
+import {
+  loadWorld, loadWorldFit, saveWorldFit, WORLD_KIND_GROUPS, WORLD_NEAR_MAX, WORLD_STORY_TYPES,
+  type WorldFit, type WorldFitLine, type WorldSceneKind, type WorldStoryType, type WorldView,
+} from '@/lib/world'
+
+type T = ReturnType<typeof useT>
+
+export const kindName = (t: T, kind: string): string => t(`world.kind.${kind}` as MsgKey)
+export const storyName = (t: T, type: string): string => t(`world.type.${type}` as MsgKey)
+const sizeName = (t: T, size: string): string => t(`world.size.${size}` as MsgKey)
+
+/** The tile's line and the card's chip: "walk · comedy"; null when neither is known. */
+export function fitSummary(t: T, fit: WorldFit | null | undefined): string | null {
+  if (!fit) return null
+  const parts = [fit.kind ? kindName(t, fit.kind) : '', fit.story ? storyName(t, fit.story.type) : ''].filter(Boolean)
+  return parts.length ? parts.join(' · ') : null
+}
+
+/** What this scene can carry, and what sets the limit. */
+export function carriesLine(t: T, fit: Pick<WorldFit, 'max' | 'why'>): string {
+  if (!fit.max) return t('world.fit.carries.none')
+  if (fit.why && fit.why !== 'scene') return t(`world.fit.why.${fit.why}` as MsgKey)
+  return t(`world.fit.carries.${fit.max}` as MsgKey)
+}
+
+/** One line of the log. Never what an event is: only its size, what it was for and what became of it. */
+export function fitLine(t: T, r: WorldFitLine): string {
+  const at = r.kind ? `${kindName(t, r.kind)}: ` : ''
+  const size = r.size ? sizeName(t, r.size) : ''
+  if (r.src === 'later') return at + t(r.what === 'old' ? 'world.fit.log.old' : 'world.fit.log.dropped')
+  if (r.src === 'event') {
+    if (r.what === 'parked') return at + t('world.fit.log.waits')
+    return at + t(r.what === 'seed' ? 'world.fit.log.seed' : 'world.fit.log.land', { size: size || t('world.fit.log.event') })
+  }
+  if (r.src === 'life' || r.src === 'cast') {
+    const who = r.src === 'life' ? t('world.fit.log.life') : t('world.fit.log.cast', { who: r.who ?? '' })
+    if (r.what !== 'smaller' || !r.was) return `${at}${who}, ${size}`
+    return `${at}${who}, ${t('world.fit.log.smaller', { size, was: sizeName(t, r.was), why: t(`world.fit.short.${r.why ?? 'scene'}` as MsgKey) })}`
+  }
+  const drew = r.draw === 'keep' ? t('world.fit.log.keep') : t('world.fit.log.drew', { size: r.draw === 'none' || !r.draw ? t('world.size.none') : sizeName(t, r.draw) })
+  const about = r.draw && r.draw !== 'none' && r.draw !== 'keep'
+    ? [r.gives ? t(`world.gives.${r.gives}` as MsgKey) : '', r.lean ? storyName(t, r.lean) : '', r.who ? r.who : ''].filter(Boolean).join(', ')
+    : ''
+  const got = r.what === 'sent' ? t('world.fit.log.sent', { size })
+    : r.what === 'parked' ? t('world.fit.log.parked')
+      : r.what === 'skipped' ? t('world.fit.log.skipped', { size })
+        : r.what === 'none' && r.draw !== 'none' ? t('world.fit.log.nothing') : ''
+  return `${at}${drew}${about ? ` (${about})` : ''}${got ? `; ${got}` : ''}`
+}
+
+/** A labelled block: the name, the control under it, one muted line. */
+function Block({ id, label, hint, children }: { id: string; label: string; hint: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2 px-4 py-3">
+      <span id={id} className="text-body font-semibold">{label}</span>
+      {children}
+      <p className="text-caption text-muted-foreground" aria-live="polite">{hint}</p>
+    </div>
+  )
+}
+
+const AUTO = 'auto'
+
+export function FitCard({ chatId, view, save, on }: {
+  chatId: string
+  view: WorldView & { fit: WorldFit }
+  save: (patch: Partial<WorldView['settings']>) => Promise<unknown>
+  /** the DM is on for this chat (off = the card is dimmed and its controls are disabled) */
+  on: boolean
+}) {
+  const t = useT()
+  const relativeTime = useRelativeTime()
+  const fit = view.fit
+  const [log, setLog] = useState<WorldFitLine[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const events = view.settings.level !== 'chronicler'
+  const stamp = `${view.lastRunAt ?? 0}|${view.usage.runs}|${view.eventStage ?? ''}|${view.eventWaiting}|${fit.later}|${fit.kind}`
+
+  const load = useCallback(() => {
+    loadWorldFit(chatId).then((r) => setLog(r.log)).catch(() => setLog([]))
+  }, [chatId])
+  useEffect(() => { load() }, [load, stamp])
+
+  const put = async (patch: Parameters<typeof saveWorldFit>[1]) => {
+    setBusy(true)
+    try {
+      setLog((await saveWorldFit(chatId, patch)).log)
+      await loadWorld(chatId)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const autoKind = fit.sensorKind ? t('world.fit.auto', { kind: kindName(t, fit.sensorKind) })
+    : fit.dmKind ? t('world.fit.autoDm', { kind: kindName(t, fit.dmKind) }) : t('world.fit.autoNone')
+  const auto = fit.autoStory
+  const autoStory = auto ? t(auto.by === 'dm' ? 'world.fit.storyDm' : 'world.fit.storyCard', { type: storyName(t, auto.type) }) : t('world.fit.storyNone')
+  const story = fit.story
+  const near = story?.near ?? []
+
+  return (
+    <Section
+      variant="tinted"
+      tone="teal"
+      icon={FilmSlate}
+      id="fit"
+      title={t('world.fit.title')}
+      chips={fitSummary(t, fit) ? [fitSummary(t, fit)!] : []}
+      dimmed={!on}
+      note={on ? (events ? undefined : t('world.fit.noEvents')) : t('world.fit.offNote')}
+    >
+      {events && (
+        <SettingRow label={t('world.fit.on')} info={t('world.fit.onHint')}>
+          <Switch checked={fit.on} disabled={!on} onCheckedChange={(v) => void save({ fit: v })} aria-label={t('world.fit.on')} />
+        </SettingRow>
+      )}
+      <Block id="fit-kind" label={t('world.fit.kind')} hint={events && fit.on ? `${carriesLine(t, fit)} ${t('world.fit.kindHint')}` : t('world.fit.kindHint')}>
+        <Select
+          value={fit.by === 'player' && fit.kind ? fit.kind : AUTO}
+          onValueChange={(v) => v && void put({ kind: v === AUTO ? '' : (v as WorldSceneKind) })}
+          disabled={!on || busy}
+        >
+          <SelectTrigger className="w-full max-md:h-11" aria-labelledby="fit-kind" data-testid="fit-kind">
+            <SelectValue>{(v: string) => (v === AUTO ? autoKind : kindName(t, v))}</SelectValue>
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} className="max-h-80">
+            <SelectItem value={AUTO}>{autoKind}</SelectItem>
+            {WORLD_KIND_GROUPS.map(([group, kinds]) => (
+              <SelectGroup key={group}>
+                <SelectLabel>{t(`world.kinds.${group}` as MsgKey)}</SelectLabel>
+                {kinds.map((k) => <SelectItem key={k} value={k}>{kindName(t, k)}</SelectItem>)}
+              </SelectGroup>
+            ))}
+          </SelectContent>
+        </Select>
+      </Block>
+      <Block id="fit-story" label={t('world.fit.story')} hint={t('world.fit.storyHint')}>
+        <Select
+          value={story?.by === 'player' ? story.type : AUTO}
+          onValueChange={(v) => v && void put({ story: v === AUTO ? null : { type: v as WorldStoryType } })}
+          disabled={!on || busy}
+        >
+          <SelectTrigger className="w-full max-md:h-11" aria-labelledby="fit-story" data-testid="fit-story">
+            <SelectValue>{(v: string) => (v === AUTO ? autoStory : storyName(t, v))}</SelectValue>
+          </SelectTrigger>
+          <SelectContent alignItemWithTrigger={false} className="max-h-80">
+            <SelectItem value={AUTO}>{autoStory}</SelectItem>
+            {WORLD_STORY_TYPES.map((x) => <SelectItem key={x} value={x}>{storyName(t, x)}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </Block>
+      {story && story.type !== 'any' && (
+        <Block id="fit-near" label={t('world.fit.near')} hint={t('world.fit.nearHint', { n: WORLD_NEAR_MAX })}>
+          <div role="group" aria-labelledby="fit-near" className="flex flex-wrap gap-1.5" data-testid="fit-near">
+            {WORLD_STORY_TYPES.filter((x) => x !== story.type && x !== 'any').map((x) => {
+              const pressed = near.includes(x)
+              return (
+                <ToggleChip
+                  key={x}
+                  tone="teal"
+                  pressed={pressed}
+                  disabled={!on || busy || (!pressed && near.length >= WORLD_NEAR_MAX)}
+                  onPressedChange={(v) => void put({ story: { type: story.type, near: v ? [...near, x] : near.filter((y) => y !== x) } })}
+                >
+                  {storyName(t, x)}
+                </ToggleChip>
+              )
+            })}
+          </div>
+        </Block>
+      )}
+      {events && fit.later && <p className="px-4 py-3 text-body" data-testid="fit-later">{t('world.fit.later')}</p>}
+      {events && (
+        <div data-testid="fit-log">
+          <Fold id="fit-log" title={t('world.fit.log')} summary={log === null ? t('chats.panel.loading') : log.length ? fitLine(t, log[0]!) : t('world.fit.log.empty')} flat>
+            <div className="flex flex-col gap-1 px-4 py-2">
+              {log?.length === 0 && <p className="text-caption text-muted-foreground">{t('world.fit.log.empty')}</p>}
+              {!!log?.length && (
+                <ul className="flex flex-col gap-1 text-caption">
+                  {log.map((r, i) => (
+                    <li key={`${r.at}-${i}`} className="break-words text-foreground">
+                      {fitLine(t, r)} <span className="text-muted-foreground">· {relativeTime(r.at)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </Fold>
+        </div>
+      )}
+    </Section>
+  )
+}

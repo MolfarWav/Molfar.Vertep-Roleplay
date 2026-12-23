@@ -1406,6 +1406,26 @@ export const PAIR_EVENTS_RULE =
   "- pairEvents: when the new messages show one of these between two characters who are not the user's character, one entry { from, to, event }, \"from\" being the one who acts. The events: met: they speak to each other for the first time, or are introduced; helped: one rescues, heals or gives real help to the other; confided: one tells the other a secret or a deep feeling; alliance: they agree to act together; flirt: romantic teasing or interest, no kiss; kiss: a romantic kiss only; favour_asked: one asks the other for help or a favour; distance: one pulls away or turns cold; quarrel: an open argument; threat: one threatens the other with harm; betrayal: one gives the other away, or breaks a promise or trust, to their harm; broke_up: a couple ends their romance; reconciled: after a fight they make peace. The ids of the Event vocabulary are only for what the user's character does and for scene events. A deed between two other characters (a rescue, a quarrel, a threat, a betrayal, a kiss) is never an entry in \"events\": it is one entry in pairEvents, with one of the ids above. Most turns have none. Never a guess, never the user's character, nothing fits: leave it out.";
 const EDGES_RULE_OLD = "- edges: for two present characters who are not the user, a one-word role and a one-word warmth.";
 const EDGES_RULE = "- edges: for two present characters who are not the user, a one-word role and a one-word warmth. ties: only when the story states how they are related (spouse, parent, child, sibling, relative, colleague, boss, subordinate, rival, crush, dating, partner, ex), never a guess.";
+// What the scene is now (owner, 2026-12-23): 27 kinds in place of the eight directions. The World DM sizes its events by the kind;
+// every other reader keeps the direction, which code derives from it (KIND_DIRECTION).
+const SCENE_KIND_RULES = [
+  "- kind: what this scene is for the people in it now, one word of this list:",
+  "  home (ordinary life in a private place), meal (cooking or eating together), work (a job, a class, a duty being done), rest (sleep, a bath, doing nothing), care (tending someone ill, hurt or worn out);",
+  "  first_meeting (they meet, or are still finding out who the other is), date (time set aside for two, romantic), walk (out together with no errand), slow_burn (closeness that grows unsaid: a look, a pause, a touch), heart_to_heart (a serious personal talk), explicit (a sexual scene);",
+  "  company (friends or a group spending time), celebration (a party, a ceremony, a public event), quarrel (an argument between people who matter to each other), making_up (an apology, peace after a quarrel);",
+  "  journey (on the way somewhere), adventure (exploring, a quest, a trial), hostile_place (on hostile or dangerous ground, no violence yet);",
+  "  secret (hiding, scheming, politics), negotiation (a deal, bargaining, an official talk), investigation (a search, a mystery, an inquiry);",
+  "  threat (someone threatens or corners someone), chase (pursuit or escape), combat (violence under way), disaster (an accident, a fire, a rescue);",
+  "  aftermath (the first quiet after something large), transition (a time skip or a journey told in a line: \"three days later\").",
+  "- Choose by what the people are doing and what it is about for them, not by the place alone and not by one line. Between two that fit, take the quieter one.",
+  "- Keep the kind of the Previous state unless the new messages show a clear change: what they do together changes, people arrive or leave, the place changes, a fight, a search or a deal begins or ends, time skips. A change of mood or a single line is not a change. When in doubt, keep it.",
+  "- When an explicit scene ends, is interrupted or moves to another place, give the kind it had before (the Previous state names it).",
+];
+const SCENE_DIRECTION_RULES_29 = [
+  "- direction: what kind of scene this is now, one of domestic (a private, familiar place with one or two people), social (three or more people in a public or institutional place: an academy, a court, a tavern), intrigue (secret deals, politics, bargaining), investigation (a search, a mystery, an inquiry), travel (on the road, or on hostile or unknown ground), combat (violence under way), explicit (a sexual scene), transition (a time skip or a journey told in a line: \"three days later\").",
+  "- Keep the direction of the Previous state unless the new messages show a clear change: a fight starts or ends, people arrive or leave, the place changes, a search or a deal begins, time skips. A change of mood or a single line is not a change. When in doubt, keep it.",
+  "- When an explicit scene ends, is interrupted or moves to another place, give the direction it had before (the Previous state names it).",
+];
 const EVENT_CONTACT_RULE =
   "- Pick a contact event by what the text shows. A kiss on the forehead, cheek or hand, or a quick friendly one is \"tender_kiss\"; \"kiss\" is only a romantic kiss; a hug or being held is \"hug\". Never use a romantic or sexual event for tender or friendly contact.";
 
@@ -1457,9 +1477,7 @@ export const DEFAULT_PROMPTS = {
     LAYOUT_RULE,
     "",
     "Direction:",
-    "- direction: what kind of scene this is now, one of domestic (a private, familiar place with one or two people), social (three or more people in a public or institutional place: an academy, a court, a tavern), intrigue (secret deals, politics, bargaining), investigation (a search, a mystery, an inquiry), travel (on the road, or on hostile or unknown ground), combat (violence under way), explicit (a sexual scene), transition (a time skip or a journey told in a line: \"three days later\").",
-    "- Keep the direction of the Previous state unless the new messages show a clear change: a fight starts or ends, people arrive or leave, the place changes, a search or a deal begins, time skips. A change of mood or a single line is not a change. When in doubt, keep it.",
-    "- When an explicit scene ends, is interrupted or moves to another place, give the direction it had before (the Previous state names it).",
+    ...SCENE_KIND_RULES,
     "",
     "Knowledge:",
     "- A character learns only what happened while they were present (\"saw\"), what they were told (\"heard\", \"from\" is the teller), or what they guess (\"guess\"). Never give knowledge to someone absent, asleep or struck. Someone in touch from elsewhere sees nothing of the user's character: they learn only what is said or sent to them (\"heard\").",
@@ -1512,7 +1530,9 @@ export const DEFAULT_PROMPTS = {
 // The twenty-sixth sensor prompt (before events between two other characters were asked for, and ties on an edge; Molfar.Vertep#574).
 // The twenty-seventh sensor prompt (before each pair event had a trigger line and the rule said where a deed between two other characters goes, Molfar.Vertep#575).
 // The twenty-eighth sensor prompt (before worn things had slots and states, Block 2B).
-const SENSOR_PROMPT_28 = DEFAULT_PROMPTS.sensor.replace(OUTFIT_RULE, OUTFIT_RULE_28);
+// The twenty-ninth sensor prompt (before the scene had one of 27 kinds in place of the eight directions).
+const SENSOR_PROMPT_29 = DEFAULT_PROMPTS.sensor.replace(SCENE_KIND_RULES.join("\n"), SCENE_DIRECTION_RULES_29.join("\n"));
+const SENSOR_PROMPT_28 = SENSOR_PROMPT_29.replace(OUTFIT_RULE, OUTFIT_RULE_28);
 const SENSOR_PROMPT_27 = SENSOR_PROMPT_28.replace(PAIR_EVENTS_RULE, PAIR_EVENTS_RULE_OLD);
 const SENSOR_PROMPT_26 = SENSOR_PROMPT_27
   .replace(PAIR_EVENTS_RULE_OLD + "\n", "")
@@ -1573,7 +1593,7 @@ export const SENSOR_PARTS = [
   { key: "truth", title: "Truth" },
   { key: "events", title: "Events" },
   { key: "scene", title: "Scene" },
-  { key: "direction", title: "Scene direction" },
+  { key: "direction", title: "Scene kind" },
   { key: "knowledge", title: "Knowledge" },
   { key: "threads", title: "Threads" },
   { key: "style", title: "Reply size" },
@@ -1600,7 +1620,7 @@ const sensorFromParts = (stored) =>
 // "Story, move" before 4.26.1: no anchor in the scene
 const NUDGE_PROMPT_1 =
   "[For this reply only: do not just react to the last message. Let the world or another character act on their own and make something concrete happen that moves the story forward{threads}. Stay in character and in the scene; never mention this note.]";
-export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25, SENSOR_PROMPT_26, SENSOR_PROMPT_27, SENSOR_PROMPT_28], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3, SOUL_PROMPT_4], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
+export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25, SENSOR_PROMPT_26, SENSOR_PROMPT_27, SENSOR_PROMPT_28, SENSOR_PROMPT_29], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3, SOUL_PROMPT_4], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
 const PROMPT_KEYS = Object.keys(DEFAULT_PROMPTS);
 
 // the journal's two fields in the output shape: a thought in each chars entry, and the people lines (one list, top level)
@@ -1610,7 +1630,7 @@ export const OUTPUT_SHAPE = [
   "{ \"present\": [\"name\"], \"struck\": [\"name\"],",
   "  \"minutes\": 0, \"time\": \"HH:MM or dawn|morning|late morning|day|evening|night\", \"day\": 1, \"date\": \"YYYY-MM-DD\",",
   "  \"place\": \"text\", \"weather\": \"text\",",
-  "  \"scene\": { \"new\": false, \"label\": \"2-5 words\", \"direction\": \"domestic|social|intrigue|investigation|travel|combat|explicit|transition\" },",
+  "  \"scene\": { \"new\": false, \"label\": \"2-5 words\", \"kind\": \"one word of the kinds list\" },",
   "  \"events\": [ { \"id\": \"event id\", \"weight\": \"routine|significant|pivotal\", \"from\": \"name or user\", \"to\": \"name or user\", \"quote\": \"text\" } ],",
   "  \"chars\": { \"name\": { \"mood\": \"text\", \"condition\": \"text\", \"outfit\": { \"see\": [ { \"id\": \"o1\" }, { \"text\": \"new item\", \"slot\": \"top\", \"state\": [] } ], \"off\": [ { \"id\": \"o2\", \"where\": \"text\" } ] }, \"holding\": { \"see\": [ { \"id\": \"o4\" }, { \"text\": \"item\" } ], \"off\": [ { \"id\": \"o3\" } ] }, \"at\": \"text\", \"goal\": \"text\", \"leads\": \"name or user\", \"contact\": \"in person|text|call|video|letter\"" + SHAPE_THOUGHT + " } },",
   "  \"userAt\": \"text\", \"userGone\": \"text\", \"objects\": { \"add\": [ { \"text\": \"text\", \"where\": \"text\" } ], \"move\": [ { \"id\": \"o9\", \"where\": \"text\" } ], \"remove\": [\"o9\"] },",
@@ -4956,7 +4976,7 @@ function previousStateText(ctx) {
   const lines = [clockLine(B.clock || {}, ctx.state && ctx.state.calendar)];
   const scene = [B.clock && B.clock.place, B.clock && B.clock.weather].filter(Boolean).join("; ");
   if (scene) lines.push(scene + ".");
-  if (B.scene && B.scene.direction) lines.push("Scene direction: " + B.scene.direction + (B.scene.before ? " (before it: " + B.scene.before + ")" : "") + ".");
+  if (B.scene && B.scene.direction) lines.push("Scene kind: " + sceneKind(B.scene) + (B.scene.before ? " (before it: " + (B.scene.beforeKind || DIRECTION_KIND[B.scene.before] || B.scene.before) + ")" : "") + ".");
   lines.push("Present: " + arr(B.present).join(", ") + ".");
   for (const name of arr(B.present)) {
     const c = B.chars && B.chars[name];
@@ -7849,22 +7869,49 @@ const NOTE_WEIGHTS = ["everyday", "important", "key"];
 const weightOf = (v) => (NOTE_WEIGHTS.includes(str(v).toLowerCase()) ? str(v).toLowerCase() : "everyday");
 
 export const DIRECTIONS = ["domestic", "social", "intrigue", "investigation", "travel", "combat", "explicit", "transition"];
+/** The 27 scene kinds and the direction each one reads as for the plugins that know only the eight. plugins/world keeps a copy: change both. */
+export const KIND_DIRECTION = {
+  home: "domestic", meal: "domestic", work: "social", rest: "domestic", care: "domestic",
+  first_meeting: "social", date: "social", walk: "domestic", slow_burn: "domestic", heart_to_heart: "domestic", explicit: "explicit",
+  company: "social", celebration: "social", quarrel: "domestic", making_up: "domestic",
+  journey: "travel", adventure: "travel", hostile_place: "travel",
+  secret: "intrigue", negotiation: "intrigue", investigation: "investigation",
+  threat: "intrigue", chase: "combat", combat: "combat", disaster: "combat",
+  aftermath: "domestic", transition: "transition",
+};
+/** The plain kind of a snapshot that has only a direction (an older one, or a sensor that answered in the old words). */
+export const DIRECTION_KIND = { domestic: "home", social: "company", intrigue: "secret", investigation: "investigation", travel: "journey", combat: "combat", explicit: "explicit", transition: "transition" };
+/** The kind of a stored scene, "" when it has neither a kind nor a direction. */
+export const sceneKind = (sc) => (isObj(sc) ? (KIND_DIRECTION[sc.kind] ? sc.kind : DIRECTION_KIND[sc.direction] || "") : "");
+/** The kind a sensor named: "Slow burn" and "slow-burn" are slow_burn; an old direction word is its plain kind. */
+export function readKind(v) {
+  const k = str(v).toLowerCase().replace(/[\s-]+/g, "_");
+  // "everyday" is what models answer for ordinary life at home (scene-kind-bench)
+  if (k === "everyday") return "home";
+  return Object.hasOwn(KIND_DIRECTION, k) ? k : Object.hasOwn(DIRECTION_KIND, k) ? DIRECTION_KIND[k] : "";
+}
 
 /**
- * The sensor's scene field: { new, label, direction?, before? }. Missing or malformed is { new: false }.
- * direction: the sensor's word, else the previous scene's (it holds until the sensor names a change);
- * before: the direction an explicit scene interrupted, so leaving it can go back (the World DM reads it).
+ * The sensor's scene field: { new, label, kind?, direction?, before?, beforeKind? }. Missing or malformed is { new: false }.
+ * kind: the sensor's word, else the previous scene's (it holds until the sensor names a change); direction: derived from it;
+ * before, beforeKind: what an explicit scene interrupted, so leaving it can go back (the World DM reads it).
  */
 export function readScene(v, prev) {
   const out = !isObj(v) || typeof v.new !== "boolean" ? { new: false } : { new: v.new, label: cut(str(v.label), 60) };
   const p = isObj(prev) ? prev : {};
-  const said = isObj(v) && DIRECTIONS.includes(str(v.direction).toLowerCase()) ? str(v.direction).toLowerCase() : "";
-  const direction = said || (DIRECTIONS.includes(p.direction) ? p.direction : "");
-  if (!direction) return out;
-  out.direction = direction;
-  if (direction === "explicit") {
-    const before = p.direction === "explicit" ? p.before : p.direction;
-    if (DIRECTIONS.includes(before) && before !== "explicit") out.before = before;
+  const said = isObj(v) ? readKind(v.kind) || readKind(v.direction) : "";
+  // a plain word for the direction the scene already has changes nothing: an old edited prompt still answers with directions
+  const was = sceneKind(p);
+  const kind = said && !(isObj(v) && !readKind(v.kind) && KIND_DIRECTION[was] === KIND_DIRECTION[said]) ? said : was || said;
+  if (!kind) return out;
+  out.kind = kind;
+  out.direction = KIND_DIRECTION[kind];
+  if (kind === "explicit") {
+    const beforeKind = was === "explicit" ? (KIND_DIRECTION[p.beforeKind] ? p.beforeKind : DIRECTION_KIND[p.before] || "") : was;
+    if (beforeKind && beforeKind !== "explicit") {
+      out.before = KIND_DIRECTION[beforeKind];
+      out.beforeKind = beforeKind;
+    }
   }
   return out;
 }

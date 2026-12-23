@@ -766,7 +766,7 @@ export const CAST_FREQ = ["off", "rare", "normal", "often"];
 // the cast deck (#424, step 4): cards of new people, how long a card is, and how many a Start or a refill asks for per faction
 export const CAST_LENS = ["short", "normal", "long"];
 
-export const DEFAULT_SETTINGS = { level: "off", everyN: 5, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "off", tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false };
+export const DEFAULT_SETTINGS = { level: "off", everyN: 5, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "off", tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false, fit: true };
 // model = the play model (runs after replies), buildModel = the one that builds worlds (P3 Start)
 // imageModel: the backgrounds' image model ("" = the app's, Settings > Images); autoBackground: new chats in a
 // world switch backgrounds by scene (off by default, user 2026-10-19: it changes how the chat looks)
@@ -1801,6 +1801,8 @@ function cleanSettings(s) {
     // set an event up one reply before it lands (#606): "" = the profile's option; leadShow = a mark under such replies
     leadUp: b.leadUp === true || b.leadUp === "on" ? "on" : b.leadUp === false || b.leadUp === "off" ? "off" : "",
     leadShow: b.leadShow === true,
+    // events fit the scene (owner, 2026-12-23): sizes, the draw, the wait for a scene that can carry a big one; on unless switched off
+    fit: b.fit !== false,
   };
 }
 
@@ -1814,6 +1816,8 @@ function cleanFront(f) {
   const clock = Number.isFinite(Number(f.clock)) ? clamp(Math.round(Number(f.clock)), 0, size) : 0;
   return { id, name, goal: cut(str(f.goal), TEXT_MAX), clock, size, status: f.status === "past" ? "past" : "active", ...(f.stirred === true ? { stirred: true } : {}), ...(Number.isFinite(f.at) ? { at: f.at } : {}), ...(f.by === "player" ? { by: "player" } : {}) };
 }
+
+const fitOf = (e) => ({ ...(SIZES.includes(e.size) ? { size: e.size } : {}), ...(GIVES[e.gives] ? { gives: e.gives } : {}), ...(STORY_TYPES[e.lean] ? { lean: e.lean } : {}) });
 
 /** The event waiting for a reply: text, hard or soft, sent (how many replies carried it), retried once. */
 function cleanEvent(e) {
@@ -1837,6 +1841,8 @@ function cleanEvent(e) {
     // where the story was when the event was written (the place key, and the Dashboard's place id when it had one): a missed event is not sent again once the story has moved on
     ...(typeof e.place === "string" && e.place ? { place: cut(e.place, NAME_MAX * 2) } : {}),
     ...(REF_ID.test(str(e.placeId)) ? { placeId: str(e.placeId) } : {}),
+    // how much of the scene it takes, what it is for and whose colour it has (events that fit the scene); none on an event written with the switch off
+    ...fitOf(e),
   };
 }
 
@@ -1907,6 +1913,8 @@ function cleanEntrance(e) {
     ...(Number.isInteger(e.seen) && e.seen >= 0 ? { seen: e.seen } : {}),
     // the die's band was raised to medium because the last return only ended as a mention
     ...(e.floor === true ? { floor: true } : {}),
+    // the band the die gave, when the scene could not carry it
+    ...(CAST_BANDS.includes(e.was) ? { was: e.was } : {}),
     via: e.via === "life" ? "life" : "silence",
     // a person of the cast deck (#424, step 4): the id is the card's, the tie is who already exists, the pick says why this card
     ...(e.src === "deck" ? { src: "deck" } : {}),
@@ -2156,8 +2164,19 @@ export function normalizeState(raw, chatId) {
   const frontsDropped = arr(s.frontsDropped).filter((d) => isObj(d) && /^f\d{1,6}$/.test(str(d.id)) && Number.isFinite(d.at)).map((d) => ({ id: d.id, at: d.at })).slice(-DROPPED_MAX);
   if (frontsDropped.length) out.frontsDropped = frontsDropped;
   // the last events the story showed (applyLevel), for the DM not to repeat itself (#506)
-  const recent = arr(s.recent).filter((e) => isObj(e) && str(e.text)).slice(-RECENT_MAX).map((e) => ({ text: cut(str(e.text), RECENT_TEXT), ...(Number.isFinite(e.at) ? { at: e.at } : {}) }));
+  const recent = arr(s.recent).filter((e) => isObj(e) && str(e.text)).slice(-RECENT_MAX).map((e) => ({ text: cut(str(e.text), RECENT_TEXT), ...(Number.isFinite(e.at) ? { at: e.at } : {}), ...fitOf(e) }));
   if (recent.length) out.recent = recent;
+  // events that fit the scene: the big one that waits off stage, the smaller ones since the last big one, the runs in a row with nothing,
+  // the player's word on the kind of this scene, the story's type, and the log of who, why and what was drawn
+  const later = cleanLater(s.later);
+  if (later) out.later = later;
+  if (Number.isInteger(s.signs) && s.signs > 0) out.signs = Math.min(99, s.signs);
+  if (Number.isInteger(s.quietRuns) && s.quietRuns > 0) out.quietRuns = Math.min(99, s.quietRuns);
+  if (isObj(s.pick) && SCENE_KINDS[s.pick.kind]) out.pick = { kind: s.pick.kind, start: cut(str(s.pick.start), 80) };
+  const story = cleanStory(s.story);
+  if (story) out.story = story;
+  const fitLog = arr(s.fitLog).map(cleanFitRow).filter(Boolean).slice(-FIT_LOG_MAX);
+  if (fitLog.length) out.fitLog = fitLog;
   const entrance = cleanEntrance(s.entrance);
   if (entrance) out.entrance = entrance;
   const lastEntrance = cleanLastEntrance(s.lastEntrance);
@@ -2363,7 +2382,7 @@ export function unreadMessages(msgs, lastKey) {
 const SNAP_DIR = "world/snaps/";
 const SNAP_MAX = 8;
 const SNAP_BYTES = 1500000;
-const CORE_KEYS = ["lastKey", "levelKey", "nextId", "nextFront", "entities", "fronts", "event", "recent", "direction", "transitionKey", "carry", "regIds", "lastChange", "lastPlace", "lastPlaceId", "sweepAsked", "clockReplies", "deck", "cast", "castBuild", "castLog", "entrance", "lastEntrance", "castWait", "tidy", "tidyLog", "secrets", "nextSecret", "secretOrigins", "secretLog"];
+const CORE_KEYS = ["lastKey", "levelKey", "nextId", "nextFront", "entities", "fronts", "event", "later", "quietRuns", "recent", "direction", "transitionKey", "carry", "regIds", "lastChange", "lastPlace", "lastPlaceId", "sweepAsked", "clockReplies", "deck", "cast", "castBuild", "castLog", "entrance", "lastEntrance", "castWait", "tidy", "tidyLog", "secrets", "nextSecret", "secretOrigins", "secretLog"];
 const snapPath = (chatId) => SNAP_DIR + chatId + ".json";
 const cloneJson = (v) => JSON.parse(JSON.stringify(v));
 
@@ -2671,6 +2690,9 @@ export function sceneOf(fsx, chatId, msgs) {
   return {
     key: line[line.length - 1],
     direction: DIRECTIONS.includes(sc.direction) ? sc.direction : null,
+    // the kind of the scene (one of SCENE_KINDS), and the snapshot it began with ("" = no new scene seen yet): the player's word on the kind lasts as long as that
+    kind: SCENE_KINDS[sc.kind] ? sc.kind : DIRECTION_KIND[sc.direction] || null,
+    start: line.filter((k) => isObj(snaps[k].scene) && snaps[k].scene.new === true).pop() || "",
     before: DIRECTIONS.includes(sc.before) ? sc.before : null,
     stagnant,
     moved,
@@ -2879,14 +2901,14 @@ function runTidy(fsx, state, chat, force) {
 }
 
 /** The direction the DM goes by: the sensor's, else what the DM said last time. */
-const directionOf = (state, scene) => (scene && scene.direction) || state.direction || null;
+const directionOf = (state, scene) => (pickOf(state, scene) ? SCENE_KINDS[pickOf(state, scene)].dir : (scene && scene.direction) || state.direction || null);
 
 /**
  * Why an automatic run is due now, or null: "every" (N replies), "stagnation" (the scene stood
  * still long enough for its direction), "transition" (a time skip, once per sensor snapshot).
  * Nothing runs in an explicit scene.
  */
-export function dueReason(state, msgs, scene) {
+export function dueReason(state, msgs, scene, pause = 0) {
   const dir = directionOf(state, scene);
   if (dir === "explicit") return null;
   // the book keeps itself whatever the DM's level: with the DM off only the sweep runs
@@ -2897,6 +2919,8 @@ export function dueReason(state, msgs, scene) {
   if (state.settings.onPlace && scene && placeKey(scene.place) && state.lastPlace && placeMoved(state, scene) && repliesSince(msgs, state.lastKey) >= 2) return "place";
   const due = dueParts(state, msgs);
   if (due.full === 0) return "every";
+  // a big event has waited for a scene like this one: the DM says if it is still true to the story
+  if (laterDue(state, scene, msgs, pause)) return "later";
   if (due.records === 0) return "records";
   if (sweepDue(state, msgs, scene)) return "sweep";
   if (state.settings.stagnation > 0 && scene) {
@@ -3203,6 +3227,87 @@ function settleLinks(state, rc) {
     if (e.kind === "place" && e.inside) e.inside = cut(canonPlaceName(state, rc, e.inside, e), NAME_MAX);
     else if (e.kind === "thing" && e.place) e.place = cut(canonPlaceName(state, rc, e.place), NAME_MAX);
   }
+}
+
+const CARD_LINES_MAX = 300;
+/**
+ * What a card says about one of its people who is not its main character (a partner, a relative): the lines and sentences that
+ * name them, a heading with the two lines under it, at most `max` characters. `names` = the name and the other names; `who` = the
+ * names the card's macros stand for. "" when the card does not mention them. Copied between plugins/world and plugins/meanwhile.
+ */
+export function cardLines(card, names, who, max = CARD_LINES_MAX) {
+  const c = card && typeof card === "object" ? (card.data && typeof card.data === "object" ? { ...card.data, ...card } : card) : {};
+  const words = names.map((n) => String(n || "").trim()).filter((n) => Array.from(n).length >= 2);
+  if (!words.length) return "";
+  const re = new RegExp("(?<![\\p{L}\\p{N}])(?:" + words.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (Array.from(n).length >= 4 ? "\\p{L}{0,2}" : "")).join("|") + ")(?![\\p{L}\\p{N}])", "iu");
+  const text = [c.description, c.personality, c.scenario].filter((t) => typeof t === "string").join("\n")
+    .replace(/\{\{\s*user\s*\}\}/gi, (who && who.user) || "the user").replace(/\{\{\s*char\s*\}\}/gi, (who && who.char) || "the character");
+  const lines = text.split(/\n+/).map((raw) => ({ head: /^\s*(#|\*\*[^*]+\*\*:?\s*$|\[|<)/.test(raw), text: raw.replace(/[#*_>`<\[\]]+/g, " ").replace(/\s+/g, " ").replace(/^\s*[-•]\s*/, "").trim() })).filter((l) => l.text);
+  const out = [];
+  let room = max;
+  const put = (t) => {
+    if (room <= 0 || out.includes(t)) return;
+    out.push(t.length > room ? t.slice(0, Math.max(0, room - 1)).replace(/\s+\S*$/, "") + "…" : t);
+    room -= t.length + 1;
+  };
+  for (let i = 0; i < lines.length && room > 0; i++) {
+    if (!re.test(lines[i].text)) continue;
+    if (lines[i].head || (lines[i].text.length < 60 && !/[.!?…]$/.test(lines[i].text))) {
+      put(lines[i].text);
+      for (let j = i + 1; j < lines.length && j <= i + 2 && !lines[j].head; j++) put(lines[j].text);
+      continue;
+    }
+    for (const sentence of lines[i].text.split(/(?<=[.!?…])\s+/)) if (re.test(sentence)) put(sentence);
+  }
+  return out.join(" ").trim();
+}
+
+// how many of them the DM reads on a run, and after how many replies away an event may be asked to come from one
+const CARD_PEOPLE_MAX = 6;
+const CARD_PEOPLE_AWAY = 10;
+// the registry reads people from a card's headings, and a heading may also be a place, a subject or a pair ("Usagi + Ami"): the lines
+// about a real person speak of them as one
+const PERSON_WORDS = /(?<![\p{L}])(?:he|she|him|his|hers?|they|their|man|woman|girl|boy|friend|girlfriend|boyfriend|husband|wife|sister|brother|mother|father|daughter|son|aged?|years?.old|він|вона|його|її|друг|подруга|хлопець|дівчина|брат|сестра|мати|батько|он|она|его|её|ее|парень|девушка|мать|отец|лет|років|female|male|gender|hair|eyes|personality|occupation|appearance|стать|волосся|внешность|пол)(?![\p{L}])/iu;
+const NOT_A_PERSON = /[+&]|(?<![\p{L}])(?:university|academy|school|college|city|town|village|kingdom|club|house|hall|world|setting|together)$/iu;
+/**
+ * The people a card tells of who are not its main character and not in the scene now: { name, text, away } (`away` = replies since
+ * the story named them, -1 = never). They stay out of the record (castOf), so without this nobody could play them. The ones the
+ * story knows come first, then the ones the cards say most about.
+ */
+export function cardPeople(fsx, meta, rc, cards, scene, msgs, userName) {
+  if (!rc) return [];
+  const idOf = (name) => (regPersonOf(rc, name) || {}).id;
+  const skip = new Set(["user", ...cards.map(idOf), ...arr(scene && scene.present).map(idOf)].filter(Boolean));
+  const people = rc.reg.entities.filter((e) => e.kind === "person" && !e.merged && e.src === "card" && e.card);
+  const firsts = people.map((e) => e.name.split(" ")[0].toLowerCase());
+  const byId = new Map(cardObjects(fsx, meta).map(({ id, card }) => [String(id), card]));
+  const texts = msgs.slice(-CAST_SCAN);
+  const out = [];
+  for (const e of people) {
+    if (skip.has(e.id) || !byId.has(e.card)) continue;
+    const card = byId.get(e.card);
+    const first = e.name.split(" ")[0];
+    const names = [e.name, ...e.aliases.map((a) => a.text), ...(first !== e.name && firsts.filter((f) => f === first.toLowerCase()).length === 1 ? [first] : [])];
+    const text = cardLines(card, names, { user: userName, char: str(card.name) });
+    if (!text || NOT_A_PERSON.test(e.name) || !PERSON_WORDS.test(text)) continue;
+    const re = namesPattern(names.slice(0, 8));
+    let away = -1;
+    let replies = 0;
+    for (let i = texts.length - 1; i >= 0; i--) {
+      if (re && re.test(str(texts[i].text))) {
+        away = replies;
+        break;
+      }
+      if (isReply(texts[i])) replies++;
+    }
+    out.push({ name: e.name, text, away });
+  }
+  return out.sort((a, b) => (b.away >= 0) - (a.away >= 0) || b.text.length - a.text.length).slice(0, CARD_PEOPLE_MAX);
+}
+
+function cardPeopleInput(list) {
+  const when = (p) => (p.away < 0 ? "not in the story so far" : p.away === 0 ? "just spoken of" : "not named for " + p.away + (p.away === 1 ? " reply" : " replies"));
+  return "People of the cards who are not in the scene. Never record them, but they have lives of their own: they may call, write, come by, be waited for or be talked about, one at a time and for a reason of theirs. What the cards say of them:\n" + list.map((p) => "- " + p.name + " (" + when(p) + "): " + p.text).join("\n");
 }
 
 /** The cast line of a DM run: the cards' people with the other names they answer to. */
@@ -3556,7 +3661,7 @@ const cutMiddle = (s, max) => (s.length <= max ? s : s.slice(0, Math.floor((max 
 const frontLine = (f) => f.id + " · " + f.name + " · clock " + f.clock + "/" + f.size + (f.goal ? ": " + f.goal : "");
 
 /** The user message of a DM run. extra (levels above the chronicler): fronts, the pending event, the scene, the Dashboard's threads. */
-export function dmInput({ cards, userName, entities, msgs, level, fronts, event, direction, threads, cap, catchingUp, options, deck, place, placeId, carry, sweep, tracked, since, full, removed, soon, learned, pause, recent, secrets, lore }) {
+export function dmInput({ cards, userName, entities, msgs, level, fronts, event, direction, threads, cap, catchingUp, options, deck, place, placeId, carry, sweep, tracked, since, full, removed, soon, learned, pause, recent, secrets, lore, fit, offstage }) {
   const active = entities.filter((e) => e.status === "active");
   const past = entities.filter((e) => e.status === "past");
   const lines = msgs
@@ -3577,12 +3682,15 @@ export function dmInput({ cards, userName, entities, msgs, level, fronts, event,
     ...(arr(removed).length ? ["Do not record (the player removed): " + arr(removed).join(", ") + "."] : []),
     ...(str(learned) ? [str(learned)] : []),
     ...(arr(soon).length ? [returnsInput(soon)] : []),
+    ...(arr(offstage).length ? [cardPeopleInput(offstage)] : []),
     ...(past.length ? ["Retired (finished; do not change): " + past.map((e) => e.id + " " + e.name).join(", ") + "."] : []),
     ...(str(place) ? ["Where the scene is now (from the scene tracker): " + (REF_ID.test(str(placeId)) ? str(placeId) + " " : "") + str(place) + "."] : []),
     ...(carry === undefined ? [] : ["What the characters wear and carry now" + (isObj(carry) && Object.keys(carry).length ? "\n" + Object.entries(carry).map(([w, c]) => carryLine(w === "user" && userName ? userName : w, c)).join("\n") : ": nothing recorded yet.")]),
     ...(sweep && (arr(sweep.places).length || arr(sweep.things).length) ? [sweepInput(sweep)] : []),
     ...(arr(tracked).length ? [trackedInput(tracked)] : []),
-    ...(level && LEVEL_RULES[level] ? levelInput({ fronts, event, direction, threads, options, deck, earlier: earlier.length > 0, pause, recent, secrets }) : []),
+    ...(level && LEVEL_RULES[level] ? levelInput({ fronts, event, direction, threads, options, deck, earlier: earlier.length > 0, pause: arr(fit).length ? 0 : pause, recent, secrets }) : []),
+    // events that fit the scene: the story's type and what this run's event may be (frameInput)
+    ...(level && LEVEL_RULES[level] && !catchingUp ? arr(fit) : []),
     ...(catchingUp ? ["This is an older part of the story, read to catch up; newer parts come in the next runs. Record the world, move the fronts if time passed, but send no event: event null."] : []),
     ...(earlier.length && level && LEVEL_RULES[level]
       ? ["Already read in earlier runs, after the event was sent (the event may have happened here)\n" + earlier.map((m) => "[" + (m.role === "user" ? userName || "user" : str(m.name) || "narrator") + "] " + cutMiddle(String(m.text).trim(), earlierCap)).join("\n")]
@@ -3619,6 +3727,372 @@ export function fullRecordIds(state, { story, scene, reg, soon }) {
 export function clockStage(f) {
   const r = f.size ? f.clock / f.size : 0;
   return r < 1 / 3 ? "early: only a subtle rumour or a small sign" : r < 2 / 3 ? "growing: a visible development people talk about" : "late: unmistakable, it touches the characters' lives";
+}
+
+// ---------- events that fit the scene (owner, 2026-12-23) ----------
+// Every push of the story (the DM's event, the life die, someone who comes back or is new) has a size, and every scene
+// has a largest size it can carry. Code reads the kind of the scene from the Dashboard (the player can correct it), draws
+// how much of a push this run may be and what it is for, and the DM writes it. A big event that meets a quiet scene waits
+// for another one. The story has a type with a scale and neighbours, so it does not drift from a comedy into a thriller.
+// All of it goes into the run's input, not into the editable prompt blocks: a profile with its own texts gets it too.
+export const SIZES = ["small", "medium", "big"];
+const SIZE_TEXT = {
+  small: "a touch at the edge of the scene, a line or two, and they go on with what they were doing",
+  medium: "someone or something asks for their attention for a while; the scene keeps its subject and its mood",
+  big: "the scene has to turn and answer it",
+};
+const sizeRank = (size) => SIZES.indexOf(size);
+const smallerOf = (a, b) => (sizeRank(a) <= sizeRank(b) ? a : b);
+/** What an event is for: what it leaves to the people in the scene. */
+export const GIVES = {
+  closer: "a chance to get closer",
+  friction: "a small disagreement, or an old one that comes up again",
+  comic: "something to laugh at",
+  chore: "an everyday matter somebody has to deal with",
+  past: "something of somebody's past",
+  news: "word of what goes on where they are not",
+  choice: "something they have to decide",
+  clue: "a detail that points somewhere",
+  obstacle: "something in the way of what they want",
+  danger: "a real danger, of this story's scale",
+};
+const HARSH_GIVES = ["danger", "obstacle"];
+// how a scene of each mood takes a push: the largest event the DM may send, the largest blind one (a die that knows
+// nothing of the scene), and how the draw leans. "none" is the commonest answer where the scene moves by itself
+const MOODS = {
+  still: { max: "medium", blind: "small", weights: { none: 6, small: 3, medium: 1, big: 0 } },
+  quiet: { max: "medium", blind: "medium", weights: { none: 4, small: 4, medium: 2, big: 0 } },
+  open: { max: "big", blind: "big", weights: { none: 3, small: 3, medium: 3, big: 1 } },
+  loud: { max: "big", blind: "big", weights: { none: 3, small: 2, medium: 3, big: 2 } },
+};
+// the kinds are the Dashboard's (plugins/relations KIND_DIRECTION, the same words and directions: a test compares them)
+export const SCENE_KINDS = {
+  home: { dir: "domestic", mood: "quiet", gives: ["closer", "comic", "chore", "past", "news", "friction"] },
+  meal: { dir: "domestic", mood: "quiet", gives: ["closer", "comic", "friction", "news", "past"] },
+  work: { dir: "social", mood: "quiet", gives: ["chore", "friction", "news", "obstacle", "comic", "choice"] },
+  rest: { dir: "domestic", mood: "still", gives: ["closer", "past", "comic", "news"] },
+  care: { dir: "domestic", mood: "still", gives: ["closer", "past", "chore"] },
+  first_meeting: { dir: "social", mood: "quiet", gives: ["closer", "comic", "friction", "choice", "clue"] },
+  date: { dir: "social", mood: "quiet", gives: ["closer", "comic", "friction", "past", "choice"] },
+  walk: { dir: "domestic", mood: "quiet", gives: ["closer", "comic", "past", "news", "choice", "clue"] },
+  slow_burn: { dir: "domestic", mood: "still", gives: ["closer", "comic", "past"] },
+  heart_to_heart: { dir: "domestic", mood: "still", gives: ["closer", "past", "choice"] },
+  explicit: { dir: "explicit", mood: "none", gives: [] },
+  company: { dir: "social", mood: "quiet", gives: ["comic", "friction", "news", "closer", "past", "choice"] },
+  celebration: { dir: "social", mood: "open", gives: ["comic", "friction", "news", "choice", "closer", "past", "obstacle"] },
+  quarrel: { dir: "domestic", mood: "open", gives: ["past", "choice", "closer", "news", "friction"] },
+  making_up: { dir: "domestic", mood: "quiet", gives: ["closer", "comic", "past", "choice"] },
+  journey: { dir: "travel", mood: "open", gives: ["obstacle", "closer", "comic", "news", "clue", "choice", "chore", "danger"] },
+  adventure: { dir: "travel", mood: "open", gives: ["obstacle", "clue", "choice", "danger", "closer", "comic"] },
+  hostile_place: { dir: "travel", mood: "loud", gives: ["danger", "obstacle", "clue", "choice", "closer"] },
+  secret: { dir: "intrigue", mood: "open", gives: ["clue", "choice", "friction", "closer", "obstacle", "danger"] },
+  negotiation: { dir: "intrigue", mood: "open", gives: ["choice", "obstacle", "news", "friction", "clue", "danger"] },
+  investigation: { dir: "investigation", mood: "open", gives: ["clue", "obstacle", "choice", "danger", "past", "closer"] },
+  threat: { dir: "intrigue", mood: "loud", gives: ["choice", "obstacle", "danger", "clue", "news"] },
+  chase: { dir: "combat", mood: "loud", gives: ["obstacle", "choice", "danger", "closer"] },
+  combat: { dir: "combat", mood: "loud", gives: ["danger", "obstacle", "choice", "closer"] },
+  disaster: { dir: "combat", mood: "loud", gives: ["choice", "obstacle", "danger", "closer", "chore"] },
+  aftermath: { dir: "domestic", mood: "still", gives: ["closer", "chore", "past", "news", "friction"] },
+  transition: { dir: "transition", mood: "open", gives: ["news", "chore", "closer", "past", "obstacle", "comic"] },
+};
+// a snapshot of before the kinds has only a direction: it reads as that direction's plain kind
+export const DIRECTION_KIND = { domestic: "home", social: "company", intrigue: "secret", investigation: "investigation", travel: "journey", combat: "combat", explicit: "explicit", transition: "transition" };
+const kindWords = (kind) => String(kind).replace(/_/g, " ");
+// what a level adds to the draw, and what it likes an event to be for
+const LEVEL_PUSH = { antagonist: { none: 0.7, big: 1.5 }, fanservice: { none: 0.7, big: 0.5 }, chaos: { none: 0.4, medium: 1.5, big: 2.5 } };
+const LEVEL_GIVES = { antagonist: ["friction", "obstacle", "danger"], fanservice: ["comic", "closer"], anime: ["clue", "closer"] };
+// no big event in the first replies of a chat; a small one waits for nothing
+const BIG_FIRST = 8;
+// a big event waiting for its scene is let go after this many replies
+const LATER_MAX = 40;
+const FIT_LOG_MAX = 40;
+
+// the type of the story: what it borders on (its events come from there too), what is at stake in it, whether danger belongs
+export const STORY_TYPES = {
+  everyday: { near: ["romance", "comedy", "drama"], stakes: "home, work, money, family and neighbours; nobody's life is in danger", calm: true },
+  romance: { near: ["everyday", "comedy", "drama"], stakes: "feelings, trust, jealousy and what others think; the worst that can happen is to lose each other", calm: true },
+  comedy: { near: ["everyday", "romance", "drama"], stakes: "pride, mix-ups and small disasters; nobody is badly hurt", calm: true },
+  drama: { near: ["everyday", "romance", "mystery"], stakes: "family, work, health, guilt and choices that cost something; violence is rare", calm: true },
+  adventure: { near: ["everyday", "drama", "comedy", "mystery"], stakes: "the road, the weather, strangers and foes; danger that skill and friends can meet" },
+  mystery: { near: ["drama", "everyday", "thriller"], stakes: "a secret and the people who keep it; danger comes late and from close by" },
+  thriller: { near: ["mystery", "drama", "action"], stakes: "somebody means harm, and the pressure grows one step at a time" },
+  action: { near: ["adventure", "thriller", "drama"], stakes: "fights and chases are part of it; people get hurt, and it counts" },
+  horror: { near: ["mystery", "thriller", "drama"], stakes: "dread and what is wrong in a familiar place; it grows slowly" },
+  any: { near: [], stakes: "" },
+};
+const NEAR_MAX = 4;
+const STORY_WORDS = { everyday: "everyday life", any: "a story of any kind" };
+const storyWord = (type) => STORY_WORDS[type] || type;
+// a card's tags, the sharpest type first: a card tagged both adventure and romance is an adventure that borders on romance
+const STORY_TAGS = [
+  ["horror", /horror|жах|ужас|хорор|хоррор/i],
+  ["thriller", /thriller|трилер|триллер/i],
+  ["mystery", /myster|detective|детектив|розслідув|расследов/i],
+  ["action", /\baction\b|бойовик|боевик|екшн|экшн/i],
+  ["adventure", /adventur|пригод|приключ|\bquest\b|dungeon/i],
+  ["comedy", /comed|humou?r|romcom|комед|гумор|юмор/i],
+  ["drama", /drama|драма|angst/i],
+  ["romance", /romance|romantic|slow.?burn|love|романт|кохан|любов/i],
+  ["everyday", /slice.?of.?life|everyday|domestic|cozy|повсякден|побут|повседнев/i],
+];
+
+/** The story's type from the cards' tags, or null when they say nothing about it. */
+export function storyFromTags(tags) {
+  const words = arr(tags).map((t) => str(t)).filter(Boolean);
+  const hits = STORY_TAGS.filter(([, re]) => words.some((w) => re.test(w))).map(([type]) => type);
+  if (!hits.length) return null;
+  return cleanStory({ type: hits[0], near: [...hits.slice(1), ...STORY_TYPES[hits[0]].near], by: "tags" });
+}
+
+function cleanStory(s) {
+  if (!isObj(s) || !STORY_TYPES[s.type]) return null;
+  const near = [...new Set(arr(s.near).filter((t) => STORY_TYPES[t] && t !== s.type && t !== "any"))].slice(0, NEAR_MAX);
+  return { type: s.type, near, by: ["tags", "dm", "player"].includes(s.by) ? s.by : "dm" };
+}
+
+/** The tags of a chat's cards. */
+const storyTagsOf = (fsx, meta) => cardObjects(fsx, meta).flatMap(({ card }) => arr(card.tags).map(str).filter(Boolean));
+
+/** The type in force: kept in the state, else read from the cards' tags; null = unknown (the DM names it on its next run). */
+function storyOf(fsx, state, meta) {
+  return cleanStory(state.story) || (fsx && meta ? storyFromTags(storyTagsOf(fsx, meta)) : null);
+}
+
+const fitsOn = (settings) => !isObj(settings) || settings.fit !== false;
+/** The kind the player gave this scene, while the scene lasts (until the Dashboard reports a new one), or "". */
+const pickOf = (state, scene) => (isObj(state.pick) && SCENE_KINDS[state.pick.kind] && str(state.pick.start) === (scene ? str(scene.start) : "") ? state.pick.kind : "");
+/** The kind of the scene now: the player's word, else the Dashboard's; null = nobody knows. */
+const dmKind = (state) => DIRECTION_KIND[state.direction] || null;
+// the player's word, the Dashboard's, else (no Dashboard in this chat) the rougher direction the DM named on its last run
+export const kindOf = (state, scene) => pickOf(state, scene) || (scene && scene.kind) || dmKind(state);
+const moodOf = (kind) => (SCENE_KINDS[kind] ? SCENE_KINDS[kind].mood : "open");
+/** Does an event take the scene over: its size says so; one written before the sizes did when it was a hard one. */
+const isBig = (event) => !!event && (event.size ? event.size === "big" : event.hard === true);
+
+/**
+ * The largest push this scene can carry now, and what sets the limit: the scene itself, the pause after a big one, the
+ * first replies of a chat, the ladder (a big one needs a smaller one before it) or the level. `blind` = for the life die
+ * and for people the cast brings: nobody chose them for this scene.
+ */
+export function capOf({ kind, level, replies, pause, signs, blind }) {
+  const mood = moodOf(kind);
+  if (mood === "none") return { max: "", why: "scene" };
+  const scene = MOODS[mood][blind ? "blind" : "max"];
+  if (level === "living" && !blind) return { max: "small", why: "level" };
+  if (scene !== "big") return { max: scene, why: "scene" };
+  if (pause > 0) return { max: "medium", why: "pause" };
+  // where the danger is already in the open nothing has to lead up to it; total chaos is sudden by its nature
+  if (mood !== "loud" && level !== "chaos") {
+    if (replies < BIG_FIRST) return { max: "medium", why: "early" };
+    if (!(signs > 0)) return { max: "medium", why: "ladder" };
+  }
+  return { max: "big", why: "" };
+}
+
+function weighted(rnd, pairs) {
+  const list = pairs.filter(([, w]) => w > 0);
+  let left = rnd() * list.reduce((n, [, w]) => n + w, 0);
+  for (const [value, w] of list) {
+    left -= w;
+    if (left < 0) return value;
+  }
+  return list.length ? list[list.length - 1][0] : "";
+}
+
+/** What an event is for: from what the kind of scene allows, never what the last one was for. */
+export function drawGives(rnd, { kind, level, story, pause, last }) {
+  const all = SCENE_KINDS[kind] ? SCENE_KINDS[kind].gives : Object.keys(GIVES);
+  const calm = !!story && !!STORY_TYPES[story.type].calm;
+  const fit = all.filter((g) => !(pause > 0 && HARSH_GIVES.includes(g)) && !(calm && g === "danger"));
+  const fresh = fit.filter((g) => g !== last);
+  return weighted(rnd, (fresh.length ? fresh : fit).map((g) => [g, arr(LEVEL_GIVES[level]).includes(g) ? 2 : 1]));
+}
+
+/** Whose colour an event takes: the story's own type, and after two of those one from a type it borders on. */
+export function drawLean(rnd, story, recent) {
+  if (!story || story.type === "any") return "";
+  if (!story.near.length) return story.type;
+  let own = 0;
+  for (const e of arr(recent).slice().reverse()) {
+    if (!isObj(e) || !e.lean) continue;
+    if (e.lean !== story.type) break;
+    own++;
+  }
+  return own >= 2 || rnd() < 0.3 ? story.near[Math.floor(rnd() * story.near.length)] : story.type;
+}
+
+/**
+ * What code hands the DM for one run: the kind of the scene, the largest event it can carry, the draw (how big a push this
+ * time, or none), what it is for and whose colour it takes. Seeded: a retry of the run draws the same.
+ */
+export function frameOf({ state, scene, level, replies, pause, reason, seed, story, people }) {
+  const kind = kindOf(state, scene);
+  const cap = capOf({ kind, level, replies, pause, signs: state.signs });
+  if (!cap.max) return null;
+  const fight = directionOf(state, scene) === "combat" && !FIGHT_LEVELS.includes(level);
+  const rnd = seededRandom(seed + "|frame");
+  const waiting = !!state.event && !(state.event.sent > 0);
+  const w = { ...MOODS[moodOf(kind)].weights };
+  for (const [k, by] of Object.entries(LEVEL_PUSH[level] || {})) w[k] *= by;
+  // runs in a row with nothing: the next one is likelier to bring something; a scene that stands still asks for it
+  w.none *= 0.5 ** Math.min(4, state.quietRuns || 0);
+  if (reason === "stagnation") w.none *= 0.25;
+  // the player pressed the button for the world to move, or a big one has waited for a scene like this
+  if (reason === "manual") w.none = 0;
+  for (const s of SIZES) if (sizeRank(s) > sizeRank(cap.max)) w[s] = 0;
+  if (level === "living") w.small = 4;
+  const drawn = weighted(rnd, Object.entries(w));
+  const last = state.event && state.event.gives ? state.event.gives : (arr(state.recent).slice(-1)[0] || {}).gives;
+  const gives = drawGives(rnd, { kind, level, story, pause, last });
+  const lean = drawLean(rnd, story, state.recent);
+  const later = isObj(state.later) && !waiting;
+  // somebody of the cards who has been away long enough for it to be odd: every other event is asked to come from one of them
+  const missed = arr(people).filter((p) => p.away < 0 ? replies >= CARD_PEOPLE_AWAY : p.away >= CARD_PEOPLE_AWAY);
+  const from = missed.length && rnd() < 0.5 ? missed[Math.floor(rnd() * missed.length)].name : "";
+  return {
+    kind,
+    ...(pickOf(state, scene) ? { by: "player" } : {}),
+    max: cap.max,
+    ...(cap.why ? { why: cap.why } : {}),
+    draw: fight ? "none" : waiting ? "keep" : later && cap.max === "big" ? "big" : drawn,
+    ...(fight ? { fight: true } : {}),
+    ...(later && cap.max === "big" && !fight ? { later: true } : {}),
+    ...(gives ? { gives } : {}),
+    ...(lean ? { lean } : {}),
+    ...(from ? { from } : {}),
+    pause,
+  };
+}
+
+const LIMIT_TEXT = {
+  scene: "",
+  pause: " (a big event has just hit the story)",
+  early: " (the story has only begun)",
+  ladder: " (nothing smaller has led up to a big one yet)",
+  level: "",
+};
+
+/** The frame in the DM's words. `later` = the big event that waits off stage, `now` = the reply count. */
+export function frameInput(frame, { story, later, now, ask }) {
+  const out = [];
+  if (story && story.type !== "any") {
+    out.push("The story: " + storyWord(story.type) + (story.near.length ? ", and it borders on " + story.near.map(storyWord).join(", ") : "") + ". At stake in it: " + STORY_TYPES[story.type].stakes + ". Keep fronts and events on this scale; only the user's character may raise it. What somebody only threatened or feared stays words: do not carry it out or make it worse on your own.");
+  } else if (ask) {
+    out.push('What kind of story this is has not been said yet. Name it in one more key: "story": ' + Object.keys(STORY_TYPES).filter((t) => t !== "any").join(", ") + " (one word, by what the characters mostly do and care about).");
+  }
+  if (!frame) return out;
+  const lines = ["This run's event. It has to fit the scene, and this comes before the level's own rule on events."];
+  lines.push("- The scene now: " + (frame.kind ? kindWords(frame.kind) : "unknown") + ". It can carry " + (frame.max === "big" ? "any event" : "a " + frame.max + " event at most" + LIMIT_TEXT[frame.why || "scene"]) + ".");
+  lines.push("- Sizes: " + SIZES.filter((s) => sizeRank(s) <= sizeRank(frame.max)).map((s) => s + " = " + SIZE_TEXT[s]).join("; ") + ".");
+  if (frame.pause > 0) lines.push("- The next " + frame.pause + " " + (frame.pause === 1 ? "reply is" : "replies are") + " the pause after a big event: its aftermath, a consequence or a quiet detail is fine, a new danger is not.");
+  if (frame.fight) lines.push("- They are in a fight: send no event (event null).");
+  else if (frame.draw === "none") lines.push("- This time the scene needs no push: event null. The one exception is what the story itself has made due: an hour somebody agreed on, a person who by now would have called, written or come. That may be a small event.");
+  else if (frame.draw === "keep") lines.push("- An event is waiting already: event null keeps it, a new one replaces it.");
+  else lines.push("- Send a " + frame.draw + " event" + (frame.draw === "small" ? "" : ", or a smaller one when that suits the scene better") + "; null when nothing true to the story fits. Never a larger one.");
+  if (!frame.fight && frame.gives && frame.draw !== "keep") lines.push("- What it leaves to the people here: " + GIVES[frame.gives] + ".");
+  if (!frame.fight && frame.lean && frame.draw !== "keep" && story) lines.push("- Its colour: " + (frame.lean === story.type ? "the story's own, " + storyWord(frame.lean) : "this time from what the story borders on, " + storyWord(frame.lean)) + ".");
+  if (!frame.fight && frame.from && !frame.later && SIZES.includes(frame.draw)) lines.push("- Let it come from " + frame.from + ", who has been away, if there is a way for them to reach this place and a reason of their own; else from the scene.");
+  if (!frame.fight && frame.max !== "big") lines.push("- They go on with what this scene is about. A front's larger move shows only its edge here, or waits.");
+  lines.push('- The event has one more key, its size: "event":{"text":"...","size":"' + SIZES.filter((s) => sizeRank(s) <= sizeRank(frame.max)).join("|") + '"}.');
+  out.push(lines.join("\n"));
+  if (isObj(later)) {
+    const n = Math.max(0, now - (later.n || 0));
+    out.push("A big event waits off stage for a scene that can carry it (" + n + " " + (n === 1 ? "reply" : "replies") + " so far): " + later.text + "\n" + (frame.later
+      ? "This scene can. Send it as this run's event, worded for this place and these people, if it is still true to the story. If the story has outgrown it, answer \"later\":\"drop\". Otherwise leave it out, and it keeps waiting."
+      : "Not in this scene: this run's event, if any, is another and smaller thing. If the story has outgrown the one that waits, answer \"later\":\"drop\"."));
+  }
+  return out;
+}
+
+const SMALL_EVENT = "[A small touch for this reply: {event} It passes through the scene in a line or two, by a way this world allows, and they go on with what they were doing. Never mention where this note came from.]";
+const MEDIUM_NOTE = "Size: it asks for their attention for a while. The scene keeps its subject and its mood, and they may go back to it.";
+const givesNote = (gives) => (GIVES[gives] ? "What it leaves to them: " + GIVES[gives] + "." : "");
+
+/** The note of an event with a size: a small one is a touch, a medium one asks for attention, a big one is the level's own text. */
+function sizedInsert(event, template, base) {
+  if (event.size === "small" && event.hard !== true && HARD_LEVELS.includes(base)) return SMALL_EVENT.split("{event}").join(event.text);
+  const text = eventInsert(event, template, base);
+  if (!text || !HARD_LEVELS.includes(base)) return text;
+  return [text, ...(event.size === "medium" ? [MEDIUM_NOTE] : []), givesNote(event.gives)].filter(Boolean).join("\n");
+}
+
+/** One line for the writing model with every reply: what kind of story this is and how high its stakes go. */
+export function storyInsert(story) {
+  if (!story || story.type === "any") return "";
+  return "[The story: " + storyWord(story.type) + (story.near.length ? ", bordering on " + story.near.map(storyWord).join(", ") : "") + ". At stake in it: " + STORY_TYPES[story.type].stakes + ". Trouble stays on this scale unless the user's character raises it, and what somebody only threatened is not a fact yet. Never mention this note.]";
+}
+// the longest storyInsert, in tokens, for insertCeiling (plugins/engine hookInsertBreakdown has the same number)
+export const STORY_TOKENS = 130;
+
+function logFit(state, row) {
+  state.fitLog = [...arr(state.fitLog), cleanFitRow({ at: Date.now(), ...row })].filter(Boolean).slice(-FIT_LOG_MAX);
+}
+const FIT_SRC = ["run", "event", "life", "cast", "later"];
+const FIT_WHAT = ["sent", "none", "parked", "skipped", "kept", "seed", "land", "smaller", "dropped", "old", "due"];
+const FIT_WHY = ["scene", "pause", "early", "ladder", "level", "draw"];
+function cleanFitRow(r) {
+  if (!isObj(r) || !FIT_SRC.includes(r.src) || !FIT_WHAT.includes(r.what)) return null;
+  const size = (v) => SIZES.includes(v);
+  return {
+    at: Number.isFinite(r.at) ? r.at : 0,
+    n: Number.isInteger(r.n) && r.n >= 0 ? r.n : 0,
+    src: r.src,
+    what: r.what,
+    ...(SCENE_KINDS[r.kind] ? { kind: r.kind } : {}),
+    ...(r.by === "player" ? { by: "player" } : {}),
+    ...(size(r.size) ? { size: r.size } : {}),
+    ...(size(r.was) ? { was: r.was } : {}),
+    ...(size(r.max) ? { max: r.max } : {}),
+    ...(FIT_WHY.includes(r.why) ? { why: r.why } : {}),
+    ...(size(r.draw) || r.draw === "none" || r.draw === "keep" ? { draw: r.draw } : {}),
+    ...(GIVES[r.gives] ? { gives: r.gives } : {}),
+    ...(STORY_TYPES[r.lean] ? { lean: r.lean } : {}),
+    ...(str(r.reason) ? { reason: cut(str(r.reason), 20) } : {}),
+    ...(str(r.who) ? { who: cut(str(r.who), NAME_MAX) } : {}),
+  };
+}
+
+/** A push went out to the story: a smaller one is a sign for the ladder, a big one starts it over. A swipe is the same reply again. */
+function countSign(state, size, op) {
+  if (size === "big") state.signs = 0;
+  else if (op !== "swipe") state.signs = Math.min(99, (state.signs || 0) + 1);
+}
+
+/** The big event leaves the stage and waits for a scene that can carry it. */
+function parkEvent(state, event, n) {
+  state.later = cleanLater({ text: event.text, n, at: Date.now(), gives: event.gives, lean: event.lean });
+}
+function cleanLater(l) {
+  if (!isObj(l) || !str(l.text)) return null;
+  return {
+    text: cut(str(l.text), EVENT_MAX),
+    n: Number.isInteger(l.n) && l.n >= 0 ? l.n : 0,
+    ...(Number.isFinite(l.at) ? { at: l.at } : {}),
+    ...(GIVES[l.gives] ? { gives: l.gives } : {}),
+    ...(STORY_TYPES[l.lean] ? { lean: l.lean } : {}),
+    // the scene the DM was asked about it in: once per scene
+    ...(typeof l.asked === "string" ? { asked: cut(l.asked, 80) } : {}),
+  };
+}
+
+/** Is it time to ask the DM about the waiting big event: this scene can carry it, and it was not asked in this scene yet. */
+function laterDue(state, scene, msgs, pause) {
+  if (!isObj(state.later) || !fitsOn(state.settings) || !HARD_LEVELS.includes(state.settings.level) || !scene || state.later.asked === str(scene.start)) return false;
+  if (state.event || repliesSince(msgs, state.lastKey) < 1) return false;
+  return capOf({ kind: kindOf(state, scene), level: state.settings.level, replies: msgs.filter(isReply).length, pause, signs: state.signs }).max === "big";
+}
+
+/**
+ * What the DM's event becomes under the frame: { event } to keep, or { what, why } when it does not go to the story now.
+ * A big one the scene cannot carry waits off stage; one sent against a draw of "none" is let go unless it is small.
+ */
+function fitEvent(state, frame, raw, { level, n }) {
+  const said = SIZES.includes(str(raw.size).toLowerCase()) ? str(raw.size).toLowerCase() : "";
+  let size = said || (SIZES.includes(frame.draw) ? frame.draw : frame.draw === "none" ? "small" : smallerOf("medium", frame.max));
+  if (level === "living") size = "small";
+  if (frame.draw === "none" && size !== "small") return { what: "skipped", why: "draw", size };
+  if (sizeRank(size) > sizeRank(frame.max)) return { what: size === "big" ? "parked" : "skipped", why: frame.why || "scene", size, n };
+  return { what: "sent", size };
 }
 
 function levelInput({ fronts, event, direction, threads, options, deck, earlier, pause, recent, secrets }) {
@@ -4065,7 +4539,7 @@ export function tickClocks(state, replies, every, now, seed) {
  * waits while the old one is pending. No event in an explicit scene, none in combat below
  * antagonist. Returns how many fronts changed.
  */
-export function applyLevel(state, out, { level, direction, now, catchingUp, codeClocks, useDeck, place, placeId, secrets }) {
+export function applyLevel(state, out, { level, direction, now, catchingUp, codeClocks, useDeck, place, placeId, secrets, frame, replies }) {
   const at = now || Date.now();
   let changes = 0;
   const said = DIRECTIONS.includes(str(out.direction).toLowerCase()) ? str(out.direction).toLowerCase() : null;
@@ -4101,10 +4575,11 @@ export function applyLevel(state, out, { level, direction, now, catchingUp, code
   if (state.event && state.event.sent > 0) {
     if (out.delivered === true) {
       noteSignal(state, { op: "kept", kind: "event", name: eventLabel(state.event.text), madeBy: "dm", text: cut(state.event.text, 120) });
-      state.recent = [...arr(state.recent), { text: cut(state.event.text, RECENT_TEXT), at }].slice(-RECENT_MAX);
+      state.recent = [...arr(state.recent), { text: cut(state.event.text, RECENT_TEXT), at, ...fitOf(state.event) }].slice(-RECENT_MAX);
       state.event = null;
     }
-    else if (out.delivered === false && !state.event.retried) state.event = { ...state.event, sent: 0, retried: true };
+    // a small touch the reply left out is let go: it was never worth a second try
+    else if (out.delivered === false && !state.event.retried && state.event.size !== "small") state.event = { ...state.event, sent: 0, retried: true };
     else if (out.delivered === false) state.event = null;
   }
   const quiet = dir === "explicit" || (dir === "combat" && !FIGHT_LEVELS.includes(level));
@@ -4117,17 +4592,46 @@ export function applyLevel(state, out, { level, direction, now, catchingUp, code
   const card = !sid && useDeck && isObj(out.event) ? arr(state.deck).find((c) => c.id === str(out.event.deck)) : null;
   const own = isObj(out.event) ? cut(str(out.event.text), EVENT_MAX) : "";
   const text = sid ? (allowed ? own : "") : useDeck ? (card ? card.text : "") : own;
+  // events that fit the scene: the size decides if it goes to the story now, waits off stage or is let go
+  const fit = frame && !catchingUp ? fitRun(state, frame, out, { text: !quiet && open ? text : "", level, n: replies, at }) : { event: true };
   if (card && !quiet && !catchingUp && open) state.deck = state.deck.filter((c) => c !== card);
-  if (text && !quiet && !catchingUp && open) {
+  if (text && !quiet && !catchingUp && open && fit.event) {
     // which of the last events came from a thread: an event that replaces a waiting one replaces its place here too
     if (secrets) {
       const origins = arr(state.secretOrigins).slice(state.event ? 0 : -(SECRET_GAP), state.event ? -1 : undefined);
       state.secretOrigins = [...origins, sid].slice(-SECRET_GAP);
       if (sid) logSecret(state, { what: "event", id: sid, at, text });
     }
-    state.event = { text, hard: HARD_LEVELS.includes(level), sent: 0, retried: false, at, ...(placeKey(place) ? { place: placeKey(place) } : {}), ...(REF_ID.test(str(placeId)) ? { placeId: str(placeId) } : {}) };
+    state.event = { text, hard: HARD_LEVELS.includes(level) && fit.size !== "small", ...(frame ? fitOf({ ...frame, size: fit.size }) : {}), sent: 0, retried: false, at, ...(placeKey(place) ? { place: placeKey(place) } : {}), ...(REF_ID.test(str(placeId)) ? { placeId: str(placeId) } : {}) };
   }
   return changes;
+}
+
+/**
+ * The run's event under its frame: what goes to the story, what waits off stage, what is let go, with a line in the log.
+ * Returns { event: may it become the pending event, size }.
+ */
+function fitRun(state, frame, out, { text, level, n, at }) {
+  if (state.later && str(out.later).toLowerCase() === "drop") {
+    delete state.later;
+    logFit(state, { src: "later", what: "dropped", n, at, kind: frame.kind });
+  }
+  const row = { src: "run", n, at, kind: frame.kind, by: frame.by, max: frame.max, draw: frame.draw, gives: frame.gives, lean: frame.lean, reason: frame.reason, who: frame.from };
+  const waiting = !!state.event;
+  if (!text) {
+    if (!waiting) state.quietRuns = Math.min(99, (state.quietRuns || 0) + 1);
+    logFit(state, { ...row, what: waiting ? "kept" : "none", why: frame.why });
+    return { event: false };
+  }
+  const r = fitEvent(state, frame, isObj(out.event) ? out.event : {}, { level, n });
+  if (r.what === "parked") parkEvent(state, { text, ...fitOf(frame) }, n);
+  if (r.what === "sent") {
+    delete state.quietRuns;
+    // the one that waited has had its turn, as it was or in other words
+    if (r.size === "big") delete state.later;
+  } else if (!waiting) state.quietRuns = Math.min(99, (state.quietRuns || 0) + 1);
+  logFit(state, { ...row, what: r.what, size: r.size, why: r.why || frame.why });
+  return { event: r.what === "sent", size: r.size };
 }
 
 // ---------- secret threads (#545) ----------
@@ -4609,6 +5113,7 @@ const CAST_BAND_TEXT = {
   big: "something that matters: they come with a demand, a request or trouble of their own that the scene must answer",
 };
 const LIFE_BAND = { minor: "small", notable: "medium", major: "big" };
+const BAND_LIFE = { small: "minor", medium: "notable", big: "major" };
 
 /** How much a person weighs: the number set by the DM or the player, else what the relation says (family 2, ally, rival or enemy 1, else 0). */
 export function weightOf(rec) {
@@ -5062,7 +5567,7 @@ function markCastResult(fsx, chatId, en, result) {
 
 /** One line of the dice log for a person coming back (shown in the log and, with the chat's switch, under the reply): who, why, the dice, what came of it. */
 function castLog(en, extra) {
-  return { kind: "cast", id: en.id, who: en.name, via: en.via, band: en.band, silence: en.silence, ...(Number.isInteger(en.seen) && en.seen < en.silence ? { seen: en.seen } : {}), ...(en.floor ? { floor: true } : {}), ...(Number.isInteger(en.threshold) ? { threshold: en.threshold } : {}), ...(en.weight !== undefined ? { weight: en.weight } : {}), ...(Array.isArray(en.d) ? { d: en.d, mod: en.mod, total: en.roll } : {}), ...(en.tier ? { tier: en.tier } : {}), ...(en.src === "deck" ? { src: "deck", ...(en.faction ? { faction: en.faction } : {}), ...(en.pick ? { pick: en.pick } : {}), ...(en.tie ? { tie: en.tie } : { loose: true }) } : {}), ...(en.retried ? { retried: true } : {}), ...extra };
+  return { kind: "cast", id: en.id, who: en.name, via: en.via, band: en.band, silence: en.silence, ...(Number.isInteger(en.seen) && en.seen < en.silence ? { seen: en.seen } : {}), ...(en.floor ? { floor: true } : {}), ...(en.was ? { was: en.was } : {}), ...(Number.isInteger(en.threshold) ? { threshold: en.threshold } : {}), ...(en.weight !== undefined ? { weight: en.weight } : {}), ...(Array.isArray(en.d) ? { d: en.d, mod: en.mod, total: en.roll } : {}), ...(en.tier ? { tier: en.tier } : {}), ...(en.src === "deck" ? { src: "deck", ...(en.faction ? { faction: en.faction } : {}), ...(en.pick ? { pick: en.pick } : {}), ...(en.tie ? { tie: en.tie } : { loose: true }) } : {}), ...(en.retried ? { retried: true } : {}), ...extra };
 }
 
 /** The seed of one reply: the chat, the newest message, how many there are, the op and the swipe; a swipe asks the same question and gets the same dice. */
@@ -5077,7 +5582,13 @@ function castContext(fsx, chatId) {
 }
 
 /** Puts the waiting entrance into this reply's request and marks it sent after the message the reply follows. True when it went in. */
-function sendEntrance(fsx, state, msgs, op, parts) {
+/** A return no larger than the scene can carry; the die's own band is kept in `was`. */
+function fitEntrance(plan, cap) {
+  if (!cap || !cap.max || smallerOf(plan.band, cap.max) === plan.band) return plan;
+  return { ...plan, band: cap.max, was: plan.band };
+}
+
+function sendEntrance(fsx, state, msgs, op, parts, fit) {
   const en = state.entrance;
   if (!en || en.sent > 0) return false;
   const rec = en.src === "deck" ? arr(state.cast).find((c) => c.id === en.id) : state.entities.find((e) => e.id === en.id);
@@ -5089,6 +5600,12 @@ function sendEntrance(fsx, state, msgs, op, parts) {
   // the message the reply follows: a swipe writes the last reply again, so it follows the one before that
   const anchor = msgs[msgs.length - (op === "swipe" ? 2 : 1)];
   state.entrance = { ...en, sent: 1, sentAt: Date.now(), ...(anchor ? { after: keyOf(anchor) } : {}) };
+  if (fit) {
+    // a big return is a big turn like any other: the pause and the ladder count from it
+    countSign(state, en.band, op);
+    if (en.band === "big" && anchor) state.breath = { after: keyOf(anchor) };
+    logFit(state, { src: "cast", what: en.was ? "smaller" : "sent", n: fit.n, kind: fit.kind, size: en.band, ...(en.was ? { was: en.was, why: fit.cap.why } : {}), who: en.name });
+  }
   saveState(fsx, state);
   parts.push({ kind: "plugin", label: "Cast", text: entranceInsert(en, rec) });
   const last = msgs.length ? msgs[msgs.length - 1] : null;
@@ -5437,9 +5954,9 @@ export function rollLife(seed, chance) {
   return { gated: true, gate, d, tier: lifeTier(d) };
 }
 
-export function lifeInsert(roll, block) {
+export function lifeInsert(roll, block, gives) {
   const tiers = block ? lifeTiers(block) : LIFE_TIERS;
-  return "[LIFE: the world intervenes in this reply, " + roll.tier + ". Something outside the focus of the scene breaks in: " + tiers[roll.tier] + ". Weave it in; the others in the scene react to it. Never mention this note.]";
+  return "[LIFE: the world intervenes in this reply, " + roll.tier + ". Something outside the focus of the scene breaks in: " + tiers[roll.tier] + ". " + (GIVES[gives] ? givesNote(gives) + " " : "") + "Weave it in; the others in the scene react to it. Never mention this note.]";
 }
 
 // "pacing die" (#155): a check on the step itself. How ready the character is for closeness comes from the Dashboard
@@ -5676,6 +6193,8 @@ export function insertCeiling(ctx, host) {
   if (set.insert !== false && set.level !== "off" && set.level !== "chronicler") {
     rows.push({ id: "world event", tokens: Math.ceil(EVENT_MAX / 3.5) });
     if (set.dice) rows.push({ id: "world dice", tokens: 60 });
+    // the story's type and its stakes (the engine plugin has the same row)
+    if (set.fit !== false && isObj(w.story)) rows.push({ id: "world story", tokens: STORY_TOKENS });
     // a quiet hint of a secret thread (#545): at most SECRET_HINT_MAX characters plus its frame (the engine plugin has the same row)
     if (set.secrets > 0) rows.push({ id: "world secret", tokens: 120 });
   }
@@ -5719,7 +6238,6 @@ export function llmRequest(ctx, host) {
       state.event = null;
       saveState(fsx, state);
     }
-    const eventDue = events && !!state.event && state.event.sent === 0;
     const dir = directionOf(state, scene);
     if (dir === "explicit") return null;
     const eventsAllowed = !(dir === "combat" && !FIGHT_LEVELS.includes(lv));
@@ -5733,7 +6251,24 @@ export function llmRequest(ctx, host) {
       saveState(fsx, state);
     }
     const pause = events ? pauseLeft(state.breath, msgsP, anchorIdx, breatherOf(profile, state.settings)) : 0;
-    const held = eventDue && state.event.hard === true && pause > 0;
+    // events that fit the scene: what this reply may carry, and a big event that this scene cannot carry leaves the stage (one already set up goes on: the story showed it coming)
+    const fits = events && fitsOn(state.settings);
+    const replyNo = msgsP.slice(0, anchorIdx + 1).filter(isReply).length + 1;
+    const kind = fits ? kindOf(state, scene) : null;
+    const blindCap = fits ? capOf({ kind, level: lv, replies: replyNo, pause, signs: state.signs, blind: true }) : null;
+    if (fits && lv !== "living" && isBig(state.event) && state.event.sent === 0 && !awaitsLanding(state.event) && MOODS[moodOf(kind)] && MOODS[moodOf(kind)].max !== "big") {
+      parkEvent(state, state.event, replyNo);
+      logFit(state, { src: "event", what: "parked", n: replyNo, kind, size: "big", max: MOODS[moodOf(kind)].max, why: "scene" });
+      state.event = null;
+      saveState(fsx, state);
+    }
+    if (fits && state.later && replyNo - state.later.n > LATER_MAX) {
+      delete state.later;
+      logFit(state, { src: "later", what: "old", n: replyNo, kind });
+      saveState(fsx, state);
+    }
+    const eventDue = events && !!state.event && state.event.sent === 0;
+    const held = eventDue && isBig(state.event) && pause > 0;
     // the player directs this reply: what the world brings on its own waits for the next one (the dice stay, they answer the player)
     const waits = waitsForPlayer(req.messages, msgsP, op);
     if (waits && eventDue && !state.event.waited) {
@@ -5746,10 +6281,14 @@ export function llmRequest(ctx, host) {
     // the player's wishes for the story (#428): rules about the story, learned from swiped events or written so, reach the writer too
     const wishes = lv !== "off" ? writerInsert(writerRules(state.settings, state.learned, loadLearned(fsx))) : "";
     if (wishes) parts.push({ kind: "plugin", label: "World · wishes", text: wishes });
+    // what kind of story this is and how high its stakes go; the player's own word counts at every level, and total chaos knows no scale of its own
+    const story = lv !== "off" && fitsOn(state.settings) ? cleanStory(state.story) : null;
+    const storyText = story && (story.by === "player" || (events && lv !== "chaos")) ? storyInsert(story) : "";
+    if (storyText) parts.push({ kind: "plugin", label: "World · story", text: storyText });
     const due = eventsAllowed && eventDue && !held && !waits;
     // a hard event goes out twice: first its set-up, with the next reply the event itself (#606)
-    const seeding = due && state.event.hard === true && !!anchorMsg && !state.event.seedAfter && !state.event.retried && leadUpOf(profile, state.settings);
-    const eventText = !due ? null : seeding ? seedInsert(state.event) : eventInsert(state.event, profile && profile.blocks.event, lv);
+    const seeding = due && isBig(state.event) && !!anchorMsg && !state.event.seedAfter && !state.event.retried && leadUpOf(profile, state.settings);
+    const eventText = !due ? null : seeding ? seedInsert(state.event) : sizedInsert(state.event, profile && profile.blocks.event, lv);
     if (eventText) {
       // the message the reply follows: a swipe writes the last reply again, so it follows the one before that
       const anchor = anchorMsg;
@@ -5757,12 +6296,14 @@ export function llmRequest(ctx, host) {
       else {
         state.event = { ...state.event, sent: state.event.sent + 1, sentAt: Date.now(), ...(anchor ? { after: keyOf(anchor) } : {}) };
         // the pause counts from the reply the event landed in, not from its set-up
-        if (state.event.hard === true && anchor) state.breath = { after: keyOf(anchor) };
+        if (isBig(state.event) && anchor) state.breath = { after: keyOf(anchor) };
+        if (fits) countSign(state, state.event.size || (state.event.hard ? "big" : "small"), op);
       }
+      if (fits) logFit(state, { src: "event", what: seeding ? "seed" : "land", n: replyNo, kind, size: state.event.size, gives: state.event.gives, lean: state.event.lean });
       saveState(fsx, state);
       parts.push({ kind: "plugin", label: "World DM", text: eventText });
       // the mark under the reply says which of the two it carried, never what the event is
-      if (state.event.hard === true && chat) logDice(fsx, chatId, { at: Date.now(), ...rollPlace(chat.msgs), kind: "event", stage: seeding ? "seed" : "land", op, inserted: true });
+      if (state.event.hard === true && chat) logDice(fsx, chatId, { at: Date.now(), ...rollPlace(chat.msgs), kind: "event", stage: seeding ? "seed" : "land", ...(state.event.size ? { size: state.event.size } : {}), op, inserted: true });
     }
     // a person who has been away comes back (#424): works at every level but off, with no events or fronts needed; one at a time, and not while a DM event waits
     const castFreq = lv !== "off" && CAST_FREQ.includes(state.settings.cast) ? state.settings.cast : "off";
@@ -5796,11 +6337,11 @@ export function llmRequest(ctx, host) {
         const plan = planEntrance(args) || planDeckEntrance({ ...args, place: scene ? placeRecordOf(state, scene, castCtx.reg) : null, present: scene ? arr(scene.present) : [] });
         const waitBefore = JSON.stringify(state.castWait || null);
         // a person who is due waits up to BOUNDARY_WAIT replies for the scene to change (a new place or a time jump), then comes anyway (#496)
-        if (plan && !boundaryHold(state, sceneBoundary(fsx, chatId, chat.msgs, scene), chat.msgs.filter(isReply).length)) state.entrance = plan;
+        if (plan && !boundaryHold(state, sceneBoundary(fsx, chatId, chat.msgs, scene), chat.msgs.filter(isReply).length)) state.entrance = fitEntrance(plan, blindCap);
         else if (!plan) delete state.castWait;
         if (JSON.stringify(state.castWait || null) !== waitBefore) saveState(fsx, state);
       }
-      castSent = waits ? false : sendEntrance(fsx, state, chat.msgs, op, parts);
+      castSent = waits ? false : sendEntrance(fsx, state, chat.msgs, op, parts, fits ? { kind, cap: blindCap, n: replyNo } : null);
     }
     if (eventsAllowed && diceMode !== "off") {
       const opt = { diceStat: dice.stat, diceChance: dice.chance };
@@ -5833,25 +6374,32 @@ export function llmRequest(ctx, host) {
       // the world may break in on its own; a waiting DM event is that already
       if (dice.life > 0 && !eventText) {
         const life = rollLife(seed, dice.life);
+        // the die knows nothing of the scene: what it brings is made as small as the scene needs (a major one in the pause waits it out, as before)
+        const rolled = life.tier;
+        if (life.gated && blindCap && !(rolled === "major" && pause > 0)) life.tier = BAND_LIFE[smallerOf(LIFE_BAND[rolled], blindCap.max)];
+        const shrunk = life.gated && life.tier !== rolled;
         // cast-aware (#424): when the world breaks in and someone has been away long enough, the intrusion is that person (the tier sets how big)
         let cast = castSent;
         if (life.gated && castCtx && !castSent && !state.entrance && !waits) {
           const plan = planEntrance({ state, msgs, snaps: castCtx.snaps, reg: castCtx.reg, personIds: castCtx.personIds, freq: castFreq, seed, lifeTier: life.tier });
           if (plan) {
-            state.entrance = plan;
-            cast = sendEntrance(fsx, state, msgs, str(turn.op), parts);
+            state.entrance = fitEntrance(plan, blindCap);
+            cast = sendEntrance(fsx, state, msgs, str(turn.op), parts, fits ? { kind, cap: blindCap, n: replyNo } : null);
           }
         }
         // a major intrusion waits out the pause after a big event; a small or notable one still comes
         // and any of them waits when the player directs the reply
         const lifeHeld = life.gated && !cast && (waits || (life.tier === "major" && pause > 0));
-        logDice(fsx, chatId, { at: Date.now(), ...place, kind: "life", op: str(turn.op), chance: dice.life, ...life, inserted: life.gated && !cast && !lifeHeld, ...(lifeHeld ? (waits ? { held: "player" } : { held: "pause", pause }) : {}), ...(life.gated && cast && state.entrance ? { cast: state.entrance.id } : {}) });
+        logDice(fsx, chatId, { at: Date.now(), ...place, kind: "life", op: str(turn.op), chance: dice.life, ...life, ...(shrunk ? { was: rolled, scene: kind || "" } : {}), inserted: life.gated && !cast && !lifeHeld, ...(lifeHeld ? (waits ? { held: "player" } : { held: "pause", pause }) : {}), ...(life.gated && cast && state.entrance ? { cast: state.entrance.id } : {}) });
         if (life.gated && !cast && !lifeHeld) {
-          parts.push({ kind: "plugin", label: "Life", text: lifeInsert(life, blockText(profile, "life")) });
-          if (life.tier === "major" && anchorMsg) {
-            state.breath = { after: keyOf(anchorMsg) };
-            saveState(fsx, state);
+          const gives = fits && life.tier !== "minor" ? drawGives(seededRandom(seed + "|gives"), { kind, level: lv, story, pause, last: (arr(state.recent).slice(-1)[0] || {}).gives }) : "";
+          parts.push({ kind: "plugin", label: "Life", text: lifeInsert(life, blockText(profile, "life"), gives) });
+          if (life.tier === "major" && anchorMsg) state.breath = { after: keyOf(anchorMsg) };
+          if (fits) {
+            countSign(state, LIFE_BAND[life.tier], op);
+            logFit(state, { src: "life", what: shrunk ? "smaller" : "sent", n: replyNo, kind, size: LIFE_BAND[life.tier], ...(shrunk ? { was: LIFE_BAND[rolled], why: blindCap.why } : {}), gives });
           }
+          if (fits || life.tier === "major") saveState(fsx, state);
         }
       }
     }
@@ -8919,8 +9467,58 @@ function breathView(state, msgs, fsx) {
   const lead = !!profile && LEAD_LEVELS.includes(profile.base);
   const leadUp = lead && leadUpOf(profile, state.settings);
   const ev = state.event;
-  const stage = ev && ev.sent === 0 && ev.hard && !ev.retried ? (ev.seedAfter ? "land" : leadUp ? "seed" : "") : "";
+  const stage = ev && ev.sent === 0 && isBig(ev) && !ev.retried ? (ev.seedAfter ? "land" : leadUp ? "seed" : "") : "";
   return { breather, pause: pauseLeft(state.breath, m, m.length, breather), ...(lead ? { leadUp } : {}), ...(stage ? { eventStage: stage } : {}), ...(ev && ev.sent === 0 && ev.waited === "player" ? { eventWaited: true } : {}) };
+}
+
+/** What the sheet shows of "events fit the scene": null with the DM off. Never what an event is. */
+function fitView(state, msgs, scene, fsx) {
+  if (state.settings.level === "off") return null;
+  const meta = fsx && state.chatId ? readJson(fsx, "chats/" + state.chatId + ".meta.json", null) : null;
+  const kind = kindOf(state, scene);
+  const b = breathView(state, msgs, fsx);
+  const cap = capOf({ kind, level: state.settings.level, replies: arr(msgs).filter(isReply).length, pause: b.pause || 0, signs: state.signs });
+  return {
+    on: fitsOn(state.settings),
+    kind,
+    by: pickOf(state, scene) ? "player" : scene && scene.kind ? "sensor" : kind ? "dm" : "",
+    // what the Dashboard says, also while the player's word is in force, and the type without the player's word
+    sensorKind: (scene && scene.kind) || null,
+    dmKind: scene && scene.kind ? null : dmKind(state),
+    max: cap.max,
+    why: cap.why,
+    story: storyOf(fsx, state, isObj(meta) ? meta : null),
+    autoStory: storyOf(fsx, state.story && state.story.by === "player" ? {} : state, isObj(meta) ? meta : null),
+    later: isObj(state.later),
+  };
+}
+
+/**
+ * GET /world/fit?chatId=: the view with the log of what was drawn, sent, made smaller or held, newest first, and the choices.
+ * PUT {chatId, kind?, story?}: the player's word: the kind of this scene ("" = the Dashboard's again), the story's type and what it
+ * borders on (story: null = as the cards' tags or the DM say).
+ */
+function fitRoute(req, host) {
+  const b = req.method === "PUT" ? body(req) : req.query || {};
+  const t = routeTarget(host.fs, b);
+  if (t.error) return t.error;
+  const { state } = t;
+  const scene = t.chatId ? sceneOf(host.fs, t.chatId, t.msgs) : null;
+  if (req.method === "PUT") {
+    if (b.kind !== undefined) {
+      if (str(b.kind) && !SCENE_KINDS[str(b.kind)]) return ok({ error: "unknown kind of scene" }, 400);
+      if (str(b.kind)) state.pick = { kind: str(b.kind), start: scene ? str(scene.start) : "" };
+      else delete state.pick;
+    }
+    if (b.story !== undefined) {
+      const story = b.story === null ? null : cleanStory({ ...(isObj(b.story) ? b.story : {}), by: "player" });
+      if (b.story !== null && !story) return ok({ error: "unknown type of story" }, 400);
+      if (story) state.story = { ...story, near: isObj(b.story) && Array.isArray(b.story.near) ? story.near : STORY_TYPES[story.type].near };
+      else delete state.story;
+    }
+    t.save(state);
+  }
+  return ok({ ...fitView(state, t.msgs, scene, host.fs), log: arr(state.fitLog).slice().reverse(), kinds: Object.fromEntries(Object.entries(SCENE_KINDS).map(([k, v]) => [k, MOODS[v.mood] ? MOODS[v.mood].max : ""])), types: Object.fromEntries(Object.entries(STORY_TYPES).map(([k, v]) => [k, v.near])) });
 }
 
 function stateView(state, msgs, cfg, scene, play, fsx) {
@@ -8935,6 +9533,8 @@ function stateView(state, msgs, cfg, scene, play, fsx) {
     dice: state.settings.level === "off" || !fsx ? null : diceOf(profileFor(fsx, state.settings), state.settings),
     // the pause after a big event in force (replies), and how many replies it still holds for the next one
     ...breathView(state, msgs, fsx),
+    // events that fit the scene: the kind of the scene now and who says so, what it can carry, the story's type, and if a big event waits off stage
+    fit: fitView(state, msgs, scene || null, fsx),
     ready: READY_LEVELS,
     // the profile in force (its own one, else the level's)
     profile: state.settings.level === "off" ? null : state.settings.profile || state.settings.level,
@@ -9108,7 +9708,7 @@ function settingsRoute(req, host) {
   // a save that does not touch the level (the dice, a limit) must not switch off a chat that is on by default
   if (!existed && b.level === undefined && b.profile === undefined && autoOn(host.fs, chat.meta)) state.settings = startSettings(host.fs, state.settings);
   const patch = {};
-  for (const k of ["level", "everyN", "recordsEveryN", "stagnation", "onTransition", "onPlace", "insert", "textMax", "changesMax", "carrySource", "dice", "diceStat", "diceChance", "diceTilt", "diceLife", "dicePace", "breather", "diceShow", "cast", "castShow", "tidy", "castDeck", "castBoundary", "castPer", "castLen", "things", "learn", "learnWriter", "secrets", "hintEvery", "secretShow", "leadUp", "leadShow"]) if (b[k] !== undefined) patch[k] = b[k];
+  for (const k of ["level", "everyN", "recordsEveryN", "stagnation", "onTransition", "onPlace", "insert", "textMax", "changesMax", "carrySource", "dice", "diceStat", "diceChance", "diceTilt", "diceLife", "dicePace", "breather", "diceShow", "cast", "castShow", "tidy", "castDeck", "castBoundary", "castPer", "castLen", "things", "learn", "learnWriter", "secrets", "hintEvery", "secretShow", "leadUp", "leadShow", "fit"]) if (b[k] !== undefined) patch[k] = b[k];
   // a profile picks the level too: a built-in one is the level itself, an own one runs on its base
   if (b.profile !== undefined) {
     const p = str(b.profile) ? loadProfile(host.fs, str(b.profile)) : null;
@@ -9245,7 +9845,8 @@ function updateRoute(req, host) {
   const level = state.settings.level === "off" ? "chronicler" : state.settings.level;
   // an explicit scene freezes the DM, a World turn and chaos included; it waits until the scene ends
   if (directionOf(state, scene) === "explicit") return ok({ ok: true, skipped: "explicit" });
-  const reason = auto ? dueReason(state, chat.msgs, scene) : "manual";
+  const runPause = HARD_LEVELS.includes(level) ? pauseLeft(state.breath, chat.msgs, chat.msgs.length, breatherOf(profileFor(fsx, state.settings), state.settings)) : 0;
+  const reason = auto ? dueReason(state, chat.msgs, scene, runPause) : "manual";
   if (!reason) return state.settings.level === "off" ? ok({ ok: true, skipped: "off" }) : ok({ ok: true, skipped: "waiting", dueIn: dueIn(state, chat.msgs) });
   // a scene written because the story left it, or the records' own turn: records only, the fronts and events keep their cadence
   const recordsOnly = reason === "place" || reason === "records" || reason === "sweep" || state.settings.level === "off";
@@ -9280,6 +9881,18 @@ function updateRoute(req, host) {
   if (loreEntries.length) adoptLoreEntries(state, loreEntries);
   const loreList = loreEntries.length ? loreAsk(state, fullIds, loreEntries) : [];
   const loreIds = new Set(loreList.map((l) => l.id));
+  // events that fit the scene: the story's type, and what this run's event may be (drawn once: a retry and the second pass get the same)
+  const fitRunOn = fitsOn(state.settings) && !recordsOnly && !catchingUp && level !== "chronicler";
+  const replies = chat.msgs.filter(isReply).length;
+  if (fitRunOn && !state.story) {
+    const guess = storyOf(fsx, state, chat.meta);
+    if (guess) state.story = guess;
+  }
+  const storyNow = fitRunOn ? cleanStory(state.story) : null;
+  const offstage = fitRunOn ? cardPeople(fsx, chat.meta, runReg, cards, scene, chat.msgs, userName) : [];
+  const frame = fitRunOn ? frameOf({ people: offstage, state, scene, level, replies, pause: runPause, reason, seed: chatId + "|" + (str(stash.upTo) || keyOf(take.msgs[take.msgs.length - 1])), story: storyNow }) : null;
+  if (frame) frame.reason = reason;
+  const fit = fitRunOn ? frameInput(frame, { story: level === "chaos" && storyNow && storyNow.by !== "player" ? null : storyNow, later: state.later, now: replies, ask: !storyNow && level !== "chaos" }) : null;
   const ask = (k, maxTokens) => {
     host.llm.request(k, {
       ...(play.model ? { model: play.model } : {}),
@@ -9291,9 +9904,11 @@ function updateRoute(req, host) {
         fronts: state.fronts, event: state.event, direction: directionOf(state, scene),
         threads: THREAD_LEVELS.includes(level) ? dashThreads(fsx, chatId, scene) : [],
         recent: state.recent,
+        fit,
+        offstage,
         secrets: runSecrets ? { list: activeSecrets(state), canEvent: secretEventAllowed(state) } : null,
         // the next reply follows the newest message; the pause counts from there
-        pause: HARD_LEVELS.includes(level) ? pauseLeft(state.breath, chat.msgs, chat.msgs.length, breatherOf(profile, state.settings)) : 0,
+        pause: runPause,
       })) }],
       ...callParams(fsx, cfg, chat.meta, maxTokens),
     });
@@ -9349,7 +9964,14 @@ function updateRoute(req, host) {
   const codeClocks = options.clocks === "code";
   // a full run showed the DM the fronts stirred by the last ticks; they are let go before the new ticks
   if (!recordsOnly) for (const f of state.fronts) delete f.stirred;
-  let moved = level !== "chronicler" && !recordsOnly ? applyLevel(state, out, { level, direction: scene && scene.direction, now: Date.now(), catchingUp, codeClocks, useDeck: !!options.deck, secrets: runSecrets, place: scene && scene.place, placeId: scene && scene.placeId }) : 0;
+  let moved = level !== "chronicler" && !recordsOnly ? applyLevel(state, out, { level, direction: scene && scene.direction, now: Date.now(), catchingUp, codeClocks, useDeck: !!options.deck, secrets: runSecrets, place: scene && scene.place, placeId: scene && scene.placeId, frame, replies }) : 0;
+  if (fitRunOn) {
+    // the DM was asked about the big event that waits; not again in this scene
+    if (state.later && frame && frame.later && scene) state.later.asked = str(scene.start);
+    // the DM names the story's type when the cards' tags do not
+    const said = !storyNow && level !== "chaos" ? cleanStory({ type: str(out.story).toLowerCase(), near: (STORY_TYPES[str(out.story).toLowerCase()] || {}).near, by: "dm" }) : null;
+    if (said) state.story = said;
+  }
   if (level !== "chronicler" && codeClocks) moved += tickClocks(state, take.msgs.filter(isReply).length, options.clockEvery, Date.now(), chatId + "|clock|" + (str(stash.upTo) || upTo));
   if (scene && scene.direction === "transition") state.transitionKey = scene.key;
   state.lastKey = str(stash.upTo) || upTo;
@@ -9707,6 +10329,7 @@ export function handleRoute(req, host) {
   if (path === "/world/chats" && req.method === "GET") return chatsRoute(req, host);
   if (path === "/world/runs" && req.method === "GET") return runsRoute(req, host);
   if (path === "/world/dice" && req.method === "GET") return diceRoute(req, host);
+  if (path === "/world/fit" && (req.method === "GET" || req.method === "PUT")) return fitRoute(req, host);
   if (path === "/world/secrets" && (req.method === "GET" || req.method === "POST")) return secretsRoute(req, host);
   if (path === "/world/test" && req.method === "POST") return testRoute(req, host);
   if (path === "/world/profiles" && ["GET", "PUT", "DELETE"].includes(req.method)) return profilesRoute(req, host);

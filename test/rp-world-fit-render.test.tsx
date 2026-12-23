@@ -1,0 +1,103 @@
+// "Scene and story" in the World DM panel: the lists are the plugin's, every kind, type and reason has a word in both languages, the
+// log lines read as sentences, and the card shows the pickers for each state (static markup, no DOM library here).
+import { describe, expect, it } from "bun:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { GIVES, SCENE_KINDS, STORY_TYPES } from "../plugins/world/plugin.js";
+import type { WorldFit } from "../src/lib/world";
+
+// the shell's engine client reads `location` when it loads: give it one before the component is imported
+(globalThis as any).location ??= { origin: "http://localhost", href: "http://localhost/", protocol: "http:", host: "localhost", hostname: "localhost", pathname: "/", search: "", hash: "" };
+const { FitCard, carriesLine, fitLine, fitSummary } = await import("../src/components/world/world-fit");
+const { rollLine } = await import("../src/components/world/dice-log");
+const { WORLD_KIND_GROUPS, WORLD_STORY_TYPES } = await import("../src/lib/world");
+const { DICTIONARIES, t: translate } = await import("../src/lib/i18n");
+
+describe("the app's lists and words", () => {
+  const t = (lang: "en" | "uk") => ((key: any, vars?: any) => {
+    if (typeof (DICTIONARIES as any)[lang][key] !== "string") throw new Error("no text " + key);
+    return translate(key, lang, vars);
+  }) as any;
+  it("know the same kinds and types as the plugin, each with a word in both languages", () => {
+    expect(WORLD_KIND_GROUPS.flatMap(([, kinds]) => [...kinds]).sort() as string[]).toEqual(Object.keys(SCENE_KINDS).sort());
+    expect([...WORLD_STORY_TYPES].sort() as string[]).toEqual(Object.keys(STORY_TYPES).sort());
+    for (const lang of ["en", "uk"] as const) {
+      for (const [g, kinds] of WORLD_KIND_GROUPS) { t(lang)("world.kinds." + g); for (const k of kinds) t(lang)("world.kind." + k); }
+      for (const x of WORLD_STORY_TYPES) t(lang)("world.type." + x);
+      for (const g of Object.keys(GIVES)) t(lang)("world.gives." + g);
+      for (const why of ["pause", "early", "ladder", "level"]) { t(lang)("world.fit.why." + why); t(lang)("world.fit.short." + why); }
+    }
+  });
+  it("the log says the scene, what was drawn, what became of it and why", () => {
+    const line = (r: any) => fitLine(t("en"), { at: 1, n: 3, ...r });
+    expect(line({ src: "run", what: "sent", kind: "walk", size: "small", draw: "small", gives: "comic", lean: "drama", who: "Maksym" })).toBe("a walk: drew small (to laugh, drama, Maksym); the DM sent small");
+    expect(line({ src: "run", what: "none", kind: "rest", draw: "none", gives: "comic" })).toBe("rest: drew nothing");
+    expect(line({ src: "run", what: "none", kind: "rest", draw: "medium" })).toBe("rest: drew medium; the DM sent nothing");
+    expect(line({ src: "run", what: "parked", kind: "walk", size: "big", draw: "medium" })).toBe("a walk: drew medium; the DM wrote a big one: it waits for another scene");
+    expect(line({ src: "event", what: "parked", kind: "walk", size: "big" })).toBe("a walk: the big event does not fit here, it waits");
+    expect(line({ src: "life", what: "smaller", kind: "rest", size: "small", was: "big", why: "scene" })).toBe("rest: the world breaks in, small instead of big (the scene is quiet)");
+    expect(line({ src: "cast", what: "sent", kind: "company", size: "medium", who: "Olya" })).toBe("among friends: Olya comes back, medium");
+    expect(fitLine(t("uk"), { at: 1, n: 1, src: "life", what: "smaller", kind: "walk", size: "medium", was: "big", why: "ladder" } as any)).toBe("прогулянка: світ втручається, середня замість: велика (перед нею не було меншої)");
+  });
+  it("one line says what the scene can carry and what sets the limit", () => {
+    expect(carriesLine(t("en"), { max: "medium", why: "scene" })).toContain("a big one waits for another scene");
+    expect(carriesLine(t("en"), { max: "medium", why: "ladder" })).toContain("something smaller has to come");
+    expect(carriesLine(t("en"), { max: "", why: "scene" })).toContain("the DM waits");
+  });
+});
+
+describe("the mark under a reply", () => {
+  const en = ((key: any, vars?: any) => translate(key, "en", vars)) as any;
+  it("a die or a return made smaller says what it was", () => {
+    const life = { at: 1, kind: "life", op: "send", gated: true, tier: "minor" };
+    expect(rollLine(en, life as any)).toBe("the world intervenes: a small thing");
+    expect(rollLine(en, { ...life, was: "major", scene: "walk" } as any)).toBe("the world intervenes: a small thing · made smaller for the scene, rolled: a large turn");
+    const cast = { at: 1, kind: "cast", op: "send", who: "Olya", band: "medium", via: "life", tier: "notable", silence: 30, gated: true };
+    expect(rollLine(en, { ...cast, was: "big" } as any)).toContain("made smaller for the scene, rolled: ");
+    expect(rollLine(en, cast as any)).not.toContain("made smaller");
+  });
+});
+
+describe("the card", () => {
+  const story = { type: "comedy", near: ["everyday", "romance"], by: "tags" } as const;
+  const fit = (extra: Partial<WorldFit> = {}): WorldFit => ({ on: true, kind: "walk", by: "sensor", sensorKind: "walk", max: "medium", why: "scene", story: { ...story, near: [...story.near] }, autoStory: { ...story, near: [...story.near] }, later: false, ...extra });
+  const card = (f: WorldFit, level = "director", on = true) => renderToStaticMarkup(
+    <FitCard chatId="c1" view={{ settings: { level }, usage: { runs: 1 }, lastRunAt: 1, eventWaiting: false, fit: f } as any} save={async () => {}} on={on} />
+  );
+  const chips = (html: string) => [...html.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>/g)].map((m) => ({ on: m[1] === "true", disabled: / disabled=""/.test(m[0]) }));
+
+  it("the switch, both pickers, the neighbours and the log at a level with events", () => {
+    const html = card(fit());
+    for (const id of ["fit-kind", "fit-story", "fit-near", "fit-log"]) expect(html).toContain(`data-testid="${id}"`);
+    expect(html).toContain('role="switch"');
+    expect(chips(html).filter((c) => c.on).length).toBe(2);
+    expect(chips(html).length).toBe(WORLD_STORY_TYPES.length - 2); // not itself and not "any"
+    expect(html).not.toContain('data-testid="fit-later"');
+  });
+  it("a waiting big event is one line, with nothing about what it is", () => {
+    expect(card(fit({ later: true }))).toContain('data-testid="fit-later"');
+  });
+  it("four neighbours are the most: the rest are disabled, the picked ones can still be taken off", () => {
+    const html = card(fit({ story: { type: "comedy", near: ["everyday", "romance", "drama", "adventure"], by: "player" } }));
+    expect(chips(html).filter((c) => c.on).every((c) => !c.disabled)).toBe(true);
+    expect(chips(html).filter((c) => !c.on).every((c) => c.disabled)).toBe(true);
+  });
+  it("no type yet, or any type: no neighbours to pick", () => {
+    expect(card(fit({ story: null, autoStory: null }))).not.toContain('data-testid="fit-near"');
+    expect(card(fit({ story: { type: "any", near: [], by: "player" } }))).not.toContain('data-testid="fit-near"');
+  });
+  it("a level without events keeps the type and drops the switch and the log", () => {
+    const html = card(fit(), "chronicler");
+    expect(html).not.toContain('role="switch"');
+    expect(html).not.toContain('data-testid="fit-log"');
+    expect(html).toContain('data-testid="fit-story"');
+  });
+  it("the DM off: the controls are disabled", () => {
+    expect(chips(card(fit(), "director", false)).every((c) => c.disabled)).toBe(true);
+  });
+  it("the tile's line: the scene and the story, or what is known of them", () => {
+    const en = ((key: any, vars?: any) => translate(key, "en", vars)) as any;
+    expect(fitSummary(en, fit())).toBe("a walk · comedy");
+    expect(fitSummary(en, fit({ kind: null, story: null }))).toBe(null);
+    expect(fitSummary(en, null)).toBe(null);
+  });
+});

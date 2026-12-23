@@ -737,6 +737,21 @@ player switches it on for that chat. It writes:
     the event itself goes out with the next request. A run in between neither judges nor replaces it. The dice log gets
     `{ kind: "event", stage: "seed" | "land", inserted }` rows (a hard event sent with the lead off is "land"), never the event's text. The
     state route answers `leadUp` (absent where it cannot work) and `eventStage` ("seed" | "land") for a waiting hard event.
+  - Events that fit the scene (2026-12-23): `settings.fit` (true by default, old chats too; false = only the level and the pause decide, as before).
+    Every event has a `size` (`small`, `medium`, `big`), `gives` (what it leaves to those present: `closer`, `friction`, `comic`, `chore`,
+    `past`, `news`, `choice`, `clue`, `obstacle`, `danger`) and `lean` (the story type it came from). `SCENE_KINDS` gives each of the 27 kinds of
+    a scene a mood (`still`, `quiet`, `open`, `loud`) with the largest size it carries; `capOf` lowers it to medium during the pause and, outside a
+    `loud` scene and below Total chaos, in the first 8 replies or when nothing smaller came since the last big one. The code draws the size and the purpose before the run and tells the DM.
+    State, all optional: `later` (a big event waiting for a scene that carries it: `{ text, n, at, gives?, lean?, asked? }`, `n` = the reply it was
+    written at, `asked` = the scene the DM was asked about it in; let go after 40 replies), `signs` (smaller events since the last big one), `quietRuns`, `pick` `{ kind, start }` (the player's word on this scene, until the
+    Dashboard reports a new one), `story` `{ type, near: [up to 4], by: "dm" | "player" }` (without it: the cards' tags), `fitLog` (last 40
+    `{ at, n, src: "run"|"event"|"life"|"cast"|"later", what, kind?, size?, was?, max?, why?, draw?, gives?, lean?, reason?, who? }`, never an
+    event's text). `later` and `quietRuns` are core keys of the rollback. A major life roll and a big return are made smaller in the dice log
+    too (`was` = the size before, `scene` = the kind). `GET /world/fit?chatId=` returns the view and the log; `PUT /world/fit { chatId, kind?,
+    story? }` sets the player's word (`kind: ""` = the Dashboard's, `story: null` = the tags' or the DM's). `GET /world/state` has `fit: { on,
+    kind, by, sensorKind, dmKind, max, why, story, autoStory, later }`.
+  - People of the card for the DM: with `settings.fit` on, a full run above the chronicler also gets up to 6 people whom the chat's cards
+    name and who are not in the scene, with the card's own lines about them and how many replies ago they were last named. Nothing is stored.
   - The pause after a big event (Molfar.Vertep 2026-11-23): `settings.breather` (replies, 0-20; -1 or absent = the profile's `options.breather`,
     default 4; 0 = no pause) and `breath` (optional, `{ after }`: the key `<id>#<swipe>` of the message the reply that carried the last big
     event followed). A big event is a hard DM event or a `major` life roll that was sent. That reply and the next `breather` replies are
@@ -902,9 +917,13 @@ player switches it on for that chat. It writes:
     person is within one `everyN` of the threshold, the DM's input says "May come back soon: n3 Mira (silent 27)" and how to answer; the reply may carry
     `returns: [{ id, why }]` (only for those it was told about). The next return of that person uses the hook in place of the record's first sentence, and
     the hook is spent when that return is judged (a second try keeps it). The system prompt does not change.
-- The Relationship dashboard's snapshot has `scene.direction` (`domestic`, `social`, `intrigue`, `investigation`,
-  `travel`, `combat`, `explicit`, `transition`) and, in an explicit scene, `scene.before` (the direction it
-  interrupted). The DM reads them from `dashboard/state/<chatId>.json`.
+- The Relationship dashboard's snapshot has `scene.kind` (one of 27: `home`, `meal`, `work`, `rest`, `care`, `first_meeting`, `date`,
+  `walk`, `slow_burn`, `heart_to_heart`, `explicit`, `company`, `celebration`, `quarrel`, `making_up`, `journey`, `adventure`,
+  `hostile_place`, `secret`, `negotiation`, `investigation`, `threat`, `chase`, `combat`, `disaster`, `aftermath`, `transition`) and the
+  rougher `scene.direction` the code derives from it (`KIND_DIRECTION`: `domestic`, `social`, `intrigue`, `investigation`,
+  `travel`, `combat`, `explicit`, `transition`), which every older reader keeps using; a sensor that still answers with a direction gets
+  its nearest kind. In an explicit scene `scene.before` and `scene.beforeKind` hold what it interrupted. The DM reads them from
+  `dashboard/state/<chatId>.json`.
 - `world/config.json`: only what differs from `{ model: "", buildModel: "", maxTokens: 1500, imageModel: "",
   autoBackground: false, defaultProfile: "" }` (`defaultProfile` = the profile a new chat starts with: a built-in
   level above the chronicler (`living`, `director`, `antagonist`, `chaos`) or one of the player's own (`p-...`); empty =
