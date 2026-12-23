@@ -10340,15 +10340,75 @@ export function agendaBlock(snap, user, names, cfg) {
   return lines.join("\n");
 }
 
+/** Replies a chat may have while its cards still say how things stand: the sensor reads the first one, and may miss once or twice. */
+const START_REPLIES = 3;
+
+/**
+ * The insert before the Dashboard has read anything (the first reply, or the first few when the sensor failed): what the cards
+ * themselves say about where everyone stands. The bond and the feelings a soul starts with, how well the character knows the player,
+ * and the pairs the cards state. By code, in memory: no model call, nothing saved, and no claim about the scene, the clock or the
+ * mood, which nobody has read yet. Null when the cards say nothing, when the story is past its start, and when it continues
+ * another chat (the cards are older than that story).
+ */
+function startInsert(fsx, chatId, chat, state, line, turn, cfg) {
+  let end = line.length;
+  if ((turn.op === "swipe" || turn.op === "continue") && turn.targetId) {
+    const at = line.findIndex((l) => l.msg.id === turn.targetId);
+    if (at >= 0) end = at;
+  }
+  const before = line.slice(0, end).map((l) => l.msg);
+  if (before.filter((m) => m.role === "char" && m.greeting !== true).length >= START_REPLIES || linkedFrom(fsx, chatId)) return null;
+  const { souls, members } = chatCharacters(fsx, chat.meta);
+  const user = userNameOf(fsx, chat.meta);
+  const userNames = userNamesOf(fsx, chat);
+  // a registry and a state of its own: names are resolved the way the first snapshot will resolve them, and thrown away
+  const ctx = { fsx, chatId, meta: chat.meta, state: JSON.parse(JSON.stringify(state)), souls, userName: user, userNames: userNames.length ? userNames : [user], base: null };
+  const gone = new Set(removedOf(state).map((n) => str(n).toLowerCase()));
+  const chars = {};
+  for (const n of [...members.map((m) => str(m.card.name)), ...Object.keys(souls)]) {
+    const name = knownPerson(ctx, n);
+    if (name && !gone.has(name.toLowerCase()) && !isUserName(ctx, name) && !chars[name]) chars[name] = { ...startChar(soulOf(souls, name), classOf(soulOf(souls, name))), cls: classOf(soulOf(souls, name)) };
+  }
+  const people = Object.keys(chars);
+  if (!people.length) return null;
+  const group = !!chat.meta.groupId;
+  const groupFile = group ? readJson(fsx, "groups/" + chat.meta.groupId + ".json", null) : null;
+  const speaker = turn.speakerName && chars[turn.speakerName] ? turn.speakerName : !group && people.length === 1 ? people[0] : null;
+  // a group that cannot say who speaks gets nothing, so one member's feelings never reach another's reply
+  if (!speaker && group && !(isObj(groupFile) && groupFile.generationMode === "narrator")) return null;
+  // one voice for many (a narrator card or group): the people the opening or the player's words are about
+  const about = [...before.slice(-3).map((m) => str(m.text)), str(turn.userText)].join("\n");
+  const focus = speaker ? [speaker] : people.filter((n) => mentions(about, n)).slice(0, group ? GROUP_FOCUS : FULL_FOCUS);
+  const rows = [];
+  for (const name of focus) {
+    const soul = soulOf(souls, name);
+    const c = chars[name];
+    const pr = pronounsOf(soul);
+    const felt = DISPOSITION.map((k) => tierPhrase(k, c.stats[k], { user, their: pr.their, self: pr.self })).filter(Boolean);
+    const some = DISPOSITION.some((k) => c.stats[k]);
+    const bond = some && !(cfg.bond && cfg.bond.inject === false) ? bondWords(constellationOf(c.stats, c.cls).id, familiarityStart(soul, c.cls)) : "";
+    // how long they have known each other, when the soul says so and the bond words do not
+    const known = soulFamiliarity(soul);
+    const old = !bond && known !== undefined && known >= FAMILIARITY_BANDS.known ? (known >= 80 ? "has been close to " + user + " for years" : "knows " + user + " well") : "";
+    const parts = [bond ? bond.split("{user}").join(user) : old, ...felt, hostilityWords(c.hostility)].filter(Boolean);
+    if (parts.length) rows.push(name + " toward " + user + ": " + parts.join("; ") + ".");
+  }
+  const edges = edgesLine({ edges: seedCardPairs(ctx, [], chars), chars }, people, speaker, focus);
+  if (!rows.length && !edges) return null;
+  const text = [rows.length ? "[Where things stand as the story begins, from the character cards; where the story itself already says otherwise, the story is right.\n" + rows.join("\n") + "]" : "", edges].filter(Boolean).join("\n");
+  const tokens = estimateTokens(text);
+  return { text, start: true, tokens, wanted: tokens, budget: tokens, focus, notebookOf: [], trimmed: [], notesCut: 0, notesWanted: 0, overEvenBare: false, key: null, agendaText: "", agendaTokens: 0, layoutTokens: 0, saidText: "", saidTokens: 0, journalText: "", journalTokens: 0 };
+}
+
 export function buildInsert(fsx, chatId, turn, cfg) {
   if (turn.op === "impersonate") return null;
   const chat = readChat(fsx, chatId);
   if (!chat) return null;
   const { state, existed } = loadStateFor(fsx, chatId);
-  if (!existed) return null;
   const line = activeLine(chat.msgs);
-  const at = snapshotFor(state, line, turn);
-  if (!at || !isObj(at.snap.chars)) return null;
+  const at = existed ? snapshotFor(state, line, turn) : null;
+  // nothing was read yet: the cards still say how everyone stands
+  if (!at || !isObj(at.snap.chars)) return startInsert(fsx, chatId, chat, state, line, turn, cfg);
   const { names: cards, souls } = chatCharacters(fsx, chat.meta);
   // what the user removed and a second name of one soul never reach the prompt
   const snap = withoutNames(at.snap, [...removedOf(state), ...notPersonsIn(state, Object.keys(at.snap.chars))]);
@@ -10835,7 +10895,7 @@ function previewInsert(req, fsx) {
   const insert = buildInsert(fsx, chatId, { op: "send", speakerName, targetId: "", userText: str(req.query && req.query.text) }, loadConfig(fsx));
   if (!insert) return ok({ insert: null, speakers });
   const { state } = loadStateFor(fsx, chatId);
-  const snap = state.snapshots[insert.key] || (activeInherit(state) || {}).snap;
+  const snap = state.snapshots[insert.key] || (activeInherit(state) || {}).snap || {};
   const blind = Object.values(snap.chars || {}).map((c) => str(c.blindSpot)).filter(Boolean);
   return ok({
     insert,
