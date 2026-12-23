@@ -8,6 +8,7 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Changed: **your stage direction and a regenerate's hint are the last thing the model reads.** World, Direction and the agents used to add their notes after them, so an event that "must happen in this reply" outranked your "a quiet scene". An event, a life event, a returning person, a rule's note and a secret's hint now wait for a reply you directed, for three such replies in a row at most.
 - Changed: **the first reply knows the relationships.** The Dashboard had nothing to say before it read a reply. Until then the model is now told what the cards state: how the speaker starts out toward you and the pairs of the Relations tab.
 - Fixed: an empty send repeated the stage direction of your last message, so a time skip could jump twice.
+- Fixed: in a group, "Bob, sit down." right after Bob's own reply went to somebody else, because whoever spoke last skipped a turn. A member you name now always answers.
 
 ## 4.204.2 (2026-12-23)
 

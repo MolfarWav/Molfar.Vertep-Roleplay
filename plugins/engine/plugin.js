@@ -6873,8 +6873,8 @@ export function answerNext(group, members, address, speakerId, done, scene) {
 }
 /** Who answers this turn in a group, in order. list: every unmuted member;
  *  natural: the members the user named, else one pick weighted by
- *  talkativeness (never the member who just spoke unless the group allows
- *  self responses); manual: nobody. `random` is injectable for peeks and
+ *  talkativeness (never the member who just spoke, unless the group allows
+ *  self responses or the user named them); manual: nobody. `random` is injectable for peeks and
  *  tests; peeks pass null and get the most likely pick instead of a roll.
  *  `marks` (replyAddress) is given on an empty send: whom the last reply spoke to. */
 export function groupTurnPlan(group, members, lastSpeakerId, userText, random, silent, scene, marks) {
@@ -6889,10 +6889,9 @@ export function groupTurnPick(group, members, lastSpeakerId, userText, random, s
   const here = scene && scene.present ? order.filter((m) => scene.present.has(m.id)) : order;
   const inScene = here.length ? here : order;
   if (group.mode === "list") return { plan: inScene, why: "order" };
-  const fresh = group.allowSelfResponses ? order : order.filter((m) => m.id !== lastSpeakerId);
   const text = String(userText || "").toLowerCase();
-  // the player naming someone calls them in, present or not
-  const named = (fresh.length ? fresh : order).map((m) => ({ m, at: mentionAt(text, m.name) })).filter((x) => x.at >= 0).sort((x, y) => x.at - y.at);
+  // the player naming someone calls them in, present or not, and also when they are the one who just spoke: that is an answer, not a second turn in a row
+  const named = order.map((m) => ({ m, at: mentionAt(text, m.name) })).filter((x) => x.at >= 0).sort((x, y) => x.at - y.at);
   if (named.length) return { plan: named.map((x) => x.m), why: "named" };
   const freshHere = group.allowSelfResponses ? inScene : inScene.filter((m) => m.id !== lastSpeakerId);
   const pool = freshHere.length ? freshHere : inScene;

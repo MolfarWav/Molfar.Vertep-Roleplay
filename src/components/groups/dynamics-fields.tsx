@@ -35,12 +35,12 @@ export function DynamicsFields({ value, onChange, idPrefix }: {
     <div className="flex flex-col gap-4">
       <p className="text-xs text-muted-foreground">{t('group.dyn.dialHint')}</p>
       <div className="space-y-1.5">
-        <Label id={`${idPrefix}-banter`} className="mb-0">{t('group.dyn.banter')}</Label>
+        <Label id={`${idPrefix}-banter`}>{t('group.dyn.banter')}</Label>
         <Segmented<GroupDial> label={t('group.dyn.banter')} value={value.banter} options={dials} onChange={(v) => onChange({ banter: v })} />
         <p className="text-xs text-muted-foreground">{t('group.dyn.banterHint')}</p>
       </div>
       <div className="space-y-1.5">
-        <Label id={`${idPrefix}-pushback`} className="mb-0">{t('group.dyn.pushback')}</Label>
+        <Label id={`${idPrefix}-pushback`}>{t('group.dyn.pushback')}</Label>
         <Segmented<GroupDial> label={t('group.dyn.pushback')} value={value.pushback} options={dials} onChange={(v) => onChange({ pushback: v })} />
         <p className="text-xs text-muted-foreground">{t('group.dyn.pushbackHint')}</p>
       </div>
@@ -68,7 +68,7 @@ export function AnswerBackField({ value, onChange }: { value: AnswerBack; onChan
   ] as const
   return (
     <div className="space-y-1.5" data-testid="answer-back">
-      <Label className="mb-0">{t('group.answer.label')}</Label>
+      <Label>{t('group.answer.label')}</Label>
       <Segmented<'0' | '1' | '2'> label={t('group.answer.label')} value={`${value}`} options={options} onChange={(v) => onChange(Number(v) as AnswerBack)} />
       <p className="text-xs text-muted-foreground">{t(value === 0 ? 'group.answer.hintOff' : 'group.answer.hintOn')}</p>
     </div>

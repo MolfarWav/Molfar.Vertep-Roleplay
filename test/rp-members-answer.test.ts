@@ -63,6 +63,14 @@ describe("who a reply speaks to", () => {
   });
 });
 
+describe("the player names who answers", () => {
+  const g = { mode: "natural", generationMode: "swap", memberIds: ["anna", "bob", "hana"] };
+  it("the member who just spoke answers when named; unnamed, they still skip a turn", () => {
+    expect(E.groupTurnPick(g, M, "bob", "Bob, sit down.", null)).toMatchObject({ plan: [{ id: "bob" }], why: "named" });
+    for (let i = 0; i < 60; i++) expect(E.groupTurnPlan(g, M, "bob", "Sit down.")[0].id).not.toBe("bob");
+  });
+});
+
 describe("an empty send", () => {
   const three = ["anna", "bob", "hana"].map((id) => ({ ...M.find((m) => m.id === id)!, card: { extensions: { talkativeness: 0.6 } } }));
   const g = { mode: "natural", generationMode: "swap", memberIds: ["anna", "bob", "hana"], allowSelfResponses: true };
