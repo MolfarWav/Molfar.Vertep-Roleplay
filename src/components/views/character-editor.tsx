@@ -684,7 +684,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             {!c.isGroup && (
               <TabsContent value="profile" className="flex flex-col gap-4">
                 <ErrorBoundary resetKey={c.id} what="The profile">
-                  <ProfileTab layout={layoutMode} c={c} up={up} tasks={tasks} onOpenRelations={() => showPanel('relations')} />
+                  <ProfileTab layout={layoutMode} c={c} up={up} tasks={tasks} onOpenRelations={() => showPanel('relations')} onOpenMemory={() => showPanel('memory')} />
                 </ErrorBoundary>
                 <ErrorBoundary resetKey={c.id} what="The wardrobe">
                   <TabBlocks mode={layoutMode} items={[{ id: 'wardrobe', label: t('ce.wardrobe.title'), content: <WardrobeEditor c={c} up={up} /> }]} />

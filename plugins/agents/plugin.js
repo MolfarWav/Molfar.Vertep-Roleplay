@@ -4642,7 +4642,8 @@ function inSummary(e, card) {
   return !!hit && !hit.list && hit.field === "personality" && card.spans.some((s) => hit.start >= s.start && hit.end <= s.end);
 }
 /** The Summary as the story has it, for the Memory tab: one row a character with a changed sentence, its text in pieces (`was` = what a piece replaced). */
-function summaryView(card, swaps) {
+function summaryView(card, swaps, user, char) {
+  const say = (t) => expandNames(t, user, char);
   const text = card.texts.find(([f]) => f === "personality")[1];
   const people = [];
   for (const span of card.spans) {
@@ -4651,11 +4652,11 @@ function summaryView(card, swaps) {
     const pieces = [];
     let at = span.start;
     for (const s of mine) {
-      if (s.start > at) pieces.push({ text: text.slice(at, s.start) });
-      pieces.push({ text: s.with, was: s.quote, ids: s.ids });
+      if (s.start > at) pieces.push({ text: say(text.slice(at, s.start)) });
+      pieces.push({ text: s.with, was: say(s.quote), ids: s.ids });
       at = s.end;
     }
-    if (at < span.end) pieces.push({ text: text.slice(at, span.end) });
+    if (at < span.end) pieces.push({ text: say(text.slice(at, span.end)) });
     // on a card with several characters the compiled text puts each one's name above ("### Mira")
     const heads = [...text.slice(0, span.start).matchAll(/^###[ \t]+(.+)$/gm)];
     people.push({ name: heads.length ? heads[heads.length - 1][1].trim() : "", pieces });
@@ -4674,7 +4675,9 @@ function growthAnswer(fsx, cardId, chatId) {
   const seen = growthForChat(g, chat, links);
   const card = cardSource(cd);
   const meta = chat ? readJsonAt(fsx, "chats/" + chat + ".meta.json", null) : null;
-  const one = growthMember(seen, isObj(cd) ? str(cd.name) || (isObj(cd.data) ? str(cd.data.name) : "") : "", card, undefined, meta ? helperNames(fsx, meta).user : "");
+  const name = isObj(cd) ? str(cd.name) || (isObj(cd.data) ? str(cd.data.name) : "") : "";
+  const user = meta ? helperNames(fsx, meta).user : "";
+  const one = growthMember(seen, name, card, undefined, user);
   const lay = one.lay;
   const cast = castOf(fsx, cardId);
   const entries = g.entries.map((e) => (e.scope === "story" ? { ...e, continues: growthContinues(e, links) } : e));
@@ -4695,7 +4698,7 @@ function growthAnswer(fsx, cardId, chatId) {
     if (c) cites[e.id] = { ...c, ...(!e.list && inSummary(e, card) ? { summary: true } : {}) };
   }
   const reach = chat ? Object.fromEntries(g.entries.map((e) => [e.id, growthReach(e, chat, links)])) : undefined;
-  return { growth: { ...g, entries }, sections: GROWTH_SECTIONS, ...(cast ? { cast: cast.map((c) => c.name) } : {}), ...(reach ? { reach } : {}), cost, left, ...(anew.length ? { anew } : {}), cites, placed: [...one.placed], ...(card.spans.length ? { summary: summaryView(card, one.swaps) } : {}), tokens: { used: lay ? lay.tokens : 0, room: g.inject.maxTokens, sent: lay ? lay.count : 0, omitted: lay ? lay.omitted : 0, live }, text: lay ? lay.text : "" };
+  return { growth: { ...g, entries }, sections: GROWTH_SECTIONS, ...(cast ? { cast: cast.map((c) => c.name) } : {}), ...(reach ? { reach } : {}), cost, left, ...(anew.length ? { anew } : {}), cites, placed: [...one.placed], ...(card.spans.length ? { summary: summaryView(card, one.swaps, user, name) } : {}), tokens: { used: lay ? lay.tokens : 0, room: g.inject.maxTokens, sent: lay ? lay.count : 0, omitted: lay ? lay.omitted : 0, live }, text: lay ? lay.text : "" };
 }
 
 /**

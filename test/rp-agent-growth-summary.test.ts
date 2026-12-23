@@ -208,7 +208,7 @@ describe("what the Memory tab gets", () => {
     update([block({})]);
     const v = view();
     expect(v.cites.g1.summary).toBe(true);
-    expect(v.summary).toMatchObject({ count: 1, people: [{ name: "", pieces: [{ text: "Mira asks before she decides, and it costs her.", was: ORDERS, ids: ["g1"] }, { text: PROSE.slice(ORDERS.length) }] }] });
+    expect(v.summary).toMatchObject({ count: 1, people: [{ name: "", pieces: [{ text: "Mira asks before she decides, and it costs her.", was: ORDERS, ids: ["g1"] }, { text: PROSE.slice(ORDERS.length).replace("{{user}}", "Danylo") }] }] });
     expect(view("c2").summary).toMatchObject({ count: 0, people: [] });
   });
   it("no Summary at all while the lists are sent", () => {

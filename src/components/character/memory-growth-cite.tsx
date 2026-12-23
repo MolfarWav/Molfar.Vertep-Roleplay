@@ -5,6 +5,7 @@ import { Switch } from '@/components/ui/switch'
 import type { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
 import type { GrowthCite, GrowthEntry } from './memory-api'
+import { NEW_TEXT } from './memory-growth-summary'
 
 type T = ReturnType<typeof useT>
 
@@ -16,6 +17,7 @@ export type FindInCard = (id: string) => Promise<boolean | null>
  * out of the prompt. With no sentence marked yet: the button that asks the model for it. A "something new" block shows only that
  * button, in a quieter form: the model may have called it new while the card already says the thing, and a hit makes it an update.
  * An exception shows nothing here: the card's line stays, it still holds with everyone else.
+ * A sentence of the Summary is not left out but said anew where it stands, so a proposal shows its text there too.
  */
 export function GrowthCiteBox({ e, cite, t, busy, onCut, onFind }: { e: GrowthEntry; cite?: GrowthCite; t: T; busy: boolean; onCut: (cut: boolean) => void; onFind?: FindInCard }) {
   const [searching, setSearching] = useState(false)
@@ -62,19 +64,21 @@ export function GrowthCiteBox({ e, cite, t, busy, onCut, onFind }: { e: GrowthEn
   }
 
   const struck = cut && e.on
+  const label = cite.summary ? t('mem.grow.cite.place') : t(proposed ? 'mem.grow.cite.cut.proposed' : 'mem.grow.cite.cut')
   return (
     <div className="flex flex-col gap-1.5 rounded-md border border-dashed border-border bg-muted/40 p-2" data-testid="mem-grow-cite">
-      <span className="text-caption font-medium text-muted-foreground">{t('mem.grow.cite.title', { field: t(`mem.grow.cite.field.${cite.field}` as MsgKey) })}</span>
+      <span className="text-caption font-medium text-muted-foreground">{cite.summary ? t('mem.grow.cite.title.summary') : t('mem.grow.cite.title', { field: t(`mem.grow.cite.field.${cite.field}` as MsgKey) })}</span>
       <p className="break-words text-caption whitespace-pre-line text-muted-foreground">
         {cite.before}
         <mark className={`rounded-sm bg-amber-500/25 px-0.5 text-foreground box-decoration-clone${struck ? ' line-through decoration-foreground/60' : ''}`}>{cite.quote}</mark>
+        {cite.summary && proposed && cut && <>{' '}<ins className={`${NEW_TEXT} no-underline`} data-testid="mem-grow-cite-new">{e.text}</ins></>}
         {cite.after}
       </p>
       <label className="flex min-h-8 items-start gap-2.5 text-caption max-md:min-h-10">
-        <Switch size="sm" checked={cut} disabled={busy} onCheckedChange={onCut} aria-label={t(proposed ? 'mem.grow.cite.cut.proposed' : 'mem.grow.cite.cut')} className="mt-0.5 max-md:after:-inset-y-4" />
+        <Switch size="sm" checked={cut} disabled={busy} onCheckedChange={onCut} aria-label={label} className="mt-0.5 max-md:after:-inset-y-4" />
         <span className="flex min-w-0 flex-col">
-          <span>{t(proposed ? 'mem.grow.cite.cut.proposed' : 'mem.grow.cite.cut')}</span>
-          <span className="text-muted-foreground">{cut ? t('mem.grow.cite.cut.on', { n: cite.tokens }) : t('mem.grow.cite.cut.off')}</span>
+          <span>{label}</span>
+          <span className="text-muted-foreground">{!cut ? t('mem.grow.cite.cut.off') : cite.summary ? t('mem.grow.cite.place.on') : t('mem.grow.cite.cut.on', { n: cite.tokens })}</span>
         </span>
       </label>
     </div>
