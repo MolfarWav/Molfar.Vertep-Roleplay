@@ -168,11 +168,11 @@ const AGENT_CARDS = {
     needs: (p) => [`write:state.${p.field}`],
   },
   'write.growth': {
-    label: 'Propose a block of the character\'s portrait', colorVar: '--k-write', hint: 'Adds a block to the "how they changed" portrait in the character\'s card memory: the text, the Profile section it belongs to, whether it changes that part or adds something new. It waits for your yes and never edits the card.',
+    label: 'Propose a block of the character\'s portrait', colorVar: '--k-write', hint: 'Adds a block to the "how they changed" portrait in the character\'s card memory: the text, the Profile section it belongs to, whether it changes that part, holds only with one person or adds something new. It waits for your yes and never edits the card.',
     ports: () => [
       { id: 'text', side: 'in', type: 'text' }, { id: 'section', side: 'in', type: 'text', optional: true }, { id: 'kind', side: 'in', type: 'text', optional: true },
       { id: 'title', side: 'in', type: 'text', optional: true }, { id: 'basis', side: 'in', type: 'text', optional: true },
-      { id: 'who', side: 'in', type: 'text', optional: true },
+      { id: 'who', side: 'in', type: 'text', optional: true }, { id: 'toward', side: 'in', type: 'text', optional: true },
       { id: 'when', side: 'in', type: 'signal', optional: true }, { id: 'done', side: 'out', type: 'signal' },
     ],
     needs: () => ['write:card.growth'],
@@ -373,6 +373,8 @@ const GIVE_LIMITS = { history: { key: 'last', max: 60 }, litopysFacts: { key: 'l
 function checkGiveLimits(n, warn) {
   const w = (msg) => warn('W_LIMIT', `"${n.title}": ${msg}`, n.id);
   for (const g of n.params?.give ?? []) {
+    if (g?.source === 'card' && g.tokens !== undefined && !isInt(g.tokens, 100, 100000))
+      w(`${g.id}: tokens must be a whole number from 100 to 100000, so the usual size is used`);
     const lim = GIVE_LIMITS[g?.source];
     if (!lim) continue;
     const v = g[lim.key];
@@ -1402,7 +1404,7 @@ function runCards(file, ctx, answers, seen) {
         const text = asText(ins.text).trim();
         const opt = (k) => (typeof ins[k] === 'string' ? ins[k].trim() : '');
         if (!text) skip();
-        else { writes.push({ op: 'growth.add', text, section: opt('section'), kind: opt('kind'), title: opt('title'), basis: opt('basis'), who: opt('who') }); out('done', true); ran({ 'growth.add': short(text) }); }
+        else { writes.push({ op: 'growth.add', text, section: opt('section'), kind: opt('kind'), title: opt('title'), basis: opt('basis'), who: opt('who'), toward: opt('toward') }); out('done', true); ran({ 'growth.add': short(text) }); }
       }
     } else if (node.type === 'write.state' || node.type === 'state.set' || node.type === 'state.add' || node.type === 'state.list') {
       const dataPorts = ports.filter((x) => x.side === 'in' && x.id !== 'when' && !(node.type === 'state.add' && x.id === 'by')).map((x) => x.id);
@@ -2357,6 +2359,34 @@ function helperNames(fsx, meta) {
   return { user, char };
 }
 
+/** The card an Input source gives when the agent names no room of its own, in characters. */
+const CARD_CHARS = 4000;
+/** The first `max` characters of a text, ended at a line or a sentence where one is near, and marked as cut. */
+function shorten(t, max) {
+  if (t.length <= max) return t;
+  if (max < 40) return "";
+  const head = t.slice(0, max - 4);
+  const end = Math.max(head.lastIndexOf("\n"), head.lastIndexOf(". ") + 1);
+  return (end > head.length * 0.6 ? head.slice(0, end) : head).trimEnd() + " […]";
+}
+/**
+ * A card as a helper call reads it: name, description, personality, scenario. A card longer than `max` characters is shared out:
+ * the personality keeps up to half of the room and more when the description is short, so a long description never pushes
+ * out the part that says who the character is (it stands first in a card, and a plain cut left nothing of the personality).
+ */
+export function cardForHelper(card, max) {
+  const o = isObj(card) ? card : {};
+  const d = isObj(o.data) ? o.data : {};
+  const [name, desc, pers, scen] = ["name", "description", "personality", "scenario"].map((k) => str(o[k]) || str(d[k]));
+  const join = (...xs) => xs.filter(Boolean).join("\n\n");
+  const all = join(name, desc, pers, scen);
+  if (all.length <= max) return all;
+  const room = Math.max(0, max - name.length - 6);
+  const s = Math.min(scen.length, Math.floor(room * 0.12));
+  const p = Math.min(pers.length, Math.max(Math.floor(room * 0.55), room - s - desc.length));
+  return join(name, shorten(desc, room - s - p), shorten(pers, p), shorten(scen, s));
+}
+
 /** One `give` of the Input card -> text (or undefined when the chat has nothing for it). */
 function sourceValue(fsx, chat, give, last) {
   const { meta, msgs } = chat;
@@ -2375,8 +2405,10 @@ function sourceValue(fsx, chat, give, last) {
   if (src === "card") {
     const card = meta.characterId ? readJsonAt(fsx, "characters/" + meta.characterId + "/card.json", null) : null;
     if (!isObj(card)) return undefined;
-    const t = [card.name, card.description, card.personality, card.scenario].filter((x) => typeof x === "string" && x.trim()).join("\n\n");
-    return t ? clip(t, 4000) : undefined;
+    const t = cardForHelper(card, Infinity);
+    // `tokens` is the room the agent gives the card (characters are worth more or fewer tokens by language)
+    const room = Number.isInteger(give.tokens) && give.tokens >= 100 ? Math.floor((Math.min(give.tokens, 100000) * t.length) / Math.max(1, approxTokens(t))) : CARD_CHARS;
+    return t ? cardForHelper(card, room) : undefined;
   }
   if (src === "persona") {
     const p = meta.personaId ? readJsonAt(fsx, "personas/" + meta.personaId + ".json", null) : null;
@@ -3573,6 +3605,8 @@ function costOf(file, calls) {
       return cap ? Math.min(n * 150, cap) : n * 150;
     }
     if (g.source === "litopysFacts") return giveLimit(g, 20, 60) * 25;
+    // a card with a room of its own: most cards are under 2400 tokens, whatever the room
+    if (g.source === "card" && Number.isInteger(g.tokens) && g.tokens >= 100) return Math.min(2400, g.tokens);
     return COST_SOURCE[g.source] || 150;
   };
   let tokensIn = 0, tokensOut = 0;
@@ -3797,7 +3831,7 @@ export function handleRoute(req, host) {
 //
 // characters/<id>/growth.json, written only by this plugin (the plugin host has no plugin-to-plugin calls, so one writer
 // means no lost update against Litopys, which owns characters/<id>/memory.json). It is not part of card.json or an export.
-//   { v: 3, next: <n>, entries: [ { id: "g1", section, kind: "changed"|"added", title?, text, basis?, prev?: [text],
+//   { v: 3, next: <n>, entries: [ { id: "g1", section, kind: "changed"|"except"|"added", toward?, title?, text, basis?, quote?, list?, prev?: [text],
 //     revises?: <id>, on, state: "proposed"|"accepted", origin: "agent"|"user", agent?, runKey?, from?: { chatId, title, at },
 //     scope?: "story", chats?: [chatId], skip?: [chatId], at } ], inject: { enabled, maxTokens } }
 // Where a block acts (#450): with no scope it acts in every chat of the card (as before). scope "story" (a block an agent or the hand
@@ -3805,23 +3839,128 @@ export function handleRoute(req, host) {
 // the user chose (chats); skip lists chats where the block is off whatever the scope says. v3 (#540): reading an older file binds
 // an agent's unscoped block to its chat when that chat still exists (readGrowth).
 // An entry is a BLOCK of the portrait, named by the sections of the Profile tab: a "changed" block says how that part of the
-// character is now, an "added" block is something that came out in the story (a relationship, a secret, a skill, the past).
+// character is now, an "except" block says how they are with ONE person (`toward`) while the card stays true with everyone else, and
+// an "added" block is something the card has no line about (a skill, a secret, the past). Only a "changed" block takes card text out.
 // v1 entries { was, now } are read as one "changed" block of the section "other". A "proposed" block waits for the user and is
 // never put in a prompt. Accepted blocks that are on go into one part at the end of the leading system block, worded so that
 // they win over what the card says. A proposed block about a section that already has an accepted one REVISES it: accepting
 // it replaces the text and keeps the old one in `prev`, from where the user can revert.
 
-const GROWTH = { entries: 200, text: 1200, title: 80, basis: 500, quote: 500, perRun: 2, roomMin: 100, roomMax: 8000, room: 1500, prev: 3, chats: 60, locateCard: 16000, declined: 20, declinedShown: 8 };
+const GROWTH = { entries: 200, text: 1200, title: 80, basis: 500, quote: 500, perRun: 2, roomMin: 100, roomMax: 8000, room: 1500, prev: 3, chats: 60, card: 24000, toward: 60, declined: 20, declinedShown: 8 };
 /** The card fields a block can replace a part of, in the order they are searched. */
 const GROWTH_FIELDS = ["description", "personality", "scenario"];
 /** The shortest text a quote may be: below this a match is too likely to be chance. */
 const QUOTE_MIN = 12;
-/** Text a "changed" block replaces, as found in a card or a prompt: any run of spaces matches any other, apostrophes and quotes of both shapes match. Null when too short. */
-function quoteRegex(quote, flags) {
-  const words = str(quote).trim().split(/\s+/).filter(Boolean);
-  if (words.join(" ").length < QUOTE_MIN) return null;
-  const one = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’‘]/g, "['’‘]").replace(/["“”]/g, "[\"“”]");
-  return new RegExp(words.map(one).join("\\s+"), flags || "iu");
+const reEsc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/**
+ * The pattern of a text: any run of spaces matches any other, apostrophes and quotes of both shapes match. With `names` ({ user, char })
+ * a name and its macro match each other: a helper reads the card with the names filled in and quotes "Sergey's habits" where the
+ * card says "{{user}}'s habits".
+ */
+function textPattern(text, names) {
+  const marks = [];
+  let t = str(text);
+  if (isObj(names)) {
+    for (const key of ["user", "char"]) {
+      const mark = String.fromCharCode(1 + marks.length);
+      const name = str(names[key]).split(/\s+/).filter(Boolean).map(reEsc).join("\\s+");
+      const macro = "\\{\\{\\s*" + key + "\\s*\\}\\}";
+      t = t.replace(new RegExp(macro, "giu"), mark);
+      if (str(names[key]).length > 1) t = t.replace(new RegExp("(?<![\\p{L}\\p{N}])" + name + "(?![\\p{L}\\p{N}])", "giu"), mark);
+      marks.push([mark, name ? "(?:" + macro + "|" + name + ")" : macro]);
+    }
+  }
+  const one = (w) => marks.reduce((x, [mark, re]) => x.split(mark).join(re), reEsc(w).replace(/['’‘]/g, "['’‘]").replace(/["“”]/g, "[\"“”]"));
+  return t.split(/\s+/).filter(Boolean).map(one).join("\\s+");
+}
+/** Text a "changed" block replaces, as found in a card or a prompt (`textPattern`). Null when too short. */
+function quoteRegex(quote, flags, names) {
+  if (str(quote).split(/\s+/).join(" ").length < QUOTE_MIN) return null;
+  return new RegExp(textPattern(quote, names), flags || "iu");
+}
+
+// The Profile writes a list as one line, "Flaws: possessive, quick to anger" (compileProfile in src/lib/profile.ts), so a whole line is
+// the wrong size to replace: one changed flaw would take the others with it. In such a line a block replaces ITEMS.
+/** The labels of those lines and where the Profile keeps each list: [section, field]. Must match src/lib/profile.ts. */
+const LIST_LINES = {
+  Strengths: ["lists", "strengths"], Flaws: ["lists", "flaws"], Traits: ["lists", "traits"], Values: ["lists", "values"], Fears: ["lists", "fears"],
+  Wishes: ["lists", "wishes"], Secrets: ["lists", "secrets"], "Pet peeves": ["lists", "petPeeves"], "Guilty pleasures": ["lists", "guiltyPleasures"],
+  "Core beliefs": ["lists", "coreBeliefs"], Trauma: ["trauma", "experiences"], "Triggered by": ["trauma", "triggers"],
+  "Turn-ons": ["sexuality", "turnOns"], "Turn-offs": ["sexuality", "turnOffs"], Kinks: ["sexuality", "kinks"], Affiliations: ["background", "affiliations"],
+};
+const LIST_RE = new RegExp("^(" + Object.keys(LIST_LINES).join("|") + "): (?=\\S)", "u");
+/** Every list of a card's Profile (the character's and each cast member's) by its label: { Flaws: [["possessive", ...], ...] }. */
+function profileLists(card) {
+  const o = isObj(card) ? card : {};
+  const ext = isObj(o.extensions) ? o.extensions : isObj(o.data) && isObj(o.data.extensions) ? o.data.extensions : {};
+  const p = isObj(ext.molfar_profile) ? ext.molfar_profile : {};
+  const out = {};
+  for (const one of [p, ...(Array.isArray(p.cast) ? p.cast.filter(isObj) : [])]) {
+    for (const [label, [section, field]] of Object.entries(LIST_LINES)) {
+      const v = isObj(one[section]) && Array.isArray(one[section][field]) ? one[section][field].map(str).filter(Boolean) : [];
+      if (v.length) { if (!out[label]) out[label] = []; out[label].push(v); }
+    }
+  }
+  return out;
+}
+/** The items of a list line's text, as [start, end) in it: the Profile's own when it wrote the line, else split at commas outside brackets and quotes. */
+function listItems(body, known) {
+  const own = arr(known).find((v) => v.join(", ") === body);
+  const out = [];
+  if (own) {
+    let at = 0;
+    for (const x of own) { out.push([at, at + x.length]); at += x.length + 2; }
+    return out;
+  }
+  let depth = 0, from = 0;
+  const push = (z) => {
+    const raw = body.slice(from, z);
+    const a = from + (raw.length - raw.trimStart().length), b = from + raw.trimEnd().length;
+    if (b > a) out.push([a, b]);
+  };
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if ("([“«".includes(c)) depth++;
+    else if (")]”»".includes(c)) depth = Math.max(0, depth - 1);
+    else if (c === "," && !depth && /\s/.test(body[i + 1] || "")) { push(i); from = i + 1; }
+  }
+  push(body.length);
+  return out;
+}
+/** The list line that holds position `at` of a card field: its label, its [start, end) and its items; null when the line is no list. */
+function listLineAt(text, at, lists) {
+  const start = text.lastIndexOf("\n", at - 1) + 1;
+  const nl = text.indexOf("\n", at);
+  const line = text.slice(start, nl < 0 ? text.length : nl).trimEnd();
+  const m = LIST_RE.exec(line);
+  if (!m) return null;
+  const body = line.slice(m[0].length);
+  const known = isObj(lists) ? arr(lists[m[1]]) : [];
+  // free text behind such a label ("Values: She believes in work. She ...") is prose, not a list
+  if (!known.some((v) => v.join(", ") === body) && /[.!?…]["'”’)]*\s+\p{Lu}/u.test(body)) return null;
+  const from = start + m[0].length;
+  return { label: m[1], start, end: start + line.length, items: listItems(body, known).map(([a, z]) => [from + a, from + z]) };
+}
+/** Every list line of a card field. */
+function listLines(text, lists) {
+  const out = [];
+  for (let at = 0; at <= text.length; ) {
+    const l = listLineAt(text, at, lists);
+    if (l) out.push(l);
+    const nl = text.indexOf("\n", at);
+    if (nl < 0) break;
+    at = nl + 1;
+  }
+  return out;
+}
+/** The part of a card that voices several which is about `of` ("### Name" up to the next one), as [start, end); null when the text has no such part. */
+function castPart(text, of) {
+  const words = (s) => str(s).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const want = words(of);
+  if (!want.length) return null;
+  const heads = [...text.matchAll(/^###[ \t]+(.+)$/gm)];
+  const i = heads.findIndex((h) => { const w = words(h[1]); return want.every((x) => w.includes(x)) || (w.length > 0 && w.every((x) => want.includes(x))); });
+  return i < 0 ? null : [heads[i].index, i + 1 < heads.length ? heads[i + 1].index : text.length];
 }
 /** Where the sentences and lines of a text begin and end: [start, end) of each, list markers left outside. */
 function textUnits(text) {
@@ -3849,20 +3988,62 @@ function cardTexts(card) {
   const d = isObj(o.data) ? o.data : {};
   return GROWTH_FIELDS.map((f) => [f, str(o[f]) || str(d[f])]).filter(([, t]) => t);
 }
-const cardTextsOf = (fsx, cardId) => cardTexts(AG_CHAT.test(cardId) ? readJsonAt(fsx, "characters/" + cardId + "/card.json", null) : null);
+/** What a quote is looked for in: the card's fields and the lists its Profile writes them from. */
+const cardSource = (card) => ({ texts: cardTexts(card), lists: profileLists(card) });
+const cardSourceOf = (fsx, cardId) => cardSource(AG_CHAT.test(cardId) ? readJsonAt(fsx, "characters/" + cardId + "/card.json", null) : null);
+/** Items `i` to `j` of a list line as a place in the card. */
+const itemsHit = (field, text, line, i, j) => ({ field, start: line.items[i][0], end: line.items[j][1], quote: text.slice(line.items[i][0], line.items[j][1]), list: line.label, line: [line.start, line.end], items: [i, j] });
+/** True when a card text names a person: the name as a whole word, or {{user}} when the person is the user's character. */
+function textMentions(text, name, names) {
+  if (str(names && names.user).trim().toLowerCase() === name.trim().toLowerCase() && /\{\{user\}\}/i.test(text)) return true;
+  return new RegExp("(^|[^\\p{L}\\p{N}])" + reEsc(name.trim()) + "(?![\\p{L}\\p{N}])", "iu").test(text);
+}
+
 /**
  * Where a card says what `needle` quotes (a model's copy, or the user's paste): the whole sentences or lines that hold it, as the
- * card writes them. Null when the card does not say it, or the sentences are longer than a quote may be: only text the card
- * really has can be left out of a prompt.
+ * card writes them; in a list line of the Profile ("Flaws: a, b, c") the items it names, however short, with `list` the line's label.
+ * Null when the card does not say it, or the text is longer than a quote may be: only text the card really has can be left out
+ * of a prompt. `opts`: `names` ({ user, char }, filled in where the card has the macros), `lists` (the Profile's own, `profileLists`),
+ * `list` (only lines with this label), `of` (on a card that voices several: that character's part first).
  */
-export function locateInCard(texts, needle) {
+export function locateInCard(texts, needle, opts) {
+  const o = isObj(opts) ? opts : {};
   const raw = str(needle).trim().replace(/^["“'‘…\s]+|["”'’…\s]+$/g, "");
-  const re = quoteRegex(raw) || null;
+  if (!raw) return null;
+  const parts = o.of ? texts.map(([f, t]) => [f, t, castPart(t, o.of)]).filter(([, , p]) => p) : [];
+  // the character's own part first; then the rest of the card, but never a list line there: it is somebody else's
+  return (parts.length ? locateWithin(parts, raw, o, true) : null) || locateWithin(texts.map(([f, t]) => [f, t, [0, t.length]]), raw, o, !parts.length);
+}
+function locateWithin(parts, raw, o, inLists) {
+  const lead = LIST_RE.exec(raw);
+  const label = str(o.list) || (lead ? lead[1] : "");
+  // one item, word for word: a single short word is enough here, when only one line has it
+  const same = new RegExp("^" + textPattern((lead ? raw.slice(lead[0].length) : raw).replace(/[,;]$/, ""), o.names) + "$", "iu");
+  const exact = [];
+  for (const [field, text, [from, to]] of inLists ? parts : []) {
+    for (const line of listLines(text, o.lists)) {
+      if (line.start < from || line.end > to || (label && line.label !== label)) continue;
+      const i = line.items.findIndex(([a, z]) => same.test(text.slice(a, z)));
+      if (i >= 0) exact.push(itemsHit(field, text, line, i, i));
+    }
+  }
+  if (exact.length === 1 && exact[0].quote.length <= GROWTH.quote) return exact[0];
+  const re = quoteRegex(raw, "giu", o.names);
   if (!re) return null;
-  for (const [field, text] of texts) {
+  for (const [field, text, [from, to]] of parts) {
+    re.lastIndex = from;
     const m = re.exec(text);
-    if (!m) continue;
+    if (!m || m.index + m[0].length > to) continue;
     const a = m.index, z = a + m[0].length;
+    const line = listLineAt(text, a, o.lists);
+    if (line && z <= line.end) {
+      if (!inLists || (o.list && line.label !== o.list)) continue;
+      const hit = line.items.map(([s, e], i) => (e > a && s < z ? i : -1)).filter((i) => i >= 0);
+      const got = hit.length ? itemsHit(field, text, line, hit[0], hit[hit.length - 1]) : null;
+      if (got && got.quote.length <= GROWTH.quote) return got;
+      continue;
+    }
+    if (o.list) continue;
     const units = textUnits(text).filter(([s, e]) => e > a && s < z);
     if (!units.length) continue;
     const start = units[0][0], end = units[units.length - 1][1];
@@ -3873,8 +4054,8 @@ export function locateInCard(texts, needle) {
   return null;
 }
 /** The card around a quote, for the Memory tab: the words before and after it on the same line, at most 160 characters each. */
-function citeOf(texts, quote) {
-  const hit = locateInCard(texts, quote);
+function citeOf(texts, quote, opts) {
+  const hit = locateInCard(texts, quote, opts);
   if (!hit) return null;
   const text = texts.find(([f]) => f === hit.field)[1];
   const lineStart = text.lastIndexOf("\n", hit.start - 1) + 1;
@@ -3891,17 +4072,27 @@ const CUT_FIELD_MIN = 80;
 /**
  * Takes the replaced sentences out of the card's text in a prompt. In a system message that is anywhere in it. A preset may
  * send the card as a user or assistant message too: there only a whole card field is touched (`fields`), so the chat history
- * never loses a word. A line left with nothing but a list marker goes too. `cuts` are { quote, user, char, fields? }: the card
- * may write {{user}} and {{char}} where the prompt has the names. Returns the same array when nothing matched.
+ * never loses a word. A line left with nothing but a list marker goes too. `cuts` are { quote, user, char, fields?, with? }: the card
+ * may write {{user}} and {{char}} where the prompt has the names. `with` (a list line, `listCuts`) is what the quoted line becomes:
+ * the same line without the replaced items, "" when none is left. Returns the same array when nothing matched.
  */
 export function cutFromPrompt(messages, cuts) {
   if (!cuts.length) return messages;
   const needles = [];
   const fields = new Set();
   for (const c of cuts) {
-    for (const q of new Set([c.quote, expandNames(c.quote, c.user, c.char)])) {
+    const seen = new Set();
+    for (const fill of [(t) => t, (t) => expandNames(t, c.user, c.char)]) {
+      const q = fill(c.quote);
+      if (seen.has(q)) continue;
+      seen.add(q);
+      if (typeof c.with === "string") {
+        // the whole line and no longer one that only starts the same; its label makes even a short one safe to look for
+        needles.push([new RegExp("(?<![\\p{L}\\p{N}])" + textPattern(q) + "(?![\\p{L}\\p{N}]|, )", "giu"), fill(c.with)]);
+        continue;
+      }
       const re = quoteRegex(q, "giu");
-      if (re) needles.push(re);
+      if (re) needles.push([re, ""]);
     }
     for (const f of c.fields || []) {
       for (const t of [f, expandNames(f, c.user, c.char)]) if (str(t).trim().length >= CUT_FIELD_MIN) fields.add(str(t).trim());
@@ -3910,7 +4101,7 @@ export function cutFromPrompt(messages, cuts) {
   const GONE = "\u0000";
   const without = (source) => {
     let text = source;
-    for (const re of needles) text = text.replace(re, GONE);
+    for (const [re, left] of needles) text = text.replace(re, () => left || GONE);
     if (text === source) return source;
     // only the lines something left from are tidied: the rest of the message stays as it was
     return text
@@ -3951,13 +4142,20 @@ function cleanGrowthEntry(x) {
   const text = str(x.text) || (str(x.now) ? (str(x.was) ? "Was: " + str(x.was) + " Now: " + str(x.now) : str(x.now)) : "");
   if (!text) return null;
   const e = {
-    id: str(x.id), section: GROWTH_SECTIONS.includes(str(x.section)) ? str(x.section) : "other", kind: str(x.kind) === "added" ? "added" : "changed",
+    id: str(x.id), section: GROWTH_SECTIONS.includes(str(x.section)) ? str(x.section) : "other", kind: str(x.kind) === "added" ? "added" : str(x.kind) === "except" && str(x.toward) ? "except" : "changed",
     text: clip(text, GROWTH.text), on: x.on !== false, state: x.state === "accepted" ? "accepted" : "proposed", origin: x.origin === "user" ? "user" : "agent", at: Number.isFinite(x.at) ? x.at : 0,
   };
   if (str(x.title)) e.title = clip(str(x.title), GROWTH.title);
   if (str(x.basis)) e.basis = clip(str(x.basis), GROWTH.basis);
   // the card's own sentences a "changed" block replaces (found word for word); `cut: false` keeps them in the prompt
-  if (e.kind === "changed" && str(x.quote) && str(x.quote).length <= GROWTH.quote) { e.quote = str(x.quote); if (x.cut === false) e.cut = false; }
+  if (e.kind === "changed" && str(x.quote) && str(x.quote).length <= GROWTH.quote) {
+    e.quote = str(x.quote);
+    // the quote is items of a list line of the Profile, not a sentence: the line's label
+    if (Object.hasOwn(LIST_LINES, str(x.list))) e.list = str(x.list);
+    if (x.cut === false) e.cut = false;
+  }
+  // whom an exception is about: with everyone else the card stays true
+  if (e.kind === "except") e.toward = clip(str(x.toward), GROWTH.toward);
   // which character of a card that voices several this block is about (#450); none = the card as a whole
   if (str(x.of)) e.of = clip(str(x.of), 60);
   if (Array.isArray(x.prev)) { const p = x.prev.map(str).filter(Boolean).slice(0, GROWTH.prev).map((s) => clip(s, GROWTH.text)); if (p.length) e.prev = p; }
@@ -4101,7 +4299,7 @@ function castInText(cast, text) {
 }
 
 /** The heading and body of one block as the prompt carries it. */
-const growthHeading = (e) => (e.kind === "added" ? (e.title || GROWTH_LABEL[e.section] + " (new)") : GROWTH_LABEL[e.section] + " (now)");
+const growthHeading = (e) => (e.kind === "added" ? (e.title || GROWTH_LABEL[e.section] + " (new)") : e.kind === "except" ? GROWTH_LABEL[e.section] + " (only with " + e.toward + ")" : GROWTH_LABEL[e.section] + " (now)");
 
 /** What one block takes of the room: its text, its heading and the framing (a name above it on a card that voices several). */
 const growthCost = (e, named) => approxTokens(e.text) + approxTokens(growthHeading(e)) + 4 + (named ? 3 : 0);
@@ -4109,7 +4307,7 @@ const growthCost = (e, named) => approxTokens(e.text) + approxTokens(growthHeadi
 /**
  * What goes into a reply: the accepted blocks that are on. The newest are taken first until the user's room is spent (a block
  * that does not fit is skipped, a smaller older one may still go in), then they are written in the Profile's section order, the
- * "changed" blocks of a section under one heading, each "added" block under its own. `omitted` counts those left out.
+ * "changed" blocks of a section under one heading, each exception and each "added" block under its own. `omitted` counts those left out.
  */
 function growthLayout(g, name, room) {
   const cap = Number.isInteger(room) ? Math.max(0, room) : g.inject.maxTokens;
@@ -4117,9 +4315,10 @@ function growthLayout(g, name, room) {
   if (!live.length) return null;
   // a card that voices several characters keeps a portrait of each (#450): blocks carry `of`, and are written under that name
   const named = live.some((e) => e.of);
-  const head = named
+  const head = (named
     ? "How the characters of " + (name || "this card") + " have changed and what has come out over the story so far. Where this differs from a character's description above, this is more recent and wins."
-    : "How " + (name || "the character") + " has changed and what has come out over the story so far. Where this differs from the character description and personality above, this is more recent and wins.";
+    : "How " + (name || "the character") + " has changed and what has come out over the story so far. Where this differs from the character description and personality above, this is more recent and wins.")
+    + (live.some((e) => e.kind === "except") ? " A part headed \"only with\" someone holds with that person alone; with everyone else the character stays as described above." : "");
   let used = approxTokens(head) + 4;
   const keep = [];
   const order = [...live].sort((a, b) => b.at - a.at);
@@ -4136,7 +4335,7 @@ function growthLayout(g, name, room) {
       const inSection = list.filter((e) => e.section === s).sort((a, b) => a.at - b.at);
       const changed = inSection.filter((e) => e.kind === "changed");
       if (changed.length) blocks.push("## " + GROWTH_LABEL[s] + " (now)\n" + changed.map((e) => e.text).join("\n\n"));
-      for (const e of inSection.filter((x) => x.kind === "added")) blocks.push("## " + growthHeading(e) + "\n" + e.text);
+      for (const e of [...inSection.filter((x) => x.kind === "except"), ...inSection.filter((x) => x.kind === "added")]) blocks.push("## " + growthHeading(e) + "\n" + e.text);
     }
     return blocks;
   };
@@ -4152,8 +4351,30 @@ function growthLayout(g, name, room) {
 }
 
 /** The card sentences the blocks that went into the part replace: only a block that is sent may take its sentence out. */
-const growthCuts = (kept, user, char, texts) => kept.filter((e) => e.kind === "changed" && e.quote && e.cut !== false)
-  .map((e) => ({ quote: e.quote, user, char, fields: texts.map(([, t]) => t).filter((t) => locateInCard([["", t]], e.quote)) }));
+function growthCuts(kept, user, char, card) {
+  const live = kept.filter((e) => e.kind === "changed" && e.quote && e.cut !== false);
+  const texts = card.texts.map(([, t]) => t);
+  return [
+    ...live.filter((e) => !e.list).map((e) => ({ quote: e.quote, user, char, fields: texts.filter((t) => locateInCard([["", t]], e.quote)) })),
+    ...listCuts(live.filter((e) => e.list), user, char, card),
+  ];
+}
+/** The replaced items of the Profile's list lines, one cut a line: the line as the card has it, and the line without those items. */
+function listCuts(entries, user, char, card) {
+  const rows = new Map();
+  for (const e of entries) {
+    const hit = locateInCard(card.texts, e.quote, { list: e.list, lists: card.lists, of: e.of });
+    if (!hit || !hit.items) continue;
+    const key = hit.field + ":" + hit.line[0];
+    if (!rows.has(key)) rows.set(key, { hit, gone: new Set() });
+    for (let i = hit.items[0]; i <= hit.items[1]; i++) rows.get(key).gone.add(i);
+  }
+  return [...rows.values()].map(({ hit, gone }) => {
+    const text = card.texts.find(([f]) => f === hit.field)[1];
+    const left = listLineAt(text, hit.line[0], card.lists).items.filter((_x, i) => !gone.has(i)).map(([a, z]) => text.slice(a, z));
+    return { quote: text.slice(hit.line[0], hit.line[1]), with: left.length ? hit.list + ": " + left.join(", ") : "", user, char, fields: [text] };
+  });
+}
 
 /**
  * The stronger override (opt-in, #396): models weigh text near the newest message more than text at the top, so the two newest
@@ -4227,7 +4448,7 @@ function growthPart(fsx, meta, opts) {
     parts.sort((x, y) => y.lay.tokens - x.lay.tokens);
     const top = parts[0];
     if (!top) return null;
-    return { cardId: top.m.id, text: top.lay.text, tokens: top.lay.tokens, count: top.lay.count, omitted: top.lay.omitted, remind: growthRemindFor([top.m]), cuts: growthCuts(top.lay.kept, user, top.m.name, cardTextsOf(fsx, top.m.id)) };
+    return { cardId: top.m.id, text: top.lay.text, tokens: top.lay.tokens, count: top.lay.count, omitted: top.lay.omitted, remind: growthRemindFor([top.m]), cuts: growthCuts(top.lay.kept, user, top.m.name, cardSourceOf(fsx, top.m.id)) };
   }
   let remaining = Math.max(...members.map((m) => m.g.inject.maxTokens));
   let left = members.length;
@@ -4241,7 +4462,7 @@ function growthPart(fsx, meta, opts) {
     omitted += lay.omitted;
     if (!lay.count) continue;
     texts.push(lay.text);
-    cuts.push(...growthCuts(lay.kept, user, m.name, cardTextsOf(fsx, m.id)));
+    cuts.push(...growthCuts(lay.kept, user, m.name, cardSourceOf(fsx, m.id)));
     count += lay.count;
     remaining -= lay.tokens;
   }
@@ -4280,10 +4501,10 @@ function growthAnswer(fsx, cardId, chatId) {
   const sent = new Set(lay ? lay.kept.map((e) => e.id) : []);
   const left = seen.entries.filter((e) => e.state === "accepted" && e.on && !sent.has(e.id)).map((e) => e.id);
   // the card around each quote; a block with a quote and no cite = the card no longer says it
-  const texts = cardTexts(cd);
+  const { texts, lists } = cardSource(cd);
   const cites = {};
   for (const e of g.entries) {
-    const c = e.quote ? citeOf(texts, e.quote) : null;
+    const c = e.quote ? citeOf(texts, e.quote, { lists, list: e.list, of: e.of }) : null;
     if (c) cites[e.id] = c;
   }
   const reach = chat ? Object.fromEntries(g.entries.map((e) => [e.id, growthReach(e, chat, links)])) : undefined;
@@ -4304,7 +4525,7 @@ function growthTextOf(fsx, cardId, chatId) {
   const seen = AG_CHAT.test(str(chatId)) ? growthForChat(g, str(chatId), readLinks(fsx)) : g;
   const rows = seen.entries.slice(-20).map((e) => {
     const body = e.text.replace(/\s+/g, " ");
-    return "- [" + (e.of ? e.of + ", " : "") + e.section + (e.kind === "added" ? ", new" : "") + "] " + (e.title ? e.title + ": " : "") + clip(body, 220) + (e.state === "proposed" ? " (waiting for the user)" : "");
+    return "- [" + (e.of ? e.of + ", " : "") + e.section + (e.kind === "added" ? ", new" : e.kind === "except" ? ", only with " + e.toward : "") + "] " + (e.title ? e.title + ": " : "") + clip(body, 220) + (e.state === "proposed" ? " (waiting for the user)" : "");
   });
   const cast = castOf(fsx, cardId);
   // a card that voices several characters says so here, so an agent that reads this knows whom a block may be about (#450)
@@ -4379,12 +4600,19 @@ function applyGrowthWrites(fsx, view, agentId, writes, turnKey, perRun = GROWTH.
     // what it replaces: kept as the card's own sentences when the card says it word for word, else as the model's few words.
     // A sentence of the card found word for word makes the block an update whatever kind the model named: only an update is cut
     // out of the prompt, and a model that calls the block new while quoting the card is wrong about the kind, not about the quote (#572)
-    const hit = str(w.basis) ? locateInCard(cardTextsOf(fsx, cardId), w.basis) : null;
-    const kind = hit || str(w.kind) !== "added" ? "changed" : "added";
+    // An exception leaves the card's line in: it still holds with everyone else, so the line is only noted.
+    const { texts, lists } = cardSourceOf(fsx, cardId);
+    const names = { user: helperNames(fsx, view.meta).user, char: cardNameOf(fsx, cardId) };
+    const hit = str(w.basis) ? locateInCard(texts, w.basis, { names, lists, of }) : null;
+    let toward = str(w.kind) === "except" ? clip(str(w.toward) || names.user, GROWTH.toward) : "";
+    // a list item that is about that very person ("decides for {{user}}") holds for nobody else: it is replaced, not kept beside
+    if (toward && hit && hit.list && textMentions(hit.quote, toward, names)) toward = "";
+    const kind = toward ? "except" : hit || str(w.kind) !== "added" ? "changed" : "added";
     const e = { id: "g" + g.next, section, kind, text, on: true, state: "proposed", origin: "agent", agent: agentId, runKey: turnKey, from: { chatId: str(view.chatId), title: str(view.meta && view.meta.title), at: now }, at: now };
     if (str(w.title)) e.title = clip(str(w.title), GROWTH.title);
-    if (hit) e.quote = hit.quote;
-    else if (str(w.basis)) e.basis = clip(str(w.basis), GROWTH.basis);
+    if (toward) e.toward = toward;
+    if (hit && !toward) { e.quote = hit.quote; if (hit.list) e.list = hit.list; }
+    else if (str(w.basis)) e.basis = clip(hit ? hit.quote : str(w.basis), GROWTH.basis);
     if (of) e.of = of;
     // a block from a chat acts in that story (#450); a chat with no usable id cannot be one
     if (AG_CHAT.test(e.from.chatId)) e.scope = "story";
@@ -4397,7 +4625,10 @@ function applyGrowthWrites(fsx, view, agentId, writes, turnKey, perRun = GROWTH.
     // the same title is the same matter, whether it was "something new" or an update; else a "changed" block revises the
     // section's newest, unless the two replace different sentences of the card
     const title = str(e.title).trim().toLowerCase();
-    const old = (title ? pool.find((x) => str(x.title).trim().toLowerCase() === title) : null)
+    // an exception revises only an exception with the same person: what the character is with everyone else is another matter
+    const peer = (x) => (kind === "except" ? x.kind === "except" && str(x.toward).toLowerCase() === toward.toLowerCase() : x.kind !== "except");
+    const old = (title ? pool.find((x) => peer(x) && str(x.title).trim().toLowerCase() === title) : null)
+      || (kind === "except" && section !== "other" ? pool.find((x) => peer(x) && !(x.basis && e.basis && x.basis !== e.basis)) : null)
       || (kind === "changed" && section !== "other" ? pool.find((x) => x.kind === "changed" && !(x.quote && e.quote && x.quote !== e.quote)) : null);
     if (old) e.revises = old.id;
     g.next++;
@@ -4416,7 +4647,7 @@ function applyGrowthWrites(fsx, view, agentId, writes, turnKey, perRun = GROWTH.
  * the first asks the model, the second reads the answer. A solo chat of this card only.
  */
 const GROWTH_UPDATE_MAX = 4;
-const GROWTH_UPDATE_PROMPT = "You keep the living portrait of a character, so that a storyteller understands them better as the story goes on.\n\nThe character card of {{name}}:\n{{card}}\n\nBlocks of the portrait already written (never repeat them; to update one, write the new version of that section):\n{{known}}\n\nThe story so far (it may have other characters too; write only about {{name}}):\n{{story}}\n\nLook over the whole story above. Which LASTING changes has it made in {{name}} (how they think, act, treat someone, what they want), and what new has it shown about them (a relationship that has grown, a secret, a skill, a piece of the past)? Sort first. Not the mood of one scene (the Dashboard keeps that). Not what happened, was said or came out (story memory keeps that); when another character learns something about {{name}}, that changes what that other person knows, not {{name}}. A block is only a LASTING change in {{name}} themself. When {{name}} only notices or admits something they already were, which the card or a block already says, change nothing but how they see themself: one block in section cognition, never a rewrite of personality or behaviors. Write up to " + GROWTH_UPDATE_MAX + " blocks, the most important first, none if nothing lasting happened. For each: section is the part of the character it belongs to (one of " + GROWTH_SECTIONS.join(", ") + "); kind is \"changed\" when it updates what the card says about that part, or \"added\" when it is something new; title is two to five words (used for \"added\"); text is the block itself, 2 to 5 sentences in the card's own style and language, concrete, in the third person, saying how the character is NOW; basis is the one sentence or line of the card above that this replaces, copied word for word, in the card's own language (empty when it is new or the card says nothing about it). Answer with JSON only, in the form {\"blocks\":[{\"section\":\"...\",\"kind\":\"...\",\"title\":\"...\",\"text\":\"...\",\"basis\":\"...\"}]}.{{castnote}}";
+const GROWTH_UPDATE_PROMPT = "You keep a character card true while a story goes on, so that a storyteller plays the character as they are NOW.\n\nThe character card of {{name}}:\n{{card}}\n\nBlocks already written about how {{name}} has changed (never repeat them; to update one, write the new version of that section):\n{{known}}\n\nThe story so far (it may have other characters too; write only about {{name}}):\n{{story}}\n\nSort first. Not the mood of one scene (the Dashboard keeps that). Not what happened, was said or came out (story memory keeps that); when another character learns something about {{name}}, that changes what that other person knows, not {{name}}. Not that a bond grew warmer or colder (the Dashboard counts that): only how {{name}} now ACTS. A block is only a LASTING change in {{name}} themself. When {{name}} only notices or admits something they already were, which the card or a block already says, change nothing but how they see themself: one block in section cognition, never a rewrite of personality or behaviors.\n\nThen go through the card line by line, the personality first, and ask in this order:\n1. Which line has the story made UNTRUE? That is kind \"changed\": the block takes the place of the line, for everyone.\n2. Which line still holds with everyone else, but no longer with ONE person? That is kind \"except\": toward is that person's name, and the text says how {{name}} is with them. A line that is about that one person to begin with (\"decides for Alex\") holds for nobody else: when it is no longer true, it is \"changed\".\n3. Only then: what lasting thing about {{name}} has the story shown that NO line of the card is about (a skill, a scar, a belief, a piece of the past)? That is kind \"added\".\n\nWrite up to " + GROWTH_UPDATE_MAX + " blocks, the most important first; one or two are usual, none if nothing lasting happened. For each: section is the part of the character it belongs to (one of " + GROWTH_SECTIONS.join(", ") + "); kind is changed, except or added; toward is a name for \"except\" and empty otherwise; title is two to five words (used for \"added\"); basis is the line of the card it is about, copied word for word, in the card's own language: one sentence, or in a line that lists things after a label (Flaws: a, b, c) the ONE item, without the label and the other items; empty only for \"added\"; text is the block itself, 1 to 4 sentences in the card's own style and language, concrete, in the third person, saying how {{name}} is NOW and when it shows, not what happened. Keep what is still true of the old line: a jealous person who learned to ask first is still jealous. Answer with JSON only, in the form {\"blocks\":[{\"section\":\"...\",\"kind\":\"...\",\"toward\":\"...\",\"title\":\"...\",\"basis\":\"...\",\"text\":\"...\"}]}.{{castnote}}";
 
 /** The blocks in a model's answer: the first JSON object in the text, its `blocks` list, at most GROWTH_UPDATE_MAX. */
 export function parseGrowthBlocks(text) {
@@ -4427,7 +4658,7 @@ export function parseGrowthBlocks(text) {
   let o;
   try { o = JSON.parse(t.slice(a, z + 1)); } catch { return []; }
   const list = isObj(o) && Array.isArray(o.blocks) ? o.blocks : [];
-  return list.filter((x) => isObj(x) && str(x.text).trim()).slice(0, GROWTH_UPDATE_MAX).map((x) => ({ op: "growth.add", text: str(x.text), section: str(x.section), kind: str(x.kind), title: str(x.title), basis: str(x.basis), who: str(x.who) }));
+  return list.filter((x) => isObj(x) && str(x.text).trim()).slice(0, GROWTH_UPDATE_MAX).map((x) => ({ op: "growth.add", text: str(x.text), section: str(x.section), kind: str(x.kind), title: str(x.title), basis: str(x.basis), who: str(x.who), toward: str(x.toward) }));
 }
 
 function growthUpdateRoute(req, host) {
@@ -4449,7 +4680,8 @@ function growthUpdateRoute(req, host) {
     if (!story) return ok({ error: "the chat has no messages yet" }, 400);
     const who = helperNames(fsx, view.meta);
     const cd = readJsonAt(fsx, "characters/" + cardId + "/card.json", null);
-    const cardText = isObj(cd) ? clip([cd.name, cd.description, cd.personality, cd.scenario].filter((x) => typeof x === "string" && x.trim()).join("\n\n"), 4000) : "";
+    // the whole card, or most of it: a line the model cannot see comes back as "something new"
+    const cardText = cardForHelper(cd, GROWTH.card);
     const cast = castOf(fsx, cardId);
     // a card that voices several characters: each block is about one of them and says which (#450)
     const castnote = cast ? "\n\nThis card voices several characters: " + cast.map((c) => c.name).join(", ") + ". Each block is about exactly ONE of them, never the narrator itself: add \"who\" to the block with that name, spelled as written here, and write only about that character." : "";
@@ -4473,7 +4705,7 @@ function growthUpdateRoute(req, host) {
   return ok({ ...growthAnswer(fsx, cardId), added: done.applied, refused: done.refused, model: a.model || "" });
 }
 
-const GROWTH_LOCATE_PROMPT = "A character card says how a character is. Later in a story something about them changed, written as a short block.\n\nThe card:\n{{card}}\n\nThe block:\n{{block}}\n\nWhich ONE sentence or line of the card does this block make outdated, so that it should no longer be said? Copy it from the card word for word, in the card's own language, changing nothing. Only a sentence the block really contradicts or replaces: a sentence on a related subject that is still true does not count. If there is none, give an empty string. Answer with JSON only, in the form {\"quote\":\"...\"}.";
+const GROWTH_LOCATE_PROMPT = "A character card says how a character is. Later in a story something about them changed, written as a short block.\n\nThe card:\n{{card}}\n\nThe block:\n{{block}}\n\nWhich ONE sentence or line of the card does this block make outdated, so that it should no longer be said? Copy it from the card word for word, in the card's own language, changing nothing; in a line that lists things after a label (Flaws: a, b, c) copy only the ONE item. Only a sentence the block really contradicts or replaces: a sentence on a related subject that is still true does not count. If there is none, give an empty string. Answer with JSON only, in the form {\"quote\":\"...\"}.";
 
 /** The quote in a model's answer: the `quote` of the first JSON object in the text. */
 export function parseGrowthQuote(text) {
@@ -4497,14 +4729,14 @@ function growthLocateRoute(req, host) {
   const g = readGrowth(fsx, cardId);
   const e = g.entries.find((x) => x.id === str(b.id));
   if (!e) return ok({ error: "no such entry" }, 404);
-  const texts = cardTextsOf(fsx, cardId);
+  const { texts, lists } = cardSourceOf(fsx, cardId);
   if (!texts.length) return ok({ error: "the card has no text" }, 400);
   const fresh = host.llm && host.llm.results ? host.llm.results.growth_locate : null;
   if (!fresh) {
     const chatId = e.from && AG_CHAT.test(e.from.chatId) ? e.from.chatId : AG_CHAT.test(forChat) ? forChat : "";
     const meta = chatId ? readJsonAt(fsx, "chats/" + chatId + ".meta.json", null) : null;
     const name = cardNameOf(fsx, cardId);
-    const parts = { card: clip(texts.map(([, t]) => t).join("\n\n"), GROWTH.locateCard), block: (e.of ? "About " + e.of + ". " : "") + (e.title ? e.title + ": " : "") + e.text };
+    const parts = { card: cardForHelper({ ...Object.fromEntries(texts), name: "" }, GROWTH.card), block: (e.of ? "About " + e.of + ". " : "") + (e.title ? e.title + ": " : "") + e.text };
     const model = trialModel(fsx, meta, "fast", "growth", "");
     host.llm.request("growth_locate", {
       ...(model ? { model } : {}),
@@ -4517,11 +4749,16 @@ function growthLocateRoute(req, host) {
   }
   const a = packDry(fresh);
   if (!a || a.error || !String(a.text || "").trim()) return ok({ error: (a && a.error) || "the model sent no answer" }, 502);
-  const hit = locateInCard(texts, parseGrowthQuote(a.text));
-  if (hit) {
+  const hit = locateInCard(texts, parseGrowthQuote(a.text), { lists, of: e.of });
+  if (hit && e.kind === "except") {
+    // an exception leaves the line in the card: it is only noted
+    e.basis = hit.quote;
+    writeGrowth(fsx, cardId, g);
+  } else if (hit) {
     // a "something new" block the card already speaks of is an update after all: only an update is cut out of the prompt
     e.kind = "changed";
     e.quote = hit.quote;
+    if (hit.list) e.list = hit.list; else delete e.list;
     delete e.basis;
     delete e.cut;
     writeGrowth(fsx, cardId, g);
@@ -4544,7 +4781,7 @@ function growthRoute(req, host) {
   const op = str(b.op);
   const bad = (m, s) => ok({ error: m }, s || 400);
   if ("section" in b && !GROWTH_SECTIONS.includes(str(b.section))) return bad("section is one of " + GROWTH_SECTIONS.join(", "));
-  if ("kind" in b && !["changed", "added"].includes(str(b.kind))) return bad("kind is changed or added");
+  if ("kind" in b && !["changed", "except", "added"].includes(str(b.kind))) return bad("kind is changed, except or added");
   // which character of a card that voices several the block is about (#450); empty = the card as a whole
   const cast = castOf(fsx, cardId);
   const ofPick = () => (cast ? castPick(cast, b.of) : "");
@@ -4552,22 +4789,35 @@ function growthRoute(req, host) {
   // "Replaces" typed or pasted by the user: the card's sentences when it says them (they can leave the prompt), else free words
   const setBasis = (e, v) => {
     delete e.basis;
-    const hit = e.kind === "changed" && v ? locateInCard(cardTextsOf(fsx, cardId), v) : null;
-    if (hit) e.quote = hit.quote;
+    delete e.list;
+    let hit = null;
+    if (e.kind === "changed" && v) {
+      const { texts, lists } = cardSourceOf(fsx, cardId);
+      hit = locateInCard(texts, v, { lists, of: e.of });
+    }
+    if (hit) { e.quote = hit.quote; if (hit.list) e.list = hit.list; }
     else {
       delete e.quote;
       delete e.cut;
       if (v) e.basis = clip(v, GROWTH.basis);
     }
   };
+  // whom an exception is about; any other kind has none
+  const setToward = (e) => {
+    if (e.kind !== "except") delete e.toward;
+    else if (str(b.toward)) e.toward = clip(str(b.toward), GROWTH.toward);
+    return e.kind !== "except" || !!e.toward;
+  };
+  const NO_TOWARD = "toward is required: the person the exception is about";
   if (op === "add") {
     if (!text(b.text)) return bad("text is required");
     if (g.entries.length >= GROWTH.entries) return bad("the list is full");
     if (ofBad()) return bad(ofBad());
-    const e = { id: "g" + g.next, section: str(b.section) || "other", kind: str(b.kind) === "added" ? "added" : "changed", text: text(b.text), on: true, state: "accepted", origin: "user", at: Date.now() };
+    const e = { id: "g" + g.next, section: str(b.section) || "other", kind: str(b.kind) || "changed", text: text(b.text), on: true, state: "accepted", origin: "user", at: Date.now() };
+    if (!setToward(e)) return bad(NO_TOWARD);
     if (str(b.title)) e.title = clip(str(b.title), GROWTH.title);
-    setBasis(e, str(b.basis));
     if (ofPick()) e.of = ofPick();
+    setBasis(e, str(b.basis));
     // a block the user writes for one story (#542): `scope: "story"` with the chat it is for, a chat of this card (alone or in a
     // group it is in); it acts there and in the chats that continue it, like an agent's. Without it the block acts in every chat.
     if (str(b.scope) === "story") {
@@ -4592,8 +4842,9 @@ function growthRoute(req, host) {
         if (e.title) target.title = e.title;
         if (e.basis) target.basis = e.basis;
         // the update's own sentence wins; without one the block still replaces what it replaced before
-        if (e.quote) { target.quote = e.quote; delete target.basis; }
+        if (e.quote) { target.quote = e.quote; delete target.basis; if (e.list) target.list = e.list; else delete target.list; }
         target.kind = target.quote ? "changed" : e.kind;
+        if (target.kind === "except") target.toward = e.toward; else delete target.toward;
         target.at = Date.now();
         g.entries = g.entries.filter((x) => x !== e);
       } else { e.state = "accepted"; delete e.revises; }
@@ -4618,10 +4869,11 @@ function growthRoute(req, host) {
       if ("text" in b) { if (!text(b.text)) return bad("text cannot be empty"); e.text = text(b.text); }
       if ("section" in b) e.section = str(b.section);
       if ("kind" in b) e.kind = str(b.kind);
+      if (!setToward(e)) return bad(NO_TOWARD);
       if ("of" in b) { if (ofBad()) return bad(ofBad()); if (ofPick()) e.of = ofPick(); else delete e.of; }
       if ("title" in b) { if (str(b.title)) e.title = clip(str(b.title), GROWTH.title); else delete e.title; }
       if ("basis" in b) setBasis(e, str(b.basis));
-      else if (e.kind !== "changed") { delete e.quote; delete e.cut; }
+      else if (e.kind !== "changed") { delete e.quote; delete e.list; delete e.cut; }
     }
   } else if (op === "scope" || op === "chat") {
     // where a block acts (#450): "scope" sets card-wide or story; "chat" switches it on or off for one chat

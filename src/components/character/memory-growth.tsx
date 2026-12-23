@@ -24,6 +24,7 @@ import {
   type GrowthSection,
   type GrowthView,
   GROWTH_BASIS_MAX,
+  GROWTH_TOWARD_MAX,
   GROWTH_MAX_TOKENS,
   GROWTH_MIN_TOKENS,
   GROWTH_TEXT_MAX,
@@ -46,7 +47,7 @@ type T = ReturnType<typeof useT>
 type Act = (patch: GrowthPatch) => Promise<boolean>
 
 export const SECTION_ORDER: GrowthSection[] = ['background', 'relationships', 'personality', 'cognition', 'behaviors', 'goals', 'trauma', 'sexuality', 'other']
-const KINDS: GrowthKind[] = ['changed', 'added']
+const KINDS: GrowthKind[] = ['changed', 'except', 'added']
 
 /** A block longer than this is folded behind "Show more" (about six lines at the width the tab has). */
 export const FOLD_CHARS = 420
@@ -88,13 +89,14 @@ export const editPatch = (id: string, v: GrowthFields): GrowthPatch => ({
   text: v.text.trim(),
   basis: (v.basis ?? '').trim(),
   ...(v.of !== undefined ? { of: v.of } : {}),
+  ...(v.kind === 'except' ? { toward: (v.toward ?? '').trim() } : {}),
 })
 
 /** The body of an add call: only what is filled in is sent; `forChat` writes it for that chat's story only (#542). */
 export const addPatch = (v: GrowthFields, forChat?: string): GrowthPatch => {
   const title = v.kind === 'added' ? (v.title ?? '').trim() : ''
   const basis = (v.basis ?? '').trim()
-  return { op: 'add', section: v.section, kind: v.kind, text: v.text.trim(), ...(title ? { title } : {}), ...(basis ? { basis } : {}), ...(v.of ? { of: v.of } : {}), ...(forChat ? { scope: 'story' as const, chatId: forChat } : {}) }
+  return { op: 'add', section: v.section, kind: v.kind, text: v.text.trim(), ...(title ? { title } : {}), ...(basis ? { basis } : {}), ...(v.of ? { of: v.of } : {}), ...(v.kind === 'except' ? { toward: (v.toward ?? '').trim() } : {}), ...(forChat ? { scope: 'story' as const, chatId: forChat } : {}) }
 }
 
 /** The form's value for "the card as a whole" (a Select cannot hold an empty one). */
@@ -379,7 +381,7 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, 
                   </div>
                   {e.title && <span className="break-words text-body font-medium">{e.title}</span>}
                   <FoldText text={e.text} t={t} />
-                  {e.basis && <p className="break-words text-caption text-muted-foreground">{t('mem.grow.replaces', { basis: e.basis })}</p>}
+                  {e.basis && <p className="break-words text-caption text-muted-foreground">{basisLine(e, t)}</p>}
                   <GrowthCiteBox e={e} cite={data.cites?.[e.id]} t={t} busy={busy} onCut={cutOf(e)} onFind={onFind} />
                   {target && (
                     <div className="flex flex-col gap-1 rounded-md border border-dashed border-border bg-muted/40 p-2" data-testid="mem-grow-current">
@@ -439,7 +441,7 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, 
                             <Button size="sm" variant="outline" className="max-md:h-10" disabled={busy} onClick={() => void keepOnly(twins.keep.get(e.id)!)} data-testid="mem-grow-twin-keep">{t('mem.grow.twin.keep')}</Button>
                           </div>
                         )}
-                        {e.basis && <p className="break-words text-caption text-muted-foreground">{t('mem.grow.replaces', { basis: e.basis })}</p>}
+                        {e.basis && <p className="break-words text-caption text-muted-foreground">{basisLine(e, t)}</p>}
                         <GrowthCiteBox e={{ ...e, on }} cite={data.cites?.[e.id]} t={t} busy={busy} onCut={cutOf(e)} onFind={onFind} />
                         <span className="break-words text-caption text-muted-foreground">{origin(e, t, fromWhen(e))}</span>
                         <WhereChip entry={e} name={card.name} label={growthLabel(e)} t={t} onOpen={() => setWhereId(e.id)} />
@@ -533,7 +535,7 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, 
               t={t}
               sections={data.sections}
               bare
-              cast={data.cast} initial={{ section: editing.section, kind: editing.kind, title: editing.title ?? '', text: editing.text, basis: editing.quote ?? editing.basis ?? '', of: editing.of ?? '' }}
+              cast={data.cast} initial={{ section: editing.section, kind: editing.kind, title: editing.title ?? '', text: editing.text, toward: editing.toward ?? '', basis: editing.quote ?? editing.basis ?? '', of: editing.of ?? '' }}
               submitLabel={t('mem.grow.form.save')}
               acceptLabel={editing.state === 'proposed' ? t(revisedBlock(editing, entries) ? 'mem.grow.form.saveUpdate' : 'mem.grow.form.saveAccept') : undefined}
               onCancel={() => setEditing(null)}
@@ -566,15 +568,24 @@ function Cost({ n, t, proposed }: { n?: number; t: T; proposed?: boolean }) {
   return <span className="whitespace-nowrap text-caption tabular-nums text-muted-foreground" data-testid="mem-grow-cost-block">{t(proposed ? 'mem.grow.cost.proposed' : 'mem.grow.cost.block', { n })}</span>
 }
 
-/** The small tags of a block: its section (in a proposal, where no section heading is above it) and whether it updates the card or adds to it. */
+/** The colour of a block's kind: an update, an exception with one person, something new. */
+const KIND_TONE: Record<GrowthKind, string> = {
+  changed: 'border-sky-500/50 bg-sky-500/10 text-sky-700 dark:text-sky-300',
+  except: 'border-violet-500/50 bg-violet-500/10 text-violet-700 dark:text-violet-300',
+  added: 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+}
+
+/** What a block says it is about in the card, in words the card does not have: what it replaces, or what it is an exception to. */
+const basisLine = (e: GrowthEntry, t: T) => t(e.kind === 'except' ? 'mem.grow.exceptionTo' : 'mem.grow.replaces', { basis: e.basis ?? '' })
+
+/** The small tags of a block: its section (in a proposal, where no section heading is above it) and whether it updates the card, is an exception with one person or adds to it. */
 function Chips({ e, t, section }: { e: GrowthEntry; t: T; section?: boolean }) {
-  const added = e.kind === 'added'
   return (
     <span className="flex flex-wrap items-center gap-1.5">
       {section && e.of && <Badge variant="outline" className="w-fit" data-testid="mem-grow-chip-of">{e.of}</Badge>}
       {section && <Badge variant="secondary" className="w-fit" data-testid="mem-grow-chip-section">{sectionLabel(t, e.section)}</Badge>}
-      <Badge variant="outline" className={`w-fit ${added ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'border-sky-500/50 bg-sky-500/10 text-sky-700 dark:text-sky-300'}`} data-testid="mem-grow-chip-kind">
-        {t(added ? 'mem.grow.kind.added' : 'mem.grow.kind.changed')}
+      <Badge variant="outline" className={`h-auto w-fit max-w-full whitespace-normal break-words ${KIND_TONE[e.kind] ?? KIND_TONE.changed}`} data-testid="mem-grow-chip-kind">
+        {e.kind === 'except' ? t('mem.grow.kind.except.with', { name: e.toward ?? '' }) : t(e.kind === 'added' ? 'mem.grow.kind.added' : 'mem.grow.kind.changed')}
       </Badge>
     </span>
   )
@@ -612,7 +623,7 @@ export function GrowthForm({ t, sections, cast, initial, submitLabel, acceptLabe
   const [v, setV] = useState<GrowthFields>(initial)
   const [story, setStory] = useState(true)
   const [busy, setBusy] = useState(false)
-  const missing = !v.text.trim()
+  const missing = !v.text.trim() || (v.kind === 'except' && !(v.toward ?? '').trim())
   const list = (sections?.length ? sections : SECTION_ORDER) as GrowthSection[]
   const submit = async (thenAccept: boolean) => {
     if (missing || busy) return
@@ -657,6 +668,13 @@ export function GrowthForm({ t, sections, cast, initial, submitLabel, acceptLabe
           </Select>
         </label>
       </div>
+      {v.kind === 'except' && (
+        <div className="flex flex-col gap-1">
+          <label htmlFor={`${uid}-toward`} className="text-caption font-medium">{t('mem.grow.form.toward')}</label>
+          <Input id={`${uid}-toward`} value={v.toward ?? ''} maxLength={GROWTH_TOWARD_MAX} placeholder={t('mem.grow.form.toward.ph')} className="max-md:h-10" onChange={(e) => setV({ ...v, toward: e.target.value })} onKeyDown={(e) => keys(e, false)} data-testid="mem-grow-form-toward" />
+          <span className="text-caption text-muted-foreground">{t('mem.grow.form.toward.hint')}</span>
+        </div>
+      )}
       {v.kind === 'added' && (
         <div className="flex flex-col gap-1">
           <label htmlFor={`${uid}-title`} className="text-caption font-medium">{t('mem.grow.form.title')}</label>
@@ -681,8 +699,8 @@ export function GrowthForm({ t, sections, cast, initial, submitLabel, acceptLabe
         </span>
       </div>
       <div className="flex flex-col gap-1">
-        <label htmlFor={`${uid}-basis`} className="text-caption font-medium">{t('mem.grow.form.basis')}</label>
-        <Input id={`${uid}-basis`} value={v.basis ?? ''} maxLength={GROWTH_BASIS_MAX} placeholder={t('mem.grow.form.basis.ph')} className="max-md:h-10" onChange={(e) => setV({ ...v, basis: e.target.value })} onKeyDown={(e) => keys(e, false)} />
+        <label htmlFor={`${uid}-basis`} className="text-caption font-medium">{t(v.kind === 'except' ? 'mem.grow.form.basis.except' : 'mem.grow.form.basis')}</label>
+        <Input id={`${uid}-basis`} value={v.basis ?? ''} maxLength={GROWTH_BASIS_MAX} placeholder={t(v.kind === 'except' ? 'mem.grow.form.basis.ph.except' : 'mem.grow.form.basis.ph')} className="max-md:h-10" onChange={(e) => setV({ ...v, basis: e.target.value })} onKeyDown={(e) => keys(e, false)} />
         {v.kind === 'changed' && <span className="text-caption text-muted-foreground">{t('mem.grow.form.basis.hint')}</span>}
       </div>
       {where && (where.chatTitle !== null ? (
@@ -708,7 +726,7 @@ export function GrowthForm({ t, sections, cast, initial, submitLabel, acceptLabe
         <Button size="sm" className="max-md:h-10" disabled={missing || busy} onClick={() => void submit(false)}>{submitLabel}</Button>
         {acceptLabel && <Button size="sm" variant="outline" className="max-md:h-10" disabled={missing || busy} onClick={() => void submit(true)}>{acceptLabel}</Button>}
         <Button size="sm" variant="outline" className="max-md:h-10" disabled={busy} onClick={onCancel}>{t('home.cancel')}</Button>
-        {missing && <span className="text-caption text-muted-foreground">{t('mem.grow.form.need')}</span>}
+        {missing && <span className="text-caption text-muted-foreground">{t(v.text.trim() ? 'mem.grow.form.need.toward' : 'mem.grow.form.need')}</span>}
       </div>
     </div>
   )

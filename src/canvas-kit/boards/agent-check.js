@@ -166,11 +166,11 @@ export const AGENT_CARDS = {
     needs: (p) => [`write:state.${p.field}`],
   },
   'write.growth': {
-    label: 'Propose a block of the character\'s portrait', colorVar: '--k-write', hint: 'Adds a block to the "how they changed" portrait in the character\'s card memory: the text, the Profile section it belongs to, whether it changes that part or adds something new. It waits for your yes and never edits the card.',
+    label: 'Propose a block of the character\'s portrait', colorVar: '--k-write', hint: 'Adds a block to the "how they changed" portrait in the character\'s card memory: the text, the Profile section it belongs to, whether it changes that part, holds only with one person or adds something new. It waits for your yes and never edits the card.',
     ports: () => [
       { id: 'text', side: 'in', type: 'text' }, { id: 'section', side: 'in', type: 'text', optional: true }, { id: 'kind', side: 'in', type: 'text', optional: true },
       { id: 'title', side: 'in', type: 'text', optional: true }, { id: 'basis', side: 'in', type: 'text', optional: true },
-      { id: 'who', side: 'in', type: 'text', optional: true },
+      { id: 'who', side: 'in', type: 'text', optional: true }, { id: 'toward', side: 'in', type: 'text', optional: true },
       { id: 'when', side: 'in', type: 'signal', optional: true }, { id: 'done', side: 'out', type: 'signal' },
     ],
     needs: () => ['write:card.growth'],
@@ -371,6 +371,8 @@ const GIVE_LIMITS = { history: { key: 'last', max: 60 }, litopysFacts: { key: 'l
 function checkGiveLimits(n, warn) {
   const w = (msg) => warn('W_LIMIT', `"${n.title}": ${msg}`, n.id);
   for (const g of n.params?.give ?? []) {
+    if (g?.source === 'card' && g.tokens !== undefined && !isInt(g.tokens, 100, 100000))
+      w(`${g.id}: tokens must be a whole number from 100 to 100000, so the usual size is used`);
     const lim = GIVE_LIMITS[g?.source];
     if (!lim) continue;
     const v = g[lim.key];

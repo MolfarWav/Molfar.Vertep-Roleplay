@@ -6,9 +6,9 @@
   "agent": {
     "formatVersion": 1,
     "id": "character-growth",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "name": "Character growth",
-    "description": "Now and then asks whether the story has changed the character or shown something new about them, and proposes one block of the character's living portrait (written like the card's own text) for the card's Memory tab. Nothing is used until you accept it.",
+    "description": "Now and then asks which line of the card the story has made untrue, or what is different with one person, and proposes one block of the character's living portrait (written like the card's own text) for the card's Memory tab. Nothing is used until you accept it.",
     "author": "Molfar",
     "trigger": {
       "when": "after",
@@ -35,7 +35,7 @@
       "params": {
         "give": [
           { "id": "hist", "source": "history", "last": 10, "tokens": 2500 },
-          { "id": "card", "source": "card" },
+          { "id": "card", "source": "card", "tokens": 6000 },
           { "id": "known", "source": "growth" }
         ]
       }
@@ -48,13 +48,14 @@
       "title": "What has changed or come out",
       "params": {
         "role": "fast",
-        "prompt": "You keep the living portrait of a character, so that a storyteller understands them better as the story goes on.\n\nThe character card:\n{{card}}\n\nBlocks of the portrait already written (never repeat them; to update one, write the new version of that section):\n{{known}}\n\nThe recent story:\n{{hist}}\n\nHas the story lasting changed the character (how they think, act, treat someone, what they want), or shown something new about them (a relationship that has grown, a secret, a skill, a piece of the past)? Sort first. Not a mood of one scene (the Dashboard keeps that). Not what happened, was said or came out (story memory keeps that); when another character learns something about the character, that changes what that other person knows, not the character. A block is only a LASTING change in the character themself. When the character only notices or admits something they already were, which the card or a written block already says, change nothing but how they see themself: section is cognition and the block is about that one view, never a rewrite of personality or behaviors. If yes, write ONE block: changed is true; section is the part of the character it belongs to; kind is \"changed\" when the card already says something about the matter, or \"added\" when it says nothing about it; title is two to five words (used for \"added\"); text is the block itself, 2 to 5 sentences in the card's own style and language, concrete, in the third person, saying how the character is NOW; basis is the one sentence or line of the character card above that states the SAME matter as the block (the same fear, habit, bond, secret or fact) and that the block makes outdated or says again in a fuller or newer form, copied word for word, in the card's own language. A sentence on a related subject that is still true is not a basis. Before you choose kind, read the WHOLE card for such a sentence, the background and the backstory as well as the personality. When there is one, kind is \"changed\" and that sentence is the basis. Only when the card has no sentence on the matter is kind \"added\" and basis empty. If the list of written blocks above says the card voices several characters, who is the ONE of them the block is about, spelled as listed there (never the narrator itself); otherwise who is empty. If nothing lasting happened, or you are unsure: changed is false and the rest is empty. Answer with JSON only.",
+        "prompt": "You keep a character card true while a story goes on, so that a storyteller plays the character as they are NOW.\n\nThe character card:\n{{card}}\n\nBlocks already written about how the character has changed (never repeat them; to update one, write the new version of that section):\n{{known}}\n\nThe recent story:\n{{hist}}\n\nSort first. Not a mood of one scene (the Dashboard keeps that). Not what happened, was said or came out (story memory keeps that); when another character learns something about the character, that changes what that other person knows, not the character. Not that a bond grew warmer or colder (the Dashboard counts that): only how the character now ACTS. A block is only a LASTING change in the character themself. When the character only notices or admits something they already were, which the card or a written block already says, change nothing but how they see themself: section is cognition and the block is about that one view, never a rewrite of personality or behaviors.\n\nThen go through the WHOLE card line by line, the personality first, the background too, and ask in this order:\n1. Which line has the story made UNTRUE, or which line says the same matter in an older form? That is kind \"changed\": the block takes the place of the line, for everyone.\n2. Which line still holds with everyone else, but no longer with ONE person? That is kind \"except\": toward is that person's name, and the text says how the character is with them. A line that is about that one person to begin with (\"decides for Alex\") holds for nobody else: when it is no longer true, it is \"changed\".\n3. Only then: what lasting thing about the character has the story shown that NO line of the card is about (a skill, a scar, a belief, a piece of the past)? That is kind \"added\".\n\nIf there is one, write ONE block, the most important: changed is true; section is the part of the character it belongs to; kind is changed, except or added; toward is a name for \"except\" and empty otherwise; title is two to five words (used for \"added\"); basis is the line of the card it is about, copied word for word, in the card's own language: one sentence, or in a line that lists things after a label (Flaws: a, b, c) the ONE item, without the label and the other items; a line on a related subject that is still true is not a basis; empty only for \"added\"; text is the block itself, 1 to 4 sentences in the card's own style and language, concrete, in the third person, saying how the character is NOW and when it shows, not what happened. Keep what is still true of the old line: a jealous person who learned to ask first is still jealous. If the list of written blocks above says the card voices several characters, who is the ONE of them the block is about, spelled as listed there (never the narrator itself); otherwise who is empty. If nothing lasting happened, or you are unsure: changed is false and the rest is empty. Answer with JSON only.",
         "answer": {
           "as": "json",
           "shape": {
             "changed": "bool",
             "section": "enum:background|relationships|personality|cognition|behaviors|goals|trauma|sexuality|other",
-            "kind": "enum:changed|added",
+            "kind": "enum:changed|except|added",
+            "toward": "text",
             "title": "text",
             "text": "text",
             "basis": "text",
@@ -116,6 +117,7 @@
     { "id": "e9", "from": "ask:title", "to": "grow:title" },
     { "id": "e10", "from": "ask:basis", "to": "grow:basis" },
     { "id": "e12", "from": "ask:who", "to": "grow:who" },
+    { "id": "e13", "from": "ask:toward", "to": "grow:toward" },
     { "id": "e11", "from": "grow:done", "to": "out:in" }
   ]
 }

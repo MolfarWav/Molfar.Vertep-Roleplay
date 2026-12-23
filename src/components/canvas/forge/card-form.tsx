@@ -632,6 +632,14 @@ export function CardForm({ node, graph, fields, problems = [], onParams, onTitle
                       {entry.optional === true && <span className="text-caption leading-snug text-muted-foreground">{t('fg.input.optionalHint')}</span>}
                     </div>
                   )}
+                  {on && s === 'card' && (
+                    <div className="ml-6 flex flex-col gap-1">
+                      <span className="text-caption font-medium">{t('fg.input.tokens')}</span>
+                      <NumberBox value={typeof entry.tokens === 'number' ? entry.tokens : undefined} min={100} max={100000} label={`${t('fg.source.card')}: ${t('fg.input.tokens')}`} placeholder={t('fg.input.tokensCard')}
+                        onChange={(n) => set({ give: give.map((g) => { if (g.source !== s) return g; const { tokens: _t, ...rest } = g; return n === undefined ? rest : { ...rest, tokens: n } }) })} />
+                      <span className="text-caption leading-snug text-muted-foreground">{t('fg.input.tokensCardHint')}</span>
+                    </div>
+                  )}
                   {on && lim && (
                     <div className="ml-6 flex flex-col gap-1">
                       <span className="text-[11px] font-medium">{t('fg.input.limit')}</span>
