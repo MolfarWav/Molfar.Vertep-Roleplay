@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- New: **a story changes the Summary itself (Molfar.Vertep#678).** When chats get the Summary, a block of "How they changed" that updates the card used to go into a part of its own, far from the text it corrected. Now its words stand where the replaced sentence stood, only in the chats where the block acts; the card and the other stories keep the old sentence. In the Memory tab pick a chat and open "Summary in this story" to read the whole text as that chat gets it, with the new sentences marked and, on a switch, the old ones. A proposal shows its place in the paragraph, and "Put it in place of this sentence" turns that off. "Only with" one person and something new still go into the separate part.
+- New: after you rewrite the Summary, one notice says how many changes lost their sentence, and "Find all" looks for all of them in one request. The Profile tab says in how many stories the Summary reads differently.
+- Fixed: a second change of the same sentence revises the first one instead of standing beside it.
+
 ## 4.205.0 (2026-12-24)
 
 - New: **a Summary in place of the Personality lists (Molfar.Vertep#678).** Short labels ("Flaws: possessive") read as orders, and a card's doubts got lost in play. At the bottom of Profile > Personality, "Write Summary" turns the lists and the card's original text into plain prose. "Chats get" then sends either the lists or the Summary, never both, and shows the size of each. The lists stay in the form, and after you change one a line says that the text is older. Two switches let it cover Cognition and Behaviors too (Speech always goes on its own). Every character of a narrator card has its own. A card that has no Summary is sent exactly as before.
