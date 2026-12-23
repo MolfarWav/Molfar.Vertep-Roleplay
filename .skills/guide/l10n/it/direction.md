@@ -1,4 +1,4 @@
-<!-- source: 89d86e30d0e8 -->
+<!-- source: 229d0efb6159 -->
 # Direzione: chi è nella scena
 
 La Direzione è per le chat di gruppo. Dopo ogni risposta, un piccolo ed economico modello "direttore" legge la scena e dice che tipo di scena è (una lezione, una pausa, un momento da soli, un appuntamento) e quali membri sono presenti. I membri che non ci sono smettono di rispondere e vengono esclusi dal prompt finché la storia non li riporta.
@@ -27,7 +27,7 @@ Un genere dice anche al direttore quali tipi di scena cercare. Tutti ricevono qu
 
 Una chat parte senza genere e con le regole spente, quindi nulla cambia finché non ne scegli uno. Scegliere un genere accende le regole; **Rules in this chat** le spegne di nuovo e mantiene il genere. Le regole hanno bisogno che il direttore sia attivo: leggono i suoi rapporti.
 
-Dopo ogni risposta, il codice (non un modello) controlla le regole in ordine. Una regola può scattare quando le sue condizioni sono vere, non è in pausa e un lancio di due dadi raggiunge il suo numero. Se scatta, la risposta successiva riceve una breve nota di scena ("Yuzu walks in on you and Hana and interrupts the moment") e la persona conta come presente, così la sua scheda viene inviata intera. Al massimo una nota per risposta. Il blocco, un ritorno dopo il blocco, e un evento o una persona che torna da World passano prima; la regola attende allora un altro turno.
+Dopo ogni risposta, il codice (non un modello) controlla le regole in ordine. Una regola può scattare quando le sue condizioni sono vere, non è in pausa e un lancio di due dadi raggiunge il suo numero. Se scatta, la risposta successiva riceve una breve nota di scena ("Yuzu walks in on you and Hana and interrupts the moment") e la persona conta come presente, così la sua scheda viene inviata intera. Al massimo una nota per risposta. La tua indicazione di scena (parole tra doppie parentesi quadre), il blocco, un ritorno dopo il blocco, e un evento o una persona che torna da World passano prima; la regola attende allora un altro turno.
 
 Ogni scheda di regola mostra il suo stato: **Ready**, **Cooling down** (risposte rimaste) oppure **Quiet for the payoff**, e quante volte è scattata verso il finale. **Numbers** apre le sue impostazioni:
 

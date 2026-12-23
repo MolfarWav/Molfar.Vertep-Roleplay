@@ -1,11 +1,11 @@
-<!-- source: 15cfc6de4c0b -->
+<!-- source: c6101176bdb6 -->
 # Alma de un personaje
 
 Un alma es el temperamento de un personaje hacia ti: cómo te trata cuando la historia empieza, qué tan rápido crece cada sentimiento y qué le hiere o le agrada más. Es la entrada de los números de relación del Dashboard ([[dashboard]]). Necesitas esta página si quieres que un personaje reaccione a su manera, o si te preguntas por qué apareció una propuesta.
 
 ## Qué guarda un alma
 
-Clase (romántica, aliada, neutral u hostil), pronombres, valores iniciales de confianza, comodidad, atracción, respeto y afecto (de -20 a +20; 0 es un desconocido), rasgos (dominancia, confianza, timidez, paciencia, curiosidad), espectros que inclinan qué tan rápido crece un sentimiento, desencadenantes y valores (cosas que golpean más fuerte o agradan más), una línea sobre cómo sobrelleva la tensión, y otros nombres por los que el personaje responde. El artículo de Help *Soul of a character* explica cada campo.
+Clase (romántica, aliada, neutral u hostil), pronombres, valores iniciales de confianza, comodidad, atracción, respeto y afecto (de -20 a +20; 0 es un desconocido), familiaridad (qué tan bien te conoce el personaje cuando la historia empieza, de 0 a 100, aparte de cómo se siente; vacío significa desconocido), rasgos (dominancia, confianza, timidez, paciencia, curiosidad), espectros que inclinan qué tan rápido crece un sentimiento, desencadenantes y valores (cosas que golpean más fuerte o agradan más), una línea sobre cómo sobrelleva la tensión, y otros nombres por los que el personaje responde. El artículo de Help *Soul of a character* explica cada campo.
 
 El alma no guarda lo que ocurre en una historia. Nunca cambia durante el juego; el Dashboard guarda los números cambiantes por cada chat. Un personaje sin alma simplemente juega neutral, con cada multiplicador en 1 y valores iniciales de 0.
 

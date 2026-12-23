@@ -1,4 +1,4 @@
-<!-- source: 89d86e30d0e8 -->
+<!-- source: 229d0efb6159 -->
 # Direction: wer in der Szene ist
 
 Direction ist für Gruppen-Chats. Nach jeder Antwort liest ein kleines, günstiges „Director“-Modell die Szene und sagt, um welche Art von Szene es sich handelt (eine Lektion, eine Pause, ein Moment allein, ein Date) und welche Mitglieder darin sind. Mitglieder, die nicht da sind, antworten nicht mehr und werden aus dem Prompt ausgeschlossen, bis die Geschichte sie zurückbringt.
@@ -27,7 +27,7 @@ Ein Genre sagt dem Director außerdem, welche Arten von Szene er suchen soll. Al
 
 Ein Chat startet ohne Genre und mit ausgeschalteten Regeln, daher ändert sich nichts, bis du eines wählst. Ein Genre zu wählen schaltet die Regeln ein; **Rules in this chat** schaltet sie wieder aus und behält das Genre. Die Regeln brauchen den Director, denn sie lesen seine Berichte.
 
-Nach jeder Antwort prüft der Code (kein Modell) die Regeln der Reihe nach. Eine Regel darf auslösen, wenn ihre Bedingungen erfüllt sind, sie nicht ruht und ein Wurf mit zwei Würfeln ihre Zahl erreicht. Wenn sie auslöst, bekommt die nächste Antwort eine kurze Szenennotiz („Yuzu walks in on you and Hana and interrupts the moment“), und die Person zählt als in der Szene, sodass ihre Karte vollständig gesendet wird. Höchstens eine Notiz pro Antwort. Die Sperre, eine Rückkehr nach der Sperre sowie ein Ereignis oder eine zurückkehrende Person aus World kommen zuerst; die Regel wartet dann auf einen anderen Zug.
+Nach jeder Antwort prüft der Code (kein Modell) die Regeln der Reihe nach. Eine Regel darf auslösen, wenn ihre Bedingungen erfüllt sind, sie nicht ruht und ein Wurf mit zwei Würfeln ihre Zahl erreicht. Wenn sie auslöst, bekommt die nächste Antwort eine kurze Szenennotiz („Yuzu walks in on you and Hana and interrupts the moment“), und die Person zählt als in der Szene, sodass ihre Karte vollständig gesendet wird. Höchstens eine Notiz pro Antwort. Deine eigene Szenenanweisung (Wörter in doppelten eckigen Klammern), die Sperre, eine Rückkehr nach der Sperre sowie ein Ereignis oder eine zurückkehrende Person aus World kommen zuerst; die Regel wartet dann auf einen anderen Zug.
 
 Jede Regelkarte zeigt ihren Zustand: **Ready**, **Cooling down** (verbleibende Antworten) oder **Quiet for the payoff**, und wie oft sie schon auf die Auflösung hin ausgelöst hat. **Numbers** öffnet ihre Einstellungen:
 

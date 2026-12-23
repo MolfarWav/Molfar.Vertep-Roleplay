@@ -1,4 +1,4 @@
-<!-- source: 89d86e30d0e8 -->
+<!-- source: 229d0efb6159 -->
 # Yön: sahnede kim var
 
 Yön, grup sohbetleri içindir. Her cevaptan sonra küçük ve ucuz bir "yönetici" model sahneyi okur, ne tür bir sahne olduğunu (bir ders, bir ara, baş başa bir an, bir randevu) ve hangi üyelerin içinde olduğunu söyler. Orada olmayan üyeler cevap vermeyi bırakır ve hikâye onları geri getirene kadar istemden çıkarılır.
@@ -27,7 +27,7 @@ Bir tür, yöneticiye hangi sahne türlerini arayacağını da söyler. Herkes o
 
 Bir sohbet tür olmadan ve kurallar kapalı başlar; siz bir tür seçene kadar hiçbir şey değişmez. Bir tür seçmek kuralları açar; **Rules in this chat** onları yeniden kapatır ve türü saklar. Kurallar yöneticinin açık olmasını gerektirir: raporlarını okurlar.
 
-Her cevaptan sonra kuralları kod (bir model değil) sırayla kontrol eder. Bir kural, koşulları sağlandığında, dinlenmiyorsa ve iki zar atışı sayısına ulaşırsa devreye girebilir. Devreye girerse bir sonraki cevap kısa bir sahne notu alır ("Yuzu walks in on you and Hana and interrupts the moment") ve o kişi sahnede sayılır, bu yüzden kartı tamamen gönderilir. Bir cevapta en fazla bir not olur. Kilit, kilitten sonra dönüş ve Dünya'dan bir olay ya da geri dönen bir kişi önceliklidir; kural o zaman bir sonraki tura kadar bekler.
+Her cevaptan sonra kuralları kod (bir model değil) sırayla kontrol eder. Bir kural, koşulları sağlandığında, dinlenmiyorsa ve iki zar atışı sayısına ulaşırsa devreye girebilir. Devreye girerse bir sonraki cevap kısa bir sahne notu alır ("Yuzu walks in on you and Hana and interrupts the moment") ve o kişi sahnede sayılır, bu yüzden kartı tamamen gönderilir. Bir cevapta en fazla bir not olur. Kendi sahne yönlendirmen (çift köşeli parantez içindeki kelimeler), kilit, kilitten sonra dönüş ve Dünya'dan bir olay ya da geri dönen bir kişi önceliklidir; kural o zaman bir sonraki tura kadar bekler.
 
 Her kural kartı durumunu gösterir: **Ready**, **Cooling down** (kalan cevap sayısı) ya da **Quiet for the payoff**, ve ödüle doğru kaç kez tetiklendiği. **Numbers** ayarlarını açar:
 

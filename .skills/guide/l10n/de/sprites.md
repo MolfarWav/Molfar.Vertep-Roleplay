@@ -1,4 +1,4 @@
-<!-- source: 4bee02775a17 -->
+<!-- source: 127493676099 -->
 # Sprites und Sprite-Fenster
 
 Sprites sind kleine Bilder einer Figur, eines pro Emotion, die über dem Chat erscheinen und sich mit dem Verlauf der Geschichte ändern. Diese Seite ist für alle, die mehrere Figuren gleichzeitig sehen möchten, in einer Gruppe oder mit einer Erzählerkarte, oder die einen Visual-Novel-Look aufbauen wollen.
@@ -17,7 +17,7 @@ Ein neuer Chat hat ein Fenster, das wie immer **dem folgt, der gerade spricht**.
 - **Shows**, pro Fenster: "Whoever speaks", "Next in the scene" oder eine bestimmte Figur (ein Mitglied der Gruppe oder eine Stimme einer Erzählerkarte).
 - **Transparent background**, pro Fenster: kein Rahmen und kein Hintergrund, nur das Bild. Klicks gehen durch das Fenster hindurch zum Chattext, deshalb wird ein solches Fenster am kleinen Griff in seiner oberen linken Ecke verschoben.
 - **Visible part**: ein Regler von 35 % bis 100 % (standardmäßig 100 %). Weniger als 100 % zeigt nur den oberen Teil jedes Bildes, die Beine werden also abgeschnitten (Halbfigur, bei 40 % nur Büste); die Höhe eines Fensters ist dann der sichtbare Teil, und das Bild wird dafür größer gezeichnet. Zusammen mit dem Streifen unter dem Text ergibt das den Visual-Novel-Look und lässt dem Chat den größten Teil seiner Höhe.
-- **Windows are**: "In front of the text" (Standard), "Behind the text" (der Chattext wird über den Bildern gezeichnet, die darunter bleiben; jede Nachricht bekommt einen Hintergrund in der Seitenfarbe, damit sie lesbar bleibt, und der Regler **Text backing** stellt dessen Stärke von 0 % bis 100 % ein, standardmäßig 55 %; die Schaltflächen eines Fensters werden blass und das Fenster wird an seinem Griff verschoben) oder "In a strip under the text" (der Chat behält unter seinem Text einen Streifen für die Fenster, sodass nie Text unter einem Bild liegt; die Fenster bleiben dann unten und lassen sich nur seitwärts verschieben, und der Streifen ist so hoch wie das höchste Fenster). Das gilt für Tablets und Computer; ein Smartphone hält sie im Vordergrund.
+- **Windows are**: "In front of the text" (Standard), "Behind the text" (der Chattext wird über den Bildern gezeichnet, die darunter bleiben; jede Nachricht bekommt einen Hintergrund in der Seitenfarbe, damit sie lesbar bleibt, und der Regler **Text backing** stellt dessen Stärke von 0 % bis 100 % ein, standardmäßig 55 %; die Schaltflächen eines Fensters werden blass und das Fenster wird an seinem Griff verschoben) oder "In a strip under the text" (der Chat behält unter seinem Text einen Streifen für die Fenster, sodass nie Text unter einem Bild liegt; die Fenster bleiben dann unten und lassen sich nur seitwärts verschieben, und der Streifen ist so hoch wie das höchste Fenster). Ein Smartphone bietet vorne und hinten an; der Streifen ist für Tablets und Computer.
 - **Arrange**: "Row at the bottom" (der Visual-Novel-Look) oder "Grid". Sie ordnen die Fenster nur an; von dort aus ziehst du sie selbst.
 - **Hide empty windows**.
 - **Back to one window**.
@@ -42,6 +42,7 @@ Ein Smartphone zeigt **ein Fenster**, und alles bleibt über dem Nachrichtenfeld
 - **Die Reihe über dem Nachrichtenfeld** hat **Auto** und alle in der Szene als kleine runde Bilder. Die Figur im Fenster hat einen Ring. Tippe auf eine andere, um sie dort zu zeigen: Eine Nadel auf ihrem Bild bedeutet, dass das Fenster auf ihr bleibt. Tippe auf die angeheftete oder auf **Auto**, und das Fenster folgt wieder dem, der spricht.
 - **Während du tippst**, treten das Fenster und die Reihe zur Seite und kommen zurück, wenn das Nachrichtenfeld leer ist oder du es verlässt.
 - Ein zugeklapptes Fenster ist ein kleiner runder Chip: Tippe darauf, und das Fenster öffnet sich dort, wo der Chip ist, zurück auf den Bildschirm gezogen.
+- **Ein großes Bild, über dem du noch lesen kannst.** Im Zahnrad-Menü setze **Windows are** auf "Behind the text": Der Chattext wird über dem Bild gezeichnet, mit einem Hintergrund unter jeder Nachricht (der Regler **Text backing**), sodass du die Ecke des Fensters ziehen kannst, um es so hoch wie den Chat zu machen und weiterzulesen. Der Streifen unter dem Text wird auf einem Smartphone nicht angeboten.
 
 Transparente Fenster, Anordnen und zusätzliche Fenster gibt es nur auf Tablets und Computern.
 

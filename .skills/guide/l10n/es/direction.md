@@ -1,4 +1,4 @@
-<!-- source: 89d86e30d0e8 -->
+<!-- source: 229d0efb6159 -->
 # Direction: quién está en la escena
 
 Direction es para chats grupales. Después de cada respuesta, un modelo "director" pequeño y barato lee la escena y dice qué tipo de escena es (una lección, un descanso, un momento a solas, una cita) y qué miembros están en ella. Los miembros que no están dejan de responder y quedan fuera del prompt hasta que la historia los devuelve.
@@ -27,7 +27,7 @@ Un género también le indica al director qué tipos de escena buscar. Todos rec
 
 Un chat empieza sin género y con las reglas apagadas, así que nada cambia hasta que eliges uno. Elegir un género enciende las reglas; **Rules in this chat** las apaga de nuevo y conserva el género. Las reglas necesitan que el director esté activado: leen sus informes.
 
-Después de cada respuesta, el código (no un modelo) revisa las reglas en orden. Una regla puede dispararse cuando se cumplen sus condiciones, no está en reposo y una tirada de dos dados llega a su número. Si se dispara, la siguiente respuesta recibe una breve nota de escena ("Yuzu walks in on you and Hana and interrupts the moment") y la persona cuenta como presente, así que su tarjeta se envía completa. Como máximo una nota por respuesta. El bloqueo, un regreso después del bloqueo, y un evento o una persona que vuelve desde World van primero; la regla espera entonces a otro turno.
+Después de cada respuesta, el código (no un modelo) revisa las reglas en orden. Una regla puede dispararse cuando se cumplen sus condiciones, no está en reposo y una tirada de dos dados llega a su número. Si se dispara, la siguiente respuesta recibe una breve nota de escena ("Yuzu walks in on you and Hana and interrupts the moment") y la persona cuenta como presente, así que su tarjeta se envía completa. Como máximo una nota por respuesta. Tu propia acotación (palabras entre corchetes dobles), el bloqueo, un regreso después del bloqueo, y un evento o una persona que vuelve desde World van primero; la regla espera entonces a otro turno.
 
 Cada tarjeta de regla muestra su estado: **Ready**, **Cooling down** (respuestas que quedan) o **Quiet for the payoff**, y cuántas veces se ha disparado hacia el desenlace. **Numbers** abre sus ajustes:
 

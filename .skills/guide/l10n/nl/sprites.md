@@ -1,4 +1,4 @@
-<!-- source: 4bee02775a17 -->
+<!-- source: 127493676099 -->
 # Sprites en spritevensters
 
 Sprites zijn kleine plaatjes van een personage, één per emotie, die boven de chat verschijnen en veranderen naarmate het verhaal vordert. Deze pagina is voor wie meerdere personages tegelijk wil zien, in een groep of met een vertellerkaart, of een visual-novel-look wil opbouwen.
@@ -17,7 +17,7 @@ Een nieuwe chat heeft één venster dat, zoals altijd, **degene die spreekt** vo
 - **Shows**, per venster: "Whoever speaks", "Next in the scene" of één bij naam gekozen personage (een lid van de groep of één stem van een vertellerkaart).
 - **Transparent background**, per venster: geen kader en geen achtergrond, alleen het plaatje. Klikken gaan erdoorheen naar de chattekst, dus zo'n venster verplaats je met het kleine grijpvlak linksboven.
 - **Visible part**: een schuifregelaar van 35% tot 100% (standaard 100%). Minder dan 100% toont alleen de bovenkant van elk plaatje, zodat de benen worden afgesneden (van de taille omhoog, of een buste bij 40%); de hoogte van een venster is dan het deel dat zichtbaar is, en het plaatje wordt daarvoor groter getekend. Samen met de strook onder de tekst geeft dit de visual-novel-look en houdt het de chat bijna zijn hele hoogte.
-- **Windows are**: "In front of the text" (standaard), "Behind the text" (de chattekst wordt over de plaatjes heen getekend, die eronder blijven; elk bericht krijgt een achtergrond in de paginakleur zodat het leesbaar blijft, en de schuifregelaar **Text backing** bepaalt de sterkte ervan van 0% tot 100%, standaard 55%; de knoppen van een venster worden vaag en het venster verplaats je met zijn grijpvlak) of "In a strip under the text" (de chat houdt onder zijn tekst een strook vrij voor de vensters, zodat er nooit tekst onder een plaatje ligt; de vensters blijven dan onderaan en schuiven alleen opzij, en de strook is zo hoog als het hoogste venster). Deze opties zijn voor tablets en computers; een telefoon houdt ze op de voorgrond.
+- **Windows are**: "In front of the text" (standaard), "Behind the text" (de chattekst wordt over de plaatjes heen getekend, die eronder blijven; elk bericht krijgt een achtergrond in de paginakleur zodat het leesbaar blijft, en de schuifregelaar **Text backing** bepaalt de sterkte ervan van 0% tot 100%, standaard 55%; de knoppen van een venster worden vaag en het venster verplaats je met zijn grijpvlak) of "In a strip under the text" (de chat houdt onder zijn tekst een strook vrij voor de vensters, zodat er nooit tekst onder een plaatje ligt; de vensters blijven dan onderaan en schuiven alleen opzij, en de strook is zo hoog als het hoogste venster). Een telefoon biedt voor en achter; de strook is voor tablets en computers.
 - **Arrange**: "Row at the bottom" (de visual-novel-look) of "Grid". Ze plaatsen de vensters alleen; vanaf daar sleep je ze zelf.
 - **Hide empty windows**.
 - **Back to one window**.
@@ -42,6 +42,7 @@ Een telefoon toont **één venster**, en alles blijft boven het berichtvak, waar
 - **De rij boven het berichtvak** heeft **Auto** en iedereen in de scène als kleine ronde plaatjes. Het personage in het venster heeft een ring. Tik op een ander om die daar te tonen: een pin op hun plaatje betekent dat het venster op hen blijft. Tik op degene met de pin, of op **Auto**, en het venster volgt weer degene die spreekt.
 - **Terwijl je typt**, wijken het venster en de rij opzij, en komen terug wanneer het berichtvak leeg is of je het verlaat.
 - Een opgevouwen venster is een klein rond bolletje: tik erop en het venster opent waar het bolletje is, teruggetrokken op het scherm.
+- **Een groot plaatje waarover je toch kunt lezen.** Zet in het menu van het tandwiel **Windows are** op "Behind the text": de chattekst wordt over het plaatje getekend met een achtergrond onder elk bericht (de schuifregelaar **Text backing**), zodat je de hoek van het venster kunt slepen om het net zo hoog te maken als de chat en gewoon door te lezen. De strook onder de tekst wordt op een telefoon niet aangeboden.
 
 Transparante vensters, indelen en extra vensters zijn voor tablets en computers.
 

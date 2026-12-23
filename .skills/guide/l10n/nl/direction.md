@@ -1,4 +1,4 @@
-<!-- source: 89d86e30d0e8 -->
+<!-- source: 229d0efb6159 -->
 # Richting: wie is er in de scène
 
 Richting is voor groepschats. Na elke reactie leest een klein, goedkoop "director"-model de scène en zegt wat voor soort scène het is (een les, een pauze, een moment alleen, een date) en welke leden erin zitten. Leden die er niet zijn, stoppen met antwoorden en worden uit de prompt weggelaten totdat het verhaal ze terugbrengt.
@@ -27,7 +27,7 @@ Een genre vertelt de director ook welke soorten scènes hij moet zoeken. Iederee
 
 Een chat begint zonder genre en met de regels uit, dus er verandert niets totdat je een genre kiest. Een genre kiezen zet de regels aan. **Rules in this chat** zet ze weer uit en houdt het genre. De regels hebben de director aan nodig: ze lezen zijn rapporten.
 
-Na elke reactie controleert de code (niet een model) de regels in volgorde. Een regel kan afgaan wanneer de voorwaarden kloppen, hij niet aan het rusten is, en een worp met twee dobbelstenen zijn getal haalt. Als hij afgaat, krijgt het volgende antwoord een korte notitie over de fase ("Yuzu walks in on you and Hana and interrupts the moment"), en telt de persoon als aanwezig in de scène, zodat zijn of haar kaart volledig wordt meegestuurd. Hooguit één notitie per antwoord. De lock, een terugkeer na de lock, en een gebeurtenis of een terugkerend persoon uit de Wereld gaan voor; de regel wacht dan op een volgende beurt.
+Na elke reactie controleert de code (niet een model) de regels in volgorde. Een regel kan afgaan wanneer de voorwaarden kloppen, hij niet aan het rusten is, en een worp met twee dobbelstenen zijn getal haalt. Als hij afgaat, krijgt het volgende antwoord een korte notitie over de fase ("Yuzu walks in on you and Hana and interrupts the moment"), en telt de persoon als aanwezig in de scène, zodat zijn of haar kaart volledig wordt meegestuurd. Hooguit één notitie per antwoord. Je eigen regieaanwijzing (woorden tussen dubbele vierkante haken), de lock, een terugkeer na de lock, en een gebeurtenis of een terugkerend persoon uit de Wereld gaan voor; de regel wacht dan op een volgende beurt.
 
 Elke regelkaart toont zijn status: **Ready**, **Cooling down** (aantal resterende antwoorden) of **Quiet for the payoff**, en hoe vaak hij richting de beloning is afgegaan. **Numbers** opent de instellingen:
 

@@ -1,4 +1,4 @@
-<!-- source: 4bee02775a17 -->
+<!-- source: 127493676099 -->
 # Sprites et fenêtres de sprites
 
 Les sprites sont de petites images d'un personnage, une par émotion, qui apparaissent par-dessus le chat et changent au fil de l'histoire. Cette page s'adresse à ceux qui veulent voir plusieurs personnages à la fois, dans un groupe ou avec une carte de narrateur, ou qui veulent obtenir un rendu de visual novel.
@@ -17,7 +17,7 @@ Un nouveau chat a une fenêtre qui suit **celui qui parle**, comme toujours. App
 - **Shows**, par fenêtre : « Whoever speaks », « Next in the scene » ou un personnage précis (un membre du groupe ou une voix d'une carte de narrateur).
 - **Transparent background**, par fenêtre : ni cadre ni fond, seulement l'image. Les clics la traversent jusqu'au texte du chat, donc une telle fenêtre se déplace avec la petite poignée en haut à gauche.
 - **Visible part** : un curseur de 35 % à 100 % (100 % par défaut). Moins de 100 % n'affiche que le haut de chaque image, les jambes sont donc coupées (en buste jusqu'à la taille, ou un buste à 40 %) ; la hauteur de la fenêtre correspond alors à la partie visible, et l'image est dessinée plus grande en conséquence. Avec la bande sous le texte, cela donne le rendu visual novel et laisse au chat presque toute sa hauteur.
-- **Windows are** : « In front of the text » (par défaut), « Behind the text » (le texte du chat est dessiné par-dessus les images, qui restent dessous ; chaque message reçoit un fond de la couleur de la page pour rester lisible, et le curseur **Text backing** règle son intensité de 0 % à 100 %, 55 % par défaut ; les boutons d'une fenêtre deviennent pâles et la fenêtre se déplace par sa poignée) ou « In a strip under the text » (le chat garde sous son texte une bande pour les fenêtres, si bien qu'aucun texte ne passe sous une image ; les fenêtres restent alors en bas et ne se déplacent que latéralement, et la bande a la hauteur de la plus haute fenêtre). Ces options sont pour les tablettes et les ordinateurs ; un téléphone les garde au premier plan.
+- **Windows are** : « In front of the text » (par défaut), « Behind the text » (le texte du chat est dessiné par-dessus les images, qui restent dessous ; chaque message reçoit un fond de la couleur de la page pour rester lisible, et le curseur **Text backing** règle son intensité de 0 % à 100 %, 55 % par défaut ; les boutons d'une fenêtre deviennent pâles et la fenêtre se déplace par sa poignée) ou « In a strip under the text » (le chat garde sous son texte une bande pour les fenêtres, si bien qu'aucun texte ne passe sous une image ; les fenêtres restent alors en bas et ne se déplacent que latéralement, et la bande a la hauteur de la plus haute fenêtre). Un téléphone propose au premier plan et derrière ; la bande est pour les tablettes et les ordinateurs.
 - **Arrange** : « Row at the bottom » (le rendu visual novel) ou « Grid ». Elles ne font que placer les fenêtres ; vous les faites glisser ensuite.
 - **Hide empty windows**.
 - **Back to one window**.
@@ -42,6 +42,7 @@ Un téléphone affiche **une seule fenêtre**, et tout reste au-dessus de la zon
 - **La rangée au-dessus de la zone de saisie** contient **Auto** et toutes les personnes de la scène sous forme de petites images rondes. Le personnage dans la fenêtre a un anneau. Touchez-en un autre pour l'y montrer : une épingle sur son image signifie que la fenêtre reste sur lui. Touchez celui qui est épinglé, ou **Auto**, et la fenêtre suit de nouveau celui qui parle.
 - **Pendant que vous tapez**, la fenêtre et la rangée s'écartent, et reviennent quand la zone de saisie est vide ou que vous la quittez.
 - Une fenêtre repliée est une petite pastille ronde : touchez-la et la fenêtre s'ouvre là où est la pastille, ramenée sur l'écran.
+- **Une grande image par-dessus laquelle on peut encore lire.** Dans le menu de l'engrenage, réglez **Windows are** sur « Behind the text » : le texte du chat est dessiné par-dessus l'image avec un fond sous chaque message (le curseur **Text backing**), si bien que vous pouvez faire glisser le coin de la fenêtre pour la rendre aussi haute que le chat et continuer à lire. La bande sous le texte n'est pas proposée sur un téléphone.
 
 Les fenêtres transparentes, la disposition et les fenêtres supplémentaires sont réservées aux tablettes et aux ordinateurs.
 

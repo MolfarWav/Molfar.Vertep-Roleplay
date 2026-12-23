@@ -7,10 +7,43 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.204.2'
+export const APP_VERSION = '4.205.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.profile-summary',
+    since: '4.205.0',
+    help: 'characters',
+    keywords: { en: 'profile summary prose portrait personality lists strengths flaws traits replace chats get', uk: 'профіль опис характеру портрет прозою особистість списки риси вади замість списків у чат іде' },
+    title: { en: 'A Summary in place of the Personality lists', uk: 'Опис характеру замість списків' },
+    body: {
+      en: 'At the bottom of Profile > Personality, "Write Summary" turns the lists and the card\'s original text into plain prose with its doubts kept. "Chats get" sends either the lists or the Summary, never both. You review the text first.',
+      uk: 'Внизу Profile > Personality кнопка «Написати опис» перетворює списки та авторський текст картки на звичайний текст, із сумнівами персонажа. «У чат іде» надсилає або списки, або опис, ніколи разом. Спершу ви переглядаєте текст.',
+    },
+  },
+  {
+    id: 'new.dm-scene-story',
+    since: '4.205.0',
+    help: 'world',
+    keywords: { en: 'world dm scene and story genre type events size small medium big quiet scene borders add a genre', uk: 'ведучий світу сцена та історія жанр тип події розмір мала середня велика тиха сцена додати жанр' },
+    title: { en: 'World DM events fit the scene', uk: 'Події DM пасують сцені' },
+    body: {
+      en: 'A quiet scene no longer gets a disaster: each kind of scene carries events up to a size, and the story keeps its type. In the World DM sheet, "Scene and story" shows both and lets you change them, pick a genre or write your own.',
+      uk: 'Тиха сцена більше не отримує катастрофу: кожен вид сцени витримує події до певного розміру, а історія тримає свій тип. В аркуші World DM розділ «Сцена та історія» показує обидва: їх можна змінити, вибрати жанр або написати власний.',
+    },
+  },
+  {
+    id: 'new.members-answer',
+    since: '4.205.0',
+    help: 'chat',
+    keywords: { en: 'group members answer each other turns natural order addressed by name empty send', uk: 'група учасники відповідають одне одному черга ходів звертання на ім\'я порожнє надсилання' },
+    title: { en: 'Group members can answer each other', uk: 'Учасники групи відповідають одне одному' },
+    body: {
+      en: 'In a group where one member writes each message, whoever was spoken to by name is picked more often. "Members answer each other" on the Turns tab lets that member reply at once; it is off until you turn it on, because each answer is one more model call.',
+      uk: 'У групі, де кожне повідомлення пише один учасник, частіше відповідає той, до кого звернулися на ім\'я. Налаштування «Учасники відповідають одне одному» на вкладці «Черги» дає йому відповісти одразу. Спершу воно вимкнене, бо кожна відповідь — це ще один виклик моделі.',
+    },
+  },
   {
     id: 'new.profile-cognition',
     help: 'characters',

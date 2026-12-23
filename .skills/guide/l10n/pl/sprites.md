@@ -1,4 +1,4 @@
-<!-- source: 4bee02775a17 -->
+<!-- source: 127493676099 -->
 # Sprite'y i okna sprite'ów
 
 Sprite'y to małe obrazki postaci, po jednym na każdą emocję, które pojawiają się nad czatem i zmieniają się wraz z biegiem historii. Ta strona jest dla tych, którzy chcą widzieć kilka postaci naraz, w grupie lub z kartą narratora, albo zbudować wygląd jak z visual novel.
@@ -17,7 +17,7 @@ Nowy czat ma jedno okno, które, jak zawsze, podąża za **tym, kto mówi**. Nac
 - **Shows**, osobno dla każdego okna: "Whoever speaks", "Next in the scene" albo jedną wskazaną postać (członka grupy lub jeden głos karty narratora).
 - **Transparent background**, osobno dla każdego okna: bez ramki i bez tła, tylko obrazek. Kliknięcia przechodzą przez niego do tekstu czatu, więc takie okno przesuwa się małym uchwytem w lewym górnym rogu.
 - **Visible part**: suwak od 35% do 100% (domyślnie 100%). Mniej niż 100% pokazuje tylko górną część każdego obrazka, więc nogi są ucięte (od pasa w górę, albo popiersie przy 40%); wysokość okna to wtedy widoczna część, a obrazek jest w tym celu rysowany większy. Razem z pasem pod tekstem daje to wygląd visual novel i zostawia czatowi prawie całą jego wysokość.
-- **Windows are**: "In front of the text" (domyślnie), "Behind the text" (tekst czatu jest rysowany nad obrazkami, które zostają pod nim; każda wiadomość dostaje podkład w kolorze strony, żeby pozostała czytelna, a suwak **Text backing** ustawia jego siłę od 0% do 100%, domyślnie 55%; przyciski okna stają się blade, a okno przesuwa się jego uchwytem) albo "In a strip under the text" (czat zachowuje pod tekstem pas na okna, więc żaden tekst nie leży pod obrazkiem; okna zostają wtedy na dole i przesuwają się tylko na boki, a pas ma wysokość najwyższego okna). Te opcje są dla tabletów i komputerów; telefon trzyma okna z przodu.
+- **Windows are**: "In front of the text" (domyślnie), "Behind the text" (tekst czatu jest rysowany nad obrazkami, które zostają pod nim; każda wiadomość dostaje podkład w kolorze strony, żeby pozostała czytelna, a suwak **Text backing** ustawia jego siłę od 0% do 100%, domyślnie 55%; przyciski okna stają się blade, a okno przesuwa się jego uchwytem) albo "In a strip under the text" (czat zachowuje pod tekstem pas na okna, więc żaden tekst nie leży pod obrazkiem; okna zostają wtedy na dole i przesuwają się tylko na boki, a pas ma wysokość najwyższego okna). Telefon oferuje opcje z przodu i z tyłu; pas jest dla tabletów i komputerów.
 - **Arrange**: "Row at the bottom" (wygląd visual novel) albo "Grid". Tylko rozmieszczają okna; potem przeciągasz je sam.
 - **Hide empty windows**.
 - **Back to one window**.
@@ -42,6 +42,7 @@ Telefon pokazuje **jedno okno**, a wszystko zostaje nad polem wiadomości, gdzie
 - **Rząd nad polem wiadomości** ma **Auto** i wszystkich w scenie jako małe okrągłe obrazki. Postać w oknie ma obwódkę. Dotknij innej, aby pokazać ją tam: pinezka na jej obrazku oznacza, że okno zostaje na niej. Dotknij przypiętej albo **Auto**, a okno znów podąża za tym, kto mówi.
 - **Gdy piszesz**, okno i rząd ustępują, i wracają, gdy pole wiadomości jest puste albo je opuścisz.
 - Zwiniete okno to mała okrągła pastylka: dotknij jej, a okno otworzy się tam, gdzie jest pastylka, dociągnięte z powrotem na ekran.
+- **Duży obrazek, na którym nadal można czytać.** W menu koła zębatego ustaw **Windows are** na "Behind the text": tekst czatu jest rysowany nad obrazkiem z podkładem pod każdą wiadomością (suwak **Text backing**), więc możesz przeciągnąć róg okna, aby było tak wysokie jak czat, i nadal czytać. Pas pod tekstem nie jest dostępny na telefonie.
 
 Przezroczyste okna, rozmieszczanie i dodatkowe okna są dla tabletów i komputerów.
 
