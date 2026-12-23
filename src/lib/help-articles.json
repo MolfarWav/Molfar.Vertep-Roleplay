@@ -14,8 +14,8 @@
         "uk": "Профіль (вкладка картки)"
       },
       "aliases": {
-        "en": "profile structure identity appearance personality behavior goals background free write cast cognition lived experience self-perception blind spots thinking style retired quirks habits body language under stress scent motivations",
-        "uk": "профіль структура особистість зовнішність характер поведінка цілі фон вільний текст трупа мислення досвід самосприйняття сліпі плями стиль мислення застарілі поля звички"
+        "en": "profile structure identity appearance personality behavior goals background free write cast cognition summary prose portrait lived experience self-perception blind spots thinking style retired quirks habits body language under stress scent motivations",
+        "uk": "профіль структура особистість зовнішність характер поведінка цілі фон вільний текст трупа мислення досвід самосприйняття сліпі плями стиль мислення застарілі поля звички опис характеру портрет"
       },
       "short": {
         "en": "The Profile tab splits a card into fields (identity, appearance, goals and more). Every save writes them back into Description and Personality.",
@@ -26,8 +26,8 @@
         "uk": "Відкрийте картку, потім вкладку Profile."
       },
       "details": {
-        "en": "The fields are only a form. The model and exports read plain Description and Personality. Empty fields write nothing; a section switched off with its \"In chats\" switch keeps its fields but writes no text, so chats do not see them, and Fill empty skips it. Sexuality, Trauma, Circles and Cognition start off until you turn them on or fill them. Cognition, after Personality, holds lived experience, self-perception, blind spots and thinking style; personas have none. Retired fields (Scent, Quirks, Habits, Body language, Motivations, Under stress) stay and still write when filled, with a hint where they belong now; empty ones are hidden. The tab opens with a line saying that the fields write Description and Personality, and Free write sits under it. Three buttons act on the card: Structure it sorts the text into the fields, Fill empty proposes values for empty fields, and Read from picture rewrites Appearance from the portrait; under each is the model it uses (the Models panel sets them). If you edit Description or Personality by hand after Profile wrote them, the tab notices and asks: keep your additions, rewrite, or switch to Free write. One card can hold several characters — a narrator card — and each gets the same fields. Fill empty on a card longer than the model's window sends the parts that matter for the fields it fills (the Personality text for traits, fears and goals, the Description for looks and background), and the proposal says how much of the card was read.",
-        "uk": "Поля — лише форма. Модель та експорт читають звичайний текст опису й характеру, тож картки лишаються сумісними. Порожні поля нічого не пишуть; секція, вимкнена перемикачем «In chats», зберігає поля, але тексту не додає, тож чати їх не бачать (це заощаджує токени), а «Fill empty» її пропускає. «Sexuality», «Trauma», «Circles» і «Cognition» спершу вимкнені, доки їх не ввімкнете або не заповните. «Cognition» іде після «Personality»: пережитий досвід, самосприйняття, сліпі плями і стиль мислення. Персони цієї секції не мають. Застарілі поля (Scent, Quirks, Habits, Body language, Motivations, Under stress) лишаються й пишуть текст, якщо заповнені. Поруч рядок підказує, куди вони тепер належать. Порожні приховано. Вкладка починається рядком про те, що поля пишуть опис і характер, а під ним — «Free write». Три кнопки діють на картку: «Structure it» розкладає текст по полях, «Fill empty» пропонує значення для порожніх полів, «Read from picture» переписує Appearance за портретом; під кожною написано, яку модель вона бере (їх задає панель «Моделі»). Змінили опис чи характер вручну після запису з Profile? Вкладка помітить і спитає, що робити. Варіанти: лишити ваші доповнення, переписати чи перейти у «Вільний текст» — профіль лишається, але картку більше не пише. На одній картці може бути кілька персонажів — картка оповідача — кожен має ті самі поля. «Fill empty» на картці, довшій за вікно моделі, надсилає частини, що важливі для полів, які він заповнює (текст Personality для рис, страхів і цілей, Description для вигляду й минулого), і пропозиція каже, скільки картки прочитано."
+        "en": "The fields are only a form. The model and exports read plain Description and Personality. Empty fields write nothing; a section switched off with its \"In chats\" switch keeps its fields but writes no text, so chats do not see them, and Fill empty skips it. Sexuality, Trauma, Circles and Cognition start off until you turn them on or fill them. Cognition, after Personality, holds lived experience, self-perception, blind spots and thinking style; personas have none. The Summary at the bottom of Personality is the character in plain prose: \"Chats get\" sends either the lists or the Summary, never both, and \"Write Summary\" proposes it from the lists and the card's original text. Retired fields (Scent, Quirks, Habits, Body language, Motivations, Under stress) stay and still write when filled, with a hint where they belong now; empty ones are hidden. The tab opens with a line saying that the fields write Description and Personality, and Free write sits under it. Three buttons act on the card: Structure it sorts the text into the fields, Fill empty proposes values for empty fields, and Read from picture rewrites Appearance from the portrait; under each is the model it uses (the Models panel sets them). If you edit Description or Personality by hand after Profile wrote them, the tab notices and asks: keep your additions, rewrite, or switch to Free write. One card can hold several characters — a narrator card — and each gets the same fields. Fill empty on a card longer than the model's window sends the parts that matter for the fields it fills (the Personality text for traits, fears and goals, the Description for looks and background), and the proposal says how much of the card was read.",
+        "uk": "Поля — лише форма. Модель та експорт читають звичайний текст опису й характеру, тож картки лишаються сумісними. Порожні поля нічого не пишуть; секція, вимкнена перемикачем «In chats», зберігає поля, але тексту не додає, тож чати їх не бачать (це заощаджує токени), а «Fill empty» її пропускає. «Sexuality», «Trauma», «Circles» і «Cognition» спершу вимкнені, доки їх не ввімкнете або не заповните. «Cognition» іде після «Personality»: пережитий досвід, самосприйняття, сліпі плями і стиль мислення. «Опис характеру» внизу «Personality» — це той самий персонаж звичайним текстом: «У чат іде» надсилає або списки, або опис, ніколи разом, а «Написати опис» пропонує його зі списків та авторського тексту картки. Персони цієї секції не мають. Застарілі поля (Scent, Quirks, Habits, Body language, Motivations, Under stress) лишаються й пишуть текст, якщо заповнені. Поруч рядок підказує, куди вони тепер належать. Порожні приховано. Вкладка починається рядком про те, що поля пишуть опис і характер, а під ним — «Free write». Три кнопки діють на картку: «Structure it» розкладає текст по полях, «Fill empty» пропонує значення для порожніх полів, «Read from picture» переписує Appearance за портретом; під кожною написано, яку модель вона бере (їх задає панель «Моделі»). Змінили опис чи характер вручну після запису з Profile? Вкладка помітить і спитає, що робити. Варіанти: лишити ваші доповнення, переписати чи перейти у «Вільний текст» — профіль лишається, але картку більше не пише. На одній картці може бути кілька персонажів — картка оповідача — кожен має ті самі поля. «Fill empty» на картці, довшій за вікно моделі, надсилає частини, що важливі для полів, які він заповнює (текст Personality для рис, страхів і цілей, Description для вигляду й минулого), і пропозиція каже, скільки картки прочитано."
       },
       "related": [
         "help.card-editor",
@@ -46,22 +46,22 @@
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "101-101",
+          "lines": "103-103",
           "quote": "An off section keeps its fields and writes nothing"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "103-103",
+          "lines": "105-105",
           "quote": "Free write: the profile is kept but no longer writes the card"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "105-105",
+          "lines": "107-107",
           "quote": "A different hash means the text was edited by hand"
         },
         {
           "path": "docs/DATA-FORMATS.md",
-          "lines": "104-104",
+          "lines": "106-106",
           "quote": "More characters on the same card (a narrator card that describes several people)"
         },
         {
@@ -71,12 +71,12 @@
         },
         {
           "path": "src/lib/profile.ts",
-          "lines": "94-94",
+          "lines": "119-119",
           "quote": "export const RETIRED: ReadonlySet<string> = new Set(["
         },
         {
           "path": "src/lib/profile.ts",
-          "lines": "235-235",
+          "lines": "277-277",
           "quote": "if (id === 'cognition') return hasAny(p.cognition, COGNITION_KEYS)"
         }
       ]
@@ -7426,22 +7426,22 @@
       "sources": [
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5697-5697",
+          "lines": "5856-5856",
           "quote": "'ct.app.nav': 'Card tasks',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5699-5699",
+          "lines": "5858-5858",
           "quote": "Structure it, Fill empty and the Soul rating use this model when a card has none of its own."
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "5700-5700",
+          "lines": "5859-5859",
           "quote": "'ct.app.follow': 'Dashboard sensor model, then the app default',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "6217-6217",
+          "lines": "6412-6412",
           "quote": "'ct.picTitle': 'Reading the portrait',"
         },
         {
@@ -7456,12 +7456,12 @@
         },
         {
           "path": "plugins/profile/plugin.js",
-          "lines": "258-258",
+          "lines": "263-263",
           "quote": "if (app) return { model: app, source: \"app\" };"
         },
         {
           "path": "plugins/relations/plugin.js",
-          "lines": "9343-9343",
+          "lines": "9390-9390",
           "quote": "(isObj(ui.cardTasks) ? str(ui.cardTasks.model) : \"\")"
         },
         {

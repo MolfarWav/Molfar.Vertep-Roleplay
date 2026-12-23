@@ -15,11 +15,36 @@ export type ProfileText = Record<string, string>
  *  (the Dashboard's Relations, #612): closeness 0..6 (`PAIR_RUNGS`), feeling -100..100, and ties (`pair-ties.js`). Not read for a persona. */
 export interface Relationship { name: string; relation: string; notes: string; rung?: number; feel?: number; ties?: PairTie[] }
 
+/** The sections a Summary may take in besides the lists. */
+export const SUMMARY_COVERS = ['cognition', 'behaviors'] as const
+export type SummaryCover = (typeof SUMMARY_COVERS)[number]
+export type SummaryCovers = Record<SummaryCover, boolean>
+
+/**
+ * The Summary (Molfar.Vertep#678): the character in free prose. While it is `on` it takes the place of the
+ * Personality lists in the text; the lists stay in the form. One or the other is written, never both.
+ */
+export interface ProfileSummary {
+  text?: string
+  /** true: the Summary is written into the card, false: the lists are (`summaryOn`) */
+  on?: boolean
+  /** the sections this text holds: they write no lines of their own while it is on (Speech always does) */
+  covers?: Partial<SummaryCovers>
+  /** the form's switches when they differ from `covers`: what the next writing should take in */
+  next?: Partial<SummaryCovers>
+  /** hash of the fields it was written from (`summaryStamp`): another one means they changed since */
+  from?: string
+  at?: number
+  model?: string
+}
+
 export interface Profile {
   v?: number
   identity?: { first?: string; family?: string; title?: string; occupation?: string; nicknames?: string[]; age?: string; birthday?: string; gender?: string; pronouns?: string; comment?: string }
   appearance?: ProfileText
   lists?: Record<string, string[]>
+  /** the free prose that is written instead of `lists` while it is on */
+  summary?: ProfileSummary
   /** how the character knows and sees things (COGNITION); characters and cast members only, not personas */
   cognition?: ProfileText
   behaviors?: ProfileText
@@ -179,6 +204,23 @@ export function normalizeProfile(raw: unknown): Profile {
     }
     p[k] = bag
   }
+  // a Summary written as a bare text by hand or by a tool is kept, but not switched on by itself
+  if (typeof p.summary === 'string') p.summary = { text: p.summary }
+  if ('summary' in p) {
+    if (!isObj(p.summary)) delete p.summary
+    else {
+      const raw = p.summary as Record<string, unknown>
+      const { text, on, covers, next, from, ...rest } = raw
+      p.summary = {
+        ...rest,
+        ...(asText(text) !== undefined ? { text: asText(text) } : {}),
+        ...(typeof on === 'boolean' ? { on } : {}),
+        ...(isObj(covers) ? { covers: coversOf(covers) } : {}),
+        ...(isObj(next) ? { next: coversOf(next) } : {}),
+        ...(typeof from === 'string' ? { from } : {}),
+      }
+    }
+  }
   if (isObj(p.sections)) p.sections = Object.fromEntries(Object.entries(p.sections).filter(([, v]) => typeof v === 'boolean'))
   if ('free' in p && typeof p.free !== 'boolean') p.free = !!p.free
   if ('relationships' in p) {
@@ -234,6 +276,88 @@ export function sectionOn(p: Profile, id: SectionId): boolean {
   if (id === 'circles') return hasAny(p.background, CIRCLE_KEYS)
   if (id === 'cognition') return hasAny(p.cognition, COGNITION_KEYS)
   return true
+}
+
+const coversOf = (v: unknown): SummaryCovers => ({ cognition: isObj(v) && v.cognition === true, behaviors: isObj(v) && v.behaviors === true })
+const summaryBag = (p: Profile): ProfileSummary => (isObj(p.summary) ? p.summary : {})
+
+/** The Summary's text, trimmed; "" when there is none. */
+export const summaryText = (p: Profile): string => filled(summaryBag(p).text)
+
+/** The Summary is what the card's text carries for this character, in place of the lists. An empty one never is. */
+export function summaryOn(p: Profile): boolean {
+  return summaryBag(p).on === true && summaryText(p) !== '' && sectionOn(p, 'personality')
+}
+
+/** The Summary is on and holds this section, so the section writes no lines of its own (Speech still does). */
+export function summaryHolds(p: Profile, id: SummaryCover): boolean {
+  return summaryOn(p) && coversOf(summaryBag(p).covers)[id]
+}
+
+/** The form's two switches: what the next writing takes in. */
+export function summaryWants(p: Profile): SummaryCovers {
+  const s = summaryBag(p)
+  return coversOf(isObj(s.next) ? s.next : s.covers)
+}
+
+const SPEECH = BEHAVIORS.filter(([k]) => k === 'speech')
+const NOT_SPEECH = BEHAVIORS.filter(([k]) => k !== 'speech')
+
+/** The fields a Summary is written from: the lists, and the sections it takes in (Speech never), as labeled lines. */
+export function summarySource(p: Profile, covers: SummaryCovers = summaryWants(p)): string {
+  return block(
+    lines(LISTS, p.lists, joined),
+    covers.cognition && sectionOn(p, 'cognition') ? lines(COGNITION, p.cognition, filled) : [],
+    covers.behaviors && sectionOn(p, 'behaviors') ? lines(NOT_SPEECH, p.behaviors, filled) : [],
+  )
+}
+
+/** What the card sends about this character beside the Summary: its other sections and the card's notes. */
+export function summaryContext(p: Profile, covers: SummaryCovers = summaryWants(p), notes: Profile['notes'] = p.notes): string {
+  return compileProfileText({
+    ...p,
+    notes,
+    cast: undefined,
+    summary: undefined,
+    lists: {},
+    ...(covers.cognition ? { cognition: {} } : {}),
+    ...(covers.behaviors ? { behaviors: { speech: filled(isObj(p.behaviors) ? p.behaviors.speech : '') } } : {}),
+  })
+}
+
+/** The stamp of those fields: a Summary with another one was written from an older state of the form. */
+export const summaryStamp = (p: Profile, covers: SummaryCovers = summaryWants(p)): string => textHash(summarySource(p, covers), '')
+
+/** The fields the Summary was written from changed since, or its switches ask for something it does not hold. */
+export function summaryStale(p: Profile): boolean {
+  const s = summaryBag(p)
+  if (!summaryText(p)) return false
+  const has = coversOf(s.covers)
+  const want = summaryWants(p)
+  return SUMMARY_COVERS.some((id) => has[id] !== want[id]) || (typeof s.from === 'string' && s.from !== summaryStamp(p, has))
+}
+
+/** `p` with its Summary changed. A text written by hand is stamped with the form as it is, unless it has a stamp already. */
+export function withSummary(p: Profile, patch: ProfileSummary): Profile {
+  const summary: ProfileSummary = { ...summaryBag(p), ...patch }
+  if (filled(summary.text) && typeof summary.from !== 'string') summary.from = summaryStamp(p, coversOf(summary.covers))
+  return { ...p, summary }
+}
+
+/** The user's (or Molfar's) word that the text fits the form as it stands: the switches and the stamp follow. */
+export function summaryFits(p: Profile): Profile {
+  const covers = summaryWants(p)
+  const { next: _next, ...rest } = summaryBag(p)
+  return { ...p, summary: { ...rest, covers, from: summaryStamp(p, covers) } }
+}
+
+/** One of the two switches. A text that is already written keeps what it holds until it is written again. */
+export function setSummaryCover(p: Profile, id: SummaryCover, on: boolean): Profile {
+  const { next: _next, ...rest } = summaryBag(p)
+  const want = { ...summaryWants(p), [id]: on }
+  if (!summaryText(p)) return { ...p, summary: { ...rest, covers: want } }
+  const has = coversOf(rest.covers)
+  return { ...p, summary: SUMMARY_COVERS.some((k) => has[k] !== want[k]) ? { ...rest, next: want } : rest }
 }
 
 /** The name a profile goes by: title, first and family name, else the first
@@ -320,6 +444,8 @@ function partsOf(p: Profile): { description: Part[]; personality: Part[] } {
       ].filter(Boolean)
     : []
   const notes = isObj(p.notes) ? p.notes : {}
+  // the Summary or the lists, never both; a section the Summary holds writes nothing of its own, except Speech
+  const prose = summaryOn(p)
   const part = (id: SectionId, rows: readonly (readonly [string, string])[], bag: unknown, value: (v: unknown) => string) => (on(id) ? lines(rows, bag, value) : [])
   return {
     description: [
@@ -331,9 +457,9 @@ function partsOf(p: Profile): { description: Part[]; personality: Part[] } {
       { title: 'Notes', lines: [filled(notes.description)].filter(Boolean) },
     ],
     personality: [
-      { title: 'Personality', lines: part('personality', LISTS, p.lists, joined) },
-      { title: 'Cognition', lines: part('cognition', COGNITION, p.cognition, filled) },
-      { title: 'Behaviors', lines: part('behaviors', BEHAVIORS, p.behaviors, filled) },
+      { title: 'Personality', lines: prose ? [summaryText(p)] : part('personality', LISTS, p.lists, joined) },
+      { title: 'Cognition', lines: summaryHolds(p, 'cognition') ? [] : part('cognition', COGNITION, p.cognition, filled) },
+      { title: 'Behaviors', lines: part('behaviors', summaryHolds(p, 'behaviors') ? SPEECH : BEHAVIORS, p.behaviors, filled) },
       { title: 'Goals', lines: part('goals', GOALS, p.goals, filled) },
       { title: 'Trauma', lines: trauma },
       { title: 'Sexuality', lines: sexuality },
@@ -676,7 +802,64 @@ export function acceptDraft(c: Pick<Character, 'cardExtras' | 'versions'> & Reco
   next.notes = { description: draft.leftover?.description ?? '', personality: draft.leftover?.personality ?? '' }
   // a narrator card: the other characters come with it (the old cast was blank, or Structure it was not offered)
   if (kept.cast?.length) next.cast = kept.cast
-  return { ...applyProfile(c, next, now), versions: [versionOf(c, 'Before Structure it', now), ...c.versions] }
+  // the lists are new: they are what the card sends (as the preview showed) until the Summary is written again or picked
+  if (summaryBag(next).on) next.summary = { ...next.summary, on: false }
+  return { ...applyProfile(c, next, now), versions: [versionOf(c, BEFORE_STRUCTURE, now), ...c.versions] }
+}
+
+const BEFORE_STRUCTURE = 'Before Structure it'
+
+/** The card's text as its author wrote it: the version saved before the FIRST Structure it (a later one saved what the
+ *  profile itself had written). Undefined when the card was never structured, or came without its versions. */
+export function originalVersion<T extends { label: string; savedAt: number }>(versions: readonly T[]): T | undefined {
+  return versions.filter((v) => v.label.startsWith(BEFORE_STRUCTURE)).reduce<T | undefined>((a, v) => (!a || v.savedAt <= a.savedAt ? v : a), undefined)
+}
+
+/** The newest `max` versions. The author's own text is never the one pushed out: a Summary is written from it. */
+export function trimVersions<T extends { label: string; savedAt: number }>(versions: readonly T[], max = 20): T[] {
+  const kept = versions.slice(0, max)
+  const original = originalVersion(versions)
+  return original && !kept.includes(original) ? [...kept.slice(0, max - 1), original] : kept
+}
+
+/** What "Write Summary" files (plugins/profile): the prose, and what it was written from. */
+export interface SummaryDraft {
+  v?: number
+  kind: 'summary'
+  at?: number
+  model?: string
+  text: string
+  covers?: Partial<SummaryCovers>
+  /** the stamp of the fields it was written from (`summaryStamp`) */
+  from?: string
+  /** one of the card's other characters: its place in the cast (1 = the first) and its name then */
+  member?: number
+  name?: string
+  /** the author's text went with the request */
+  original?: boolean
+  /** a card longer than the model's window: the characters of the author's text it read, of the total */
+  read?: { used: number; total: number }
+  /** the reply seems to stop in the middle of a sentence */
+  cut?: boolean
+  /** the text is this many times longer than what it was written from: it probably holds invented details */
+  grew?: number
+}
+
+/** Accepting a Summary: it takes the place of that character's lists in the text; the text before goes into Versions. */
+export function acceptSummary(c: Pick<Character, 'cardExtras' | 'versions' | 'description' | 'personality'> & Record<VersionField, string>, draft: SummaryDraft, now = Date.now()): Partial<Character> | null {
+  const prev = profileOf(c)
+  const text = filled(draft.text)
+  if (!prev || !text) return null
+  const put = (m: Profile): Profile => {
+    const { next: _next, ...rest } = summaryBag(m)
+    const covers = coversOf(draft.covers)
+    return { ...m, summary: { ...rest, text, on: true, covers, from: draft.from ?? summaryStamp(m, covers), at: now, model: draft.model } }
+  }
+  const at = draft.member ?? 0
+  const cast = castOf(prev)
+  if (at > cast.length) return null
+  const next = at === 0 ? put(prev) : { ...prev, cast: cast.map((m, i) => (i === at - 1 ? put(m) : m)) }
+  return { ...applyProfile(c, next, now), ...(prev.free ? {} : { versions: [versionOf(c, 'Before Summary', now), ...c.versions] }) }
 }
 
 /** `next` with the retired fields `prev` has filled and `next` lacks put back: Structure it no longer proposes

@@ -26,7 +26,7 @@
  */
 
 // ==== BEGIN GENERATED: src/lib/card-ops.ts (bun scripts/sync-card-ops.ts) ====
-// sources=680770f1003b5967 block=01b75c27f444dd55
+// sources=50e534a66a03e0b7 block=163cfad3e3db46e7
 // src/lib/pair-ties.js
 var PAIR_RUNGS = ["stranger", "slight", "acquaintance", "penfriend", "friend", "close", "confidant"];
 var PAIR_TIE_TYPES = {
@@ -239,6 +239,24 @@ function normalizeProfile(raw) {
     }
     p[k] = bag;
   }
+  if (typeof p.summary === "string")
+    p.summary = { text: p.summary };
+  if ("summary" in p) {
+    if (!isObj(p.summary))
+      delete p.summary;
+    else {
+      const raw = p.summary;
+      const { text, on, covers, next, from, ...rest } = raw;
+      p.summary = {
+        ...rest,
+        ...asText(text) !== undefined ? { text: asText(text) } : {},
+        ...typeof on === "boolean" ? { on } : {},
+        ...isObj(covers) ? { covers: coversOf(covers) } : {},
+        ...isObj(next) ? { next: coversOf(next) } : {},
+        ...typeof from === "string" ? { from } : {}
+      };
+    }
+  }
   if (isObj(p.sections))
     p.sections = Object.fromEntries(Object.entries(p.sections).filter(([, v]) => typeof v === "boolean"));
   if ("free" in p && typeof p.free !== "boolean")
@@ -287,6 +305,30 @@ function sectionOn(p, id) {
   if (id === "cognition")
     return hasAny(p.cognition, COGNITION_KEYS);
   return true;
+}
+var coversOf = (v) => ({ cognition: isObj(v) && v.cognition === true, behaviors: isObj(v) && v.behaviors === true });
+var summaryBag = (p) => isObj(p.summary) ? p.summary : {};
+var summaryText = (p) => filled(summaryBag(p).text);
+function summaryOn(p) {
+  return summaryBag(p).on === true && summaryText(p) !== "" && sectionOn(p, "personality");
+}
+function summaryHolds(p, id) {
+  return summaryOn(p) && coversOf(summaryBag(p).covers)[id];
+}
+function summaryWants(p) {
+  const s = summaryBag(p);
+  return coversOf(isObj(s.next) ? s.next : s.covers);
+}
+var SPEECH = BEHAVIORS.filter(([k]) => k === "speech");
+var NOT_SPEECH = BEHAVIORS.filter(([k]) => k !== "speech");
+function summarySource(p, covers = summaryWants(p)) {
+  return block(lines(LISTS, p.lists, joined), covers.cognition && sectionOn(p, "cognition") ? lines(COGNITION, p.cognition, filled) : [], covers.behaviors && sectionOn(p, "behaviors") ? lines(NOT_SPEECH, p.behaviors, filled) : []);
+}
+var summaryStamp = (p, covers = summaryWants(p)) => textHash(summarySource(p, covers), "");
+function summaryFits(p) {
+  const covers = summaryWants(p);
+  const { next: _next, ...rest } = summaryBag(p);
+  return { ...p, summary: { ...rest, covers, from: summaryStamp(p, covers) } };
 }
 function profileName(p, index = 0) {
   const id = isObj(p.identity) ? p.identity : {};
@@ -341,6 +383,7 @@ function partsOf(p) {
     filled(sx.notes) && `Intimacy notes: ${filled(sx.notes)}`
   ].filter(Boolean) : [];
   const notes = isObj(p.notes) ? p.notes : {};
+  const prose = summaryOn(p);
   const part = (id, rows, bag, value) => on(id) ? lines(rows, bag, value) : [];
   return {
     description: [
@@ -352,9 +395,9 @@ function partsOf(p) {
       { title: "Notes", lines: [filled(notes.description)].filter(Boolean) }
     ],
     personality: [
-      { title: "Personality", lines: part("personality", LISTS, p.lists, joined) },
-      { title: "Cognition", lines: part("cognition", COGNITION, p.cognition, filled) },
-      { title: "Behaviors", lines: part("behaviors", BEHAVIORS, p.behaviors, filled) },
+      { title: "Personality", lines: prose ? [summaryText(p)] : part("personality", LISTS, p.lists, joined) },
+      { title: "Cognition", lines: summaryHolds(p, "cognition") ? [] : part("cognition", COGNITION, p.cognition, filled) },
+      { title: "Behaviors", lines: part("behaviors", summaryHolds(p, "behaviors") ? SPEECH : BEHAVIORS, p.behaviors, filled) },
       { title: "Goals", lines: part("goals", GOALS, p.goals, filled) },
       { title: "Trauma", lines: trauma },
       { title: "Sexuality", lines: sexuality },
@@ -611,7 +654,7 @@ var isListField = (key, field) => !!LIST_FIELDS[key]?.includes(field);
 function fieldCatalogue() {
   return {
     core: Object.keys(CORE),
-    profile: [...PROFILE_FIELDS.keys()],
+    profile: [...PROFILE_FIELDS.keys(), "summary"],
     soul: ["class", "pronouns", "coping", "aliases", ...Object.entries(SOUL_GROUPS).flatMap(([group, g]) => g.keys.map((k) => `${group}.${k}`))],
     variant: Object.keys(VARIANTS),
     relations: ["pair"]
@@ -672,6 +715,20 @@ function slot(card, ref) {
           fail(`This card's ${rest} is written from its Profile: change profile.* fields instead.`, 422);
         }
         c[rest] = v;
+      }
+    };
+  }
+  if (group === "profile" && rest === "summary") {
+    const at = (c) => profileSubject(profileRaw(c), ref.subject);
+    return {
+      get: (c) => bagOf(at(c).profile.summary).text,
+      check: (v) => textValue(v, ref.field),
+      put: (c, v, now) => {
+        const root = profileRaw(c);
+        const { profile: subject, index } = at(c);
+        const stamped = summaryFits(normalizeProfile({ ...subject, summary: { ...bagOf(subject.summary), text: v } }));
+        const changed = { ...subject, summary: stamped.summary };
+        writeProfile(c, index < 0 ? changed : { ...root, cast: root.cast.map((m, i) => i === index ? changed : m) }, now);
       }
     };
   }
@@ -798,9 +855,13 @@ function slot(card, ref) {
 function cardOutline(card) {
   const root = profileRaw(card);
   const cast = root && Array.isArray(root.cast) ? root.cast : [];
+  const summaryOf = (m) => {
+    const p = normalizeProfile(m);
+    return summaryText(p) ? { summary: summaryOn(p) ? "sent" : "kept" } : {};
+  };
   const subjects = root ? [
-    { id: "main", name: profileName(normalizeProfile(root)).slice(0, 96) },
-    ...cast.slice(0, 31).flatMap((m, i) => isBag(m) ? [{ id: `cast:${i + 1}`, name: profileName(normalizeProfile(m), i + 1).slice(0, 96) }] : [])
+    { id: "main", name: profileName(normalizeProfile(root)).slice(0, 96), ...summaryOf(root) },
+    ...cast.slice(0, 31).flatMap((m, i) => isBag(m) ? [{ id: `cast:${i + 1}`, name: profileName(normalizeProfile(m), i + 1).slice(0, 96), ...summaryOf(m) }] : [])
   ] : [];
   const studio = bagOf(card.studio);
   const variants = Object.entries(VARIANTS).flatMap(([kind, key]) => listOf(studio[key]).slice(0, 20).map((v) => ({ field: `variant.${kind}`, subject: str(bagOf(v).id), label: str(bagOf(v).label).slice(0, 60), length: str(bagOf(v).content).length })));

@@ -34,7 +34,7 @@ import { DIRECTIONS_MAX, splitDirections, withDirections } from './stage-directi
 import { uid } from './tokens'
 import { DEFAULT_AVATAR } from './utils'
 import { blankCharacter, upsertCharacter } from './character-new'
-import { adoptMarkedSections, compileIfWrittenElsewhere } from './profile'
+import { adoptMarkedSections, compileIfWrittenElsewhere, trimVersions } from './profile'
 import { canOpenModelSettings, openModelSettings, shellLocale } from './shell-bridge'
 import { contextNotice, parseTooSmall, type TooSmall } from './context-notice'
 import {
@@ -2363,10 +2363,10 @@ export const useApp = create<AppState>()(
           const differs = !newest || SNAP_FIELDS.some((f) => (newest as never)[f] !== snapshot[f])
           if (differs) {
             lastVersionSnap.set(id, Date.now())
-            const withVersion = { ...c, versions: [
+            const withVersion = { ...c, versions: trimVersions([
               { id: uid('v'), label: `Auto: ${new Date().toLocaleString()}`, savedAt: Date.now(), snapshot },
               ...c.versions,
-            ].slice(0, 20) }
+            ]) }
             set((s) => ({ characters: s.characters.map((x) => (x.id === id ? withVersion : x)) }))
             c = withVersion
           }
