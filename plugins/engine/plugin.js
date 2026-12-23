@@ -2753,15 +2753,10 @@ function aposWordIn(scan, lk) {
 function keyMatchDirect(scan, key, entry, rawScan, sc) {
   const k = String(key || "").trim();
   if (!k) return false;
-  // case-sensitive books/entries match against the RAW text (the shared scan
-  // text is pre-lowercased for the case-blind default)
-  if (rawScan != null && entry && wiCaseSensitive(entry)) {
-    if (k.length > 2 && k.charCodeAt(0) === 47) return false; // regex keys stay case-blind
-    return rawScan.includes(k);
-  }
   // regex keys: "/pattern/flags" strings (community books) or a per-entry
   // flag marking every key as a pattern (books authored in the app). The scan
-  // text is lowercased, so patterns default to case-blind.
+  // text is lowercased, so patterns are case-blind, also in a case-sensitive
+  // book or entry (Molfar.Vertep#642).
   if (k.length > 2 && k.charCodeAt(0) === 47) {
     const m = /^\/(.*)\/([a-z]*)$/s.exec(k);
     if (m) {
@@ -2772,6 +2767,9 @@ function keyMatchDirect(scan, key, entry, rawScan, sc) {
     const re = wiRe(k, "i");
     if (re) return re.test(scan);
   }
+  // case-sensitive books/entries match against the RAW text (the shared scan
+  // text is pre-lowercased for the case-blind default)
+  if (rawScan != null && entry && wiCaseSensitive(entry)) return rawScan.includes(k);
   const whole = entry ? (entry.wholeWordsOverride === true ? true : entry.wholeWordsOverride === false ? false : entry.matchWholeWords !== false) : true;
   const lk = k.toLowerCase();
   // Cyrillic keys match any form of their words ("вежа" hits "вежі", "вежу"),
@@ -4076,12 +4074,17 @@ function activateWorldInfo(fsx, meta, dialogue, extraBookIds, budgetChars, opts)
   const vecHits = scanVec && wiVecMap ? wiVectorHits(items, wiVecMap, scanVec, typeof options.scanModel === "string" ? options.scanModel : "") : new Map();
 
   // timed effects tick in MESSAGES: sticky keeps a fired entry in for N
-  // messages, cooldown locks it out for N after its sticky ends, delay holds
-  // an entry back until the chat has N messages. State lives on chat meta;
+  // messages, cooldown locks it out for N after it fired (after its sticky ends,
+  // when it has one), delay holds an entry back until the chat has N messages.
+  // A cooldown armed by a firing (`fired`) starts with the NEXT message: a swipe
+  // or a regenerate of the same reply, or a chat cut back to it, fires the entry
+  // again (Molfar.Vertep#641). State lives on chat meta;
   // dry runs (peek, the status viewer) read it but never consume it.
   const tick = typeof options.tick === "number" ? options.tick : dialogue.length;
   const timed = meta.wiTimed && typeof meta.wiTimed === "object" ? meta.wiTimed : {};
   let nextTimed = null;
+  // the same reply made again: its cooldown keeps the start it had (a swipe counts one message fewer than the send)
+  const again = {};
   if (!dryRun) {
     nextTimed = {
       sticky: { ...timed.sticky },
@@ -4095,7 +4098,8 @@ function activateWorldInfo(fsx, meta, dialogue, extraBookIds, budgetChars, opts)
       }
     }
     for (const [id, r] of Object.entries(nextTimed.cooldown)) {
-      if (tick >= r.end) delete nextTimed.cooldown[id];
+      if (r.fired && tick <= r.start && r.start - tick <= 1) again[id] = r;
+      if (tick >= r.end || (r.fired && tick <= r.start)) delete nextTimed.cooldown[id];
     }
   }
   // expiry + cascade apply to THIS evaluation: a sticky that just ended is
@@ -4107,7 +4111,7 @@ function activateWorldInfo(fsx, meta, dialogue, extraBookIds, budgetChars, opts)
   };
   const cooldownLive = (id) => {
     const r = (live.cooldown || {})[id];
-    return r && tick < r.end ? r : null;
+    return r && tick < r.end && !(r.fired && tick <= r.start) ? r : null;
   };
 
   // activation passes: recursion re-scans with the content of everything that
@@ -4300,11 +4304,14 @@ function activateWorldInfo(fsx, meta, dialogue, extraBookIds, budgetChars, opts)
   } finally {
     wiIndexCache = null;
   }
-  // sticky arms on every real activation
+  // sticky arms on every real activation, cooldown on one of an entry with no sticky
   if (nextTimed) {
     for (const { entry, id } of activated) {
       if (typeof entry.sticky === "number" && entry.sticky > 0 && !nextTimed.sticky[id]) {
         nextTimed.sticky[id] = { start: tick, end: tick + entry.sticky };
+      } else if (!(entry.sticky > 0) && entry.latch !== true && typeof entry.cooldown === "number" && entry.cooldown > 0) {
+        const start = again[id] ? again[id].start : tick;
+        nextTimed.cooldown[id] = { start, end: start + entry.cooldown, fired: true };
       }
     }
     meta.wiTimed = nextTimed;

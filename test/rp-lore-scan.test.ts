@@ -119,6 +119,17 @@ describe("Cyrillic keys: word forms", () => {
     expect((await test("a tower", [entry("Tower", ["Tower"])], { caseSensitive: true })).fired).toHaveLength(0);
     expect(titles((await test("a Tower", [entry("Tower", ["Tower"])], { caseSensitive: true })).fired)).toEqual(["Tower"]);
   });
+
+  it("regex keys ignore Case sensitive, the plain keys beside them do not (Molfar.Vertep#642)", async () => {
+    const cs = { caseSensitive: true };
+    expect(titles((await test("A Tower stood there.", [entry("Slash", ["/tow(er|n)/"])], cs)).fired)).toEqual(["Slash"]);
+    expect(titles((await test("A Tower stood there.", [entry("Flag", ["tow(er|n)"], { keysRegex: true })], cs)).fired)).toEqual(["Flag"]);
+    expect(titles((await test("a tower", [entry("Own", ["/TOWER/"], { caseSensitiveOverride: true })])).fired)).toEqual(["Own"]);
+    expect((await test("a hill", [entry("Miss", ["/tow(er|n)/"])], cs)).fired).toHaveLength(0);
+    // a pattern that does not compile is read as plain text, and then the switch counts
+    expect((await test("see /USR/BIN", [entry("Path", ["/usr/bin"])], cs)).fired).toHaveLength(0);
+    expect(titles((await test("see /usr/bin", [entry("Path", ["/usr/bin"])], cs)).fired)).toEqual(["Path"]);
+  });
 });
 
 describe("why an entry fired or was held back", () => {
