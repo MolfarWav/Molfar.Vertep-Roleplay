@@ -1,4 +1,4 @@
-<!-- source: 551ccd27140c -->
+<!-- source: 0bd40065f8c2 -->
 # Instellingen van lorebook-items
 
 Elke instelling van een lorebook-item en van zijn boek, in de volgorde van de editor, met de standaardwaarde. Gebruik dit wanneer een item te vaak, te zelden of op de verkeerde plek vuurt; [[lorebooks]] legt het geheel uit.
@@ -44,7 +44,7 @@ Geteld in berichten van de chat.
 
 - **Stays on once it has fired** (uit): nadat zijn sleutels één keer hebben geraakt in deze chat, blijft het item de rest van de chat vuren. Het heeft sleutels nodig. Dat bericht wegknippen of wegswipen beëindigt het. Het slaat de kans en de cooldown over, niet de vertraging.
 - **Sticky** (0): blijft dit aantal berichten aan nadat het vuurt, zonder nieuwe kansworp.
-- **Cooldown** (0): wanneer de sticky-tijd voorbij is, wacht het item dit aantal berichten voordat het weer kan vuren. Het begint pas na Sticky, dus met Sticky 0 doet het niets. Voorbeeld: Sticky 3, Cooldown 5 houdt het weer van een scène drie berichten vast en rust daarna vijf.
+- **Cooldown** (0): nadat het heeft gevuurd, wacht het item dit aantal berichten voordat het weer kan vuren; met Sticky begint het wachten wanneer de sticky-tijd voorbij is. Je bericht en het antwoord zijn twee berichten, dus Cooldown 3 slaat het volgende antwoord over. Een swipe of regenerate van hetzelfde antwoord telt niet als opnieuw vuren. Voorbeeld: Sticky 3, Cooldown 5 houdt het weer van een scène drie berichten vast en rust daarna vijf.
 - **Delay** (0): vuurt niet voordat de chat dit aantal berichten heeft.
 
 ## Groups and chains
@@ -61,7 +61,7 @@ Geteld in berichten van de chat.
 
 De eerste drie: "Book default", "On" of "Off".
 
-- **Case sensitive**: de sleutel moet precies zo voorkomen als geschreven: geen woordvormen, geen ander alfabet en geen controle op hele woorden.
+- **Case sensitive**: de sleutel moet precies zo voorkomen als geschreven: geen woordvormen, geen ander alfabet en geen controle op hele woorden. Regex-sleutels negeren dit: ze letten nooit op hoofdletters.
 - **Whole words**: een sleutel matcht een heel woord, niet een deel van een langer woord.
 - **Word forms**: Oekraïense en Russische sleutels matchen elke vorm; een naam met een hoofdletter van vier letters of meer matcht ook in het andere alfabet.
 - **Scan depth** (0 = die van het boek): hoeveel recente berichten dit item leest.

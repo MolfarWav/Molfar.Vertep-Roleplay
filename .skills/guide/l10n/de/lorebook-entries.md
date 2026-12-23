@@ -1,4 +1,4 @@
-<!-- source: 551ccd27140c -->
+<!-- source: 0bd40065f8c2 -->
 # Einstellungen eines Lorebook-Eintrags
 
 Jede Einstellung eines Lorebook-Eintrags und seines Buchs, in der Reihenfolge des Editors, mit ihrem Standardwert. Nutze das, wenn ein Eintrag zu oft, zu selten oder an der falschen Stelle auslöst; [[lorebooks]] erklärt das Ganze.
@@ -44,7 +44,7 @@ Gezählt in Nachrichten des Chats.
 
 - **Stays on once it has fired** (aus): nachdem seine Schlüssel in diesem Chat einmal getroffen haben, löst der Eintrag für den Rest des Chats weiter aus. Er braucht Schlüssel. Diese Nachricht wegzuschneiden oder wegzuswipen beendet es. Er überspringt die Chance und den Cooldown, nicht die Verzögerung.
 - **Sticky** (0): bleibt so viele Nachrichten an, nachdem er ausgelöst hat, ohne neuen Chance-Wurf.
-- **Cooldown** (0): wenn die Sticky-Zeit endet, wartet der Eintrag so viele Nachrichten, bevor er wieder auslösen kann. Er beginnt erst nach Sticky, mit Sticky 0 tut er also nichts. Beispiel: Sticky 3, Cooldown 5 hält das Wetter einer Szene drei Nachrichten lang und ruht dann fünf.
+- **Cooldown** (0): nachdem er ausgelöst hat, wartet der Eintrag so viele Nachrichten, bevor er wieder auslösen kann; mit Sticky beginnt das Warten, wenn die Sticky-Zeit endet. Deine Nachricht und die Antwort sind zwei Nachrichten, Cooldown 3 überspringt also die nächste Antwort. Ein Swipe oder ein Regenerate derselben Antwort zählt nicht als neues Auslösen. Beispiel: Sticky 3, Cooldown 5 hält das Wetter einer Szene drei Nachrichten lang und ruht dann fünf.
 - **Delay** (0): löst nicht aus, bis der Chat so viele Nachrichten hat.
 
 ## Gruppen und Ketten
@@ -61,7 +61,7 @@ Gezählt in Nachrichten des Chats.
 
 Die ersten drei: "Book default", "On" oder "Off".
 
-- **Case sensitive**: der Schlüssel muss genau so erscheinen, wie er geschrieben ist: keine Wortformen, kein anderes Alphabet, keine Prüfung auf ganze Wörter.
+- **Case sensitive**: der Schlüssel muss genau so erscheinen, wie er geschrieben ist: keine Wortformen, kein anderes Alphabet, keine Prüfung auf ganze Wörter. Regex-Schlüssel ignorieren das: sie achten nie auf Großschreibung.
 - **Whole words**: ein Schlüssel trifft ein ganzes Wort, nicht einen Teil eines längeren.
 - **Word forms**: ukrainische und russische Schlüssel treffen jede Form; ein großgeschriebener Name mit vier Buchstaben oder mehr trifft auch im anderen Alphabet.
 - **Scan depth** (0 = die des Buchs): wie viele neueste Nachrichten dieser Eintrag liest.

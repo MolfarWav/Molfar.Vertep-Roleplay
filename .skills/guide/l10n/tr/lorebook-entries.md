@@ -1,4 +1,4 @@
-<!-- source: 551ccd27140c -->
+<!-- source: 0bd40065f8c2 -->
 # Lorebook girdisi ayarları
 
 Bir lorebook girdisinin ve kitabının her ayarı, düzenleyicideki sırayla ve varsayılan değeriyle. Bir girdi çok sık, çok seyrek ya da yanlış yerde tetiklendiğinde kullanın; [[lorebooks]] bütünü açıklar.
@@ -44,7 +44,7 @@ Sohbetin mesajlarıyla sayılır.
 
 - **Stays on once it has fired** (kapalı): anahtarları bu sohbette bir kez eşleştikten sonra girdi, sohbetin geri kalanı boyunca tetiklenmeye devam eder. Anahtar gerektirir. O mesajı kesmek ya da swipe ile değiştirmek bunu bitirir. Şansı ve cooldown'u atlar, delay'i atlamaz.
 - **Sticky** (0): tetiklendikten sonra bu kadar mesaj boyunca, yeni bir şans zarı olmadan açık kalır.
-- **Cooldown** (0): sticky süresi bittiğinde girdi, yeniden tetiklenebilmeden önce bu kadar mesaj bekler. Yalnızca Sticky'den sonra başlar, bu yüzden Sticky 0 iken hiçbir şey yapmaz. Örnek: Sticky 3, Cooldown 5 bir sahnenin havasını üç mesaj boyunca tutar, sonra beş mesaj dinlenir.
+- **Cooldown** (0): tetiklendikten sonra girdi, yeniden tetiklenebilmeden önce bu kadar mesaj bekler; Sticky varsa bekleme, sticky süresi bittiğinde başlar. Senin mesajın ve yanıt iki mesajdır, bu yüzden Cooldown 3 bir sonraki yanıtı atlar. Aynı yanıtın swipe ya da regenerate edilmesi yeniden tetiklenme sayılmaz. Örnek: Sticky 3, Cooldown 5 bir sahnenin havasını üç mesaj boyunca tutar, sonra beş mesaj dinlenir.
 - **Delay** (0): sohbette bu kadar mesaj olana kadar tetiklenmez.
 
 ## Gruplar ve zincirler
@@ -61,7 +61,7 @@ Sohbetin mesajlarıyla sayılır.
 
 İlk üçü: "Book default", "On" ya da "Off".
 
-- **Case sensitive**: anahtar tam yazıldığı gibi geçmelidir: kelime biçimleri, diğer alfabe ya da tam kelime kontrolü yoktur.
+- **Case sensitive**: anahtar tam yazıldığı gibi geçmelidir: kelime biçimleri, diğer alfabe ya da tam kelime kontrolü yoktur. Regex anahtarları bunu yok sayar: büyük harfe hiç bakmazlar.
 - **Whole words**: anahtar daha uzun bir kelimenin parçasıyla değil, tam bir kelimeyle eşleşir.
 - **Word forms**: Ukraynaca ve Rusça anahtarlar her biçimle eşleşir; dört harf ya da daha uzun, büyük harfle yazılmış bir ad diğer alfabede de eşleşir.
 - **Scan depth** (0 = kitabınki): bu girdinin kaç yeni mesajı okuduğu.

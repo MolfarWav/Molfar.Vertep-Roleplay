@@ -1,4 +1,4 @@
-<!-- source: 551ccd27140c -->
+<!-- source: 0bd40065f8c2 -->
 # Ajustes de una entrada de lorebook
 
 Cada ajuste de una entrada de lorebook y de su libro, en el orden del editor, con su valor por defecto. Úsalo cuando una entrada se activa demasiado, demasiado poco o en el lugar equivocado; [[lorebooks]] explica el conjunto.
@@ -44,7 +44,7 @@ Contado en mensajes del chat.
 
 - **Stays on once it has fired** (desactivado): después de que sus claves hayan coincidido una vez en este chat, la entrada sigue activándose el resto del chat. Necesita claves. Cortar ese mensaje o reemplazarlo con un swipe lo termina. Se salta la probabilidad y el cooldown, no el retraso.
 - **Sticky** (0): se queda activa durante este número de mensajes después de activarse, sin nueva tirada de probabilidad.
-- **Cooldown** (0): cuando termina el tiempo de Sticky, la entrada espera este número de mensajes antes de poder activarse de nuevo. Solo empieza después de Sticky, así que con Sticky 0 no hace nada. Ejemplo: Sticky 3, Cooldown 5 mantiene el clima de una escena durante tres mensajes y luego descansa cinco.
+- **Cooldown** (0): después de activarse, la entrada espera este número de mensajes antes de poder activarse de nuevo; con Sticky, la espera empieza cuando termina el tiempo de Sticky. Tu mensaje y la respuesta son dos mensajes, así que Cooldown 3 se salta la siguiente respuesta. Un swipe o un regenerate de la misma respuesta no cuenta como otra activación. Ejemplo: Sticky 3, Cooldown 5 mantiene el clima de una escena durante tres mensajes y luego descansa cinco.
 - **Delay** (0): no se activa hasta que el chat tiene este número de mensajes.
 
 ## Grupos y cadenas
@@ -61,7 +61,7 @@ Contado en mensajes del chat.
 
 Las tres primeras: "Book default", "On" u "Off".
 
-- **Case sensitive**: la clave debe aparecer exactamente como está escrita: sin formas de la palabra, sin el otro alfabeto ni comprobación de palabra completa.
+- **Case sensitive**: la clave debe aparecer exactamente como está escrita: sin formas de la palabra, sin el otro alfabeto ni comprobación de palabra completa. Las claves regex lo ignoran: nunca distinguen mayúsculas.
 - **Whole words**: una clave coincide con una palabra completa, no con parte de una más larga.
 - **Word forms**: las claves en ucraniano y ruso coinciden con todas las formas; un nombre con mayúscula de cuatro letras o más también coincide en el otro alfabeto.
 - **Scan depth** (0 = la del libro): cuántos mensajes recientes lee esta entrada.

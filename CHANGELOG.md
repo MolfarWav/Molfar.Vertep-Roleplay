@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.204.2 (2026-12-23)
 
 - Fixed: **a lorebook entry's Cooldown works without Sticky (Molfar.Vertep#641).** It counted only from the end of a Sticky period, so with Sticky 0 it did nothing. It now starts when the entry fires, as in SillyTavern; with Sticky it still starts when that ends. A swipe or a regenerate of the same reply fires the entry again.
 - Fixed: **regex keys fire with Case sensitive on (Molfar.Vertep#642).** A key written as `/pattern/` never matched in a case-sensitive book or entry, and a "regex keys" entry was searched for as plain text. Regex keys ignore the switch.

@@ -1,4 +1,4 @@
-<!-- source: 551ccd27140c -->
+<!-- source: 0bd40065f8c2 -->
 # Configurações de uma entrada de lorebook
 
 Todas as configurações de uma entrada de lorebook e do seu livro, na ordem do editor, com o valor padrão. Use esta página quando uma entrada dispara demais, de menos ou no lugar errado; [[lorebooks]] explica o conjunto.
@@ -44,7 +44,7 @@ Contado em mensagens do chat.
 
 - **Stays on once it has fired** (desligado): depois que as chaves acertaram uma vez neste chat, a entrada continua disparando pelo resto dele. Precisa de chaves. Cortar essa mensagem ou trocá-la com swipe encerra isso. Pula a chance e o cooldown, não o delay.
 - **Sticky** (0): fica ligada por esse número de mensagens depois de disparar, sem novo sorteio da chance.
-- **Cooldown** (0): quando o tempo de Sticky acaba, a entrada espera esse número de mensagens antes de poder disparar de novo. Só começa depois de Sticky, então com Sticky 0 não faz nada. Exemplo: Sticky 3, Cooldown 5 mantém o clima de uma cena por três mensagens e depois descansa por cinco.
+- **Cooldown** (0): depois de disparar, a entrada espera esse número de mensagens antes de poder disparar de novo; com Sticky, a espera começa quando o tempo de Sticky acaba. A sua mensagem e a resposta são duas mensagens, então Cooldown 3 pula a próxima resposta. Um swipe ou um regenerate da mesma resposta não conta como novo disparo. Exemplo: Sticky 3, Cooldown 5 mantém o clima de uma cena por três mensagens e depois descansa por cinco.
 - **Delay** (0): não dispara até o chat ter esse número de mensagens.
 
 ## Grupos e cadeias
@@ -61,7 +61,7 @@ Contado em mensagens do chat.
 
 As três primeiras: "Book default", "On" ou "Off".
 
-- **Case sensitive**: a chave precisa aparecer exatamente como escrita: sem formas da palavra, sem outro alfabeto, sem verificação de palavra inteira.
+- **Case sensitive**: a chave precisa aparecer exatamente como escrita: sem formas da palavra, sem outro alfabeto, sem verificação de palavra inteira. As chaves regex ignoram isso: nunca diferenciam maiúsculas.
 - **Whole words**: uma chave casa com uma palavra inteira, não com parte de uma mais longa.
 - **Word forms**: chaves em ucraniano e russo casam com todas as formas; um nome com maiúscula de quatro letras ou mais também casa no outro alfabeto.
 - **Scan depth** (0 = a do livro): quantas mensagens recentes esta entrada lê.
