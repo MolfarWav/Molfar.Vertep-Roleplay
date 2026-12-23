@@ -2204,10 +2204,55 @@ export function handleRoute(req, host) {
   return ok({ error: "not found" }, 404);
 }
 
+// ---------- the player's word is read last ----------
+// What the player asked of this one reply (a [[stage direction]], a hint typed at a regenerate) is the last thing the model
+// reads: what a plugin adds on its own goes above it. The engine passes no label for it (its turn labels are a closed list), so
+// the note is found by how plugins/engine/plugin.js words it. The same block stands in plugins/agents, direction and world; a
+// test keeps the copies equal and in step with the engine plugin's wording.
+const PLAYER_WORD = /(^|\n)(Stage directions for this reply \(out of character|\[Stage directions, an out-of-character instruction|\[Direction for this reply only: )/;
+/** Where the player's own word for this reply starts: { i, at, directed }, or null. Only what follows the story's last reply is looked at. */
+function playerWordAt(messages) {
+  let from = messages.length;
+  while (from > 0 && messages[from - 1] && messages[from - 1].role !== "assistant") from--;
+  for (let i = from; i < messages.length; i++) {
+    const m = messages[i];
+    const hit = m && typeof m.content === "string" ? PLAYER_WORD.exec(m.content) : null;
+    // directed: a [[stage direction]]; a regenerate hint alone is not one
+    if (hit) return { i, at: hit.index + hit[1].length, directed: !hit[2].startsWith("[Direction") };
+  }
+  return null;
+}
+/** Adds a note at the end of the request, on the newest user message; above the player's own word for this reply when there is one. */
 function withLast(messages, text) {
-  const last = messages[messages.length - 1];
-  if (last && last.role === "user" && typeof last.content === "string") return [...messages.slice(0, -1), { ...last, content: last.content + "\n\n" + text }];
-  return [...messages, { role: "user", content: text }];
+  const onto = (list) => {
+    const last = list[list.length - 1];
+    if (last && last.role === "user" && typeof last.content === "string") return [...list.slice(0, -1), { ...last, content: last.content + "\n\n" + text }];
+    return [...list, { role: "user", content: text }];
+  };
+  const word = playerWordAt(messages);
+  if (!word) return onto(messages);
+  const m = messages[word.i];
+  const before = m.content.slice(0, word.at).trimEnd();
+  if (!before) return [...onto(messages.slice(0, word.i)), ...messages.slice(word.i)];
+  // a preset that squashes system messages keeps several notes in one: the text goes between them
+  return messages.map((x, k) => (k === word.i ? { ...x, content: before + "\n\n" + text + "\n\n" + m.content.slice(word.at) } : x));
+}
+// ---------- end of the player's word ----------
+/** Replies in a row a player may direct before the story's own events stop waiting for it. */
+const DIRECTED_WAIT = 3;
+/**
+ * Does what the story brings on its own (an event, a person coming in, a rule's note) wait because the player directs this
+ * reply? Yes, but only for DIRECTED_WAIT directed replies in a row: a player who directs every message still gets a world that
+ * moves, with its notes above the direction. `msgs` as stored: at a send the player's newest message is not there yet.
+ */
+function waitsForPlayer(messages, msgs, op) {
+  const word = playerWordAt(messages);
+  if (!word || !word.directed) return false;
+  const mine = (Array.isArray(msgs) ? msgs : []).filter((m) => m && m.role === "user" && m.hidden !== true);
+  const before = op === "send" ? mine : mine.slice(0, -1);
+  let run = 0;
+  for (let i = before.length - 1; i >= 0 && Array.isArray(before[i].directions) && before[i].directions.length; i--) run++;
+  return run < DIRECTED_WAIT;
 }
 
 /** Did World put an event or a returning person into this reply already (it runs first)? Both are marked after the message the reply follows. */
@@ -2256,9 +2301,10 @@ export function llmRequest(ctx, host) {
     // a swipe of the reply that carried a rule's note asks for the same moment again: the note is open again
     if (op === "swipe") state = reopenForSwipe(fsx, state, chat.msgs);
     const parts = sceneLines({ state, members: gm.members, userName, msgs: chat.msgs, op });
-    // a rule's queued note: the lock and the return come first, and so does anything World already put into this reply
+    // a rule's queued note: the lock and the return come first, and so does anything World already put into this reply; the
+    // player's own [[stage direction]] comes before both kinds of note
     if (state.on === true && state.next && dueAfter(state.next.after, chat.msgs, op)) {
-      const why = parts.length ? "direction" : worldCarries(fsx, chatId, chat.msgs, op) ? "world" : "";
+      const why = parts.length ? "direction" : waitsForPlayer(req.messages, chat.msgs, op) ? "player" : worldCarries(fsx, chatId, chat.msgs, op) ? "world" : "";
       const isBeat = state.next.kind === "beat";
       const people = arr(state.next.npc).length ? worldPeople(fsx, chatId, memberNames(gm.members, registryOf(fsx, chatId)), userName) : [];
       const beat = isBeat ? state.plan.beats.find((x) => beatRuleId(x.id) === state.next.rule) : null;

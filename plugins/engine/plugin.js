@@ -6339,7 +6339,10 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   // Pushed before the hint, so a hint typed at a regenerate is still read last. A player's impersonation is not a reply.
   if (!opts || opts.gen !== "impersonate") {
     const lastUserMsg = [...msgs].reverse().find((m) => m.role === "user" && m.hidden !== true);
-    const sdirs = lastUserMsg ? messageDirections(lastUserMsg) : [];
+    // an empty send (or the group's own auto turn) after a reply is a new turn with nothing said: the direction was for the
+    // reply it already got, and a "Time skip: 3 days" must not jump again
+    const spent = !!opts && (opts.gen === "send" || opts.gen === "preview") && msgs.length > 0 && msgs[msgs.length - 1].role !== "user";
+    const sdirs = lastUserMsg && !spent ? messageDirections(lastUserMsg) : [];
     if (sdirs.length) {
       if (isOff("stageDirections")) {
         omit("utility", "Stage directions", "off for this chat", undefined, "stageDirections");

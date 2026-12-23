@@ -21,7 +21,7 @@ import { LearningCard } from './world-memory'
 import { MeanwhileCard } from './world-meanwhile'
 import { WorldRecords } from './world-records'
 import { SoFarTiles, type TileKey } from './world-so-far'
-import { addsChips, limitsSummary, scheduleChips, writesChips } from './world-summaries'
+import { addsChips, eventLineKey, limitsSummary, scheduleChips, writesChips } from './world-summaries'
 import { SoulModelPicker } from '@/components/dashboard/soul-model-picker'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
@@ -535,7 +535,7 @@ export function WorldControls({
       {((view.direction) || (events && view.eventWaiting)) && (
         <div className="flex flex-wrap gap-1.5">
           {view.direction && <Chip tone="sky">{t('world.direction', { d: t(`world.dir.${view.direction}` as MsgKey) })}</Chip>}
-          {events && view.eventWaiting && <Chip tone="amber">{t(view.eventStage === 'seed' ? 'world.eventSeed' : view.eventStage === 'land' ? 'world.eventLand' : 'world.eventWaiting')}</Chip>}
+          {events && view.eventWaiting && <Chip tone="amber">{t(eventLineKey(view))}</Chip>}
         </div>
       )}
       {isWorld ? null : view.lastRunAt ? (
@@ -716,7 +716,7 @@ export function WorldControls({
             <h2 className="mt-1 text-heading font-semibold">{inForce && !inForce.builtIn && on ? inForce.name : t(('world.level.' + level) as MsgKey)}</h2>
             {!isWorld && on && <p className="mt-1 text-caption text-muted-foreground">{schedule}</p>}
             {view.direction && <p className="mt-1 text-body text-muted-foreground">{t('world.direction', { d: t(`world.dir.${view.direction}` as MsgKey) })}</p>}
-            {events && view.eventWaiting && <p className="mt-1 text-body text-muted-foreground">{t(view.eventStage === 'seed' ? 'world.eventSeed' : view.eventStage === 'land' ? 'world.eventLand' : 'world.eventWaiting')}</p>}
+            {events && view.eventWaiting && <p className="mt-1 text-body text-muted-foreground">{t(eventLineKey(view))}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
             {!isWorld && <Button onClick={() => void handleWorldTurn()} disabled={!on || running || reading} className="max-md:min-h-11">{running ? t('world.running') : t('world.turn')}</Button>}

@@ -4670,11 +4670,40 @@ function growthRoute(req, host) {
 
 // ---------- the hint for the next reply ----------
 
-function withLastUser(messages, text) {
-  const last = messages[messages.length - 1];
-  if (last && last.role === "user" && typeof last.content === "string") return [...messages.slice(0, -1), { ...last, content: last.content + "\n\n" + text }];
-  return [...messages, { role: "user", content: text }];
+// ---------- the player's word is read last ----------
+// What the player asked of this one reply (a [[stage direction]], a hint typed at a regenerate) is the last thing the model
+// reads: what a plugin adds on its own goes above it. The engine passes no label for it (its turn labels are a closed list), so
+// the note is found by how plugins/engine/plugin.js words it. The same block stands in plugins/agents, direction and world; a
+// test keeps the copies equal and in step with the engine plugin's wording.
+const PLAYER_WORD = /(^|\n)(Stage directions for this reply \(out of character|\[Stage directions, an out-of-character instruction|\[Direction for this reply only: )/;
+/** Where the player's own word for this reply starts: { i, at, directed }, or null. Only what follows the story's last reply is looked at. */
+function playerWordAt(messages) {
+  let from = messages.length;
+  while (from > 0 && messages[from - 1] && messages[from - 1].role !== "assistant") from--;
+  for (let i = from; i < messages.length; i++) {
+    const m = messages[i];
+    const hit = m && typeof m.content === "string" ? PLAYER_WORD.exec(m.content) : null;
+    // directed: a [[stage direction]]; a regenerate hint alone is not one
+    if (hit) return { i, at: hit.index + hit[1].length, directed: !hit[2].startsWith("[Direction") };
+  }
+  return null;
 }
+/** Adds a note at the end of the request, on the newest user message; above the player's own word for this reply when there is one. */
+function withLast(messages, text) {
+  const onto = (list) => {
+    const last = list[list.length - 1];
+    if (last && last.role === "user" && typeof last.content === "string") return [...list.slice(0, -1), { ...last, content: last.content + "\n\n" + text }];
+    return [...list, { role: "user", content: text }];
+  };
+  const word = playerWordAt(messages);
+  if (!word) return onto(messages);
+  const m = messages[word.i];
+  const before = m.content.slice(0, word.at).trimEnd();
+  if (!before) return [...onto(messages.slice(0, word.i)), ...messages.slice(word.i)];
+  // a preset that squashes system messages keeps several notes in one: the text goes between them
+  return messages.map((x, k) => (k === word.i ? { ...x, content: before + "\n\n" + text + "\n\n" + m.content.slice(word.at) } : x));
+}
+// ---------- end of the player's word ----------
 
 /** Adds text to a system message (at its start or its end), or as a system message of its own when the prompt has none. */
 function withSystemText(messages, text, where) {
@@ -4698,7 +4727,7 @@ function withInserts(messages, items) {
   let out = messages;
   if (at("system-start").length) out = withSystemText(out, labelled(at("system-start")), "system-start");
   if (at("system-end").length) out = withSystemText(out, labelled(at("system-end")), "system-end");
-  if (at("after-history").length) out = withLastUser(out, labelled(at("after-history")));
+  if (at("after-history").length) out = withLast(out, labelled(at("after-history")));
   return out;
 }
 
@@ -4765,7 +4794,7 @@ export function llmRequest(ctx, host) {
       messages = withSystemText(messages, grow.text, "system-end");
       parts.unshift({ kind: "plugin", label: "Agents · character growth", text: grow.text });
       if (grow.remind) {
-        messages = withLastUser(messages, grow.remind.text);
+        messages = withLast(messages, grow.remind.text);
         parts.push({ kind: "plugin", label: "Agents · character growth (reminder)", text: grow.remind.text });
       }
     }
