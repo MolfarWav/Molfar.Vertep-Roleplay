@@ -1,7 +1,7 @@
 // "Scene and story": what kind of scene this is, what kind of story, and how large an event the World DM may bring into it.
 // The switch, the two pickers (the player's word goes over the Dashboard's and the card's), the types the story borders on,
 // one line about a big event that waits, and the log: what was drawn, sent, made smaller or held, and why.
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { FilmSlate } from '@phosphor-icons/react'
 import { Fold } from '@/components/ui/fold'
@@ -86,7 +86,9 @@ export function FitCard({ chatId, view, save, on }: {
   const relativeTime = useRelativeTime()
   const fit = view.fit
   const [log, setLog] = useState<WorldFitLine[] | null>(null)
-  const [busy, setBusy] = useState(false)
+  // what was just picked shows at once, while the save is on its way (a loaded engine answers in seconds)
+  const [draft, setDraft] = useState<{ on?: boolean; kind?: WorldSceneKind | ''; story?: { type: WorldStoryType; near?: WorldStoryType[] } | null }>({})
+  const saves = useRef(0)
   const events = view.settings.level !== 'chronicler'
   const stamp = `${view.lastRunAt ?? 0}|${view.usage.runs}|${view.eventStage ?? ''}|${view.eventWaiting}|${fit.later}|${fit.kind}`
 
@@ -96,22 +98,34 @@ export function FitCard({ chatId, view, save, on }: {
   useEffect(() => { load() }, [load, stamp])
 
   const put = async (patch: Parameters<typeof saveWorldFit>[1]) => {
-    setBusy(true)
+    const turn = ++saves.current
+    setDraft((d) => ({ ...d, ...patch }))
     try {
-      setLog((await saveWorldFit(chatId, patch)).log)
+      const r = await saveWorldFit(chatId, patch)
+      if (turn === saves.current) setLog(r.log)
       await loadWorld(chatId)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e))
     } finally {
-      setBusy(false)
+      // a later pick is still being saved: its own answer clears the draft
+      if (turn === saves.current) setDraft({})
     }
+  }
+  const flip = async (v: boolean) => {
+    const turn = ++saves.current
+    setDraft((d) => ({ ...d, on: v }))
+    await save({ fit: v })
+    if (turn === saves.current) setDraft({})
   }
 
   const autoKind = fit.sensorKind ? t('world.fit.auto', { kind: kindName(t, fit.sensorKind) })
     : fit.dmKind ? t('world.fit.autoDm', { kind: kindName(t, fit.dmKind) }) : t('world.fit.autoNone')
   const auto = fit.autoStory
   const autoStory = auto ? t(auto.by === 'dm' ? 'world.fit.storyDm' : 'world.fit.storyCard', { type: storyName(t, auto.type) }) : t('world.fit.storyNone')
-  const story = fit.story
+  const works = draft.on ?? fit.on
+  const live = on && works
+  const pickedKind = draft.kind !== undefined ? draft.kind || AUTO : fit.by === 'player' && fit.kind ? fit.kind : AUTO
+  const story = draft.story === undefined ? fit.story : draft.story ? { near: [], ...draft.story, by: 'player' as const } : auto
   const near = story?.near ?? []
 
   return (
@@ -123,18 +137,16 @@ export function FitCard({ chatId, view, save, on }: {
       title={t('world.fit.title')}
       chips={fitSummary(t, fit) ? [fitSummary(t, fit)!] : []}
       dimmed={!on}
-      note={on ? (events ? undefined : t('world.fit.noEvents')) : t('world.fit.offNote')}
+      note={!on ? t('world.fit.offNote') : !works ? t('world.fit.offHere') : events ? undefined : t('world.fit.noEvents')}
     >
-      {events && (
-        <SettingRow label={t('world.fit.on')} info={t('world.fit.onHint')}>
-          <Switch checked={fit.on} disabled={!on} onCheckedChange={(v) => void save({ fit: v })} aria-label={t('world.fit.on')} />
-        </SettingRow>
-      )}
-      <Block id="fit-kind" label={t('world.fit.kind')} hint={events && fit.on ? `${carriesLine(t, fit)} ${t('world.fit.kindHint')}` : t('world.fit.kindHint')}>
+      <SettingRow label={t('world.fit.on')} info={t('world.fit.onHint')}>
+        <Switch checked={works} disabled={!on} onCheckedChange={(v) => void flip(v)} aria-label={t('world.fit.on')} />
+      </SettingRow>
+      <Block id="fit-kind" label={t('world.fit.kind')} hint={events && live && draft.kind === undefined ? `${carriesLine(t, fit)} ${t('world.fit.kindHint')}` : t('world.fit.kindHint')}>
         <Select
-          value={fit.by === 'player' && fit.kind ? fit.kind : AUTO}
+          value={pickedKind}
           onValueChange={(v) => v && void put({ kind: v === AUTO ? '' : (v as WorldSceneKind) })}
-          disabled={!on || busy}
+          disabled={!live}
         >
           <SelectTrigger className="w-full max-md:h-11" aria-labelledby="fit-kind" data-testid="fit-kind">
             <SelectValue>{(v: string) => (v === AUTO ? autoKind : kindName(t, v))}</SelectValue>
@@ -154,7 +166,7 @@ export function FitCard({ chatId, view, save, on }: {
         <Select
           value={story?.by === 'player' ? story.type : AUTO}
           onValueChange={(v) => v && void put({ story: v === AUTO ? null : { type: v as WorldStoryType } })}
-          disabled={!on || busy}
+          disabled={!live}
         >
           <SelectTrigger className="w-full max-md:h-11" aria-labelledby="fit-story" data-testid="fit-story">
             <SelectValue>{(v: string) => (v === AUTO ? autoStory : storyName(t, v))}</SelectValue>
@@ -175,7 +187,7 @@ export function FitCard({ chatId, view, save, on }: {
                   key={x}
                   tone="teal"
                   pressed={pressed}
-                  disabled={!on || busy || (!pressed && near.length >= WORLD_NEAR_MAX)}
+                  disabled={!live || (!pressed && near.length >= WORLD_NEAR_MAX)}
                   onPressedChange={(v) => void put({ story: { type: story.type, near: v ? [...near, x] : near.filter((y) => y !== x) } })}
                 >
                   {storyName(t, x)}

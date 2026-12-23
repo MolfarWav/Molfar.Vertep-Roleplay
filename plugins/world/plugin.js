@@ -3861,9 +3861,11 @@ function storyOf(fsx, state, meta) {
 const fitsOn = (settings) => !isObj(settings) || settings.fit !== false;
 /** The kind the player gave this scene, while the scene lasts (until the Dashboard reports a new one), or "". */
 const pickOf = (state, scene) => (isObj(state.pick) && SCENE_KINDS[state.pick.kind] && str(state.pick.start) === (scene ? str(scene.start) : "") ? state.pick.kind : "");
-/** The kind of the scene now: the player's word, else the Dashboard's; null = nobody knows. */
 const dmKind = (state) => DIRECTION_KIND[state.direction] || null;
-// the player's word, the Dashboard's, else (no Dashboard in this chat) the rougher direction the DM named on its last run
+/**
+ * The kind of the scene now: the player's word, else the Dashboard's, else (no Dashboard in this chat) the kind nearest to the
+ * rougher direction the DM named on its last run; null = nobody knows.
+ */
 export const kindOf = (state, scene) => pickOf(state, scene) || (scene && scene.kind) || dmKind(state);
 const moodOf = (kind) => (SCENE_KINDS[kind] ? SCENE_KINDS[kind].mood : "open");
 /** Does an event take the scene over: its size says so; one written before the sizes did when it was a hard one. */

@@ -85,9 +85,13 @@ describe("the card", () => {
     expect(card(fit({ story: null, autoStory: null }))).not.toContain('data-testid="fit-near"');
     expect(card(fit({ story: { type: "any", near: [], by: "player" } }))).not.toContain('data-testid="fit-near"');
   });
-  it("a level without events keeps the type and drops the switch and the log", () => {
+  it("switched off: the pickers are disabled and the card says why", () => {
+    const html = card(fit({ on: false }));
+    expect(html).toContain("Switched off: only the level and the pause decide");
+    expect(chips(html).every((c) => c.disabled)).toBe(true);
+  });
+  it("a level without events keeps the type and drops the log", () => {
     const html = card(fit(), "chronicler");
-    expect(html).not.toContain('role="switch"');
     expect(html).not.toContain('data-testid="fit-log"');
     expect(html).toContain('data-testid="fit-story"');
   });
