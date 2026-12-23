@@ -135,6 +135,8 @@ describe("a major life roll waits out the pause", () => {
     for (let i = 0; i < 80 && !done; i++) {
       const story = [...STORY, msg("x" + i, "user", "We wait."), msg("y" + i, "char", "Wind in the pines.")];
       const m = memHost(files(story, {}));
+      // the size of the die is its own here: with "events fit the scene" a major one also needs a scene that can carry it (rp-world-fit)
+      route(m.host, "PUT", "/world/settings", { chatId: "c1", fit: false });
       route(m.host, "PUT", "/world/profiles", { id: "director", options: { dice: "flavour", diceStat: "auto", diceChance: 1, diceLife: 100 } });
       llmRequest(req(), m.host);
       const life = JSON.parse(m.files["world/dice/c1.json"]!).rolls.find((r: any) => r.kind === "life");

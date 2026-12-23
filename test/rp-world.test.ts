@@ -79,7 +79,7 @@ describe("world state", () => {
       ],
       log: [1, { at: 1 }],
     }, "c1");
-    expect(s.settings).toEqual({ level: "off", everyN: 50, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "off", castShow: false, tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false });
+    expect(s.settings).toEqual({ level: "off", everyN: 50, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "off", castShow: false, tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false, fit: true });
     expect(s.entities.map((e) => [e.id, e.kind, e.status, e.aliases])).toEqual([["n1", "person", "active", []], ["n7", "fact", "past", ["Cee"]]]);
     expect(s.nextId).toBe(8);
     expect(s.log).toEqual([{ at: 1 }]);
@@ -164,7 +164,7 @@ describe("routes", () => {
     expect(route(m.host, "POST", "/world/update", { chatId: "c1" }).json).toEqual({ ok: true, skipped: "off" });
     expect(route(m.host, "PUT", "/world/settings", { chatId: "c1", level: "boss" }).status).toBe(400);
     const on = route(m.host, "PUT", "/world/settings", { chatId: "c1", level: "chronicler", everyN: 1 }).json;
-    expect(on.settings).toEqual({ level: "chronicler", everyN: 1, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "normal", castShow: false, tidy: true, castDeck: true, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false });
+    expect(on.settings).toEqual({ level: "chronicler", everyN: 1, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "normal", castShow: false, tidy: true, castDeck: true, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false, fit: true });
     // reads the last two messages (everyN * 2, at least 2), not the whole chat
     expect(JSON.parse(m.files["world/state/c1.json"]!).lastKey).toBe("m2#0");
   });
@@ -265,7 +265,7 @@ describe("the scene from the Dashboard", () => {
       "m0#0": { ...calm("social"), scene: { new: true, direction: "social" } },
       "m2#0": calm("domestic"), "m4#0": calm("domestic"), "m9#0": calm("combat"),
     }) });
-    expect(sceneOf(m.host.fs, "c1", STORY)).toEqual({ key: "m4#0", direction: "domestic", before: null, stagnant: 2, moved: false, place: "Kitchen", present: ["Odarka"], chars: {}, places: ["Kitchen"], objects: [], left: null });
+    expect(sceneOf(m.host.fs, "c1", STORY)).toEqual({ key: "m4#0", direction: "domestic", kind: "home", start: "m0#0", before: null, stagnant: 2, moved: false, place: "Kitchen", present: ["Odarka"], chars: {}, places: ["Kitchen"], objects: [], left: null });
     expect(sceneOf(memHost(seed()).host.fs, "c1", STORY)).toBe(null);
   });
 
@@ -653,7 +653,7 @@ describe("a run above the chronicler", () => {
   it("director: sends fronts, threads and the direction, keeps the event; explicit freezes even World turn", () => {
     const dash = { "dashboard/state/c1.json": dashState({ "m4#0": calm("social", { threads: [{ id: "t1", text: "Cross the pass unseen", status: "open" }] }) }) };
     const m = memHost({ ...seed(), ...dash });
-    route(m.host, "PUT", "/world/settings", { chatId: "c1", level: "director", everyN: 1, fromStart: true });
+    route(m.host, "PUT", "/world/settings", { chatId: "c1", level: "director", everyN: 1, fromStart: true, fit: false });
     const first = route(m.host, "POST", "/world/update", { chatId: "c1", auto: true });
     const spec = m.requests[0]!.spec;
     expect(spec.systemPrompt).toContain("Your level: director");
@@ -1608,7 +1608,8 @@ describe("an event is judged by the story after it was sent, and is not sent aga
     const req = { key: "reply", request: { sessionId: "c1", messages: [{ role: "system", content: "sys" }, { role: "user", content: "Tuesday morning came fast." }] }, turn: { op: "send" } };
     expect(llmRequest(req, moved.host)).toBe(null);
     expect(JSON.parse(moved.files["world/state/c1.json"]!).event).toBe(null);
-    const same = memHost({ ...seed(), "dashboard/state/c1.json": dashState({ "m4#0": calm("domestic", { clock: { place: "Path to the dorm" } }) }), "world/state/c1.json": stateWith(retry) });
+    // on the road: a scene that carries a hard event (in a quiet one it waits off stage, see rp-world-fit)
+    const same = memHost({ ...seed(), "dashboard/state/c1.json": dashState({ "m4#0": calm("travel", { clock: { place: "Path to the dorm" } }) }), "world/state/c1.json": stateWith(retry) });
     const out = llmRequest(req, same.host) as { messages: { content: string }[] };
     expect(out.messages[1]!.content).toContain("[WORLD EVENT: must happen in this reply]");
   });

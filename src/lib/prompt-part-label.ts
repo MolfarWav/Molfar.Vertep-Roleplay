@@ -39,6 +39,7 @@ export const PART_LABELS: Record<string, MsgKey> = {
   Cast: 'ppl.cast',
   'World · here': 'ppl.worldHere',
   'World · wishes': 'ppl.worldWishes',
+  'World · story': 'ppl.worldStory',
   'World DM': 'ppl.worldDm',
   Dice: 'ppl.dice',
   Pace: 'ppl.pace',

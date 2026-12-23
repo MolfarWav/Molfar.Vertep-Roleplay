@@ -33,17 +33,18 @@ const SHOWN = 10
 export function castLine(t: T, r: WorldDiceRoll): string {
   const band = t(`world.cast.band.${r.band ?? 'small'}` as MsgKey)
   const result = r.result ? t(`world.cast.result.${r.result}` as MsgKey) : t('world.cast.result.waiting')
+  const smaller = r.was ? ` · ${t('world.dice.smaller', { was: t(`world.cast.band.${r.was}` as MsgKey) })}` : ''
   const seen = r.seen !== undefined ? ` · ${t('world.cast.named', { n: r.seen })}` : ''
-  if (r.via === 'life') return t('world.cast.roll.life', { who: r.who, band, tier: r.tier ? t(`world.dice.tier.${r.tier}` as MsgKey) : '', silence: r.silence ?? 0 }) + seen + ` · ${result}`
+  if (r.via === 'life') return t('world.cast.roll.life', { who: r.who, band, tier: r.tier ? t(`world.dice.tier.${r.tier}` as MsgKey) : '', silence: r.silence ?? 0 }) + smaller + seen + ` · ${result}`
   const [d1, d2] = r.d ?? [0, 0]
   const mods = (r.mod ? ` +${r.mod} ${t('world.cast.mod.silence')}` : '') + (r.weight ? ` +${r.weight} ${t('world.cast.mod.weight')}` : '')
   // a new person from the cast deck: who, which faction, the dice, who they tie to (or that nobody) and why this card
   if (r.src === 'deck') {
     const tie = r.tie ? t('world.castdeck.tie', { name: r.tie }) : t('world.castdeck.loose.tag')
     const pick = r.pick ? ` · ${t(`world.castdeck.pick.${r.pick}` as MsgKey)}` : ''
-    return t('world.castdeck.roll', { who: r.who, band, silence: r.silence ?? 0, threshold: r.threshold ?? 0, d1, d2, mods, total: r.total ?? d1 + d2 }) + (r.faction ? ` · ${r.faction}` : '') + ` · ${tie}` + pick + (r.floor ? ` · ${t('world.cast.floor')}` : '') + ` · ${result}`
+    return t('world.castdeck.roll', { who: r.who, band, silence: r.silence ?? 0, threshold: r.threshold ?? 0, d1, d2, mods, total: r.total ?? d1 + d2 }) + smaller + (r.faction ? ` · ${r.faction}` : '') + ` · ${tie}` + pick + (r.floor ? ` · ${t('world.cast.floor')}` : '') + ` · ${result}`
   }
-  return t('world.cast.roll.silence', { who: r.who, band, silence: r.silence ?? 0, threshold: r.threshold ?? 0, d1, d2, mods, total: r.total ?? d1 + d2 }) + seen + (r.floor ? ` · ${t('world.cast.floor')}` : '') + ` · ${result}`
+  return t('world.cast.roll.silence', { who: r.who, band, silence: r.silence ?? 0, threshold: r.threshold ?? 0, d1, d2, mods, total: r.total ?? d1 + d2 }) + smaller + seen + (r.floor ? ` · ${t('world.cast.floor')}` : '') + ` · ${result}`
 }
 
 /** The bench and the entrance as the chat stands now (GET /world/cast); read on mount and whenever `stamp` changes (a run, a settings save) or on Refresh. */
