@@ -13,7 +13,7 @@ import { ToggleChip } from '@/components/ui/toggle-chip'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
 import {
-  loadWorld, loadWorldFit, saveWorldFit, WORLD_KIND_GROUPS, WORLD_NEAR_MAX, WORLD_STORY_TYPES,
+  loadWorld, loadWorldFit, saveWorldFit, WORLD_KIND_GROUPS, WORLD_NEAR, WORLD_NEAR_MAX, WORLD_STORY_TYPES,
   type WorldFit, type WorldFitLine, type WorldSceneKind, type WorldStoryType, type WorldView,
 } from '@/lib/world'
 
@@ -28,6 +28,21 @@ export function fitSummary(t: T, fit: WorldFit | null | undefined): string | nul
   if (!fit) return null
   const parts = [fit.kind ? kindName(t, fit.kind) : '', fit.story ? storyName(t, fit.story.type) : ''].filter(Boolean)
   return parts.length ? parts.join(' · ') : null
+}
+
+/** What was just picked and is still being saved; a missing key = nothing picked there. */
+export interface FitDraft { on?: boolean; kind?: WorldSceneKind | ''; story?: { type: WorldStoryType; near?: WorldStoryType[] } | null }
+
+/** The scene and the story with the unsaved picks over what the engine said. A new type brings the types it borders on, as the plugin
+ *  will: without them a tap on a neighbour before the answer came would save that one alone. */
+export function withDraft(fit: WorldFit, draft: FitDraft): Pick<WorldFit, 'kind' | 'by' | 'story'> {
+  const auto = fit.sensorKind ?? fit.dmKind ?? null
+  return {
+    kind: draft.kind === undefined ? fit.kind : draft.kind || auto,
+    by: draft.kind === undefined ? fit.by : draft.kind ? 'player' : fit.sensorKind ? 'sensor' : fit.dmKind ? 'dm' : '',
+    story: draft.story === undefined ? fit.story
+      : draft.story ? { type: draft.story.type, near: draft.story.near ?? [...WORLD_NEAR[draft.story.type]], by: 'player' } : fit.autoStory,
+  }
 }
 
 /** What this scene can carry, and what sets the limit. */
@@ -87,7 +102,7 @@ export function FitCard({ chatId, view, save, on }: {
   const fit = view.fit
   const [log, setLog] = useState<WorldFitLine[] | null>(null)
   // what was just picked shows at once, while the save is on its way (a loaded engine answers in seconds)
-  const [draft, setDraft] = useState<{ on?: boolean; kind?: WorldSceneKind | ''; story?: { type: WorldStoryType; near?: WorldStoryType[] } | null }>({})
+  const [draft, setDraft] = useState<FitDraft>({})
   const saves = useRef(0)
   const events = view.settings.level !== 'chronicler'
   const stamp = `${view.lastRunAt ?? 0}|${view.usage.runs}|${view.eventStage ?? ''}|${view.eventWaiting}|${fit.later}|${fit.kind}`
@@ -124,8 +139,10 @@ export function FitCard({ chatId, view, save, on }: {
   const autoStory = auto ? t(auto.by === 'dm' ? 'world.fit.storyDm' : 'world.fit.storyCard', { type: storyName(t, auto.type) }) : t('world.fit.storyNone')
   const works = draft.on ?? fit.on
   const live = on && works
-  const pickedKind = draft.kind !== undefined ? draft.kind || AUTO : fit.by === 'player' && fit.kind ? fit.kind : AUTO
-  const story = draft.story === undefined ? fit.story : draft.story ? { near: [], ...draft.story, by: 'player' as const } : auto
+  const now = withDraft(fit, draft)
+  const pickedKind = now.by === 'player' && now.kind ? now.kind : AUTO
+  const story = now.story
+  const summary = fitSummary(t, { ...fit, ...now })
   const near = story?.near ?? []
 
   return (
@@ -135,7 +152,7 @@ export function FitCard({ chatId, view, save, on }: {
       icon={FilmSlate}
       id="fit"
       title={t('world.fit.title')}
-      chips={fitSummary(t, fit) ? [fitSummary(t, fit)!] : []}
+      chips={summary ? [summary] : []}
       dimmed={!on}
       note={!on ? t('world.fit.offNote') : !works ? t('world.fit.offHere') : events ? undefined : t('world.fit.noEvents')}
     >
@@ -148,7 +165,7 @@ export function FitCard({ chatId, view, save, on }: {
           onValueChange={(v) => v && void put({ kind: v === AUTO ? '' : (v as WorldSceneKind) })}
           disabled={!live}
         >
-          <SelectTrigger className="w-full max-md:h-11" aria-labelledby="fit-kind" data-testid="fit-kind">
+          <SelectTrigger className="w-full max-md:data-[size=default]:h-11" aria-labelledby="fit-kind" data-testid="fit-kind">
             <SelectValue>{(v: string) => (v === AUTO ? autoKind : kindName(t, v))}</SelectValue>
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={false} className="max-h-80">
@@ -168,7 +185,7 @@ export function FitCard({ chatId, view, save, on }: {
           onValueChange={(v) => v && void put({ story: v === AUTO ? null : { type: v as WorldStoryType } })}
           disabled={!live}
         >
-          <SelectTrigger className="w-full max-md:h-11" aria-labelledby="fit-story" data-testid="fit-story">
+          <SelectTrigger className="w-full max-md:data-[size=default]:h-11" aria-labelledby="fit-story" data-testid="fit-story">
             <SelectValue>{(v: string) => (v === AUTO ? autoStory : storyName(t, v))}</SelectValue>
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={false} className="max-h-80">
@@ -197,7 +214,7 @@ export function FitCard({ chatId, view, save, on }: {
           </div>
         </Block>
       )}
-      {events && fit.later && <p className="px-4 py-3 text-body" data-testid="fit-later">{t('world.fit.later')}</p>}
+      {events && works && fit.later && <p className="px-4 py-3 text-body" data-testid="fit-later">{t('world.fit.later')}</p>}
       {events && (
         <div data-testid="fit-log">
           <Fold id="fit-log" title={t('world.fit.log')} summary={log === null ? t('chats.panel.loading') : log.length ? fitLine(t, log[0]!) : t('world.fit.log.empty')} flat>

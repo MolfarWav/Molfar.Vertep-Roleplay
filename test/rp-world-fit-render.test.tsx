@@ -7,9 +7,9 @@ import type { WorldFit } from "../src/lib/world";
 
 // the shell's engine client reads `location` when it loads: give it one before the component is imported
 (globalThis as any).location ??= { origin: "http://localhost", href: "http://localhost/", protocol: "http:", host: "localhost", hostname: "localhost", pathname: "/", search: "", hash: "" };
-const { FitCard, carriesLine, fitLine, fitSummary } = await import("../src/components/world/world-fit");
+const { FitCard, carriesLine, fitLine, fitSummary, withDraft } = await import("../src/components/world/world-fit");
 const { rollLine } = await import("../src/components/world/dice-log");
-const { WORLD_KIND_GROUPS, WORLD_STORY_TYPES } = await import("../src/lib/world");
+const { WORLD_KIND_GROUPS, WORLD_NEAR, WORLD_STORY_TYPES } = await import("../src/lib/world");
 const { DICTIONARIES, t: translate } = await import("../src/lib/i18n");
 
 describe("the app's lists and words", () => {
@@ -20,6 +20,7 @@ describe("the app's lists and words", () => {
   it("know the same kinds and types as the plugin, each with a word in both languages", () => {
     expect(WORLD_KIND_GROUPS.flatMap(([, kinds]) => [...kinds]).sort() as string[]).toEqual(Object.keys(SCENE_KINDS).sort());
     expect([...WORLD_STORY_TYPES].sort() as string[]).toEqual(Object.keys(STORY_TYPES).sort());
+    expect(WORLD_NEAR as any).toEqual(Object.fromEntries(Object.entries(STORY_TYPES).map(([k, v]) => [k, v.near])));
     for (const lang of ["en", "uk"] as const) {
       for (const [g, kinds] of WORLD_KIND_GROUPS) { t(lang)("world.kinds." + g); for (const k of kinds) t(lang)("world.kind." + k); }
       for (const x of WORLD_STORY_TYPES) t(lang)("world.type." + x);
@@ -89,6 +90,16 @@ describe("the card", () => {
     const html = card(fit({ on: false }));
     expect(html).toContain("Switched off: only the level and the pause decide");
     expect(chips(html).every((c) => c.disabled)).toBe(true);
+  });
+  it("a pick shows before it is saved: a new type with what it borders on, the scene by itself again", () => {
+    const f = fit({ kind: "adventure", by: "player" });
+    expect(withDraft(f, {})).toEqual({ kind: "adventure", by: "player", story: f.story });
+    expect(withDraft(f, { story: { type: "romance" } }).story).toEqual({ type: "romance", near: ["everyday", "comedy", "drama"], by: "player" });
+    expect(withDraft(f, { story: { type: "romance", near: [] } }).story!.near).toEqual([]);
+    expect(withDraft(f, { kind: "", story: null })).toEqual({ kind: "walk", by: "sensor", story: f.autoStory });
+  });
+  it("switched off, nothing is said to wait", () => {
+    expect(card(fit({ on: false, later: true }))).not.toContain('data-testid="fit-later"');
   });
   it("a level without events keeps the type and drops the log", () => {
     const html = card(fit(), "chronicler");

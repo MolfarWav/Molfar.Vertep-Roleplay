@@ -2,6 +2,7 @@
 // them: the DM and Meanwhile now read what the card says of them while they are away (owner, 2026-12-23).
 import { describe, expect, it } from "bun:test";
 import * as M from "../plugins/meanwhile/plugin.js";
+import { cardLines as meanwhileLines } from "../plugins/meanwhile/plugin.js";
 import { cardLines, cardPeople, dmInput, emptyState, frameInput, frameOf, handleRoute } from "../plugins/world/plugin.js";
 
 const CARD = {
@@ -21,6 +22,9 @@ const CARD = {
 const who = { user: "Taras", char: "Odarka" };
 
 describe("cardLines", () => {
+  it("Meanwhile carries the same function", () => {
+    expect(meanwhileLines.toString().replace(/\r\n/g, "\n")).toBe(cardLines.toString().replace(/\r\n/g, "\n"));
+  });
   it("takes the heading with two lines under it and the sentences that name the person", () => {
     const text = cardLines(CARD, ["Maksym"], who);
     expect(text).toBe('Maksym (24), Odarka\'s boyfriend Works nights at the toll. Calls Taras "the lodger" and is jealous. Maksym hates the bees. Odarka hides from Maksym that Taras moved in.');

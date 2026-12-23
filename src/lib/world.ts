@@ -183,6 +183,19 @@ export const WORLD_STORY_TYPES = ['everyday', 'romance', 'comedy', 'drama', 'adv
 export type WorldStoryType = (typeof WORLD_STORY_TYPES)[number]
 /** how many types a story may border on */
 export const WORLD_NEAR_MAX = 4
+/** What each type borders on until the player says otherwise: the plugin's `STORY_TYPES[type].near`, here so a pick shows it at once. */
+export const WORLD_NEAR: Record<WorldStoryType, readonly WorldStoryType[]> = {
+  everyday: ['romance', 'comedy', 'drama'],
+  romance: ['everyday', 'comedy', 'drama'],
+  comedy: ['everyday', 'romance', 'drama'],
+  drama: ['everyday', 'romance', 'mystery'],
+  adventure: ['everyday', 'drama', 'comedy', 'mystery'],
+  mystery: ['drama', 'everyday', 'thriller'],
+  thriller: ['mystery', 'drama', 'action'],
+  action: ['adventure', 'thriller', 'drama'],
+  horror: ['mystery', 'thriller', 'drama'],
+  any: [],
+}
 export type WorldSize = 'small' | 'medium' | 'big'
 export interface WorldStory { type: WorldStoryType; near: WorldStoryType[]; by: 'tags' | 'dm' | 'player' }
 export interface WorldFit {
