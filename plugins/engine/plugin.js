@@ -5015,6 +5015,7 @@ function cleanTurns(t) {
   if (DIALS.includes(t.banter)) out.banter = t.banter;
   if (DIALS.includes(t.pushback)) out.pushback = t.pushback;
   if (typeof t.spotlight === "boolean") out.spotlight = t.spotlight;
+  if (Number.isFinite(t.answerBack)) out.answerBack = Math.min(ANSWER_BACK_MAX, Math.max(0, Math.round(t.answerBack)));
   if (typeof t.autoMode === "boolean") out.autoMode = t.autoMode;
   if (Number.isFinite(t.autoDelaySec)) out.autoDelaySec = Math.min(120, Math.max(1, Math.round(t.autoDelaySec)));
   if (Array.isArray(t.mutedIds)) out.mutedIds = [...new Set(t.mutedIds.filter((x) => typeof x === "string" && x))];
@@ -6339,7 +6340,10 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   // Pushed before the hint, so a hint typed at a regenerate is still read last. A player's impersonation is not a reply.
   if (!opts || opts.gen !== "impersonate") {
     const lastUserMsg = [...msgs].reverse().find((m) => m.role === "user" && m.hidden !== true);
-    const sdirs = lastUserMsg ? messageDirections(lastUserMsg) : [];
+    // an empty send (or the group's own auto turn) after a reply is a new turn with nothing said: the direction was for the
+    // reply it already got, and a "Time skip: 3 days" must not jump again
+    const spent = !!opts && (opts.gen === "send" || opts.gen === "preview") && msgs.length > 0 && msgs[msgs.length - 1].role !== "user";
+    const sdirs = lastUserMsg && !spent ? messageDirections(lastUserMsg) : [];
     if (sdirs.length) {
       if (isOff("stageDirections")) {
         omit("utility", "Stage directions", "off for this chat", undefined, "stageDirections");
@@ -6731,35 +6735,182 @@ export function groupVoicesText(g, voiced) {
   }
   return rows.length ? "[Voices: each character keeps their own vocabulary and rhythm; never give two of them the same turns of phrase.]\n" + rows.join("\n") : "";
 }
+// ---------- who a reply speaks to ----------
+// "Bob, where were you?" in Anna's reply is a reason for Bob to speak next. Read by code, no model call: a name counts
+// as an address only inside spoken words and in the place of an address (at the start of a sentence or after a comma),
+// anything else is a mention. Slavic names are met in any case (Анно, Бобе, Андрію) and in the other script (Anna = Анно).
+const ADDRESS_WORDS = new Set(("hey hi hello oh ah well so and but now come listen look dear my please yes no sorry thanks okay ok mr mrs miss ms lady lord sir captain doctor dr "
+  + "а але ну о ой ей гей агов слухай привіт так ні тож і й та вибач дякую люба любий мій моя пане пані эй слушай привет да нет но и извини спасибо дорогая дорогой мой").split(" "));
+/** Words that are part of a name but never name anyone by themselves. */
+const NAME_STOP = new Set(["the", "and", "von", "van", "der", "del", "los", "las"]);
+/** Capitalised at the start of a sentence, close in sound to short names ("Він" = "Vin"). */
+const NAME_FALSE = new Set("він вона воно вони це так але коли якщо тут там що як хто чому де ти ви ми я он она оно они это как что где кто ты вы мы и а но".split(" "));
+const SLAV_END2 = /(?:ові|еві|єві|ом|ем|єм|ою|ею|єю|ей|ой)$/;
+const SLAV_END1 = /[аяоеєюуиіїйьы]$/;
+/** What one word of a name can look like: itself, without its case ending, and the two in the other script's phonetic key. */
+function nameForms(word) {
+  const w = String(word).toLowerCase().replace(/ё/g, "е");
+  const own = new Set([w]);
+  if (WI_CYR.test(w)) {
+    for (const cut of [w.replace(SLAV_END2, ""), w.replace(SLAV_END1, "")]) if (cut.length >= 2) own.add(cut);
+    // Олег -> Олеже
+    if (/же$/.test(w)) own.add(w.slice(0, -2) + "г");
+  }
+  const sound = new Set([...own].map(xsTranslit).filter((x) => x.length >= 2));
+  if (!WI_CYR.test(w) && w.length >= 4 && /[aeiouy]$/.test(w)) sound.add(xsTranslit(w.slice(0, -1)));
+  return { w, cyr: WI_CYR.test(w), own, sound };
+}
+const shareForm = (a, b) => { for (const x of a) if (b.has(x)) return true; return false; };
+/** 2 = the word as the card spells it, 1 = the same name in another case or script, 0 = another word. */
+function matchName(token, name) {
+  if (token.w === name.w) return 2;
+  if (token.cyr && NAME_FALSE.has(token.w)) return 0;
+  if (token.cyr === name.cyr) return token.cyr && shareForm(token.own, name.own) ? 1 : 0;
+  return shareForm(token.sound, name.sound) ? 1 : 0;
+}
+/** A reply cut into its spoken words and the rest, in order: quotes, lines that open with a dash, else *actions* with plain speech. */
+export function speechParts(text) {
+  const s = String(text || "").replace(/<(style|script|details|think|thinking)\b[\s\S]*?<\/\1>/gi, " ").replace(/```[\s\S]*?```/g, " ").replace(/<[^>\n]+>/g, "");
+  const out = [];
+  let spoke = false;
+  const add = (speech, t) => { if (t.trim()) { out.push({ speech, text: t }); if (speech) spoke = true; } };
+  for (const line of s.split("\n")) {
+    const dash = /^\s*[-–—]\s*(?=\p{L})/u.exec(line);
+    if (dash && /[–—]/.test(line)) {
+      line.slice(dash[0].length).split(/\s[–—]\s/).forEach((p, i) => add(i % 2 === 0, p));
+      continue;
+    }
+    let at = 0;
+    for (const m of line.matchAll(/"([^"]*)"|“([^”"]*)[”"]|„([^“”"]*)[“”"]|«([^»]*)»/g)) {
+      add(false, line.slice(at, m.index));
+      add(true, m[1] ?? m[2] ?? m[3] ?? m[4] ?? "");
+      at = m.index + m[0].length;
+    }
+    add(false, line.slice(at));
+  }
+  if (spoke || !/\*[^*\n]+\*/.test(s)) return out;
+  // the chat style with no quotes: what is not an *action* is said aloud
+  return s.split(/(\*+[^*\n]+\*+)/).filter((p) => p.trim()).map((p) => ({ speech: !/^\*/.test(p), text: p }));
+}
+/** Is the name at [from, to) of these spoken words in the place of an address? */
+function isAddress(said, from, to, namedBefore) {
+  const after = said.slice(to);
+  const lead = (b) => (b.match(/[\p{L}'’]+/gu) || []).every((w) => ADDRESS_WORDS.has(w.toLowerCase()));
+  const before = said.slice(0, from);
+  const sentence = before.slice(Math.max(...[".", "!", "?", "…", "\n", "—", ":"].map((c) => before.lastIndexOf(c))) + 1);
+  if (/^\s*(?:[,!?.…—–~]|$)/.test(after) && lead(sentence)) return true;
+  const comma = sentence.lastIndexOf(",");
+  if (comma < 0 || !lead(sentence.slice(comma + 1)) || !/^\s*(?:[,.!?…~—–]|$)/.test(after)) return false;
+  // "I saw Anna, Bob, and Carl" is a list, not an address
+  return !namedBefore && !/^\s*,\s*(?:and|or|та|і|й|и)\s+\p{Lu}/u.test(after);
+}
+/** The words of these names that tell them apart: a family name two of them share names nobody. */
+function nameIndex(people) {
+  const words = people.map((p) => ({ id: p.id, words: [...new Set(String(p.name || "").split(/[^\p{L}\p{N}]+/u).filter(Boolean))] }));
+  const count = new Map();
+  for (const p of words) for (const w of p.words) count.set(w.toLowerCase(), (count.get(w.toLowerCase()) || 0) + 1);
+  return words.flatMap((p) => p.words
+    .filter((w) => count.get(w.toLowerCase()) === 1 && !NAME_STOP.has(w.toLowerCase()) && (w.length >= 3 || p.words.length === 1))
+    .map((w) => ({ id: p.id, ...nameForms(w) })));
+}
+/**
+ * Who a character's reply speaks to. `to`: the last person it addresses by name, a member's id, or "" when that is the
+ * player or nobody; `marks`: every member it addresses ("direct") or names ("named"). The one who speaks is never in it.
+ */
+export function replyAddress(text, members, speakerId, userName) {
+  const marks = new Map();
+  let to = "";
+  const names = nameIndex([...members, { id: "\u0000user", name: userName || "" }]);
+  const parts = speechParts(text);
+  parts.forEach((part) => {
+    let run = null; // the name being read, so "Hana Morimoto," is one address
+    let last = -1; // where the previous name ended
+    const close = () => {
+      if (!run) return;
+      const { id, from, end } = run;
+      run = null;
+      if (id === speakerId) return;
+      const list = last >= 0 && /^\s*,\s*$/.test(part.text.slice(last, from)) && /[\p{L}]/u.test(part.text.slice(0, last).replace(/[^\s]+$/u, ""));
+      const direct = part.speech && isAddress(part.text, from, end, list);
+      last = end;
+      if (id === "\u0000user") { if (direct || (!part.speech && to && /(?:\bto|\bat|\btowards?|(?:^|\s)(?:до|на|к|ко))\s+$/iu.test(part.text.slice(0, from)))) to = ""; return; }
+      if (direct) { to = id; marks.set(id, "direct"); return; }
+      if (!marks.has(id)) marks.set(id, "named");
+      // the reply went on to voice them: "Bob shrugs." after "Where were you, Bob?" is the answer itself
+      if (!part.speech && to === id && /(?:^|[.!?…*])\s*$/.test(part.text.slice(0, from)) && parts.slice(parts.indexOf(part) + 1).some((p) => p.speech)) to = "";
+    };
+    // she turns to the player: the words that follow are for them
+    const you = !part.speech && to ? /(?:\b(?:to|at|towards?) you\b|(?:^|\s)(?:до|на|к) (?:тебе|тебя|вас)(?!\p{L}))/iu.exec(part.text) : null;
+    for (const m of part.text.matchAll(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu)) {
+      const raw = m[0].replace(/['’]s$/i, "");
+      let hit = null;
+      if (raw[0] !== raw[0].toLowerCase()) {
+        const token = nameForms(raw);
+        let best = 0;
+        for (const n of names) { const k = matchName(token, n); if (k > best) { best = k; hit = n.id; } }
+      }
+      if (run && hit === run.id && /^\s+$/.test(part.text.slice(run.end, m.index))) { run.end = m.index + m[0].length; continue; }
+      close();
+      if (hit) run = { id: hit, from: m.index, end: m.index + m[0].length };
+    }
+    close();
+    if (you) to = "";
+  });
+  return { to, marks };
+}
+/** How much more often a member the last reply spoke to is picked on an empty send: a bigger share, not a certainty. */
+const MARK_WEIGHT = { direct: 6, named: 2 };
+/** Follow-up replies one turn may add by itself (the group's "Members answer each other"). */
+export const ANSWER_BACK_MAX = 2;
+const answerBackOf = (g) => (g && g.mode !== "list" && g.mode !== "manual" && !isNarratorGroup(g) ? Math.min(ANSWER_BACK_MAX, Math.max(0, Math.round(Number(g.answerBack) || 0))) : 0);
+/** The member who answers right after this reply without waiting for the player, or "": the setting is on, the turn has
+ *  a follow-up left (`done` already made), and the reply speaks to someone who takes turns here and is in the scene. */
+export function answerNext(group, members, address, speakerId, done, scene) {
+  const id = address.to;
+  if (!id || id === speakerId || done >= answerBackOf(group)) return "";
+  if (!(group.memberIds || []).includes(id) || (group.mutedIds || []).includes(id) || !members.some((m) => m.id === id)) return "";
+  return scene && scene.present && !scene.present.has(id) ? "" : id;
+}
 /** Who answers this turn in a group, in order. list: every unmuted member;
  *  natural: the members the user named, else one pick weighted by
- *  talkativeness (never the member who just spoke unless the group allows
- *  self responses); manual: nobody. `random` is injectable for peeks and
- *  tests; peeks pass null and get the most likely pick instead of a roll. */
-export function groupTurnPlan(group, members, lastSpeakerId, userText, random, silent, scene) {
+ *  talkativeness (never the member who just spoke, unless the group allows
+ *  self responses or the user named them); manual: nobody. `random` is injectable for peeks and
+ *  tests; peeks pass null and get the most likely pick instead of a roll.
+ *  `marks` (replyAddress) is given on an empty send: whom the last reply spoke to. */
+export function groupTurnPlan(group, members, lastSpeakerId, userText, random, silent, scene, marks) {
+  return groupTurnPick(group, members, lastSpeakerId, userText, random, silent, scene, marks).plan;
+}
+/** The same with the reason: `why` "order" | "named" | "direct" | "mentioned" | "chance", and for a roll the pick's `share` in percent. */
+export function groupTurnPick(group, members, lastSpeakerId, userText, random, silent, scene, marks) {
   const muted = new Set(group.mutedIds || []);
   const order = (group.memberIds || []).map((id) => members.find((m) => m.id === id)).filter((m) => m && !muted.has(m.id));
-  if (!order.length || group.mode === "manual") return [];
+  if (!order.length || group.mode === "manual") return { plan: [], why: "" };
   // Direction (#496): with a known scene only the members in it take turns; nobody present leaves the order as it was
   const here = scene && scene.present ? order.filter((m) => scene.present.has(m.id)) : order;
   const inScene = here.length ? here : order;
-  if (group.mode === "list") return inScene;
-  const fresh = group.allowSelfResponses ? order : order.filter((m) => m.id !== lastSpeakerId);
+  if (group.mode === "list") return { plan: inScene, why: "order" };
   const text = String(userText || "").toLowerCase();
-  // the player naming someone calls them in, present or not
-  const named = (fresh.length ? fresh : order).map((m) => ({ m, at: mentionAt(text, m.name) })).filter((x) => x.at >= 0).sort((x, y) => x.at - y.at);
-  if (named.length) return named.map((x) => x.m);
+  // the player naming someone calls them in, present or not, and also when they are the one who just spoke: that is an answer, not a second turn in a row
+  const named = order.map((m) => ({ m, at: mentionAt(text, m.name) })).filter((x) => x.at >= 0).sort((x, y) => x.at - y.at);
+  if (named.length) return { plan: named.map((x) => x.m), why: "named" };
   const freshHere = group.allowSelfResponses ? inScene : inScene.filter((m) => m.id !== lastSpeakerId);
   const pool = freshHere.length ? freshHere : inScene;
   // Spotlight: a member who has been quiet gets a bigger share, up to SPOTLIGHT_CAP turns of it
   const boost = (m) => (group.spotlight === true && silent ? 1 + Math.min(silent.get(m.id) || 0, SPOTLIGHT_CAP) * SPOTLIGHT_STEP : 1);
-  const weights = pool.map((m) => talkativeness(m.card) * boost(m));
+  const mark = (m) => (marks && !text.trim() && marks.get(m.id)) || "";
+  const weights = pool.map((m) => talkativeness(m.card) * boost(m) * (MARK_WEIGHT[mark(m)] || 1));
   const total = weights.reduce((a, w) => a + w, 0);
-  if (random === null) return [pool[weights.indexOf(Math.max(...weights))]];
-  if (total <= 0) return [pool[Math.floor((random || Math.random)() * pool.length)]];
+  const pick = (i) => ({ plan: [pool[i]], why: mark(pool[i]) === "direct" ? "direct" : mark(pool[i]) ? "mentioned" : "chance", share: total > 0 ? Math.round((weights[i] / total) * 100) : Math.round(100 / pool.length) });
+  if (random === null) return pick(weights.indexOf(Math.max(...weights)));
+  if (total <= 0) return pick(Math.floor((random || Math.random)() * pool.length));
   let roll = (random || Math.random)() * total;
-  for (let i = 0; i < pool.length; i++) { roll -= weights[i]; if (roll < 0) return [pool[i]]; }
-  return [pool[pool.length - 1]];
+  for (let i = 0; i < pool.length; i++) { roll -= weights[i]; if (roll < 0) return pick(i); }
+  return pick(pool.length - 1);
+}
+/** Whom the newest reply spoke to, for an empty send; null after the player's own message, a picture or a greeting. */
+export function lastMarks(msgs, members, userName) {
+  const last = msgs[msgs.length - 1];
+  return last && last.role === "char" && !last.picture ? replyAddress(last.text, members, last.charId, userName).marks : null;
 }
 
 // ---------- zip writer (STORE method, no compression — text entries) ----------
@@ -7747,7 +7898,7 @@ export function handleRoute(req, host) {
     const peekVoices = chatVoices(peekGroup, members, chat.meta.groupId);
     const peekSpeaker = (peeked && peeked.role === "char" && peekVoices.find((m) => m.id === peeked.charId))
       || (isNarratorGroup(peekGroup) ? peekVoices[peekVoices.length - 1] : null)
-      || (peekGroup ? groupTurnPlan(peekGroup, members, lastReply ? lastReply.charId : null, b.userText || "", null, silentTurns(msgs, members, false), directionScene(fsx, { ...chat.meta, id: chat.meta.id || b.chatId }, members, msgs))[0] : null)
+      || (peekGroup ? groupTurnPlan(peekGroup, members, lastReply ? lastReply.charId : null, b.userText || "", null, silentTurns(msgs, members, false), directionScene(fsx, { ...chat.meta, id: chat.meta.id || b.chatId }, members, msgs), lastMarks(msgs, members, chatUserName(fsx, chat.meta)))[0] : null)
       || members[0] || null;
     const scanInfoPeek = host.llm.embedInfo && host.llm.embedInfo.scan;
     const scanModelPeek = scanInfoPeek && typeof scanInfoPeek.model === "string" ? scanInfoPeek.model : "";
@@ -8507,6 +8658,12 @@ export function handleRoute(req, host) {
     const group = chatGroup(fsx, meta);
     // who a reply can come from: the members, and the narrator in narrator mode
     const voices = chatVoices(group, members, meta.groupId);
+    /** The member the reply just stored speaks to answers next, with no word from the player ("Members answer each other"). */
+    const answersBack = (charMsg, done) => {
+      if (!group || done >= answerBackOf(group)) return null;
+      const to = answerNext(group, members, replyAddress(charMsg.text, members, charMsg.charId, chatUserName(fsx, meta)), charMsg.charId, done, directionScene(fsx, { ...meta, id: meta.id || id }, members, chat.msgs));
+      return to ? { queue: [to], chain: done + 1 } : null;
+    };
     const modelOf = () => (body().model != null ? body().model : meta.model);
     // stored-text regex for a message about to be saved in this chat
     const onSave = (text, placement, speaker) => regexOnSave(fsx, meta, members, text, placement, saveMacros(fsx, meta, chat.msgs, speaker));
@@ -8866,9 +9023,15 @@ const toolX = (r) => ({
         // a group turn is planned once, here; pass B and the follow-up
         // replies the client runs read the plan from the stash
         let plan = null;
+        let turnWhy = null;
         if (group) {
           const lastChar = [...chat.msgs].reverse().find((m) => m.role === "char" && !m.picture);
-          plan = isNarratorGroup(group) ? [meta.groupId] : groupTurnPlan(group, members, lastChar ? lastChar.charId : null, text, undefined, silentTurns(chat.msgs, members, false), directionScene(fsx, { ...meta, id: meta.id || id }, members, chat.msgs)).map((m) => m.id);
+          if (isNarratorGroup(group)) plan = [meta.groupId];
+          else {
+            const pick = groupTurnPick(group, members, lastChar ? lastChar.charId : null, text, undefined, silentTurns(chat.msgs, members, false), directionScene(fsx, { ...meta, id: meta.id || id }, members, chat.msgs), userMsg ? null : lastMarks(chat.msgs, members, chatUserName(fsx, meta)));
+            plan = pick.plan.map((m) => m.id);
+            turnWhy = { why: pick.why, ...(pick.share ? { share: pick.share } : {}), ...((pick.why === "direct" || pick.why === "mentioned") && lastChar ? { by: lastChar.name } : {}) };
+          }
           speaker = voices.find((m) => m.id === plan[0]) || null;
         }
         if (!speaker) return err(400, "chat has no participating characters");
@@ -8898,7 +9061,7 @@ const toolX = (r) => ({
           turn: turnLabels({ op: "send", chatId: id, speakerId: speaker ? speaker.id : "", speakerName: speaker ? speaker.name : "" }, sp, a),
         });
         markGenerating();
-        return pendingOut(meta, a.trimmed || a.tooSmall || plan ? { ...(a.trimmed ? { trimmed: a.trimmed } : {}), ...(a.tooSmall ? { tooSmall: a.tooSmall } : {}), ...(plan ? { plan } : {}) } : undefined);
+        return pendingOut(meta, a.trimmed || a.tooSmall || plan ? { ...(a.trimmed ? { trimmed: a.trimmed } : {}), ...(a.tooSmall ? { tooSmall: a.tooSmall } : {}), ...(plan ? { plan } : {}), ...(turnWhy ? { turnWhy } : {}) } : undefined);
       }
       // PASS B: commit
       // A failed model call must not eat the user's turn: the user message is
@@ -8924,6 +9087,7 @@ const toolX = (r) => ({
       const plan = group && req.stash && Array.isArray(req.stash.plan) ? req.stash.plan : null;
       if (group) speaker = (plan && voices.find((m) => m.id === plan[0])) || null;
       if (!speaker) return err(400, "chat has no participating characters");
+      const turnWhy = group && req.stash && req.stash.turnWhy ? req.stash.turnWhy : null;
       replyText = stripEchoedName(replyText, speaker.name);
       // assistant prefill: the committed message starts with it (servers that
       // echo the trailing assistant turn are detected, not doubled)
@@ -8935,12 +9099,13 @@ const toolX = (r) => ({
       const charMsg = {
         id: uid(), name: speaker.name, charId: speaker.id, role: "char",
         text: replyText, at: Date.now(), swipes: [replyText], swipe: 0,
-        extra: { model: reply.model, usage: genUsage(reply), genMs: reply.genTimeMs ?? 0, params: reply.requestParams ?? undefined, swipeMeta: [swipeMetaEntry(reply)], ...toolX(reply), ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), ...(reply.reasoningTimeMs ? { reasoningMs: reply.reasoningTimeMs } : {}) },
+        extra: { model: reply.model, usage: genUsage(reply), genMs: reply.genTimeMs ?? 0, params: reply.requestParams ?? undefined, swipeMeta: [swipeMetaEntry(reply)], ...toolX(reply), ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), ...(reply.reasoningTimeMs ? { reasoningMs: reply.reasoningTimeMs } : {}), ...(turnWhy ? { turn: turnWhy } : {}) },
       };
       chat.msgs.push(charMsg);
       applyStashVars(req, meta);
       saveChat(fsx, id, touch({ ...meta, tainted: true }), chat.msgs);
       saveFastState(fsx, id, charMsg.id + "#0", stateTag, reply.model);
+      const goesOn = plan && plan.length === 1 ? answersBack(charMsg, 0) : null;
       return ok({
         user: userMsg, reply: charMsg,
         // history the context could not hold this turn (auto-compaction's cue)
@@ -8948,6 +9113,8 @@ const toolX = (r) => ({
         ...(req.stash && req.stash.tooSmall ? { tooSmall: req.stash.tooSmall } : {}),
         // the rest of this group turn: members the client runs next, in order
         ...(plan && plan.length > 1 ? { queue: plan.slice(1) } : {}),
+        // or the member this reply spoke to, who answers at once
+        ...(goesOn || {}),
       });
     }
 
@@ -8957,6 +9124,9 @@ const toolX = (r) => ({
       const b = body();
       const speaker = voices.find((m) => m.id === b.charId) || null;
       if (!speaker) return err(400, "charId must be a member of this group");
+      // follow-up replies this turn already made; `more`: other members of the plan still wait for their turn
+      const done = Math.max(0, Math.round(Number(b.chain) || 0));
+      const prev = [...chat.msgs].reverse().find((m) => m.role === "char" && !m.picture);
       const reply = host.llm.results.reply;
       if (!reply) {
         const sp = semanticPrep(host, fsx, meta, chat.msgs, "", req);
@@ -8994,13 +9164,13 @@ const toolX = (r) => ({
       const charMsg = {
         id: uid(), name: speaker.name, charId: speaker.id, role: "char",
         text: replyText, at: Date.now(), swipes: [replyText], swipe: 0,
-        extra: { model: reply.model, usage: genUsage(reply), genMs: reply.genTimeMs ?? 0, params: reply.requestParams ?? undefined, swipeMeta: [swipeMetaEntry(reply)], ...toolX(reply), ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), ...(reply.reasoningTimeMs ? { reasoningMs: reply.reasoningTimeMs } : {}) },
+        extra: { model: reply.model, usage: genUsage(reply), genMs: reply.genTimeMs ?? 0, params: reply.requestParams ?? undefined, swipeMeta: [swipeMetaEntry(reply)], ...toolX(reply), ...(reply.reasoning ? { reasoning: reply.reasoning } : {}), ...(reply.reasoningTimeMs ? { reasoningMs: reply.reasoningTimeMs } : {}), ...(done && prev ? { turn: { why: "answer", by: prev.name } } : {}) },
       };
       chat.msgs.push(charMsg);
       applyStashVars(req, meta);
       saveChat(fsx, id, touch({ ...meta, tainted: true }), chat.msgs);
       saveFastState(fsx, id, charMsg.id + "#0", stateTag, reply.model);
-      return ok({ reply: charMsg, ...(req.stash && req.stash.trimmed ? { trimmed: req.stash.trimmed } : {}), ...(req.stash && req.stash.tooSmall ? { tooSmall: req.stash.tooSmall } : {}) });
+      return ok({ reply: charMsg, ...(req.stash && req.stash.trimmed ? { trimmed: req.stash.trimmed } : {}), ...(req.stash && req.stash.tooSmall ? { tooSmall: req.stash.tooSmall } : {}), ...((b.more !== true && answersBack(charMsg, done)) || {}) });
     }
 
     // swipe: navigate existing swipes on the last char message; generate new

@@ -2,6 +2,15 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- New: **members answer each other.** In a group where one member writes each message, the pick read only your words, so "Bob, where were you?" from Anna went to anyone. Now the one spoken to is picked more often on an empty send, and a new setting on the Turns tab, "Members answer each other" (off by default), lets that member answer at once, one or two replies in a row. A message's Generation data says why its author got the turn. Read by code from names in speech, in any Slavic case and either script; no model call of its own.
+- Changed: **your stage direction and a regenerate's hint are the last thing the model reads.** World, Direction and the agents used to add their notes after them, so an event that "must happen in this reply" outranked your "a quiet scene". An event, a life event, a returning person, a rule's note and a secret's hint now wait for a reply you directed, for three such replies in a row at most.
+- Changed: **the first reply knows the relationships.** The Dashboard had nothing to say before it read a reply. Until then the model is now told what the cards state: how the speaker starts out toward you and the pairs of the Relations tab.
+- Fixed: an empty send repeated the stage direction of your last message, so a time skip could jump twice.
+- Fixed: in a group, "Bob, sit down." right after Bob's own reply went to somebody else, because whoever spoke last skipped a turn. A member you name now always answers.
+- Fixed: on a phone the chat's Turns window was wider than the screen and slid sideways.
+
 ## 4.204.2 (2026-12-23)
 
 - Fixed: **a lorebook entry's Cooldown works without Sticky (Molfar.Vertep#641).** It counted only from the end of a Sticky period, so with Sticky 0 it did nothing. It now starts when the entry fires, as in SillyTavern; with Sticky it still starts when that ends. A swipe or a regenerate of the same reply fires the entry again.

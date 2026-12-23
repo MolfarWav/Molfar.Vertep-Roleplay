@@ -58,6 +58,8 @@ export interface WorldView {
   leadUp?: boolean
   /** the pending hard event: the next reply sets it up, or brings it */
   eventStage?: 'seed' | 'land'
+  /** the pending event let a reply go by because the player directed it ([[stage direction]]) */
+  eventWaited?: boolean
   ready: WorldLevel[]
   /** secret threads (#545): counts and the hint timer only; an older plugin leaves it out */
   secrets?: { count: number; nextIn: number | null; held: string | null }

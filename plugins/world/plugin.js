@@ -1831,6 +1831,8 @@ function cleanEvent(e) {
     ...(typeof e.after === "string" && e.after ? { after: cut(e.after, 80) } : {}),
     // the message the set-up reply followed (#606): set = the story has its first trace, and the event itself comes next
     ...(typeof e.seedAfter === "string" && e.seedAfter ? { seedAfter: cut(e.seedAfter, 80) } : {}),
+    // it waited for a reply the player directed (a [[stage direction]])
+    ...(e.waited === "player" ? { waited: "player" } : {}),
     ...(Number.isInteger(e.seedSwiped) && e.seedSwiped > 0 ? { seedSwiped: e.seedSwiped } : {}),
     // where the story was when the event was written (the place key, and the Dashboard's place id when it had one): a missed event is not sent again once the story has moved on
     ...(typeof e.place === "string" && e.place ? { place: cut(e.place, NAME_MAX * 2) } : {}),
@@ -4303,7 +4305,7 @@ function directionQueued(fsx, chatId, msgs, op) {
  * A swipe of the reply that carried one gets the same one again. Held (and logged) when the reply already carries
  * something from the world or from Direction, and in a fight.
  */
-function sendSecretHint(fsx, state, { chat, op, anchorMsg, anchorIdx, dir, parts, castSent }) {
+function sendSecretHint(fsx, state, { chat, op, anchorMsg, anchorIdx, dir, parts, castSent, waits }) {
   const every = state.settings.hintEvery;
   if (!anchorMsg) return;
   const anchor = keyOf(anchorMsg);
@@ -4320,7 +4322,8 @@ function sendSecretHint(fsx, state, { chat, op, anchorMsg, anchorIdx, dir, parts
     pick = usable.filter((x) => !x.hintAfter || x.hintAfter === anchor).sort((a, b) => (a.hintedAt || 0) - (b.hintedAt || 0))[0] || null;
     if (!pick) return;
   }
-  const why = parts.some((p) => p.label === "World DM") ? "event"
+  const why = waits ? "player"
+    : parts.some((p) => p.label === "World DM") ? "event"
     : castSent ? "return"
     : parts.some((p) => p.label === "Life") ? "life"
     : directionQueued(fsx, state.chatId, chat.msgs, op) ? "direction"
@@ -5290,10 +5293,55 @@ function castRoute(req, host) {
   return ok(castStatus(host.fs, t.chatId, t.worldId ? t.state : undefined));
 }
 
+// ---------- the player's word is read last ----------
+// What the player asked of this one reply (a [[stage direction]], a hint typed at a regenerate) is the last thing the model
+// reads: what a plugin adds on its own goes above it. The engine passes no label for it (its turn labels are a closed list), so
+// the note is found by how plugins/engine/plugin.js words it. The same block stands in plugins/agents, direction and world; a
+// test keeps the copies equal and in step with the engine plugin's wording.
+const PLAYER_WORD = /(^|\n)(Stage directions for this reply \(out of character|\[Stage directions, an out-of-character instruction|\[Direction for this reply only: )/;
+/** Where the player's own word for this reply starts: { i, at, directed }, or null. Only what follows the story's last reply is looked at. */
+function playerWordAt(messages) {
+  let from = messages.length;
+  while (from > 0 && messages[from - 1] && messages[from - 1].role !== "assistant") from--;
+  for (let i = from; i < messages.length; i++) {
+    const m = messages[i];
+    const hit = m && typeof m.content === "string" ? PLAYER_WORD.exec(m.content) : null;
+    // directed: a [[stage direction]]; a regenerate hint alone is not one
+    if (hit) return { i, at: hit.index + hit[1].length, directed: !hit[2].startsWith("[Direction") };
+  }
+  return null;
+}
+/** Adds a note at the end of the request, on the newest user message; above the player's own word for this reply when there is one. */
 function withLast(messages, text) {
-  const last = messages[messages.length - 1];
-  if (last && last.role === "user" && typeof last.content === "string") return [...messages.slice(0, -1), { ...last, content: last.content + "\n\n" + text }];
-  return [...messages, { role: "user", content: text }];
+  const onto = (list) => {
+    const last = list[list.length - 1];
+    if (last && last.role === "user" && typeof last.content === "string") return [...list.slice(0, -1), { ...last, content: last.content + "\n\n" + text }];
+    return [...list, { role: "user", content: text }];
+  };
+  const word = playerWordAt(messages);
+  if (!word) return onto(messages);
+  const m = messages[word.i];
+  const before = m.content.slice(0, word.at).trimEnd();
+  if (!before) return [...onto(messages.slice(0, word.i)), ...messages.slice(word.i)];
+  // a preset that squashes system messages keeps several notes in one: the text goes between them
+  return messages.map((x, k) => (k === word.i ? { ...x, content: before + "\n\n" + text + "\n\n" + m.content.slice(word.at) } : x));
+}
+// ---------- end of the player's word ----------
+/** Replies in a row a player may direct before the story's own events stop waiting for it. */
+const DIRECTED_WAIT = 3;
+/**
+ * Does what the story brings on its own (an event, a person coming in, a rule's note) wait because the player directs this
+ * reply? Yes, but only for DIRECTED_WAIT directed replies in a row: a player who directs every message still gets a world that
+ * moves, with its notes above the direction. `msgs` as stored: at a send the player's newest message is not there yet.
+ */
+function waitsForPlayer(messages, msgs, op) {
+  const word = playerWordAt(messages);
+  if (!word || !word.directed) return false;
+  const mine = (Array.isArray(msgs) ? msgs : []).filter((m) => m && m.role === "user" && m.hidden !== true);
+  const before = op === "send" ? mine : mine.slice(0, -1);
+  let run = 0;
+  for (let i = before.length - 1; i >= 0 && Array.isArray(before[i].directions) && before[i].directions.length; i--) run++;
+  return run < DIRECTED_WAIT;
 }
 
 // ---------- the dice ----------
@@ -5686,13 +5734,19 @@ export function llmRequest(ctx, host) {
     }
     const pause = events ? pauseLeft(state.breath, msgsP, anchorIdx, breatherOf(profile, state.settings)) : 0;
     const held = eventDue && state.event.hard === true && pause > 0;
+    // the player directs this reply: what the world brings on its own waits for the next one (the dice stay, they answer the player)
+    const waits = waitsForPlayer(req.messages, msgsP, op);
+    if (waits && eventDue && !state.event.waited) {
+      state.event = { ...state.event, waited: "player" };
+      saveState(fsx, state);
+    }
     const parts = [];
     const hereText = hereInsert(hereOf(state, scene, chat ? [userNameOf(fsx, chat.meta)].filter(Boolean) : [], regView(fsx, chatId)));
     if (hereText) parts.push({ kind: "plugin", label: "World · here", text: hereText });
     // the player's wishes for the story (#428): rules about the story, learned from swiped events or written so, reach the writer too
     const wishes = lv !== "off" ? writerInsert(writerRules(state.settings, state.learned, loadLearned(fsx))) : "";
     if (wishes) parts.push({ kind: "plugin", label: "World · wishes", text: wishes });
-    const due = eventsAllowed && eventDue && !held;
+    const due = eventsAllowed && eventDue && !held && !waits;
     // a hard event goes out twice: first its set-up, with the next reply the event itself (#606)
     const seeding = due && state.event.hard === true && !!anchorMsg && !state.event.seedAfter && !state.event.retried && leadUpOf(profile, state.settings);
     const eventText = !due ? null : seeding ? seedInsert(state.event) : eventInsert(state.event, profile && profile.blocks.event, lv);
@@ -5736,7 +5790,7 @@ export function llmRequest(ctx, host) {
         delete state.entrance;
         saveState(fsx, state);
       }
-      if (!eventText && !(state.event && state.event.sent === 0) && !state.entrance) {
+      if (!waits && !eventText && !(state.event && state.event.sent === 0) && !state.entrance) {
         const args = { state, msgs: chat.msgs, snaps: castCtx.snaps, reg: castCtx.reg, personIds: castCtx.personIds, freq: castFreq, seed: replySeed(chatId, chat.msgs, turn) };
         // the bench has the first call; a new person from the deck comes when nobody who exists is due
         const plan = planEntrance(args) || planDeckEntrance({ ...args, place: scene ? placeRecordOf(state, scene, castCtx.reg) : null, present: scene ? arr(scene.present) : [] });
@@ -5746,7 +5800,7 @@ export function llmRequest(ctx, host) {
         else if (!plan) delete state.castWait;
         if (JSON.stringify(state.castWait || null) !== waitBefore) saveState(fsx, state);
       }
-      castSent = sendEntrance(fsx, state, chat.msgs, op, parts);
+      castSent = waits ? false : sendEntrance(fsx, state, chat.msgs, op, parts);
     }
     if (eventsAllowed && diceMode !== "off") {
       const opt = { diceStat: dice.stat, diceChance: dice.chance };
@@ -5781,7 +5835,7 @@ export function llmRequest(ctx, host) {
         const life = rollLife(seed, dice.life);
         // cast-aware (#424): when the world breaks in and someone has been away long enough, the intrusion is that person (the tier sets how big)
         let cast = castSent;
-        if (life.gated && castCtx && !castSent && !state.entrance) {
+        if (life.gated && castCtx && !castSent && !state.entrance && !waits) {
           const plan = planEntrance({ state, msgs, snaps: castCtx.snaps, reg: castCtx.reg, personIds: castCtx.personIds, freq: castFreq, seed, lifeTier: life.tier });
           if (plan) {
             state.entrance = plan;
@@ -5789,8 +5843,9 @@ export function llmRequest(ctx, host) {
           }
         }
         // a major intrusion waits out the pause after a big event; a small or notable one still comes
-        const lifeHeld = life.gated && !cast && life.tier === "major" && pause > 0;
-        logDice(fsx, chatId, { at: Date.now(), ...place, kind: "life", op: str(turn.op), chance: dice.life, ...life, inserted: life.gated && !cast && !lifeHeld, ...(lifeHeld ? { held: "pause", pause } : {}), ...(life.gated && cast && state.entrance ? { cast: state.entrance.id } : {}) });
+        // and any of them waits when the player directs the reply
+        const lifeHeld = life.gated && !cast && (waits || (life.tier === "major" && pause > 0));
+        logDice(fsx, chatId, { at: Date.now(), ...place, kind: "life", op: str(turn.op), chance: dice.life, ...life, inserted: life.gated && !cast && !lifeHeld, ...(lifeHeld ? (waits ? { held: "player" } : { held: "pause", pause }) : {}), ...(life.gated && cast && state.entrance ? { cast: state.entrance.id } : {}) });
         if (life.gated && !cast && !lifeHeld) {
           parts.push({ kind: "plugin", label: "Life", text: lifeInsert(life, blockText(profile, "life")) });
           if (life.tier === "major" && anchorMsg) {
@@ -5801,7 +5856,7 @@ export function llmRequest(ctx, host) {
       }
     }
     // a quiet hint of a secret thread (#545), on its own timer
-    if (events && state.settings.secrets > 0 && chat) sendSecretHint(fsx, state, { chat, op, anchorMsg, anchorIdx, dir, parts, castSent });
+    if (events && state.settings.secrets > 0 && chat) sendSecretHint(fsx, state, { chat, op, anchorMsg, anchorIdx, dir, parts, castSent, waits });
     if (!parts.length) return null;
     return { messages: withLast(req.messages, parts.map((p) => p.text).join("\n\n")), promptSources: { parts } };
   } catch (e) {
@@ -8865,7 +8920,7 @@ function breathView(state, msgs, fsx) {
   const leadUp = lead && leadUpOf(profile, state.settings);
   const ev = state.event;
   const stage = ev && ev.sent === 0 && ev.hard && !ev.retried ? (ev.seedAfter ? "land" : leadUp ? "seed" : "") : "";
-  return { breather, pause: pauseLeft(state.breath, m, m.length, breather), ...(lead ? { leadUp } : {}), ...(stage ? { eventStage: stage } : {}) };
+  return { breather, pause: pauseLeft(state.breath, m, m.length, breather), ...(lead ? { leadUp } : {}), ...(stage ? { eventStage: stage } : {}), ...(ev && ev.sent === 0 && ev.waited === "player" ? { eventWaited: true } : {}) };
 }
 
 function stateView(state, msgs, cfg, scene, play, fsx) {

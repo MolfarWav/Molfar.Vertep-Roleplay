@@ -19,6 +19,8 @@ Open **Story & lore → Chat worlds** for a current game or **Story & lore → M
 - **Fan-service comedy**: light, teasing situation comedy, a little lewd, the romcom and anime kind: awkward moments, mix-ups and close calls. The DM makes each one from the scene at hand (this place, these things, these people) and never sends the same kind twice; when nothing in the scene is funny it sends nothing. It only says what happens: how the characters take it (a laugh, a blush, a tease) comes from their cards and their relations on the Dashboard, so a married couple and two strangers play the same moment differently. Lewd moments only between adult characters. It waits out fights.
 - **Total chaos**: anything may happen, whatever the genre. It never rewrites the story and waits out explicit scenes.
 
+An event waits when you direct the reply yourself with a stage direction (your words in double square brackets): the scene goes your way, and the event comes with the next reply; the panel says so. The same goes for a life event, a returning person and a secret's hint. If you direct every message, the world steps back for three replies in a row at most. Your direction, and the hint of a regenerate, are always the last thing the model reads.
+
 By default the DM is already on at the Chronicler level in a story chat, from its first reply (not for a chat whose cards are all assistants). Switch it off in the World sheet's Overview if you do not want it.
 
 ## What it does each turn

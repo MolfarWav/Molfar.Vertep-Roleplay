@@ -20,6 +20,11 @@ export function writesChips(t: T, v: { recordsEveryN: number; textMax: number })
   ]
 }
 
+/** The line about an event that waits: it stood back for a [[stage direction]], or the next reply sets it up, brings it, or just carries it. */
+export function eventLineKey(v: { eventStage?: 'seed' | 'land'; eventWaited?: boolean }): MsgKey {
+  return v.eventWaited ? 'world.eventWaited' : v.eventStage === 'seed' ? 'world.eventSeed' : v.eventStage === 'land' ? 'world.eventLand' : 'world.eventWaiting'
+}
+
 /** "events on" or "events off", then "dice: Hint" when the dice are known: the adds-to-the-story card's chips. */
 export function addsChips(t: T, v: { insert: boolean; dice?: WorldDiceMode; pause?: number }): string[] {
   const out = [v.insert ? t('world.chip.eventsOn') : t('world.chip.eventsOff')]

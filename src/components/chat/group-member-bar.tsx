@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
-import { DynamicsFields } from '@/components/groups/dynamics-fields'
+import { AnswerBackField, DynamicsFields } from '@/components/groups/dynamics-fields'
 import { useApp } from '@/lib/store'
 import type { Character, Chat, ChatTurns } from '@/lib/types'
 import { DEFAULT_AVATAR, cn } from '@/lib/utils'
@@ -26,7 +26,7 @@ function settingsOf(chat: Chat, group: Character): GroupSettings {
     activation: group.group?.mode ?? 'natural', generationMode: group.group?.generationMode ?? 'swap',
     autoMode: group.group?.autoMode ?? false, autoDelaySec: group.group?.autoDelaySec ?? 5,
     allowSelfResponses: group.group?.allowSelfResponses ?? false,
-    banter: group.group?.banter ?? 'off', pushback: group.group?.pushback ?? 'off', spotlight: group.group?.spotlight ?? false, muted: group.group?.mutedIds ?? [],
+    banter: group.group?.banter ?? 'off', pushback: group.group?.pushback ?? 'off', spotlight: group.group?.spotlight ?? false, answerBack: group.group?.answerBack ?? 0, muted: group.group?.mutedIds ?? [],
     order: group.members ?? [],
   }
 }
@@ -255,7 +255,7 @@ function TurnsButton({ chat, gs, onChange, onOpenGroup }: {
           </Button>
         }
       />
-      <DialogContent data-testid="chat-turns-popup" className="max-h-[92dvh] max-w-[calc(100vw-1rem)] overflow-y-auto sm:max-w-lg" aria-describedby={undefined}>
+      <DialogContent data-testid="chat-turns-popup" className="max-h-[92dvh] max-w-[calc(100vw-1rem)] overflow-y-auto sm:max-w-lg [&>*]:min-w-0" aria-describedby={undefined}>
         <div className="pr-16">
           <DialogTitle>{t('turns.title')}</DialogTitle>
           <p className="mt-0.5 text-xs text-muted-foreground">{own ? t('turns.own') : t('turns.follows')}</p>
@@ -265,7 +265,7 @@ function TurnsButton({ chat, gs, onChange, onOpenGroup }: {
           <Field>
             <FieldLabel>{t('group.ed.generationMode')}</FieldLabel>
             <Select value={gs.generationMode ?? 'swap'} onValueChange={(v) => v && onChange({ generationMode: v as never })}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger className="max-w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectGroup>
                   {(['narrator', 'swap', 'append'] as const).map((v) => (
@@ -281,7 +281,7 @@ function TurnsButton({ chat, gs, onChange, onOpenGroup }: {
             <Field>
               <FieldLabel>{t('group.ed.whoAnswers')}</FieldLabel>
               <Select value={gs.activation} onValueChange={(v) => v && onChange({ mode: v as never })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="max-w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     {(['natural', 'list', 'manual'] as const).map((v) => (
@@ -299,6 +299,7 @@ function TurnsButton({ chat, gs, onChange, onOpenGroup }: {
             <SwitchRow id="gs-self" label={t('group.ed.allowSelfResponses')} hint={t('group.ed.allowSelfResponsesHint')}
               checked={gs.allowSelfResponses} onChange={(v) => onChange({ allowSelfResponses: v })} />
           )}
+          {!narrator && gs.activation === 'natural' && <AnswerBackField value={gs.answerBack} onChange={(v) => onChange({ answerBack: v })} />}
           </div>
           <div className={cn('flex flex-col gap-3 rounded-lg border p-3', TONES.pink.fill)}>
             <p className="text-sm font-medium">{t('group.dyn.title')}</p>

@@ -70,6 +70,8 @@ export interface GroupConfig {
   pushback?: GroupDial
   /** quiet members get drawn back in: a bigger share of the picks, a line for a narrator group (default off for older groups) */
   spotlight?: boolean
+  /** a member a reply speaks to by name answers at once, without waiting for the player: at most this many follow-up replies a turn (absent = 0) */
+  answerBack?: 0 | 1 | 2
   /** the group's picture (a stored media URL or data URL); absent = the members' portraits */
   avatar?: string
   tags?: string[]
@@ -100,6 +102,7 @@ export interface ChatTurns {
   banter?: GroupDial
   pushback?: GroupDial
   spotlight?: boolean
+  answerBack?: 0 | 1 | 2
   autoMode?: boolean
   autoDelaySec?: number
   mutedIds?: string[]
@@ -233,9 +236,15 @@ export interface Swipe {
   parts?: ToolPart[]
 }
 
+/** Why a group member got the turn: named by the player, spoken to ("direct") or named ("mentioned") in the reply before
+ *  (`by` wrote it), answering it at once ("answer"), in the group's order, or a roll by talkativeness. `share`: its chance, percent. */
+export interface TurnWhy { why: 'named' | 'direct' | 'mentioned' | 'answer' | 'order' | 'chance'; by?: string; share?: number }
+
 export interface Message {
   id: ID
   role: 'user' | 'assistant' | 'system'
+  /** a group reply: why this member spoke */
+  turn?: TurnWhy
   characterId: ID | null // which member spoke (groups) or null for user/persona
   swipes: Swipe[]
   activeSwipe: number
@@ -355,6 +364,7 @@ export interface Chat {
     banter: GroupDial
     pushback: GroupDial
     spotlight: boolean
+    answerBack: 0 | 1 | 2
     muted: ID[]
     /** the members in this chat's order */
     order: ID[]

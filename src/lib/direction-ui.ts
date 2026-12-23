@@ -344,7 +344,7 @@ export function logWords(t: Tr, state: DirectionState, e: DirectionLogEntry, lan
     return { line: t('dir.log.fired', { rule, act }), detail: [e.why, rollText(t, e.roll), e.payoff ? t('dir.log.payoff') : ''].filter(Boolean).join('. ') }
   }
   if (e.kind === 'result') {
-    if (e.result === 'yielded') return { line: t(e.by === 'world' ? 'dir.log.yieldWorld' : e.by === 'direction' ? 'dir.log.yieldLock' : 'dir.log.yieldNone', { rule }), detail: '' }
+    if (e.result === 'yielded') return { line: t(e.by === 'player' ? 'dir.log.yieldPlayer' : e.by === 'world' ? 'dir.log.yieldWorld' : e.by === 'direction' ? 'dir.log.yieldLock' : 'dir.log.yieldNone', { rule }), detail: '' }
     const r: DirectionResult = e.result ?? 'missed'
     if (r === 'sent') return { line: t('dir.log.sent', { rule }), detail: '' }
     return { line: t(r === 'came' ? 'dir.log.came' : r === 'mentioned' ? 'dir.log.mentioned' : 'dir.log.missedCome', { rule, who: who(e.who, e.npc) }), detail: '' }
