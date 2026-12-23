@@ -80,7 +80,7 @@ export interface EngineMessage {
   directions?: string[]
   picture?: boolean
   personaId?: string
-  extra?: { model?: string; usage?: Swipe['usage']; continued?: boolean; genMs?: number; params?: Record<string, unknown>; reasoning?: string; reasoningMs?: number; tools?: Swipe['tools']; parts?: Swipe['parts']; /** per-swipe generation facts, index-aligned with swipes (null = no data, e.g. client-cancelled commits) */ swipeMeta?: ({ model?: string; usage?: Swipe['usage']; genMs?: number } | null)[] }
+  extra?: { model?: string; usage?: Swipe['usage']; continued?: boolean; genMs?: number; params?: Record<string, unknown>; reasoning?: string; reasoningMs?: number; tools?: Swipe['tools']; parts?: Swipe['parts']; /** per-swipe generation facts, index-aligned with swipes (null = no data, e.g. client-cancelled commits) */ swipeMeta?: ({ model?: string; usage?: Swipe['usage']; genMs?: number } | null)[]; turn?: Message['turn'] }
 }
 
 export interface EngineChatMeta {
@@ -1071,6 +1071,7 @@ export function engineMessageToUI(m: EngineMessage): Message {
     ...(m.role === 'user' && Array.isArray(m.directions) && m.directions.some((d) => typeof d === 'string' && d.trim())
       ? { directions: m.directions.filter((d): d is string => typeof d === 'string' && !!d.trim()) } : {}),
     ...(m.picture === true ? { picture: true } : {}),
+    ...(m.extra?.turn?.why ? { turn: m.extra.turn } : {}),
     ...(typeof m.personaId === 'string' && m.personaId ? { personaId: m.personaId } : {}),
   }
 }
@@ -1170,6 +1171,7 @@ export function chatGroupSettings(g: GroupConfig, turns?: ChatTurns): NonNullabl
     banter: t.banter ?? g.banter ?? 'off',
     pushback: t.pushback ?? g.pushback ?? 'off',
     spotlight: t.spotlight ?? g.spotlight ?? false,
+    answerBack: t.answerBack ?? g.answerBack ?? 0,
     muted: t.mutedIds ?? g.mutedIds ?? [],
     order,
   }
@@ -1188,6 +1190,7 @@ export function mergeChatTurns(g: GroupConfig, turns: ChatTurns | undefined, pat
   if (next.banter !== undefined && next.banter === dflt.banter) delete next.banter
   if (next.pushback !== undefined && next.pushback === dflt.pushback) delete next.pushback
   if (next.spotlight !== undefined && next.spotlight === dflt.spotlight) delete next.spotlight
+  if (next.answerBack !== undefined && next.answerBack === dflt.answerBack) delete next.answerBack
   if (next.autoMode !== undefined && next.autoMode === dflt.autoMode) delete next.autoMode
   if (next.autoDelaySec !== undefined && next.autoDelaySec === dflt.autoDelaySec) delete next.autoDelaySec
   if (next.mutedIds !== undefined && same([...next.mutedIds].sort(), [...dflt.muted].sort())) delete next.mutedIds

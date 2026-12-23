@@ -3326,10 +3326,12 @@ async function runStream(
       void triggerDirection(chatId, !!chatChar?.isGroup, busy).then(() => triggerDashUpdate(chatId, op, busy)).then(() => applySceneBackground(chatId, get())).then(() => triggerWorldUpdate(chatId, busy)).then(() => triggerMeanwhile(chatId, busy)).then(() => triggerAgentsRun(chatId, busy))
     }
     if (committed && queue.length) {
+      // `chain`: follow-up replies this turn already has (members answering each other), `more`: others of the turn still wait
+      const chain = Number(committedRes?.chain) || 0
       void (async () => {
-        for (const charId of queue) {
+        for (const [i, charId] of queue.entries()) {
           if (get().streaming?.chatId === chatId || !get().chats.some((c) => c.id === chatId)) return
-          const ok = await runGeneration(set, get, chatId, 'next', { charId })
+          const ok = await runGeneration(set, get, chatId, 'next', { charId, ...(chain ? { chain } : {}), ...(i < queue.length - 1 ? { more: true } : {}) })
           if (!ok) return
         }
       })()

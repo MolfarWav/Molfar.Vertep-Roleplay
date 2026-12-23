@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectVa
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
-import { DynamicsFields } from '@/components/groups/dynamics-fields'
+import { AnswerBackField, DynamicsFields } from '@/components/groups/dynamics-fields'
 import { useApp } from '@/lib/store'
 import type { Character, Chat, ChatTurns } from '@/lib/types'
 import { DEFAULT_AVATAR, cn } from '@/lib/utils'
@@ -26,7 +26,7 @@ function settingsOf(chat: Chat, group: Character): GroupSettings {
     activation: group.group?.mode ?? 'natural', generationMode: group.group?.generationMode ?? 'swap',
     autoMode: group.group?.autoMode ?? false, autoDelaySec: group.group?.autoDelaySec ?? 5,
     allowSelfResponses: group.group?.allowSelfResponses ?? false,
-    banter: group.group?.banter ?? 'off', pushback: group.group?.pushback ?? 'off', spotlight: group.group?.spotlight ?? false, muted: group.group?.mutedIds ?? [],
+    banter: group.group?.banter ?? 'off', pushback: group.group?.pushback ?? 'off', spotlight: group.group?.spotlight ?? false, answerBack: group.group?.answerBack ?? 0, muted: group.group?.mutedIds ?? [],
     order: group.members ?? [],
   }
 }
@@ -299,6 +299,7 @@ function TurnsButton({ chat, gs, onChange, onOpenGroup }: {
             <SwitchRow id="gs-self" label={t('group.ed.allowSelfResponses')} hint={t('group.ed.allowSelfResponsesHint')}
               checked={gs.allowSelfResponses} onChange={(v) => onChange({ allowSelfResponses: v })} />
           )}
+          {!narrator && gs.activation === 'natural' && <AnswerBackField value={gs.answerBack} onChange={(v) => onChange({ answerBack: v })} />}
           </div>
           <div className={cn('flex flex-col gap-3 rounded-lg border p-3', TONES.pink.fill)}>
             <p className="text-sm font-medium">{t('group.dyn.title')}</p>

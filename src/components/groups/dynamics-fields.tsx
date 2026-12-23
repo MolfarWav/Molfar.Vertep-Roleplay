@@ -55,6 +55,26 @@ export function DynamicsFields({ value, onChange, idPrefix }: {
   )
 }
 
+export type AnswerBack = 0 | 1 | 2
+
+/** How many replies members may add to a turn by answering each other. Shown where one member answers at a time and nobody
+ *  set the order (natural); a narrator already voices everyone. */
+export function AnswerBackField({ value, onChange }: { value: AnswerBack; onChange: (v: AnswerBack) => void }) {
+  const t = useT()
+  const options = [
+    { id: '0', label: t('group.dyn.off') },
+    { id: '1', label: t('group.answer.one') },
+    { id: '2', label: t('group.answer.two') },
+  ] as const
+  return (
+    <div className="space-y-1.5" data-testid="answer-back">
+      <Label className="mb-0">{t('group.answer.label')}</Label>
+      <Segmented<'0' | '1' | '2'> label={t('group.answer.label')} value={`${value}`} options={options} onChange={(v) => onChange(Number(v) as AnswerBack)} />
+      <p className="text-xs text-muted-foreground">{t(value === 0 ? 'group.answer.hintOff' : 'group.answer.hintOn')}</p>
+    </div>
+  )
+}
+
 const clean = (s: string, len: number) => s.trim().slice(0, len)
 
 /** The voice as the editor stores it: trimmed, capped, `undefined` when empty (so the key leaves the file). */

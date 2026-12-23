@@ -1093,6 +1093,15 @@ export const MessageRow = memo(function MessageRow({
             <DialogTitle>Generation data</DialogTitle>
           </DialogHeader>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+            {message.turn && (
+              <>
+                <dt className="text-muted-foreground">{t('group.why.label')}</dt>
+                <dd data-testid="turn-why">
+                  {t(`group.why.${message.turn.why}`, { name: message.turn.by ?? '' })}
+                  {message.turn.share ? <span className="text-muted-foreground"> · {t('group.why.share', { n: message.turn.share })}</span> : null}
+                </dd>
+              </>
+            )}
             <dt className="text-muted-foreground">Model</dt>
             <dd>{swipe?.model ? shortModel(swipe.model) : <span className="text-muted-foreground">Not recorded</span>}</dd>
             {realUsage ? (

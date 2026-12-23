@@ -72,7 +72,7 @@ import { LayoutBar, useLayoutMode, useUk } from '@/components/ui/layout-grid'
 import { TabBlocks, TabWiden, useTabWidth } from '@/components/ui/tab-blocks'
 import { CharacterBooks } from '@/components/character/character-books'
 import { OpeningGenerator, ScenarioGenerator, useSceneDraft } from '@/components/groups/scene-generate'
-import { DynamicsFields, VoiceFields } from '@/components/groups/dynamics-fields'
+import { AnswerBackField, DynamicsFields, VoiceFields } from '@/components/groups/dynamics-fields'
 import { GroupDirectionTab } from '@/components/groups/group-direction'
 import type { Character, Chat, GroupConfig, GroupMemberSettings } from '@/lib/types'
 
@@ -956,6 +956,11 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                 checked={g.allowSelfResponses ?? false}
                 onCheckedChange={(v) => updateGroup(group.id, { allowSelfResponses: v })}
               />
+            </div>
+            )}
+            {(g.mode ?? 'natural') === 'natural' && (
+            <div className="rounded-lg border border-border p-3">
+              <AnswerBackField value={g.answerBack ?? 0} onChange={(v) => updateGroup(group.id, { answerBack: v })} />
             </div>
             )}
             {g.mode === 'manual' && <p className="text-xs text-muted-foreground">{t('turns.manualHint')}</p>}
