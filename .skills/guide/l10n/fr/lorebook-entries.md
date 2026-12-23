@@ -1,4 +1,4 @@
-<!-- source: 551ccd27140c -->
+<!-- source: 0bd40065f8c2 -->
 # Réglages d'une entrée de lorebook
 
 Chaque réglage d'une entrée de lorebook et de son livre, dans l'ordre de l'éditeur, avec sa valeur par défaut. Servez-vous-en quand une entrée se déclenche trop souvent, trop rarement ou au mauvais endroit ; [[lorebooks]] explique l'ensemble.
@@ -44,7 +44,7 @@ Compté en messages de la conversation.
 
 - **Stays on once it has fired** (désactivé) : une fois que ses clés ont correspondu dans cette conversation, l'entrée continue de se déclencher jusqu'à la fin de celle-ci. Elle a besoin de clés. Couper ce message ou le remplacer par un swipe y met fin. Elle saute la probabilité et le cooldown, pas le délai.
 - **Sticky** (0) : reste active pendant ce nombre de messages après s'être déclenchée, sans nouveau tirage de probabilité.
-- **Cooldown** (0) : quand le temps Sticky se termine, l'entrée attend ce nombre de messages avant de pouvoir se déclencher à nouveau. Il ne commence qu'après Sticky, donc avec Sticky 0 il ne fait rien. Exemple : Sticky 3, Cooldown 5 garde la météo d'une scène pendant trois messages, puis se repose pendant cinq.
+- **Cooldown** (0) : après s'être déclenchée, l'entrée attend ce nombre de messages avant de pouvoir se déclencher à nouveau ; avec Sticky, l'attente commence quand le temps Sticky se termine. Votre message et la réponse font deux messages, donc Cooldown 3 saute la réponse suivante. Un swipe ou un regenerate de la même réponse ne compte pas comme un nouveau déclenchement. Exemple : Sticky 3, Cooldown 5 garde la météo d'une scène pendant trois messages, puis se repose pendant cinq.
 - **Delay** (0) : ne se déclenche pas tant que la conversation n'a pas ce nombre de messages.
 
 ## Groupes et chaînes
@@ -61,7 +61,7 @@ Compté en messages de la conversation.
 
 Les trois premiers : "Book default", "On" ou "Off".
 
-- **Case sensitive** : la clé doit apparaître exactement comme elle est écrite : pas de formes du mot, pas d'autre alphabet, pas de vérification de mot entier.
+- **Case sensitive** : la clé doit apparaître exactement comme elle est écrite : pas de formes du mot, pas d'autre alphabet, pas de vérification de mot entier. Les clés regex l'ignorent : elles ne tiennent jamais compte des majuscules.
 - **Whole words** : une clé correspond à un mot entier, pas à une partie d'un mot plus long.
 - **Word forms** : les clés en ukrainien et en russe correspondent à toutes les formes ; un nom avec une majuscule de quatre lettres ou plus correspond aussi dans l'autre alphabet.
 - **Scan depth** (0 = celui du livre) : combien de messages récents cette entrée lit.

@@ -1578,6 +1578,28 @@ describe("rp studio engine: world info scope", () => {
     expect(meta2.wiTimed.cooldown["sticky#0"]).toMatchObject({ start: 7, end: 10 });
   }, 30_000);
 
+  it("cooldown without sticky counts from the firing; a swipe of the same reply fires again (Molfar.Vertep#641)", async () => {
+    shipBook("cool", [
+      { uid: 0, title: "Guard", keys: ["guard"], content: "The guard is alert.", enabled: true, order: 100, position: "before_char", cooldown: 3 },
+    ]);
+    const m = mockHost();
+    const chat = await drive(engineUrl, { method: "POST", path: "/chats", body: { characterId: "aria" } }, m);
+    const id = chatIdOf(chat);
+    await drive(engineUrl, { method: "PATCH", path: `/chats/${id}`, body: { lorebookIds: ["cool"] } }, m);
+    const fired = () => (m.requests.at(-1)!.req as { messages: { content: string }[] }).messages.some((x) => x.content.includes("The guard is alert."));
+    const send = (text: string) => drive(engineUrl, { method: "POST", path: `/chats/${id}/send`, body: { text, model: "mock/model" } }, m);
+    await send("the guard looks at me");
+    expect(fired()).toBe(true);
+    const before = m.requests.length;
+    await drive(engineUrl, { method: "POST", path: `/chats/${id}/swipe`, body: { dir: 1, model: "mock/model" } }, m);
+    expect(m.requests.length).toBeGreaterThan(before);
+    expect(fired()).toBe(true); // the same reply again
+    await send("the guard again");
+    expect(fired()).toBe(false); // two messages later: still waiting
+    await send("the guard once more");
+    expect(fired()).toBe(true); // four messages later: the wait is over
+  }, 30_000);
+
   it("delay holds an entry back until the chat grows", async () => {
     shipBook("delayed", [
       { uid: 0, title: "Late", keys: ["road"], content: "The road winds north.", enabled: true, order: 100, position: "before_char", delay: 4 },

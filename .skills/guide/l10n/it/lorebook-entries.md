@@ -1,4 +1,4 @@
-<!-- source: 551ccd27140c -->
+<!-- source: 0bd40065f8c2 -->
 # Impostazioni delle voci di lorebook
 
 Ogni impostazione di una voce di lorebook e del suo libro, nell'ordine dell'editor, con il suo valore predefinito. Usala quando una voce scatta troppo spesso, troppo di rado o nel punto sbagliato; [[lorebooks]] spiega l'insieme.
@@ -44,7 +44,7 @@ Contato in messaggi della chat.
 
 - **Stays on once it has fired** (disattivato): dopo che le sue chiavi hanno colpito una volta in questa chat, la voce continua a scattare per il resto della chat. Ha bisogno di chiavi. Tagliare quel messaggio o farne lo swipe la termina. Salta la probabilità e il cooldown, non il ritardo.
 - **Sticky** (0): resta attiva per questo numero di messaggi dopo essere scattata, senza un nuovo tiro di probabilità.
-- **Cooldown** (0): quando il tempo sticky finisce, la voce aspetta questo numero di messaggi prima di poter scattare di nuovo. Parte solo dopo Sticky, quindi con Sticky 0 non fa nulla. Esempio: Sticky 3, Cooldown 5 mantiene il tempo atmosferico di una scena per tre messaggi, poi riposa per cinque.
+- **Cooldown** (0): dopo essere scattata, la voce aspetta questo numero di messaggi prima di poter scattare di nuovo; con Sticky, l'attesa parte quando il tempo sticky finisce. Il tuo messaggio e la risposta sono due messaggi, quindi Cooldown 3 salta la risposta successiva. Uno swipe o un regenerate della stessa risposta non conta come un nuovo scatto. Esempio: Sticky 3, Cooldown 5 mantiene il tempo atmosferico di una scena per tre messaggi, poi riposa per cinque.
 - **Delay** (0): non scatta finché la chat non ha questo numero di messaggi.
 
 ## Groups and chains
@@ -61,7 +61,7 @@ Contato in messaggi della chat.
 
 Le prime tre: "Book default", "On" o "Off".
 
-- **Case sensitive**: la chiave deve comparire esattamente come scritta: niente forme della parola, altro alfabeto o controllo della parola intera.
+- **Case sensitive**: la chiave deve comparire esattamente come scritta: niente forme della parola, altro alfabeto o controllo della parola intera. Le chiavi regex lo ignorano: non guardano mai le maiuscole.
 - **Whole words**: una chiave corrisponde a una parola intera, non a parte di una più lunga.
 - **Word forms**: le chiavi ucraine e russe corrispondono a ogni forma; un nome con la maiuscola di quattro lettere o più corrisponde anche nell'altro alfabeto.
 - **Scan depth** (0 = quella del libro): quanti messaggi recenti legge questa voce.

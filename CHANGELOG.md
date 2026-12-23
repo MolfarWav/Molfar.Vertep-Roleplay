@@ -2,6 +2,13 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.204.2 (2026-12-23)
+
+- Fixed: **a lorebook entry's Cooldown works without Sticky (Molfar.Vertep#641).** It counted only from the end of a Sticky period, so with Sticky 0 it did nothing. It now starts when the entry fires, as in SillyTavern; with Sticky it still starts when that ends. A swipe or a regenerate of the same reply fires the entry again.
+- Fixed: **regex keys fire with Case sensitive on (Molfar.Vertep#642).** A key written as `/pattern/` never matched in a case-sensitive book or entry, and a "regex keys" entry was searched for as plain text. Regex keys ignore the switch.
+- Fixed: **the places-map button on a phone keeps off the group's bars (Molfar.Vertep#649).** It stayed where the messages began before the bars above them loaded, over the turn-style button; it now moves down with the messages.
+- Changed: **three hints on a lorebook's Rules tab say what the settings do (Molfar.Vertep#644):** Max recursion, Context % and Overflow alert (which shows no warning).
+
 ## 4.204.1 (2026-12-22)
 
 - Fixed: **New world is back in the Worlds list on a desktop (PR 298).** The button hid once any world existed and stayed only in the rail's Create, so with "Import a world package" beside it the list read as import-only. It now always shows at the top of the list, above Import, on a desktop and on a phone.

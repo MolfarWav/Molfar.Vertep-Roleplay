@@ -69,6 +69,9 @@ export function useComposer(phone: boolean): { top: number | null; logTop: numbe
     const el = box()
     const ro = el && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onChange) : null
     if (ro && el) ro.observe(el)
+    // the messages start lower once a bar appears above them (a group's bars load late): the message box keeps its size then
+    const log = document.querySelector('[data-chat-log]')
+    if (ro && log) ro.observe(log)
     return () => {
       document.removeEventListener('focusin', onIn)
       document.removeEventListener('focusout', onOut)

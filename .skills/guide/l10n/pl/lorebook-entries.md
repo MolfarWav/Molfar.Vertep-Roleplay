@@ -1,4 +1,4 @@
-<!-- source: 551ccd27140c -->
+<!-- source: 0bd40065f8c2 -->
 # Ustawienia wpisów lorebooka
 
 Każde ustawienie wpisu lorebooka i jego księgi, w kolejności edytora, z wartością domyślną. Użyj tej strony, gdy wpis działa za często, za rzadko albo w złym miejscu; [[lorebooks]] wyjaśnia całość.
@@ -44,7 +44,7 @@ Liczone w wiadomościach czatu.
 
 - **Stays on once it has fired** (wył.): gdy jego klucze raz trafią w tym czacie, wpis działa dalej do końca czatu. Potrzebuje kluczy. Wycięcie tej wiadomości albo zastąpienie jej swipe'em to kończy. Pomija szansę i cooldown, ale nie opóźnienie.
 - **Sticky** (0): pozostaje aktywny przez tyle wiadomości po zadziałaniu, bez nowego losowania szansy.
-- **Cooldown** (0): gdy czas sticky się skończy, wpis czeka tyle wiadomości, zanim znów może zadziałać. Zaczyna się dopiero po Sticky, więc przy Sticky 0 nic nie robi. Przykład: Sticky 3, Cooldown 5 utrzymuje pogodę sceny przez trzy wiadomości, potem odpoczywa przez pięć.
+- **Cooldown** (0): po zadziałaniu wpis czeka tyle wiadomości, zanim znów może zadziałać; ze Sticky czekanie zaczyna się, gdy czas sticky się skończy. Twoja wiadomość i odpowiedź to dwie wiadomości, więc Cooldown 3 pomija następną odpowiedź. Swipe ani regenerate tej samej odpowiedzi nie liczy się jako ponowne zadziałanie. Przykład: Sticky 3, Cooldown 5 utrzymuje pogodę sceny przez trzy wiadomości, potem odpoczywa przez pięć.
 - **Delay** (0): nie działa, dopóki czat nie ma tylu wiadomości.
 
 ## Groups and chains
@@ -61,7 +61,7 @@ Liczone w wiadomościach czatu.
 
 Pierwsze trzy: "Book default", "On" albo "Off".
 
-- **Case sensitive**: klucz musi wystąpić dokładnie tak, jak go zapisano: bez form słowa, drugiego alfabetu i sprawdzania całych słów.
+- **Case sensitive**: klucz musi wystąpić dokładnie tak, jak go zapisano: bez form słowa, drugiego alfabetu i sprawdzania całych słów. Klucze regex to ignorują: nigdy nie zwracają uwagi na wielkość liter.
 - **Whole words**: klucz pasuje do całego słowa, nie do części dłuższego.
 - **Word forms**: klucze ukraińskie i rosyjskie pasują do każdej formy; imię pisane wielką literą, z czterech liter lub dłuższe, pasuje też w drugim alfabecie.
 - **Scan depth** (0 = wartość księgi): ile ostatnich wiadomości czyta ten wpis.

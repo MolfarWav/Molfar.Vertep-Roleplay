@@ -43,7 +43,7 @@ Counted in messages of the chat.
 
 - **Stays on once it has fired** (off): after its keys have hit once in this chat, the entry keeps firing for the rest of it. It needs keys. Cutting or swiping away that message ends it. It skips the chance and the cooldown, not the delay.
 - **Sticky** (0): stays on for this many messages after it fires, without a new chance roll.
-- **Cooldown** (0): when the sticky time ends, the entry waits this many messages before it can fire again. It starts only after Sticky, so with Sticky 0 it does nothing. Example: Sticky 3, Cooldown 5 keeps a scene's weather for three messages, then rests for five.
+- **Cooldown** (0): after it fires, the entry waits this many messages before it can fire again; with Sticky, the wait starts when the sticky time ends. Your message and the reply are two messages, so Cooldown 3 skips the next reply. A swipe or a regenerate of the same reply does not count as firing again. Example: Sticky 3, Cooldown 5 keeps a scene's weather for three messages, then rests for five.
 - **Delay** (0): does not fire until the chat has this many messages.
 
 ## Groups and chains
@@ -60,7 +60,7 @@ Counted in messages of the chat.
 
 The first three: "Book default", "On" or "Off".
 
-- **Case sensitive**: the key must appear exactly as written: no word forms, other alphabet or whole-word check.
+- **Case sensitive**: the key must appear exactly as written: no word forms, other alphabet or whole-word check. Regex keys ignore it: they never look at capitals.
 - **Whole words**: a key matches a whole word, not part of a longer one.
 - **Word forms**: Ukrainian and Russian keys match every form; a capitalised name of four letters or more also matches in the other alphabet.
 - **Scan depth** (0 = the book's): how many recent messages this entry reads.
