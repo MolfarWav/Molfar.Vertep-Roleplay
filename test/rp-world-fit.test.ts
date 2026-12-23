@@ -4,11 +4,11 @@ import { describe, expect, it } from "bun:test";
 import { DIRECTION_KIND as SENSOR_PLAIN, KIND_DIRECTION } from "../plugins/relations/plugin.js";
 import {
   capOf, DIRECTION_KIND, drawGives, drawLean, dueReason, emptyState, frameInput, frameOf, GIVES, handleRoute, insertCeiling, kindOf, LEVELS, llmRequest,
-  normalizeState, SCENE_KINDS, sceneOf, SIZES, STORY_TOKENS, STORY_TYPES, storyFromTags, storyInsert,
+  normalizeState, SCENE_KINDS, sceneOf, SIZES, STORY_TOKENS, STORY_TYPES, storyFromAnswer, storyFromTags, storyCeiling, storyHints, storyInsert, LEAN_TEXT,
 } from "../plugins/world/plugin.js";
 import { hookInsertBreakdown } from "../plugins/engine/plugin.js";
 
-const W = { capOf, frameOf, frameInput, drawGives, drawLean, SCENE_KINDS, GIVES, STORY_TYPES } as any;
+const W = { capOf, frameOf, frameInput, drawGives, drawLean, SCENE_KINDS, GIVES, STORY_TYPES, LEAN_TEXT } as any;
 
 function memHost(files: Record<string, string>) {
   const requests: any[] = [];
@@ -253,12 +253,16 @@ describe("the life die", () => {
 describe("a run of the DM", () => {
   it("reads the scene, the draw and the story, and the event keeps its size and its purpose", () => {
     const m = world("walk", { tags: ["Romance", "School"] });
+    const asked = run(m, { event: null, story: { type: "romance", near: ["comedy"] } });
+    expect(asked).not.toContain("The story:");
+    m.files["chats/c1.jsonl"] += JSON.stringify(msg(24, "char", "They walk on.")) + "\n";
     const input = run(m, { event: { text: "A dog steals a glove.", size: "small" } });
     expect(input).toContain("The scene now: walk. It can carry a medium event at most.");
-    expect(input).toContain("The story: romance, and it borders on everyday life, comedy, drama.");
+    expect(input).toContain("The story: romance, and it borders on comedy.");
+    expect(input).not.toContain("What kind of story this is");
     expect(input).toMatch(/Send a (small|medium) event/);
     expect(input).not.toContain("big = ");
-    expect(stateOf(m)).toMatchObject({ event: { text: "A dog steals a glove.", size: "small", hard: false }, story: { type: "romance", by: "tags" } });
+    expect(stateOf(m)).toMatchObject({ event: { text: "A dog steals a glove.", size: "small", hard: false }, story: { type: "romance", near: ["comedy"], by: "dm" } });
     expect(stateOf(m).event.gives).toBe(stateOf(m).fitLog.at(-1).gives);
     expect(stateOf(m).fitLog.at(-1)).toMatchObject({ src: "run", what: "sent", reason: "manual", kind: "walk", size: "small" });
   });
@@ -320,12 +324,196 @@ describe("a run of the DM", () => {
   });
 });
 
+describe("the DM reads the card", () => {
+  const CARD = { name: "Odarka", tags: ["Horror", "Female"], description: "{{char}} bakes bread with {{user}}.", personality: "Warm.", scenario: "A bakery in a village." };
+  const greeting = (swipe = 0) => ({ ...msg(0, "char", "Flour is everywhere."), swipe });
+  const fresh = (settings = {}) => {
+    const m = world("walk", { settings });
+    m.files["characters/odarka/card.json"] = JSON.stringify(CARD);
+    m.files["chats/c1.jsonl"] = JSON.stringify(greeting()) + "\n";
+    return m;
+  };
+  const read = (m: World, answer: any, extra: Record<string, unknown> = {}) => {
+    m.host.llm.results = {};
+    const n = m.requests.length;
+    const first = route(m, "POST", "/world/read", { chatId: "c1", lang: "Ukrainian", ...extra });
+    if (m.requests.length === n) return { asked: null, out: first.json };
+    m.host.llm.results = { world_read: typeof answer === "string" ? { text: answer } : answer.error ? answer : { text: JSON.stringify(answer), usage: { input: 10, output: 5, costTotal: 0.1 } } };
+    const out = route(m, "POST", "/world/read", { chatId: "c1", ...extra }, first.stash).json;
+    m.host.llm.results = {};
+    return { asked: m.requests.at(-1)!.spec, out };
+  };
+  const ANSWER = { about: "Two people keep a bakery.", type: "everyday", near: ["comedy", "romance"], style: "Warm and slow." };
+
+  it("once, on the greeting alone, before the first word of the player", () => {
+    const m = fresh();
+    const { asked, out } = read(m, ANSWER);
+    const text = asked.messages[0].content;
+    expect(text).toContain("Odarka bakes bread with Taras.");
+    expect(text).toContain("The cards' tags: Horror, Female");
+    expect(text).toContain("The scenario\nA bakery in a village.");
+    expect(text).toContain("How this chat began\nFlour is everywhere.");
+    expect(text).not.toContain("The newest messages");
+    expect(asked.systemPrompt).toContain("Write about and style in Ukrainian");
+    expect(out.ok).toBe(true);
+    expect(stateOf(m)).toMatchObject({ read: { ...ANSWER, open: "m0#0" }, usage: { input: 10, output: 5, cost: 0.1, runs: 0 } });
+    expect(stateOf(m).fitLog.at(-1)).toMatchObject({ src: "read", what: "read", lean: "everyday" });
+    expect(read(m, ANSWER)).toEqual({ asked: null, out: { ok: true, skipped: "not due" } });
+    expect(route(m, "GET", "/world/fit", { chatId: "c1" }).json).toMatchObject({ story: { type: "everyday", near: ["comedy", "romance"], by: "dm" }, read: { about: ANSWER.about }, readDue: false });
+    expect(send(m)).toContain("[The story we are playing: everyday life, bordering on comedy, romance.");
+  });
+  it("the writing model is told what we are playing, in the player's words when there are some", () => {
+    const m = fresh();
+    read(m, ANSWER);
+    expect(send(m)).toContain("What it is about: Two people keep a bakery.\nHow it is told: Warm and slow. Where the instructions on style above say otherwise, they win.");
+    route(m, "PUT", "/world/fit", { chatId: "c1", story: { type: "any" }, read: { about: "A bakery and a debt.", style: "" } });
+    expect(send(m)).toContain("[The story we are playing.\nWhat it is about: A bakery and a debt.\nNever mention this note.]");
+    for (const text of ["ю".repeat(600), "a".repeat(600)]) {
+      const r = { about: text, style: text };
+      const note = storyInsert({ type: "adventure", near: ["everyday", "drama", "comedy", "mystery"] } as any, r);
+      const wide = [...note].filter((c) => c > "\x7f").length;
+      expect(wide / 2 + (note.length - wide) / 3.5).toBeLessThan(storyCeiling(r));
+    }
+    route(m, "PUT", "/world/settings", { chatId: "c1", fit: false });
+    expect(send(m)).not.toContain("we are playing");
+  });
+  it("another greeting is read again until the player speaks, then never by itself", () => {
+    const m = fresh();
+    read(m, ANSWER);
+    m.files["chats/c1.jsonl"] = JSON.stringify(greeting(1)) + "\n";
+    expect(read(m, { ...ANSWER, type: "drama" }).out.ok).toBe(true);
+    expect(stateOf(m).read).toMatchObject({ type: "drama", open: "m0#1" });
+    m.files["chats/c1.jsonl"] = [greeting(0), msg(1, "user", "Hi.")].map((x) => JSON.stringify(x)).join("\n") + "\n";
+    expect(read(m, ANSWER).asked).toBe(null);
+    expect(read(m, { ...ANSWER, type: "comedy" }, { again: true }).out.read.type).toBe("comedy");
+  });
+  it("the run that follows knows it and does not ask", () => {
+    const m = world("walk", { tags: ["Horror"] });
+    read(m, ANSWER);
+    const input = run(m, { event: null });
+    expect(input).toContain("What this story is about: Two people keep a bakery.");
+    expect(input).toContain("How it is told: Warm and slow.");
+    expect(input).toContain("The story: everyday life, and it borders on comedy, romance.");
+    expect(input).not.toContain("What kind of story this is");
+  });
+  it("the player's word goes over it, and letting go brings it back with no call", () => {
+    const m = fresh();
+    route(m, "PUT", "/world/fit", { chatId: "c1", story: { type: "horror" } });
+    read(m, ANSWER);
+    expect(route(m, "GET", "/world/fit", { chatId: "c1" }).json).toMatchObject({ story: { type: "horror", by: "player" }, autoStory: { type: "everyday", by: "dm" } });
+    expect(route(m, "PUT", "/world/fit", { chatId: "c1", story: null }).json.story).toMatchObject({ type: "everyday", by: "dm" });
+  });
+  it("a failed call is tried twice, then the next run asks; a failed second reading keeps the first", () => {
+    const m = world("walk");
+    expect(read(m, "no idea").out.ok).toBe(false);
+    expect(read(m, { error: "HTTP 429" }).out.ok).toBe(false);
+    expect(read(m, ANSWER).asked).toBe(null);
+    expect(run(m, { story: { type: "comedy", near: ["drama"] } })).toContain("What kind of story this is has not been said yet.");
+    expect(stateOf(m).story).toMatchObject({ type: "comedy", by: "dm" });
+    read(m, ANSWER, { again: true });
+    expect(stateOf(m).story).toBeUndefined();
+    expect(read(m, "no idea", { again: true }).out.ok).toBe(false);
+    expect(stateOf(m).read).toMatchObject(ANSWER);
+  });
+  it("the player's own words stay when the DM reads by itself, and go only on the button", () => {
+    const m = fresh();
+    const own = { about: "Two people keep a bakery and a secret.", style: "" };
+    expect(route(m, "PUT", "/world/fit", { chatId: "c1", read: own }).json).toMatchObject({ read: { ...own, by: "player" }, readDue: true });
+    expect(read(m, ANSWER).out.ok).toBe(true);
+    expect(stateOf(m).read).toMatchObject({ type: "everyday", about: own.about, by: "player" });
+    expect(stateOf(m).read.style).toBeUndefined();
+    read(m, "no idea", { again: true });
+    expect(stateOf(m).read.about).toBe(own.about);
+    expect(read(m, ANSWER, { again: true }).out.read).toMatchObject({ about: ANSWER.about, style: ANSWER.style });
+    expect(stateOf(m).read.by).toBeUndefined();
+    expect(route(m, "PUT", "/world/fit", { chatId: "c1", read: "x" }).status).toBe(400);
+  });
+  it("no call with the switch off, at levels that send nothing or anything, in an archived chat, an explicit scene or an empty chat", () => {
+    for (const s of [{ fit: false }, { level: "off" }, { level: "chronicler" }, { level: "chaos" }]) {
+      expect(read(fresh(s), ANSWER).asked).toBe(null);
+      expect(read(fresh(s), ANSWER, { again: true }).asked).toBe(null);
+    }
+    const old = fresh();
+    old.files["chats/c1.meta.json"] = JSON.stringify({ ...JSON.parse(old.files["chats/c1.meta.json"]!), archived: true });
+    expect(read(old, ANSWER).asked).toBe(null);
+    expect(read(world("explicit"), ANSWER).asked).toBe(null);
+    const empty = fresh();
+    empty.files["chats/c1.jsonl"] = "";
+    expect(read(empty, ANSWER).asked).toBe(null);
+  });
+  it("a chat with no world yet starts by the default profile, or stays without a call", () => {
+    const m = fresh();
+    delete m.files["world/state/c1.json"];
+    expect(read(m, ANSWER).asked).toBe(null);
+    expect(m.files["world/state/c1.json"]).toBeUndefined();
+    m.files["world/config.json"] = JSON.stringify({ defaultProfile: "director" });
+    expect(read(m, ANSWER).out.ok).toBe(true);
+    expect(stateOf(m)).toMatchObject({ settings: { level: "director" }, read: { type: "everyday" } });
+  });
+});
+
 describe("the type of the story", () => {
   it("is read from the cards' tags, the sharpest first", () => {
-    expect(storyFromTags(["Female", "Slice of life", "Romance"])).toEqual({ type: "romance", near: ["everyday", "comedy", "drama"], by: "tags" });
+    expect(storyFromTags(["Female", "Slice of life", "Romance"])).toEqual({ type: "romance", near: ["everyday", "comedy", "drama", "mystery"], by: "tags" });
     expect(storyFromTags(["romance", "Adventure", "Fantasy"])).toMatchObject({ type: "adventure", near: ["romance", "everyday", "drama", "comedy"] });
     expect(storyFromTags(["повсякдення", "комедія"])).toMatchObject({ type: "comedy" });
     expect(storyFromTags(["elf", "OC"])).toBe(null);
+  });
+  it("the DM weighs the tags, the scenario and how this chat began, once", () => {
+    const m = world("walk", { tags: ["Romance", "Female"] });
+    m.files["characters/odarka/card.json"] = JSON.stringify({ name: "Odarka", tags: ["Romance", "Female"], scenario: "{{user}} and {{char}} look for whoever poisoned the well.", first_mes: "A greeting this chat did not use." });
+    m.files["chats/c1.jsonl"] = [msg(0, "char", "The bucket smells of almonds."), ...talk(12).slice(1)].map((x) => JSON.stringify(x)).join("\n") + "\n";
+    // before the first run the tags are the guess the sheet shows, and nothing is written down
+    expect(route(m, "GET", "/world/fit", { chatId: "c1" }).json.story).toMatchObject({ type: "romance", by: "tags" });
+    const input = run(m, { story: { type: "Mystery", near: ["romance", "opera", "mystery"] } });
+    expect(input).toContain("The cards' tags: Romance, Female");
+    expect(input).toContain("The scenario: Taras and Odarka look for whoever poisoned the well.");
+    expect(input).toContain("How the chat began: The bucket smells of almonds.");
+    expect(input).not.toContain("A greeting this chat did not use");
+    expect(stateOf(m).story).toEqual({ type: "mystery", near: ["romance"], by: "dm" });
+    m.files["chats/c1.jsonl"] += JSON.stringify(msg(24, "char", "They walk on.")) + "\n";
+    expect(run(m, { story: "horror" })).not.toContain("What kind of story this is");
+    expect(stateOf(m).story.type).toBe("mystery");
+  });
+  it("no answer: the tags' guess stands, and with no guess the next run asks again", () => {
+    const tagged = world("walk", { tags: ["Comedy"] });
+    run(tagged, { story: "saga" });
+    expect(stateOf(tagged).story).toMatchObject({ type: "comedy", by: "tags" });
+    const bare = world("walk");
+    run(bare, {});
+    expect(stateOf(bare).story).toBeUndefined();
+    bare.files["chats/c1.jsonl"] += JSON.stringify(msg(24, "char", "They walk on.")) + "\n";
+    expect(run(bare, {})).toContain("What kind of story this is has not been said yet.");
+  });
+  it("the player's word is never asked about, and total chaos names no type", () => {
+    expect(run(world("walk", { state: { story: { type: "drama", near: [], by: "player" } } }), {})).not.toContain("What kind of story this is");
+    const m = world("walk", { tags: ["Comedy"], settings: { level: "chaos" } });
+    expect(run(m, { story: "drama" })).not.toContain("What kind of story this is");
+    expect(stateOf(m).story).toBeUndefined();
+  });
+  it("the chat's own scenario goes over the cards' or beside it; an opening the run reads is not repeated", () => {
+    const m = world("walk");
+    m.files["characters/odarka/card.json"] = JSON.stringify({ name: "Odarka", scenario: "A school." });
+    const hints = (worldScenario: any) => storyHints(m.host.fs as any, { characterId: "odarka", worldScenario } as any, "", "Taras").scenario;
+    expect(hints(undefined)).toBe("A school.");
+    expect(hints({ text: "A siege.", mode: "replace" })).toBe("A siege.");
+    expect(hints({ text: "A siege.", mode: "append" })).toBe("A school. / A siege.");
+    const whole = world("walk", { state: { lastKey: null } });
+    expect(run(whole, {})).not.toContain("How the chat began");
+  });
+  it("a neighbouring type comes in at the story's own scale", () => {
+    expect(Object.keys(W.LEAN_TEXT).sort()).toEqual(Object.keys(STORY_TYPES).filter((t) => t !== "any" && t !== "own").sort());
+    expect(STORY_TYPES.romance.near).toContain("mystery");
+    const story = { type: "romance", near: ["mystery"] };
+    const text = (lean: string) => W.frameInput({ kind: "walk", max: "medium", draw: "small", gives: "word", lean, pause: 0 }, { story, later: null, now: 9, ask: null }).join("\n");
+    expect(text("mystery")).toContain("borders on, mystery: something one of these people has kept quiet");
+    expect(text("mystery")).toContain("It stays the story above and on its scale");
+    expect(text("romance")).toContain("Its colour: the story's own, romance.");
+  });
+  it("reads one word or a type with neighbours", () => {
+    expect(storyFromAnswer("Slice of life")).toMatchObject({ type: "everyday", near: STORY_TYPES.everyday.near });
+    expect(storyFromAnswer({ type: "action", near: "drama" })).toMatchObject({ type: "action", near: STORY_TYPES.action.near });
+    for (const bad of ["any", "constructor", "", null, {}, 5]) expect(storyFromAnswer(bad)).toBe(null);
   });
   it("the DM names it when the tags do not", () => {
     const m = world("walk", { tags: ["elf"] });
@@ -337,21 +525,63 @@ describe("the type of the story", () => {
     expect(send(m)).not.toContain("[The story:");
     const view = route(m, "PUT", "/world/fit", { chatId: "c1", story: { type: "comedy", near: ["drama", "comedy", "nonsense"] } }).json;
     expect(view.story).toEqual({ type: "comedy", near: ["drama"], by: "player" });
-    expect(send(m)).toContain("[The story: comedy, bordering on drama. At stake in it: pride");
+    expect(send(m)).toContain("[The story we are playing: comedy, bordering on drama. At stake in it: pride");
     expect(route(m, "PUT", "/world/fit", { chatId: "c1", story: null }).json.story).toMatchObject({ type: "romance", by: "tags" });
     expect(route(m, "PUT", "/world/fit", { chatId: "c1", story: { type: "saga" } }).status).toBe(400);
   });
+  it("a type picked over the reading brings its own way of telling; the player's own words stay", () => {
+    const read = { type: "everyday", near: [], about: "A bakery.", style: "Warm and slow.", open: "m0#0" };
+    expect(send(world("walk", { state: { read } }))).toContain("How it is told: Warm and slow.");
+    const m = world("walk", { state: { read } });
+    route(m, "PUT", "/world/fit", { chatId: "c1", story: { type: "thriller" } });
+    expect(send(m)).toContain("What it is about: A bakery.");
+    expect(send(m)).toContain("How it goes: Tightening");
+    expect(send(m)).not.toContain("Warm and slow");
+    expect(run(m, {})).not.toContain("Warm and slow");
+    route(m, "PUT", "/world/fit", { chatId: "c1", read: { about: "A bakery.", style: "Warm even so." } });
+    expect(send(m)).toContain("How it is told: Warm even so.");
+  });
+  it("the user's own genre: in the list for every chat, in the notes in their words, kept by the chat after it is deleted", () => {
+    const m = world("walk");
+    expect(route(m, "POST", "/world/genres", { name: "  ", text: "x" }).status).toBe(400);
+    const { genre } = route(m, "POST", "/world/genres", { name: 'A "loud"  school farce', text: "Quick and silly. Everybody blushes." }).json;
+    expect(genre).toMatchObject({ name: "A loud school farce", text: "Quick and silly. Everybody blushes." });
+    const own = (extra = {}) => ({ chatId: "c1", story: { type: "own", own: { id: genre.id, name: "forged", text: "forged" }, ...extra } });
+    const view = route(m, "PUT", "/world/fit", own({ near: ["comedy", "own", "any"] })).json;
+    expect(view.story).toEqual({ type: "own", own: genre, near: ["comedy"], by: "player" });
+    expect(view.genres).toEqual([genre]);
+    const note = send(m);
+    expect(note).toContain('[The story we are playing: "A loud school farce", bordering on comedy. What kind of story this is, in the user\'s words: Quick and silly. Everybody blushes. The player picked this kind of story: let this reply read as one');
+    expect(run(m, {})).toContain('The story: "A loud school farce", and it borders on comedy.');
+    // changed in the list: every chat that plays it follows
+    route(m, "POST", "/world/genres", { id: genre.id, name: "Farce", text: "Slower now." });
+    expect(send(m)).toContain('"Farce", bordering on comedy. What kind of story this is, in the user\'s words: Slower now. The player picked');
+    // deleted: this chat still plays it and may change what it borders on, another cannot take it
+    expect(route(m, "DELETE", "/world/genres", { id: genre.id }).json.genres).toEqual([]);
+    expect(route(m, "PUT", "/world/fit", own({ near: ["drama"] })).json.story).toMatchObject({ type: "own", own: { name: "Farce" }, near: ["drama"] });
+    expect(route(world("walk"), "PUT", "/world/fit", own()).status).toBe(400);
+    expect(route(m, "DELETE", "/world/genres", { id: genre.id }).status).toBe(404);
+    // the DM never names it by itself, and both ceilings count its text
+    expect(storyFromAnswer({ type: "own", near: [] })).toBe(null);
+    const both = [(insertCeiling({ chatId: "c1" }, m.host as any) as any).ceilings, hookInsertBreakdown(m.host.fs as any, "c1", JSON.parse(m.files["chats/c1.meta.json"]!), 32000, null as any) as any[]];
+    for (const l of both) expect(l.find((r: any) => r.id === "world story")?.tokens).toBe(storyCeiling(null, stateOf(m).story));
+  });
   it("every type has neighbours that exist, and its line fits the room kept for it", () => {
     for (const [type, v] of Object.entries(STORY_TYPES) as any) {
+      if (type === "own") continue; // the user's words, see "the user's own genre"
+      if (type !== "any") expect(v.how.length).toBeGreaterThan(60);
       for (const n of v.near) expect(Object.keys(STORY_TYPES)).toContain(n);
-      const near = Object.keys(STORY_TYPES).filter((x) => x !== type && x !== "any").sort((a, b) => b.length - a.length).slice(0, 4);
-      expect(storyInsert({ type, near } as any).length / 3.5).toBeLessThan(STORY_TOKENS);
+      const near = Object.keys(STORY_TYPES).filter((x) => x !== type && x !== "any" && x !== "own").sort((a, b) => b.length - a.length).slice(0, 4);
+      expect(storyInsert({ type, near, by: "player" } as any).length / 3.5).toBeLessThan(STORY_TOKENS);
     }
     const m = world("walk", { state: { story: { type: "comedy", near: [], by: "player" } } });
     const own = (insertCeiling({ chatId: "c1" }, m.host as any) as any).ceilings.find((r: any) => r.id === "world story");
     expect(own.tokens).toBe(STORY_TOKENS);
     const rows = hookInsertBreakdown(m.host.fs as any, "c1", JSON.parse(m.files["chats/c1.meta.json"]!), 32000, null as any) as any[];
     expect(rows.find((r) => r.id === "world story")?.tokens).toBe(STORY_TOKENS);
+    const told = world("walk", { state: { read: { type: "comedy", near: [], about: "A bakery.", style: "Warm.", open: "m0#0" } } });
+    const both = [(insertCeiling({ chatId: "c1" }, told.host as any) as any).ceilings, hookInsertBreakdown(told.host.fs as any, "c1", JSON.parse(told.files["chats/c1.meta.json"]!), 32000, null as any) as any[]];
+    for (const l of both) expect(l.find((r: any) => r.id === "world story")?.tokens).toBe(storyCeiling({ about: "A bakery.", style: "Warm." }));
   });
 });
 
@@ -369,7 +599,7 @@ describe("the state and the sheet", () => {
     const m = world("walk", { tags: ["comedy"], state: { later: { text: "The bridge falls.", n: 3 } } });
     const view = route(m, "GET", "/world/state", { chatId: "c1" }).json;
     const story = { type: "comedy", near: ["everyday", "romance", "drama"], by: "tags" };
-    expect(view.fit).toEqual({ on: true, kind: "walk", by: "sensor", sensorKind: "walk", dmKind: null, max: "medium", why: "scene", story, autoStory: story, later: true });
+    expect(view.fit).toEqual({ on: true, kind: "walk", by: "sensor", sensorKind: "walk", dmKind: null, max: "medium", why: "scene", story, autoStory: story, later: true, read: null, canRead: true, readDue: true, genres: [] });
     // the player's word goes over both, and the pickers still show what "automatic" would be
     const mine = route(m, "PUT", "/world/fit", { chatId: "c1", kind: "chase", story: { type: "horror" } }).json;
     expect(mine).toMatchObject({ kind: "chase", by: "player", sensorKind: "walk", story: { type: "horror", by: "player" }, autoStory: story });

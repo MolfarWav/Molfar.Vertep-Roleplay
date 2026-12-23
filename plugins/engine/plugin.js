@@ -3284,8 +3284,10 @@ function hookInsertTable(fsx, chatId, meta, windowTokens) {
       if (set.insert !== false && set.level !== "off" && set.level !== "chronicler") {
         add("world event", Math.ceil(400 / 3.5));
         if (set.dice) add("world dice", 60);
-        // the story's type and its stakes (the world plugin has the same row: STORY_TOKENS)
-        if (set.fit !== false && w.story && typeof w.story === "object") add("world story", 130);
+        // the story's type and its stakes, what it is about and how it is told (the world plugin has the same row: storyCeiling)
+        const read = w.read && typeof w.read === "object" ? w.read : null;
+        const told = read ? String(read.about || "").length + String(read.style || "").length : 0;
+        if (set.fit !== false && (read || (w.story && typeof w.story === "object"))) add("world story", 240 + (w.story && w.story.own ? Math.ceil(String(w.story.own.text || "").length / 2) : 0) + (told ? 30 + Math.ceil(told / 2) : 0));
         // a quiet hint of a secret thread (#545; the world plugin has the same row)
         if (set.secrets > 0) add("world secret", 120);
       }

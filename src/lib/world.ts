@@ -179,14 +179,19 @@ export const WORLD_KIND_GROUPS = [
   ['between', ['aftermath', 'transition']],
 ] as const
 export type WorldSceneKind = (typeof WORLD_KIND_GROUPS)[number][1][number]
-export const WORLD_STORY_TYPES = ['everyday', 'romance', 'comedy', 'drama', 'adventure', 'mystery', 'thriller', 'action', 'horror', 'any'] as const
-export type WorldStoryType = (typeof WORLD_STORY_TYPES)[number]
+export const WORLD_STORY_TYPES = ['everyday', 'romance', 'comedy', 'drama', 'adventure', 'mystery', 'thriller', 'action', 'horror', 'mystic', 'wonder', 'dark', 'campus', 'work', 'any'] as const
+/** 'own' = a genre the user wrote (`WorldGenre`); it is not in the list above */
+export type WorldStoryType = (typeof WORLD_STORY_TYPES)[number] | 'own'
+/** A genre of the user's own, in one list for all chats: its name and what it is, in their words. */
+export interface WorldGenre { id: string; name: string; text: string }
+export const WORLD_GENRE_NAME = 60
+export const WORLD_GENRE_TEXT = 1200
 /** how many types a story may border on */
 export const WORLD_NEAR_MAX = 4
 /** What each type borders on until the player says otherwise: the plugin's `STORY_TYPES[type].near`, here so a pick shows it at once. */
 export const WORLD_NEAR: Record<WorldStoryType, readonly WorldStoryType[]> = {
   everyday: ['romance', 'comedy', 'drama'],
-  romance: ['everyday', 'comedy', 'drama'],
+  romance: ['everyday', 'comedy', 'drama', 'mystery'],
   comedy: ['everyday', 'romance', 'drama'],
   drama: ['everyday', 'romance', 'mystery'],
   adventure: ['everyday', 'drama', 'comedy', 'mystery'],
@@ -194,10 +199,16 @@ export const WORLD_NEAR: Record<WorldStoryType, readonly WorldStoryType[]> = {
   thriller: ['mystery', 'drama', 'action'],
   action: ['adventure', 'thriller', 'drama'],
   horror: ['mystery', 'thriller', 'drama'],
+  mystic: ['mystery', 'drama', 'everyday'],
+  wonder: ['adventure', 'everyday', 'romance'],
+  dark: ['drama', 'action', 'adventure'],
+  campus: ['everyday', 'romance', 'comedy', 'drama'],
+  work: ['everyday', 'comedy', 'drama', 'romance'],
+  own: [],
   any: [],
 }
 export type WorldSize = 'small' | 'medium' | 'big'
-export interface WorldStory { type: WorldStoryType; near: WorldStoryType[]; by: 'tags' | 'dm' | 'player' }
+export interface WorldStory { type: WorldStoryType; /** the genre itself when the type is 'own' */ own?: WorldGenre; near: WorldStoryType[]; by: 'tags' | 'dm' | 'player' }
 export interface WorldFit {
   on: boolean
   /** the kind in force and whose word it is */
@@ -214,13 +225,21 @@ export interface WorldFit {
   autoStory: WorldStory | null
   /** a big event waits for a scene that can carry it */
   later: boolean
+  /** what the DM took from the card and the opening; null = not read yet */
+  read?: { about: string; style: string; at: number; by?: 'dm' | 'player'; /** the type the card reads as, "" when the DM did not name one */ type?: WorldStoryType | '' } | null
+  /** this level reads the card */
+  canRead?: boolean
+  /** the card is still to be read (see `readStory`) */
+  readDue?: boolean
+  /** the user's own genres */
+  genres?: WorldGenre[]
 }
 /** One line of the log: what was drawn on a run, what went to the story, what was made smaller or held, and why. */
 export interface WorldFitLine {
   at: number
   n: number
-  src: 'run' | 'event' | 'life' | 'cast' | 'later'
-  what: 'sent' | 'none' | 'parked' | 'skipped' | 'kept' | 'seed' | 'land' | 'smaller' | 'dropped' | 'old' | 'due'
+  src: 'run' | 'event' | 'life' | 'cast' | 'later' | 'read'
+  what: 'sent' | 'none' | 'parked' | 'skipped' | 'kept' | 'seed' | 'land' | 'smaller' | 'dropped' | 'old' | 'due' | 'read' | 'failed'
   kind?: WorldSceneKind
   size?: WorldSize
   was?: WorldSize
@@ -238,8 +257,17 @@ export async function loadWorldFit(chatId: string): Promise<WorldFit & { log: Wo
 }
 
 /** The player's word on this scene's kind ("" = the Dashboard's again) or on the story's type (null = the card's or the DM's again). */
-export async function saveWorldFit(chatId: string, patch: { kind?: WorldSceneKind | ''; story?: { type: WorldStoryType; near?: WorldStoryType[] } | null }): Promise<WorldFit & { log: WorldFitLine[] }> {
+export async function saveWorldFit(chatId: string, patch: { kind?: WorldSceneKind | ''; story?: { type: WorldStoryType; own?: WorldGenre; near?: WorldStoryType[] } | null; read?: { about: string; style: string } }): Promise<WorldFit & { log: WorldFitLine[] }> {
   return j<WorldFit & { log: WorldFitLine[] }>('/world/fit', { method: 'PUT', body: JSON.stringify({ ...refOf(chatId), ...patch }) })
+}
+
+/** Adds a genre of the user's own, or changes one (with an id). */
+export async function saveWorldGenre(g: { id?: string; name: string; text: string }): Promise<{ genres: WorldGenre[]; genre: WorldGenre }> {
+  return j<{ genres: WorldGenre[]; genre: WorldGenre }>('/world/genres', { method: 'POST', body: JSON.stringify(g) })
+}
+/** Takes a genre off the list; a chat that plays it keeps its copy. */
+export async function deleteWorldGenre(id: string): Promise<{ genres: WorldGenre[] }> {
+  return j<{ genres: WorldGenre[] }>(`/world/genres?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
 /** How often a person who has been away is brought back: off, rare (about 60 replies of silence), normal (about 30), often (about 15). */
@@ -562,8 +590,34 @@ export async function readWholeChat(chatId: string, onRun: (left: number, done: 
   return { runs: done }
 }
 
+const reading = new Map<string, Promise<{ ok: boolean; skipped?: string; error?: string }>>()
+
+/**
+ * The DM reads the card and the opening once: what kind of story it is, what it is about, how it is told. The plugin says if there is
+ * anything to read; `again` = the player's button, which always reads. One call per chat at a time.
+ */
+export function readStory(chatId: string, lang?: string, again = false): Promise<{ ok: boolean; skipped?: string; error?: string }> {
+  const going = reading.get(chatId)
+  if (going) return going
+  const run = (async () => {
+    try {
+      const r = await j<{ ok: boolean; skipped?: string; error?: string }>('/world/read', { method: 'POST', body: JSON.stringify({ chatId, ...(lang ? { lang } : {}), ...(again ? { again } : {}) }) })
+      if (!r?.skipped) await loadWorld(chatId).catch(() => {})
+      return r
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) return { ok: true, skipped: 'no world' }
+      return { ok: false, error: String((e as Error)?.message ?? e) }
+    }
+  })().finally(() => reading.delete(chatId))
+  reading.set(chatId, run)
+  return run
+}
+
 /** After a reply (once the dashboard has read it): a DM run if this chat's DM is due. `busy` = the next reply is already being written. */
-export async function triggerWorldUpdate(chatId: string, busy: () => boolean): Promise<void> {
+export async function triggerWorldUpdate(chatId: string, busy: () => boolean, lang?: string): Promise<void> {
+  if (busy()) return
+  // the player wrote before the DM had read the card (or that call failed): it reads now, then plays
+  if (reading.has(chatId) || useWorldLive.getState().views[chatId]?.fit?.readDue) await readStory(chatId, lang)
   if (busy()) return
   const r = await runWorld(chatId, true)
   // the cast deck is below its floor: one background call fills it (merge, never replace)

@@ -55,6 +55,7 @@ import { offerShown } from './agent-offer'
 import { MOBILE_BREAKPOINT } from '@/hooks/use-mobile'
 import { buildImagePrompt, generateImage, modelHints, postPicture, type GeneratedImage } from './image-gen'
 import { triggerDashUpdate } from './dash-live'
+import { LANG_ENGLISH } from './world-start'
 import { baseOf, cardIdOfKey, withChatWardrobe, type Wardrobe } from './wardrobe'
 import { applySceneBackground } from './world-backgrounds'
 import { presetImportFull } from './import-shapes'
@@ -3323,7 +3324,7 @@ async function runStream(
       const busy = () => get().streaming?.chatId === chatId
       // Direction first (#496): a small call whose report the next turn reads; a chat that is not a group makes none
       const chatChar = get().characters.find((c) => c.id === get().chats.find((x) => x.id === chatId)?.characterId)
-      void triggerDirection(chatId, !!chatChar?.isGroup, busy).then(() => triggerDashUpdate(chatId, op, busy)).then(() => applySceneBackground(chatId, get())).then(() => triggerWorldUpdate(chatId, busy)).then(() => triggerMeanwhile(chatId, busy)).then(() => triggerAgentsRun(chatId, busy))
+      void triggerDirection(chatId, !!chatChar?.isGroup, busy).then(() => triggerDashUpdate(chatId, op, busy)).then(() => applySceneBackground(chatId, get())).then(() => triggerWorldUpdate(chatId, busy, LANG_ENGLISH[resolveLanguage(get().settings.language)])).then(() => triggerMeanwhile(chatId, busy)).then(() => triggerAgentsRun(chatId, busy))
     }
     if (committed && queue.length) {
       // `chain`: follow-up replies this turn already has (members answering each other), `more`: others of the turn still wait

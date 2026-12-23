@@ -744,12 +744,16 @@ player switches it on for that chat. It writes:
     `loud` scene and below Total chaos, in the first 8 replies or when nothing smaller came since the last big one. The code draws the size and the purpose before the run and tells the DM.
     State, all optional: `later` (a big event waiting for a scene that carries it: `{ text, n, at, gives?, lean?, asked? }`, `n` = the reply it was
     written at, `asked` = the scene the DM was asked about it in; let go after 40 replies), `signs` (smaller events since the last big one), `quietRuns`, `pick` `{ kind, start }` (the player's word on this scene, until the
-    Dashboard reports a new one), `story` `{ type, near: [up to 4], by: "dm" | "player" }` (without it: the cards' tags), `fitLog` (last 40
-    `{ at, n, src: "run"|"event"|"life"|"cast"|"later", what, kind?, size?, was?, max?, why?, draw?, gives?, lean?, reason?, who? }`, never an
+    Dashboard reports a new one), `story` `{ type, own?, near: [up to 4], by: "dm" | "player" }` (the player's word goes over `read`; without either: the cards' tags;
+    `type: "own"` is a genre of the user's own, `own` = its `{ id, name, text }` as of the last save, see `world/genres.json`),
+    `read` `{ open, at, type?, near?, about?, style?, by?: "player", tries? }` (what the DM took from the card: `open` = the greeting it read as
+    `id#swipe`, `about` and `style` at most 600 characters, `by` = they are the player's words, `tries` = failed calls, two at most), `fitLog` (last 40
+    `{ at, n, src: "run"|"event"|"life"|"cast"|"later"|"read", what, kind?, size?, was?, max?, why?, draw?, gives?, lean?, reason?, who? }`, never an
     event's text). `later` and `quietRuns` are core keys of the rollback. A major life roll and a big return are made smaller in the dice log
     too (`was` = the size before, `scene` = the kind). `GET /world/fit?chatId=` returns the view and the log; `PUT /world/fit { chatId, kind?,
-    story? }` sets the player's word (`kind: ""` = the Dashboard's, `story: null` = the tags' or the DM's). `GET /world/state` has `fit: { on,
-    kind, by, sensorKind, dmKind, max, why, story, autoStory, later }`.
+    story?, read? }` sets the player's word (`kind: ""` = the Dashboard's, `story: null` = the DM's or the tags', `read: { about, style }`).
+    `POST /world/read { chatId, lang?, again? }` = one model call that fills `read`; it answers `skipped` when there is nothing to read. `GET /world/state` has `fit: { on,
+    kind, by, sensorKind, dmKind, max, why, story, autoStory, later, read, canRead, readDue, genres }`.
   - People of the card for the DM: with `settings.fit` on, a full run above the chronicler also gets up to 6 people whom the chat's cards
     name and who are not in the scene, with the card's own lines about them and how many replies ago they were last named. Nothing is stored.
   - The pause after a big event (Molfar.Vertep 2026-11-23): `settings.breather` (replies, 0-20; -1 or absent = the profile's `options.breather`,
@@ -924,6 +928,9 @@ player switches it on for that chat. It writes:
   `travel`, `combat`, `explicit`, `transition`), which every older reader keeps using; a sensor that still answers with a direction gets
   its nearest kind. In an explicit scene `scene.before` and `scene.beforeKind` hold what it interrupted. The DM reads them from
   `dashboard/state/<chatId>.json`.
+- `world/genres.json`: `{ genres: [{ id: "g_...", name, text }] }`, the user's own genres for every chat (at most 40; name 60 characters, text 1200).
+  GET, POST `{ id?, name, text }` (no id = a new one) and DELETE `?id=` on `/world/genres`. A chat reads the genre it plays from this list each time and falls
+  back to its own copy when the genre was deleted; deleting writes the last words into the chats that play it.
 - `world/config.json`: only what differs from `{ model: "", buildModel: "", maxTokens: 1500, imageModel: "",
   autoBackground: false, defaultProfile: "" }` (`defaultProfile` = the profile a new chat starts with: a built-in
   level above the chronicler (`living`, `director`, `antagonist`, `chaos`) or one of the player's own (`p-...`); empty =

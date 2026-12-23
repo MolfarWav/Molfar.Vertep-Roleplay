@@ -33,8 +33,9 @@ import { CHAT_MENU_TILES, itemId, prepareItem } from '@/components/shell/section
 import { useCanvasBoard } from '@/lib/canvas-board'
 import { useWorldTop } from '@/lib/world-nav'
 import { RAIL_HUES } from '@/components/shell/rail-hues'
+import { useStoryRead } from '@/hooks/use-story-read'
 import { useT } from '@/hooks/use-t'
-import type { MsgKey } from '@/lib/i18n'
+import { resolveLanguage, type MsgKey } from '@/lib/i18n'
 import { cleanPreview } from '@/lib/preview'
 import type { ID } from '@/lib/types'
 import { DEFAULT_AVATAR, cn, readableNameColor } from '@/lib/utils'
@@ -274,6 +275,7 @@ export function ChatView() {
   // what the chat carries and the counters of the header's story tools (#109); the width decides how much of them the header shows
   const carries = useCarries(chat?.id ?? '', chat?.authorNote.text ?? '', msgCount)
   const worldDot = useWorldDot(chat?.id ?? '')
+  useStoryRead(chat, useApp((s) => resolveLanguage(s.settings.language)))
   const sendMessage = useApp((s) => s.sendMessage)
   useEffect(() => {
     if (!autoMode || !chat || isStreaming) return

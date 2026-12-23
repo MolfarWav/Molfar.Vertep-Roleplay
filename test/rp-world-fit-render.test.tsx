@@ -7,7 +7,8 @@ import type { WorldFit } from "../src/lib/world";
 
 // the shell's engine client reads `location` when it loads: give it one before the component is imported
 (globalThis as any).location ??= { origin: "http://localhost", href: "http://localhost/", protocol: "http:", host: "localhost", hostname: "localhost", pathname: "/", search: "", hash: "" };
-const { FitCard, carriesLine, fitLine, fitSummary, withDraft } = await import("../src/components/world/world-fit");
+const { FitCard, carriesLine, fitLine, fitSummary, styleByType, toldBy, withDraft } = await import("../src/components/world/world-fit");
+const { greetingKey } = await import("../src/hooks/use-story-read");
 const { rollLine } = await import("../src/components/world/dice-log");
 const { WORLD_KIND_GROUPS, WORLD_NEAR, WORLD_STORY_TYPES } = await import("../src/lib/world");
 const { DICTIONARIES, t: translate } = await import("../src/lib/i18n");
@@ -19,7 +20,7 @@ describe("the app's lists and words", () => {
   }) as any;
   it("know the same kinds and types as the plugin, each with a word in both languages", () => {
     expect(WORLD_KIND_GROUPS.flatMap(([, kinds]) => [...kinds]).sort() as string[]).toEqual(Object.keys(SCENE_KINDS).sort());
-    expect([...WORLD_STORY_TYPES].sort() as string[]).toEqual(Object.keys(STORY_TYPES).sort());
+    expect([...WORLD_STORY_TYPES].sort() as string[]).toEqual(Object.keys(STORY_TYPES).filter((x) => x !== "own").sort());
     expect(WORLD_NEAR as any).toEqual(Object.fromEntries(Object.entries(STORY_TYPES).map(([k, v]) => [k, v.near])));
     for (const lang of ["en", "uk"] as const) {
       for (const [g, kinds] of WORLD_KIND_GROUPS) { t(lang)("world.kinds." + g); for (const k of kinds) t(lang)("world.kind." + k); }
@@ -74,6 +75,41 @@ describe("the card", () => {
     expect(chips(html).length).toBe(WORLD_STORY_TYPES.length - 2); // not itself and not "any"
     expect(html).not.toContain('data-testid="fit-later"');
   });
+  it("what the DM read from the card, with a button to read again; before that a button to read now", () => {
+    const html = card(fit({ canRead: true, read: { about: "Two people keep a bakery.", style: "Warm and slow.", at: 5 } }));
+    expect(html).toContain("Two people keep a bakery.");
+    expect(html).toContain("Warm and slow.");
+    expect(html).toContain("Read again");
+    expect(card(fit({ canRead: true, read: null }))).toContain("Read now");
+    for (const f of [fit(), fit({ canRead: true, on: false })]) expect(card(f)).not.toContain('data-testid="fit-read"');
+  });
+  it("an edit counts as the player's before it is saved, so the button that replaces it asks", () => {
+    const f = fit({ canRead: true, read: { about: "A.", style: "B.", at: 5, by: "dm" } });
+    expect(toldBy(f, {})?.by).toBe("dm");
+    expect(toldBy(f, { read: { about: "Mine.", style: "" } })).toEqual({ about: "Mine.", style: "", by: "player" });
+    expect(toldBy(fit(), {})).toBe(null);
+  });
+  it("a type picked over the reading takes over how it is told, the player's own words do not give way", () => {
+    const f = fit({ canRead: true, read: { about: "A.", style: "Slow.", at: 5, by: "dm", type: "everyday" } });
+    expect(styleByType(f, {})).toBe(false);
+    expect(styleByType(f, { story: { type: "thriller" } })).toBe(true);
+    expect(styleByType(f, { story: { type: "everyday" } })).toBe(false);
+    expect(styleByType(f, { story: { type: "thriller" }, read: { about: "A.", style: "Mine." } })).toBe(false);
+    expect(styleByType({ ...f, read: { ...f.read!, by: "player" } }, { story: { type: "thriller" } })).toBe(false);
+  });
+  it("the user's own genre goes by its name at once, before the save is answered", () => {
+    const own = { id: "g_abcd", name: "Farce", text: "Silly." };
+    expect(withDraft(fit(), { story: { type: "own", own } }).story).toEqual({ type: "own", own, near: [], by: "player" });
+    expect(fitSummary(((k: string) => k) as any, { ...fit(), story: { type: "own", own, near: [], by: "player" } })).toContain("Farce");
+  });
+  it("a greeting is read only while it stands alone", () => {
+    const m = (role: string, activeSwipe = 0) => ({ id: "m1", role, activeSwipe }) as any;
+    expect(greetingKey({ messages: [m("assistant", 2)] } as any)).toBe("m1#2");
+    expect(greetingKey({ messages: [m("assistant"), m("user")] } as any)).toBe(null);
+    expect(greetingKey({ messages: [m("user")] } as any)).toBe(null);
+    expect(greetingKey({ messages: [m("assistant")], firstIndex: 40 } as any)).toBe(null);
+    expect(greetingKey(undefined)).toBe(null);
+  });
   it("a waiting big event is one line, with nothing about what it is", () => {
     expect(card(fit({ later: true }))).toContain('data-testid="fit-later"');
   });
@@ -94,7 +130,7 @@ describe("the card", () => {
   it("a pick shows before it is saved: a new type with what it borders on, the scene by itself again", () => {
     const f = fit({ kind: "adventure", by: "player" });
     expect(withDraft(f, {})).toEqual({ kind: "adventure", by: "player", story: f.story });
-    expect(withDraft(f, { story: { type: "romance" } }).story).toEqual({ type: "romance", near: ["everyday", "comedy", "drama"], by: "player" });
+    expect(withDraft(f, { story: { type: "romance" } }).story).toEqual({ type: "romance", near: ["everyday", "comedy", "drama", "mystery"], by: "player" });
     expect(withDraft(f, { story: { type: "romance", near: [] } }).story!.near).toEqual([]);
     expect(withDraft(f, { kind: "", story: null })).toEqual({ kind: "walk", by: "sensor", story: f.autoStory });
   });

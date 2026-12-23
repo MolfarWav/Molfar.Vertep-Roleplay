@@ -35,9 +35,13 @@ Open **Scene and story** in the DM sheet to see and change it:
 
 - **Events fit the scene**: the switch. Off: only the level and the pause decide.
 - **This scene**: the kind the Dashboard named. Pick another one and it holds until a new scene starts. It changes only what the World DM sends.
-- **This story**: the type, taken from the card's tags, or named by the DM when the tags say nothing. The DM and the writing model keep trouble on the scale of this type; only your character can raise it. **Any** removes the limit.
-- **Borders on**: up to four neighbouring types. After two events in the story's own spirit the next one comes from here, so a school comedy also gets some drama and some everyday trouble.
+- **This story**: the type, named by the DM when it reads the card. The DM and the writing model keep trouble on the scale of this type; only your character can raise it. Pick another type and it becomes a wish: replies and events turn towards it out of what is already in the scene. There are fourteen, from everyday life and romance to supernatural, wonders and magic, dark and grim, student life and work. **Any** removes the limit.
+- **Add a genre**: your own, with a name and a description of the pace, what is at stake, what the scenes notice and how trouble ends. It appears at the end of the list in every chat. While a chat plays it, **Edit this genre** changes it everywhere and can delete it; a chat that plays a deleted genre keeps its copy.
+- **How the DM reads this story**: what it is about and how it is told, in a sentence each. **Edit** corrects it or adds your own words; **Read again** asks the DM once more, which replaces them. The DM writes its events by this text, and the writing model gets it with every reply. When you pick another type than the card reads as, how it is told follows the type, until you write your own. With another type and another text here, one and the same card plays as a romantic comedy, a drama or a detective story.
+- **Borders on**: up to four neighbouring types. After two events in the story's own spirit the next one comes from here, at the scale of your story: a mystery in a romance is something a person has kept quiet, not a crime.
 - **What was drawn and sent**: the log, with the reason for every event held or made smaller. It never says what an event is.
+
+The DM reads the card once per chat, with one short model call: the description, the scenario, the tags and the greeting you chose. It does so when a new chat has stayed open for about 15 seconds, before your first message. If you write sooner, it reads after the first reply. Choose another greeting and it reads again. No reading happens at the Chronicler and Total chaos levels, or with **Events fit the scene** off.
 
 The DM also sees people whom the card names and who have been out of the story, with the card's own words about them. Half of its events are asked to come from them: a boyfriend who calls, a sister who drops by.
 
