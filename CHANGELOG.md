@@ -2,6 +2,15 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- New: **choose which sprite goes where.** A character may have three sets of pictures: portrait, waist up and full body. The portrait beside a reply and the sprite windows now each show their own set, by default the portrait beside the text and waist up in the windows. Settings > Chat Behavior has "Sprite beside the text" and "Sprite in the windows"; the gear on a sprite window has the same two choices for one chat. A set the character lacks falls to the closest one.
+- Fixed: **sprites show the right emotion more often.** The word lists knew few gestures and tripped on lookalikes: the Ukrainian "більше" (more) read as pain, "подивився" (looked) as surprise. Any reply without a feeling showed the first sprite by alphabet, often "angry". The lists now know laughing, smirking, yawning, blushing and many more in English, Ukrainian and Russian; "not angry" no longer counts as angry; the end of a reply weighs more than its start. On 90 replies written for the check and kept out of the tuning, the right face came up 44 times instead of 20.
+- New: **the Dashboard's mood helps to pick the face.** When the Dashboard has read a character's mood for that reply, it decides wherever the text shows no feeling. No extra model call.
+- New: **a small set of faces is enough.** Every emotion the app knows falls to the closest face the character has, so a set of twelve (calm, smile, shy, sad, angry, surprised, laugh, sleepy, smirk, love, scared, disgust) works as it is, and sprite names in Ukrainian or Russian are understood.
+- Fixed: **a sprite window no longer blinks when the mood changes.** It vanished until the next picture had loaded, and on a busy engine it could say "Nobody here". The picture shown now stays until the next one is ready.
+- New: **add a folder of sprites.** The card's Sprites panel takes a whole folder, by button or by dropping it, and reads the outfit and the view from the folder names.
+
 ## 4.205.0 (2026-12-24)
 
 - New: **a Summary in place of the Personality lists (Molfar.Vertep#678).** Short labels ("Flaws: possessive") read as orders, and a card's doubts got lost in play. At the bottom of Profile > Personality, "Write Summary" turns the lists and the card's original text into plain prose. "Chats get" then sends either the lists or the Summary, never both, and shows the size of each. The lists stay in the form, and after you change one a line says that the text is older. Two switches let it cover Cognition and Behaviors too (Speech always goes on its own). Every character of a narrator card has its own. A card that has no Summary is sent exactly as before.

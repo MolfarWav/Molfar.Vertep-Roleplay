@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { CaretDown, CaretRight, Plus, Trash, UploadSimple, X } from '@phosphor-icons/react'
+import { CaretDown, CaretRight, FolderOpen, Plus, Trash, UploadSimple, X } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { ImageViewer } from '@/components/ui/image-viewer'
 import { SpriteBatchDialog, type SpriteBatchResult, type SpriteChoice } from '@/components/character/sprite-batch-dialog'
 import { useT } from '@/hooks/use-t'
 import { storeImageAsset, SPRITE_MAX_PX, SPRITE_QUALITY } from '@/lib/engine'
+import { droppedPath, filesOfDrop } from '@/lib/dropped-files'
 import { beginImport } from '@/lib/import-progress'
 import {
   DEFAULT_OUTFIT, SPRITE_VIEWS, STANDARD_EXPRESSIONS, hasSpriteSets, outfitName, spriteKey, viewOf, viewsIn,
@@ -86,6 +87,7 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
   const [dragging, setDragging] = useState(false)
   const [folds, setFolds] = useState<Record<string, boolean>>({})
   const input = useRef<HTMLInputElement>(null)
+  const folder = useRef<HTMLInputElement>(null)
 
   const voices = useMemo(() => (c.voices ?? []).filter((v) => v.name.trim()), [c.voices])
   const sets = hasSpriteSets(c.expressions)
@@ -102,7 +104,7 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
     const images = all.filter((f) => f.type.startsWith('image/') || IMAGE_NAME.test(f.name))
     if (images.length < all.length) toast.warning(t('sprites.notImages', { n: all.length - images.length }))
     // a stable order: "later wins" and "keep both" mean the same thing every time
-    images.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+    images.sort((a, b) => droppedPath(a).localeCompare(droppedPath(b), undefined, { numeric: true }))
     if (images.length) setPending(images)
   }
 
@@ -258,7 +260,7 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
       className={`flex flex-col gap-3 rounded-md ${dragging ? 'ring-2 ring-primary/60 ring-offset-2 ring-offset-background' : ''}`}
       onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true) } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false) }}
-      onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setDragging(false); if (!busy) choose(e.dataTransfer.files) } }}
+      onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setDragging(false); if (!busy) void filesOfDrop(e.dataTransfer).then(choose, (err) => toast.error(String((err as Error)?.message ?? err))) } }}
       data-testid="sprites-panel"
     >
       <TabBlocks mode={layout} items={[
@@ -285,7 +287,11 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
           <Plus className="size-3.5" aria-hidden="true" /> {t('sprites.addSlotBtn')}
         </Button>
         <input ref={input} type="file" accept="image/*" multiple className="hidden" data-testid="sprite-files" onChange={(e) => { choose(e.target.files); e.target.value = '' }} />
-        <Button variant="outline" size="sm" className="ml-auto h-8 text-xs max-md:h-10" disabled={busy} onClick={() => input.current?.click()}>
+        <input ref={(el) => { folder.current = el; el?.setAttribute('webkitdirectory', '') }} type="file" multiple className="hidden" data-testid="sprite-folder" onChange={(e) => { choose(e.target.files); e.target.value = '' }} />
+        <Button variant="outline" size="sm" className="ml-auto h-8 text-xs max-md:hidden" disabled={busy} onClick={() => folder.current?.click()}>
+          <FolderOpen className="size-3.5" aria-hidden="true" /> {t('sprites.addFolder')}
+        </Button>
+        <Button variant="outline" size="sm" className="h-8 text-xs max-md:ml-auto max-md:h-10" disabled={busy} onClick={() => input.current?.click()}>
           <UploadSimple className="size-3.5" aria-hidden="true" /> {busy ? `${t('sprites.job')}…` : t('sprites.addPack')}
         </Button>
       </div>
