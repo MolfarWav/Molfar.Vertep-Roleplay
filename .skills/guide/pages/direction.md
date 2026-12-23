@@ -26,7 +26,7 @@ A genre also tells the director which kinds of scene to look for. Everyone gets 
 
 A chat starts with no genre and the rules off, so nothing changes until you pick one. Choosing a genre turns the rules on; **Rules in this chat** turns them off again and keeps the genre. The rules need the director on: they read its reports.
 
-After each reply the code (not a model) checks the rules in order. A rule may fire when its conditions hold, it is not resting, and a roll of two dice reaches its number. If it fires, the next reply gets a short stage note ("Yuzu walks in on you and Hana and interrupts the moment") and the person counts as in the scene, so their card is sent whole. One note per reply at most. The lock, a return after the lock, and an event or a returning person from World come first; the rule then waits for another turn.
+After each reply the code (not a model) checks the rules in order. A rule may fire when its conditions hold, it is not resting, and a roll of two dice reaches its number. If it fires, the next reply gets a short stage note ("Yuzu walks in on you and Hana and interrupts the moment") and the person counts as in the scene, so their card is sent whole. One note per reply at most. Your own stage direction (words in double square brackets), the lock, a return after the lock, and an event or a returning person from World come first; the rule then waits for another turn.
 
 Each rule card shows its state: **Ready**, **Cooling down** (replies left) or **Quiet for the payoff**, and how many times it has fired towards the payoff. **Numbers** opens its settings:
 
