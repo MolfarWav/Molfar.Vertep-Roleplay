@@ -1034,7 +1034,7 @@ const ABOUT_MAX = 140;
 
 /**
  * The request's text. `input`: { k, scene: { place, present: [names] }, span (minutes), fronts: [{ id, name, goal, clock, size }],
- * threads: [text] (the story's open threads), npcs: [{ id, name, now, about, goal, where }] (`now`: where they stand in the story, `about`: who they are), absent: [{ id, name, goal, where }] (card characters whose Meanwhile switch is on),
+ * threads: [text] (the story's open threads), npcs: [{ id, name, now, about, goal, where }] (`now`: where they stand in the story, `about`: who they are), absent: [{ id, name, about, goal, where }] (card characters whose Meanwhile switch is on),
  * places: [{ id, name }], recent: [text] }. Lists are capped; `tokens` is an estimate (4 characters a token).
  */
 export function buildPrompt(input) {
@@ -1050,7 +1050,7 @@ export function buildPrompt(input) {
   const npcs = arr(input.npcs).slice(0, 12);
   if (npcs.length) out.push("People of the world:\n" + npcs.map((p) => line(p.id, p.name, [p.now ? "now: " + cut(str(p.now), NOW_MAX) : "", p.about ? "is: " + cut(str(p.about), ABOUT_MAX) : "", p.goal ? "wants " + str(p.goal) : "", p.where ? "at " + str(p.where) : ""].filter(Boolean).join("; "), 400)).join("\n"));
   const absent = arr(input.absent).slice(0, 10);
-  if (absent.length) out.push("Characters who are away:\n" + absent.map((p) => line(p.id, p.name, [p.goal ? "wants " + str(p.goal) : "", p.where ? "at " + str(p.where) : ""].filter(Boolean).join("; "))).join("\n"));
+  if (absent.length) out.push("Characters who are away:\n" + absent.map((p) => line(p.id, p.name, [p.about ? "is: " + cut(str(p.about), ABOUT_MAX) : "", p.goal ? "wants " + str(p.goal) : "", p.where ? "at " + str(p.where) : ""].filter(Boolean).join("; "), 400)).join("\n"));
   const places = arr(input.places).slice(0, 12);
   if (places.length) out.push("Places:\n" + places.map((p) => line(p.id, p.name)).join("\n"));
   const recent = arr(input.recent).slice(-6);
@@ -1559,6 +1559,39 @@ export function modelFor(fsx, cfg, meta) {
   return hit ? { model: hit[1].trim(), from: hit[0] } : { model: "", from: "none" };
 }
 
+const CARD_LINES_MAX = 300;
+/**
+ * What a card says about one of its people who is not its main character (a partner, a relative): the lines and sentences that
+ * name them, a heading with the two lines under it, at most `max` characters. `names` = the name and the other names; `who` = the
+ * names the card's macros stand for. "" when the card does not mention them. Copied between plugins/world and plugins/meanwhile.
+ */
+export function cardLines(card, names, who, max = CARD_LINES_MAX) {
+  const c = card && typeof card === "object" ? (card.data && typeof card.data === "object" ? { ...card.data, ...card } : card) : {};
+  const words = names.map((n) => String(n || "").trim()).filter((n) => Array.from(n).length >= 2);
+  if (!words.length) return "";
+  const re = new RegExp("(?<![\\p{L}\\p{N}])(?:" + words.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (Array.from(n).length >= 4 ? "\\p{L}{0,2}" : "")).join("|") + ")(?![\\p{L}\\p{N}])", "iu");
+  const text = [c.description, c.personality, c.scenario].filter((t) => typeof t === "string").join("\n")
+    .replace(/\{\{\s*user\s*\}\}/gi, (who && who.user) || "the user").replace(/\{\{\s*char\s*\}\}/gi, (who && who.char) || "the character");
+  const lines = text.split(/\n+/).map((raw) => ({ head: /^\s*(#|\*\*[^*]+\*\*:?\s*$|\[|<)/.test(raw), text: raw.replace(/[#*_>`<\[\]]+/g, " ").replace(/\s+/g, " ").replace(/^\s*[-•]\s*/, "").trim() })).filter((l) => l.text);
+  const out = [];
+  let room = max;
+  const put = (t) => {
+    if (room <= 0 || out.includes(t)) return;
+    out.push(t.length > room ? t.slice(0, Math.max(0, room - 1)).replace(/\s+\S*$/, "") + "…" : t);
+    room -= t.length + 1;
+  };
+  for (let i = 0; i < lines.length && room > 0; i++) {
+    if (!re.test(lines[i].text)) continue;
+    if (lines[i].head || (lines[i].text.length < 60 && !/[.!?…]$/.test(lines[i].text))) {
+      put(lines[i].text);
+      for (let j = i + 1; j < lines.length && j <= i + 2 && !lines[j].head; j++) put(lines[j].text);
+      continue;
+    }
+    for (const sentence of lines[i].text.split(/(?<=[.!?…])\s+/)) if (re.test(sentence)) put(sentence);
+  }
+  return out.join(" ").trim();
+}
+
 /** What a pass reads: the scene at message `due.to`, the world's fronts and people, the cards that are away, the places. */
 export function gatherInput(fsx, chatId, state, cfg, due) {
   const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
@@ -1589,7 +1622,13 @@ export function gatherInput(fsx, chatId, state, cfg, due) {
   for (const e0 of index.byId.values()) {
     if (e0.kind !== "person" || e0.src !== "card" || cfg.offCards.includes(str(e0.card))) continue;
     const e = take(str(e0.id));
-    if (e) absent.push({ id: str(e.id), name: str(e.name), goal: "", where: "" });
+    if (!e) continue;
+    // who they are, in the card's own words; the card's main character is known by the name alone (their own lines would be the whole card)
+    const card = readJson(fsx, "characters/" + str(e0.card) + "/card.json", null);
+    const main = isObj(card) && str(card.name).toLowerCase() === str(e.name).toLowerCase();
+    const user = index.byId.get("user");
+    const about = isObj(card) && !main && /^[\w-]+$/.test(str(e0.card)) ? cardLines(card, [str(e.name), ...arr(e.aliases).map((a) => str(isObj(a) ? a.text : a))], { user: user ? str(user.name) : "", char: str(card.name) }, ABOUT_MAX) : "";
+    absent.push({ id: str(e.id), name: str(e.name), about, goal: "", where: "" });
   }
   const places = [...index.byId.values()].filter((e) => e.kind === "place" && !str(e.merged)).map((e) => ({ id: str(e.id), name: str(e.name) }));
   const input = {

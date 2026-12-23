@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { BookOpen, Brain, Broom, Cards, Clock, DiceFive, EyeSlash, GlobeHemisphereWest, Robot, Sparkle, UsersThree, Warning } from '@phosphor-icons/react'
+import { BookOpen, Brain, Broom, Cards, Clock, DiceFive, EyeSlash, FilmSlate, GlobeHemisphereWest, Robot, Sparkle, UsersThree, Warning } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { useConfirm } from '@/components/ui/confirm'
@@ -9,6 +9,7 @@ import { Fold } from '@/components/ui/fold'
 import { Section, Chip } from '@/components/ui/section'
 import { NumControl, Segmented, SettingRow } from '@/components/ui/setting-row'
 import { SecretsCard } from '@/components/world/world-secrets'
+import { FitCard, fitSummary, kindName } from '@/components/world/world-fit'
 import { Switch } from '@/components/ui/switch'
 import { TONES } from '@/components/ui/tone'
 import { WorldTask } from './world-task'
@@ -507,6 +508,11 @@ export function WorldControls({
     </Section>
   )
 
+  // Scene and story: how large an event this scene can carry, the kind of the scene and the type of the story; an older plugin has no such view
+  const fitCard = !isWorld && view.fit && <FitCard chatId={chatId} view={{ ...view, fit: view.fit }} save={save} on={on} />
+  // the scene now in the DM's words: its kind when the Dashboard or the player named it, else the older, rougher direction
+  const sceneNow = view.fit?.kind ? kindName(t, view.fit.kind) : view.direction ? t(`world.dir.${view.direction}` as MsgKey) : ''
+
   // Secret threads (#545): at the event levels, like the card above; an older plugin has no such view
   const secretsCard = !isWorld && (events || !on) && view.secrets && <SecretsCard chatId={chatId} view={view} save={save} on={on} />
 
@@ -532,9 +538,9 @@ export function WorldControls({
         {t('world.status')}
       </h3>
       <SoFarTiles kinds={view.kinds} notes={view.notes} archive={view.archive} cast={view.cast} fronts={events ? view.fronts : undefined} runs={view.usage.runs} onOpen={openBook} />
-      {((view.direction) || (events && view.eventWaiting)) && (
+      {(sceneNow || (events && view.eventWaiting)) && (
         <div className="flex flex-wrap gap-1.5">
-          {view.direction && <Chip tone="sky">{t('world.direction', { d: t(`world.dir.${view.direction}` as MsgKey) })}</Chip>}
+          {sceneNow && <Chip tone="sky">{t('world.direction', { d: sceneNow })}</Chip>}
           {events && view.eventWaiting && <Chip tone="amber">{t(eventLineKey(view))}</Chip>}
         </div>
       )}
@@ -648,6 +654,11 @@ export function WorldControls({
         <WorldTask title={t('world.card.when')} icon={Clock} tone="sky" summary={schedule}>
           {whenCard}
         </WorldTask>
+        {fitCard && (
+          <WorldTask title={t('world.fit.title')} icon={FilmSlate} tone="teal" testid="world-fit" summary={fitSummary(t, view.fit) ?? t('world.fit.unknown')}>
+            {fitCard}
+          </WorldTask>
+        )}
         <WorldTask title={t('world.card.writes')} icon={BookOpen} tone="emerald" summary={writesChips(t, { recordsEveryN: view.settings.recordsEveryN, textMax: view.settings.textMax }).join(' · ')}>
           {writesCard}
         </WorldTask>
@@ -715,7 +726,7 @@ export function WorldControls({
             <p className="text-caption font-medium text-muted-foreground">{t(isWorld ? 'world.overview.savedLabel' : 'world.overview.chatLabel')}</p>
             <h2 className="mt-1 text-heading font-semibold">{inForce && !inForce.builtIn && on ? inForce.name : t(('world.level.' + level) as MsgKey)}</h2>
             {!isWorld && on && <p className="mt-1 text-caption text-muted-foreground">{schedule}</p>}
-            {view.direction && <p className="mt-1 text-body text-muted-foreground">{t('world.direction', { d: t(`world.dir.${view.direction}` as MsgKey) })}</p>}
+            {sceneNow && <p className="mt-1 text-body text-muted-foreground">{t('world.direction', { d: sceneNow })}</p>}
             {events && view.eventWaiting && <p className="mt-1 text-body text-muted-foreground">{t(eventLineKey(view))}</p>}
           </div>
           <div className="flex flex-wrap gap-2">

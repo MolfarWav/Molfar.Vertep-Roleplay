@@ -18,7 +18,11 @@ export function rollLine(t: T, r: WorldDiceRoll): string {
   if (r.kind === 'event') return t(r.stage === 'seed' ? 'world.lead.mark.seed' : 'world.lead.mark.land')
   const outcome = (o: string | undefined) => (o ? t(`world.dice.out.${o}` as MsgKey) : '')
   if (r.kind === 'pace') return r.gated ? t('world.dice.pace', { outcome: t(`world.dice.pace.out.${r.outcome}` as MsgKey) }) : t('world.dice.pace.quiet')
-  if (r.kind === 'life') return r.gated ? t('world.dice.life', { tier: t(`world.dice.tier.${r.tier}` as MsgKey) }) : t('world.dice.life.quiet')
+  if (r.kind === 'life') {
+    if (!r.gated) return t('world.dice.life.quiet')
+    const line = t('world.dice.life', { tier: t(`world.dice.tier.${r.tier}` as MsgKey) })
+    return r.was ? `${line} · ${t('world.dice.smaller', { was: t(`world.dice.tier.${r.was}` as MsgKey) })}` : line
+  }
   if (!r.gated) return t('world.dice.quiet', { gate: r.gate, chance: r.chance })
   const dice = `${r.d1}+${r.d2}`
   if (r.stat === 'auto') {

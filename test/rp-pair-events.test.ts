@@ -199,10 +199,10 @@ describe("the sensor prompt asks for them", () => {
   });
 
   // the default those versions led to, before the wardrobe slots (Block 2B) changed the outfit rule
-  const pairDefault = past.at(-1)!;
+  const pairDefault = past.at(-2)!;
 
   it("the version before is a past default without the rule, and it differs by exactly the three pair lines", () => {
-    const before = past.at(-3)!;
+    const before = past.at(-4)!;
     expect(before).not.toContain("pairEvents");
     expect(before).toContain('- Between two other characters, name no event: describe it in "edges".');
     const extra = pairDefault.split("\n").filter((l) => !before.split("\n").includes(l));
@@ -218,7 +218,7 @@ describe("the sensor prompt asks for them", () => {
   });
 
   it("the previous wording is a past default and differs from the default it led to by that one line", () => {
-    const newest = past.at(-2)!;
+    const newest = past.at(-3)!;
     expect(newest).toContain("(first real contact)");
     expect(newest).not.toContain('is never an entry in "events"');
     const extra = pairDefault.split("\n").filter((l) => !newest.split("\n").includes(l));

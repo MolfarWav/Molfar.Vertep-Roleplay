@@ -48,7 +48,7 @@ export interface WorldRun {
 /** GET /world/state: what the sheet shows. The records themselves are not sent: the world is the DM's. */
 export interface WorldView {
   /** profile: the player's own profile on this level ("" = the level's built-in one) */
-  settings: { level: WorldLevel; carrySource: WorldCarrySource; everyN: number; recordsEveryN: number; stagnation: number; onTransition: boolean; onPlace: boolean; insert: boolean; textMax: number; changesMax: number; profile: string; dice: WorldDiceMode | ''; diceStat: WorldDiceStat | ''; diceChance: number; diceTilt: WorldDiceTilt | ''; diceLife: number; dicePace: number; /** the pause after a big event, in replies (-1 = the profile decides) */ breather?: number; diceShow: boolean; /** how often a person who has been away comes back (#424) */ cast: WorldCastFreq; /** a mark under each reply that had a person come back, with who, why and the dice */ castShow: boolean; /** the code tidy-up of things that played out (#424, step 3) */ tidy: boolean; /** new people drawn from the cast deck (#424, step 4) */ castDeck: boolean; /** a person who is due waits up to a few replies for a new place or a time jump before coming back (#496; on unless switched off, an older plugin leaves it out) */ castBoundary?: boolean; /** how many people a Start or a refill writes per faction (1 to 4) */ castPer: number; /** how long a card of the deck is */ castLen: WorldCastLen; /** what the DM may write as a thing (#425): all, only a clue, hidden or promised one, none */ things: WorldThings; /** the DM may raise proposals from what the player removes and rewrites */ learn: boolean; /** rules about the story also reach the reply model (#428) */ learnWriter?: boolean; /** secret threads (#545): how many (0 = off), replies between hints (0 = events only), a mark under a hinted reply */ secrets?: number; hintEvery?: number; secretShow?: boolean; /** set an event up one reply ahead (#606): the chat's own word ('' = the profile's), and the mark under such replies; an older plugin leaves both out */ leadUp?: boolean | 'on' | 'off' | ''; leadShow?: boolean }
+  settings: { level: WorldLevel; carrySource: WorldCarrySource; everyN: number; recordsEveryN: number; stagnation: number; onTransition: boolean; onPlace: boolean; insert: boolean; textMax: number; changesMax: number; profile: string; dice: WorldDiceMode | ''; diceStat: WorldDiceStat | ''; diceChance: number; diceTilt: WorldDiceTilt | ''; diceLife: number; dicePace: number; /** the pause after a big event, in replies (-1 = the profile decides) */ breather?: number; diceShow: boolean; /** how often a person who has been away comes back (#424) */ cast: WorldCastFreq; /** a mark under each reply that had a person come back, with who, why and the dice */ castShow: boolean; /** the code tidy-up of things that played out (#424, step 3) */ tidy: boolean; /** new people drawn from the cast deck (#424, step 4) */ castDeck: boolean; /** a person who is due waits up to a few replies for a new place or a time jump before coming back (#496; on unless switched off, an older plugin leaves it out) */ castBoundary?: boolean; /** how many people a Start or a refill writes per faction (1 to 4) */ castPer: number; /** how long a card of the deck is */ castLen: WorldCastLen; /** what the DM may write as a thing (#425): all, only a clue, hidden or promised one, none */ things: WorldThings; /** the DM may raise proposals from what the player removes and rewrites */ learn: boolean; /** rules about the story also reach the reply model (#428) */ learnWriter?: boolean; /** secret threads (#545): how many (0 = off), replies between hints (0 = events only), a mark under a hinted reply */ secrets?: number; hintEvery?: number; secretShow?: boolean; /** set an event up one reply ahead (#606): the chat's own word ('' = the profile's), and the mark under such replies; an older plugin leaves both out */ leadUp?: boolean | 'on' | 'off' | ''; leadShow?: boolean; fit?: boolean }
   /** the dice in force: this chat's own setting over the profile's option; null when the DM is off */
   dice: { mode: WorldDiceMode; stat: WorldDiceStat; chance: number; tilt: WorldDiceTilt; life: number; pace: number } | null
   /** the pause after a big event in force (replies; the chat's own over the profile's), and how many replies it still holds; absent below the event levels */
@@ -93,6 +93,8 @@ export interface WorldView {
   behind: { messages: number; runs: number }
   /** a Start in progress or waiting to be accepted */
   draft: WorldDraft | null
+  /** events that fit the scene: null with the DM off; an older plugin leaves it out */
+  fit?: WorldFit | null
   /** cards left in the events deck (their text stays the DM's) */
   deck: number
   /** cards left in the cast deck of new people (who they are stays the DM's) */
@@ -163,6 +165,109 @@ export async function loadWorldSecrets(chatId: string): Promise<WorldSecrets> {
 
 export async function postWorldSecret(chatId: string, op: 'edit' | 'drop' | 'next', id: string, extra?: { idea: string; hint: string }): Promise<WorldSecrets> {
   return j<WorldSecrets>('/world/secrets', { method: 'POST', body: JSON.stringify({ chatId, op, id, ...extra }) })
+}
+
+// ---------- events that fit the scene: the kind of the scene, the type of the story, the sizes ----------
+/** The kinds of a scene (plugins/relations KIND_DIRECTION, plugins/world SCENE_KINDS), in the groups the picker shows. */
+export const WORLD_KIND_GROUPS = [
+  ['everyday', ['home', 'meal', 'work', 'rest', 'care']],
+  ['closeness', ['first_meeting', 'date', 'walk', 'slow_burn', 'heart_to_heart', 'explicit']],
+  ['people', ['company', 'celebration', 'quarrel', 'making_up']],
+  ['road', ['journey', 'adventure', 'hostile_place']],
+  ['matters', ['secret', 'negotiation', 'investigation']],
+  ['sharp', ['threat', 'chase', 'combat', 'disaster']],
+  ['between', ['aftermath', 'transition']],
+] as const
+export type WorldSceneKind = (typeof WORLD_KIND_GROUPS)[number][1][number]
+export const WORLD_STORY_TYPES = ['everyday', 'romance', 'comedy', 'drama', 'adventure', 'mystery', 'thriller', 'action', 'horror', 'mystic', 'wonder', 'dark', 'campus', 'work', 'any'] as const
+/** 'own' = a genre the user wrote (`WorldGenre`); it is not in the list above */
+export type WorldStoryType = (typeof WORLD_STORY_TYPES)[number] | 'own'
+/** A genre of the user's own, in one list for all chats: its name and what it is, in their words. */
+export interface WorldGenre { id: string; name: string; text: string }
+export const WORLD_GENRE_NAME = 60
+export const WORLD_GENRE_TEXT = 1200
+/** how many types a story may border on */
+export const WORLD_NEAR_MAX = 4
+/** What each type borders on until the player says otherwise: the plugin's `STORY_TYPES[type].near`, here so a pick shows it at once. */
+export const WORLD_NEAR: Record<WorldStoryType, readonly WorldStoryType[]> = {
+  everyday: ['romance', 'comedy', 'drama'],
+  romance: ['everyday', 'comedy', 'drama', 'mystery'],
+  comedy: ['everyday', 'romance', 'drama'],
+  drama: ['everyday', 'romance', 'mystery'],
+  adventure: ['everyday', 'drama', 'comedy', 'mystery'],
+  mystery: ['drama', 'everyday', 'thriller'],
+  thriller: ['mystery', 'drama', 'action'],
+  action: ['adventure', 'thriller', 'drama'],
+  horror: ['mystery', 'thriller', 'drama'],
+  mystic: ['mystery', 'drama', 'everyday'],
+  wonder: ['adventure', 'everyday', 'romance'],
+  dark: ['drama', 'action', 'adventure'],
+  campus: ['everyday', 'romance', 'comedy', 'drama'],
+  work: ['everyday', 'comedy', 'drama', 'romance'],
+  own: [],
+  any: [],
+}
+export type WorldSize = 'small' | 'medium' | 'big'
+export interface WorldStory { type: WorldStoryType; /** the genre itself when the type is 'own' */ own?: WorldGenre; near: WorldStoryType[]; by: 'tags' | 'dm' | 'player' }
+export interface WorldFit {
+  on: boolean
+  /** the kind in force and whose word it is */
+  kind: WorldSceneKind | null
+  by: 'player' | 'sensor' | 'dm' | ''
+  sensorKind: WorldSceneKind | null
+  /** without the Dashboard: the kind nearest to the direction the DM named on its last run */
+  dmKind?: WorldSceneKind | null
+  /** the largest event the scene can carry ("" = none), and what sets the limit ("" = nothing) */
+  max: WorldSize | ''
+  why: 'scene' | 'pause' | 'early' | 'ladder' | 'level' | ''
+  story: WorldStory | null
+  /** the type without the player's word */
+  autoStory: WorldStory | null
+  /** a big event waits for a scene that can carry it */
+  later: boolean
+  /** what the DM took from the card and the opening; null = not read yet */
+  read?: { about: string; style: string; at: number; by?: 'dm' | 'player'; /** the type the card reads as, "" when the DM did not name one */ type?: WorldStoryType | '' } | null
+  /** this level reads the card */
+  canRead?: boolean
+  /** the card is still to be read (see `readStory`) */
+  readDue?: boolean
+  /** the user's own genres */
+  genres?: WorldGenre[]
+}
+/** One line of the log: what was drawn on a run, what went to the story, what was made smaller or held, and why. */
+export interface WorldFitLine {
+  at: number
+  n: number
+  src: 'run' | 'event' | 'life' | 'cast' | 'later' | 'read'
+  what: 'sent' | 'none' | 'parked' | 'skipped' | 'kept' | 'seed' | 'land' | 'smaller' | 'dropped' | 'old' | 'due' | 'read' | 'failed'
+  kind?: WorldSceneKind
+  size?: WorldSize
+  was?: WorldSize
+  max?: WorldSize
+  why?: string
+  draw?: WorldSize | 'none' | 'keep'
+  gives?: string
+  lean?: WorldStoryType
+  reason?: string
+  who?: string
+}
+
+export async function loadWorldFit(chatId: string): Promise<WorldFit & { log: WorldFitLine[] }> {
+  return j<WorldFit & { log: WorldFitLine[] }>(`/world/fit?${refQuery(chatId)}`)
+}
+
+/** The player's word on this scene's kind ("" = the Dashboard's again) or on the story's type (null = the card's or the DM's again). */
+export async function saveWorldFit(chatId: string, patch: { kind?: WorldSceneKind | ''; story?: { type: WorldStoryType; own?: WorldGenre; near?: WorldStoryType[] } | null; read?: { about: string; style: string } }): Promise<WorldFit & { log: WorldFitLine[] }> {
+  return j<WorldFit & { log: WorldFitLine[] }>('/world/fit', { method: 'PUT', body: JSON.stringify({ ...refOf(chatId), ...patch }) })
+}
+
+/** Adds a genre of the user's own, or changes one (with an id). */
+export async function saveWorldGenre(g: { id?: string; name: string; text: string }): Promise<{ genres: WorldGenre[]; genre: WorldGenre }> {
+  return j<{ genres: WorldGenre[]; genre: WorldGenre }>('/world/genres', { method: 'POST', body: JSON.stringify(g) })
+}
+/** Takes a genre off the list; a chat that plays it keeps its copy. */
+export async function deleteWorldGenre(id: string): Promise<{ genres: WorldGenre[] }> {
+  return j<{ genres: WorldGenre[] }>(`/world/genres?id=${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
 /** How often a person who has been away is brought back: off, rare (about 60 replies of silence), normal (about 30), often (about 15). */
@@ -485,8 +590,34 @@ export async function readWholeChat(chatId: string, onRun: (left: number, done: 
   return { runs: done }
 }
 
+const reading = new Map<string, Promise<{ ok: boolean; skipped?: string; error?: string }>>()
+
+/**
+ * The DM reads the card and the opening once: what kind of story it is, what it is about, how it is told. The plugin says if there is
+ * anything to read; `again` = the player's button, which always reads. One call per chat at a time.
+ */
+export function readStory(chatId: string, lang?: string, again = false): Promise<{ ok: boolean; skipped?: string; error?: string }> {
+  const going = reading.get(chatId)
+  if (going) return going
+  const run = (async () => {
+    try {
+      const r = await j<{ ok: boolean; skipped?: string; error?: string }>('/world/read', { method: 'POST', body: JSON.stringify({ chatId, ...(lang ? { lang } : {}), ...(again ? { again } : {}) }) })
+      if (!r?.skipped) await loadWorld(chatId).catch(() => {})
+      return r
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) return { ok: true, skipped: 'no world' }
+      return { ok: false, error: String((e as Error)?.message ?? e) }
+    }
+  })().finally(() => reading.delete(chatId))
+  reading.set(chatId, run)
+  return run
+}
+
 /** After a reply (once the dashboard has read it): a DM run if this chat's DM is due. `busy` = the next reply is already being written. */
-export async function triggerWorldUpdate(chatId: string, busy: () => boolean): Promise<void> {
+export async function triggerWorldUpdate(chatId: string, busy: () => boolean, lang?: string): Promise<void> {
+  if (busy()) return
+  // the player wrote before the DM had read the card (or that call failed): it reads now, then plays
+  if (reading.has(chatId) || useWorldLive.getState().views[chatId]?.fit?.readDue) await readStory(chatId, lang)
   if (busy()) return
   const r = await runWorld(chatId, true)
   // the cast deck is below its floor: one background call fills it (merge, never replace)
@@ -797,6 +928,9 @@ export interface WorldDiceRoll {
   seen?: number
   floor?: boolean
   tier?: 'minor' | 'notable' | 'major'
+  /** life and cast: how big it was before the scene made it smaller (a tier for life, a band for cast), and the scene's kind */
+  was?: string
+  scene?: string
   /** where in the chat the roll was made: messages so far, the key of the last one (id#swipe) and its swipe count */
   n?: number
   last?: string
