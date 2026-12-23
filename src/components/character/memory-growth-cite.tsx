@@ -15,6 +15,7 @@ export type FindInCard = (id: string) => Promise<boolean | null>
  * What a "changed" block replaces in the card: the card's own line with the replaced sentence marked, and the switch that leaves it
  * out of the prompt. With no sentence marked yet: the button that asks the model for it. A "something new" block shows only that
  * button, in a quieter form: the model may have called it new while the card already says the thing, and a hit makes it an update.
+ * An exception shows nothing here: the card's line stays, it still holds with everyone else.
  */
 export function GrowthCiteBox({ e, cite, t, busy, onCut, onFind }: { e: GrowthEntry; cite?: GrowthCite; t: T; busy: boolean; onCut: (cut: boolean) => void; onFind?: FindInCard }) {
   const [searching, setSearching] = useState(false)
@@ -45,6 +46,8 @@ export function GrowthCiteBox({ e, cite, t, busy, onCut, onFind }: { e: GrowthEn
       {nothing && <p className="text-caption text-muted-foreground" role="status" data-testid="mem-grow-find-none">{t(isNew ? 'mem.grow.cite.notFound.new' : 'mem.grow.cite.notFound')}</p>}
     </div>
   )
+
+  if (e.kind === 'except') return null
 
   if (!e.quote) return findButton || null
 
