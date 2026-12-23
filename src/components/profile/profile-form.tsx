@@ -29,11 +29,14 @@ import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { FieldDescription } from '@/components/ui/field'
 import { useT } from '@/hooks/use-t'
+import { ListsAreNotes, SummaryBlock, SummaryContext, type SummaryControl } from '@/components/profile/profile-summary'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { cn } from '@/lib/utils'
 import {
   APPEARANCE,
   skippedFields,
+  summaryHolds,
+  summaryOn,
   BACKGROUND,
   BEHAVIORS,
   CIRCLES,
@@ -152,7 +155,10 @@ function sectionText(p: Profile, id: FormId): string {
   const pick = (keys: Set<string>): NonNullable<Profile['background']> => Object.fromEntries(Object.entries(p.background ?? {}).filter(([k]) => keys.has(k)))
   const part: Profile = id === 'identity' ? { identity: p.identity }
     : id === 'notes' ? { notes: p.notes }
-    : id === 'personality' ? { lists: p.lists }
+    // the Summary alone while it is on; what it holds of other sections is counted here, not there
+    : id === 'personality' ? { lists: p.lists, summary: p.summary }
+    : id === 'cognition' && summaryHolds(p, 'cognition') ? {}
+    : id === 'behaviors' && summaryHolds(p, 'behaviors') ? { behaviors: { speech: p.behaviors?.speech ?? '' } }
     : id === 'background' ? { background: pick(new Set([...BACKGROUND.map(([k]) => k), 'summary'])) }
     : id === 'circles' ? { background: pick(CIRCLE_KEYS) }
     : { [id]: p[id] }
@@ -367,6 +373,32 @@ function RelationshipsEditor({ p, save }: { p: Profile; save: Save }) {
   )
 }
 
+/** The lists, then the Summary that can stand in for them (a card's characters only). */
+function PersonalityFields({ p, save }: { p: Profile; save: Save }) {
+  const target = useId()
+  const notes = !!useContext(SummaryContext) && summaryOn(p)
+  return (
+    <>
+      <ListsAreNotes p={p} target={target} />
+      <div className={cn('grid gap-3 @md:grid-cols-2', notes && 'opacity-75')}>
+        {LISTS.map(([field, label]) => (
+          <div key={field} className="min-w-0">
+            <ChipField label={label} value={p.lists?.[field]} onChange={(v) => save({ ...p, lists: { ...p.lists, [field]: v } })} />
+          </div>
+        ))}
+      </div>
+      <SummaryBlock p={p} save={save} id={target} />
+    </>
+  )
+}
+
+/** Said in Cognition and Behaviors while the Summary holds them. */
+function HeldNote({ id, p }: { id: FormId; p: Profile }) {
+  const t = useT()
+  if ((id !== 'cognition' && id !== 'behaviors') || !summaryHolds(p, id)) return null
+  return <p className="rounded-md bg-violet-500/10 px-2 py-1.5 text-xs">{t(id === 'cognition' ? 'ps.heldCognition' : 'ps.heldBehaviors')}</p>
+}
+
 function SectionFields({ id, p, save, mode }: { id: FormId; p: Profile; save: Save; mode: Mode }) {
   const grid = (children: ReactNode) => <div className="grid gap-3 @md:grid-cols-2">{children}</div>
   switch (id) {
@@ -386,11 +418,7 @@ function SectionFields({ id, p, save, mode }: { id: FormId; p: Profile; save: Sa
     case 'appearance':
       return grid(<RowsGrid p={p} save={save} pkey="appearance" rows={APPEARANCE} />)
     case 'personality':
-      return grid(LISTS.map(([field, label]) => (
-        <div key={field} className="min-w-0">
-          <ChipField label={label} value={p.lists?.[field]} onChange={(v) => save({ ...p, lists: { ...p.lists, [field]: v } })} />
-        </div>
-      )))
+      return <PersonalityFields p={p} save={save} />
     case 'cognition':
       return grid(<RowsGrid p={p} save={save} pkey="cognition" rows={COGNITION} />)
     case 'behaviors':
@@ -495,6 +523,7 @@ function SectionCard({ s, p, save, mode, fill, anchor, on, count, fold }: {
               </Button>
             )}
             {s.hint && <p className="text-xs text-muted-foreground">{s.hint}</p>}
+            {on && <HeldNote id={s.id} p={p} />}
             {on ? <SectionFields id={s.id} p={p} save={save} mode={mode} /> : <p className="text-xs text-muted-foreground">{offText(s.id, mode)}</p>}
           </div>
         )}
@@ -526,6 +555,7 @@ function SectionCard({ s, p, save, mode, fill, anchor, on, count, fold }: {
         </div>
       </div>
       {s.hint && <p className="text-xs text-muted-foreground">{s.hint}</p>}
+      {on && <HeldNote id={s.id} p={p} />}
       {on ? <SectionFields id={s.id} p={p} save={save} mode={mode} /> : <p className="text-xs text-muted-foreground">{offText(s.id, mode)}</p>}
     </section>
   )
@@ -537,7 +567,7 @@ function scrollToSection(anchor: string) {
   document.getElementById(anchor)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
 
-export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations, layout, before = [] }: { p: Profile; save: Save; mode: Mode; fill?: FillControl; /** the sections become blocks the player arranges, after the ones in `before` */ layout?: LayoutMode; before?: TabBlock[]; /** fold each section into a row (Identity open at first) */ fold?: boolean; /** a character's card: opens its Relations tab from the Relationships section */ onOpenRelations?: () => void }) {
+export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations, summary, layout, before = [] }: { p: Profile; /** a character's card: the Summary under the Personality lists */ summary?: SummaryControl; save: Save; mode: Mode; fill?: FillControl; /** the sections become blocks the player arranges, after the ones in `before` */ layout?: LayoutMode; before?: TabBlock[]; /** fold each section into a row (Identity open at first) */ fold?: boolean; /** a character's card: opens its Relations tab from the Relationships section */ onOpenRelations?: () => void }) {
   const uid = useId()
   const [opened, setOpened] = useState<ReadonlySet<FormId>>(() => new Set<FormId>(['identity']))
   const toggle = (id: FormId) => setOpened((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -551,6 +581,7 @@ export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations, layout
     // container queries: the form sits in panes of very different widths (the
     // character editor, the narrow persona pane), so it follows its own width
     <OpenRelations.Provider value={onOpenRelations ?? null}>
+    <SummaryContext.Provider value={summary ?? null}>
     <div className="@container min-w-0">
     <div className={cn("flex min-w-0 flex-col gap-3", !fold && !layout && "@2xl:grid @2xl:grid-cols-[170px_minmax(0,1fr)] @2xl:items-start @2xl:gap-4")}>
       {!fold && (
@@ -595,6 +626,7 @@ export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations, layout
       </div>
     </div>
     </div>
+    </SummaryContext.Provider>
     </OpenRelations.Provider>
   )
 }

@@ -49,6 +49,12 @@ texts themselves load `card-craft` (characters) or `lorebook-craft` (worlds).
   (`appearance.scent`, `behaviors.quirks`, `behaviors.habits`, `behaviors.bodyLanguage`,
   `behaviors.motivations`, `behaviors.underStress`) are kept and still written when filled:
   never delete or move them on your own, and do not fill an empty one.
+- **The Summary** (`/extensions/molfar_profile/summary`, also on each `cast` member): free prose that is sent INSTEAD of the
+  `lists` when `"on": true` and `text` is not empty. Then a change in `lists` reaches no chat: change the prose too
+  (`profile.summary` in card-ops), or tell the user that the Summary has to be rewritten (Profile tab, Personality, **Rewrite**).
+  The outline of card-ops says which one is sent: `summary: "sent"` or `"kept"` on each subject. `covers` names the sections the
+  prose holds (`cognition`, `behaviors`; Speech is always its own line): they are not sent on their own either. Do not switch `on`
+  yourself: the user chooses in the tab.
 - A narrator card may describe several characters in one profile: the profile's own fields are
   the first character, `/extensions/molfar_profile/cast` is a list of the others (same keys).
   To change or add a second character, edit `/extensions/molfar_profile/cast/<n>/...` or append

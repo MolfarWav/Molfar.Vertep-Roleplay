@@ -5,7 +5,7 @@
 // of this file (`bun scripts/sync-card-ops.ts` after any change here).
 
 import { relationsOf, saveDirection, samePerson, withRelations } from '@/lib/card-relations'
-import { applyProfile, normalizeProfile, profileName, profileOutOfDate, textHash, LIST_FIELDS, PROFILE_VERSION, SECTION_FIELDS, withProfile, type Profile } from '@/lib/profile'
+import { applyProfile, normalizeProfile, profileName, profileOutOfDate, summaryFits, summaryOn, summaryText, textHash, LIST_FIELDS, PROFILE_VERSION, SECTION_FIELDS, withProfile, type Profile } from '@/lib/profile'
 
 type Bag = Record<string, unknown>
 export type Json = Record<string, unknown>
@@ -99,7 +99,7 @@ const isListField = (key: string, field: string): boolean => !!LIST_FIELDS[key]?
 export function fieldCatalogue(): Record<string, string[]> {
   return {
     core: Object.keys(CORE),
-    profile: [...PROFILE_FIELDS.keys()],
+    profile: [...PROFILE_FIELDS.keys(), 'summary'],
     soul: ['class', 'pronouns', 'coping', 'aliases', ...Object.entries(SOUL_GROUPS).flatMap(([group, g]) => g.keys.map((k) => `${group}.${k}`))],
     variant: Object.keys(VARIANTS),
     relations: ['pair'],
@@ -177,6 +177,22 @@ function slot(card: Json, ref: FieldRef): Slot {
           fail(`This card's ${rest} is written from its Profile: change profile.* fields instead.`, 422)
         }
         c[rest] = v
+      },
+    }
+  }
+
+  // the free prose that stands in for the lists while it is on; writing it does not switch it on
+  if (group === 'profile' && rest === 'summary') {
+    const at = (c: Json) => profileSubject(profileRaw(c), ref.subject)
+    return {
+      get: (c) => bagOf((at(c).profile as unknown as Bag).summary).text,
+      check: (v) => textValue(v, ref.field),
+      put: (c, v, now) => {
+        const root = profileRaw(c)!
+        const { profile: subject, index } = at(c)
+        const stamped = summaryFits(normalizeProfile({ ...subject, summary: { ...bagOf((subject as unknown as Bag).summary), text: v } }))
+        const changed = { ...subject, summary: stamped.summary }
+        writeProfile(c, (index < 0 ? changed : { ...root, cast: root.cast!.map((m, i) => (i === index ? changed : m)) }) as Profile, now)
       },
     }
   }
@@ -297,10 +313,12 @@ function slot(card: Json, ref: FieldRef): Slot {
 export function cardOutline(card: Json) {
   const root = profileRaw(card)
   const cast = root && Array.isArray(root.cast) ? root.cast : []
+  // "sent": the card's text carries the Summary and not the lists, so a change of a list reaches no chat
+  const summaryOf = (m: unknown) => { const p = normalizeProfile(m); return summaryText(p) ? { summary: summaryOn(p) ? 'sent' : 'kept' } : {} }
   const subjects = root
     ? [
-        { id: 'main', name: profileName(normalizeProfile(root)).slice(0, 96) },
-        ...cast.slice(0, 31).flatMap((m, i) => (isBag(m) ? [{ id: `cast:${i + 1}`, name: profileName(normalizeProfile(m), i + 1).slice(0, 96) }] : [])),
+        { id: 'main', name: profileName(normalizeProfile(root)).slice(0, 96), ...summaryOf(root) },
+        ...cast.slice(0, 31).flatMap((m, i) => (isBag(m) ? [{ id: `cast:${i + 1}`, name: profileName(normalizeProfile(m), i + 1).slice(0, 96), ...summaryOf(m) }] : [])),
       ]
     : []
   const studio = bagOf(card.studio)

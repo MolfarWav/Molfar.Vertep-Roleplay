@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'bun:test'
 import { handleRoute } from '../plugins/studio-cards/plugin.js'
 import { outOfDate } from '../scripts/sync-card-ops'
+import { applyProfile, normalizeProfile, withSummary } from '../src/lib/profile'
 
 ;(globalThis as { location?: unknown }).location ??= { pathname: '/app/user/roleplay/', origin: 'http://localhost', href: 'http://localhost/app/user/roleplay/' }
 const { cardOperations } = await import('../src/lib/card-operations')
@@ -93,6 +94,27 @@ describe('card operations', () => {
     expect(JSON.stringify(out)).not.toContain('Written by hand')
     const read = call(f, 'GET', '/card-ops/fields', { characterId: 'c1', fields: 'profile.identity.age', subject: 'cast:1' }).json
     expect(read.fields).toEqual([{ field: 'profile.identity.age', subject: 'cast:1', missing: false, value: '40' }])
+  })
+
+  it('writes the Summary without switching it on, and the outline says which is sent, it or the lists (#678)', () => {
+    const f = files()
+    // the profile writes the card here: the shared card is under Free write
+    const own = stored(f)
+    f['characters/c1/card.json'] = pretty({ ...own, description: '', personality: '', extensions: { ...own.extensions, molfar_profile: { ...own.extensions.molfar_profile, free: false } } })
+    commit(f, [{ field: 'profile.lists.flaws', value: ['proud'], mode: 'set' }, { field: 'profile.summary', value: 'Mira waits for the fog.' }])
+    const kept = stored(f)
+    expect(kept.personality).toContain('Flaws: proud')
+    expect(kept.personality).not.toContain('waits for the fog')
+    expect(call(f, 'GET', '/card-ops/outline', { characterId: 'c1' }).json.profile.subjects[0]).toEqual({ id: 'main', name: 'Mira', summary: 'kept' })
+    // the user picks it in the Profile tab
+    const on = applyProfile({ cardExtras: { extensions: kept.extensions } } as never, withSummary(normalizeProfile(kept.extensions.molfar_profile), { on: true }))
+    f['characters/c1/card.json'] = pretty({ ...kept, description: on.description, personality: on.personality, extensions: on.cardExtras!.extensions })
+    expect(call(f, 'GET', '/card-ops/outline', { characterId: 'c1' }).json.profile.subjects[0].summary).toBe('sent')
+    commit(f, [{ field: 'profile.summary', value: 'Mira no longer waits.', mode: 'set' }])
+    expect(stored(f).personality).toContain('Mira no longer waits.')
+    expect(stored(f).personality).not.toContain('Flaws: proud')
+    expect(call(f, 'GET', '/card-ops/fields', { characterId: 'c1', fields: 'profile.summary' }).json.fields[0].value).toBe('Mira no longer waits.')
+    expect(call(f, 'GET', '/card-ops/catalogue').json.fields.profile).toContain('summary')
   })
 
   it('names the fields a reader may ask for', () => {
