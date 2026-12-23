@@ -1,11 +1,11 @@
-<!-- source: 15cfc6de4c0b -->
+<!-- source: c6101176bdb6 -->
 # Soul eines Charakters
 
 Eine Soul ist das Temperament eines Charakters dir gegenüber: wie er dich behandelt, wenn die Geschichte beginnt, wie schnell jedes Gefühl wächst und was ihn mehr verletzt oder erfreut. Sie ist die Eingabe der Beziehungszahlen des Dashboards ([[dashboard]]). Du brauchst diese Seite, wenn ein Charakter auf seine eigene Weise reagieren soll oder wenn du dich fragst, warum ein Vorschlag erschien.
 
 ## Was eine Soul enthält
 
-Klasse (romantic, ally, neutral oder hostile), Pronomen, Startwerte für trust, comfort, attraction, respect und affection (von -20 bis +20; 0 ist ein Fremder), Merkmale (dominance, confidence, shyness, patience, curiosity), Spektren, die neigen, wie schnell ein Gefühl wächst, Trigger und Werte (Dinge, die härter treffen oder mehr erfreuen), eine Zeile über den Umgang mit Belastung und andere Namen, unter denen der Charakter bekannt ist. Der Hilfeartikel *Soul of a character* erklärt jedes Feld.
+Klasse (romantic, ally, neutral oder hostile), Pronomen, Startwerte für trust, comfort, attraction, respect und affection (von -20 bis +20; 0 ist ein Fremder), familiarity (wie gut der Charakter dich kennt, wenn die Geschichte beginnt, 0 bis 100, unabhängig davon, wie er sich fühlt; leer bedeutet unbekannt), Merkmale (dominance, confidence, shyness, patience, curiosity), Spektren, die neigen, wie schnell ein Gefühl wächst, Trigger und Werte (Dinge, die härter treffen oder mehr erfreuen), eine Zeile über den Umgang mit Belastung und andere Namen, unter denen der Charakter bekannt ist. Der Hilfeartikel *Soul of a character* erklärt jedes Feld.
 
 Die Soul speichert nicht, was in einer Geschichte passiert. Sie verändert sich während des Spiels nie; das Dashboard hält die sich ändernden Zahlen für jeden Chat. Ein Charakter ohne Soul spielt einfach neutral, mit jedem Multiplikator auf 1 und Startwerten von 0.
 

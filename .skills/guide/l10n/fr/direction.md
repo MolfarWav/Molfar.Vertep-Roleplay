@@ -1,4 +1,4 @@
-<!-- source: 89d86e30d0e8 -->
+<!-- source: 229d0efb6159 -->
 # Direction : qui est dans la scène
 
 Direction est conçue pour les discussions de groupe. Après chaque réponse, un petit modèle « directeur » peu coûteux lit la scène et indique de quel type de scène il s'agit (une leçon, une pause, un moment seul, un rendez-vous) et quels membres y participent. Les membres qui ne sont pas présents cessent de répondre et sont exclus du prompt jusqu'à ce que l'histoire les ramène.
@@ -27,7 +27,7 @@ Un genre indique aussi au directeur quels types de scènes rechercher. Tout le m
 
 Une discussion démarre sans genre et avec les règles désactivées : rien ne change tant que vous n'en choisissez pas un. Choisir un genre active les règles ; **Rules in this chat** les désactive à nouveau et conserve le genre. Les règles ont besoin que le directeur soit activé : elles lisent ses rapports.
 
-Après chaque réponse, le code (et non un modèle) vérifie les règles dans l'ordre. Une règle peut se déclencher lorsque ses conditions sont remplies, qu'elle ne se repose pas, et qu'un jet de deux dés atteint son chiffre. Si elle se déclenche, la réponse suivante reçoit une courte note de scène (« Yuzu walks in on you and Hana and interrupts the moment ») et la personne compte comme présente, si bien que sa fiche est envoyée en entier. Une note au maximum par réponse. Le verrou, un retour après le verrou, ainsi qu'un événement ou une personne qui revient depuis World passent en premier ; la règle attend alors un autre tour.
+Après chaque réponse, le code (et non un modèle) vérifie les règles dans l'ordre. Une règle peut se déclencher lorsque ses conditions sont remplies, qu'elle ne se repose pas, et qu'un jet de deux dés atteint son chiffre. Si elle se déclenche, la réponse suivante reçoit une courte note de scène (« Yuzu walks in on you and Hana and interrupts the moment ») et la personne compte comme présente, si bien que sa fiche est envoyée en entier. Une note au maximum par réponse. Votre propre indication scénique (les mots entre doubles crochets), le verrou, un retour après le verrou, ainsi qu'un événement ou une personne qui revient depuis World passent en premier ; la règle attend alors un autre tour.
 
 Chaque fiche de règle affiche son état : **Ready**, **Cooling down** (réponses restantes) ou **Quiet for the payoff**, ainsi que le nombre de déclenchements vers le dénouement. **Numbers** ouvre ses réglages :
 

@@ -1,4 +1,4 @@
-<!-- source: b2f937711c7d -->
+<!-- source: 897800d54ad0 -->
 # 场景仪表盘
 
 仪表盘追踪谁在场、每个角色对你的感觉、他们穿什么、知道什么，以及开放的故事线索。在桌面端，聊天旁边的紧凑条带会显示你选择的区块；打开 **Dashboard** 查看完整视图。在手机上，从肖像打开它。帮助文章*Scene dashboard*列出了它的字段。
@@ -25,9 +25,11 @@
 
 一个从别处与你联系的角色（短信、信件、电话、视频）会在场景行中标记出来，并附上一句关于什么能传达到他们的简短说明：通过短信或信件只能传达发送的文字；通过电话只能传达声音和电话附近的声音；通过视频只能传达摄像头中的内容和摄像头附近听到的内容。一个无声的动作，比如烧水，不会为他们所知。
 
+**第一条回复。** Dashboard 会在回复写完后读取它，因此在第一条之前它还一无所知。在那之前，模型只会被告知卡片本身的内容：说话者一开始对你的态度（来自 [[soul]]）以及卡片 Relations 标签页中的配对。这不会消耗调用次数，也不会涉及场景内容，并会让位给 Dashboard 读取到的信息。继续另一场聊天的对话，会从该聊天的状态开始。
+
 这些数值（信任、舒适、吸引、尊重、感情等）由代码根据模型报告的事件计算得出，并受每个角色的 [[soul]] 影响。状态按每条消息保存，因此滑动或删除消息永远不会留下过时的数值。
 
-**Constellation 和模型读取的内容。** Person 标签页用一个词命名这种羁绊，例如 Friendship、Loyal、Romance、Broken trust 或 Not that way（共 27 种），基于五种感受如何共同呈现，并将其绘制成一张小星图。同一种羁绊会以一句简短的话传达给回复模型，例如 "Bond with Sam: loyal and respectful, but no romance"，当某种感受在几轮回复中持续上升或下降时，会附上一句简短的尾注（"lately a romantic interest in Sam is stirring"、"wants physical closeness"、"losing trust in Sam"）。尾注只描述仍在持续的变化：一种早已稳定的感受属于羁绊，而不是尾注。在这一行下方，五种感受各有自己的短语，分为八个等级（slight、moderate、strong、extreme，分别用于温暖和冷淡），因此微小的变化已经能体现在角色的行为方式中。在群组中，每个开口说话的角色与你各有自己的羁绊：一个人可能喜欢你，而她的朋友却受不了你。如果你不想发送它，请在 Dashboard settings 中关闭 **Tell the model how each character stands to you (the bond)**，位于模型被提醒的部分下方；它默认开启。
+**Constellation 和模型读取的内容。** Person 标签页用一个词命名这种羁绊，例如 Friendship、Loyal、Romance、Broken trust 或 Not that way（共 27 种），基于五种感受如何共同呈现，并将其绘制成一张小星图。同一种羁绊会以一句简短的话传达给回复模型，例如 "Bond with Sam: loyal and respectful, but no romance"，当某种感受在几轮回复中持续上升或下降时，会附上一句简短的尾注（"lately a romantic interest in Sam is stirring"、"wants physical closeness"、"losing trust in Sam"）。尾注只描述仍在持续的变化：一种早已稳定的感受属于羁绊，而不是尾注。在这一行下方，五种感受各有自己的短语，分为八个等级（slight、moderate、strong、extreme，分别用于温暖和冷淡），因此微小的变化已经能体现在角色的行为方式中。在群组中，每个开口说话的角色与你各有自己的羁绊：一个人可能喜欢你，而她的朋友却受不了你。在感受旁边，页面会记录每个角色对你的了解程度（Constellation 下方的 **Knows you**：barely、a little、fairly well、well、through and through）。它从 Soul 的 Familiarity 所设定的位置开始，只会随着单独的会面、共同度过的故事日以及你们一起经历的事情（长谈、秘密、关怀、争吵、遵守或违背的诺言）而增长，绝不会随着每一条回复而增长，所以一个漫长的夜晚只会让你们成为熟人，而十次会面才会让你们真正了解彼此。它从不会向模型说出具体数字；它只会在措辞可能产生误导时限定羁绊：一个对你强烈着迷的陌生人会被描述为 "intensely drawn and fond, though they still know little of each other"，而不是深爱，而一位疏远的老朋友则是 "knows Sam well"。如果你不想发送它，请在 Dashboard settings 中关闭 **Tell the model how each character stands to you (the bond)**，位于模型被提醒的部分下方；它默认开启。
 
 这是谁的感觉：每个数值都是那个角色对*你的*角色的感觉，绝不是反过来。其背后的事件是你的角色做了什么：额头上的一个吻或一个拥抱会温暖舒适和感情，只有浪漫的吻才会提升唤起。同一个行为根据两人已有的亲近程度而有不同的权重：每个事件都有一个亲近度（anyone、warm、close、intimate），页面会根据数值自行计算这对关系所处的阶段（strangers、acquaintances、friends、close）。熟人之间的第一次拥抱比一对情侣的第一百次拥抱更能推动数值，陌生人之间的初吻比情侣间的同一个吻更有分量（最多多算一半）；这对关系每天做的事算一半，以整点为限。伤害从不缩放，冷淡的羁绊（感情或信任低于 -15）既没有加成也没有削减。在 **Dashboard settings > Event vocabulary** 中，每一行都有一个你可以更改的 **Closeness**。当一个角色亏待你的角色时（出轨、撒谎、离开），那是这个角色的行为：它不会被记作你的角色的行为，并且传感器被告知不要因此降低该角色对你的信任。如果某个数值仍然错误地变动，请将其作为问题报告：传感器模型是一个模型，而一个小模型可能会误读一个场景。反过来也一样：当你的角色承认出轨、撒谎或背叛，或被抓住时，这会计入他们的账上，而不是算作诚实。
 

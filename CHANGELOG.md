@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.205.0 (2026-12-24)
 
 - New: **a Summary in place of the Personality lists (Molfar.Vertep#678).** Short labels ("Flaws: possessive") read as orders, and a card's doubts got lost in play. At the bottom of Profile > Personality, "Write Summary" turns the lists and the card's original text into plain prose. "Chats get" then sends either the lists or the Summary, never both, and shows the size of each. The lists stay in the form, and after you change one a line says that the text is older. Two switches let it cover Cognition and Behaviors too (Speech always goes on its own). Every character of a narrator card has its own. A card that has no Summary is sent exactly as before.
 - Changed: **Versions never lose the card's original text.** The automatic versions keep the newest 20; the one saved before the first "Structure it" now stays, because the Summary is written from it.

@@ -1,4 +1,4 @@
-<!-- source: 4bee02775a17 -->
+<!-- source: 127493676099 -->
 # Sprites y ventanas de sprites
 
 Los sprites son pequeñas imágenes de un personaje, una por emoción, que aparecen sobre el chat y cambian a medida que avanza la historia. Esta página es para quien quiera ver varios personajes a la vez, en un grupo o con una tarjeta de narrador, o montar un aspecto de novela visual.
@@ -17,7 +17,7 @@ Un chat nuevo tiene una ventana que sigue a **quien habla**, como siempre. Pulsa
 - **Shows**, por ventana: "Whoever speaks", "Next in the scene" o un personaje concreto (un miembro del grupo o una voz de una tarjeta de narrador).
 - **Transparent background**, por ventana: sin marco y sin fondo, solo la imagen. Los clics la atraviesan hasta el texto del chat, así que una ventana así se mueve con el pequeño asa de su esquina superior izquierda.
 - **Visible part**: un control deslizante del 35 % al 100 % (100 % por defecto). Con menos del 100 % solo se ve la parte superior de cada imagen, de modo que las piernas quedan cortadas (de cintura para arriba, o un busto al 40 %); la altura de la ventana es entonces la parte que se ve, y la imagen se dibuja más grande para ello. Junto con la franja bajo el texto, esto da el aspecto de novela visual y deja al chat casi toda su altura.
-- **Windows are**: "In front of the text" (por defecto), "Behind the text" (el texto del chat se dibuja sobre las imágenes, que quedan debajo; cada mensaje recibe un fondo del color de la página para que siga siendo legible, y el control **Text backing** ajusta su intensidad de 0 % a 100 %, 55 % por defecto; los botones de una ventana se vuelven tenues y la ventana se mueve con su asa) o "In a strip under the text" (el chat reserva bajo su texto una franja para las ventanas, así que ningún texto queda debajo de una imagen; las ventanas se quedan entonces abajo y solo se mueven hacia los lados, y la franja tiene la altura de la ventana más alta). Esto es para tabletas y ordenadores; un teléfono las mantiene delante.
+- **Windows are**: "In front of the text" (por defecto), "Behind the text" (el texto del chat se dibuja sobre las imágenes, que quedan debajo; cada mensaje recibe un fondo del color de la página para que siga siendo legible, y el control **Text backing** ajusta su intensidad de 0 % a 100 %, 55 % por defecto; los botones de una ventana se vuelven tenues y la ventana se mueve con su asa) o "In a strip under the text" (el chat reserva bajo su texto una franja para las ventanas, así que ningún texto queda debajo de una imagen; las ventanas se quedan entonces abajo y solo se mueven hacia los lados, y la franja tiene la altura de la ventana más alta). Un teléfono ofrece delante y detrás; la franja es para tabletas y ordenadores.
 - **Arrange**: "Row at the bottom" (el aspecto de novela visual) o "Grid". Solo colocan las ventanas; a partir de ahí las arrastras tú.
 - **Hide empty windows**.
 - **Back to one window**.
@@ -42,6 +42,7 @@ Un teléfono muestra **una ventana**, y todo se queda por encima de la caja de m
 - **La fila encima de la caja de mensaje** tiene **Auto** y a todos los de la escena como pequeñas imágenes redondas. El personaje que está en la ventana tiene un anillo. Toca otro para mostrarlo ahí: un alfiler en su imagen significa que la ventana se queda en él. Toca el que tiene el alfiler, o **Auto**, y la ventana vuelve a seguir a quien habla.
 - **Mientras escribes**, la ventana y la fila se apartan, y vuelven cuando la caja de mensaje está vacía o la dejas.
 - Una ventana plegada es una pequeña ficha redonda: tócala y la ventana se abre donde está la ficha, atraída de vuelta a la pantalla.
+- **Una imagen grande sobre la que aún puedes leer.** En el menú de la rueda, pon **Windows are** en "Behind the text": el texto del chat se dibuja sobre la imagen con un fondo bajo cada mensaje (el control **Text backing**), así que puedes arrastrar la esquina de la ventana para hacerla tan alta como el chat y seguir leyendo. La franja bajo el texto no se ofrece en un teléfono.
 
 Las ventanas transparentes, la disposición y las ventanas adicionales son para tabletas y ordenadores.
 

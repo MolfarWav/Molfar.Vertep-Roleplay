@@ -1,4 +1,4 @@
-<!-- source: e06faa0ae680 -->
+<!-- source: 40e763b1bdd1 -->
 # 角色、人设与群组
 
 你游玩的一切都存在于四个板块中：角色、群组、人设和市场。本页说明各自的用途；帮助文章*你的角色*、*卡片编辑器标签页*和*角色群组*有详细说明。
@@ -17,13 +17,13 @@
 
 ## 卡片
 
-卡片就是一个角色：描述、性格、场景和第一条消息。写入 `group: Guild of Ravens` 或 `faction: Guild of Ravens` 的标签也会把卡片中的角色加入该群组，因此告诉群组的记忆事实他们也会知道（[[litopys]]）。角色板块以网格或列表显示你的卡片，带有搜索、标签、文件夹、收藏（星标）和多种排序。打开卡片即可编辑。编辑会保留在草稿中，直到点击 "Save changes"；带着未保存的编辑离开时会先询问。
+卡片就是一个角色：描述、性格、场景和第一条消息。写入 `group: Guild of Ravens` 或 `faction: Guild of Ravens` 的标签也会把卡片中的角色加入该群组，因此告诉群组的记忆事实他们也会知道（[[litopys]]）。角色板块以网格或列表显示你的卡片，带有搜索、标签、文件夹、收藏（星标）和多种排序。每个名字下方显示卡片的昵称（如果不同）和创建者；搜索可以按名称、昵称、创建者、标签或描述查找卡片，Creator 筛选片会保留某位作者的卡片。打开卡片即可编辑；它的 "N chats" 会打开它所在的聊天列表（自己的和群组的），点击即可打开每个聊天，"All in Chats" 会在 Chats 中显示它们。在 Chats 中，Character 和 Persona 筛选片会打开带搜索的列表，排序 "By character" 会把每个角色的聊天放在一个标题下。编辑会保留在草稿中，直到点击 "Save changes"；带着未保存的编辑离开时会先询问。
 
 内置代理 Molfar 可以在不读取整个文件的情况下，只修改卡片、其习惯或某个 lorebook 中的一处：一个字段、新增或删除的 lorebook 条目、一本新书、与某本书的链接、再加一个角色或灵魂、一张图库图片或一个立绘。它会在聊天中向你展示确切的改动，只有在你按下 Apply、并且期间没有任何变化时才会写入；它也可以撤销改动，同样需要你同意。已填写的字段或你已接受的习惯，只有在你要求时才会被替换；Molfar 添加的习惯会在 Memory 标签中等待你同意。如果某本书是共享的，Molfar 会说明这次改动会影响哪些卡片、群组、人设和聊天。
 
 编辑器有六个标签页：
 
-- **Core**：卡片文本、对话和问候语。
+- **Core**：卡片文本、对话和问候语。当卡片有创建者备注时，它们会先显示，使用作者的 Markdown 和 CSS（保留在该面板内）以及作者姓名渲染；如果它们会剧透故事，可以折叠起来，卡片会在这台设备上记住这一点。带有多种语言备注的卡片会显示一行语言选项。在名称下方，**Nickname**（卡片 v3）是聊天中对角色的称呼，也是 {{char}} 读取的内容，因此名称本身可以描述卡片的构思。设置、聊天行为、"Nickname only in {{char}}" 会在聊天中保留卡片名称，并仅对 {{char}} 使用昵称。
 - **Profile**：将同一段描述拆分为结构化字段（身份、外貌、目标）。每次保存都会把它们写回卡片文本。旁白卡片可以在这里描述整个角色阵容。见下方的“Profile 标签页”。
 - **Soul**：角色如何回应你，以及习惯。见 [[soul]]。
 - **Memory**：角色记得的已结束聊天。见 [[memory]]。
@@ -36,7 +36,13 @@
 
 该标签页是一个表单，用于写入卡片的 Description 和 Personality，也就是聊天所读取的内容。打开时有一行文字说明这一点，其下方是 "Free write" 开关：开启 Free write 后，你自己撰写 Description 和 Personality，字段不再改动它们（它们会被保留，但聊天看不到）。接受 "Structure it" 会重新关闭 Free write。
 
-除 Identity 和 Notes 外，每个部分都有一个 "In chats" 开关。关闭的部分保留其字段但不写入任何文本，因此聊天看不到它，每个聊天携带的 token 也更少；"Fill empty" 也会跳过它。Sexuality、Trauma 和 Circles 初始为关闭，直到你开启或填写它们。
+除 Identity 和 Notes 外，每个部分都有一个 "In chats" 开关。关闭的部分保留其字段但不写入任何文本，因此聊天看不到它，每个聊天携带的 token 也更少；"Fill empty" 也会跳过它。Sexuality、Trauma、Circles 和 Cognition 初始为关闭，直到你开启或填写它们。
+
+**Summary** 位于 Personality 部分的底部。它上面的列表（Strengths、Flaws、Traits 等）容易填写和浏览，但模型倾向于把简短标签当作指令，从而丢失角色的疑虑。Summary 是用平实散文描述的同一个角色，并取代这些列表："Chats get" 会发送 "Lists" 或 "Summary"，绝不会同时发送，并显示各自的大小。"Write Summary" 会根据列表和卡片的原始文本撰写它，Versions 会保留第一次 "Structure it" 之前的原始文本；你可以编辑提议，然后按 "Use this" 或 "Discard"。你也可以手动编写。当聊天使用 Summary 时，列表会保留为你的笔记：在你更改其中一项后，会有一行提示重写文本或确认它仍然适用。"Also covers Cognition" 和 "Also covers Behaviors" 会把那些部分纳入散文，之后它们就不会单独发送；Speech 始终会发送。叙述者卡片的每个角色都有自己的 Summary；人设没有。一个良好的顺序是 "Structure it"，然后 "Fill empty"，再 "Write Summary"。
+
+**Cognition** 紧接在 Personality 之后：角色从亲身经历中知道什么（他们处理过的具体情境，以及对他们来说仍然陌生的事物）、他们如何看待自己、他们的盲点（这种看法与他们的行为在哪里出现分歧；除非卡片提供了依据，否则留空）以及他们如何思考（他们会注意到什么以及如何判断）。它会写入 Personality，紧跟在特质列表之后。卡片的每个角色都有它，叙述者卡片中添加的角色也有；人设没有。开启它并按下它的 "Fill empty" 可获得一份建议供你审阅，或者让 "Structure it" 采用卡片已经写出的内容。
+
+一些旧字段已停用：Scent、Quirks、Habits、Body language、Motivations 和 Under stress。已填写其中一项的卡片会保留它，仍然在文本中，并有一行说明它现在属于哪里（Motivations 在 Goals 中，Under stress 在 Soul 的 coping 中，其他在 Speech、Socially、Background 或 Notes 中）；空字段会被隐藏，且没有按钮会再次填写它。Litopys 从你的聊天中学到的 Habits 是另一回事，会保留（[[litopys]]）。
 
 "Models" 面板下方有三个按钮，每个按钮下方写着它使用的模型：
 
@@ -56,6 +62,8 @@
 
 一个群组可将多个角色置于同一聊天中。"New group"打开一个选择器（搜索、收藏、标签、发言顺序）；"Next"创建群组并打开其编辑器，在此处"Start chat"开始首次聊天。编辑器包含Overview、Members、Scene、Turns、Direction、Lore和Chats选项卡。Direction选项卡和群组聊天中的输入栏在[[direction]]中有详细说明。Turns选项卡决定谁将回复：Narrator（一次回复代表所有人发言）或Each in turn。新群组默认以Narrator模式开始。
 
+**Members answer each other.** 在 Each in turn 且 "Who answers" 设置为 Natural 时，当你发送空消息或场景自行继续时，被另一个成员点名（“Bob，你去哪儿了？”）的成员会更常被选中。你自己点名的成员总是会回答，即使是在他们自己的回复之后。设置 **Members answer each other**（Turns 标签页，或某个聊天中消息框上方的 Turns 按钮）会更进一步：该成员会立即回答，无需等待你。选择 **One reply** 或连续 **Up to two**；每次都是一次额外的模型调用，默认关闭。以转向你结尾的回复不会触发回答，对已静音成员或 Direction 表示不在场景中的人也不会。为什么某个成员获得了回合，会写在消息菜单的 **Generation data** 中："Why this member"。
+
 Turns 标签页还有 **How they talk**：**Interruptions**（成员会插话、互相抢话，或在符合其性格时忽略问题）、**Own goals**（当计划违背他们的本性时，成员会反对、讨价还价或拒绝，即使这会与你产生紧张关系）和 **Draw in quiet members**（沉默了一段时间的人会获得更多回答机会，旁白场景也会被要求把他们带入）。前两项为 Off、Can 或 Should：Can 在符合场景时允许，Should 则期望如此，如果每条回复都变成争吵，就回到 Can。新群组以 Can 和 Draw in 开启；旧群组在你开启之前保持全部关闭。聊天自身的 Turns 按钮可以仅为一个聊天更改它们，而群组的 New chat 对话框在 **How they talk** 下也有同样的三项（在你更改其中一项之前显示为关闭，并显示 "group default"），因此聊天可以以自己的设置开始。在 Members 标签页中，打开成员的 "In this group" 部分，给他们一个仅此群组使用的 **voice**：最多两种说话习惯（说话断断续续、从不提问）和最多五句示例台词。几句话比形容词更能教会节奏，不同角色对同一消息应有不同回应。
 
 群组不是卡片：删除群组会删除其聊天，但绝不会删除其成员。没有自己颜色的成员会自动获得不同颜色。
@@ -64,6 +72,7 @@ Turns 标签页还有 **How they talk**：**Interruptions**（成员会插话、
 
 - "Import card" 接受 PNG 或 JSON 文件，一个或多个，以及指向 Chub、RisuRealm、CharaVault、Botbooru 或直接文件的链接。
 - 市场会同时搜索多个来源；打开结果可在导入前阅读完整卡片。每个来源有自己的排序和成人内容过滤器，有些需要手动下载。
+- 从链接导入的卡片会在 **Source**（More、Advanced，位于 Creator 和 Version 旁边）中保留该链接，每行一个条目；你也可以添加自己的。
 - Export 写出一个内含卡片的 PNG。
 - Home 上（以及 Lorebooks 中）的 "With Molfar" 会请 Molfar 与你一起起草卡片或 lorebook。见 [[vertep:molfar]]。
 

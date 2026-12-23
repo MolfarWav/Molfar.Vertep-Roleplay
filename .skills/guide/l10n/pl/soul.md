@@ -1,11 +1,11 @@
-<!-- source: 15cfc6de4c0b -->
+<!-- source: c6101176bdb6 -->
 # Dusza postaci
 
 Dusza to temperament postaci wobec ciebie: jak cię traktuje, gdy historia się zaczyna, jak szybko rośnie każde uczucie i co ją bardziej rani albo cieszy. To wejście liczb relacji Pulpitu ([[dashboard]]). Ta strona jest ci potrzebna, jeśli chcesz, żeby postać reagowała po swojemu, albo jeśli zastanawiasz się, skąd wzięła się propozycja.
 
 ## Co zawiera dusza
 
-Klasę (romantic, ally, neutral lub hostile), zaimki, wartości początkowe zaufania, komfortu, pociągu, szacunku i sympatii (od -20 do +20; 0 to obcy), cechy (dominacja, pewność siebie, nieśmiałość, cierpliwość, ciekawość), widma, które nachylają tempo wzrostu uczucia, wyzwalacze i wartości (rzeczy, które uderzają mocniej lub cieszą bardziej), linię o radzeniu sobie pod presją oraz inne imiona, pod którymi postać występuje. Artykuł Pomocy *Soul of a character* wyjaśnia każde pole.
+Klasę (romantic, ally, neutral lub hostile), zaimki, wartości początkowe zaufania, komfortu, pociągu, szacunku i sympatii (od -20 do +20; 0 to obcy), znajomość (jak dobrze postać cię zna, gdy historia się zaczyna, od 0 do 100, niezależnie od tego, co czuje; puste oznacza nieznaną), cechy (dominacja, pewność siebie, nieśmiałość, cierpliwość, ciekawość), widma, które nachylają tempo wzrostu uczucia, wyzwalacze i wartości (rzeczy, które uderzają mocniej lub cieszą bardziej), linię o radzeniu sobie pod presją oraz inne imiona, pod którymi postać występuje. Artykuł Pomocy *Soul of a character* wyjaśnia każde pole.
 
 Dusza nie przechowuje tego, co dzieje się w historii. Nigdy nie zmienia się podczas gry; Pulpit trzyma zmienne liczby dla każdego czatu. Postać bez duszy po prostu gra neutralnie, z każdym mnożnikiem równym 1 i wartościami początkowymi 0.
 

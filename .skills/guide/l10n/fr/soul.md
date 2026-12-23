@@ -1,11 +1,11 @@
-<!-- source: 15cfc6de4c0b -->
+<!-- source: c6101176bdb6 -->
 # Âme d'un personnage
 
 Une âme est le tempérament d'un personnage envers vous : comment il vous traite au début de l'histoire, à quelle vitesse chaque sentiment grandit, et ce qui le blesse ou lui plaît davantage. C'est l'entrée des nombres de relation du Tableau de bord ([[dashboard]]). Vous avez besoin de cette page si vous voulez qu'un personnage réagisse à sa manière, ou si vous vous demandez pourquoi une proposition est apparue.
 
 ## Ce qu'une âme contient
 
-Classe (romantique, allié, neutre ou hostile), pronoms, valeurs de départ pour la confiance, le confort, l'attirance, le respect et l'affection (de -20 à +20 ; 0 est un étranger), traits (dominance, confiance en soi, timidité, patience, curiosité), spectres qui infléchissent la vitesse à laquelle un sentiment grandit, déclencheurs et valeurs (choses qui frappent plus fort ou plaisent davantage), une ligne sur la façon de tenir sous tension, et d'autres noms sous lesquels le personnage est connu. L'article d'aide *Âme d'un personnage* explique chaque champ.
+Classe (romantique, allié, neutre ou hostile), pronoms, valeurs de départ pour la confiance, le confort, l'attirance, le respect et l'affection (de -20 à +20 ; 0 est un étranger), familiarité (à quel point le personnage vous connaît au début de l'histoire, de 0 à 100, indépendamment de ce qu'il ressent ; vide signifie inconnu), traits (dominance, confiance en soi, timidité, patience, curiosité), spectres qui infléchissent la vitesse à laquelle un sentiment grandit, déclencheurs et valeurs (choses qui frappent plus fort ou plaisent davantage), une ligne sur la façon de tenir sous tension, et d'autres noms sous lesquels le personnage est connu. L'article d'aide *Âme d'un personnage* explique chaque champ.
 
 L'âme ne stocke pas ce qui arrive dans une histoire. Elle ne change jamais pendant le jeu ; le Tableau de bord garde les nombres changeants pour chaque discussion. Un personnage sans âme joue simplement neutre, avec chaque multiplicateur à 1 et des valeurs de départ à 0.
 

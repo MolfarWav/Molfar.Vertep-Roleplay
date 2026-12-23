@@ -1,11 +1,11 @@
-<!-- source: 15cfc6de4c0b -->
+<!-- source: c6101176bdb6 -->
 # Ziel van een personage
 
 Een ziel is het temperament van een personage tegenover jou: hoe ze je behandelen wanneer het verhaal begint, hoe snel elk gevoel groeit, en wat hen meer kwetst of pleziert. Het is de invoer van de relatienummers van het Dashboard ([[dashboard]]). Je hebt deze pagina nodig als je wilt dat een personage op zijn eigen manier reageert, of als je je afvraagt waarom een voorstel verscheen.
 
 ## Wat een ziel bevat
 
-Klasse (romantisch, bondgenoot, neutraal of vijandig), voornaamwoorden, startwaarden voor vertrouwen, comfort, aantrekking, respect en genegenheid (van -20 tot +20; 0 is een vreemde), eigenschappen (dominantie, zelfvertrouwen, verlegenheid, geduld, nieuwsgierigheid), spectra die kantelen hoe snel een gevoel groeit, triggers en waarden (dingen die harder raken of meer plezieren), een zin over omgaan onder spanning, en andere namen waaronder het personage bekendstaat. Het Help-artikel *Ziel van een personage* legt elk veld uit.
+Klasse (romantisch, bondgenoot, neutraal of vijandig), voornaamwoorden, startwaarden voor vertrouwen, comfort, aantrekking, respect en genegenheid (van -20 tot +20; 0 is een vreemde), bekendheid (hoe goed het personage je kent wanneer het verhaal begint, 0 tot 100, los van hoe ze zich voelen; leeg betekent onbekend), eigenschappen (dominantie, zelfvertrouwen, verlegenheid, geduld, nieuwsgierigheid), spectra die kantelen hoe snel een gevoel groeit, triggers en waarden (dingen die harder raken of meer plezieren), een zin over omgaan onder spanning, en andere namen waaronder het personage bekendstaat. Het Help-artikel *Ziel van een personage* legt elk veld uit.
 
 De ziel bewaart niet wat er in een verhaal gebeurt. Hij verandert nooit tijdens het spel; het Dashboard bewaart de veranderende getallen per chat. Een personage zonder ziel speelt simpelweg neutraal, met elke vermenigvuldiger op 1 en startwaarden van 0.
 

@@ -1,4 +1,4 @@
-<!-- source: 4bee02775a17 -->
+<!-- source: 127493676099 -->
 # Sprites e janelas de sprites
 
 Sprites são pequenas imagens de um personagem, uma por emoção, que aparecem sobre o chat e mudam conforme a história avança. Esta página é para quem quer ver vários personagens ao mesmo tempo, em um grupo ou com um cartão de narrador, ou montar um visual de visual novel.
@@ -17,7 +17,7 @@ Um chat novo tem uma janela que segue **quem fala**, como sempre. Toque na engre
 - **Shows**, por janela: "Whoever speaks", "Next in the scene" ou um personagem específico (um membro do grupo ou uma voz de um cartão de narrador).
 - **Transparent background**, por janela: sem moldura e sem fundo, só a imagem. Os cliques atravessam a janela até o texto do chat, então uma janela assim é movida pela pequena alça no canto superior esquerdo.
 - **Visible part**: um controle deslizante de 35% a 100% (100% por padrão). Menos de 100% mostra só a parte de cima de cada imagem, então as pernas ficam cortadas (da cintura para cima, ou um busto a 40%); a altura da janela passa a ser a parte que aparece, e a imagem é desenhada maior para isso. Junto com a faixa sob o texto, isso dá o visual de visual novel e deixa quase toda a altura para o chat.
-- **Windows are**: "In front of the text" (padrão), "Behind the text" (o texto do chat é desenhado sobre as imagens, que ficam por baixo; cada mensagem recebe um fundo na cor da página para continuar legível, e o controle **Text backing** define a intensidade dele de 0% a 100%, 55% por padrão; os botões de uma janela ficam esmaecidos e a janela é movida pela alça) ou "In a strip under the text" (o chat reserva sob o texto uma faixa para as janelas, então nenhum texto fica sob uma imagem; as janelas ficam então embaixo e só se movem para os lados, e a faixa tem a altura da janela mais alta). Essas opções são para tablets e computadores; um celular as mantém na frente.
+- **Windows are**: "In front of the text" (padrão), "Behind the text" (o texto do chat é desenhado sobre as imagens, que ficam por baixo; cada mensagem recebe um fundo na cor da página para continuar legível, e o controle **Text backing** define a intensidade dele de 0% a 100%, 55% por padrão; os botões de uma janela ficam esmaecidos e a janela é movida pela alça) ou "In a strip under the text" (o chat reserva sob o texto uma faixa para as janelas, então nenhum texto fica sob uma imagem; as janelas ficam então embaixo e só se movem para os lados, e a faixa tem a altura da janela mais alta). Um celular oferece na frente e atrás; a faixa é para tablets e computadores.
 - **Arrange**: "Row at the bottom" (o visual de visual novel) ou "Grid". Elas só posicionam as janelas; a partir daí você as arrasta.
 - **Hide empty windows**.
 - **Back to one window**.
@@ -42,6 +42,7 @@ Um celular mostra **uma janela**, e tudo fica acima da caixa de mensagem, onde q
 - **A fileira acima da caixa de mensagem** tem **Auto** e todos na cena como pequenas imagens redondas. O personagem na janela tem um anel. Toque em outro para mostrá-lo ali: um alfinete na imagem dele significa que a janela fica nele. Toque no que está com o alfinete, ou em **Auto**, e a janela volta a seguir quem fala.
 - **Enquanto você digita**, a janela e a fileira saem do caminho, e voltam quando a caixa de mensagem está vazia ou você sai dela.
 - Uma janela dobrada é uma pequena ficha redonda: toque nela e a janela abre onde a ficha está, trazida de volta para a tela.
+- **Uma imagem grande sobre a qual você ainda consegue ler.** No menu da engrenagem, defina **Windows are** como "Behind the text": o texto do chat é desenhado sobre a imagem com um fundo sob cada mensagem (o controle **Text backing**), então você pode arrastar o canto da janela para deixá-la tão alta quanto o chat e continuar lendo. A faixa sob o texto não é oferecida em um celular.
 
 Janelas transparentes, organização e janelas extras são para tablets e computadores.
 

@@ -1,4 +1,4 @@
-<!-- source: e06faa0ae680 -->
+<!-- source: 40e763b1bdd1 -->
 # 캐릭터, 페르소나 및 그룹
 
 플레이하는 모든 것은 네 개의 섹션에 있습니다: Characters, Groups, Personas, Marketplace. 이 페이지는 각각의 용도를 설명합니다. 세부 사항은 도움말 문서 *Your characters*, *The card editor tabs*, *Groups of characters*에 있습니다.
@@ -17,13 +17,13 @@
 
 ## 카드
 
-카드는 캐릭터입니다: 설명, 성격, 시나리오, 첫 메시지. `group: Guild of Ravens` 또는 `faction: Guild of Ravens` 태그를 작성하면 해당 카드의 캐릭터가 그 그룹에 속하게 되어, 그룹에 전달된 기억 사실을 그들이 알게 됩니다 ([[litopys]]). Characters 섹션은 카드를 그리드 또는 목록으로 표시하며, 검색, 태그, 폴더, 즐겨찾기(별표), 여러 정렬 기능이 있습니다. 카드를 열어 편집하세요. 편집 내용은 "Save changes"를 누를 때까지 초안에 남습니다. 저장하지 않은 편집이 있는 상태로 나가려 하면 먼저 확인합니다.
+카드는 캐릭터입니다: 설명, 성격, 시나리오, 첫 메시지. `group: Guild of Ravens` 또는 `faction: Guild of Ravens` 태그를 작성하면 해당 카드의 캐릭터가 그 그룹에 속하게 되어, 그룹에 전달된 기억 사실을 그들이 알게 됩니다 ([[litopys]]). Characters 섹션은 카드를 그리드 또는 목록으로 표시하며, 검색, 태그, 폴더, 즐겨찾기(별표), 여러 정렬 기능이 있습니다. 각 이름 아래에는 카드의 별명(다를 경우)과 제작자가 표시됩니다. 검색은 이름, 별명, 제작자, 태그 또는 설명으로 카드를 찾으며, Creator 칩은 한 제작자의 카드만 보여줍니다. 카드를 열어 편집하세요. 카드의 "N chats"는 그 카드가 속한 채팅 목록(자신의 채팅과 그룹의 채팅)을 열며, 각각을 탭하면 열리고, "All in Chats"는 Chats에서 보여줍니다. Chats에서 Character와 Persona 칩은 검색이 있는 목록을 열며, "By character" 정렬은 각 캐릭터의 채팅을 하나의 제목 아래에 묶습니다. 편집 내용은 "Save changes"를 누를 때까지 초안에 남습니다. 저장하지 않은 편집이 있는 상태로 나가려 하면 먼저 확인합니다.
 
 내장 에이전트 Molfar는 파일 전체를 읽지 않고도 카드, 그 습관, 또는 lorebook에서 한 가지만 바꿀 수 있습니다. 필드 하나, lorebook 항목 추가나 삭제, 새 책, 책 연결, 캐릭터나 영혼 하나 추가, 갤러리 그림 또는 스프라이트입니다. 정확한 변경 내용을 채팅에 보여 주고, 사용자가 Apply를 누를 때만, 그리고 그사이에 아무것도 바뀌지 않았을 때만 기록합니다. 되돌릴 수도 있으며, 이때도 사용자의 동의가 필요합니다. 이미 채워진 필드나 이미 수락한 습관은 사용자가 요청했을 때만 바꿉니다. Molfar가 추가한 습관은 Memory 탭에서 사용자의 동의를 기다립니다. 책이 공유되어 있으면 Molfar는 변경이 어떤 카드, 그룹, 페르소나, 채팅에 미치는지 알려 줍니다.
 
 편집기에는 여섯 개의 탭이 있습니다:
 
-- **Core**: 카드 텍스트, 대화, 인사말.
+- **Core**: 카드 텍스트, 대화, 인사말. 카드에 제작자 노트가 있으면 먼저 나오며, 제작자의 Markdown과 CSS(해당 패널 안에 유지됨)와 제작자 이름으로 렌더링됩니다. 스토리를 망칠 경우 접어 두세요. 카드는 이 기기에서 이를 기억합니다. 여러 언어로 된 노트가 있는 카드는 언어 행을 표시합니다. 이름 아래의 **Nickname**(카드 v3)은 채팅이 캐릭터를 부르는 이름이자 {{char}}가 읽는 이름이므로, 이름 자체는 카드의 아이디어를 설명할 수 있습니다. Settings, Chat Behavior, "Nickname only in {{char}}"는 채팅에서 카드 이름을 유지하고 {{char}}에만 별명을 사용합니다.
 - **Profile**: 같은 설명을 구조화된 필드(정체성, 외모, 목표)로 나눈 것. 저장할 때마다 카드 텍스트에 다시 기록됩니다. 내레이터 카드는 여기에서 전체 출연진을 설명할 수 있습니다. 아래의 "Profile 탭"을 참조하세요.
 - **Soul**: 캐릭터가 당신에게 반응하는 방식과 습관. [[soul]]을 참조하세요.
 - **Memory**: 캐릭터가 기억하는 완료된 채팅. [[memory]]를 참조하세요.
@@ -36,7 +36,13 @@
 
 이 탭은 카드의 Description과 Personality를 작성하는 양식이며, 채팅이 읽는 것이 바로 이것입니다. 맨 위에 그렇게 알리는 줄과 그 아래의 "Free write" 스위치가 있습니다: Free write가 켜져 있으면 Description과 Personality를 직접 작성하고 필드는 이를 바꾸지 않습니다(보관되지만 채팅은 보지 못합니다). "Structure it"을 수락하면 Free write가 다시 꺼집니다.
 
-Identity와 Notes를 제외한 모든 섹션에는 "In chats" 스위치가 있습니다. 꺼진 섹션은 필드를 유지하지만 텍스트를 작성하지 않으므로 채팅이 보지 못하고 모든 채팅이 더 적은 토큰을 나릅니다. "Fill empty"도 이를 건너뜁니다. Sexuality, Trauma, Circles는 켜거나 채우기 전까지 꺼진 상태로 시작합니다.
+Identity와 Notes를 제외한 모든 섹션에는 "In chats" 스위치가 있습니다. 꺼진 섹션은 필드를 유지하지만 텍스트를 작성하지 않으므로 채팅이 보지 못하고 모든 채팅이 더 적은 토큰을 나릅니다. "Fill empty"도 이를 건너뜁니다. Sexuality, Trauma, Circles, Cognition은 켜거나 채우기 전까지 꺼진 상태로 시작합니다.
+
+**Summary**는 Personality 섹션 하단에 있습니다. 그 위의 목록(Strengths, Flaws, Traits 등)은 채우고 훑어보기 쉽지만, 모델은 짧은 라벨을 명령으로 읽는 경향이 있어 캐릭터의 의심을 잃습니다. Summary는 같은 캐릭터를 평이한 산문으로 표현하며 목록을 대신합니다. "Chats get"은 "Lists" 또는 "Summary" 중 하나만 보내며, 각각의 크기를 표시합니다. "Write Summary"는 목록과 카드의 원본 텍스트에서 작성하며, Versions가 첫 "Structure it" 이전의 내용을 보존합니다. 제안을 편집한 다음 "Use this" 또는 "Discard"를 누르세요. 직접 작성할 수도 있습니다. 채팅이 Summary를 받는 동안 목록은 메모로 남습니다. 하나를 변경하면 텍스트를 다시 쓰거나 여전히 맞는지 확인하라는 줄이 나타납니다. "Also covers Cognition"과 "Also covers Behaviors"는 해당 섹션을 산문에 포함하며, 그러면 별도로 전송되지 않습니다. Speech는 항상 전송됩니다. 내레이터 카드의 각 캐릭터는 자체 Summary를 가지며, 페르소나에는 없습니다. 좋은 순서는 "Structure it", "Fill empty", "Write Summary"입니다.
+
+**Cognition**은 Personality 바로 뒤에 있습니다: 캐릭터가 살면서 알게 된 것(처리한 구체적 상황과 아직 새로운 것), 자신을 보는 방식, 맹점(그 시각과 행동이 갈라지는 지점; 카드가 근거를 주지 않으면 비워 두세요), 사고 방식(무엇을 알아차리고 어떻게 판단하는지). 특성 목록 바로 뒤에 Personality에 기록됩니다. 카드의 모든 캐릭터가 가지며, 내레이터 카드의 추가 캐릭터도 가집니다. 페르소나에는 없습니다. 켜고 "Fill empty"를 눌러 검토할 제안을 받거나, "Structure it"이 카드에 이미 있는 내용을 가져가게 하세요.
+
+몇몇 오래된 필드는 폐지되었습니다: Scent, Quirks, Habits, Body language, Motivations, Under stress. 하나라도 채워진 카드는 이를 유지하며, 여전히 텍스트에 있고, 이제 어디에 속하는지 알려주는 줄이 표시됩니다(Motivations는 Goals에, Under stress는 Soul의 대처에, 나머지는 Speech, Socially, Background 또는 Notes에). 빈 필드는 숨겨지며 어떤 버튼도 다시 채우지 않습니다. Litopys가 채팅에서 배우는 Habits는 별개의 것이며 유지됩니다 ([[litopys]]).
 
 "Models" 패널 아래에 세 개의 버튼이 있으며, 각각 그 아래에 사용하는 모델이 적혀 있습니다:
 
@@ -56,6 +62,8 @@ Identity와 Notes를 제외한 모든 섹션에는 "In chats" 스위치가 있�
 
 그룹은 여러 캐릭터를 하나의 채팅에 넣습니다. "New group"은 선택기를 열고(검색, 즐겨찾기, 태그, 말하기 순서), "Next"는 그룹을 만들고 편집기를 열며, "Start chat"은 첫 번째 채팅을 시작합니다. 편집기에는 Overview, Members, Scene, Turns, Direction, Lore, Chats가 있습니다. Direction 탭과 그룹 채팅의 막대는 [[direction]]에 설명되어 있습니다. Turns 탭은 누가 응답할지 결정합니다: Narrator(한 번의 응답으로 모든 사람의 목소리를 냄) 또는 Each in turn. 새 그룹은 Narrator로 시작합니다.
 
+**Members answer each other.** Each in turn과 "Who answers"가 Natural로 설정된 경우, 다른 멤버가 이름으로 말을 건 멤버("Bob, where were you?")는 빈 메시지를 보내거나 장면이 스스로 계속될 때 더 자주 선택됩니다. 직접 이름을 부른 멤버는 항상 답하며, 자신의 답변 직후에도 그렇습니다. **Members answer each other** 설정(Turns 탭 또는 한 채팅의 메시지 상자 위 Turns 버튼)은 더 나아갑니다: 그 멤버가 기다리지 않고 즉시 답합니다. 연속으로 **One reply** 또는 **Up to two**를 선택하세요. 각각은 모델 호출이 하나 더 필요하며 기본적으로 꺼져 있습니다. 당신에게로 향하며 끝나는 답변은 답을 시작하지 않으며, 음소거된 멤버나 Direction이 장면에 없다고 말한 멤버에게도 마찬가지입니다. 멤버가 차례를 얻은 이유는 메시지 메뉴의 **Generation data**에 "Why this member"로 기록됩니다.
+
 Turns 탭에는 **How they talk**도 있습니다: **Interruptions**(멤버들이 끼어들고, 서로 말을 겹치거나, 캐릭터에 맞을 때 질문을 무시), **Own goals**(계획이 자신의 정체성에 어긋날 때 멤버들이 반대하거나, 협상하거나, 거부하며, 당신과 긴장이 생기더라도), **Draw in quiet members**(한동안 조용했던 사람이 답할 기회를 더 많이 받고, 내레이션된 장면에서 그들을 끌어들이도록 요청). 처음 두 가지는 Off, Can, Should입니다: Can은 장면에 맞을 때 허용하고, Should는 기대하며, 모든 답변이 논쟁이 되면 Can으로 돌아가세요. 새 그룹은 Can과 Draw in이 켜진 상태로 시작하고, 기존 그룹은 켜기 전까지 모든 것이 꺼져 있습니다. 채팅 자체의 Turns 버튼으로 한 채팅에만 변경할 수 있고, 그룹의 New chat 대화 상자에도 **How they talk** 아래에 같은 세 가지가 있습니다(하나를 변경하기 전까지 "group default"를 표시하며 닫혀 있음). 따라서 채팅은 자체 설정으로 시작할 수 있습니다. Members 탭에서 멤버의 "In this group" 섹션을 열어 이 그룹만 사용하는 **voice**를 부여하세요: 최대 두 개의 말하기 습관(단편적으로 말함, 질문을 하지 않음)과 최대 다섯 개의 예시 대사. 몇 개의 대사가 형용사보다 리듬을 더 잘 가르치며, 서로 다른 캐릭터는 같은 소식에 다르게 답해야 합니다.
 
 그룹은 카드가 아닙니다: 그룹을 삭제하면 그 채팅이 삭제되며, 멤버는 절대 삭제되지 않습니다. 자체 색상이 없는 멤버는 자동으로 다른 색상을 받습니다.
@@ -64,6 +72,7 @@ Turns 탭에는 **How they talk**도 있습니다: **Interruptions**(멤버들�
 
 - "Import card"는 PNG 또는 JSON 파일을 하나 또는 여러 개 받으며, Chub, RisuRealm, CharaVault, Botbooru 또는 직접 파일 링크를 지원합니다.
 - Marketplace는 여러 소스를 한 번에 검색합니다. 결과를 열어 가져오기 전에 전체 카드를 읽으세요. 각 소스는 고유한 정렬 순서와 성인 필터가 있으며, 일부는 수동 다운로드가 필요합니다.
+- 링크에서 가져온 카드는 **Source**(More, Advanced, Creator와 Version 옆)에 해당 링크를 줄마다 하나씩 유지합니다. 직접 추가할 수도 있습니다.
 - Export는 카드가 포함된 PNG를 작성합니다.
 - Home(및 Lorebooks)의 "With Molfar"는 Molfar에게 카드나 로어북 초안을 함께 작성하도록 요청합니다. [[vertep:molfar]]를 참조하세요.
 

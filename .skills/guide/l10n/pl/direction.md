@@ -1,4 +1,4 @@
-<!-- source: 89d86e30d0e8 -->
+<!-- source: 229d0efb6159 -->
 # Kierunek: kto jest w scenie
 
 Kierunek działa w czatach grupowych. Po każdej odpowiedzi mały, tani model "reżysera" odczytuje scenę i określa, co to za scena (lekcja, przerwa, chwila sam na sam, randka) oraz którzy członkowie w niej uczestniczą. Członkowie, których nie ma w scenie, przestają odpowiadać i są pomijani w prompcie, dopóki historia ich nie sprowadzi z powrotem.
@@ -27,7 +27,7 @@ Gatunek mówi też reżyserowi, jakich rodzajów scen szukać. Wszyscy dostają 
 
 Czat zaczyna się bez gatunku i z wyłączonymi regułami, więc nic się nie zmienia, dopóki nie wybierzesz gatunku. Wybór gatunku włącza reguły. **Rules in this chat** wyłącza je ponownie i zachowuje gatunek. Reguły wymagają włączonego Kierunku, bo czytają jego raporty.
 
-Po każdej odpowiedzi kod (a nie model) sprawdza reguły po kolei. Reguła może zadziałać, gdy spełnione są jej warunki, nie odpoczywa, a rzut dwiema kostkami osiąga jej liczbę. Jeśli zadziała, następna odpowiedź dostaje krótką notatkę o scenie ("Yuzu walks in on you and Hana and interrupts the moment"), a ta osoba liczy się jako obecna w scenie, więc jej karta zostaje wysłana w całości. Najwyżej jedna notatka na odpowiedź. Blokada, powrót po blokadzie oraz wydarzenie lub powracająca postać ze Świata mają pierwszeństwo. Reguła czeka wtedy na kolejną turę.
+Po każdej odpowiedzi kod (a nie model) sprawdza reguły po kolei. Reguła może zadziałać, gdy spełnione są jej warunki, nie odpoczywa, a rzut dwiema kostkami osiąga jej liczbę. Jeśli zadziała, następna odpowiedź dostaje krótką notatkę o scenie ("Yuzu walks in on you and Hana and interrupts the moment"), a ta osoba liczy się jako obecna w scenie, więc jej karta zostaje wysłana w całości. Najwyżej jedna notatka na odpowiedź. Twoja własna didaskalia (słowa w podwójnych nawiasach kwadratowych), blokada, powrót po blokadzie oraz wydarzenie lub powracająca postać ze Świata mają pierwszeństwo. Reguła czeka wtedy na kolejną turę.
 
 Każda karta reguły pokazuje swój stan: **Ready**, **Cooling down** (pozostałe odpowiedzi) lub **Quiet for the payoff**, oraz ile razy zadziałała w stronę nagrody. **Numbers** otwiera jej ustawienia:
 

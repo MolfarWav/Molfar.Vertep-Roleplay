@@ -1,11 +1,11 @@
-<!-- source: 15cfc6de4c0b -->
+<!-- source: c6101176bdb6 -->
 # Anima di un personaggio
 
 Un'anima è il temperamento di un personaggio verso di te: come ti tratta all'inizio della storia, quanto velocemente cresce ogni sentimento e cosa lo ferisce o gli piace di più. È l'input dei numeri di relazione della Dashboard ([[dashboard]]). Ti serve questa pagina se vuoi che un personaggio reagisca a modo suo, o se ti chiedi perché è apparsa una proposta.
 
 ## Cosa contiene un'anima
 
-Classe (romantica, alleata, neutrale o ostile), pronomi, valori iniziali per fiducia, comfort, attrazione, rispetto e affetto (da -20 a +20; 0 è uno sconosciuto), tratti (dominanza, sicurezza, timidezza, pazienza, curiosità), spettri che inclinano quanto velocemente cresce un sentimento, fattori scatenanti e valori (cose che colpiscono più forte o piacciono di più), una riga sul come affronta la tensione e altri nomi con cui il personaggio è conosciuto. L'articolo della Guida *Soul of a character* spiega ogni campo.
+Classe (romantica, alleata, neutrale o ostile), pronomi, valori iniziali per fiducia, comfort, attrazione, rispetto e affetto (da -20 a +20; 0 è uno sconosciuto), familiarità (quanto bene il personaggio ti conosce all'inizio della storia, da 0 a 100, a prescindere da come si sente; vuoto significa sconosciuto), tratti (dominanza, sicurezza, timidezza, pazienza, curiosità), spettri che inclinano quanto velocemente cresce un sentimento, fattori scatenanti e valori (cose che colpiscono più forte o piacciono di più), una riga sul come affronta la tensione e altri nomi con cui il personaggio è conosciuto. L'articolo della Guida *Soul of a character* spiega ogni campo.
 
 L'anima non conserva ciò che accade in una storia. Non cambia mai durante il gioco; la Dashboard tiene i numeri che cambiano per ogni chat. Un personaggio senza anima gioca semplicemente neutrale, con ogni moltiplicatore a 1 e valori iniziali a 0.
 

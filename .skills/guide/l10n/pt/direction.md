@@ -1,4 +1,4 @@
-<!-- source: 89d86e30d0e8 -->
+<!-- source: 229d0efb6159 -->
 # Direção: quem está na cena
 
 Direção é para conversas em grupo. Após cada resposta, um modelo "diretor" pequeno e barato lê a cena e diz que tipo de cena é (uma aula, um intervalo, um momento a sós, um encontro) e quais membros estão nela. Membros que não estão lá param de responder e ficam fora do prompt até que a história os traga de volta.
@@ -27,7 +27,7 @@ Um gênero também diz ao diretor que tipos de cena procurar. Todos recebem os h
 
 Uma conversa começa sem gênero e com as regras desligadas, então nada muda até você escolher um. Escolher um gênero liga as regras. **Rules in this chat** as desliga de novo e mantém o gênero. As regras precisam que o diretor esteja ligado, pois leem os relatórios dele.
 
-Após cada resposta, o código (não um modelo) verifica as regras na ordem. Uma regra pode disparar quando suas condições são atendidas, ela não está em repouso e uma rolagem de dois dados atinge o número dela. Se disparar, a próxima resposta recebe uma breve nota de cena ("Yuzu walks in on you and Hana and interrupts the moment") e a pessoa passa a contar como presente na cena, então o cartão dela é enviado por inteiro. No máximo uma nota por resposta. O bloqueio, um retorno depois do bloqueio, e um evento ou uma pessoa que retorna do World vêm primeiro; a regra então espera outra vez.
+Após cada resposta, o código (não um modelo) verifica as regras na ordem. Uma regra pode disparar quando suas condições são atendidas, ela não está em repouso e uma rolagem de dois dados atinge o número dela. Se disparar, a próxima resposta recebe uma breve nota de cena ("Yuzu walks in on you and Hana and interrupts the moment") e a pessoa passa a contar como presente na cena, então o cartão dela é enviado por inteiro. No máximo uma nota por resposta. Sua própria direção de cena (palavras entre colchetes duplos), o bloqueio, um retorno depois do bloqueio, e um evento ou uma pessoa que retorna do World vêm primeiro; a regra então espera outra vez.
 
 Cada cartão de regra mostra o estado: **Ready**, **Cooling down** (respostas restantes) ou **Quiet for the payoff**, e quantas vezes disparou rumo à recompensa. **Numbers** abre as configurações:
 

@@ -1,4 +1,4 @@
-<!-- source: 4bee02775a17 -->
+<!-- source: 127493676099 -->
 # Sprite'lar ve sprite pencereleri
 
 Sprite'lar, bir karakterin her duygu için bir tane olan küçük resimleridir; sohbetin üzerinde görünür ve hikâye ilerledikçe değişir. Bu sayfa, birden fazla karakteri aynı anda görmek isteyenler (bir grupta ya da anlatıcı kartıyla) ve görsel roman görünümü kurmak isteyenler için.
@@ -17,7 +17,7 @@ Yeni bir sohbette her zamanki gibi **konuşanı** izleyen tek bir pencere vardı
 - **Shows**, pencere başına: "Whoever speaks", "Next in the scene" ya da adı seçilmiş tek bir karakter (grubun bir üyesi veya bir anlatıcı kartının tek bir sesi).
 - **Transparent background**, pencere başına: çerçeve ve arka plan yok, yalnızca resim. Tıklamalar resmin içinden geçip sohbet metnine ulaşır, bu yüzden böyle bir pencere sol üst köşesindeki küçük tutamaçla taşınır.
 - **Visible part**: yüzde 35'ten yüzde 100'e bir kaydırıcı (varsayılan yüzde 100). Yüzde 100'den azı, her resmin yalnızca üst kısmını gösterir; böylece bacaklar kesilir (belden yukarısı, ya da yüzde 40'ta bir büst). Pencerenin yüksekliği o zaman görünen kısım kadar olur ve resim bunun için daha büyük çizilir. Metnin altındaki şeritle birlikte bu, görsel roman görünümünü verir ve sohbete yüksekliğinin neredeyse tamamını bırakır.
-- **Windows are**: "In front of the text" (varsayılan), "Behind the text" (sohbet metni resimlerin üzerine çizilir, resimler onun altında kalır; okunabilir kalması için her mesaja sayfa renginde bir zemin eklenir ve **Text backing** kaydırıcısı bunun gücünü yüzde 0'dan yüzde 100'e ayarlar, varsayılan yüzde 55; bir pencerenin düğmeleri sönükleşir ve pencere tutamacından taşınır) ya da "In a strip under the text" (sohbet, metninin altında pencereler için bir şerit ayırır, böylece hiçbir metin bir resmin altında kalmaz; pencereler o zaman altta durur ve yalnızca yana kayar, şeridin yüksekliği en uzun pencere kadardır). Bunlar tabletler ve bilgisayarlar içindir; telefon pencereleri önde tutar.
+- **Windows are**: "In front of the text" (varsayılan), "Behind the text" (sohbet metni resimlerin üzerine çizilir, resimler onun altında kalır; okunabilir kalması için her mesaja sayfa renginde bir zemin eklenir ve **Text backing** kaydırıcısı bunun gücünü yüzde 0'dan yüzde 100'e ayarlar, varsayılan yüzde 55; bir pencerenin düğmeleri sönükleşir ve pencere tutamacından taşınır) ya da "In a strip under the text" (sohbet, metninin altında pencereler için bir şerit ayırır, böylece hiçbir metin bir resmin altında kalmaz; pencereler o zaman altta durur ve yalnızca yana kayar, şeridin yüksekliği en uzun pencere kadardır). Telefon önde ve arkada sunar; şerit tabletler ve bilgisayarlar içindir.
 - **Arrange**: "Row at the bottom" (görsel roman görünümü) ya da "Grid". Yalnızca pencereleri yerleştirirler; sonrasında onları kendin sürüklersin.
 - **Hide empty windows**.
 - **Back to one window**.
@@ -42,6 +42,7 @@ Telefon **tek pencere** gösterir ve her şey, nereye kadar büyürse büyüsün
 - **Mesaj kutusunun üzerindeki satırda** **Auto** ve sahnedeki herkes küçük yuvarlak resimler olarak bulunur. Penceredeki karakterin bir halkası vardır. Başka birine dokunarak onu orada göster: resmindeki bir raptiye, pencerenin onda kaldığı anlamına gelir. Raptiyeli olana ya da **Auto**'ya dokun, pencere yeniden konuşanı izler.
 - **Sen yazarken**, pencere ve satır kenara çekilir; mesaj kutusu boşaldığında ya da oradan ayrıldığında geri gelir.
 - Katlanmış bir pencere küçük yuvarlak bir çiptir: ona dokun, pencere çipin olduğu yerde açılır ve ekrana geri çekilir.
+- **Üzerinde hâlâ okuyabildiğin büyük bir resim.** Dişli menüsünde **Windows are** ayarını "Behind the text" yap: sohbet metni, her mesajın altında bir zeminle (**Text backing** kaydırıcısı) resmin üzerine çizilir, böylece pencerenin köşesini sürükleyip sohbet kadar uzun yapabilir ve okumaya devam edebilirsin. Metnin altındaki şerit telefonda sunulmaz.
 
 Saydam pencereler, yerleştirme ve ek pencereler tabletler ve bilgisayarlar içindir.
 

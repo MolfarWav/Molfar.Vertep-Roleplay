@@ -1,11 +1,11 @@
-<!-- source: 15cfc6de4c0b -->
+<!-- source: c6101176bdb6 -->
 # 角色的Soul
 
 Soul是角色对你的性情：故事开始时他们如何对待你，每种感觉增长的速度，以及什么会更伤害或取悦他们。它是Dashboard关系数字的输入（[[dashboard]]）。如果你想让角色以自己的方式做出反应，或者想知道为什么会出现提议，就需要本页。
 
 ## Soul包含什么
 
-类别（romantic、ally、neutral或hostile）、代词、信任、舒适、吸引、尊重和喜爱的起始值（从-20到+20；0代表陌生人）、特质（dominance、confidence、shyness、patience、curiosity）、影响感觉增长速度的光谱、触发因素和价值观（影响更大或更令人愉悦的事物）、一句关于压力下如何应对的话，以及角色的其他名字。帮助文章*Soul of a character*解释了每个字段。
+类别（romantic、ally、neutral或hostile）、代词、信任、舒适、吸引、尊重和喜爱的起始值（从-20到+20；0代表陌生人）、熟悉度（故事开始时角色对你的了解程度，0到100，与他们的感觉无关；留空表示未知）、特质（dominance、confidence、shyness、patience、curiosity）、影响感觉增长速度的光谱、触发因素和价值观（影响更大或更令人愉悦的事物）、一句关于压力下如何应对的话，以及角色的其他名字。帮助文章*Soul of a character*解释了每个字段。
 
 Soul不存储故事中发生的事情。它在游玩过程中从不改变；Dashboard为每个聊天保存不断变化的数字。没有Soul的角色只会以中性方式表现，所有乘数为1，起始值为0。
 

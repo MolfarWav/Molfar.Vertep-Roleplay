@@ -1,11 +1,11 @@
-<!-- source: 15cfc6de4c0b -->
+<!-- source: c6101176bdb6 -->
 # Bir karakterin soul'u
 
 Bir soul, bir karakterin size karşı mizacıdır: hikâye başlarken size nasıl davrandığı, her duygunun ne kadar hızlı büyüdüğü ve onu daha çok inciten ya da memnun eden şeyler. Dashboard'un ilişki sayılarının girdisidir ([[dashboard]]). Bir karakterin kendi tarzında tepki vermesini istiyorsanız veya bir önerinin neden göründüğünü merak ediyorsanız bu sayfaya ihtiyacınız var.
 
 ## Bir soul ne tutar
 
-Sınıf (romantik, müttefik, nötr veya düşmanca), zamirler; güven, rahatlık, çekim, saygı ve sevgi için başlangıç değerleri (-20'den +20'ye; 0 bir yabancıdır); özellikler (baskınlık, özgüven, utangaçlık, sabır, merak); bir duygunun ne kadar hızlı büyüdüğünü eğen spektrumlar; daha çok etkileyen veya daha çok memnun eden tetikleyiciler ve değerler; baskı altında başa çıkma hakkında bir satır ve karakterin kullandığı diğer adlar. *Soul of a character* Yardım makalesi her alanı açıklar.
+Sınıf (romantik, müttefik, nötr veya düşmanca), zamirler; güven, rahatlık, çekim, saygı ve sevgi için başlangıç değerleri (-20'den +20'ye; 0 bir yabancıdır); aşinalık (hikâye başlarken karakterin sizi ne kadar iyi tanıdığı, 0'dan 100'e, size karşı hissettiklerinden ayrı; boşsa bilinmiyor demektir); özellikler (baskınlık, özgüven, utangaçlık, sabır, merak); bir duygunun ne kadar hızlı büyüdüğünü eğen spektrumlar; daha çok etkileyen veya daha çok memnun eden tetikleyiciler ve değerler; baskı altında başa çıkma hakkında bir satır ve karakterin kullandığı diğer adlar. *Soul of a character* Yardım makalesi her alanı açıklar.
 
 Soul, bir hikâyede olanları saklamaz. Oyun sırasında asla değişmez; değişen sayıları her sohbet için Dashboard tutar. Soul'u olmayan bir karakter her çarpan 1'de ve başlangıç değerleri 0'da olacak şekilde nötr oynar.
 

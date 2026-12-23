@@ -1,4 +1,4 @@
-<!-- source: 4bee02775a17 -->
+<!-- source: 127493676099 -->
 # Sprite e finestre degli sprite
 
 Gli sprite sono piccole immagini di un personaggio, una per emozione, che compaiono sopra la chat e cambiano man mano che la storia procede. Questa pagina è per chi vuole vedere più personaggi insieme, in un gruppo o con una scheda narratore, o creare un aspetto da visual novel.
@@ -17,7 +17,7 @@ Una nuova chat ha una finestra che segue **chi parla**, come sempre. Premi l'ing
 - **Shows**, per finestra: "Whoever speaks", "Next in the scene" o un personaggio specifico (un membro del gruppo o una voce di una scheda narratore).
 - **Transparent background**, per finestra: niente cornice e niente fondo, solo l'immagine. I clic la attraversano fino al testo della chat, quindi una finestra così si sposta con la piccola maniglia nell'angolo in alto a sinistra.
 - **Visible part**: un cursore dal 35% al 100% (100% per impostazione predefinita). Meno del 100% mostra solo la parte alta di ogni immagine, quindi le gambe sono tagliate (dalla vita in su, o un busto al 40%); l'altezza della finestra è allora la parte visibile, e l'immagine viene disegnata più grande di conseguenza. Insieme alla fascia sotto il testo, questo dà l'aspetto da visual novel e lascia alla chat quasi tutta la sua altezza.
-- **Windows are**: "In front of the text" (predefinito), "Behind the text" (il testo della chat è disegnato sopra le immagini, che restano sotto; ogni messaggio riceve uno sfondo del colore della pagina per restare leggibile, e il cursore **Text backing** ne regola l'intensità da 0% a 100%, 55% per impostazione predefinita; i pulsanti di una finestra diventano tenui e la finestra si sposta con la sua maniglia) oppure "In a strip under the text" (la chat tiene sotto il suo testo una fascia per le finestre, quindi nessun testo finisce sotto un'immagine; le finestre restano allora in basso e si spostano solo di lato, e la fascia è alta quanto la finestra più alta). Queste opzioni sono per tablet e computer; un telefono le tiene davanti.
+- **Windows are**: "In front of the text" (predefinito), "Behind the text" (il testo della chat è disegnato sopra le immagini, che restano sotto; ogni messaggio riceve uno sfondo del colore della pagina per restare leggibile, e il cursore **Text backing** ne regola l'intensità da 0% a 100%, 55% per impostazione predefinita; i pulsanti di una finestra diventano tenui e la finestra si sposta con la sua maniglia) oppure "In a strip under the text" (la chat tiene sotto il suo testo una fascia per le finestre, quindi nessun testo finisce sotto un'immagine; le finestre restano allora in basso e si spostano solo di lato, e la fascia è alta quanto la finestra più alta). Un telefono offre davanti e dietro; la fascia è per tablet e computer.
 - **Arrange**: "Row at the bottom" (l'aspetto da visual novel) o "Grid". Si limitano a disporre le finestre; da lì le trascini tu.
 - **Hide empty windows**.
 - **Back to one window**.
@@ -42,6 +42,7 @@ Un telefono mostra **una finestra**, e tutto resta sopra la casella dei messaggi
 - **La riga sopra la casella dei messaggi** ha **Auto** e tutti quelli nella scena come piccole immagini rotonde. Il personaggio nella finestra ha un anello. Toccane un altro per mostrarlo lì: uno spillo sulla sua immagine significa che la finestra resta su di lui. Tocca quello con lo spillo, o **Auto**, e la finestra torna a seguire chi parla.
 - **Mentre scrivi**, la finestra e la riga si fanno da parte, e tornano quando la casella dei messaggi è vuota o la lasci.
 - Una finestra ripiegata è una piccola pastiglia rotonda: toccala e la finestra si apre dove si trova la pastiglia, riportata sullo schermo.
+- **Un'immagine grande su cui puoi ancora leggere.** Nel menu dell'ingranaggio, imposta **Windows are** su "Behind the text": il testo della chat è disegnato sopra l'immagine con uno sfondo sotto ogni messaggio (il cursore **Text backing**), così puoi trascinare l'angolo della finestra per renderla alta quanto la chat e continuare a leggere. La fascia sotto il testo non è offerta su un telefono.
 
 Finestre trasparenti, disposizione e finestre aggiuntive sono per tablet e computer.
 
