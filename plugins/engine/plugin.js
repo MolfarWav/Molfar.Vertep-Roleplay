@@ -2666,8 +2666,12 @@ function forkStory(fsx, fromId, meta, msgs) {
   const snapshots = keyed(st.snapshots);
   const last = msgs.map(swipeKey).filter((k) => snapshots[k]).pop();
   if (!last && !st.inherited && !st.trimmed) return;
-  const turn = Number(((last ? snapshots[last] : st.trimmed ? snapshots[st.trimmed.last] : st.inherited.snap) || {}).turn) || 0;
-  put(DASH_STATE_DIR + toId + ".json", { ...st, chatId: toId, snapshots, places: keyed(st.places),
+  // a place locked elsewhere, later in the story, would hold the branch's scene in a room it has not come to (#706)
+  const scene = (last ? snapshots[last] : st.trimmed ? snapshots[st.trimmed.last] : st.inherited.snap) || {};
+  const turn = Number(scene.turn) || 0;
+  const { placeLock, ...rest } = st;
+  const locked = placeLock && scene.clock && scene.clock.place === placeLock.place;
+  put(DASH_STATE_DIR + toId + ".json", { ...rest, ...(locked ? { placeLock } : {}), chatId: toId, snapshots, places: keyed(st.places),
     ...(st.leaks ? { leaks: keyed(st.leaks) } : {}),
     ...(st.calendar && st.calendar.dates ? { calendar: { ...st.calendar, dates: keyed(st.calendar.dates) } } : {}),
     notebook: bag(st.notebook, unmark("retiredBy")),

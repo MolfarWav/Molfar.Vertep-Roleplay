@@ -4041,6 +4041,8 @@ const INHERIT_KEY = "inherit";
 
 /** The carried state when it is on: null for a chat that started clean or carries nothing. */
 export const activeInherit = (state) => (isObj(state.inherited) && state.inherited.off !== true && isObj(state.inherited.snap) ? state.inherited : null);
+/** Every reading the chat may go on from: its snapshots and the carried one. A hand edit of a thing goes into each, or a swipe brings the old one back. */
+const readingsOf = (state) => [...Object.values(state.snapshots), ...(activeInherit(state) ? [state.inherited.snap] : [])];
 
 /** The chat this one continues (the Litopys link), or null. */
 function linkedFrom(fsx, chatId) {
@@ -12965,7 +12967,7 @@ function clockRoute(req, fsx) {
   const { state } = loadStateFor(fsx, chatId);
   const keys = activeLine(chat.msgs).map((l) => l.key);
   const i = nearestSnapshot(state, keys, keys.length);
-  const snap = i >= 0 ? state.snapshots[keys[i]] : null;
+  const snap = i >= 0 ? state.snapshots[keys[i]] : (activeInherit(state) || {}).snap;
   if (!snap || !isObj(snap.clock)) return ok({ error: "the Dashboard has no reading of this chat yet" }, 400);
   const c = { ...snap.clock };
   if (place && place !== str(c.place)) {
@@ -13467,7 +13469,7 @@ function notesRoute(req, fsx) {
   const bad = (msg, status) => ok({ error: msg }, status || 400);
   const tagOf = (v) => (v === null || NOTE_TAGS.includes(v) ? v : undefined);
   const current = keys.slice().reverse().find((k) => state.snapshots[k]) || null;
-  const snap = current ? state.snapshots[current] : null;
+  const snap = current ? state.snapshots[current] : (activeInherit(state) || {}).snap || null;
   const noteId = safeKey(str(b.id)) ? str(b.id) : "";
   const knownNote = () => {
     if (/^u\d+$/.test(noteId)) return Object.values(ov.added).some((l) => arr(l).some((a) => isObj(a) && a.id === noteId));
@@ -13601,7 +13603,7 @@ function notesRoute(req, fsx) {
     } else {
       if (!mine) return bad("no such item", 404);
       // every snapshot that holds it: a swipe reads the turn again from the snapshot before, and the item must not come back from there
-      for (const sn of Object.values(state.snapshots)) {
+      for (const sn of readingsOf(state)) {
         const c = isObj(sn) && isObj(sn.chars) && ownKey(sn.chars, name) ? sn.chars[name] : null;
         if (!isObj(c)) continue;
         const its = itemsOf(c);
@@ -13624,7 +13626,7 @@ function notesRoute(req, fsx) {
     if (!mine) return bad("no such item", 404);
     if (mine.kind !== "wear") return bad("only a worn item can be locked");
     // every snapshot that holds it, as the slot does: a swipe reads the turn again from the snapshot before
-    for (const sn of Object.values(state.snapshots)) {
+    for (const sn of readingsOf(state)) {
       const c = isObj(sn) && isObj(sn.chars) && ownKey(sn.chars, name) ? sn.chars[name] : null;
       if (!isObj(c)) continue;
       if (!itemsOf(c).some((i) => i.id === id)) continue;
@@ -13647,7 +13649,7 @@ function notesRoute(req, fsx) {
     if (mine.kind !== "wear") return bad("only a worn item has a slot and a state");
     if (slot && lockBars(itemsOf(snap.chars[name]).filter((i) => i.id !== id), slot, mine.text)) return bad("a locked garment is there: unlock it first", 409);
     // every snapshot that holds it, as rename does: a swipe reads the turn again from the snapshot before
-    for (const sn of Object.values(state.snapshots)) {
+    for (const sn of readingsOf(state)) {
       const c = isObj(sn) && isObj(sn.chars) && ownKey(sn.chars, name) ? sn.chars[name] : null;
       if (!isObj(c)) continue;
       let its = itemsOf(c);

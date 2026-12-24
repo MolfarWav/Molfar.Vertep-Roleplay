@@ -574,3 +574,53 @@ describe("#693: the edges", () => {
     expect(exists("litopys/chats/c2.json") ? texts(readJson("litopys/chats/c2.json").facts) : []).toEqual([]);
   });
 });
+
+describe("#693 with the locks of #706", () => {
+  const post = (path: string, body: Record<string, unknown>) => drive(mockHost(), { method: "POST", path, body });
+  const dress = { see: [{ text: "red dress", slot: "full" }] };
+  function dressed() {
+    const all = story();
+    const m = mockHost([reply({ place: "Hall", chars: { Aria: { outfit: dress } } }), reply({ place: "Garden" }), reply({ place: "Kitchen" })]);
+    for (const n of [2, 4, 6]) {
+      writeChat("c1", all.slice(0, n));
+      expect(update(m, "c1").json.ok).toBe(true);
+    }
+    return m;
+  }
+  const items = (id: string, key: string) => state(id).snapshots[key].chars.Aria.items || [];
+
+  it("a place locked after the branch message does not hold the branch, one that is the same place does", () => {
+    dressed();
+    expect(post("/dashboard/clock", { chatId: "c1", placeLock: true }).json.ok).toBe(true);
+    const at = (m: string) => state(engine("POST", "/chats/c1/fork", { messageId: m }).json.meta.id).placeLock;
+    expect(at("m2")).toBeUndefined();
+    expect(at("m6")).toEqual({ place: "Kitchen" });
+  });
+
+  it("after history is deleted from the top a garment unlocked by hand stays unlocked through a swipe", () => {
+    const m = dressed();
+    const id = items("c1", "m6#0")[0].id;
+    expect(post("/dashboard/notes", { chatId: "c1", op: "item-lock", name: "Aria", id, lock: true }).json.ok).toBe(true);
+    engine("DELETE", "/chats/c1/messages/m5", undefined, { scope: "above" });
+    expect(post("/dashboard/notes", { chatId: "c1", op: "item-lock", name: "Aria", id, lock: false }).json.ok).toBe(true);
+    expect(JSON.stringify(state("c1").inherited.snap)).not.toContain('"lock":true');
+    const line = engine("GET", "/chats/c1").json.messages as Msg[];
+    writeChat("c1", [line[0]!, { ...line[1]!, swipe: 1, swipes: ["Nobody ever did that for me.", "She sits down."], text: "She sits down." }]);
+    m.push(reply({ place: "Kitchen" }));
+    update(m, "c1");
+    expect(items("c1", "m6#1").map((i: any) => [i.text, i.lock])).toEqual([["red dress", undefined]]);
+  });
+
+  it("the locks can be taken off when every message the Dashboard read is deleted", () => {
+    dressed();
+    const id = items("c1", "m6#0")[0].id;
+    post("/dashboard/notes", { chatId: "c1", op: "item-lock", name: "Aria", id, lock: true });
+    post("/dashboard/clock", { chatId: "c1", placeLock: true });
+    writeChat("c1", [...story(), U("m7", "And now?")]);
+    engine("DELETE", "/chats/c1/messages/m7", undefined, { scope: "above" });
+    expect(post("/dashboard/clock", { chatId: "c1", placeLock: false }).json.ok).toBe(true);
+    expect(post("/dashboard/notes", { chatId: "c1", op: "item-lock", name: "Aria", id, lock: false }).json.ok).toBe(true);
+    expect(state("c1").placeLock).toBeUndefined();
+    expect(JSON.stringify(state("c1").inherited.snap)).not.toContain('"lock":true');
+  });
+});
