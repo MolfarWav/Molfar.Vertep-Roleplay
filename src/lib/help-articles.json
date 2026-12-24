@@ -148,8 +148,8 @@
         "uk": "Розділ «Персонажі» → меню ⋯ → Імпорт (так само на телефоні й на комп’ютері); експорт з плитки картки або редактора."
       },
       "details": {
-        "en": "Import from a file accepts PNG or JSON cards, single or bulk. Import from a link reads Chub, RisuRealm, CharaVault, Botbooru or a direct file link; JannyAI links need a manual browser download. Each result shows a toast with the card name and notes. Export writes a V2 PNG card with the card data stored inside the picture itself.",
-        "uk": "Імпорт з файлу приймає PNG чи JSON картки, одну чи пакет. Імпорт з посилання читає Chub, RisuRealm, CharaVault, Botbooru або пряме посилання на файл; посилання JannyAI потребують ручного завантаження в браузері. Кожен результат показує сповіщення з ім'ям картки й нотатками. Експорт записує PNG-картку V2: дані картки збережені всередині самого зображення."
+        "en": "Import from a file accepts PNG or JSON cards, single or bulk. Import from a link reads Chub, RisuRealm, CharaVault, Botbooru or a direct file link; JannyAI links need a manual browser download, and a JanitorAI link opens the window From JanitorAI, where the site sends the character itself. Each result shows a toast with the card name and notes. Export writes a V2 PNG card with the card data stored inside the picture itself.",
+        "uk": "Імпорт з файлу приймає PNG чи JSON картки, одну чи пакет. Імпорт з посилання читає Chub, RisuRealm, CharaVault, Botbooru або пряме посилання на файл; посилання JannyAI потребують ручного завантаження в браузері, а посилання JanitorAI відкриває вікно «З JanitorAI», де сайт надсилає персонажа сам. Кожен результат показує сповіщення з ім'ям картки й нотатками. Експорт записує PNG-картку V2: дані картки збережені всередині самого зображення."
       },
       "extends": "help.import",
       "related": [

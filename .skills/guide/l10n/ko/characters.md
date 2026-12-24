@@ -1,4 +1,4 @@
-<!-- source: 9e81cfca03a6 -->
+<!-- source: fe521e987784 -->
 # 캐릭터, 페르소나 및 그룹
 
 플레이하는 모든 것은 네 개의 섹션에 있습니다: Characters, Groups, Personas, Marketplace. 이 페이지는 각각의 용도를 설명합니다. 세부 사항은 도움말 문서 *Your characters*, *The card editor tabs*, *Groups of characters*에 있습니다.
@@ -82,6 +82,7 @@ Turns 탭에는 **How they talk**도 있습니다: **Interruptions**(멤버들�
 ## 카드 가져오기
 
 - "Import card"는 PNG 또는 JSON 파일을 하나 또는 여러 개 받으며, Chub, RisuRealm, CharaVault, Botbooru 또는 직접 파일 링크를 지원합니다.
+- **From JanitorAI**(Characters, ⋯ 메뉴, Import; "Import from a link"나 Marketplace에 JanitorAI 링크를 붙여 넣어도 같은 창이 열립니다)는 JanitorAI가 Vertep을 당신의 AI 모델인 것처럼 여기고 캐릭터를 보내도록 합니다. 캐릭터 페이지에 "Proxy allowed"라고 적힌 경우에만 작동하며, 그 외 캐릭터는 도착하지 않습니다. **Get the address**를 누르고 세 값을 JanitorAI의 채팅 API Settings에 붙여 넣은 뒤 짧은 메시지를 아무거나 보내세요. 캐릭터가 창에 나타납니다. 텍스트를 확인하고, JanitorAI에서 쓰는 이름을 입력해 다시 {{user}}가 되게 한 다음, 그림을 추가하세요(캐릭터 페이지에서 복사해 창에서 Ctrl+V를 누르거나 파일을 끌어다 놓으면 됩니다. 사이트는 그림을 보내지 않습니다). 그런 다음 가져오세요. 그 후 Profile 탭에서 **Structure it**을 누르면 텍스트가 필드로 정리됩니다. 이 기능에는 관리자 계정이 필요합니다. 주소는 창이 열려 있는 동안만, 최대 30분간 작동합니다. Vertep이 실행되는 컴퓨터의 브라우저에서는 캐릭터가 곧바로 Vertep으로 옵니다. 다른 기기에서 쓰거나 JanitorAI가 "Failed to fetch"라고 표시하면, 창이 대신 인터넷 주소를 받을 수 있습니다(**Get an internet address**). 이때는 Vertep 컴퓨터에 무료 프로그램 `cloudflared`가 필요하고(창에 설치 방법이 표시됩니다), 캐릭터 텍스트는 Cloudflare를 통과합니다. lorebook은 통째로 넘어오지 않습니다. JanitorAI는 채팅 속 단어가 깨우는 항목만 키워드 없이 보냅니다. 메시지에 캐릭터 세계의 사람이나 장소 이름을 넣으세요. 창이 열려 있는 동안 같은 채팅에서 메시지를 하나 더 보내면 항목이 더 추가됩니다. 그것들이 카드 자체의 lorebook이 됩니다. Vertep이 각 항목에 이름을 붙이고 내용에 맞는 키워드를 줍니다. 창에서 확인하세요. 키워드가 있으면 채팅에서 그 단어가 나올 때만 항목이 깨어나고, 없으면 항상 켜져 있습니다. 가져온 후 메시지의 **Tidy the lorebook with Molfar**는 Molfar에게 책 정리를 요청하며, 그는 먼저 계획을 보여 줍니다. 가져오기 전에 항목을 합치거나, 자르거나(`---` 줄), 제거하세요.
 - Marketplace는 여러 소스를 한 번에 검색합니다. 결과를 열어 가져오기 전에 전체 카드를 읽으세요. 각 소스는 고유한 정렬 순서(Trending도 그중 하나)와 성인 필터가 있으며, 설정한 필터는 ×가 있는 칩으로 표시되고, 일부는 수동 다운로드가 필요합니다.
 - 링크에서 가져온 카드는 **Source**(Advanced 탭, Creator와 Version 옆)에 해당 링크를 줄마다 하나씩 유지합니다. 직접 추가할 수도 있습니다.
 - **Actions**, **Export**는 카드가 포함된 PNG를 작성하거나, 그림이 포함된 CHARX 또는 일반 JSON을 작성합니다.
