@@ -252,3 +252,30 @@ describe("after the Summary is written again", () => {
 it("the profile compiles the Summary into the personality the plugin looks in", () => {
   expect(compileProfile(profileFor({ text: PROSE, on: true })!).personality).toContain(PROSE);
 });
+
+describe("the Intimacy Summary of the same card", () => {
+  const TOUCH = "Hugs startle her, and she waits for them to be over.";
+  const CLOSE = `${TOUCH} A kiss on the forehead means more to her than any other.`;
+  const intimacy = { closeness: { touch: "x" }, sections: { closeness: true }, intimacy: { text: CLOSE, on: true, covers: { closeness: true, sexuality: false } } };
+
+  it("a story changes a sentence of it where it stands, and only in that story", () => {
+    chat("c1");
+    chat("c2");
+    setCard({ text: PROSE, on: true }, intimacy);
+    update([block({ section: "closeness", basis: TOUCH, text: "She leans into his hugs before she notices it." })]);
+    const mine = sent("c1");
+    expect(mine).toContain("She leans into his hugs before she notices it. A kiss on the forehead");
+    expect(mine).not.toContain(TOUCH);
+    expect(mine).toContain(ORDERS);
+    expect(sent("c2")).toContain(CLOSE);
+    expect(view().growth.entries[0].section).toBe("closeness");
+    expect(view().placed).toHaveLength(1);
+  });
+
+  it("one that is not sent, because its section is off, is no place to put a block", () => {
+    chat("c1");
+    setCard({ text: PROSE, on: true }, { ...intimacy, sections: {} });
+    expect(card().personality).not.toContain(TOUCH);
+    expect(sent()).not.toContain(TOUCH);
+  });
+});

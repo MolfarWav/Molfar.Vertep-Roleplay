@@ -1,4 +1,4 @@
-<!-- source: 5e3583f0b59c -->
+<!-- source: 14dcaa3555ab -->
 # 角色、人设与群组
 
 你游玩的一切都存在于四个板块中：角色、群组、人设和市场。本页说明各自的用途；帮助文章*你的角色*、*卡片编辑器标签页*和*角色群组*有详细说明。
@@ -40,11 +40,13 @@
 
 该标签页是一个表单，用于写入卡片的 Description 和 Personality，也就是聊天所读取的内容。打开时有一行文字说明这一点，其下方是 "Free write" 开关：开启 Free write 后，你自己撰写 Description 和 Personality，字段不再改动它们（它们会被保留，但聊天看不到）。接受 "Structure it" 会重新关闭 Free write。
 
-除 Identity 和 Notes 外，每个部分都有一个 "In chats" 开关。关闭的部分保留其字段但不写入任何文本，因此聊天看不到它，每个聊天携带的 token 也更少；"Fill empty" 也会跳过它。Sexuality、Trauma、Circles 和 Cognition 初始为关闭，直到你开启或填写它们。
+除 Identity 和 Notes 外，每个部分都有一个 "In chats" 开关。关闭的部分保留其字段但不写入任何文本，因此聊天看不到它，每个聊天携带的 token 也更少；"Fill empty" 也会跳过它。Trauma、Circles 和 Cognition 初始为关闭，直到你开启或填写它们；Closeness 和 Sexuality 这两个 Intimacy 的组成部分，在你开启之前也保持关闭。
 
 **Summary** 位于 Personality 部分的底部。它上面的列表（Strengths、Flaws、Traits 等）容易填写和浏览，但模型倾向于把简短标签当作指令，从而丢失角色的疑虑。Summary 是用平实散文描述的同一个角色，并取代这些列表："Chats get" 会发送 "Lists" 或 "Summary"，绝不会同时发送，并显示各自的大小。"Write Summary" 会根据列表和卡片的原始文本撰写它，Versions 会保留第一次 "Structure it" 之前的原始文本；你可以编辑提议，然后按 "Use this" 或 "Discard"。你也可以手动编写。当聊天使用 Summary 时，列表会保留为你的笔记：在你更改其中一项后，会有一行提示重写文本或确认它仍然适用。"Also covers Cognition" 和 "Also covers Behaviors" 会把那些部分纳入散文，之后它们就不会单独发送；Speech 始终会发送。当一个故事改变了角色（“How they changed”，Memory 标签页）时，那个故事会得到带有已更改句子的 Summary，而这里的文本保持你编写时的原样；它下面有一行说明在多少个故事中读起来不同，“Open Memory”会带你到那里。叙述者卡片的每个角色都有自己的 Summary；人设没有。一个良好的顺序是 "Structure it"，然后 "Fill empty"，再 "Write Summary"。
 
 **Cognition** 紧接在 Personality 之后：角色从亲身经历中知道什么（他们处理过的具体情境，以及对他们来说仍然陌生的事物）、他们如何看待自己、他们的盲点（这种看法与他们的行为在哪里出现分歧；除非卡片提供了依据，否则留空）以及他们如何思考（他们会注意到什么以及如何判断）。它会写入 Personality，紧跟在特质列表之后。卡片的每个角色都有它，叙述者卡片中添加的角色也有；人设没有。开启它并按下它的 "Fill empty" 可获得一份建议供你审阅，或者让 "Structure it" 采用卡片已经写出的内容。
+
+**Intimacy** 面向成年角色，分为两部分，各自有独立的 "In chats" 开关和 "Fill empty"。**Closeness** 描述角色如何经历触碰、温柔与信任：Touch（拥抱、个人空间）、Affection（他们如何表达爱意、一个吻对他们意味着什么）、Letting someone in（节奏、什么能赢得信任、什么让他们退缩）、Treasures in closeness 和 After closeness。**Sexuality** 是关于性的部分，字段与之前相同。你可以只用前者而不用后者，写一段没有任何露骨内容的恋爱故事。底部是 **Intimacy Summary**：两部分合成一段平实的文本，说明什么取决于谁以及为什么。它的工作方式与 Personality 的 Summary 相同："Chats get" 只发送 "Fields" 或 "Summary"，绝不会同时发送，"Write Summary" 根据你填写的字段提议一段文本，"Covers Closeness" 和 "Covers Sexuality" 选择哪些内容纳入其中；未被覆盖的部分会单独发送。如果你关闭了文本所覆盖的某个部分，在你重写文本之前，聊天会收到另一部分的字段。故事对它的改变方式与第一个 Summary 相同。人设只有 Sexuality。
 
 一些旧字段已停用：Scent、Quirks、Habits、Body language、Motivations 和 Under stress。已填写其中一项的卡片会保留它，仍然在文本中，并有一行说明它现在属于哪里（Motivations 在 Goals 中，Under stress 在 Soul 的 coping 中，其他在 Speech、Socially、Background 或 Notes 中）；空字段会被隐藏，且没有按钮会再次填写它。Litopys 从你的聊天中学到的 Habits 是另一回事，会保留（[[litopys]]）。
 

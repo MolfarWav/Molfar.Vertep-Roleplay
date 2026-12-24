@@ -26,7 +26,7 @@
  */
 
 // ==== BEGIN GENERATED: src/lib/card-ops.ts (bun scripts/sync-card-ops.ts) ====
-// sources=50e534a66a03e0b7 block=163cfad3e3db46e7
+// sources=f5a8c8c3b60f7c53 block=8f399368405d2c99
 // src/lib/pair-ties.js
 var PAIR_RUNGS = ["stranger", "slight", "acquaintance", "penfriend", "friend", "close", "confidant"];
 var PAIR_TIE_TYPES = {
@@ -83,6 +83,8 @@ function pairRungIndex(v) {
 
 // src/lib/profile.ts
 var PROFILE_VERSION = 1;
+var SUMMARY_COVERS = { summary: ["cognition", "behaviors"], intimacy: ["closeness", "sexuality"] };
+var summaryKindOf = (id) => id === "closeness" || id === "sexuality" ? "intimacy" : "summary";
 var APPEARANCE = [
   ["face", "Face"],
   ["eyes", "Eyes"],
@@ -149,6 +151,13 @@ var CIRCLES = [
   ["politics", "Political views"],
   ["religion", "Religious beliefs"]
 ];
+var CLOSENESS = [
+  ["touch", "Touch"],
+  ["affection", "Affection"],
+  ["lettingIn", "Letting someone in"],
+  ["treasures", "Treasures in closeness"],
+  ["afterwards", "After closeness"]
+];
 var SEXUALITY = [
   ["orientation", "Orientation"],
   ["romantic", "Romantic orientation"],
@@ -166,8 +175,8 @@ var RETIRED = new Set([
   "behaviors.underStress"
 ]);
 var RETIRED_IDS = [...RETIRED].map((k) => k.split(".")[1]);
-var SECTION_IDS = ["appearance", "personality", "cognition", "behaviors", "goals", "background", "circles", "trauma", "relationships", "sexuality"];
-var PERSONA_SECTION_IDS = SECTION_IDS.filter((id) => id !== "cognition");
+var SECTION_IDS = ["appearance", "personality", "cognition", "behaviors", "goals", "background", "circles", "trauma", "relationships", "closeness", "sexuality"];
+var PERSONA_SECTION_IDS = SECTION_IDS.filter((id) => id !== "cognition" && id !== "closeness");
 var isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 var s = (v) => typeof v === "string" ? v : "";
 var list = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
@@ -188,6 +197,7 @@ var TEXT_FIELDS = {
   goals: GOALS.map(([k]) => k),
   background: [...BACKGROUND.map(([k]) => k), ...CIRCLES.map(([k]) => k), "summary"],
   trauma: ["coping"],
+  closeness: CLOSENESS.map(([k]) => k),
   sexuality: [...SEXUALITY.map(([k]) => k), "boundaries", "notes"],
   notes: ["description", "personality"]
 };
@@ -211,7 +221,7 @@ function asText(v) {
 }
 function normalizeProfile(raw) {
   const p = isObj(raw) ? { ...raw } : {};
-  for (const k of ["identity", "appearance", "lists", "cognition", "behaviors", "goals", "background", "trauma", "sexuality", "sections", "notes", "compiled"]) {
+  for (const k of ["identity", "appearance", "lists", "cognition", "behaviors", "goals", "background", "trauma", "closeness", "sexuality", "sections", "notes", "compiled"]) {
     if (k in p && !isObj(p[k]))
       delete p[k];
   }
@@ -239,23 +249,24 @@ function normalizeProfile(raw) {
     }
     p[k] = bag;
   }
-  if (typeof p.summary === "string")
-    p.summary = { text: p.summary };
-  if ("summary" in p) {
-    if (!isObj(p.summary))
-      delete p.summary;
-    else {
-      const raw = p.summary;
-      const { text, on, covers, next, from, ...rest } = raw;
-      p.summary = {
-        ...rest,
-        ...asText(text) !== undefined ? { text: asText(text) } : {},
-        ...typeof on === "boolean" ? { on } : {},
-        ...isObj(covers) ? { covers: coversOf(covers) } : {},
-        ...isObj(next) ? { next: coversOf(next) } : {},
-        ...typeof from === "string" ? { from } : {}
-      };
+  for (const kind of ["summary", "intimacy"]) {
+    if (!(kind in p))
+      continue;
+    if (typeof p[kind] === "string")
+      p[kind] = { text: p[kind] };
+    if (!isObj(p[kind])) {
+      delete p[kind];
+      continue;
     }
+    const { text, on, covers, next, from, ...rest } = p[kind];
+    p[kind] = {
+      ...rest,
+      ...asText(text) !== undefined ? { text: asText(text) } : {},
+      ...typeof on === "boolean" ? { on } : {},
+      ...isObj(covers) ? { covers: coversOf(covers, kind) } : {},
+      ...isObj(next) ? { next: coversOf(next, kind) } : {},
+      ...typeof from === "string" ? { from } : {}
+    };
   }
   if (isObj(p.sections))
     p.sections = Object.fromEntries(Object.entries(p.sections).filter(([, v]) => typeof v === "boolean"));
@@ -298,6 +309,8 @@ function sectionOn(p, id) {
     return set;
   if (id === "sexuality")
     return isObj(p.sexuality) && p.sexuality.enabled === true;
+  if (id === "closeness")
+    return isObj(p.closeness) && p.closeness.enabled === true;
   if (id === "trauma")
     return hasAny(p.trauma, ["experiences", "triggers", "coping"]);
   if (id === "circles")
@@ -306,29 +319,63 @@ function sectionOn(p, id) {
     return hasAny(p.cognition, COGNITION_KEYS);
   return true;
 }
-var coversOf = (v) => ({ cognition: isObj(v) && v.cognition === true, behaviors: isObj(v) && v.behaviors === true });
-var summaryBag = (p) => isObj(p.summary) ? p.summary : {};
-var summaryText = (p) => filled(summaryBag(p).text);
-function summaryOn(p) {
-  return summaryBag(p).on === true && summaryText(p) !== "" && sectionOn(p, "personality");
+var coversOf = (v, kind = "summary") => Object.fromEntries(SUMMARY_COVERS[kind].map((id) => [id, isObj(v) && v[id] === true]));
+var summaryBag = (p, kind = "summary") => {
+  const bag = p[kind];
+  return isObj(bag) ? bag : {};
+};
+var summaryText = (p, kind = "summary") => filled(summaryBag(p, kind).text);
+function summaryOn(p, kind = "summary") {
+  const bag = summaryBag(p, kind);
+  if (bag.on !== true || summaryText(p, kind) === "")
+    return false;
+  if (kind === "summary")
+    return sectionOn(p, "personality");
+  const held = SUMMARY_COVERS.intimacy.filter((id) => coversOf(bag.covers, kind)[id]);
+  return held.length > 0 && held.every((id) => sectionOn(p, id));
 }
 function summaryHolds(p, id) {
-  return summaryOn(p) && coversOf(summaryBag(p).covers)[id];
+  const kind = summaryKindOf(id);
+  return summaryOn(p, kind) && coversOf(summaryBag(p, kind).covers, kind)[id] === true;
 }
-function summaryWants(p) {
-  const s = summaryBag(p);
-  return coversOf(isObj(s.next) ? s.next : s.covers);
+function summaryWants(p, kind = "summary") {
+  const s = summaryBag(p, kind);
+  const set = isObj(s.next) ? s.next : s.covers;
+  if (kind === "intimacy" && !isObj(set))
+    return { closeness: true, sexuality: true };
+  return coversOf(set, kind);
+}
+function summaryTakes(p, kind = "summary") {
+  const want = summaryWants(p, kind);
+  if (kind === "summary")
+    return want;
+  return Object.fromEntries(SUMMARY_COVERS.intimacy.map((id) => [id, want[id] === true && sectionOn(p, id)]));
 }
 var SPEECH = BEHAVIORS.filter(([k]) => k === "speech");
 var NOT_SPEECH = BEHAVIORS.filter(([k]) => k !== "speech");
-function summarySource(p, covers = summaryWants(p)) {
-  return block(lines(LISTS, p.lists, joined), covers.cognition && sectionOn(p, "cognition") ? lines(COGNITION, p.cognition, filled) : [], covers.behaviors && sectionOn(p, "behaviors") ? lines(NOT_SPEECH, p.behaviors, filled) : []);
+function sexualityLines(p) {
+  const sx = isObj(p.sexuality) ? p.sexuality : {};
+  return [
+    ...lines(SEXUALITY, sx, filled),
+    joined(sx.turnOns) && `Turn-ons: ${joined(sx.turnOns)}`,
+    joined(sx.turnOffs) && `Turn-offs: ${joined(sx.turnOffs)}`,
+    joined(sx.kinks) && `Kinks: ${joined(sx.kinks)}`,
+    filled(sx.boundaries) && `Boundaries: ${filled(sx.boundaries)}`,
+    filled(sx.notes) && `Intimacy notes: ${filled(sx.notes)}`
+  ].filter(Boolean);
 }
-var summaryStamp = (p, covers = summaryWants(p)) => textHash(summarySource(p, covers), "");
-function summaryFits(p) {
-  const covers = summaryWants(p);
-  const { next: _next, ...rest } = summaryBag(p);
-  return { ...p, summary: { ...rest, covers, from: summaryStamp(p, covers) } };
+function summarySource(p, covers, kind = "summary") {
+  const takes = covers ?? summaryTakes(p, kind);
+  if (kind === "intimacy") {
+    return block(takes.closeness && sectionOn(p, "closeness") ? lines(CLOSENESS, p.closeness, filled) : [], takes.sexuality && sectionOn(p, "sexuality") ? sexualityLines(p) : []);
+  }
+  return block(lines(LISTS, p.lists, joined), takes.cognition && sectionOn(p, "cognition") ? lines(COGNITION, p.cognition, filled) : [], takes.behaviors && sectionOn(p, "behaviors") ? lines(NOT_SPEECH, p.behaviors, filled) : []);
+}
+var summaryStamp = (p, covers, kind = "summary") => textHash(summarySource(p, covers, kind), "");
+function summaryFits(p, kind = "summary") {
+  const covers = summaryTakes(p, kind);
+  const { next: _next, ...rest } = summaryBag(p, kind);
+  return { ...p, [kind]: { ...rest, covers, from: summaryStamp(p, covers, kind) } };
 }
 function profileName(p, index = 0) {
   const id = isObj(p.identity) ? p.identity : {};
@@ -373,15 +420,6 @@ function partsOf(p) {
     filled(tr.coping) && `Copes by: ${filled(tr.coping)}`
   ].filter(Boolean) : [];
   const rel = !on("relationships") ? [] : (p.relationships ?? []).filter((r) => r.name.trim()).map((r) => `- ${r.name.trim()}${r.relation.trim() ? ` (${r.relation.trim()})` : ""}${r.notes.trim() ? `: ${r.notes.trim()}` : ""}`);
-  const sx = isObj(p.sexuality) ? p.sexuality : {};
-  const sexuality = on("sexuality") ? [
-    ...lines(SEXUALITY, sx, filled),
-    joined(sx.turnOns) && `Turn-ons: ${joined(sx.turnOns)}`,
-    joined(sx.turnOffs) && `Turn-offs: ${joined(sx.turnOffs)}`,
-    joined(sx.kinks) && `Kinks: ${joined(sx.kinks)}`,
-    filled(sx.boundaries) && `Boundaries: ${filled(sx.boundaries)}`,
-    filled(sx.notes) && `Intimacy notes: ${filled(sx.notes)}`
-  ].filter(Boolean) : [];
   const notes = isObj(p.notes) ? p.notes : {};
   const prose = summaryOn(p);
   const part = (id, rows, bag, value) => on(id) ? lines(rows, bag, value) : [];
@@ -400,7 +438,9 @@ function partsOf(p) {
       { title: "Behaviors", lines: part("behaviors", summaryHolds(p, "behaviors") ? SPEECH : BEHAVIORS, p.behaviors, filled) },
       { title: "Goals", lines: part("goals", GOALS, p.goals, filled) },
       { title: "Trauma", lines: trauma },
-      { title: "Sexuality", lines: sexuality },
+      { title: "Intimacy", lines: summaryOn(p, "intimacy") ? [summaryText(p, "intimacy")] : [] },
+      { title: "Closeness", lines: summaryHolds(p, "closeness") ? [] : part("closeness", CLOSENESS, p.closeness, filled) },
+      { title: "Sexuality", lines: on("sexuality") && !summaryHolds(p, "sexuality") ? sexualityLines(p) : [] },
       { title: "Notes", lines: [filled(notes.personality)].filter(Boolean) }
     ]
   };
@@ -410,7 +450,7 @@ function compileOne(p) {
   const parts = partsOf(p);
   return { description: plain(parts.description), personality: plain(parts.personality) };
 }
-var MARK_TITLES = ["Identity", "Appearance", "Background", "Circles", "Relationships", "Personality", "Cognition", "Behaviors", "Goals", "Trauma", "Sexuality", "Notes"];
+var MARK_TITLES = ["Identity", "Appearance", "Background", "Circles", "Relationships", "Personality", "Cognition", "Behaviors", "Goals", "Trauma", "Intimacy", "Closeness", "Sexuality", "Notes"];
 var MARK = new RegExp(`^#{2,4} (?:${MARK_TITLES.join("|")})[ \\t]*$`);
 function textHash(description, personality) {
   let h = 2166136261;
@@ -457,6 +497,7 @@ var SECTION_FIELDS = {
   background: { key: "background", fields: [...BACKGROUND.map(([k]) => k), "summary"] },
   circles: { key: "background", fields: ["affiliations", ...CIRCLES.map(([k]) => k)] },
   trauma: { key: "trauma", fields: ["experiences", "triggers", "coping"] },
+  closeness: { key: "closeness", fields: CLOSENESS.map(([k]) => k) },
   sexuality: { key: "sexuality", fields: [...SEXUALITY.map(([k]) => k), "turnOns", "turnOffs", "kinks", "boundaries", "notes"] }
 };
 
@@ -654,7 +695,7 @@ var isListField = (key, field) => !!LIST_FIELDS[key]?.includes(field);
 function fieldCatalogue() {
   return {
     core: Object.keys(CORE),
-    profile: [...PROFILE_FIELDS.keys(), "summary"],
+    profile: [...PROFILE_FIELDS.keys(), "summary", "intimacy"],
     soul: ["class", "pronouns", "coping", "aliases", ...Object.entries(SOUL_GROUPS).flatMap(([group, g]) => g.keys.map((k) => `${group}.${k}`))],
     variant: Object.keys(VARIANTS),
     relations: ["pair"]
@@ -718,16 +759,16 @@ function slot(card, ref) {
       }
     };
   }
-  if (group === "profile" && rest === "summary") {
+  if (group === "profile" && (rest === "summary" || rest === "intimacy")) {
     const at = (c) => profileSubject(profileRaw(c), ref.subject);
     return {
-      get: (c) => bagOf(at(c).profile.summary).text,
+      get: (c) => bagOf(at(c).profile[rest]).text,
       check: (v) => textValue(v, ref.field),
       put: (c, v, now) => {
         const root = profileRaw(c);
         const { profile: subject, index } = at(c);
-        const stamped = summaryFits(normalizeProfile({ ...subject, summary: { ...bagOf(subject.summary), text: v } }));
-        const changed = { ...subject, summary: stamped.summary };
+        const stamped = summaryFits(normalizeProfile({ ...subject, [rest]: { ...bagOf(subject[rest]), text: v } }), rest);
+        const changed = { ...subject, [rest]: stamped[rest] };
         writeProfile(c, index < 0 ? changed : { ...root, cast: root.cast.map((m, i) => i === index ? changed : m) }, now);
       }
     };
@@ -857,7 +898,7 @@ function cardOutline(card) {
   const cast = root && Array.isArray(root.cast) ? root.cast : [];
   const summaryOf = (m) => {
     const p = normalizeProfile(m);
-    return summaryText(p) ? { summary: summaryOn(p) ? "sent" : "kept" } : {};
+    return Object.fromEntries(["summary", "intimacy"].filter((kind) => summaryText(p, kind)).map((kind) => [kind, summaryOn(p, kind) ? "sent" : "kept"]));
   };
   const subjects = root ? [
     { id: "main", name: profileName(normalizeProfile(root)).slice(0, 96), ...summaryOf(root) },
