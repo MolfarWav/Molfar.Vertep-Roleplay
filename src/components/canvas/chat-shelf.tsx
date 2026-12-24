@@ -115,8 +115,8 @@ export const ChatShelf = forwardRef<HTMLDivElement, ChatShelfProps>(({
 
       <div className="relative flex-1 overflow-y-auto">
         {dropActive && (
-          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center border-2 border-dashed border-primary bg-primary/10">
-            <span className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground">
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center border-2 border-dashed border-cta bg-cta/10">
+            <span className="rounded-md bg-cta px-3 py-1.5 text-sm font-medium text-cta-foreground">
               {t('canvas.shelf.dropHint')}
             </span>
           </div>

@@ -184,7 +184,7 @@ export function EntryFolds({ entry: e, onChange }: { entry: LoreEntry; onChange:
               <label key={g} className="flex min-h-10 items-center gap-2 text-body md:min-h-8">
                 <input
                   type="checkbox"
-                  className="size-4 accent-primary"
+                  className="size-4 accent-cta"
                   checked={e.triggerFilters.includes(g)}
                   onChange={(ev) => onChange({ triggerFilters: ev.target.checked ? [...e.triggerFilters, g] : e.triggerFilters.filter((x) => x !== g) })}
                 />
@@ -332,7 +332,7 @@ export function EntryFolds({ entry: e, onChange }: { entry: LoreEntry; onChange:
                   type="checkbox"
                   checked={e.matchSources[k]}
                   onChange={(ev) => onChange({ matchSources: { ...e.matchSources, [k]: ev.target.checked } })}
-                  className="size-4 accent-primary"
+                  className="size-4 accent-cta"
                 />
                 {t(SOURCE_KEY[k])}
               </label>

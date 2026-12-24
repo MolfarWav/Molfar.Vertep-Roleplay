@@ -1,4 +1,4 @@
-<!-- source: a8972d2148d2 -->
+<!-- source: d5abdca9c3e9 -->
 # Het scènepaneel
 
 Het Dashboard houdt bij wie aanwezig is, hoe elk personage zich tegenover jou voelt, wat ze dragen en weten, en de open verhaallijnen. Op desktop toont een compacte strook naast de chat de blokken die je kiest; open **Dashboard** voor het volledige overzicht. Op een telefoon open je het vanuit een portret. Het Help-artikel *Scene dashboard* somt de velden op.
@@ -99,7 +99,7 @@ Het voegt ongeveer 430 tokens toe aan de sensor-call, 60 tot 120 aan zijn antwoo
 
 ## Wanneer het bijwerkt
 
-De knop "Settings" in het Dashboard opent de instellingen, en **Set up > Dashboard settings** in de chatkop (op een telefoon: Menu > Set up) gaat er direct naartoe; het tabblad Sensor heeft de modus en de schakelaar **Tell me about proposed souls**. De andere onderdelen ervan (hoe het leest, herinneringen, quests, journaal, eigen plannen, prompts) openen als vensters via de gekleurde knoppen op dat tabblad:
+De knop "Settings" in het Dashboard opent de instellingen, en **Set up > Dashboard settings** in de chatkop (op een telefoon: Menu > Set up) gaat er direct naartoe; het tabblad Sensor heeft de modus en de schakelaar **Tell me about proposed souls**. De andere onderdelen ervan (hoe het leest, herinneringen, quests, journaal, eigen plannen, prompts) openen als vensters via de gekleurde knoppen op dat tabblad. Wijzigingen aan de instellingen en aan de gebeurtenissenwoordenschat wachten op **Save changes** onderaan; **Show changes** toont ze, en **Put back** draait er één afzonderlijk terug:
 
 - **Sensor** (standaard): na elk antwoord leest een model de nieuwe berichten en meldt wat er gebeurde.
 - **Fast: inside the story reply**: voor sterke modellen. Het verhaalmodel schrijft het rapport zelf aan het einde van zijn antwoord, zonder aparte aanroep, wat tokens aan elk antwoord toevoegt. Als het het rapport weglaat, draait de gebruikelijke sensor.

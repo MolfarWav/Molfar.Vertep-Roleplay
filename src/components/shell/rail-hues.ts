@@ -22,3 +22,23 @@ export const RAIL_HUES: Record<RailHue, string> = {
   pink: 'text-pink-600 dark:text-pink-400',
   zinc: 'text-zinc-500 dark:text-zinc-400',
 }
+
+/** A tile in the section's hue: a soft fill and border, for the phone's "All sections" sheet. */
+export const RAIL_TILES: Record<RailHue, string> = {
+  sky: 'border-sky-500/40 bg-sky-500/10',
+  rose: 'border-rose-500/40 bg-rose-500/10',
+  violet: 'border-violet-500/40 bg-violet-500/10',
+  cyan: 'border-cyan-500/40 bg-cyan-500/10',
+  amber: 'border-amber-500/40 bg-amber-500/10',
+  fuchsia: 'border-fuchsia-500/40 bg-fuchsia-500/10',
+  emerald: 'border-emerald-500/40 bg-emerald-500/10',
+  orange: 'border-orange-500/40 bg-orange-500/10',
+  indigo: 'border-indigo-500/40 bg-indigo-500/10',
+  lime: 'border-lime-500/40 bg-lime-500/10',
+  blue: 'border-blue-500/40 bg-blue-500/10',
+  yellow: 'border-yellow-500/40 bg-yellow-500/10',
+  teal: 'border-teal-500/40 bg-teal-500/10',
+  red: 'border-red-500/40 bg-red-500/10',
+  pink: 'border-pink-500/40 bg-pink-500/10',
+  zinc: 'border-zinc-500/40 bg-zinc-500/10',
+}

@@ -926,7 +926,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 <li key={label} className="flex items-center gap-2">
                   <span className="w-32 text-xs text-muted-foreground">{label}</span>
                   <div className="h-2 flex-1 overflow-hidden rounded bg-muted">
-                    <div className="h-full bg-primary" style={{ width: `${Math.min(100, (tok / Math.max(1, totalTokens)) * 100)}%` }} />
+                    <div className="h-full bg-cta" style={{ width: `${Math.min(100, (tok / Math.max(1, totalTokens)) * 100)}%` }} />
                   </div>
                   <span className="w-14 text-right text-xs">{formatTokens(tok)}</span>
                 </li>

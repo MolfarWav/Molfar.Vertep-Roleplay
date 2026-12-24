@@ -6,6 +6,7 @@
 
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ArrowClockwise, CaretLeft, CaretRight, GearSix } from '@phosphor-icons/react'
+import { PlaceHelp } from '@/components/guide/place-help'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -421,6 +422,7 @@ export function DashPhoneMount({ chatId }: { chatId: string }) {
                 <Button variant="ghost" size="icon-sm" onClick={() => { void dash.refresh() }} disabled={dash.refreshing} aria-label={t('dash.refresh')} title={t('dash.refresh')} className="size-10 rounded-none">
                   <ArrowClockwise className={cn(dash.refreshing && 'animate-spin')} />
                 </Button>
+                <PlaceHelp place="dashboard" className="rounded-none" />
                 <Button data-guide="dash.settings" variant="ghost" size="icon-sm" onClick={() => setSettings(true)} aria-label={t('dash.set.open')} title={t('dash.set.open')} className="size-10 rounded-none">
                   <GearSix />
                 </Button>

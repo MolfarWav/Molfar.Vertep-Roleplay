@@ -1,4 +1,4 @@
-<!-- source: a8972d2148d2 -->
+<!-- source: d5abdca9c3e9 -->
 # O Painel da cena
 
 O Painel acompanha quem está presente, como cada personagem se sente em relação a você, o que vestem e sabem, e os fios da história em aberto. No computador, uma faixa compacta ao lado do chat mostra os blocos que você escolher; abra **Dashboard** para a visualização completa. No celular, abra-o a partir de um retrato. O artigo de Ajuda *Scene dashboard* lista seus campos.
@@ -99,7 +99,7 @@ Acrescenta cerca de 430 tokens à chamada do sensor, 60 a 120 à sua resposta, e
 
 ## Quando ele atualiza
 
-O botão "Settings" dentro do Painel abre suas configurações, e **Set up > Dashboard settings** no cabeçalho do chat também (no celular: Menu > Set up), que vai direto para lá; a aba Sensor tem o modo e o interruptor **Tell me about proposed souls**. Suas outras partes (como ele lê, lembretes, missões, diário, planos próprios, prompts) abrem como janelas a partir dos botões coloridos daquela aba:
+O botão "Settings" dentro do Painel abre suas configurações, e **Set up > Dashboard settings** no cabeçalho do chat também (no celular: Menu > Set up), que vai direto para lá; a aba Sensor tem o modo e o interruptor **Tell me about proposed souls**. Suas outras partes (como ele lê, lembretes, missões, diário, planos próprios, prompts) abrem como janelas a partir dos botões coloridos daquela aba. As mudanças nas configurações e no vocabulário de eventos aguardam **Save changes** na parte de baixo; **Show changes** lista essas mudanças, e **Put back** desfaz uma delas sozinha:
 
 - **Sensor** (padrão): após cada resposta, um modelo lê as novas mensagens e relata o que aconteceu.
 - **Fast: inside the story reply**: para modelos fortes. O modelo da história escreve o relato ele mesmo no fim de sua resposta, sem uma chamada separada, adicionando alguns tokens a cada resposta. Se ele deixar o relato de fora, o sensor usual roda.

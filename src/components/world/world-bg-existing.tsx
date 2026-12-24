@@ -90,7 +90,7 @@ export function AddExistingDialog({ open, onOpenChange, folderId, folderName }: 
                           <span className="aspect-video w-full bg-cover bg-center" style={{ backgroundImage: `url(${b.url})` }} aria-hidden="true" />
                           <span className="truncate px-2 py-1 text-xs">{b.name}</span>
                           {on && (
-                            <span className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+                            <span className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-cta text-cta-foreground" aria-hidden="true">
                               <Check className="size-3.5" weight="bold" />
                             </span>
                           )}

@@ -1,6 +1,11 @@
 // The tier of every section (#448, T2): the rail's groups follow the tiers, so a group never mixes the lobby and Backstage.
 import { describe, expect, it } from "bun:test";
-import { CHAT_MENU_TILES, PHONE_MORE_TILES, RAIL_SECTIONS, SECTIONS, itemId, sectionGroups } from "../src/components/shell/sections";
+
+(globalThis as unknown as { location: unknown }).location ??= { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
+const { PHONE_MORE_TILES, RAIL_SECTIONS, SECTIONS, itemId, sectionGroups } = await import("../src/components/shell/sections");
+const { HUBS, hubItem } = await import("../src/components/shell/hubs");
+const { hubTiles } = await import("../src/components/shell/all-sections-sheet");
+type HubItemId = import("../src/components/shell/hubs").HubItemId;
 
 describe("section tiers", () => {
   it("every section has a tier, and the Stage is not a section", () => {
@@ -22,12 +27,22 @@ describe("section tiers", () => {
   });
 });
 
-describe("the chat Menu's Go to on a phone (Molfar.Vertep#511)", () => {
-  it("offers every section the More sheet offers, and Characters", () => {
-    const menu = CHAT_MENU_TILES.map(itemId);
-    for (const tile of PHONE_MORE_TILES) expect(menu).toContain(itemId(tile));
-    expect(menu).toContain("characters");
-    expect(menu).not.toContain("home");
-    expect(menu).not.toContain("chats");
+describe("the four groups of sections (rail and phone)", () => {
+  const ids = HUBS.flatMap((h) => h.items as readonly HubItemId[]);
+
+  it("hold every section but Home, each once", () => {
+    const sections = ids.filter((id) => !id.startsWith("new-"));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([...sections].sort()).toEqual(SECTIONS.map(itemId).filter((id) => id !== "home").sort());
+    for (const id of ids) expect(hubItem(id), id).toBeTruthy();
+  });
+
+  it("the phone's sheet leaves out what the tab bar shows, but not in a chat, where the bar is hidden (Molfar.Vertep#511)", () => {
+    const tiles = (inChat: boolean) => HUBS.flatMap((h) => hubTiles(h, inChat));
+    for (const tile of PHONE_MORE_TILES) expect(tiles(false)).toContain(itemId(tile) as HubItemId);
+    for (const id of ["chats", "characters"] as const) {
+      expect(tiles(false)).not.toContain(id);
+      expect(tiles(true)).toContain(id);
+    }
   });
 });

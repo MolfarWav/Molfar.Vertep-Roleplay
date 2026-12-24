@@ -106,7 +106,7 @@ export function AgentsTabContext({ chatId, data }: { chatId: string; data: Agent
         <button
           type="button"
           onClick={() => void edit({ op: 'reset' })}
-          className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[10px] text-muted-foreground hover:bg-accent hover:text-foreground max-md:min-h-10"
+          className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-caption text-muted-foreground hover:bg-accent hover:text-foreground max-md:min-h-10"
         >
           <ArrowCounterClockwise className="size-3" aria-hidden="true" /> {t('ag.backToSet')}
         </button>
@@ -142,7 +142,7 @@ function PlacePicker({ chatId, item, info }: { chatId: string; item: ChatAgentIt
       {/* the popover is drawn outside the list but its clicks and keys still travel up through it */}
       <PopoverContent align="end" className="w-64 gap-1 p-2" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
         <p className="px-2 pt-1 text-xs font-semibold">{t('ag.place.title')}</p>
-        <p className="px-2 pb-1 text-[11px] text-muted-foreground">{t('ag.place.hint')}</p>
+        <p className="px-2 pb-1 text-caption text-muted-foreground">{t('ag.place.hint')}</p>
         <div role="radiogroup" aria-label={t('ag.place.title')} className="flex flex-col">
           <button type="button" role="radio" aria-checked={!item.show} className={row} onClick={() => pick(null)}>
             <Check className={cn('size-3.5 shrink-0', item.show ? 'invisible' : '')} aria-hidden="true" />
@@ -162,7 +162,7 @@ function PlacePicker({ chatId, item, info }: { chatId: string; item: ChatAgentIt
           </span>
           <span className="min-w-0 flex-1">
             <span className="block">{t('ag.also.label')}</span>
-            <span className="block text-[11px] text-muted-foreground">{t('ag.also.hint')}</span>
+            <span className="block text-caption text-muted-foreground">{t('ag.also.hint')}</span>
           </span>
         </button>
       </PopoverContent>
@@ -195,7 +195,7 @@ export function AgentsTabItems({ chatId, data, itemCls, activeItemCls, actionCls
   return (
     <>
       <CommandGroup heading={t('ag.inChat', { n: items.length })} className="flex flex-col gap-0.5">
-        {items.length === 0 && <p className="px-2 py-1.5 text-[11px] text-muted-foreground">{t('ag.none')}</p>}
+        {items.length === 0 && <p className="px-2 py-1.5 text-caption text-muted-foreground">{t('ag.none')}</p>}
         {items.map((it) => {
           const info = installed?.find((a) => a.id === it.agent)
           // the installed list loads after the chat's own: until then an id would show where the name will be
@@ -211,7 +211,7 @@ export function AgentsTabItems({ chatId, data, itemCls, activeItemCls, actionCls
               <span className="min-w-[7rem] flex-1">
                 <span className={cn('block truncate text-xs', it.on && 'font-semibold', !it.on && 'text-muted-foreground')}>{label}</span>
                 {/* a warning is read in full (it says what to do), a plain status may be cut */}
-                <span className={cn('block', st.warn ? 'text-xs text-amber-700 dark:text-amber-400' : 'truncate text-[10px] text-muted-foreground')}>
+                <span className={cn('block', st.warn ? 'text-xs text-amber-700 dark:text-amber-400' : 'truncate text-caption text-muted-foreground')}>
                   {ph && !st.warn ? `${t(`ag.phase.${ph === 'before' && it.wait === false ? 'parallel' : ph}` as 'ag.phase.after')} · ` : ''}{st.text}
                 </span>
               </span>
@@ -278,14 +278,14 @@ export function AgentsTabItems({ chatId, data, itemCls, activeItemCls, actionCls
                 <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs">{a.name}</span>
-                  <span className={cn('block truncate text-[10px]', w ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')}>{w || a.description || '—'}</span>
+                  <span className={cn('block truncate text-caption', w ? 'text-amber-600 dark:text-amber-400' : 'text-muted-foreground')}>{w || a.description || '—'}</span>
                 </span>
               </CommandItem>
             )
           })}
         </CommandGroup>
       )}
-      {installed && installed.length === 0 && <p className="px-3 py-1.5 text-[11px] text-muted-foreground">{t('ag.noneInstalled')}</p>}
+      {installed && installed.length === 0 && <p className="px-3 py-1.5 text-caption text-muted-foreground">{t('ag.noneInstalled')}</p>}
 
       {sets.length > 0 && (
         <CommandGroup heading={t('ag.sets', { n: sets.length })} className="flex flex-col gap-0.5">
@@ -298,9 +298,9 @@ export function AgentsTabItems({ chatId, data, itemCls, activeItemCls, actionCls
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className={cn('block truncate text-xs', active && 'font-semibold')}>{s.name}</span>
-                  <span className="block truncate text-[10px] text-muted-foreground">{t('ag.sets.count', { n: s.items.length })}</span>
+                  <span className="block truncate text-caption text-muted-foreground">{t('ag.sets.count', { n: s.items.length })}</span>
                 </span>
-                {data.defaultSet === s.id && <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[9px] text-muted-foreground">{t('ag.sets.default')}</span>}
+                {data.defaultSet === s.id && <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">{t('ag.sets.default')}</span>}
               </CommandItem>
             )
           })}
@@ -356,16 +356,16 @@ export function InstalledAgent({ agent, focus, onChanged }: { agent: AgentInfo; 
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{agent.name}{agent.version && <span className="ml-1.5 font-normal text-muted-foreground">{agent.version}</span>}</p>
-          {agent.author && <p className="truncate text-[11px] text-muted-foreground">{t('ag.by', { name: agent.author })}</p>}
+          {agent.author && <p className="truncate text-caption text-muted-foreground">{t('ag.by', { name: agent.author })}</p>}
         </div>
         {!waiting && !agent.unsupported.length && !agent.errors.length && (capped
-          ? <span className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300" data-testid="agent-capped">{t('ag.own.badge')}</span>
-          : <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] text-emerald-600 dark:text-emerald-400">{t('ag.allowed')}</span>)}
+          ? <span className="shrink-0 rounded-full bg-amber-500/20 px-2 py-0.5 text-caption font-semibold text-amber-700 dark:text-amber-300" data-testid="agent-capped">{t('ag.own.badge')}</span>
+          : <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-caption text-emerald-600 dark:text-emerald-400">{t('ag.allowed')}</span>)}
       </div>
       {agent.description && <p className="text-xs leading-relaxed text-muted-foreground">{agent.description}</p>}
       <AgentRunCost agent={agent} />
       {agent.errors.length > 0 && <p className="text-xs text-destructive">{t('ag.wait.errors')}: <AgentIssueText issue={agent.errors[0]} /></p>}
-      {update && <p className="rounded-md bg-amber-500/10 px-2 py-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300" data-testid="agent-update">{t('ag.update.lead', { name: agent.name, n: added.length })}</p>}
+      {update && <p className="rounded-md bg-amber-500/10 px-2 py-1.5 text-caption font-medium text-amber-700 dark:text-amber-300" data-testid="agent-update">{t('ag.update.lead', { name: agent.name, n: added.length })}</p>}
       {newer && (
         <div className="flex flex-wrap items-center gap-2 rounded-md bg-amber-500/10 px-2 py-1.5" data-testid="agent-newer">
           <p className="min-w-[10rem] flex-1 text-xs font-medium text-amber-700 dark:text-amber-300">{t('ag.newer.lead', { v: newer.version })}</p>
@@ -387,7 +387,7 @@ export function InstalledAgent({ agent, focus, onChanged }: { agent: AgentInfo; 
             {t('ag.perm.open', { n: supported.length })}
           </Button>
         )}
-        {waiting && <span className="text-[11px] text-muted-foreground" data-testid="agent-perm-count">{t('ag.perm.progress', allowedCount(agent.needs, agent.unsupported, agent.granted))}</span>}
+        {waiting && <span className="text-caption text-muted-foreground" data-testid="agent-perm-count">{t('ag.perm.progress', allowedCount(agent.needs, agent.unsupported, agent.granted))}</span>}
         <Button variant="ghost" size="sm" className="ml-auto text-muted-foreground max-md:h-10" disabled={busy} onClick={() => void remove()}>
           <Trash className="size-3.5" aria-hidden="true" /> {t('ag.removeAgent')}
         </Button>
@@ -485,13 +485,13 @@ export function AgentsSheet({ chatId, open, onOpenChange, data, focusAgent = nul
                 {drafts.length > 0 && (
                   <section className="flex flex-col gap-2" aria-label={t('ag.drafts.title', { n: drafts.length })} data-testid="agent-drafts">
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('ag.drafts.title', { n: drafts.length })}</h3>
-                    <p className="text-[11px] text-muted-foreground">{t('ag.drafts.lead')}</p>
+                    <p className="text-caption text-muted-foreground">{t('ag.drafts.lead')}</p>
                     {drafts.map((d) => (
                       <div key={d.name} className="flex flex-col gap-1.5 rounded-lg border border-border px-3 py-2" data-testid={`agent-draft-${d.name}`}>
                         <div className="flex items-start gap-2">
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-xs font-semibold">{d.title}</span>
-                            <span className={cn('block text-[11px]', d.errors.length ? 'text-destructive' : 'text-muted-foreground')}>
+                            <span className={cn('block text-caption', d.errors.length ? 'text-destructive' : 'text-muted-foreground')}>
                               {d.errors.length ? t('ag.drafts.problems', { n: d.errors.length }) : d.installed ? t('ag.drafts.installed') : t('ag.drafts.ok')}
                             </span>
                           </span>
@@ -503,9 +503,9 @@ export function AgentsSheet({ chatId, open, onOpenChange, data, focusAgent = nul
                             <Trash className="size-3.5" aria-hidden="true" />
                           </button>
                         </div>
-                        {d.description && <p className="text-[11px] leading-snug text-muted-foreground">{d.description}</p>}
+                        {d.description && <p className="text-caption leading-snug text-muted-foreground">{d.description}</p>}
                         {(d.errors.length > 0 || d.warnings.length > 0) && (
-                          <details className="text-[11px]">
+                          <details className="text-caption">
                             <summary className="cursor-pointer select-none text-muted-foreground">{t('ag.drafts.details')}</summary>
                             <ul className="mt-1 flex flex-col gap-0.5">
                               {d.errors.map((x, i) => <li key={`e${i}`} className="text-destructive max-md:py-1"><AgentIssueText issue={x} /></li>)}
@@ -528,13 +528,13 @@ export function AgentsSheet({ chatId, open, onOpenChange, data, focusAgent = nul
 
                 <section className="flex flex-col gap-2" aria-label={t('ag.sets.title')}>
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('ag.sets.title')}</h3>
-                  <p className="text-[11px] text-muted-foreground">{t('ag.sets.lead')}</p>
+                  <p className="text-caption text-muted-foreground">{t('ag.sets.lead')}</p>
                   {sets.length === 0 && <p className="text-xs text-muted-foreground">{t('ag.sets.none')}</p>}
                   {sets.map((s) => (
                     <div key={s.id} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2">
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs font-semibold">{s.name}</span>
-                        <span className="block text-[10px] text-muted-foreground">{t('ag.sets.count', { n: s.items.length })}{(usage.get(s.id) ?? 0) > 0 ? ` · ${t('ag.sets.users', { n: usage.get(s.id) ?? 0 })}` : ''}</span>
+                        <span className="block text-caption text-muted-foreground">{t('ag.sets.count', { n: s.items.length })}{(usage.get(s.id) ?? 0) > 0 ? ` · ${t('ag.sets.users', { n: usage.get(s.id) ?? 0 })}` : ''}</span>
                       </span>
                       <Button variant={defaultSet === s.id ? 'secondary' : 'ghost'} size="sm" className="shrink-0 max-md:h-10" title={t('ag.sets.defaultTip')} onClick={() => void makeDefault(s)}>
                         <Star className="size-3.5" weight={defaultSet === s.id ? 'fill' : 'regular'} aria-hidden="true" />{defaultSet === s.id ? t('ag.sets.default') : t('ag.sets.makeDefault')}

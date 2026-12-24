@@ -38,7 +38,7 @@ export function DeleteCardDialog({ id, onClose, onDeleted }: { id: string | null
             : 'This removes the character and all of their chats. This cannot be undone.'}</AlertDialogDescription>
           {own && (
             <label className="mt-2 flex items-start gap-2 text-sm text-foreground">
-              <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={alsoBook} onChange={(e) => setAlsoBook(e.target.checked)} />
+              <input type="checkbox" className="mt-0.5 size-4 accent-cta" checked={alsoBook} onChange={(e) => setAlsoBook(e.target.checked)} />
               <span>{t('lore.del.alsoBook', { name: own.name })}</span>
             </label>
           )}

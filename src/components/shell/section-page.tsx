@@ -5,6 +5,7 @@ import { useIsMobile } from '@/hooks/use-mobile'
 import { useT } from '@/hooks/use-t'
 import type { ViewKey } from '@/lib/store'
 import { sectionItemOf } from '@/components/shell/sections'
+import { SectionHelp } from '@/components/guide/place-help'
 import { useCanvasBoard } from '@/lib/canvas-board'
 
 /** Where a section view is mounted: as the page itself (from Home, Chats or
@@ -55,6 +56,7 @@ export function SectionPage({ section, count, title: titleOverride, hideOnPhone,
         <div data-guide={`${section}.title`} className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-4 pt-3.5 pb-3 md:px-8 md:pt-5 md:pb-4">
           <h1 className="font-heading text-[25px] leading-none md:text-[40px]">{title}</h1>
           {count != null && <Badge variant="secondary">{count}</Badge>}
+          <SectionHelp section={section} />
           {actions && <div className={cn('ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2', flowActions && 'max-md:contents')}>{actions}</div>}
         </div>
       )}

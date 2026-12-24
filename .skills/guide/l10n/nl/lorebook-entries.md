@@ -1,9 +1,9 @@
-<!-- source: 7fd14b1e2f7e -->
+<!-- source: d4d3ff4bfd39 -->
 # Instellingen van lorebook-items
 
 Elke instelling van een lorebook-item en van zijn boek, in de volgorde van de editor, met de standaardwaarde. Gebruik dit wanneer een item te vaak, te zelden of op de verkeerde plek vuurt; [[lorebooks]] legt het geheel uit.
 
-Open een item op het tabblad **Entries** van een boek ("Add entry" maakt er een); wijzigingen zijn "Saved as you type". In de lijst zegt het pictogram wat een item laat afgaan: een bliksem (altijd aan), een bericht (wanneer vermeld), een brein (op betekenis), een rode markering (een item met sleutels zonder sleutels, dat nooit afgaat; de chip **Needs attention** toont alleen deze). De regel onder de titel noemt de sleutels ervan. **Select several** wijzigt veel items tegelijk.
+Open een item op het tabblad **Entries** van een boek ("Add entry" maakt er een); wijzigingen wachten in een concept tot je onderaan op **Save changes** drukt (zie [[lorebooks]]); een oranje stip in de lijst markeert een gewijzigd item. In de lijst zegt het pictogram wat een item laat afgaan: een bliksem (altijd aan), een bericht (wanneer vermeld), een brein (op betekenis), een rode markering (een item met sleutels zonder sleutels, dat nooit afgaat; de chip **Needs attention** toont alleen deze). De regel onder de titel noemt de sleutels ervan. **Select several** wijzigt veel items tegelijk.
 
 ## De bovenkant van het item
 

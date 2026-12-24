@@ -91,12 +91,12 @@ export function PromptFormatSection({ preset }: { preset: Preset }) {
           </SelectGroup>
         </SelectContent>
       </Select>
-      <p className="text-[11px] leading-relaxed text-muted-foreground">
+      <p className="text-caption leading-relaxed text-muted-foreground">
         Only for text completion connections: the chat is written as one prompt in the model's turn markers.
       </p>
-      {(loadError || resolveError) && <p className="text-[11px] text-destructive">{loadError || resolveError}</p>}
+      {(loadError || resolveError) && <p className="text-caption text-destructive">{loadError || resolveError}</p>}
       {textModel && resolved && (pf.use === 'connection' || matchModel) && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-caption text-muted-foreground">
           {textModel.id}: {resolved.name}, {SOURCE_LABELS[resolved.source]}
         </p>
       )}
@@ -124,7 +124,7 @@ export function PromptFormatSection({ preset }: { preset: Preset }) {
               aria-label="No system role"
             />
           </label>
-          <p className="text-[11px] leading-relaxed text-muted-foreground sm:col-span-2">
+          <p className="text-caption leading-relaxed text-muted-foreground sm:col-span-2">
             {'\\n is a newline. With no system role, later system messages are sent as user turns.'}
           </p>
         </div>

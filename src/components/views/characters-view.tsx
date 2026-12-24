@@ -707,7 +707,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
             <AlertDialogDescription>Their cards and every chat with them are removed. This cannot be undone.</AlertDialogDescription>
             {batchOwn.length > 0 && (
               <label className="mt-2 flex items-start gap-2 text-sm text-foreground">
-                <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={alsoBook} onChange={(e) => setAlsoBook(e.target.checked)} />
+                <input type="checkbox" className="mt-0.5 size-4 accent-cta" checked={alsoBook} onChange={(e) => setAlsoBook(e.target.checked)} />
                 <span>{batchOwn.length === 1 ? t('lore.del.alsoBook', { name: bookName(batchOwn[0]!) }) : t('lore.del.alsoBooks', { n: batchOwn.length })}</span>
               </label>
             )}

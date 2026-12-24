@@ -35,6 +35,8 @@ export interface DraftKind<T extends { id: string }> {
   moves: LeaveGuard['moves']
   /** a value's text in the list of changes, where the plain rules have none */
   text?: (key: string, v: unknown) => string | null
+  /** the rows of the list with their names, for a record whose fields are not the card's (a lorebook's entries) */
+  changes?: (base: T, patch: Partial<T>) => (DraftChange & { label: string })[]
 }
 
 /** One row of the save bar's list. */
@@ -42,6 +44,9 @@ export interface ChangeRow extends Omit<DraftChange, 'keys' | 'ext' | 'restExtra
   label: string
   revert: () => void
 }
+
+const named = <T extends { id: string }>(kind: DraftKind<T>, base: T, patch: Partial<T>): (DraftChange & { label?: string })[] =>
+  kind.changes?.(base, patch) ?? draftChanges(base, patch, kind.text ?? changeText)
 
 const NO_SIDES: readonly SideDraft[] = []
 
@@ -76,9 +81,9 @@ export function useRecordDraft<T extends { id: string }>(record: T, kind: DraftK
 
   const effective = useMemo(() => effectivePatch(baseRef.current ?? record, draft), [draft, record])
   const dirty = Object.keys(effective).length > 0 || sides.some((s) => s.dirty)
-  const changes = useMemo(() => draftChanges(baseRef.current ?? record, effective, kind.text ?? changeText), [effective, record, kind])
-  const label = useCallback((id: string) => t(`cd.f.${id}` as MsgKey), [t])
-  const labels = useMemo(() => [...changes.map((x) => label(x.id)), ...sides.filter((s) => s.dirty).map((s) => s.label)], [changes, sides, label])
+  const changes = useMemo(() => named(kind, baseRef.current ?? record, effective), [effective, record, kind])
+  const label = useCallback((x: DraftChange & { label?: string }) => x.label ?? t(`cd.f.${x.id}` as MsgKey), [t])
+  const labels = useMemo(() => [...changes.map(label), ...sides.filter((s) => s.dirty).map((s) => s.label)], [changes, sides, label])
   const panels = useMemo(() => {
     const p = new Set(kind.panels(baseRef.current ?? record, draft))
     for (const s of sides) if (s.dirty) p.add(s.panel)
@@ -170,7 +175,7 @@ export function useRecordDraft<T extends { id: string }>(record: T, kind: DraftK
     return await new Promise<boolean>((resolve) => {
       conflictResolve.current = resolve
       const done = (patch: Partial<T>) => { conflictResolve.current = null; setPrompt(null); void commit(patch).then(resolve) }
-      setPrompt({ kind: 'conflict', labels: draftChanges(base, m.conflicting, kind.text ?? changeText).map((x) => label(x.id)), keep: () => done({ ...m.patch, ...m.conflicting }), theirs: () => done(m.patch) })
+      setPrompt({ kind: 'conflict', labels: named(kind, base, m.conflicting).map(label), keep: () => done({ ...m.patch, ...m.conflicting }), theirs: () => done(m.patch) })
     })
   }, [record.id, kind, label])
 
@@ -195,8 +200,8 @@ export function useRecordDraft<T extends { id: string }>(record: T, kind: DraftK
   }, [])
 
   const rows: ChangeRow[] = [
-    ...changes.map(({ id, parts, image }, i) => ({
-      id, parts, image, label: label(id),
+    ...changes.map((x, i) => ({
+      id: x.id, parts: x.parts, image: x.image, label: label(x),
       revert: () => {
         const row = changes[i]
         if (!row || savingRef.current) return

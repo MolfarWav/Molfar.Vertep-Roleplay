@@ -22,21 +22,21 @@ To reorder chat shortcuts, pin at least two tools with the stars in the header m
 
 ## Where things are
 
-On desktop choose Home or open one of four menus. On a phone use the bottom tabs outside a chat or **Menu → Go to** inside a chat.
+On desktop choose Home or open one of four menus. On a phone use the bottom tabs; **More** opens **All sections** in the same four groups. Inside a chat, **Menu** ends with **Home** and **All sections**.
 
 - **Play** opens Chats, the character and persona galleries, Groups and Marketplace.
 - **Create** starts a new character card or opens the persona creator with writing, interview and file options.
 - **Story & lore** contains Lorebooks, Library, Canvas, Chat worlds and My worlds.
 - **Game setup** contains Game Master, Models, Presets, Agents, Shortcuts, Tools and Roleplay settings. Its badge includes pending Game Master memory proposals.
-- **Inbox** and **Help** remain at the bottom. The Inbox lists work waiting on you, such as failed background jobs and suggestions.
+- **Inbox** and **Help** remain at the bottom. Help opens with five first questions as numbered steps and a search; the articles are folded by topic below. The Inbox lists work waiting on you, such as failed background jobs and suggestions.
 
-Sections open in centered dialogs. Opening a linked section goes one level deeper; **Back** returns one level, and **Escape** closes the current dialog. Reopening a section already on the path returns to its existing dialog. On phones, section pages and navigation outside a chat keep their page layout.
+Sections open in centered dialogs. Opening a linked section goes one level deeper; **Back** returns one level, and **Escape** closes the current dialog. Reopening a section already on the path returns to its existing dialog. On phones, section pages and navigation outside a chat keep their page layout. The **?** in the title of a section says what is there and can show it step by step; the only tour that starts by itself is the one in your first chat.
 
 Roleplay's own settings have no rail item. Open them in **Game setup**, or with the "Roleplay settings" button in the Home header, which is there after your first chat (on a phone, in the menu).
 
 The World section has three destinations in its list: **Chats**, **Worlds** and **DM**. Choose a chat or saved world to open its overview. The buttons above it (**Places**, **World book**, **Backgrounds**, and **Details** for a saved world) open each part in a popup. A new world starts from **Create → New world**. **DM** contains shared profiles and DM memory; the gear opens World settings. In a chat, **Build world** and **Run history** sit above those buttons.
 
-On a phone the bottom tabs are hidden inside a chat. Press **Menu**: **Go to** at its end lists every section. A section opens over the chat, so the chat stays where it was. **Back to chat** at the bottom (or the arrow at the top) closes the section.
+On a phone the bottom tabs are hidden inside a chat. Press **Menu**: at its end **Home** leaves the chat and **All sections** lists every section. A section opens over the chat, so the chat stays where it was. **Back to chat** at the bottom (or the arrow at the top) closes the section.
 
 ## Inside a chat
 

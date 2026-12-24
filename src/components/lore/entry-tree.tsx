@@ -173,7 +173,7 @@ function FolderHead({ f, tone, open, listId, searching, matches, selecting, chec
             checked={checked}
             onChange={(ev) => onCheck(ev.target.checked)}
             aria-label={t('lore.folder.select', { name: f.name })}
-            className="size-4 accent-primary"
+            className="size-4 accent-cta"
           />
         </label>
       )}

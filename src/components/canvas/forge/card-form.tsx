@@ -23,7 +23,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
     <div className="flex flex-col gap-1">
       <span className="text-xs font-medium">{label}</span>
       {children}
-      {hint && <span className="text-[11px] leading-snug text-muted-foreground">{hint}</span>}
+      {hint && <span className="text-caption leading-snug text-muted-foreground">{hint}</span>}
     </div>
   )
 }
@@ -310,7 +310,7 @@ function RulesEditor({ params, onChange }: { params: Params; onChange: (p: Param
         </Field>
         <p className="text-caption leading-snug text-muted-foreground">{t('fg.if.fireHint')}</p>
       </div>
-      <p className="text-[11px] leading-snug text-muted-foreground">{t('fg.if.hint')}</p>
+      <p className="text-caption leading-snug text-muted-foreground">{t('fg.if.hint')}</p>
     </div>
   )
 }
@@ -348,7 +348,7 @@ function DiceForm({ p, onParams }: { p: Params; onParams: (p: Params) => void })
           onChange={(n) => { const { bonus: _b, ...rest } = p; onParams(n === 0 ? rest : { ...rest, bonus: n }) }} />
       </Field>
       <p className="text-xs font-medium" data-testid="dice-preview">{t('fg.dice.preview', { dice: `${count}d${sides}${bonus > 0 ? `+${bonus}` : bonus < 0 ? String(bonus) : ''}` })}</p>
-      <p className="text-[11px] leading-snug text-muted-foreground">{t('fg.dice.out')}</p>
+      <p className="text-caption leading-snug text-muted-foreground">{t('fg.dice.out')}</p>
     </>
   )
 }
@@ -361,7 +361,7 @@ function PickForm({ p, set }: { p: Params; set: (patch: Params) => void }) {
   return (
     <Field label={t('fg.pick.items', { n: items.length, max: PICK_MAX })} hint={t('fg.pick.hint')}>
       <div className="flex flex-col gap-1.5" data-testid="pick-lines">
-        <div className="flex gap-1.5 text-[11px] text-muted-foreground" aria-hidden="true">
+        <div className="flex gap-1.5 text-caption text-muted-foreground" aria-hidden="true">
           <span className="min-w-0 flex-1">{t('fg.pick.text')}</span>
           <span className="w-16 shrink-0">{t('fg.pick.weight')}</span>
           <span className="w-8 shrink-0 max-md:w-10" />
@@ -421,7 +421,7 @@ function ExtractForm({ p, set, onParams }: { p: Params; set: (patch: Params) => 
           <Input value={typeof p.join === 'string' ? p.join : ', '} maxLength={20} className="max-md:h-10" onChange={(e) => set({ join: e.target.value })} />
         </Field>
       )}
-      <p className="text-[11px] leading-snug text-muted-foreground">{t('fg.extract.none')}</p>
+      <p className="text-caption leading-snug text-muted-foreground">{t('fg.extract.none')}</p>
     </>
   )
 }
@@ -519,7 +519,7 @@ function Problems({ messages }: { messages: string[] }) {
   if (!messages.length) return null
   return (
     <div className="flex flex-col gap-1 rounded-md border border-destructive/50 bg-destructive/5 p-2" data-testid="card-problems">
-      {messages.map((m, i) => <p key={i} role="alert" className="break-words text-[11px] leading-snug text-destructive">{m}</p>)}
+      {messages.map((m, i) => <p key={i} role="alert" className="break-words text-caption leading-snug text-destructive">{m}</p>)}
     </div>
   )
 }
@@ -603,7 +603,7 @@ export function CardForm({ node, graph, fields, problems = [], onParams, onTitle
       <Field label={t('fg.card.title')}>
         <Input value={node.title} onChange={(e) => onTitle(e.target.value)} className="max-md:h-10" />
       </Field>
-      <p className="text-[11px] leading-snug text-muted-foreground">{t(`fg.hint.${node.type}` as MsgKey)}</p>
+      <p className="text-caption leading-snug text-muted-foreground">{t(`fg.hint.${node.type}` as MsgKey)}</p>
       <PortsHelp node={node} />
 
       {node.type === 'agent.input' && (
@@ -642,16 +642,16 @@ export function CardForm({ node, graph, fields, problems = [], onParams, onTitle
                   )}
                   {on && lim && (
                     <div className="ml-6 flex flex-col gap-1">
-                      <span className="text-[11px] font-medium">{t('fg.input.limit')}</span>
+                      <span className="text-caption font-medium">{t('fg.input.limit')}</span>
                       <NumberBox value={typeof entry[lim.key] === 'number' ? entry[lim.key] : undefined} min={1} max={lim.max} label={`${t(`fg.source.${s}` as MsgKey)}: ${t('fg.input.limit')}`} placeholder={String(lim.def)}
                         onChange={(n) => set({ give: give.map((g) => { if (g.source !== s) return g; const { [lim.key]: _l, ...rest } = g; return n === undefined ? rest : { ...rest, [lim.key]: n } }) })} />
-                      <span className="text-[11px] leading-snug text-muted-foreground">{t('fg.input.limitHint', { n: lim.def, max: lim.max })}</span>
+                      <span className="text-caption leading-snug text-muted-foreground">{t('fg.input.limitHint', { n: lim.def, max: lim.max })}</span>
                       {s === 'history' && (
                         <>
-                          <span className="mt-1 text-[11px] font-medium">{t('fg.input.tokens')}</span>
+                          <span className="mt-1 text-caption font-medium">{t('fg.input.tokens')}</span>
                           <NumberBox value={typeof entry.tokens === 'number' ? entry.tokens : undefined} min={100} max={100000} label={t('fg.input.tokens')} placeholder={t('fg.input.tokensNone')}
                             onChange={(n) => set({ give: give.map((g) => { if (g.source !== s) return g; const { tokens: _t, ...rest } = g; return n === undefined ? rest : { ...rest, tokens: n } }) })} />
-                          <span className="text-[11px] leading-snug text-muted-foreground">{t('fg.input.tokensHint')}</span>
+                          <span className="text-caption leading-snug text-muted-foreground">{t('fg.input.tokensHint')}</span>
                         </>
                       )}
                     </div>
@@ -824,7 +824,7 @@ export function CardForm({ node, graph, fields, problems = [], onParams, onTitle
               if (v && typeof v === 'object' && !Array.isArray(v)) { setJsonBad(false); onParams(v as Params) } else setJsonBad(true)
             } catch { setJsonBad(true) }
           }} />
-          <span className={cn('text-[11px]', jsonBad ? 'text-destructive' : 'text-muted-foreground')}>{jsonBad ? t('fg.advanced.bad') : t('fg.advanced.hint')}</span>
+          <span className={cn('text-caption', jsonBad ? 'text-destructive' : 'text-muted-foreground')}>{jsonBad ? t('fg.advanced.bad') : t('fg.advanced.hint')}</span>
         </div>
       </details>
 

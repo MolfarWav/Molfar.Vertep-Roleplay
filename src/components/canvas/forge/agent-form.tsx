@@ -71,7 +71,7 @@ export function AgentForm({ agent, title, onAgent, onTitle, onRename, installed 
       <section className="flex flex-col gap-2 border-t border-border pt-3" aria-label={t('fg.trigger')}>
         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.trigger')}</h4>
         {trigger.when !== 'after' ? (
-          <p className="text-[11px] leading-snug text-amber-600 dark:text-amber-400">{t('fg.trigger.notYet', { when: trigger.when })}</p>
+          <p className="text-caption leading-snug text-amber-600 dark:text-amber-400">{t('fg.trigger.notYet', { when: trigger.when })}</p>
         ) : null}
         <Field label={t('fg.trigger.when')}>
           <NativeSelect value={trigger.when} onChange={(when) => setTrigger({ when })}>
@@ -101,7 +101,7 @@ export function AgentForm({ agent, title, onAgent, onTitle, onRename, installed 
 
       <section className="flex flex-col gap-2 border-t border-border pt-3" aria-label={t('fg.state')}>
         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.state')}</h4>
-        <p className="text-[11px] leading-snug text-muted-foreground">{t('fg.state.lead')}</p>
+        <p className="text-caption leading-snug text-muted-foreground">{t('fg.state.lead')}</p>
         {Object.entries(state).map(([name, f]) => (
           <div key={name} className="flex flex-col gap-1.5 rounded-md border border-border p-2">
             <div className="flex gap-1.5">
@@ -138,10 +138,10 @@ export function AgentForm({ agent, title, onAgent, onTitle, onRename, installed 
 
       <section className="flex flex-col gap-2 border-t border-border pt-3" aria-label={t('fg.panels')}>
         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.panels')}</h4>
-        <p className="text-[11px] leading-snug text-muted-foreground">{t('fg.panels.lead')}</p>
+        <p className="text-caption leading-snug text-muted-foreground">{t('fg.panels.lead')}</p>
         <PanelsForm panels={panelList} state={state} onChange={setPanelList} />
         <details>
-          <summary className="cursor-pointer select-none text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.panels.json')}</summary>
+          <summary className="cursor-pointer select-none text-caption font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.panels.json')}</summary>
           <div className="mt-2 flex flex-col gap-1.5">
             <Textarea value={typed_ ?? JSON.stringify(agent.panels ?? [], null, 2)} rows={10} className={cn('font-mono text-xs', panelsBad && 'border-destructive')} aria-label={t('fg.panels.json')}
               onBlur={() => { setTyped(null); setPanelsBad(false) }}
@@ -152,7 +152,7 @@ export function AgentForm({ agent, title, onAgent, onTitle, onRename, installed 
                   if (Array.isArray(v)) { setPanelsBad(false); setPanelList(v) } else setPanelsBad(true)
                 } catch { setPanelsBad(true) }
               }} />
-            <span className={cn('text-[11px]', panelsBad ? 'text-destructive' : 'text-muted-foreground')}>{panelsBad ? t('fg.advanced.bad') : t('fg.panels.hint')}</span>
+            <span className={cn('text-caption', panelsBad ? 'text-destructive' : 'text-muted-foreground')}>{panelsBad ? t('fg.advanced.bad') : t('fg.panels.hint')}</span>
           </div>
         </details>
       </section>

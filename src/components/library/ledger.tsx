@@ -252,7 +252,7 @@ export function LedgerChat({
                     </span>
                   )}
                   {id === 'proposals' && count > 0 && (
-                    <span className="rounded-full bg-primary px-1.5 py-px text-[10px] leading-none text-primary-foreground">
+                    <span className="rounded-full bg-cta px-1.5 py-px text-[10px] leading-none text-cta-foreground">
                       {count}
                     </span>
                   )}

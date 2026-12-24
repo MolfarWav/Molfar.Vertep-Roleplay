@@ -25,12 +25,12 @@ export const CONTROL_SECTIONS: SectionDef[] = [
     id: 'appearance',
     labelKey: 'stg.sec.appearance',
     groups: [
-      { labelKey: 'stg.group.text', keys: ['language', 'proseFont', 'fontScale', 'lineSpacing', 'paragraphSpacing', 'quoteStyle'] },
-      { labelKey: 'stg.group.layout', keys: ['chatWidth', 'uiScale', 'avatarScale', 'messageSpacing', 'hideAvatars', 'dayDividers'] },
-      { labelKey: 'stg.group.motion', keys: ['reducedMotion'] },
+      { labelKey: 'stg.group.theme', keys: ['language'] },
+      { labelKey: 'stg.group.text', keys: ['proseFont', 'fontScale', 'lineSpacing', 'paragraphSpacing', 'quoteStyle'] },
+      { labelKey: 'stg.group.layout', keys: ['chatWidth', 'uiScale', 'avatarScale', 'messageSpacing', 'hideAvatars', 'dayDividers', 'reducedMotion'] },
     ],
     controls: [
-      // no light/dark pick here: the Themes section is the single source of truth
+      // no light/dark pick here: the theme cards (settings/look-page.tsx) are the single source of truth
       { kind: 'select', key: 'language', labelKey: 'stg.language', options: [['en', 'English'], ['uk', 'Українська']] },
       // the fonts are filled in by the view (PROSE_FONTS)
       { kind: 'select', key: 'proseFont', labelKey: 'stg.proseFont', options: [] },
@@ -101,13 +101,17 @@ export const CONTROL_SECTIONS: SectionDef[] = [
 /** Every section of the list, in order. */
 export const SETTINGS_SECTIONS: { id: string; labelKey: MsgKey }[] = [
   ...CONTROL_SECTIONS.map((s) => ({ id: s.id, labelKey: s.labelKey })),
-  { id: 'themes', labelKey: 'stg.sec.themes' },
-  { id: 'prose', labelKey: 'stg.sec.prose' },
-  { id: 'custom-css', labelKey: 'stg.sec.css' },
   { id: 'studio-import', labelKey: 'stg.sec.import' },
   { id: 'data', labelKey: 'stg.sec.data' },
   { id: 'guide', labelKey: 'guide.settings.title' },
 ]
+
+/** Sections that are now parts of Appearance: an old link or a remembered place opens it at that part. */
+const MOVED: Record<string, string> = { themes: 'theme', prose: 'quote-color', 'custom-css': 'css-editor' }
+/** Rows inside the folded "More" of Appearance. */
+export const LOOK_EXTRA: ReadonlySet<string> = new Set(['quote-color', 'italics-color', 'css-editor'])
+export const settingsPlace = (id: string, row = ''): { section: string; row: string } =>
+  (id in MOVED ? { section: 'appearance', row: row || MOVED[id]! } : { section: id, row })
 
 export interface SearchItem {
   /** the section a hit opens */
@@ -128,9 +132,6 @@ const WORDS: Record<string, string> = {
   appearance: 'look design font вигляд оформлення шрифт розмір size',
   chat: 'behaviour behavior повідомлення чат messages',
   streaming: 'reply відповідь потік показ thinking',
-  themes: 'theme dark light color colour тема темна світла кольори палітра night day',
-  prose: 'color colour quotes italics narration колір кольори діалог репліки курсив',
-  'custom-css': 'css style стиль власний код',
   'studio-import': 'import load файл завантажити імпорт sillytavern',
   data: 'backup copy restore reset delete export копія зберегти відновити скинути видалити експорт резервна дані',
   guide: 'help tour tips допомога тур підказки навчання',
@@ -173,11 +174,11 @@ const WORDS: Record<string, string> = {
 const extra = (section: string, row: string, labelKey: MsgKey, words: string, hintKey?: MsgKey): SearchItem => ({ section, row, labelKey, words, hintKey })
 
 const EXTRAS: SearchItem[] = [
-  extra('appearance', 'appearance-reset', 'stg.appearance.restore', 'reset default скинути типові'),
-  extra('themes', 'theme', 'stg.themes.pick', 'theme dark light тема темна світла'),
-  extra('prose', 'quote-color', 'stg.prose.quotes', 'color quotes dialogue колір репліки діалог'),
-  extra('prose', 'italics-color', 'stg.prose.italics', 'color italics narration колір курсив дії'),
-  extra('custom-css', 'css-editor', 'stg.sec.css', 'css apply застосувати стиль'),
+  extra('appearance', 'appearance-reset', 'stg.look.restore', 'reset default скинути типові'),
+  extra('appearance', 'theme', 'stg.themes.pick', 'theme dark light color colour night day тема темна світла кольори палітра'),
+  extra('appearance', 'quote-color', 'stg.prose.quotes', 'color quotes dialogue колір репліки діалог'),
+  extra('appearance', 'italics-color', 'stg.prose.italics', 'color italics narration колір курсив дії'),
+  extra('appearance', 'css-editor', 'stg.sec.css', 'css style власний код apply застосувати стиль'),
   extra('studio-import', 'import-presets', 'stg.import.presets', 'preset пресет'),
   extra('studio-import', 'import-characters', 'stg.import.characters', 'character card png персонаж картка'),
   extra('studio-import', 'import-regex', 'stg.import.regex', 'regex регулярні вирази'),

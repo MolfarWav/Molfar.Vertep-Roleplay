@@ -8,6 +8,8 @@ Use it for stable facts that matter only when they come up; [[memory]] compares 
 
 The **Lorebooks** section lists every book. The **+** above the list makes an empty book, one with Molfar, or imports a file; the funnel keeps global, own, shared or unlinked books only. An open book has the tabs **Entries**, **Rules** (its settings) and **Used by** (its cards). A card's books are on its **Lorebook** tab in the card editor; in a chat, **Backstage** opens them over the chat.
 
+**Saving.** A book is saved like a card. While something is not saved, a bar stands at the bottom with **Save changes**: one bar for the whole book, its entries and its rules. **Show changes** lists every changed, new and deleted entry with what it was and what it is now, and **Put back** returns that one alone. **Discard** drops everything, and **Bring them back** undoes that. Opening another book or leaving asks first. Export saves the stored book, so it asks about unsaved changes too.
+
 ## How a book reaches a chat
 
 A chat reads together:

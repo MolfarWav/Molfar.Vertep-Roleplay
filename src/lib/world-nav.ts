@@ -1,6 +1,9 @@
 // Where the World section opens: the tab it shows is remembered for the session, so a link from elsewhere can name one.
 import { useSyncExternalStore } from 'react'
 
+/** The World section's "making a new world" selection, in place of a saved world's id. */
+export const NEW_WORLD = '__new_world__'
+
 export const WORLD_TAB_KEY = 'rp.worldTab'
 /** A tab asked for once by a link; the next time the World section focuses a chat it opens there instead of on Overview. */
 const WORLD_TAB_ONCE = 'rp.worldTabOnce'

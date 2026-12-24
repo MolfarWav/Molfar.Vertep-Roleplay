@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CircleNotch, DotsThree, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { PlaceHelp } from '@/components/guide/place-help'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -662,6 +663,7 @@ export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
         </div>
       ) : (
         <div data-guide="soul.chars" className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('soul.chars')}>
+          <PlaceHelp place="soul" className="order-last ml-auto" />
           {chipNames.map((name) => {
             const inWork = has(work, name)
             const inDraft = pendingNames.includes(name)

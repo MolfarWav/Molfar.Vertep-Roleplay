@@ -255,7 +255,7 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
             <p className="font-medium">{t('janitor.needTunnel')}</p>
             <p className="text-xs text-muted-foreground">{t('janitor.needTunnelHint')}</p>
             {command && <CopyRow label={t('janitor.command')} value={command} />}
-            <a href={INSTALL_PAGE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 self-start text-xs text-primary underline-offset-4 hover:underline">
+            <a href={INSTALL_PAGE} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 self-start text-xs text-cta underline-offset-4 hover:underline">
               <ArrowSquareOut className="size-3.5" aria-hidden="true" />{t('janitor.installPage')}
             </a>
           </div>
@@ -281,7 +281,7 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
               <Step n={1}>
                 <p>{t('janitor.step1')}</p>
                 {page && (
-                  <a href={page} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 self-start text-xs text-primary underline-offset-4 hover:underline">
+                  <a href={page} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 self-start text-xs text-cta underline-offset-4 hover:underline">
                     <ArrowSquareOut className="size-3.5" aria-hidden="true" />{t('janitor.openPage')}
                   </a>
                 )}

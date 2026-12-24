@@ -80,7 +80,7 @@ function RunSummary({ text }: { text: string }) {
     <div className="border-l-2 border-primary/40 pl-3" data-testid="world-summary">
       <p ref={ref} className={cn('break-words text-body text-foreground', !open && 'line-clamp-4')}>{text}</p>
       {(long || open) && (
-        <button type="button" className="mt-1 text-caption text-primary underline-offset-2 hover:underline max-md:min-h-10" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <button type="button" className="mt-1 text-caption text-cta underline-offset-2 hover:underline max-md:min-h-10" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           {open ? t('world.summary.less') : t('world.summary.more')}
         </button>
       )}

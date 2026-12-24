@@ -12,8 +12,9 @@ import { useApp, type ViewKey } from '@/lib/store'
 import { useCanvasBoard } from '@/lib/canvas-board'
 import { useWorldTop } from '@/lib/world-nav'
 import { RAIL_HUES } from '@/components/shell/rail-hues'
-import { cardUnsaved, personaUnsaved, watchUnsaved } from '@/lib/leave-guard'
+import { bookUnsaved, cardUnsaved, personaUnsaved, watchUnsaved } from '@/lib/leave-guard'
 import { cn } from '@/lib/utils'
+import { SectionHelp } from '@/components/guide/place-help'
 
 /** Windows sit above the page (the dim layer is z-30) and below menus, tooltips and confirm dialogs (z-50). */
 const BASE_Z = 31
@@ -56,7 +57,7 @@ function WindowMenu({ name, reset }: { name: ViewKey; reset: () => void }) {
             <CircleHalf className="size-4" aria-hidden="true" /> {t('window.dim')}
             <span className="ml-auto tabular-nums text-muted-foreground">{Math.round(dim * 100)}%</span>
           </span>
-          <input type="range" min={0} max={70} step={5} value={Math.round(dim * 100)} className="mt-2 w-full accent-primary"
+          <input type="range" min={0} max={70} step={5} value={Math.round(dim * 100)} className="mt-2 w-full accent-cta"
             onChange={(e) => app().setWindowDim(Number(e.target.value) / 100)} />
         </label>
       </PopoverContent>
@@ -130,6 +131,7 @@ export function DesktopWindows({ render, surface }: {
   const dim = useApp((s) => s.windowDim)
   const unsavedCard = useSyncExternalStore(watchUnsaved, cardUnsaved, cardUnsaved)
   const unsavedPersona = useSyncExternalStore(watchUnsaved, personaUnsaved, personaUnsaved)
+  const unsavedBook = useSyncExternalStore(watchUnsaved, bookUnsaved, bookUnsaved)
   const escaped = useRef<Event | null>(null)
   const t = useT()
   const title = useWindowTitle()
@@ -183,10 +185,11 @@ export function DesktopWindows({ render, surface }: {
                   {item && <item.icon className={cn('size-4.5 shrink-0', RAIL_HUES[item.hue])} aria-hidden="true" />}
                   <span className="truncate">{label}</span>
                   {isPinned && <PushPin weight="fill" className="size-3.5 shrink-0 text-cta" aria-label={t('window.pinned')} />}
-                  {(key === 'personas' ? unsavedPersona : unsavedCard && (key === 'characters' || key === 'groups')) && (
+                  {(key === 'personas' ? unsavedPersona : key === 'lorebooks' ? unsavedBook : unsavedCard && (key === 'characters' || key === 'groups')) && (
                     <span role="img" aria-label={t('window.unsaved')} title={t('window.unsaved')} className="size-2 shrink-0 rounded-full bg-amber-500" />
                   )}
                 </DialogTitle>
+                <SectionHelp section={key} />
                 <WindowTools windowed name={key} index={shown.indexOf(key)} total={shown.length} menu={(reset) => <WindowMenu name={key} reset={reset} />} />
               </div>
               <div className="min-h-0 flex-1 overflow-hidden">

@@ -1,7 +1,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { BACKSTAGE_SURFACE } from '@/lib/backstage-tone'
-import { GameController, PlusCircle, SlidersHorizontal, ArrowLeft, CircleNotch, CaretLeft, CaretRight, Question, Tray, GlobeStand } from '@phosphor-icons/react'
+import { ArrowLeft, CircleNotch, CaretLeft, CaretRight, Question, Tray } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -30,7 +30,6 @@ import { LorebooksView } from '@/components/views/lorebooks-view'
 import { CanvasView } from '@/components/canvas/canvas-view'
 import { LitopysView } from '@/components/library/litopys-view'
 import { WorldView } from '@/components/world/world-view'
-import { NEW_WORLD } from '@/components/world/world-library'
 import { QuickRepliesView } from '@/components/views/quickreplies-view'
 import { ExtensionsView } from '@/components/views/extensions-view'
 import { DesktopWindows } from '@/components/shell/desktop-windows'
@@ -42,6 +41,9 @@ import { PresetImportReportHost } from '@/components/presets/import-report-dialo
 import { HelpDialog } from '@/components/chat/help-dialog'
 import { CharacterNewDialog } from '@/components/create/character-new-dialog'
 import { PersonaNewHost } from '@/components/create/persona-new-host'
+import { AllSectionsSheet } from '@/components/shell/all-sections-sheet'
+import { HUBS, hubItem, hubTitleKey, openHubItem, type Hub } from '@/components/shell/hubs'
+import { SectionHelp } from '@/components/guide/place-help'
 import { MobileTabBar } from '@/components/shell/mobile-tab-bar'
 import { SECTIONS, itemId, prepareItem, sectionItemOf, type SectionItem } from '@/components/shell/sections'
 import { RAIL_HUES, type RailHue } from '@/components/shell/rail-hues'
@@ -191,6 +193,7 @@ export function AppShell() {
         </main>
       </div>
       {view !== 'chat' && !keyboardOpen && <MobileTabBar />}
+      <AllSectionsSheet />
       <SectionDrawer isDesktop={isDesktop} keyboardOpen={keyboardOpen} />
       <InboxDrawer />
       <LetterReader />
@@ -282,6 +285,7 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
               <ArrowLeft aria-hidden="true" /><span className="max-w-40 truncate max-md:hidden">{t(previous.labelKey)}</span>
             </Button>}
             <DialogTitle className="min-w-0 flex-1 truncate font-heading text-[17px]">{label}</DialogTitle>
+            <SectionHelp section={key} />
           </div>
           <div className="min-h-0 flex-1 overflow-hidden">
             <SectionHostProvider value="drawer"><ErrorBoundary resetKey={key}>{renderView(key)}</ErrorBoundary></SectionHostProvider>
@@ -301,15 +305,8 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
   return layer(0)
 }
 
-const HUBS = [
-  { key: 'nav.hub.play', icon: GameController, hue: 'rose', items: ['chats', 'characters', 'personas', 'groups', 'marketplace'] },
-  { key: 'nav.hub.create', icon: PlusCircle, hue: 'violet', items: ['new-character', 'new-persona', 'new-world'] },
-  { key: 'nav.hub.lore', icon: null, hue: 'emerald', items: ['lorebooks', 'litopys', 'canvas', 'chat-worlds', 'worlds'] },
-  { key: 'nav.hub.setup', icon: SlidersHorizontal, hue: 'blue', items: ['dm', 'models', 'presets', 'agents', 'quickreplies', 'extensions', 'settings'] },
-] as const
-
 function RailHubs({ wide }: { wide: boolean }) {
-  const [selected, setSelected] = useState<(typeof HUBS)[number] | null>(null)
+  const [selected, setSelected] = useState<Hub | null>(null)
   const t = useT()
   const canvas = useCanvasBoard()
   const world = useWorldTop()
@@ -317,23 +314,14 @@ function RailHubs({ wide }: { wide: boolean }) {
   const memory = useMemoryOverview()
   const count = (id: string) => id === 'dm' ? memory?.waiting ?? 0 : id === 'litopys' ? waiting : 0
   const playing = useApp(s => !s.drawer && (s.view === 'chat' || s.view === 'chats'))
-  const find = (id: string) => {
-    const key = id === 'new-character' ? 'characters' : id === 'new-persona' ? 'personas' : id === 'new-world' ? 'worlds' : id
-    const item = SECTIONS.find(s => itemId(s) === key)
-    // making a world is its own action: not the look of the list it lands in
-    return item && id === 'new-world' ? { ...item, icon: GlobeStand, hue: 'teal' as const } : item
-  }
-  const title = (id: string, item: SectionItem) => t(id === 'new-character' ? 'characters.createCharacter'
-    : id === 'new-persona' ? 'personas.new' : id === 'new-world' ? 'world.new.button' : id === 'characters' ? 'nav.gallery.characters'
-    : id === 'personas' ? 'nav.gallery.personas' : item.labelKey)
   return (
     <>
       {HUBS.map((hub) => {
-        const first = find(hub.items[0])
+        const first = hubItem(hub.items[0])
         if (!first) return null
         const preview = hub.items.slice(0, 3).map((id) => {
-          const item = find(id)
-          return item ? (hub.key === 'nav.hub.create' ? title(id, item) : t(item.labelKey)) : ''
+          const item = hubItem(id)
+          return item ? (hub.key === 'nav.hub.create' ? t(hubTitleKey(id, item)) : t(item.labelKey)) : ''
         }).filter(Boolean).join(' · ')
         return <RailItem key={hub.key} item={{ icon: hub.icon ?? first.icon }} hue={hub.hue} wide={wide}
           label={t(hub.key)} hint={preview} active={selected === hub || (!selected && hub.key === 'nav.hub.play' && playing)} data-guide={hub.key}
@@ -345,35 +333,18 @@ function RailHubs({ wide }: { wide: boolean }) {
           <DialogTitle className="pr-10 font-heading text-xl">{selected && t(selected.key)}</DialogTitle>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {selected?.items.map((id) => {
-              const item = find(id)
+              const item = hubItem(id)
               if (!item) return null
               return (
                 <button type="button" key={id} data-guide={`nav.${id}`}
                   className="flex min-h-24 items-center gap-3 rounded-xl border border-border p-4 text-left transition-colors hover:border-cta focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => {
                     setSelected(null)
-                    const app = useApp.getState()
-                    if (id === 'chats') { app.setView('chats'); return }
-                    if (id === 'new-character') {
-                      useApp.setState({ newCharacterOpen: true })
-                      return
-                    }
-                    if (id === 'new-world') {
-                      app.focusWorldWorld(NEW_WORLD)
-                      return
-                    }
-                    if (id === 'new-persona') {
-                      useApp.setState({ newPersonaOpen: true, newPersonaTag: null })
-                      return
-                    }
-                    if (id === 'characters' || id === 'groups') app.openCharacter(null)
-                    if (app.drawer === item.key && (!item.worldTop || world === item.worldTop)) { app.closeDrawer(); return }
-                    prepareItem(item, canvas, world)
-                    app.navigate(item.key)
+                    openHubItem(id, item, canvas, world)
                   }}>
                   <item.icon className={cn('size-6 shrink-0', RAIL_HUES[item.hue])} aria-hidden="true" />
                   <span className="min-w-0 flex-1">
-                    <span className="block font-heading text-lg">{title(id, item)}</span>
+                    <span className="block font-heading text-lg">{t(hubTitleKey(id, item))}</span>
                     <span className="block text-caption text-muted-foreground">{t(`nav.hub.${id}`)}</span>
                   </span>
                   <NeedsYouBadge count={count(id)} />

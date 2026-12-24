@@ -336,7 +336,7 @@ export function SceneMarkDialog({
                       <span className="tabular-nums">#{i + 1}</span>
                       <span>{who(i)}</span>
                       {inChapter.has(i + 1) && <span className="rounded-sm bg-muted px-1.5 py-0.5">{t('scene.hand.chapter')}</span>}
-                      {edge && <span className="ml-auto rounded-sm bg-primary px-1.5 py-0.5 font-medium text-primary-foreground">{edge}</span>}
+                      {edge && <span className="ml-auto rounded-sm bg-cta px-1.5 py-0.5 font-medium text-cta-foreground">{edge}</span>}
                     </span>
                     <span className="line-clamp-2 break-words">{text(i)}</span>
                   </button>

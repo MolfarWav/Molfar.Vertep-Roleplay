@@ -63,7 +63,7 @@ function SpriteCell({ s, isDefault, onZoom, onDefault, onDelete, onReplace }: {
           <X className="size-3" aria-hidden="true" />
         </button>
       </span>
-      <label className="cursor-pointer text-[10px] text-primary hover:underline max-md:py-1.5 max-md:text-xs">
+      <label className="cursor-pointer text-[10px] text-cta hover:underline max-md:py-1.5 max-md:text-xs">
         {t('sprites.slotReplace')}
         <input type="file" accept="image/*" className="hidden" aria-label={t('sprites.slotReplaceAria', { name: s.name })} onChange={(ev) => { onReplace(ev.target.files?.[0]); ev.target.value = '' }} />
       </label>

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { CaretRight, Copy, DotsThreeVertical, FolderSimple, Trash, Warning, X } from '@phosphor-icons/react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,9 @@ import { TONES } from '@/components/ui/tone'
 import { EntryFolds } from '@/components/lore/entry-folds'
 import { MoveToFolderDialog } from '@/components/lore/folder-dialogs'
 import { KeyChips } from '@/components/lore/key-chips'
+import { CHANGED_BOX, ChangedFields, ChangedWord } from '@/components/character/changed'
+import { sameValue } from '@/lib/card-draft'
+import { cn } from '@/lib/utils'
 import { useT } from '@/hooks/use-t'
 import { APPEARANCE_HINT_KEY, APPEARANCE_KEY, APPEARANCES, appearanceOf, statusOf, type Appearance } from '@/lib/lore-entry'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
@@ -19,9 +22,13 @@ import type { LoreEntry } from '@/lib/types'
 import { needsKeys } from '@/lib/lore-filters'
 import { folderOf, type FolderInfo } from '@/lib/lore-folders'
 
-/** The surrounding dialog owns focus, back and Escape. All fields still autosave. */
-export function EntryEditor({ entry: e, folders, onChange, onDelete, onDuplicate, onCopyToBook, onClose }: {
+/** The surrounding dialog owns focus, back and Escape. Edits go to the book's draft; its save bar stands below. */
+export function EntryEditor({ entry: e, before, footer, folders, onChange, onDelete, onDuplicate, onCopyToBook, onClose }: {
   entry: LoreEntry
+  /** the entry as it is saved; none = a new one */
+  before?: LoreEntry
+  /** the book's save bar */
+  footer: ReactNode
   /** the book's folders, for the Folder row */
   folders: FolderInfo[]
   onChange: (p: Partial<LoreEntry>) => void
@@ -35,15 +42,17 @@ export function EntryEditor({ entry: e, folders, onChange, onDelete, onDuplicate
   const appearance: Appearance = appearanceOf(e.status)
   const [moving, setMoving] = useState(false)
   const folder = folderOf(e)
+  const changed = new Set(before ? (['title', 'content', 'keys'] as const).filter((k) => !sameValue(before[k], e[k])) : [])
 
   return (
+    <ChangedFields.Provider value={changed}>
     <div data-testid="entry-panel" className="flex h-full min-h-0 min-w-0 flex-col bg-background @container">
       <header className="flex items-center gap-2 border-b border-border px-4 py-3">
         <Input
           value={e.title}
           onChange={(ev) => onChange({ title: ev.target.value })}
           aria-label={t('lore.ed.title')}
-          className="h-8 min-w-0 flex-1 text-body font-medium max-md:h-10"
+          className={cn('h-9 min-w-0 flex-1 text-body font-medium max-md:h-10', changed.has('title') && CHANGED_BOX)}
         />
         <Switch tone="cta" checked={e.enabled} onCheckedChange={(v) => onChange({ enabled: v })} aria-label={t('lore.entry.enable', { title: e.title })} />
         <DropdownMenu>
@@ -74,7 +83,7 @@ export function EntryEditor({ entry: e, folders, onChange, onDelete, onDuplicate
       <div className="flex min-h-0 flex-1 touch-pan-y flex-col overflow-y-auto overscroll-contain @3xl:flex-row @3xl:overflow-hidden">
         <section className="flex flex-col gap-1.5 px-4 pt-4 @3xl:min-h-0 @3xl:min-w-0 @3xl:flex-1 @3xl:pb-4">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor={`${ids}-content`}>{t('lore.ed.content')}</Label>
+            <Label htmlFor={`${ids}-content`}>{t('lore.ed.content')}<ChangedWord id="content" /></Label>
             <Badge variant="outline" className="text-caption font-normal">{t('lore.header.tokens', { n: formatTokens(estimateTokens(e.content)) })}</Badge>
           </div>
           <Textarea
@@ -82,7 +91,7 @@ export function EntryEditor({ entry: e, folders, onChange, onDelete, onDuplicate
             value={e.content}
             rows={6}
             onChange={(ev) => onChange({ content: ev.target.value })}
-            className="min-h-32 max-h-[55dvh] overflow-y-auto text-body @3xl:max-h-none @3xl:min-h-0 @3xl:flex-1 @3xl:resize-none @3xl:[field-sizing:fixed] @3xl:text-base @3xl:leading-relaxed"
+            className={cn('min-h-32 max-h-[55dvh] overflow-y-auto text-body @3xl:max-h-none @3xl:min-h-0 @3xl:flex-1 @3xl:resize-none @3xl:[field-sizing:fixed] @3xl:text-base @3xl:leading-relaxed', changed.has('content') && CHANGED_BOX)}
           />
         </section>
 
@@ -102,7 +111,7 @@ export function EntryEditor({ entry: e, folders, onChange, onDelete, onDuplicate
 
         <section className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor={`${ids}-keys`}>{t('lore.ed.keys')}</Label>
+            <Label htmlFor={`${ids}-keys`}>{t('lore.ed.keys')}<ChangedWord id="keys" /></Label>
             <label className="flex min-h-10 items-center gap-2 text-caption text-muted-foreground md:min-h-8">
               <Switch tone="cta" checked={e.keysRegex} onCheckedChange={(v) => onChange({ keysRegex: v })} aria-label={t('lore.ed.regex')} />
               {t('lore.ed.regex')}
@@ -142,10 +151,9 @@ export function EntryEditor({ entry: e, folders, onChange, onDelete, onDuplicate
         </section>
 
         <EntryFolds entry={e} onChange={onChange} />
-
-        <p className="text-caption text-muted-foreground">{t('lore.ed.saved')}</p>
         </div>
       </div>
+      {footer}
       <MoveToFolderDialog
         open={moving}
         onOpenChange={setMoving}
@@ -155,6 +163,6 @@ export function EntryEditor({ entry: e, folders, onChange, onDelete, onDuplicate
         onPick={(name) => onChange({ folder: name || undefined })}
       />
     </div>
+    </ChangedFields.Provider>
   )
 }
-

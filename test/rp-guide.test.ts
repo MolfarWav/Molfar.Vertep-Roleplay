@@ -1,10 +1,13 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
-  canShowMe, compareVersions, GUIDE_BASELINE, HELP_GROUPS, markSeen, markTourDone, mergeArticles, resetTours, searchHelp, tipText, tourFor, tourSteps, whatsNew,
+  canShowMe, compareVersions, GUIDE_BASELINE, HELP_GROUPS, helpTopic, markSeen, markTourDone, mergeArticles, resetTours, searchHelp, tipText, tourFor, tourOf, tourSteps, whatsNew,
   type ArticleEntry, type Tip, type Tour,
 } from "../src/lib/guide";
 import { APP_VERSION, TIPS, TOURS } from "../src/lib/guide-tips";
+import { QUICK_HELP } from "../src/lib/help-quick";
+import { t, type MsgKey } from "../src/lib/i18n";
 import articles from "../src/lib/help-articles.json";
 
 const tip = (id: string, since?: string): Tip => ({
@@ -37,7 +40,7 @@ describe("guide", () => {
   });
 
   it("starts a tour once, and never when tours are off", () => {
-    const tours: Tour[] = [{ id: "t", place: "chat", steps: ["x"] }];
+    const tours: Tour[] = [{ id: "t", place: "chat", steps: ["x"], auto: true }];
     expect(tourFor(tours, "chat", undefined)?.id).toBe("t");
     expect(tourFor(tours, "canvas.links", undefined)).toBeNull();
     expect(tourFor(tours, "chat", markTourDone(undefined, "t"))).toBeNull();
@@ -120,6 +123,43 @@ describe("guide registry", () => {
       if (t.target) expect(t.open, t.id).toBeTruthy();
     }
     for (const g of HELP_GROUPS) expect(help.some((t) => t.help === g), g).toBe(true);
+  });
+
+  it("the five cards name buttons that exist, and point at something in the app", () => {
+    let src = "";
+    for (const f of new Bun.Glob("src/components/**/*.tsx").scanSync({ cwd: join(import.meta.dir, "..") })) src += readFileSync(join(import.meta.dir, "..", f), "utf8");
+    const named: [string, MsgKey[]][] = [
+      ["quick.delete", ["msg.more", "msg.act.delete", "chat.menu.deleteMessages", "chat.menu.removeChat"]],
+      ["quick.group", ["nav.groups", "groups.create"]], ["quick.start", ["nav.characters"]], ["quick.model", ["nav.models", "nav.hub.setup"]],
+      ["quick.rewrite", ["msg.edit"]],
+    ];
+    for (const [id, keys] of named) {
+      const q = QUICK_HELP.find((x) => x.id === id)!;
+      for (const lang of ["en", "uk"] as const) {
+        const text = q.steps.map((x) => x[lang]).join(" ");
+        for (const key of keys) expect(text, `${id} ${lang} ${key}`).toContain(t(key, lang));
+      }
+      if (q.target) expect(src.includes(q.target) || q.target.endsWith(".title"), q.target).toBe(true);
+      expect(q.connect || q.open, id).toBeTruthy();
+    }
+    expect(QUICK_HELP).toHaveLength(5);
+  });
+
+  it("a topic keeps what announces a change apart from what explains a feature, and loses nothing", () => {
+    let total = 0;
+    for (const g of HELP_GROUPS) {
+      const { steady, news } = helpTopic(TIPS, g);
+      expect(steady.length, g).toBeGreaterThan(0);
+      for (const x of news) expect(x.since).toBeTruthy();
+      total += steady.length + news.length;
+    }
+    expect(total).toBe(TIPS.filter((x) => x.help).length);
+  });
+
+  it("only the message box's tour starts by itself; every other place has its steps behind the \"?\"", () => {
+    expect(TOURS.filter((tour) => tour.auto).map((tour) => tour.id)).toEqual(["composer"]);
+    expect(tourFor(TOURS, "chat.menu", undefined)).toBeNull();
+    expect(tourOf(TOURS, "chat.menu")?.steps.length).toBeGreaterThan(0);
   });
 
   it("every tour place is reported by a screen", () => {

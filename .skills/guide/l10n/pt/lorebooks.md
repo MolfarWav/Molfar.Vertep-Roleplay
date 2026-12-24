@@ -1,4 +1,4 @@
-<!-- source: 00e49e99ff4a -->
+<!-- source: bc29defb4783 -->
 # Lorebooks
 
 Um lorebook guarda notas curtas sobre um mundo: lugares, pessoas, regras, coisas. Cada nota é uma **entrada**, e ela entra no pedido ao modelo só quando o chat precisa dela. Leia esta página para construir um mundo ou para ver por que um personagem sabia algo.
@@ -8,6 +8,8 @@ Use-o para fatos estáveis que só importam quando surgem; [[memory]] o compara 
 ## Onde ficam os livros
 
 A seção **Lorebooks** lista todos os livros. O **+** acima da lista cria um livro vazio, um com Molfar, ou importa um arquivo; o funil mantém apenas livros globais, próprios, compartilhados ou não vinculados. Um livro aberto tem as abas **Entries**, **Rules** (suas configurações) e **Used by** (seus cards). Os livros de um card ficam na aba **Lorebook** do editor de cards; num chat, **Backstage** os abre por cima do chat.
+
+**Saving.** Um livro é salvo como uma carta. Enquanto algo não estiver salvo, aparece uma barra na parte inferior com **Save changes**: uma barra para o livro inteiro, suas entradas e suas regras. **Show changes** lista cada entrada alterada, nova e excluída, com o que era e o que é agora, e **Put back** retorna apenas aquela. **Discard** descarta tudo, e **Bring them back** desfaz isso. Abrir outro livro ou sair pergunta antes. Export salva o livro armazenado, então também pergunta sobre alterações não salvas.
 
 ## Como um livro chega a um chat
 

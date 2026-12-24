@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowClockwise, ArrowsIn, ArrowsOut, Flag, PushPin, GearSix, GlobeHemisphereWest, Heart, Star, UsersThree, X } from '@phosphor-icons/react'
+import { PlaceHelp } from '@/components/guide/place-help'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Constellation } from './constellation'
@@ -116,6 +117,7 @@ export function DashWide({ pinState, chatId, notebookSignal, view, here, focus, 
         <Button variant="ghost" size="icon-sm" onClick={() => onFullscreen(!fullscreen)} aria-label={fullscreen ? t('dash.full.exit') : t('dash.full.enter')} aria-pressed={fullscreen} title={fullscreen ? t('dash.full.exit') : t('dash.full.enter')} className="rounded-none max-md:size-10" data-testid="dash-fullscreen">
           {fullscreen ? <ArrowsIn /> : <ArrowsOut />}
         </Button>
+        <PlaceHelp place="dashboard" className="rounded-none" />
         <Button data-guide="dash.settings" variant="ghost" size="icon-sm" onClick={onSettings} aria-label={t('dash.set.open')} title={t('dash.set.open')} className="rounded-none">
           <GearSix />
         </Button>

@@ -44,7 +44,7 @@ export function MapPlacesDialog({ open, onOpenChange, mapName, places, on, onCha
           {shown.map((p) => (
             <li key={p.id} className="border-b border-border last:border-b-0">
               <label className="flex min-h-10 cursor-pointer items-center gap-3 px-3 py-1.5 hover:bg-accent/50">
-                <input type="checkbox" className="size-4 shrink-0 accent-primary" checked={on.has(p.id)} onChange={() => toggle(p.id)} data-place={p.id} />
+                <input type="checkbox" className="size-4 shrink-0 accent-cta" checked={on.has(p.id)} onChange={() => toggle(p.id)} data-place={p.id} />
                 <span aria-hidden="true" className="text-base">{p.emoji}</span>
                 <span className="min-w-0 flex-1 break-words text-sm">{p.name}</span>
               </label>
