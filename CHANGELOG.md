@@ -2,7 +2,9 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.221.0 (2026-12-24)
+
+Clothes on a figure, and section windows you can tell apart (Molfar.Vertep#715).
 
 - Changed: **section windows show every title.** Windows you have not moved stand in a ladder, a whole title bar apart, and pressing a title brings that window to the front. The title bar keeps the section's icon and name, an orange dot for a card with unsaved changes, and three buttons: "⋯", maximize and close. Keep open, minimize, the place and size reset and the background dim are in "⋯". Moving, resizing and snapping work as before.
 - New: **the card's clothes are a figure you dress.** Write "black coat, white shirt, boots" in one line and press Dress, or press a place and type the thing. The shape and the colour come from the words, and another shape is one press away. A thing without a colour is grey. No model is asked.

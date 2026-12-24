@@ -7,9 +7,31 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.220.0'
+export const APP_VERSION = '4.221.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.clothes-figure',
+    since: '4.221.0',
+    help: 'characters',
+    keywords: { en: 'clothes figure wardrobe outfit dress at the start shape colour card profile dashboard', uk: 'одяг фігура гардероб вбрання одягнути на старті форма колір картка профіль дашборд панель' },
+    title: { en: 'Clothes on a figure', uk: 'Одяг на фігурі' },
+    body: {
+      en: 'On the card\'s Profile tab, write "black coat, white shirt, boots" and press Dress, or press a place and type one thing. The shape and the colour come from the words; you can pick another shape. The Dashboard\'s "Outfit and things" shows the same figure: what is worn now, what is new, wet or torn.',
+      uk: 'На вкладці «Профіль» картки напишіть «чорне пальто, біла сорочка, чоботи» й натисніть «Одягнути». Або натисніть місце й впишіть одну річ. Форма й колір беруться з назви, форму можна вибрати іншу. «Одяг і речі» на панелі сцени показує ту саму фігуру: що вдягнено, що нове, мокре чи порване.',
+    },
+  },
+  {
+    id: 'new.window-titles',
+    since: '4.221.0',
+    help: 'setup',
+    keywords: { en: 'windows sections title bar ladder maximize reset escape several open', uk: 'вікна розділи заголовок драбинка розгорнути скинути escape кілька відкритих' },
+    title: { en: 'Every open window shows its title', uk: 'Видно заголовок кожного вікна' },
+    body: {
+      en: 'Section windows stand in a ladder, and pressing a title brings that window to the front. The rare buttons are under "⋯" in the title bar. Escape closes one window at a time.',
+      uk: 'Вікна розділів стоять драбинкою: натисніть на заголовок, і вікно вийде вперед. Рідкісні кнопки сховано в «⋯» у заголовку. Escape закриває по одному вікну.',
+    },
+  },
   {
     id: 'new.growth-chain',
     since: '4.220.0',
@@ -310,8 +332,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'wardrobe slots outfit clothes dashboard card editor save to card wet torn open', uk: 'гардероб слоти одяг вбрання дашборд редактор картки зберегти в картку мокре порване розстебнуте' },
     title: { en: 'Wardrobe by slots', uk: 'Гардероб по слотах' },
     body: {
-      en: 'The Dashboard\'s "Outfit and things" shows what is worn by slot (top, bottom, footwear...) with wet, torn and open marks. The pencil lets you move a thing to another slot and set its state. "Save to card" makes what you see the card\'s wardrobe, and the card editor\'s Profile tab has a Wardrobe section to set it by hand.',
-      uk: '«Одяг і речі» на Дашборді показує вбрання по слотах (верх, низ, взуття...) з позначками «мокре», «порване», «розстебнуте». Олівець дає перенести річ в інший слот і поставити їй стан. «Зберегти в картку» робить побачене гардеробом картки, а на вкладці профілю в редакторі картки є розділ «Гардероб», щоб задати його вручну.',
+      en: 'The Dashboard\'s "Outfit and things" shows what is worn, with wet, torn and open marks. The pencil lets you move a thing to another slot and set its state. "Save to card" makes what you see the card\'s wardrobe, and the card editor\'s Profile tab has Clothes at the start to set it by hand.',
+      uk: '«Одяг і речі» на Дашборді показує, що вдягнено, з позначками «мокре», «порване», «розстебнуте». Олівець дає перенести річ в інший слот і поставити їй стан. «Зберегти в картку» робить побачене гардеробом картки, а на вкладці профілю в редакторі картки є «Одяг на старті», щоб задати його вручну.',
     },
   },
   {
