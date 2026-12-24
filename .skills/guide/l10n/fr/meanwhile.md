@@ -1,4 +1,4 @@
-<!-- source: 49c4d6f065b8 -->
+<!-- source: 40ede62ee9ca -->
 # Meanwhile : la vie hors écran
 
 Meanwhile permet aux personnes qui ne sont pas dans la scène de faire des choses pendant que l'histoire continue : Bram vend un cheval au port, Ada cache le grand livre, un front se rapproche d'un pas de son objectif. C'est une version de test, désactivée par défaut.
@@ -27,13 +27,23 @@ Si vous désactivez Meanwhile, les événements cessent immédiatement d'atteind
 
 ## Ce que les événements changent
 
-Un événement peut avoir des effets, et avec **Events change the world** activé (il l'est tant que Meanwhile l'est), ils comptent. L'horloge d'un front avance d'un cran. Deux personnes se rapprochent, se refroidissent ou se brouillent, et les relations entre personnages du Dashboard suivent ; un côté que vous réglez à la main reste le vôtre. Quelqu'un qui a déménagé se tient dans le nouveau lieu au passage suivant, jusqu'à ce que l'histoire le montre à nouveau. Le World DM lit ce qui s'est passé hors écran à son prochain tour : il met à jour les fiches des personnes qu'il a touchées et peut laisser la nouvelle atteindre la scène par un appel, un message ou une discussion. On ne lui confie jamais un événement secret.
+Un événement peut avoir des effets, et avec **Events change the world** activé (il l'est tant que Meanwhile l'est), ils comptent. L'horloge d'un front avance d'un cran. Deux personnes se rapprochent, se refroidissent ou se brouillent, et les relations entre personnages du Dashboard suivent ; un côté que vous réglez à la main reste le vôtre. Quelqu'un qui a déménagé se tient dans le nouveau lieu au passage suivant, jusqu'à ce que l'histoire le montre à nouveau. Une personne qu'un événement a touchée garde l'humeur qu'il lui a laissée : quand vous allez vers elle, ou que vous la nommez dans votre message, la réponse sait comment elle va et ce qui l'a causé (pour un événement secret, seulement qu'elle garde quelque chose pour elle). Le World DM lit ce qui s'est passé hors écran à son prochain tour : il met à jour les fiches des personnes qu'il a touchées et peut laisser la nouvelle atteindre la scène par un appel, un message ou une discussion. On ne lui confie jamais un événement secret.
 
 Le World DM et le Dashboard comptent chaque événement une fois, dans la lecture qu'ils font de toute façon, donc il n'y a pas d'appel de modèle supplémentaire. Sous Everything, la carte liste les effets sous chaque événement et indique "counted at the next reading" pendant qu'un effet attend. Les événements antérieurs à l'activation de cette option ne sont pas comptés.
 
 ## Plans personnels hors écran
 
 Avec **Own plans** activé dans les réglages du Dashboard ([[dashboard]]), un passage peut faire avancer le plan de quelqu'un qui est absent. L'application choisit une personne ayant un plan ouvert qui lui est propre et lance un dé de 1 à 100 : jusqu'à 50 la prochaine étape aboutit, jusqu'à 75 elle rencontre un obstacle, au-delà rien n'en sort cette fois-ci. Le modèle écrit l'étape comme l'un des événements et dit ce que la personne compte faire ensuite ; le plan dans le Dashboard prend cela comme nouvelle prochaine étape, et l'horloge d'un plan à long terme avance quand l'étape a abouti. Un plan concernant votre personnage ne bouge jamais de cette façon. Le journal montre de qui était le plan, le lancer et le résultat. L'interrupteur **People follow their own plans** le désactive.
+
+## Rencontres hors écran
+
+Quand les événements ont laissé deux personnes absentes au même endroit, l'application choisit une telle paire par passage et lance un dé de 1 à 100 : jusqu'à 60 elles se rencontrent. Le modèle écrit la rencontre comme l'un des événements, et des nouvelles peuvent passer entre elles à partir de là. Le journal montre qui, où, le lancer et si elles se sont rencontrées. L'interrupteur **People meet off screen** le désactive.
+
+## Accords
+
+« Je viendrai demain à huit heures » est conservé. Avec **People keep agreements** activé (il l'est quand Meanwhile est activé), le détecteur du Dashboard note qui s'est mis d'accord avec qui, sur quoi, où et quand. Il faut un jour ou une heure que les deux côtés ont acceptés ; « un jour » et un souhait ne sont pas des accords. Quand l'horloge de l'histoire y arrive, la réponse est informée de ce qui se passe. L'application l'a lancé quand l'accord a été conclu : jusqu'à 70 la personne le tient à l'heure, jusqu'à 85 elle a un retard de 15 à 57 minutes, jusqu'à 94 la nouvelle vient qu'il est annulé, au-delà elle oublie. Si l'histoire saute loin après l'heure, la réponse est informée de la façon dont cela s'est passé. Il n'y a pas d'appel de modèle supplémentaire, et cela fonctionne avec le World DM désactivé. Dans le mode rapide du capteur (**Fast: inside the story reply**), les accords ne sont pas relevés.
+
+La liste est dans le Dashboard, sous **Quests**, dans la boîte **Agreements**. **Call off** en retire un, avec un Undo ; **Show past** liste les précédents avec la façon dont chacun s'est passé et son lancer. Le lancer de celui qui attend encore n'est pas montré, pour qu'il ne puisse pas gâcher l'histoire. Un glissement de la réponse là où ils se sont mis d'accord reprend l'accord.
 
 ## Dans le journal du Dashboard
 

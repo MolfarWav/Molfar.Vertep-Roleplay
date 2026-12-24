@@ -96,6 +96,14 @@ describe("each plugin's ceiling is the table's row for the same chat", () => {
     expect(byId(askAll("c1"))["dashboard agenda"]).toBe(720);
     writeJson("dashboard/config.json", {});
   });
+  it("agreements with a date (#675): 200 while Meanwhile is on, no row while it is off", () => {
+    agree({});
+    expect(byId(askAll("c1"))["dashboard agreements"]).toBeUndefined();
+    writeJson("meanwhile/config.json", { enabled: true });
+    agree({});
+    expect(byId(askAll("c1"))["dashboard agreements"]).toBe(200);
+    writeJson("meanwhile/config.json", {});
+  });
   it("Litopys: a fixed size, auto from the window, the link and the passages of a continued chat", () => {
     writeJson("litopys/config.json", { budget: 2000 });
     agree({}, 32000);

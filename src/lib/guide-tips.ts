@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.208.0'
+export const APP_VERSION = '4.209.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.agreements',
+    since: '4.209.0',
+    help: 'world',
+    keywords: { en: 'agreement appointment tomorrow at eight promise to come date hour late forgot call off meanwhile meet', uk: 'домовленість зустріч завтра о восьмій обіцяв прийти дата година спізнився забув скасувати тим часом' },
+    title: { en: '“Tomorrow at eight” is kept', uk: '«Завтра о восьмій» не забувається' },
+    body: {
+      en: 'With Meanwhile on, an agreement on a day or an hour is written down. When the story’s clock gets there, the person comes, is late, calls it off or forgets. The list is in the Dashboard, under Quests; you can call one off there.',
+      uk: 'Коли «Тим часом» увімкнено, домовленість про день чи годину записується. Коли годинник історії дійде до цього часу, людина прийде, спізниться, відмовиться або забуде. Список є в Дашборді, під квестами; там же домовленість можна скасувати.',
+    },
+  },
   {
     id: 'new.example-fill',
     since: '4.208.0',

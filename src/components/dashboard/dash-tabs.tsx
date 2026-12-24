@@ -12,6 +12,7 @@ import { ThreadList } from './dash-threads'
 import { SuggestCallout } from './dash-merge'
 import { DashRelations } from './dash-relations'
 import { AgendaBox } from './dash-agenda'
+import { AgreementsBox } from './dash-agreements'
 import { cn } from '@/lib/utils'
 import { DashCustomGrid, SceneLayout } from './dash-custom-layout'
 import type { DashLayoutItem } from './dash-custom-layout'
@@ -246,6 +247,7 @@ export function QuestsPanel({ view, full, chatId, focus, onReload, allPlans, edi
     { id: 'threads', label: t('dash.threads'), content: <Box title={t('dash.threads')} tone="plot" icon={Flag} data-guide={full ? 'dash.threads' : undefined}>{full ? <ThreadList threads={sortedThreads(view.threads)} editable={canEditNotes(view)} canAdd maxOpen={view.maxThreads} limits={view.limits} proposals={view.proposals} /> : <ThreadList threads={sortedThreads(view.threads)} limit={3} openOnly editable={canEditNotes(view)} limits={view.limits} proposals={view.proposals} />}</Box> },
   ]
   if (chatId && focus && onReload && view.chars[focus]) items.push({ id: 'agenda', label: lang === 'uk' ? 'Плани' : 'Agenda', content: <div className="flex min-w-0 flex-col gap-2"><AgendaBox key={focus} view={view} chatId={chatId} focus={focus} onReload={onReload} />{allPlans && view.agendaCfg?.on && view.order.filter((name) => name !== focus && view.chars[name] && agendaOpen(agendaOf(view, name)).length > 0).map((name) => <AgendaBox key={name} view={view} chatId={chatId} focus={name} onReload={onReload} />)}</div> })
+  if (chatId && onReload && view.agreements && (view.agreements.on || view.agreements.list.length > 0)) items.push({ id: 'agreements', label: t('dash.agree'), content: <AgreementsBox view={view} chatId={chatId} onReload={onReload} /> })
   return <DashCustomGrid tab="quests" items={items} editing={editing} resetToken={resetToken} defaultSpan={4} />
 }
 

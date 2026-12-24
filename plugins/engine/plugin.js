@@ -3190,6 +3190,8 @@ function hookInsertTable(fsx, chatId, meta, windowTokens) {
     // a character's own plans (#573; off until config agenda.on): 120 tokens a person, up to 3 people (6 for scope "present") in a group, two in a card chat
     const acfg = dcfg.agenda && typeof dcfg.agenda === "object" ? dcfg.agenda : {};
     if (acfg.on === true) add("dashboard agenda", 120 * (grouped ? (acfg.scope === "present" ? 6 : 3) : 2));
+    // agreements with a date and the mood of a person who comes back (#675): 200 tokens, only while Meanwhile is on
+    if ((jsonAt(fsx, "meanwhile/config.json") || {}).enabled === true) add("dashboard agreements", 200);
   }
 
   // Litopys: the story insert, the backstory link, and the long memories its hook adds beside them
