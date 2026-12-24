@@ -40,6 +40,7 @@ import {
 import { growthTwins } from '@/lib/growth-twins'
 import { AddButton, Block } from './memory-block'
 import { type FindInCard, GrowthCiteBox } from './memory-growth-cite'
+import { ReplacePick } from './memory-growth-replace'
 import { LostSentences, PlaceBadge, StorySummary, growthRowId, lostGrowth } from './memory-growth-summary'
 import { type CardChat, WhereChip, WhereDialog } from './memory-growth-where'
 import { TokenField } from './memory-token-field'
@@ -69,10 +70,11 @@ export function groupBySection(accepted: GrowthEntry[], order: readonly string[]
     .filter((g) => g.entries.length > 0)
 }
 
-/** The accepted block a proposal revises, or null (a new block, or the block is gone). */
+/** The accepted block a proposal takes the place of: it revises it, or says it anew in its own story (`over`). Null for a new block, or when the block is gone. */
 export function revisedBlock(e: GrowthEntry, entries: GrowthEntry[]): GrowthEntry | null {
-  if (e.state !== 'proposed' || !e.revises) return null
-  return entries.find((x) => x.id === e.revises && x.state === 'accepted') ?? null
+  const id = e.revises ?? e.over
+  if (e.state !== 'proposed' || !id) return null
+  return entries.find((x) => x.id === id && x.state === 'accepted') ?? null
 }
 
 /** A short name of a block for a label read aloud: its title, else the start of its text. */
@@ -414,6 +416,7 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, 
                       <FoldText text={target.text} t={t} muted />
                     </div>
                   )}
+                  <ReplacePick e={e} target={target} entries={entries} t={t} busy={busy} onPick={(id) => void act({ op: 'replace', id: e.id, ...(id ? { target: id } : {}) })} />
                   <span className="break-words text-caption text-muted-foreground">{origin(e, t, fromWhen(e))}</span>
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" className="max-md:h-10" disabled={busy} onClick={() => void accept(e)}><Check aria-hidden="true" />{t(target ? 'mem.grow.accept.update' : 'mem.grow.accept')}</Button>

@@ -12,6 +12,22 @@ export function fitWindow(r: WindowRect, width: number, height: number, left = 0
 export const fullRect = (width: number, height: number, left = 0): WindowRect =>
   ({ x: left + 8, y: 8, w: width - left - 16, h: height - 16 })
 
+/** How far one window stands below the one under it: a whole title bar, so every open window can be read and clicked. */
+const LADDER = 52
+const LADDER_MAX = 5
+
+/** The place of a window nobody moved: `index` counts from the back of `total` open ones, the front one is lowest.
+ *  Past five windows the oldest share the first step. */
+export function ladderRect(index: number, total: number, width: number, height: number, left = 0): WindowRect {
+  const n = clamp(total, 1, LADDER_MAX)
+  const step = clamp(index - (total - n), 0, n - 1)
+  const drop = LADDER * (n - 1)
+  const w = Math.min(1180, width - left - 48)
+  const h = Math.max(320, Math.min(height * 0.86, height - 24 - drop))
+  const x = left + (width - left - w) / 2 + (step - (n - 1) / 2) * Math.min(24, (width - left - w) / n)
+  return { w, h, x, y: Math.max(8, (height - h - drop) / 2) + step * LADDER }
+}
+
 /** How near an edge the pointer has to be to snap. Wider than on a real desktop: the app is a frame inside the
  *  shell, and the pointer may stop being reported once it leaves it. */
 export const SNAP_EDGE = 24

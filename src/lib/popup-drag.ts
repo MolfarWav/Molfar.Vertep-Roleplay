@@ -51,7 +51,9 @@ export function attachPopupDrag(popup: HTMLElement, onFrame: (frame: { max: bool
   const original = popup.getAttribute('style')
   const section = () => !!popup.querySelector('[data-window-tools]')
   const active = () => window.innerWidth >= 768 && !section()
-  const big = !section() && window.innerWidth >= 768 && popup.offsetWidth >= RESIZABLE
+  // a yes-or-no question has only its × and its answers
+  const question = popup.hasAttribute('data-question')
+  const big = !question && !section() && window.innerWidth >= 768 && popup.offsetWidth >= RESIZABLE
   const name = popup.dataset.testid || popup.querySelector('[data-slot="dialog-title"]')?.textContent?.trim() || ''
   const key = big && name ? 'vertep.popup.v1.' + name : ''
   const saved: Saved = key ? readSaved(key) : { rect: null, max: false }
@@ -101,7 +103,7 @@ export function attachPopupDrag(popup: HTMLElement, onFrame: (frame: { max: bool
   function zone(e: MouseEvent): string | null {
     if (!(e.target instanceof Element) || !popup.contains(e.target)) return null
     const r = popup.getBoundingClientRect()
-    if (r.width >= RESIZABLE) {
+    if (r.width >= RESIZABLE && !question) {
       // a popup that scrolls as a whole keeps its scrollbar: only the very edge beside it resizes
       const right = popup.offsetWidth - popup.clientWidth > 2 ? 3 : EDGE
       const edge = (e.clientY - r.top <= EDGE ? 'n' : r.bottom - e.clientY <= EDGE ? 's' : '')

@@ -22,6 +22,20 @@ export function currentLeaveGuard(): LeaveGuard | null {
   return guard
 }
 
+// Whether the card editor holds unsaved changes, for the dot in its window's title.
+let unsaved = false
+const watchers = new Set<() => void>()
+export function noteUnsaved(value: boolean): void {
+  if (unsaved === value) return
+  unsaved = value
+  for (const w of watchers) w()
+}
+export const hasUnsaved = () => unsaved
+export function watchUnsaved(fn: () => void): () => void {
+  watchers.add(fn)
+  return () => { watchers.delete(fn) }
+}
+
 /** The parts of the app state that say where the user is. */
 const PLACE_KEYS = ['view', 'drawer', 'activeCharacterId', 'activeChatId'] as const
 

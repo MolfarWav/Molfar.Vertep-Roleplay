@@ -1,11 +1,11 @@
-<!-- source: 7355c8a524a7 -->
+<!-- source: 48625789cc04 -->
 # Tu primera historia
 
 Este es el camino más corto desde un Roleplay vacío hasta una historia en marcha, y una lista de lo que ocurre solo para que nada te sorprenda. Primero necesitas una conexión de modelo: véase [[vertep:models]].
 
 ## Pasos
 
-1. **Consigue una tarjeta.** En Home pulsa "New character" y escribe una, o "Import card" para traer una tarjeta PNG o JSON desde un archivo. También puedes buscar en la sección Marketplace, o pulsar "With Molfar" para que Molfar redacte una tarjeta a partir de tu idea. Véase [[characters]].
+1. **Elige un personaje.** Hasta tu primera conversación, Home muestra un personaje listo para usar, Dzvinka, con el botón **Start chat**. Si aún no hay ningún modelo conectado, pulsa primero **Connect a model** en la parte superior; el aviso desaparece por sí solo en cuanto haya un modelo. Para jugar con otro personaje, usa una de las tres opciones que aparecen abajo: **Import card** (un archivo PNG o JSON), **Find one in the Marketplace** o **Create your own**. La tarjeta que importes o crees ocupará el lugar de Dzvinka en Home. Después de la primera conversación, Home muestra esa conversación y tu biblioteca, y la fila **Add to Home** contiene los demás bloques; los bloques que tengan algo que mostrar aparecerán solos. Véase [[characters]].
 2. **Guárdala.** El editor de tarjetas mantiene los cambios en un borrador hasta que pulsas "Save changes".
 3. **Elige una persona** (a quién interpretas) en la sección Personas, o conserva la predeterminada. "Use this persona" la hace tu predeterminada.
 4. **Inicia un chat.** Pulsa "New chat" en la tarjeta. Mientras tu persona siga siendo "You", el paso primero pregunta "What is your name in the story?" (puedes dejarlo vacío). Pulsa **Start**: el chat se abre con el primer mensaje de la tarjeta. Preset y agentes están en **Style of replies**.

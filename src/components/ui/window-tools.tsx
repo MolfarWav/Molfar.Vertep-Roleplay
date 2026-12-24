@@ -1,14 +1,20 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowCounterClockwise, ArrowsIn, ArrowsOut } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/hooks/use-t'
-import { SNAP_EDGE, adjustWindow, fitWindow, fullRect, snapRect, type WindowRect } from '@/lib/window-layout'
+import { SNAP_EDGE, adjustWindow, fitWindow, fullRect, ladderRect, snapRect, type WindowRect } from '@/lib/window-layout'
 
 const edges = ['n', 's', 'w', 'e', 'nw', 'ne', 'sw', 'se']
 const available = () => window.innerWidth >= 768 && window.innerHeight >= 420
 /** What the side rail takes on the left. */
 const railWidth = () => document.querySelector('[data-window-inset]')?.getBoundingClientRect().right ?? 0
+// whether a mouse button or a finger is down anywhere
+let pressed = false
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', () => { pressed = true }, true)
+  for (const end of ['pointerup', 'pointercancel']) window.addEventListener(end, () => { pressed = false }, true)
+}
 type Saved = { rect: WindowRect | null; max: boolean }
 
 function readSaved(key: string): Saved {
@@ -22,19 +28,26 @@ function readSaved(key: string): Saved {
 /**
  * Makes the dialog around it behave as a desktop window: the title bar drags it, the edges and corners resize
  * it, a side of the screen takes it to that half and the top (or a double click on the title bar) maximises it.
- * A `windowed` popup (a section) starts and stays beside the rail; `index` staggers those with no saved place.
+ * A `windowed` popup (a section) starts and stays beside the rail; until it is moved it stands in a ladder with the
+ * others (`index` of `total`, from the back), so every title bar shows.
  * Other popups keep their own first size and may use the whole screen.
  */
-export function WindowTools({ name, index = 0, windowed = false }: { name: string; index?: number; windowed?: boolean }) {
+export function WindowTools({ name, index = 0, total = 1, windowed = false, menu }: {
+  name: string
+  index?: number
+  total?: number
+  windowed?: boolean
+  /** Holds the reset, and whatever else the window has, in place of the reset button. */
+  menu?: (reset: () => void) => React.ReactNode
+}) {
   const t = useT()
   const tools = useRef<HTMLDivElement>(null)
   const [host, setHost] = useState<HTMLElement | null>(null)
   const [visible, setVisible] = useState(false)
   const [max, setMax] = useState(false)
-  // taken once: bringing a window to the front reorders them, and an unmoved window must not jump
-  const stagger = useRef(index % 5).current
+  const step = useRef({ index, total })
   const key = 'vertep.window.v1.' + name
-  const actions = useRef({ reset: () => {}, toggleMax: () => {} })
+  const actions = useRef({ reset: () => {}, toggleMax: () => {}, settle: () => {} })
 
   useLayoutEffect(() => {
     const header = tools.current?.parentElement
@@ -50,10 +63,7 @@ export function WindowTools({ name, index = 0, windowed = false }: { name: strin
     }
     const inset = () => (windowed ? railWidth() : 0)
     const first = (): WindowRect => {
-      const left = inset()
-      const w = Math.min(1180, innerWidth - left - 48)
-      const h = innerHeight * 0.86
-      return { w, h, x: left + (innerWidth - left - w) / 2 + (stagger - 1) * 24, y: (innerHeight - h) / 2 + (stagger - 1) * 16 }
+      return ladderRect(step.current.index, step.current.total, innerWidth, innerHeight, inset())
     }
     function apply() {
       setVisible(available())
@@ -77,6 +87,7 @@ export function WindowTools({ name, index = 0, windowed = false }: { name: strin
     actions.current = {
       reset: () => { saved.rect = null; saved.max = false; save(); apply() },
       toggleMax: () => { saved.max = !saved.max; save(); apply() },
+      settle: () => { if (windowed && !saved.rect && !saved.max) apply() },
     }
     apply()
     setHost(popup)
@@ -175,11 +186,27 @@ export function WindowTools({ name, index = 0, windowed = false }: { name: strin
       popup.removeEventListener('dblclick', double)
       popup.removeEventListener('keydown', arrows)
     }
-  }, [key, stagger, windowed])
+  }, [key, windowed])
+
+  // Another window came, went or was brought to the front: the ladder closes up. A press on this window may be what did
+  // it, so it moves only after the press has done its work.
+  useEffect(() => {
+    step.current = { index, total }
+    if (!pressed) { actions.current.settle(); return }
+    const later = () => { timer = setTimeout(() => actions.current.settle()) }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    window.addEventListener('pointerup', later, { once: true })
+    window.addEventListener('pointercancel', later, { once: true })
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('pointerup', later)
+      window.removeEventListener('pointercancel', later)
+    }
+  }, [index, total])
 
   return <div ref={tools} data-window-tools="" className={visible ? 'flex shrink-0 items-center gap-1' : 'hidden'} title={t('window.move')}>
-    <Button variant="ghost" size="icon-sm" data-guide="window.edit" aria-label={t('window.reset')} title={t('window.reset')}
-      onClick={() => actions.current.reset()}><ArrowCounterClockwise /></Button>
+    {menu ? menu(() => actions.current.reset()) : <Button variant="ghost" size="icon-sm" data-guide="window.edit" aria-label={t('window.reset')} title={t('window.reset')}
+      onClick={() => actions.current.reset()}><ArrowCounterClockwise /></Button>}
     <Button variant="ghost" size="icon-sm" aria-pressed={max}
       aria-label={t(max ? 'nav.drawerRestore' : 'nav.drawerFull')} title={t(max ? 'nav.drawerRestore' : 'nav.drawerFull')}
       onClick={() => actions.current.toggleMax()}>

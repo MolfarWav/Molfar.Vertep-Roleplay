@@ -149,6 +149,8 @@ Home (`views/home-view.tsx`, blocks in `components/home/block-*.tsx`) is a bento
 library card, a Marketplace card (`lib/home-market.ts`, one request an hour, left out when offline or switched off), a
 world tile on a library picture, waiting on you, open quests gathered from the 12 latest chats (one request, GET /dashboard/quests; a row opens its chat), favourites, What's new and a tip. Its order,
 widths and hidden blocks are per user in `settings.homeLayout`, changed in Customize; the rules are in `lib/home-layout.ts`.
+Before the first chat Home is `home/first-home.tsx` instead (`isFirstHome`); it stores `homeLayout.start`, and while that mark is there the hidden
+blocks are offered under the grid and the filled ones show by themselves. Customize or Reset drops the mark.
 
 ## Phase status
 
@@ -512,11 +514,12 @@ Characters: alternates, versions, per-chat choice — exact shapes:
   Model, rules and reading order: `src/lib/wardrobe.ts`; the engine's cleaner
   (`cleanWardrobesMeta`) and the sensor's word table must match it (tests
   rp-wardrobe and rp-wardrobe-sensor). Screens (2C): the Dashboard's Outfit card
-  shows worn things by slot (`dash-wardrobe.tsx`; hair, makeup and marks only in
-  the card editor), its edit mode moves a thing to a slot and sets its state (ops
+  shows a dressed figure and a row per thing (`dash-wardrobe.tsx`; the figure is
+  `character/figure.tsx`, its shapes and the colour words are
+  `src/lib/garments.ts`, no model call), its edit mode moves a thing to a slot and sets its state (ops
   `item-slot`, `item-state`), and "Save to card" writes the card base; the card
   editor's Profile tab has a Wardrobe section (`character/wardrobe-editor.tsx`).
-  Slot and state labels: `src/lib/wardrobe-i18n.ts`.
+  Slot, state and shape labels: `src/lib/wardrobe-i18n.ts`.
 
 Rules of thumb:
 - JSON edits: keep the exact same shape the files already use; the app's

@@ -1,7 +1,6 @@
 
 import { useEffect, useState } from 'react'
 import { BACKSTAGE_SURFACE } from '@/lib/backstage-tone'
-import { BackstageChip } from '@/components/shell/backstage-chip'
 import { GameController, PlusCircle, SlidersHorizontal, ArrowLeft, CircleNotch, CaretLeft, CaretRight, Question, Tray, GlobeStand } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
@@ -250,7 +249,7 @@ function SectionDrawer({ isDesktop, keyboardOpen }: { isDesktop: boolean; keyboa
   const canvasBoard = useCanvasBoard()
   const worldTop = useWorldTop()
   if (!drawer) return null
-  if (isDesktop) return <DesktopWindows render={renderView} chip={<BackstageChip />} surface={BACKSTAGE_SURFACE} />
+  if (isDesktop) return <DesktopWindows render={renderView} surface={BACKSTAGE_SURFACE} />
 
   const path = [...parents, drawer]
   function layer(depth: number): React.ReactNode {

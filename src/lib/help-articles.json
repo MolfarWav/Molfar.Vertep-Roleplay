@@ -4786,52 +4786,52 @@
       "sources": [
         {
           "path": "src/components/views/home-view.tsx",
-          "lines": "86-86",
+          "lines": "141-141",
           "quote": "{!editing && ("
         },
         {
           "path": "src/components/views/home-view.tsx",
-          "lines": "88-88",
+          "lines": "143-143",
           "quote": "<PencilSimple aria-hidden=\"true\" /> {t('home.customize')}"
         },
         {
           "path": "src/components/views/home-view.tsx",
-          "lines": "62-62",
+          "lines": "95-95",
           "quote": "const write = (next: HomeLayout) => updateSettings({ homeLayout: next })"
         },
         {
           "path": "src/components/views/home-view.tsx",
-          "lines": "136-136",
+          "lines": "191-191",
           "quote": "onEarlier={() => write(moveBlock(layout, id, -1))}"
         },
         {
           "path": "src/components/views/home-view.tsx",
-          "lines": "133-133",
+          "lines": "188-188",
           "quote": "canEarlier={i > 0}"
         },
         {
           "path": "src/components/views/home-view.tsx",
-          "lines": "134-134",
+          "lines": "189-189",
           "quote": "canLater={i < shown.length - 1}"
         },
         {
           "path": "src/components/views/home-view.tsx",
-          "lines": "138-138",
+          "lines": "193-193",
           "quote": "onSize={() => write(cycleSize(layout, id))}"
         },
         {
           "path": "src/components/views/home-view.tsx",
-          "lines": "139-139",
+          "lines": "194-194",
           "quote": "onHide={() => write(hideBlock(layout, id))}"
         },
         {
           "path": "src/components/views/home-view.tsx",
-          "lines": "121-121",
+          "lines": "176-176",
           "quote": "onReset={() => write(resetHomeLayout(layout))}"
         },
         {
           "path": "src/components/views/home-view.tsx",
-          "lines": "122-122",
+          "lines": "177-177",
           "quote": "onDone={() => setEditing(false)}"
         },
         {

@@ -178,6 +178,8 @@ export interface GrowthEntry {
   prev?: string[]
   /** A proposal that revises this accepted block: accepting it merges into that block. */
   revises?: string
+  /** A proposal the user put beside the others: it replaces no block. */
+  beside?: true
   on: boolean
   state: 'proposed' | 'accepted'
   origin: 'agent' | 'user'
@@ -236,6 +238,8 @@ export type GrowthPatch =
   /** `scope: 'story'` with `chatId` writes the block for that chat's story only (#542); without it, every chat */
   | ({ op: 'add'; scope?: 'story'; chatId?: string } & GrowthFields)
   | { op: 'accept'; id: string }
+  /** which accepted block a proposal takes the place of; no `target` = none, it goes beside them */
+  | { op: 'replace'; id: string; target?: string }
   | ({ op: 'edit'; id: string } & Partial<GrowthFields>)
   | { op: 'on'; id: string; on: boolean }
   | { op: 'delete'; id: string }

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { Clock, DashItem } from "../src/lib/dashboard";
 
 (globalThis as unknown as { location: unknown }).location = { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
-const { SlotControls, SlotRows } = await import("../src/components/dashboard/dash-wardrobe");
+const { SlotControls, OutfitFigure, freshNames, outfitRows } = await import("../src/components/dashboard/dash-wardrobe");
 const { SceneBlock } = await import("../src/components/dashboard/dash-common");
 
 const item = (lock?: boolean): DashItem => ({ id: "o1", kind: "wear", text: "red dress", slot: "full", ...(lock ? { lock } : {}) });
@@ -21,8 +21,25 @@ describe("the lock on a garment", () => {
     expect(shut).toContain("Locked");
   });
   it("the card marks a locked garment, and only that one", () => {
-    const html = renderToStaticMarkup(<SlotRows items={[item(true), { id: "o2", kind: "wear", text: "boots", slot: "feet" }]} />);
+    const html = renderToStaticMarkup(<OutfitFigure {...outfitRows([item(true), { id: "o2", kind: "wear", text: "boots", slot: "feet" }], [], new Set(), null)} />);
     expect(html.match(/aria-label="Locked"/g)).toHaveLength(1);
+  });
+});
+
+describe("the figure on the Dashboard", () => {
+  const card = { v: 1 as const, slots: { full: [{ id: "w1", label: "Red dress", shape: "robe" }], hair: [{ id: "w2", label: "ginger braid" }] } };
+  const char = { outfit: "red dress, boots", holding: "lantern", prev: { outfit: "red dress", holding: null } } as unknown as Parameters<typeof freshNames>[0];
+  it("dresses in what is worn and held, with the card's hair and the shape picked there", () => {
+    const rows = outfitRows([item(), { id: "o2", kind: "wear", text: "boots", slot: "feet" }], ["lantern"], freshNames(char), card);
+    const html = renderToStaticMarkup(<OutfitFigure {...rows} />);
+    expect([...html.matchAll(/data-garment="([^"]+)"/g)].map((m) => m[1]).sort()).toEqual(["feet.ankl", "full.robe", "hair.bra", "held.lan"]);
+    // hair is on the figure only
+    expect(html).not.toContain(">Hair<");
+    expect(rows.worn.map((r) => [r.label, !!r.fresh])).toEqual([["red dress", false], ["boots", true]]);
+    expect(rows.held[0]?.fresh).toBe(true);
+  });
+  it("nothing is new when the reply before recorded no clothes", () => {
+    expect(freshNames({ ...char, prev: null } as typeof char).size).toBe(0);
   });
 });
 

@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Minus, PushPin, CircleHalf, DotsSixVertical, X } from '@phosphor-icons/react'
+import { useRef, useState, useSyncExternalStore } from 'react'
+import { ArrowCounterClockwise, CircleHalf, DotsSixVertical, DotsThree, Minus, PushPin, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -11,6 +11,8 @@ import { useT } from '@/hooks/use-t'
 import { useApp, type ViewKey } from '@/lib/store'
 import { useCanvasBoard } from '@/lib/canvas-board'
 import { useWorldTop } from '@/lib/world-nav'
+import { RAIL_HUES } from '@/components/shell/rail-hues'
+import { hasUnsaved, watchUnsaved } from '@/lib/leave-guard'
 import { cn } from '@/lib/utils'
 
 /** Windows sit above the page (the dim layer is z-30) and below menus, tooltips and confirm dialogs (z-50). */
@@ -26,21 +28,37 @@ function useWindowTitle() {
   }
 }
 
-function DimControl() {
+/** What a window is seldom asked for: kept out of its title bar, with words beside the icons. */
+function WindowMenu({ name, reset }: { name: ViewKey; reset: () => void }) {
   const t = useT()
+  const [open, setOpen] = useState(false)
   const dim = useApp((s) => s.windowDim)
-  const setDim = useApp((s) => s.setWindowDim)
+  const pinned = useApp((s) => s.pinnedWindows.includes(name))
+  const app = useApp.getState
+  const row = 'h-9 w-full justify-start gap-2.5 px-2 font-normal'
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={
-        <Button variant="ghost" size="icon-sm" aria-label={t('window.dim')} title={t('window.dim')}><CircleHalf /></Button>
+        <Button variant="ghost" size="icon-sm" data-guide="window.edit" aria-label={t('window.more')} title={t('window.more')}><DotsThree weight="bold" /></Button>
       } />
-      <PopoverContent align="end" className="w-60 gap-2 p-3">
-        <label className="flex items-center justify-between gap-2 text-sm">
-          {t('window.dim')}<span className="tabular-nums text-muted-foreground">{Math.round(dim * 100)}%</span>
+      <PopoverContent align="end" className="w-72 gap-0.5 p-1.5">
+        <Button variant="ghost" className={cn(row, pinned && 'text-cta')} aria-pressed={pinned} onClick={() => app().togglePinWindow(name)}>
+          <PushPin weight={pinned ? 'fill' : 'regular'} aria-hidden="true" /> {t(pinned ? 'window.unpin' : 'window.pin')}
+        </Button>
+        <Button variant="ghost" className={row} onClick={() => { setOpen(false); app().minimizeWindow(name) }}>
+          <Minus aria-hidden="true" /> {t('window.minimize')}
+        </Button>
+        <Button variant="ghost" className={row} onClick={() => { setOpen(false); reset() }}>
+          <ArrowCounterClockwise aria-hidden="true" /> {t('window.resetPlace')}
+        </Button>
+        <label className="mt-1 block border-t border-border px-2 pt-2.5 pb-1.5 text-sm">
+          <span className="flex items-center gap-2.5">
+            <CircleHalf className="size-4" aria-hidden="true" /> {t('window.dim')}
+            <span className="ml-auto tabular-nums text-muted-foreground">{Math.round(dim * 100)}%</span>
+          </span>
+          <input type="range" min={0} max={70} step={5} value={Math.round(dim * 100)} className="mt-2 w-full accent-primary"
+            onChange={(e) => app().setWindowDim(Number(e.target.value) / 100)} />
         </label>
-        <input type="range" min={0} max={70} step={5} value={Math.round(dim * 100)} className="w-full accent-primary"
-          aria-label={t('window.dim')} onChange={(e) => setDim(Number(e.target.value) / 100)} />
       </PopoverContent>
     </Popover>
   )
@@ -101,9 +119,8 @@ function Dock({ children }: { children: React.ReactNode }) {
  * Desktop sections as windows: several at once, none of them modal, so the rail and the page behind stay usable.
  * The store's drawer path is the stacking order (last is in front); pinned windows stay above the others.
  */
-export function DesktopWindows({ render, chip, surface }: {
+export function DesktopWindows({ render, surface }: {
   render: (key: ViewKey) => React.ReactNode
-  chip: React.ReactNode
   surface: string
 }) {
   const drawer = useApp((s) => s.drawer)
@@ -111,6 +128,8 @@ export function DesktopWindows({ render, chip, surface }: {
   const pinned = useApp((s) => s.pinnedWindows)
   const minimized = useApp((s) => s.minimizedWindows)
   const dim = useApp((s) => s.windowDim)
+  const unsaved = useSyncExternalStore(watchUnsaved, hasUnsaved, hasUnsaved)
+  const escaped = useRef<Event | null>(null)
   const t = useT()
   const title = useWindowTitle()
   if (!drawer) return null
@@ -118,6 +137,7 @@ export function DesktopWindows({ render, chip, surface }: {
   const path = [...parents, drawer]
   const order = [...path.filter((k) => !pinned.includes(k)), ...path.filter((k) => pinned.includes(k))]
   const hidden = path.filter((k) => minimized.includes(k))
+  const shown = order.filter((k) => !minimized.includes(k))
   const app = useApp.getState
   return (
     <>
@@ -132,7 +152,12 @@ export function DesktopWindows({ render, chip, surface }: {
         return (
           <Dialog key={key} open modal={false} disablePointerDismissal onOpenChange={(open, details) => {
             // Escape reaches every open window: only the front one answers it
-            if (open || (details?.reason === 'escape-key' && key !== app().drawer)) return
+            if (open) return
+            if (details?.reason === 'escape-key') {
+              // closing it makes the next window the front one, which then gets the same key press
+              if (key !== app().drawer || escaped.current === details.event) return
+              escaped.current = details.event
+            }
             app().closeWindow(key)
           }}>
             <DialogContent
@@ -153,19 +178,15 @@ export function DesktopWindows({ render, chip, surface }: {
               )}
             >
               <div data-guide={`${key}.title`} className="flex h-12 shrink-0 items-center gap-1 border-b border-border pr-12 pl-3">
-                <DialogTitle className="min-w-0 flex-1 truncate font-heading text-lg">{label}</DialogTitle>
-                {backstage && chip}
-                <Button variant="ghost" size="icon-sm" aria-pressed={isPinned} className={cn(isPinned && 'text-cta')}
-                  aria-label={t(isPinned ? 'window.unpin' : 'window.pin')} title={t(isPinned ? 'window.unpin' : 'window.pin')}
-                  onClick={() => app().togglePinWindow(key)}>
-                  <PushPin weight={isPinned ? 'fill' : 'regular'} />
-                </Button>
-                <DimControl />
-                <Button variant="ghost" size="icon-sm" data-window-close="" aria-label={t('window.minimize')} title={t('window.minimize')}
-                  onClick={() => app().minimizeWindow(key)}>
-                  <Minus />
-                </Button>
-                <WindowTools windowed name={key} index={path.indexOf(key)} />
+                <DialogTitle className="flex min-w-0 flex-1 items-center gap-2 font-heading text-lg">
+                  {item && <item.icon className={cn('size-4.5 shrink-0', RAIL_HUES[item.hue])} aria-hidden="true" />}
+                  <span className="truncate">{label}</span>
+                  {isPinned && <PushPin weight="fill" className="size-3.5 shrink-0 text-cta" aria-label={t('window.pinned')} />}
+                  {unsaved && (key === 'characters' || key === 'groups') && (
+                    <span role="img" aria-label={t('window.unsaved')} title={t('window.unsaved')} className="size-2 shrink-0 rounded-full bg-amber-500" />
+                  )}
+                </DialogTitle>
+                <WindowTools windowed name={key} index={shown.indexOf(key)} total={shown.length} menu={(reset) => <WindowMenu name={key} reset={reset} />} />
               </div>
               <div className="min-h-0 flex-1 overflow-hidden">
                 <SectionHostProvider value="drawer"><ErrorBoundary resetKey={key}>{render(key)}</ErrorBoundary></SectionHostProvider>

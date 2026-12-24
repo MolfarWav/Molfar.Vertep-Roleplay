@@ -1,11 +1,11 @@
-<!-- source: 7355c8a524a7 -->
+<!-- source: 48625789cc04 -->
 # Sua primeira história
 
 Este é o caminho mais curto de um Roleplay vazio até uma história em andamento, e uma lista do que acontece sozinho para que nada o surpreenda. Você precisa primeiro de uma conexão com modelo: veja [[vertep:models]].
 
 ## Passos
 
-1. **Obtenha um cartão.** Na Home, pressione "New character" e escreva um, ou "Import card" para trazer um cartão PNG ou JSON de um arquivo. Você também pode buscar na seção Marketplace, ou pressionar "With Molfar" para que o Molfar rascunhe um cartão a partir da sua ideia. Veja [[characters]].
+1. **Escolha um personagem.** Até o seu primeiro chat, a Home mostra um personagem pronto, Dzvinka, com um botão **Start chat**. Se ainda não houver um modelo conectado, pressione **Connect a model** no topo primeiro; o pedido desaparece sozinho assim que um modelo estiver disponível. Para interpretar outro personagem, use uma das três formas abaixo: **Import card** (um arquivo PNG ou JSON), **Find one in the Marketplace** ou **Create your own**. Um cartão que você trouxer ou criar toma o lugar de Dzvinka na Home. Após o primeiro chat, a Home mostra esse chat e a sua biblioteca, e a linha **Add to Home** tem os outros blocos; aqueles com algo para mostrar aparecem por conta própria. Veja [[characters]].
 2. **Salve-o.** O editor de cartões mantém as edições em um rascunho até você pressionar "Save changes".
 3. **Escolha uma persona** (quem você interpreta) na seção Personas, ou mantenha a padrão. "Use this persona" a torna sua padrão.
 4. **Inicie um chat.** Pressione "New chat" no cartão. Enquanto sua persona ainda for "You", o passo primeiro pergunta "What is your name in the story?" (você pode deixar vazio). Pressione **Start**: o chat abre com a primeira mensagem do cartão. Preset e agentes ficam em **Style of replies**.

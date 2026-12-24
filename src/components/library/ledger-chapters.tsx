@@ -439,7 +439,7 @@ export function ChapterRow({ chat, chapter, onChat, disabled, arc }: ChapterRowP
       </div>
 
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogContent data-testid="chapter-delete-dialog" className="sm:max-w-md">
+        <DialogContent data-question="" data-testid="chapter-delete-dialog" className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t('lit.deleteChapterTitle')}</DialogTitle>
             <DialogDescription>{t('lit.deleteChapterBody')}</DialogDescription>

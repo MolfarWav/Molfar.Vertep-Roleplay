@@ -79,13 +79,13 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
           { id: 'models', label: uk ? 'Моделі' : 'Models', content: modelPanel },
           { id: 'start', label: uk ? 'Почати профіль' : 'Start a profile', content: (<div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">
-          A profile splits the card into fields (identity, looks, personality, background). It writes Description and Personality for you; the text they hold now is kept as notes.
+          {uk ? 'Профіль ділить картку на поля: хто це, вигляд, характер, минуле. Опис і характер він пише сам, а теперішній текст лишається в нотатках.' : 'A profile splits the card into fields (identity, looks, personality, background). It writes Description and Personality for you; the text they hold now is kept as notes.'}
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" className="w-fit" onClick={() => up(applyProfile(c, startProfile(c)))}>Start a profile</Button>
+          <Button size="sm" className="w-fit" onClick={() => up(applyProfile(c, startProfile(c)))}>{uk ? 'Почати профіль' : 'Start a profile'}</Button>
           {structureButton}
         </div>
-        <p className="text-xs text-muted-foreground">Structure it asks the model to sort the text into the fields; you see the result before anything changes.</p>
+        <p className="text-xs text-muted-foreground">{uk ? '«Структурувати» просить модель розкласти текст по полях. Ви побачите результат, перш ніж щось зміниться.' : 'Structure it asks the model to sort the text into the fields; you see the result before anything changes.'}</p>
         {draftPanel}
           </div>) },
         ]} />

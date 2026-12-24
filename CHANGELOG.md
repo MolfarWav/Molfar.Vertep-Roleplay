@@ -6,6 +6,33 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 - New: **import from JanitorAI** (Characters, ⋯, Import, From JanitorAI, or paste the character's link). JanitorAI sends the character to Vertep through its own API proxy setting, as if Vertep were your model; you check the text, add the picture and import, then Structure it sorts it into fields. Only characters whose author allows proxies can come this way. The lorebook entries your message wakes up come too and become the card's own lorebook, each with a short title and keywords taken from what it is about; Molfar can then tidy the book from the message that says the card is imported. In a browser on the computer where Vertep runs nothing else is needed; from another device it takes the free program cloudflared. Needs a Molfar Vertep newer than 1.28.0.
 
+## 4.222.0 (2026-12-24)
+
+The first minutes of a new account (Molfar.Vertep#715).
+
+- New: **Home for a new account has one step.** Until the first chat it shows a ready character with Start chat, and three quieter ways below: import a card, the Marketplace, create your own. With no model connected it asks for one first, and the request goes away by itself once a model is there. A card you import or make is offered instead of the ready one.
+- New: after the first chat Home holds that chat and your library. The other blocks wait in the row Add to Home; the inbox, quests and favourites come by themselves when they have something to show. A Home that already has chats stays as it was.
+
+## 4.221.0 (2026-12-24)
+
+Clothes on a figure, and section windows you can tell apart (Molfar.Vertep#715).
+
+- Changed: **section windows show every title.** Windows you have not moved stand in a ladder, a whole title bar apart, and pressing a title brings that window to the front. The title bar keeps the section's icon and name, an orange dot for a card with unsaved changes, and three buttons: "⋯", maximize and close. Keep open, minimize, the place and size reset and the background dim are in "⋯". Moving, resizing and snapping work as before.
+- New: **the card's clothes are a figure you dress.** Write "black coat, white shirt, boots" in one line and press Dress, or press a place and type the thing. The shape and the colour come from the words, and another shape is one press away. A thing without a colour is grey. No model is asked.
+- New: **the Dashboard shows the same figure** in "Outfit and things": what is worn now, what is new, wet or torn. The pencil, the lock and Save to card work as before.
+- Changed: more words for clothes are known (vest, corset, wreath, pullover and others, in English, Ukrainian and Russian), so fewer things land among the accessories.
+- Fixed: a few texts on the card's Profile tab were in English in the Ukrainian interface.
+- Changed: questions such as "Save your changes before leaving?" no longer have maximize and reset buttons.
+- Fixed: Escape could close two section windows at once.
+
+## 4.220.0 (2026-12-24)
+
+- Changed: **"How they changed" follows a matter that changes again and again.** She leaves him, she dates another, she is engaged: proposals that waited together now become one block as you accept them, and the prompt has only the newest. Before, each one stayed beside the others.
+- New: **Replaces a block…** in a proposal puts it in the place of a block you pick, for when the model called something new that really changes a written one. **Keep both** does the opposite. "Something new" still goes beside the other blocks by itself.
+- Changed: the model checks the written blocks for what the story made untrue, not only the card, and is told that a new skill, trait or scar takes nothing away. An installed Character growth agent gets most of this without an update; the ready agent is 2.7.0.
+- Fixed: a block the model quoted together with its title was not recognised, so its update stood beside it.
+- Fixed: of two proposals from one look at the story that update the same block, the second no longer wipes the first.
+
 ## 4.219.0 (2026-12-24)
 
 More screens redrawn from the UI audit (Molfar.Vertep#703).

@@ -5,7 +5,7 @@ import { useT } from '@/hooks/use-t'
 import type { Character } from '@/lib/types'
 import { FIELD_LABEL, changedPanels, effectivePatch, mergeDraft, sameValue, conflictLabels, type CardPatch } from '@/lib/card-draft'
 import { cardOperations } from '@/lib/card-operations'
-import { setLeaveGuard } from '@/lib/leave-guard'
+import { noteUnsaved, setLeaveGuard } from '@/lib/leave-guard'
 import type { DraftPrompt } from '@/components/character/draft-dialogs'
 
 /** A change held beside the card's fields that the same Save writes (the card's model choice, #104; the Soul tab's edits). */
@@ -173,6 +173,10 @@ export function useCardDraft(character: Character, opts: { frozen: boolean; side
 
   // leaving the card (another section or card, a chat, the drawer closing) asks first
   useEffect(() => setLeaveGuard({ dirty: dirtyNow, ask: (go) => setPrompt({ kind: 'leave', go }) }), [dirtyNow])
+  useEffect(() => {
+    noteUnsaved(dirty)
+    return () => noteUnsaved(false)
+  }, [dirty])
 
   // a page reload or a closed tab: the browser's own question
   useEffect(() => {
