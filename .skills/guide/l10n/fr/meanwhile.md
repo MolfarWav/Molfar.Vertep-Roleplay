@@ -1,4 +1,4 @@
-<!-- source: 18064e3efb60 -->
+<!-- source: c09bca66bc64 -->
 # Meanwhile : la vie hors écran
 
 Meanwhile permet aux personnes qui ne sont pas dans la scène de faire des choses pendant que l'histoire continue : Bram vend un cheval au port, Ada cache le grand livre, un front se rapproche d'un pas de son objectif. C'est une version de test, désactivée par défaut.
@@ -31,6 +31,7 @@ Avant chaque réponse, l'application cherche une nouvelle qui peut atteindre la 
 
 - quelqu'un dans la scène y a pris part ou l'a vue, et la mentionne ;
 - quelqu'un dans la scène a entendu la rumeur et la transmet ;
+- une rumeur circule à cet endroit même, ou dans un groupe qui est chez lui ici, et vous l'entendez par hasard ;
 - elle s'est passée à cet endroit même, et on en trouve une trace ;
 - quelqu'un qui vous connaît est absent et vous prévient : un appel, un message, une lettre ;
 - un événement public se commente tout près.
@@ -86,9 +87,13 @@ Dans le Dashboard en grand, le **Journal** d'un personnage a une section **Off s
 
 Pendant que Meanwhile est activé, les gens se transmettent aussi ce qu'ils ont entendu. Une rumeur part d'un événement hors écran ou d'un fait que certaines personnes gardent (un secret dans l'historique de l'histoire), raconté par un témoin ou quelqu'un d'autre qui était là, pas par la personne concernée, et seulement tant qu'elle n'est pas dans la scène. Elle peut être vraie, déformée (un détail changé) ou fausse. À chaque passe, une personne qui porte une rumeur peut la raconter à quelqu'un à qui elle est liée (elles ont participé à un même événement, se trouvent au même endroit, ont une relation dans le Dashboard, ou connaissent le même fait), et en chemin elle peut changer. Chaque auditeur garde la version qu'il a entendue. Les personnes qui étaient là elles-mêmes ne sont pas mises au courant. Une rumeur que personne ne transmet pendant un moment s'estompe. L'interrupteur **Rumours spread** dans Settings désactive ceci ; il est activé tant que Meanwhile est activé.
 
+Une rumeur peut aussi circuler dans tout un groupe ou un lieu. À chaque passe, une personne qui la porte peut la raconter à tout le monde sur place : 55 chances sur 100 pour un événement public et 35 pour un événement local. Dès lors, les personnes de ce groupe ou de ce lieu la connaissent. Celles qui passent par là plus tard l'entendent aussi, et l'une d'elles peut la transmettre, y compris dans un autre groupe auquel elle appartient. Quand vous venez à cet endroit, vous pouvez l'entendre par hasard, même si personne que vous connaissez ne s'y trouve. Un secret ne circule jamais de cette façon, et la personne dont parle la rumeur ne l'entend pas.
+
+Les groupes et les lieux viennent des fiches du World DM. Une personne appartient à un groupe ou à un lieu quand sa fiche le nomme, quand la fiche de ce groupe ou de ce lieu la nomme, ou quand un événement l'a laissée à cet endroit. L'étiquette « group: Name » d'une carte fonctionne aussi. L'interrupteur **Rumours go round groups and places** dans Settings désactive ceci ; la ligne en dessous indique combien ce chat en a.
+
 Cela ne coûte aucun appel supplémentaire : l'app lance les dés pour chaque étape (les nombres sont dans le log) et le même appel au modèle de la transmission écrit les mots. Si le modèle omet les mots qu'un lancer demandait, cette étape est laissée de côté et le log le signale.
 
-L'onglet **Rumours** suit le même réglage que les événements : Hints montre de qui une rumeur parle et combien de personnes l'ont entendue ; Everything montre les mots, si elle est vraie, déformée ou fausse, qui l'a racontée à qui et ce que chacun a entendu. Une rumeur parvient à une réponse comme ouï-dire pour les personnes qui la portent (« heard as a rumour, not sure it is true ») ; la réponse d'un narrateur est aussi racontée quand elle est déformée ou fausse. Quelqu'un qui a entendu une rumeur vraie à propos d'un secret le soupçonne désormais (voir [[litopys]] « Suspicions and secrets »).
+L'onglet **Rumours** suit le même réglage que les événements : Hints montre de qui une rumeur parle, combien de personnes l'ont entendue et quels groupes et quels lieux en parlent ; Everything montre les mots, si elle est vraie, déformée ou fausse, qui l'a racontée à qui et ce que chacun a entendu. Une rumeur parvient à une réponse comme ouï-dire pour les personnes qui la portent (« heard as a rumour, not sure it is true ») ; la réponse d'un narrateur est aussi racontée quand elle est déformée ou fausse. Quelqu'un qui a entendu une rumeur vraie à propos d'un secret le soupçonne désormais (voir [[litopys]] « Suspicions and secrets »).
 
 ## Lettres avec des nouvelles
 

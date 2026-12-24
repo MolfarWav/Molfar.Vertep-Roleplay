@@ -1,4 +1,4 @@
-<!-- source: 18064e3efb60 -->
+<!-- source: c09bca66bc64 -->
 # Mientras tanto: la vida fuera de pantalla
 
 Mientras tanto permite que las personas que no están en la escena hagan cosas mientras la historia continúa: Bram vende un caballo en el puerto, Ada esconde el libro de cuentas, un frente se acerca un paso más a su objetivo. Es una versión de prueba, desactivada por defecto.
@@ -31,6 +31,7 @@ Antes de cada respuesta la app busca una noticia que pueda llegar ahora a la esc
 
 - alguien de la escena participó en ella o la vio, y la saca a colación;
 - alguien de la escena oyó el rumor y lo pasa;
+- un rumor corre por este mismo lugar, o por un grupo de aquí, y lo oyes por casualidad;
 - ocurrió en este mismo lugar, y se encuentra una huella de ello;
 - alguien que te conoce está lejos y te avisa: una llamada, un mensaje, una carta;
 - un evento público se comenta cerca.
@@ -86,9 +87,13 @@ En el Dashboard ancho, el **Journal** de un personaje tiene una sección **Off s
 
 Mientras Meanwhile está activado, la gente también transmite lo que ha oído. Un rumor parte de un evento fuera de pantalla o de un hecho que algunas personas guardan (un secreto en el registro de la historia), contado por un testigo u otra persona que estuvo allí, no por la persona de quien trata, y solo mientras no está en la escena. Puede ser verdadero, distorsionado (un detalle cambiado) o falso. En cada pasada, una persona que lleva un rumor puede contárselo a alguien con quien está ligada (estuvieron juntos en un evento, están en el mismo lugar, tienen una relación en el Dashboard o conocen el mismo hecho), y en el camino puede cambiar. Cada oyente conserva la versión que oyó. A las personas que estuvieron allí no se les cuenta. Un rumor que nadie transmite durante un tiempo se desvanece. El interruptor **Rumours spread** en Settings desactiva esto; está activado mientras Meanwhile está activado.
 
+Un rumor también puede circular por todo un grupo o por un lugar. Una vez por pasada, alguien que lo lleva puede contárselo a todos los de allí: la probabilidad es de 55 de 100 para algo público y de 35 de 100 para algo local. A partir de entonces, la gente de ese grupo o lugar lo sabe. Quienes llegan después también lo oyen, y uno de ellos puede seguir transmitiéndolo, también a otro grupo al que pertenezca. Cuando vas a ese lugar, puedes oírlo por casualidad, aunque no haya nadie que conozcas. Un secreto nunca circula de esta manera, y la persona de quien trata el rumor no lo oye.
+
+Los grupos y los lugares salen de los registros del World DM. Alguien pertenece a uno cuando su registro lo nombra, cuando el registro de ese grupo o lugar lo nombra a él, o cuando un evento lo dejó en ese lugar. La etiqueta de una tarjeta "group: Name" también sirve. El interruptor **Rumours go round groups and places** de Settings lo desactiva; la línea que hay debajo dice cuántos tiene este chat.
+
 No cuesta ninguna llamada extra: la app tira los dados en cada paso (los números están en el log) y la misma llamada al modelo del pase escribe las palabras. Si el modelo omite las palabras que pidió una tirada, ese paso se deja fuera y el log lo dice.
 
-La pestaña **Rumours** sigue el mismo ajuste que los eventos: Hints muestra sobre quién es un rumor y cuántos lo oyeron; Everything muestra las palabras, si es verdadero, distorsionado o falso, quién se lo contó a quién y qué oyó cada uno. Un rumor llega a una respuesta como rumor para las personas que lo llevan ("oído como un rumor, no seguro de que sea cierto"); la respuesta de un narrador también se cuenta cuando es distorsionado o falso. Alguien que oyó un rumor verdadero sobre un secreto ahora lo sospecha (ver [[litopys]] "Suspicions and secrets").
+La pestaña **Rumours** sigue el mismo ajuste que los eventos: Hints muestra sobre quién es un rumor, cuántos lo oyeron y qué grupos y lugares hablan de él; Everything muestra las palabras, si es verdadero, distorsionado o falso, quién se lo contó a quién y qué oyó cada uno. Un rumor llega a una respuesta como rumor para las personas que lo llevan ("oído como un rumor, no seguro de que sea cierto"); la respuesta de un narrador también se cuenta cuando es distorsionado o falso. Alguien que oyó un rumor verdadero sobre un secreto ahora lo sospecha (ver [[litopys]] "Suspicions and secrets").
 
 ## Cartas con noticias
 

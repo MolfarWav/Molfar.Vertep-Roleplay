@@ -1,4 +1,4 @@
-<!-- source: 18064e3efb60 -->
+<!-- source: c09bca66bc64 -->
 # Meanwhile: leven buiten het scherm
 
 Meanwhile laat de mensen die niet in de scène zijn dingen doen terwijl het verhaal doorgaat: Bram verkoopt een paard in de haven, Ada verstopt het grootboek, een front komt een stap dichter bij zijn doel. Het is een testversie, standaard uit.
@@ -31,6 +31,7 @@ Vóór elk antwoord zoekt de app een nieuwtje dat de scène nu kan bereiken, en 
 
 - iemand in de scène nam eraan deel of zag het, en brengt het ter sprake;
 - iemand in de scène hoorde het gerucht en geeft het door;
+- een gerucht gaat rond op deze plek, of bij een groep die hier thuis is, en jij vangt het op;
 - het gebeurde op deze plek, en een spoor ervan wordt gevonden;
 - iemand die je kent is weg en laat je iets weten: een oproep, een bericht, een brief;
 - over een publieke gebeurtenis wordt vlakbij gepraat.
@@ -86,9 +87,13 @@ In het brede Dashboard heeft het **Journal** van een personage een sectie **Off 
 
 Terwijl Meanwhile aan staat, geven mensen ook door wat ze hebben gehoord. Een gerucht begint bij een gebeurtenis buiten beeld of bij een feit dat sommige mensen bewaren (een geheim in het verhaalverslag), verteld door een getuige of iemand anders die erbij was, niet door degene over wie het gaat, en alleen zolang die niet in de scène is. Het kan waar zijn, verhaspeld (één detail veranderd) of onwaar. Bij elke doorgang kan iemand die een gerucht draagt het vertellen aan iemand met wie die verbonden is (ze waren samen in een gebeurtenis, staan op dezelfde plek, hebben een relatie in het Dashboard, of kennen hetzelfde feit), en onderweg kan het veranderen. Elke luisteraar houdt de versie die die hoorde. Mensen die er zelf bij waren, wordt het niet verteld. Een gerucht dat een tijd door niemand wordt doorgegeven, vervaagt. De schakelaar **Rumours spread** in Settings zet dit uit; hij staat aan terwijl Meanwhile aan staat.
 
+Een gerucht kan ook een hele groep of een plek rondgaan. Eens per pass kan iemand die het draagt het daar aan iedereen vertellen: de kans is 55 op 100 voor iets publieks en 35 voor iets lokaals. Vanaf dan kennen de mensen van die groep of plek het. Wie later langskomt hoort het ook, en een van hen kan het verder dragen, ook naar een andere groep waar die bij hoort. Wanneer jij op die plek komt, kun je het opvangen, zelfs als er niemand is die je kent. Een geheim gaat nooit deze weg, en de persoon over wie het gerucht gaat hoort het niet.
+
+Groepen en plekken komen uit de records van de World DM. Iemand hoort bij een groep wanneer zijn record die noemt, wanneer die hem noemt, of wanneer een gebeurtenis hem op die plek heeft achtergelaten. Een tag "group: Name" van een kaart werkt ook. De schakelaar **Rumours go round groups and places** in Settings zet dit uit; de regel eronder zegt hoeveel deze chat er heeft.
+
 Het kost geen extra call: de app gooit de dobbelstenen voor elke stap (de getallen staan in het log) en dezelfde model-call van de doorgifte schrijft de woorden. Als het model de woorden weglaat die een worp vroeg, wordt die stap overgeslagen en zegt het log dat.
 
-Het tabblad **Rumours** volgt dezelfde instelling als de gebeurtenissen: Hints toont over wie een gerucht gaat en hoeveel het hoorden; Everything toont de woorden, of het waar, verhaspeld of onwaar is, wie het aan wie vertelde en wat ieder hoorde. Een gerucht bereikt een antwoord als horen zeggen voor de mensen die het dragen ("heard as a rumour, not sure it is true"); een antwoord van een verteller wordt ook verteld wanneer het verhaspeld of onwaar is. Iemand die een waar gerucht over een geheim heeft gehoord, vermoedt het nu (zie [[litopys]] "Suspicions and secrets").
+Het tabblad **Rumours** volgt dezelfde instelling als de gebeurtenissen: Hints toont over wie een gerucht gaat, hoeveel het hoorden en welke groepen en plekken erover praten; Everything toont de woorden, of het waar, verhaspeld of onwaar is, wie het aan wie vertelde en wat ieder hoorde. Een gerucht bereikt een antwoord als horen zeggen voor de mensen die het dragen ("heard as a rumour, not sure it is true"); een antwoord van een verteller wordt ook verteld wanneer het verhaspeld of onwaar is. Iemand die een waar gerucht over een geheim heeft gehoord, vermoedt het nu (zie [[litopys]] "Suspicions and secrets").
 
 ## Brieven met nieuws
 
