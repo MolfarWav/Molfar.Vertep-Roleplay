@@ -4208,6 +4208,8 @@ function cleanGrowthEntry(x) {
   if (/^g[0-9]{1,6}$/.test(str(x.revises))) e.revises = str(x.revises);
   // it says anew what a block that also acts elsewhere says: where this one acts, that one is not sent
   if (/^g[0-9]{1,6}$/.test(str(x.over)) && str(x.over) !== e.id) e.over = str(x.over);
+  // the user said a proposal goes beside the others: nothing is looked for that it could replace
+  if (e.state === "proposed" && x.beside === true) e.beside = true;
   if (/^[A-Za-z0-9_-]{1,64}$/.test(str(x.agent))) e.agent = str(x.agent);
   if (str(x.runKey)) e.runKey = clip(str(x.runKey), 200);
   if (isObj(x.from)) e.from = { chatId: str(x.from.chatId).slice(0, 120), title: str(x.from.title).slice(0, 120), at: Number.isFinite(x.from.at) ? x.from.at : 0 };
@@ -4673,6 +4675,43 @@ function summaryView(card, swaps, user, char) {
   return { people, count: swaps.length, tokens: swaps.reduce((n, s) => n + approxTokens(s.with) - approxTokens(s.quote), 0) };
 }
 
+/**
+ * What a waiting proposal takes the place of when it is accepted now: { target } = its text goes into that block, { over } = a block
+ * that acts in other chats too keeps its text there and is not sent in this story, {} = it stands beside the others. The link made
+ * when the proposal was written comes first; without one, the block that by now stands for the same sentence of the card, so several
+ * proposals that waited together end up as one block. Two blocks of one run on one sentence were written to stand together.
+ * "Something new" quotes nothing, so it is never paired here.
+ */
+function growthTarget(g, e, links) {
+  if (e.state !== "proposed" || e.beside) return {};
+  const sameRun = (x) => !!e.runKey && x.runKey === e.runKey;
+  let linked = g.entries.find((x) => x.id === (e.revises || e.over));
+  // it follows a proposal that still waits: what that one replaces is what this one replaces
+  for (let i = 0; i < 20 && linked && linked.state === "proposed"; i++) { const next = linked.beside ? "" : linked.revises; linked = next ? g.entries.find((x) => x.id === next) : null; }
+  if (linked) return sameRun(linked) ? {} : e.revises ? { target: linked } : { over: linked };
+  if (e.kind !== "changed" || !e.quote) return {};
+  const chat = e.from ? str(e.from.chatId) : "";
+  const same = [...g.entries].reverse().sort((a, b) => b.at - a.at).filter((x) => x.state === "accepted" && x.on && x.kind === "changed" && x.quote === e.quote && (x.list || "") === (e.list || "") && (x.of || "") === (e.of || "")
+    && !sameRun(x) && (e.scope !== "story" || growthActs(growthReach(x, chat, links))));
+  const alike = same.find((x) => (x.scope || "") === (e.scope || ""));
+  return alike ? { target: alike } : e.scope === "story" && same.length ? { over: same[0] } : {};
+}
+/** Whether the user may put a proposal in the place of an accepted block (`replaceable` in memory-growth-replace.tsx is its mirror). */
+function growthReplaces(e, x, links) {
+  if (x.state !== "accepted" || !x.on || (x.of || "") !== (e.of || "")) return false;
+  // what holds with one person takes the place only of what holds with that person
+  if (e.kind === "except" && !(x.kind === "except" && str(x.toward).toLowerCase() === str(e.toward).toLowerCase())) return false;
+  if (e.scope !== "story") return x.scope !== "story";
+  return growthActs(growthReach(x, e.from ? str(e.from.chatId) : "", links));
+}
+/** A waiting proposal with the link it would be accepted by, for the Memory tab. */
+function growthLinked(g, e, links) {
+  if (e.state !== "proposed") return e;
+  const { revises: _r, over: _o, ...rest } = e;
+  const { target, over } = growthTarget(g, e, links);
+  return { ...rest, ...(target ? { revises: target.id } : {}), ...(over ? { over: over.id } : {}) };
+}
+
 /** The Growth routes' answer: the file as it is now and what the part would cost. */
 function growthAnswer(fsx, cardId, chatId) {
   const g = readGrowth(fsx, cardId);
@@ -4689,7 +4728,7 @@ function growthAnswer(fsx, cardId, chatId) {
   const one = growthMember(seen, name, card, undefined, user);
   const lay = one.lay;
   const cast = castOf(fsx, cardId);
-  const entries = g.entries.map((e) => (e.scope === "story" ? { ...e, continues: growthContinues(e, links) } : e));
+  const entries = g.entries.map((e) => growthLinked(g, e, links)).map((e) => (e.scope === "story" ? { ...e, continues: growthContinues(e, links) } : e));
   // what each block takes of the room (proposed ones too: what accepting would cost), and the accepted ones left out for room
   const named = g.entries.some((e) => e.of);
   const cost = Object.fromEntries(g.entries.map((e) => [e.id, growthCost(e, named)]));
@@ -4727,7 +4766,7 @@ function growthTextOf(fsx, cardId, chatId) {
   const placed = new Set(AG_CHAT.test(str(chatId)) && g.inject.enabled ? growthSwaps(growthLive(seen.entries).map((e) => quotedNow(e, card)), card, "", "").flatMap((s) => s.ids) : []);
   const rows = seen.entries.slice(-20).map((e) => {
     const body = e.text.replace(/\s+/g, " ");
-    return "- [" + (e.of ? e.of + ", " : "") + e.section + (e.kind === "added" ? ", new" : e.kind === "except" ? ", only with " + e.toward : "") + "] " + (e.title ? e.title + ": " : "") + clip(body, 220) + (e.state === "proposed" ? " (waiting for the user)" : placed.has(e.id) ? " (already in the card's text)" : "");
+    return "- [" + (e.of ? e.of + ", " : "") + e.section + (e.kind === "added" ? ", new" : e.kind === "except" ? ", only with " + e.toward : "") + "] " + (e.title ? e.title + ": " : "") + clip(body, 400) + (e.state === "proposed" ? " (waiting for the user)" : placed.has(e.id) ? " (already in the card's text)" : "");
   });
   const prose = card.spans.length ? "The personality of this card is free prose. A block that replaces one of its sentences is put where that sentence stands, so its text has to read well there: it goes on from the sentence before, names or calls the character as that sentence did, says everything of the old sentence that is still true, and does not mention that something changed.\n" : "";
   const cast = castOf(fsx, cardId);
@@ -4735,8 +4774,19 @@ function growthTextOf(fsx, cardId, chatId) {
   const note = cast ? "This card voices several characters: " + cast.map((c) => c.name).join(", ") + ". A block is about exactly ONE of them (not the narrator itself): name it in `who`, spelled as written here. Blocks below with no name were written about the card as a whole.\n" : "";
   const no = declinedHere(g, AG_CHAT.test(str(chatId)) ? str(chatId) : "", readLinks(fsx)).slice(-GROWTH.declinedShown).map((d) => "- [" + (d.of ? d.of + ", " : "") + d.section + "] " + clip(d.text, 160));
   const declined = no.length ? "\nThe user DECLINED these proposals. Do not propose them again, nor anything that says the same:\n" + no.join("\n") : "";
-  return note + prose + (rows.length ? rows.join("\n") : "(nothing yet)") + declined;
+  // the rule stands here and not in the prompts, so a "Character growth" agent installed long ago reads it too
+  const again = rows.length ? "Check these blocks first, like the lines of the card. Has the story made one of them untrue (it says she lives alone, and now she lives with somebody)? Then write that block anew, whatever its section: kind \"changed\", basis is one sentence of the block copied word for word, text is the whole block as it is true now" + (placed.size ? " (for a block marked as already in the card's text: only that one sentence anew)" : "") + ". A block that is still true stays as it is: a new skill, trait or scar takes nothing away, so it goes beside it as \"added\", with no basis.\n" : "";
+  return note + prose + again + (rows.length ? rows.join("\n") : "(nothing yet)") + declined;
 }
+
+/** A line without what the list of written blocks (`growthTextOf`) puts before a block: "- [section, new] ", and the block's title. */
+function withoutRowHead(line, title) {
+  const s = str(line).trim().replace(/^(?:-\s*)?\[[^\]\n]{1,120}\]\s*/, "");
+  const head = str(title).trim() + ":";
+  return head.length > 1 && s.toLowerCase().startsWith(head.toLowerCase()) ? s.slice(head.length).trim() : s;
+}
+/** Where a written block says what a model quoted from it: the model may copy its title too, and the dots of a block cut short. */
+const locateInBlock = (x, basis, names) => locateInCard([["", x.text]], withoutRowHead(basis, x.title).replace(/\s*(?:…|\.\.\.)$/, ""), { names });
 
 /**
  * The `growth.add` writes of one run become proposed blocks (a solo chat only: a group has no single card). A block about a
@@ -4816,15 +4866,21 @@ function applyGrowthWrites(fsx, view, agentId, writes, turnKey, perRun = GROWTH.
     let base = null;
     if (str(w.basis) && str(w.kind) !== "except" && (!hit || replaced(hit.quote))) {
       for (const x of acting) {
-        const at = locateInCard([["", x.text]], w.basis, { names });
+        const at = locateInBlock(x, w.basis, names);
         if (!at) continue;
         base = x;
+        text = withoutRowHead(text, x.title);
         // a block that stands in the prose is read there sentence by sentence, so one new sentence must not take the rest of it away
         if (growthSwaps(acting, source, "", "").some((s) => s.ids.includes(x.id))) text = clip(x.text.slice(0, at.start) + text + x.text.slice(at.end), GROWTH.text);
         hit = null;
         break;
       }
     }
+    // or the text of a proposal that still waits for the user: this one follows it, and stands for the same sentence of the card
+    const waits = !base && !hit && str(w.basis) && str(w.kind) !== "except" && AG_CHAT.test(str(view.chatId))
+      ? [...g.entries].reverse().find((x) => x.state === "proposed" && x.runKey !== turnKey && x.scope === "story" && (x.of || "") === of && growthActs(growthReach(x, str(view.chatId), links)) && locateInBlock(x, w.basis, names)) || null
+      : null;
+    if (waits) { base = waits; text = withoutRowHead(text, waits.title); }
     let toward = str(w.kind) === "except" ? clip(str(w.toward) || names.user, GROWTH.toward) : "";
     // a list item that is about that very person ("decides for {{user}}") holds for nobody else: it is replaced, not kept beside
     if (toward && hit && hit.list && textMentions(hit.quote, toward, names)) toward = "";
@@ -4872,7 +4928,7 @@ function applyGrowthWrites(fsx, view, agentId, writes, turnKey, perRun = GROWTH.
  * the first asks the model, the second reads the answer. A solo chat of this card only.
  */
 const GROWTH_UPDATE_MAX = 4;
-const GROWTH_UPDATE_PROMPT = "You keep a character card true while a story goes on, so that a storyteller plays the character as they are NOW.\n\nThe character card of {{name}}:\n{{card}}\n\nBlocks already written about how {{name}} has changed (never repeat them; to update one, write the new version of that section):\n{{known}}\n\nThe story so far (it may have other characters too; write only about {{name}}):\n{{story}}\n\nSort first. Not the mood of one scene (the Dashboard keeps that). Not what happened, was said or came out (story memory keeps that); when another character learns something about {{name}}, that changes what that other person knows, not {{name}}. Not that a bond grew warmer or colder (the Dashboard counts that): only how {{name}} now ACTS. A block is only a LASTING change in {{name}} themself. When {{name}} only notices or admits something they already were, which the card or a block already says, change nothing but how they see themself: one block in section cognition, never a rewrite of personality or behaviors.\n\nThen go through the card line by line, the personality first, and ask in this order:\n1. Which line has the story made UNTRUE? That is kind \"changed\": the block takes the place of the line, for everyone.\n2. Which line still holds with everyone else, but no longer with ONE person? That is kind \"except\": toward is that person's name, and the text says how {{name}} is with them. A line that is about that one person to begin with (\"decides for Alex\") holds for nobody else: when it is no longer true, it is \"changed\".\n3. Only then: what lasting thing about {{name}} has the story shown that NO line of the card is about (a skill, a scar, a belief, a piece of the past)? That is kind \"added\".\n\nWrite up to " + GROWTH_UPDATE_MAX + " blocks, the most important first; one or two are usual, none if nothing lasting happened. For each: section is the part of the character it belongs to (one of " + GROWTH_SECTIONS.join(", ") + "); kind is changed, except or added; toward is a name for \"except\" and empty otherwise; title is two to five words (used for \"added\"); basis is the line of the card it is about, copied word for word, in the card's own language: one sentence, or in a line that lists things after a label (Flaws: a, b, c) the ONE item, without the label and the other items; empty only for \"added\"; text is the block itself, 1 to 4 sentences in the card's own style and language, concrete, in the third person, saying how {{name}} is NOW and when it shows, not what happened. Keep what is still true of the old line: a jealous person who learned to ask first is still jealous. Answer with JSON only, in the form {\"blocks\":[{\"section\":\"...\",\"kind\":\"...\",\"toward\":\"...\",\"title\":\"...\",\"basis\":\"...\",\"text\":\"...\"}]}.{{castnote}}";
+const GROWTH_UPDATE_PROMPT = "You keep a character card true while a story goes on, so that a storyteller plays the character as they are NOW.\n\nThe character card of {{name}}:\n{{card}}\n\nBlocks already written about how {{name}} has changed (never repeat one that is still true):\n{{known}}\n\nThe story so far (it may have other characters too; write only about {{name}}):\n{{story}}\n\nSort first. Not the mood of one scene (the Dashboard keeps that). Not what happened, was said or came out (story memory keeps that); when another character learns something about {{name}}, that changes what that other person knows, not {{name}}. Not that a bond grew warmer or colder (the Dashboard counts that): only how {{name}} now ACTS. A block is only a LASTING change in {{name}} themself. When {{name}} only notices or admits something they already were, which the card or a block already says, change nothing but how they see themself: one block in section cognition, never a rewrite of personality or behaviors.\n\nThen go through the card line by line, the personality first, and ask in this order:\n1. Which line of the card, or which block already written, has the story made UNTRUE? That is kind \"changed\": the block takes the place of the line, for everyone.\n2. Which line still holds with everyone else, but no longer with ONE person? That is kind \"except\": toward is that person's name, and the text says how {{name}} is with them. A line that is about that one person to begin with (\"decides for Alex\") holds for nobody else: when it is no longer true, it is \"changed\".\n3. Only then: what lasting thing about {{name}} has the story shown that NO line of the card and no written block is about (a skill learned, a trait, a scar, a belief, a piece of the past)? That is kind \"added\".\n\nWrite up to " + GROWTH_UPDATE_MAX + " blocks, the most important first; one or two are usual, none if nothing lasting happened. For each: section is the part of the character it belongs to (one of " + GROWTH_SECTIONS.join(", ") + "); kind is changed, except or added; toward is a name for \"except\" and empty otherwise; title is two to five words (used for \"added\"); basis is the line of the card or of the written block it is about, copied word for word, in its own language: one sentence, or in a line that lists things after a label (Flaws: a, b, c) the ONE item, without the label and the other items; empty only for \"added\"; text is the block itself, 1 to 4 sentences in the card's own style and language, concrete, in the third person, saying how {{name}} is NOW and when it shows, not what happened. Keep what is still true of the old line: a jealous person who learned to ask first is still jealous. Answer with JSON only, in the form {\"blocks\":[{\"section\":\"...\",\"kind\":\"...\",\"toward\":\"...\",\"title\":\"...\",\"basis\":\"...\",\"text\":\"...\"}]}.{{castnote}}";
 
 /** The blocks in a model's answer: the first JSON object in the text, its `blocks` list, at most GROWTH_UPDATE_MAX. */
 export function parseGrowthBlocks(text) {
@@ -5121,11 +5177,15 @@ function growthRoute(req, host) {
     }
     g.next++;
     g.entries.push(e);
-  } else if (op === "accept" || op === "edit" || op === "on" || op === "delete" || op === "revert" || op === "cut") {
+  } else if (op === "accept" || op === "edit" || op === "on" || op === "delete" || op === "revert" || op === "cut" || op === "replace") {
     const e = find();
     if (!e) return bad("no such entry", 404);
     if (op === "accept") {
-      const target = e.revises ? g.entries.find((x) => x.id === e.revises && x.state === "accepted") : null;
+      const { target, over } = growthTarget(g, e, readLinks(fsx));
+      // proposals that follow this one go on with the block its text is in from now on; one this follows and that still waits is older
+      for (const x of g.entries) if (target && x.state === "proposed" && x.revises === e.id) x.revises = target.id;
+      const before = target ? null : g.entries.find((x) => x.id === e.revises && x.state === "proposed" && !x.beside);
+      if (before && !before.revises) before.revises = e.id;
       if (target) {
         // a revision replaces the text of the block it revises; the old text stays in `prev` for a revert
         target.prev = [target.text, ...(target.prev || [])].slice(0, GROWTH.prev);
@@ -5134,11 +5194,37 @@ function growthRoute(req, host) {
         if (e.basis) target.basis = e.basis;
         // the update's own sentence wins; without one the block still replaces what it replaced before
         if (e.quote) { target.quote = e.quote; delete target.basis; if (e.list) target.list = e.list; else delete target.list; }
-        target.kind = target.quote ? "changed" : e.kind;
+        // "something new" the user put in the place of an update is that update from now on
+        target.kind = target.quote || (target.kind === "changed" && e.kind === "added") ? "changed" : e.kind;
         if (target.kind === "except") target.toward = e.toward; else delete target.toward;
         target.at = Date.now();
+        // the run its text is from now: the other block of that run stands beside it, not in its place
+        if (e.runKey) target.runKey = e.runKey; else delete target.runKey;
         g.entries = g.entries.filter((x) => x !== e);
-      } else { e.state = "accepted"; delete e.revises; }
+      } else {
+        e.state = "accepted";
+        delete e.revises;
+        delete e.beside;
+        if (over) {
+          e.over = over.id;
+          // it speaks for that block here, so the card's sentence stays out here too
+          if (over.quote && !e.quote && e.kind !== "except") { e.kind = "changed"; e.quote = over.quote; delete e.basis; if (over.list) e.list = over.list; if (over.cut === false) e.cut = false; }
+        } else delete e.over;
+      }
+    } else if (op === "replace") {
+      // which accepted block a proposal takes the place of: `target`, or none = it goes beside them
+      if (e.state !== "proposed") return bad("only a proposal can be given a block to replace");
+      const links = readLinks(fsx);
+      const t = str(b.target) ? g.entries.find((x) => x.id === str(b.target)) : null;
+      if (str(b.target) && !(t && growthReplaces(e, t, links))) return bad("target: an accepted block about the same character that acts in this story");
+      delete e.revises;
+      delete e.over;
+      delete e.beside;
+      // a proposal the user placed is theirs: a second run of the same reply does not take it back, nor does its run decide its place
+      delete e.runKey;
+      if (!t) e.beside = true;
+      else if ((t.scope || "") === (e.scope || "")) e.revises = t.id;
+      else e.over = t.id;
     } else if (op === "on") e.on = b.on !== false;
     else if (op === "cut") {
       if (!e.quote) return bad("this block quotes no sentence of the card");
@@ -5150,6 +5236,8 @@ function growthRoute(req, host) {
         const d = cleanDeclined({ text: e.text, section: e.section, of: e.of, scope: e.scope, from: e.from, at: Date.now() });
         if (d) g.declined = [...g.declined.filter((x) => !(sameGrowthText(x.text, d.text) && (x.of || "") === (d.of || ""))), d].slice(-GROWTH.declined);
       }
+      // a proposal that followed it follows what it followed
+      for (const x of g.entries) if (x.state === "proposed" && x.revises === e.id) { if (e.revises) x.revises = e.revises; else delete x.revises; }
       g.entries = g.entries.filter((x) => x !== e);
     }
     else if (op === "revert") {
@@ -5159,6 +5247,8 @@ function growthRoute(req, host) {
     } else {
       if ("text" in b) { if (!text(b.text)) return bad("text cannot be empty"); e.text = text(b.text); }
       if ("section" in b) e.section = str(b.section);
+      // the user says a proposal is something new after all: then it takes no block's place
+      if (e.state === "proposed" && str(b.kind) === "added" && e.kind !== "added") { delete e.revises; delete e.over; }
       if ("kind" in b) e.kind = str(b.kind);
       if (!setToward(e)) return bad(NO_TOWARD);
       if ("of" in b) { if (ofBad()) return bad(ofBad()); if (ofPick()) e.of = ofPick(); else delete e.of; }
@@ -5206,7 +5296,7 @@ function growthRoute(req, host) {
       if (!Number.isInteger(b.maxTokens) || b.maxTokens < GROWTH.roomMin || b.maxTokens > GROWTH.roomMax) return bad("maxTokens is a whole number from " + GROWTH.roomMin + " to " + GROWTH.roomMax);
       g.inject.maxTokens = b.maxTokens;
     }
-  } else return bad("op is add, accept, edit, on, delete, revert, cut, scope, chat or inject");
+  } else return bad("op is add, accept, replace, edit, on, delete, revert, cut, scope, chat or inject");
   writeGrowth(fsx, cardId, g);
   return ok(growthAnswer(fsx, cardId, forChat));
 }

@@ -214,7 +214,13 @@ An agent's `write.growth` card adds `proposed` blocks (at most 2 a run, a solo c
 twice; a re-run of the same reply replaces that agent's still-proposed blocks of it). A proposal that updates an accepted
 block (same title, or "changed" about a section that already has a "changed" block; see "What a block costs and replaces") carries
 `revises` (its id): accepting it replaces that block's text and moves the old
-text to `prev` (3 kept), and `revert` brings it back. Nothing is put in a prompt before the user accepts it. In a reply the
+text to `prev` (3 kept), and `revert` brings it back. What a proposal replaces is worked out again when it is accepted
+(`growthTarget`): the block it was linked to, else, for a "changed" one, the accepted block that by now stands for the same `quote`,
+so proposals that waited together end up as one block; two blocks of one run (`runKey`) on one sentence stay two, and "added" is never
+paired. A `basis` that is the text of a waiting proposal links to that proposal (`revises` may hold the id of a proposal; its `quote` is
+taken over). The `GET` answer gives every proposal the `revises` or `over` it would be accepted by. `PUT { op: "replace", id, target }`
+puts a proposal in the place of an accepted block the user picked (same `of`, on, acting in that story; a card-wide block gives `over`);
+without `target` it goes beside the others and keeps `beside: true` until it is accepted. Editing a proposal's kind to "added" drops its link. Nothing is put in a prompt before the user accepts it. In a reply the
 agents plugin adds one part "Agents · character growth" at the end of the leading system block, after the card's sections and the
 persona: "How <name> has changed and what has come out over the story so far. Where this differs from the character description and
 personality above, this is more recent and wins.", then `## Personality (now)` and so on in the Profile's section order (the

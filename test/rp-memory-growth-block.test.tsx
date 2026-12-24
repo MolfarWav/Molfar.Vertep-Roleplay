@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 (globalThis as unknown as { location: unknown }).location = { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
 const { t } = await import("../src/lib/i18n");
 const { GrowthBody, SECTION_ORDER, addPatch, editPatch, groupBySection, growthLabel, isLong, revisedBlock, splitGrowth } = await import("../src/components/character/memory-growth");
+const { replaceable } = await import("../src/components/character/memory-growth-replace");
 type GrowthEntry = import("../src/components/character/memory-api").GrowthEntry;
 type GrowthView = import("../src/components/character/memory-api").GrowthView;
 
@@ -282,5 +283,39 @@ describe("the add form says where a block will act (#542)", async () => {
   it("addPatch sends the chat only for a story block", () => {
     expect(addPatch(blank as never, "a1")).toMatchObject({ op: "add", scope: "story", chatId: "a1" });
     expect(addPatch(blank as never)).not.toHaveProperty("scope");
+  });
+});
+
+describe("what a proposal replaces, in the user's hands", () => {
+  const from = { chatId: "c1", title: "Night in the keep", at: 5 };
+  const wait = (over: Partial<GrowthEntry> = {}) => entry("g9", { state: "proposed", origin: "agent", kind: "added", section: "relationships", text: "She is dating Pavlo.", scope: "story", from, ...over });
+  const here = entry("g1", { scope: "story", from, at: 2, text: "She lives alone." });
+  it("something new says that it takes nothing away, and offers a block to replace", () => {
+    const html = render(view([here, wait()]));
+    expect(html).toContain("It goes beside the other blocks and takes nothing away.");
+    expect(html).toContain("Replaces a block…");
+    expect(html).not.toContain("Keep both");
+  });
+  it("an update shows the block it replaces and Keep both; the menu only when there is another block", () => {
+    const html = render(view([here, wait({ kind: "changed", revises: "g1" })]));
+    expect(html).toContain("She lives alone.");
+    expect(html).toContain("Keep both");
+    expect(html).not.toContain("Replaces another block…");
+    expect(render(view([here, entry("g2"), wait({ kind: "changed", revises: "g1" })]))).toContain("Replaces another block…");
+  });
+  it("a block of every chat that is said anew in one story is shown with a word on the other chats", () => {
+    const html = render(view([entry("g1", { text: "She lives alone." }), wait({ over: "g1" })]));
+    expect(html).toContain("Other chats keep the old text.");
+    expect(html).toContain("Accept the update");
+  });
+  it("with no block to replace there is nothing to choose", () => {
+    expect(render(view([wait()]))).not.toContain('data-testid="mem-grow-replace"');
+  });
+  it("offers accepted blocks that are on, about the same character, and act in that story", () => {
+    const other = entry("g3", { scope: "story", from: { ...from, chatId: "c2" } });
+    const list = [entry("g2", { on: false }), other, entry("g4", { of: "Olha" }), entry("g5", { state: "proposed" }), here, entry("g6", { at: 7 })];
+    expect(replaceable(wait(), list).map((e) => e.id)).toEqual(["g6", "g1"]);
+    const only = entry("g7", { kind: "except", toward: "Pavlo" });
+    expect(replaceable(wait({ kind: "except", toward: "pavlo" }), [...list, only]).map((e) => e.id)).toEqual(["g7"]);
   });
 });
