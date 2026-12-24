@@ -2,6 +2,18 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+The rest of the interface review: finding things, the look of the app, saving, and what the colours mean (Molfar.Vertep#715).
+
+- Changed: **Help opens with five first questions.** Start a chat, connect a model, rewrite a reply, delete, make a group: each is a card with numbered steps and a Show button. Search is on top, and the articles are folded by topic, with the announcements of old versions apart.
+- Changed: **tours no longer start in every section.** The only one that starts by itself is in your first chat. Elsewhere the "?" in the title says what is there, shows it step by step on request, and opens the whole Help.
+- Changed: **on a phone, "All sections" has the same four groups as the menu on the left**, with coloured tiles. The chat's Menu ends with Home and All sections.
+- Changed: **one Appearance page instead of four.** Language and theme, text, layout, and, folded, text colours and Custom CSS, each block with its own Defaults that can be undone. A sample of a chat beside them shows every change at once; on a phone it stays at the top.
+- Changed: **lorebooks, the Dashboard's settings and Custom CSS save the way a card does**: a bar with a big Save changes, the list of changes, Put back for one of them, and Discard that can be undone. A lorebook no longer writes on every key press; changed entries have an amber dot, and leaving asks first.
+- Changed: **colours mean one thing.** Cyan is what acts: the main button, ticks, sliders and links. An open tab is tinted. Red is left for deletion and errors.
+- Changed: text smaller than 12 px is gone from the Marketplace, presets, the agent boards, the Dashboard's settings and the bar over the message box. The other windows follow.
+
 ## 4.223.0 (2026-12-24)
 
 One way to save a card and a persona (Molfar.Vertep#715).

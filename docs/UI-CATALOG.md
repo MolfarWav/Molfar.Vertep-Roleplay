@@ -175,6 +175,13 @@ equal importance. In the mocks: World turn = default lg; Open chat = onImage; Ne
 outline; Look at the world = ghost; Edit profile and World settings = outline. Which job gets which step is the owner's call
 per screen. The audit of existing screens happens when each screen is redone.
 
+Colours mean one thing (owner, 2026-12-25): `cta` (cyan) is what acts: the main button, ticks, sliders, progress, text links. An open tab or a
+picked chip is tonal (`bg-cta/15` to `/20` with `text-foreground`). `primary` (red) is the brand only: the rail, ornaments, a "you are here" dot;
+never a button, a tab, a tick or a link. `destructive` is deletion and errors. Text is 12 px (`text-caption`) or larger.
+
+Saving (owner, 2026-12-24 and 25): what a person writes at length (a card, a persona, a lorebook, the Dashboard settings, custom CSS) waits in a
+draft and is saved by `components/character/save-bar.tsx`, with the list of changes and Put back. A single switch or choice saves at once.
+
 ### 2.5 Colour and picture on the hub
 
 - The "So far" tiles take the tone of what they count: Records emerald (memory), Retired slate, Fronts pink (plot), Runs sky,

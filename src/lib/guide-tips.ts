@@ -1140,8 +1140,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'guide tutorial walkthrough replay what is new', uk: 'гайд підказки навчання повторити що нового' },
     title: { en: 'Tours', uk: 'Тури' },
     body: {
-      en: 'The first time you open a section, a short tour shows what is there. Turn tours off or play them again in Settings, Guide.',
-      uk: 'Коли ви вперше відкриваєте розділ, короткий тур показує, що в ньому є. Вимкнути тури чи пройти їх знову можна в Налаштуваннях, розділ «Гайд».',
+      en: 'A short tour runs once, in your first chat. In any other section press ? in its title: it says what is there and can show it step by step. Turn the tour off or play it again in Settings, Guide.',
+      uk: 'Короткий тур запускається один раз, у першому чаті. В інших розділах натисніть «?» у заголовку: там сказано, що тут є, і можна пройти це по кроках. Вимкнути тур чи пройти його знову можна в Налаштуваннях, розділ «Гайд».',
     },
   },
 
@@ -2106,8 +2106,8 @@ const HAND_TIPS: Tip[] = [
     help: 'setup',
     title: { en: 'Settings', uk: 'Налаштування' },
     body: {
-      en: 'Settings hold appearance (language, font, width, text size), chat behaviour, streaming, themes, custom CSS, Import and My data. Import takes presets, characters, regex, lorebooks and chat JSONL; a backup zip is restored in My data. The search finds settings and jumps to them. Models are in Game setup → Models; connections are set up in the Settings of the shell around this app. The shell’s Settings also list this app under App settings and open these settings.',
-      uk: 'У налаштуваннях: вигляд (мова, шрифт, ширина, розмір тексту), поведінка чату, показ відповідей, теми, власний CSS, «Імпорт» і «Мої дані». «Імпорт» приймає пресети, персонажів, regex, лорбуки й чати у JSONL; zip-копію відновлюють у «Моїх даних». Пошук знаходить налаштування й переходить до них. Моделі — у «Налаштувати гру» → «Моделі»; підключення налаштовуються в «Налаштуваннях» оболонки навколо цього застосунку. Оболонка також показує цей застосунок у групі «Налаштування застосунків» і відкриває ці налаштування.',
+      en: 'Settings hold appearance (language, theme, font, text size, width, text colours, custom CSS, with a sample of a chat beside them), chat behaviour, streaming, Import and My data. Import takes presets, characters, regex, lorebooks and chat JSONL; a backup zip is restored in My data. The search finds settings and jumps to them. Models are in Game setup → Models; connections are set up in the Settings of the shell around this app. The shell’s Settings also list this app under App settings and open these settings.',
+      uk: 'У налаштуваннях: вигляд (мова, тема, шрифт, розмір тексту, ширина, кольори тексту, власний CSS, поруч зразок чату), поведінка чату, показ відповідей, «Імпорт» і «Мої дані». «Імпорт» приймає пресети, персонажів, regex, лорбуки й чати у JSONL; zip-копію відновлюють у «Моїх даних». Пошук знаходить налаштування й переходить до них. Моделі — у «Налаштувати гру» → «Моделі»; підключення налаштовуються в «Налаштуваннях» оболонки навколо цього застосунку. Оболонка також показує цей застосунок у групі «Налаштування застосунків» і відкриває ці налаштування.',
     },
     keywords: { en: 'theme font language dark light css import sillytavern api key model connection', uk: 'тема шрифт мова темна світла css імпорт api ключ модель підключення' },
   },
