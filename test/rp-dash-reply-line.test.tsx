@@ -1,14 +1,16 @@
-// The "what changed" line under the newest reply (#184 P8): when the Dashboard's view belongs to a reply, how the
-// folded summary is cut, and the line itself rendered to static markup in each state that must hide it.
+// The "what changed" button under the newest reply (#184 P8, #703): when the Dashboard's view belongs to a reply, how its
+// spoken summary is cut, the button rendered to static markup in each state that must hide it, and the line in the log,
+// which speaks only when something is running or wrong.
 import { describe, expect, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { changesLineVisible, sortChanges, summaryOf, viewIsOfReply, type DashChange } from "../src/lib/dash-changes";
+import { changesLineVisible, noticedThisTurn, sortChanges, summaryOf, viewIsOfReply, type DashChange } from "../src/lib/dash-changes";
 import { DICTIONARIES } from "../src/lib/i18n";
 import type { DashChar, DashView } from "../src/lib/dashboard";
 import type { Message } from "../src/lib/types";
 
 (globalThis as unknown as { location: unknown }).location = { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
-const { ChangesNote } = await import("../src/components/chat/changes-note");
+const { ChangesButton } = await import("../src/components/chat/changes-button");
+const { DashLiveLine } = await import("../src/components/dashboard/dash-live-line");
 const { DashCtx } = await import("../src/components/dashboard/dash-context");
 
 const msg = (o: Partial<Message> = {}): Message => ({ id: "m2", role: "assistant", activeSwipe: 0, swipes: [], ...o } as Message);
@@ -72,19 +74,29 @@ const render = (v: DashView | null, o: { last?: boolean; status?: string; messag
   const dash = { status: o.status ?? "ready", view: v, focus: "Ada", here: null } as never;
   return renderToStaticMarkup(
     <DashCtx.Provider value={dash}>
-      <ChangesNote chatId="c1" message={o.message ?? msg()} last={o.last ?? true} />
+      <ChangesButton chatId="c1" message={o.message ?? msg()} last={o.last ?? true} />
     </DashCtx.Provider>,
   );
 };
 
-describe("ChangesNote", () => {
-  it("shows a folded button with the summary under the newest reply", () => {
+describe("ChangesButton", () => {
+  it("shows a closed button with the number, the summary as its name and a dot when something fell", () => {
     const html = render(moved());
-    expect(html).toContain('data-testid="changes-note"');
+    expect(html).toContain('data-testid="changes-button"');
     expect(html).toContain('aria-expanded="false"');
     // one character, so the name comes once, in front of what fell and the mood
     expect(html).toContain("Ada · trust fell, mood calm → tense");
-    expect(html).not.toContain('data-testid="changes-note-body"');
+    expect(html).toMatch(/<\/svg>2</);
+    expect(html).toContain('data-testid="changes-fell"');
+    expect(html).not.toContain('data-testid="changes-popup"');
+  });
+  it("counts what a character noticed this turn, also when nothing else moved, and shows no dot for it", () => {
+    const note = (turn: number) => ({ id: `n${turn}`, turn, how: "heard", text: "a click in the alley" });
+    const v = view({ chars: { Ada: char({ mood: "calm", moodWas: "calm", notebook: [note(4), note(5)] as DashChar["notebook"] }) } });
+    expect(noticedThisTurn(v).map((x) => x.note.id)).toEqual(["n5"]);
+    const html = render(v);
+    expect(html).toMatch(/<\/svg>1</);
+    expect(html).not.toContain('data-testid="changes-fell"');
   });
   it("hides when there are no changes, the view is another reply's, or the reply is not the newest message", () => {
     expect(render(view({ chars: { Ada: char({ mood: "calm", moodWas: "calm" }) } }))).toBe("");
@@ -93,6 +105,20 @@ describe("ChangesNote", () => {
     expect(render(moved(), { last: false })).toBe("");
     expect(render(moved(), { status: "loading" })).toBe("");
     expect(render(null)).toBe("");
+  });
+});
+
+describe("DashLiveLine", () => {
+  const line = (v: DashView) => renderToStaticMarkup(
+    <DashCtx.Provider value={{ status: "ready", view: v, focus: "Ada", here: null, refresh: async () => {}, refreshing: false, now: 0 } as never}>
+      <DashLiveLine chatId="c1" />
+    </DashCtx.Provider>,
+  );
+  it("says nothing in the story while the state is up to date", () => {
+    expect(line(moved())).toBe('<span hidden=""></span>');
+  });
+  it("speaks when the state is behind", () => {
+    expect(line(moved({ stale: true }))).toContain("State is behind");
   });
 });
 
@@ -110,7 +136,7 @@ describe("changesLineVisible", () => {
 
 describe("strings", () => {
   it("every new key exists in English and Ukrainian", () => {
-    for (const k of ["dash.since.moodOf", "dash.since.line", "dash.since.hint", "dash.since.setting", "dash.since.settingHint", "dash.since.sumWho", "dash.since.sumMood", "dash.since.sumFell", "dash.since.sumRose"] as const) {
+    for (const k of ["dash.since.moodOf", "dash.since.line", "dash.since.popup", "dash.since.hint", "dash.since.setting", "dash.since.settingHint", "dash.since.sumWho", "dash.since.sumMood", "dash.since.sumFell", "dash.since.sumRose"] as const) {
       expect(DICTIONARIES.en[k]).toBeTruthy();
       expect(DICTIONARIES.uk[k]).toBeTruthy();
     }

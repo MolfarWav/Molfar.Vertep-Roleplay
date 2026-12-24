@@ -4,6 +4,7 @@ import { cleanPreview } from '@/lib/preview'
 import { EDIT_MESSAGE_EVENT } from '@/components/chat/opening-hint'
 import { CaretDown, PencilSimple, Copy, Trash, ArrowsClockwise, Translate, SpeakerHigh, Ghost, Eye, GitBranch, BookmarkSimple, CaretLeft, CaretRight, Info, Scan, Brain, DotsThree, CircleNotch, Square, Wrench, ArrowUp, ArrowDown, ArrowLineDown, Scroll } from '@phosphor-icons/react'
 import { Badge } from '@/components/ui/badge'
+import { ChangesButton } from '@/components/chat/changes-button'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -1053,6 +1054,7 @@ export const MessageRow = memo(function MessageRow({
                   {moreMenu}
                 </div>
               )}
+              {canAct && !isUser && <ChangesButton chatId={chat.id} message={message} last={message.id === chat.messages[chat.messages.length - 1]?.id} />}
             </div>
           )}
         </div>
