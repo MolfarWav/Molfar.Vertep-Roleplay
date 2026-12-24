@@ -628,13 +628,13 @@ function scrollToSection(anchor: string) {
   document.getElementById(anchor)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
 
-export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations, summary, layout, before = [] }: { p: Profile; /** a character's card: the Summaries under Personality and Intimacy */ summary?: SummaryControls; save: Save; mode: Mode; fill?: FillControl; /** the sections become blocks the player arranges, after the ones in `before` */ layout?: LayoutMode; before?: TabBlock[]; /** fold each section into a row (Identity open at first) */ fold?: boolean; /** a character's card: opens its Relations tab from the Relationships section */ onOpenRelations?: () => void }) {
+export function ProfileForm({ p, save, mode, fill, fold, skip, onOpenRelations, summary, layout, before = [] }: { p: Profile; /** sections edited somewhere else on the screen */ skip?: readonly SectionId[]; /** a character's card: the Summaries under Personality and Intimacy */ summary?: SummaryControls; save: Save; mode: Mode; fill?: FillControl; /** the sections become blocks the player arranges, after the ones in `before` */ layout?: LayoutMode; before?: TabBlock[]; /** fold each section into a row (Identity open at first) */ fold?: boolean; /** a character's card: opens its Relations tab from the Relationships section */ onOpenRelations?: () => void }) {
   const uid = useId()
   const [opened, setOpened] = useState<ReadonlySet<FormId>>(() => new Set<FormId>(['identity']))
   const toggle = (id: FormId) => setOpened((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const anchor = (id: FormId) => `${uid}-section-${id}`
   // a persona has no Cognition and no Closeness (the user plays it), so its Sexuality stands alone
-  const meta = SECTIONS.filter((s) => (mode === 'persona' ? s.id !== 'cognition' && s.id !== 'intimacy' : s.id !== 'sexuality')).map((s) => {
+  const meta = SECTIONS.filter((s) => !(skip as readonly string[] | undefined)?.includes(s.id)).filter((s) => (mode === 'persona' ? s.id !== 'cognition' && s.id !== 'intimacy' : s.id !== 'sexuality')).map((s) => {
     const count = counts(p, s.id, mode)
     return { s, on: !s.switchable || sectionOn(p, s.id as SectionId), count, done: !!count && count[0] > 0 }
   })

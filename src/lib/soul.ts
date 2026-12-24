@@ -36,6 +36,8 @@ export interface Soul {
   pulseBase?: { arousal?: number }
   locked?: boolean
   ratedBy?: RatedBy
+  /** only the start is set (class, familiarity), by the New character wizard: the rating still fills in the rest */
+  begun?: boolean
   [unknown: string]: unknown
 }
 
@@ -355,6 +357,7 @@ export function overlaySoul(proposal: Soul, by: string | undefined): Soul {
 export function finalizeSoul(soul: Soul, edited: boolean): Soul {
   const out = clampSoul({ ...soul })
   out.locked = true
+  delete out.begun
   if (edited || !out.ratedBy) out.ratedBy = 'user'
   return out
 }

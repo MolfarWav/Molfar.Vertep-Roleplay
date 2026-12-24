@@ -8,10 +8,10 @@ import type { Character } from "../src/lib/types";
 (globalThis as unknown as { location: unknown }).location ??= { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
 const mem: Record<string, string> = {};
 const had = globalThis.localStorage;
-Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v; }, removeItem: (k: string) => { delete mem[k]; } } });
+Object.defineProperty(globalThis, "localStorage", { configurable: true, writable: true, value: { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v; }, removeItem: (k: string) => { delete mem[k]; } } });
 const { useCreator, creatorClosed, flushCreatorDraft } = await import("../src/lib/creator/wizard");
 const { useApp } = await import("../src/lib/store");
-const { DRAFT_KEY, cardFresh, conceptsFresh, pickedConcept, readDraftText } = await import("../src/lib/creator/draft");
+const { DRAFT_KEY, editCard, toggleKept, cardFresh, conceptsFresh, pickedConcept, readDraftText } = await import("../src/lib/creator/draft");
 
 const concept = (name: string) => ({ angle: "the debtor", arc: "erosion", name, ageBand: "adult", summary: `${name} runs a ferry.`, traits: [], pressure: "", contradiction: "", hook: "" });
 const card = (name: string) => ({ name, tags: [], profile: { identity: { first: name } }, notes: { personality: "", description: "" }, scenario: "Dawn.", first_mes: "The horn.", lore: { needed: false, reason: "" } });
@@ -38,7 +38,7 @@ beforeEach(() => {
   creator().edit((d) => ({ ...d, idea: "a ferry captain" }));
 });
 afterEach(() => { creator().drop(); globalThis.fetch = realFetch; useApp.setState({ newCharacterOpen: false }); });
-process.on("exit", () => { Object.defineProperty(globalThis, "localStorage", { configurable: true, value: had }); });
+process.on("exit", () => { Object.defineProperty(globalThis, "localStorage", { configurable: true, writable: true, value: had }); });
 
 const three = async () => { const p = creator().ask(); last().reply({ ok: true, concepts: [concept("Ira"), concept("Mara"), concept("Ada")], questions: [], model: "m" }); await p; };
 const write = async (name: string) => {
@@ -69,6 +69,62 @@ describe("the calls", () => {
     expect(steps()).toEqual(["concepts", "expand"]);
     expect(creator().busy).toBeNull();
   });
+  it("Deep writes the card, the dialogue, the lorebook and a second opening, one after another", async () => {
+    await three();
+    creator().edit((d) => ({ ...d, depth: "deep" }));
+    const p = creator().write();
+    last().reply({ ok: true, card: card("Ira"), model: "m" });
+    await settle();
+    last().reply({ ok: true, mes_example: "<START>", model: "m" });
+    await settle();
+    expect(creator().busy).toBe("lore");
+    last().reply({ ok: true, lorebook: { name: "River", entries: [{ kind: "lore", title: "Law", keys: ["river"], content: "No boats.", constant: true }] }, model: "m" });
+    await settle();
+    expect(last().body).toMatchObject({ part: "opening" });
+    last().reply({ ok: true, text: "Somewhere else, at night.", model: "m" });
+    await p;
+    expect(steps()).toEqual(["concepts", "expand", "dialogue", "lorebook", "part"]);
+    expect([creator().draft!.written!.opening, creator().draft!.calls]).toEqual(["Somewhere else, at night.", 5]);
+  });
+  it("one part again: only it changes, the user's name stays, and a kept part is never sent", async () => {
+    await three();
+    await write("Ira");
+    creator().edit((d) => editCard(d, { summary: "Old." }));
+    let p = creator().redo("summary", "colder");
+    expect(last().body).toMatchObject({ part: "summary", wish: "colder", current: "Old." });
+    last().reply({ ok: true, summary: "New.", model: "m" });
+    expect(await p).toBe(true);
+    expect([creator().draft!.written!.card.summary, creator().draft!.written!.card.first_mes]).toEqual(["New.", "The horn."]);
+    p = creator().redo("who", "");
+    last().reply({ ok: true, profile: { identity: { first: "Somebody", age: "50" } }, model: "m" });
+    await p;
+    expect((creator().draft!.written!.card.profile.identity as { first: string; age: string })).toEqual({ first: "Ira", age: "50" });
+    creator().edit((d) => toggleKept(d, "summary"));
+    const n = sent.length;
+    expect(await creator().redo("summary", "")).toBe(false);
+    expect(sent.length).toBe(n);
+  });
+  it("the user's notes go with every step, and a kept part with the next card", async () => {
+    creator().edit((d) => ({ ...d, source: "notes", notes: "Ira owes the guild." }));
+    await three();
+    expect(sent[0]!.body.notes).toBe("Ira owes the guild.");
+    await write("Ira");
+    creator().edit((d) => ({ ...toggleKept(d, "first"), depth: "quick" }));
+    const p = creator().write();
+    expect(last().body).toMatchObject({ notes: "Ira owes the guild.", keep: [{ part: "First message", text: "The horn." }] });
+    last().reply({ ok: true, card: { ...card("Ira"), first_mes: "Other words." }, model: "m" });
+    await p;
+    expect(creator().draft!.written!.card.first_mes).toBe("The horn.");
+  });
+  it("a look at the picture becomes words the user corrects", async () => {
+    creator().edit((d) => ({ ...d, source: "picture", portrait: "data:image/png;base64,AAAA" }));
+    const p = creator().look();
+    expect(steps()).toEqual(["look"]);
+    expect(last().body.image).toEqual({ mimeType: "image/png", data: "AAAA" });
+    last().reply({ ok: true, text: "A tall woman.", model: "m" });
+    await p;
+    expect([creator().draft!.seen, creator().draft!.calls]).toEqual(["A tall woman.", 1]);
+  });
   it("a new concept in one place keeps the one before it and asks not to repeat it", async () => {
     await three();
     const p = creator().ask(1);
@@ -88,6 +144,8 @@ describe("the calls", () => {
     await settle();
     last().reply({ ok: false, error: "too short", code: "format" });
     await p;
+    // the lorebook and the second opening are not asked for after a layer that failed
+    expect(steps().slice(-2)).toEqual(["expand", "dialogue"]);
     expect([creator().draft!.written!.card.name, creator().draft!.before!.card.name]).toEqual(["Irena", "Ira"]);
     expect(creator().problem?.text).toContain("too short");
   });

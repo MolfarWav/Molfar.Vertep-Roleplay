@@ -4,20 +4,22 @@
 
 import { create } from 'zustand'
 import { toast } from 'sonner'
-import { expandConcept, fetchConcepts, fetchDialogue, fetchLorebook, type CreateFail } from '@/lib/creator/api'
+import { expandConcept, fetchConcepts, fetchDialogue, fetchLook, fetchLorebook, fetchPart, type CreateFail } from '@/lib/creator/api'
 import { buildCharacter, buildLorebook, layerCard } from '@/lib/creator/build'
 import {
-  DRAFT_KEY, answeredQuestions, avoidFor, cardFrom, cardMark, draftToText, editWritten, ideaFrom, newDraft, pickedConcept,
-  readDraftText, wasPaid, withConcepts, withWritten, worthKeeping, type CreatorDraft,
+  DRAFT_KEY, NOTES_MAX, answeredQuestions, avoidFor, canAsk, cardFrom, cardMark, draftToText, ideaFrom, ideaOf, keepTexts, layersOf, newDraft, notesOf, partText, pickedConcept,
+  readDraftText, wasPaid, withConcepts, withRedone, withWritten, worthKeeping, type CreatorDraft, type WrittenPart,
 } from '@/lib/creator/draft'
 import { loadCreatorModels, saveCreatorModels, type CreatorModels } from '@/lib/creator/models'
-import { crIsMinor, type CrExpansion } from '@/lib/creator/packs/character.js'
+import { crIsMinor } from '@/lib/creator/packs/character.js'
+import { fileToDataUrl } from '@/lib/engine'
 import { t } from '@/lib/i18n'
 import { useApp } from '@/lib/store'
 import { uid } from '@/lib/tokens'
+import { downscaleForVision } from '@/lib/world-backgrounds'
 
-/** What runs now: all concepts, one place's concept (its number), or a part of the card. */
-export type CreatorBusy = null | 'concepts' | number | 'card' | 'dialogue' | 'lorebook' | 'saving'
+/** What runs now: the look at a picture, all concepts, one place's concept (its number), the card, or one part of it. */
+export type CreatorBusy = null | 'look' | 'concepts' | number | 'card' | WrittenPart | 'saving'
 export type SavedNext = 'editor' | 'chat'
 
 interface CreatorWizard {
@@ -38,9 +40,14 @@ interface CreatorWizard {
   stop: () => void
   /** three concepts, or another one in `slot` */
   ask: (slot?: number) => Promise<void>
+  /** the card, then the layers its size has */
   write: () => Promise<void>
-  writeDialogue: () => Promise<void>
-  writeBook: () => Promise<void>
+  /** one part of the card, written (again) with a wish; true when it was */
+  redo: (part: WrittenPart, wish: string) => Promise<boolean>
+  /** a picture from the user: it becomes the portrait, and with `source` what the character is made from */
+  setPicture: (file: Blob) => Promise<void>
+  /** what the picture shows, in words the user corrects */
+  look: () => Promise<void>
   save: (next: SavedNext, onSaved: () => void) => void
 }
 
@@ -51,6 +58,9 @@ let timer: ReturnType<typeof setTimeout> | undefined
 let loaded = false
 /** The call in flight. A reply or a failure of an older one changes nothing. */
 let run: AbortController | null = null
+/** The picture at the size a model reads well; the draft keeps a smaller one. Gone with the page. */
+let looked: { of: string; image: { data: string; mimeType: string } } | null = null
+const asImage = (dataUrl: string) => { const m = /^data:([^;,]+);base64,(.+)$/s.exec(dataUrl); return m ? { mimeType: m[1]!, data: m[2]! } : null }
 
 /** Write what is waiting, now: when the popup closes and when the page goes away. */
 export function flushCreatorDraft(): void {
@@ -141,11 +151,11 @@ export const useCreator = create<CreatorWizard>((set, get) => {
 
     ask: async (slot) => {
       const d = get().draft
-      if (!d?.idea.trim()) return
+      if (!d || !canAsk(d)) return
       const from = ideaFrom(d)
       const avoid = avoidFor(d, slot)
       const r = await call(slot === undefined ? 'concepts' : slot, (signal) => fetchConcepts({
-        idea: d.idea.trim(), ...(d.wish.trim() ? { wish: d.wish.trim() } : {}), pins: d.pins, ...(avoid.length ? { avoid } : {}),
+        idea: ideaOf(d), ...(notesOf(d) ? { notes: notesOf(d) } : {}), ...(d.wish.trim() ? { wish: d.wish.trim() } : {}), pins: d.pins, ...(avoid.length ? { avoid } : {}),
         ...(slot === undefined ? {} : { count: 1 as const }), ...(d.lang.trim() ? { lang: d.lang.trim() } : {}),
       }, get().models.ideas, signal))
       if (!r) return
@@ -159,29 +169,76 @@ export const useCreator = create<CreatorWizard>((set, get) => {
       const concept = d && pickedConcept(d)
       if (!d || !concept) return
       const from = cardFrom(d)
+      const keep = keepTexts(d)
+      const layers = layersOf(d)
       const r = await call('card', (signal) => expandConcept({
-        concept, idea: d.idea.trim(), answers: answeredQuestions(d), pins: d.pins, depth: d.depth, ...(d.lang.trim() ? { lang: d.lang.trim() } : {}),
-        ...(d.wish.trim() ? { wish: d.wish.trim() } : {}), adult: d.adult && !crIsMinor(concept.ageBand, ''),
+        concept, idea: ideaOf(d), ...(notesOf(d) ? { notes: notesOf(d) } : {}), ...(keep.length ? { keep } : {}), answers: answeredQuestions(d), pins: d.pins, depth: d.depth, ...(d.lang.trim() ? { lang: d.lang.trim() } : {}),
+        ...(d.wish.trim() ? { wish: d.wish.trim() } : {}), adult: d.adult && !crIsMinor(concept.ageBand, concept.age),
       }, get().models.writing, signal))
       if (!r) return
       change((x) => ({ ...withWritten(x, r.card, from), step: x.step === d.step ? 'card' : x.step }), true)
-      if (d.depth !== 'quick') await get().writeDialogue()
+      // a layer that failed says so and ends the row: the ones after it would most likely fail too, and can be written later
+      for (const part of layers) if (!await get().redo(part, '')) break
       ready(t('characters.create.cardReady', undefined, { name: r.card.name }))
     },
 
-    writeDialogue: async () => {
-      const card = get().draft?.written?.card
-      if (!card) return
-      const mark = cardMark(card)
-      const r = await call('dialogue', (signal) => fetchDialogue(layerCard(card), get().models.writing, signal))
-      if (r) change((d) => editWritten(d, { dialogue: r.mes_example, dialogueFrom: mark }), true)
+    redo: async (part, wish) => {
+      const d = get().draft
+      const w = d?.written
+      if (!d || !w || w.kept.includes(part)) return false
+      const card = layerCard(w.card)
+      const model = get().models.writing
+      if (part === 'dialogue') {
+        const mark = cardMark(w.card)
+        const r = await call('dialogue', (signal) => fetchDialogue(card, wish, model, signal))
+        if (r) change((x) => withRedone(x, part, { rest: { dialogue: r.mes_example, dialogueFrom: mark } }), true)
+        return !!r
+      }
+      if (part === 'lore') {
+        const r = await call('lore', (signal) => fetchLorebook(card, w.card.lore.reason, wish, model, signal))
+        if (r) change((x) => withRedone(x, part, { rest: { book: r.lorebook } }), true)
+        return !!r
+      }
+      const identity = (w.card.profile.identity ?? {}) as { first?: string; family?: string; age?: string }
+      const current = part === 'who' ? JSON.stringify(w.card.profile) : partText(w, part)
+      const r = await call(part, (signal) => fetchPart({
+        part, card, ...(current.trim() ? { current } : {}), ...(wish.trim() ? { wish: wish.trim() } : {}), pins: d.pins, ...(d.lang.trim() ? { lang: d.lang.trim() } : {}),
+        ageBand: pickedConcept(d)?.ageBand ?? '', age: identity.age ?? '', adult: d.adult,
+      }, model, signal))
+      if (!r) return false
+      change((x) => {
+        const { profile, summary, bond, people, text } = r
+        if (part === 'opening') return text ? withRedone(x, part, { rest: { opening: text } }) : x
+        if (part === 'first') return text ? withRedone(x, part, { card: { first_mes: text } }) : x
+        if (part === 'who') {
+          if (!profile || !x.written) return x
+          // the name is the user's: another take on the person is still the same person
+          const now = (x.written.card.profile.identity ?? {}) as Record<string, unknown>
+          const named = { ...(profile.identity as object | undefined), ...(now.first ? { first: now.first } : {}), ...(now.family ? { family: now.family } : {}) }
+          return withRedone(x, part, { card: { profile: { ...profile, identity: named } } })
+        }
+        return withRedone(x, part, { card: { ...(summary ? { summary } : {}), ...(bond ? { bond } : {}), ...(people ? { people } : {}) } })
+      }, true)
+      return true
     },
 
-    writeBook: async () => {
-      const card: CrExpansion | undefined = get().draft?.written?.card
-      if (!card) return
-      const r = await call('lorebook', (signal) => fetchLorebook(layerCard(card), card.lore.reason, get().models.writing, signal))
-      if (r) change((d) => editWritten(d, { book: r.lorebook }), true)
+    setPicture: async (file) => {
+      if (!get().draft) return
+      try {
+        const portrait = await fileToDataUrl(file as File, 512)
+        looked = await downscaleForVision(file).then((image) => ({ of: portrait, image }), () => null)
+        change((d) => ({ ...d, portrait }), true)
+      } catch (e) {
+        set({ problem: { text: t('characters.create.failed', undefined, { error: (e as Error).message }), noModel: false } })
+      }
+    },
+
+    look: async () => {
+      const d = get().draft
+      const image = d && (looked?.of === d.portrait ? looked.image : asImage(d.portrait))
+      if (!d || !image) return
+      const r = await call('look', (signal) => fetchLook(image, d.lang.trim(), useApp.getState().settings.visionModel ?? '', signal))
+      if (r) change((x) => ({ ...x, seen: r.text.slice(0, NOTES_MAX) }), true)
     },
 
     save: (next, onSaved) => {
@@ -195,7 +252,7 @@ export const useCreator = create<CreatorWizard>((set, get) => {
       while (entries.length < (book?.entries.length ?? 0)) entries.push(uid('we'))
       change((x) => ({ ...x, ids: { ...x.ids, entries } }), true)
       const card = { ...w.card, name: w.card.name.trim() || t('characters.create.unnamed') }
-      const char = buildCharacter(d.ids.char, Date.now(), card, { exampleDialogue: w.dialogue, bookId: book ? d.ids.book : null })
+      const char = buildCharacter(d.ids.char, Date.now(), card, { exampleDialogue: w.dialogue, bookId: book ? d.ids.book : null, opening: w.opening, portrait: d.portrait })
       const saveCard = () => app.saveNewCharacter(char, (ok) => {
         set({ busy: null })
         if (!ok) return // the draft stays, with the same ids: another try writes the same card

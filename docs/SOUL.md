@@ -42,6 +42,7 @@ Only the card editor (tab "Soul") writes this. The plugin reads it and never wri
 | `pulseBase` | `{ arousal }` 0…100 | Resting arousal; missing = 9. |
 | `locked` | boolean | Set by the editor on save: traits and spectra are fixed. |
 | `ratedBy` | `"auto"` \| `"molfar"` \| `"user"` | Who set the values last. |
+| `begun` | `true` | The New character wizard set the start only (`class`, `familiarity`). The automatic rating still runs for the card; its proposal keeps those two and fills in the rest, and plays together with them until it is settled. Saving the soul in the editor drops the mark. |
 
 Stats a trigger or value may name: `trust`, `comfort`, `attraction`, `respect`, `affection`,
 `excitement`, `arousal`, `hostility`. Event ids: `GET /dashboard/config` returns the vocabulary

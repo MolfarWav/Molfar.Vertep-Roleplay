@@ -4,10 +4,13 @@
  */
 import { describe, expect, it } from "bun:test";
 import { addPin, missingPins, pinKept } from "../src/lib/creator/pins";
-import { buildCharacter, buildLorebook, layerCard, profileOf } from "../src/lib/creator/build";
+import { begunSoul, buildCharacter, buildLorebook, layerCard, profileOf, pronounIn, pronounOf } from "../src/lib/creator/build";
+import { ageClaims, ageClash } from "../src/lib/creator/checks";
+import { relationsOf } from "../src/lib/card-relations";
+import { soulsOf } from "../src/lib/soul";
 import { loadCreatorModels, saveCreatorModels } from "../src/lib/creator/models";
 import { profileOf as storedProfile } from "../src/lib/profile";
-import { cardFrom, ideaFrom, newDraft, withConcepts, withWritten, type CreatorDraft } from "../src/lib/creator/draft";
+import { cardFrom, editCard, ideaFrom, newDraft, withConcepts, withWritten, type CreatorDraft } from "../src/lib/creator/draft";
 import type { CrConcept, CrExpansion } from "../src/lib/creator/packs/character.js";
 
 const exp: CrExpansion = {
@@ -67,6 +70,56 @@ describe("building the card", () => {
     expect(l.description).toContain("ferry captain");
     expect(l.first_mes).toBe("The horn sounds twice.");
     expect(profileOf(exp).notes).toEqual({ personality: "Because she owes everyone, she trusts no one." });
+  });
+});
+
+describe("where the wizard's own parts go in a card", () => {
+  const whole: CrExpansion = {
+    ...exp, profile: { ...exp.profile, identity: { age: "34", occupation: "ferry captain", pronouns: "she/her" } }, summary: "Ira runs the last ferry.",
+    bond: { who: "a debtor", knows: 15, class: "hostile", closer: "You pay.", away: "You pity her." },
+    people: [{ name: "Pavlo", relation: "nephew", notes: "Works the ropes.", back: "aunt" }, { name: " ", relation: "nobody", notes: "", back: "" }],
+  };
+  const c = buildCharacter("char_1", 1000, whole, { opening: "Another night.", portrait: "data:image/png;base64,AAAA" });
+  const p = storedProfile(c)!;
+  it("the player and the people become Relationships, the other direction a relation of the card", () => {
+    expect(p.relationships).toEqual([
+      { name: "{{user}}", relation: "a debtor", notes: "Closer: You pay. Further away: You pity her." },
+      { name: "Pavlo", relation: "nephew", notes: "Works the ropes." },
+    ]);
+    expect(relationsOf(c).pairs).toEqual([{ from: "Pavlo", to: "Ira", role: "aunt" }]);
+  });
+  it("the Summary is what chats read, the Soul begins where the user put it, and the opening and the picture are in place", () => {
+    expect(c.personality).toContain("Ira runs the last ferry.");
+    expect(soulsOf(c)).toMatchObject({ Ira: { pronouns: "she", class: "hostile", familiarity: 15, begun: true } });
+    expect([c.altGreetings, c.avatar]).toEqual([["Another night."], "data:image/png;base64,AAAA"]);
+  });
+  it("a card without them stays plain: no soul, no relations, no second greeting", () => {
+    const plain = buildCharacter("char_1", 1000, exp);
+    expect([soulsOf(plain), relationsOf(plain).pairs, plain.altGreetings, storedProfile(plain)!.relationships]).toEqual([{}, [], [], undefined]);
+    expect(begunSoul({ ...exp, bond: { who: "a debtor", knows: null, class: "", closer: "", away: "" } })).toBeNull();
+  });
+  it("reads she, he or neither from the character's own words, in both languages", () => {
+    expect(["she/her", "вона/її", "він", "he/they", "they/them", "", "xe"].map(pronounOf)).toEqual(["she", "she", "he", "he", "they", "they", "they"]);
+    expect(pronounIn({ identity: { gender: "жінка" } })).toBe("she");
+    expect(pronounIn({ identity: { gender: "woman", pronouns: "they/them" } })).toBe("they");
+  });
+});
+
+describe("the age, checked without a model", () => {
+  it("finds the first place that does not fit the Profile", () => {
+    expect(ageClash("41", "Not yet forty, she still counts.")).toMatchObject({ quote: "Not yet forty" });
+    expect(ageClash("41", "A woman of the river, 41 years old, just past forty.")).toBeNull();
+    expect(ageClash("41", "She was in her thirties.")).toMatchObject({ quote: "in her thirties" });
+    expect(ageClash("41", "Їй 35, і вона втомилася.")).toMatchObject({ quote: "Їй 35" });
+    expect(ageClash("41", "Forty years old and still counting.")).toMatchObject({ quote: "Forty years old" });
+    expect(ageClash("41", "She is forty-one years old. Їй сорок один рік.")).toBeNull();
+    expect(ageClash("41", "Їй сорок п’ять, не більше.")).toMatchObject({ quote: "Їй сорок п’ять" });
+    expect(ageClash("41 рік", "Сорокарічна? Ні: 41-річна жінка.")).toBeNull();
+  });
+  it("leaves other numbers and a Profile without a number alone", () => {
+    expect(ageClaims("Nearly forty men stood on the pier. The crossing takes 35 minutes. Over fifty boats sank.")).toEqual([]);
+    expect(ageClash("ageless", "She is 12 years old.")).toBeNull();
+    expect(ageClash("", "She is 12 years old.")).toBeNull();
   });
 });
 
@@ -145,8 +198,25 @@ describe("the wizard's screens", () => {
   });
   it("the card: its parts, the check of the pins and both ways to save", async () => {
     const html = await render({ ...card, pins: ["has a cat"] });
-    for (const id of ["who", "scenario", "first", "dialogue", "lore"]) expect(html).toContain(`data-testid="creator-part-${id}"`);
+    for (const id of ["who", "summary", "bond", "people", "first", "dialogue", "lore", "portrait", "opening"]) expect(html).toContain(`data-testid="creator-part-${id}"`);
     for (const id of ["creator-name", "creator-pins-lost", "creator-save", "creator-save-chat"]) expect(html).toContain(`data-testid="${id}"`);
+    // in the Profile's lists, which the Summary stands in for
+    const listed = await render({ ...editCard(card, { summary: "Runs a ferry.", profile: { ...exp.profile, lists: { traits: ["dry humour"] } } }), pins: ["dry humour"] });
+    expect([listed.includes('data-testid="creator-pins-unread"'), listed.includes('data-testid="creator-pins-lost"')]).toEqual([true, false]);
+    for (const id of ["creator-redo", "creator-keep"]) expect(html).toContain(`data-testid="${id}"`);
     expect(await render({ ...card, pins: ["ferry captain"] })).toContain('data-testid="creator-pins-ok"');
+  });
+  it("the card: an age that differs between its places is pointed at", async () => {
+    const older = editCard(card, { first_mes: "Nearly thirty, and tired." });
+    const html = await render(older);
+    expect(html).toContain('data-testid="creator-age"');
+    expect(html).toContain('data-testid="creator-places"');
+    expect(await render(card)).toContain('data-testid="creator-age-ok"');
+  });
+  it("notes and a picture: the same step with another source", async () => {
+    const notes = await render({ ...idea, source: "notes", notes: "x" });
+    expect([notes.includes('data-testid="creator-notes-file"'), notes.includes('data-testid="creator-idea"')]).toEqual([true, false]);
+    const picture = await render({ ...idea, source: "picture" });
+    for (const id of ["creator-picture-file", "creator-look", "creator-seen", "creator-idea"]) expect(picture).toContain(`data-testid="${id}"`);
   });
 });

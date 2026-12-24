@@ -4,19 +4,32 @@ Everything you play with lives in four sections: Characters, Groups, Personas an
 
 ## Play or create
 
-On desktop **Play** opens your character and persona galleries, group list, saved chats and Marketplace. Use **Create → New character** to start a character: **From an idea** builds one with a model, **Write it myself** opens a blank card, **Import a card** takes a PNG or JSON card from another app. The **New character** button on the Characters page and on Home opens the same choice. **Create → New persona** lets you write, take the short interview or import a file; it opens where you are, and the **New persona** button in the persona gallery opens the same popup.
+On desktop **Play** opens your character and persona galleries, group list, saved chats and Marketplace. Use **Create → New character** to start a character: **From an idea**, **From my notes** and **From a picture** build one with a model, **Write it myself** opens a blank card, **Import a card** takes a PNG or JSON card from another app. The **New character** button on the Characters page and on Home opens the same choice. **Create → New persona** lets you write, take the short interview or import a file; it opens where you are, and the **New persona** button in the persona gallery opens the same popup.
 
-## From an idea
+## A character made with a model
 
-Three steps, shown on top of the window: **Idea**, **Concepts**, **Card**. Press a step to go back to it. Going back and forward costs nothing; a button that asks a model says how many calls it takes.
+**New character** shows five ways to start. Three ask a model and say what they cost: **From an idea** (one sentence), **From my notes** (a text you paste, drop or open from a .txt or .md file; what you wrote stays and only the gaps are filled) and **From a picture** (a Vision model says what it sees, you correct the words, and the character is made from them; the picture becomes the portrait). Without a Vision model you describe the picture yourself. The other two, **Write it myself** and **Import a card**, ask nothing.
 
-1. **Idea.** Write a few words about the character and pin the facts that must stay, such as a name or an age. Under **Models** you can give ideas and writing their own models; empty means the model of Character writing in Models. Press **Show concepts**.
-2. **Concepts.** Three different takes, side by side (one at a time on a phone). Each shows what shaped the character, what they are at war with and the hook into a first scene. **Another** makes a new one in that place, and the arrows beside it bring the earlier one back. **Three new** does it for all three. Tap a trait to pin it. Answer the quick questions with one of the answers or your own words to steer the card. Below, pick the depth: **Quick** writes the card only, **Full** and **Deep** add example dialogue. **Closeness and sexuality** is off by default and is never offered for a character under 18. Then press **Write**.
-3. **Card.** Every part can be changed before it is saved: who they are (name, tags and the Profile), the scenario, the first message, the example dialogue and a lorebook for the people, places and secrets the card points to. The example dialogue can be written again after you changed the card. The app checks your pinned facts and says which one is missing. **Save and start chat** opens a chat at once, **Save and open editor** opens the card.
+Then come three steps, shown on top of the window: **Idea**, **Concepts**, **Card**. Press a step to go back to it. Going back and forward costs nothing; a button that asks a model says how many calls it takes.
 
-If you go back, change something and press **Write again**, the card before stays: press **The card before** to switch between the two.
+1. **Idea.** Write the idea, the notes or the words for the picture. Under **Keep exactly** pin the facts that must stay, such as a name or an age. **A wish** gives a direction (darker, funnier). Under **Models** you can give ideas and writing their own models; empty means the model of Character writing in Models. Press **Show concepts**.
+2. **Concepts.** Three different takes, side by side (one at a time on a phone). Each shows what the character is at war with and the first scene. **Another** makes a new one in that place, and the arrows beside it bring the earlier one back. **Three new** does it for all three. Tap a trait to keep it in every next version. Answer the quick questions, with one of the answers or your own words, to steer the card. Below, pick the **Size**: **Quick** writes the card only, **Full** adds example dialogue, **Deep** also adds a lorebook and a second opening. **Closeness and sex** is off by default and is never offered for a character under 18. Then press **Write**.
+3. **Card.** The parts of the card are listed on the left (on a phone, one under the other; press a part to open it). Nothing is saved yet, and every part can be changed by hand.
 
-Nothing is saved as a character until you press one of the two Save buttons. If you close the window earlier, the unfinished character is kept in this browser, and a model that is writing goes on. **New character** then shows it on top with **Continue** and **Discard**. Only one unfinished character is kept; a new one from an idea takes its place, after a question.
+The parts:
+
+- **Who she is** (he, they): the name, the tags and the Profile.
+- **Summary**: the text chats read instead of the lists of the Profile.
+- **You and the character**: who you are to them, how well they know you, how they meet you, and what brings them closer or pushes them back. The Soul starts from this; its automatic rating keeps your choice and fills in the rest.
+- **People around them**: each with who they are to the character, who the character is to them, and what is true between them now. They go into Relationships of the Profile, and both directions into the Relations tab.
+- **First message**, with the scenario, and **Example dialogue**.
+- **Lorebook**, **Portrait** and **Second opening** are optional: a plus marks what is not there yet.
+
+**Redo only this part** writes one part again, with your wish if you type one, for one call. **The version before** brings back what was there. **Keep as is** locks a part: a new call leaves it word for word, also when you write the whole card again. If you go back, change something and press **Write again**, the card before stays: press **The card before** to switch between the two.
+
+**Checked for you**, beside the card, needs no model. It says when something you kept is missing from the card or from the Summary, when the age differs between two places (**Show both places** puts them side by side), when the example dialogue is older than the card, and when you already have a card with this name.
+
+**Save and start chat** opens a chat at once, **Save and open editor** opens the card. Nothing is saved as a character until you press one of them. If you close the window earlier, the unfinished character is kept in this browser, and a model that is writing goes on. **New character** then shows it on top with **Continue** and **Discard**. Only one unfinished character is kept; a new one takes its place, after a question.
 
 ## Arrange the editor
 

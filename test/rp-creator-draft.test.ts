@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "bun:test";
 import {
-  DRAFT_STORE_MAX, VERSIONS_MAX, answeredQuestions, avoidFor, cardFresh, cardFrom, cardMark, conceptsFresh, dialogueBehind, draftName, draftToText, editCard, editWritten, ideaFrom,
+  DRAFT_STORE_MAX, PORTRAIT_STORE_MAX, VERSIONS_MAX, answeredQuestions, avoidFor, canAsk, hasPart, ideaOf, keepTexts, layersOf, notesOf, swapPart, toggleKept, withRedone, cardFresh, cardFrom, cardMark, conceptsFresh, dialogueBehind, draftName, draftToText, editCard, editWritten, ideaFrom,
   newDraft, pickedConcept, readDraftText, renameCard, showVersion, swapWritten, togglePin, wasPaid, withConcepts, withWritten, worthKeeping, writeCalls, type CreatorDraft,
 } from "../src/lib/creator/draft";
 import type { CrConcept, CrExpansion } from "../src/lib/creator/packs/character.js";
@@ -51,7 +51,29 @@ describe("going forward costs a call only when something changed", () => {
     expect(cardFresh({ ...d, answers: { 0: "a creditor" } })).toBe(false);
     expect(cardFresh({ ...d, answers: { 0: "  " } })).toBe(true);
     expect(cardFresh(editCard(d, { scenario: "Night." }))).toBe(true);
-    expect([writeCalls("quick"), writeCalls("full"), writeCalls("deep")]).toEqual([1, 2, 2]);
+  });
+  it("the price of a size is the card and its layers, less the layers that are kept", () => {
+    const d = withThree();
+    expect([writeCalls(d, "quick"), writeCalls(d, "full"), writeCalls(d, "deep"), writeCalls(d)]).toEqual([1, 2, 4, 2]);
+    const kept = toggleKept(editWritten(written(d), { dialogue: "<START>" }), "dialogue");
+    expect([writeCalls(kept, "full"), writeCalls(kept, "deep"), layersOf(kept, "deep")]).toEqual([1, 3, ["lore", "opening"]]);
+    // another concept is another person: nothing goes along
+    expect(writeCalls({ ...kept, picked: 1 }, "full")).toBe(2);
+  });
+  it("notes alone are enough to ask, make the concepts old when they change, and say when they come from a picture", () => {
+    const d = start({ idea: "", source: "notes", notes: " Ira owes the guild. " });
+    expect([canAsk(d), canAsk(start({ idea: "" }))]).toEqual([true, false]);
+    expect(notesOf(d)).toBe("Ira owes the guild.");
+    expect(notesOf({ ...d, source: "picture", seen: "A tall woman." })).toBe("What a picture of the character shows:\nA tall woman.");
+    const n = withThree(d);
+    expect([conceptsFresh(n), conceptsFresh({ ...n, notes: "more" })]).toEqual([true, false]);
+  });
+  it("what was typed for another way to start is kept, and not sent unseen", () => {
+    const d = start({ notes: "My text.", seen: "A tall woman." });
+    expect([ideaOf(d), notesOf(d)]).toEqual(["a ferry captain", ""]);
+    expect([ideaOf({ ...d, source: "notes" }), notesOf({ ...d, source: "notes" })]).toEqual(["", "My text."]);
+    expect(canAsk({ ...d, source: "notes", notes: "" })).toBe(false);
+    expect(worthKeeping({ ...d, source: "notes", notes: "", idea: "", seen: "x" })).toBe(true);
   });
   it("sends only answered questions, the user's own words too", () => {
     expect(answeredQuestions({ ...withThree(), answers: { 0: " her brother " } })).toEqual([{ q: "Who are you to her?", a: "her brother" }]);
@@ -116,6 +138,45 @@ describe("the written card", () => {
     expect(dialogueBehind(editCard(said, { first_mes: "Silence." }).written!)).toBe(true);
     expect(dialogueBehind(editCard(said, { tags: ["x"] }).written!)).toBe(false);
     expect(dialogueBehind(d.written!)).toBe(false);
+  });
+});
+
+describe("one part of the card", () => {
+  const full = () => {
+    const d = written(withThree());
+    return editCard(d, { summary: "Runs a ferry.", bond: { who: "a debtor", knows: 15, class: "neutral", closer: "", away: "" }, people: [{ name: "Pavlo", relation: "nephew", notes: "", back: "aunt" }] });
+  };
+  it("a kept part goes word for word into the next card of the same concept, and the model is told to agree with it", () => {
+    const d = toggleKept(toggleKept(editCard(full(), { first_mes: "My own words." }), "first"), "bond");
+    expect(keepTexts(d).map((k) => k.part)).toEqual(["First message", "bond"]);
+    const again = withWritten(d, card("Irena"), cardFrom(d));
+    expect([again.written!.card.first_mes, again.written!.card.bond?.who, again.written!.card.name]).toEqual(["My own words.", "a debtor", "Irena"]);
+    expect(again.written!.kept).toEqual(["first", "bond"]);
+    const other = { ...d, picked: 1 };
+    const fresh = withWritten(other, card("Mara"), cardFrom(other));
+    expect([fresh.written!.card.first_mes, fresh.written!.kept, keepTexts(other)]).toEqual(["The horn sounds twice.", [], []]);
+    expect(toggleKept(d, "first").written!.kept).toEqual(["bond"]);
+  });
+  it("a part written again leaves the rest alone and the one before it one press away", () => {
+    const d = withRedone(full(), "summary", { card: { summary: "Counts debts." } });
+    expect([d.written!.card.summary, d.written!.card.first_mes]).toEqual(["Counts debts.", "The horn sounds twice."]);
+    const back = swapPart(d, "summary");
+    expect(back.written!.card.summary).toBe("Runs a ferry.");
+    expect(swapPart(back, "summary").written!.card.summary).toBe("Counts debts.");
+    expect(swapPart(d, "bond")).toBe(d);
+    // an empty part has nothing to go back to
+    expect(withRedone(full(), "opening", { rest: { opening: "Night." } }).written!.prior.opening).toBeUndefined();
+  });
+  it("knows which parts are empty", () => {
+    const w = written(withThree()).written!;
+    expect((["who", "summary", "bond", "people", "first", "dialogue", "lore", "opening"] as const).filter((p) => hasPart(w, p))).toEqual(["who", "first"]);
+    expect((["summary", "bond", "people"] as const).every((p) => hasPart(full().written!, p))).toBe(true);
+  });
+  it("comes back from the browser with its locks and its new parts, and without a picture that is too large", () => {
+    const d = { ...toggleKept(full(), "bond"), source: "picture" as const, notes: "Mine.", seen: "A tall woman.", portrait: "data:image/png;base64,AAAA" };
+    expect(readDraftText(draftToText(d))).toEqual(d);
+    expect(readDraftText(draftToText({ ...d, portrait: `data:image/png;base64,${"A".repeat(PORTRAIT_STORE_MAX)}` }))!.portrait).toBe("");
+    expect(readDraftText(draftToText({ ...d, portrait: "https://elsewhere/x.png" }))!.portrait).toBe("");
   });
 });
 
