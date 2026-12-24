@@ -1,4 +1,4 @@
-<!-- source: 4a0160c2e57b -->
+<!-- source: a7d9b9d328a0 -->
 # Roleplay : la vue d'ensemble
 
 Roleplay est l'application de récit de Molfar Vertep : vous gardez des fiches de personnages, jouez des conversations avec eux, et laissez l'application suivre la scène, se souvenir de l'histoire et faire tourner le monde autour de vous. Cette page est une carte. Le **Help** de l'application (dans la barre latérale) contient un court article pour presque chaque écran ; ce guide explique comment les parties s'assemblent. Connectez les fournisseurs dans les Settings principaux ([[vertep:models]]). Ouvrez **Game setup → Models** pour choisir quels modèles disponibles prennent en charge chaque tâche.
@@ -23,21 +23,21 @@ Pour réordonner les raccourcis de conversation, épinglez au moins deux outils 
 
 ## Où se trouve quoi
 
-Sur ordinateur, choisissez Home ou ouvrez l'un des quatre menus. Sur un téléphone, utilisez les onglets du bas en dehors d'une discussion ou **Menu → Go to** dans une discussion.
+Sur ordinateur, choisissez Home ou ouvrez l'un des quatre menus. Sur un téléphone, utilisez les onglets du bas ; **More** ouvre **All sections** dans les mêmes quatre groupes. Dans une discussion, **Menu** se termine par **Home** et **All sections**.
 
 - **Play** ouvre Chats, les galeries de personnages et de personas, Groups et Marketplace.
 - **Create** lance une nouvelle fiche de personnage ou ouvre le créateur de persona avec des options d'écriture, d'entretien et de fichier.
 - **Story & lore** contient Lorebooks, Library, Canvas, Chat worlds et My worlds.
 - **Game setup** contient Game Master, Models, Presets, Agents, Shortcuts, Tools et Roleplay settings. Son badge inclut les propositions de mémoire de Game Master en attente.
-- **Inbox** et **Help** restent en bas. L'Inbox liste le travail qui vous attend, comme les tâches de fond échouées et les suggestions.
+- **Inbox** et **Help** restent en bas. Help s'ouvre avec cinq premières questions sous forme d'étapes numérotées et une recherche ; les articles sont repliés par thème en dessous. L'Inbox liste le travail qui vous attend, comme les tâches de fond échouées et les suggestions.
 
-Les sections s'ouvrent dans des fenêtres centrées. Ouvrir une section liée descend d'un niveau ; **Back** remonte d'un niveau, et **Escape** ferme la fenêtre courante. Rouvrir une section déjà présente dans le chemin revient à sa fenêtre existante. Sur téléphone, les pages de section et la navigation en dehors d'une discussion conservent leur disposition en page.
+Les sections s'ouvrent dans des fenêtres centrées. Ouvrir une section liée descend d'un niveau ; **Back** remonte d'un niveau, et **Escape** ferme la fenêtre courante. Rouvrir une section déjà présente dans le chemin revient à sa fenêtre existante. Sur téléphone, les pages de section et la navigation en dehors d'une discussion conservent leur disposition en page. Le **?** dans le titre d'une section indique ce qui s'y trouve et peut le montrer étape par étape ; la seule visite guidée qui démarre toute seule est celle de votre première discussion.
 
 Les réglages propres à Roleplay n'ont pas d'élément dans la barre latérale. Ouvrez-les dans **Game setup**, ou avec le bouton "Roleplay settings" dans l'en-tête de Home, qui apparaît après votre première conversation (sur un téléphone, dans le menu).
 
 La section World a trois destinations dans sa liste : **Chats**, **Worlds** et **DM**. Choisissez une discussion ou un monde enregistré pour ouvrir son aperçu. Les boutons au-dessus (**Places**, **World book**, **Backgrounds**, et **Details** pour un monde enregistré) ouvrent chaque partie dans une fenêtre contextuelle. Un nouveau monde se crée à partir de **Create → New world**. **DM** contient les profils partagés et la mémoire du DM ; l'engrenage ouvre les réglages de World. Dans une discussion, **Build world** et **Run history** se trouvent au-dessus de ces boutons.
 
-Sur un téléphone, les onglets du bas sont masqués dans une discussion. Appuyez sur **Menu** : **Go to** à la fin de celui-ci liste toutes les sections. Une section s'ouvre par-dessus la discussion, donc la discussion reste là où elle était. **Back to chat** en bas (ou la flèche en haut) ferme la section.
+Sur un téléphone, les onglets du bas sont masqués dans une discussion. Appuyez sur **Menu** : à la fin de celui-ci, **Home** quitte la discussion et **All sections** liste toutes les sections. Une section s'ouvre par-dessus la discussion, donc la discussion reste là où elle était. **Back to chat** en bas (ou la flèche en haut) ferme la section.
 
 ## Dans une conversation
 

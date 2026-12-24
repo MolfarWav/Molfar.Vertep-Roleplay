@@ -1,4 +1,4 @@
-<!-- source: 00e49e99ff4a -->
+<!-- source: bc29defb4783 -->
 # Lorebooki
 
 Lorebook przechowuje krótkie notatki o świecie: miejsca, ludzi, zasady, rzeczy. Każda notatka to **wpis**, który dołącza do zapytania do modelu tylko wtedy, gdy czat go potrzebuje. Przeczytaj tę stronę, by zbudować świat albo zobaczyć, skąd postać coś wiedziała.
@@ -8,6 +8,8 @@ Używaj go do stałych faktów, które mają znaczenie tylko wtedy, gdy się poj
 ## Gdzie są księgi
 
 Sekcja **Lorebooks** wymienia wszystkie księgi. **+** nad listą tworzy pustą księgę, księgę z Molfarem albo importuje plik; lejek zatrzymuje tylko księgi globalne, własne, udostępnione lub niepodłączone. Otwarta księga ma zakładki **Entries**, **Rules** (jej ustawienia) i **Used by** (jej karty). Księgi karty są na jej zakładce **Lorebook** w edytorze karty; w czacie **Backstage** otwiera je nad czatem.
+
+**Zapisywanie.** Książka zapisuje się jak karta. Dopóki coś nie jest zapisane, na dole widnieje pasek z **Save changes**: jeden pasek dla całej książki, jej wpisów i reguł. **Show changes** wyświetla każdy zmieniony, nowy i usunięty wpis wraz z tym, czym był i czym jest teraz, a **Put back** przywraca tylko ten jeden. **Discard** odrzuca wszystko, a **Bring them back** cofa to. Otwarcie innej książki lub wyjście najpierw pyta. Eksport zapisuje zapisaną książkę, więc również pyta o niezapisane zmiany.
 
 ## Jak księga trafia do czatu
 

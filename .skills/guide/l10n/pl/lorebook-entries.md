@@ -1,9 +1,9 @@
-<!-- source: 7fd14b1e2f7e -->
+<!-- source: d4d3ff4bfd39 -->
 # Ustawienia wpisów lorebooka
 
 Każde ustawienie wpisu lorebooka i jego księgi, w kolejności edytora, z wartością domyślną. Użyj tej strony, gdy wpis działa za często, za rzadko albo w złym miejscu; [[lorebooks]] wyjaśnia całość.
 
-Otwórz wpis na zakładce **Entries** księgi ("Add entry" tworzy nowy); zmiany są "Saved as you type". Na liście ikona mówi, co uruchamia wpis: błyskawica (zawsze włączony), wiadomość (gdy wspomniany), mózg (po znaczeniu), czerwony znak (wpis z kluczami bez kluczy, który nigdy nie działa; chip **Needs attention** pokazuje tylko takie). Linia pod tytułem wymienia jego klucze. **Select several** zmienia wiele wpisów naraz.
+Otwórz wpis na zakładce **Entries** księgi ("Add entry" tworzy nowy); zmiany czekają w wersji roboczej, dopóki nie naciśniesz **Save changes** na dole (zobacz [[lorebooks]]); pomarańczowa kropka na liście oznacza zmieniony wpis. Na liście ikona mówi, co uruchamia wpis: błyskawica (zawsze włączony), wiadomość (gdy wspomniany), mózg (po znaczeniu), czerwony znak (wpis z kluczami bez kluczy, który nigdy nie działa; chip **Needs attention** pokazuje tylko takie). Linia pod tytułem wymienia jego klucze. **Select several** zmienia wiele wpisów naraz.
 
 ## Góra wpisu
 

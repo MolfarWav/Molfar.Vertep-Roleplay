@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.225.0 (2026-12-25)
 
 The rest of the interface review: finding things, the look of the app, saving, and what the colours mean (Molfar.Vertep#715).
 

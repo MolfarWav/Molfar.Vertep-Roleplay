@@ -1,4 +1,4 @@
-<!-- source: a8972d2148d2 -->
+<!-- source: d5abdca9c3e9 -->
 # Panel sceny
 
 Panel śledzi, kto jest obecny, co każda postać do ciebie czuje, co noszą i wiedzą, oraz otwarte wątki fabularne. Na komputerze kompaktowy pasek obok czatu pokazuje wybrane przez ciebie bloki; otwórz **Dashboard**, aby zobaczyć pełny widok. W telefonie otwórz go z portretu. Artykuł pomocy *Panel sceny* wymienia jego pola.
@@ -99,7 +99,7 @@ Dodaje około 430 tokenów do wywołania sensora, 60 do 120 do jego odpowiedzi i
 
 ## Kiedy się aktualizuje
 
-Przycisk "Settings" w Panelu otwiera jego ustawienia, a **Set up > Dashboard settings** w nagłówku czatu (na telefonie: Menu > Set up) prowadzi prosto tam; karta Sensor ma tryb i przełącznik **Tell me about proposed souls**. Jego pozostałe części (sposób odczytywania, przypomnienia, zadania, dziennik, własne plany, prompty) otwierają się jako okna z kolorowych przycisków na tej karcie:
+Przycisk "Settings" w Panelu otwiera jego ustawienia, a **Set up > Dashboard settings** w nagłówku czatu (na telefonie: Menu > Set up) prowadzi prosto tam; karta Sensor ma tryb i przełącznik **Tell me about proposed souls**. Jego pozostałe części (sposób odczytywania, przypomnienia, zadania, dziennik, własne plany, prompty) otwierają się jako okna z kolorowych przycisków na tej karcie. Zmiany w ustawieniach i w słowniku zdarzeń czekają na **Save changes** na dole; **Show changes** wyświetla ich listę, a **Put back** cofa pojedynczą zmianę:
 
 - **Sensor** (domyślnie): po każdej odpowiedzi model czyta nowe wiadomości i zgłasza, co się stało.
 - **Fast: inside the story reply**: dla mocnych modeli. Model historii sam pisze raport na końcu swojej odpowiedzi, bez osobnego wywołania, dodając trochę tokenów do każdej odpowiedzi. Jeśli pominie raport, uruchamia się zwykły sensor.

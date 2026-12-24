@@ -1,4 +1,4 @@
-<!-- source: a8972d2148d2 -->
+<!-- source: d5abdca9c3e9 -->
 # Le tableau de bord de scène
 
 Le tableau de bord suit qui est présent, ce que chaque personnage ressent pour vous, ce qu'ils portent et savent, ainsi que les intrigues ouvertes. Sur ordinateur, une bande compacte à côté du chat affiche les blocs que vous choisissez ; ouvrez **Dashboard** pour la vue complète. Sur téléphone, ouvrez-le depuis un portrait. L'article d'aide *Scene dashboard* énumère ses champs.
@@ -99,7 +99,7 @@ Cela ajoute environ 430 tokens à l'appel du capteur, 60 à 120 à sa réponse, 
 
 ## Quand il se met à jour
 
-Le bouton « Settings » dans le tableau de bord ouvre ses réglages, et **Set up > Dashboard settings** dans l'en-tête du chat aussi (sur un téléphone : Menu > Set up), ce qui y mène directement ; l'onglet Sensor contient le mode et l'interrupteur **Tell me about proposed souls**. Ses autres parties (comment il lit, les rappels, les quêtes, le journal, ses propres plans, les prompts) s'ouvrent sous forme de fenêtres à partir des boutons colorés de cet onglet :
+Le bouton « Settings » dans le tableau de bord ouvre ses réglages, et **Set up > Dashboard settings** dans l'en-tête du chat aussi (sur un téléphone : Menu > Set up), ce qui y mène directement ; l'onglet Sensor contient le mode et l'interrupteur **Tell me about proposed souls**. Ses autres parties (comment il lit, les rappels, les quêtes, le journal, ses propres plans, les prompts) s'ouvrent sous forme de fenêtres à partir des boutons colorés de cet onglet. Les modifications des réglages et du vocabulaire des événements attendent **Save changes** en bas ; **Show changes** les liste, et **Put back** en rétablit une seule :
 
 - **Sensor** (par défaut) : après chaque réponse, un modèle lit les nouveaux messages et rapporte ce qui s'est passé.
 - **Fast: inside the story reply** : pour les modèles puissants. Le modèle d'histoire écrit lui-même le rapport à la fin de sa réponse, sans appel séparé, ce qui ajoute quelques tokens à chaque réponse. S'il omet le rapport, le capteur habituel s'exécute.

@@ -1,4 +1,4 @@
-<!-- source: 00e49e99ff4a -->
+<!-- source: bc29defb4783 -->
 # Lorebooks
 
 Un lorebook contient de courtes notes sur un monde : lieux, gens, règles, objets. Chaque note est une **entrée**, et elle ne rejoint la requête au modèle que lorsque la conversation en a besoin. Lisez ceci pour bâtir un monde ou pour comprendre pourquoi un personnage savait quelque chose.
@@ -8,6 +8,8 @@ Utilisez-le pour des faits stables qui ne comptent que lorsqu'ils surviennent ; 
 ## Où se trouvent les livres
 
 La section **Lorebooks** liste tous les livres. Le **+** au-dessus de la liste crée un livre vide, un avec Molfar, ou importe un fichier ; l'entonnoir ne garde que les livres globaux, propres, partagés ou non liés. Un livre ouvert a les onglets **Entries**, **Rules** (ses réglages) et **Used by** (ses cartes). Les livres d'une carte se trouvent dans son onglet **Lorebook** de l'éditeur de carte ; dans une conversation, **Backstage** les ouvre par-dessus la conversation.
+
+**Enregistrement.** Un livre se sauvegarde comme une carte. Tant que quelque chose n'est pas enregistré, une barre reste en bas avec **Save changes** : une seule barre pour tout le livre, ses entrées et ses règles. **Show changes** liste chaque entrée modifiée, nouvelle ou supprimée, avec ce qu'elle était et ce qu'elle est devenue, et **Put back** ne restaure qu'elle. **Discard** abandonne tout, et **Bring them back** annule cela. Ouvrir un autre livre ou quitter demande d'abord confirmation. Export enregistre le livre tel qu'il est stocké, donc il demande aussi confirmation en cas de modifications non enregistrées.
 
 ## Comment un livre atteint une conversation
 

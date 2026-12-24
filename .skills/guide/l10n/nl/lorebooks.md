@@ -1,4 +1,4 @@
-<!-- source: 00e49e99ff4a -->
+<!-- source: bc29defb4783 -->
 # Lorebooks
 
 Een lorebook bevat korte notities over een wereld: plaatsen, mensen, regels, dingen. Elke notitie is een **item**, en het komt alleen bij het verzoek aan het model wanneer de chat het nodig heeft. Lees dit om een wereld te bouwen of om te zien waarom een personage iets wist.
@@ -8,6 +8,8 @@ Gebruik het voor vaste feiten die er alleen toe doen wanneer ze ter sprake komen
 ## Waar boeken staan
 
 De sectie **Lorebooks** toont elk boek. De **+** boven de lijst maakt een leeg boek, een met Molfar, of importeert een bestand; de filter houdt alleen globale, eigen, gedeelde of niet-gekoppelde boeken. Een geopend boek heeft de tabbladen **Entries**, **Rules** (de instellingen ervan) en **Used by** (de kaarten ervan). De boeken van een kaart staan op het tabblad **Lorebook** in de kaarteditor; in een chat opent **Backstage** ze over de chat heen.
+
+**Opslaan.** Een boek wordt opgeslagen zoals een kaart. Zolang er iets niet is opgeslagen, staat onderaan een balk met **Save changes**: één balk voor het hele boek, de entries en de regels. **Show changes** toont elke gewijzigde, nieuwe en verwijderde entry met wat het was en wat het nu is, en **Put back** zet alleen die ene terug. **Discard** gooit alles weg, en **Bring them back** maakt dat ongedaan. Een ander boek openen of weggaan vraagt eerst om bevestiging. Exporteren slaat het opgeslagen boek op, dus het vraagt ook naar niet-opgeslagen wijzigingen.
 
 ## Hoe een boek een chat bereikt
 

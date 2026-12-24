@@ -7,9 +7,42 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.224.0'
+export const APP_VERSION = '4.225.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.help-first',
+    since: '4.225.0',
+    help: 'help',
+    keywords: { en: 'help question mark tour steps first questions all sections phone menu groups', uk: 'довідка знак питання тур кроки перші питання усі розділи телефон меню групи' },
+    title: { en: 'Help: five first questions, and a ? in every section', uk: 'Довідка: п’ять перших питань і «?» у розділах' },
+    body: {
+      en: 'Help opens with five common questions, each with numbered steps and a Show button. Tours no longer start in every section: press ? in a section’s title to see what is there or to go step by step. On a phone, All sections has the same four groups as the menu on a computer.',
+      uk: 'Довідка відкривається п’ятьма частими питаннями: у кожного кроки й кнопка «Показати». Тури більше не запускаються в кожному розділі: натисніть «?» у заголовку, щоб побачити, що тут є, або пройти по кроках. На телефоні «Усі розділи» мають ті самі чотири групи, що й меню на комп’ютері.',
+    },
+  },
+  {
+    id: 'new.look-page',
+    since: '4.225.0',
+    help: 'setup',
+    keywords: { en: 'appearance look theme font text size layout avatars text colours custom css sample defaults', uk: 'вигляд тема шрифт розмір тексту макет аватари кольори тексту власний css зразок типові' },
+    title: { en: 'Appearance: one page with a sample of a chat', uk: '«Вигляд»: одна сторінка зі зразком чату' },
+    body: {
+      en: 'Themes, text colours and Custom CSS moved into Appearance in the Roleplay settings. A sample of a chat beside them shows every change at once, and each block has its own Defaults button. Text colours and CSS are folded at the bottom.',
+      uk: 'Теми, кольори тексту й власний CSS тепер у розділі «Вигляд» налаштувань Roleplay. Зразок чату поруч показує кожну зміну одразу, а в кожного блоку є своя кнопка «Типові». Кольори тексту й CSS згорнуті внизу.',
+    },
+  },
+  {
+    id: 'new.book-save',
+    since: '4.225.0',
+    help: 'world',
+    keywords: { en: 'lorebook save changes entry draft put back discard dashboard settings css', uk: 'лорбук зберегти зміни запис чернетка повернути відкинути налаштування панелі css' },
+    title: { en: 'Lorebooks wait for Save changes', uk: 'Лорбуки чекають на «Зберегти зміни»' },
+    body: {
+      en: 'A lorebook no longer saves by itself while you type. Edits wait in a draft with the same bar a card has: Save changes, the list of what changed, and Put back for one entry. The Dashboard settings and Custom CSS work the same way.',
+      uk: 'Лорбук більше не зберігається сам, поки ви пишете. Правки чекають у чернетці з такою самою смугою, як у картки: «Зберегти зміни», список змін і «Повернути» для одного запису. Так само працюють налаштування панелі й власний CSS.',
+    },
+  },
   {
     id: 'new.from-janitorai',
     since: '4.224.0',

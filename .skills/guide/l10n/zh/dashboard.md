@@ -1,4 +1,4 @@
-<!-- source: a8972d2148d2 -->
+<!-- source: d5abdca9c3e9 -->
 # 场景仪表盘
 
 仪表盘追踪谁在场、每个角色对你的感觉、他们穿什么、知道什么，以及开放的故事线索。在桌面端，聊天旁边的紧凑条带会显示你选择的区块；打开 **Dashboard** 查看完整视图。在手机上，从肖像打开它。帮助文章*Scene dashboard*列出了它的字段。
@@ -99,7 +99,7 @@ Dashboard settings 的 Quests 部分设定有多少任务保持开放：主线�
 
 ## 它何时更新
 
-仪表盘内的 "Settings" 按钮会打开它的设置，聊天标题栏中的 **Set up > Dashboard settings** 也会打开它（在手机上：Menu > Set up），它会直接进入那里；Sensor 标签页有模式和开关 **Tell me about proposed souls**。它的其他部分（读取方式、提醒、任务、日志、自身计划、提示词）会从该标签页上的彩色按钮以窗口形式打开：
+仪表盘内的 "Settings" 按钮会打开它的设置，聊天标题栏中的 **Set up > Dashboard settings** 也会打开它（在手机上：Menu > Set up），它会直接进入那里；Sensor 标签页有模式和开关 **Tell me about proposed souls**。它的其他部分（读取方式、提醒、任务、日志、自身计划、提示词）会从该标签页上的彩色按钮以窗口形式打开。对设置和事件词汇的更改要等底部的 **Save changes** 才会生效；**Show changes** 会列出这些更改，**Put back** 则单独恢复一项：
 
 - **Sensor**（默认）：每条回复之后，一个模型读取新消息并报告发生了什么。
 - **Fast: inside the story reply**：用于强大的模型。故事模型在自己的回复末尾写出报告，无需单独调用，但会为每条回复增加一些 token。如果它漏掉了报告，常规传感器会运行。

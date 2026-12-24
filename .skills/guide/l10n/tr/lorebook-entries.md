@@ -1,9 +1,9 @@
-<!-- source: 7fd14b1e2f7e -->
+<!-- source: d4d3ff4bfd39 -->
 # Lorebook girdisi ayarları
 
 Bir lorebook girdisinin ve kitabının her ayarı, düzenleyicideki sırayla ve varsayılan değeriyle. Bir girdi çok sık, çok seyrek ya da yanlış yerde tetiklendiğinde kullanın; [[lorebooks]] bütünü açıklar.
 
-Bir kitabın **Entries** sekmesinde bir girdi açın ("Add entry" yeni bir tane oluşturur); değişiklikler "Saved as you type". Listede simge bir girdinin neyle tetiklendiğini söyler: bir şimşek (her zaman açık), bir mesaj (anıldığında), bir beyin (anlam yoluyla), kırmızı bir işaret (anahtarı olmayan anahtarlı bir girdi, asla tetiklenmez; **Needs attention** çipi yalnızca bunları gösterir). Başlığın altındaki satır anahtarlarını adlandırır. **Select several** birçok girdiyi aynı anda değiştirir.
+Bir kitabın **Entries** sekmesinde bir girdi açın ("Add entry" yeni bir tane oluşturur); değişiklikler siz alttaki **Save changes** düğmesine basana kadar taslakta bekler (bkz. [[lorebooks]]); listede kehribar rengi bir nokta değişen bir girdiyi işaretler. Listede simge bir girdinin neyle tetiklendiğini söyler: bir şimşek (her zaman açık), bir mesaj (anıldığında), bir beyin (anlam yoluyla), kırmızı bir işaret (anahtarı olmayan anahtarlı bir girdi, asla tetiklenmez; **Needs attention** çipi yalnızca bunları gösterir). Başlığın altındaki satır anahtarlarını adlandırır. **Select several** birçok girdiyi aynı anda değiştirir.
 
 ## Girdinin üst kısmı
 

@@ -1,4 +1,4 @@
-<!-- source: 4a0160c2e57b -->
+<!-- source: a7d9b9d328a0 -->
 # Roleplay: het overzicht
 
 Roleplay is de verhalen-app van Molfar Vertep: je bewaart personagekaarten, speelt chats met ze en laat de app het tafereel volgen, het verhaal onthouden en de wereld om je heen laten draaien. Deze pagina is een kaart. De eigen **Help** van de app (in de rail) heeft een kort artikel voor bijna elk scherm; deze gids legt uit hoe de onderdelen samenhangen. Verbind providers in de hoofdinstellingen ([[vertep:models]]). Open **Game setup → Models** om te kiezen welke beschikbare modellen elke taak uitvoeren.
@@ -23,21 +23,21 @@ Om chat-shortcuts te herordenen, pin je minstens twee tools met de sterren in de
 
 ## Waar alles staat
 
-Kies op desktop Home of open een van de vier menu's. Gebruik op een telefoon de onderste tabbladen buiten een chat of **Menu → Go to** in een chat.
+Kies op desktop Home of open een van de vier menu's. Gebruik op een telefoon de onderste tabbladen; **More** opent **All sections** in dezelfde vier groepen. In een chat eindigt **Menu** met **Home** en **All sections**.
 
 - **Play** opent Chats, de galerijen met personages en persona's, Groups en Marketplace.
 - **Create** start een nieuwe personagekaart of opent de persona-maker met opties voor schrijven, interview en bestand.
 - **Story & lore** bevat Lorebooks, Library, Canvas, Chat worlds en My worlds.
 - **Game setup** bevat Game Master, Models, Presets, Agents, Shortcuts, Tools en Roleplay settings. De badge ervan bevat wachtende geheugenvoorstellen van Game Master.
-- **Inbox** en **Help** blijven onderaan. De Inbox laat zien welk werk op je wacht, zoals mislukte achtergrondtaken en suggesties.
+- **Inbox** en **Help** blijven onderaan. Help opent met vijf eerste vragen als genummerde stappen en een zoekfunctie; de artikelen staan eronder per onderwerp ingeklapt. De Inbox laat zien welk werk op je wacht, zoals mislukte achtergrondtaken en suggesties.
 
-Secties openen in gecentreerde dialoogvensters. Een gekoppelde sectie openen gaat een niveau dieper; **Back** gaat een niveau terug, en **Escape** sluit het huidige dialoogvenster. Een sectie die al op het pad staat opnieuw openen, brengt je terug naar het bestaande dialoogvenster. Op telefoons behouden sectiepagina's en navigatie buiten een chat hun pagina-indeling.
+Secties openen in gecentreerde dialoogvensters. Een gekoppelde sectie openen gaat een niveau dieper; **Back** gaat een niveau terug, en **Escape** sluit het huidige dialoogvenster. Een sectie die al op het pad staat opnieuw openen, brengt je terug naar het bestaande dialoogvenster. Op telefoons behouden sectiepagina's en navigatie buiten een chat hun pagina-indeling. De **?** in de titel van een sectie vertelt wat er is en kan het stap voor stap tonen; de enige tour die vanzelf start, is die in je eerste chat.
 
 De eigen instellingen van Roleplay hebben geen plek in de rail. Open ze in **Game setup**, of met de knop "Roleplay settings" in de kop van Home, die pas beschikbaar is na je eerste chat (op een telefoon in het menu).
 
 Het World-gedeelte heeft drie bestemmingen in de lijst: **Chats**, **Worlds** en **DM**. Kies een chat of opgeslagen world om het overzicht ervan te openen. De knoppen erboven (**Places**, **World book**, **Backgrounds**, en **Details** voor een opgeslagen world) openen elk onderdeel in een pop-up. Een nieuwe world begin je met **Create → New world**. **DM** bevat gedeelde profielen en DM-geheugen; het tandwiel opent World settings. In een chat staan **Build world** en **Run history** boven die knoppen.
 
-Op een telefoon zijn de onderste tabbladen in een chat verborgen. Druk op **Menu**: **Go to** aan het einde ervan toont elke sectie. Een sectie opent over de chat, zodat de chat blijft waar die was. **Back to chat** onderaan (of de pijl bovenaan) sluit de sectie.
+Op een telefoon zijn de onderste tabbladen in een chat verborgen. Druk op **Menu**: aan het einde ervan verlaat **Home** de chat en toont **All sections** elke sectie. Een sectie opent over de chat, zodat de chat blijft waar die was. **Back to chat** onderaan (of de pijl bovenaan) sluit de sectie.
 
 ## In een chat
 
