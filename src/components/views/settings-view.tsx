@@ -2,9 +2,8 @@
 import { beginImport, forEachImport } from "@/lib/import-progress"
 import { t as tNow } from "@/lib/i18n"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { Archive, BookOpen, MagnifyingGlass, Check, Export, ArrowSquareIn, Trash, FileCode, FileImage, FileText, Asterisk as RegexIcon, ArrowCounterClockwise, CaretRight, CaretDown, Minus, Plus } from '@phosphor-icons/react'
-import { ProseColorsSection } from "@/components/settings/prose-colors-section"
-import { CustomCssSection } from "@/components/settings/custom-css-section"
+import { ChatCircleDots, Compass, Database, Eye, Palette, type Icon, Archive, BookOpen, MagnifyingGlass, Check, Export, ArrowSquareIn, Trash, FileCode, FileImage, FileText, Asterisk as RegexIcon, ArrowCounterClockwise, CaretRight, CaretDown, Minus, Plus } from '@phosphor-icons/react'
+import { LookPage } from "@/components/settings/look-page"
 import { LeftoversRow } from "@/components/settings/leftovers-row"
 import { PROSE_FONTS } from "@/components/theme-applier"
 import { toast } from "sonner"
@@ -29,7 +28,7 @@ import { MasterDetail } from "@/components/shell/master-detail"
 import { SectionPage } from "@/components/shell/section-page"
 import { resolveLanguage, type MsgKey } from "@/lib/i18n"
 import { openExtensionsAt } from '@/lib/extensions-tab'
-import { CONTROL_SECTIONS, SETTINGS_SECTIONS, searchSettings, type ControlDef, type SearchItem, type SectionDef } from "@/lib/settings-index"
+import { CONTROL_SECTIONS, LOOK_EXTRA, SETTINGS_SECTIONS, searchSettings, settingsPlace, type ControlDef, type SearchItem, type SectionDef } from "@/lib/settings-index"
 import { backupSummary, type BackupSummary } from "@/lib/backup-summary"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import type { AppSettings, ThemePreset } from "@/lib/types"
@@ -56,12 +55,15 @@ function useMarkedRow(box: React.RefObject<HTMLDivElement | null>, row: string |
   }, [box, row, done])
 }
 
+const NAV_ICON: Record<string, Icon> = { appearance: Palette, chat: ChatCircleDots, streaming: Eye, "studio-import": ArrowSquareIn, data: Database, guide: Compass }
+
 export function SettingsView() {
   const tr = useT()
   const settings = useApp((s) => s.settings)
   const updateSettings = useApp((s) => s.updateSettings)
   const themes = useApp((s) => s.themes)
-  const section = useApp((s) => s.selectedSettingsSection)
+  const wanted = useApp((s) => s.selectedSettingsSection)
+  const { section } = settingsPlace(wanted)
   const setSection = useApp((s) => s.setSettingsSection)
   const isMobile = useIsMobile()
   const [confirm, confirmDialog] = useConfirm()
@@ -81,9 +83,17 @@ export function SettingsView() {
   useEffect(() => {
     if (section !== initialSection.current) setDetailOpen(true)
   }, [section])
+  // an old section name: open the part of Appearance it became
+  useEffect(() => {
+    const at = settingsPlace(wanted)
+    if (at.section === wanted) return
+    if (LOOK_EXTRA.has(at.row)) setUnfolded((u) => ({ ...u, [at.section]: true }))
+    setMarked(at.row)
+    setSection(at.section)
+  }, [wanted, setSection])
 
   const lang = resolveLanguage(settings.language)
-  const navItems = SETTINGS_SECTIONS.map((s) => ({ id: s.id, label: tr(s.labelKey) }))
+  const navItems = SETTINGS_SECTIONS.map((s) => ({ id: s.id, label: tr(s.labelKey), icon: NAV_ICON[s.id] }))
   const activeLabel = navItems.find((n) => n.id === section)?.label ?? tr("nav.settings")
   const q = query.trim()
   const hits = useMemo(() => (q ? searchSettings(q, lang) : []), [q, lang])
@@ -92,7 +102,7 @@ export function SettingsView() {
     setQuery("")
     setSection(id)
     setDetailOpen(true)
-    const folded = CONTROL_SECTIONS.find((s) => s.id === id)?.groups?.some((g) => g.folded && g.keys.includes(row as keyof AppSettings))
+    const folded = LOOK_EXTRA.has(row) || CONTROL_SECTIONS.find((s) => s.id === id)?.groups?.some((g) => g.folded && g.keys.includes(row as keyof AppSettings))
     if (folded) setUnfolded((u) => ({ ...u, [id]: true }))
     setMarked(row || null)
   }
@@ -192,31 +202,10 @@ export function SettingsView() {
     )
   }
 
-  // "Restore defaults" for the look fields only: the language follows the
-  // browser, and the theme, colours and custom CSS have their own sections
-  const APPEARANCE_RESET = (CONTROL_SECTIONS.find((x) => x.id === "appearance")?.controls ?? []).map((c) => c.key).filter((k) => k !== "language")
-  const restoreAppearance = () =>
-    void confirm({
-      title: tr("stg.appearance.restoreTitle"),
-      description: tr("stg.appearance.restoreBody"),
-      actionLabel: tr("stg.appearance.restoreAction"),
-      destructive: false,
-    }).then((yes) => {
-      if (!yes) return
-      const d = defaultSettings()
-      updateSettings(Object.fromEntries(APPEARANCE_RESET.map((k) => [k, d[k]])) as Partial<AppSettings>)
-      toast.success(tr("stg.appearance.restored"))
-    })
-
   const renderSection = (s: SectionDef) => (
     <div key={s.id} className="flex flex-col gap-1">
       <div className="mb-1 flex items-center gap-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tr(s.labelKey)}</h3>
-        {s.id === "appearance" && (
-          <Button variant="outline" size="sm" className="ml-auto h-8 text-xs max-md:h-10" onClick={restoreAppearance} data-testid="appearance-reset" data-set="appearance-reset">
-            <ArrowCounterClockwise className="size-3.5" aria-hidden="true" />{tr("stg.appearance.restore")}
-          </Button>
-        )}
       </div>
       <div className="flex flex-col gap-4">
         {(s.groups ?? []).map((g) => {
@@ -305,10 +294,11 @@ export function SettingsView() {
                     type="button"
                     onClick={() => open(item.id)}
                     className={cn(
-                      "relative flex min-h-11 items-center rounded-md px-3 text-left text-sm transition-colors max-md:min-h-12 max-md:pr-8",
+                      "relative flex min-h-11 items-center gap-2.5 rounded-md px-3 text-left text-sm transition-colors max-md:min-h-12 max-md:pr-8",
                       section === item.id && !q ? "bg-accent text-accent-foreground" : "text-foreground hover:bg-accent/50",
                     )}
                   >
+                    {item.icon && <item.icon className="size-4.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
                     {item.label}
                     <CaretRight className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground md:hidden" aria-hidden="true" />
                   </button>
@@ -319,15 +309,12 @@ export function SettingsView() {
         </div>
       }
       detail={
+        section === "appearance" && !searchResults ? (
+          <LookPage renderControl={renderControl} detailRef={detailRef} extraOpen={!!unfolded.appearance} onExtraOpen={(v) => setUnfolded((u) => ({ ...u, appearance: v }))} />
+        ) :
         <ScrollArea className="min-h-0 flex-1">
           <div ref={detailRef} className="mx-auto flex max-w-2xl flex-col gap-5 p-4">
-            {searchResults ?? (section === "themes" ? (
-              <ThemesSection themes={themes} activeThemeId={settings.activeThemeId} onPick={(id) => updateSettings({ activeThemeId: id })} />
-            ) : section === "prose" ? (
-              <ProseColorsSection />
-            ) : section === "custom-css" ? (
-              <CustomCssSection />
-            ) : section === "studio-import" ? (
+            {searchResults ?? (section === "studio-import" ? (
               <STImportSection onBackup={() => open("data", "data-restore")} />
             ) : section === "data" ? (
               <DataSection />
@@ -342,72 +329,6 @@ export function SettingsView() {
     />
     {confirmDialog}
     </SectionPage>
-  )
-}
-
-function ThemesSection({ themes, activeThemeId, onPick }: {
-  themes: ThemePreset[]
-  activeThemeId: string
-  onPick: (id: string) => void
-}) {
-  const tr = useT()
-  return (
-    <div className="flex flex-col gap-3" data-set="theme">
-      <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{tr("stg.sec.themes")}</h3>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {themes.map((theme) => (
-          <button
-            key={theme.id}
-            type="button"
-            aria-pressed={activeThemeId === theme.id}
-            onClick={() => onPick(theme.id)}
-            className={cn(
-              "flex flex-col gap-2 rounded-lg border p-2 text-left transition-colors",
-              activeThemeId === theme.id ? "border-primary bg-accent" : "border-border hover:bg-accent/50",
-            )}
-          >
-            <ThemeSample colors={theme.colors} />
-            <span className="flex items-center gap-2 px-1 text-sm">
-              <span className="min-w-0 flex-1 truncate">{theme.name}</span>
-              {activeThemeId === theme.id && <Check className="size-4 text-primary" aria-label={tr("stg.themes.active")} />}
-            </span>
-          </button>
-        ))}
-      </div>
-      <p className="text-xs text-muted-foreground">
-        {tr("stg.themes.noteLead")}{" "}
-        <SectionLink id="prose">{tr("stg.sec.prose")}</SectionLink>{tr("stg.themes.noteMid")}
-        <SectionLink id="custom-css">{tr("stg.sec.css")}</SectionLink> {tr("stg.themes.noteTail")}
-      </p>
-    </div>
-  )
-}
-
-/** A tiny chat in a theme's own colours: two lines of talk, the accent and a button. */
-function ThemeSample({ colors: c }: { colors: ThemePreset["colors"] }) {
-  const tr = useT()
-  return (
-    <span aria-hidden="true" className="flex flex-col gap-1 rounded-md border p-2 text-caption leading-snug" style={{ backgroundColor: c.chatBg, borderColor: c.borders, color: c.mainText }}>
-      <span className="self-start rounded-md border px-2 py-1" style={{ backgroundColor: c.charTint, borderColor: c.borders }}>
-        <span className="mr-1 inline-block size-2 rounded-full" style={{ backgroundColor: c.accent }} />
-        <span style={{ color: c.quotes }}>{tr("stg.themes.sampleChar")}</span>
-      </span>
-      <span className="self-end rounded-md border px-2 py-1 italic" style={{ backgroundColor: c.userTint, borderColor: c.borders, color: c.italics }}>
-        {tr("stg.themes.sampleUser")}
-      </span>
-      <span className="self-end rounded-md px-2 py-0.5 font-semibold" style={{ backgroundColor: c.cta || c.accent, color: c.chatBg }}>
-        {tr("stg.themes.sampleButton")}
-      </span>
-    </span>
-  )
-}
-
-function SectionLink({ id, children }: { id: string; children: React.ReactNode }) {
-  const setSection = useApp((s) => s.setSettingsSection)
-  return (
-    <button type="button" onClick={() => setSection(id)} className="text-primary underline underline-offset-2 hover:no-underline">
-      {children}
-    </button>
   )
 }
 

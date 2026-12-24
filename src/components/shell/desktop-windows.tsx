@@ -12,7 +12,7 @@ import { useApp, type ViewKey } from '@/lib/store'
 import { useCanvasBoard } from '@/lib/canvas-board'
 import { useWorldTop } from '@/lib/world-nav'
 import { RAIL_HUES } from '@/components/shell/rail-hues'
-import { cardUnsaved, personaUnsaved, watchUnsaved } from '@/lib/leave-guard'
+import { bookUnsaved, cardUnsaved, personaUnsaved, watchUnsaved } from '@/lib/leave-guard'
 import { cn } from '@/lib/utils'
 import { SectionHelp } from '@/components/guide/place-help'
 
@@ -131,6 +131,7 @@ export function DesktopWindows({ render, surface }: {
   const dim = useApp((s) => s.windowDim)
   const unsavedCard = useSyncExternalStore(watchUnsaved, cardUnsaved, cardUnsaved)
   const unsavedPersona = useSyncExternalStore(watchUnsaved, personaUnsaved, personaUnsaved)
+  const unsavedBook = useSyncExternalStore(watchUnsaved, bookUnsaved, bookUnsaved)
   const escaped = useRef<Event | null>(null)
   const t = useT()
   const title = useWindowTitle()
@@ -184,7 +185,7 @@ export function DesktopWindows({ render, surface }: {
                   {item && <item.icon className={cn('size-4.5 shrink-0', RAIL_HUES[item.hue])} aria-hidden="true" />}
                   <span className="truncate">{label}</span>
                   {isPinned && <PushPin weight="fill" className="size-3.5 shrink-0 text-cta" aria-label={t('window.pinned')} />}
-                  {(key === 'personas' ? unsavedPersona : unsavedCard && (key === 'characters' || key === 'groups')) && (
+                  {(key === 'personas' ? unsavedPersona : key === 'lorebooks' ? unsavedBook : unsavedCard && (key === 'characters' || key === 'groups')) && (
                     <span role="img" aria-label={t('window.unsaved')} title={t('window.unsaved')} className="size-2 shrink-0 rounded-full bg-amber-500" />
                   )}
                 </DialogTitle>

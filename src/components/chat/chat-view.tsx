@@ -998,7 +998,7 @@ export function ChatView() {
 
       <Sheet open={menuOpen} onOpenChange={(o, d) => { if (!o && guideTarget(d?.event)) return; setMenuOpen(o) }}>
         <SheetContent data-guide="chat.menu" side="right" className="w-[min(320px,88vw)] gap-0 p-0">
-          <SheetHeader className="h-12 shrink-0 flex-row items-center gap-1 py-0 pr-12 pl-4">
+          <SheetHeader className="h-14 shrink-0 flex-row items-center gap-1 pt-2 pb-0 pr-12 pl-4">
             <SheetTitle className="font-heading text-[17px]">{t('chat.menu.title')}</SheetTitle>
             <PlaceHelp place="chat.menu" className="ml-auto" />
           </SheetHeader>

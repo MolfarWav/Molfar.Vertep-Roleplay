@@ -22,8 +22,8 @@ export function setLeaveGuard(g: LeaveGuard): () => void {
 }
 
 // Which editors hold unsaved changes, for the dot in their window's title.
-export type UnsavedWindow = 'card' | 'persona'
-const unsaved = { card: false, persona: false }
+export type UnsavedWindow = 'card' | 'persona' | 'book'
+const unsaved: Record<UnsavedWindow, boolean> = { card: false, persona: false, book: false }
 const watchers = new Set<() => void>()
 export function noteUnsaved(where: UnsavedWindow, value: boolean): void {
   if (unsaved[where] === value) return
@@ -32,6 +32,7 @@ export function noteUnsaved(where: UnsavedWindow, value: boolean): void {
 }
 export const cardUnsaved = () => unsaved.card
 export const personaUnsaved = () => unsaved.persona
+export const bookUnsaved = () => unsaved.book
 
 // How many save bars stand on the screen (with changes, or offering to bring the discarded ones back). Things that pop up in
 // the lower right corner keep away from them.
@@ -42,7 +43,7 @@ export function noteSaveBar(): () => void {
   return () => { bars--; for (const w of watchers) w() }
 }
 export const saveBarShown = () => bars > 0
-export const hasUnsaved = () => unsaved.card || unsaved.persona
+export const hasUnsaved = () => unsaved.card || unsaved.persona || unsaved.book
 export function watchUnsaved(fn: () => void): () => void {
   watchers.add(fn)
   return () => { watchers.delete(fn) }
@@ -71,14 +72,16 @@ export function movesAway(current: Record<string, unknown>, next: Record<string,
   return PLACE_KEYS.some((k) => k in next && next[k] !== current[k])
 }
 
-/** The persona page: it is left when the Personas section closes, or when the app opens another persona in it. */
-export function movesFromPersona(current: Record<string, unknown>, next: Record<string, unknown> | null | undefined): boolean {
+/** A section with its own list and page: it is left when the section closes, or when the app opens another record in it. */
+const movesFrom = (section: string, focus: string) => (current: Record<string, unknown>, next: Record<string, unknown> | null | undefined): boolean => {
   if (!next) return false
-  if (next.focusPersonaId) return true
+  if (next[focus]) return true
   const open = (s: Record<string, unknown>) =>
-    s.view === 'personas' || s.drawer === 'personas' || (Array.isArray(s.drawerParents) && s.drawerParents.includes('personas'))
+    s.view === section || s.drawer === section || (Array.isArray(s.drawerParents) && s.drawerParents.includes(section))
   return open(current) && !open({ ...current, ...next })
 }
+export const movesFromPersona = movesFrom('personas', 'focusPersonaId')
+export const movesFromBooks = movesFrom('lorebooks', 'focusLorebookId')
 
 /**
  * Wraps a store `set`: a change that moves the user away from a dirty editor waits for the

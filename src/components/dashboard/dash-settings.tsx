@@ -1,12 +1,16 @@
 // The dashboard's settings: sensor, event vocabulary, what the model sees, tuning with
-// Molfar. It fills the wide drawer and the phone sheet. Settings and vocabulary save
-// separately (PUT /dashboard/config, PUT /dashboard/events), so each keeps its own
-// unsaved state and one save never discards the other's edits.
+// Molfar. It fills the wide drawer and the phone sheet. One bar saves both the settings
+// and the vocabulary (PUT /dashboard/config, PUT /dashboard/events, whichever changed),
+// with the list of changes the card editor has.
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { BackstageChip } from '@/components/shell/backstage-chip'
 import { ArrowClockwise, ArrowLeft, BookOpenText, CaretDown, CaretRight, Check, Compass, Eye, Plus, Sparkle, Trash, Warning, Wrench, type Icon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { SaveBar } from '@/components/character/save-bar'
+import type { ChangeRow } from '@/components/character/use-record-draft'
+import { formChanges, putBack } from '@/lib/form-changes'
+import type { MsgKey } from '@/lib/i18n'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -319,9 +323,8 @@ export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
 
   const fail = (e: unknown) => toast.error(t('dash.set.error', { message: String((e as Error)?.message ?? e) }))
 
-  const saveForm = async () => {
-    if (!form) return
-    setSaving(true)
+  const saveForm = async (): Promise<boolean> => {
+    if (!form) return false
     try {
       const { sensor, parts, prompts, ...rest } = form
       const body = {
@@ -344,9 +347,9 @@ export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
         ...(meta?.sensorMode === 'parts' ? { sensorParts: parts } : { sensor }),
       }
       apply(await j<DashConfig>('/dashboard/config', { method: 'PUT', body: JSON.stringify(body) }), { form: true, sentForm: form })
-      toast.success(t('dash.set.saved'))
       onSaved?.()
-    } catch (e) { fail(e) } finally { setSaving(false) }
+      return true
+    } catch (e) { fail(e); return false }
   }
 
   /** The insert limit from the "What the model sees" section: saved at once, the rest of the form untouched. */
@@ -409,15 +412,14 @@ export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
     await restorePrompts()
   }
 
-  const saveRows = async () => {
-    setSaving(true)
+  const saveRows = async (): Promise<boolean> => {
     try {
       const c = await j<DashConfig & { skipped?: number }>('/dashboard/events', { method: 'PUT', body: JSON.stringify({ events: eventsPayload(rows) }) })
       apply(c, { rows: true, sentRows: rows })
       onSaved?.()
       if (c.skipped && c.skipped > 0) toast.warning(t('dash.set.skipped', { n: c.skipped }))
-      else toast.success(t('dash.set.saved'))
-    } catch (e) { fail(e) } finally { setSaving(false) }
+      return true
+    } catch (e) { fail(e); return false }
   }
 
   /** Back to the default for one row: saved at once, from the rows as last saved. */
@@ -447,7 +449,42 @@ export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
     } catch (e) { fail(e) }
   }
 
-  const dirty = !!form && !!formBase && (!same(form, formBase) || !same(eventsPayload(rows), eventsPayload(rowsBase)))
+  const formDirty = !!form && !!formBase && !same(form, formBase)
+  const rowsDirty = !same(eventsPayload(rows), eventsPayload(rowsBase))
+  const dirty = formDirty || (!!form && rowsDirty)
+  const [savedFlash, setSavedFlash] = useState(false)
+  useEffect(() => {
+    if (!savedFlash) return
+    const id = setTimeout(() => setSavedFlash(false), 2500)
+    return () => clearTimeout(id)
+  }, [savedFlash])
+  /** What the last Discard threw away, until the next edit. */
+  const [dropped, setDropped] = useState<{ form: Form; rows: VocabRow[] } | null>(null)
+  useEffect(() => { if (dirty) { setDropped(null); setSavedFlash(false) } }, [dirty])
+
+  const saveAll = async () => {
+    setSaving(true)
+    try {
+      const ok = (!formDirty || await saveForm()) && (!rowsDirty || await saveRows())
+      if (ok) setSavedFlash(true)
+    } finally { setSaving(false) }
+  }
+  const changes: ChangeRow[] = !form || !formBase || !meta ? [] : [
+    ...formChanges(formBase, form).map(({ path, before, after }) => ({
+      id: path, label: settingName(t, path, meta), parts: [{ before: settingText(t, path, before), after: settingText(t, path, after) }],
+      revert: () => setForm((cur) => (cur ? putBack(formBase, cur, path) : cur)),
+    })),
+    ...rowChanges(rowsBase, rows).map(({ id, was, now }) => ({
+      id: `event:${id}`, label: t('dash.set.change.event', { id }), parts: (was?.meaning ?? '') === (now?.meaning ?? '') ? [] : [{ before: was?.meaning ?? '', after: now?.meaning ?? '' }],
+      revert: () => setRows((cur) => (!was ? cur.filter((r) => r.id !== id) : now ? cur.map((r) => (r.id === id ? was : r)) : [...cur, was])),
+    })),
+  ]
+  const bar = (
+    <SaveBar rows={changes} saving={saving} saved={savedFlash} discarded={!!dropped} onSave={() => void saveAll()}
+      onDiscard={() => { if (form && formBase) { setForm(formBase); setRows(rowsBase); setDropped({ form, rows }) } }}
+      onUndo={() => { if (dropped) { setForm(dropped.form); setRows(dropped.rows); setDropped(null) } }}
+      onForget={() => setDropped(null)} />
+  )
   useEffect(() => { onDirty?.(dirty) }, [dirty, onDirty])
   useEffect(() => () => onDirty?.(false), [onDirty])
 
@@ -464,15 +501,15 @@ export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
   } else if (section === 'sensor') {
     body = (
       <SensorSection
-        meta={meta} form={form} setForm={setForm} view={view} planLog={planLog} saving={saving}
-        dirty={!same(form, formBase)} onSave={saveForm} onRestorePrompts={restorePrompts} onRestorePart={restorePart} onRestorePrompt={restorePrompt} onSplit={splitPrompt}
+        meta={meta} form={form} setForm={setForm} view={view} planLog={planLog} save={bar}
+        onRestorePrompts={restorePrompts} onRestorePart={restorePart} onRestorePrompt={restorePrompt} onSplit={splitPrompt}
       />
     )
   } else if (section === 'events') {
     body = (
       <EventsSection
-        meta={meta} rows={rows} setRows={setRows} saving={saving} onIgnore={ignoreSeen}
-        dirty={!same(eventsPayload(rows), eventsPayload(rowsBase))} onSave={saveRows} onReset={resetRow} onRestoreAll={restoreAllRows}
+        meta={meta} rows={rows} setRows={setRows} onIgnore={ignoreSeen}
+        onReset={resetRow} onRestoreAll={restoreAllRows}
       />
     )
   } else if (section === 'preview') {
@@ -511,6 +548,7 @@ export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
         </nav>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain">{body}</div>
       </div>
+      {bar}
       {confirmDialog}
     </div>
   )
@@ -518,16 +556,44 @@ export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
 
 // ---------- shared bits ----------
 
-/** Sticks to the bottom of the scrolling section: the save button is never a long scroll away. It is the one important button here. */
-function SaveBar({ dirty, saving, onSave, children }: { dirty: boolean; saving: boolean; onSave: () => void; children?: ReactNode }) {
-  const t = useT()
-  return (
-    <div className="sticky bottom-0 z-10 mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-border bg-card px-5 py-3 max-md:px-3">
-      <Button size="lg" className="max-md:flex-1" disabled={!dirty || saving} onClick={onSave}>{t('dash.set.save')}</Button>
-      {dirty && <Chip tone="amber">{t('dash.set.unsaved')}</Chip>}
-      {children && <div className="ml-auto flex flex-wrap gap-2">{children}</div>}
-    </div>
-  )
+type T = ReturnType<typeof useT>
+
+/** The words the rows of the settings use, by the setting's place in the form. */
+const SETTING_NAME: Record<string, MsgKey> = {
+  sensorModel: 'dash.set.model', mode: 'dash.set.mode', catchUp: 'dash.set.catchUp', leakCheck: 'dash.set.leakCheck', autoSoul: 'dash.set.autoSoul',
+  'injection.enabled': 'dash.set.insert', 'injection.maxTokens': 'dash.set.tokens', sensorMaxTokens: 'dash.set.sensorTokens', noteAgeTurns: 'dash.set.noteAge',
+  'said.perTurn': 'dash.set.said', 'said.inject': 'dash.set.saidInject', 'layout.inject': 'dash.set.layoutInject', 'bond.inject': 'dash.set.bondInject',
+  maxMain: 'dash.set.maxMain', maxThreads: 'dash.set.maxThreads', maxSteps: 'dash.set.maxSteps', maxEveryday: 'dash.set.maxEveryday',
+  everydayTurns: 'dash.set.everydayTurns', retireAfter: 'dash.set.retireAfter', threadCheckEvery: 'dash.set.threadCheck',
+  'journal.on': 'dash.set.journalOn', 'journal.inject': 'dash.set.journalInject', 'journal.thoughtTurns': 'dash.set.journalTurns', 'journal.maxTokens': 'dash.set.journalTokens',
+  'agenda.on': 'dash.set.plansOn', 'agenda.scope': 'dash.set.plansScope', 'agenda.stuck': 'dash.set.plansStuck', 'agenda.todayTurns': 'dash.set.plansToday', 'agenda.weekTurns': 'dash.set.plansWeek',
+  sensor: 'dash.set.prompt', 'prompts.soul': 'dash.set.prompt.soul', 'prompts.nudge': 'dash.set.prompt.nudge', 'prompts.nudgeTwist': 'dash.set.prompt.nudgeTwist', 'prompts.fast': 'dash.set.prompt.fast',
+}
+/** Settings with named choices: `<key>.<value>`. */
+const CHOICES: Record<string, string> = { mode: 'dash.set.mode', 'agenda.scope': 'dash.set.plansScope', 'agenda.stuck': 'dash.set.plansStuck' }
+
+function settingName(t: T, path: string, meta: Meta): string {
+  const [head, key = ''] = path.split('.')
+  if (head === 'families') return `${t('dash.set.families')}: ${FAMILY_NAMES.has(key) ? t(`dash.set.family.${key}` as MsgKey) : key}`
+  if (head === 'parts') return `${t('dash.set.prompt')}: ${meta.partList.find((p) => p.key === key)?.title ?? key}`
+  const name = SETTING_NAME[path]
+  return name ? t(name) : path
+}
+function settingText(t: T, path: string, v: unknown): string {
+  if (typeof v === 'boolean') return t(v ? 'cd.on' : 'cd.off')
+  if (path === 'sensorModel' && !v) return t('dash.set.chatModel')
+  if (CHOICES[path]) return t(`${CHOICES[path]}.${String(v)}` as MsgKey)
+  return String(v ?? '')
+}
+const FAMILY_NAMES = new Set(['trust', 'warmth', 'power', 'body', 'conflict', 'care', 'knowledge'])
+
+function rowChanges(base: VocabRow[], rows: VocabRow[]): { id: string; was?: VocabRow; now?: VocabRow }[] {
+  const old = new Map(base.map((r) => [r.id, r]))
+  const now = new Set(rows.map((r) => r.id))
+  return [
+    ...rows.filter((r) => { const was = old.get(r.id); return !was || !same(eventsPayload([was]), eventsPayload([r])) }).map((r) => ({ id: r.id, was: old.get(r.id), now: r })),
+    ...base.filter((r) => !now.has(r.id)).map((r) => ({ id: r.id, was: r })),
+  ]
 }
 
 // ---------- Sensor ----------
@@ -544,23 +610,21 @@ function Group({ id, title, tone, icon, summary, chips, save, children }: {
   children: ReactNode
 }) {
   return (
-    <WorldTask testid={`sensor-tile-${id}`} title={title} summary={summary} tone={tone} icon={icon}>
+    <WorldTask testid={`sensor-tile-${id}`} title={title} summary={summary} tone={tone} icon={icon} footer={save}>
       <Section variant="tinted" tone={tone} icon={icon} id={`sensor-${id}`} title={title} chips={chips}>{children}</Section>
-      {save}
     </WorldTask>
   )
 }
 
-function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSave, onRestorePrompts, onRestorePart, onRestorePrompt, onSplit }: {
+function SensorSection({ meta, form, setForm, view, planLog, save, onRestorePrompts, onRestorePart, onRestorePrompt, onSplit }: {
   meta: Meta
   form: Form
   setForm: (f: (cur: Form | null) => Form | null) => void
   view: DashView | null
   /** what the Dashboard did with the plans (#573); null while loading */
   planLog: AgendaLogLine[] | null
-  saving: boolean
-  dirty: boolean
-  onSave: () => void
+  /** the save bar, for the groups' popups */
+  save: ReactNode
   onRestorePrompts: () => void
   onRestorePart: (key: string) => void
   onRestorePrompt: (key: OtherPrompt) => void
@@ -588,7 +652,6 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
   const questsChipText = questsChip(t, sum)
   const promptCount = (meta.sensorMode === 'parts' ? meta.partList.length : 1) + OTHER_PROMPTS.filter((k) => typeof form.prompts[k] === 'string').length
   const promptsChanged = meta.custom.length
-  const save = dirty ? <SaveBar dirty={dirty} saving={saving} onSave={onSave} /> : null
   return (
     <>
       <div className="flex max-w-3xl flex-col gap-6 p-5 max-md:p-3">
@@ -849,7 +912,6 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
         </Group>
         </div>
       </div>
-      <SaveBar dirty={dirty} saving={saving} onSave={onSave} />
     </>
   )
 }
@@ -1019,14 +1081,11 @@ function AddEvent({ meta, rows, onAdd, startId, onStarted }: { meta: Meta; rows:
   )
 }
 
-function EventsSection({ meta, rows, setRows, saving, dirty, onSave, onReset, onRestoreAll, onIgnore }: {
+function EventsSection({ meta, rows, setRows, onReset, onRestoreAll, onIgnore }: {
   meta: Meta
   rows: VocabRow[]
   setRows: (f: (cur: VocabRow[]) => VocabRow[]) => void
   onIgnore: (id?: string) => void
-  saving: boolean
-  dirty: boolean
-  onSave: () => void
   onReset: (id: string) => void
   onRestoreAll: () => void
 }) {
@@ -1094,10 +1153,8 @@ function EventsSection({ meta, rows, setRows, saving, dirty, onSave, onReset, on
           </section>
         )}
         <AddEvent meta={meta} rows={rows} startId={startId} onStarted={() => setStartId(null)} onAdd={(r) => { setRows((cur) => [...cur, r]); setOpen(r.id); setQuery('') }} />
+        <Button size="sm" variant="outline" className={cn(FIELD, 'w-fit max-md:min-h-10')} onClick={onRestoreAll}>{t('dash.set.restoreAll')}</Button>
       </div>
-      <SaveBar dirty={dirty} saving={saving} onSave={onSave}>
-        <Button size="sm" variant="outline" className={FIELD} onClick={onRestoreAll}>{t('dash.set.restoreAll')}</Button>
-      </SaveBar>
     </>
   )
 }

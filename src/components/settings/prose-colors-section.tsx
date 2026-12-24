@@ -4,14 +4,12 @@ import { ArrowCounterClockwise } from '@phosphor-icons/react'
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Markdown } from "@/components/markdown"
 import { useApp } from "@/lib/store"
 import { useT } from "@/hooks/use-t"
 
 /**
  * Quote and narration colors: the theme supplies defaults and these
- * two pickers override them globally. Live preview uses the real renderer so
- * what you see is exactly what messages will look like.
+ * two pickers override them globally. The page's chat sample shows them.
  */
 export function ProseColorsSection() {
   const t = useT()
@@ -26,7 +24,7 @@ export function ProseColorsSection() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("stg.sec.prose")}</h3>
+        <h4 className="text-sm font-semibold">{t("stg.sec.prose")}</h4>
         <p className="mt-1 text-xs text-muted-foreground">
           {t("stg.prose.intro")}
         </p>
@@ -48,13 +46,6 @@ export function ProseColorsSection() {
         fallback={italicsFallback}
         onChange={(v) => updateSettings({ italicsColor: v })}
       />
-
-      <div className="flex flex-col gap-1.5">
-        <Label className="text-xs">{t("stg.prose.preview")}</Label>
-        <div className="rounded-lg border border-border bg-card p-3">
-          <Markdown content={t("stg.prose.sample")} />
-        </div>
-      </div>
     </div>
   )
 }
@@ -89,7 +80,7 @@ function ColorRow({
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <Label htmlFor={id} className="text-sm">{label}</Label>
-          <p className="text-[11px] text-muted-foreground">{value ? t("stg.prose.custom") : hint}</p>
+          <p className="text-xs text-muted-foreground">{value ? t("stg.prose.custom") : hint}</p>
         </div>
         <input
           id={id}

@@ -6,7 +6,7 @@ import { TONES, type ToneName } from '@/components/ui/tone'
 import { cn } from '@/lib/utils'
 
 /** A colored summary of one group of settings or one part of a world. It opens over the page in a popup. */
-export function WorldTask({ title, summary, icon: Mark, tone, children, open, onOpenChange, testid, showTitle, className }: {
+export function WorldTask({ title, summary, icon: Mark, tone, children, open, onOpenChange, testid, showTitle, className, footer }: {
   title: string
   summary: string
   icon: Icon
@@ -19,6 +19,8 @@ export function WorldTask({ title, summary, icon: Mark, tone, children, open, on
   /** the popup's own heading, for content that has none */
   showTitle?: boolean
   className?: string
+  /** stays under the scrolling part (a save bar) */
+  footer?: ReactNode
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -47,6 +49,7 @@ export function WorldTask({ title, summary, icon: Mark, tone, children, open, on
           {showTitle && <Mark className={cn('size-4 shrink-0', TONES[tone].ink)} aria-hidden="true" />}{title}
         </DialogTitle>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        {footer}
       </DialogContent>
     </Dialog>
   )

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { backupSummary } from '../src/lib/backup-summary'
 import { defaultSettings, seedThemes } from '../src/lib/seed'
-import { CONTROL_SECTIONS, SEARCH_ITEMS, SETTINGS_SECTIONS, searchSettings } from '../src/lib/settings-index'
+import { CONTROL_SECTIONS, LOOK_EXTRA, SEARCH_ITEMS, SETTINGS_SECTIONS, searchSettings, settingsPlace } from '../src/lib/settings-index'
 import { translationTarget } from '../src/lib/translation-target'
 
 const read = (p: string) => readFileSync(join(import.meta.dir, '..', p), 'utf8')
@@ -13,6 +13,14 @@ describe('settings search (RPB-05)', () => {
   it('every section has an entry and every control is findable by its own name', () => {
     for (const s of SETTINGS_SECTIONS) expect(SEARCH_ITEMS.some((i) => i.section === s.id && i.row === ''), s.id).toBe(true)
     for (const s of CONTROL_SECTIONS) for (const c of s.controls) expect(SEARCH_ITEMS.some((i) => i.section === s.id && i.row === c.key), String(c.key)).toBe(true)
+  })
+
+  it('an old section name opens the part of Appearance it became', () => {
+    expect(SETTINGS_SECTIONS.map((s) => s.id)).toEqual(['appearance', 'chat', 'streaming', 'studio-import', 'data', 'guide'])
+    expect(settingsPlace('themes')).toEqual({ section: 'appearance', row: 'theme' })
+    expect(settingsPlace('custom-css')).toEqual({ section: 'appearance', row: 'css-editor' })
+    expect(settingsPlace('data', 'data-save')).toEqual({ section: 'data', row: 'data-save' })
+    for (const row of LOOK_EXTRA) expect(SEARCH_ITEMS.some((i) => i.section === 'appearance' && i.row === row), row).toBe(true)
   })
 
   it('a control in no group would not be shown', () => {
@@ -35,12 +43,12 @@ describe('settings search (RPB-05)', () => {
   })
 
   it('every row a hit can mark exists in the screens', () => {
-    const screens = ['views/settings-view', 'settings/custom-css-section', 'settings/prose-colors-section', 'guide/guide-settings']
+    const screens = ['views/settings-view', 'settings/look-page', 'settings/custom-css-section', 'settings/prose-colors-section', 'guide/guide-settings']
       .map((f) => read(`src/components/${f}.tsx`)).join('\n')
     const controls = new Set(CONTROL_SECTIONS.flatMap((s) => s.controls.map((c) => String(c.key))))
     for (const { row } of SEARCH_ITEMS) {
       if (!row || controls.has(row)) continue
-      const ok = screens.includes(`data-set="${row}"`) || (row.startsWith('import-') && screens.includes(`id: "${row.slice(7)}"`)) || screens.includes(`id="${row}"`)
+      const ok = screens.includes(`data-set="${row}"`) || screens.includes(`'data-set': '${row}'`) || (row.startsWith('import-') && screens.includes(`id: "${row.slice(7)}"`)) || screens.includes(`id="${row}"`)
       expect(ok, row).toBe(true)
     }
   })

@@ -14,8 +14,10 @@ export const STATUS_TONE: Record<EntryStatus, ToneName> = { constant: 'amber', n
 
 /** One row of an entry: the icon says what makes it fire, the second line names its keys (or says "Always on"), and small
  *  marks follow for the settings that are not the usual ones. Where the text goes in the prompt is in the entry's editor. `open` marks the entry the side panel shows. */
-export function EntryRowHead({ e, open, selecting, checked, onCheck, onToggle, onEnable }: {
+export function EntryRowHead({ e, changed, open, selecting, checked, onCheck, onToggle, onEnable }: {
   e: LoreEntry
+  /** has changes that are not saved */
+  changed?: boolean
   open: boolean
   /** the select-several mode shows the checkbox */
   selecting: boolean
@@ -61,7 +63,10 @@ export function EntryRowHead({ e, open, selecting, checked, onCheck, onToggle, o
           <Kind className={`size-5 ${kind.cls}`} weight="fill" aria-hidden="true" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="line-clamp-2 min-w-0 text-body font-semibold break-words">{e.title}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="line-clamp-2 min-w-0 text-body font-semibold break-words">{e.title}</span>
+            {changed && <span className="size-2 shrink-0 rounded-full bg-amber-500" role="img" aria-label={t('cd.unsaved')} title={t('cd.unsaved')} data-testid="entry-changed" />}
+          </span>
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-muted-foreground">
           <span className={warn ? 'text-red-700 dark:text-red-300' : 'min-w-0 truncate'}>
             {warn ? t('lore.needsKeys') : e.status === 'normal' ? `${e.keys.slice(0, 3).join(', ')}${e.keys.length > 3 ? ` +${e.keys.length - 3}` : ''}` : t(STATUS_KEY[e.status])}

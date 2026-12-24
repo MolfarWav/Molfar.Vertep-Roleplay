@@ -432,6 +432,8 @@ interface AppState {
   duplicatePreset: (id: ID) => ID
   deletePreset: (id: ID) => void
   updateLorebook: (id: ID, patch: Partial<Lorebook>) => void
+  /** A whole book from its editor's Save; false when the engine refused, and then the app holds the old one again. */
+  saveLorebook: (id: ID, book: Lorebook) => Promise<boolean>
   /** A new empty book; the name gets " 2", " 3"… when a book already has it */
   addLorebook: (name?: string) => ID
   /** A whole new book made elsewhere (the Creator, #629): added once by its id (a second save replaces it), then written */
@@ -2624,6 +2626,21 @@ export const useApp = create<AppState>()(
         if (!b || b.stub) return
         void j(`/lorebooks/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...lorebookToEngine(b), id }) })
           .catch((e) => toast.error(String((e as Error).message ?? e)))
+      },
+      saveLorebook: async (id, book) => {
+        const before = get().lorebooks.find((x) => x.id === id)
+        if (!before || before.stub) return false
+        bumpMutate()
+        const put = (b: Lorebook) => set((s) => ({ lorebooks: s.lorebooks.map((x) => (x.id === id ? b : x)) }))
+        put(book)
+        try {
+          await j(`/lorebooks/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...lorebookToEngine(book), id }) })
+          return true
+        } catch {
+          bumpMutate()
+          if (get().lorebooks.find((x) => x.id === id) === book) put(before)
+          return false
+        }
       },
       addLorebook: (name) => {
         bumpMutate()
