@@ -246,6 +246,14 @@ export function mergeArticles(base: Tip[], entries: ArticleEntry[]): Tip[] {
   return out
 }
 
+/** A topic of the help list: what a feature is and how to use it first; tips that only announce a change ("X is now Y"),
+ *  with no article of their own, go behind "What changed lately". */
+export function helpTopic(tips: Tip[], group: HelpGroup): { steady: Tip[]; news: Tip[] } {
+  const own = tips.filter((tip) => tip.help === group)
+  const isNews = (tip: Tip) => !!tip.since && !tip.helpBody
+  return { steady: own.filter((tip) => !isNews(tip)), news: own.filter(isNews) }
+}
+
 const HELP_WEIGHT = { title: 8, keywords: 4, body: 2, details: 1 } as const
 
 /** The help list for a search: tips with a group in which every word of the query is found (either

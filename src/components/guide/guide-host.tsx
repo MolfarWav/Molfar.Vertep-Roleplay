@@ -14,7 +14,8 @@ import {
 import { APP_VERSION, TIPS, TOURS } from '@/lib/guide-tips'
 import { BOARD_KEY } from '@/components/canvas/canvas-view'
 import { GUIDE_DETAIL_EVENT, GUIDE_MENU_EVENT, GUIDE_MORE_CLOSE_EVENT, GUIDE_MORE_EVENT, GUIDE_SHOW_EVENT, GUIDE_TOUR_EVENT } from './events'
-import { HelpList } from './help-list'
+import { HELP_START, HelpList, type HelpNav } from './help-list'
+import { openModelSettings } from '@/lib/shell-bridge'
 import { useCurrentPlace, useOpenPlaces } from './place'
 import { findTarget } from './target'
 import { Spotlight } from './spotlight'
@@ -106,8 +107,9 @@ export function GuideHost() {
   const [spot, setSpot] = useState<Spot | null>(null)
   const helpOpen = useApp((s) => s.guideHelpOpen)
   const setHelpOpen = useApp((s) => s.setGuideHelpOpen)
-  // kept while the user is away on "Show me", so "Back to help" lands on the same search
-  const [helpQuery, setHelpQuery] = useState('')
+  // kept while the user is away on "Show me", so "Back to help" lands on the same page
+  const [helpNav, setHelpNav] = useState<HelpNav>(HELP_START)
+  const moveHelp = useCallback((patch: Partial<HelpNav>) => setHelpNav((cur) => ({ ...cur, ...patch })), [])
   const saveBar = useSyncExternalStore(watchUnsaved, saveBarShown, saveBarShown)
 
   // the More sheet a "Show me" opened closes with the spotlight that pointed into it
@@ -192,10 +194,11 @@ export function GuideHost() {
   const helpList = (
     <HelpList
       open={helpOpen}
-      onClose={() => setHelpOpen(false)}
-      query={helpQuery}
-      onQuery={setHelpQuery}
+      onClose={() => { setHelpOpen(false); setHelpNav(HELP_START) }}
+      nav={helpNav}
+      onNav={moveHelp}
       onShowMe={showFromHelp}
+      onConnect={() => { setHelpOpen(false); void openModelSettings().catch(() => {}) }}
       onReference={() => { setHelpOpen(false); useApp.getState().setHelpOpen(true) }}
       lang={lang}
       mobile={mobile}
