@@ -1674,6 +1674,9 @@ const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven
 /** Beginnings that turn a word into its opposite: trusts / distrusts, able / unable. */
 const DENYING_PREFIXES = ["un", "in", "im", "ir", "il", "dis", "non", "\u043d\u0435", "\u0431\u0435\u0437", "\u0431\u0435\u0441"];
 
+/** Words that take back a part of what is said: "almost killed" is no killing (English, Ukrainian). "by" tells who did it from whom it was done to. */
+const HEDGES = new Set("almost nearly half maybe perhaps possibly probably allegedly supposedly former formerly used longer anymore by \u043c\u0430\u0439\u0436\u0435 \u043c\u0430\u0431\u0443\u0442\u044c \u043c\u043e\u0436\u043b\u0438\u0432\u043e \u043b\u0435\u0434\u044c \u043d\u0456\u0431\u0438\u0442\u043e \u043a\u043e\u043b\u0438\u0441\u044c \u043a\u043e\u043b\u0438\u0448\u043d\u0456\u0439 \u043a\u043e\u043b\u0438\u0448\u043d\u044f".split(" "));
+
 /** The words of a text without the thousand separators of its numbers: "340,000" is one number. */
 const guardWords = (text) =>
   normText(text)
@@ -1689,7 +1692,7 @@ function wordVariant(a, b, name) {
   while (i < a.length && i < b.length && a[i] === b[i]) i++;
   return i >= 3 && i >= Math.min(a.length, b.length) - 2 && i >= Math.max(a.length, b.length) / 2;
 }
-/** Does one of two near-equal texts deny the other, or give another number? With `swap` also: does it put another word in the place of one of its own (open / closed, Bram / Oren)? */
+/** Does one of two near-equal texts deny the other, give another number, hedge ("almost") or turn the people round ("Oren owes Bram" / "Bram owes Oren")? With `swap` also: does it put another word in the place of one of its own (open / closed, Bram / Oren)? */
 export function saysOtherwise(a, b, swap = false) {
   const x = guardWords(a);
   const y = guardWords(b);
@@ -1703,6 +1706,13 @@ export function saysOtherwise(a, b, swap = false) {
   const left = own(x, y);
   const right = own(y, x);
   if (left.some((w) => right.some((o) => DENYING_PREFIXES.some((p) => (w.length > 3 && o.startsWith(p) && wordVariant(w, o.slice(p.length))) || (o.length > 3 && w.startsWith(p) && wordVariant(o, w.slice(p.length))))))) return true;
+  const hedges = (list) => list.filter((w) => HEDGES.has(w)).length;
+  if (hedges(x) !== hedges(y)) return true;
+  // the same people the other way round: "Oren owes Bram" / "Bram owes Oren"
+  const people = (list) => [...new Set(list.filter((w) => names.has(w)))];
+  const px = people(x);
+  const seen = people(y).map((w) => px.findIndex((o) => wordVariant(w, o, true))).filter((i) => i >= 0);
+  if (seen.some((v, i) => i > 0 && v < seen[i - 1])) return true;
   if (!swap) return false;
   const plain = (list) => list.filter((w) => !WORD_STOP_M3B.has(w));
   // one for one: "telling her" / "having told her" only rewords
@@ -2498,7 +2508,7 @@ export function findScenes(line, dash, cfg, marks) {
       // whole parts from the scene's start, the rest in the last one. Parts of equal size moved their borders with every
       // message a growing scene got, so each border left a small chapter: 54 to 82 of them for 600 messages (#691)
       for (let fromIdx = r.fromIdx; fromIdx <= r.toIdx; fromIdx += maxMessages) {
-        scenes.push({ fromIdx, toIdx: Math.min(r.toIdx, fromIdx + maxMessages - 1), kind: "part", marked: r.marked === true });
+        scenes.push({ fromIdx, toIdx: Math.min(r.toIdx, fromIdx + maxMessages - 1), kind: "part", whole: r.fromIdx, marked: r.marked === true });
       }
     } else {
       scenes.push({ fromIdx: r.fromIdx, toIdx: r.toIdx, kind: "scene", marked: r.marked === true });
@@ -2543,6 +2553,8 @@ export function findScenes(line, dash, cfg, marks) {
       closed,
       open: false,
       marked: s.marked === true,
+      // the parts of one long scene name the message it began at
+      ...(s.kind === "part" ? { whole: s.whole } : {}),
     });
   }
   // Mark the last scene as open
@@ -2757,65 +2769,95 @@ function workList(st, line, dash, cfg, limit, model) {
     if (!isRefused(st, work.scene, line, model)) out.push(work);
   };
   const part = (scene, fromIdx, toIdx) => ({ ...scene, from: line[fromIdx].id, to: line[toIdx].id, fromIdx, toIdx, count: toIdx - fromIdx + 1 });
-  for (const scene of findScenes(line, dash, cfg, st.marks).filter((x) => x.closed)) {
+  const size = cfg.scene || DEFAULT_CONFIG.scene;
+  const min = clamp(size.minMessages, 1, 40);
+  const max = clamp(size.maxMessages, 10, 200);
+  // every run of a closed scene that no usable chapter tells and the user did not leave out gets a chapter, or the cut would stop
+  // there for good; a stale chapter in the run is replaced
+  const usable = [...ranges.filter((x) => x.ch.kind === "merged" || !x.ch.stale || x.ch.edited).map((x) => x.r), ...skips];
+  const old = ranges.filter((x) => x.ch.kind !== "merged" && x.ch.stale && !x.ch.edited);
+  const put = ({ scene, fromIdx, toIdx }) => {
+    const over = old.filter((x) => x.r.fromIdx <= toIdx && x.r.toIdx >= fromIdx);
+    const target = over.find((x) => x.r.fromIdx === fromIdx && x.r.toIdx === toIdx) || over[0];
+    const absorbs = over.filter((x) => x !== target && x.r.fromIdx >= fromIdx && x.r.toIdx <= toIdx).map((x) => x.ch.id);
+    add({ scene: fromIdx === scene.fromIdx && toIdx === scene.toIdx ? scene : part(scene, fromIdx, toIdx), replaces: target ? target.ch.id : null, ...(absorbs.length ? { absorbs } : {}) });
+  };
+  const scenes = findScenes(line, dash, cfg, st.marks);
+  let held = null;
+  for (const scene of scenes) {
     if (out.length >= limit) break;
-    if (skips.some((r) => r.fromIdx <= scene.toIdx && r.toIdx >= scene.fromIdx)) continue;
-    const hit = ranges.filter((x) => x.r.fromIdx <= scene.toIdx && x.r.toIdx >= scene.fromIdx);
-    if (!hit.length) {
-      add({ scene, replaces: null });
-      continue;
+    const runs = untoldRuns(scene, usable);
+    // the parts of one long scene are cut by number, not by meaning: after a deletion a chapter lies over a border and leaves a
+    // few messages on each side of it, which go together
+    if (held) {
+      const next = runs[0];
+      const count = next ? next.toIdx - held.fromIdx + 1 : 0;
+      const small = next && Math.min(held.toIdx - held.fromIdx + 1, next.toIdx - next.fromIdx + 1) < min;
+      if (next && scene.closed && scene.whole === held.scene.whole && next.fromIdx === held.toIdx + 1 && count <= (small ? max + min : max)) runs[0] = { fromIdx: held.fromIdx, toIdx: next.toIdx };
+      // a few messages before a part that is still open wait for it
+      else if (scene.closed || scene.whole !== held.scene.whole || held.toIdx - held.fromIdx + 1 >= min || !next || next.fromIdx !== held.toIdx + 1 || old.some((x) => x.r.fromIdx <= held.toIdx && x.r.toIdx >= held.fromIdx)) put(held);
+      held = null;
+      if (out.length >= limit) break;
     }
-    const old = hit.filter((x) => x.ch.kind !== "merged" && x.ch.stale && !x.ch.edited);
-    if (old.length) {
-      const exact = old.find((x) => x.ch.from === scene.from && x.ch.to === scene.to);
-      const run = exact ? scene : freeStretch(scene, hit.filter((x) => !old.includes(x)), (exact || old[0]).r.fromIdx);
-      if (run) {
-        const over = old.filter((x) => x !== exact && x.r.fromIdx <= run.toIdx && x.r.toIdx >= run.fromIdx);
-        const target = exact || over[0] || old[0];
-        const absorbs = over.filter((x) => x !== target && x.r.fromIdx >= run.fromIdx && x.r.toIdx <= run.toIdx).map((x) => x.ch.id);
-        add({ scene: run === scene ? scene : part(scene, run.fromIdx, run.toIdx), replaces: target.ch.id, ...(absorbs.length ? { absorbs } : {}) });
-        continue;
-      }
+    if (!scene.closed) break;
+    const last = runs[runs.length - 1];
+    for (const run of runs) {
+      if (run === last && scene.kind === "part" && run.toIdx === scene.toIdx) held = { scene, ...run };
+      else put({ scene, ...run });
     }
-    // the old summary, or a chapter written before the scene grew (a greeting that later
-    // joined it), ends mid-scene: cover what comes after it, however short, or the cut would stop there for good
-    const after = Math.max(...hit.map((x) => x.r.toIdx)) + 1;
-    if (after <= scene.toIdx) add({ scene: part(scene, after, scene.toIdx), replaces: null });
   }
+  if (held && out.length < limit) put(held);
   return out;
 }
 
-/** The messages of a scene that none of these chapters tells: the scene itself when they tell none, else the first free run at or after `at` (else the first), null when there is none. */
-function freeStretch(scene, chapters, at) {
-  if (!chapters.length) return scene;
+/** The runs of a scene's messages that none of these index ranges holds, in order. */
+function untoldRuns(scene, ranges) {
+  const near = ranges.filter((r) => r.fromIdx <= scene.toIdx && r.toIdx >= scene.fromIdx).sort((a, b) => a.fromIdx - b.fromIdx);
   const runs = [];
-  for (let i = scene.fromIdx; i <= scene.toIdx; i++) {
-    if (chapters.some((x) => x.r.fromIdx <= i && x.r.toIdx >= i)) continue;
-    const last = runs[runs.length - 1];
-    if (last && last.toIdx === i - 1) last.toIdx = i;
-    else runs.push({ fromIdx: i, toIdx: i });
+  let i = scene.fromIdx;
+  for (const r of near) {
+    if (r.fromIdx > i) runs.push({ fromIdx: i, toIdx: r.fromIdx - 1 });
+    i = Math.max(i, r.toIdx + 1);
   }
-  return runs.find((r) => r.toIdx >= at) || runs[0] || null;
+  if (i <= scene.toIdx) runs.push({ fromIdx: i, toIdx: scene.toIdx });
+  return runs;
 }
 
 // ---------- a scene the model will not write (#691) ----------
 // st.refused = [{ from, to, sig, n, at, model, error }]: the closed scenes whose request brought no chapter, with how many
 // times. After SCENE_TRIES the worker goes on to the next scene and this one waits for the reader's Retry, for an edit of its
-// messages (`sig`) or for another model. A failure of the connection is no refusal: it is not counted, and the worker waits.
+// messages (`sig`) or for another model. A failure of the connection is no refusal: it is not counted, and the worker waits. A
+// request that ran out of time may be either, so it has a longer count of its own (`slow`, SLOW_TRIES).
 export const SCENE_TRIES = 3;
-const OUTAGE = /rate.?limit|too many requests|\b(?:401|402|403|408|429|5\d\d)\b|time(?:d)?[ -]?out|abort|network|fetch failed|socket|econn|enotfound|resolve host|overloaded|unavailable|unauthorized|api key|credit|quota|billing|no model|not configured/i;
+export const SLOW_TRIES = 6;
+const DECLINED = /moderat|flagged|safety|prohibit|content.?(?:policy|filter)|usage polic|harmful|sensitive|refus(?:al|ed to|es)|recitation/i;
+const SLOW = /time(?:d)?[ -]?out|\b(?:408|504|524)\b|deadline/i;
+const OUTAGE = /rate.?limit|too many requests|\b(?:401|402|403|408|429|5\d\d)\b|abort|network|fetch failed|socket|econn|enotfound|resolve host|overloaded|unavailable|unauthorized|api key|credit|quota|billing|no model|not configured/i;
 const refusedOf = (st, scene) => arr(st && st.refused).find((x) => isObj(x) && x.from === scene.from && x.to === scene.to);
+const gaveUp = (x) => isObj(x) && (Number(x.n) >= SCENE_TRIES || Number(x.slow) >= SLOW_TRIES);
+/** What a failed request says of its scene: "declined" (no chapter came, or a filter stopped it), "slow" (out of time) or "" (the connection, the key, the balance: nothing about the scene). */
+export function failureOf(error) {
+  const e = str(error);
+  if (!e || DECLINED.test(e)) return "declined";
+  if (SLOW.test(e)) return "slow";
+  return OUTAGE.test(e) ? "" : "declined";
+}
 const sceneSig = (scene, line) => chapterSig(line.slice(scene.fromIdx, scene.toIdx + 1));
 function isRefused(st, scene, line, model) {
   const x = refusedOf(st, scene);
-  return !!x && Number(x.n) >= SCENE_TRIES && x.sig === sceneSig(scene, line) && (!model || !x.model || x.model === model);
+  return gaveUp(x) && x.sig === sceneSig(scene, line) && (!model || !x.model || x.model === model);
 }
-/** One more answer for this scene that was no chapter. */
-function noteRefused(st, scene, line, message, model, now) {
+/** One more request for this scene that brought no chapter; `why` as `failureOf` says. */
+function noteRefused(st, scene, line, message, model, now, why) {
   const was = refusedOf(st, scene);
   const sig = sceneSig(scene, line);
-  const n = was && was.sig === sig && was.model === str(model) ? Number(was.n) || 0 : 0;
-  st.refused = [...arr(st.refused).filter((x) => x !== was), { from: scene.from, to: scene.to, sig, n: n + 1, at: now, model: str(model), error: cut(str(message), 200) }].slice(-20);
+  const same = !!was && was.sig === sig && was.model === str(model);
+  const n = (same && Number(was.n)) || 0;
+  const slow = (same && Number(was.slow)) || 0;
+  const here = new Set(line.map((m) => m.id));
+  // no limit on how many wait: one dropped from the list would be asked again for ever
+  st.refused = arr(st.refused).filter((x) => isObj(x) && x !== was && here.has(x.from) && here.has(x.to));
+  st.refused.push({ from: scene.from, to: scene.to, sig, n: why === "slow" ? n : n + 1, ...(why === "slow" || slow ? { slow: why === "slow" ? slow + 1 : slow } : {}), at: now, model: str(model), error: cut(str(message), 200) });
 }
 /** The scenes given up on as they stand now, with message numbers, for the view. */
 function refusedView(st, line, model) {
@@ -2824,8 +2866,8 @@ function refusedView(st, line, model) {
     if (!isObj(x)) continue;
     const fromIdx = line ? line.findIndex((m) => m.id === x.from) : -1;
     const toIdx = line ? line.findIndex((m) => m.id === x.to) : -1;
-    if (line ? fromIdx < 0 || toIdx < fromIdx || !isRefused(st, { from: x.from, to: x.to, fromIdx, toIdx }, line, model) : !(Number(x.n) >= SCENE_TRIES)) continue;
-    out.push({ from: str(x.from), to: str(x.to), fromNo: fromIdx + 1, toNo: toIdx + 1, tries: Number(x.n) || 0, at: Number(x.at) || 0, error: str(x.error) });
+    if (line ? fromIdx < 0 || toIdx < fromIdx || !isRefused(st, { from: x.from, to: x.to, fromIdx, toIdx }, line, model) : !gaveUp(x)) continue;
+    out.push({ from: str(x.from), to: str(x.to), fromNo: fromIdx + 1, toNo: toIdx + 1, tries: Math.max(Number(x.n) || 0, Number(x.slow) || 0), at: Number(x.at) || 0, error: str(x.error) });
   }
   return out;
 }
@@ -5113,9 +5155,9 @@ export function applyQuiet(st, cfg, now) {
 const knownSet = (f) => (f.knownBy === "all" ? null : new Set(arr(f.knownBy).map((k) => str(k).toLowerCase())));
 
 // ---------- facts leave with the text they were read from (#691) ----------
-/** A fact that stays whatever happens to its scene: written, edited or pinned by the user, or a note of the Dashboard. A pin the worker applied by itself is not the user's. */
+/** A fact that stays whatever happens to its scene: written, edited, accepted, restored (`kept`) or pinned by the user, or a note of the Dashboard. A pin the worker applied by itself is not the user's. */
 function userKeeps(st, f) {
-  if (f.origin === "user" || f.origin === "dashboard" || f.edited === true) return true;
+  if (f.origin === "user" || f.origin === "dashboard" || f.edited === true || f.kept === true) return true;
   return f.pinned === true && !arr(st.proposals).some((p) => isObj(p) && p.op === "pin" && p.auto === true && p.status === "accepted" && arr(p.targets).includes(f.id));
 }
 
@@ -5164,7 +5206,7 @@ export function leaveWith(st, ids, now, also) {
       const f = byId.get(id);
       if (!f || f.status !== "retired" || f.mergedInto !== m.id) continue;
       delete f.mergedInto;
-      if (told(f)) continue;
+      if (told(f) && !userKeeps(st, f)) continue;
       f.status = "active";
       f.updatedAt = now;
     }
@@ -5206,7 +5248,7 @@ export function dropGone(st, line, msgs, now) {
   for (const ch of st.chapters) {
     if (!plain(ch) || ch.stale !== true || gone.includes(ch)) continue;
     const r = rangeOf(ch, line);
-    if (!r.orphan && !freeStretch(r, fresh, 0)) gone.push(ch);
+    if (!r.orphan && !untoldRuns(r, fresh.map((x) => x.r)).length) gone.push(ch);
   }
   const have = new Set(st.chapters.filter((ch) => !gone.includes(ch)).map((ch) => ch.id));
   const lost = (f) => !!str(f.src.chapter) && !have.has(f.src.chapter) && !!f.src.from && !!f.src.to && !all.has(f.src.from) && !all.has(f.src.to);
@@ -5220,8 +5262,10 @@ export function dropGone(st, line, msgs, now) {
   return true;
 }
 
-/** Is every part of the chat here? While a sync brings the files a part may be missing, and its messages only look deleted. */
+/** Is every message of the chat here? While a sync brings the files a part may be missing or the tail behind, and messages only look deleted. */
 function wholeChat(rc) {
+  const count = isObj(rc.meta) && isObj(rc.meta.transcript) ? rc.meta.transcript.count : null;
+  if (Number.isInteger(count) && count !== rc.msgs.length) return false;
   const read = new Set(rc.msgs.map((m) => (chatOrigin(m) || {}).n));
   return chatPartsOf(rc.meta).every((p) => read.has(p.n));
 }
@@ -5556,13 +5600,17 @@ export function suspectsOf(v, knownBy, canon) {
 function namesIn(v) {
   if (Array.isArray(v)) return v.map((x) => str(x)).filter(Boolean);
   if (typeof v !== "string") return [];
-  return str(v).split(/\s*[,;\/&+\n]\s*|\s+(?:and|\u0442\u0430|\u0456|\u0439|\u0438)\s+/iu).map((x) => str(x)).filter(Boolean);
+  return str(v).replace(/\([^)]*\)/g, " ").split(/\s*[,;\/&+\n]\s*|\s+(?:and|\u0442\u0430|\u0456|\u0439|\u0438)\s+/iu).map((x) => str(x).replace(/^(?:only|just|\u043b\u0438\u0448\u0435|\u0442\u0456\u043b\u044c\u043a\u0438|\u0442\u043e\u043b\u044c\u043a\u043e)\s+|\s+(?:only|alone)$/giu, "")).filter(Boolean);
 }
-const EVERYONE = /^(?:all|everyone|everybody|public)$/i;
+const EVERYONE = /^(?:all|everyone|everybody|public|\u0432\u0441\u0456|\u0443\u0441\u0456|\u0432\u0441\u0435)$/iu;
+/** The people of the scene in other words than their names: "all present", "everyone in the scene", "\u0443\u0441\u0456 \u043f\u0440\u0438\u0441\u0443\u0442\u043d\u0456". */
+const PRESENT = /\b(?:present|here|witness(?:es)?|others?|in the (?:scene|room))\b|\u043f\u0440\u0438\u0441\u0443\u0442\u043d|\u0441\u0432\u0456\u0434\u043a|\u0441\u0432\u0438\u0434\u0435\u0442\u0435\u043b|\u0443 \u0441\u0446\u0435\u043d\u0456|\u0432 \u0441\u0446\u0435\u043d\u0435/iu;
 const NO_ONE = /^(?:none|nobody|no one|no-one)$/i;
-/** Who knows a new fact by the model's `knownBy`: "all", the names it gave, or [] when it gave none. A secret is never everyone's while a name stands beside it. */
+/** Who knows a new fact by the model's `knownBy`: "all", the names it gave, or [] when it gave none (the caller takes the people of the scene). A secret is never everyone's while a name stands beside it. */
 export function toldTo(v, secret) {
   const list = namesIn(v);
+  // "all present" is the scene's people, whoever else is named
+  if (list.some((n) => PRESENT.test(n) && !EVERYONE.test(n) && n === n.toLowerCase().replace(/^./, n[0]))) return [];
   const names = list.filter((n) => !EVERYONE.test(n));
   if (names.length < list.length && !(secret && names.length)) return "all";
   return names;
@@ -5594,6 +5642,15 @@ export function causeOf(st, op) {
 
 /** #184 P6: at most this many left-out ops are remembered for the Memory view. */
 const SKIPS_MAX = 12;
+
+/** Chapters stay in story order; one whose messages are gone goes last. */
+function sortChapters(st, line) {
+  const pos = new Map(st.chapters.map((c) => {
+    const r = rangeOf(c, line);
+    return [c, r.orphan ? line.length : r.fromIdx];
+  }));
+  st.chapters.sort((a, b) => pos.get(a) - pos.get(b));
+}
 
 /** item 8: mutate st including st.worker; returns the chapter object made. */
 export function applyWorkerResult(st, work, parsed, ctx) {
@@ -5643,12 +5700,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
   const at = replaces ? st.chapters.findIndex((c) => c.id === replaces) : -1;
   if (at >= 0) st.chapters[at] = newChapter;
   else st.chapters.push(newChapter);
-  // chapters stay in story order; one whose messages are gone goes last
-  const pos = (c) => {
-    const r = rangeOf(c, line);
-    return r.orphan ? Infinity : r.fromIdx;
-  };
-  st.chapters.sort((a, b) => pos(a) - pos(b));
+  sortChapters(st, line);
 
   // Fact ops
   const ops = arr(parsed.facts);
@@ -5740,8 +5792,10 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         at: now,
         updatedAt: now,
       };
-      if (again) st.facts[st.facts.indexOf(again)] = fact;
-      else st.facts.push(fact);
+      if (again) {
+        st.facts[st.facts.indexOf(again)] = fact;
+        before.splice(before.indexOf(again), 1);
+      } else st.facts.push(fact);
       factAdds.push(fact);
       // only the user pins; the worker proposes a pin for a key fact (M4a)
       if (weight === "key") {
@@ -7283,7 +7337,7 @@ function dropLostCauses(facts) {
 }
 
 /** The new generation replaces the record: its chapters and facts, plus user and dashboard facts added meanwhile. */
-export function finishRebuild(st, now) {
+export function finishRebuild(st, now, line) {
   const g = st.rebuild;
   if (!isObj(g)) return false;
   const carried = new Set(arr(g.carried));
@@ -7307,11 +7361,12 @@ export function finishRebuild(st, now) {
   }
   st.chapters = arr(g.chapters);
   // #691: a scene the model refused this time keeps the chapter and the facts the record had for it
-  const refused = arr(g.refused).filter((x) => isObj(x) && Number(x.n) >= SCENE_TRIES);
+  const refused = arr(g.refused).filter(gaveUp);
   for (const ch of was.filter((c) => refused.some((x) => c.from === x.from || c.to === x.to) && !st.chapters.some((k) => k.id === c.id || k.from === c.from || k.to === c.to))) {
     st.chapters.push(ch);
     for (const f of inUse.values()) if (f.status === "active" && isObj(f.src) && f.src.chapter === ch.id && !ids.has(f.id)) facts.push({ ...f });
   }
+  if (Array.isArray(line)) sortChapters(st, line);
   if (refused.length) st.refused = refused;
   else delete st.refused;
   dropLostCauses(facts);
@@ -7339,7 +7394,7 @@ export function finishRebuild(st, now) {
 
 /** Facts the user wrote or touched (or the dashboard gave): a rebuild keeps them. */
 function keptByUser(f) {
-  return f.origin === "user" || f.origin === "dashboard" || f.edited === true || f.pinned === true;
+  return f.origin === "user" || f.origin === "dashboard" || f.edited === true || f.kept === true || f.pinned === true;
 }
 
 /** Start over from the messages, as a new generation beside the record in use: chapters and the facts written
@@ -7587,7 +7642,7 @@ export function onTick(_ctx, host) {
           continue;
         }
         if (!work && gen !== st) {
-          finishRebuild(st, now);
+          finishRebuild(st, now, line);
           if (saveChatFile(fsx, st)) wake(fsx, chatId, false);
           continue;
         }
@@ -7711,7 +7766,8 @@ export function onTick(_ctx, host) {
               const message = badReply(reply, WORKER_MAX_TOKENS);
               failWorker(g, w, message, { now, model: reply && reply.model, usage: reply && reply.usage, ms: reply && reply.genTimeMs, reply: reply && reply.text });
               // a connection that is down says nothing about the scene; any other failure counts against it
-              if (!(reply && reply.error && OUTAGE.test(str(reply.error)))) noteRefused(g, w.scene, line, message, model, now);
+              const why = failureOf(reply && reply.error);
+              if (why) noteRefused(g, w.scene, line, message, model, now, why);
               if (wasOk) addActivity(cur, by, "worker.fail", "The worker failed: " + str(message), [], now, { error: str(message) });
               if (!saveChatFile(fsx, cur)) continue;
             }
@@ -9135,7 +9191,7 @@ export function applyTurns(st, { scene, chapterId, chapterText, ops, now, canon,
   // a scene the reader marked always proposes one: when the model gave none, the chapter's own words stand in
   if (!text && mark) text = cutAtSentence(str(chapterText).replace(/\s+/g, " ").trim(), TURN_CHARS);
   const live = st.turns.filter((t) => !t.overriddenBy);
-  if (text && !live.some((t) => isNearCopy(t.text, text))) {
+  if (text && !live.some((t) => sameFact(t.text, text))) {
     const people = dedupeNames(arr(witnesses).map(str).filter(Boolean).map(nm));
     const target = addOp && str(addOp.undoes) ? live.find((t) => t.id === str(addOp.undoes)) : null;
     const turn = {
@@ -10284,6 +10340,8 @@ export function factRoute(fsx, body) {
     if (op === "restore") {
       if (fact.status !== "retired") return { status: 409, json: { error: "not retired" } };
       fact.status = "active";
+      // the user's word: an edit of its scene does not take it away again (#691)
+      fact.kept = true;
       fact.updatedAt = now;
       addActivity(st, "user", "fact.restore", "Restored: " + quote(fact.text), [fact.id], now, { text: fact.text });
       return;
@@ -10789,6 +10847,7 @@ export function proposalRoute(fsx, body) {
     if (p.op === "add") {
       const made = acceptAdd(st, p, now);
       if (!made.length) return bad("the proposal has no text");
+      for (const f of st.facts) if (made.includes(f.id)) f.kept = true;
       settle(p, "accepted", now);
       addActivity(st, "user", "proposal.accept", "Accepted a proposal: " + what, [p.id, ...made], now, { op: "add", text: str(p.text) });
       return;

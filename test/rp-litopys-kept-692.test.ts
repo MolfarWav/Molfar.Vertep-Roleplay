@@ -218,3 +218,21 @@ it("the whole way: a scene that takes a promise back leaves both facts, the late
   tick(mockHost(), [chapterReply("The refusal", "Aria took her word back.", [{ op: "add", text: DENIED[0][1], subject: "Aria", knownBy: "all" }])]);
   expect(texts(readJson("litopys/chats/c1.json"))).toEqual([DENIED[0][0], DENIED[0][1]]);
 });
+
+describe("what an independent review found", () => {
+  it("the same people the other way round, a hedge and who did it to whom are news", () => {
+    const pairs = [
+      ["Oren owes Bram 300 crowns for the mill.", "Bram owes Oren 300 crowns for the mill."],
+      ["Aria betrayed Bram at the northern gate of the abbey.", "Aria was betrayed by Bram at the northern gate of the abbey."],
+      ["Aria killed the captain of the northern guard with a knife.", "Aria almost killed the captain of the northern guard with a knife."],
+      ["\u041e\u0440\u0435\u043d \u0432\u0438\u043d\u0435\u043d \u0411\u0440\u0430\u043c\u0443 \u0433\u0440\u043e\u0448\u0456 \u0437\u0430 \u0441\u0442\u0430\u0440\u0438\u0439 \u043c\u043b\u0438\u043d.", "\u0411\u0440\u0430\u043c \u0432\u0438\u043d\u0435\u043d \u041e\u0440\u0435\u043d\u0443 \u0433\u0440\u043e\u0448\u0456 \u0437\u0430 \u0441\u0442\u0430\u0440\u0438\u0439 \u043c\u043b\u0438\u043d."],
+    ];
+    for (const [a, b] of pairs) expect([a, L.sameFact(a, b)]).toEqual([a, false]);
+  });
+  it("'all present' is the people of the scene, not a person of that name", () => {
+    for (const s of ["all present", "everyone in the scene", "\u0443\u0441\u0456 \u043f\u0440\u0438\u0441\u0443\u0442\u043d\u0456"]) expect(L.toldTo(s)).toEqual([]);
+    expect(L.toldTo("\u0432\u0441\u0456")).toBe("all");
+    expect(L.toldTo("only Aria")).toEqual(["Aria"]);
+    expect(L.toldTo("Aria (secretly)")).toEqual(["Aria"]);
+  });
+});

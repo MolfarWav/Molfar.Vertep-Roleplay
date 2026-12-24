@@ -255,7 +255,7 @@ describe("a scene the model refuses", () => {
   });
   it("a connection that is down is not the scene's fault: it waits, as before", () => {
     seed(story(26));
-    for (const error of ["429 rate limited", "fetch failed", "The request timed out", "503 Service Unavailable"]) {
+    for (const error of ["429 rate limited", "fetch failed", "connect ECONNREFUSED: connection refused", "503 Service Unavailable"]) {
       run([{ error }], 1);
       waited();
     }
@@ -302,4 +302,132 @@ it("a chat in one place, told as it grows, gets one chapter for every 40 message
     for (let work = L.pickWork(st, line, dash, L.DEFAULT_CONFIG); work; work = L.pickWork(st, line, dash, L.DEFAULT_CONFIG)) L.applyWorkerResult(st, work, L.parseWorkerReply(chapterReply("P", "Text.")), { now: n, line });
   }
   expect(st.chapters.map((c: any) => c.count)).toEqual(Array(14).fill(40));
+});
+
+// what an independent review of the fix found
+describe("no message is left without a chapter", () => {
+  const ONE_PLACE = { m2: { place: "Hall" } };
+  const part = (msgs: Msg[], id: string, from: number, to: number) => ({ id, from: `m${from}`, to: `m${to}`, count: to - from + 1, kind: "part", label: "", text: `Told in ${id}.`, sig: L.chapterSig(L.activeLine(msgs).slice(from - 1, to)), at: 1 });
+  const told = (msgs: Msg[]) => {
+    const line = L.activeLine(msgs);
+    return saved().chapters.map((c: any) => { const r = L.rangeOf(c, line); return [r.fromIdx + 1, r.toIdx + 1]; });
+  };
+  /** Lets the worker write until it is quiet. */
+  const settle = (msgs: Msg[]) => {
+    writeChat("c1", msgs);
+    return run(Array.from({ length: 12 }, () => chapterReply("Part", "They talk.")), 14).length;
+  };
+
+  it("a chapter with borders of its own is written anew whole when one of its messages is edited", () => {
+    const msgs = story(210);
+    writeDash("c1", ONE_PLACE);
+    const chapters = [0, 1, 2, 3, 4].map((i) => part(msgs, `c${i + 1}`, i * 35 + 1, i * 35 + 35));
+    writeJson("litopys/chats/c1.json", { ...L.emptyChat("c1"), migrated: true, v2fix: true, placed: true, mended: true, chapters, counters: { chapter: 5, fact: 0, proposal: 0, arc: 0, habit: 0, turn: 0 } });
+    settle(msgs);
+    const next = with_(msgs, 90, "Aria says otherwise.");
+    // chapter 3 lies over the border at 80: one request, not two
+    expect(settle(next)).toBe(1);
+    expect(told(next)).toEqual([[1, 35], [36, 70], [71, 105], [106, 140], [141, 175], [176, 200]]);
+    expect(L.coveredCount(saved(), L.activeLine(next))).toBe(200);
+  });
+
+  it("after a deletion the shifted chapters stay whole and nothing gets a chapter of one message", () => {
+    let msgs = story(210);
+    writeDash("c1", ONE_PLACE);
+    settle(msgs);
+    msgs = msgs.filter((m) => m.id !== "m10");
+    settle(msgs);
+    msgs = msgs.map((m) => (m.id === "m100" ? { ...m, text: "Aria says otherwise." } : m));
+    settle(msgs);
+    msgs = msgs.filter((m) => m.id !== "m81");
+    settle(msgs);
+    const line = L.activeLine(msgs);
+    expect(L.coveredCount(saved(), line)).toBeGreaterThanOrEqual(line.length - 13);
+    for (const [from, to] of told(msgs)) expect(to - from).toBeGreaterThanOrEqual(5);
+    expect(settle(msgs)).toBe(0);
+  });
+
+  it("a scene left out and then cut shorter does not take the next messages along", () => {
+    const msgs = story(130);
+    writeDash("c1", ONE_PLACE);
+    writeJson("litopys/chats/c1.json", { ...L.emptyChat("c1"), migrated: true, v2fix: true, placed: true, mended: true, skipScenes: [{ from: "m1", to: "m40", count: 40, at: 1 }] });
+    const left = msgs.filter((m) => m.id !== "m5");
+    settle(left);
+    expect(L.coveredCount(saved(), L.activeLine(left))).toBeGreaterThanOrEqual(119);
+  });
+});
+
+describe("refusals, once more", () => {
+  const CLOSED = (error: string) => ({ error: `model error: ${error}` });
+  it("a provider's filter counts against the scene though its words speak of a code and of credits", () => {
+    expect(L.failureOf("model error: 403 requires moderation. Your input was flagged. No credits were charged.")).toBe("declined");
+    expect(L.failureOf("model error: 402 Insufficient credits")).toBe("");
+    expect(L.failureOf("connect ECONNREFUSED 127.0.0.1")).toBe("");
+    expect(L.failureOf("The request timed out")).toBe("slow");
+    expect(L.failureOf("")).toBe("declined");
+  });
+  it("a request that always runs out of time gives up later than a refusal", () => {
+    seed(story(26));
+    for (let i = 0; i < L.SLOW_TRIES; i++) {
+      run([CLOSED("The request timed out")], 1);
+      run([], 1);
+      waited();
+    }
+    expect(saved().refused[0]).toMatchObject({ from: "m1", slow: L.SLOW_TRIES });
+    expect(L.pickWork(saved(), L.activeLine(story(26)), readJson("dashboard/state/c1.json"), L.DEFAULT_CONFIG).scene.from).toBe("m11");
+  });
+  it("many refused scenes are all remembered", () => {
+    const msgs = story(306);
+    seed(msgs);
+    const st = { ...L.emptyChat("c1"), migrated: true, v2fix: true, placed: true, mended: true, refused: Array.from({ length: 24 }, (_, i) => ({ from: `m${i * 10 + 1}`, to: `m${i * 10 + 10}`, sig: L.chapterSig(L.activeLine(msgs).slice(i * 10, i * 10 + 10)), n: 3, at: 1, model: "chat/model", error: "no" })) };
+    writeJson("litopys/chats/c1.json", st);
+    for (let i = 0; i < 3; i++) {
+      run([{ text: "I can't help with that.", model: "x" }], 1);
+      run([], 1);
+      waited();
+    }
+    expect(saved().refused.filter((x: any) => x.n >= 3)).toHaveLength(25);
+  });
+});
+
+describe("the user's word stays", () => {
+  const chap = (msgs: Msg[], id: string, from: number, to: number) => ({ id, from: `m${from}`, to: `m${to}`, count: to - from + 1, kind: "scene", label: "", text: id, sig: L.chapterSig(L.activeLine(msgs).slice(from - 1, to)), at: 1 });
+  const fact = (id: string, text: string, ch: any, over: Record<string, unknown> = {}) => ({ id, text, subject: "Aria", knownBy: "all", type: "event", weight: "everyday", pinned: false, status: "active", origin: "chapter", src: { from: ch.from, to: ch.to, chapter: ch.id }, at: 1, updatedAt: 1, ...over });
+  const post = (path: string, body: Record<string, unknown>) => L.handleRoute({ method: "POST", path, body: { chatId: "c1", ...body } }, mockHost().host);
+
+  it("a fact the user accepted or restored is not taken away with its scene", () => {
+    const msgs = story(16);
+    const c1 = chap(msgs, "c1", 1, 10);
+    const waiting = { id: "p1", op: "add", targets: [], facts: [{ text: "Aria is no longer afraid of Bram.", subject: "Aria", knownBy: "all", type: "change", weight: "key", pinned: false, src: { from: "m1", to: "m10", chapter: "c1" }, origin: "chapter" }], text: "x", why: "change", status: "pending", chapter: "c1", at: 1 };
+    seed(msgs, { chapters: [c1], facts: [fact("f1", "Aria owns the mill.", c1, { status: "retired", goneWith: "c1" })], proposals: [waiting], counters: { chapter: 1, fact: 1, proposal: 1, arc: 0, habit: 0, turn: 0 } });
+    expect(post("/litopys/proposals", { op: "accept", id: "p1" }).status).toBe(200);
+    expect(post("/litopys/facts", { op: "restore", id: "f1" }).status).toBe(200);
+    writeChat("c1", with_(msgs, 3, "A typo is mended here."));
+    run([chapterReply("One", "New.")]);
+    expect(active(saved()).sort()).toEqual(["Aria is no longer afraid of Bram.", "Aria owns the mill."]);
+    writeChat("c1", msgs.slice(10));
+    run([]);
+    expect(active(saved())).toHaveLength(2);
+  });
+
+  it("a fact the user edited comes back when a merge that holds it comes apart", () => {
+    const msgs = story(26);
+    const c1 = chap(msgs, "c1", 1, 10);
+    const c2 = chap(msgs, "c2", 11, 20);
+    const parts = [fact("f1", "Aria owns the mill.", c1, { status: "retired", mergedInto: "f3" }), fact("f2", "My own words on the mill.", c2, { status: "retired", mergedInto: "f3", edited: true })];
+    seed(msgs, { chapters: [c1, c2], facts: [...parts, { ...fact("f3", "Aria owns and rents the mill.", c1), origin: "merge", merges: ["f1", "f2"] }], counters: { chapter: 2, fact: 3, proposal: 0, arc: 0, habit: 0, turn: 0 } });
+    writeChat("c1", with_(msgs, 13, "A typo is mended here."));
+    run([chapterReply("Two", "New.")]);
+    expect(active(saved()).sort()).toEqual(["Aria owns the mill.", "My own words on the mill."]);
+  });
+
+  it("a chat file that is behind its list of messages loses nothing", () => {
+    const msgs = story(56);
+    const chapters = [0, 1, 2, 3, 4].map((i) => chap(msgs, `c${i + 1}`, i * 10 + 1, i * 10 + 10));
+    seed(msgs, { chapters, facts: chapters.map((c, i) => fact(`f${i + 1}`, `Fact ${i + 1}.`, c)), counters: { chapter: 5, fact: 5, proposal: 0, arc: 0, habit: 0, turn: 0 } });
+    writeChat("c1", msgs.slice(0, 25), { transcript: { v: 1, count: 56, tailSize: 99999, parts: [] } });
+    run([]);
+    expect(saved().chapters).toHaveLength(5);
+    expect(active(saved())).toHaveLength(5);
+  });
 });

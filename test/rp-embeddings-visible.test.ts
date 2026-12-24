@@ -10,7 +10,7 @@ import { meaningState, retryMinutes, roughTokens, semVerdict, setupOf, toEmbed }
 useRoot();
 
 const fact = (id: string, text: string, status = "active") => ({ id, text, subject: "world", knownBy: "all", type: "event", weight: "everyday", pinned: false, status, origin: "migrated", at: 1, updatedAt: 1 });
-const chapter = (id: string, text: string) => ({ id, from: id + "a", to: id + "b", count: 2, sig: "x", label: "", text, kind: "scene", at: 1 });
+const chapter = (id: string, text: string) => ({ id, from: "m" + (Number(id.slice(1)) * 2 - 1), to: "m" + Number(id.slice(1)) * 2, count: 2, sig: "x", label: "", text, kind: "scene", at: 1 });
 const stored = (text: string, m?: string, vector = [0.1, 0.2]) => ({ hash: L.fnv1a(text), vector, ...(m ? { m } : {}) });
 
 /** A chat with 2 chapters, 3 active facts and 1 removed fact. */
