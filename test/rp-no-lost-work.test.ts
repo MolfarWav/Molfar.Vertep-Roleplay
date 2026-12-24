@@ -1,31 +1,37 @@
-// What the app may not lose behind the user's back: chats the boot sweep takes for abandoned, and messages around an Undo.
+// What the app may not lose behind the user's back: chats that only look unused, and messages around an Undo.
 import { describe, expect, it } from "bun:test";
-import { ABANDONED_AFTER_MS, isAbandonedChat } from "../src/lib/abandoned-chat";
+import { chatToResume, isNotStarted } from "../src/lib/chat-list";
 import { chatWritten, holdDelete, isHeld, putBack, withoutHeld, flushHeld } from "../src/lib/held-deletes";
+import { needsPlayerName, personaForNewChat } from "../src/lib/new-chat";
 
-const now = 10 * ABANDONED_AFTER_MS;
-const meta = (o: object = {}) => ({ id: "c", title: "t", characterId: "x", groupId: null, createdAt: 0, messageCount: 1, hasUser: false, ...o }) as any;
+const chat = (o: object = {}) => ({ id: "c", updatedAt: 1, messages: [], messageCount: 1, hasUser: false, parentChatId: null, branches: [], folderId: null, chatTags: [], authorNote: { text: "" }, ...o }) as any;
 
-describe("the boot sweep", () => {
-  it("takes a chat that holds a greeting and nobody touched for a day", () => {
-    expect(isAbandonedChat(meta(), now)).toBe(true);
-    expect(isAbandonedChat(meta({ messageCount: 0 }), now)).toBe(true);
+describe("chats that are not started", () => {
+  it("is a chat that holds a greeting at most", () => {
+    expect(isNotStarted(chat())).toBe(true);
+    expect(isNotStarted(chat({ messageCount: 0 }))).toBe(true);
+    expect(isNotStarted(chat({ messages: [{ role: "assistant" }] }))).toBe(true);
   });
   it.each([
     ["a branch", { parentChatId: "p" }],
-    ["a group chat", { groupId: "g", characterId: null }],
+    ["a chat with branches", { branches: [{ id: "b" }] }],
     ["a pinned chat", { pinned: true }],
     ["an archived chat", { archived: true }],
     ["a chat in a folder", { folderId: "f" }],
     ["a tagged chat", { chatTags: ["a"] }],
-    ["a chat with its own lorebook", { lorebookIds: ["b"] }],
-    ["a chat with an author's note", { authorNoteObject: { text: "keep it slow" } }],
-    ["a chat made a moment ago on another device", { createdAt: now - 60_000 }],
+    ["a chat with an author's note", { authorNote: { text: "keep it slow" } }],
     ["a chat with a user turn", { hasUser: true }],
-    ["a chat that was played", { messageCount: 2 }],
-    ["a chat that was written to", { tainted: true }],
-    ["a chat whose transcript was not read", { messageCount: undefined }],
-  ])("keeps %s", (_name, o) => expect(isAbandonedChat(meta(o), now)).toBe(false));
+    ["a chat whose first line was just sent", { messages: [{ role: "user" }] }],
+    ["a chat played on without a line", { messageCount: 3 }],
+  ])("keeps %s out", (_name, o) => expect(isNotStarted(chat(o))).toBe(false));
+  it("never counts a group chat", () => expect(isNotStarted(chat(), true)).toBe(false));
+  it("continues the newest started chat, else the newest", () => {
+    const old = chat({ id: "played", hasUser: true, updatedAt: 1 });
+    const fresh = chat({ id: "fresh", updatedAt: 9 });
+    expect(chatToResume([fresh, old])?.id).toBe("played");
+    expect(chatToResume([fresh])?.id).toBe("fresh");
+    expect(chatToResume([])).toBeNull();
+  });
 });
 
 describe("messages waiting for Undo", () => {
@@ -64,5 +70,20 @@ describe("messages waiting for Undo", () => {
     expect(chatWritten("/world/run", "POST", '{"chatId":"x"}')).toBe("x");
     expect(chatWritten("/world/rollback", "POST", '{"chatId":"x"}')).toBeNull();
     expect(chatWritten("/characters/x", "PUT", "{}")).toBeNull();
+  });
+});
+
+describe("the player's name", () => {
+  const p = (o: object) => ({ id: "you", name: "You", isDefault: true, binding: "none", boundCharacterIds: [], ...o }) as any;
+  it("is asked for only while the shipped persona is called You", () => {
+    expect(needsPlayerName(p({}))).toBe(true);
+    expect(needsPlayerName(p({ name: "Ira" }))).toBe(false);
+    expect(needsPlayerName(p({ id: "pers-1" }))).toBe(false);
+    expect(needsPlayerName(undefined)).toBe(false);
+  });
+  it("belongs to the persona the chat will use", () => {
+    const bound = p({ id: "b", name: "Nell", isDefault: false, binding: "character", boundCharacterIds: ["aria"] });
+    expect(personaForNewChat([p({}), bound], "aria")?.id).toBe("b");
+    expect(personaForNewChat([p({}), bound], "other")?.id).toBe("you");
   });
 });

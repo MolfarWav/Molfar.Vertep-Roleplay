@@ -2,6 +2,7 @@
 // dashboard for the open threads of the latest chats; a row opens the chat it came from. Nothing is drawn until the
 // answer is in.
 
+import { isNotStarted } from '@/lib/chat-list'
 import { useEffect, useMemo, useState } from 'react'
 import { Flag } from '@phosphor-icons/react'
 import { Chip } from '@/components/ui/section'
@@ -78,7 +79,7 @@ export function useRecentQuests(): CrossQuests {
   const chats = useApp((s) => s.chats)
   const characters = useApp((s) => s.characters)
   const recent = useMemo(
-    () => [...chats].filter((c) => c.archived !== true).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, QUEST_CHATS),
+    () => [...chats].filter((c) => c.archived !== true && !isNotStarted(c)).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, QUEST_CHATS),
     [chats],
   )
   const idsKey = recent.map((c) => c.id).join(',')

@@ -12,6 +12,7 @@ import { DEFAULT_AVATAR } from '@/lib/utils'
 import { CreateButtons } from '@/components/home/home-actions'
 import { BlockCard } from '@/components/home/home-frame'
 import { messageTotal } from '@/lib/chat-page'
+import { chatToResume } from '@/lib/chat-list'
 
 export function ContinueBlock() {
   const t = useT()
@@ -23,7 +24,7 @@ export function ContinueBlock() {
   const openChat = useApp((s) => s.openChat)
   const openBranchTree = useApp((s) => s.openBranchTree)
 
-  const chat = useMemo(() => [...chats].filter((c) => c.archived !== true).sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null, [chats])
+  const chat = useMemo(() => chatToResume(chats.filter((c) => c.archived !== true), (c) => !!characters.find((x) => x.id === c.characterId)?.isGroup), [chats, characters])
   const character = chat ? characters.find((c) => c.id === chat.characterId) ?? null : null
 
   if (!chat || !character) {

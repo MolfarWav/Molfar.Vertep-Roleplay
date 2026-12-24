@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import {
-  Archive as ArchiveIcon, ArrowRight, BookOpenText, ChatCircleText, DotsThree, DownloadSimple, Folder as FolderIcon, GitBranch,
+  Archive as ArchiveIcon, ArrowRight, BookOpenText, CaretRight, ChatCircleText, DotsThree, DownloadSimple, Folder as FolderIcon, GitBranch,
   Info, PencilSimple, Plus, PushPin, PushPinSlash, Trash,
 } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
@@ -23,6 +23,7 @@ import { ChatRecordSheet } from '@/components/library/chat-record-sheet'
 import { DEFAULT_AVATAR, cn } from '@/lib/utils'
 import type { Character, Chat } from '@/lib/types'
 import { messageTotal } from '@/lib/chat-page'
+import { isNotStarted } from '@/lib/chat-list'
 import { useAttention } from '@/lib/attention'
 import { NeedsYouBadge } from '@/components/shell/needs-you-badge'
 
@@ -55,13 +56,14 @@ function GoTo({ onClick, label, children }: { onClick: () => void; label: string
  *  last lines and "Continue chat"; below are the other chats, one press each; the story so far and the chat's settings
  *  wait in a fold. `children` are the page's own dialogs (rename, delete, archive): they live inside, so a press in one
  *  of them does not count as a press outside this popup. */
-export function ChatStackDialog({ chats, selectedId, onSelect, onClose, onDelete, onRename, onArchive, children }: {
+export function ChatStackDialog({ chats, selectedId, onSelect, onClose, onDelete, onDeleteMany, onRename, onArchive, children }: {
   /** the chats behind the cover; empty = closed */
   chats: Chat[]
   selectedId: string | null
   onSelect: (id: string) => void
   onClose: () => void
   onDelete: (id: string) => void
+  onDeleteMany: (ids: string[]) => void
   onRename: (chat: Chat) => void
   onArchive: (id: string) => void
   children?: ReactNode
@@ -71,7 +73,7 @@ export function ChatStackDialog({ chats, selectedId, onSelect, onClose, onDelete
     <Dialog open={!!chat} onOpenChange={(o) => { if (!o) onClose() }}>
       {chat && (
         <DialogContent className="block gap-0 p-0 sm:max-w-xl" data-testid="chat-stack">
-          <ChatPanel chat={chat} chats={chats} onSelect={onSelect} onClose={onClose} onDelete={() => onDelete(chat.id)} onRename={() => onRename(chat)} onArchive={() => onArchive(chat.id)} />
+          <ChatPanel chat={chat} chats={chats} onSelect={onSelect} onClose={onClose} onDelete={() => onDelete(chat.id)} onDeleteMany={onDeleteMany} onRename={() => onRename(chat)} onArchive={() => onArchive(chat.id)} />
         </DialogContent>
       )}
       {children}
@@ -79,8 +81,8 @@ export function ChatStackDialog({ chats, selectedId, onSelect, onClose, onDelete
   )
 }
 
-function ChatPanel({ chat, chats, onSelect, onClose, onDelete, onRename, onArchive }: {
-  chat: Chat; chats: Chat[]; onSelect: (id: string) => void; onClose: () => void; onDelete: () => void; onRename: () => void; onArchive: () => void
+function ChatPanel({ chat, chats, onSelect, onClose, onDelete, onDeleteMany, onRename, onArchive }: {
+  chat: Chat; chats: Chat[]; onSelect: (id: string) => void; onClose: () => void; onDelete: () => void; onDeleteMany: (ids: string[]) => void; onRename: () => void; onArchive: () => void
 }) {
   const t = useT()
   const characters = useApp((s) => s.characters)
@@ -145,9 +147,35 @@ function ChatPanel({ chat, chats, onSelect, onClose, onDelete, onRename, onArchi
   const story = (chapters ?? []).slice(-3)
   const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
   const firstNo = Math.max(0, (chapters?.length ?? 0) - story.length)
+  const notStarted = chats.filter((c) => isNotStarted(c, isGroup))
+  const started = chats.filter((c) => !notStarted.includes(c))
   const ownTitle = chat.title.trim() && chat.title.trim() !== owner?.name ? chat.title.trim() : ''
   const name = owner?.name ?? t('chats.panel.unknown')
   const settingsLine = [persona?.name, preset?.name, model?.id ?? modelRef.replace(/^c_[^/]*\//, '')].filter(Boolean).join(' · ')
+
+  const chatRow = (c: Chat) => {
+      const on = c.id === chat.id
+      const title = c.title.trim() && c.title.trim() !== owner?.name ? c.title.trim() : ''
+      return (
+        <li key={c.id}>
+          <button
+            type="button"
+            aria-current={on ? 'true' : undefined}
+            onClick={() => onSelect(c.id)}
+            onDoubleClick={() => openChat(c.id)}
+            className={cn('flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', on && 'bg-accent')}
+          >
+            {c.pinned && <PushPin className="size-3.5 shrink-0 text-when-pinned" weight="fill" aria-label={t('chats.when.pinned')} />}
+            <span className="line-clamp-1 min-w-0 flex-1 text-sm">
+              {title ? <span className="font-medium">{title}</span> : <ChatPreviewText chat={c} max={100} fallback={messageTotal(c) > 0 ? name : t('chats.panel.empty')} />}
+            </span>
+            {(waiting[c.id] ?? 0) > 0 && <NeedsYouBadge count={waiting[c.id]!} />}
+            {c.branches.length > 0 && <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground" title={t('chats.panel.branches')}><GitBranch className="size-3.5" aria-label={t('chats.panel.branches')} />{c.branches.length}</span>}
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t('chats.msgs', { n: messageTotal(c) })} · {timeAgo(c.updatedAt)}</span>
+          </button>
+        </li>
+      )
+  }
 
   return (
     <>
@@ -270,31 +298,20 @@ function ChatPanel({ chat, chats, onSelect, onClose, onDelete, onRename, onArchi
       {chats.length > 1 && (
         <section className="border-t border-border px-2 py-3">
           <h3 className="mb-1 px-2 text-xs font-semibold text-muted-foreground">{isGroup ? t('chats.stack.allGroup') : t('chats.stack.all', { name })} · {chats.length}</h3>
-          <ul>
-            {chats.map((c) => {
-              const on = c.id === chat.id
-              const title = c.title.trim() && c.title.trim() !== owner?.name ? c.title.trim() : ''
-              return (
-                <li key={c.id}>
-                  <button
-                    type="button"
-                    aria-current={on ? 'true' : undefined}
-                    onClick={() => onSelect(c.id)}
-                    onDoubleClick={() => openChat(c.id)}
-                    className={cn('flex min-h-11 w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', on && 'bg-accent')}
-                  >
-                    {c.pinned && <PushPin className="size-3.5 shrink-0 text-when-pinned" weight="fill" aria-label={t('chats.when.pinned')} />}
-                    <span className="line-clamp-1 min-w-0 flex-1 text-sm">
-                      {title ? <span className="font-medium">{title}</span> : <ChatPreviewText chat={c} max={100} fallback={messageTotal(c) > 0 ? name : t('chats.panel.empty')} />}
-                    </span>
-                    {(waiting[c.id] ?? 0) > 0 && <NeedsYouBadge count={waiting[c.id]!} />}
-                    {c.branches.length > 0 && <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground" title={t('chats.panel.branches')}><GitBranch className="size-3.5" aria-label={t('chats.panel.branches')} />{c.branches.length}</span>}
-                    <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t('chats.msgs', { n: messageTotal(c) })} · {timeAgo(c.updatedAt)}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+          <ul>{started.map(chatRow)}</ul>
+          {notStarted.length > 0 && (
+            <details className="group/unstarted mt-1" data-testid="chat-stack-unstarted">
+              <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm text-muted-foreground hover:bg-accent/60 hover:text-foreground [&::-webkit-details-marker]:hidden">
+                <CaretRight className="size-3.5 shrink-0 transition-transform group-open/unstarted:rotate-90" aria-hidden="true" />
+                {t('chats.stack.notStarted', { n: notStarted.length })}
+              </summary>
+              <p className="px-2 py-1 text-xs text-muted-foreground">{t('chats.stack.notStartedHint')}</p>
+              <ul>{notStarted.map(chatRow)}</ul>
+              <Button variant="destructive" className="mx-2 mt-2 h-10" onClick={() => onDeleteMany(notStarted.map((c) => c.id))} data-testid="chat-stack-delete-unstarted">
+                <Trash className="size-4" aria-hidden="true" />{t('chats.stack.deleteNotStarted')}
+              </Button>
+            </details>
+          )}
         </section>
       )}
 

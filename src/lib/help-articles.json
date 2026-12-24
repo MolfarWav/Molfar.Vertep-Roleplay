@@ -4192,7 +4192,7 @@
         {
           "path": "src/components/views/chats-view.tsx",
           "lines": "232-232",
-          "quote": "onClick={() => setView('characters')}"
+          "quote": "onClick={() => setPicking(true)}"
         },
         {
           "path": "src/lib/i18n.ts",

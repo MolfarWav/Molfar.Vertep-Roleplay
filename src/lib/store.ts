@@ -48,7 +48,7 @@ import {
   lorebookToEngine, engineLorebookToUI, regexToEngine, engineRegexToUI, updateMessageDirections,
 } from './engine'
 import { holdDelete, putBack, UNDO_MS, withoutHeld } from './held-deletes'
-import { isAbandonedChat } from './abandoned-chat'
+import { needsPlayerName, personaForNewChat } from './new-chat'
 import { carryWorld, libraryBooks, postDicePick, rollbackWorld, setDicePick, triggerWorldUpdate, useDicePick, worldSettling } from './world'
 import { triggerMeanwhile } from './meanwhile'
 import { directionOnForNewChat, directionSetForNewChat, triggerDirection } from './direction'
@@ -418,7 +418,8 @@ interface AppState {
    *  persona ({{char}}/{{user}} trade places). Null when a same-name persona
    *  exists and the caller has not confirmed with { overwrite: true }. */
   convertCharacterToPersona: (id: ID, opts?: { overwrite?: boolean }) => ID | null
-  updatePersona: (id: ID, patch: Partial<Persona>) => void
+  /** resolves when the server has the change (also when saving failed: a toast says so) */
+  updatePersona: (id: ID, patch: Partial<Persona>) => Promise<void>
   usePersona: (id: ID) => void
   addPersona: (init?: Partial<Persona> & { id?: ID }) => ID
   duplicatePersona: (id: ID) => ID
@@ -679,17 +680,6 @@ export async function checkSoulProposals(chatId: ID) {
     }
   }
 }
-/** chats created this client session — off-limits to the boot sweep (the
- *  user may still come back to them before the page closes) */
-const sessionNewChats = new Set<ID>()
-/** chats opened this client session — off-limits to the boot sweep, even if
- *  they look abandoned (opening one while a hydrate is mid-flight must never
- *  end with the chat deleted under the user's feet) */
-const sessionOpenedChats = new Set<ID>()
-/** the abandoned-chat sweep runs ONCE per page load; re-hydrates (look_changed
- *  storms, tab focus) only multiply the windows where a chat the user just
- *  opened could be judged abandoned from a stale snapshot */
-let sweepDone = false
 /** The unpinned-chat persona migration, once per page load. On every hydrate
  *  it re-applied a persona switch to every chat that had not pinned one, so
  *  the switch leaked out of the chat it was made in. */
@@ -901,33 +891,13 @@ export const useApp = create<AppState>()(
               ? { ...engineChatToUI(boot.activeChat!.meta, boot.activeChat!.messages ?? []), ...pageFields(boot.activeChat, (boot.activeChat!.messages ?? []).length) }
               : engineChatToUI(m, []),
           )
-          // abandoned empty chats (created, never touched — at most a
-          // greeting, no user turn, never marked tainted server-side) are
-          // deleted ONCE per page load instead of piling up. Re-hydrates skip
-          // the sweep entirely: every extra pass is another window where a
-          // chat the user just opened gets judged abandoned and deleted under
-          // them (the "opened a chat and got kicked out" race). Created- or
-          // opened-this-session chats are always exempt, and the active-chat
-          // check reads the store LIVE at decision time — the snapshot taken
-          // when the hydrate started is stale by the time fetches land.
-          const kept = sweepDone ? chatsFull : chatsFull.filter((c, i) => {
-            const meta = chatMetas.chats[i]
-            // judged from the list meta: the sweep reads no transcript (abandoned-chat.ts)
-            if (!isAbandonedChat(meta, Date.now())) return true
-            if (c.id !== get().activeChatId && !sessionNewChats.has(c.id) && !sessionOpenedChats.has(c.id)) {
-              void j(`/chats/${encodeURIComponent(c.id)}`, { method: 'DELETE' }).catch(() => undefined)
-              return false
-            }
-            return true
-          })
-          sweepDone = true
           // Chats on a STOCK preset used to be dragged onto the user's
           // default copy here, and written back — on every hydrate, and a
           // hydrate runs on every look_changed. Picking the stock preset for
           // a chat undid itself a moment later, on disk. The migration this
           // was for now runs at the moment of the switch (updatePreset),
           // where a migration can still be told apart from a choice.
-          const withBranches = attachBranches(kept)
+          const withBranches = attachBranches(chatsFull)
           // A dead preset binding shows the preset the engine will really
           // assemble with (it falls back on its own), but the repair is NOT
           // written back: one preset file that momentarily fails to load
@@ -1346,7 +1316,6 @@ export const useApp = create<AppState>()(
         return { composerDrafts: next }
       }),
       openChat: (chatId) => {
-        sessionOpenedChats.add(chatId)
         const chat = get().chats.find((c) => c.id === chatId)
         set({ view: 'chat', activeChatId: chatId, activeCharacterId: chat?.characterId ?? null, ...leaveWindows(get()) })
         void get().ensureChatMessages(chatId).then(() => {
@@ -2002,10 +1971,7 @@ export const useApp = create<AppState>()(
       newChat: async (charId, greetingIndex = 0, opts) => {
         const { personas, model } = get()
         const char = get().characters.find((c) => c.id === charId)
-        // a persona bound to THIS character wins over the default; an
-        // auto-locked persona wins even when another persona is also bound
-        const bound = personas.filter((p) => p.binding === 'character' && p.boundCharacterIds.includes(charId))
-        const persona = bound.find((p) => p.autoLock) ?? bound[0] ?? personas.find((p) => p.isDefault)
+        const persona = personaForNewChat(personas, charId)
         const personaId = opts && 'personaId' in opts ? opts.personaId ?? null : persona?.id ?? null
         const chatModel = opts?.model ?? model
         const r = await j<{ meta: EngineChatMeta; messages: EngineMessage[] }>('/chats', {
@@ -2055,7 +2021,9 @@ export const useApp = create<AppState>()(
           const offerFresh = presets.length > 1 || pre.variables.length > 0 || hasSets || offerShown() ? false : (await listInstalledAgents().catch(() => null)) !== null
           // a group's chat always gets the step: Direction is one of its choices (#496)
           const isGroup = get().characters.find((c) => c.id === charId)?.isGroup === true
-          if (isGroup || presets.length > 1 || pre.variables.length > 0 || hasSets || offerFresh) {
+          // and so does a player who has no name yet: the greeting is about to use it
+          const askName = needsPlayerName(personaForNewChat(get().personas, charId))
+          if (askName || isGroup || presets.length > 1 || pre.variables.length > 0 || hasSets || offerFresh) {
             set({ newChatStep: { charId, greetingIndex } })
             return
           }
@@ -2065,7 +2033,6 @@ export const useApp = create<AppState>()(
       startChatWith: async (charId, greetingIndex, opts) => {
         try {
           const id = await get().newChat(charId, greetingIndex, opts)
-          sessionNewChats.add(id)
           // "Reply" from a letter (letter-reader.tsx): the quote waits in the new chat's message box
           const quote = takeQuote(charId)
           if (quote) set((s) => ({ composerDrafts: { ...s.composerDrafts, [id]: { id: uid('fill'), chatId: id, text: quote, base: '', kind: 'letter' } } }))
@@ -2511,9 +2478,11 @@ export const useApp = create<AppState>()(
           }),
         }))
         const p = get().personas.find((x) => x.id === id)
-        if (!p) return
-        writeThrough('persona', j(`/personas/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...p, id }) }))
+        if (!p) return Promise.resolve()
+        const saved = j(`/personas/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...p, id }) })
+        writeThrough('persona', saved)
         if (patch.isDefault) writeThrough('the default persona', j('/settings', { method: 'PUT', body: JSON.stringify({ personaId: id }) }))
+        return saved.then(() => undefined, () => undefined)
       },
       usePersona: (id) => {
         const { personas, chats, activeChatId } = get()
