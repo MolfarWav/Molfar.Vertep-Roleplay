@@ -165,6 +165,12 @@ export interface LitFact {
   weight: LitFactWeight
   pinned: boolean
   pinProposed?: boolean
+  /** #694: true, but told to the model only when the scene speaks of it (never together with a pin) */
+  quiet?: boolean
+  /** #694: the question it answers when only one answer can hold ("home", "owner: silver key"); a newer answer takes its place */
+  slot?: string
+  /** #694: the earlier answer this one took the place of */
+  replaces?: string
   status: LitFactStatus
   supersedes?: string
   /** The one earlier fact this one came from (#178); stays readable when that fact is retired or replaced. */
@@ -213,7 +219,7 @@ export interface LitProposal {
 export type LitProposalStatus = 'pending' | 'accepted' | 'rejected' | 'expired'
 
 export type LitActivityKind =
-  | 'fact.add' | 'fact.edit' | 'fact.pin' | 'fact.unpin' | 'fact.retire' | 'fact.restore' | 'fact.delete'
+  | 'fact.add' | 'fact.edit' | 'fact.pin' | 'fact.unpin' | 'fact.quiet' | 'fact.unquiet' | 'fact.retire' | 'fact.restore' | 'fact.delete'
   | 'chapter.edit' | 'chapter.rewrite' | 'chapter.delete' | 'chapter.write' | 'chapter.gone' | 'scene.retry' | 'scene.leave'
   | 'proposal.accept' | 'proposal.reject' | 'proposal.auto' | 'proposal.undo'
   | 'worker.fail' | 'import' | 'notes.move' | 'belief.move' | 'belief.end' | 'rebuild.start' | 'rebuild.finish'
@@ -506,6 +512,7 @@ export const editLitFact = (chatId: string, id: string, fields: LitFactFields) =
 /** replace: a pinned fact of the same subject to unpin in the same write (after the pin limit dialog). */
 export const pinLitFact = (chatId: string, id: string, replace?: string) => post<LitChat>('/litopys/facts', { chatId, op: 'pin', id, ...(replace ? { replace } : {}) })
 export const unpinLitFact = (chatId: string, id: string) => post<LitChat>('/litopys/facts', { chatId, op: 'unpin', id })
+export const quietLitFact = (chatId: string, id: string, on: boolean) => post<LitChat>('/litopys/facts', { chatId, op: on ? 'quiet' : 'unquiet', id })
 export const retireLitFact = (chatId: string, id: string) => post<LitChat>('/litopys/facts', { chatId, op: 'retire', id })
 export const restoreLitFact = (chatId: string, id: string) => post<LitChat>('/litopys/facts', { chatId, op: 'restore', id })
 export const deleteLitFact = (chatId: string, id: string) => post<LitChat>('/litopys/facts', { chatId, op: 'delete', id })

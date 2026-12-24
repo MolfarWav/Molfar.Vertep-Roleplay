@@ -2427,7 +2427,7 @@ const giveLimit = (give, dflt, max) => (Number.isInteger(give.limit) && give.lim
 /** The chat's active Litopys facts, pinned ones first, then the newest, as "- fact" lines. Undefined when Litopys has none for this chat. */
 function litopysFactsText(fsx, meta, give) {
   const rec = meta && AG_CHAT.test(str(meta.id)) ? readJsonAt(fsx, "litopys/chats/" + meta.id + ".json", null) : null;
-  const facts = isObj(rec) && Array.isArray(rec.facts) ? rec.facts.filter((f) => isObj(f) && f.status === "active" && str(f.text)) : [];
+  const facts = isObj(rec) && Array.isArray(rec.facts) ? rec.facts.filter((f) => isObj(f) && f.status === "active" && f.quiet !== true && str(f.text)) : [];
   if (!facts.length) return undefined;
   const n = giveLimit(give, 20, 60);
   const pinned = facts.filter((f) => f.pinned === true);

@@ -250,6 +250,26 @@ row that the last messages also have in a row add half of their weights again, a
 messages use weighs `1 / (1 + 3 * share)` of what it would (only once the chat has 20 messages). Config key `recallScoring`:
 `"phrases"` (default) or `"words"` for the old rule; it has no setting in the app and is kept when the settings page saves.
 
+**One answer at a time (#694).** A fact may carry `slot`, the question it answers when only one answer can hold: `home`, `job: <place>`,
+`rank: <group>`, `owner: <thing>`, `leader: <group>`, `state: <part or thing>`, `bond: <name>`; anything else is dropped (`slotOf`). The
+chapter model writes it (config key `slots`, default `true`, no setting in the app). A new fact with the same question (`slotKeyOf`: by
+word stems; `owner` and `leader` whoever the subject is, a bond from either side, the others by subject) gets `replaces: "<fact id>"`,
+unless the older one is told later in the story or in the same scene. When everyone who knew the old fact knows the new one, a `retire`
+proposal with `by: "<new fact id>"` goes the way of every other proposal; otherwise the old one stays `active` for those who believe it,
+and a reply by one character who knows the new one does not get the old (`replacedFor`; a narrator gets both). In the prompt the new fact
+ends with "(before that: ...)" for those who knew the old. Refusing or undoing the retire, or restoring the old fact, removes `replaces`.
+
+**A passage of the same chat (#694).** With `verbatim` on, the newest message may bring back one passage (at most 200 tokens) of this
+chat's own messages from before the prompt's first one: only the scenes of the best matching facts are searched, only ones the speaker
+witnessed, and only when it shares more rare words than luck explains (`ownPassageFor`). Its room comes out of the memory size, so
+nothing is reserved. Part "Litopys · earlier in this chat, word for word", board key `plugin:verbatim`; the insert file keeps
+`ownPassage: { tokens, a, b, n }` (message ids and how many rare words), no text.
+
+**Told only when asked (#694).** `quiet: true` on a fact: it stays `active` and out of every prompt until the newest two messages share
+two of its words (names do not count; its `also` words do), then it rides after the history under a line of its own. Never together with
+`pinned`. `POST /litopys/facts { op: "quiet" | "unquiet" }`. The backstory of a continued chat, "who knows what", Meanwhile and the
+agents' fact list leave quiet facts out.
+
 **When a merged fact was told (#153).** Consolidate shows the model, beside each fact, where it was told: `{scene 3, 2026-03-04 14:10}` is
 the fact's chapter, counted in story order, and the Dashboard clock at the chapter's first message (the calendar date when the chat has
 one, else the day count, and the hour when the clock has one; a guessed hour has a `~`; whatever is not known is left out). The prompt

@@ -1922,6 +1922,8 @@ export const DEFAULT_CONFIG = {
   remoteNote: true,
   // #416: the chapter worker also says who only suspects a fact and which facts their knowers keep secret
   suspects: true,
+  // #694: a fact that says how something stands now names the question it answers (`slot`), and a newer answer takes its place. No setting in the app.
+  slots: true,
   // #184 P1d: on top of the brief, ask a reply that voices several characters to open with a hidden plan, one "knows" line per
   // acting character (<vertep_plan>, cut by the engine plugin from every saved reply, with any preset). Off by default.
   hiddenPlan: false,
@@ -1963,6 +1965,9 @@ export const PROPOSAL_MODES = ["ask", "risky", "quiet"];
 // It also says the past shapes how they act now: a record read only as "do not contradict" stayed a reference sheet.
 /** How the facts block reads its own order: written oldest first, so a later fact that contradicts an earlier one is the one that holds. */
 export const FACT_ORDER = "The facts are listed oldest first; where two disagree, the later one is true now and the earlier one is what used to be.";
+/** #694: said where facts stand above the history, and where newer ones follow it. */
+export const FACTS_ABOVE = "Whatever the messages below or a later note say otherwise is newer and wins.";
+export const FACTS_NEWER = "They are newer than the facts above the messages.";
 export const REMEMBERS = "The characters remember it: it really happened to them, it shapes how they feel and act now, and a question about it gets a real answer. Let it show in what they do and say, not by retelling it; do not contradict it.";
 export const CONTINUES =
   "This chat CONTINUES that story. The characters remember it: it really happened to them, so treat it as established canon and let it show naturally. When a character is asked or reminded of it, they recognise it and answer from it. The opening messages of this chat may read like a first meeting: treat them as a later scene of the same story. Do not retell it unprompted, do not contradict it.";
@@ -2069,6 +2074,15 @@ export const KNOWING_RULE = [
 ].join("\n");
 export const KNOWING_SHAPE = ',"suspectedBy":["names"]?,"provenBy":["names"]?,"secret":true?';
 export const KNOWS_OP_SHAPE = ',{"op":"knows","id":"f5","knownBy":["names"]?,"suspectedBy":["names"]?,"provenBy":["names"]?}';
+
+/** Added to the chapter prompt (#694): the question a fact answers when only one answer can hold at a time. */
+export const SLOT_RULE = [
+  "One answer at a time (optional, only for some new facts):",
+  '- When a new fact says how something STANDS now and only one answer can be true at a time, add "slot", the question it answers. Only these: "home" (where the subject lives), "job: <employer or place>", "rank: <group>", "owner: <thing>" (who has it now), "leader: <group or place>", "state: <body part or thing>" (its lasting condition), "bond: <name>" (what the subject and that person are to each other: strangers, friends, lovers, married, enemies).',
+  "- Known facts that have a slot show it in [brackets]. A newer answer to the same question: an add with the very same slot words. It takes the old fact's place, so give no update or retire for it.",
+  "- No slot for an event, a plan, a habit, a mood, an opinion or where someone is at the moment.",
+].join("\n");
+export const SLOT_SHAPE = ',"slot":"home"?';
 
 /**
  * Added to the chapter prompt while the scene's people have a plan not finished yet (#580). The worker had no reason to close
@@ -3439,7 +3453,7 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   // #580: the plans not finished yet get their own block, so the worker checks each against the scene
   const openPlans = openPlansOf(st, activeFacts);
   const openIds = new Set(openPlans.map((f) => f.id));
-  const factLines = knownFactsFor(activeFacts.filter((f) => !openIds.has(f.id)), sceneMsgs.map((m) => m.text).join("\n")).map((f) => f.id + ": " + (f.type === "belief" ? "(" + str(f.holder) + " believes this, and it is untrue) " : "") + f.text);
+  const factLines = knownFactsFor(activeFacts.filter((f) => !openIds.has(f.id)), sceneMsgs.map((m) => m.text).join("\n")).map((f) => f.id + ": " + (f.type === "belief" ? "(" + str(f.holder) + " believes this, and it is untrue) " : "") + f.text + (cfg.slots !== false && str(f.slot) ? " [" + str(f.slot) + "]" : ""));
   if (factLines.length) parts.push("Known facts\n" + factLines.join("\n"));
   if (openPlans.length) parts.push("Open plans\n" + openPlans.map((f) => f.id + ": " + f.text).join("\n"));
   // the groups of people in this scene: the worker may name one in knownBy by its token (#184 P7)
@@ -3497,8 +3511,10 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
     : baseAlso;
   // #580: the closing update, only while there is an open plan to close
   const baseOutcome = openPlans.length ? baseKnowing.replace(/\{"op":"retire","id":"f4","reason":""\}/, (m) => m + OUTCOME_OP_SHAPE) : baseKnowing;
-  const shape = baseOutcome.replace(/\}$/, (habitsOn ? HABITS_SHAPE : "") + (viewsOn ? RECOLLECTIONS_SHAPE : "") + (turnsOn ? TURNS_SHAPE : "") + "}");
-  let systemPrompt = (cfg.chapter || DEFAULT_PROMPTS.chapter) + (knowingOn ? "\n\n" + KNOWING_RULE : "") + (habitsOn ? "\n\n" + HABITS_RULE + (who.user || str(meta && meta.userName) ? "\n" + HABITS_USER_RULE : "") : "") + (causesOn ? "\n\n" + CAUSE_RULE : "") + (openPlans.length ? "\n\n" + OUTCOME_RULE : "") + (viewsOn ? "\n\n" + recollectionsRule(cfg.recollectChars) : "") + (alsoOn ? "\n\n" + SEARCH_RULE : "") + (turnsOn ? "\n\n" + TURNS_RULE : "") + "\n\nOutput shape\n" + shape;
+  const slotsOn = cfg.slots !== false;
+  const baseSlots = slotsOn ? baseOutcome.replace('"type":"event|trait|change|relation|world|plan"', (m) => m + SLOT_SHAPE) : baseOutcome;
+  const shape = baseSlots.replace(/\}$/, (habitsOn ? HABITS_SHAPE : "") + (viewsOn ? RECOLLECTIONS_SHAPE : "") + (turnsOn ? TURNS_SHAPE : "") + "}");
+  let systemPrompt = (cfg.chapter || DEFAULT_PROMPTS.chapter) + (knowingOn ? "\n\n" + KNOWING_RULE : "") + (slotsOn ? "\n\n" + SLOT_RULE : "") + (habitsOn ? "\n\n" + HABITS_RULE + (who.user || str(meta && meta.userName) ? "\n" + HABITS_USER_RULE : "") : "") + (causesOn ? "\n\n" + CAUSE_RULE : "") + (openPlans.length ? "\n\n" + OUTCOME_RULE : "") + (viewsOn ? "\n\n" + recollectionsRule(cfg.recollectChars) : "") + (alsoOn ? "\n\n" + SEARCH_RULE : "") + (turnsOn ? "\n\n" + TURNS_RULE : "") + "\n\nOutput shape\n" + shape;
   // the reader set this scene apart by hand: say why it is its own chapter
   if (scene.marked) systemPrompt += "\n\nThe reader marked this scene as important, a turning point. Keep what happened, who did what, and what changed for the characters because of it, even though the scene is short." + (turnsOn ? " Report it as a turning point (one add)." : "");
   // the first answer retold the scene at full length: ask again, shorter
@@ -4106,7 +4122,7 @@ export function castKnowledgeFor({ st, line, dash, meta, speakerName, notCast = 
   const groupsOf = canon && canon.groups ? canon.groups : null;
   const groups = new Map();
   for (const f of arr(st.facts)) {
-    if (!isObj(f) || f.status !== "active" || !str(f.text) || !Array.isArray(f.knownBy) || (f.rumour === true && !solo)) continue;
+    if (!isObj(f) || f.status !== "active" || !str(f.text) || !Array.isArray(f.knownBy) || f.quiet === true || (f.rumour === true && !solo)) continue;
     const by = new Set();
     for (const k of f.knownBy) {
       // a group token means each of its members (#184 P7)
@@ -4247,8 +4263,55 @@ export function factLineOf(f, solo, groups, suspicion) {
   return "- " + (suspicion ? "(only a suspicion, not known for sure) " : "") + str(f.text) + (tail.length ? " (" + tail.join("; ") + ")" : "");
 }
 
+/** What stood before, behind the fact that took its place. */
+const beforeNote = (old) => " (before that: " + cut(str(old.text), 100) + ")";
+/** Over the quiet facts that go in because the scene speaks of them. */
+export const QUIET_HEAD = "True as well, but nobody brings it up unless asked:";
+/** #694: does the text speak of a fact? Two of its own words (names do not count) must be there, or the only one it has. */
+export function askedAbout(text) {
+  const words = wordTokensM3b(text || "");
+  const has = scanMatcherM3b(words);
+  return (f) => {
+    if (!words.length) return false;
+    const names = nameStems(str(f.text), [f.subject, ...(Array.isArray(f.knownBy) ? f.knownBy : [])].flatMap((n) => str(n).split(/\s+/)));
+    const own = new Map(wordTokensM3b(indexText(f)).filter((w) => w.length > 3).map((w) => [wordStemM3b(w), w]));
+    for (const n of names) own.delete(n);
+    return own.size > 0 && [...own.values()].filter((w) => has(w)).length >= Math.min(2, own.size);
+  };
+}
+
+/**
+ * #694: which facts may ride above the history: told before `cut` (or at no known place) and in the prompt of every reply of this
+ * chat whoever is in the scene, so the text above the history does not change from reply to reply. `voices`: the one who speaks
+ * (one card's chat); `roster`: the names of each member of a group that takes turns, for each of whom it must hold; neither: a
+ * narrator, who always has what everyone or the player's character knows.
+ */
+export function settledFacts({ live, cut, placeOf, key, userName, voices, roster, groups }) {
+  const one = voices instanceof Set && voices.size > 0;
+  const turnsTaken = Array.isArray(roster) && roster.length > 0;
+  const minds = (turnsTaken ? roster.map((r) => new Set([...r].map(key))) : one ? [voices] : [new Set([key(userName)])]).map((m) => (groups ? new Set([...m, ...groups.tokensFor(m)]) : m));
+  const among = (names, mind) => arr(names).some((k) => mind.has(key(k)));
+  // "yes": in every reply, "no": in none of them, "some": it depends on who speaks or who is in the scene
+  const comes = (f) => {
+    if (f.knownBy === "all") return "yes";
+    if (!Array.isArray(f.knownBy)) return "some";
+    if (one && !turnsTaken) return among(f.knownBy, minds[0]) || among(f.suspectedBy, minds[0]) ? "yes" : "no";
+    return minds.every((m) => among(f.knownBy, m)) ? "yes" : "some";
+  };
+  // oldest first, up to the first fact that cannot go: so every fact below is newer than every fact above, and "the later one is
+  // true now" holds across the two lists (#689)
+  const out = new Set();
+  for (const { f, at } of live.map((f, i) => ({ f, i, at: placeOf(f) ?? -1 })).sort((x, y) => x.at - y.at || x.i - y.i)) {
+    const when = comes(f);
+    if (when === "no") continue;
+    if (when === "some" || at >= cut) break;
+    out.add(f);
+  }
+  return out;
+}
+
 /** The fill order and text of the Litopys insert; null when nothing can be inserted. */
-export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, used, scanVec, scanModel, vectors, promptCut, voices: voices0, canon, player }) {
+export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, used, scanVec, scanModel, vectors, promptCut, voices: voices0, canon, player, roster, askedText }) {
   if (!st || !Array.isArray(line) || !line.length) return null;
   // the engine says where the last prompt's history started (null: it did not say). That is the cut, in both modes: the window
   // may have dropped more than the recent window allows (what lies before is carried here), and a message the prompt still
@@ -4278,7 +4341,15 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
   const known = (f) => f.knownBy === "all" || (Array.isArray(f.knownBy) && f.knownBy.some((k) => knowsAs.has(key(k)))) || (noAudience(f) && inScene);
   // #416: a fact the reply's people only suspect goes in marked as a suspicion
   const suspectOnly = (f) => !known(f) && Array.isArray(f.suspectedBy) && f.suspectedBy.some((k) => knowsAs.has(key(k)));
-  const live = arr(st.facts).filter((f) => isObj(f) && f.status === "active" && str(f.text));
+  // #694: a quiet fact ("only when asked") stays out until the scene speaks of it; then it says so, below the history
+  const isAsked = askedAbout(str(askedText) || scanText);
+  // an answer that changed (`replaces`) reaches those who know the new one only behind it. A narrator gets both: who is in the scene
+  // changes from reply to reply, and the text above the history must not
+  const minds = Array.isArray(roster) && roster.length ? roster.map((r) => new Set([...r].map(key))) : voices instanceof Set && voices.size ? [voices] : [];
+  const changed = replacedFor(st, minds, key, groups);
+  const onRecord = arr(st.facts).filter((f) => isObj(f) && f.status === "active" && str(f.text) && !changed(f));
+  const live = onRecord.filter((f) => f.quiet !== true || isAsked(f));
+  const quietOut = onRecord.filter((f) => f.quiet === true && !live.includes(f) && (known(f) || suspectOnly(f)));
   const active = live.filter((f) => known(f) || suspectOnly(f));
   const ranges = new Map(arr(st.chapters).filter(isObj).map((ch) => [ch.id, rangeOf(ch, line)]));
   // a chapter the speaking character did not witness stays out, and so does an arc that holds one (its witnessed
@@ -4346,7 +4417,19 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
       .sort((x, y) => (x.at ?? -1) - (y.at ?? -1) || x.i - y.i)
       .map((x) => x.f);
   const solo = voices instanceof Set && voices.size === 1;
-  const factLine = (f) => factLineOf(f, solo, groups, suspectOnly(f));
+  // #694: what a fact took the place of rides behind it, for those who knew it; one the user brought back is a fact of its own
+  const byFactId = new Map(arr(st.facts).filter(isObj).map((f) => [f.id, f]));
+  const beforeOf = (f) => {
+    const old = f.replaces ? byFactId.get(f.replaces) : null;
+    return old && !old.mergedInto && str(old.text) && !suspectOnly(f) && knowToo(f, old) ? beforeNote(old) : "";
+  };
+  const factLine = (f) => factLineOf(f, solo, groups, suspectOnly(f)) + beforeOf(f);
+  /** The facts of a block: the ordinary ones, then the quiet ones the scene speaks of, which stand in no order with the rest. */
+  const factLines = (list) => {
+    const plain = list.filter((f) => f.quiet !== true);
+    const quiet = list.filter((f) => f.quiet === true);
+    return [...(plain.length ? ["Facts:", ...plain.map(factLine)] : []), ...(quiet.length ? [QUIET_HEAD, ...quiet.map(factLine)] : [])];
+  };
   // the last chapter shortened to its closing sentences, when a small budget has no room for the whole (#690)
   const closing = new Map();
   const chapterLine = (ch) => "- " + (str(ch.label) ? str(ch.label) + ": " : "") + (closing.get(ch.id) ?? str(ch.text));
@@ -4372,6 +4455,7 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
     const hidden = live.filter((f) => !known(f));
     addOut(dropped, "budget", dRank);
     addOut(hidden.slice(-TRACE_OUT), "speaker");
+    addOut(quietOut, "quiet");
     for (const c of chapters.slice(0, TRACE_IN)) rows.push({ k: arcs.includes(c) ? "a" : "c", i: c.id, s: "in", w: c === bridge ? "bridge" : arcs.includes(c) ? "arc" : "rank", ...(eRank.has(c) ? { r: eRank.get(c) } : {}) });
     const lost = e.filter((c) => !inC.has(c));
     for (const c of lost.slice(0, TRACE_OUT)) rows.push({ k: arcs.includes(c) ? "a" : "c", i: c.id, s: "out", w: "budget", r: eRank.get(c) });
@@ -4391,7 +4475,7 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
   };
   const result = (facts, chapters, head, tail, full) => {
     const text = [head, tail].filter(Boolean).join("\n\n");
-    return { text, head, tail, tokens: estimateTokens(text), facts: facts.length, chapters: chapters.length - arcsOf(chapters), arcs: arcsOf(chapters), cut, full, factIds: facts.map((f) => f.id), trace: traceOf(facts, chapters, full) };
+    return { text, head, tail, tokens: estimateTokens(text), facts: facts.length, chapters: chapters.length - arcsOf(chapters), arcs: arcsOf(chapters), cut, full, factIds: facts.map((f) => f.id), near: [...d, ...b, ...a].filter((f) => (writtenAt(f) ?? line.length) < cut), trace: traceOf(facts, chapters, full) };
   };
 
   // Full record: when everything known fits, none of it is ranked away. The chapters (the fresh arcs in
@@ -4399,9 +4483,25 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
   // the next chapter closes; the facts ride in the tail.
   const allChapters = byStory([...beforeCut, ...arcs]);
   const allFacts = [...a, ...b, ...d];
-  const headOf = (list) => (list.length ? ["[Story record (Litopys): the story so far, up to the messages below. " + (cfg.remembers || REMEMBERS) + "]", ...list.map(chapterLine)].join("\n") : "");
+  // #694: a fact told before the first message of the history says the same in every reply until the cut moves (and then the
+  // history changes too), so it rides above the history with the chapters, where the provider's cache keeps it. What was told
+  // later stays after the history: above it, it would read as older than messages it came after.
+  const above = settledFacts({ live: live.filter((f) => f.quiet !== true), cut, placeOf: writtenAt, key, userName, voices, roster, groups });
+  // (in the order of the record where places are equal, never in the order of the pick: the pick follows the scene)
+  const picked = new Set(allFacts);
+  const headFacts = [...above].filter((f) => picked.has(f));
+  const tailFacts = inTime(allFacts.filter((f) => !above.has(f)));
+  const headOf = (list) =>
+    list.length || headFacts.length
+      ? [
+          "[Story record (Litopys): the story so far, up to the messages below. " + (cfg.remembers || REMEMBERS) + (headFacts.length ? " " + FACT_ORDER + " " + FACTS_ABOVE : "") + "]",
+          ...(headFacts.length && list.length ? ["Chapters:"] : []),
+          ...list.map(chapterLine),
+          ...factLines(headFacts),
+        ].join("\n")
+      : "";
   const fullHead = headOf(allChapters);
-  const fullTail = allFacts.length ? ["[Story record (Litopys): what stays true. " + (cfg.remembers || REMEMBERS) + " " + FACT_ORDER + "]", "Facts:", ...inTime(allFacts).map(factLine)].join("\n") : "";
+  const fullTail = tailFacts.length ? ["[Story record (Litopys): what stays true. " + (cfg.remembers || REMEMBERS) + " " + FACT_ORDER + (headFacts.length && tailFacts.some((f) => f.quiet !== true) ? " " + FACTS_NEWER : "") + "]", ...factLines(tailFacts)].join("\n") : "";
   const fits = (head) => estimateTokens([head, fullTail].filter(Boolean).join("\n\n")) <= budget;
   // #543: an arc is the shorter form of its chapters, wanted only when the chapters themselves do not fit
   if (arcs.length && cfg.arcsWhenNeeded !== false) {
@@ -4420,7 +4520,7 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
     if (!others.length && !facts.length) return "";
     const out = [tailHeader];
     if (others.length) out.push("Earlier chapters:", ...byStory(others).map(chapterLine));
-    if (facts.length) out.push("Facts:", ...inTime(facts).map(factLine));
+    out.push(...factLines(inTime(facts)));
     return out.join("\n");
   };
   const render = () => [renderHead(), renderTail()].filter(Boolean).join("\n\n");
@@ -4861,6 +4961,14 @@ export function remoteNotesFor({ messages, hist, line, dash }) {
   return { messages: out, notes: keep.length, lines: keep.map((j) => at.get(j)) };
 }
 
+/** The newest `n` messages of a request that somebody wrote (no system ones), as one text. */
+const newestOf = (messages, n) =>
+  messages
+    .filter((m) => m && m.role !== "system" && typeof m.content === "string")
+    .slice(-n)
+    .map((m) => m.content)
+    .join("\n");
+
 /**
  * Impersonate writes the player's own line from the same cut history a reply gets, so it needs the story before it (#690):
  * the backstory and this chat's record, with only what the player's character knows. The rest of the blocks are about the
@@ -4883,7 +4991,7 @@ function impersonateInsert(ctx, host) {
     const autoSize = cfg.budgetMode === "auto" ? autoBudget(ctx.turn.contextTokens) : null;
     const chatCfg = withChatConfig(cfg, st);
     const scanText = messages0.filter((m) => m && m.role !== "system" && typeof m.content === "string").slice(-6).map((m) => m.content).join("\n");
-    const insert = st && line.length ? buildInsert({ st, line, dash: readDash(fsx, chatId), meta: rc.meta, cfg: autoSize ? { ...chatCfg, budget: autoSize } : chatCfg, scanText, speakerName, promptCut: promptCutOf(fsx, chatId, line), voices, canon: litCanon(fsx, chatId, rc.meta), player: true }) : null;
+    const insert = st && line.length ? buildInsert({ st, line, dash: readDash(fsx, chatId), meta: rc.meta, cfg: autoSize ? { ...chatCfg, budget: autoSize } : chatCfg, scanText, askedText: newestOf(messages0, 2), speakerName, promptCut: promptCutOf(fsx, chatId, line), voices, canon: litCanon(fsx, chatId, rc.meta), player: true }) : null;
     const blocks = [
       back && { label: "Litopys · backstory", text: back.text },
       insert && insert.head && { label: "Litopys · story so far", text: insert.head },
@@ -4960,7 +5068,8 @@ export function llmRequest(ctx, host) {
     // the model that made the scan vector (the engine says it): vectors of another model are not compared
     const scanModel = scanVec && typeof ctx.turn.scanModel === "string" ? ctx.turn.scanModel : "";
     const vectors = scanVec && st ? loadVectors(fsx, chatId) : null;
-    const insert = !litOff && stm && line.length ? buildInsert({ st: stm, line, dash: readDash(fsx, chatId), meta: rc.meta, cfg: sizedCfg, scanText, speakerName, used, scanVec, scanModel, vectors, promptCut: promptCutOf(fsx, chatId, line), voices: soleVoice(fsx, rc.meta, speakerName), canon: litCanon(fsx, chatId, rc.meta) }) : null;
+    const insertWith = (withCfg) => buildInsert({ st: stm, line, dash: readDash(fsx, chatId), meta: rc.meta, cfg: withCfg, scanText, askedText: newestOf(req.messages, 2), speakerName, used, scanVec, scanModel, vectors, promptCut: promptCutOf(fsx, chatId, line), voices: soleVoice(fsx, rc.meta, speakerName), roster: speakersOf(fsx, rc.meta), canon: litCanon(fsx, chatId, rc.meta) });
+    let insert = !litOff && stm && line.length ? insertWith(sizedCfg) : null;
     // the card's long memory: after what the story and the Dashboard already say, so it never says it twice
     // Only what does not change from reply to reply is compared with: the blocks sit above the history
     // (like the backstory), so a text that moved with the scene or the Dashboard would break the provider's
@@ -4996,7 +5105,7 @@ export function llmRequest(ctx, host) {
     let recall = null;
     if (st && line.length && cfg.recollections !== false && !offForChat(fsx, chatId, "plugin:recollections")) {
       try {
-        recall = recollectionsFor({ fsx, meta: rc.meta, st, line, cut: insert ? insert.cut : cutCount(st, line, chatCfg), speakerName, budget: cfg.recollectBudget });
+        recall = recollectionsFor({ fsx, meta: rc.meta, st, line, cut: insert ? insert.cut : cutCount(st, line, chatCfg), speakerName, budget: cfg.recollectBudget, canon: litCanon(fsx, chatId, rc.meta) });
       } catch (e) {
         try {
           host.log("litopys recollections: " + (e && e.message ? e.message : String(e)));
@@ -5044,6 +5153,26 @@ export function llmRequest(ctx, host) {
       } catch (e) {
         try {
           host.log("litopys verbatim: " + (e && e.message ? e.message : String(e)));
+        } catch {}
+      }
+    }
+    // #694: the lines a fact of this very chat was read from, when the newest message asks about them; the same switch
+    let own = null;
+    if (insert && st && cfg.verbatim === true && !offForChat(fsx, chatId, "plugin:verbatim")) {
+      try {
+        const ownKey = keyOf(litCanon(fsx, chatId, rc.meta));
+        const sole = soleVoice(fsx, rc.meta, speakerName);
+        own = ownPassageFor({ line, st, cut: insert.cut, near: insert.near, scanText: newestOf(req.messages, 1), voices: sole ? new Set([...sole].map(ownKey)) : null, key: ownKey });
+        // its room is the record's own budget: what is free, else the weakest facts step back. When that would turn a full record
+        // into a picked one, or move the text above the history, the passage is not worth it
+        if (own && insert.tokens + own.tokens > insert.trace.limit) {
+          const less = insert.full ? null : insertWith({ ...sizedCfg, budget: insert.trace.limit - own.tokens });
+          if (less && less.head === insert.head) insert = less;
+          else own = null;
+        }
+      } catch (e) {
+        try {
+          host.log("litopys passage: " + (e && e.message ? e.message : String(e)));
         } catch {}
       }
     }
@@ -5116,6 +5245,7 @@ export function llmRequest(ctx, host) {
           ...(habits ? { cardHabits: { cardId: habits.cardId, tokens: habits.tokens, habits: habits.habits, dupes: habits.dupes } } : {}),
           ...(recall ? { recollections: { tokens: recall.tokens, scenes: recall.scenes, who: recall.who } } : {}),
           ...(verbatim ? { verbatim: { tokens: verbatim.tokens, chunks: verbatim.chunks, chats: verbatim.chats, rows: verbatim.rows } } : {}),
+          ...(own ? { ownPassage: { tokens: own.tokens, a: own.a, b: own.b, n: own.n } } : {}),
           ...(presence && presence.cut > 0 ? { presence: { cut: presence.cut, runs: presence.runs.length, near: presence.runs.filter((r) => r.near).length, speaker: str(speakerName) } } : {}),
           ...(remote && remote.notes > 0 ? { remote: { notes: remote.notes } } : {}),
         }),
@@ -5170,9 +5300,15 @@ export function llmRequest(ctx, host) {
       promptSources.parts.push({ kind: "memory", label: "Litopys · recollections", text: t_recall_text.trim() });
     }
     if (verbatim && verbatim.text) {
+      // which passage fits changes with every reply, so it follows the history: above it, it broke the provider's cache (#694)
       const t_verbatim_text = said(verbatim.text);
-      messages = withInsert(messages, t_verbatim_text);
+      messages = withTailInsert(messages, t_verbatim_text);
       promptSources.parts.push({ kind: "memory", label: "Litopys · earlier, word for word", text: t_verbatim_text.trim() });
+    }
+    if (own) {
+      const t_own_text = said(own.text);
+      messages = withTailInsert(messages, t_own_text);
+      promptSources.parts.push({ kind: "memory", label: "Litopys · earlier in this chat, word for word", text: t_own_text.trim() });
     }
     if (insert && insert.head) {
       const t_insert_head = said(insert.head);
@@ -5509,7 +5645,7 @@ function queueAdd(st, drafts, why, reason, chapterId, now, origin) {
 }
 
 /** The proposal's `add`: the drafts become facts with new ids; a draft that replaces a fact retires that one. Returns the new ids. */
-function acceptAdd(st, p, now) {
+function acceptAdd(st, p, now, line = []) {
   const ids = [];
   for (const d of arr(p.facts)) {
     if (!isObj(d) || !str(d.text)) continue;
@@ -5522,6 +5658,7 @@ function acceptAdd(st, p, now) {
       old.updatedAt = now;
     }
     st.facts.push(fact);
+    if (str(fact.slot)) closeSlot(st, fact, line, now);
     ids.push(fact.id);
   }
   return ids;
@@ -5700,6 +5837,7 @@ function undoRetireOrMerge(st, p, now) {
       f.status = "active";
       f.updatedAt = now;
     }
+    stillHolds(st, facts.map((f) => f.id));
     return facts;
   }
   const merged = st.facts.find((f) => f.id === p.undo.merged);
@@ -5749,6 +5887,75 @@ function undoProposal(st, p, now) {
   const text = p.op === "pin" ? str(target.text) : str(p.text);
   addActivity(st, "user", "proposal.undo", "Took back a proposal: " + str(p.op) + " " + quote(text), [p.id, target.id], now, { op: str(p.op), text });
   return null;
+}
+
+// ---------- one answer at a time (#694) ----------
+/** The questions a fact may answer; `about`: it needs a thing, a group or a person after it; `shared`: the answer is one for the whole story, whoever the fact is about. */
+const SLOTS = { home: {}, job: { about: true }, rank: { about: true }, owner: { about: true, shared: true }, leader: { about: true, shared: true }, state: { about: true }, bond: { about: true } };
+const SLOT_TYPES = new Set(["event", "trait", "change", "relation", "world"]);
+/** A model's slot as kept ("owner: silver key", "bond: Bram"), or "" when it is none of the questions or lacks what it is about. */
+export function slotOf(raw, type, canon = (n) => str(n)) {
+  if (!SLOT_TYPES.has(type)) return "";
+  const m = /^\s*([a-z]+)\s*(?:[:\-\u2013]\s*|\s+(?:of|at|in|with|to)\s+|\s+|$)(.*)$/iu.exec(str(raw));
+  const kind = m ? m[1].toLowerCase() : "";
+  if (!Object.hasOwn(SLOTS, kind)) return "";
+  if (!SLOTS[kind].about) return kind;
+  const about = kind === "bond" ? str(canon(m[2])) : wordTokensM3b(m[2]).slice(0, 5).join(" ");
+  return about ? kind + ": " + cut(about, 60) : "";
+}
+/** What two facts must share to answer one question: the slot by word stems, and the subject unless the answer is shared. A bond is the same from both sides. */
+function slotKeyOf(f) {
+  const slot = str(f.slot);
+  const kind = slot.split(":")[0];
+  if (!Object.hasOwn(SLOTS, kind)) return "";
+  const about = slot.slice(kind.length + 1).trim().toLowerCase();
+  const subject = str(f.subject).toLowerCase();
+  if (kind === "bond") return "bond|" + [subject, about].sort().join("|");
+  return kind + "|" + (SLOTS[kind].shared ? "" : subject) + "|" + wordTokensM3b(about).map((w) => wordStemM3b(w).replace(/([a-z]{2}[^\W\ds])s$/, "$1")).join(" ");
+}
+/** Does everyone who knew the old fact know the new one? If not, the old one is still what they believe. */
+const knowToo = (old, next) => next.knownBy === "all" || (Array.isArray(old.knownBy) && Array.isArray(next.knownBy) && old.knownBy.every((k) => next.knownBy.some((n) => sameName(k, n))));
+/**
+ * A new fact answers a question an older fact answers too: a proposal to retire the older one, which goes the way of every other
+ * retire (at once with an Undo, or waiting for the user), and `replaces`, so the prompt can say what used to be. An answer told
+ * later in the story is not touched.
+ */
+function closeSlot(st, fact, line, now) {
+  const key = slotKeyOf(fact);
+  if (!key) return;
+  const place = factPlacer(line, new Map(st.chapters.filter(isObj).map((ch) => [ch.id, rangeOf(ch, line)])));
+  const at = place(fact);
+  const chapter = isObj(fact.src) ? str(fact.src.chapter) : "";
+  // (two answers of one scene are left alone: it is mostly one thing said twice)
+  const old = st.facts.filter((f) => isObj(f) && f !== fact && f.status === "active" && f.type !== "belief" && f.rumour !== true && slotKeyOf(f) === key && !(chapter && isObj(f.src) && f.src.chapter === chapter) && (place(f) ?? -1) <= (at ?? line.length)).sort((x, y) => (place(x) ?? -1) - (place(y) ?? -1));
+  for (const f of old) {
+    fact.replaces = f.id;
+    // somebody who knew the old answer has not learned the new one: it stays for them, and `replacedFor` keeps it from the others
+    if (!knowToo(f, fact)) continue;
+    if (st.proposals.some((p) => isObj(p) && p.op === "retire" && p.status === "pending" && arr(p.targets).includes(f.id))) continue;
+    st.proposals.push({ id: "p" + ++st.counters.proposal, op: "retire", targets: [f.id], reason: "a newer fact says how it stands now: " + cut(str(fact.text), 160), by: fact.id, status: "pending", ...(chapter ? { chapter } : {}), at: now });
+  }
+}
+
+/** The user said the older answer still holds (a retire refused or undone, a fact restored): nothing takes its place any more. */
+function stillHolds(st, ids) {
+  for (const f of st.facts) if (isObj(f) && ids.includes(f.replaces)) delete f.replaces;
+}
+/**
+ * `(fact) => true` for an active fact a newer answer took the place of, for the people of `minds` (sets of names): each of them who
+ * knows the old one knows the new one. One the user pinned, wrote, edited or brought back stays, and so does one whose retire waits.
+ */
+function replacedFor(st, minds, key, groups) {
+  const next = new Map();
+  for (const f of arr(st.facts)) if (isObj(f) && f.status === "active" && str(f.replaces)) next.set(f.replaces, [...(next.get(f.replaces) || []), f]);
+  if (!next.size || !minds.length) return () => false;
+  const waits = new Set(arr(st.proposals).filter((p) => isObj(p) && p.op === "retire" && p.status === "pending").flatMap((p) => arr(p.targets)));
+  const heads = minds.map((m) => (groups ? new Set([...m, ...groups.tokensFor(m)]) : m));
+  const knows = (f, mind) => f.knownBy === "all" || (Array.isArray(f.knownBy) && f.knownBy.some((k) => mind.has(key(k))));
+  return (f) => {
+    if (!next.has(f.id) || f.pinned === true || f.edited === true || f.kept === true || f.origin === "user" || waits.has(f.id)) return false;
+    return next.get(f.id).some((n) => heads.every((m) => !knows(f, m) || knows(n, m)));
+  };
 }
 
 // ---------- applying the worker result ----------
@@ -5951,12 +6158,13 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       if (factAdds.length >= 8) break;
       const because = ctx.causes === false ? "" : causeOf(st, op);
       const also = ctx.searchWords === false ? [] : cleanAlso(op.also, text);
+      const slot = ctx.slots === false ? "" : slotOf(op.slot, type, canon);
       // #184 P5: with "risky" a change fact, or one that may contradict what the user pinned or wrote, waits for a yes
       if (ctx.riskyAdds) {
         const why = addRisk(st, { text, subject, type });
         if (why) {
           if (!st.proposals.some((q) => q.op === "add" && q.status === "pending" && sameFact(str(q.text), text))) {
-            queueAdd(st, [{ text, subject, knownBy, ...(suspectedBy.length ? { suspectedBy } : {}), ...(proof.provenBy.length ? { provenBy: proof.provenBy } : {}), ...(secret ? { secret: true } : {}), type, weight, pinned: false, ...(because ? { because } : {}), ...(also.length ? { also } : {}), src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], why, "chapter " + chapterId, chapterId, now);
+            queueAdd(st, [{ text, subject, knownBy, ...(suspectedBy.length ? { suspectedBy } : {}), ...(proof.provenBy.length ? { provenBy: proof.provenBy } : {}), ...(secret ? { secret: true } : {}), type, weight, pinned: false, ...(because ? { because } : {}), ...(also.length ? { also } : {}), ...(slot ? { slot } : {}), src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], why, "chapter " + chapterId, chapterId, now);
           }
           continue;
         }
@@ -5976,6 +6184,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         status: "active",
         ...(because ? { because } : {}),
         ...(also.length ? { also } : {}),
+        ...(slot ? { slot } : {}),
         src: { from: scene.from, to: scene.to, chapter: chapterId },
         origin: "chapter",
         at: now,
@@ -5986,6 +6195,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         before.splice(before.indexOf(again), 1);
       } else st.facts.push(fact);
       factAdds.push(fact);
+      if (slot) closeSlot(st, fact, line, now);
       // only the user pins; the worker proposes a pin for a key fact (M4a)
       if (weight === "key") {
         fact.pinProposed = true;
@@ -6046,7 +6256,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         // #184 P5: a new version of a change fact waits for a yes; accepting it retires the old one
         const because = ctx.causes === false ? "" : causeOf(st, op);
         if (!st.proposals.some((q) => q.op === "add" && q.status === "pending" && arr(q.facts).some((d) => isObj(d) && d.supersedes === target.id))) {
-          queueAdd(st, [{ text, subject: target.subject, knownBy: target.knownBy, ...knowingOf([target], target.knownBy, text), weight: target.weight, pinned: target.pinned, type: "change", ...(because && because !== target.id ? { because } : {}), supersedes: target.id, src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], "change", "chapter " + chapterId, chapterId, now);
+          queueAdd(st, [{ text, subject: target.subject, knownBy: target.knownBy, ...knowingOf([target], target.knownBy, text), ...(str(target.slot) ? { slot: target.slot } : {}), weight: target.weight, pinned: target.pinned, type: "change", ...(because && because !== target.id ? { because } : {}), supersedes: target.id, src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], "change", "chapter " + chapterId, chapterId, now);
         }
       } else if ((op.type === "change" || target.type === "change") && target.edited !== true) {
         // Apply at once: supersede
@@ -6059,6 +6269,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
           subject: target.subject,
           knownBy: target.knownBy,
           ...knowingOf([target], target.knownBy, text),
+          ...(str(target.slot) ? { slot: target.slot } : {}),
           weight: target.weight,
           pinned: target.pinned,
           type: "change",
@@ -6616,7 +6827,10 @@ export function forkFrom(fsx, parentSt, parentLine, parentMessageId, chatId, chi
   // words a later chapter gave a fact are taken back, newest first, where the record still knows the old ones
   if (!copyAll) {
     for (const p of arr(parentSt.proposals).slice().reverse()) {
-      if (!isObj(p) || p.op !== "rewrite" || p.status !== "accepted" || !isObj(p.undo) || !str(p.undo.text) || !isLater(proposalPlace(parentSt, p))) continue;
+      if (!isObj(p) || p.status !== "accepted" || !isObj(p.undo) || !isLater(proposalPlace(parentSt, p))) continue;
+      // what a later chapter retired by itself (an answer it replaced, #694) still holds here
+      if (p.op === "retire") for (const f of child.facts) if (arr(p.undo.retired).includes(f.id) && f.status === "retired" && !f.mergedInto) f.status = "active";
+      if (p.op !== "rewrite" || !str(p.undo.text)) continue;
       const f = child.facts.find((x) => x.id === arr(p.targets)[0]);
       if (f && str(f.text) === str(p.text)) unrewriteFact(parentSt, p, f);
     }
@@ -7944,6 +8158,7 @@ export function onTick(_ctx, host) {
                 habits: chatCfg.habits !== false,
                 causes: chatCfg.causes !== false,
                 searchWords: chatCfg.searchWords !== false,
+                slots: chatCfg.slots !== false,
                 turns: chatCfg.turns !== false,
                 // a rebuild's generation is written beside the record in use: nothing waits there
                 riskyAdds: chatCfg.proposals === "risky" && g === cur,
@@ -9267,7 +9482,7 @@ function backstoryPart({ fsx, from, here, knowers, groups, voices, cap, usedFact
   const subj = (f) => str(f.subject).toLowerCase();
   const known = (f) => f.knownBy === "all" || (Array.isArray(f.knownBy) && f.knownBy.some((k) => knowers.has(str(k).toLowerCase())));
   const factKey = (f) => str(f.text).trim().toLowerCase();
-  const active = arr(pst.facts).filter((f) => isObj(f) && f.status === "active" && str(f.text) && known(f) && !usedFacts.has(factKey(f)));
+  const active = arr(pst.facts).filter((f) => isObj(f) && f.status === "active" && str(f.text) && f.quiet !== true && known(f) && !usedFacts.has(factKey(f)));
 
   const ranges = new Map();
   const chapters = arr(pst.chapters)
@@ -9534,7 +9749,7 @@ export function farDigest(fsx, chatId) {
     .filter((u) => u.text)
     .sort((x, y) => x.at - y.at);
   const facts = st.facts
-    .filter((f) => isObj(f) && f.status === "active" && str(f.text) && (f.pinned === true || f.weight === "key"))
+    .filter((f) => isObj(f) && f.status === "active" && str(f.text) && f.quiet !== true && (f.pinned === true || f.weight === "key"))
     .sort((x, y) => (Number(y.updatedAt) || 0) - (Number(x.updatedAt) || 0))
     .slice(0, 30)
     .map((f) => ({ text: str(f.text), subject: str(f.subject), knownBy: f.knownBy, type: f.type, pinned: f.pinned === true, weight: f.weight, ...(f.type === "belief" ? { holder: f.holder, prov: f.prov } : {}) }));
@@ -10212,6 +10427,60 @@ export function verbatimFor({ fsx, chatId, scanText, voices, key = (n) => str(n)
   return { text, tokens: estimateTokens(text), chunks: parts.length, chats: new Set(rows.map((r) => r.c)).size, rows };
 }
 
+/** The room of a passage of this chat (#694), header and all, in tokens, and the length its chunks are cut at. */
+const OWN_PASSAGE_TOKENS = 200;
+const OWN_CHUNK_CHARS = 420;
+/** How many facts and scenes are looked at, and how many rare words a passage must share with what is said now. */
+const OWN_FACTS = 10;
+const OWN_SCENES = 4;
+const OWN_WORDS = 3;
+/**
+ * #694: from a fact back to the words it was read from. `near` are the facts told before the cut, the best match first; the scenes
+ * they come from are searched for the passage that shares the most rare words with `scanText`. Only those few scenes are read, so a
+ * long chat costs no more than a short one. Rare: in at most three messages, or 4 of a hundred, of what lies before the cut. null when no
+ * passage shares more of them than luck explains.
+ */
+export function ownPassageFor({ line, st, cut, near, scanText, voices, key = (n) => str(n).toLowerCase() }) {
+  const before = line.slice(0, cut);
+  const share = chatWordShare(before);
+  const scan = recallStemsOf(scanText);
+  if (!share || scan.length < OWN_WORDS) return null;
+  const counted = Math.min(before.length, FREQ_WINDOW);
+  const rare = new Set(scan.filter((w) => share(w) * counted <= Math.max(3, counted * 0.04)));
+  if (rare.size < OWN_WORDS) return null;
+  const at = new Map(before.map((m, i) => [m.id, i]));
+  const chapters = new Map(arr(st.chapters).filter(isObj).map((ch) => [ch.id, ch]));
+  const scenes = new Map();
+  for (const f of near.slice(0, OWN_FACTS)) {
+    const src = isObj(f.src) ? f.src : {};
+    const ch = chapters.get(src.chapter);
+    if (!ch || scenes.has(ch.id) || !witnessed(ch, voices, key)) continue;
+    const r = rangeOf(ch, line);
+    if (!r.orphan && r.toIdx < cut && at.has(ch.from)) scenes.set(ch.id, { ch, r });
+    if (scenes.size >= OWN_SCENES) break;
+  }
+  const chunks = [];
+  for (const { ch, r } of scenes.values()) {
+    const part = before.slice(r.fromIdx, r.toIdx + 1);
+    for (const chunk of recallCut(part, part.map(recallLine), part.map(() => ch), OWN_CHUNK_CHARS)) chunks.push({ ch, chunk });
+  }
+  // the same bar as for an earlier chat: more shared rare words than luck explains, whatever the length of the scan. How often a
+  // chunk holds a word by luck is counted over the whole chat: the few scenes read here say nothing about that
+  const messages = [...scenes.values()].reduce((sum, { r }) => sum + r.toIdx - r.fromIdx + 1, 0);
+  const perChunk = Math.max(1, messages / Math.max(1, chunks.length));
+  const lambda = [...rare].reduce((sum, w) => sum + Math.min(1, share(w) * perChunk), 0);
+  let best = null;
+  for (const c of chunks) {
+    const stems = recallStemsOf(c.chunk.t).filter((w) => rare.has(w));
+    if (stems.length < OWN_WORDS || (best && stems.length <= best.stems.length)) continue;
+    if (chunks.length * poissonTail(stems.length, lambda) <= RECALL_CHANCE) best = { ...c, stems };
+  }
+  if (!best) return null;
+  const text = "[Earlier in this chat, word for word" + (str(best.ch.label) ? ' ("' + str(best.ch.label) + '")' : "") + ": it shares rare words with what is being said now. What has happened since is newer and wins over it.]\n" + recallExcerpt(best.chunk.t, best.stems, Math.min(OWN_CHUNK_CHARS, 2 * (OWN_PASSAGE_TOKENS - 60)));
+  const tokens = estimateTokens(text);
+  return tokens > OWN_PASSAGE_TOKENS ? null : { text, tokens, a: str(best.chunk.a), b: str(best.chunk.b), n: best.stems.length };
+}
+
 // ---------- M4a: the user edits the record ----------
 const FACT_TYPES = ["event", "trait", "change", "relation", "world", "plan", "belief"];
 const FACT_WEIGHTS = ["everyday", "important", "key"];
@@ -10271,6 +10540,7 @@ function pinFact(st, fact, replaceId, limit, now) {
   const pinned = pinnedOf(st, fact.subject);
   if (pinned.length >= limit) return { status: 409, json: { error: "pin limit", limit, subject: str(fact.subject), pinned } };
   fact.pinned = true;
+  delete fact.quiet;
   fact.updatedAt = now;
   delete fact.pinProposed;
   // the worker's pending proposal to pin it is settled by the user's own pin
@@ -10413,7 +10683,7 @@ export function turnRoute(fsx, body) {
 export function factRoute(fsx, body) {
   const b = isObj(body) ? body : {};
   const op = str(b.op);
-  if (!["add", "edit", "pin", "unpin", "retire", "restore", "delete", "know"].includes(op)) return bad("unknown op");
+  if (!["add", "edit", "pin", "unpin", "retire", "restore", "delete", "know", "quiet", "unquiet"].includes(op)) return bad("unknown op");
   const cfg = loadConfig(fsx);
   return mutateChat(fsx, str(b.chatId), (st, line) => {
     const now = Date.now();
@@ -10541,6 +10811,19 @@ export function factRoute(fsx, body) {
       addActivity(st, "user", "fact.pin", text, other ? [fact.id, other.id] : [fact.id], now, other ? { text: fact.text, replaced: other.text } : { text: fact.text });
       return;
     }
+    // #694: true, but told to the model only when the scene speaks of it; a pin says the opposite, so one takes the other off
+    if (op === "quiet" || op === "unquiet") {
+      const on = op === "quiet";
+      if (on && fact.status !== "active") return { status: 409, json: { error: "not active" } };
+      if ((fact.quiet === true) === on) return;
+      if (on) {
+        fact.quiet = true;
+        fact.pinned = false;
+      } else delete fact.quiet;
+      fact.updatedAt = now;
+      addActivity(st, "user", "fact." + op, (on ? "Only when asked: " : "Told again without asking: ") + quote(fact.text), [fact.id], now, { text: fact.text });
+      return;
+    }
     if (op === "unpin") {
       if (fact.pinned !== true) return;
       fact.pinned = false;
@@ -10564,6 +10847,7 @@ export function factRoute(fsx, body) {
       fact.status = "active";
       // the user's word: an edit of its scene does not take it away again (#691)
       fact.kept = true;
+      stillHolds(st, [fact.id]);
       fact.updatedAt = now;
       addActivity(st, "user", "fact.restore", "Restored: " + quote(fact.text), [fact.id], now, { text: fact.text });
       return;
@@ -11053,7 +11337,7 @@ export function proposalRoute(fsx, body) {
   const op = str(b.op);
   if (op !== "accept" && op !== "reject" && op !== "undo") return bad("unknown op");
   const cfg = loadConfig(fsx);
-  return mutateChat(fsx, str(b.chatId), (st) => {
+  return mutateChat(fsx, str(b.chatId), (st, line) => {
     const now = Date.now();
     const p = st.proposals.find((x) => x.id === str(b.id));
     if (!p) return { status: 404, json: { error: "no such proposal" } };
@@ -11062,13 +11346,14 @@ export function proposalRoute(fsx, body) {
     const what = str(p.op) + (p.text ? " " + quote(p.text) : "");
     if (op === "reject") {
       settle(p, "rejected", now);
+      if (p.op === "retire") stillHolds(st, arr(p.targets));
       addActivity(st, "user", "proposal.reject", "Rejected a proposal: " + what, [p.id, ...arr(p.targets)], now, { op: str(p.op), text: str(p.text) });
       return;
     }
     if (op !== "accept") return bad("unknown op");
     // a new fact that waited (#184 P5): the drafts become facts
     if (p.op === "add") {
-      const made = acceptAdd(st, p, now);
+      const made = acceptAdd(st, p, now, line);
       if (!made.length) return bad("the proposal has no text");
       for (const f of st.facts) if (made.includes(f.id)) f.kept = true;
       settle(p, "accepted", now);
@@ -11956,10 +12241,61 @@ export function soleVoice(fsx, meta, speakerName) {
   return names.size && !many ? names : null;
 }
 
+/** The names of each member of a group whose members answer in turn (#694), or undefined: a chat with one card, or a group a narrator voices. */
+export function speakersOf(fsx, meta) {
+  const gid = str(meta && meta.groupId);
+  const g = gid && SAFE_ID.test(gid) ? readJson(fsx, "groups/" + gid + ".json", null) : null;
+  if (!isObj(g) || g.generationMode === "narrator") return undefined;
+  const sets = arr(g.memberIds).map((id) => cardNamesOf(cardOf(fsx, str(id)))).filter((names) => names.size);
+  return sets.length ? sets : undefined;
+}
+
 /** The room of the "what the character remembers" blocks, in tokens: the default and the range of `recollectBudget`. */
 const RECOLLECT_TOKENS = 300;
 const RECOLLECT_MIN = 100;
 const RECOLLECT_MAX = 1500;
+
+/** How many words in a row a recollection must share with a fact to count as telling it. */
+const LEAK_WORDS = 4;
+/**
+ * #694: `(view, chapterId) => true` when a recollection repeats, four words in a row, a fact its owner does not know: one that is
+ * kept secret, or one from another scene (what the person saw in this scene is theirs to remember, whatever the list of knowers
+ * says). The words must hold two besides names and small words, and stand in no fact the person does know. Read each time, so a
+ * recollection comes back when the person learns the fact.
+ */
+export function hiddenFrom(st, canon) {
+  const key = keyOf(canon);
+  const groups = canon && canon.groups ? canon.groups : null;
+  const facts = arr(st && st.facts).filter((f) => isObj(f) && f.status === "active" && str(f.text));
+  const runs = new Map();
+  const wordsOf = (text) => normTextM3b(text).split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+  const runsOf = (f) => {
+    if (runs.has(f)) return runs.get(f);
+    const names = nameStems(str(f.text), [f.subject, ...(Array.isArray(f.knownBy) ? f.knownBy : [])].flatMap((n) => str(n).split(/\s+/)));
+    const words = wordsOf(f.text);
+    const out = new Set();
+    for (let i = 0; i + LEAK_WORDS <= words.length; i++) {
+      const run = words.slice(i, i + LEAK_WORDS);
+      if (new Set(wordTokensM3b(run.join(" ")).map(wordStemM3b).filter((w) => !names.has(w))).size >= 2) out.add(run.join(" "));
+    }
+    runs.set(f, out);
+    return out;
+  };
+  return (view, chapterId) => {
+    const who = key(view.who);
+    const asWho = new Set([who, ...(groups ? groups.tokensFor(new Set([who])) : [])]);
+    const knows = (f) => !Array.isArray(f.knownBy) || key(f.subject) === who || f.knownBy.some((k) => asWho.has(key(k)));
+    const hidden = facts.filter((f) => !knows(f) && (f.secret === true || !(isObj(f.src) && f.src.chapter === chapterId)));
+    if (!hidden.length) return false;
+    const words = wordsOf(view.text);
+    const said = new Set();
+    for (let i = 0; i + LEAK_WORDS <= words.length; i++) said.add(words.slice(i, i + LEAK_WORDS).join(" "));
+    const told = hidden.flatMap((f) => [...runsOf(f)].filter((r) => said.has(r)));
+    if (!told.length) return false;
+    const own = new Set(facts.filter(knows).flatMap((f) => [...runsOf(f)]));
+    return told.some((r) => !own.has(r));
+  };
+}
 
 /**
  * The blocks "what the character remembers" (#99): the recollections the chapter worker wrote for the character (or,
@@ -11968,14 +12304,15 @@ const RECOLLECT_MAX = 1500;
  * the older ones stay in `text`, above the history. Both stay the same between replies until a chapter closes or the
  * speaker changes. null when the chat has none for this reply.
  */
-export function recollectionsFor({ fsx, meta, st, line, cut, speakerName, budget }) {
+export function recollectionsFor({ fsx, meta, st, line, cut, speakerName, budget, canon }) {
   if (!st || !line.length) return null;
   const room = clamp(intOf(budget, RECOLLECT_TOKENS), RECOLLECT_MIN, RECOLLECT_MAX);
   const { names, many, name } = recollectors(fsx, meta, speakerName);
   if (!names.size) return null;
   const rows = [];
+  const tells = hiddenFrom(st, canon);
   for (const ch of chaptersBeforeCut(st, line, cut)) {
-    const mine = arr(ch.views).filter((x) => isObj(x) && str(x.text) && names.has(str(x.who).toLowerCase()));
+    const mine = arr(ch.views).filter((x) => isObj(x) && str(x.text) && names.has(str(x.who).toLowerCase()) && !tells(x, ch.id));
     if (mine.length) rows.push({ ch, mine });
   }
   if (!rows.length) return null;
@@ -12982,7 +13319,7 @@ function carriesRoute(fsx, query) {
   const last = readJson(fsx, INSERT_DIR + chatId + ".json", null);
   let insert = null;
   try {
-    insert = st && line.length ? buildInsert({ st: withMeanwhile(st, fsx, chatId, rc.meta), line, dash, meta: rc.meta, cfg, scanText: "", speakerName, used: {}, voices: soleVoice(fsx, rc.meta, speakerName), canon: litCanon(fsx, chatId, rc.meta, dash) }) : null;
+    insert = st && line.length ? buildInsert({ st: withMeanwhile(st, fsx, chatId, rc.meta), line, dash, meta: rc.meta, cfg, scanText: "", speakerName, used: {}, voices: soleVoice(fsx, rc.meta, speakerName), roster: speakersOf(fsx, rc.meta), canon: litCanon(fsx, chatId, rc.meta, dash) }) : null;
   } catch {}
   const back = buildBackstory({ fsx, chatId, line, meta: rc.meta, cfg, speakerName, voices: soleVoice(fsx, rc.meta, speakerName) });
   let habits = null;

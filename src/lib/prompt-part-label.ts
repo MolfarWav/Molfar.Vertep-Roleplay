@@ -22,6 +22,7 @@ export const PART_LABELS: Record<string, MsgKey> = {
   'Litopys · character habits': 'ppl.litHabits',
   'Litopys · recollections': 'ppl.litRecall',
   'Litopys · earlier, word for word': 'ppl.litVerbatim',
+  'Litopys · earlier in this chat, word for word': 'ppl.litOwnPassage',
   'Litopys · who knows what': 'ppl.litKnows',
   'Litopys · latest recollection': 'ppl.litLatest',
   'Litopys · hidden plan': 'ppl.litPlan',
