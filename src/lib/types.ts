@@ -285,6 +285,13 @@ export interface ChatBranch {
  *  how many had a usage, tokens in and out, tokens read from the cache, and the known cost of `costN` of them. */
 export interface ChatUse { n: number; tin: number; tout: number; cached: number; cost: number; costN: number }
 
+/** Where the last real prompt's history started (the messages before it were left out); `lost`: those of them no chapter holds, and the last such one. */
+export interface PromptCut {
+  count: number
+  upTo: string | null
+  lost?: { count: number; upTo: string | null }
+}
+
 export interface Chat {
   id: ID
   characterId: ID
@@ -312,7 +319,7 @@ export interface Chat {
     includeInWIScan: boolean
   }
   litopysCut?: { count: number; upTo: string | null }
-  promptCut?: { count: number; upTo: string | null } | null
+  promptCut?: PromptCut | null
   /** Molfar.Vertep#537: a long chat loads by pages (lib/chat-page.ts). Where `messages[0]` stands in the whole chat;
    *  absent or 0 = `messages` starts at the chat's first message. */
   firstIndex?: number

@@ -395,7 +395,8 @@ rebuild, 404 for a chat with no record yet); `GET /litopys/chat` returns `chatCo
   chapters in story order above the history, the facts below it: the sidecar `litopys/insert/<chatId>.json` has
   `full: true`, and the Prompt board part says "full record"). When it does not fit, chapters and arcs are held at
   least 40% of what is left after the pinned facts, the facts of those present and the chapter just before the cut,
-  and what one kind leaves unused goes to the other; at most 60 ranked chapters. An item goes in whole or not at all.
+  and what one kind leaves unused goes to the other; at most 60 ranked chapters. An item goes in whole or not at all, except
+  the chapter just before the cut: its room is kept after the pinned facts, and when the whole does not fit its last sentences go in (#690).
 - `budgetMode` (`auto`, default, or `fixed`): in `auto` the memory size is 15% of the model's context window (at least
   800, at most 16000) when the engine says the window in the turn labels (`turn.contextTokens`); without that label, or
   in `fixed`, `budget` is used. A config that has a `budget` and no `budgetMode` counts as `fixed` (a size the user chose
@@ -403,15 +404,17 @@ rebuild, 404 for a chat with no record yet); `GET /litopys/chat` returns `chatCo
   apply the same rule. 15% is a first guess, not tuned on real chats.
 - `cutMode` (`fit`, default, or `scenes`) and `sceneKeep` (`litopys/config.json`): which of the messages a chapter
   holds leave the prompt. `fit`: the cut is a ceiling (what chapters cover, outside the last `recentMessages`, default
-  100) and only as many leave as the model's window has no room for; a chat that fits is sent in full. `scenes`: a
+  100) and only as many leave as the model's window has no room for, up to the end of that scene (#690, `litopysFitCut`: not when
+  it would take more than half of what fits, nor into the recent messages unless the window is there already; the cut then falls
+  inside the scene and its chapter goes in as well); a chat that fits is sent in full. `scenes`: a
   scene leaves whole as soon as a chapter (or an arc over chapters) holds it, never in part, and the last `sceneKeep`
   messages (2 and up, no upper limit that matters) always stay after it; the window still trims the rest. After a real
   generation the engine writes `litopys/prompt-cut/<chatId>.json` (`{ count, upTo, hist }`: where the prompt's word-for-word
   history began, `count` 0 = the whole chat; `hist` is `[{ id, h }]`, the message id and a hash of role and text of each history
-  message as sent, at most 400, for the presence cut); the Litopys insert carries a chapter for every message before it, and in
+  message as sent, at most 400, for the presence cut, empty when the history goes as one message; `off: true` when Litopys was off for the chat); the Litopys insert carries a chapter for every message before it, and in
   both modes exactly those (#283: `fit` used to take the larger of its own cut and the engine's, which put a chapter beside
   messages the prompt still carried). `litopys/config.json` `recentTokens` (#283, 0 = off, else 500 to 400000): the direct tail is
-  the newest messages that fit that many tokens (at least 2, at most 200) instead of `recentMessages` of them; global only. `GET /chats/:id` returns that as `meta.promptCut` and the ceiling (or, in `scenes`, the
+  the newest messages that fit that many tokens (at least 2, at most 200) instead of `recentMessages` of them; global only. `GET /chats/:id` returns that as `meta.promptCut` (with `lost: { count, upTo }`, the messages before it that no chapter holds, and the last of them) and the ceiling (or, in `scenes`, the
   cut) as `meta.litopysCut`.
 - `promptAlert` (`auto`, default, `tokens` or `off`) and `promptAlertTokens` (1000 to 5000000, default 30000; `litopys/config.json`, #261):
   when the chat's popup offers a continuation chat. The size is what the model was sent for the newest reply (`usage.input` plus cached input

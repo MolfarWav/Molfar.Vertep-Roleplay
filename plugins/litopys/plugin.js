@@ -3884,7 +3884,7 @@ export function factLineOf(f, solo, groups, suspicion) {
 }
 
 /** The fill order and text of the Litopys insert; null when nothing can be inserted. */
-export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, used, scanVec, scanModel, vectors, promptCut, voices: voices0, canon }) {
+export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, used, scanVec, scanModel, vectors, promptCut, voices: voices0, canon, player }) {
   if (!st || !Array.isArray(line) || !line.length) return null;
   // the engine says where the last prompt's history started (null: it did not say). That is the cut, in both modes: the window
   // may have dropped more than the recent window allows (what lies before is carried here), and a message the prompt still
@@ -3919,8 +3919,9 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
   const ranges = new Map(arr(st.chapters).filter(isObj).map((ch) => [ch.id, rangeOf(ch, line)]));
   // a chapter the speaking character did not witness stays out, and so does an arc that holds one (its witnessed
   // chapters then ride by themselves)
-  const beforeAll = chaptersBeforeCut(st, line, cut);
-  const allBefore = beforeAll.filter((ch) => witnessed(ch, voices, key));
+  // (`player`: the player's own line. The player's character was in every scene of the chat, named in the cast or not)
+  const beforeAll = chaptersBeforeCut(st, line, cut, told !== null);
+  const allBefore = beforeAll.filter((ch) => witnessed(ch, player ? null : voices, key));
   if (!active.length && !allBefore.length) return null;
   // M4d: a fresh arc whose chapters all left the prompt rides in their place, never beside them
   const beforeIds = new Set(allBefore.map((ch) => ch.id));
@@ -3982,7 +3983,9 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
       .map((x) => x.f);
   const solo = voices instanceof Set && voices.size === 1;
   const factLine = (f) => factLineOf(f, solo, groups, suspectOnly(f));
-  const chapterLine = (ch) => "- " + (str(ch.label) ? str(ch.label) + ": " : "") + str(ch.text);
+  // the last chapter shortened to its closing sentences, when a small budget has no room for the whole (#690)
+  const closing = new Map();
+  const chapterLine = (ch) => "- " + (str(ch.label) ? str(ch.label) + ": " : "") + (closing.get(ch.id) ?? str(ch.text));
   const budget = clamp(cfg && cfg.budget, 200, BUDGET_MAX);
   const byStory = (list) => list.slice().sort((x, y) => ranges.get(x.id).fromIdx - ranges.get(y.id).fromIdx);
   const arcsOf = (list) => list.filter((x) => arcs.includes(x)).length;
@@ -4069,8 +4072,27 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
     return i;
   };
   fill(facts, a, 0, budget);
-  fill(facts, b, 0, budget);
-  if (bridge) fill(chapters, [bridge], 0, budget);
+  // the last chapter tells what the prompt lost right before its first message: its room is kept from the changes and traits,
+  // which have no limit of their own and could take all of a small budget (#690). Pinned facts still go first.
+  const bridgeRoom = bridge ? estimateTokens([headHeader, chapterLine(bridge)].join("\n")) + 2 : 0;
+  const free = budget - estimateTokens(render());
+  const nextB = fill(facts, b, 0, budget - (bridgeRoom <= free ? bridgeRoom : Math.ceil(free / 2)));
+  if (bridge && !fill(chapters, [bridge], 0, budget)) {
+    // not even then: its last sentences, as many as fit, for they lead into the first message of the history
+    const sentences = str(bridge.text).split(SENTENCE_SPLIT).filter((s) => s.trim());
+    chapters.push(bridge);
+    let from = sentences.length;
+    for (; from > 0; from--) {
+      closing.set(bridge.id, "… " + sentences.slice(from - 1).join(" "));
+      if (estimateTokens(render()) > budget) break;
+    }
+    if (from < sentences.length) closing.set(bridge.id, "… " + sentences.slice(from).join(" "));
+    else {
+      closing.delete(bridge.id);
+      chapters.pop();
+    }
+  }
+  fill(facts, b, nextB, budget);
   // chapters and arcs are held a share of what is left (when both kinds exist); what one leaves unused the other takes
   const left = budget - estimateTokens(render());
   const factLimit = d.length && e.length ? budget - Math.ceil(CHAPTER_SHARE * Math.max(0, left)) : budget;
@@ -4475,9 +4497,50 @@ export function remoteNotesFor({ messages, hist, line, dash }) {
   return { messages: out, notes: keep.length, lines: keep.map((j) => at.get(j)) };
 }
 
+/**
+ * Impersonate writes the player's own line from the same cut history a reply gets, so it needs the story before it (#690):
+ * the backstory and this chat's record, with only what the player's character knows. The rest of the blocks are about the
+ * character who answers. No insert file and no count: it is not a reply.
+ */
+function impersonateInsert(ctx, host) {
+  const chatId = str(ctx.turn.chatId);
+  const fsx = host && host.fs ? host.fs : null;
+  const messages0 = isObj(ctx.request) ? ctx.request.messages : null;
+  if (!SAFE_CHAT_ID.test(chatId) || !Array.isArray(messages0) || !fsx || offForChat(fsx, chatId, "plugin:litopys")) return null;
+  try {
+    const cfg = loadConfig(fsx);
+    const rc = cfg.enabled === false || cfg.insert === false ? null : readChat(fsx, chatId);
+    if (!rc) return null;
+    const line = activeLine(rc.msgs);
+    const speakerName = str(rc.meta.userName) || "You";
+    const voices = new Set([speakerName.toLowerCase()]);
+    const back = buildBackstory({ fsx, chatId, line, meta: rc.meta, cfg, speakerName, voices });
+    const st = loadChatFile(fsx, chatId);
+    const autoSize = cfg.budgetMode === "auto" ? autoBudget(ctx.turn.contextTokens) : null;
+    const chatCfg = withChatConfig(cfg, st);
+    const scanText = messages0.filter((m) => m && m.role !== "system" && typeof m.content === "string").slice(-6).map((m) => m.content).join("\n");
+    const insert = st && line.length ? buildInsert({ st, line, dash: readDash(fsx, chatId), meta: rc.meta, cfg: autoSize ? { ...chatCfg, budget: autoSize } : chatCfg, scanText, speakerName, promptCut: promptCutOf(fsx, chatId, line), voices, canon: litCanon(fsx, chatId, rc.meta), player: true }) : null;
+    const blocks = [
+      back && { label: "Litopys · backstory", text: back.text },
+      insert && insert.head && { label: "Litopys · story so far", text: insert.head },
+      insert && insert.tail && { label: "Litopys · facts and earlier chapters", text: insert.tail, tail: true },
+    ].filter(Boolean);
+    if (!blocks.length) return null;
+    blocks[0].text = blocks[0].text.replace(/\s*$/, "") + "\n" + LANGUAGE_NOTE;
+    let messages = messages0;
+    for (const b of blocks) messages = b.tail ? withTailInsert(messages, b.text) : withInsert(messages, b.text);
+    return { messages, promptSources: { parts: blocks.map((b) => ({ kind: "memory", label: b.label, text: b.text.trim() })) } };
+  } catch (e) {
+    try {
+      host.log("litopys impersonate: " + (e && e.message ? e.message : String(e)));
+    } catch {}
+    return null;
+  }
+}
+
 export function llmRequest(ctx, host) {
   if (!ctx || ctx.key !== "reply" || !ctx.turn) return null;
-  if (ctx.turn.op === "impersonate") return null;
+  if (ctx.turn.op === "impersonate") return impersonateInsert(ctx, host);
   const chatId = str(ctx.turn.chatId);
   if (!SAFE_CHAT_ID.test(chatId)) return null;
   const req = ctx.request || {};
@@ -7400,11 +7463,15 @@ export function tidyArcs(st, now) {
   return changed;
 }
 
-/** The chapters before the cut the insert may draw from, in story order. */
-export function chaptersBeforeCut(st, line, cut) {
+/**
+ * The chapters before the cut the insert may draw from, in story order. `gone`: the cut is where the last prompt's history
+ * really started, so what lies before it is told by a chapter or not at all (#690). Then a scene the cut falls inside counts
+ * too (its last messages are still in the prompt), and so does a chapter that waits to be rewritten after an edit.
+ */
+export function chaptersBeforeCut(st, line, cut, gone = false) {
   return arr(st.chapters)
     .map((ch) => ({ ch, r: rangeOf(ch, line) }))
-    .filter(({ ch, r }) => isObj(ch) && !ch.stale && !r.orphan && r.toIdx < cut && str(ch.text))
+    .filter(({ ch, r }) => isObj(ch) && (!ch.stale || (gone && !r.partial)) && !r.orphan && (gone ? r.fromIdx : r.toIdx) < cut && str(ch.text))
     .sort((a, b) => a.r.fromIdx - b.r.fromIdx)
     .map((x) => x.ch);
 }

@@ -84,7 +84,9 @@ describe("a chapter for messages the prompt still carries", () => {
   });
   it("the chapter stays out when the engine kept those messages in the prompt (fit mode, the window had room)", () => {
     expect(all(build(0))).not.toContain("UNIQUECHAPTER");
-    expect(all(build(3))).not.toContain("UNIQUECHAPTER");
+  });
+  it("a cut inside the scene brings it: its first messages would be told nowhere else (#690)", () => {
+    expect(all(build(3))).toContain("UNIQUECHAPTER");
   });
 });
 
