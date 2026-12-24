@@ -1,9 +1,7 @@
 import { useState } from 'react'
-import { Copy, DotsThreeVertical, Flask, Trash, Translate, UploadSimple } from '@phosphor-icons/react'
+import { Copy, DotsThreeVertical, Flask, Globe, Trash, Translate, UploadSimple } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
-import { Chip } from '@/components/ui/section'
 import { Input } from '@/components/ui/input'
-import { InfoTip } from '@/components/ui/info-tip'
 import { Switch } from '@/components/ui/switch'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { BookTranslateDialog } from '@/components/lore/book-translate-menu'
@@ -12,13 +10,12 @@ import { entriesKey } from '@/components/lore/lore-labels'
 import { useT } from '@/hooks/use-t'
 import { exportOneBook } from '@/lib/lore-export'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
-import { bookKind, bookUsageLabel } from '@/lib/lore-usage'
+import { bookUsageLabel } from '@/lib/lore-usage'
 import type { Character, Lorebook } from '@/lib/types'
 
 /**
- * The book's title row: the name beside "Test triggers" and one "more" menu (translate, export, duplicate, delete), then the
- * Global switch and three chips (entries, tokens, who uses it). The name takes the room that is left (at least 12 rem).
- * Phone: name, then the chips, then Test triggers and more.
+ * The book's title row: its name (a field that looks like a title until it is touched), one line of facts, then the Global
+ * switch, "Test triggers" and one "more" menu (translate, export, duplicate, delete). On a phone the tools go below.
  */
 export function BookHeader({ book, characters, onUpdate, onDelete, onDuplicate, onTest }: {
   book: Lorebook
@@ -32,36 +29,33 @@ export function BookHeader({ book, characters, onUpdate, onDelete, onDuplicate, 
   const [translateOpen, setTranslateOpen] = useState(false)
   const totalTokens = book.entries.reduce((a, e) => a + estimateTokens(e.content), 0)
   const use = bookUsageLabel(characters, book.id)
-  const kind = KIND_ICON[bookKind(characters, book.id)]
   const exportBook = () => exportOneBook(book)
   return (
-    <header className="flex flex-wrap items-center gap-x-2 gap-y-2 border-b border-border px-4 py-3">
-      <Input
-        value={book.name}
-        onChange={(e) => onUpdate({ name: e.target.value })}
-        className="order-1 h-9 min-w-0 flex-1 basis-48 text-heading font-medium max-md:basis-full"
-        aria-label={t('lore.book.name')}
-      />
-      <div className="order-3 flex basis-full flex-wrap items-center gap-2 max-md:order-2">
-        <label data-guide="lore.global" title={t('lore.global.tip')} className="inline-flex h-8 items-center gap-2 rounded-full border border-border px-2.5 text-caption max-md:h-10">
-          <Switch tone="cta" checked={book.globalActive} onCheckedChange={(v) => onUpdate({ globalActive: v })} aria-label={t('lore.global.label')} />
-          {t('lore.global.label')}
-        </label>
-        <InfoTip label={t('lore.global.label')}>{t('lore.global.info')}</InfoTip>
-        <Chip tone="violet">{t(entriesKey(book.entries.length), { n: book.entries.length })}</Chip>
-        <Chip tone="amber">{t('lore.header.tokens', { n: formatTokens(totalTokens) })}</Chip>
-        <Chip>
-          <kind.icon className={`size-3.5 shrink-0 ${kind.cls}`} aria-hidden="true" />
-          <span className={use.muted ? 'opacity-70' : undefined}>{t(use.key, use.vars)}</span>
-        </Chip>
+    <header className="flex flex-wrap items-center gap-x-2 gap-y-2 px-4 pt-3">
+      <div className="min-w-0 flex-1 basis-56 max-md:basis-full">
+        <Input
+          value={book.name}
+          onChange={(e) => onUpdate({ name: e.target.value })}
+          className="-ml-2 h-9 border-transparent bg-transparent px-2 font-heading text-lg! hover:border-border dark:bg-transparent"
+          aria-label={t('lore.book.name')}
+          title={t('lore.book.name')}
+        />
+        <p className="truncate text-xs text-muted-foreground tabular-nums" data-testid="book-facts">
+          {t(entriesKey(book.entries.length), { n: book.entries.length })} · {t('lore.header.tokens', { n: formatTokens(totalTokens) })} · {t(use.key, use.vars)}
+        </p>
       </div>
-      <div className="order-2 flex items-center gap-2 max-md:order-3 max-md:flex-1">
-        <Button data-guide="lore.test" variant="outline" className="max-md:h-10 max-md:flex-1" onClick={onTest}>
+      <div className="flex flex-wrap items-center gap-2 max-md:w-full">
+        <label data-guide="lore.global" title={t('lore.global.info')} className="inline-flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm">
+          <Globe className={`size-4 ${KIND_ICON.global.cls}`} weight={book.globalActive ? 'fill' : 'regular'} aria-hidden="true" />
+          {t('lore.global.label')}
+          <Switch tone="cta" checked={book.globalActive} onCheckedChange={(v) => onUpdate({ globalActive: v })} aria-label={t('lore.global.label')} />
+        </label>
+        <Button data-guide="lore.test" variant="outline" className="h-10 max-md:flex-1" onClick={onTest}>
           <Flask className="size-4" aria-hidden="true" />{t('lore.testKeys')}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger render={
-            <Button variant="outline" size="icon" className="max-md:size-10" aria-label={t('lore.header.more')} title={t('lore.header.more')}>
+            <Button variant="outline" size="icon" className="size-10" aria-label={t('lore.header.more')} title={t('lore.header.more')}>
               <DotsThreeVertical className="size-4" aria-hidden="true" />
             </Button>
           } />

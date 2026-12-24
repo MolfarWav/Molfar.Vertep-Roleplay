@@ -1697,8 +1697,8 @@ const HAND_TIPS: Tip[] = [
     help: 'characters',
     title: { en: 'Your characters', uk: 'Ваші персонажі' },
     body: {
-      en: 'Search, filter by tag and open a card to edit it. Sorting is on desktop. To favorite a card, use ⋯ on its tile (or the star in the editor); favorites appear in the quick-chat strip at the top.',
-      uk: 'Шукайте, фільтруйте за тегами й відкривайте картку для редагування. Сортування є на комп’ютері. Щоб додати картку в обрані, скористайтеся ⋯ на її плитці (або зіркою в редакторі); обрані потрапляють на смугу швидкого чату вгорі.',
+      en: 'Search by name, or press Filter for tags, the creator and the order. Open a card to edit it; the message button on a card starts a new chat. To favorite a card, use ⋯ on its tile or the star in the editor; Favourites is in the folder row.',
+      uk: 'Шукайте за іменем або натисніть «Фільтр»: там теги, автор і порядок. Відкрийте картку, щоб її редагувати; кнопка з повідомленням на картці починає новий чат. Щоб додати картку в обрані, скористайтеся ⋯ на її плитці чи зіркою в редакторі; «Улюблені» стоять у рядку папок.',
     },
     keywords: { en: 'cards bots list tags favorites sort', uk: 'картки боти список теги обрані сортування' },
   },
@@ -1733,10 +1733,10 @@ const HAND_TIPS: Tip[] = [
     help: 'characters',
     title: { en: 'The card editor', uk: 'Редактор картки' },
     body: {
-      en: 'A card has eleven tabs, each painted with its group\u2019s color: Core (core and dialogue), Profile, Soul, Lorebook, and the rest (advanced, colors, sprites, gallery, regex, voice). On a phone the row holds five groups and More opens a dropdown list. The Chat button starts a conversation with the card.',
-      uk: 'У картки одинадцять вкладок, кожна в кольорі своєї групи: «Головне» (головне і діалоги), «Профіль», «Душа», «Лорбук» і решта (додатково, кольори, спрайти, галерея, регекс, голос). На телефоні в рядку пʼять груп, а «Ще» відкриває випадаючий список. Кнопка «Chat» починає розмову з карткою.',
+      en: 'A card has seven tabs, each with its own color: Core, Profile, Soul, Memory, Lorebook, Look & voice, Advanced. A tab with several parts shows them as a smaller row below. Actions holds translation, versions, export and the rest; Chat starts a conversation with the card.',
+      uk: 'У картки сім вкладок, кожна свого кольору: «Головне», «Профіль», «Душа», «Пам’ять», «Лорбук», «Вигляд і голос», «Додатково». Вкладка з кількома частинами показує їх меншим рядком нижче. У «Діях» переклад, версії, експорт та інше; «Чат» починає розмову з карткою.',
     },
-    keywords: { en: 'card edit description greeting first message sprites voice core profile soul lorebook more', uk: 'картка редагувати опис привітання перше повідомлення спрайти голос головне профіль душа лорбук ще' },
+    keywords: { en: 'card edit description greeting first message sprites voice core profile soul lorebook look actions export duplicate', uk: 'картка редагувати опис привітання перше повідомлення спрайти голос головне профіль душа лорбук ще' },
   },
   {
     id: 'help.groups',
@@ -2022,8 +2022,8 @@ const HAND_TIPS: Tip[] = [
     target: 'lore.new',
     title: { en: 'A new lorebook', uk: 'Новий лорбук' },
     body: {
-      en: 'The + makes an empty book. You can also import a book from a file, or ask Molfar to build one with you.',
-      uk: 'Плюс створює порожню книгу. Також можна імпортувати книгу з файлу або попросити Мольфара зробити її разом із вами.',
+      en: 'The + makes an empty book, builds one together with Molfar, or imports a book from a file.',
+      uk: 'Плюс створює порожню книгу, робить її разом із Мольфаром або імпортує з файлу.',
     },
   },
   {

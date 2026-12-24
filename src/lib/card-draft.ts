@@ -32,9 +32,9 @@ export function changedCount(base: Character, patch: CardPatch): number {
 
 /** The panel (tab) each field is edited in, for the dot on a changed tab. Names are the editor's panels. */
 export const FIELD_PANEL: Partial<Record<keyof Character, string>> = {
-  name: 'core', tags: 'core', description: 'core', descVariants: 'core', firstMessage: 'core', altGreetings: 'core', groupGreetings: 'core', avatar: 'core',
+  name: 'core', tags: 'core', description: 'core', descVariants: 'core', firstMessage: 'core', altGreetings: 'core', groupGreetings: 'core', avatar: 'core', scenario: 'core', scenarioVariants: 'core',
   exampleDialogue: 'dialogue',
-  systemPromptOverride: 'advanced', postHistoryInstructions: 'advanced', depthPrompt: 'advanced', scenario: 'advanced', scenarioVariants: 'advanced',
+  systemPromptOverride: 'advanced', postHistoryInstructions: 'advanced', depthPrompt: 'advanced',
   personality: 'advanced', personalityVariants: 'advanced', creatorNotes: 'advanced', creator: 'advanced', version: 'advanced',
   css: 'colors', colors: 'colors',
   expressions: 'sprites', defaultExpression: 'sprites', outfit: 'sprites',
@@ -42,7 +42,7 @@ export const FIELD_PANEL: Partial<Record<keyof Character, string>> = {
   voiceProvider: 'voice', voiceId: 'voice',
 }
 
-/** The panels that hold a changed field. `cardExtras` holds the profile (the Profile tab) and the talkativeness (More). */
+/** The panels that hold a changed field. `cardExtras` holds the profile (the Profile tab) and the talkativeness (Advanced). */
 export function changedPanels(base: Character, patch: CardPatch): Set<string> {
   const panels = new Set<string>()
   for (const k of Object.keys(effectivePatch(base, patch)) as (keyof Character)[]) {
