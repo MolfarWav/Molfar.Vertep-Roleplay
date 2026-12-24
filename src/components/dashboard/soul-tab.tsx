@@ -24,7 +24,6 @@ import {
 import type { Character } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { AvatarImg } from './dash-common'
-import { NeedsYouSwitch } from '@/components/shell/needs-you-switch'
 import { SoulForm, type VocabEvent } from './soul-form'
 import { SoulGuests } from './soul-guests'
 import { SoulModelPicker } from './soul-model-picker'
@@ -68,6 +67,8 @@ export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
   const updateSettings = useApp((s) => s.updateSettings)
   const lorebooks = useApp((s) => s.lorebooks)
   const chats = useApp((s) => s.chats)
+  const overChat = useApp((s) => s.view === 'chat')
+  const openDashSettings = useApp((s) => s.openDashSettings)
   const [confirm, confirmDialog] = useConfirm()
   // the Library's portraits by name (narrator cards and lorebook characters have no card of their own)
   const portraits = usePortraitMap([c.id, ...(c.members ?? [])])
@@ -595,7 +596,13 @@ export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {unavailable && <p className="text-xs text-muted-foreground">{t('soul.pluginMissing')}</p>}
-      {!unavailable && <NeedsYouSwitch kind="soul" label="attn.set.soul" hint="attn.set.soulHint" />}
+      {/* the switch is for all cards, so it lives in the Dashboard's settings; those open only over a chat */}
+      {!unavailable && (
+        <p className="flex flex-wrap items-center gap-x-2 text-caption text-muted-foreground">
+          {t('soul.noticeElsewhere')}
+          {overChat && <Button variant="link" size="sm" className="h-auto p-0 max-md:min-h-10" onClick={openDashSettings}>{t('soul.noticeOpen')}</Button>}
+        </p>
+      )}
 
       {/* banners: a proposal, or its failure; then guests */}
       {pending && draft && (

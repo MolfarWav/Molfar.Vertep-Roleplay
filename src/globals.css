@@ -46,6 +46,9 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  /* text in the accent: darkened on light pages until links read at 4.5:1; fills keep the accent. Inline, so a
+     scope that re-points --primary (a group) keeps its own hue */
+  --text-color-primary: color-mix(in srgb, var(--primary), black var(--primary-ink-shade));
   --color-cta-foreground: var(--cta-foreground);
   --color-cta: var(--cta);
   --color-group: var(--group);
@@ -128,12 +131,14 @@
   --sidebar-ring: #2eaf5a;
   /* group dialogue colours keep this much of their own colour (see voiceInk) */
   --voice-keep: 62%;
+  --primary-ink-shade: 40%;
 }
 
 /* ── Dark: true-neutral, base surface at rgb(20,20,20). No blue/purple tint. ── */
 .dark {
   color-scheme: dark;
   --voice-keep: 100%;
+  --primary-ink-shade: 0%;
   --background: #141414;
   --foreground: #e6e6e6;
   --card: #191919;

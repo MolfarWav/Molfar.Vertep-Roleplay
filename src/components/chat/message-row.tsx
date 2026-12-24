@@ -1,4 +1,5 @@
 
+import { translationTarget } from '@/lib/translation-target'
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { cleanPreview } from '@/lib/preview'
 import { EDIT_MESSAGE_EVENT } from '@/components/chat/opening-hint'
@@ -297,7 +298,7 @@ export const MessageRow = memo(function MessageRow({
     try {
       const r = await j<{ text: string }>('/translate', {
         method: 'POST',
-        body: JSON.stringify({ text: rawContent, target: settings.translation.targetLanguage, provider: settings.translation.provider, deeplKey: settings.translation.deeplKey }),
+        body: JSON.stringify({ text: rawContent, target: translationTarget(settings), provider: settings.translation.provider, deeplKey: settings.translation.deeplKey }),
       })
       setMessageTranslation(chat.id, message.id, r.text)
     } catch (e) {
@@ -685,7 +686,7 @@ export const MessageRow = memo(function MessageRow({
       label: t(g.labelKey),
       items: g.items.map((item) => ({
         ...item,
-        label: t(item.labelKey, { lang: settings.translation.targetLanguage }),
+        label: t(item.labelKey, { lang: translationTarget(settings) }),
         description: t(`actions.message.${item.id}`),
         icon: item.id === 'hide' && message.hidden ? Eye : ACTION_ICONS[item.id],
       })),
@@ -975,7 +976,7 @@ export const MessageRow = memo(function MessageRow({
                 {message.translation && (
                   <div className="mt-1.5 border-t border-dashed border-border pt-1.5">
                     <RichText content={message.translation} scope={cssScope} />
-                    <Badge variant="outline" className="mt-1 text-caption">{settings.translation.targetLanguage}</Badge>
+                    <Badge variant="outline" className="mt-1 text-caption">{translationTarget(settings)}</Badge>
                   </div>
                 )}
               </div>

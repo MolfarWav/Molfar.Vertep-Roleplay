@@ -193,6 +193,6 @@ export function defaultSettings(): AppSettings {
     quoteStyle: 'default', quoteColor: '', italicsColor: '', language: detectLanguage(), customCss: '', activeBackgroundId: null, backgroundOpacity: 18,
     charSubheader: 'creator',
     tts: { provider: 'None', narratorVoice: 'aria', autoPlay: false, speed: 1, onlyQuotes: true, skipAsterisks: true, skipCodeblocks: true, charVoices: {}, model: 'tts-1', engineProvider: 'edge' },
-    translation: { provider: 'llm', targetLanguage: 'Spanish', internalLanguage: 'English', autoMode: 'none' },
+    translation: { provider: 'llm', targetLanguage: '', internalLanguage: 'English', autoMode: 'none' },
   }
 }
