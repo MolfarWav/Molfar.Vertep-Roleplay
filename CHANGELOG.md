@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.215.0 (2026-12-24)
 
 - New: **a fact can stay quiet (Molfar.Vertep#694).** "Only when asked", next to Pin, keeps a fact true but out of the prompt until the last two messages speak of it. A character stops bringing up the old wound in every scene and still answers when you ask. A filter in the Facts list shows them.
 - New: **one answer at a time.** Where somebody lives, who has the key, who leads the guild, whether the arm still hurts, what two people are to each other: a newer answer now takes the older one's place, and the prompt says what used to be. The old fact is retired by itself with an Undo, or waits for your yes, as the setting Suggestions says; one you pinned, wrote or edited always waits. Who has not learned the news still believes the old answer.

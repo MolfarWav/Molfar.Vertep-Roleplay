@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.214.0'
+export const APP_VERSION = '4.215.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.quiet-facts',
+    since: '4.215.0',
+    help: 'story',
+    keywords: { en: 'fact quiet only when asked keeps bringing up repeats pin replaces changed home owner relationship memory litopys library', uk: 'факт тихий лише коли питають постійно згадує повторює закріпити замінює змінилось дім власник стосунки пам\'ять літопис бібліотека' },
+    title: { en: 'Facts can stay quiet, and change', uk: 'Факти вміють мовчати й мінятися' },
+    body: {
+      en: 'A character keeps bringing up the same old wound? Library > Facts, "Only when asked" next to Pin: the fact stays true, and the model gets it only when somebody speaks of it. And when a scene changes where somebody lives, who has a thing or what two people are to each other, the new fact takes the old one\'s place.',
+      uk: 'Персонаж знову й знову згадує ту саму стару рану? «Бібліотека» > «Факти», «Лише коли питають» біля «Закріпити»: факт лишається правдою, а модель отримує його, лише коли про це заговорять. А коли сцена міняє, де хтось живе, у кого якась річ або ким двоє є одне одному, новий факт заступає старий.',
+    },
+  },
   {
     id: 'new.memory-follows',
     since: '4.214.0',
