@@ -28,6 +28,9 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: "describe her clothing" went with every reply until the clothes were known; now it goes twice, then once in a while.
 - Fixed: an open enemy in the background read as "neutral", someone in love as "friendly"; the short line says it now.
 - Fixed: after you deleted a swipe, the one left got the mood, the notes and the vows of the deleted text.
+- Fixed: **a big scene no longer pushes the prompt over the model's window (Molfar.Vertep#702).** The room kept for the Dashboard was a fixed figure; a scene of eight people took four times as much, and Cyrillic half as much again. It is measured now, before the history is cut.
+- Fixed: a bracket, a line break or `{{user}}` in a note, a vow or a quest could close the app's own note in the prompt and make the rest read as an instruction. Such texts are made harmless on their way into the prompt; the Dashboard keeps them as they were written.
+- Changed: the plain Default preset of a new workspace says what the notes in square brackets are.
 - Changed: Vertep Medium told the model that "Where things stand" is the story so far; it is where people and things are.
 
 ## 4.208.0 (2026-12-24)

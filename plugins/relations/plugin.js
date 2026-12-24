@@ -10332,9 +10332,13 @@ function hostilityWords(h) {
 function turnOf(ctx) {
   const t = isObj(ctx.turn) ? ctx.turn : ctx.request && isObj(ctx.request.turn) ? ctx.request.turn : {};
   const msgs = ctx.request && Array.isArray(ctx.request.messages) ? ctx.request.messages : [];
-  const lastUser = msgs.filter((m) => m && m.role === "user" && typeof m.content === "string").slice(-1)[0];
+  // the player's new line follows the last reply; what comes after it in the user's role is a part of the preset (#699)
+  const isUserLine = (m) => m && m.role === "user" && typeof m.content === "string";
+  const lastReply = msgs.reduce((at, m, i) => (m && m.role === "assistant" && !(i === msgs.length - 1) ? i : at), -1);
+  const newLine = msgs.slice(lastReply + 1).find(isUserLine);
+  const lastUser = newLine || msgs.filter(isUserLine).slice(-1)[0];
   // false = a reply already stands after that line, so this turn brought no new one (an empty send)
-  const fresh = !!lastUser && !msgs.slice(msgs.indexOf(lastUser) + 1).some((m) => m && m.role === "assistant");
+  const fresh = !!newLine && !msgs.slice(msgs.indexOf(newLine) + 1, -1).some((m) => m && m.role === "assistant");
   // the newest three messages of the request (not the system ones): what the scene is about now
   const recent = msgs
     .filter((m) => m && m.role !== "system" && typeof m.content === "string")
@@ -10343,7 +10347,9 @@ function turnOf(ctx) {
     .join("\n");
   // the engine says the player's new line itself; the last user message of a request may be a part of the preset (#699)
   if (typeof t.userText === "string") return { op: str(t.op), speakerName: str(t.speakerName), targetId: str(t.targetId), userText: t.userText.trim().slice(-2000), fresh: !!t.userText.trim(), recent };
-  return { op: str(t.op), speakerName: str(t.speakerName), targetId: str(t.targetId), userText: lastUser ? lastUser.content.slice(-2000) : "", fresh, recent };
+  return { op: str(t.op), speakerName: str(t.speakerName), targetId: str(t.targetId), userText: lastUser ? lastUser.content.slice(-2000) : "", fresh, recent,
+    // a reply that ends the request is a prefill, or, on an empty send, the last reply of the chat: buildInsert, which has the chat, tells them apart
+    tail: msgs.length && msgs[msgs.length - 1] && msgs[msgs.length - 1].role === "assistant" ? str(msgs[msgs.length - 1].content).slice(0, 400) : "" };
 }
 
 /** Is the name in the text, allowing for endings (Mariann for Marianna, Chandru for Chandra)? */
@@ -10684,7 +10690,7 @@ function characterBlock(ctx, name, withNotes, limit) {
   // the fixed temperament of the soul (traits and spectra), so the story model sees who this is, not only the numbers
   const temper = temperamentLine(soul);
   if (temper) lines.push(temper);
-  if (soul && str(soul.coping)) lines.push("Under strain: " + cut(expandNames(str(soul.coping), user, name), 200).replace(/[.\s]+$/, "") + ".");
+  if (soul && str(soul.coping)) lines.push("Under strain: " + cut(promptText(expandNames(str(soul.coping), user, name), user), 200).replace(/[.\s]+$/, "") + ".");
   lines.push("]");
   return lines.join("\n");
 }
@@ -10786,7 +10792,7 @@ export function journalBlock(ctx, name, cfg) {
   const build = (k) => {
     const rows = [head];
     if (thought) rows.push((ctx.behind > 0 ? cap1(ageWords(ctx.behind)) : "Right now") + ": " + thought);
-    for (const p of people.slice(0, k)) rows.push("About " + p.who + ": " + p.text);
+    for (const p of people.slice(0, k)) rows.push("About " + p.who + ": " + promptText(p.text, user));
     return rows.join("\n") + "]";
   };
   const budget = journalTokensOf(cfg);
@@ -10866,11 +10872,11 @@ export function saidBlock(state, keys, holders, maxTokens, ov) {
   const lines = [];
   for (const name of holders) {
     const items = arr(live[name]).slice(-SAID_KEEP);
-    const line = (list) => "[What " + name + " has said, and is held to: " + list.map((s) => SAID_LABEL[s.kind] + " “" + s.text + "”").join("; ") + ".]";
+    const line = (list) => "[What " + name + " has said, and is held to: " + list.map((s) => SAID_LABEL[s.kind] + " “" + promptText(s.text, "") + "”").join("; ") + ".]";
     let list = items;
     while (list.length > 1 && estimateTokens(line(list)) > maxTokens) list = list.slice(1);
     if (list.length) lines.push(line(list));
-    const believed = (l) => "[" + name + " was told by " + l.map((b) => b.liar + ": “" + b.text + "”").join("; ") + ". " + name + " has no reason to doubt it unless the story shows otherwise.]";
+    const believed = (l) => "[" + name + " was told by " + l.map((b) => b.liar + ": “" + promptText(b.text, "") + "”").join("; ") + ". " + name + " has no reason to doubt it unless the story shows otherwise.]";
     let heard = arr(told[name]).slice(-BELIEF_KEEP);
     while (heard.length > 1 && estimateTokens(believed(heard)) > maxTokens) heard = heard.slice(1);
     if (heard.length) lines.push(believed(heard));
@@ -10999,6 +11005,25 @@ function startInsert(fsx, chatId, chat, state, line, turn, cfg) {
   return { text, start: true, tokens, wanted: tokens, budget: tokens, focus, notebookOf: [], trimmed: [], notesCut: 0, notesWanted: 0, overEvenBare: false, key: null, agendaText: "", agendaTokens: 0, layoutTokens: 0, saidText: "", saidTokens: 0, journalText: "", journalTokens: 0, behind: 0 };
 }
 
+/**
+ * A text of the state as it goes into the prompt (#702). The sensor, a card and the player write it, so it may hold a macro, a line break
+ * or a bracket, and a "]" in a note closed the app's block: what followed read as a word of the app itself.
+ */
+export function promptText(v, user) {
+  if (typeof v !== "string") return v;
+  const t = v.indexOf("{{") >= 0 ? expandNames(v, user, "") : v;
+  return /[[\]\r\n]/.test(t) ? t.replace(/\s*[\r\n]+\s*/g, " ").replace(/\[/g, "(").replace(/\]/g, ")") : t;
+}
+/** The same for every text of a value; the keys (names, ids) stay. */
+function promptTexts(v, user) {
+  if (typeof v === "string") return promptText(v, user);
+  if (Array.isArray(v)) return v.map((x) => promptTexts(x, user));
+  if (!isObj(v)) return v;
+  const out = {};
+  for (const [k, x] of Object.entries(v)) out[k] = promptTexts(x, user);
+  return out;
+}
+
 /** Readings the scene line still says that someone has left. */
 const LEFT_TURNS = 2;
 
@@ -11008,12 +11033,19 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   if (!chat) return null;
   const { state, existed } = loadStateFor(fsx, chatId);
   const line = activeLine(chat.msgs);
+  if (turn.tail) {
+    const letters = (t) => str(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 30);
+    const reply = line.filter((l) => l.msg.role === "char" && l.msg.hidden !== true).slice(-1)[0];
+    if (reply && letters(turn.tail) && letters(reply.msg.text) === letters(turn.tail)) turn = { ...turn, fresh: false };
+  }
   const at = existed ? snapshotFor(state, line, turn) : null;
   // nothing was read yet: the cards still say how everyone stands
   if (!at || !isObj(at.snap.chars)) return startInsert(fsx, chatId, chat, state, line, turn, cfg);
   const { names: cards, souls } = chatCharacters(fsx, chat.meta);
   // what the user removed and a second name of one soul never reach the prompt
   const snap = { ...withoutNames(at.snap, [...removedOf(state), ...notPersonsIn(state, Object.keys(at.snap.chars))]) };
+  const player = userNameOf(fsx, chat.meta);
+  for (const k of ["chars", "clock", "layout", "edges", "threads", "agenda", "userGone"]) if (snap[k] !== undefined) snap[k] = promptTexts(snap[k], player);
   // the clock of the scene line: the player's newest line is in no snapshot yet (the sensor reads it after the reply)
   const clockSnap = provisionalClock(snap, line, at, turn);
   // the clock it moved from: the newest snapshot's own when the player's line moved it, else the snapshot before it
@@ -11028,8 +11060,8 @@ export function buildInsert(fsx, chatId, turn, cfg) {
     const target = (turn.op === "swipe" || turn.op === "continue") && turn.targetId ? line.findIndex((l) => l.msg.id === turn.targetId) : -1;
     const lineKeys = (target >= 0 ? line.slice(0, target) : line).map((l) => l.key);
     const from = at.keys.length ? lineKeys.indexOf(at.key) : -1;
-    snap.edges = withPairChanges(snap.edges, overlay, lineKeys, from, lineKeys.length, snap.turn || 0);
-    snap.agenda = effectiveAgenda(snap, overlay, lineKeys, from, snap.turn || 0);
+    snap.edges = promptTexts(withPairChanges(snap.edges, overlay, lineKeys, from, lineKeys.length, snap.turn || 0), player);
+    snap.agenda = promptTexts(effectiveAgenda(snap, overlay, lineKeys, from, snap.turn || 0), player);
   }
   const present = arr(snap.present).filter((n) => snap.chars[n]);
   const group = !!chat.meta.groupId;
@@ -11068,8 +11100,8 @@ export function buildInsert(fsx, chatId, turn, cfg) {
     bondOn: !(cfg.bond && cfg.bond.inject === false),
     souls,
     user: userNameOf(fsx, chat.meta),
-    notebook: freshNotes(effectiveNotebook(state, at.keys, overlay).live, snap.turn, noteAgeOf(cfg)),
-    names: activeNames(state, at.keys),
+    notebook: promptTexts(freshNotes(effectiveNotebook(state, at.keys, overlay).live, snap.turn, noteAgeOf(cfg)), player),
+    names: promptTexts(activeNames(state, at.keys), player),
     // the stats of the last snapshots on the active line, oldest first: what a stat has been doing lately (trendTails)
     trailOf: (n) => at.keys.slice(-TREND_WINDOW * 3).map((k) => state.snapshots[k]).filter((x) => isObj(x) && isObj(x.chars) && isObj(x.chars[n]) && isObj(x.chars[n].stats)).slice(-TREND_WINDOW).map((x) => x.chars[n].stats),
     // linked to an earlier chat but never started from it: the Dashboard cannot say what is unknown (see knowsLine)
@@ -11081,7 +11113,7 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   const rest = present.filter((n) => !focus.includes(n));
   // where the story can go: the model had nothing to pull on and the story stood still (no ids: no digits)
   // main quests first, each with its steps; then side quests. Everyday ones stay on the Dashboard (#117).
-  const all = effectiveThreads(overlay, snap.threads, snap.turn).filter((t) => t.status === "open" && str(t.text));
+  const all = promptTexts(effectiveThreads(overlay, snap.threads, snap.turn).filter((t) => t.status === "open" && str(t.text)), player);
   const stepsOf = (id) => all.filter((t) => t.parent === id).map((t) => str(t.text));
   const open = [
     ...all.filter((t) => !t.parent && questKind(t) === "main").map((t) => str(t.text) + (stepsOf(t.id).length ? " (next steps: " + stepsOf(t.id).join("; ") + ")" : "")),
@@ -11189,10 +11221,17 @@ export function insertCeiling(ctx, host) {
   const card = !group && CHAT_ID.test(str(meta.characterId)) ? readJson(fsx, "characters/" + meta.characterId + "/card.json", null) : null;
   const wide = group || (isObj(card) && REG_NARR.test(str(card.name)));
   const maxTokens = clamp(Math.round(num(cfg.injection.maxTokens)) || 300, 50, 2000);
-  // the rest (the scene line, threads, layout, ties and the closing lines) comes on top of the blocks: 200, as before
-  rows.push({ id: "dashboard", tokens: maxTokens * (wide ? (group ? GROUP_FOCUS : FULL_FOCUS) : 2) + 200 });
+  // the insert as it would be written now (#702): a scene of nine with places, quests and ties took 800 tokens beside the blocks where
+  // 200 were kept, half as much again in Cyrillic, and nothing trims after this. Counted like the engine counts, with room for what the
+  // player's new line adds (a time that passed, one more person). Never under the old figures: they stand for what is not known yet
+  let now = null;
+  try {
+    now = buildInsert(fsx, chatId, { op: "send", speakerName: "", targetId: "", userText: "" }, cfg);
+  } catch {}
+  const taken = (text) => (text ? Math.ceil(estimateTokensScript(text) * 1.1) : 0);
+  rows.push({ id: "dashboard", tokens: Math.max(maxTokens * (wide ? (group ? GROUP_FOCUS : FULL_FOCUS) : 2) + 200, now ? taken(now.text) + 60 : 0) });
   // the said block is its own part with its own fixed room
-  if (!(isObj(cfg.said) && cfg.said.inject === false) && !off("plugin:said")) rows.push({ id: "dashboard said", tokens: SAID_TOKENS });
+  if (!(isObj(cfg.said) && cfg.said.inject === false) && !off("plugin:said")) rows.push({ id: "dashboard said", tokens: Math.max(SAID_TOKENS, now ? taken(now.saidText) : 0) });
   // the character journal: one block per focused character, at most journal.maxTokens each
   if (journalOnOf(cfg) && journalInjectOf(cfg) && !off("plugin:journal")) rows.push({ id: "dashboard journal", tokens: journalTokensOf(cfg) * (group ? GROUP_FOCUS : FULL_FOCUS) });
   // the own plans of the people shown (#573): AGENDA_BLOCK_TOKENS each; a card chat shows the speaker, or two when the card is out of the scene. The engine's table says the same

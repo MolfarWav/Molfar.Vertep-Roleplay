@@ -1277,6 +1277,9 @@ character saw, heard or guessed), `names` and `history`:
   read from) tells a deleted swipe's state from the swipe that took its number; older snapshots have none and are taken as they are.
   A quest edit in `dashboard/notes/<chat>.json` carries `at`, the `turn` of the change: a reopened quest the story resolves later stays
   resolved.
+- Texts of the state go into the reply prompt through `promptText` (#702): macros expanded, line breaks as spaces, `[` and `]` as
+  round brackets. The files keep them as written. `insertCeiling` measures the insert as it would be written now; the old fixed figures
+  are its floor.
 - How old the state in the reply prompt is (#697) is not stored: `repliesBehind` counts the replies on the chat's line after
   the snapshot. Above 0 the insert says its age ("one reply ago") in place of "right now"; above 1 it leaves out the mood and
   the places. Reading a message again clears what its first reading wrote in `notebook`, `names`, `history`, `journal` and
