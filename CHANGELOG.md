@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- New: **files of deleted chats can be removed.** Chats deleted before 4.214.0 left their Dashboard, world, Meanwhile and agent records on the disk, and their hidden world book. Settings > Data now says how many there are and how much they take, and "Delete files of deleted chats" removes them for good after you confirm. Nothing of a chat you still have is touched, and a file changed within the last hour waits.
+
 ## 4.214.0 (2026-12-24)
 
 - Fixed: **a fact that takes an old one back is no longer dropped as its copy (Molfar.Vertep#692).** "Aria has not agreed" was so close in letters to "Aria has agreed" that Litopys threw it away and the old one stayed true; the same with "owes 300" and "owes 800", or a gate that was open and is closed. Now both are kept and the later one counts. The same words in another form are still left out.
