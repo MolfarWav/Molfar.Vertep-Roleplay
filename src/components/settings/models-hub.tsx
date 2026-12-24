@@ -139,7 +139,9 @@ export function ModelsHub() {
     const row = effective.find(r => r.id === id)
     if (loading) return { text: t('mh.loading') }
     if (row?.source === 'chat' && !row.model) return { text: t('hm.chatModel') }
-    if (!row || !row.model) return { text: t(id === 'direction' ? 'mh.nothingDirection' : 'mh.nothing'), bad: true }
+    // without a model of its own Direction is simply off: a choice, not a fault
+    if (!row?.model && id === 'direction') return { text: t('mh.nothingDirection') }
+    if (!row || !row.model) return { text: t('mh.nothing'), bad: true }
     return { text: shortModel(row.model), from: sources[row.source] }
   }
   // the Soul rating also tries the chat's model, so it can differ from the card's other tasks
@@ -160,7 +162,7 @@ export function ModelsHub() {
   const imageNow: Now = loading ? { text: t('mh.loading') }
     : imageRef ? { text: imageName(imageRef) }
     : imageModels.length ? { text: t('mh.auto') }
-    : { text: t('mh.nothingImage'), bad: true }
+    : { text: t('mh.nothingImage'), bad: !!settings.imageGen?.enabled }
   const link = (label: string, onClick: () => void) => <button type="button" className={LINK} onClick={onClick}>{label}<ArrowSquareOut className="size-3.5 shrink-0" aria-hidden="true" /></button>
 
   return (
