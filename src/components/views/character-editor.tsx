@@ -48,6 +48,8 @@ import { usePendingTranslations, savePendingTranslation, discardPendingTranslati
 import { CardActions } from '@/components/character/card-actions'
 import { DeleteCardDialog } from '@/components/character/delete-card-dialog'
 import { useCardDraft, type SideDraft } from '@/components/character/use-card-draft'
+import { ChangedFields, Marked } from '@/components/character/changed'
+import { SaveBar } from '@/components/character/save-bar'
 import { useCardTasks } from '@/components/character/use-card-tasks'
 import { ExamplesFill } from '@/components/character/examples-fill'
 import { DraftDialogs } from '@/components/character/draft-dialogs'
@@ -178,7 +180,8 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
   const [soulSide, setSoulSide] = useState<SideDraft | null>(null)
   const sides = useMemo(() => (soulSide ? [tasks.side, soulSide] : [tasks.side]), [tasks.side, soulSide])
   const draftState = useCardDraft(character, { frozen: !!preview, sides })
-  const { up, dirty, dirtyNow, count: changeCount, panels: changedPanelSet, cRef } = draftState
+  const { up, dirty, dirtyNow, panels: changedPanelSet, cRef } = draftState
+  const changedFields = useMemo(() => new Set(draftState.rows.map((r) => r.id)), [draftState.rows])
   const c: Character = preview ? { ...draftState.c, ...preview.patch } : draftState.c
   // the phone's back gesture asks about unsaved changes and stays when there are some
   useBackClose(true, () => { onClose(); return dirtyNow() ? false : undefined })
@@ -297,6 +300,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
   const subPanels = TAB_PANELS[openTab]
 
   return (
+    <ChangedFields.Provider value={changedFields}>
     <div className="flex h-full min-h-0 flex-col">
       {pending && (
         <div role="status" className="flex flex-wrap items-center gap-2 border-b border-sky-500/40 bg-sky-500/10 px-4 py-2 text-sm" data-testid="translation-banner">
@@ -343,11 +347,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 </button>} /></>}
           </div>
         </div>
-        <span role="status" aria-live="polite" className="flex shrink-0 items-center justify-end gap-1 text-xs text-muted-foreground max-md:sr-only" data-testid="draft-state">
-          {dirty
-            ? <span className="flex items-center gap-1 font-medium text-amber-700 dark:text-amber-300"><span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />{t('cd.unsaved')} ({changeCount})</span>
-            : draftState.savedFlash && !preview && <><Check className="size-3.5 text-primary" aria-hidden="true" />{t('cd.saved')}</>}
-        </span>
+        <span role="status" aria-live="polite" className="sr-only" data-testid="draft-state">{dirty ? t('cd.unsaved') : ''}</span>
         <CardActions
           c={character}
           dirty={dirty}
@@ -415,8 +415,8 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                   <Icon className={cn('size-4 shrink-0', TAB_TONE[p].ink)} weight={on ? 'fill' : 'regular'} aria-hidden="true" />
                   {t(`editor.tab.${p}` as MsgKey)}
                   {isPinned(p) && <TabPin weight="fill" className="size-3 text-cta" aria-hidden="true" />}
-                  {p === 'soul' && soulStatus === 'unrated' && <TabDot label={t('soul.unratedDot')} className="animate-pulse bg-amber-500 motion-reduce:animate-none" />}
-                  {p === 'soul' && soulStatus === 'pending' && <TabDot label={t('soul.proposalDot')} className="bg-amber-500" />}
+                  {p === 'soul' && soulStatus === 'unrated' && <TabDot label={t('soul.unratedDot')} className="animate-pulse bg-violet-500 motion-reduce:animate-none" />}
+                  {p === 'soul' && soulStatus === 'pending' && <TabDot label={t('soul.proposalDot')} className="bg-violet-500" />}
                   {p === 'soul' && soulStatus === 'failed' && <TabDot label={t('soul.failedDot')} className="bg-red-500" />}
                   {TAB_PANELS[p].some((q) => changedPanelSet.has(q)) && <TabDot label={t('cd.unsavedTab')} className="bg-amber-500" testId="tab-dot" />}
                 </button>
@@ -471,18 +471,18 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 ) },
                 { id: 'name-tags', label: t('ce.characterName'), span: 3, content: (
                   <div className="flex flex-col gap-3">
-                    <div className="flex flex-col gap-1"><Label className="flex items-center gap-2 text-xs">{t('ce.name')} <TokenBadge text={c.name} /></Label><Input value={c.name} onChange={(e) => up({ name: e.target.value })} aria-label={t('ce.characterName')} /></div>
+                    <Marked id="name" className="flex flex-col gap-1"><Label className="flex items-center gap-2 text-xs">{t('ce.name')} <TokenBadge text={c.name} /></Label><Input value={c.name} onChange={(e) => up({ name: e.target.value })} aria-label={t('ce.characterName')} /></Marked>
                     {!c.isGroup && (
-                      <div className="flex flex-col gap-1" data-guide="card-nickname">
+                      <div data-guide="card-nickname"><Marked id="nickname" className="flex flex-col gap-1">
                         <Label className="text-xs" htmlFor="ce-nickname">{t('ce.nickname')}</Label>
                         <Input id="ce-nickname" value={c.nickname ?? ''} placeholder={c.name} onChange={(e) => up({ nickname: e.target.value })} />
                         <p className="text-xs text-muted-foreground">{t('ce.nicknameHint')}</p>
-                      </div>
+                      </Marked></div>
                     )}
-                    <div className="flex flex-col gap-1"><Label className="text-xs">{t('ce.tagsLabel')}</Label><Input value={c.tags.join(', ')} onChange={(e) => up({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} aria-label={t('ce.tags')} /></div>
+                    <Marked id="tags" className="flex flex-col gap-1"><Label className="text-xs">{t('ce.tagsLabel')}</Label><Input value={c.tags.join(', ')} onChange={(e) => up({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} aria-label={t('ce.tags')} /></Marked>
                   </div>
                 ) },
-                { id: 'description', label: t('ce.description'), content: (<VariantField
+                { id: 'description', label: t('ce.description'), content: (<Marked id="description"><VariantField
                 label={t('ce.description')}
                 value={c.description}
                 onChange={(v) => up({ description: v })}
@@ -490,9 +490,9 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 onVariantsChange={(descVariants) => up({ descVariants })}
                 rows={5}
                 translate
-              />) },
+              /></Marked>) },
                 { id: 'messages', label: t('ce.firstMessage'), content: (<>
-<Field label={t('ce.firstMessage')} value={c.firstMessage} onChange={(v) => up({ firstMessage: v })} rows={4} translate />
+<Field id="firstMessage" label={t('ce.firstMessage')} value={c.firstMessage} onChange={(v) => up({ firstMessage: v })} rows={4} translate />
               <div className="flex flex-col gap-2">
                 <Label className="text-xs">{t('ce.altGreetings')} <span className="text-muted-foreground">{t('ce.altGreetingsHint')}</span></Label>
                 {c.altGreetings.map((g, i) => (
@@ -529,7 +529,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               </div>
                 </>) },
                 { id: 'scenario', label: t('ce.scenario'), content: (
-              <VariantField
+              <Marked id="scenario"><VariantField
                 label={t('ce.scenario')}
                 hint={t('ce.scenarioHint')}
                 value={c.scenario}
@@ -538,7 +538,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 onVariantsChange={(scenarioVariants) => up({ scenarioVariants })}
                 rows={3}
                 translate
-              />
+              /></Marked>
                 ) },
               ]} />
             </TabsContent>
@@ -565,7 +565,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             <TabsContent value="dialogue">
               <TabBlocks mode={layoutMode} items={[{ id: 'example', label: t('ce.exampleDialogue'), content: (
                 <div className="flex flex-col gap-3">
-                  <Field label={t('ce.exampleDialogue')} hint={t('ce.exampleDialogueHint')} value={c.exampleDialogue} onChange={(v) => up({ exampleDialogue: v })} rows={12} mono translate />
+                  <Field id="exampleDialogue" label={t('ce.exampleDialogue')} hint={t('ce.exampleDialogueHint')} value={c.exampleDialogue} onChange={(v) => up({ exampleDialogue: v })} rows={12} mono translate />
                   {!c.isGroup && !preview && <ExamplesFill key={c.id} c={c} up={up} latest={() => cRef.current.exampleDialogue} tasks={tasks} />}
                 </div>
               ) }]} />
@@ -574,14 +574,14 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             <TabsContent value="advanced" className="flex flex-col gap-4">
               <TabBlocks mode={layoutMode} items={[
                 { id: 'systemOverride', label: t('ce.systemOverride'), content: (
-              <Field label={t('ce.systemOverride')} description={t('ce.systemOverrideHint')} value={c.systemPromptOverride} onChange={(v) => up({ systemPromptOverride: v })} rows={3} />
+              <Field id="systemPromptOverride" label={t('ce.systemOverride')} description={t('ce.systemOverrideHint')} value={c.systemPromptOverride} onChange={(v) => up({ systemPromptOverride: v })} rows={3} />
                 ) },
                 { id: 'postHistory', label: t('ce.postHistory'), content: (
-              <Field label={t('ce.postHistory')} description={t('ce.postHistoryHint')} value={c.postHistoryInstructions} onChange={(v) => up({ postHistoryInstructions: v })} rows={3} />
+              <Field id="postHistoryInstructions" label={t('ce.postHistory')} description={t('ce.postHistoryHint')} value={c.postHistoryInstructions} onChange={(v) => up({ postHistoryInstructions: v })} rows={3} />
                 ) },
                 { id: 'depth', label: t('ce.depthPrompt'), content: (
               <div className="grid gap-3 sm:grid-cols-[1fr_100px_140px]">
-                <Field label={t('ce.depthPrompt')} description={t('ce.depthPromptHint')} value={c.depthPrompt.text} onChange={(v) => up({ depthPrompt: { ...c.depthPrompt, text: v } })} rows={2} />
+                <Field id="depthPrompt" label={t('ce.depthPrompt')} description={t('ce.depthPromptHint')} value={c.depthPrompt.text} onChange={(v) => up({ depthPrompt: { ...c.depthPrompt, text: v } })} rows={2} />
                 <div className="flex flex-col gap-1">
                   <Label className="text-xs">{t('ce.atDepth')}</Label>
                   <Input type="number" value={c.depthPrompt.depth} onChange={(e) => up({ depthPrompt: { ...c.depthPrompt, depth: Number(e.target.value) } })} aria-label={t('ce.depth')} />
@@ -602,7 +602,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
               </div>
                 ) },
                 { id: 'personality', label: t('ce.personality'), content: (
-              <VariantField
+              <Marked id="personality"><VariantField
                 label={t('ce.personality')}
                 hint={t('ce.personalityHint')}
                 value={c.personality}
@@ -611,7 +611,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 onVariantsChange={(personalityVariants) => up({ personalityVariants })}
                 rows={2}
                 translate
-              />
+              /></Marked>
                 ) },
                 { id: 'notes', label: t('ce.creatorNotes'), content: (
               <div className="flex flex-col gap-1">
@@ -863,14 +863,11 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
       </Tabs>
 
       {/* Save changes: always within reach, on a phone above the keyboard (GitHub #103) */}
-      {dirty && !preview && (
-        <div role="region" aria-label={t('cd.unsaved')} data-testid="save-bar" className="flex shrink-0 items-center gap-2 border-t border-amber-500/40 bg-amber-500/10 px-4 py-2">
-          <span className="min-w-0 flex-1 text-sm leading-tight"><span className="mr-1.5 inline-block size-1.5 rounded-full bg-amber-500 align-middle" aria-hidden="true" />{t('cd.unsaved')} ({changeCount})</span>
-          <Button variant="outline" size="sm" className="max-md:h-10" disabled={draftState.saving} title={t('cd.discardTip')} onClick={draftState.discard}>{t('cd.discard')}</Button>
-          <Button size="sm" className="max-md:h-10" disabled={draftState.saving} onClick={() => void draftState.saveNow()}>
-            {draftState.saving ? <><CircleNotch className="size-4 animate-spin" aria-hidden="true" />{t('cd.saving')}</> : t('cd.save')}
-          </Button>
-        </div>
+      {!preview && (
+        <SaveBar
+          rows={draftState.rows} saving={draftState.saving} saved={draftState.savedFlash} discarded={draftState.discarded}
+          onSave={() => void draftState.saveNow()} onDiscard={draftState.discard} onUndo={draftState.undoDiscard} onForget={draftState.forgetDiscard}
+        />
       )}
       <DraftDialogs
         prompt={draftState.prompt}
@@ -994,16 +991,19 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
         onUse={(url) => void usePicture(url, t('ce.avatarUpdated'))}
       />
     </div>
+    </ChangedFields.Provider>
   )
 }
 
-function Field({ label, hint, description, value, onChange, rows = 3, mono = false, translate = false }: {
+function Field({ id, label, hint, description, value, onChange, rows = 3, mono = false, translate = false }: {
+  /** the row of the save bar this field belongs to */
+  id: string
   label: string; hint?: string; description?: string; value: string; onChange: (v: string) => void; rows?: number; mono?: boolean
   /** a Translate button for this text (story texts; not prompts, which break when translated) */
   translate?: boolean
 }) {
   return (
-    <div className="flex flex-col gap-1">
+    <Marked id={id} className="flex flex-col gap-1">
       {/* the Translate button stays outside the label: a label passes its clicks to the first button in it */}
       <div className="flex items-center gap-2 text-xs">
         <Label className="text-xs">{label}</Label>
@@ -1013,7 +1013,7 @@ function Field({ label, hint, description, value, onChange, rows = 3, mono = fal
       </div>
       <Textarea value={value} rows={rows} onChange={(e) => onChange(e.target.value)} aria-label={label} className={mono ? 'font-mono text-xs' : 'text-sm'} />
       {description && <FieldDescription className="text-[11px]">{description}</FieldDescription>}
-    </div>
+    </Marked>
   )
 }
 

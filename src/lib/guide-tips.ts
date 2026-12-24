@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.222.0'
+export const APP_VERSION = '4.223.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.one-save',
+    since: '4.223.0',
+    help: 'characters',
+    keywords: { en: 'save changes list was now put back discard undo bring them back card persona draft unsaved', uk: 'зберегти зміни список було стало повернути відкинути скасувати картка персона чернетка не збережено' },
+    title: { en: 'Save changes: see what you changed', uk: '«Зберегти зміни»: видно, що змінено' },
+    body: {
+      en: 'A card and a persona are now saved the same way, with one big button at the bottom. Show changes lists what each field was and what it is now; Put back returns one field. After Discard, Bring them back restores everything until your next edit. A persona no longer saves by itself.',
+      uk: 'Картка й персона тепер зберігаються однаково: одна велика кнопка внизу. «Показати зміни» показує, що було і що стало; «Повернути» повертає одне поле. Після «Відкинути» кнопка «Повернути їх» відновлює все, доки ви не зробите нову правку. Персона більше не зберігається сама.',
+    },
+  },
   {
     id: 'new.first-home',
     since: '4.222.0',

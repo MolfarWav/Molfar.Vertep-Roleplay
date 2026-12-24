@@ -2,9 +2,20 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.224.0 (2026-12-24)
 
-- New: **import from JanitorAI** (Characters, ⋯, Import, From JanitorAI, or paste the character's link). JanitorAI sends the character to Vertep through its own API proxy setting, as if Vertep were your model; you check the text, add the picture and import, then Structure it sorts it into fields. Only characters whose author allows proxies can come this way. The lorebook entries your message wakes up come too and become the card's own lorebook, each with a short title and keywords taken from what it is about; Molfar can then tidy the book from the message that says the card is imported. In a browser on the computer where Vertep runs nothing else is needed; from another device it takes the free program cloudflared. Needs a Molfar Vertep newer than 1.28.0.
+- New: **import from JanitorAI** (Characters, ⋯, Import, From JanitorAI, or paste the character's link). JanitorAI sends the character to Vertep through its own API proxy setting, as if Vertep were your model; you check the text, add the picture and import, then Structure it sorts it into fields. Only characters whose author allows proxies can come this way. The lorebook entries your message wakes up come too and become the card's own lorebook, each with a short title and keywords taken from what it is about; Molfar can then tidy the book from the message that says the card is imported. In a browser on the computer where Vertep runs nothing else is needed; from another device it takes the free program cloudflared. Needs Molfar Vertep 1.29.0 or newer.
+
+## 4.223.0 (2026-12-24)
+
+One way to save a card and a persona (Molfar.Vertep#715).
+
+- Changed: **the card editor and the persona page save the same way.** While something is not saved, a bar stands at the bottom with a big Save changes button. "Show changes" opens the list: every changed field, what it was, what it is now, and **Put back** for that field alone.
+- New: **Discard can be undone.** "Changes discarded" stays with **Bring them back** until your next edit.
+- Changed: a persona no longer saves on every key press. Leaving it with unsaved changes asks first, as on a card. Its lorebooks, gallery and memory are still kept at once.
+- Changed: a changed field has an amber edge and the word "changed". An amber dot on a tab now means only "not saved": the Soul tab's "not rated yet" and "a proposal waits" dots are violet.
+- Changed: Duplicate, Export, Usage and Delete of a persona moved into one **Actions** button, Delete last and red.
+- Changed: the What's new card waits while you have unsaved changes, and notices move to the top of the screen, so nothing covers Save changes.
 
 ## 4.222.0 (2026-12-24)
 

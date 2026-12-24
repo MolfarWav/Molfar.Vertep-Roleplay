@@ -28,7 +28,7 @@ export function CardModelPanel({ tasks, c, vision, hasPortrait, saves = 'card' }
   c: { description: string; personality?: string }
   vision: VisionModel
   hasPortrait: boolean
-  saves?: 'card' | 'now'
+  saves?: 'card' | 'persona'
 }) {
   const t = useT()
   const { edit, resolved, info, limits } = tasks
@@ -119,7 +119,7 @@ export function CardModelPanel({ tasks, c, vision, hasPortrait, saves = 'card' }
                     : t('ct.picNoPortrait')}
           </p>
         </div>
-        <p className="text-xs text-muted-foreground">{t(saves === 'now' ? 'ct.savedNow' : 'ct.saved')}</p>
+        <p className="text-xs text-muted-foreground">{t(saves === 'persona' ? 'ct.savedPersona' : 'ct.saved')}</p>
       </CollapsibleContent>
     </Collapsible>
   )

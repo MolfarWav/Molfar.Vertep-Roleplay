@@ -22,9 +22,11 @@ describe("markdown pictures", () => {
 describe("onImageError (what MessageImage relies on)", () => {
   // it times through window.setTimeout; lend it one for these tests only, other files check for a real window
   const g = globalThis as unknown as { window?: unknown };
+  // a file that ran before may have left a window of its own, without timers: put it back afterwards
   const had = "window" in g;
-  beforeAll(() => { if (!had) g.window = globalThis; });
-  afterAll(() => { if (!had) delete g.window; });
+  const left = g.window;
+  beforeAll(() => { g.window = globalThis; });
+  afterAll(() => { if (had) g.window = left; else delete g.window; });
   const img = (src: string, loaded: boolean) =>
     ({ getAttribute: () => src, isConnected: true, complete: loaded, naturalWidth: loaded ? 10 : 0 }) as unknown as HTMLImageElement;
   it("waits for the bridge on an /v1/ address and keeps a picture that loaded meanwhile", async () => {

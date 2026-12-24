@@ -22,6 +22,7 @@ import {
 import { ProfileForm } from '@/components/profile/profile-form'
 import { ReadPictureDialog } from '@/components/profile/read-picture-dialog'
 import { CardModelPanel } from '@/components/character/card-model-panel'
+import { Marked } from '@/components/character/changed'
 import type { CardTasksState } from '@/components/character/use-card-tasks'
 import { ProfileActionCell, ProfileActions, ProfileIntro } from '@/components/profile/profile-actions'
 import { ProfileDraftPanel, hasPortrait, useFillEmpty, useProfileDraft, useVisionModel } from '@/components/character/structure-draft'
@@ -77,14 +78,14 @@ export type PersonaProfileState = ReturnType<typeof usePersonaProfile>
 export function PersonaDescriptionField({ p, update }: { p: Persona; update: (patch: Partial<Persona>) => void }) {
   const t = useT()
   return (
-    <div className="flex flex-col gap-2">
+    <Marked id="description" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Label className="text-sm font-semibold" htmlFor="persona-description">{t('personas.page.description')}</Label>
         <Badge variant="outline" className="text-[10px]">{formatTokens(estimateTokens(p.description))} tok</Badge>
       </div>
       <Textarea id="persona-description" value={p.description} rows={10} onChange={(e) => update({ description: e.target.value })} aria-label="Description" className="text-sm" />
       <p className="text-xs text-muted-foreground">{t(p.profile ? 'personas.page.descriptionProfiled' : 'personas.page.descriptionHint')}</p>
-    </div>
+    </Marked>
   )
 }
 
@@ -95,7 +96,7 @@ export function PersonaProfilePanel({ p, state, tasks, onAsk }: { p: Persona; st
   return (
     <div className="flex flex-col gap-3" data-testid="persona-profile-panel">
       <ProfileIntro mode="persona" free={!!profile.free} onFree={(v) => save({ ...profile, free: v })} />
-      <CardModelPanel tasks={tasks} c={{ description: p.description }} vision={vision} hasPortrait={hasPortrait(p.avatar)} saves="now" />
+      <CardModelPanel tasks={tasks} c={{ description: p.description }} vision={vision} hasPortrait={hasPortrait(p.avatar)} saves="persona" />
       <ProfileActions
         textModel={tasks.resolved.model ? shortModel(tasks.resolved.model) : ''}
         vision={vision}

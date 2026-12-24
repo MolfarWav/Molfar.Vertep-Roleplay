@@ -1,10 +1,11 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { BACKSTAGE_SURFACE } from '@/lib/backstage-tone'
 import { GameController, PlusCircle, SlidersHorizontal, ArrowLeft, CircleNotch, CaretLeft, CaretRight, Question, Tray, GlobeStand } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { saveBarShown, watchUnsaved } from '@/lib/leave-guard'
 import { useApp, DRAWER_VIEWS, type ViewKey } from '@/lib/store'
 import { takeReloadReason } from '@/lib/engine'
 import { onShellView } from '@/lib/shell-bridge'
@@ -66,6 +67,8 @@ export function AppShell() {
   const bootError = useApp((s) => s.bootError)
   const hydrate = useApp((s) => s.hydrate)
   const isDesktop = useIsDesktop()
+  // an editor keeps Save changes in the lower right corner: a toast must not cover it
+  const saveBar = useSyncExternalStore(watchUnsaved, saveBarShown, saveBarShown)
 
   useEffect(() => setMounted(true), [])
 
@@ -209,7 +212,7 @@ export function AppShell() {
       <GuideHost />
       <PresetImportReportHost />
       {/* phones: the "needs you" toasts ride bottom-center, above the composer and the tab bar */}
-      <Toaster position={isDesktop ? "bottom-right" : "top-center"} visibleToasts={isDesktop ? 3 : 1} closeButton mobileOffset={{ bottom: 'calc(8rem + env(safe-area-inset-bottom))' }} />
+      <Toaster position={isDesktop && !saveBar ? "bottom-right" : "top-center"} visibleToasts={isDesktop ? 3 : 1} closeButton mobileOffset={{ bottom: `calc(${saveBar ? 12 : 8}rem + env(safe-area-inset-bottom))` }} />
     </div>
   )
 }

@@ -1,4 +1,4 @@
-<!-- source: 48625789cc04 -->
+<!-- source: 97efc1a7d132 -->
 # 你的第一个故事
 
 这是从一个空的Roleplay到运行中故事的最短路径，也是一份关于哪些内容会自动运行、以免你感到意外的清单。你首先需要一个模型连接：参见[[vertep:models]]。
@@ -6,7 +6,7 @@
 ## 步骤
 
 1. **选择角色。** 在你第一次聊天之前，Home 会显示一个准备好的角色 Dzvinka，并带有一个 **Start chat** 按钮。如果还没有连接模型，请先按顶部的 **Connect a model**；一旦有模型了，这个提示就会自动消失。要扮演其他角色，可以使用以下三种方式之一：**Import card**（PNG 或 JSON 文件）、**Find one in the Marketplace** 或 **Create your own**。你导入或创建的角色会取代 Dzvinka 出现在 Home 上。第一次聊天后，Home 会显示该聊天和你的库，而 **Add to Home** 这一行会有其他区块；那些有内容可显示的区块会自动出现。参见[[characters]]。
-2. **保存它。** 卡片编辑器会将编辑内容保存在草稿中，直到你按“Save changes”。
+2. **保存它。** 卡片编辑器会将编辑内容保存在草稿中，直到你按下底部的“Save changes”大按钮。
 3. **选择一个人格**（你所扮演的人），在Personas部分中操作，或保留默认设置。“Use this persona”会将其设为你的默认人格。
 4. **开始一个聊天。** 在卡片上按“New chat”。当你的角色仍是"You"时，该步骤会先询问"What is your name in the story?"（可以留空）。按**Start**：聊天会以卡片的第一条消息打开。预设和代理在**Style of replies**下。
 5. **检查模型。** 聊天顶部的胶囊菜单有一个Model标签页；在那里选择模型只会更改此聊天。

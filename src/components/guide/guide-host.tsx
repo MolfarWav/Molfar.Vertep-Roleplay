@@ -1,7 +1,8 @@
 // The guide's one mounted piece: decides when What's new and the section tours show.
 // Mounted once in the app shell. Nothing here opens a view by itself except "Show me",
 // which the user pressed.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { saveBarShown, watchUnsaved } from '@/lib/leave-guard'
 import { useApp } from '@/lib/store'
 import { useT } from '@/hooks/use-t'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -105,6 +106,7 @@ export function GuideHost() {
   const setHelpOpen = useApp((s) => s.setGuideHelpOpen)
   // kept while the user is away on "Show me", so "Back to help" lands on the same search
   const [helpQuery, setHelpQuery] = useState('')
+  const saveBar = useSyncExternalStore(watchUnsaved, saveBarShown, saveBarShown)
 
   // the More sheet a "Show me" opened closes with the spotlight that pointed into it
   useEffect(() => {
@@ -245,7 +247,8 @@ export function GuideHost() {
     )
   }
 
-  if (card) {
+  // it stands over the corner where an editor keeps Save changes: it waits until that bar is gone
+  if (card && !saveBar) {
     return (
       <>
       {helpList}

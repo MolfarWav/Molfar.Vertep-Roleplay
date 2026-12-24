@@ -319,20 +319,20 @@
         "uk": "Збереження картки"
       },
       "aliases": {
-        "en": "save changes discard draft version history versions unsaved",
-        "uk": "зберегти зміни скасувати чернетка версія історія версій незбережені"
+        "en": "save changes discard draft version history versions unsaved undo discard put back show changes persona",
+        "uk": "зберегти зміни відкинути скасувати чернетка версія історія версій незбережені повернути показати зміни персона"
       },
       "short": {
-        "en": "Edits stay in a draft until you press Save changes; leaving with unsaved changes asks first. Versions keep the previous text before Profile writes.",
-        "uk": "Зміни лишаються в чернетці, доки ви не натиснете «Зберегти зміни»; вихід із незбереженими змінами спершу питає. Версії зберігають попередній текст перед записом з Профілю."
+        "en": "Edits on a card or a persona stay in a draft until you press Save changes; Show changes lists them, and leaving with unsaved changes asks first. Versions keep the previous text before Profile writes.",
+        "uk": "Зміни картки чи персони лишаються в чернетці, доки ви не натиснете «Зберегти зміни»; «Показати зміни» дає їх список, а вихід із незбереженими змінами спершу питає. Версії зберігають попередній текст перед записом з Профілю."
       },
       "where": {
-        "en": "Bottom of the card editor: Save changes / Discard.",
-        "uk": "Низ редактора картки: «Зберегти зміни» / «Скасувати»."
+        "en": "Bottom of the card editor and of a persona’s page: Show changes / Discard / Save changes.",
+        "uk": "Низ редактора картки і сторінки персони: «Показати зміни» / «Відкинути» / «Зберегти зміни»."
       },
       "details": {
-        "en": "Every edit writes to the draft, not the stored card. Save changes writes it once. Leaving the editor with a changed draft shows a confirmation. A conflict can appear if the card changed elsewhere (for example, a Soul rating or a profile edit). The card's version history keeps the text before Profile writes, so you can compare or restore.",
-        "uk": "Кожна зміна пишеться в чернетку, а не в збережену картку. «Зберегти зміни» записує її раз. Вихід з редактора зі зміненою чернеткою показує підтвердження. Конфлікт може з’явитися, якщо картка змінилась деінде (наприклад, оцінка Душі чи редагування профілю). Історія версій картки зберігає текст перед записом з Профілю, тож ви можете порівняти чи відновити."
+        "en": "Every edit writes to the draft, not the stored card or persona. Save changes writes it once. Show changes lists each changed field with what it was and what it is now, and Put back returns that field alone. After Discard, Bring them back restores everything until your next edit. Leaving with a changed draft shows a confirmation. A persona’s lorebooks, gallery and memory are kept at once. A conflict can appear if the card changed elsewhere (for example, a Soul rating or a profile edit). The card's version history keeps the text before Profile writes, so you can compare or restore.",
+        "uk": "Кожна зміна пишеться в чернетку, а не в збережену картку чи персону. «Зберегти зміни» записує її раз. «Показати зміни» показує кожне змінене поле: що було і що стало, а «Повернути» повертає лише його. Після «Відкинути» кнопка «Повернути їх» відновлює все до вашої наступної зміни. Вихід зі зміненою чернеткою показує підтвердження. Лорбуки, галерея і памʼять персони зберігаються одразу. Конфлікт може з’явитися, якщо картка змінилась деінде (наприклад, оцінка Душі чи редагування профілю). Історія версій картки зберігає текст перед записом з Профілю, тож ви можете порівняти чи відновити."
       },
       "extends": "new.card-save",
       "related": [

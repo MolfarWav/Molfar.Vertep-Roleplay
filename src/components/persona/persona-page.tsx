@@ -10,6 +10,10 @@ import { usePersonaProfile } from '@/components/persona/persona-profile'
 import { PersonaHero, PersonaPhoneHeader, type HeroActions } from '@/components/persona/persona-hero'
 import { PersonaSectionBody, PersonaSectionList, PersonaStatColumn, PersonaTabStrip, type BodyProps } from '@/components/persona/persona-tabs'
 import { PersonaImageDialog } from '@/components/persona/persona-image-dialog'
+import { ChangedFields } from '@/components/character/changed'
+import { DraftDialogs } from '@/components/character/draft-dialogs'
+import { SaveBar } from '@/components/character/save-bar'
+import { usePersonaDraft } from '@/components/persona/use-persona-draft'
 import { useCardTasks } from '@/components/character/use-card-tasks'
 import { useBackClose } from '@/hooks/use-back-close'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -34,7 +38,7 @@ const slug = (s: string) => s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '
 
 /** The one-persona page: a hero and tabs on desktop; a header, a list of sections and a page per section on a phone.
  *  The caller keys it by persona id, so every persona starts with its own state. */
-export function PersonaPage({ p, inUse, confirm, onBack, onUse, onDuplicate, onDelete }: {
+export function PersonaPage({ p: stored, inUse, confirm, onBack, onUse, onDuplicate, onDelete }: {
   p: Persona
   inUse: boolean
   confirm: ReturnType<typeof useConfirm>[0]
@@ -50,12 +54,18 @@ export function PersonaPage({ p, inUse, confirm, onBack, onUse, onDuplicate, onD
   const lorebooks = useApp((s) => s.lorebooks)
   const allTags = useApp((s) => s.tags)
   const updatePersona = useApp((s) => s.updatePersona)
-  const addTag = useApp((s) => s.addTag)
   const openChatsForPersona = useApp((s) => s.openChatsForPersona)
-  const update = (patch: Partial<Persona>) => updatePersona(p.id, patch)
+  // `p` is the persona with the unsaved changes laid over it; `update` changes only those
+  const draft = usePersonaDraft(stored)
+  const { c: p, up: update } = draft
+  const changed = useMemo(() => new Set(draft.rows.map((r) => r.id)), [draft.rows])
+  const bar = draft.dirty || draft.discarded || draft.savedFlash
   // the latest persona, for callbacks that finish later (a drawn picture arrives after the dialog rendered)
   const pRef = useRef(p)
   pRef.current = p
+  /** Out to the list; unsaved changes ask first. */
+  const back = () => { if (draft.dirtyNow()) draft.leave(onBack); else onBack() }
+  useBackClose(true, () => { back(); return draft.dirtyNow() ? false : undefined })
 
   const [section, setSectionState] = useState<PersonaSection>(readTab)
   const [phoneSection, setPhoneSection] = useState<PersonaSection | null>(null)
@@ -66,7 +76,7 @@ export function PersonaPage({ p, inUse, confirm, onBack, onUse, onDuplicate, onD
   const setSection = (s: PersonaSection) => { setSectionState(s); rememberTab(s) }
   useBackClose(phoneSection !== null, () => setPhoneSection(null))
 
-  const tasks = useCardTasks({ personaId: p.id, saved: p.cardTasks, write: (own) => updatePersona(p.id, { cardTasks: own }) })
+  const tasks = useCardTasks({ personaId: p.id, saved: p.cardTasks, write: (own) => update({ cardTasks: own }) })
   const profile = usePersonaProfile(p, update, confirm, tasks)
 
   // a persona made from a file: open on Profile and start Structure it at once (the proposal waits there to be reviewed)
@@ -87,32 +97,28 @@ export function PersonaPage({ p, inUse, confirm, onBack, onUse, onDuplicate, onD
   const fill = profileFill(p)
   const goesWith = p.boundCharacterIds.map((id) => characters.find((c) => c.id === id)?.name).filter((n): n is string => !!n)
 
-  const setTags = (next: string[]) => {
-    // a new name joins the Personas section's tag list, so it has a colour and can become a folder
-    for (const name of next) if (!registry.some((x) => x.name === name)) addTag(name, 'persona')
-    update({ tags: next })
-  }
   const uploadAvatar = async (file: File | undefined) => {
     if (!file) return
     try {
       update({ avatar: await fileToDataUrl(file, 512) })
-      toast.success('Avatar updated')
     } catch (e) { toast.error(String((e as Error).message ?? e)) }
   }
   const exportOne = async () => {
-    const record = await personaForExport(p, useApp.getState().loadBook)
-    downloadTextFile(`persona-${slug(p.name)}.json`, JSON.stringify([record], null, 2), 'application/json')
+    const saved = useApp.getState().personas.find((x) => x.id === stored.id) ?? stored
+    const record = await personaForExport(saved, useApp.getState().loadBook)
+    downloadTextFile(`persona-${slug(saved.name)}.json`, JSON.stringify([record], null, 2), 'application/json')
     toast.success(t('personas.exported', { n: 1 }))
   }
 
   const hero: HeroActions = {
-    inUse, chats: mine.length, tokens, fill: fill.label, registry, update, setTags,
-    onBack, onUse, onGenerate: () => setImageOpen(true), onPickPortrait: () => avatarInput.current?.click(),
-    onChats: () => openChatsForPersona(p.id), onDuplicate, onExport: exportOne, onDelete, onUsage: () => setStatsOpen(true),
+    inUse, chats: mine.length, tokens, fill: fill.label, registry, update, setTags: (tags) => update({ tags }),
+    onBack: back, onUse, onGenerate: () => setImageOpen(true), onPickPortrait: () => avatarInput.current?.click(),
+    onChats: () => openChatsForPersona(p.id), 
+    onDuplicate: () => draft.withSavedCard(t('cd.act.duplicate'), onDuplicate), onExport: () => draft.withSavedCard(t('cd.act.export'), () => void exportOne()), onDelete, onUsage: () => setStatsOpen(true),
     onOpenProfile: () => setPhoneSection('profile'),
   }
   const body: BodyProps = {
-    p, update, profile, tasks, characters, lorebooks, confirm,
+    p, update, keep: (patch) => { void updatePersona(p.id, patch) }, profile, tasks, characters, lorebooks, confirm,
     onAsk: () => setAskOpen(true),
     onGenerate: () => setImageOpen(true),
     onUseAsPortrait: (url) => { update({ avatar: url }); toast.success(t('personas.image.portraitSet')) },
@@ -135,7 +141,7 @@ export function PersonaPage({ p, inUse, confirm, onBack, onUse, onDuplicate, onD
         open={askOpen}
         onOpenChange={setAskOpen}
         onSave={(a: PersonaAnswers) => {
-          const write = () => { update(applyAnswers(p, a)); setAskOpen(false); toast.success('Persona written') }
+          const write = () => { update(applyAnswers(p, a)); setAskOpen(false) }
           // an edit inside the lines the answers wrote would be replaced: ask first
           if (personaAdditions(p) !== null) return write()
           void confirm({
@@ -176,11 +182,13 @@ export function PersonaPage({ p, inUse, confirm, onBack, onUse, onDuplicate, onD
   )
 
   return (
+    <ChangedFields.Provider value={changed}>
     <div className="flex h-full min-h-0 min-w-0 flex-col" data-testid="persona-page">
+      <span role="status" aria-live="polite" className="sr-only" data-testid="draft-state">{draft.dirty ? t('cd.unsaved') : ''}</span>
       {!isMobile ? (
       <ScrollArea className="min-h-0 flex-1">
         <PersonaHero p={p} a={hero} />
-        <PersonaTabStrip value={section} onChange={setSection} counts={{ profile: fill.label, bindings: p.boundCharacterIds.length, lorebooks: p.lorebookIds.length, gallery: (p.gallery ?? []).length }} />
+        <PersonaTabStrip changed={draft.panels} value={section} onChange={setSection} counts={{ profile: fill.label, bindings: p.boundCharacterIds.length, lorebooks: p.lorebookIds.length, gallery: (p.gallery ?? []).length }} />
         <div className="flex gap-6 px-5 pb-8 max-lg:pt-0" role="tabpanel" aria-label={t(`personas.sec.${section}` as Parameters<typeof t>[0])}>
           <PersonaStatColumn chats={mine.length} tokens={tokens} messages={messages} goesWith={goesWith} onChats={hero.onChats} />
           <div className="min-w-0 max-w-4xl flex-1">
@@ -195,16 +203,16 @@ export function PersonaPage({ p, inUse, confirm, onBack, onUse, onDuplicate, onD
           <>
             <ScrollArea className="min-h-0 flex-1">
               <PersonaPhoneHeader p={p} a={hero} />
-              <PersonaSectionList onOpen={setPhoneSection} hints={hints} />
+              <PersonaSectionList changed={draft.panels} onOpen={setPhoneSection} hints={hints} />
             </ScrollArea>
-            <div className="flex shrink-0 gap-2 border-t border-border bg-card px-4 py-2.5" data-testid="persona-phone-bar">
+            {!bar && <div className="flex shrink-0 gap-2 border-t border-border bg-card px-4 py-2.5" data-testid="persona-phone-bar">
               {inUse
                 ? <Button className="h-12 flex-1 rounded-xl text-sm" disabled>{t('personas.inUse')}</Button>
                 : <Button className="h-12 flex-1 rounded-xl text-sm font-bold" onClick={onUse}>{t('personas.useThis')}</Button>}
               <Button variant="outline" className="h-12 rounded-xl border-sky-500/50 px-4 text-sky-700 dark:text-sky-300" onClick={() => setImageOpen(true)} data-testid="persona-phone-image">
                 <MagicWand className="size-4" aria-hidden="true" />{t('personas.image.short')}
               </Button>
-            </div>
+            </div>}
           </>
         ) : (
           <>
@@ -219,7 +227,13 @@ export function PersonaPage({ p, inUse, confirm, onBack, onUse, onDuplicate, onD
         )}
       </div>
       )}
+      <SaveBar
+        rows={draft.rows} saving={draft.saving} saved={draft.savedFlash} discarded={draft.discarded}
+        onSave={() => void draft.saveNow()} onDiscard={draft.discard} onUndo={draft.undoDiscard} onForget={draft.forgetDiscard}
+      />
       {dialogs}
+      <DraftDialogs prompt={draft.prompt} labels={draft.labels} saving={draft.saving} onSaveThen={(then) => void draft.saveThen(then)} onDiscardThen={draft.discardThen} onClose={draft.closePrompt} />
     </div>
+    </ChangedFields.Provider>
   )
 }

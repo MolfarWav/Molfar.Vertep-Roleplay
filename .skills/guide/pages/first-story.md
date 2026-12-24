@@ -5,7 +5,7 @@ This is the shortest path from an empty Roleplay to a running story, and a list 
 ## Steps
 
 1. **Pick a character.** Until your first chat, Home shows one ready character, Dzvinka, with a **Start chat** button. If no model is connected yet, press **Connect a model** at the top first; the request goes away by itself once a model is there. To play someone else, use one of the three ways below: **Import card** (a PNG or JSON file), **Find one in the Marketplace** or **Create your own**. A card you bring or make takes Dzvinka's place on Home. After the first chat Home shows that chat and your library, and the row **Add to Home** has the other blocks; those with something to show come by themselves. See [[characters]].
-2. **Save it.** The card editor keeps edits in a draft until you press "Save changes".
+2. **Save it.** The card editor keeps edits in a draft until you press the big "Save changes" button at the bottom.
 3. **Pick a persona** (who you play) in the Personas section, or keep the default. "Use this persona" makes it your default.
 4. **Start a chat.** Press "New chat" on the card. While your persona is still "You", the step first asks "What is your name in the story?" (you can leave it empty). Press **Start**: the chat opens with the card's first message. Preset and agents are under **Style of replies**.
 5. **Check the model.** The pill in the chat header has a Model tab; picking a model there changes this chat only.
