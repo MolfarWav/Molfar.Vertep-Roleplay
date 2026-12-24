@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.223.0'
+export const APP_VERSION = '4.224.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.from-janitorai',
+    since: '4.224.0',
+    help: 'characters',
+    keywords: { en: 'janitorai janitor import character card proxy address key api settings lorebook', uk: 'janitorai джанітор імпорт персонаж картка проксі адреса ключ лорбук' },
+    title: { en: 'Characters from JanitorAI', uk: 'Персонажі з JanitorAI' },
+    body: {
+      en: 'Characters → ⋯ → Import → From JanitorAI. The window gives you an address and a key for the API settings on JanitorAI; one message in the chat there brings the character here. It works when the author allows proxies. The lorebook entries your message woke up come too, with keywords. Needs Molfar Vertep 1.29.0.',
+      uk: 'Персонажі → ⋯ → Імпорт → З JanitorAI. Вікно дасть адресу й ключ для налаштувань API на JanitorAI; одне повідомлення в тамтешньому чаті принесе персонажа сюди. Працює, коли автор дозволив проксі. Записи лорбуку, які розбудило повідомлення, теж прийдуть, із ключовими словами. Потрібен Molfar Vertep 1.29.0.',
+    },
+  },
   {
     id: 'new.one-save',
     since: '4.223.0',

@@ -14,6 +14,10 @@ The rest of the interface review: finding things, the look of the app, saving, a
 - Changed: **colours mean one thing.** One colour (cyan in Vertep, green in Daylight) is what acts: the main button, ticks, sliders and links. An open tab is tinted. Red is left for deletion and errors.
 - Changed: text smaller than 12 px is gone from the Marketplace, presets, the agent boards, the Dashboard's settings and the bar over the message box. The other windows follow.
 
+## 4.224.0 (2026-12-24)
+
+- New: **import from JanitorAI** (Characters, ⋯, Import, From JanitorAI, or paste the character's link). JanitorAI sends the character to Vertep through its own API proxy setting, as if Vertep were your model; you check the text, add the picture and import, then Structure it sorts it into fields. Only characters whose author allows proxies can come this way. The lorebook entries your message wakes up come too and become the card's own lorebook, each with a short title and keywords taken from what it is about; Molfar can then tidy the book from the message that says the card is imported. In a browser on the computer where Vertep runs nothing else is needed; from another device it takes the free program cloudflared. Needs Molfar Vertep 1.29.0 or newer.
+
 ## 4.223.0 (2026-12-24)
 
 One way to save a card and a persona (Molfar.Vertep#715).

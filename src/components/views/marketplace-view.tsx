@@ -24,6 +24,7 @@ import { ProxyImage } from '@/components/marketplace/proxy-image'
 import { j, downscaleRemoteImage } from '@/lib/engine'
 import { clearMarketOpen, peekMarketOpen } from '@/lib/home-market'
 import { importCardFiles, importCardFromLink, importAnyCardLink, JANNY_MESSAGE } from '@/lib/card-import'
+import { JanitorImportDialog } from '@/components/character/janitor-import'
 import {
   TRANSLATE_LANGUAGES, TRANSLATE_CONCURRENCY, runLimited, planPreview, buildPreview, loadTranslateTo, saveTranslateTo,
   type PreviewOutput,
@@ -463,6 +464,7 @@ export function MarketplaceView() {
   const [linkBusy, setLinkBusy] = useState(false)
   const [linkError, setLinkError] = useState<string | null>(null)
   const [linkJanny, setLinkJanny] = useState<string | null>(null)
+  const [janitor, setJanitor] = useState<string | null>(null)
 
   /** Ids only mean something inside their source. */
   const keyOf = (item: MarketplaceItem) => `${item.source ?? source}:${item.id}`
@@ -744,7 +746,10 @@ export function MarketplaceView() {
     setLinkBusy(true)
     try {
       const r = await importAnyCardLink(url, hydrate)
-      if (r.status === 'browser-only') {
+      if (r.status === 'janitor') {
+        setJanitor(r.openUrl)
+        setLinkValue('')
+      } else if (r.status === 'browser-only') {
         setLinkJanny(r.openUrl)
       } else {
         added(r.names[0] ?? 'Character', r.characters[0], r.skippedBooks ?? 0, r.notes ?? [])
@@ -1054,6 +1059,7 @@ export function MarketplaceView() {
         {source === 'risurealm' && sort === 'downloads' && !applied && (
           <p className="text-caption leading-4 text-muted-foreground">Most downloaded only orders a search: type a word and press Enter.</p>
         )}
+        <JanitorImportDialog open={janitor !== null} onOpenChange={(o) => { if (!o) setJanitor(null) }} link={janitor ?? ''} />
         <form onSubmit={(e) => void importLink(e)} className="flex flex-col gap-1.5" aria-label="Import a card from a link">
           {linkError && <p role="alert" className="text-xs text-destructive">{linkError}</p>}
           {linkJanny && (
@@ -1587,7 +1593,7 @@ function TagsPicker(props: {
                 aria-pressed={active}
                 className={cn(
                   'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-accent',
-                  active && 'text-primary',
+                  active && 'text-cta',
                 )}
               >
                 <Check className={cn('size-3.5 shrink-0', !active && 'invisible')} aria-hidden="true" />
