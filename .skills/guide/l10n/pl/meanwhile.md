@@ -1,4 +1,4 @@
-<!-- source: 18064e3efb60 -->
+<!-- source: c09bca66bc64 -->
 # Tymczasem: życie poza ekranem
 
 Tymczasem pozwala osobom, które nie są w scenie, robić rzeczy, gdy historia toczy się dalej: Bram sprzedaje konia w porcie, Ada ukrywa księgę, front zbliża się o krok do celu. To wersja testowa, domyślnie wyłączona.
@@ -31,6 +31,7 @@ Przed każdą odpowiedzią aplikacja szuka nowiny, która może właśnie teraz 
 
 - ktoś w scenie brał w tym udział albo to widział i porusza to;
 - ktoś w scenie usłyszał plotkę i ją przekazuje;
+- plotka krąży po tym samym miejscu albo w grupie, która tu jest u siebie, a ty ją słyszysz;
 - stało się w tym samym miejscu, a ślad zostaje znaleziony;
 - ktoś, kto cię zna, jest daleko i daje ci znać: telefon, wiadomość, list;
 - o zdarzeniu publicznym rozmawia się w pobliżu.
@@ -86,9 +87,13 @@ W szerokim Dashboard **Journal** postaci ma sekcję **Off screen (Meanwhile)** z
 
 Gdy Meanwhile jest włączone, ludzie przekazują też to, co usłyszeli. Plotka zaczyna się od zdarzenia poza ekranem albo od faktu, który niektórzy trzymają (tajemnica w zapisie historii), opowiedzianego przez świadka albo kogoś innego, kto tam był, a nie przez osobę, której dotyczy, i tylko wtedy, gdy nie jest w scenie. Może być prawdziwa, przekręcona (zmieniony jeden szczegół) albo fałszywa. Przy każdym przekazaniu osoba nosząca plotkę może opowiedzieć ją komuś, z kim jest związana (byli razem w zdarzeniu, stoją w tym samym miejscu, mają relację w Dashboard albo znają ten sam fakt), a po drodze może się ona zmienić. Każdy słuchacz zachowuje wersję, którą usłyszał. Osoby, które same tam były, dowiadują się o niej. Plotka, której nikt przez jakiś czas nie przekazuje, blaknie. Przełącznik **Rumours spread** w Settings to wyłącza; jest włączony, dopóki Meanwhile jest włączone.
 
+Plotka może też krążyć po całej grupie albo miejscu. Podczas przebiegu ktoś, kto ją nosi, może powiedzieć wszystkim tam: szansa wynosi 55 na 100, gdy chodzi o coś publicznego, i 35, gdy o coś lokalnego. Od tej chwili osoby z tej grupy albo miejsca ją znają. Ci, którzy przyjdą później, też ją słyszą, a jedna z tych osób może ją przekazać dalej, także do innej grupy, do której należy. Gdy przyjdziesz do tego miejsca, możesz ją usłyszeć, nawet jeśli nie ma tam nikogo, kogo znasz. Tajemnica nigdy nie rozchodzi się w ten sposób, a osoba, której dotyczy plotka, jej nie słyszy.
+
+Grupy i miejsca pochodzą z zapisów World DM. Ktoś należy do grupy lub miejsca, gdy jego zapis je wymienia, gdy ono wymienia jego albo gdy zdarzenie zostawiło go w tym miejscu. Tag karty "group: Name" też działa. Przełącznik **Rumours go round groups and places** w Settings to wyłącza; linia pod nim mówi, ile ma ich ten czat.
+
 Nie kosztuje to dodatkowego wywołania: aplikacja rzuca kośćmi przy każdym kroku (liczby są w logu), a to samo wywołanie modelu w danym przekazaniu zapisuje słowa. Jeśli model pominie słowa, o które prosił rzut, ten krok zostaje pominięty, a log to odnotowuje.
 
-Karta **Rumours** działa według tego samego ustawienia co zdarzenia: Hints pokazuje, kogo dotyczy plotka i ile osób ją usłyszało; Everything pokazuje słowa, czy jest prawdziwa, przekręcona czy fałszywa, kto komu powiedział i co każdy usłyszał. Plotka dociera do odpowiedzi jako zasłyszana wieść dla osób, które ją noszą („usłyszane jako plotka, nie wiadomo, czy prawdziwe”); odpowiedź narratora jest też podawana, gdy plotka jest przekręcona lub fałszywa. Ktoś, kto usłyszał prawdziwą plotkę o tajemnicy, teraz ją podejrzewa (zobacz [[litopys]] „Podejrzenia i tajemnice”).
+Karta **Rumours** działa według tego samego ustawienia co zdarzenia: Hints pokazuje, kogo dotyczy plotka, ile osób ją usłyszało i które grupy i miejsca o niej mówią; Everything pokazuje słowa, czy jest prawdziwa, przekręcona czy fałszywa, kto komu powiedział i co każdy usłyszał. Plotka dociera do odpowiedzi jako zasłyszana wieść dla osób, które ją noszą („usłyszane jako plotka, nie wiadomo, czy prawdziwe”); odpowiedź narratora jest też podawana, gdy plotka jest przekręcona lub fałszywa. Ktoś, kto usłyszał prawdziwą plotkę o tajemnicy, teraz ją podejrzewa (zobacz [[litopys]] „Podejrzenia i tajemnice”).
 
 ## Listy z nowinami
 

@@ -1,4 +1,4 @@
-<!-- source: 18064e3efb60 -->
+<!-- source: c09bca66bc64 -->
 # Währenddessen: Das Leben abseits des Bildschirms
 
 Währenddessen lässt die Menschen, die nicht in der Szene sind, Dinge tun, während die Geschichte weitergeht: Bram verkauft am Hafen ein Pferd, Ada versteckt das Hauptbuch, eine Front rückt ihrem Ziel einen Schritt näher. Es ist eine Testversion, standardmäßig aus.
@@ -31,6 +31,7 @@ Vor jeder Antwort sucht die App nach einer Neuigkeit, die die Szene jetzt erreic
 
 - jemand in der Szene hat daran teilgenommen oder es gesehen und bringt es zur Sprache;
 - jemand in der Szene hat das Gerücht gehört und gibt es weiter;
+- an genau diesem Ort oder in einer Gruppe, die hier zu Hause ist, geht ein Gerücht um, und du bekommst es mit;
 - es ist genau an diesem Ort geschehen, und eine Spur davon wird gefunden;
 - jemand, der dich kennt, ist unterwegs und lässt es dich wissen: ein Anruf, eine Nachricht, ein Brief;
 - über ein öffentliches Ereignis wird in der Nähe geredet.
@@ -86,9 +87,13 @@ Im breiten Dashboard hat das **Journal** eines Charakters einen Abschnitt **Off 
 
 Während Meanwhile an ist, geben die Leute auch weiter, was sie gehört haben. Ein Gerücht entsteht aus einem Ereignis außerhalb des Bildschirms oder aus einer Tatsache, die manche Leute geheim halten (ein Geheimnis im Story-Record), erzählt von einem Zeugen oder jemand anderem, der dabei war, nicht von der Person, um die es geht, und nur solange sie nicht in der Szene ist. Es kann wahr, verfälscht (ein Detail geändert) oder falsch sein. Bei jedem Durchlauf kann eine Person, die ein Gerücht trägt, es jemandem erzählen, mit dem sie verbunden ist (sie waren zusammen in einem Ereignis, stehen am selben Ort, haben eine Beziehung im Dashboard oder kennen dieselbe Tatsache), und unterwegs kann es sich ändern. Jeder Zuhörer behält die Version, die er gehört hat. Personen, die selbst dabei waren, wird es nicht erzählt. Ein Gerücht, das eine Weile von niemandem weitergegeben wird, verblasst. Der Schalter **Rumours spread** in den Settings schaltet dies aus; er ist an, solange Meanwhile an ist.
 
+Ein Gerücht kann auch unter einer ganzen Gruppe oder an einem Ort umgehen. Bei einem Durchlauf kann jemand, der es trägt, es allen dort erzählen: Die Chance ist 55 von 100 für etwas Öffentliches und 35 für etwas Lokales. Von da an kennen es die Leute dieser Gruppe oder dieses Ortes. Wer später vorbeikommt, hört es ebenfalls, und einer von ihnen kann es weitertragen, auch in eine andere Gruppe, zu der er gehört. Wenn du an diesen Ort kommst, kannst du es mitbekommen, auch wenn niemand, den du kennst, dort ist. Ein Geheimnis geht diesen Weg nie, und die Person, um die es in dem Gerücht geht, hört es nicht.
+
+Gruppen und Orte stammen aus den Aufzeichnungen des World DM. Jemand gehört zu einer, wenn seine Aufzeichnung sie nennt, wenn sie ihn nennt oder wenn ein Ereignis ihn an diesem Ort zurückgelassen hat. Ein Karten-Tag „group: Name“ funktioniert ebenfalls. Der Schalter **Rumours go round groups and places** in Settings schaltet dies aus; die Zeile darunter sagt, wie viele dieser Chat hat.
+
 Es kostet keinen zusätzlichen Call: Die App würfelt für jeden Schritt (die Zahlen stehen im Log) und derselbe Model-Call der Weitergabe schreibt die Worte. Wenn das Modell die Worte weglässt, die ein Wurf verlangt hat, wird dieser Schritt ausgelassen und das Log sagt es.
 
-Der Tab **Rumours** folgt derselben Einstellung wie die Ereignisse: Hints zeigt, um wen ein Gerücht geht und wie viele es gehört haben; Everything zeigt die Worte, ob es wahr, verfälscht oder falsch ist, wer wem erzählt hat und was jeder Einzelne gehört hat. Ein Gerücht erreicht eine Antwort als Hörensagen für die Personen, die es tragen („als Gerücht gehört, nicht sicher, ob es wahr ist“); eine Antwort eines Erzählers wird auch erzählt, wenn es verfälscht oder falsch ist. Wer ein wahres Gerücht über ein Geheimnis gehört hat, ahnt es nun (siehe [[litopys]] „Suspicions and secrets“).
+Der Tab **Rumours** folgt derselben Einstellung wie die Ereignisse: Hints zeigt, um wen ein Gerücht geht, wie viele es gehört haben und welche Gruppen und Orte davon reden; Everything zeigt die Worte, ob es wahr, verfälscht oder falsch ist, wer wem erzählt hat und was jeder Einzelne gehört hat. Ein Gerücht erreicht eine Antwort als Hörensagen für die Personen, die es tragen („als Gerücht gehört, nicht sicher, ob es wahr ist“); eine Antwort eines Erzählers wird auch erzählt, wenn es verfälscht oder falsch ist. Wer ein wahres Gerücht über ein Geheimnis gehört hat, ahnt es nun (siehe [[litopys]] „Suspicions and secrets“).
 
 ## Briefe mit Neuigkeiten
 

@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.217.0'
+export const APP_VERSION = '4.218.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.rumour-circles',
+    since: '4.218.0',
+    help: 'world',
+    keywords: { en: 'rumour rumours group place guild crew talk overhear gossip meanwhile switch goes round', uk: 'чутка чутки гурт група місце гільдія балачки підслухати плітки тим часом перемикач ходять' },
+    title: { en: 'Rumours go round groups and places', uk: 'Чутки ходять гуртами й місцями' },
+    body: {
+      en: 'Somebody who carries a rumour may tell a whole group or everybody at a place. When you come there, you may overhear it. A secret never spreads this way. Tools > Meanwhile: the Rumours tab says who talks of it, Settings has the switch.',
+      uk: 'Хто несе чутку, може розповісти її цілому гурту або всім у певному місці. Коли ви туди прийдете, можете її підслухати. Таємниця так не поширюється ніколи. «Інструменти» > «Тим часом»: вкладка «Чутки» каже, хто про це говорить, а перемикач є в «Налаштуваннях».',
+    },
+  },
   {
     id: 'new.quiet-facts',
     since: '4.217.0',

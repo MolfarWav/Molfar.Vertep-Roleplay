@@ -30,6 +30,7 @@ Before each reply the app looks for a piece of news that can reach the scene now
 
 - somebody in the scene took part in it or saw it, and brings it up;
 - somebody in the scene heard the rumour and passes it on;
+- a rumour goes round this very place, or a group at home here, and you overhear it;
 - it happened in this very place, and a trace of it is found;
 - somebody who knows you is away and lets you know: a call, a message, a letter;
 - a public event is talked about nearby.
@@ -85,9 +86,13 @@ In the wide Dashboard, a character's **Journal** has an **Off screen (Meanwhile)
 
 While Meanwhile is on, people also pass on what they heard. A rumour starts from an off-screen event or from a fact some people keep (a secret in the story record), told by a witness or somebody else who was there, not by the person it is about, and only while they are not in the scene. It may be true, garbled (one detail changed) or false. At each pass a person who carries a rumour may tell it to someone they are tied to (they were in an event together, stand at the same place, have a relation in the Dashboard, or know the same fact), and on the way it may change. Each listener keeps the version they heard. People who were there themselves are not told. A rumour nobody passes on for a while fades. The switch **Rumours spread** in Settings turns this off; it is on while Meanwhile is on.
 
+A rumour can also go round a whole group or a place. Once a pass somebody who carries it may tell everybody there: the chance is 55 in 100 for something public and 35 for something local. From then on the people of that group or place know it. Those who come by later hear it too, and one of them may carry it on, also into another group they belong to. When you come to that place, you may overhear it, even if nobody you know is there. A secret never goes this way, and the person the rumour is about does not hear it.
+
+Groups and places come from the World DM's records. Somebody belongs to one when their record names it, when it names them, or when an event left them at that place. A card's tag "group: Name" works too. The switch **Rumours go round groups and places** in Settings turns this off; the line under it says how many this chat has.
+
 It costs no extra call: the app rolls the dice for every step (the numbers are in the log) and the same model call of the pass writes the words. If the model leaves out the words a roll asked for, that step is left out and the log says so.
 
-The **Rumours** tab follows the same setting as the events: Hints shows who a rumour is about and how many heard it; Everything shows the words, whether it is true, garbled or false, who told whom and what each one heard. A rumour reaches a reply as hearsay for the people who carry it ("heard as a rumour, not sure it is true"); a narrator's reply is also told when it is garbled or false. Someone who heard a true rumour about a secret now suspects it (see [[litopys]] "Suspicions and secrets").
+The **Rumours** tab follows the same setting as the events: Hints shows who a rumour is about, how many heard it and which groups and places talk of it; Everything shows the words, whether it is true, garbled or false, who told whom and what each one heard. A rumour reaches a reply as hearsay for the people who carry it ("heard as a rumour, not sure it is true"); a narrator's reply is also told when it is garbled or false. Someone who heard a true rumour about a secret now suspects it (see [[litopys]] "Suspicions and secrets").
 
 ## Letters with news
 

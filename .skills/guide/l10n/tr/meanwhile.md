@@ -1,4 +1,4 @@
-<!-- source: 18064e3efb60 -->
+<!-- source: c09bca66bc64 -->
 # Bu arada: ekran dışındaki hayat
 
 Meanwhile, sahnede olmayan kişilerin hikâye devam ederken bir şeyler yapmasını sağlar: Bram limanda bir at satar, Ada defteri saklar, bir cephe hedefine bir adım daha yaklaşır. Bu bir test sürümüdür, varsayılan olarak kapalıdır.
@@ -31,6 +31,7 @@ Her yanıttan önce uygulama, o anda sahneye ulaşabilecek bir haber arar ve en 
 
 - sahnede biri olaya katılmış ya da onu görmüştür ve gündeme getirir;
 - sahnede biri söylentiyi duymuştur ve aktarır;
+- tam bu yerde bir söylenti dolaşır ya da burada evinde bir grup vardır ve siz kulak misafiri olursunuz;
 - tam bu yerde olmuştur ve bir izi bulunur;
 - sizi tanıyan biri uzaktadır ve size bildirir: bir arama, bir mesaj, bir mektup;
 - kamusal bir olay yakınlarda konuşulur.
@@ -86,9 +87,13 @@ Geniş Dashboard'da, bir karakterin **Journal**'ında, o karaktere olan olaylar�
 
 Meanwhile açıkken, insanlar duyduklarını da aktarır. Bir söylenti, ekran dışı bir olaydan ya da bazı kişilerin sakladığı bir gerçekten (hikâye kaydındaki bir sır) doğar; onu bir tanık ya da orada bulunmuş başka biri anlatır, hakkında olduğu kişi değil, ve yalnızca sahnede değilken. Doğru, bozulmuş (bir ayrıntısı değişmiş) ya da yanlış olabilir. Her geçişte bir söylentiyü taşıyan kişi onu bağlı olduğu birine (birlikte bir olayda bulunmuşlar, aynı yerde dururlar, Dashboard'da bir ilişkileri vardır ya da aynı gerçeği biliyorlar) anlatabilir ve yolda değişebilir. Her dinleyici duyduğu sürümü tutar. Orada bizzat bulunmuş kişilere söylenmez. Bir süre kimsenin aktarmadığı bir söylenti kaybolur. Settings'teki **Rumours spread** anahtarı bunu kapatır; Meanwhile açıkken açıktır.
 
+Bir söylenti bütün bir grubu ya da yeri de dolaşabilir. Bir geçişte onu taşıyan biri oradaki herkese anlatabilir: kamusal bir şey için 100'de 55, yerel bir şey için 35 şans vardır. O andan itibaren o grubun ya da yerin insanları onu bilir. Sonradan gelenler de duyar ve içlerinden biri onu taşıyabilir, ayrıca ait olduğu başka bir gruba da. O yere gittiğinizde, tanıdığınız kimse orada olmasa bile kulak misafiri olabilirsiniz. Bir sır asla bu yoldan gitmez ve söylentinin hakkında olduğu kişi onu duymaz.
+
+Gruplar ve yerler World DM'in kayıtlarından gelir. Bir kişi; kendi kaydı grubun ya da yerin adını andığında, grubun ya da yerin kaydı kişinin adını andığında ya da bir olay kişiyi o yerde bıraktığında oraya ait sayılır. Bir kartın "group: Name" etiketi de işe yarar. Settings'teki **Rumours go round groups and places** anahtarı bunu kapatır; altındaki satır bu sohbette kaç grup ve yer olduğunu söyler.
+
 Ekstra bir çağrı gerektirmez: uygulama her adım için zar atar (sayılar günlükte) ve aynı geçişin model çağrısı sözcükleri yazar. Model, bir zarın istediği sözcükleri atlarsa o adım atlanır ve günlük bunu söyler.
 
-**Rumours** sekmesi olaylarla aynı ayarı izler: Hints, bir söylentinin kimin hakkında olduğunu ve kaç kişinin duyduğunu gösterir; Everything, sözcükleri, doğru mu, bozulmuş mu yoksa yanlış mı olduğunu, kimin kime söylediğini ve her birinin ne duyduğunu gösterir. Bir söylenti, onu taşıyanlar için bir yanıta kulaktan dolma olarak ulaşır ("söylenti olarak duyuldu, doğru olduğundan emin değil"); bir anlatıcının yanıtı da bozulmuş ya da yanlış olduğunda söylenir. Bir sır hakkında doğru bir söylenti duyan biri artık ondan şüphelenir (bkz. [[litopys]] "Suspicions and secrets").
+**Rumours** sekmesi olaylarla aynı ayarı izler: Hints, bir söylentinin kimin hakkında olduğunu, kaç kişinin duyduğunu ve hangi grup ve yerlerin onu konuştuğunu gösterir; Everything, sözcükleri, doğru mu, bozulmuş mu yoksa yanlış mı olduğunu, kimin kime söylediğini ve her birinin ne duyduğunu gösterir. Bir söylenti, onu taşıyanlar için bir yanıta kulaktan dolma olarak ulaşır ("söylenti olarak duyuldu, doğru olduğundan emin değil"); bir anlatıcının yanıtı da bozulmuş ya da yanlış olduğunda söylenir. Bir sır hakkında doğru bir söylenti duyan biri artık ondan şüphelenir (bkz. [[litopys]] "Suspicions and secrets").
 
 ## Haberli mektuplar
 
