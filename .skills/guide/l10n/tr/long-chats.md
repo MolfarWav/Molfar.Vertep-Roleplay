@@ -1,4 +1,4 @@
-<!-- source: 72d71d17f26d -->
+<!-- source: fea0273c4392 -->
 # Uzun sohbetler ve token maliyeti
 
 Haftalarca süren bir sohbet büyür ve her yanıt, onun daha fazlasını modele gönderir. Bu sayfa, yanıtları yavaşlayan ya da pahalılaşan veya modeli hikâyenin başını unutan kişiler içindir.
@@ -23,7 +23,7 @@ Kaydın kendi boyutu vardır. Aynı blokta, "Memory size" varsayılan olarak Aut
 
 Aynı blokta, "Older messages leave the prompt" iki seçenek sunar:
 
-- **Only when the window is full** (varsayılan): sığdığı sürece her mesaj gönderilir.
+- **Only when the window is full** (varsayılan): sığdığı sürece her mesaj gönderilir. Sonra en eski sahneler bütün olarak ayrılır ve onların yerini bölümleri alır. Sohbetteki kırmızı çizgi, "Messages above that are in neither the prompt nor a chapter", pencerenin henüz bölümü olmayan bir sahne için çok küçük olduğunu gösterir: bölümü bekleyin ya da daha büyük pencereli bir model seçin.
 - **By scenes**: bir bölüm bir sahneyi barındırır barındırmaz, sahnenin yerini bölüm alır. Yalnızca son mesajlar kelimesi kelimesine kalır ("Direct messages after the scenes", 2 veya daha fazla). En yeni sahnenin henüz bölümü yoktur, bu yüzden tam olarak gönderilir.
 
 "By scenes" biraz ayrıntıya mal olur: bir bölüm bir yeniden anlatımdır, bu yüzden zayıf bir model küçük bir şeyi kaybedebilir. Asla kaybolmaması gereken bir olguyu sabitleyin ([[litopys]]). Diğer kısaltmalar:
