@@ -1579,7 +1579,13 @@ function regSeed(reg, { cards = [], personaName, souls = {} } = {}) {
     const wrapped = item.card && typeof item.card === "object";
     const card = wrapped ? item.card : item;
     const id = item.id;
-    for (const p of regCardNames(card).persons) regSeedOne(reg, p, "card", id);
+    const named = regCardNames(card);
+    // the card of one person was renamed: the person it was stays, and learns the new name (Molfar.Vertep#699)
+    if (id && named.cardIsPerson && named.persons.length === 1 && !resolveName(reg, named.persons[0].name, "person")) {
+      const mine = reg.entities.filter((e) => e.card === String(id) && !e.merged && e.id !== "user");
+      if (mine.length === 1) regAliasList(mine[0], [named.persons[0].name], "card");
+    }
+    for (const p of named.persons) regSeedOne(reg, p, "card", id);
   }
   regReconcile(reg);
   const names = souls && typeof souls === "object" ? Object.keys(souls) : [];
@@ -2724,7 +2730,7 @@ export function sceneOf(fsx, chatId, msgs) {
     objects: layoutThings(isObj(last.layout) ? last.layout.objects : []),
     left: isObj(last.layout) && isObj(last.layout.left) ? { place: cut(str(last.layout.left.place), NAME_MAX * 2), objects: layoutThings(last.layout.left.objects) } : null,
     // the sensor's own lines per character (free text), for the outfit when the sensor keeps it
-    chars: Object.fromEntries(Object.entries(isObj(last.chars) ? last.chars : {}).filter(([, c]) => isObj(c) && (str(c.outfit) || str(c.holding) || sceneItems(c.items).length)).slice(0, 12).map(([n, c]) => [cut(n, NAME_MAX), { outfit: cut(str(c.outfit), 300), holding: cut(str(c.holding), 200), ...(sceneItems(c.items).length ? { items: sceneItems(c.items) } : {}) }])),
+    chars: Object.fromEntries(Object.entries(isObj(last.chars) ? last.chars : {}).filter(([, c]) => isObj(c) && (str(c.outfit) || str(c.holding) || sceneItems(c.items).length)).slice(0, 12).map(([n, c]) => [cut(n, NAME_MAX), { outfit: cut(str(c.outfit), 300), holding: cut(str(c.holding), 200), ...(heldLongAgo(c, last) ? { heldLongAgo: true } : {}), ...(sceneItems(c.items).length ? { items: sceneItems(c.items) } : {}) }])),
     // objects of the places the scene left, kept by place id (layout.byPlace, when the Dashboard writes it)
     ...(isObj(last.layout) && isObj(last.layout.byPlace) && Object.keys(last.layout.byPlace).length
       ? { byPlace: Object.fromEntries(Object.entries(last.layout.byPlace).filter(([k]) => /^l\d{1,6}$/.test(k)).slice(0, 12).map(([k, v]) => [k, layoutThings(v)])) }
@@ -3020,13 +3026,14 @@ function expandNamesFor(fsx, meta, text) {
   return expandNames(text, n.user, n.char);
 }
 
+// the persona's name now, as the engine sends it, then the name the chat was started with (Molfar.Vertep#699)
 function userNameOf(fsx, meta) {
-  if (str(meta.userName)) return str(meta.userName);
-  if (meta.personaId && CHAT_ID.test(String(meta.personaId))) {
-    const persona = readJson(fsx, "personas/" + meta.personaId + ".json", null);
+  const id = str(meta.personaId) || str((readJson(fsx, "settings.json", null) || {}).personaId);
+  if (id && CHAT_ID.test(id)) {
+    const persona = readJson(fsx, "personas/" + id + ".json", null);
     if (persona && str(persona.name)) return str(persona.name);
   }
-  return "";
+  return str(meta.userName);
 }
 
 // ---------- the entity registry (#240): a person keeps one name across the World DM, Litopys and the Dashboard ----------
@@ -5343,6 +5350,10 @@ export function splitItems(text) {
   return cleanItems(str(text).split(/\s*[,;]\s*|\s+(?:and|і|та|и)\s+/i).map((x) => x.replace(/[.]+$/, "")), WEARING_MAX);
 }
 
+/** The Dashboard's rule for things in the hands (HELD_TURNS in plugins/relations): three readings with no word of them, and they are not told as held. */
+const HELD_TURNS = 3;
+const heldLongAgo = (c, snap) => Number.isFinite(c.heldTurn) && (Number(snap.turn) || 0) - c.heldTurn >= HELD_TURNS;
+
 /** What the sensor says each character wears and holds, in the shape of state.carry (carried and nearby stay empty). */
 export function sensorCarry(scene) {
   const out = {};
@@ -5350,7 +5361,7 @@ export function sensorCarry(scene) {
     // the sensor's lines first; a registered item list stands in for a line that is missing
     const items = arr(c.items);
     const wearing = str(c.outfit) ? splitItems(c.outfit) : cleanItems(items.filter((x) => x.kind === "wear").map((x) => x.text), WEARING_MAX);
-    const hands = str(c.holding) ? cut(str(c.holding), ITEM_MAX * 2) : cut(items.filter((x) => x.kind === "hold").map((x) => x.text).join(", "), ITEM_MAX * 2);
+    const hands = c.heldLongAgo ? "" : str(c.holding) ? cut(str(c.holding), ITEM_MAX * 2) : cut(items.filter((x) => x.kind === "hold").map((x) => x.text).join(", "), ITEM_MAX * 2);
     const ids = items.map((x) => x.id).filter(Boolean);
     if (wearing.length || hands || ids.length) out[who] = { wearing, carried: [], nearby: [], hands, ...(ids.length ? { ids } : {}), at: 0 };
   }

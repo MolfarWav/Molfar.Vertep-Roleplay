@@ -985,13 +985,14 @@ export function polishTemplate(preset) {
   return t.trim() || DEFAULT_POLISH;
 }
 
+// the persona's name now, as the engine sends it, then the name the chat was started with (Molfar.Vertep#699)
 function userNameOf(fsx, meta) {
-  if (str(meta.userName)) return str(meta.userName);
-  if (meta.personaId && CHAT_ID.test(String(meta.personaId))) {
-    const persona = readJson(fsx, "personas/" + meta.personaId + ".json", null);
-    if (isObj(persona) && str(persona.name)) return str(persona.name);
+  const id = str(meta.personaId) || str((readJson(fsx, "settings.json", null) || {}).personaId);
+  if (id && CHAT_ID.test(id)) {
+    const persona = readJson(fsx, "personas/" + id + ".json", null);
+    if (persona && str(persona.name)) return str(persona.name);
   }
-  return "";
+  return str(meta.userName);
 }
 
 function cardNames(fsx, meta) {

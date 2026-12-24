@@ -859,15 +859,17 @@ describe("update route", () => {
 
   it("a reply that is not JSON is an error and keeps the old state", () => {
     writeChat("c1", three());
-    const mock = mockHost(["I am sorry, I cannot help with that."]);
+    // it is asked once more (#700), and no more than once
+    const mock = mockHost(["I am sorry, I cannot help with that.", "I am still sorry."]);
     const r = update(mock, "c1");
+    expect(mock.requests.map((x) => x.key)).toEqual(["sensor", "sensor_retry"]);
     expect(r.json.ok).toBe(false);
     expect(r.json.error).toBe("sensor reply was not JSON");
     const st = readStateFile("c1");
     expect(st.snapshots).toEqual({});
     expect(st.lastError.message).toBe("sensor reply was not JSON");
     // a reply cut off before it closes is not JSON either
-    mock.push('{"events": [{"id": "gift"');
+    mock.push('{"events": [{"id": "gift"', '{"events": [{"id": "gift"');
     expect(update(mock, "c1").json.ok).toBe(false);
   });
 
@@ -1021,7 +1023,7 @@ describe("update route", () => {
     // the resolved one stays as history (closed, with its turn) and is never offered again;
     // a thread nobody mentions stays open
     writeChat("c1", [...three(), A("m4", "Go on."), U("m5", "Hm.")]);
-    mock.push(reply({}));
+    mock.push(reply({ present: ["Aria"] }));
     update(mock, "c1");
     t = readStateFile("c1").snapshots["m5#0"].threads;
     expect(t.map((x: any) => [x.id, x.status])).toEqual([["t2", "open"], ["t3", "open"], ["t4", "open"], ["t1", "resolved"]]);
@@ -1051,7 +1053,7 @@ describe("update route", () => {
     for (let i = 0; i < 44; i++) st.snapshots["old" + i + "#0"] = { turn: 0, at: 1000 + i, chars: {}, present: [] };
     fs.writeFileSync(stateFile("c1"), JSON.stringify(st));
     writeChat("c1", [...three(), A("m4", "More.")]);
-    mock.push(reply({}));
+    mock.push(reply({ present: ["Aria"] }));
     update(mock, "c1");
     const after = readStateFile("c1");
     expect(Object.keys(after.snapshots).length).toBe(40);
@@ -1085,12 +1087,12 @@ describe("update route", () => {
     // #236: 4000 characters used to lose their middle to a 1500-character cut per message
     const fits = `${"a".repeat(1000)}MIDDLE${"b".repeat(3000)}`;
     writeChat("c0", [U("m1", fits), A("m2", "ok")]);
-    const m0 = mockHost([reply({})]);
+    const m0 = mockHost([reply({ present: ["Aria"] })]);
     update(m0, "c0");
     expect(String(m0.requests[0]!.req.messages[0].content)).toContain("MIDDLE");
     const long = `${"a".repeat(10000)}MIDDLE${"b".repeat(10000)}`;
     writeChat("c1", [U("m1", long), A("m2", "ok")]);
-    const mock = mockHost([reply({})]);
+    const mock = mockHost([reply({ present: ["Aria"] })]);
     update(mock, "c1");
     const user = mock.requests[0]!.req.messages[0].content as string;
     const body = user.slice(user.indexOf("New messages\n"));
@@ -1099,7 +1101,7 @@ describe("update route", () => {
     expect(body.length).toBeLessThan(12100);
     const many = Array.from({ length: 20 }, (_, i) => U("x" + i, `${i}`.padEnd(1000, "z")));
     writeChat("c2", many);
-    const m2 = mockHost([reply({})]);
+    const m2 = mockHost([reply({ present: ["Aria"] })]);
     update(m2, "c2");
     const u2 = m2.requests[0]!.req.messages[0].content as string;
     expect(u2.slice(u2.indexOf("New messages\n") + 13).length).toBeLessThanOrEqual(12000);
@@ -1487,7 +1489,7 @@ describe("prompt insert", () => {
       expect(st.notebook.Bram.length).toBe(1);
       const text = insertOf(ask(mock, "g", defaultMessages(), { turn: { op: "next", speakerName: "Bram" } }));
       expect(text).toContain("[How Bram is right now:");
-      expect(text).toContain("What Bram knows about You: Saw: The user limps on the left leg.");
+      expect(text).toContain("What Bram learned about You lately (not all Bram knows): Saw: The user limps on the left leg.");
       expect(text).not.toContain("silver key");
       expect(text).not.toContain("[How Aria");
       expect(text).not.toContain("What Aria");
@@ -1507,14 +1509,15 @@ describe("prompt insert", () => {
       const text = insertOf(ask(mock, "g"));
       expect(text).toContain("[How Aria is right now:");
       expect(text).toContain("[How Bram is right now:");
-      expect(text).not.toMatch(/What \S+ knows/);
+      expect(text).not.toMatch(/What \S+ (knows|learned)/);
       expect(text).not.toContain("silver key");
       expect(text).not.toContain("limps");
       expect(text).not.toContain("Also present:");
-      // a speaker who is not in the scene counts as no speaker
+      // a speaker the Dashboard does not know gets nobody else's feelings for their own (#699): the scene and one line each
       const stranger = insertOf(ask(mock, "g", defaultMessages(), { turn: { op: "next", speakerName: "Nobody" } }));
-      expect(stranger).not.toMatch(/What \S+ knows/);
-      expect(stranger).toContain("[How Bram is right now:");
+      expect(stranger).not.toMatch(/What \S+ (knows|learned)/);
+      expect(stranger).not.toContain("[How ");
+      expect(stranger).toContain("People here: Aria:");
     });
 
     it("4c. a group in narrator mode gets each focus character's own notebook, named (#184)", () => {
@@ -1525,9 +1528,9 @@ describe("prompt insert", () => {
       const text = insertOf(ask(mock, "g", defaultMessages(), { turn: { op: "next", speakerName: "Tavern" } }));
       const aria = text.split("[How ").find((p) => p.startsWith("Aria"))!;
       const bram = text.split("[How ").find((p) => p.startsWith("Bram"))!;
-      expect(aria).toContain("What Aria knows about You: Saw: The user hides a silver key.");
+      expect(aria).toContain("What Aria learned about You lately (not all Aria knows): Saw: The user hides a silver key.");
       expect(aria).not.toContain("limps");
-      expect(bram).toContain("What Bram knows about You: Saw: The user limps on the left leg.");
+      expect(bram).toContain("What Bram learned about You lately (not all Bram knows): Saw: The user limps on the left leg.");
       expect(bram).not.toContain("silver key");
     });
 
@@ -1547,7 +1550,7 @@ describe("prompt insert", () => {
       const toMedli = insertOf(ask(mock, "c1", userSays("I turn to Medli."), { turn: { op: "send" } }));
       expect(toMedli).not.toContain("[How Bram");
       expect(toMedli).toContain("[How Medli is right now:");
-      expect(toMedli).toContain("What Medli knows about You: Saw: The user fears the sea.");
+      expect(toMedli).toContain("What Medli learned about You lately (not all Medli knows): Saw: The user fears the sea.");
       expect(toMedli).not.toContain("[How Garrett");
       expect(toMedli).not.toContain("owes a debt");
       expect(toMedli).toContain("Also present: Garrett:");
@@ -1563,7 +1566,7 @@ describe("prompt insert", () => {
       // nobody named and nothing happened to anyone: one line each, no notebook at all
       const nobody = insertOf(ask(mock, "c1", userSays("I ride on in silence."), { turn: { op: "send" } }));
       expect(nobody).not.toContain("[How ");
-      expect(nobody).not.toMatch(/knows about/);
+      expect(nobody).not.toMatch(/(knows|learned) about/);
       expect(nobody).toContain("People here: Medli:");
     });
   });
@@ -1671,7 +1674,9 @@ describe("prompt insert", () => {
         expect(text).not.toContain(wary);
         expect(text).not.toContain(onEdge);
         expect(text).toContain("Toward You: no strong feelings yet.");
+        // a swipe writes the reply again; Continue goes on with it, so the state before it is one reply old (#697)
         expect(text).toContain("Mood: calm.");
+        expect(text).toContain(op === "swipe" ? "[How Aria is right now:" : "[How Aria was one reply ago");
         expect(text).not.toContain("tense");
       }
       // no label at all, or no target: the newest state
@@ -3783,12 +3788,12 @@ describe("presence guard", () => {
 describe("the sensor prompt default", () => {
   it("names the user's character's admitted or discovered wrongs; the version before is a past default (#394)", () => {
     const text = P.DEFAULT_PROMPTS.sensor as string;
-    const before = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-5)!;
+    const before = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-6)!;
     expect(text).toContain('is that wrong, never "told_truth"');
     expect(before).not.toContain("told_truth");
     expect(before).toContain("Events are only what the user's character does");
     // the version just before the current default (#574 added the pair rules after it) differs from `before` by the admitted rule only
-    const next = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-4)!;
+    const next = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-5)!;
     expect(next.split("\n").filter((l) => !before.split("\n").includes(l))).toHaveLength(1);
   });
 
@@ -3798,7 +3803,7 @@ describe("the sensor prompt default", () => {
     expect(text).toContain("or the scene shutting them out");
     expect(text).toContain("the doors close on them, the car drives off");
     expect(text).toContain("struck: anyone who left, was shut out or left behind");
-    const before = past.at(-6)!;
+    const before = past.at(-7)!;
     expect(before).not.toContain("shut out");
     expect(before).toContain("stays present unless the text shows them leaving or the talk ending. A narrator");
     expect(before).not.toBe(text);
@@ -3809,7 +3814,7 @@ describe("the sensor prompt default", () => {
     expect(text).toContain("acts, speaks or is addressed");
     expect(text).toContain("Everyone in the Previous state stays present");
     const past = P.PAST_DEFAULT_PROMPTS.sensor as string[];
-    expect(past.length).toBe(29);
+    expect(past.length).toBe(30);
     expect(past[4]).toContain("Keep up to three open threads");
     expect(text).toContain("the open thread limits given in the input");
     expect(text).not.toContain("three open threads");
@@ -5330,9 +5335,9 @@ describe("scene boundary and note weight (memory M2)", () => {
     }
     for (const d of P.DIRECTIONS) expect(P.KIND_DIRECTION[P.DIRECTION_KIND[d]]).toBe(d);
     // the ninth default (before the direction) still counts as the default
-    const ninth = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-21)!;
+    const ninth = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-22)!;
     expect(ninth).not.toContain("Direction:");
-    expect((P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-20)!.replace(/\n\nDirection:[\s\S]*?(?=\n\nKnowledge:)/, "")).toBe(ninth);
+    expect((P.PAST_DEFAULT_PROMPTS.sensor as string[]).at(-21)!.replace(/\n\nDirection:[\s\S]*?(?=\n\nKnowledge:)/, "")).toBe(ninth);
     writeChat("c1", three());
     update(mockHost([withScene(null)]), "c1");
     expect(readStateFile("c1").snapshots["m3#0"].scene).toEqual({ new: false });
@@ -5362,7 +5367,7 @@ describe("scene boundary and note weight (memory M2)", () => {
     const system = String(mock.requests[0].req.systemPrompt);
     expect(system).toContain('"scene": { "new": false');
     expect(system).toContain("everyday|important|key");
-    const old = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).slice(-24)[0];
+    const old = (P.PAST_DEFAULT_PROMPTS.sensor as string[]).slice(-25)[0];
     expect(old).not.toContain("scene: new is true");
     expect(old).toContain("Keep open threads, up to the open thread limit");
   });
@@ -5416,10 +5421,10 @@ describe("facts the sensor wrote that cannot be kept (#97)", () => {
     expect(text).toContain("the full list of the other characters, never the user's character itself");
     expect(text).toContain("who: the character who learned it, one of those present and never the user's character");
     const past = P.PAST_DEFAULT_PROMPTS.sensor as string[];
-    const before = past.at(-19)!;
+    const before = past.at(-20)!;
     expect(before).not.toContain("never the user's character itself");
     expect(before).toContain("(who, what)");
-    expect(before.replace(" Never list a thread you resolve in the same report.", "")).toBe(past.at(-20));
+    expect(before.replace(" Never list a thread you resolve in the same report.", "")).toBe(past.at(-21));
   });
 
   it("counts the facts written for the user's character and for someone not in the scene, and says so in the view", () => {
@@ -5730,7 +5735,7 @@ describe("the word scan of the new messages (#236)", () => {
 
   it("the Previous state says nothing is recorded yet while a character has no outfit, so a worn garment is reported too", () => {
     writeChat("c1", [U("m1", "Hello."), A("m2", "She waits by the door.")]);
-    const mock = mockHost([reply({ chars: { Aria: { mood: "calm" } } }), reply({})]);
+    const mock = mockHost([reply({ chars: { Aria: { mood: "calm" } } }), reply({ present: ["Aria"] })]);
     update(mock, "c1");
     writeChat("c1", [U("m1", "Hello."), A("m2", "She waits by the door."), U("m3", "Come in."), A("m4", "She steps in.")]);
     update(mock, "c1");
@@ -5759,7 +5764,7 @@ describe("the word scan of the new messages (#236)", () => {
 
   it("the hint block tells the sensor the owner is not decided and may be a stranger", () => {
     writeChat("c1", [U("m1", "Hello."), A("m2", "The old neighbour shuffled past in a faded blue coat.")]);
-    const mock = mockHost([reply({})]);
+    const mock = mockHost([reply({ present: ["Aria"] })]);
     update(mock, "c1");
     const prompt = String(mock.requests[0]!.req.messages[0].content);
     expect(prompt).toContain("code does not know whose clothes they are");
@@ -5827,7 +5832,7 @@ describe("the word scan of the new messages (#236)", () => {
   it("the sensor input carries the hints, with the sentence from the middle of a long reply", () => {
     const filler = "The wind moved over the empty street and nothing else happened for a while. ".repeat(40);
     writeChat("c1", [U("m1", "Hello."), A("m2", `${filler}Her pleated skirt and the green hair clip caught the light. ${filler}`)]);
-    const mock = mockHost([reply({})]);
+    const mock = mockHost([reply({ present: ["Aria"] })]);
     update(mock, "c1");
     const prompt = String(mock.requests[0]!.req.messages[0].content);
     expect(prompt).toContain("Word scan");

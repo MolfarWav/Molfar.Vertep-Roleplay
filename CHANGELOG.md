@@ -2,6 +2,40 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.211.0 (2026-12-24)
+
+- Fixed: **the Dashboard no longer passes off an old scene as this moment (Molfar.Vertep#697).** When its reading failed, was still running or was switched off, the model still read "Aria is right now: ..." from replies ago. Now the note says how old it is and that the newer messages are right; the second member who answers in a group and Continue get the same. After two or more replies the mood, the hands and the places are left out, while the feelings and what the character learned stay.
+- Fixed: a mood no longer "shifts from calm" in every reply after it changed, and one nobody has mentioned for a few replies stops being told as the mood now.
+- Fixed: the notebook line told the model that a character does not know anything else about you, even when Litopys said they do. It now says what they learned lately and where the rest of their knowledge comes from.
+- Fixed: a vow or a lie you edited out of a reply no longer counts when that reply is read again.
+- Fixed: two steps of the feelings were colder than the step below them ("polite and steady", "courteous"), and `{{user}}` in a Soul's "under strain" line reached the model as it is.
+- Fixed: **the story clock follows the text better (Molfar.Vertep#698).** "Three days later" in the model's own reply was shown to the sensor and then its right answer was refused. Now the words of a reply back the day it reports.
+- Fixed: "*I smile.* Let's have dinner at 8:30 tomorrow" set the clock to 8:30 tomorrow. In a line with `*actions*` and no quote marks only the actions tell time, and a question or a plan never does.
+- Fixed: an empty send after "Two hours later..." told the model two more hours had passed, each time.
+- Fixed: a date read in a rejected swipe stayed the story's date; it now goes and comes with its swipe. Yesterday's weather no longer stands on the next day unless the story says so. "9:30 PM", "noon" and "afternoon" from the sensor are understood.
+- Fixed: **the Dashboard finds who you speak to in either alphabet (Molfar.Vertep#699).** On a narrator card with "Anya", writing "Аня, ..." lost her feelings, notes and plans from the prompt. Now forms of a name and the other alphabet count, while "I will go", "he rose" and "марно" are no longer taken for Will, Rose and Марк.
+- Fixed: a part of a preset placed after the history was taken for your words, so the prompt spoke of the wrong people.
+- Fixed: in a group, a member who is asleep or has left got the feelings of the others when they answered. They now speak from their own last state, marked as such.
+- Fixed: renaming a card in the middle of a story started its relationship again, and a renamed persona kept the old name in the Dashboard and the World.
+- Fixed: **an answer of the Dashboard's model that says nothing no longer counts as read (Molfar.Vertep#700).** `{}`, a refusal in JSON or broken JSON is asked for once more; a wrapper, a comment or a quote mark nobody escaped is mended by code. Only a failed reading costs the second call.
+- Fixed: filler words are no news. A place called "same" cleared who stands where, "unknown" became a mood, and "no" sent your character out of the scene.
+- Fixed: a person who falls asleep stays in the scene and learns nothing until they wake. A wound, an illness or drunkenness is told until the story ends it; it used to be told for one reply.
+- Fixed: quests written again with no id no longer multiply; a fact that matters is kept when several people hear it or when it is the fifth of a turn; "calls you dear" no longer reads as "never heard your name"; "by text" ends when the person has walked in.
+- Fixed: messages hidden from the AI no longer reach the Dashboard's model, and a person only talked about, or named in a hidden plan, does not join the scene.
+- Fixed: **your own edits of a pair or a plan are in the very next reply (Molfar.Vertep#701).** They showed on the Dashboard at once and reached the model one reading later. A quest you reopened can be finished by the story again.
+- New: when someone leaves, the scene note says "No longer here: Bram" for two readings. When they come back, their old spot and mood stay behind, and in another place so does what was in their hands.
+- Fixed: a cardigan over a blouse and armour over a tunic no longer take the other off. A frying pan nobody has mentioned for three readings is no longer in somebody's hands.
+- Fixed: "describe her clothing" went with every reply until the clothes were known; now it goes twice, then once in a while.
+- Fixed: an open enemy in the background read as "neutral", someone in love as "friendly"; the short line says it now.
+- Fixed: after you deleted a swipe, the one left got the mood, the notes and the vows of the deleted text.
+- Fixed: **a big scene no longer pushes the prompt over the model's window (Molfar.Vertep#702).** The room kept for the Dashboard was a fixed figure; a scene of eight people took four times as much, and Cyrillic half as much again. It is measured now, before the history is cut.
+- Fixed: a bracket, a line break or `{{user}}` in a note, a vow or a quest could close the app's own note in the prompt and make the rest read as an instruction. Such texts are made harmless on their way into the prompt; the Dashboard keeps them as they were written.
+- Fixed: **a preset's prompt post-processing now covers the notes of the apps too (Molfar.Vertep#702).** Merge, Semi-strict and Strict were done before the Dashboard, Litopys and the World added theirs, so a strict provider got two turns of one role again. With "Single message" or a compact history those notes stood above the whole chat; now they stand before the newest turn.
+- Fixed: while you hold a group scene with the lock, the Dashboard's line names the same people as the lock. It could name someone the lock keeps out.
+- Fixed: an enemy who has come to trust or love your character is no longer told as an enemy. The World's note no longer puts a thing back in somebody's hands that nobody has mentioned for three readings.
+- Changed: the plain Default preset of a new workspace says what the notes in square brackets are.
+- Changed: Vertep Medium told the model that "Where things stand" is the story so far; it is where people and things are.
+
 ## 4.210.0 (2026-12-24)
 
 - Changed: **Chats is a shelf now.** One cover for each character or group instead of a long list with a panel beside it. The round button on the picture continues the newest chat; the cover opens a popup with where you stopped, all chats with this character, New chat, Pin, Archive and the rest. Order, Character, Persona and New chat folder moved into one Filter button. Select still shows single chats to tick. The order "By character" and the arrangeable blocks of the old panel are gone: the shelf does the first, the popup the second.
