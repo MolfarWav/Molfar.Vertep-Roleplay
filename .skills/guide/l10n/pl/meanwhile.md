@@ -1,4 +1,4 @@
-<!-- source: 49c4d6f065b8 -->
+<!-- source: 40ede62ee9ca -->
 # Tymczasem: życie poza ekranem
 
 Tymczasem pozwala osobom, które nie są w scenie, robić rzeczy, gdy historia toczy się dalej: Bram sprzedaje konia w porcie, Ada ukrywa księgę, front zbliża się o krok do celu. To wersja testowa, domyślnie wyłączona.
@@ -27,13 +27,23 @@ Jeśli wyłączysz Meanwhile, zdarzenia natychmiast przestają docierać do odpo
 
 ## Co zmieniają zdarzenia
 
-Zdarzenie może mieć skutki i przy włączonym **Events change the world** (a jest włączone, dopóki działa Meanwhile) są one brane pod uwagę. Zegar frontu przesuwa się o krok. Dwie osoby zbliżają się do siebie, ochładzają albo zrywają, a relacje między postaciami w Dashboard podążają za tym; strona ustawiona ręcznie pozostaje twoja. Ktoś, kto się przeprowadził, stoi w nowym miejscu przy następnym przebiegu, dopóki historia znów go nie pokaże. World DM czyta, co zdarzyło się poza sceną, w swojej następnej turze: aktualizuje zapisy ludzi, których to dotknęło, i może pozwolić wieściom dotrzeć na scenę przez telefon, wiadomość albo rozmowę. Nigdy nie mówi mu się o zdarzeniu tajnym.
+Zdarzenie może mieć skutki i przy włączonym **Events change the world** (a jest włączone, dopóki działa Meanwhile) są one brane pod uwagę. Zegar frontu przesuwa się o krok. Dwie osoby zbliżają się do siebie, ochładzają albo zrywają, a relacje między postaciami w Dashboard podążają za tym; strona ustawiona ręcznie pozostaje twoja. Ktoś, kto się przeprowadził, stoi w nowym miejscu przy następnym przebiegu, dopóki historia znów go nie pokaże. Osoba, którą dotknęło zdarzenie, zachowuje nastrój, w jakim ją pozostawiło: gdy do niej idziesz albo wymieniasz ją w wiadomości, odpowiedź uwzględnia, jak się czuje i co to spowodowało (w przypadku zdarzenia tajnego tylko to, że coś zachowuje dla siebie). World DM czyta, co zdarzyło się poza sceną, w swojej następnej turze: aktualizuje zapisy ludzi, których to dotknęło, i może pozwolić wieściom dotrzeć na scenę przez telefon, wiadomość albo rozmowę. Nigdy nie mówi mu się o zdarzeniu tajnym.
 
 World DM i Dashboard liczą każde zdarzenie raz, przy czytaniu, które i tak wykonują, więc nie ma dodatkowego wywołania modelu. W Everything karta wymienia skutki pod każdym zdarzeniem i mówi „counted at the next reading”, dopóki któreś czeka. Zdarzenia sprzed włączenia tej opcji nie są liczone.
 
 ## Własne plany poza sceną
 
 Przy włączonych **Own plans** w ustawieniach Dashboard ([[dashboard]]) przebieg może posunąć plan kogoś, kogo nie ma w pobliżu. Aplikacja wybiera jedną osobę z otwartym własnym planem i rzuca od 1 do 100: do 50 następny krok się udaje, do 75 napotyka kłopoty, powyżej nic z tego tym razem nie wychodzi. Model zapisuje ten krok jako jedno ze zdarzeń i mówi, co dana osoba zamierza zrobić dalej; plan w Dashboard przyjmuje to jako swój nowy następny krok, a zegar planu długoterminowego przesuwa się, gdy krok się udał. Plan dotyczący twojej postaci nigdy nie posuwa się w ten sposób. Dziennik pokazuje, czyj to był plan, rzut i wynik. Przełącznik **People follow their own plans** wyłącza to.
+
+## Spotkania poza sceną
+
+Gdy zdarzenia zostawiły dwie nieobecne osoby w tym samym miejscu, aplikacja wybiera jedną taką parę na przebieg i rzuca od 1 do 100: do 60 spotykają się. Model zapisuje to spotkanie jako jedno ze zdarzeń i od tej chwili wieści mogą między nimi krążyć. Dziennik pokazuje, kto, gdzie, rzut i czy się spotkali. Przełącznik **People meet off screen** wyłącza to.
+
+## Umowy
+
+„Przyjdę jutro o ósmej” zostaje zapamiętane. Przy włączonym **People keep agreements** (a jest włączone, gdy włączony jest Meanwhile) sensor Dashboard zapisuje, kto się z kim umówił, na co, gdzie i kiedy. Wymaga to dnia albo godziny, które obie strony przyjęły; „kiedyś” i życzenie to nie umowy. Gdy zegar opowieści tam dotrze, odpowiedź dowiaduje się, co zaszło. Aplikacja rzuciła już przy zawieraniu umowy: do 70 osoba dotrzymuje jej na czas, do 85 spóźnia się o 15 do 57 minut, do 94 przychodzi wiadomość, że umowa jest odwołana, powyżej zapomina. Jeśli opowieść przeskoczy daleko poza ten czas, odpowiedź dowiaduje się, jak poszło. Nie ma dodatkowego wywołania modelu i działa to przy wyłączonym World DM. W szybkim trybie sensora (**Fast: inside the story reply**) umowy nie są zapisywane.
+
+Lista jest w Dashboard, pod **Quests**, w polu **Agreements**. **Call off** usuwa jedną, z Undo; **Show past** pokazuje wcześniejsze z tym, jak poszło, i z rzutem. Rzutu umowy, która jeszcze czeka, nie widać, żeby nie psuł opowieści. Przesunięcie odpowiedzi w miejscu, gdzie się umówili, cofa umowę.
 
 ## W dzienniku Dashboard
 

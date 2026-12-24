@@ -22,6 +22,7 @@ import { ManagePerson, PutBackButton, SuggestCallout } from './dash-merge'
 import { useGuidePlace } from '@/components/guide/place'
 import { DashRelations } from './dash-relations'
 import { AgendaBox, leadPlanText } from './dash-agenda'
+import { AgreementsBox } from './dash-agreements'
 import { PinPicker, type useStripPins } from './dash-pins'
 import { LayoutGrid, LayoutToolbar, useLayoutMode } from '@/components/ui/layout-grid'
 
@@ -204,6 +205,7 @@ export function DashWide({ pinState, chatId, notebookSignal, view, here, focus, 
             <ThreadList threads={sortedThreads(view.threads)} editable={canEditNotes(view)} canAdd maxOpen={view.maxThreads} limits={view.limits} proposals={view.proposals} />
           </Box> },
           { id: 'plans', label: t('dash.plans'), span: 12, minSpan: 6, content: <AgendaBox view={view} chatId={chatId} focus={focus} onReload={onReload} /> },
+          ...(view.agreements && (view.agreements.on || view.agreements.list.length > 0) ? [{ id: 'agreements', label: t('dash.agree'), span: 12, minSpan: 6, content: <AgreementsBox view={view} chatId={chatId} onReload={onReload} /> }] : []),
           { id: 'ensemble', label: t('dash.ensemble'), span: 24, minSpan: 6, content:
             <Box title={t('dash.ensemble')} tone="people" icon={UsersThree}>
               {others.length === 0 ? (

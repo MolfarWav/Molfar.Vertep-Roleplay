@@ -1,4 +1,4 @@
-<!-- source: 49c4d6f065b8 -->
+<!-- source: 40ede62ee9ca -->
 # Nel frattempo: la vita fuori scena
 
 Nel frattempo permette a chi non è nella scena di fare cose mentre la storia va avanti: Bram vende un cavallo al porto, Ada nasconde il registro, un fronte si avvicina di un passo al suo obiettivo. È una versione di prova, disattivata per impostazione predefinita.
@@ -27,13 +27,23 @@ Se disattivi Nel frattempo, gli eventi smettono subito di arrivare alle risposte
 
 ## Cosa cambiano gli eventi
 
-Un evento può avere effetti, e con **Events change the world** attivo (lo è finché è attivo Nel frattempo) contano. L'orologio di un fronte si sposta di un passo. Due persone si avvicinano, si raffreddano o litigano, e le relazioni tra i personaggi del Dashboard seguono; un lato che imposti a mano resta tuo. Qualcuno che si è spostato si trova nel nuovo posto al passaggio successivo, finché la storia non lo mostra di nuovo. Il World DM legge cosa è successo fuori scena al suo turno successivo: aggiorna i registri delle persone che ha toccato e può far arrivare la notizia alla scena con una chiamata, un messaggio o una conversazione. Non gli viene mai detto un evento segreto.
+Un evento può avere effetti, e con **Events change the world** attivo (lo è finché è attivo Nel frattempo) contano. L'orologio di un fronte si sposta di un passo. Due persone si avvicinano, si raffreddano o litigano, e le relazioni tra i personaggi del Dashboard seguono; un lato che imposti a mano resta tuo. Qualcuno che si è spostato si trova nel nuovo posto al passaggio successivo, finché la storia non lo mostra di nuovo. Una persona toccata da un evento conserva lo stato d'animo che le ha lasciato: quando vai da lei, o la nomini nel tuo messaggio, la risposta sa come sta e cosa l'ha causato (per un evento segreto, solo che tiene qualcosa per sé). Il World DM legge cosa è successo fuori scena al suo turno successivo: aggiorna i registri delle persone che ha toccato e può far arrivare la notizia alla scena con una chiamata, un messaggio o una conversazione. Non gli viene mai detto un evento segreto.
 
 Il World DM e il Dashboard contano ogni evento una volta, nella lettura che fanno comunque, quindi non c'è una chiamata al modello in più. Con Everything attivo, la scheda elenca gli effetti sotto ogni evento e dice "counted at the next reading" mentre uno è in attesa. Gli eventi precedenti all'attivazione di questa opzione non vengono contati.
 
 ## Piani propri fuori scena
 
 Con **Own plans** attivo nelle impostazioni del Dashboard ([[dashboard]]), un passaggio può far avanzare il piano di qualcuno che è via. L'app sceglie una persona con un piano aperto e suo, e tira da 1 a 100: fino a 50 il prossimo passo riesce, fino a 75 incontra problemi, oltre non ne viene niente stavolta. Il modello scrive il passo come uno degli eventi e dice cosa la persona intende fare dopo; il piano nel Dashboard lo prende come nuovo prossimo passo, e l'orologio di un piano a lungo termine si sposta quando il passo è riuscito. Un piano che riguarda il tuo personaggio non si muove mai in questo modo. Il registro mostra di chi era il piano, il tiro e il risultato. L'interruttore **People follow their own plans** lo disattiva.
+
+## Incontri fuori scena
+
+Quando gli eventi hanno lasciato due persone assenti nello stesso posto, l'app sceglie una coppia del genere a ogni passaggio e tira da 1 a 100: fino a 60 si incontrano. Il modello scrive l'incontro come uno degli eventi, e da quel momento le notizie possono passare tra loro. Il registro mostra chi, dove, il tiro e se si sono incontrati. L'interruttore **People meet off screen** lo disattiva.
+
+## Accordi
+
+"Verrò domani alle otto" viene mantenuto. Con **People keep agreements** attivo (lo è mentre Meanwhile è attivo), il sensore del Dashboard annota chi si è accordato con chi, su cosa, dove e quando. Serve un giorno o un'ora che entrambe le parti abbiano accettato; "un giorno" e un desiderio non sono accordi. Quando l'orologio della storia ci arriva, alla risposta viene detto cosa succede. L'app lo ha tirato quando l'accordo è stato preso: fino a 70 la persona lo mantiene in orario, fino a 85 arriva in ritardo da 15 a 57 minuti, fino a 94 arriva voce che è saltato, oltre quello se ne dimentica. Se la storia salta molto oltre l'orario, alla risposta viene detto com'è andata. Non c'è una chiamata extra al modello, e funziona con il World DM spento. Nella modalità veloce del sensore (**Fast: inside the story reply**) gli accordi non vengono registrati.
+
+L'elenco è nel Dashboard, sotto **Quests**, nel riquadro **Agreements**. **Call off** ne rimuove uno, con un Undo; **Show past** elenca quelli precedenti con com'è andato ciascuno e il suo tiro. Il tiro di uno che aspetta ancora non viene mostrato, così non può rovinare la storia. Uno swipe della risposta dove si sono accordati revoca l'accordo.
 
 ## Nel diario del Dashboard
 

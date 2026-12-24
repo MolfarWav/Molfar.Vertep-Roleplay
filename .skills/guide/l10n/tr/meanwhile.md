@@ -1,4 +1,4 @@
-<!-- source: 49c4d6f065b8 -->
+<!-- source: 40ede62ee9ca -->
 # Bu arada: ekran dışındaki hayat
 
 Meanwhile, sahnede olmayan kişilerin hikâye devam ederken bir şeyler yapmasını sağlar: Bram limanda bir at satar, Ada defteri saklar, bir cephe hedefine bir adım daha yaklaşır. Bu bir test sürümüdür, varsayılan olarak kapalıdır.
@@ -27,13 +27,23 @@ Meanwhile'ı kapatırsanız, olaylar anında yanıtlara ulaşmayı bırakır.
 
 ## Olayların değiştirdikleri
 
-Bir olayın etkileri olabilir ve **Events change the world** açıkken (Meanwhile açık olduğu sürece açıktır) bunlar sayılır. Bir front'un saati bir adım ilerler. İki kişi yakınlaşır, soğur veya bozuşur ve Dashboard'un karakterler arası ilişkileri bunu izler; elle belirlediğiniz bir taraf sizin kalır. Yer değiştiren biri, hikâye onu yeniden gösterene dek bir sonraki geçişte yeni yerinde durur. World DM, bir sonraki sırasında ekran dışında olanları okur: dokunduğu kişilerin kayıtlarını günceller ve haberin bir arama, mesaj ya da konuşmayla sahneye ulaşmasına izin verebilir. Ona asla gizli bir olay söylenmez.
+Bir olayın etkileri olabilir ve **Events change the world** açıkken (Meanwhile açık olduğu sürece açıktır) bunlar sayılır. Bir front'un saati bir adım ilerler. İki kişi yakınlaşır, soğur veya bozuşur ve Dashboard'un karakterler arası ilişkileri bunu izler; elle belirlediğiniz bir taraf sizin kalır. Yer değiştiren biri, hikâye onu yeniden gösterene dek bir sonraki geçişte yeni yerinde durur. Bir olayın dokunduğu kişi, onda bıraktığı ruh halini korur: ona gittiğinizde ya da mesajınızda adını andığınızda, yanıt onun nasıl olduğunu ve buna neyin yol açtığını bilir (gizli bir olaydaysa yalnızca içinde bir şey sakladığını bilir). World DM, bir sonraki sırasında ekran dışında olanları okur: dokunduğu kişilerin kayıtlarını günceller ve haberin bir arama, mesaj ya da konuşmayla sahneye ulaşmasına izin verebilir. Ona asla gizli bir olay söylenmez.
 
 World DM ve Dashboard her olayı, zaten yaptıkları okumada bir kez sayar, böylece fazladan bir model çağrısı olmaz. Everything altında kart, her olayın altında etkileri listeler ve biri beklerken "counted at the next reading" der. Bunu açmadan önceki olaylar sayılmaz.
 
 ## Ekran dışında kişinin kendi planları
 
 Dashboard'un ayarlarında **Own plans** açıkken ([[dashboard]]), bir geçiş, uzakta olan birinin planını ilerletebilir. Uygulama, kendine ait açık bir planı olan bir kişiyi seçer ve 1'den 100'e kadar zar atar: 50'ye kadar sonraki adım yolunda gider, 75'e kadar sorunla karşılaşır, üstünde bu sefer hiçbir şey olmaz. Model, adımı olaylardan biri olarak yazar ve kişinin sonra ne yapmayı düşündüğünü söyler; Dashboard'daki plan bunu yeni sonraki adımı olarak alır ve uzun vadeli bir planın saati, adım yolunda gittiğinde ilerler. Karakteriniz hakkındaki bir plan asla bu şekilde ilerlemez. Kayıt, kimin planı olduğunu, zarı ve sonucu gösterir. **People follow their own plans** anahtarı bunu kapatır.
+
+## Ekran dışında buluşmalar
+
+Olaylar iki uzakta olan kişiyi aynı yerde bıraktığında, uygulama böyle bir çifti bir geçiş için seçer ve 1'den 100'e kadar zar atar: 60'a kadar buluşurlar. Model, buluşmayı olaylardan biri olarak yazar ve haberler o andan itibaren aralarında geçebilir. Kayıt, kimin, nerede olduğunu, zarı ve buluşup buluşmadıklarını gösterir. **People meet off screen** anahtarı bunu kapatır.
+
+## Sözleşmeler
+
+"Yarın sekizde geleceğim" tutulur. **People keep agreements** açıkken (Meanwhile açıkken açıktır), Dashboard'un sensörü kimin kiminle, ne üzerine, nerede ve ne zaman anlaştığını yazar. İki tarafın da kabul ettiği bir gün ya da saat gerekir; "bir gün" ve bir dilek sözleşme değildir. Hikayenin saati oraya geldiğinde, cevaba ne olduğu söylenir. Uygulama, sözleşme yapıldığında zar atmıştı: 70'e kadar kişi onu zamanında tutar, 85'e kadar 15 ila 57 dakika gecikir, 94'e kadar iptal edildiği haberi gelir, üstünde unutur. Hikaye zamanın çok ötesine atlarsa, cevaba nasıl gittiği söylenir. Ekstra model çağrısı yoktur ve World DM kapalıyken de çalışır. Sensörün hızlı modunda (**Fast: inside the story reply**) sözleşmeler kaydedilmez.
+
+Liste Dashboard'da, **Quests** altında, **Agreements** kutusundadır. **Call off** birini kaldırır, bir Undo ile; **Show past** öncekileri, her birinin nasıl gittiği ve zarıyla listeler. Hâlâ bekleyen birinin zarı gösterilmez, böylece hikayeyi bozamaz. Cevabın anlaştıkları yerde kaydırılması sözleşmeyi geri alır.
 
 ## Dashboard'ın günlüğünde
 

@@ -26,13 +26,23 @@ If you switch Meanwhile off, the events stop reaching replies at once.
 
 ## What the events change
 
-An event may have effects, and with **Events change the world** on (it is on while Meanwhile is on) they count. A front's clock moves one step. Two people grow closer, cool or fall out, and the Dashboard's relations between characters follow; a side you set by hand stays yours. Somebody who moved stands in the new place at the next pass, until the story shows them again. The World DM reads what happened off screen at its next turn: it updates the records of the people it touched and may let the news reach the scene by a call, a message or talk. It is never told a secret event.
+An event may have effects, and with **Events change the world** on (it is on while Meanwhile is on) they count. A front's clock moves one step. Two people grow closer, cool or fall out, and the Dashboard's relations between characters follow; a side you set by hand stays yours. Somebody who moved stands in the new place at the next pass, until the story shows them again. A person an event touched keeps the mood it left them in: when you go to them, or name them in your message, the reply knows how they are and what caused it (for a secret event, only that they keep something to themselves). The World DM reads what happened off screen at its next turn: it updates the records of the people it touched and may let the news reach the scene by a call, a message or talk. It is never told a secret event.
 
 The World DM and the Dashboard count each event once, in the reading they do anyway, so there is no extra model call. Under Everything the card lists the effects below each event and says "counted at the next reading" while one waits. Events from before you switched this on are not counted.
 
 ## Own plans off screen
 
 With **Own plans** on in the Dashboard's settings ([[dashboard]]), a pass may move a plan of somebody who is away. The app picks one person with an open plan of their own and rolls from 1 to 100: up to 50 the next step works out, up to 75 it meets trouble, above that nothing comes of it this time. The model writes the step as one of the events and says what the person means to do next; the plan in the Dashboard takes that as its new next step, and a long-term plan's clock moves when the step worked out. A plan about your character never moves this way. The log shows whose plan it was, the roll and the result. The switch **People follow their own plans** turns it off.
+
+## Meetings off screen
+
+When events have left two absent people at the same place, the app picks one such pair a pass and rolls from 1 to 100: up to 60 they meet. The model writes the meeting as one of the events, and news can pass between them from then on. The log shows who, where, the roll and whether they met. The switch **People meet off screen** turns it off.
+
+## Agreements
+
+"I will come tomorrow at eight" is kept. With **People keep agreements** on (it is on while Meanwhile is on), the Dashboard's sensor writes down who agreed with whom, on what, where and when. It needs a day or an hour that both sides accepted; "some day" and a wish are not agreements. When the story's clock gets there, the reply is told what happens. The app rolled it when the agreement was made: up to 70 the person keeps it on time, up to 85 they are late by 15 to 57 minutes, up to 94 word comes that it is off, above that they forget. If the story jumps far past the time, the reply is told how it went. There is no extra model call, and it works with the World DM off. In the sensor's fast mode (**Fast: inside the story reply**) agreements are not noticed.
+
+The list is in the Dashboard, under **Quests**, in the box **Agreements**. **Call off** removes one, with an Undo; **Show past** lists the earlier ones with how each went and its roll. The roll of one that still waits is not shown, so it cannot spoil the story. A swipe of the reply where they agreed takes the agreement back.
 
 ## In the Dashboard's journal
 
