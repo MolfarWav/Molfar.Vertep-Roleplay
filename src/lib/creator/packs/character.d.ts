@@ -54,9 +54,15 @@ export function crExpandSystem(fieldLines: string[], depth: unknown): string
 export function crExpandMessage(input: unknown): string
 export function crCleanExpansion(parsed: unknown, cleanProfile: (raw: unknown) => Record<string, unknown>, concept?: unknown, adult?: boolean): CrExpansion | { error: string }
 export function crCardText(card: unknown): string
+export type CrSceneKind = 'calm' | 'pressure' | 'offguard' | 'other'
+export interface CrScene { kind: CrSceneKind; who?: string; unknown?: boolean; cut?: boolean; text: string }
+export const CR_SCENES: readonly CrSceneKind[]
 export const CR_DIALOGUE_SYSTEM: string
+export function crVoiceCard(card: unknown, max: number): { text: string; used: number; total: number }
 export function crDialogueMessage(input: unknown): string
-export function crCleanDialogue(parsed: unknown): { mes_example: string } | { error: string }
+export function crCleanScenes(reply: unknown, asked?: readonly string[] | null, card?: unknown, cast?: string[]): { scenes: CrScene[]; error?: undefined } | { error: string }
+export function crJoinScenes(scenes: readonly { text: string }[]): string
+export function crCleanDialogue(reply: unknown, card?: unknown): { mes_example: string } | { error: string }
 export const CR_LORE_SYSTEM: string
 export function crLoreMessage(input: unknown): string
 export function crCleanLore(parsed: unknown): { name: string; entries: CrLoreEntry[] } | { error: string }

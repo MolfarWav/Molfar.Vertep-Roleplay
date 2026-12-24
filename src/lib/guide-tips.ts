@@ -7,10 +7,32 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.207.0'
+export const APP_VERSION = '4.208.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.example-fill',
+    since: '4.208.0',
+    help: 'characters',
+    keywords: { en: 'example dialogue examples fill it voice speech style scenes write from the card another add below replace', uk: 'приклад діалогу приклади заповнити голос мова манера сцени написати з картки інший варіант додати нижче замінити' },
+    title: { en: 'Example dialogue, written from the card', uk: 'Приклад діалогу, написаний із картки' },
+    body: {
+      en: 'Examples set how a character talks, and most cards have none. In the card editor open Core and press "Fill it" under Example dialogue: a model writes a few scenes from the card. Read them first; nothing goes into the card until you take it.',
+      uk: 'Приклади задають, як персонаж говорить, а в більшості карток їх немає. У редакторі картки відкрийте «Головне» і натисніть «Заповнити» біля прикладу діалогу: модель напише кілька сцен із картки. Спершу прочитайте їх: у картку нічого не потрапить, поки ви не візьмете.',
+    },
+  },
+  {
+    id: 'new.offscreen-counts',
+    since: '4.208.0',
+    help: 'world',
+    keywords: { en: 'meanwhile off screen events change the world front clock relations own plans people follow roll', uk: 'тим часом за кадром події змінюють світ годинник загрози стосунки власні плани люди йдуть кидок' },
+    title: { en: 'Life off screen changes the story', uk: 'Життя за кадром змінює історію' },
+    body: {
+      en: 'With Meanwhile on, what people do out of the scene now counts: threats move, relations change, and somebody away takes a step of their own plan. Two switches in the Meanwhile card turn it off. The steps need Own plans on in the Dashboard settings.',
+      uk: 'Коли «Тим часом» увімкнено, те, що люди роблять поза сценою, тепер має наслідки: загрози рухаються, стосунки змінюються, а хтось відсутній робить крок власного плану. Два перемикачі в картці «Тим часом» це вимикають. Для кроків потрібні «Власні плани» в налаштуваннях панелі.',
+    },
+  },
   {
     id: 'new.sprite-places',
     since: '4.207.0',
