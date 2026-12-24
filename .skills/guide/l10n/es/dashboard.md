@@ -1,4 +1,4 @@
-<!-- source: f752416486e9 -->
+<!-- source: 05666e8915c8 -->
 # El panel de escena
 
 El panel de escena sigue quién está presente, cómo se siente cada personaje hacia ti, qué llevan puesto y qué saben, y los hilos narrativos abiertos. En el escritorio, una franja compacta junto al chat muestra los bloques que elijas; abre **Dashboard** para verlo completo. En el teléfono, ábrelo desde un retrato. El artículo de ayuda *Scene dashboard* enumera sus campos.
@@ -13,7 +13,7 @@ Abre un resumen en el lado derecho del chat. Arrastra la barra de título para m
 
 ## Qué sigue
 
-Ábrelo haciendo clic en un retrato del chat y eligiendo Dashboard. La vista completa tiene cuatro pestañas: **Person** (actitud, ánimo y estado, atuendo y cosas), **Here** (lugar, clima, quién está presente), **Quests** (hilos abiertos de la historia) y **Notes** (lo que sabe un personaje, y si lo vio, lo oyó o lo supuso). En escritorio, **Customize** elige qué bloques de resumen permanecen fijados en la franja del chat; haz clic en un bloque para abrir sus detalles completos. La Constellation nombra cómo se posiciona un personaje hacia ti, por ejemplo Friendship o Romance. El Journal guarda el pensamiento y los recuerdos de un personaje y, cuando Meanwhile está activado ([[meanwhile]]), lo que ese personaje hizo fuera de pantalla; ábrelo desde la vista completa.
+Ábrelo haciendo clic en un retrato del chat y eligiendo Dashboard. La vista completa tiene cuatro pestañas: **Person** (actitud, ánimo y estado, atuendo y cosas), **Here** (lugar, clima, quién está presente), **Quests** (hilos abiertos de la historia, planes propios, acuerdos y, con su plugin, la caja de [[meanwhile]]) y **Notes** (lo que sabe un personaje, y si lo vio, lo oyó o lo supuso). En escritorio, **Customize** elige qué bloques de resumen permanecen fijados en la franja del chat; haz clic en un bloque para abrir sus detalles completos. La Constellation nombra cómo se posiciona un personaje hacia ti, por ejemplo Friendship o Romance. El Journal guarda el pensamiento y los recuerdos de un personaje y, cuando Meanwhile está activado ([[meanwhile]]), lo que ese personaje hizo fuera de pantalla; ábrelo desde la vista completa.
 
 **Alguien está en los retratos pero no en la escena.** En un chat de grupo con Direction activado ([[direction]]), una persona de la que el director dice que no está en la escena (por ejemplo, encerrada fuera de un coche, o dejada atrás) se muestra atenuada, con una pequeña marca de puerta, y una línea bajo los retratos la nombra. El panel de escena mantiene su propia lista y no los elimina; la atenuación es solo una pista de que los dos no coinciden. El sensor ahora también marca a alguien que la escena dejó fuera o atrás, así que esto debería ser raro. Sin Direction no se atenúa nada.
 

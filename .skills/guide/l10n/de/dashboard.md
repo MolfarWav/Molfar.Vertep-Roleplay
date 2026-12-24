@@ -1,4 +1,4 @@
-<!-- source: f752416486e9 -->
+<!-- source: 05666e8915c8 -->
 # Das Szenen-Dashboard
 
 Das Dashboard verfolgt, wer anwesend ist, wie jeder Charakter über dich denkt, was sie tragen und wissen, und die offenen Handlungsstränge. Auf dem Desktop zeigt ein kompakter Streifen neben dem Chat die Blöcke, die du auswählst; öffne **Dashboard** für die vollständige Ansicht. Auf dem Handy öffnest du es über ein Porträt. Der Hilfe-Artikel *Scene dashboard* listet seine Felder auf.
@@ -13,7 +13,7 @@ Das Dashboard verfolgt, wer anwesend ist, wie jeder Charakter über dich denkt, 
 
 ## Was es verfolgt
 
-Öffne es, indem du im Chat auf ein Porträt klickst und Dashboard wählst. Die Vollansicht hat vier Tabs: **Person** (Haltung, Stimmung und Zustand, Outfit und Dinge), **Here** (Ort, Wetter, wer anwesend ist), **Quests** (offene Handlungsstränge) und **Notes** (was ein Charakter weiß und ob er es gesehen, gehört oder vermutet hat). Auf dem Desktop wählt **Customize**, welche Zusammenfassungsblöcke im Chat-Streifen angeheftet bleiben; klicke auf einen Block, um seine vollständigen Details zu öffnen. Die Constellation benennt, wie ein Charakter zu dir steht, zum Beispiel Friendship oder Romance. Das Journal enthält den Gedanken und die Erinnerungen eines Charakters und, wenn Meanwhile an ist ([[meanwhile]]), was dieser Charakter abseits des Bildschirms getan hat; öffne es aus der Vollansicht.
+Öffne es, indem du im Chat auf ein Porträt klickst und Dashboard wählst. Die Vollansicht hat vier Tabs: **Person** (Haltung, Stimmung und Zustand, Outfit und Dinge), **Here** (Ort, Wetter, wer anwesend ist), **Quests** (offene Handlungsstränge, eigene Pläne, Abmachungen und, mit seinem Plugin, die Kachel [[meanwhile]]) und **Notes** (was ein Charakter weiß und ob er es gesehen, gehört oder vermutet hat). Auf dem Desktop wählt **Customize**, welche Zusammenfassungsblöcke im Chat-Streifen angeheftet bleiben; klicke auf einen Block, um seine vollständigen Details zu öffnen. Die Constellation benennt, wie ein Charakter zu dir steht, zum Beispiel Friendship oder Romance. Das Journal enthält den Gedanken und die Erinnerungen eines Charakters und, wenn Meanwhile an ist ([[meanwhile]]), was dieser Charakter abseits des Bildschirms getan hat; öffne es aus der Vollansicht.
 
 **Jemand ist in den Porträts, aber nicht in der Szene.** In einem Gruppenchat mit aktivierter Direction ([[direction]]) wird eine Person, von der der Director sagt, dass sie nicht in der Szene ist (zum Beispiel aus einem Auto ausgesperrt oder zurückgelassen), verblasst dargestellt, mit einer kleinen Türmarkierung, und eine Zeile unter den Porträts nennt sie. Das Dashboard führt seine eigene Liste und entfernt sie nicht; das Verblassen ist nur ein Hinweis, dass die beiden uneinig sind. Der Sensor streicht jetzt auch jemanden, den die Szene ausgesperrt oder zurückgelassen hat, sodass dies selten sein sollte. Ohne Direction wird nichts verblasst.
 

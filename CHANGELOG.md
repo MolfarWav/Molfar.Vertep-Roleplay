@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.212.0 (2026-12-24)
 
 - New: **news from off screen reaches you.** What people did while they were away used to stay in the memory file. Now the app brings it into the scene by itself, one piece at a time: somebody who was there brings it up, a rumour is passed on, a trace is found in the place, or word is sent. The reply gets a short note, the Dashboard's sensor says whether you learned it (no extra call), and news that was not told gets one more try. Never during a fight or an intimate scene; a secret only if you pull it in. How often, and "Ask me first", are in Meanwhile > Settings.
 - New: **Meanwhile has its own window.** It was a card deep in the World DM's sheet. Now it opens from Tools in the chat (the star pins it to the header) with four tabs: Now, Rumours, Settings, Log. Every setting of the old card is there. You can pull news into the scene, leave it off screen, remove it from the story and undo that. The log says who brought the news, why, and the dice.

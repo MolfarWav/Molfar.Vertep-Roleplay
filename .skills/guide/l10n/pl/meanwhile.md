@@ -1,27 +1,60 @@
-<!-- source: 40ede62ee9ca -->
+<!-- source: 18064e3efb60 -->
 # Tymczasem: życie poza ekranem
 
 Tymczasem pozwala osobom, które nie są w scenie, robić rzeczy, gdy historia toczy się dalej: Bram sprzedaje konia w porcie, Ada ukrywa księgę, front zbliża się o krok do celu. To wersja testowa, domyślnie wyłączona.
 
+## Gdzie tego szukać
+
+W czacie: **Tools** w nagłówku, potem **Meanwhile** (gwiazdka obok przypina go do nagłówka). Na telefonie: **Menu**, a potem kafelek **Meanwhile**. Różowa kropka znaczy, że nowiny wejdą do następnej odpowiedzi albo czekają na twoje „tak”.
+
+Jest też w Dashboard: blok **Meanwhile** w otwartym Dashboard i ostatnie pole karty **Quests**. W otwartym Dashboard **Side panel** ma chip **Meanwhile**: naciśnij go, a blok zostanie przypięty obok czatu, naciśnij ponownie, a zniknie (na początku nie jest przypięty). Na telefonie pasek Dashboard nad czatem pokazuje małą klepsydrę, gdy nowiny są w drodze. Arkusz World DM i strona World czatu mają kafelek, który otwiera to samo okno.
+
 ## Jak to włączyć
 
-Otwórz arkusz **World** czatu i znajdź kartę **Meanwhile**. Włącz "Let people off screen act". Przełącznik działa dla wszystkich czatów. Wymaga włączonego **Dashboard**, bo Meanwhile czyta z niego sceny, i wymaga kogoś, kto może działać: karty postaci, której nie ma w scenie, albo osoby z księgi World DM.
+Otwórz okno i włącz "Let people off screen act". Przełącznik działa dla wszystkich czatów. Wymaga włączonego **Dashboard**, bo Meanwhile czyta z niego sceny, i wymaga kogoś, kto może działać: karty postaci, której nie ma w scenie, albo osoby z księgi World DM.
 
 ## Kiedy to działa
 
-Przebieg uruchamia się po odpowiedzi, gdy pojawiły się co najmniej dwie nowe odpowiedzi i albo zaczęła się nowa scena, albo zegar historii przesunął się o sześć godzin. Jeden przebieg to jedno wywołanie modelu. Używa własnego modelu, jeśli go ustawisz (wiersz **Meanwhile model** na karcie), a jeśli nie — modelu World DM, czujnika Dashboard, Library, czatu, aplikacji. Karta mówi którego. "Run a pass now" uruchamia jeden od razu.
+Przebieg uruchamia się po odpowiedzi, gdy pojawiły się co najmniej dwie nowe odpowiedzi i albo zaczęła się nowa scena, albo zegar historii przesunął się o sześć godzin. Nowa scena zaledwie kilka minut później czeka, aż od ostatniego przebiegu minie około godziny historii: nikt poza sceną nie zdążył jeszcze nic zrobić. Gdy zegar nie pokazuje czasu albo prawie się nie rusza przez 24 odpowiedzi, scena liczy się mimo to. Jeden przebieg to jedno wywołanie modelu. Używa własnego modelu, jeśli go ustawisz (**Settings** w oknie, **Meanwhile model**), a jeśli nie — modelu World DM, czujnika Dashboard, Library, czatu, aplikacji. Okno mówi którego. "Run a pass now" uruchamia jeden od razu.
 
-Przebieg prosi o maksymalnie trzy małe zdarzenia. Czyta scenę, która właśnie się zamknęła, otwarte wątki Dashboard, fronty i dla każdej osoby to, gdzie World DM ostatnio ją zostawił, czego chce, jej najbliższe więzi i gdzie wcześniejsze zdarzenie ją zaprowadziło, tak by zdarzenie popychało ją dalej, zamiast odtwarzać chwilę, w której została. Aplikacja sprawdza każde z nich: osoby muszą być znane czatowi, nigdy twoja postać i nigdy nikt, kto jest w scenie, a skutki muszą pochodzić z krótkiej listy. Zdarzenie, które nie przejdzie sprawdzenia, jest odrzucane w całości, a dziennik mówi dlaczego. Odrzucane jest też zdarzenie, które powtarza to, co wcześniejsze zdarzenie o tej samej osobie już powiedziało („repeats an earlier event”). Jeśli model nic nie odpowie lub przerwie w połowie odpowiedzi, przebieg próbuje jeszcze raz z większym marginesem; przebieg, który się nie powiedzie, czeka dziesięć minut.
+Przebieg prosi o maksymalnie trzy małe zdarzenia. Czyta dzień i godzinę historii, ostatnie linie sceny, najnowszy rozdział, otwarte wątki Dashboard, fronty i dla każdej osoby to, gdzie World DM ostatnio ją zostawił, czego chce, jej najbliższe więzi i gdzie wcześniejsze zdarzenie ją zaprowadziło, tak by zdarzenie popychało ją dalej, zamiast odtwarzać chwilę, w której została. Aplikacja sprawdza każde z nich: osoby muszą być znane czatowi, nigdy twoja postać i nigdy nikt, kto jest w scenie, a skutki muszą pochodzić z krótkiej listy. Osoba, której imię wygląda jak inna pisownia twojej postaci (twoje imię z nazwiskiem, jego skrócona forma), też nie działa, a dziennik ją wymienia. Zdarzenie musi być też zapisane alfabetem historii i nie może mówić, co robi twoja postać albo ktoś w scenie. Zdarzenie, które nie przejdzie sprawdzenia, jest odrzucane w całości, a dziennik mówi dlaczego. Odrzucane jest też zdarzenie, które powtarza to, co wcześniejsze zdarzenie o tej samej osobie już powiedziało („repeats an earlier event”). Jeśli model nic nie odpowie lub przerwie w połowie odpowiedzi, przebieg próbuje jeszcze raz z większym marginesem; przebieg, który się nie powiedzie, czeka dziesięć minut.
 
-## Co pokazuje karta
+## Co pokazuje okno
 
-- **What this card shows**: Nothing (tylko że coś się stało), Hints (kto i gdzie) albo Everything. Domyślnie Hints, żeby historia nie była ci zdradzana.
-- **Off screen so far**: zdarzenia, tak jak pozwala to ustawienie.
-- **Log**: każdy przebieg: dlaczego się uruchomił (scena zamknięta, czas minął, ręcznie), ile zdarzeń zaproponował model i ile zostało zachowanych, dlaczego resztę odrzucono, oraz błąd, gdy się nie powiodło.
+- **What this window shows**: Nothing (tylko że coś się stało), Hints (kto i gdzie) albo Everything. Domyślnie Hints, żeby historia nie była ci zdradzana.
+- **Now**: nowiny w drodze, a potem **Off screen so far**, zdarzenia, tak jak pozwala to ustawienie. Naciśnij jedno, aby zobaczyć, jak może do ciebie dotrzeć i co możesz z nim zrobić. „2 of 3” znaczy, że zdarzenie niesie ze sobą wcześniejsze.
+- **Rumours**, **Settings** i **Log**. Dziennik ma każdy przebieg (dlaczego się uruchomił, ile zdarzeń zaproponował model, ile zostało zachowanych i dlaczego resztę odrzucono) i każdą nowinę: kto ją przyniósł, dlaczego, rzut kością i czy odpowiedź ją przekazała.
+
+## Jak nowiny do ciebie docierają
+
+Przed każdą odpowiedzią aplikacja szuka nowiny, która może właśnie teraz dotrzeć do sceny, i bierze najwyżej jedną. Sposób wybiera sama:
+
+- ktoś w scenie brał w tym udział albo to widział i porusza to;
+- ktoś w scenie usłyszał plotkę i ją przekazuje;
+- stało się w tym samym miejscu, a ślad zostaje znaleziony;
+- ktoś, kto cię zna, jest daleko i daje ci znać: telefon, wiadomość, list;
+- o zdarzeniu publicznym rozmawia się w pobliżu.
+
+Odpowiedź dostaje krótką notkę z nowiną i sposobem, w części prompa "News from off screen". Po odpowiedzi czujnik Dashboard mówi, czy twoja postać się o niej dowiedziała (to jedna linia więcej w czytaniu, które i tak wykonuje, bez dodatkowego wywołania). Jeśli odpowiedź jej nie przekazała, nowina dostaje jeszcze jedną szansę, a potem zostaje poza ekranem. Nowina, której nikt nie mógł przekazać przez 40 odpowiedzi, jest puszczana.
+
+**News in the scene** (Settings) ustawia, jak często: **Usual** zostawia co najmniej 3 odpowiedzi między dwiema nowinami, a potem każda odpowiedź ma szansę 60 na 100; **Rare** to 8 odpowiedzi i 40 na 100; **Never** zostawia to postaciom, które mogą pamiętać to, co wiedzą. Jeśli wymienisz albo o coś zapytasz o osobę, której dotyczy nowina, przychodzi bez rzutu kością. Podczas walki albo sceny intymnej nowiny czekają. Zdarzenie tajne nigdy nie przychodzi samo.
+
+Co możesz zrobić z nowiną, w oknie albo w bloku Dashboard:
+
+- **Pull into the scene**: wchodzi do następnej odpowiedzi, z kością lub bez. To jedyny sposób, w jaki przychodzi zdarzenie tajne.
+- **Leave off screen**: nie jest już przynoszona. **Undo my choice** cofa oba wybory.
+- **Remove**: wychodzi z historii wraz ze swoimi plotkami; powiadomienie ma Undo. To, co World DM i Dashboard już policzyły, zostaje.
+- Przy włączonym **Ask me first** nowina czeka, aż naciśniesz **Yes, into the scene**.
+
+Odpowiedź, która przekazała nowinę, ma mały przycisk **klepsydra** na końcu swoich przycisków. Naciśnij go, aby zobaczyć nowinę, otworzyć okno albo **Write it without the news**: odpowiedź zostaje wygenerowana ponownie, a nowina wraca do oczekiwania.
+
+Aby pominąć notkę tylko w jednym czacie, wyłącz "News from off screen" na tablicy Prompt ([[canvas]]).
 
 ## Co zdarzenia robią z historią
 
-Każde zachowane zdarzenie staje się wspomnieniem osób, którym się przydarzyło, i tych, które je widziały, i nikogo więcej: nigdy twojej postaci. Dociera do odpowiedzi według zwykłych zasad zapisu historii ([[litopys]]): gdy jedna z tych osób mówi albo jedna z nich jest w scenie przy odpowiedzi narratora lub grupy. Ktoś, kto wie, może to potem poruszyć, napomknąć o tym albo zadziałać na tej podstawie; inni nie mogą. Zdarzenie tajne jest też oznaczone jako "kept secret", więc odpowiedź grupowa wie, kto je zachowuje. Zdarzenia nie są kopiowane do Facts w Library: są czytane z pliku Meanwhile przy każdej odpowiedzi, więc nic nie kosztuje ich trzymanie i odchodzą ze swipe'em. Panel "What fired" w prompcie wymienia je jak każdy fakt.
+Każde zachowane zdarzenie staje się wspomnieniem osób, którym się przydarzyło, i tych, które je widziały: nigdy twojej postaci. Zdarzenie, którego nikt nie ukrywa, dociera też do innych samo. Ktoś, kto wchodzi do sceny po tym, jak się stało, o nim słyszał: o zdarzeniu publicznym wszędzie, o lokalnym, gdy scena jest w miejscu zdarzenia. Ktoś, kto był z tobą cały czas — nie.
+
+Dociera do odpowiedzi według zwykłych zasad zapisu historii ([[litopys]]): gdy jedna z tych osób mówi albo jedna z nich jest w scenie. W odpowiedzi pojedynczej karty postaci to, co wiedzą inni ludzie sceny (ci bez własnej karty), przychodzi jako osobna notka mówiąca, że to ich wiedza, a nie postaci; to, co trzymają w sekrecie, jest pomijane. Ktoś, kto wie, może to potem poruszyć, napomknąć o tym albo zadziałać na tej podstawie; inni nie mogą. Zdarzenie tajne jest też oznaczone jako "kept secret", więc odpowiedź grupowa wie, kto je zachowuje. Zdarzenia nie są kopiowane do Facts w Library: są czytane z pliku Meanwhile przy każdej odpowiedzi, więc nic nie kosztuje ich trzymanie i odchodzą ze swipe'em. Panel "What fired" w prompcie wymienia je jak każdy fakt.
 
 Jeśli wyłączysz Meanwhile, zdarzenia natychmiast przestają docierać do odpowiedzi.
 
@@ -29,7 +62,7 @@ Jeśli wyłączysz Meanwhile, zdarzenia natychmiast przestają docierać do odpo
 
 Zdarzenie może mieć skutki i przy włączonym **Events change the world** (a jest włączone, dopóki działa Meanwhile) są one brane pod uwagę. Zegar frontu przesuwa się o krok. Dwie osoby zbliżają się do siebie, ochładzają albo zrywają, a relacje między postaciami w Dashboard podążają za tym; strona ustawiona ręcznie pozostaje twoja. Ktoś, kto się przeprowadził, stoi w nowym miejscu przy następnym przebiegu, dopóki historia znów go nie pokaże. Osoba, którą dotknęło zdarzenie, zachowuje nastrój, w jakim ją pozostawiło: gdy do niej idziesz albo wymieniasz ją w wiadomości, odpowiedź uwzględnia, jak się czuje i co to spowodowało (w przypadku zdarzenia tajnego tylko to, że coś zachowuje dla siebie). World DM czyta, co zdarzyło się poza sceną, w swojej następnej turze: aktualizuje zapisy ludzi, których to dotknęło, i może pozwolić wieściom dotrzeć na scenę przez telefon, wiadomość albo rozmowę. Nigdy nie mówi mu się o zdarzeniu tajnym.
 
-World DM i Dashboard liczą każde zdarzenie raz, przy czytaniu, które i tak wykonują, więc nie ma dodatkowego wywołania modelu. W Everything karta wymienia skutki pod każdym zdarzeniem i mówi „counted at the next reading”, dopóki któreś czeka. Zdarzenia sprzed włączenia tej opcji nie są liczone.
+World DM i Dashboard liczą każde zdarzenie raz, przy czytaniu, które i tak wykonują, więc nie ma dodatkowego wywołania modelu. W Everything okno wymienia skutki pod każdym zdarzeniem i mówi „counted at the next reading”, dopóki któreś czeka. Zdarzenia sprzed włączenia tej opcji nie są liczone.
 
 ## Własne plany poza sceną
 
@@ -47,15 +80,15 @@ Lista jest w Dashboard, pod **Quests**, w polu **Agreements**. **Call off** usuw
 
 ## W dzienniku Dashboard
 
-W szerokim Dashboard **Journal** postaci ma sekcję **Off screen (Meanwhile)** ze zdarzeniami, które przydarzyły się tej postaci, od najnowszych, tak jak pozwala na to ustawienie karty: tylko gdzie i kiedy przy Hints, tekst przy Everything, a nic przy Nothing. Czyta tylko plik Meanwhile; nic nie zapisuje do Dashboard, więc odchodzi ze swipe'em i nie wymaga dodatkowego ustawienia. Na telefonie Journal nie jest pokazywany.
+W szerokim Dashboard **Journal** postaci ma sekcję **Off screen (Meanwhile)** ze zdarzeniami, które przydarzyły się tej postaci, od najnowszych, tak jak pozwala na to ustawienie okna: tylko gdzie i kiedy przy Hints, tekst przy Everything, a nic przy Nothing. Czyta tylko plik Meanwhile; nic nie zapisuje do Dashboard, więc odchodzi ze swipe'em i nie wymaga dodatkowego ustawienia.
 
 ## Plotki
 
-Gdy Meanwhile jest włączone, ludzie przekazują też to, co usłyszeli. Plotka zaczyna się od zdarzenia poza ekranem albo od faktu, który niektórzy znają (tajemnica w zapisie historii), opowiedzianego przez kogoś, kto go zna i nie jest w scenie. Może być prawdziwa, przekręcona (zmieniony jeden szczegół) albo fałszywa. Przy każdym przekazaniu osoba nosząca plotkę może opowiedzieć ją komuś, z kim jest związana (byli razem w zdarzeniu albo znają ten sam fakt), a po drodze może się ona zmienić. Plotka, której nikt przez jakiś czas nie przekazuje, blaknie. Przełącznik **Rumours spread** pod przełącznikiem Meanwhile to wyłącza; jest włączony, dopóki Meanwhile jest włączone.
+Gdy Meanwhile jest włączone, ludzie przekazują też to, co usłyszeli. Plotka zaczyna się od zdarzenia poza ekranem albo od faktu, który niektórzy trzymają (tajemnica w zapisie historii), opowiedzianego przez świadka albo kogoś innego, kto tam był, a nie przez osobę, której dotyczy, i tylko wtedy, gdy nie jest w scenie. Może być prawdziwa, przekręcona (zmieniony jeden szczegół) albo fałszywa. Przy każdym przekazaniu osoba nosząca plotkę może opowiedzieć ją komuś, z kim jest związana (byli razem w zdarzeniu, stoją w tym samym miejscu, mają relację w Dashboard albo znają ten sam fakt), a po drodze może się ona zmienić. Każdy słuchacz zachowuje wersję, którą usłyszał. Osoby, które same tam były, dowiadują się o niej. Plotka, której nikt przez jakiś czas nie przekazuje, blaknie. Przełącznik **Rumours spread** w Settings to wyłącza; jest włączony, dopóki Meanwhile jest włączone.
 
 Nie kosztuje to dodatkowego wywołania: aplikacja rzuca kośćmi przy każdym kroku (liczby są w logu), a to samo wywołanie modelu w danym przekazaniu zapisuje słowa. Jeśli model pominie słowa, o które prosił rzut, ten krok zostaje pominięty, a log to odnotowuje.
 
-Lista **Rumours** na karcie działa według tego samego ustawienia co zdarzenia: Hints pokazuje, kogo dotyczy plotka i ile osób ją usłyszało; Everything pokazuje słowa, czy jest prawdziwa, przekręcona czy fałszywa, kto komu powiedział i co każdy usłyszał. Plotka dociera do odpowiedzi jako zasłyszana wieść dla osób, które ją noszą („usłyszane jako plotka, nie wiadomo, czy prawdziwe”); odpowiedź narratora jest też podawana, gdy plotka jest przekręcona lub fałszywa. Ktoś, kto usłyszał prawdziwą plotkę o tajemnicy, teraz ją podejrzewa (zobacz [[litopys]] „Podejrzenia i tajemnice”).
+Karta **Rumours** działa według tego samego ustawienia co zdarzenia: Hints pokazuje, kogo dotyczy plotka i ile osób ją usłyszało; Everything pokazuje słowa, czy jest prawdziwa, przekręcona czy fałszywa, kto komu powiedział i co każdy usłyszał. Plotka dociera do odpowiedzi jako zasłyszana wieść dla osób, które ją noszą („usłyszane jako plotka, nie wiadomo, czy prawdziwe”); odpowiedź narratora jest też podawana, gdy plotka jest przekręcona lub fałszywa. Ktoś, kto usłyszał prawdziwą plotkę o tajemnicy, teraz ją podejrzewa (zobacz [[litopys]] „Podejrzenia i tajemnice”).
 
 ## Listy z nowinami
 

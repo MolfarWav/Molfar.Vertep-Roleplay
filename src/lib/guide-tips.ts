@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.211.0'
+export const APP_VERSION = '4.212.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.meanwhile-news',
+    since: '4.212.0',
+    help: 'world',
+    keywords: { en: 'meanwhile news off screen reaches scene pull in leave rumour tools dashboard block side panel pin', uk: 'тим часом новина за кадром доходить до сцени втягнути лишити чутка інструменти панель блок закріпити' },
+    title: { en: 'News from off screen reaches you', uk: 'Новини з-за кадру доходять до вас' },
+    body: {
+      en: 'What people do off screen now comes into the story by itself, one piece of news at a time: somebody tells it, sends word, or a trace of it is found. Tools > Meanwhile shows what is on its way; you can pull it in, leave it off screen or remove it. The Dashboard has a Meanwhile block too, and Side panel can pin it.',
+      uk: 'Те, що люди роблять за кадром, тепер саме приходить в історію, по одній новині: її хтось розповідає, передає звісткою або лишається слід. «Інструменти» > «Тим часом» показує, що в дорозі: новину можна втягнути в сцену, лишити за кадром або прибрати. У панелі теж є блок «Тим часом», а «Бічна панель» може його закріпити.',
+    },
+  },
   // What's new
   {
     id: 'new.agreements',
