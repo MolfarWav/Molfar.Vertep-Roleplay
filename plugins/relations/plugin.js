@@ -11842,8 +11842,10 @@ export function llmRequest(ctx, host) {
     return off.includes(key);
   };
   if (offForChat(fsx, chatId, "plugin:relations")) {
+    // only the text a failed request may have left: the next reply is not its
     try {
-      rememberSent(fsx, chatId, turnOf(ctx), []);
+      const sent = readSent(fsx, chatId);
+      if (sent.pending) fsx.write(SENT_DIR + chatId + ".json", JSON.stringify({ v: 1, items: sent.items }));
     } catch {}
     return null;
   }
