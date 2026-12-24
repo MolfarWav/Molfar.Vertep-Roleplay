@@ -16,6 +16,7 @@ import { importCardFiles } from '@/lib/card-import'
 import { ApiError, fileToDataUrl, j } from '@/lib/engine'
 import { isJanitorLink, janitorCard, nameFromLink, newLore, readJanitorPrompt, suggestKeys, userMentions, type JanitorDraft, type LoreDraft, type PromptMessage } from '@/lib/janitor-card'
 import { addKeys } from '@/lib/lore-entry'
+import { askMolfar, canAskMolfar } from '@/lib/shell-bridge'
 import { useApp } from '@/lib/store'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { copyText } from '@/lib/utils'
@@ -67,18 +68,10 @@ function LoreList({ list, names, onChange }: { list: LoreDraft[]; names: string[
   const t = useT()
   const set = (i: number, p: Partial<LoreDraft>) => onChange(list.map((e, n) => (n === i ? { ...e, ...p } : e)))
   const offers = list.map((e) => suggestKeys(e.content, names).filter((k) => addKeys(e.keys, [k]).length > e.keys.length))
-  const waiting = offers.filter((o) => o.length).length
   const icon = 'max-md:size-10'
   return (
     <section className="flex min-w-0 flex-col gap-2" aria-labelledby="janitor-lore-title" data-testid="janitor-lore">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="janitor-lore-title" className="text-sm font-medium">{t('janitor.lorebook')} <span className="font-normal text-muted-foreground">{t('janitor.loreCount', { n: list.length })}</span></h3>
-        {waiting > 0 && (
-          <Button variant="outline" size="sm" className="max-md:h-10" onClick={() => onChange(list.map((e, i) => ({ ...e, keys: addKeys(e.keys, offers[i]!) })))}>
-            <Plus className="size-3.5" aria-hidden="true" />{t('janitor.loreAllKeys')}
-          </Button>
-        )}
-      </div>
+      <h3 id="janitor-lore-title" className="text-sm font-medium">{t('janitor.lorebook')} <span className="font-normal text-muted-foreground">{t('janitor.loreCount', { n: list.length })}</span></h3>
       <p className="text-xs text-muted-foreground">{t(list.length ? 'janitor.loreHint' : 'janitor.loreEmpty')}</p>
       {list.map((e, i) => (
         <div key={i} className="flex min-w-0 flex-col gap-2 rounded-lg border p-2">
@@ -223,7 +216,15 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
       })
       const id = r.characters[0]
       if (!id) throw new Error(r.errors[0] ?? t('janitor.notSaved'))
-      toast.success(t('janitor.saved', { name: draft.name.trim() }), { description: t('janitor.savedHint') })
+      const name = draft.name.trim()
+      toast.success(t('janitor.saved', { name }), {
+        description: t('janitor.savedHint'),
+        // what came is a part of the book in the site's own order: sorting it out is a job for a model
+        ...(draft.lorebook.length && canAskMolfar() ? {
+          duration: 20_000,
+          action: { label: t('janitor.loreTidy'), onClick: () => { askMolfar(t('janitor.loreTidyMessage', { name, id })).catch((e) => toast.error(String((e as Error).message ?? e))) } },
+        } : {}),
+      })
       if (next) { setDraft(null); setAvatar('') } else { onOpenChange(false); openCharacterOnTab(id, 'profile') }
     } catch (e) {
       toast.error(String((e as Error).message ?? e))

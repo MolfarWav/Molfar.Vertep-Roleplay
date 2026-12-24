@@ -4,7 +4,7 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
-- New: **import from JanitorAI** (Characters, ⋯, Import, From JanitorAI, or paste the character's link). JanitorAI sends the character to Vertep through its own API proxy setting, as if Vertep were your model; you check the text, add the picture and import, then Structure it sorts it into fields. Only characters whose author allows proxies can come this way. The lorebook entries your message wakes up come too and become the card's own lorebook, with keywords suggested for each. In a browser on the computer where Vertep runs nothing else is needed; from another device it takes the free program cloudflared. Needs a Molfar Vertep newer than 1.28.0.
+- New: **import from JanitorAI** (Characters, ⋯, Import, From JanitorAI, or paste the character's link). JanitorAI sends the character to Vertep through its own API proxy setting, as if Vertep were your model; you check the text, add the picture and import, then Structure it sorts it into fields. Only characters whose author allows proxies can come this way. The lorebook entries your message wakes up come too and become the card's own lorebook, each with a short title and keywords taken from what it is about; Molfar can then tidy the book from the message that says the card is imported. In a browser on the computer where Vertep runs nothing else is needed; from another device it takes the free program cloudflared. Needs a Molfar Vertep newer than 1.28.0.
 
 ## 4.219.0 (2026-12-24)
 

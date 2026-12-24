@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { isJanitorLink, janitorCard, loreEntries, nameFromLink, newLore, readJanitorPrompt, restoreUser, suggestKeys, userMentions, type PromptMessage } from "../src/lib/janitor-card";
+import { entryTitles, isJanitorLink, janitorCard, loreEntries, nameFromLink, newLore, readJanitorPrompt, restoreUser, suggestKeys, userMentions, type PromptMessage } from "../src/lib/janitor-card";
 
 // invented samples: the site documents no layout, so these cover the shapes the reader must survive
 const TAGGED: PromptMessage[] = [
@@ -64,10 +64,10 @@ describe("the lorebook entries that woke up", () => {
     expect(d.description).not.toContain("Port Vey");
     expect(d.lorebook.map((e) => e.content)).toEqual([long("Port Vey floods."), "THE LIGHTHOUSE\n\nIt is dark.\n\nSam broke it.", long("Mira fears {{user}}.")]);
   });
-  it("become the card's own book, always on", () => {
+  it("become the card's own book: by keyword when they are about something, else always on", () => {
     const { character_book: book } = (janitorCard(d) as { data: { character_book: { name: string; entries: Record<string, unknown>[] } } }).data;
     expect(book.name).toBe("Mira");
-    expect(book.entries.map((e) => [e.constant, e.enabled])).toEqual([[true, true], [true, true], [true, true]]);
+    expect(book.entries.map((e) => [e.keys, e.constant, e.enabled])).toEqual([[[], true, true], [["THE LIGHTHOUSE"], false, true], [[], true, true]]);
     expect(book.entries[1]).toMatchObject({ comment: "THE LIGHTHOUSE", content: "THE LIGHTHOUSE\n\nIt is dark.\n\n{{user}} broke it." });
     expect((janitorCard(readJanitorPrompt(TAGGED)) as { data: object }).data).not.toHaveProperty("character_book");
   });
@@ -84,7 +84,11 @@ describe("the lorebook entries that woke up", () => {
     expect(entries).toHaveLength(2);
     expect(entries[0]).toMatchObject({ keys: ["Port Vey"], constant: false });
   });
-  it("get keywords offered for what they are about, and none when that is the character or nothing", () => {
+  it("get short titles, never a cut sentence", () => {
+    expect(entryTitles(["Hairstyling is one of Mira's skills.", "PORT VEY\n\nPort Vey is a town.", "Port Vey is old.", "Mira begins with no crush on {{user}}. Later she does.", "Rain."]))
+      .toEqual(["Hairstyling", "Port Vey", "Port Vey (2)", "Mira begins with no crush", "Rain"]);
+  });
+  it("get keywords for what they are about, and none when that is the character or nothing", () => {
     const keys = (s: string) => suggestKeys(s, ["Mira Vos", "Sam"]);
     expect(keys("Oona Reed is Mira's friend. Oona sings, and Oona drinks in Lisbon.")).toEqual(["Oona Reed", "Oona"]);
     expect(keys("PORT VĒY\n\nPort Vēy is a harbour town.")).toEqual(["Port Vēy", "Port Vey"]);

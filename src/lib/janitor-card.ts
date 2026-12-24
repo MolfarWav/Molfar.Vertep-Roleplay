@@ -92,18 +92,26 @@ const NAME = /\p{Lu}[\p{L}\p{N}'’-]*(?:[ \t]+(?:\p{Lu}|\d)[\p{L}\p{N}'’-]*)*
 const SUBJECT = /^(?:(?:the|a|an)\s+)?([\p{L}\p{N}][^.,:;!?()\n]{1,50}?)\s+(?:is|are|was|were|has|have|had|lies|stands|serves)\s/iu
 const NOT_A_SUBJECT = /^(?:s?he|it|they|this|that|these|those|there|here|you|i|we|who|what|when|where|if|as|in|on|at|for|with|after|before|while|although|his|her|its|their|my|your|our|all|some|many|most|each|every|no|one)\b/i
 
+const unmarked = (s: string): string => s.replace(/\{\{\w+\}\}/g, '_').replace(/[*#`]+|_{2,}/g, ' ')
+
+/** What an entry is about: the subject of its first sentence, or its heading. Empty when it opens with neither. */
+function topic(content: string): string {
+  const lines = unmarked(content).split('\n').map((l) => l.trim()).filter(Boolean)
+  const subject = lines.slice(0, 2).map((l) => SUBJECT.exec(l)?.[1]?.trim() ?? '')
+    .find((s) => s && !s.includes('_') && !NOT_A_SUBJECT.test(s) && s.split(/\s+/).length <= 4) ?? ''
+  const heading = lines.length > 1 && lines[0]!.length <= 40 && !/[.!?]$/.test(lines[0]!) ? lines[0]!.replace(/:$/, '') : ''
+  return (subject || heading).replace(/['’]s$/, '')
+}
+
 /**
- * Keywords to offer for an entry: the thing it is about, by its full and short name. The site sends none, and a wrong
- * one silences the entry, so little is offered and nothing is set without the user. `not`: names that are always in the
- * chat, the character's and the player's.
+ * Keywords for an entry: the thing it is about, by its full and short name. The site sends none, and a wrong one
+ * silences the entry, so only the subject counts and the user sees them before the import. `not`: names that are always
+ * in the chat, the character's and the player's.
  */
 export function suggestKeys(content: string, not: string[]): string[] {
-  const text = content.replace(/\{\{\w+\}\}/g, '_').replace(/[*_#`]+/g, ' ')
+  const text = unmarked(content)
   const known = new Set(not.flatMap((n) => [n, ...n.split(/\s+/)]).map((n) => plain(n.toLowerCase())).filter(Boolean))
-  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
-  const subject = lines.slice(0, 2).map((l) => SUBJECT.exec(l)?.[1]?.trim() ?? '').find((s) => s && !NOT_A_SUBJECT.test(s) && s.split(/\s+/).length <= 4) ?? ''
-  const heading = lines.length > 1 && lines[0]!.length <= 40 && !/[.!?]$/.test(lines[0]!) ? lines[0]!.replace(/:$/, '') : ''
-  const about = (subject || heading).replace(/['’]s$/, '')
+  const about = topic(content)
   // an entry about the character, or about nothing with a name, is better always on
   if (!about || /['’]s\s/.test(about) || about.split(/\s+/).some((w) => known.has(plain(w.toLowerCase())))) return []
   const out = [about]
@@ -157,6 +165,7 @@ export function readJanitorPrompt(messages: PromptMessage[], name = ''): Janitor
   for (const m of messages.slice(0, firstReply < 0 ? undefined : firstReply)) if (m.role === 'system') walk(m.content)
 
   if (userName && userName === charName) userName = ''
+  for (const e of lorebook) e.keys = suggestKeys(e.content, [charName || name, userName])
   return {
     name: charName || name,
     userName,
@@ -180,16 +189,26 @@ export function restoreUser(text: string, userName: string): string {
 export const userMentions = (d: JanitorDraft): number =>
   [d.description, d.scenario, d.exampleDialogue, d.firstMessage, ...d.lorebook.map((e) => e.content)].reduce((n, s) => n + restoreUser(s.replaceAll('{{user}}', ''), d.userName).split('{{user}}').length - 1, 0)
 
-const entryTitle = (s: string): string => {
-  const line = s.split('\n')[0]!.replace(/[*_#]/g, '').trim()
-  return line.length <= 60 ? line : `${line.slice(0, 60).replace(/\s+\S*$/, '')}…`
+/** Short names for the list of entries: what each is about, or its first few words; a repeated one gets a number. */
+export function entryTitles(contents: string[]): string[] {
+  const seen = new Map<string, number>()
+  return contents.map((c) => {
+    const words = c.replace(/\{\{(\w+)\}\}/g, '$1').replace(/[*_#`]+/g, '').trim().split(/\s+/).slice(0, 5)
+    while (words.length > 2 && /^(?:if|when|while|and|or|the|a|an|with|on|in|at|of|to|is|are|for|by|no)$/i.test(words.at(-1)!)) words.pop()
+    const title = topic(c) || words.join(' ').replace(/[.,:;]+$/, '')
+    const n = (seen.get(title.toLowerCase()) ?? 0) + 1
+    seen.set(title.toLowerCase(), n)
+    return n > 1 ? `${title} (${n})` : title
+  })
 }
 
 /** The draft as a V2 card for importCardFiles. */
 export function janitorCard(d: JanitorDraft): Record<string, unknown> {
   const fix = (s: string) => restoreUser(s, d.userName)
-  const entries = loreEntries(d.lorebook).map((e, id) => ({
-    id, keys: e.keys, secondary_keys: [], comment: entryTitle(fix(e.content)), content: fix(e.content), constant: !e.keys.length, selective: false,
+  const lore = loreEntries(d.lorebook)
+  const titles = entryTitles(lore.map((e) => fix(e.content)))
+  const entries = lore.map((e, id) => ({
+    id, keys: e.keys, secondary_keys: [], comment: titles[id]!, content: fix(e.content), constant: !e.keys.length, selective: false,
     insertion_order: 100 + id, enabled: true, position: 'after_char', extensions: {},
   }))
   return {
