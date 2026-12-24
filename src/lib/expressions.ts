@@ -7,85 +7,99 @@
  * also carries synonym stems, which is how informally named sprites
  * ("happy.png", "angry.png") still resolve to the label that fired.
  *
- * Order is priority: the resolver walks matched labels in this order and
- * takes the first that the character actually has a sprite for, so narrow
- * emotions come before the broad ones they would otherwise be swallowed by.
+ * Which of the matched labels wins is scored (`readEmotion`): the end of a
+ * reply counts more than its start, narration more than speech, and a word
+ * under a "not" or about the user ("your smile") does not count. Order here
+ * breaks a tie, so narrow emotions come before the broad ones they would
+ * otherwise be swallowed by.
  */
 const RULES: [string, RegExp, string][] = [
   ['grief', /\b(grief|griev|mourn|bereav|anguish)/i, 'grieving mourning'],
   ['remorse', /\b(remorse|regret|guilt|guilty|apolog|ashamed|shame)/i, 'regret guilt sorry'],
-  ['amusement', /\b(haha|lol|chuckl|cackl|snicker|giggl|amused|amusement)/i, 'amused laugh laughing'],
-  ['embarrassment', /\b(embarrass|blush|fluster|sheepish|bashful|shy)/i, 'embarrassed blush shy flustered'],
+  ['amusement', /\b(burst (?:out|into)|doubled? over|wheez|clutch\w* (?:her|his|their) (?:stomach|sides|belly)|threw (?:her|his|their) head back|haha|lol\b|laugh|chuckl|cackl|snicker|snort|giggl|amused|amusement)/i, 'amused laugh laughing'],
+  ['embarrassment', /\b(heat (?:\w+ ){0,2}(?:in|to|into|up|across) (?:her|his|their) (?:cheeks|face|ears)|duck\w* (?:her|his|their) head|(?:gaze|eyes) (?:\w+ )?(?:fell|dropp\w*|drop) to|tips? of (?:her|his|their) ears|could(?:n[’']t| not) meet|embarrass|blush|fluster|sheepish|bashful|shy\b|shyly|shyness|cheeks (?:burn|flush|redden|warm|heat|go pink|turn))/i, 'embarrassed blush shy flustered'],
   ['excitement', /\b(excit|thrill|eager|ecstatic|elated|giddy)/i, 'excited thrilled'],
   ['nervousness', /\b(nervous|anxious|uneasy|fret|jitter|fidget|worr)/i, 'nervous worried anxious'],
   ['confusion', /\b(confus|puzzl|bewilder|baffl|perplex)/i, 'confused puzzled'],
-  ['curiosity', /\b(curio|intrigu|inquisit|wonder)/i, 'curious intrigued'],
+  ['curiosity', /\b(curio|intrigu|inquisit|wonder(?!ful))/i, 'curious intrigued'],
   ['realization', /\b(realiz|realis|dawn(?:s|ed)? on|it clicks)/i, 'realize realization'],
   ['relief', /\b(relief|reliev|unclench|tension (?:leaves|drains|eases))/i, 'relieved'],
   ['gratitude', /\b(thank|grateful|gratitude|appreciat)/i, 'thankful grateful'],
-  ['admiration', /\b(admir|awe|awed|impress|marvel)/i, 'awe impressed'],
-  ['pride', /\b(proud|pride|smug|boast|preen)/i, 'proud smug smirk'],
-  ['desire', /\b(desire|lust|crave|yearn|long for|hunger for)/i, 'lust craving'],
+  ['admiration', /\b(admir|awe\b|awed|impress|marvel)/i, 'awe impressed'],
+  ['pride', /\b(proud|pride|smug(?!g)|boast|preen)/i, 'proud smug smirk'],
+  ['desire', /\b(desire|lust(?!er|re)|crave|yearn|long for|hunger for)/i, 'lust craving'],
   ['disappointment', /\b(disappoint|let down|dishearten|deflat)/i, 'disappointed'],
   ['disapproval', /\b(disapprov|scowl|glare|tsk)/i, 'disapproving frown'],
   ['annoyance', /\b(annoy|irritat|exasperat|huff|scoff)/i, 'annoyed irritated'],
-  ['disgust', /\b(disgust|repuls|revolt|nausea|sicken)/i, 'disgusted'],
+  ['disgust', /\b(lip curl\w*|(?:upper )?lip (?:\w+ )?curled|bad taste|ew+\b|yuck|gross\b|recoil\w* (?:from|at) the (?:smell|stench|sight)|stench|bile\b|disgust|repuls|revolt|nausea|sicken|gag(?:s|ged)\b|wrinkl\w* (?:his|her|their) nose)/i, 'disgusted'],
   ['approval', /\b(approv|nods|nodded|well done)/i, 'approving agree nod'],
   ['caring', /\b(caring|tender|comfort|soothe|nurtur)/i, 'tender comfort'],
   ['optimism', /\b(optimis|hopeful|upbeat|bright side)/i, 'hopeful'],
-  ['anger', /\b(anger|angry|furious|rage|yells?|shouts?|snarls?|growls?|seeth)/i, 'angry mad rage furious'],
-  ['fear', /\b(scare|fear|afraid|terrif|frighten|tremble|trembling|shiver|panic|dread)/i, 'scared afraid terror'],
-  ['surprise', /\b(surpris|shock|astonish|gasps?|wide.?eye|startle|stun)/i, 'surprised shock startled stunned'],
-  ['sadness', /\b(sad|sorrow|cry|cries|crying|tears|weep|sob|melanchol)/i, 'sad sorrow crying tears'],
-  ['love', /\b(love|adore|affection|kiss|embrace|cherish)/i, 'affection heart'],
-  ['joy', /\b(happy|joy|smiles?|grins?|cheer|delight|beam|beaming)/i, 'happy smile cheerful delight grin'],
+  ['anger', /\b((?:jaw|teeth) (?:tighten|clench|set|grit)\w*|grit\w* (?:her|his|their) teeth|nostrils|fists? (?:clench|ball|curl)\w*|brows? (?:snapp\w*|drew|slamm\w*) (?:together|down)|eyes (?:narrow|blaz|flash)\w*|through (?:gritted|clenched) teeth|get out(?! of)\b|hiss(?:es|ed|ing)?\b|anger|angry|furious|fury|rage[sd]?\b|raging|yell(?:s|ed|ing)?\b|shout|snarl|growl|seeth|slam(?:s|med|ming)?\b|snap(?:s|ped) (?:at|back)\b|clench\w* (?:his|her|their) (?:fist|jaw|teeth))/i, 'angry mad rage furious'],
+  ['fear', /\b((?:face|cheeks) (?:\w+ )?(?:lost|drain\w*|pal\w*|went (?:white|pale))|blood (?:drain|ran|froze)\w*|held (?:her|his|their) breath|(?:back|stumbl)\w* away|heart (?:\w+ )?(?:hammer|pound|rac|thud|leap)\w*|cold (?:wave|sweat|dread)|every muscle (?:rigid|tense)|could(?:n[’']t| not) move|shrank|shrink|scare|fear(?!less)|afraid|terrif|frighten|trembl|shiver|panic|dread(?!lock)|cower|flinch)/i, 'scared afraid terror'],
+  ['surprise', /\b(eyebrows? (?:\w+ )?(?:shot|shoot\w*|rose|flew|climb\w*)|blink(?:s|ed) (?:twice|once|several|a few)|mouth (?:fell|falls|hung|hangs|dropp\w*) open|froze mid|stopped (?:halfway|mid|short)|double.take|simply stared|speechless|surpris|shock|astonish|gasp|wide.?eye|eyes? (?:\w+ )?wide|startl|stun(?:s|ned)?\b|jaw drop)/i, 'surprised shock startled stunned'],
+  ['sadness', /\b(voice (?:broke|crack\w*|caught)|swallow\w* hard|shoulders (?:slump|sag|droop|shook)\w*|lump in (?:her|his|their) throat|sting (?:in|behind) (?:her|his|their) eyes|lip (?:quiver|trembl|wobbl)\w*|(?:light|life) (?:\w+ )?(?:gone from|left|drained from) (?:her|his|their) eyes|sniffl|sad(?!dl)|sorrow|cry\b|cries|cried|crying|tears|teary|weep|wept|sob(?:s|bed|bing)?\b|melanchol|heartbroken)/i, 'sad sorrow crying tears'],
+  ['love', /\b((?:tuck|brush)\w* (?:a |the )?(?:\w+ )?(?:strand|lock|hair) |press\w* (?:her|his|their) lips to|forehead (?:to|against) (?:her|his|theirs|hers)|(?:lac|intertwin|entwin)\w* (?:her|his|their) fingers|held? (?:her|him|them) close|hug(?:s|ged|ging)?\b|love|loving|adore|affection|kiss|embrace|cherish|nuzzl)/i, 'affection heart'],
+  ['smirk', /\b((?:one )?(?:side|corner) of (?:her|his|their) (?:mouth|lips?) (?:\w+ )?(?:curv|curl|twitch|quirk|tug|tilt|lift|tick|hitch)\w*|half.smile|crooked (?:smile|grin)|lopsided|arch\w* (?:an|one) (?:eye)?brow|told you so|wink(?:s|ed|ing)?\b|smirk|sly(?:ly)?\b|coy(?:ly)?\b|cocky|wry(?:ly)?\b|mischiev|teas(?:es|ed|ing)\b)/i, 'smirking sly cocky teasing'],
+  ['joy', /\b(corners of (?:her|his|their) (?:mouth|lips|eyes) (?:\w+ )?(?:lift|curv|turn|crinkl|tug)\w*|eyes (?:lit|light|crinkl|sparkl|shone)\w*|face (?:lit|brighten)\w*|happy|happi|joy|smil|grin(?:s|ned|ning)?\b|cheer|delight|beam(?:s|ed|ing)?\b)/i, 'happy smile cheerful delight grin'],
   // outside the common pack naming, but frequently authored by hand
-  ['thinking', /\b(think|ponder|consider|contemplat|muse|hmm)/i, 'thoughtful ponder'],
+  ['thinking', /\b(think|ponder|consider(?!at|abl)|contemplat|muse[sd]?\b|hmm)/i, 'thoughtful ponder'],
   ['determined', /\b(determin|resolv|steadfast|unwaver|resolute)/i, 'resolve determination'],
-  ['hurt', /\b(hurt|pain|wound|wince|grimace|ache|suffer)/i, 'pain wounded'],
+  ['hurt', /\b(hurt|pain(?!t)|wound|winc|grimac|ache|suffer)/i, 'pain wounded'],
+  ['sleepy', /\b(blink\w* (?:heavily|slowly|sleep\w*)|head (?:\w+ )?(?:bobb|droop|loll|nodd)\w*|rubb?(?:s|ed|ing)? (?:at )?(?:her|his|their) eyes|stifl\w* (?:a )?yawn|unfocused|blanket (?:\w+ ){0,3}(?:chin|shoulders)|five more minutes|eyes (?:\w+ )?(?:slid|drift|flutter)\w* (?:shut|closed)|sleepy|sleepily|drows|yawn|doz(?:es|ed|ing)\b|nod(?:s|ded|ding) off|exhausted|half.?asleep|eyelids)/i, 'tired drowsy asleep yawning'],
 ]
 
 /** Ukrainian and Russian stems for the same labels: a stem matches the START
  *  of a word (`\b` does not see Cyrillic letters, so the start is checked
  *  with \p{L}). Each stem sits under one label only, and short or ambiguous
- *  stems are spelled out ("злий", not "зл", which also starts "злива"). */
+ *  stems are spelled out ("злий", not "зл", which also starts "злива").
+ *  `stem!a|b` = not before those letters ("біль!ш": pain, never "більше");
+ *  `_` = the next word, or the one after it ("очі_розшир": "очі її розширились"). */
 const CYRILLIC: Record<string, string> = {
-  grief: 'скорбот скорб оплак втрат горе траур утрат погребальн',
+  grief: 'скорбот скорб оплак втрат траур утрат погребальн горе!т|л|ц|ст',
   remorse: 'каятт розкаян провин винн перепрош вибач раская виноват винов совест извин прости сожале угрыз позор',
-  amusement: 'хаха хихи смішн смішк смію регоч регіт жартів забавн смешн смеюсь смеёт смеет хохоч шутл забавн',
-  embarrassment: 'сором ніяков почервон червоніє зашарі соромл збентеж смущ стыдл краснее покрасн застенч неловк робко конфуз',
-  excitement: 'захопл збудж схвильов піднесен ентузіаз нетерпляч трепет возбужд взволнов восторг энтузиаз нетерпел воодушев трепещ',
+  amusement: 'хаха хихи смішн смішк смію регоч регіт жартів забавн смешн смеюсь смеёт смеет хохоч шутл сміх засмі розсмі сміє сміял хіхік захихот смех засмея рассмея смеял посмеив захохот хихик пирсн зарег регот реготн розрегот покотилася_зі покотився_зі зі_сміху від_сміху за_живіт расхохот прысну смешок покатился_со покатилась_со от_смеха со_смеху за_живот',
+  embarrassment: 'сором ніяков почервон червоніє зашарі соромл збентеж смущ стыдл краснее покрасн застенч неловк робко конфуз щоки_спалах щоки_запал щоки_горі рум’ян рум\'ян зарум щёки_вспых щеки_вспых щёки_горя щеки_горя румян зардел потупи палають_щок палали_щок щоки_пала щоки_рожев відвела_погляд відвів_погляд опустив_очі опустила_очі опустив_погляд опустила_погляд сховала_обличч сховав_обличч затулил_обличч зіщул м\'яла_край краєчок_рукав щёки_пыла щеки_пыла щёки_розов щеки_розов отвела_взгляд отвёл_взгляд отвел_взгляд опустила_глаза опустил_глаза опустила_взгляд опустил_взгляд спрятала_лиц кончики_ушей кінчики_вух',
+  excitement: 'захопл збудж схвильов піднесен ентузіаз нетерпляч трепет возбужд взволнов восторг энтузиаз нетерпел воодушев трепещ ',
   nervousness: 'нервов нервув тривож хвилю занепоко метушл нервн тревож волнует волнуюсь беспоко суетл',
   confusion: 'розгубл спантел заплута непорозум розгублен растерян озадач запутан недоуме сконфуж',
   curiosity: 'цікав заінтриг допитл розпиту любопыт заинтриг пытлив интересу расспраш',
   realization: 'усвідом осяян осінил раптом зрозум прозрі здогада осозна озарен осенил прозре догада внезапно понял',
-  relief: 'полегш відлягл розслаб видихн облегч отлегл расслаб выдохн',
+  relief: 'полегш відлягл розслаб видихн облегч отлегл расслаб выдохн ',
   gratitude: 'дякую дякує вдячн подяк ціную благодар спасиб признательн ценю',
   admiration: 'захоплен вражен благогов замилув восхищ впечатл благогов любуется любуясь',
-  pride: 'пишаю пишає горд зарозум хвальк чванл самовдоволен горж хваст зазна тщеслав самодовол чван важнича',
+  pride: 'пишаю пишає горд зарозум хвальк чванл самовдоволен горж хваст тщеслав самодовол чван важнича зазна!ч|в|л',
   desire: 'жадан жадає пристрасн пожадл хтив прагне жажд страстн похот вожделе томлен',
   disappointment: 'розчаров пригнічен пригноб зневір засмуч похмур прикро разочаров удруч отчаян расстро опустош мрачн',
   disapproval: 'несхвальн осуд насуп нахмур зневажл докірл неодобр осужда хмур презрит укоризн',
   annoyance: 'дратує дратуєт роздрат подразн бурч фирк обурю незадовол раздраж досад бурч фырк возмущ недовол',
-  disgust: 'огид відраз нудот мерзен мерзот бридк гидлив отвращ омерз брезг тошнот противн гадк мерзк',
+  disgust: 'огид відраз нудот мерзен мерзот бридк гидлив отвращ омерз брезг тошнот противн гадк мерзк скриви морщить_ніс зморщи_ніс поморщ сморщи_нос скривил нудить тошнит гидот гидк морщачи_ніс морщачи_нос скривив_губ скривила_губ відвернула_ніс затулив_ніс затулила_ніс мерзость брезглив зажал_нос зажала_нос морща_нос',
   approval: 'схвальн схвал погодж кива кивну згодн молодець одобр соглаша кивает кивнул кивну согласн похвал молодец',
   caring: 'турбот заспокоює втіша пестл піклу забот утеша успокаива ласков опека опекает жалеет',
   optimism: 'оптиміст надія надію сподіва вірю оптимист надежд надеюсь верю',
-  anger: 'гнів злий зліст злюс розлюч лют лютує крич гарч скажен гнев злой злоб злост ярост бешен кричит рычит взбешен злюсь разозл',
-  fear: 'страх боюс боїт боязк жах лякає ляка переляк тремт тряс паніку панік ужас испуг боюсь боит пуга дрож паник',
-  surprise: 'здивов подив шок ахну ошелеш приголомш вражено удивл изумл шок ахну остолбен ошелом вздрогн поражен',
-  sadness: 'сумн сумує сумом журб сльоз схлип плач рида печал меланхол груст печал плач слез слёз всхлип рыда тоск уныл уныни смутн',
-  love: 'любл коха ніжн обійм поцілу цілує прихильн любим нежн обним поцелу целует привязан',
-  joy: 'щаст радісн радіє радий радо усміх усміш посміх весел сміх счаст радост радуе обрадов улыб усмех весел смех',
+  anger: 'гнів злий зліст злюс розлюч гарч скажен гнев злой злоб злост ярост бешен кричит рычит взбешен злюсь разозл лют!ий|ого|ому|нев крич закрич розсерд серди роздратован гримн грюкн гаркн злісн стисну_кулак рассерд рявкн закричал сжал_кулак сквозь_зуб крізь_зуб щелеп стиснув_кулак стиснула_кулак стиснуті_кулак ніздр жовна звузил_очі процідив процідила гуркотом_відлет ударив_кулак ударила_кулак грюкнул челюст ноздр желвак процедил ударил_кулак хлопнул_двер хлопнула_двер сжатые_кулак перешёл_черту перешел_черту убирайся забирайся',
+  fear: 'страх боюс боїт боязк жах лякає ляка переляк тремт тряс паніку панік ужас испуг боюсь боит дрож паник пуга!л злякал злякан налякан затремт затряс здригн испуган задрож вздрагив зблід поблід притиснулась_спин притиснувшись_спин позадкув затамув серце_калат серце_закалат серце_впал холодний_піт затаїв_подих затаїла_подих похолол задкува побледн вжал попятил затаил_дыхан затаила_дыхан сердце_заколот сердце_ушло холодный_пот похолодел зажмур отпрян відсахн',
+  surprise: 'здивов подив!ив|ил|ля|ис|ит|лю ахну ошелеш приголомш вражено удивл изумл остолбен ошелом вздрогн поражен шок!о очі_розшир очі_округл очі_кругл роззяв остовп глаза_расшир глаза_округл глаза_распахн разину ахает піднялися_бров підняв_бров підняла_бров брови_злетіл брови_підня відкритим_рот рота_відкри не_вірячи витріщ кліпнул завмер_з завмерла_з приоткрыл_рот приоткрыла_рот с_открытым_рот поднял_бров подняла_бров брови_взлет брови_полез брови_подня не_веря уставил вытаращ моргнул_нескольк застыл_на застыла_на',
+  sadness: 'сумн сумує сумом журб сльоз схлип плач рида печал меланхол груст слез слёз всхлип рыда тоск уныл уныни смутн заплака розплака сліз зажур розплач заплак расплак слезин голос_надлом голос_зірв плечі_опуст плечі_поник опустились_плеч ком_у_горл клубок_у_горл важко_зітхн важкий_видих погляд_згас очі_згас голос_дрогнул голос_сорвал плечи_опуст плечи_поник комок_в_горл ком_в_горл тяжело_вздохн взгляд_потух глаза_потух очі_защип',
+  love: 'любл коха ніжн обійм поцілу цілує прихильн любим нежн обним поцелу целует привязан пригорн притул!ився|илась|илася поцілув закохан обня обійня прижал влюбл влюблён поцело до_губ до_своїх_губ ніжніст притисну_до погладив погладила пасмо_за_вухо прядь_за_ухо переплела_пальц переплів_пальц моє_все к_губам теплотой теплом_дивив погладил прижалась_к прижался_к переплел',
+  joy: 'щаст радісн радіє радий радо усміх усміш посміх весел счаст радост радуе обрадов улыб всміх всміш зрад засяя сяє просия засия сияет посмішк усмішк радощ куточк_губ_підня куточк_рот_підня задоволен примружився_задовол очі_заблищ очі_засяя уголк_губ_приподн глаза_засия глаза_заблест',
   thinking: 'дума обдум роздум розмірков замисл прикида размышл задум обдум раздум',
   determined: 'рішуч наполегл твердо непохитн цілеспрям решит решимост настойчив твёрдо непоколеб целеустрем',
-  hurt: 'біль болить боля поранен рана скавч стогн мучу стражда гримас боль больно ранен ранит скул стон страда',
+  hurt: 'болить боля поранен рана скавч стогн мучу стражда гримас больно ранен ранит стон страда біль!ш боль!ш скулит скулил',
+  smirk: 'ухмил вишкір усміх_кутик хитро_посмі хитро_всмі хитро_усмі лукав_посмі лукав_всмі лукав_усмі криво_посмі криво_всмі криво_усмі єхидн глузлив підморг ухмыл усмех хитро_улыб лукав_улыб криво_улыб ехидн подмиг хмикнул_сам крива_посмішк кривою_посмішк крива_усмішк кутик_губ_сіпн кутик_рот_сіпн куток_рот_підня підняв_одну_бров підняла_одну_бров усмішк_кутик уголок_рта_дерн уголок_губ_дерн уголком_рта уголок_рта_пополз кривая_улыбк кривую_ухмылк',
+  sleepy: 'позіх сонно сонн!и|я сонний засина засну дрімає дрімот задріма задрім повіки зева!к зевн сонлив засыпа заснул дремл дремот задрем веки заплющувал злипал склепил голова_впал клює_носом клював_носом клювала_носом хилило п\'ять_хвилин напівсон крізь_сон слипал клевал_носом клевала_носом глаза_закрыва полусонн сквозь_сон пять_минут ещё_пять потёр_глаза потерла_глаза потёрла_глаза тер_очі потер_очі потерла_очі',
 }
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+/** One stem of the table as a pattern (see the notes above it). */
+const stemRe = (stem: string): string => {
+  const [word, not] = stem.split('!')
+  const body = word!.split('_').map(escapeRe).join('\\p{L}*(?:\\s+\\p{L}+)?\\s+')
+  return not ? `${body}(?!${not.split('|').map(escapeRe).join('|')})` : body
+}
 const CYRILLIC_RE: Record<string, RegExp> = Object.fromEntries(
   Object.entries(CYRILLIC).map(([label, stems]) => [
     label,
-    new RegExp(`(?<!\\p{L})(?:${[...new Set(stems.split(/\s+/).filter(Boolean))].map(escapeRe).join('|')})`, 'iu'),
+    new RegExp(`(?<!\\p{L})(?:${[...new Set(stems.split(/\s+/).filter(Boolean))].map(stemRe).join('|')})`, 'iu'),
   ]),
 )
 
@@ -93,24 +107,160 @@ const CYRILLIC_RE: Record<string, RegExp> = Object.fromEntries(
  *  slot list in the editor so a pack drops in without hand-typing names. */
 export const STANDARD_EXPRESSIONS: string[] = [...RULES.map(([label]) => label), 'neutral']
 
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 
-/** All matching expression labels from message text, strongest-first (the
- *  resolver walks the list until one label actually has a sprite). */
-export function detectExpressionLabels(text: string): string[] {
-  const out: string[] = []
-  for (const [label, re] of RULES) if (re.test(text) || CYRILLIC_RE[label]?.test(text)) out.push(label)
+// ── Reading the emotion ──
+
+/** Words a Dashboard mood uses and prose rarely means as an emotion ("warm", "content"): read in a mood only. */
+const MOOD_WORDS: [string, RegExp][] = [
+  ['nervousness', /\b(wary|tense|guarded|cautious|on edge|restless|apprehens|uncertain|hesita|insecure|stress)/i],
+  ['embarrassment', /\b(awkward|self.conscious|timid|vulnerable)/i],
+  ['amusement', /\b(playful|entertained)/i],
+  ['smirk', /\b(flirt|sarcas|triumph|confident)/i],
+  ['desire', /\b(seduc|arous|passion|heated|needy|hungry)/i],
+  ['love', /\b(warm|fond|devoted|intimate|smitten)/i],
+  ['joy', /\b(content(?:ed)?\b|pleased|bright|glad|friendly|light.?hearted|satisf)/i],
+  ['sadness', /\b(lonely|gloom|somber|wistful|nostalg|subdued|downcast|dejected|hopeless)/i],
+  ['annoyance', /\b(frustrat|impatient|grump|defensive|resent|bitter)/i],
+  ['anger', /\b(hostile|outraged|livid|wrath)/i],
+  ['disgust', /\b(contempt|scorn)/i],
+  ['sleepy', /\b(tired|weary|exhaust|fatigu)/i],
+  ['confusion', /\b(torn|conflicted|disorient)/i],
+  ['thinking', /\b(pensive|reflective|focused|distract)/i],
+  ['determined', /\b(stubborn|firm\b|defiant)/i],
+  ['neutral', /\b(calm|compos|neutral|seren|peaceful|relax|quiet|collected|indifferent|stoic)/i],
+]
+
+/** Right before an emotion word: it is denied ("not afraid", "більше не злиться"), or it is the user's ("your smile"). */
+const DENIED = /(?:(?<!\p{L})(?:not|never|no|nor|without|hardly|isn[’']t|wasn[’']t|aren[’']t|weren[’']t|don[’']t|doesn[’']t|didn[’']t|won[’']t|не|ні|ані|без|нет|ни)\s+(?:(?:longer|a|an|any|the|so|too|very|really|even|feel|дуже|надто|зовсім|такий|така|очень|совсем|слишком|жодного|жодної)\s+){0,2})$/iu
+/** A double denial says yes: "не могла не всміхнутися". */
+const DOUBLE = /(?<!\p{L})(?:не\s+(?:м[іо][гж]\p{L}*|удержал\p{L}*,?\s+чтобы)\s+не|(?:could|can)(?:n[’']t| ?not) (?:help )?but)\s+$/iu
+const YOURS = /(?<!\p{L})(?:your|тво\p{L}{1,3}|ваш\p{L}{0,3})\s+$/iu
+
+/** A mood the Dashboard read for a reply: its words, and whether that reply changed it. */
+export interface MoodRead { text: string; changed: boolean }
+
+const SPEECH_WEIGHT = 0.5
+/** What one sentence further from the end is worth, and the least any sentence is. */
+const FADE = 0.8
+const FADE_MIN = 0.2
+
+/** The parts of a message that are speech: in quotes, or outside the *actions* when it has no quotes. */
+function speechSpans(text: string): [number, number][] {
+  const quoted = [...text.matchAll(/"[^"\n]+"|“[^”\n]+”|«[^»\n]+»|„[^“”\n]+[“”]/g)].map((m): [number, number] => [m.index, m.index + m[0].length])
+  if (quoted.length) return quoted
+  const acts = [...text.matchAll(/\*[^*\n]+\*/g)].map((m): [number, number] => [m.index, m.index + m[0].length])
+  if (!acts.length) return []
+  const out: [number, number][] = []
+  let from = 0
+  for (const [a, b] of acts) { if (a > from) out.push([from, a]); from = b }
+  if (from < text.length) out.push([from, text.length])
   return out
 }
 
+/** Every rule with the global flag, for `matchAll`. */
+const SCAN: { label: string; res: RegExp[] }[] = RULES.map(([label, re]) => ({
+  label,
+  res: [re, CYRILLIC_RE[label]].filter((r): r is RegExp => !!r).map((r) => new RegExp(r.source, r.flags.includes('g') ? r.flags : `${r.flags}g`)),
+}))
+const ORDER = new Map<string, number>([...RULES.map(([l], i): [string, number] => [l, i]), ['neutral', RULES.length]])
+
+/** A second and a third word for the same emotion in one sentence add a little; more add nothing. */
+const REPEAT_WEIGHT = 0.25
+
+/** What the words of a text weigh per label: per sentence its strongest word, plus a little for others beside it. */
+function weigh(text: string): Map<string, number> {
+  const score = new Map<string, number>()
+  // where each sentence ends
+  const ends = [...text.matchAll(/[.!?…]+["”»*)]*(?=\s|$)|\n+/g)].map((m) => m.index + m[0].length)
+  if (ends[ends.length - 1] !== text.length && text.slice(ends[ends.length - 1] ?? 0).trim()) ends.push(text.length)
+  let speech: [number, number][] | null = null
+  for (const { label, res } of SCAN) {
+    const per = new Map<number, { w: number; n: number }>()
+    for (const re of res) {
+      for (const m of text.matchAll(re)) {
+        const at = m.index
+        const before = text.slice(Math.max(0, at - 40), at)
+        if (YOURS.test(before) || (DENIED.test(before) && !DOUBLE.test(before))) continue
+        speech ??= speechSpans(text)
+        const i = ends.findIndex((e) => at < e)
+        const far = i < 0 ? 0 : ends.length - 1 - i
+        const w = Math.max(FADE_MIN, FADE ** far) * (speech.some(([a, b]) => at >= a && at < b) ? SPEECH_WEIGHT : 1)
+        const had = per.get(i)
+        per.set(i, { w: Math.max(had?.w ?? 0, w), n: (had?.n ?? 0) + 1 })
+      }
+    }
+    if (per.size) score.set(label, [...per.values()].reduce((a, b) => a + b.w * (1 + REPEAT_WEIGHT * Math.min(2, b.n - 1)), 0))
+  }
+  return score
+}
+
+/**
+ * The emotions of a reply, strongest first (the resolver walks the list until one has a sprite). `mood` is what the
+ * Dashboard's sensor wrote for this very reply, when it has read it: its first word weighs more than one plain sentence,
+ * most when this reply changed the mood, so it decides where the prose only hints and gives way where the prose is loud.
+ */
+export function readEmotion(text: string, mood?: MoodRead | null): string[] {
+  const score = weigh(text)
+  if (mood?.text) {
+    let weight = mood.changed ? 2 : 1.2
+    for (const part of mood.text.split(/\s*(?:[,;/]|\band\b|\bbut\b)\s*/).filter(Boolean).slice(0, 3)) {
+      const hits = new Set([...weigh(part).keys(), ...MOOD_WORDS.filter(([, re]) => re.test(part)).map(([l]) => l)])
+      for (const l of hits) score.set(l, (score.get(l) ?? 0) + weight)
+      weight /= 2
+    }
+  }
+  return [...score].sort((a, b) => b[1] - a[1] || ORDER.get(a[0])! - ORDER.get(b[0])!).map(([l]) => l)
+}
+
+/** The emotions the words of a text show, strongest first. */
+export const detectExpressionLabels = (text: string): string[] => readEmotion(text)
+
+/** Names a resting face goes by. Social's sets call it Calm. */
+const NEUTRAL_NAMES = ['neutral', 'calm', 'default', 'normal', 'idle', 'base', 'спокій', 'спокійна', 'спокійний', 'спокойствие', 'нейтрально']
+
+/**
+ * The nearest faces of an emotion a set has no picture for, best first. A set of a dozen faces (Social's: calm, smile,
+ * shy, sad, angry, surprised, laugh, sleepy, smirk, love, scared, disgust) then answers every label.
+ */
+const NEAR: Record<string, string[]> = {
+  grief: ['sadness', 'hurt'], remorse: ['sadness', 'embarrassment'], amusement: ['joy', 'smirk', 'excitement'],
+  embarrassment: ['nervousness'], excitement: ['joy', 'amusement'], nervousness: ['fear', 'embarrassment'],
+  confusion: ['surprise', 'thinking'], curiosity: ['thinking', 'confusion'], realization: ['surprise'], relief: ['joy'],
+  gratitude: ['joy', 'love'], admiration: ['joy', 'love', 'surprise'], pride: ['smirk', 'joy'], desire: ['love', 'smirk', 'embarrassment'],
+  disappointment: ['sadness'], disapproval: ['annoyance', 'anger', 'disgust'], annoyance: ['anger', 'disapproval'],
+  disgust: ['disapproval', 'annoyance', 'anger'], approval: ['joy'], caring: ['love', 'joy'], optimism: ['joy'],
+  anger: ['annoyance', 'disapproval'], fear: ['nervousness', 'surprise'], surprise: ['realization', 'confusion', 'excitement'],
+  sadness: ['grief', 'disappointment', 'hurt', 'remorse'], love: ['caring', 'desire', 'joy'],
+  joy: ['amusement', 'optimism', 'excitement', 'approval', 'gratitude', 'relief'], thinking: ['curiosity'],
+  determined: ['pride'], hurt: ['sadness', 'fear'], smirk: ['pride', 'amusement', 'joy'], sleepy: ['relief'],
+}
+
 const stemsOf = (label: string): string[] => {
+  if (label === 'neutral') return NEUTRAL_NAMES
   const rule = RULES.find(([l]) => l === label)
   return [label, ...(rule ? rule[2].split(/\s+/) : [])].map(norm).filter((s) => s.length >= 3)
 }
 
+/** The emotion a sprite's own name says in words ("засмучена", "blushing shyly"), read once per name. */
+const nameLabel = new Map<string, string>()
+const labelOfName = (name: string): string => {
+  let l = nameLabel.get(name)
+  if (l === undefined) { l = detectExpressionLabels(name.replace(/[_-]+/g, ' '))[0] ?? ''; nameLabel.set(name, l) }
+  return l
+}
+
+/** Whether a reply can ever lead to a sprite of this name: a label or one of its synonyms ("smile", "scared"), a resting
+ *  face, or a name that says an emotion in words. The add window marks the others. */
+export function isKnownEmotion(name: string): boolean {
+  const n = norm(name)
+  return n.length > 0 && (['neutral', ...RULES.map(([l]) => l)].some((l) => stemsOf(l).includes(n)) || labelOfName(name) !== '')
+}
+
 /** Resolve matched labels against the sprites that exist: for each label,
- *  exact/synonym stem match (either direction) → then the next label; when
- *  nothing matches → default → neutral → first sprite. */
+ *  exact/synonym stem match (either direction), then the emotion the sprite's
+ *  name says in words, then the nearest faces (`NEAR`) → then the next label;
+ *  when nothing matches → default → a resting face → a smile → first sprite. */
 export function resolveExpressionSprite<T extends { name: string; url: string | null }>(
   labels: string[] | null,
   sprites: readonly T[],
@@ -119,18 +269,25 @@ export function resolveExpressionSprite<T extends { name: string; url: string | 
   const have = sprites.filter((s): s is T & { url: string } => Boolean(s.url))
   if (!have.length) return null
   const byName = (n: string) => have.find((s) => norm(s.name) === norm(n))
-  for (const label of labels ?? []) {
-    for (const stem of stemsOf(label)) {
+  const faceOf = (label: string) => {
+    const stems = stemsOf(label)
+    for (const stem of stems) {
       const exact = have.find((s) => norm(s.name) === stem)
       if (exact) return exact
     }
-    for (const stem of stemsOf(label)) {
-      const fuzzy = have.find((s) => norm(s.name).includes(stem) || stem.includes(norm(s.name)))
+    for (const stem of stems) {
+      const fuzzy = have.find((s) => { const n = norm(s.name); return n.length >= 3 && (n.includes(stem) || stem.includes(n)) })
       if (fuzzy) return fuzzy
     }
+    return have.find((s) => labelOfName(s.name) === label)
   }
-  const fallback = (defaultExpression && byName(defaultExpression)) || byName('neutral') || have[0]!
-  return fallback
+  for (const label of labels ?? []) {
+    for (const l of [label, ...(NEAR[label] ?? [])]) {
+      const face = faceOf(l)
+      if (face) return face
+    }
+  }
+  return (defaultExpression && byName(defaultExpression)) || faceOf('neutral') || faceOf('joy') || have[0]!
 }
 
 /** The expression a sprite FILE is for, from its name: "joy.png" → "joy",
@@ -198,11 +355,30 @@ export function viewsIn(sprites: readonly SpriteLike[]): (SpriteView | '')[] {
   return seen
 }
 
-/** The view to show from a list: the wanted one, else sprites that say none (the old behaviour), else the first. */
+/** What stands in for a view a character has no sprites in: the closest framing first. */
+const NEAR_VIEWS: Record<SpriteView, SpriteView[]> = { portrait: ['bust', 'full'], bust: ['full', 'portrait'], full: ['bust', 'portrait'] }
+
+/** The view to show from a list: the wanted one, else sprites that say none (the old behaviour), else the closest, else the first. */
 export function pickView(views: readonly (SpriteView | '')[], wanted?: string): SpriteView | '' | null {
   const w = viewOf({ view: wanted })
   if (w && views.includes(w)) return w
-  return views.includes('') ? '' : (views[0] ?? null)
+  if (views.includes('')) return ''
+  return (w && NEAR_VIEWS[w].find((v) => views.includes(v))) || (views[0] ?? null)
+}
+
+/** The two places a chat shows a sprite: the portrait beside a reply, and the sprite windows. */
+export type SpritePlace = 'avatar' | 'window'
+/** A chat's own choice for a place, kept in `Chat.spriteViews` beside the per-character ones. */
+export const placeKey = (place: SpritePlace): string => `#${place}`
+/** What the app uses until Settings says otherwise. */
+export const DEFAULT_PLACE_VIEW: Record<SpritePlace, SpriteView> = { avatar: 'portrait', window: 'bust' }
+
+/**
+ * The view a place shows: the choice made for this one character (windows only: `own` is their key), else the
+ * chat's choice for the place, else the app's setting, else the default.
+ */
+export function placeView(place: SpritePlace, views: Record<string, string> | undefined, setting: string | undefined, own?: string): SpriteView {
+  return viewOf({ view: own === undefined ? '' : views?.[own] }) || viewOf({ view: views?.[placeKey(place)] }) || viewOf({ view: setting }) || DEFAULT_PLACE_VIEW[place]
 }
 
 /** The sprites a character can show: its own, else the shared ones (no `character`). `character` '' = the card itself. */
@@ -253,8 +429,14 @@ export function resolveSprite<T extends SpriteLike>(
 const NOISE = new Set(['sprite', 'sprites', 'expression', 'expressions', 'emotion', 'emotions', 'face', 'faces', 'img', 'image', 'char', 'character'])
 /** The words in a file name that say the view. "full body", "waist up" are read as one word. */
 const VIEW_WORDS: Record<string, SpriteView> = { portrait: 'portrait', avatar: 'portrait', bust: 'bust', waist: 'bust', waistup: 'bust', full: 'full', fullbody: 'full' }
+/** The same for a folder, where the plural is usual. */
+const VIEW_FOLDERS: Record<string, SpriteView> = { ...VIEW_WORDS, portraits: 'portrait', avatars: 'portrait', busts: 'bust', fulllength: 'full' }
+/** Folders that say nothing: where a pack keeps its files, or the everyday clothes. */
+const PLAIN_FOLDERS = new Set(['ready', 'out', 'output', 'export', 'final', 'png', 'webp', 'images', 'pictures', 'assets', 'art', 'pack', 'cut', 'everyday', 'casual', 'default', 'main'])
+/** Clothes a dropped folder may be named after even when it is the only one (else the top folder is the pack's name). */
+const OUTFIT_FOLDERS = new Set(['formal', 'home', 'swim', 'swimsuit', 'swimwear', 'underwear', 'lingerie', 'pyjamas', 'pajamas', 'sleepwear', 'uniform', 'dress', 'suit', 'armor', 'armour', 'winter', 'summer', 'nude'])
 /** The informal words (happy, angry…) that name an emotion as well as the labels do. */
-const SYNONYMS = new Set(RULES.flatMap(([, , syn]) => syn.split(/\s+/).map(norm)).filter((w) => w.length >= 3))
+const SYNONYMS = new Set([...RULES.flatMap(([, , syn]) => syn.split(/\s+/).map(norm)), 'calm'].filter((w) => w.length >= 3))
 
 /** Someone a sprite can belong to: `label` is how a file name says them, `key` what the sprite stores ('' = the card itself). */
 export interface SpriteOwner { label: string; key: string }
@@ -347,6 +529,36 @@ export function parseSpriteFile(filename: string, owners: readonly SpriteOwner[]
   if (!emotion) emotion = (stem.trim().replace(/\s+/g, '_') || 'sprite').toLowerCase()
   const outfit = rest.filter((_, i) => i !== at).join(' ')
   return { emotion, character, outfit: outfit === DEFAULT_OUTFIT ? '' : outfit, view, copy, known }
+}
+
+export interface ParsedSpritePath extends ParsedSpriteFile {
+  /** the file lies in a folder of uncut sheets: not a sprite */
+  sheet: boolean
+  /** the folder's word for the view ("avatar", "portrait"), '' when the view came from the file name or is not said */
+  viewFolder: string
+}
+
+/**
+ * A sprite dropped with its folders: "yae/formal/full/smile.png" → formal, full, smile. What the file's own name says
+ * wins; its folders fill in the rest: a view, one of `owners`, else the clothes. The top folder is the pack's name
+ * unless it is a known word for clothes. Without folders this is `parseSpriteFile`.
+ */
+export function parseSpritePath(path: string, owners: readonly SpriteOwner[] = []): ParsedSpritePath {
+  const segments = path.split(/[\\/]/).filter(Boolean)
+  const out: ParsedSpritePath = { ...parseSpriteFile(segments[segments.length - 1] ?? path, owners), sheet: false, viewFolder: '' }
+  const dirs = segments.slice(0, -1)
+  for (let i = dirs.length - 1; i >= 0; i--) {
+    const name = dirs[i]!.trim().toLowerCase()
+    const word = norm(name)
+    if (word === 'sheet' || word === 'sheets') { out.sheet = true; continue }
+    const view = VIEW_FOLDERS[word]
+    if (view) { if (!out.view) { out.view = view; out.viewFolder = word.replace(/s$/, '') } continue }
+    if (NOISE.has(word) || PLAIN_FOLDERS.has(word)) continue
+    const owner = owners.find((o) => norm(o.label) === word)
+    if (owner) { out.character ||= owner.key; continue }
+    if (!out.outfit && (i > 0 || OUTFIT_FOLDERS.has(word))) out.outfit = tokensOf(name).join(' ')
+  }
+  return out
 }
 
 // ── The sprite's name inside a CHARX package ──

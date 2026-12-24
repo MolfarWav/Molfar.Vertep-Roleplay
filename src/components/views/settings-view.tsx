@@ -38,10 +38,12 @@ import { useConfirm } from "@/components/ui/confirm"
 import { defaultSettings } from "@/lib/seed"
 import { GuideSection } from "@/components/guide/guide-settings"
 
+const VIEW_OPTIONS: [string, string, MsgKey?][] = [["portrait", "Portrait", "sprites.view.portrait"], ["bust", "Waist up", "sprites.view.bust"], ["full", "Full body", "sprites.view.full"]]
+
 type ControlDef =
   | { kind: "switch"; key: keyof AppSettings; label: string; labelKey?: MsgKey; hintKey?: MsgKey; defaultOn?: boolean }
   | { kind: "slider"; key: keyof AppSettings; label: string; min: number; max: number; step: number; unit?: string }
-  | { kind: "select"; key: keyof AppSettings; label: string; options: [string, string][] }
+  | { kind: "select"; key: keyof AppSettings; label: string; labelKey?: MsgKey; hintKey?: MsgKey; fallback?: string; options: [string, string, MsgKey?][] }
 
 interface SectionDef {
   id: string
@@ -102,6 +104,8 @@ const SECTIONS: SectionDef[] = [
       { kind: "switch", key: "showGenTimer", label: "Show Generation Timer" },
       { kind: "switch", key: "expandMessageActions", label: "Expand Message Actions" },
       { kind: "switch", key: "showExpressionSprites", label: "Expression Sprites" },
+      { kind: "select", key: "spriteAvatarView", label: "Sprite beside the text", labelKey: "sprites.place.settingAvatar", hintKey: "sprites.place.settingHint", fallback: "portrait", options: VIEW_OPTIONS },
+      { kind: "select", key: "spriteWindowView", label: "Sprite in the windows", labelKey: "sprites.place.settingWindow", fallback: "bust", options: VIEW_OPTIONS },
       { kind: "switch", key: "showPlaceMap", label: "Places Map" },
       { kind: "slider", key: "messagesToLoad", label: "Messages to Load", min: 10, max: 200, step: 10 },
     ],
@@ -201,15 +205,16 @@ export function SettingsView() {
     return (
       <div key={c.key} className="flex items-center justify-between py-1.5 text-sm">
         <span className="flex flex-col">
-          {c.label}
+          {c.labelKey ? t(c.labelKey, resolveLanguage(settings.language)) : c.label}
+          {c.hintKey && <span className="text-caption text-muted-foreground">{t(c.hintKey, resolveLanguage(settings.language))}</span>}
           {note && <span className="text-xs text-muted-foreground">{note}</span>}
         </span>
-        <Select value={value as string} onValueChange={(v) => v && updateSettings({ [c.key]: v, ...(c.key === 'language' ? { languageChosen: true } : {}) })}>
-          <SelectTrigger className="w-40" aria-label={c.label}>
-            <SelectValue />
+        <Select value={(value as string | undefined) ?? c.fallback} onValueChange={(v) => v && updateSettings({ [c.key]: v, ...(c.key === 'language' ? { languageChosen: true } : {}) })}>
+          <SelectTrigger className="w-40 shrink-0" aria-label={c.labelKey ? t(c.labelKey, resolveLanguage(settings.language)) : c.label}>
+            {c.options.some((o) => o[2]) ? <SelectValue>{(v: string) => { const o = c.options.find(([x]) => x === v); return o?.[2] ? t(o[2], resolveLanguage(settings.language)) : o?.[1] ?? v }}</SelectValue> : <SelectValue />}
           </SelectTrigger>
           <SelectContent>
-            {c.options.map(([val, label]) => (
+            {c.options.map(([val, label, key]) => (
               <SelectItem
                 key={val}
                 value={val}
@@ -217,7 +222,7 @@ export function SettingsView() {
                 // own face, so the effect of a pick is visible before committing
                 style={c.key === "proseFont" ? { fontFamily: PROSE_FONTS.find((f) => f.id === val)?.stack } : undefined}
               >
-                {label}
+                {key ? t(key, resolveLanguage(settings.language)) : label}
               </SelectItem>
             ))}
           </SelectContent>

@@ -4,9 +4,30 @@ Sprites are small pictures of a character, one per emotion, that appear over the
 
 ## What a sprite window is
 
-A sprite window floats over the chat and shows **one character**. It picks the picture from that character's own last lines (the same keyword rules as before; no model is called), and the picture stays until the character speaks again. A narrator card that writes its characters as lines ("Aria: ...") gives each one their own lines; one that writes prose ("Aria laughs with joy") gives each one the sentences that name them, and when those show no emotion, the whole message decides. Drag a window anywhere, drag its lower corner to resize it (double-click the corner to go back to the default size), and press **×** to fold it into a small round chip; press the chip to bring it back.
+A sprite window floats over the chat and shows **one character**. It picks the picture from that character's own last lines (see "How the emotion is chosen"; no model is called), and the picture stays until the character speaks again. A narrator card that writes its characters as lines ("Aria: ...") gives each one their own lines; one that writes prose ("Aria laughs with joy") gives each one the sentences that name them, and when those show no emotion, the whole message decides. Drag a window anywhere, drag its lower corner to resize it (double-click the corner to go back to the default size), and press **×** to fold it into a small round chip; press the chip to bring it back.
 
-Sprites are added to a card in the editor, **More** tab, **Sprites**. Settings has one switch, "Expression Sprites", that turns every window off.
+Sprites are added to a card in the editor, **More** tab, **Sprites**. Settings > Chat Behavior has a switch, "Expression Sprites", that turns every window off, and two choices of which picture goes where.
+
+## Which picture goes where
+
+A character may have up to three sets of pictures: **Portrait** (head and shoulders), **Waist up** and **Full body**. Each place in the chat shows its own set:
+
+- **Beside the text** (the avatar left of a reply, and the small round pictures above the message box on a phone): Portrait, unless you choose another.
+- **In the windows**: Waist up, unless you choose another.
+
+Choose for every chat in Settings > Chat Behavior: "Sprite beside the text" and "Sprite in the windows". Choose for one chat in the gear of a sprite window, under "Which picture goes where, in this chat"; "As in Settings" goes back. A character that lacks the chosen set shows the closest one it has. If the gear says that the sprites do not say their view yet, open the card's Sprites and set the view of its pictures.
+
+## How the emotion is chosen
+
+The app reads the character's own part of the reply for feelings and gestures, in English, Ukrainian and Russian ("she smirked", "he yawned", "her cheeks flushed"). The end of a reply weighs more than its start, what is told weighs more than what is said aloud, and "not angry" does not count as angry.
+
+When the Dashboard is on, the mood it read for that character counts too. It decides when the text itself shows no feeling; a strong feeling in the text goes first. This adds no model call.
+
+A small set is enough. With twelve faces (calm, smile, shy, sad, angry, surprised, laugh, sleepy, smirk, love, scared, disgust) every feeling the app knows shows the closest face. A reply with no feeling shows the card's default expression, then the calm or neutral face, then a cheerful one, then the first picture. File names may be in Ukrainian or Russian too.
+
+## Adding a whole folder
+
+In the card's Sprites, **Add a folder** (or drop a folder on the panel) takes every picture inside. File names say the emotion, and folder names are read too: `portrait`, `avatars`, `bust`, `waist-up` or `full` say the view, and another folder is an outfit. A window shows how each file was understood before anything is stored.
 
 ## One window, or several
 

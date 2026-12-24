@@ -17,6 +17,8 @@ import { DialogueVoices, Markdown, VoiceLeadOnly } from '@/components/markdown'
 import { peopleVoices, useChatVoices } from '@/lib/chat-voices'
 import { outfitsFor } from '@/lib/sprite-stage'
 import { cardQuoteColor, cardVoices, groupVoices, memberColor, voiceInk, voiceMatcher, type DialogueVoice } from '@/lib/dialogue-voices'
+import { placeView } from '@/lib/expressions'
+import { moodFor, replyKey, useSpriteMoods } from '@/lib/sprite-moods'
 import { pickSprite } from '@/lib/sprite-pick'
 import { AttachmentGallery } from '@/components/chat/attachment-gallery'
 import { DirectionChips } from '@/components/chat/direction-chips'
@@ -539,12 +541,17 @@ export const MessageRow = memo(function MessageRow({
   const spriteVoices = useMemo(() => cardVoices({ voices: spriteVoiceNames }), [spriteVoiceNames])
   // a group member's outfit choice is kept under its own key (src/lib/sprite-stage.ts)
   const spriteOwnerId = !isUser && speaker ? speaker.id : ''
+  // the mood the Dashboard read for this very reply, when it has; only this row hears about it
+  const spriteMoods = useSpriteMoods((s) => s.byReply[replyKey(message)])
+  const rawLength = (message.swipes[message.activeSwipe]?.content ?? '').length
+  const spriteOwnerName = !isUser && speaker ? speaker.name : ''
+  const spriteView = placeView('avatar', chat.spriteViews, settings.spriteAvatarView)
   const spriteAvatar = useMemo(
     () =>
       settings.showExpressionSprites && sprites?.length
-        ? (pickSprite(content, { expressions: sprites, defaultExpression: spriteDefault, outfit: spriteOutfit }, spriteVoices, outfitsFor(chat.spriteOutfits, spriteOwnerId, !!groupChar), outfitsFor(chat.spriteViews, spriteOwnerId, !!groupChar))?.sprite.url ?? null)
+        ? (pickSprite(content, { expressions: sprites, defaultExpression: spriteDefault, outfit: spriteOutfit }, spriteVoices, outfitsFor(chat.spriteOutfits, spriteOwnerId, !!groupChar), spriteView, (who) => moodFor(spriteMoods, rawLength, who || spriteOwnerName))?.sprite.url ?? null)
         : null,
-    [settings.showExpressionSprites, sprites, spriteDefault, spriteOutfit, spriteVoices, chat.spriteOutfits, chat.spriteViews, spriteOwnerId, groupChar, content],
+    [settings.showExpressionSprites, sprites, spriteDefault, spriteOutfit, spriteVoices, chat.spriteOutfits, spriteView, spriteMoods, rawLength, spriteOwnerName, spriteOwnerId, groupChar, content],
   )
   const shownAvatar = spriteAvatar || avatar
   // Without provider-reported usage (stopped generations keep their partial
@@ -700,6 +707,8 @@ export const MessageRow = memo(function MessageRow({
           src={shownAvatar || DEFAULT_AVATAR}
           alt=""
           draggable={false}
+          // a cut-out sprite is taller than the frame: keep the face, not the middle
+          style={spriteAvatar ? { objectPosition: 'top' } : undefined}
           onError={(e) => { const img = e.currentTarget; onImageError(img, () => { img.src = DEFAULT_AVATAR }) }}
         />
       )}

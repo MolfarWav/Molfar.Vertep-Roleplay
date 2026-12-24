@@ -4,10 +4,11 @@ import { useDashMaybe } from '@/components/dashboard/dash-context'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Switch } from '@/components/ui/switch'
 import { useApp } from '@/lib/store'
-import { DEFAULT_OUTFIT } from '@/lib/expressions'
+import { DEFAULT_OUTFIT, DEFAULT_PLACE_VIEW, SPRITE_VIEWS, placeKey, placeView, viewOf, type MoodRead, type SpritePlace, type SpriteView } from '@/lib/expressions'
+import { keepMoods, moodFor, moodsOf, useSpriteMoods } from '@/lib/sprite-moods'
 import {
   MAX_WINDOWS, MIN_VISIBLE, SPRITE_WIDTH_RATIO, addWindow, arrange, contributions, defaultLayout, fitIn, loadLayout, memberSprite, patchWindow, removeWindow, resolveWindows,
-  saveLayout, sceneKeys, speakerOf, stageMembers,
+  saveLayout, sceneKeys, speakerOf, stageMembers, windowView,
   type Area, type Contribution, type StageLayout, type StageMember, type StagePlace, type StageWindow,
   phoneVisiblePlace,
 } from '@/lib/sprite-stage'
@@ -96,6 +97,8 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
   const characters = useApp((s) => s.characters)
   const loadCharacter = useApp((s) => s.loadCharacter)
   const show = useApp((s) => s.settings.showExpressionSprites !== false)
+  const windowSetting = useApp((s) => s.settings.spriteWindowView)
+  const avatarSetting = useApp((s) => s.settings.spriteAvatarView)
   const dash = useDashMaybe()
   const phone = useIsMobile()
 
@@ -129,6 +132,14 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
     }
   }, [chatCard, characters, loadCharacter])
 
+  // what the Dashboard read about the newest reply is kept for that reply, for its windows and its portrait
+  const dashView = dash?.view ?? null
+  useEffect(() => {
+    const last = [...chat.messages].reverse().find((m) => m.role === 'assistant' && !m.picture)
+    const moods = moodsOf(dashView, last)
+    if (last && moods) keepMoods(dashView!.key, (last.swipes[last.activeSwipe]?.content ?? '').length, moods)
+  }, [dashView, chat.messages])
+  const moods = useSpriteMoods((s) => s.byReply)
   const said = useMemo(() => contributions(members, chat.messages), [members, chat.messages])
   const speaker = useMemo(() => speakerOf(members, said), [members, said])
   const usable = !!dash && (dash.status === 'ready' || dash.status === 'empty')
@@ -190,8 +201,9 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
   // a phone: the window and the chips step aside while a draft is being typed
   if (!show || !members.length || (phone && (composer.typing || mapOpen))) return null
 
+  const moodOf = (m: StageMember, c: Contribution | null): MoodRead | null => (c?.reply ? moodFor(moods[c.reply.key], c.reply.length, m.name) : null)
   const menuFor = (id: string) => (
-    <StageMenu layout={layout} members={members} current={id} phone={phone} update={update} area={() => stageArea(chat.id)} />
+    <StageMenu chat={chat} layout={layout} members={members} current={id} phone={phone} update={update} area={() => stageArea(chat.id)} />
   )
   const windows = phone ? layout.windows.slice(0, 1) : layout.windows
   const shownKey = (w: StageWindow) => (phone && pinned && members.some((m) => m.key === pinned) ? pinned : view.shows[w.id] ?? null)
@@ -209,7 +221,8 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
             member={member}
             said={member ? said.get(member.key) ?? null : null}
             outfits={chat.spriteOutfits}
-            views={chat.spriteViews}
+            view={member ? windowView(member, chat.spriteViews, windowSetting) : undefined}
+            mood={member ? moodOf(member, said.get(member.key) ?? null) : null}
             hideEmpty={layout.hideEmpty}
             place={place}
             visible={phone ? 100 : layout.visible}
@@ -228,7 +241,8 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
           keys={scene}
           said={said}
           outfits={chat.spriteOutfits}
-          views={chat.spriteViews}
+          view={placeView('avatar', chat.spriteViews, avatarSetting)}
+          moodOf={moodOf}
           pinned={pinned}
           bottom={limit ? window.innerHeight - limit.bottom + 6 : null}
           onPin={(k) => setPinned((p) => (p === k ? null : k))}
@@ -244,13 +258,15 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
  * The one in the window has a ring; a tap puts another there and pins them (a pin badge), a tap on the pinned one
  * or on Auto lets the window follow whoever speaks again (Molfar.Vertep#464).
  */
-function CastStrip({ members, shown, keys, said, outfits, views, pinned, bottom, onPin, onAuto }: {
+function CastStrip({ members, shown, keys, said, outfits, view, moodOf, pinned, bottom, onPin, onAuto }: {
   members: StageMember[]
   shown: string | null
   keys: string[]
   said: ReadonlyMap<string, Contribution | null>
   outfits: Record<string, string> | undefined
-  views: Record<string, string> | undefined
+  /** small round pictures: the view of the portraits beside the replies */
+  view: SpriteView
+  moodOf: (m: StageMember, c: Contribution | null) => MoodRead | null
   pinned: string | null
   /** px from the bottom of the screen; null until the message box is measured */
   bottom: number | null
@@ -280,7 +296,7 @@ function CastStrip({ members, shown, keys, said, outfits, views, pinned, bottom,
         {t('sprites.win.auto')}
       </button>
       {list.map((m) => {
-        const sp = memberSprite(m, said.get(m.key) ?? null, outfits, views)
+        const sp = memberSprite(m, said.get(m.key) ?? null, outfits, view, moodOf(m, said.get(m.key) ?? null))
         if (!sp) return null
         return (
           <div key={m.key} className="relative shrink-0">
@@ -314,13 +330,15 @@ const switchClass = 'pointer-events-auto h-8 min-w-0 max-w-full cursor-pointer r
  * chip brings it back). A transparent window has no frame and lets clicks through to the chat; it is moved by its
  * grip. A window with nobody to show stays as an empty slot, or disappears when "Hide empty windows" is on.
  */
-function SpriteWindow({ chatId, win, member, said, outfits, views, hideEmpty, place, visible, phone, limit, anchorBottom, onPatch, menu }: {
+function SpriteWindow({ chatId, win, member, said, outfits, view, mood, hideEmpty, place, visible, phone, limit, anchorBottom, onPatch, menu }: {
   chatId: string
   win: StageWindow
   member: StageMember | null
   said: Contribution | null
   outfits: Record<string, string> | undefined
-  views: Record<string, string> | undefined
+  view: SpriteView | undefined
+  /** what the Dashboard read about this character in that reply */
+  mood: MoodRead | null
   hideEmpty: boolean
   place: StagePlace
   /** percent of each picture that shows from the top (100 = all of it); the window's height is the part that shows */
@@ -352,12 +370,16 @@ function SpriteWindow({ chatId, win, member, said, outfits, views, hideEmpty, pl
   // the sprite URL that finished loading, and the ones that failed. Until its image loads the window is not
   // hit-testable: an invisible box over the lower half of the log swallowed touch scrolling on Chromium, and a
   // sprite that never loads (a dead URL) left it there for good
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(null)
+  const [shown, setShown] = useState<{ url: string; member: string } | null>(null)
   const [brokenUrls, setBrokenUrls] = useState<ReadonlySet<string>>(() => new Set())
   const markBroken = (url: string) => setBrokenUrls((prev) => (prev.has(url) ? prev : new Set(prev).add(url)))
 
-  const picked = useMemo(() => (member ? memberSprite(member, said, outfits, views) : null), [member, said, outfits, views])
+  const picked = useMemo(() => (member ? memberSprite(member, said, outfits, view, mood) : null), [member, said, outfits, view, mood])
   const sprite = picked?.sprite ?? null
+  // the picture shown until now stays while the next emotion's one loads (or when that one never comes): a window that
+  // vanished at every change of mood blinked, and on a busy engine stood empty for seconds. Never another character's.
+  const held = sprite && member && shown?.member === member.key && shown.url !== sprite.url ? shown.url : null
+  const failed = !!sprite && brokenUrls.has(sprite.url)
 
   useEffect(() => {
     // keep the whole box on screen: its own size, not a fixed guess
@@ -437,7 +459,7 @@ function SpriteWindow({ chatId, win, member, said, outfits, views, hideEmpty, pl
   const transparent = win.transparent
 
   // nobody to show
-  if (!sprite || !member || brokenUrls.has(sprite.url)) {
+  if (!sprite || !member || (failed && !held)) {
     if (hideEmpty || win.folded || (!member && win.who === 'speaker')) return null
     return (
       <div
@@ -474,7 +496,7 @@ function SpriteWindow({ chatId, win, member, said, outfits, views, hideEmpty, pl
     )
   }
 
-  const loaded = loadedUrl === sprite.url
+  const visibleNow = held !== null || shown?.url === sprite.url
   const behind = place === 'behind'
   // behind the text the picture sits under the chat log, which would cover its buttons: they live in a copy of the
   // box above the log, whose picture is only there to give the box its size. Buttons are then faint and the window
@@ -496,7 +518,7 @@ function SpriteWindow({ chatId, win, member, said, outfits, views, hideEmpty, pl
             data-expression-panel
             data-layer={layer}
             className={cn('group fixed touch-none select-none', layer === 'back' ? 'z-[5]' : 'z-30', loose || layer !== 'single' ? 'pointer-events-none' : 'cursor-grab active:cursor-grabbing')}
-            style={{ ...style, visibility: loaded ? undefined : 'hidden' }}
+            style={{ ...style, visibility: visibleNow ? undefined : 'hidden' }}
             onPointerDown={loose ? undefined : startDrag}
             role={picture ? 'img' : undefined}
             aria-label={picture ? label : undefined}
@@ -507,16 +529,24 @@ function SpriteWindow({ chatId, win, member, said, outfits, views, hideEmpty, pl
               className={cn(!picture && 'invisible', !transparent && 'overflow-hidden rounded-lg border border-border/40 bg-card/60 shadow-lg', transparent && cropped && 'overflow-hidden')}
               style={cropped ? { height: h } : undefined}
             >
-              <img
-                key={sprite.url}
-                src={sprite.url}
-                alt={picture ? `${member.name} ${sprite.name}` : ''}
-                draggable={false}
-                onLoad={(e) => { e.currentTarget.style.opacity = '1'; setLoadedUrl(sprite.url) }}
-                onError={(e) => onImageError(e.currentTarget, () => markBroken(sprite.url))}
-                style={{ height: Math.round(h * 100 / visible), maxHeight: cropped ? 'none' : '90dvh' }}
-                className={cn('block w-auto max-w-none [opacity:0] transition-opacity duration-200', transparent && 'drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]')}
-              />
+              {[held, failed ? null : sprite.url].map((url) => url && (
+                <img
+                  key={url}
+                  src={url}
+                  alt={picture && (url === sprite.url || failed) ? `${member.name} ${sprite.name}` : ''}
+                  draggable={false}
+                  onLoad={(e) => {
+                    const img = e.currentTarget
+                    // it takes the held picture's place at once; only the first picture fades in
+                    if (held) img.style.transition = 'none'
+                    img.style.opacity = '1'
+                    if (url === sprite.url) setShown({ url, member: member.key })
+                  }}
+                  onError={(e) => onImageError(e.currentTarget, () => markBroken(url))}
+                  style={{ height: Math.round(h * 100 / visible), maxHeight: cropped ? 'none' : '90dvh' }}
+                  className={cn('block w-auto max-w-none [opacity:0] transition-opacity duration-200', held && url !== held && 'invisible absolute left-0 top-0', transparent && 'drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]')}
+                />
+              ))}
             </div>
             {controls && (
               <>
@@ -640,7 +670,8 @@ const selectClass = 'h-8 min-w-0 flex-1 cursor-pointer rounded-md border border-
 const smallBtn = 'inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 max-md:h-10 max-md:text-sm'
 
 /** The one menu every window's gear opens: all the windows, who each shows, and how they are laid out. */
-function StageMenu({ layout, members, current, phone, update, area }: {
+function StageMenu({ chat, layout, members, current, phone, update, area }: {
+  chat: Chat
   layout: StageLayout
   members: StageMember[]
   current: string
@@ -652,11 +683,37 @@ function StageMenu({ layout, members, current, phone, update, area }: {
   const list = phone ? layout.windows.slice(0, 1) : layout.windows
   const full = layout.windows.length >= MAX_WINDOWS
   const shownPlace = phoneVisiblePlace(phone, layout.place)
+  const setSpriteView = useApp((s) => s.setSpriteView)
+  const settings = useApp((s) => s.settings)
+  const hasViews = members.some((m) => m.card.expressions.some((e) => e.url && viewOf(e)))
+  const viewRow = (which: SpritePlace, setting: string | undefined) => (
+    <label className="flex items-center gap-2 text-xs">
+      <span className="w-24 shrink-0 text-muted-foreground">{t(`sprites.place.${which}`)}</span>
+      <select
+        value={viewOf({ view: chat.spriteViews?.[placeKey(which)] })}
+        onChange={(e) => setSpriteView(chat.id, placeKey(which), e.target.value || null)}
+        className={selectClass}
+        data-testid={`stage-view-${which}`}
+      >
+        <option value="">{t('sprites.place.asSettings', { view: t(`sprites.view.${viewOf({ view: setting }) || DEFAULT_PLACE_VIEW[which]}`) })}</option>
+        {SPRITE_VIEWS.map((v) => <option key={v} value={v}>{t(`sprites.view.${v}`)}</option>)}
+      </select>
+    </label>
+  )
   return (
     <div className="flex flex-col gap-2.5" data-testid="stage-menu">
       <div className="flex flex-col gap-0.5">
         <div className="text-sm font-medium">{t('sprites.win.title')}</div>
         <p className="text-xs text-muted-foreground">{t('sprites.win.hint')}</p>
+      </div>
+      <div className="flex flex-col gap-1.5" data-testid="stage-views">
+        <div className="text-xs font-medium">{t('sprites.place.title')}</div>
+        {hasViews ? (
+          <>
+            {!settings.hideAvatars && viewRow('avatar', settings.spriteAvatarView)}
+            {viewRow('window', settings.spriteWindowView)}
+          </>
+        ) : <p className="text-xs text-muted-foreground">{t('sprites.place.none')}</p>}
       </div>
       {!phone && (
         <label className="flex items-center gap-2 text-xs">

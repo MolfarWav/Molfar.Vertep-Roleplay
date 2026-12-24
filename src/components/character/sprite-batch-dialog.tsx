@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useT } from '@/hooks/use-t'
-import { SPRITE_VIEWS, STANDARD_EXPRESSIONS, outfitName, type SpriteLike, type SpriteOwner } from '@/lib/expressions'
+import { droppedPath } from '@/lib/dropped-files'
+import { SPRITE_VIEWS, STANDARD_EXPRESSIONS, isKnownEmotion, outfitName, type SpriteLike, type SpriteOwner } from '@/lib/expressions'
 import {
   batchFromNames, batchGroups, countClashes, planBatch, setGroup, setSkip,
   type BatchFile, type BatchPlan, type ClashMode,
@@ -73,7 +74,7 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
   onConfirm: (r: SpriteBatchResult) => void
 }) {
   const t = useT()
-  const [items, setItems] = useState<BatchFile[]>(() => batchFromNames(files.map((f) => f.name), owners))
+  const [items, setItems] = useState<BatchFile[]>(() => batchFromNames(files.map(droppedPath), owners))
   const [mode, setMode] = useState<ClashMode | null>(null)
   const groups = useMemo(() => batchGroups(items), [items])
   const [open, setOpen] = useState<Set<number>>(() => new Set(batchGroups(items).length <= 4 ? batchGroups(items).map((g) => g.ids[0]!) : []))
@@ -84,7 +85,8 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
   // a drop that shares slots inside itself (joy and joy2) keeps both by default; a plain re-upload replaces
   const effective: ClashMode = mode ?? (clashes.shared > 0 ? 'both' : 'replace')
   const plan = useMemo(() => planBatch(items, existing, effective), [items, existing, effective])
-  const standard = useMemo(() => new Set([...STANDARD_EXPRESSIONS, ...existing.map((s) => s.name.toLowerCase())]), [existing])
+  const own = useMemo(() => new Set(existing.map((s) => s.name.toLowerCase())), [existing])
+  const isUnknown = (emotion: string) => !own.has(emotion.toLowerCase()) && !isKnownEmotion(emotion)
   // a card with no voices has one owner: nothing to choose, so the character is not asked
   const multi = choices.length > 1
   const labelOf = (key: string) => choices.find((c) => c.key === key)?.label ?? key
@@ -151,7 +153,7 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
             const isOpen = open.has(gid)
             const title = [multi ? labelOf(g.character) : '', outfitName(g), g.view ? t(`sprites.view.${g.view}`) : ''].filter(Boolean).join(' · ')
             const skipped = g.ids.length - g.active
-            const unknown = g.ids.filter((id) => !items[id]!.skip && !standard.has(items[id]!.emotion.toLowerCase())).length
+            const unknown = g.ids.filter((id) => !items[id]!.skip && isUnknown(items[id]!.emotion)).length
             const count = shown[gid] ?? PAGE
             return (
               <li key={gid} className="rounded-md border border-border" data-testid="sprite-batch-group">
@@ -214,7 +216,7 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
                     <ul className="flex flex-col gap-2">
                       {g.ids.slice(0, count).map((id) => {
                         const f = items[id]!
-                        const isNew = !standard.has(f.emotion.toLowerCase())
+                        const isNew = isUnknown(f.emotion)
                         return (
                           <li key={id} className={`grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-2 gap-y-1 sm:grid-cols-[2rem_minmax(0,1fr)_9rem_auto] ${f.skip ? 'opacity-50' : ''}`}>
                             <Thumb file={files[id]!} />

@@ -1,4 +1,4 @@
-import { DEFAULT_OUTFIT, outfitName, parseSpriteFile, spriteKey, viewOf, type SpriteLike, type SpriteOwner, type SpriteView } from '@/lib/expressions'
+import { DEFAULT_OUTFIT, outfitName, parseSpritePath, spriteKey, viewOf, type SpriteLike, type SpriteOwner, type SpriteView } from '@/lib/expressions'
 
 /**
  * Adding many sprite files at once (issue #170): the pure part. The dialog shows `BatchFile`s read from the
@@ -26,11 +26,20 @@ export interface BatchFile {
 /** What to do with a file whose slot is taken, by the card or by an earlier file of the batch. */
 export type ClashMode = 'replace' | 'both' | 'skip'
 
+/**
+ * The dropped files as the dialog shows them. A name may be a path ("formal/full/smile.png"): its folders then say the
+ * clothes and the view. In a set with both an "avatars" and a "portrait" folder, "portrait" is the waist-up one. Files of
+ * a "sheets" folder come in switched off.
+ */
 export function batchFromNames(names: readonly string[], owners: readonly SpriteOwner[]): BatchFile[] {
-  return names.map((name, id) => {
-    const p = parseSpriteFile(name, owners)
-    return { id, name, character: p.character, outfit: p.outfit, view: p.view, emotion: p.emotion, skip: false, known: p.known }
-  })
+  const parsed = names.map((name) => parseSpritePath(name, owners))
+  const setOf = (p: { character: string; outfit: string }) => `${p.character}\u0001${p.outfit}`.toLowerCase()
+  const withAvatars = new Set(parsed.filter((p) => p.viewFolder === 'avatar' && !p.sheet).map(setOf))
+  return parsed.map((p, id) => ({
+    id, name: names[id]!.replace(/^.*[\\/]/, ''), character: p.character, outfit: p.outfit,
+    view: p.viewFolder === 'portrait' && withAvatars.has(setOf(p)) ? 'bust' : p.view,
+    emotion: p.emotion, skip: p.sheet, known: p.known,
+  }))
 }
 
 const keyOf = (f: Pick<BatchFile, 'character' | 'outfit' | 'view' | 'emotion'>) => spriteKey({ name: f.emotion, character: f.character, outfit: f.outfit, view: f.view })

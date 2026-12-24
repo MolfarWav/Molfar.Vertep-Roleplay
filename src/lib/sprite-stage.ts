@@ -3,7 +3,7 @@
 // layout is kept and arranged. The window itself is src/components/chat/expression-panel.tsx.
 
 import { leadVoiceIn, voiceMatcher, type DialogueVoice } from '@/lib/dialogue-voices'
-import { detectExpressionLabels } from '@/lib/expressions'
+import { placeView, readEmotion, type MoodRead } from '@/lib/expressions'
 import { pickSpriteFor, type PickedSprite, type SpriteCard } from '@/lib/sprite-pick'
 import type { Character, Message } from '@/lib/types'
 
@@ -36,7 +36,7 @@ export interface StageMember {
 export const memberOutfitKey = (cardId: string) => `@${cardId}`
 
 /**
- * The outfit (or view) record `pickSprite` reads for a card that is a member of a group: the member's own choice stands in
+ * The outfit record `pickSprite` reads for a card that is a member of a group: the member's own choice stands in
  * for the '' key. Outside a group the record is returned as it is.
  */
 export function outfitsFor(outfits: Record<string, string> | undefined, cardId: string, inGroup: boolean): Record<string, string> | undefined {
@@ -88,6 +88,8 @@ export interface Contribution {
   text: string
   ago: number
   order: number
+  /** the reply it comes from (`<message id>#<swipe>`) and that reply's length: where a Dashboard mood is looked up */
+  reply?: { key: string; length: number }
   /** the whole message the text comes from, when `text` is only a part of it (a voice's lines, the sentences that name them) */
   whole?: string
 }
@@ -145,17 +147,18 @@ export function contributions(members: readonly StageMember[], messages: readonl
     let found: Contribution | null = null
     for (let ago = 0; ago < t.length && !found; ago++) {
       const { msg, text } = t[ago]!
+      const reply = { key: `${msg.id}#${msg.activeSwipe}`, length: text.length }
       const from = msg.characterId ?? null
-      if (m.ownerId && from === m.ownerId) { found = { text, ago, order: 1e6 }; break }
+      if (m.ownerId && from === m.ownerId) { found = { text, ago, order: 1e6, reply }; break }
       if (!m.voice) {
         // a plain card: a message that is nobody else's
-        if (!m.ownerId || from === null) found = { text, ago, order: 1e6 }
+        if (!m.ownerId || from === null) found = { text, ago, order: 1e6, reply }
         continue
       }
       const { hit, named } = linesOf(m, msg, text)
       // a Narrator card's voice: their own lines, else the sentences that name them (a plain card's one voice has no owner either)
       const part = hit ?? (m.ownerId ? null : named)
-      if (part) found = { text: part.text, ago, order: part.order, whole: text }
+      if (part) found = { text: part.text, ago, order: part.order, reply, whole: text }
     }
     out.set(m.key, found)
   }
@@ -422,13 +425,20 @@ export function resolveWindows(layout: StageLayout, members: readonly StageMembe
   return { shows, slots }
 }
 
-/** The sprite a member shows: their last line decides the emotion, and it stays until they speak again. */
-export function memberSprite(m: StageMember, said: Contribution | null, outfits: Record<string, string> | undefined, views?: Record<string, string>): PickedSprite | null {
-  let labels = said ? detectExpressionLabels(said.text) : []
+/**
+ * The sprite a member shows: their last line decides the emotion (with the mood the Dashboard read for that reply, when
+ * it did), and it stays until they speak again. `view` is the view wanted (`placeView`).
+ */
+export function memberSprite(m: StageMember, said: Contribution | null, outfits: Record<string, string> | undefined, view?: string, mood?: MoodRead | null): PickedSprite | null {
+  let labels = said ? readEmotion(said.text, mood) : []
   // their own lines show no emotion: the whole message does, as the message's own picture reads it
-  if (!labels.length && said?.whole) labels = detectExpressionLabels(said.whole)
-  return pickSpriteFor(labels, m.card, m.character, outfits?.[m.outfitKey], views?.[m.outfitKey])
+  if (!labels.length && said?.whole) labels = readEmotion(said.whole)
+  return pickSpriteFor(labels, m.card, m.character, outfits?.[m.outfitKey], view)
 }
+
+/** The view a member's window shows: their own choice in this chat, the chat's for windows, else the app's setting. */
+export const windowView = (m: Pick<StageMember, 'outfitKey'>, views: Record<string, string> | undefined, setting: string | undefined) =>
+  placeView('window', views, setting, m.outfitKey)
 
 /** A box (`size`) moved the least that puts it wholly inside `bounds`; a box larger than the bounds sticks to their top-left. */
 export function fitIn(pos: { x: number; y: number }, size: { w: number; h: number }, bounds: Area): { x: number; y: number } {
