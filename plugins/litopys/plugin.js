@@ -3812,7 +3812,52 @@ const PLAN_OPS = ["send", "next", "swipe", ""];
 const TRACE_IN = 40;
 const TRACE_OUT = 15;
 
-/** The fill order and text of the Litopys insert; null when nothing can be inserted. */
+// ---------- where a fact stands in the story (#689) ----------
+/** At most this many messages are kept in a fact's `asOf`. */
+const AS_OF_MAX = 40;
+/**
+ * `src` says where a fact was first told. `asOf` lists the later messages its present words speak for: the places of the
+ * parts of a merge, the end of the chapter that reworded it, the last message when the user wrote it by hand. The fact
+ * stands at the latest of them still on the line, so a message that is gone falls back to the one before.
+ */
+export function placesOf(f) {
+  const src = isObj(f) && isObj(f.src) ? f.src : {};
+  return [...new Set([str(src.to), ...arr(isObj(f) ? f.asOf : null).map(str)].filter(Boolean))];
+}
+/** Adds messages to a fact's `asOf` (never its own `src.to`). Returns whether anything changed. */
+function addPlaces(f, ids) {
+  const have = placesOf(f);
+  const fresh = [...new Set(arr(ids).map(str).filter(Boolean))].filter((id) => !have.includes(id));
+  if (!fresh.length) return false;
+  f.asOf = [...arr(f.asOf), ...fresh].slice(-AS_OF_MAX);
+  return true;
+}
+/**
+ * fact -> the index in the line it stands at, undefined when nothing says. A fact the user or Meanwhile wrote names no
+ * message sometimes: it was true when it was written, so the last message sent by then is its place.
+ */
+export function factPlacer(line, ranges) {
+  const pos = new Map(line.map((m, i) => [m.id, i]));
+  return (f) => {
+    const src = isObj(f.src) ? f.src : {};
+    const at = placesOf(f).map((id) => pos.get(id)).filter((i) => i !== undefined);
+    if (!pos.has(src.to)) {
+      const r = src.chapter && ranges ? ranges.get(src.chapter) : null;
+      if (r && !r.orphan) at.push(r.toIdx);
+    }
+    if (at.length) return Math.max(...at);
+    const i = f.origin === "user" || f.origin === "meanwhile" ? indexAtTime(line, f.at) : -1;
+    return i >= 0 ? i : undefined;
+  };
+}
+/** The last message sent by that time, -1 when none was (or the messages carry no time). */
+function indexAtTime(line, time) {
+  const t = Number(time);
+  if (!(t > 0)) return -1;
+  for (let i = line.length - 1; i >= 0; i--) if (Number(line[i].at) > 0 && Number(line[i].at) <= t) return i;
+  return -1;
+}
+
 /**
  * One fact as a line of the insert. A belief (#184 P4) reads as what its holder was told, not as a fact: in the holder's
  * own reply (`solo`) it is plain, since the holder takes it as true; a reply that voices several says it is untrue.
@@ -3838,6 +3883,7 @@ export function factLineOf(f, solo, groups, suspicion) {
   return "- " + (suspicion ? "(only a suspicion, not known for sure) " : "") + str(f.text) + (tail.length ? " (" + tail.join("; ") + ")" : "");
 }
 
+/** The fill order and text of the Litopys insert; null when nothing can be inserted. */
 export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, used, scanVec, scanModel, vectors, promptCut, voices: voices0, canon }) {
   if (!st || !Array.isArray(line) || !line.length) return null;
   // the engine says where the last prompt's history started (null: it did not say). That is the cut, in both modes: the window
@@ -3895,13 +3941,7 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
     return !!(r && !r.orphan && r.fromIdx >= cut);
   };
   // #50: recent and used facts rank a little higher; `used` is the insert file's record
-  const pos = new Map(line.map((m, i) => [m.id, i]));
-  const writtenAt = (f) => {
-    const src = isObj(f.src) ? f.src : {};
-    if (pos.has(src.to)) return pos.get(src.to);
-    const r = src.chapter ? ranges.get(src.chapter) : null;
-    return r && !r.orphan ? r.toIdx : undefined;
-  };
+  const writtenAt = factPlacer(line, ranges);
   const usedBy = isObj(used) ? used : {};
   const recency = (f) => {
     const u = isObj(usedBy[f.id]) ? usedBy[f.id] : {};
@@ -3933,11 +3973,12 @@ export function buildInsert({ st, line, dash, meta, cfg, scanText, speakerName, 
   // the player's own wording (`remembers`) follows the header as it always did; the order of the facts is said after it
   const tailHeader = "[Story record (Litopys): earlier chapters and what stays true. " + (cfg.remembers || REMEMBERS) + " " + FACT_ORDER + "]";
   // the facts are picked by rank but shown in the order they were written, so "the later one wins" can be read off the list;
-  // one with no known place (an orphan) goes last, and equal places keep the order they were picked in
+  // one with no known place goes first, where the header lets any later fact overrule it (#689: at the end it read as the newest
+  // truth), and equal places keep the order they were picked in
   const inTime = (list) =>
     list
       .map((f, i) => ({ f, i, at: writtenAt(f) }))
-      .sort((x, y) => (Number.isFinite(x.at) ? x.at : Infinity) - (Number.isFinite(y.at) ? y.at : Infinity) || x.i - y.i)
+      .sort((x, y) => (x.at ?? -1) - (y.at ?? -1) || x.i - y.i)
       .map((x) => x.f);
   const solo = voices instanceof Set && voices.size === 1;
   const factLine = (f) => factLineOf(f, solo, groups, suspectOnly(f));
@@ -4856,10 +4897,7 @@ export function applyQuiet(st, cfg, now) {
     if (p.op === "rewrite") {
       const text = cut(str(p.text), 300);
       if (!text || (text === str(target.text) && !closesPlan(p, target)) || target.edited === true || target.pinned === true) continue;
-      p.undo = { text: str(target.text), ...closeUndo(p, target) };
-      target.text = text;
-      applyClosure(p, target);
-      target.updatedAt = now;
+      rewriteFact(st, p, target, text, now);
       settle(p, "accepted", now);
     } else {
       if (target.pinned === true || pinFact(st, target, "", Number(cfg.pinLimit) || 5, now)) continue;
@@ -4972,6 +5010,8 @@ function mergeFacts(st, p, targets, text, now) {
   const backsToPart = (id) => partIds.has(str((st.facts.find((x) => x.id === id) || {}).because));
   const cause = targets.map((f) => str(f.because)).find((id) => id && !partIds.has(id) && !backsToPart(id));
   if (cause) merged.because = cause;
+  // #689: it says what its newest part says, so it stands there and not where the first part was told
+  addPlaces(merged, targets.flatMap(placesOf));
   const moved = [];
   for (const f of st.facts) {
     if (!partIds.has(f.id) && partIds.has(str(f.because))) {
@@ -5012,10 +5052,7 @@ export function applyRisky(st, cfg, now) {
     if (p.op === "rewrite") {
       const text = cut(str(p.text), 300);
       if (!text || (text === str(targets[0].text) && !closesPlan(p, targets[0]))) continue;
-      p.undo = { text: str(targets[0].text), ...closeUndo(p, targets[0]) };
-      targets[0].text = text;
-      applyClosure(p, targets[0]);
-      targets[0].updatedAt = now;
+      rewriteFact(st, p, targets[0], text, now);
     } else if (p.op === "pin") {
       if (targets[0].pinned === true || pinFact(st, targets[0], "", Number(cfg.pinLimit) || 5, now)) continue;
       p.undo = { pinned: true };
@@ -5050,6 +5087,27 @@ const closeUndo = (p, fact) => (closesPlan(p, fact) ? { type: "plan" } : {});
 /** A closing rewrite also turns the plan into an event, so it is no longer listed as open. */
 function applyClosure(p, fact) {
   if (closesPlan(p, fact)) fact.type = "event";
+}
+
+/** Where the chapter behind a proposal ends: the message its new words speak for ("" for one Consolidate made). */
+const proposalPlace = (st, p) => str((arr(st.chapters).find((ch) => isObj(ch) && ch.id === p.chapter) || {}).to);
+/** A rewrite takes effect: the new words, the place they speak for (#689), and what an Undo or a branch needs to put back. */
+function rewriteFact(st, p, fact, text, now) {
+  p.undo = { text: str(fact.text), ...closeUndo(p, fact), asOf: arr(fact.asOf).slice() };
+  fact.text = text;
+  applyClosure(p, fact);
+  addPlaces(fact, [proposalPlace(st, p)]);
+  fact.updatedAt = now;
+}
+/** The fact as it was before that rewrite. */
+function unrewriteFact(st, p, fact) {
+  fact.text = str(p.undo.text);
+  // #580: a closing rewrite turned the plan into an event: take that back too
+  if (p.undo.type === "plan" && fact.type === "event") fact.type = "plan";
+  // one applied before #689 did not keep the places: the migration gave it the chapter's
+  const was = Array.isArray(p.undo.asOf) ? p.undo.asOf.slice() : arr(fact.asOf).filter((id) => id !== proposalPlace(st, p));
+  if (was.length) fact.asOf = was;
+  else delete fact.asOf;
 }
 
 /** Takes back an automatic retire or merge, unless a fact it touched changed since. */
@@ -5098,9 +5156,7 @@ function undoProposal(st, p, now) {
   if (!target) return { status: 409, json: { error: "target gone" } };
   if (p.op === "rewrite") {
     if (str(target.text) !== str(p.text)) return { status: 409, json: { error: "changed since" } };
-    target.text = str(p.undo.text);
-    // #580: a closing rewrite turned the plan into an event: take that back too
-    if (p.undo.type === "plan" && target.type === "event") target.type = "plan";
+    unrewriteFact(st, p, target);
   } else {
     if (target.pinned !== true) return { status: 409, json: { error: "changed since" } };
     target.pinned = false;
@@ -5898,7 +5954,18 @@ export function forkFrom(fsx, parentSt, parentLine, parentMessageId, chatId, chi
     }
   }
 
+  // #689: a merge that also holds what was told after the branch point stays behind, and its parts come along instead
+  const byId = new Map(parentSt.facts.map((f) => [f.id, f]));
+  const isLater = (id) => parentLine.findIndex((m) => m && m.id === id) > boundaryIndex;
+  const splits = (f) => !copyAll && f.origin === "merge" && placesOf(f).some(isLater) && arr(f.merges).length > 0 && arr(f.merges).every((id) => byId.has(id));
+  const inForce = (f, seen = new Set()) => {
+    if (!f || seen.has(f.id)) return false;
+    if (f.status !== "retired") return true;
+    return !!f.mergedInto && inForce(byId.get(f.mergedInto), seen.add(f.id));
+  };
+
   for (const f of parentSt.facts) {
+    if (splits(f)) continue;
     let include = false;
     if (!f.src || f.src.to == null) {
       include = true;
@@ -5913,6 +5980,20 @@ export function forkFrom(fsx, parentSt, parentLine, parentMessageId, chatId, chi
     }
   }
 
+  for (const f of child.facts) {
+    if (f.status === "retired" && f.mergedInto && !copiedIds.has(f.mergedInto) && inForce(byId.get(f.mergedInto))) {
+      f.status = "active";
+      delete f.mergedInto;
+    }
+  }
+  // words a later chapter gave a fact are taken back, newest first, where the record still knows the old ones
+  if (!copyAll) {
+    for (const p of arr(parentSt.proposals).slice().reverse()) {
+      if (!isObj(p) || p.op !== "rewrite" || p.status !== "accepted" || !isObj(p.undo) || !str(p.undo.text) || !isLater(proposalPlace(parentSt, p))) continue;
+      const f = child.facts.find((x) => x.id === arr(p.targets)[0]);
+      if (f && str(f.text) === str(p.text)) unrewriteFact(parentSt, p, f);
+    }
+  }
   dropLostCauses(child.facts);
   // a turning point belongs to its chapter: it comes along when that chapter does; an override whose cause stayed behind is undone here (#288)
   for (const t of arr(parentSt.turns)) {
@@ -6533,7 +6614,7 @@ function liveNotes(dash, line, overlay, withCarried) {
       if (!isObj(n) || !keys.has(n.src) || (n.retiredBy && keys.has(n.retiredBy))) continue;
       const e = isObj(edits[n.id]) ? edits[n.id] : null;
       if (e && e.retired === true) continue;
-      out.push({ holder, id: str(n.id), how: n.how, text: e && str(e.text) ? str(e.text) : str(n.text), turn: Number(n.turn), weight: n.weight, tag: e && e.tag !== undefined ? e.tag : n.tag });
+      out.push({ holder, id: str(n.id), src: n.src, how: n.how, text: e && str(e.text) ? str(e.text) : str(n.text), turn: Number(n.turn), weight: n.weight, tag: e && e.tag !== undefined ? e.tag : n.tag });
     }
   }
   for (const [holder, list] of Object.entries(isObj(overlay && overlay.added) ? overlay.added : {})) {
@@ -6547,7 +6628,6 @@ function liveNotes(dash, line, overlay, withCarried) {
   return out;
 }
 
-/** Dashboard notes that have aged out of the dashboard insert and matter: they become facts (user, 2026-10-07). */
 /** The Dashboard's age (in turns) after which a note or a lie moves into the record, and the turn it is now (0: no reading yet). */
 function dashAge(fsx, dash, line) {
   const dcfg = readJson(fsx, "dashboard/config.json", {});
@@ -6561,6 +6641,66 @@ function dashAge(fsx, dash, line) {
     }
   }
   return { age, now };
+}
+
+/**
+ * #689: the message a Dashboard note or lie was written at, as a fact's `src`: the one it names ("<message>#<swipe>"), else
+ * the last one read by its turn (a note the user added names no message). No place when neither is on the line.
+ */
+function noteSrc(dash, line, src, turn) {
+  let id = str(src).split("#")[0];
+  if (!id || !line.some((m) => m.id === id)) {
+    id = "";
+    if (Number.isFinite(turn)) {
+      for (const m of line) {
+        const snap = snapOf(dash, m);
+        if (snap && Number.isFinite(Number(snap.turn)) && Number(snap.turn) <= turn) id = m.id;
+      }
+    }
+  }
+  return { from: id || null, to: id || null };
+}
+
+/**
+ * Facts written before #689 get their place, once per chat (`st.placed`): a moved note or lie from the Dashboard it came
+ * from, a fact written by hand from its time, a rewritten one from the chapter that reworded it, a merge from its parts.
+ * Only `src` (when it is empty) and `asOf` are written. Returns whether the record changed.
+ */
+export function placeOldFacts(fsx, chatId, st, dash, line) {
+  if (st.placed) return false;
+  st.placed = true;
+  const overlay = readJson(fsx, "dashboard/notes/" + chatId + ".json", null);
+  const edits = isObj(overlay && overlay.edits) ? overlay.edits : {};
+  const notes = new Map();
+  for (const bag of [isObj(overlay) ? overlay.added : null, dash && dash.notebook]) {
+    for (const [holder, list] of Object.entries(isObj(bag) ? bag : {})) {
+      for (const n of arr(list)) {
+        if (!isObj(n)) continue;
+        for (const text of [str(n.text), str(isObj(edits[n.id]) ? edits[n.id].text : "")]) if (text) notes.set(holder.toLowerCase() + "\n" + cut(text, 300), n);
+      }
+    }
+  }
+  const lies = new Map(Object.values(isObj(dash && dash.said) ? dash.said : {}).flatMap(arr).filter(isObj).map((s) => [str(s.id), s]));
+  for (const f of st.facts) {
+    if (!isObj(f) || placesOf(f).length) continue;
+    if (f.origin === "dashboard") {
+      const n = f.lie ? lies.get(str(f.lie)) : arr(f.knownBy).map((who) => notes.get(str(who).toLowerCase() + "\n" + str(f.text))).find(Boolean);
+      if (n) f.src = noteSrc(dash, line, n.src, n.turn === undefined ? NaN : Number(n.turn));
+    } else if (f.origin === "user") {
+      const i = indexAtTime(line, f.at);
+      if (i >= 0) addPlaces(f, [line[i].id]);
+    }
+  }
+  for (const p of st.proposals) {
+    if (!isObj(p) || p.op !== "rewrite" || p.status !== "accepted") continue;
+    const f = st.facts.find((x) => isObj(x) && x.id === arr(p.targets)[0]);
+    if (f && str(f.text) === cut(str(p.text), 300)) addPlaces(f, [proposalPlace(st, p)]);
+  }
+  // facts are listed in the order they were made, so a merge of merges finds its parts already placed
+  for (const f of st.facts) {
+    if (isObj(f) && f.origin === "merge") addPlaces(f, st.facts.filter((x) => isObj(x) && arr(f.merges).includes(x.id)).flatMap(placesOf));
+  }
+  return true;
 }
 
 /**
@@ -6607,7 +6747,7 @@ export function liesToMove(fsx, chatId, st, dash, line) {
   const out = [];
   for (const lie of liveLies(dash, line, overlay).live) {
     if (!lie.text || !Number.isFinite(lie.turn) || now - lie.turn < age) continue;
-    for (const holder of lie.believers) if (!moved.has(lie.id + "~" + holder)) out.push({ lie: lie.id, holder, liar: lie.liar, text: cut(lie.text, 300) });
+    for (const holder of lie.believers) if (!moved.has(lie.id + "~" + holder)) out.push({ lie: lie.id, holder, liar: lie.liar, text: cut(lie.text, 300), src: noteSrc(dash, line, lie.src, lie.turn) });
   }
   return out;
 }
@@ -6693,7 +6833,7 @@ export function moveLies(fsx, chatId, st, dash, line, now, cfg) {
       lie: x.lie,
       weight: "important",
       pinned: false,
-      src: { from: null, to: null },
+      src: x.src,
       origin: "dashboard",
     };
     // #184 P5: with "risky" a new belief waits for a yes (one proposal for a lie, the people who heard it together)
@@ -6712,6 +6852,7 @@ export function moveLies(fsx, chatId, st, dash, line, now, cfg) {
   return n + made.length;
 }
 
+/** Dashboard notes that have aged out of the dashboard insert and matter: they become facts (user, 2026-10-07). */
 export function notesToMove(fsx, chatId, st, dash, line, userName) {
   const { age, now } = dashAge(fsx, dash, line);
   if (!now) return [];
@@ -6723,7 +6864,7 @@ export function notesToMove(fsx, chatId, st, dash, line, userName) {
     const pinned = n.tag === "pinned";
     const weight = pinned ? "important" : n.tag === "important" || n.weight === "important" ? "important" : n.weight === "key" ? "key" : null;
     if (!weight) continue; // everyday notes fade
-    out.push({ noteId: n.id, text: cut(n.text, 300), subject: userName, knownBy: [n.holder], weight, pinned });
+    out.push({ noteId: n.id, text: cut(n.text, 300), subject: userName, knownBy: [n.holder], weight, pinned, src: noteSrc(dash, line, n.src, n.turn) });
   }
   return out;
 }
@@ -6746,7 +6887,7 @@ export function moveNotes(fsx, chatId, st, dash, line, userName, now) {
       weight: x.weight,
       pinned: x.pinned,
       status: "active",
-      src: { from: null, to: null },
+      src: x.src,
       origin: "dashboard",
       at: now,
       updatedAt: now,
@@ -6998,6 +7139,7 @@ export function onTick(_ctx, host) {
         const chatCfg = withChatConfig(cfg, st);
         let changed = ensured.changed;
         if (fixMigratedWeights(st)) changed = true;
+        if (placeOldFacts(fsx, chatId, st, dash, line)) changed = true;
         if (moveNotes(fsx, chatId, st, dash, line, str(meta.userName) || "You", now) > 0) changed = true;
         if (moveLies(fsx, chatId, st, dash, line, now, chatCfg) > 0) changed = true;
         // a rebuild writes a new generation beside the record in use and swaps it in when done
@@ -9565,7 +9707,7 @@ export function factRoute(fsx, body) {
   const op = str(b.op);
   if (!["add", "edit", "pin", "unpin", "retire", "restore", "delete", "know"].includes(op)) return bad("unknown op");
   const cfg = loadConfig(fsx);
-  return mutateChat(fsx, str(b.chatId), (st) => {
+  return mutateChat(fsx, str(b.chatId), (st, line) => {
     const now = Date.now();
     if (op === "add") {
       const text = cut(str(b.text), 300);
@@ -9598,6 +9740,8 @@ export function factRoute(fsx, body) {
         at: now,
         updatedAt: now,
       };
+      // #689: what the user writes by hand holds as of now
+      if (line.length) addPlaces(fact, [line[line.length - 1].id]);
       st.facts.push(fact);
       addActivity(st, "user", "fact.add", "Added a fact: " + quote(text), [fact.id], now, { text });
       return;
@@ -10210,10 +10354,8 @@ export function proposalRoute(fsx, body) {
       const text = cut(str(p.text), 300);
       if (!text) return bad("the proposal has no text");
       // the user chose this wording: the worker may only propose changes to it from now on
-      targets[0].text = text;
-      applyClosure(p, targets[0]);
+      rewriteFact(st, p, targets[0], text, now);
       targets[0].edited = true;
-      targets[0].updatedAt = now;
     } else if (p.op === "retire") {
       for (const f of targets) {
         f.status = "retired";

@@ -257,6 +257,13 @@ tells the model to keep how many times and when in the merged sentence, or not t
 `whens: [{ scene, of, chapter, day?, date?, time?, approx? }]`, the anchors of the parts in story order (at most 8, each place once;
 a part that was itself a merge brings its own `whens`). Nothing reads `whens` back into the prompt of a reply; it is the record of the merge.
 
+**Where a fact stands in the story (#689).** `src: { from, to, chapter? }` says where a fact was first told; `asOf: ["<message id>", ...]`
+(optional, at most 40) lists later messages its present words speak for: the places of a merge's parts, the end of the chapter that
+reworded it, the last message when the user wrote it by hand. In the prompt a fact stands at the latest of them still in the chat
+(`factPlacer`); one with neither goes first, because the block says the later fact wins. A note or lie moved from the Dashboard has the
+message it was written at in `src`. `placed: true` on the record: facts made before this were given their places, once
+(`placeOldFacts`). An accepted rewrite proposal keeps `undo: { text, type?, asOf }`, which a branch from an earlier message uses to put the old words back.
+
 **Causes between facts (#178).** A fact in `litopys/chats/<chatId>.json` may carry `because: "<id of an earlier fact of the same
 chat>"`: at most one, written by the chapter worker on a new fact (an `add`, or the `update` of a `change` that replaces a fact; the
 worker prompt asks for it only when the scene has Known facts to point at, and the parser reads `because`, `cause`, `caused_by`, an id

@@ -307,7 +307,7 @@ it("moveNotes turns aged important dashboard notes into facts", () => {
     type: "relation",
     weight: "important",
     origin: "dashboard",
-    src: { from: null, to: null },
+    src: { from: "m1", to: "m1" },
   });
   expect(st1.fromNotes).toContain("n1");
 

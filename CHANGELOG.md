@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Fixed: **memory no longer passes old facts off as the newest (Molfar.Vertep#689).** The reply model is told that facts are listed oldest first and the later one is true now, but three kinds stood in the wrong place: a Dashboard note or lie that became a fact was always last, a merged fact stood where its oldest part was told, and a reworded fact kept its old place. Each now stands where its words were last true. Facts already in your chats are put in order by themselves the next time Litopys looks at the chat; their texts do not change.
+- Fixed: a branch no longer gets facts the story learned after the branch point: a later Dashboard note stays behind, a merge that holds later events comes back as its earlier parts, and words a later chapter changed are the old ones again.
+- Changed: a fact you write by hand counts as true from the moment you wrote it.
+
 ## 4.207.0 (2026-12-24)
 
 - New: **a story changes the Summary itself (Molfar.Vertep#678).** When chats get the Summary, a block of "How they changed" that updates the card used to go into a part of its own, far from the text it corrected. Now its words stand where the replaced sentence stood, only in the chats where the block acts; the card and the other stories keep the old sentence. In the Memory tab pick a chat and open "Summary in this story" to read the whole text as that chat gets it, with the new sentences marked and, on a switch, the old ones. A proposal shows its place in the paragraph, and "Put it in place of this sentence" turns that off. "Only with" one person and something new still go into the separate part.
