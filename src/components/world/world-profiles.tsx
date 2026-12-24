@@ -174,7 +174,7 @@ function OptionsSection({ base, options, onChange }: { base: WorldLevel; options
         <span className="font-medium">{t('world.opt.clocks')}</span>
         {(['model', 'code'] as const).map((v) => (
           <label key={v} className={cn('flex cursor-pointer items-start gap-2 rounded-md border p-2 max-md:min-h-11', options.clocks === v ? 'border-primary bg-primary/5' : 'border-border')}>
-            <input type="radio" name="clocks" checked={options.clocks === v} onChange={() => onChange({ ...options, clocks: v })} className="mt-1 accent-primary" />
+            <input type="radio" name="clocks" checked={options.clocks === v} onChange={() => onChange({ ...options, clocks: v })} className="mt-1 accent-cta" />
             <span className="min-w-0">
               {t(`world.opt.clocks.${v}` as MsgKey)}
               <span className="block text-xs text-muted-foreground">{t(`world.opt.clocks.${v}.hint` as MsgKey)}</span>

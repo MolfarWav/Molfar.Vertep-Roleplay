@@ -500,7 +500,7 @@ export function MakeSet({
                     <p className="text-xs font-medium text-muted-foreground">{t('world.bg.placesBooks')}</p>
                     <div className="flex flex-wrap gap-2">{shownBooks.map(placeChip)}</div>
                     {bookEntries.length > BOOKS_SHOWN && (
-                      <button type="button" className="text-xs text-primary underline-offset-2 hover:underline max-md:min-h-10" onClick={() => setBooksAll((v) => !v)}>
+                      <button type="button" className="text-xs text-cta underline-offset-2 hover:underline max-md:min-h-10" onClick={() => setBooksAll((v) => !v)}>
                         {booksAll ? t('world.bg.showLess') : t('world.bg.showAll', { n: bookEntries.length })}
                       </button>
                     )}

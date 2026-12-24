@@ -156,7 +156,7 @@ export function PresetDiffDialog({
                 if (rows.length === 0) return null
                 return (
                   <section key={g.title} className="flex flex-col gap-1.5">
-                    <h4 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.title}</h4>
+                    <h4 className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">{g.title}</h4>
                     <div className="overflow-hidden rounded-lg border border-border">
                       {rows.map((r, i) => {
                         const changed = r.left !== r.right

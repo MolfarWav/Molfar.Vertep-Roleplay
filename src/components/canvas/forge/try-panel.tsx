@@ -153,7 +153,7 @@ export function TryPanel({ file, errors, dry, titleOf, calls }: { file: DryFile;
   return (
     <div className="flex flex-col gap-4" data-testid="try-panel">
       <div className="flex items-start gap-2">
-        <p className="min-w-0 flex-1 text-[11px] leading-snug text-muted-foreground">{t('fg.try.lead')}</p>
+        <p className="min-w-0 flex-1 text-caption leading-snug text-muted-foreground">{t('fg.try.lead')}</p>
         {changed && (
           <Button variant="outline" size="sm" className="shrink-0 max-md:h-10" onClick={() => { setEdits(NONE); dry.clearNote() }} data-testid="try-reset">
             <ArrowCounterClockwise className="size-3.5" aria-hidden="true" />{t('fg.try.reset')}
@@ -168,7 +168,7 @@ export function TryPanel({ file, errors, dry, titleOf, calls }: { file: DryFile;
           <Button variant="outline" size="sm" className="shrink-0 max-md:h-10" onClick={reroll} data-testid="try-reroll">
             <DiceFive className="size-3.5" aria-hidden="true" />{t('fg.try.reroll')}
           </Button>
-          <p className="min-w-0 flex-1 text-[11px] leading-snug text-muted-foreground">{t('fg.try.rerollHint')}</p>
+          <p className="min-w-0 flex-1 text-caption leading-snug text-muted-foreground">{t('fg.try.rerollHint')}</p>
         </div>
       )}
 
@@ -199,13 +199,13 @@ export function TryPanel({ file, errors, dry, titleOf, calls }: { file: DryFile;
       {result && result.asked.length > 0 && (
         <section className="flex flex-col gap-2" aria-label={t('fg.try.replies')}>
           <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.try.replies')}</h4>
-          <p className="text-[11px] leading-snug text-muted-foreground">{t('fg.try.repliesHint')}</p>
+          <p className="text-caption leading-snug text-muted-foreground">{t('fg.try.repliesHint')}</p>
           {result.asked.map((a) => (
             <div key={a.node} className="flex flex-col gap-1" data-testid={`try-reply-${a.node}`}>
               <div className="flex items-center gap-2 text-xs font-medium">
                 <span className="min-w-0 flex-1 truncate">{titleOf(a.node)}</span>
-                <span className="shrink-0 font-mono text-[10px] font-normal text-muted-foreground" title={t('fg.try.promptHint')} data-testid={`try-prompt-${a.node}`}>{t('fg.try.promptTokens', { n: estimateTokens(a.prompt).toLocaleString() })}</span>
-                <span className={cn('shrink-0 rounded-full border px-1.5 text-[10px] font-normal', a.example ? 'border-border text-muted-foreground' : 'border-primary/60 text-primary')}>{a.example ? t('fg.try.example') : edits.live?.[a.node] !== undefined ? t('fg.try.model') : edits.logged?.[a.node] !== undefined ? t('fg.try.logged') : t('fg.try.yours')}</span>
+                <span className="shrink-0 font-mono text-caption font-normal text-muted-foreground" title={t('fg.try.promptHint')} data-testid={`try-prompt-${a.node}`}>{t('fg.try.promptTokens', { n: estimateTokens(a.prompt).toLocaleString() })}</span>
+                <span className={cn('shrink-0 rounded-full border px-1.5 text-caption font-normal', a.example ? 'border-border text-muted-foreground' : 'border-primary/60 text-primary')}>{a.example ? t('fg.try.example') : edits.live?.[a.node] !== undefined ? t('fg.try.model') : edits.logged?.[a.node] !== undefined ? t('fg.try.logged') : t('fg.try.yours')}</span>
               </div>
               <Textarea rows={3} value={a.reply} className="font-mono text-xs" aria-label={titleOf(a.node)} onChange={(e) => { const { [a.node]: _was, ...live } = edits.live ?? {}; const { [a.node]: _from, ...logged } = edits.logged ?? {}; set({ replies: { ...edits.replies, [a.node]: e.target.value }, live, logged }) }} />
               {!a.example && (
@@ -348,8 +348,8 @@ function Result({ r, schema, before, titleOf }: { r: DryResult; schema: Json; be
         <ol className="flex flex-col gap-1">
           {r.trace.map((s, i) => (
             <li key={i} className="flex flex-col rounded-md border border-border px-2 py-1" data-testid={`try-step-${s.node}`}>
-              <span className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate font-medium">{titleOf(s.node)}</span><span className="shrink-0 text-[11px] text-muted-foreground">{t(`fg.try.s.${r.nodes[s.node] === 'failed' ? 'failed' : s.status}` as MsgKey)}</span></span>
-              {s.out && <span className="break-words font-mono text-[11px] text-muted-foreground">{Object.entries(s.out).map(([k, v]) => `${k}=${clip(typeof v === 'string' ? v : JSON.stringify(v), 60)}`).join(' · ')}</span>}
+              <span className="flex items-center gap-2"><span className="min-w-0 flex-1 truncate font-medium">{titleOf(s.node)}</span><span className="shrink-0 text-caption text-muted-foreground">{t(`fg.try.s.${r.nodes[s.node] === 'failed' ? 'failed' : s.status}` as MsgKey)}</span></span>
+              {s.out && <span className="break-words font-mono text-caption text-muted-foreground">{Object.entries(s.out).map(([k, v]) => `${k}=${clip(typeof v === 'string' ? v : JSON.stringify(v), 60)}`).join(' · ')}</span>}
             </li>
           ))}
         </ol>
@@ -362,7 +362,7 @@ function Lines({ title, none, lines }: { title: string; none: string; lines: str
   if (!lines.length && !none) return null
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-[11px] font-medium text-muted-foreground">{title}</span>
+      <span className="text-caption font-medium text-muted-foreground">{title}</span>
       {lines.length ? lines.map((l, i) => <span key={i} className="break-words font-mono text-xs">{l}</span>) : <span className="text-xs text-muted-foreground">{none}</span>}
     </div>
   )

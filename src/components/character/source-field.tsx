@@ -25,7 +25,7 @@ export function SourceField({ value, onChange }: { value: string[]; onChange: (v
       {links.length > 0 && (
         <ul className="flex flex-col gap-0.5 text-xs">
           {links.map((l) => (
-            <li key={l} className="truncate"><a href={l} target="_blank" rel="noopener noreferrer" className="text-primary underline">{l}</a></li>
+            <li key={l} className="truncate"><a href={l} target="_blank" rel="noopener noreferrer" className="text-cta underline">{l}</a></li>
           ))}
         </ul>
       )}

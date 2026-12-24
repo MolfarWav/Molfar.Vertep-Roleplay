@@ -277,7 +277,7 @@ export function NameWithVision({ folderId }: { folderId: string }) {
                     onClick={() => toggleSelected(b.id)}
                     className="flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-md p-2 text-left hover:bg-muted"
                   >
-                    <span className={`flex size-5 shrink-0 items-center justify-center rounded border ${selectedIds.has(b.id) ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground'}`}>
+                    <span className={`flex size-5 shrink-0 items-center justify-center rounded border ${selectedIds.has(b.id) ? 'border-cta bg-cta text-cta-foreground' : 'border-muted-foreground'}`}>
                       {selectedIds.has(b.id) && <Check className="size-3.5" aria-hidden="true" />}
                     </span>
                     <img
@@ -420,7 +420,7 @@ export function NameWithVision({ folderId }: { folderId: string }) {
                       }
                       className="flex size-8 shrink-0 cursor-pointer items-center justify-center"
                     >
-                      <span className={`flex size-5 items-center justify-center rounded border ${r.checked ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground'}`}>
+                      <span className={`flex size-5 items-center justify-center rounded border ${r.checked ? 'border-cta bg-cta text-cta-foreground' : 'border-muted-foreground'}`}>
                         {r.checked && <Check className="size-3.5" aria-hidden="true" />}
                       </span>
                     </button>

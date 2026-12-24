@@ -45,7 +45,7 @@ function GoTo({ onClick, label, children }: { onClick: () => void; label: string
       onClick={onClick}
       aria-label={label}
       title={children}
-      className="max-w-full truncate rounded-sm text-left font-medium underline decoration-muted-foreground/50 decoration-dotted underline-offset-4 hover:text-primary hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:py-1.5"
+      className="max-w-full truncate rounded-sm text-left font-medium underline decoration-muted-foreground/50 decoration-dotted underline-offset-4 hover:text-cta hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:py-1.5"
     >
       {children}
     </button>

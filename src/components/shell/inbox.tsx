@@ -200,7 +200,7 @@ export function InboxItem({ row, phone, selecting, selected, onToggle }: { row: 
         )}
       >
         {selecting && (
-          <span className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border', selected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground')} aria-hidden="true">
+          <span className={cn('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border', selected ? 'border-cta bg-cta text-cta-foreground' : 'border-muted-foreground')} aria-hidden="true">
             {selected && <Check className="size-3.5" weight="bold" />}
           </span>
         )}
@@ -297,7 +297,7 @@ function FilterChips({ counts, hasNew, value, onChange, phone }: {
               'inline-flex items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors',
               phone ? 'h-10' : 'h-8',
               on
-                ? c.key === 'failed' ? 'border-destructive bg-destructive text-destructive-foreground' : 'border-primary bg-primary text-primary-foreground'
+                ? c.key === 'failed' ? 'border-destructive bg-destructive text-destructive-foreground' : 'border-cta/50 bg-cta/15 font-semibold text-foreground'
                 : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground',
             )}
           >

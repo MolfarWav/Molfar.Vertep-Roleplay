@@ -44,7 +44,7 @@ export function MapHiddenDialog({ open, onOpenChange, rows, onChange, onShowAll 
               <label className={`flex min-h-10 items-center gap-3 px-3 py-1.5 ${p.viaParent ? 'opacity-60' : 'cursor-pointer hover:bg-accent/50'} ${p.spot ? 'pl-8' : ''}`}>
                 <input
                   type="checkbox"
-                  className="size-4 shrink-0 accent-primary"
+                  className="size-4 shrink-0 accent-cta"
                   checked={!p.hidden}
                   disabled={p.viaParent}
                   onChange={() => onChange(p.id, !p.hidden)}

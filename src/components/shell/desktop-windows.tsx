@@ -57,7 +57,7 @@ function WindowMenu({ name, reset }: { name: ViewKey; reset: () => void }) {
             <CircleHalf className="size-4" aria-hidden="true" /> {t('window.dim')}
             <span className="ml-auto tabular-nums text-muted-foreground">{Math.round(dim * 100)}%</span>
           </span>
-          <input type="range" min={0} max={70} step={5} value={Math.round(dim * 100)} className="mt-2 w-full accent-primary"
+          <input type="range" min={0} max={70} step={5} value={Math.round(dim * 100)} className="mt-2 w-full accent-cta"
             onChange={(e) => app().setWindowDim(Number(e.target.value) / 100)} />
         </label>
       </PopoverContent>

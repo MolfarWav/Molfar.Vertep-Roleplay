@@ -139,7 +139,7 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
             <div role="radiogroup" className="flex flex-col gap-1">
               {(['replace', 'both', 'skip'] as ClashMode[]).map((m) => (
                 <label key={m} className="flex cursor-pointer items-start gap-2 max-md:min-h-10 max-md:items-center">
-                  <input type="radio" name="sprite-clash" className="mt-0.5 size-4 accent-primary" checked={effective === m} onChange={() => setMode(m)} />
+                  <input type="radio" name="sprite-clash" className="mt-0.5 size-4 accent-cta" checked={effective === m} onChange={() => setMode(m)} />
                   <span>{t(`spriteDlg.mode.${m}` as 'spriteDlg.mode.replace')}</span>
                 </label>
               ))}
@@ -231,7 +231,7 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
                                 onCommit={(v) => { const e = v.trim().toLowerCase(); if (e) edit(id, { emotion: e }) }}
                               />
                               <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs max-md:min-h-10">
-                                <input type="checkbox" className="size-4 accent-primary" checked={f.skip} onChange={(e) => edit(id, { skip: e.target.checked })} aria-label={t('spriteDlg.fileSkip', { name: f.name })} />
+                                <input type="checkbox" className="size-4 accent-cta" checked={f.skip} onChange={(e) => edit(id, { skip: e.target.checked })} aria-label={t('spriteDlg.fileSkip', { name: f.name })} />
                                 {t('spriteDlg.skip')}
                               </label>
                             </div>

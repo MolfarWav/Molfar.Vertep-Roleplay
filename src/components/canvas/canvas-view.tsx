@@ -572,7 +572,7 @@ function CanvasBody() {
           <button
             className={cn(
               'flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold max-md:min-h-10 max-md:px-2 max-md:py-2 max-md:text-[13px]',
-              board === 'links' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground'
+              board === 'links' ? 'bg-cta/20 text-foreground' : 'text-muted-foreground'
             )}
             aria-pressed={board === 'links'}
             onClick={() => pickBoard('links')}
@@ -584,7 +584,7 @@ function CanvasBody() {
             data-guide="canvas.board-prompt"
             className={cn(
               'flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold max-md:min-h-10 max-md:px-2 max-md:py-2 max-md:text-[13px]',
-              board === 'prompt' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground'
+              board === 'prompt' ? 'bg-cta/20 text-foreground' : 'text-muted-foreground'
             )}
             aria-pressed={board === 'prompt'}
             onClick={() => {
@@ -601,7 +601,7 @@ function CanvasBody() {
             data-testid="board-agents"
             className={cn(
               'flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold max-md:min-h-10 max-md:px-2 max-md:py-2 max-md:text-[13px]',
-              board === 'agents' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground'
+              board === 'agents' ? 'bg-cta/20 text-foreground' : 'text-muted-foreground'
             )}
             aria-pressed={board === 'agents'}
             onClick={() => pickBoard('agents')}
@@ -613,7 +613,7 @@ function CanvasBody() {
             data-testid="board-sets"
             className={cn(
               'flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold max-md:min-h-10 max-md:px-2 max-md:py-2 max-md:text-[13px]',
-              board === 'sets' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground'
+              board === 'sets' ? 'bg-cta/20 text-foreground' : 'text-muted-foreground'
             )}
             aria-pressed={board === 'sets'}
             onClick={() => pickBoard('sets')}

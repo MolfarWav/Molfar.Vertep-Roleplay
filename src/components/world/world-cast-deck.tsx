@@ -165,7 +165,7 @@ export function CastDeckCard({ chatId, view, save, on }: {
                 ))}
               </ul>
             )}
-            <button type="button" onClick={load} className="self-start text-caption text-primary underline-offset-2 hover:underline max-md:min-h-10">
+            <button type="button" onClick={load} className="self-start text-caption text-cta underline-offset-2 hover:underline max-md:min-h-10">
               {t('world.dice.log.refresh')}
             </button>
           </div>
@@ -249,7 +249,7 @@ function DeckCard({ card, busy, editing, onEdit, onCancel, onSave, onDelete }: {
       {card.want && <p className="mt-1 break-words text-xs text-muted-foreground">{t('world.castdeck.wants', { want: card.want })}</p>}
       <p className={cn('mt-1.5 whitespace-pre-wrap break-words text-muted-foreground', !open && 'line-clamp-2')}>{card.text}</p>
       {card.text.length > 140 && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-0.5 text-caption text-primary underline-offset-2 hover:underline max-md:min-h-10">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-0.5 text-caption text-cta underline-offset-2 hover:underline max-md:min-h-10">
           {open ? t('world.rec.less') : t('world.rec.more')}
         </button>
       )}

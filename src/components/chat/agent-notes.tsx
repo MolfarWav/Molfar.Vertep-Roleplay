@@ -31,7 +31,7 @@ function DashChanges({ chatId, changes, canUndo }: { chatId: string; changes: Da
             {c.undone ? <span className="text-muted-foreground">{t('ag.dash.undone')}</span>
               : canUndo && (
                 <button type="button" aria-label={t('ag.dash.undoLabel', { line })} onClick={() => void undoDashChange(chatId, c.id)}
-                  className="min-h-8 rounded px-1.5 font-medium text-primary underline-offset-2 hover:underline max-md:min-h-10">{t('ag.dash.undo')}</button>
+                  className="min-h-8 rounded px-1.5 font-medium text-cta underline-offset-2 hover:underline max-md:min-h-10">{t('ag.dash.undo')}</button>
               )}
           </li>
         )

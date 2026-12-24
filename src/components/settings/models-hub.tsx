@@ -31,7 +31,7 @@ const goToCard = (card: string) => {
   el?.querySelector<HTMLElement>('button[aria-label]')?.focus({ preventScroll: true })
 }
 
-const LINK = 'inline-flex min-h-8 items-center gap-1 text-left text-xs text-primary underline underline-offset-2 max-md:min-h-10'
+const LINK = 'inline-flex min-h-8 items-center gap-1 text-left text-xs text-cta underline underline-offset-2 max-md:min-h-10'
 
 function NowLine({ now }: { now: Now }) {
   const t = useT()

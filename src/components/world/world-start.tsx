@@ -301,7 +301,7 @@ function Setup({ cards, allTicked, profileDeck, profileCast, chronicler, configC
                       type="button"
                       aria-pressed={picked[q.id] === o && !(free[q.id] ?? '').trim()}
                       onClick={() => { setPicked((c) => ({ ...c, [q.id]: c[q.id] === o ? '' : o })); setFree((c) => ({ ...c, [q.id]: '' })) }}
-                      className={cn('inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors max-md:h-10', picked[q.id] === o && !(free[q.id] ?? '').trim() ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground hover:bg-accent')}
+                      className={cn('inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors max-md:h-10', picked[q.id] === o && !(free[q.id] ?? '').trim() ? 'border-cta/50 bg-cta/15 font-semibold text-foreground' : 'border-border text-muted-foreground hover:bg-accent')}
                     >
                       {o}
                     </button>
@@ -863,7 +863,7 @@ function DraftPanel({ finish, draft, busy, progress, onBuild, onStop, onAccepted
         <div className="flex flex-col gap-2 rounded-md border border-border bg-card p-3" role="status" aria-live="polite" data-testid="start-progress">
           <p className="text-sm">{t('world.start.step', { done: Math.min(draft.done + 1, draft.total), total: draft.total })}</p>
           <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-            <div className="h-full bg-primary transition-all" style={{ width: `${draft.total ? Math.round((draft.done / draft.total) * 100) : 0}%` }} />
+            <div className="h-full bg-cta transition-all" style={{ width: `${draft.total ? Math.round((draft.done / draft.total) * 100) : 0}%` }} />
           </div>
           <Button variant="outline" size="sm" className="self-start max-md:h-10" onClick={onStop}>
             <Stop className="size-4" aria-hidden="true" />{t('world.start.stop')}

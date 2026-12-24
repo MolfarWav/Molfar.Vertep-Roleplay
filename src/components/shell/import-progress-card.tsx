@@ -59,7 +59,7 @@ function JobCard({ job }: { job: ImportJob }) {
         <div
           className={cn(
             'h-full transition-[width] duration-200 motion-reduce:transition-none',
-            running ? 'bg-primary' : job.status === 'cancelled' ? 'bg-amber-500' : job.failed.length ? 'bg-amber-500' : 'bg-emerald-500',
+            running ? 'bg-cta' : job.status === 'cancelled' ? 'bg-amber-500' : job.failed.length ? 'bg-amber-500' : 'bg-emerald-500',
           )}
           style={{ width: `${pct}%` }}
         />

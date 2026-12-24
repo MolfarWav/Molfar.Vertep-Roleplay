@@ -273,11 +273,11 @@ function OptionPicker({
               className={cn(
                 'mt-px flex size-4 shrink-0 items-center justify-center border',
                 multi ? 'rounded-[4px]' : 'rounded-full',
-                on ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
+                on ? 'border-cta bg-cta text-cta-foreground' : 'border-input',
               )}
               aria-hidden="true"
             >
-              {on && (multi ? <Check className="size-3" weight="bold" /> : <span className="size-1.5 rounded-full bg-primary-foreground" />)}
+              {on && (multi ? <Check className="size-3" weight="bold" /> : <span className="size-1.5 rounded-full bg-cta-foreground" />)}
             </span>
             <span className="min-w-0 flex-1 break-words">
               {o.label}

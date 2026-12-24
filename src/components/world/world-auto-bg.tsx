@@ -74,7 +74,7 @@ export function AutoBackground({ chatId, compact, worldFolderId }: { chatId: str
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-muted-foreground" data-testid="auto-background-world">
             <span className="min-w-0">{t('world.bg.autoFromWorld', { name: worldBg.name, n: countIn(worldBg.id) })}</span>
             {bgFolders.length > 1 && (
-              <button type="button" className="min-h-10 shrink-0 font-semibold text-primary hover:underline md:min-h-0" onClick={() => setAnother(true)}>
+              <button type="button" className="min-h-10 shrink-0 font-semibold text-cta hover:underline md:min-h-0" onClick={() => setAnother(true)}>
                 {t('world.bg.autoOther')}
               </button>
             )}

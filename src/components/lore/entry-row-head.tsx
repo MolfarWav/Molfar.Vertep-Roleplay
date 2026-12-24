@@ -48,7 +48,7 @@ export function EntryRowHead({ e, changed, open, selecting, checked, onCheck, on
             checked={checked}
             onChange={(ev) => onCheck(ev.target.checked)}
             aria-label={t('lore.entry.select', { title: e.title })}
-            className="size-4 accent-primary"
+            className="size-4 accent-cta"
           />
         </label>
       ) : null}

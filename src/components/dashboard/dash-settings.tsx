@@ -850,7 +850,7 @@ function SensorSection({ meta, form, setForm, view, planLog, save, onRestoreProm
                         <CaretRight className="size-3 shrink-0 group-data-[panel-open]/part:hidden" aria-hidden="true" />
                         <CaretDown className="hidden size-3 shrink-0 group-data-[panel-open]/part:block" aria-hidden="true" />
                         <span className="min-w-0 flex-1 truncate">{p.title}</span>
-                        {changed && <Badge variant="outline" className="h-4 rounded-none px-1 text-[10px]">{t('dash.set.source.changed')}</Badge>}
+                        {changed && <Badge variant="outline" className="h-5 rounded-none px-1 text-caption">{t('dash.set.source.changed')}</Badge>}
                       </CollapsibleTrigger>
                       <CollapsibleContent className="flex flex-col gap-1.5 border-t border-border p-2">
                         <Textarea
@@ -877,7 +877,7 @@ function SensorSection({ meta, form, setForm, view, planLog, save, onRestoreProm
             ) : (
               <>
                 <label className="text-sm" htmlFor="dash-sensor-prompt">{t('dash.set.prompt')}</label>
-                {meta.sensorMode === 'whole' && <p className="text-[11px] text-muted-foreground">{t('dash.set.wholeNote')}</p>}
+                {meta.sensorMode === 'whole' && <p className="text-caption text-muted-foreground">{t('dash.set.wholeNote')}</p>}
                 <Textarea id="dash-sensor-prompt" rows={12} value={form.sensor} onChange={(e) => patch({ sensor: e.target.value })} className={cn(FIELD, 'font-mono text-xs')} />
                 <div className="flex flex-wrap gap-2">
                   {meta.sensorMode === 'whole' && (
@@ -892,7 +892,7 @@ function SensorSection({ meta, form, setForm, view, planLog, save, onRestoreProm
             {OTHER_PROMPTS.filter((k) => typeof form.prompts[k] === 'string').map((k) => (
               <div key={k} className="flex flex-col gap-1.5 pt-2">
                 <label className="text-sm" htmlFor={`dash-prompt-${k}`}>{t(`dash.set.prompt.${k}`)}</label>
-                <p className="text-[11px] text-muted-foreground">{t(`dash.set.prompt.${k}.hint`)}</p>
+                <p className="text-caption text-muted-foreground">{t(`dash.set.prompt.${k}.hint`)}</p>
                 <Textarea
                   id={`dash-prompt-${k}`}
                   rows={k === 'nudge' || k === 'nudgeTwist' ? 5 : 10}
@@ -931,7 +931,7 @@ function DeltaChips({ deltas, off }: { deltas: Record<string, number>; off?: boo
         <span
           key={k}
           className={cn(
-            'border px-1 font-mono text-[10px]',
+            'border px-1 font-mono text-caption',
             off ? 'border-border text-muted-foreground'
               : (k === 'hostility' ? v < 0 : v > 0) ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                 : 'border-red-500/50 bg-red-500/10 text-red-700 dark:text-red-300',
@@ -959,12 +959,12 @@ function EventFields({ row, meta, onChange, idError, onId }: {
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap gap-2">
         {onId && (
-          <label className="flex min-w-[140px] flex-1 flex-col gap-1 text-[11px] text-muted-foreground">
+          <label className="flex min-w-[140px] flex-1 flex-col gap-1 text-caption text-muted-foreground">
             {t('dash.set.id')}
             <Input value={row.id} onChange={(e) => onId(e.target.value.trim())} maxLength={48} aria-invalid={!!idError} className={cn(FIELD, 'font-mono text-xs')} />
           </label>
         )}
-        <div className="flex min-w-[140px] flex-1 flex-col gap-1 text-[11px] text-muted-foreground">
+        <div className="flex min-w-[140px] flex-1 flex-col gap-1 text-caption text-muted-foreground">
           {t('dash.set.family')}
           <Select value={row.family} onValueChange={(v) => v && onChange({ family: v })}>
             <SelectTrigger className={cn(FIELD, 'w-full')} aria-label={t('dash.set.family')}><SelectValue /></SelectTrigger>
@@ -974,7 +974,7 @@ function EventFields({ row, meta, onChange, idError, onId }: {
           </Select>
         </div>
       </div>
-      {idError && <p className="text-[11px] text-amber-600 dark:text-amber-400">{idError}</p>}
+      {idError && <p className="text-caption text-amber-600 dark:text-amber-400">{idError}</p>}
       <div className="flex flex-col gap-1 text-caption text-muted-foreground">
         {t('dash.set.level')}
         <Select value={row.level === null || row.level === undefined ? 'none' : String(row.level)} onValueChange={(v) => onChange({ level: v === 'none' || v === null ? null : Number(v) })}>
@@ -985,13 +985,13 @@ function EventFields({ row, meta, onChange, idError, onId }: {
         </Select>
         <span className="leading-snug">{t('dash.set.levelHint')}</span>
       </div>
-      <label className="flex flex-col gap-1 text-[11px] text-muted-foreground">
+      <label className="flex flex-col gap-1 text-caption text-muted-foreground">
         {t('dash.set.meaning')}
         <Input value={row.meaning} onChange={(e) => onChange({ meaning: e.target.value })} maxLength={200} className={FIELD} />
       </label>
       <div className="flex flex-wrap gap-2">
         {meta.deltaKeys.map((k) => (
-          <label key={k} className="flex flex-col gap-1 text-[11px] text-muted-foreground">
+          <label key={k} className="flex flex-col gap-1 text-caption text-muted-foreground">
             {tx('soul.stat', k)}
             <Input
               type="number" min={-20} max={20} step={1}
@@ -1029,7 +1029,7 @@ function EventRowView({ row, meta, open, onOpen, onChange, onReset, onDelete }: 
         <button type="button" onClick={onOpen} aria-expanded={open} className="flex min-w-0 flex-1 flex-col items-start gap-1 rounded-none text-left">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className={cn('break-all font-mono text-xs', row.off && 'text-muted-foreground line-through')}>{row.id}</span>
-            {row.source !== 'default' && <Badge variant="outline" className="h-4 rounded-none px-1 text-[10px]">{t(`dash.set.source.${row.source}`)}</Badge>}
+            {row.source !== 'default' && <Badge variant="outline" className="h-5 rounded-none px-1 text-caption">{t(`dash.set.source.${row.source}`)}</Badge>}
           </span>
           <span className={cn('break-words text-xs', row.off && 'text-muted-foreground')}>{row.meaning}</span>
           <DeltaChips deltas={row.deltas} off={row.off} />
@@ -1108,7 +1108,7 @@ function EventsSection({ meta, rows, setRows, onReset, onRestoreAll, onIgnore }:
     <>
       <div className="flex flex-col gap-4 p-4">
         <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('dash.set.search')} aria-label={t('dash.set.search')} className={FIELD} />
-        <p className="text-[11px] text-muted-foreground">{t('dash.set.eventsNote')}</p>
+        <p className="text-caption text-muted-foreground">{t('dash.set.eventsNote')}</p>
         {order.map((fam) => {
           const list = shown.filter((r) => r.family === fam)
           if (list.length === 0) return null
@@ -1133,15 +1133,15 @@ function EventsSection({ meta, rows, setRows, onReset, onRestoreAll, onIgnore }:
         {unseen.length > 0 && (
           <section className="flex flex-col gap-1.5 border border-amber-500/50 bg-amber-500/10 p-2.5" data-testid="events-unseen">
             <h3 className="font-heading text-[13px]">{t('dash.set.unseen')}</h3>
-            <p className="text-[11px] text-muted-foreground">{t('dash.set.unseen.note')}</p>
+            <p className="text-caption text-muted-foreground">{t('dash.set.unseen.note')}</p>
             <ul className="flex flex-col gap-2">
               {unseen.map((o) => (
                 <li key={o.id} className="flex flex-col gap-1.5 text-xs">
                   <span className="flex flex-wrap items-baseline gap-x-2">
                     <code className="break-all font-mono">{o.id}</code>
-                    <span className="text-[11px] text-muted-foreground">{t('dash.set.unseen.seen', { n: o.n })}</span>
+                    <span className="text-caption text-muted-foreground">{t('dash.set.unseen.seen', { n: o.n })}</span>
                   </span>
-                  {o.quote && <span className="break-words text-[11px] text-muted-foreground">“{o.quote}”</span>}
+                  {o.quote && <span className="break-words text-caption text-muted-foreground">“{o.quote}”</span>}
                   <span className="flex gap-2">
                     <Button size="sm" className={cn(FIELD, 'max-md:min-h-10')} onClick={() => setStartId(o.id)}>{t('dash.set.unseen.add')}</Button>
                     <Button size="sm" variant="ghost" className={cn(FIELD, 'max-md:min-h-10')} onClick={() => onIgnore(o.id)}>{t('dash.set.unseen.ignore')}</Button>
@@ -1240,13 +1240,13 @@ function PreviewSection({ chatId, injectionOn, limit, onSaveLimit }: {
           <ArrowClockwise className={cn(loading && 'animate-spin')} />
         </Button>
       </div>
-      {!injectionOn && <p className="text-[11px] text-amber-600 dark:text-amber-400">{t('dash.set.insertOff')}</p>}
+      {!injectionOn && <p className="text-caption text-amber-600 dark:text-amber-400">{t('dash.set.insertOff')}</p>}
       {!ins ? (
         <p className="text-sm text-muted-foreground">{t('dash.set.noInsert')}</p>
       ) : (
         <>
           <pre className="whitespace-pre-wrap break-words border border-border bg-card p-3 font-mono text-xs">{ins.text}</pre>
-          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-caption text-muted-foreground">
             <span>{t('dash.set.tokensOf', { n: ins.tokens, budget: ins.budget })}</span>
             {ins.trimmed.map((x) => <span key={x}>{t('dash.set.trimmed', { what: tx('dash.set.trimmed', x) })}</span>)}
           </div>
@@ -1262,7 +1262,7 @@ function PreviewSection({ chatId, injectionOn, limit, onSaveLimit }: {
               />
               <Button size="xs" className={FIELD} disabled={savingLimit || draftN === limit} onClick={() => { void saveLimit() }}>{t('dash.set.save')}</Button>
             </div>
-            <p className="text-[11px] text-amber-600 dark:text-amber-400">{t('dash.set.limit.warn')}</p>
+            <p className="text-caption text-amber-600 dark:text-amber-400">{t('dash.set.limit.warn')}</p>
           </div>
           {data.checks && (
             <ul className="flex flex-col gap-1">
@@ -1315,11 +1315,11 @@ function MolfarSection({ form, rows }: { form: Form; rows: VocabRow[] }) {
   return (
     <div className="flex flex-col gap-3 p-4">
       <p className="text-sm text-muted-foreground">{t('dash.set.molfar.about')}</p>
-      <label className="flex flex-col gap-1.5 text-[11px] uppercase tracking-wide text-muted-foreground">
+      <label className="flex flex-col gap-1.5 text-caption uppercase tracking-wide text-muted-foreground">
         {t('dash.set.molfar.label')}
         <Textarea rows={6} value={text} maxLength={Math.max(0, room)} onChange={(e) => setText(e.target.value)} className={cn(FIELD, 'text-sm normal-case tracking-normal text-foreground')} />
       </label>
-      {room < 200 && <p className="text-[11px] text-amber-600 dark:text-amber-400">{t('dash.set.molfar.short', { n: Math.max(0, room) })}</p>}
+      {room < 200 && <p className="text-caption text-amber-600 dark:text-amber-400">{t('dash.set.molfar.short', { n: Math.max(0, room) })}</p>}
       <Button size="sm" className={cn(FIELD, 'w-fit')} disabled={busy || !text.trim()} onClick={() => { void send() }}>{t('dash.set.molfar.ask')}</Button>
     </div>
   )
