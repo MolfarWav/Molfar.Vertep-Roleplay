@@ -1,4 +1,4 @@
-<!-- source: da45bd4b3cd0 -->
+<!-- source: 9a727a27a095 -->
 # Litopys: der Geschichtsverlauf
 
 Litopys (die Chronik) ist das Langzeitgedächtnis eines Chats. Sie liest die Geschichte im Hintergrund und schreibt für jede abgeschlossene Szene ein Kapitel, dazu die Fakten, die die Geschichte etabliert hat. Wenn ein Chat zu lang für das Fenster des Modells wird, trägt der Verlauf die Geschichte weiter. Nutze ihn für lange Geschichten; du musst ihn nicht starten.
@@ -73,7 +73,9 @@ Wenn etwas auf deine Antwort wartet, zeigt sich ein farbiger Hinweis im Chat, ei
 
 "Rebuild from scratch" schreibt die Kapitel und Fakten aus den Nachrichten im Hintergrund neu, etwa ein Modellaufruf alle 30 Sekunden. Deine eigenen, bearbeiteten und angepinnten Fakten und bearbeiteten Kapitel bleiben, und der aktuelle Verlauf wird genutzt, bis der neue bereit ist. Es weigert sich zu starten, wenn keine Szene geschlossen wurde.
 
-Wenn du Nachrichten bearbeitest, nachdem ein Kapitel geschrieben wurde, wird dieses Kapitel als veraltet markiert und neu geschrieben.
+Wenn du Nachrichten bearbeitest, nachdem ein Kapitel geschrieben wurde, wird dieses Kapitel als veraltet markiert und neu geschrieben, und die Fakten, die aus dem alten Text gelesen wurden, verschwinden mit ihm; ein Fakt, den der neue Text noch erzählt, bleibt. Wenn du die Nachrichten löschst, verschwinden auch ihr Kapitel und ihre Fakten aus dem Verlauf. Fakten, die du geschrieben, bearbeitet, angenommen, wiederhergestellt oder angepinnt hast, bleiben immer. Eine Szene, die du ganz ausblendest, behält ihren Eintrag; eine, die du teilweise ausblendest, wird aus den übrigen Nachrichten neu geschrieben.
+
+Wenn das Modell eine Szene dreimal hintereinander nicht schreibt (es weigert sich, oder seine Antwort ist leer), macht Litopys mit den nächsten Szenen weiter. Die Szene wartet in der Kachel **Record state** im Verlauf des Chats und im Inbox: "Try again" fragt noch einmal (ein anderes Library-Modell kann helfen), "Leave it out" hält diese Nachrichten aus dem Verlauf heraus. Eine verlorene Verbindung zählt nicht als Weigerung: Dann wartet Litopys und versucht es von selbst erneut.
 
 ## Verwandtes
 

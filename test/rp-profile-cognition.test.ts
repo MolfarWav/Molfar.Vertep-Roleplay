@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from "bun:test";
 import {
-  APPEARANCE, BACKGROUND, BEHAVIORS, CIRCLES, COGNITION, GOALS, LISTS, RETIRED, SEXUALITY, SECTION_FIELDS,
+  APPEARANCE, BACKGROUND, BEHAVIORS, CIRCLES, CLOSENESS, COGNITION, GOALS, LISTS, RETIRED, SEXUALITY, SECTION_FIELDS,
   acceptDraft, acceptPersonaDraft, adoptMarkedSections, compileProfile, compileProfileMarked, emptyFields, keepRetired,
   mergeFill, normalizeProfile, profileFromMarked, profileOf, sectionOn, skippedFields, withProfile, type Profile,
 } from "../src/lib/profile";
@@ -161,8 +161,8 @@ describe("personas", () => {
     const host = { fs: { read: (p: string) => { if (!(p in files)) throw new Error("ENOENT"); return files[p]!; }, write: (p: string, s: string) => { files[p] = s; }, remove: (p: string) => { delete files[p]; } }, llm: { request: (key: string, spec: Record<string, any>) => { requests.push({ key, spec }); }, results } };
     const req = { method: "POST", path: "/profile/structure", query: {}, body: { personaId: "pat" } };
     handleRoute(req, host);
-    expect(requests[0]!.spec.systemPrompt).toContain("leave `cast` and `cognition` out");
-    results.structure = { text: JSON.stringify({ profile: { identity: { first: "Pat", occupation: "archivist" }, cognition: { selfPerception: "x" } } }) };
+    expect(requests[0]!.spec.systemPrompt).toContain("leave `cast`, `cognition` and `closeness` out");
+    results.structure = { text: JSON.stringify({ profile: { identity: { first: "Pat", occupation: "archivist" }, cognition: { selfPerception: "x" }, closeness: { touch: "x" } } }) };
     handleRoute(req, host);
     expect(JSON.parse(files["profile-drafts/persona-pat.json"]!).profile).toEqual({ identity: { first: "Pat", occupation: "archivist" } });
   });
@@ -173,7 +173,7 @@ describe("the profile plugin", () => {
     const tables: Record<string, string[]> = {
       appearance: APPEARANCE.map(([k]) => k), lists: LISTS.map(([k]) => k), cognition: COGNITION.map(([k]) => k), behaviors: BEHAVIORS.map(([k]) => k),
       goals: GOALS.map(([k]) => k), background: [...BACKGROUND.map(([k]) => k), ...CIRCLES.map(([k]) => k), "summary", "affiliations"],
-      trauma: ["experiences", "triggers", "coping"], sexuality: [...SEXUALITY.map(([k]) => k), "turnOns", "turnOffs", "kinks", "boundaries", "notes"],
+      trauma: ["experiences", "triggers", "coping"], closeness: CLOSENESS.map(([k]) => k), sexuality: [...SEXUALITY.map(([k]) => k), "turnOns", "turnOffs", "kinks", "boundaries", "notes"],
       identity: SECTION_FIELDS.identity.fields as string[],
     };
     expect(Object.keys(SHAPE).sort()).toEqual(Object.keys(tables).sort());

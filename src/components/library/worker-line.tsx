@@ -3,15 +3,22 @@ import { WorldTask } from '@/components/world/world-task'
 import { useEffect, useState } from 'react'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { toast } from 'sonner'
 import { WorkerDot } from './worker-dot'
-import type { LitChat } from './litopys-api'
+import { leaveLitScene, retryLitScene, type LitChat } from './litopys-api'
 
 export function WorkerLine({
   worker,
   rebuilding,
   rebuildScenes,
   tile,
+  chatId,
+  onChat,
 }: {
+  /** With both, a refused scene has its Retry and Leave it out buttons (#691). */
+  chatId?: string
+  onChat?: (chat: LitChat) => void
   tile?: boolean
   worker: LitChat['worker']
   rebuilding: LitChat['rebuilding']
@@ -20,6 +27,20 @@ export function WorkerLine({
   const t = useT()
   const rel = useRelativeTime()
   const [, setTick] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const refused = worker?.refused ?? []
+
+  const settle = async (ask: typeof retryLitScene, s: { from: string; to: string }) => {
+    if (busy || !chatId || !onChat) return
+    setBusy(true)
+    try {
+      onChat(await ask(chatId, s.from, s.to))
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   useEffect(() => {
     if (worker?.state !== 'working') return
@@ -40,7 +61,8 @@ export function WorkerLine({
           : t('lit.w.workingNa')
       }
       case 'idle':
-        return t('lit.w.idle')
+        // "Up to date" would not be true while a scene has no chapter
+        return refused.length ? t('lit.w.refusedN', { n: refused.length }) : t('lit.w.idle')
       case 'queued':
         return (worker.next ?? 0) > 0
           ? t('lit.w.queued', { n: worker.next! })
@@ -106,6 +128,22 @@ export function WorkerLine({
         </div>
       </div>
 
+      {refused.map((s) => (
+        <div key={s.from} data-testid="refused-scene" className="flex flex-col gap-1.5 border-t border-border pt-2 text-xs">
+          <div className="text-amber-600 dark:text-amber-400">{t('lit.w.refused', { from: s.fromNo, to: s.toNo, n: s.tries })}</div>
+          <div className="break-words text-muted-foreground">{s.error}</div>
+          {chatId && onChat && (
+            <>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" className="min-h-10 sm:min-h-8" disabled={busy} onClick={() => settle(retryLitScene, s)}>{t('lit.w.refusedRetry')}</Button>
+                <Button size="sm" variant="outline" className="min-h-10 sm:min-h-8" disabled={busy} onClick={() => settle(leaveLitScene, s)}>{t('lit.w.refusedLeave')}</Button>
+              </div>
+              <div className="text-[11px] leading-snug text-muted-foreground">{t('lit.w.refusedHint')}</div>
+            </>
+          )}
+        </div>
+      ))}
+
       {(rebuilding || worker?.rebuild) && (
         <div className="flex flex-col gap-1.5">
           <div className="text-xs text-primary">
@@ -119,6 +157,6 @@ export function WorkerLine({
     </div>
   )
   return tile
-    ? <WorldTask testid="record-state" title={t('lit.tile.state')} summary={main} icon={ClockCounterClockwise} tone={state === 'stalled' || state === 'retry' ? 'amber' : 'emerald'} showTitle>{body}</WorldTask>
+    ? <WorldTask testid="record-state" title={t('lit.tile.state')} summary={main} icon={ClockCounterClockwise} tone={state === 'stalled' || state === 'retry' || refused.length ? 'amber' : 'emerald'} showTitle>{body}</WorldTask>
     : body
 }

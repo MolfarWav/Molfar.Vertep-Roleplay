@@ -15,6 +15,41 @@ Three screens redrawn from the UI audit (Molfar.Vertep#703).
 - Changed: **an entry shows what makes it fire by its icon:** a lightning (always on), a message (when mentioned), a brain (by meaning), a red mark (no keys yet, so it never fires). Its keys are on the line below. Where the text goes in the prompt ("before char") is in the entry's editor only. A filter chip with nothing behind it is not shown.
 - Fixed: the Delete button of "Delete this character?" had the colour of Save. It is red.
 
+## 4.214.0 (2026-12-24)
+
+- Fixed: **a fact that takes an old one back is no longer dropped as its copy (Molfar.Vertep#692).** "Aria has not agreed" was so close in letters to "Aria has agreed" that Litopys threw it away and the old one stayed true; the same with "owes 300" and "owes 800", or a gate that was open and is closed. Now both are kept and the later one counts. The same words in another form are still left out.
+- Fixed: **merging two facts keeps a secret secret.** The merged fact lost its "Kept secret" mark, who only suspects it, who can prove it, and the search words, so a question in the language of the chat could not find it. Merges you already have get these back from their parts by themselves; the text of no fact changes, and facts you edited keep your answer on who knows them.
+- Fixed: the chapter writer could correct only the 40 newest facts. Now pinned facts, key facts and the ones the scene speaks of are among those it reads. The prompt is no longer than before.
+- Fixed: when the model named who knows a fact as plain text ("Aria") and not as a list, everyone in the scene learned it, a secret too.
+- Fixed: Consolidate facts gave up at the first answer it could not read. It now understands more forms of an answer and asks once more before it stops.
+- Fixed: **memory follows your edits (Molfar.Vertep#691).** An edited scene got a new chapter, but the facts of the old text stayed beside the new ones, and deleting messages left their facts behind. Now they leave together; a fact the new text still tells stays, and so does everything you wrote, edited, accepted, restored or pinned yourself. A scene you hide whole keeps its record; one you hide in part is written anew from what is left.
+- Fixed: an edit made while Litopys was writing that very scene was never noticed. Now the scene is written from the new text.
+- Fixed: **one scene the model refuses no longer stops the whole record.** It was asked for every ten minutes for ever, and every later scene waited. After three tries Litopys goes on, and the scene waits in the Record state tile and the Inbox with "Try again" and "Leave it out". A lost connection is not a refusal, and a request that runs out of time is tried six times.
+- Fixed: after messages were deleted, an outdated chapter could stay outdated for good and hold every later one in the prompt.
+- Fixed: a finished chapter was thrown away when you opened another chat at that moment.
+- Changed: a long stretch in one place is cut into whole parts of 40 messages. The borders moved with every message, which left 54 to 82 small chapters for 600 messages; now there are 14 or 15.
+- Fixed: messages left right after a chapter you edited, when its own last ones were deleted, got no chapter.
+- Fixed: **a character can promise again (Molfar.Vertep#693).** After eight vows, threats and secrets the Said list was full for good, and every new one was dropped. Now the oldest makes room; one the story hinges on, or one you edited, goes last. An entry you take off the list frees its place.
+- Fixed: **a branch keeps its story.** It began with an empty Dashboard, strangers and no link to the earlier chat. Now it starts with the Dashboard, your notes, quests and off-screen events as they were at that message, and nothing that came later.
+- Fixed: **a typing error mended in an old message no longer wipes the relationship.** The Dashboard threw away every reading after it. Now it keeps them when at most three words change by a letter or two; a rewritten message is still read anew. Deleting old history from the top keeps the relationship, the notes, the vows and the quests too.
+- Fixed: what a character noted or was lied to about in an earlier chat faded when it grew old. Now it becomes a fact of the chat that continues, unless the earlier chat already holds it. The first time an older continued chat is opened, several such facts may appear at once.
+- Fixed: a pinned note stood in every reply twice, in the Dashboard's block and as a fact. While the block is on, only there.
+- Fixed: messages sent, or a swipe made, while the Dashboard was still reading got the answer for the older text.
+- Fixed: a deleted chat left the files of the Dashboard, Meanwhile, the registry, agents and others behind, and its world book when it went with its character or group. Files of chats deleted before this stay where they are.
+- Changed: **a pair your card states is believed (Molfar.Vertep#706).** When a card says Anna is Bob's wife and the sensor's first reading said "rival", the sensor won. Now the card's word and tie hold, and the sensor is shown them, until the story itself turns the pair: a betrayal, a break-up, a peace, an alliance or a kiss, also one off screen. Family stays family: a brother who betrays is a rival and still a brother. The warmth between them still follows the story from the first reply.
+- New: **lock a garment or the place (Molfar.Vertep#706).** In the pencil of "Outfit and things" every worn thing has a Lock: the Dashboard's model can no longer take it off, reword it or put another in its place. In the pencil next to the date you can correct the place of the scene and keep the scene there. Agents that write to the Dashboard keep to both.
+- New: every few replies, together with the check of old quests, the Dashboard looks at the scene as a whole: who is listed as present but nobody has named since, and what the story said of clothes in that time. A coat it missed coming off, or a person who left in half a sentence, is put right then. It costs no extra call.
+- New: "Generation data" of a reply shows **what the Dashboard told the model for that very reply**, word for word. It is kept for the newest 30 replies of a chat; Prompt peek builds the note anew from today's state and could not show it.
+- New: `{{vertep.guide}}` for presets: the app's own list of its bracketed notes and what to do with each, only for the features on in the chat. Vertep Lite, Medium, Molfar and FRANKENX use it instead of a list of their own, so a new note is explained in all of them at once. Sola keeps her own words.
+- Fixed: the token count of a preset opened from a chat counts what that chat's features make of it.
+
+## 4.213.0 (2026-12-24)
+
+- New: **Intimacy in the card's Profile, with a Summary of its own.** The Sexuality section is now Intimacy and has two parts, each with its own switch, both off until you turn them on. **Closeness** is new: touch, affection, letting someone in, what the character treasures, how they are afterwards. It works without the other part, for a romance with nothing explicit. **Sexuality** has the same fields as before.
+- New: the **Intimacy Summary** says both parts in one plain text, like the Summary of Personality: chats get the fields or the text, never both, and a switch for each part chooses what the text covers. A text that covers a part you switched off is held back.
+- "How they changed" replaces sentences in this Summary too, per story, and has a Closeness section. The ready agent Character growth is 2.6.0 for it.
+- Cards without the new fields are sent exactly as before.
+
 ## 4.212.0 (2026-12-24)
 
 - New: **news from off screen reaches you.** What people did while they were away used to stay in the memory file. Now the app brings it into the scene by itself, one piece at a time: somebody who was there brings it up, a rumour is passed on, a trace is found in the place, or word is sent. The reply gets a short note, the Dashboard's sensor says whether you learned it (no extra call), and news that was not told gets one more try. Never during a fight or an intimate scene; a secret only if you pull it in. How often, and "Ask me first", are in Meanwhile > Settings.

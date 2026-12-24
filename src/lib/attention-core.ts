@@ -178,6 +178,12 @@ export function litopysFailures(items: Pick<LitChatItem, 'id' | 'title' | 'name'
   const out: FailedItem[] = []
   for (const it of items) {
     const w = it.worker
+    // a scene the model would not write waits for the player, whatever the worker did after it (Molfar.Vertep#691)
+    const refused = w?.refused?.[w.refused.length - 1]
+    if (refused) {
+      out.push({ worker: 'litopys', ref: it.id, title: it.title || it.name, code: '', message: refused.error, at: refused.at })
+      continue
+    }
     if (!w || w.ok !== false || !w.error) continue
     out.push({ worker: 'litopys', ref: it.id, title: it.title || it.name, code: '', message: w.error, at: Number(w.lastRunAt) || 0 })
   }

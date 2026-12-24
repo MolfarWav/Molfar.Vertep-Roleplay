@@ -66,6 +66,9 @@ function activityText(a: LitActivity, t: (key: MsgKey, vars?: Record<string, str
     case 'chapter.delete': return keepGone ? t('lit.act.chapterDeleteKept', { label }) : t('lit.act.chapterDelete', { label })
     case 'chapter.write':
       return d.rewrite === true ? t('lit.act.chapterRewrote', { label, from, to }) : t('lit.act.chapterWrite', { label, from, to, facts, proposals })
+    case 'chapter.gone': return t('lit.act.chapterGone', { chapters: num(d.chapters), facts })
+    case 'scene.retry': return t('lit.act.sceneRetry', { from: num(d.fromNo), to: num(d.toNo) })
+    case 'scene.leave': return t('lit.act.sceneLeave', { from: num(d.fromNo), to: num(d.toNo) })
     case 'proposal.accept': return t('lit.act.proposalAccept', { op, text })
     case 'proposal.reject': return t('lit.act.proposalReject', { op, text })
     case 'proposal.auto': return t('lit.act.proposalAuto', { op, text })

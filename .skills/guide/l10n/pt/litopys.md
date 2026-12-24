@@ -1,4 +1,4 @@
-<!-- source: da45bd4b3cd0 -->
+<!-- source: 9a727a27a095 -->
 # Litopys: o registro da história
 
 Litopys (a crônica) é a memória longa de um chat. Ela lê a história em segundo plano e escreve um capítulo para cada cena encerrada, além dos fatos que a história estabeleceu. Quando um chat fica longo demais para a janela do modelo, o registro leva a história adiante. Use para histórias longas; você não precisa iniciá-lo.
@@ -73,7 +73,9 @@ Quando algo espera pela sua resposta, um aviso colorido aparece no chat, um por 
 
 "Rebuild from scratch" reescreve os capítulos e fatos a partir das mensagens em segundo plano, cerca de uma chamada de modelo a cada 30 segundos. Seus fatos próprios, editados e fixados e capítulos editados permanecem, e o registro atual é usado até o novo estar pronto. Ele se recusa a iniciar se nenhuma cena foi encerrada.
 
-Se você editar mensagens depois que um capítulo foi escrito, esse capítulo é marcado como desatualizado e reescrito.
+Se você editar mensagens depois que um capítulo foi escrito, esse capítulo é marcado como desatualizado e reescrito, e os fatos lidos do texto antigo saem com ele; um fato que o texto novo ainda conta fica. Se você apagar as mensagens, o capítulo e os fatos delas também saem do registro. Fatos que você escreveu, editou, aceitou, restaurou ou fixou sempre ficam. Uma cena que você oculta inteira mantém o seu registro; uma que você oculta em parte é escrita de novo a partir das mensagens que restam.
+
+Se o modelo não escrever uma cena (ele se recusa, ou a resposta vem vazia) três vezes seguidas, o Litopys segue com as próximas cenas. A cena espera no bloco **Record state** do registro do chat e na Inbox: "Try again" pede mais uma vez (outro modelo da Library pode ajudar), "Leave it out" deixa essas mensagens fora do registro. Uma conexão perdida não conta como recusa: nesse caso o Litopys espera e tenta de novo sozinho.
 
 ## Relacionado
 

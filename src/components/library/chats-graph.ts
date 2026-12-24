@@ -20,8 +20,15 @@ const SLOT_W = 132
 const ROW_H = 110
 const TOP = 40
 
+/** A branch goes on from the same earlier chat as its parent (#693): on the map it stands under the parent, not beside it. */
+function predecessorId(item: LitChatItem, items: LitChatItem[]): string | null {
+  if (!item.continues) return item.parentChatId
+  const parent = item.parentChatId ? items.find((i) => i.id === item.parentChatId) : null
+  return parent && parent.continues === item.continues ? parent.id : item.continues
+}
+
 export function predecessorOf(item: LitChatItem, items: LitChatItem[]): LitChatItem | null {
-  const predId = item.continues ?? item.parentChatId
+  const predId = predecessorId(item, items)
   if (!predId) return null
   return items.find((i) => i.id === predId) ?? null
 }
@@ -50,7 +57,7 @@ export function descendants(item: LitChatItem, items: LitChatItem[]): LitChatIte
       for (const child of items) {
         if (result.length >= 60) break
         if (visited.has(child.id)) continue
-        const predId = child.continues ?? child.parentChatId
+        const predId = predecessorId(child, items)
         if (predId === node.id) {
           visited.add(child.id)
           result.push(child)
@@ -66,7 +73,7 @@ export function descendants(item: LitChatItem, items: LitChatItem[]): LitChatIte
 
 /** The edge into a chat: 'link' when it continues a chat on the map, else 'fork'. */
 const kindOf = (item: LitChatItem, items: LitChatItem[]): 'link' | 'fork' =>
-  item.continues && items.some((i) => i.id === item.continues) ? 'link' : 'fork'
+  item.continues && predecessorId(item, items) === item.continues && items.some((i) => i.id === item.continues) ? 'link' : 'fork'
 
 /**
  * The chat on its own row, its chain back above it in its column (oldest on top), its descendants as a
