@@ -2,13 +2,26 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## 4.215.0 (2026-12-24)
+## 4.216.0 (2026-12-24)
 
 - New: **a fact can stay quiet (Molfar.Vertep#694).** "Only when asked", next to Pin, keeps a fact true but out of the prompt until the last two messages speak of it. A character stops bringing up the old wound in every scene and still answers when you ask. A filter in the Facts list shows them.
 - New: **one answer at a time.** Where somebody lives, who has the key, who leads the guild, whether the arm still hurts, what two people are to each other: a newer answer now takes the older one's place, and the prompt says what used to be. The old fact is retired by itself with an Undo, or waits for your yes, as the setting Suggestions says; one you pinned, wrote or edited always waits. Who has not learned the news still believes the old answer.
 - New: **a question about an old detail of this chat gets the original lines.** When your message shares several rare words with a scene that left the prompt, one short passage of it goes in word for word. It follows the switch "Word-for-word memories of earlier chats" and takes its room from the memory size.
 - Fixed: a character's recollection could tell what that character does not know. One that repeats a hidden fact is held back until they learn it.
 - Changed: facts older than the messages in the prompt now stand above them, so the provider's cache keeps them. On a long chat a reply sends about 60% fewer new tokens, on shorter ones about 8%.
+
+## 4.215.0 (2026-12-24)
+
+Three screens redrawn from the UI audit (Molfar.Vertep#703).
+
+- Changed: **the top of Characters is two rows instead of six.** Tags, the creator and the order are in one **Filter** popup with a search among the tags; what you picked stands beside it with a × to take it off. Below are the folders. The strip of favourites is gone: Favourites is in the folder row.
+- New: **a Chat button on every card**, in the grid and in the list, on groups too. It was two taps deep in the ⋯ menu.
+- Changed: **the card editor has one row at the top:** the portrait and name, its size and chats, **Actions** and a big **Chat**. Actions is a popup of tiles that say what they do: Translate, Versions, Token report, Duplicate, Export, Copy the id, Arrange the blocks, Delete. A card can now be deleted from its editor (it asks first).
+- Changed: **seven tabs with icons and colours instead of thirteen,** the same on a phone. Sprites, Gallery, Colors and Voice are parts of **Look & voice**; Regex is a part of Advanced; a tab opens on the part you left. **Scenario moved from Advanced to Core.**
+- Removed: moving the buttons of the card editor's header one by one. They are inside Actions now.
+- Changed: **Lorebooks has one loud button, Add entry.** An empty book, one with Molfar and an import are under one **+**; the kinds of book are under the funnel; the open book says its entries, tokens and cards in one line.
+- Changed: **an entry shows what makes it fire by its icon:** a lightning (always on), a message (when mentioned), a brain (by meaning), a red mark (no keys yet, so it never fires). Its keys are on the line below. Where the text goes in the prompt ("before char") is in the entry's editor only. A filter chip with nothing behind it is not shown.
+- Fixed: the Delete button of "Delete this character?" had the colour of Save. It is red.
 
 ## 4.214.0 (2026-12-24)
 

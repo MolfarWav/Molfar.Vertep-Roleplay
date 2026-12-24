@@ -1,4 +1,4 @@
-<!-- source: 6f8044399295 -->
+<!-- source: 752ef529abeb -->
 # Sprite'lar ve sprite pencereleri
 
 Sprite'lar, bir karakterin her duygu için bir tane olan küçük resimleridir; sohbetin üzerinde görünür ve hikâye ilerledikçe değişir. Bu sayfa, birden fazla karakteri aynı anda görmek isteyenler (bir grupta ya da anlatıcı kartıyla) ve görsel roman görünümü kurmak isteyenler için.
@@ -7,7 +7,7 @@ Sprite'lar, bir karakterin her duygu için bir tane olan küçük resimleridir; 
 
 Bir sprite penceresi sohbetin üzerinde süzülür ve **tek bir karakteri** gösterir. Resmi, o karakterin kendi son repliklerinden seçer (bkz. "Duygu nasıl seçilir"; hiçbir model çağrılmaz) ve resim, karakter yeniden konuşana kadar kalır. Karakterlerini replik olarak yazan bir anlatıcı kartı ("Aria: ...") her birine kendi repliklerini verir; düz yazı yazan bir kart ("Aria laughs with joy") ise her birine onları adlandıran cümleleri verir ve bunlar hiçbir duygu göstermediğinde tüm mesaj karar verir. Bir pencereyi istediğin yere sürükle, yeniden boyutlandırmak için alt köşesini sürükle (varsayılan boyuta dönmek için köşeye çift tıkla) ve onu küçük yuvarlak bir çipe katlamak için **×** düğmesine bas; geri getirmek için çipe bas.
 
-Sprite'lar, düzenleyicide bir karta **More** sekmesinden, **Sprites** bölümünden eklenir. Settings > Chat Behavior'da tüm pencereleri kapatan bir anahtar ("Expression Sprites") ve hangi resmin nerede görüneceğine dair iki seçenek vardır.
+Sprite'lar, düzenleyicide bir karta **Look & voice** sekmesinden, **Sprites** bölümünden eklenir. Settings > Chat Behavior'da tüm pencereleri kapatan bir anahtar ("Expression Sprites") ve hangi resmin nerede görüneceğine dair iki seçenek vardır.
 
 ## Hangi resim nerede görünür
 

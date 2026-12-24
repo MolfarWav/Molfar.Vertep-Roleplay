@@ -1,9 +1,9 @@
-<!-- source: 0bd40065f8c2 -->
+<!-- source: edf9107d8c50 -->
 # Einstellungen eines Lorebook-Eintrags
 
 Jede Einstellung eines Lorebook-Eintrags und seines Buchs, in der Reihenfolge des Editors, mit ihrem Standardwert. Nutze das, wenn ein Eintrag zu oft, zu selten oder an der falschen Stelle auslöst; [[lorebooks]] erklärt das Ganze.
 
-Öffne einen Eintrag auf dem Tab **Entries** eines Buchs ("Add entry" legt einen an); Änderungen werden "Saved as you type". **Select several** ändert viele Einträge auf einmal.
+Öffne einen Eintrag auf dem Tab **Entries** eines Buchs ("Add entry" legt einen an); Änderungen werden "Saved as you type". In der Liste sagt das Symbol, wodurch ein Eintrag ausgelöst wird: ein Blitz (immer an), eine Nachricht (bei Erwähnung), ein Gehirn (nach Bedeutung), eine rote Markierung (ein Schlüssel-Eintrag ohne Schlüssel, der nie auslöst; der Chip **Needs attention** zeigt nur diese). Die Zeile unter dem Titel nennt seine Schlüssel. **Select several** ändert viele Einträge auf einmal.
 
 ## Der obere Teil des Eintrags
 

@@ -1,12 +1,13 @@
-import { useMemo, useRef } from 'react'
-import { BookOpenText, CaretRight, DotsThreeVertical, DownloadSimple, Globe, MagnifyingGlass, Plus, Pulse, Sparkle, UploadSimple } from '@phosphor-icons/react'
+import { useMemo, useRef, useState } from 'react'
+import { BookOpenText, CaretRight, DotsThreeVertical, DownloadSimple, Funnel, Globe, MagnifyingGlass, Plus, Pulse, Sparkle, UploadSimple } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Pager, clampPage } from '@/components/ui/pager'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { PaneTitle } from '@/components/shell/section-page'
-import { FilterChip } from '@/components/lore/filter-chip'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { ActionTile } from '@/components/ui/action-tile'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { ActiveFilters } from '@/components/views/characters-filter'
 import { KIND_ICON } from '@/components/lore/lore-kind'
 import { entriesKey } from '@/components/lore/lore-labels'
 import { useT } from '@/hooks/use-t'
@@ -18,9 +19,11 @@ import { cn } from '@/lib/utils'
 import type { MsgKey } from '@/lib/i18n'
 import type { Character, Lorebook } from '@/lib/types'
 
+const filterIcon = (f: BookFilter) => (f === 'all' ? { icon: BookOpenText, cls: 'text-muted-foreground' } : KIND_ICON[f])
+
 /**
- * The left list of books (380 px on desktop, the whole screen on a phone): the kind icons, the search, the filter
- * chips with counts, and New (the one filled button), Create with Molfar and Import.
+ * The left list of books (340 px on desktop, the whole screen on a phone): one row with the search, the filter, "+" (an empty
+ * book, one made with Molfar, an import) and the rare tools, then the books. The filled button of the screen is Add entry.
  */
 export function BookList({ books, characters, selectedId, query, onQuery, filter, onFilter, page, onPage, pageSize, onSelect, onNew, onImport, onExportOne, onExportAll, exporting, onMolfar, onActiveChats }: {
   books: Lorebook[]
@@ -45,6 +48,7 @@ export function BookList({ books, characters, selectedId, query, onQuery, filter
   onActiveChats: () => void
 }) {
   const t = useT()
+  const [addOpen, setAddOpen] = useState(false)
   const importInput = useRef<HTMLInputElement>(null)
   const counts = useMemo(() => bookFilterCounts(books, characters), [books, characters])
   const q = query.trim().toLowerCase()
@@ -54,75 +58,75 @@ export function BookList({ books, characters, selectedId, query, onQuery, filter
 
   return (
     <aside data-guide="lore.list" className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
-        <PaneTitle section="lorebooks" icon={<BookOpenText className="size-4 text-primary" aria-hidden="true" />} />
-        <div className="ml-auto flex items-center gap-1">
-          <Button variant="ghost" size="icon" className="max-md:size-10" onClick={() => importInput.current?.click()} aria-label={t('lore.import')} title={t('lore.import')}>
-            <DownloadSimple className="size-4" aria-hidden="true" />
-          </Button>
+      <h2 className="sr-only">{t('nav.lorebooks')}</h2>
+      <div className="flex flex-col gap-2 border-b border-border p-3">
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <MagnifyingGlass className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input value={query} onChange={(e) => onQuery(e.target.value)} placeholder={t('lore.books.search')} className="h-10 pl-9 text-sm" aria-label={t('lore.books.search')} />
+          </div>
           <DropdownMenu>
             <DropdownMenuTrigger render={
-              <Button variant="ghost" size="icon" className="max-md:size-10" disabled={exporting || books.length === 0} aria-label={t('lore.exportMenu')} title={t('lore.exportMenu')} data-testid="lore-export">
-                <UploadSimple className="size-4" aria-hidden="true" />
+              <Button variant={filter === 'all' ? 'outline' : 'tonal'} size="icon" className="size-10 shrink-0" aria-label={t('lore.bookFilter.label')} title={t('lore.bookFilter.label')} data-testid="book-filter">
+                <Funnel className="size-4" weight={filter === 'all' ? 'regular' : 'fill'} aria-hidden="true" />
               </Button>
             } />
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem disabled={!onExportOne} onClick={() => onExportOne?.()}>
-                <span className="flex max-w-64 flex-col">
-                  {t('lore.export.one')}
-                  {!onExportOne && <span className="text-caption text-muted-foreground">{t('lore.export.pick')}</span>}
-                </span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={onExportAll}>{t('lore.export.all', { n: books.length })}</DropdownMenuItem>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuRadioGroup value={filter} onValueChange={(v) => onFilter(v as BookFilter)}>
+                {BOOK_FILTERS.map((f) => {
+                  const kind = filterIcon(f)
+                  return (
+                    <DropdownMenuRadioItem key={f} value={f} closeOnClick className="max-md:min-h-10">
+                      <kind.icon className={cn('size-4 shrink-0', kind.cls)} weight="fill" aria-hidden="true" />
+                      {t(`lore.bookFilter.${f}` as MsgKey)}
+                      <span className="ml-auto pr-4 text-muted-foreground tabular-nums">{counts[f]}</span>
+                    </DropdownMenuRadioItem>
+                  )
+                })}
+              </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <DropdownMenu>
-            <DropdownMenuTrigger render={
-              <Button variant="ghost" size="icon" className="max-md:size-10" aria-label={t('lore.header.more')} title={t('lore.header.more')}>
-                <DotsThreeVertical className="size-4" aria-hidden="true" />
+          <Popover open={addOpen} onOpenChange={setAddOpen}>
+            <PopoverTrigger render={
+              <Button data-guide="lore.new" variant="tonal" size="icon" className="size-10 shrink-0" aria-label={t('lore.newBook')} title={t('lore.newBook')}>
+                <Plus className="size-5" weight="bold" aria-hidden="true" />
               </Button>
             } />
-            <DropdownMenuContent align="end">
+            <PopoverContent align="end" className="w-80 max-w-[calc(100vw-1rem)] gap-1 p-2" data-testid="new-book-popup">
+              <ActionTile icon={BookOpenText} tone="amber" label={t('lore.new.blank')} hint={t('lore.new.blankHint')} onClick={() => { setAddOpen(false); onNew() }} />
+              {canAskMolfar() && <ActionTile icon={Sparkle} tone="violet" label={t('lore.molfar')} hint={t('lore.new.molfarHint')} onClick={() => { setAddOpen(false); onMolfar() }} />}
+              <ActionTile icon={DownloadSimple} tone="sky" label={t('lore.import')} hint={t('lore.new.importHint')} onClick={() => { setAddOpen(false); importInput.current?.click() }} />
+            </PopoverContent>
+          </Popover>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={
+              <Button variant="ghost" size="icon" className="-mr-1 h-10 w-8 shrink-0" aria-label={t('lore.header.more')} title={t('lore.header.more')} data-testid="lore-export">
+                <DotsThreeVertical className="size-5" weight="bold" aria-hidden="true" />
+              </Button>
+            } />
+            <DropdownMenuContent align="end" className="w-72">
+              <DropdownMenuItem disabled={!onExportOne || exporting} onClick={() => onExportOne?.()}>
+                <UploadSimple className="size-4" aria-hidden="true" />
+                <span className="flex flex-col">
+                  {t('lore.exportOpen')}
+                  {!onExportOne && <span className="text-xs text-muted-foreground">{t('lore.export.pick')}</span>}
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem disabled={exporting || books.length === 0} onClick={onExportAll}>
+                <UploadSimple className="size-4" aria-hidden="true" />{t('lore.exportAll', { n: books.length })}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onActiveChats}>
                 <Pulse className="mt-0.5 size-4 self-start" aria-hidden="true" />
-                <span className="flex max-w-64 flex-col">
+                <span className="flex flex-col">
                   {t('lore.active.menu')}
-                  <span className="text-caption text-muted-foreground">{t('lore.active.info')}</span>
+                  <span className="text-xs text-muted-foreground">{t('lore.active.info')}</span>
                 </span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-      </div>
-      <div className="flex flex-col gap-2 border-b border-border px-3 py-3">
-        <Button data-guide="lore.new" variant="default" className="w-full max-md:h-10" onClick={onNew}>
-          <Plus className="size-4" aria-hidden="true" />{t('lore.newBook')}
-        </Button>
-        {canAskMolfar() && (
-          <Button variant="tonal" className="w-full max-md:h-10" onClick={onMolfar} title={t('lore.molfar.tip')} aria-label={t('lore.molfar.tip')}>
-            <Sparkle className="size-4" aria-hidden="true" />{t('lore.molfar')}
-          </Button>
-        )}
-        <div className="relative">
-          <MagnifyingGlass className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-          <Input value={query} onChange={(e) => onQuery(e.target.value)} placeholder={t('lore.books.search')} className="h-8 pl-8 text-caption max-md:h-10" aria-label={t('lore.books.search')} />
-        </div>
-        <div role="group" aria-label={t('lore.bookFilter.label')} className="flex flex-wrap gap-1.5 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1">
-          {BOOK_FILTERS.map((f) => {
-            const meta = f === 'all' ? null : KIND_ICON[f]
-            return (
-              <FilterChip
-                key={f}
-                pressed={filter === f}
-                count={counts[f]}
-                onClick={() => onFilter(f)}
-                icon={meta ? <meta.icon className={cn('size-3.5 shrink-0', meta.cls)} aria-hidden="true" /> : <BookOpenText className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
-              >
-                {t(`lore.bookFilter.${f}` as MsgKey)}
-              </FilterChip>
-            )
-          })}
-        </div>
+        {filter !== 'all' && <div className="flex"><ActiveFilters items={[{ key: filter, label: t(`lore.bookFilter.${filter}` as MsgKey), onRemove: () => onFilter('all') }]} /></div>}
       </div>
       <input ref={importInput} type="file" accept="application/json" multiple className="hidden" onChange={(e) => { void onImport(e.target.files); e.target.value = '' }} />
       <ScrollArea className="min-h-0 flex-1">
@@ -137,9 +141,9 @@ export function BookList({ books, characters, selectedId, query, onQuery, filter
                   type="button"
                   onClick={() => onSelect(b.id)}
                   aria-current={b.id === selectedId ? 'true' : undefined}
-                  className={cn('relative flex min-h-12 w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left max-md:pr-8', b.id === selectedId ? 'bg-accent' : 'hover:bg-accent/50')}
+                  className={cn('relative flex min-h-12 w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left max-md:pr-8', b.id === selectedId ? 'bg-cta/15' : 'hover:bg-accent/50')}
                 >
-                  <kind.icon className={cn('mt-0.5 size-4 shrink-0', kind.cls)} aria-hidden="true" />
+                  <kind.icon className={cn('mt-0.5 size-5 shrink-0', kind.cls)} weight="fill" aria-hidden="true" />
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="flex min-w-0 items-start gap-1.5 text-body font-medium">
                       <span className="line-clamp-2 min-w-0 flex-1 break-words">{b.name}</span>

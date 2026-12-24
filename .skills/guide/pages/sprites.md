@@ -6,7 +6,7 @@ Sprites are small pictures of a character, one per emotion, that appear over the
 
 A sprite window floats over the chat and shows **one character**. It picks the picture from that character's own last lines (see "How the emotion is chosen"; no model is called), and the picture stays until the character speaks again. A narrator card that writes its characters as lines ("Aria: ...") gives each one their own lines; one that writes prose ("Aria laughs with joy") gives each one the sentences that name them, and when those show no emotion, the whole message decides. Drag a window anywhere, drag its lower corner to resize it (double-click the corner to go back to the default size), and press **×** to fold it into a small round chip; press the chip to bring it back.
 
-Sprites are added to a card in the editor, **More** tab, **Sprites**. Settings > Chat Behavior has a switch, "Expression Sprites", that turns every window off, and two choices of which picture goes where.
+Sprites are added to a card in the editor, **Look & voice** tab, **Sprites**. Settings > Chat Behavior has a switch, "Expression Sprites", that turns every window off, and two choices of which picture goes where.
 
 ## Which picture goes where
 

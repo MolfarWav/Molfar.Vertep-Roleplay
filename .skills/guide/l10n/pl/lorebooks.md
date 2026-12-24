@@ -1,4 +1,4 @@
-<!-- source: f979ae71a0fc -->
+<!-- source: 7c4e616b6a89 -->
 # Lorebooki
 
 Lorebook przechowuje krótkie notatki o świecie: miejsca, ludzi, zasady, rzeczy. Każda notatka to **wpis**, który dołącza do zapytania do modelu tylko wtedy, gdy czat go potrzebuje. Przeczytaj tę stronę, by zbudować świat albo zobaczyć, skąd postać coś wiedziała.
@@ -7,7 +7,7 @@ Używaj go do stałych faktów, które mają znaczenie tylko wtedy, gdy się poj
 
 ## Gdzie są księgi
 
-Sekcja **Lorebooks** wymienia wszystkie księgi. Otwarta księga ma zakładki **Entries**, **Rules** (jej ustawienia) i **Used by** (jej karty). Księgi karty są na jej zakładce **Lorebook** w edytorze karty; w czacie **Backstage** otwiera je nad czatem.
+Sekcja **Lorebooks** wymienia wszystkie księgi. **+** nad listą tworzy pustą księgę, księgę z Molfarem albo importuje plik; lejek zatrzymuje tylko księgi globalne, własne, udostępnione lub niepodłączone. Otwarta księga ma zakładki **Entries**, **Rules** (jej ustawienia) i **Used by** (jej karty). Księgi karty są na jej zakładce **Lorebook** w edytorze karty; w czacie **Backstage** otwiera je nad czatem.
 
 ## Jak księga trafia do czatu
 
@@ -37,8 +37,8 @@ Tablica promptu może wyłączyć księgę dla jednego czatu ([[canvas]]). Kilka
 
 ## Import, eksport, tłumaczenie
 
-Import przyjmuje własne pliki aplikacji i pliki World Info z SillyTavern; wpisy bez tekstu są pomijane. Eksport zapisuje jedną księgę albo wszystkie w zipie, w formacie aplikacji, z wyłączonym Global. **Translate this lorebook** (menu "More" księgi) zachowuje stare klucze obok nowych.
+Import przyjmuje własne pliki aplikacji i pliki World Info z SillyTavern; wpisy bez tekstu są pomijane. Export (⋮ nad listą albo w księdze) zapisuje jedną księgę albo wszystkie w zipie, w formacie aplikacji, z wyłączonym Global. **Translate this lorebook** (menu "More" księgi) zachowuje stare klucze obok nowych.
 
 ## Molfar i twoje księgi
 
-**Create with Molfar** na liście ksiąg buduje księgę razem z tobą. Molfar może też dodawać, zmieniać i usuwać wpisy, utworzyć księgę i ją podłączyć. Pokazuje taką zmianę w swoim czacie i zapisuje dopiero, gdy naciśniesz **Apply**; dla wspólnej księgi karta podaje, do ilu innych kart, grup, person i czatów ona trafia. Cofnięcie też pyta o zgodę. Księgę świata czatu edytuje się w zakładce World. Dużą pracę, taką jak cały świat, może zapisać prosto do pliku; jego odpowiedź mówi, co się zmieniło. Zobacz [[characters]], [[vertep:molfar]].
+**+**, **Create with Molfar** nad listą ksiąg buduje księgę razem z tobą. Molfar może też dodawać, zmieniać i usuwać wpisy, utworzyć księgę i ją podłączyć. Pokazuje taką zmianę w swoim czacie i zapisuje dopiero, gdy naciśniesz **Apply**; dla wspólnej księgi karta podaje, do ilu innych kart, grup, person i czatów ona trafia. Cofnięcie też pyta o zgodę. Księgę świata czatu edytuje się w zakładce World. Dużą pracę, taką jak cały świat, może zapisać prosto do pliku; jego odpowiedź mówi, co się zmieniło. Zobacz [[characters]], [[vertep:molfar]].

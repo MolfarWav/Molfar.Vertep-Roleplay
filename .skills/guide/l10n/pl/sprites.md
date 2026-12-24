@@ -1,4 +1,4 @@
-<!-- source: 6f8044399295 -->
+<!-- source: 752ef529abeb -->
 # Sprite'y i okna sprite'ów
 
 Sprite'y to małe obrazki postaci, po jednym na każdą emocję, które pojawiają się nad czatem i zmieniają się wraz z biegiem historii. Ta strona jest dla tych, którzy chcą widzieć kilka postaci naraz, w grupie lub z kartą narratora, albo zbudować wygląd jak z visual novel.
@@ -7,7 +7,7 @@ Sprite'y to małe obrazki postaci, po jednym na każdą emocję, które pojawiaj
 
 Okno sprite'a unosi się nad czatem i pokazuje **jedną postać**. Wybiera obrazek na podstawie ostatnich kwestii tej postaci (patrz „Jak wybierana jest emocja”; żaden model nie jest wywoływany), a obrazek zostaje, dopóki postać znów się nie odezwie. Karta narratora, która zapisuje swoje postacie jako kwestie ("Aria: ..."), daje każdej z nich własne kwestie; ta, która pisze prozą ("Aria śmieje się z radości"), daje każdej z nich zdania, które je nazywają, a gdy nie pokazują one emocji, decyduje cała wiadomość. Przeciągnij okno, gdzie chcesz, przeciągnij jego dolny róg, aby zmienić rozmiar (dwukrotne kliknięcie rogu przywraca rozmiar domyślny), i naciśnij **×**, aby zwinąć je do małej okrągłej pastylki; naciśnij pastylkę, aby je przywrócić.
 
-Sprite'y dodajesz do karty w edytorze, w zakładce **More**, **Sprites**. Settings > Chat Behavior ma przełącznik „Expression Sprites”, który wyłącza wszystkie okna, oraz dwa wybory, który obrazek gdzie trafia.
+Sprite'y dodajesz do karty w edytorze, w zakładce **Look & voice**, **Sprites**. Settings > Chat Behavior ma przełącznik „Expression Sprites”, który wyłącza wszystkie okna, oraz dwa wybory, który obrazek gdzie trafia.
 
 ## Który obrazek gdzie trafia
 

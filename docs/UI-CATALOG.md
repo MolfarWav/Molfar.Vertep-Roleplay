@@ -304,6 +304,10 @@ tonal, Import outline, With Molfar ghost; persona chip uses the violet tone, not
 
 ### 7.2 Characters list (`views/characters-view.tsx`, the owner's four marks)
 
+**Built since (2026-12-24, Molfar.Vertep#703), over the proposal below:** two rows, search / Filter / view / More / New character, then the
+folders. Tags, creator and sort are in `views/characters-filter.tsx`; a filled chat button is on every card. The card editor's header is
+one row (`character/card-actions.tsx` holds the rest as `ui/action-tile.tsx` tiles), its seven tabs are in `lib/editor-tabs.ts`.
+
 1. Header spread out: row 1 title and count with New character (the one primary), row 2 search and sort, row 3 folders, row 4
    "All tags", grid/list switch and a "More" menu (select, import, manage tags and folders). Desktop: one row plus the folders.
 2. Folders block always visible: the existing strip (`characters-view.tsx:484`, the tags marked "folder", `lib/character-folders.ts`)
@@ -453,6 +457,9 @@ per-chat and per-card settings stay in their own panels. Build tasks: engine (an
 and Roleplay (drop `settings` from `sections.ts`, keep the page's route, open it from Home's Customize and the command palette).
 
 ## 9. Lorebooks (owner, 2026-10-31: "the tab needs redoing too")
+
+**Built since (2026-12-24, Molfar.Vertep#703):** one filled button (Add entry); new, Molfar and import under one "+"; the entry's icon says what
+makes it fire (`ENTRY_ICON` in `lore/lore-kind.ts`), rows are divided by hairlines, filter chips show only when they have entries.
 
 Code: `views/lorebooks-view.tsx` (653 lines: list `LorebooksView`, `BookEditor` from line 336, `EntryRowHead` 579), `lore/entry-editor.tsx` (431),
 `lore/book-settings.tsx` (146), `lore/keyword-test.tsx`, `lore/why-rows.tsx`. 51 literals at 11 px or below in these files (25 in the view).

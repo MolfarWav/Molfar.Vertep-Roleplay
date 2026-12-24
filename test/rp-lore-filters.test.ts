@@ -1,7 +1,7 @@
 // The Lorebooks chips and the used-by list: the counts per chip, the "needs keys" warning, the book kinds and the
 // usage line. Pure functions, no DOM.
 import { describe, expect, it } from "bun:test";
-import { ENTRY_FILTERS, bookFilterCounts, entryFilterCounts, matchesBookFilter, matchesEntryFilter, needsKeys } from "../src/lib/lore-filters";
+import { ENTRY_FILTERS, bookFilterCounts, entryFilterCounts, matchesBookFilter, matchesEntryFilter, needsKeys, shownEntryFilters } from "../src/lib/lore-filters";
 import { bookUsageLabel, usedByRows } from "../src/lib/lore-usage";
 import type { Character, LoreEntry, Lorebook } from "../src/lib/types";
 
@@ -64,5 +64,19 @@ describe("book filter chips", () => {
     expect(bookUsageLabel(cards, "b1")).toEqual({ key: "lore.use.own", vars: { name: "c1" }, muted: false });
     expect(bookUsageLabel(cards, "b2")).toEqual({ key: "lore.use.cards", vars: { n: 2 }, muted: false });
     expect(bookUsageLabel([card("c4", null, ["b5"])], "b5")).toEqual({ key: "lore.use.cardsOne", vars: { n: 1 }, muted: false });
+  });
+});
+
+describe("the chips worth showing", () => {
+  const none = { all: 0, on: 0, off: 0, constant: 0, keyed: 0, vector: 0, nokeys: 0 };
+  it("an empty book shows All only", () => {
+    expect(shownEntryFilters(none, "all")).toEqual(["all"]);
+  });
+  it("a kind shows once an entry has it; On and Off once something is off", () => {
+    expect(shownEntryFilters({ ...none, all: 4, on: 4, constant: 1, keyed: 3, nokeys: 1 }, "all")).toEqual(["all", "constant", "keyed", "nokeys"]);
+    expect(shownEntryFilters({ ...none, all: 4, on: 3, off: 1, vector: 4 }, "all")).toEqual(["all", "vector", "on", "off"]);
+  });
+  it("the chosen chip stays when its last entry is gone", () => {
+    expect(shownEntryFilters({ ...none, all: 2, on: 2, keyed: 2 }, "nokeys")).toEqual(["all", "keyed", "nokeys"]);
   });
 });

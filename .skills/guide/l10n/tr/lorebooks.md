@@ -1,4 +1,4 @@
-<!-- source: f979ae71a0fc -->
+<!-- source: 7c4e616b6a89 -->
 # Lorebook'lar
 
 Bir lorebook bir dünya hakkında kısa notlar tutar: yerler, insanlar, kurallar, nesneler. Her not bir **girdidir** ve modele giden isteğe yalnızca sohbetin ona ihtiyacı olduğunda katılır. Bir dünya kurmak ya da bir karakterin bir şeyi neden bildiğini görmek için bu sayfayı okuyun.
@@ -7,7 +7,7 @@ Onu yalnızca gündeme geldiklerinde önemli olan kalıcı bilgiler için kullan
 
 ## Kitaplar nerede durur
 
-**Lorebooks** bölümü tüm kitapları listeler. Açık bir kitabın **Entries**, **Rules** (ayarları) ve **Used by** (kartları) sekmeleri vardır. Bir kartın kitapları, kart düzenleyicideki **Lorebook** sekmesindedir; bir sohbette **Backstage** onları sohbetin üzerinde açar.
+**Lorebooks** bölümü tüm kitapları listeler. Listenin üstündeki **+** boş bir kitap, Molfar ile bir kitap oluşturur veya bir dosya içe aktarır; huni yalnızca global, kendi, paylaşılan veya bağlanmamış kitapları tutar. Açık bir kitabın **Entries**, **Rules** (ayarları) ve **Used by** (kartları) sekmeleri vardır. Bir kartın kitapları, kart düzenleyicideki **Lorebook** sekmesindedir; bir sohbette **Backstage** onları sohbetin üzerinde açar.
 
 ## Bir kitap bir sohbete nasıl ulaşır
 
@@ -37,8 +37,8 @@ Prompt panosu bir kitabı tek bir sohbet için kapatabilir ([[canvas]]). Birkaç
 
 ## İçe aktarma, dışa aktarma, çeviri
 
-İçe aktarma uygulamanın kendi dosyalarını ve SillyTavern World Info dosyalarını alır; metni olmayan girdiler atlanır. Dışa aktarma bir kitabı ya da hepsini bir zip içinde, uygulamanın biçiminde ve Global kapalı olarak kaydeder. **Translate this lorebook** (kitabın "More" menüsü) eski anahtarları yenilerinin yanında tutar.
+İçe aktarma uygulamanın kendi dosyalarını ve SillyTavern World Info dosyalarını alır; metni olmayan girdiler atlanır. Dışa aktarma (listenin üstündeki ⋮ veya kitabın içinde) bir kitabı ya da hepsini bir zip içinde, uygulamanın biçiminde ve Global kapalı olarak kaydeder. **Translate this lorebook** (kitabın "More" menüsü) eski anahtarları yenilerinin yanında tutar.
 
 ## Molfar ve kitaplarınız
 
-Kitap listesindeki **Create with Molfar** sizinle birlikte bir kitap kurar. Molfar ayrıca girdi ekleyebilir, değiştirebilir ve silebilir, bir kitap oluşturup onu bağlayabilir. Böyle bir değişikliği kendi sohbetinde gösterir ve yalnızca **Apply**'a bastığınızda yazar; paylaşılan bir kitapta kart, değişikliğin kaç başka karta, gruba, personaya ve sohbete ulaştığını söyler. Geri alma da sorar. Bir sohbetin dünya kitabı World sekmesinde düzenlenir. Bütün bir dünya gibi büyük bir işi doğrudan dosyaya yazabilir; yanıtı neyin değiştiğini söyler. Bkz. [[characters]], [[vertep:molfar]].
+Kitap listesinin üstündeki **+**, **Create with Molfar** sizinle birlikte bir kitap kurar. Molfar ayrıca girdi ekleyebilir, değiştirebilir ve silebilir, bir kitap oluşturup onu bağlayabilir. Böyle bir değişikliği kendi sohbetinde gösterir ve yalnızca **Apply**'a bastığınızda yazar; paylaşılan bir kitapta kart, değişikliğin kaç başka karta, gruba, personaya ve sohbete ulaştığını söyler. Geri alma da sorar. Bir sohbetin dünya kitabı World sekmesinde düzenlenir. Bütün bir dünya gibi büyük bir işi doğrudan dosyaya yazabilir; yanıtı neyin değiştiğini söyler. Bkz. [[characters]], [[vertep:molfar]].
