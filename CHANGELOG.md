@@ -15,6 +15,14 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: after messages were deleted, an outdated chapter could stay outdated for good and hold every later one in the prompt.
 - Fixed: a finished chapter was thrown away when you opened another chat at that moment.
 - Changed: a long stretch in one place is cut into whole parts of 40 messages. The borders moved with every message, which left 54 to 82 small chapters for 600 messages; now there are 14 or 15.
+- Fixed: messages left right after a chapter you edited, when its own last ones were deleted, got no chapter.
+- Fixed: **a character can promise again (Molfar.Vertep#693).** After eight vows, threats and secrets the Said list was full for good, and every new one was dropped. Now the oldest makes room; one the story hinges on, or one you edited, goes last. An entry you take off the list frees its place.
+- Fixed: **a branch keeps its story.** It began with an empty Dashboard, strangers and no link to the earlier chat. Now it starts with the Dashboard, your notes, quests and off-screen events as they were at that message, and nothing that came later.
+- Fixed: **a typing error mended in an old message no longer wipes the relationship.** The Dashboard threw away every reading after it. Now it keeps them when at most three words change by a letter or two; a rewritten message is still read anew. Deleting old history from the top keeps the relationship, the notes, the vows and the quests too.
+- Fixed: what a character noted or was lied to about in an earlier chat faded when it grew old. Now it becomes a fact of the chat that continues, unless the earlier chat already holds it. The first time an older continued chat is opened, several such facts may appear at once.
+- Fixed: a pinned note stood in every reply twice, in the Dashboard's block and as a fact. While the block is on, only there.
+- Fixed: messages sent, or a swipe made, while the Dashboard was still reading got the answer for the older text.
+- Fixed: a deleted chat left the files of the Dashboard, Meanwhile, the registry, agents and others behind, and its world book when it went with its character or group. Files of chats deleted before this stay where they are.
 
 ## 4.212.0 (2026-12-24)
 

@@ -499,4 +499,78 @@ describe("#693: the edges", () => {
     expect(exists("lorebooks/world-c1.json")).toBe(false);
     expect(exists("lorebooks/shared.json")).toBe(true);
   });
+
+  it("history deleted from the top is carried on from: a swipe, an unread message and a branch keep the relationship, the notes and the vows", () => {
+    const was = play("c1").snapshots["m6#0"];
+    writeChat("c1", [...story(), U("m7", "And now?")]);
+    // the newest message is all that stays, and no reading of its own stands on it
+    engine("DELETE", "/chats/c1/messages/m7", undefined, { scope: "above" });
+    const child = fork("c1", "m7");
+    for (const id of ["c1", child]) {
+      const line = [...(engine("GET", `/chats/${id}`).json.messages as Msg[])];
+      expect(line.map((m) => m.id)).toEqual(["m7"]);
+      writeChat(id, [...line, A("m8", "Well.")]);
+      update(mockHost([reply({ minutes: 5 })]), id);
+      writeChat(id, [...line, { ...A("m8", "Better."), swipe: 1, swipes: ["Well.", "Better."] }]);
+      update(mockHost([reply({ minutes: 5 })]), id);
+      const st = state(id);
+      expect(st.trimmed).toBeUndefined();
+      for (const key of ["m8#0", "m8#1"]) expect(st.snapshots[key].chars.Aria.stats).toEqual(was.chars.Aria.stats);
+      expect(st.snapshots["m8#1"].turn).toBe(was.turn + 1);
+      const v = view(id).view;
+      expect(texts(v.chars.Aria.said)).toEqual(["I will never lock the gate against you.", "Tomorrow I shall cook for you."]);
+      expect(texts(v.chars.Aria.notebook).sort()).toEqual(["The gardener grows roses behind the mill", "The gardener keeps their word"]);
+      expect(texts(v.threads)).toEqual(["Who has the second key?"]);
+      // it is the chat's own story, no other chat's
+      expect(view(id).inherit ?? null).toBeNull();
+    }
+  });
+
+  it("deleting from the top twice before the Dashboard reads anything keeps it too", () => {
+    const was = play("c1").snapshots["m6#0"];
+    writeChat("c1", [...story(), U("m7", "And now?"), U("m7b", "Hm?")]);
+    engine("DELETE", "/chats/c1/messages/m6", undefined, { scope: "above" });
+    engine("DELETE", "/chats/c1/messages/m7b", undefined, { scope: "above" });
+    writeChat("c1", [U("m7b", "Hm?"), A("m8", "Well.")]);
+    update(mockHost([reply({ minutes: 5 })]), "c1");
+    expect(state("c1").snapshots["m8#0"].chars.Aria.stats).toEqual(was.chars.Aria.stats);
+    expect(texts(view("c1").view.chars.Aria.said)).toHaveLength(2);
+  });
+
+  it("only a mended typing error is a small edit", () => {
+    const same = [["I recieved your letter.", "I received your letter."], ["we went home,she slept", "We went home, she slept."], ["\u041f\u0440\u0438\u0432\u0456\u0442, \u044f \u043d\u043e\u0432\u0438\u0439 \u0441\u0430\u0434\u0456\u0432\u043d\u0438\u043a.", "\u041f\u0440\u0438\u0432\u0456\u0442, \u044f \u043d\u043e\u0432\u0438\u0439 \u0441\u0430\u0434\u043e\u0432\u043d\u0438\u043a."]];
+    const other = [["Anna killed Maria at the old mill by the river.", "Maria killed Anna at the old mill by the river."], ["Kiss me", "Kill me"], ["I trust him with the key.", "I trust her with the key."], ["Meet me at six by the gate.", "Meet me at ten by the gate."], ["She is willing to go.", "She is unwilling to go."], ["\u0412\u043e\u043d\u0430 \u0437\u0433\u043e\u0434\u043d\u0430 \u0439\u0442\u0438.", "\u0412\u043e\u043d\u0430 \u043d\u0435\u0437\u0433\u043e\u0434\u043d\u0430 \u0439\u0442\u0438."], ["\u042f \u043b\u044e\u0431\u043b\u044e \u0442\u0435\u0431\u0435.", "\u042f \u0433\u0443\u0431\u043b\u044e \u0442\u0435\u0431\u0435."], ["The rain fell all night on the roof.", "The rain fell all night on the roof. She stabbed him."]];
+    for (const [a, b] of same) expect([a, E.smallEdit(a!, b!)]).toEqual([a, true]);
+    for (const [a, b] of other) expect([a, E.smallEdit(a!, b!)]).toEqual([a, false]);
+  });
+
+  it("a quest the user closed after the branch message is open in the branch", () => {
+    play("c1");
+    const id = view("c1").view.threads[0].id;
+    expect(drive(mockHost(), { method: "POST", path: "/dashboard/notes", body: { chatId: "c1", op: "thread-edit", id, status: "resolved" } }).status).toBe(200);
+    expect(view("c1").view.threads.filter((t: any) => t.status === "open")).toHaveLength(0);
+    const child = fork("c1", "m4");
+    expect(texts(view(child).view.threads.filter((t: any) => t.status === "open"))).toEqual(["Who has the second key?"]);
+  });
+
+  it("a vow said again after it made room counts again", () => {
+    play("c1");
+    const st = state("c1");
+    st.said.Aria = Array.from({ length: 9 }, (_, i) => ({ id: "s" + (i + 20), text: "Old oath " + "abcdefghi"[i]!.repeat(7) + " number " + i, kind: "vow", turn: 1, src: "m2#0", source: "chat", ...(i === 0 ? { outBy: "m4#0" } : {}) }));
+    st.snapshots["m6#0"].turn = 100;
+    writeJson("dashboard/state/c1.json", st);
+    writeChat("c1", [...story(), U("m7", "And now?"), A("m8", "Old oath once more.")]);
+    update(mockHost([reply({ said: [{ who: "Aria", text: "Old oath aaaaaaa number 0", kind: "vow", strength: 2 }] })]), "c1");
+    expect(texts(view("c1").view.chars.Aria.said)).toContain("Old oath aaaaaaa number 0");
+  });
+
+  it("a carried note the earlier chat's record tells already is no second fact", () => {
+    writeChat("c1", story());
+    writeChat("c2", [U("n1", "Another year."), A("n2", "So it is.")]);
+    writeJson("litopys/links.json", { v: 1, links: { c2: { from: "c1", at: 1 } } });
+    writeJson("litopys/chats/c1.json", { ...L.emptyChat("c1"), migrated: true, facts: [{ id: "f1", text: "The gardener once saved her brother.", subject: "world", knownBy: "all", type: "event", weight: "important", status: "active", origin: "user", src: { from: null, to: null }, at: 1, updatedAt: 1 }], counters: { chapter: 0, fact: 1, proposal: 0, arc: 0, habit: 0, turn: 0 } });
+    writeJson("dashboard/state/c2.json", { v: 2, chatId: "c2", snapshots: { "n2#0": { turn: 50, present: ["Aria"], chars: { Aria: {} } } }, notebook: { Aria: [{ id: "n1", text: "The gardener once saved her brother.", how: "saw", src: "inherit", fromChat: "c1", turn: 9, weight: "important" }] } });
+    L.onTick({}, mockHost().host);
+    expect(exists("litopys/chats/c2.json") ? texts(readJson("litopys/chats/c2.json").facts) : []).toEqual([]);
+  });
 });

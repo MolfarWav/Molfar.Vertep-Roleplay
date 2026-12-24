@@ -347,6 +347,23 @@ describe("no message is left without a chapter", () => {
     expect(settle(msgs)).toBe(0);
   });
 
+  it("a chapter the user edited ends where its own messages end: the ones after it are told", () => {
+    let msgs = story(30);
+    writeDash("c1", { m2: { place: "Hall" }, m12: { place: "Garden" } });
+    settle(msgs);
+    const id = saved().chapters[0].id;
+    expect(L.handleRoute({ method: "POST", path: "/litopys/chapters", body: { chatId: "c1", op: "edit", id, text: "My own words." } }, mockHost().host).status).toBe(200);
+    settle(msgs);
+    msgs = [...msgs.filter((m) => !["m8", "m9", "m10", "m11"].includes(m.id)), ...story(40).slice(30)];
+    writeDash("c1", { m2: { place: "Hall" }, m12: { place: "Garden" }, m32: { place: "Mill" } });
+    settle(msgs);
+    const line = L.activeLine(msgs);
+    const own = saved().chapters.find((c: any) => c.id === id);
+    expect(own).toMatchObject({ text: "My own words.", to: "m7", count: 7 });
+    // m12 to m31 have a chapter of their own
+    expect(told(msgs).some(([from, to]: number[]) => line[from! - 1]!.id === "m12" && line[to! - 1]!.id === "m31")).toBe(true);
+  });
+
   it("a scene left out and then cut shorter does not take the next messages along", () => {
     const msgs = story(130);
     writeDash("c1", ONE_PLACE);

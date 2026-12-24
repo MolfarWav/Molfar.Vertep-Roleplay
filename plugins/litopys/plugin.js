@@ -2678,6 +2678,30 @@ export function rangeOf(ch, line) {
   return { fromIdx, toIdx: Math.min(line.length - 1, fromIdx + Math.max(1, Number(ch.count) || 1) - 1), orphan: false, partial: true };
 }
 
+/**
+ * A chapter the user edited keeps the ids of its messages (`ids`): when its last ones are deleted it ends at the last one left. By
+ * its count alone it would lie over the messages after it, and nobody would tell those (#691). True when it changed.
+ */
+function fitEdited(ch, line) {
+  if (!isObj(ch) || ch.edited !== true) return false;
+  const r = rangeOf(ch, line);
+  if (r.orphan) return false;
+  if (!r.partial) {
+    const ids = line.slice(r.fromIdx, r.toIdx + 1).map((m) => m.id);
+    if (Array.isArray(ch.ids) && ch.ids.length === ids.length && ids.every((id, i) => id === ch.ids[i])) return false;
+    ch.ids = ids;
+    return true;
+  }
+  if (!Array.isArray(ch.ids)) return false;
+  const mine = new Set(ch.ids);
+  let last = r.fromIdx;
+  for (let i = r.fromIdx; i <= r.toIdx; i++) if (mine.has(line[i].id)) last = i;
+  ch.to = line[last].id;
+  ch.count = last - r.fromIdx + 1;
+  ch.ids = line.slice(r.fromIdx, last + 1).map((m) => m.id);
+  return true;
+}
+
 /** A chapter whose messages changed (or went missing) is stale. True when any chapter changed. */
 export function markStale(st, line, checked) {
   let changed = false;
@@ -6531,9 +6555,6 @@ export function migrateChat(fsx, chatId, meta, line, now) {
 export function forkFrom(fsx, parentSt, parentLine, parentMessageId, chatId, childLine, now) {
   const child = emptyChat(chatId);
   child.migrated = true;
-  // the Dashboard's notes and lies come along in a branch (#693): the ones that are facts here already are not moved again
-  child.fromNotes = arr(parentSt.fromNotes).slice();
-  child.fromLies = arr(parentSt.fromLies).slice();
   child.counters = {
     chapter: Number(parentSt.counters.chapter) || 0,
     fact: Number(parentSt.counters.fact) || 0,
@@ -6579,6 +6600,12 @@ export function forkFrom(fsx, parentSt, parentLine, parentMessageId, chatId, chi
       copiedIds.add(f.id);
     }
   }
+
+  // the Dashboard's notes and lies come along in a branch (#693): one that is a fact here already is not moved again
+  const said = readDash(fsx, parentSt.chatId);
+  const notes = new Map(Object.values(isObj(said) && isObj(said.notebook) ? said.notebook : {}).flatMap(arr).filter(isObj).map((n) => [str(n.id), str(n.text)]));
+  child.fromNotes = arr(parentSt.fromNotes).filter((id) => !notes.has(id) || child.facts.some((f) => sameFact(notes.get(id), f.text)));
+  child.fromLies = arr(parentSt.fromLies).filter((x) => child.facts.some((f) => f.lie && f.lie + "~" + f.holder === x && f.status === "active"));
 
   for (const f of child.facts) {
     if (f.status === "retired" && f.mergedInto && !copiedIds.has(f.mergedInto) && inForce(byId.get(f.mergedInto))) {
@@ -7202,14 +7229,17 @@ export function repeatsCardText(rule, sentences) {
   return lines.length > 1 && lines.every((l) => list.some((s) => lineOverlaps(l, s)));
 }
 
-/** What the chats this one continues have moved already (`fromNotes` or `fromLies`, ids are kept when notes are carried): those facts reach this chat as its backstory. */
+/** What the chats this one continues have moved already (`fromNotes` or `fromLies`, ids are kept when notes are carried) and the facts they hold: those reach this chat as its backstory. */
 function movedBefore(fsx, chatId, field) {
-  const out = new Set();
+  const out = { ids: new Set(), facts: [] };
   const links = loadLinks(fsx);
   const seen = new Set([chatId]);
   for (let id = links[chatId] && links[chatId].from; id && !seen.has(id) && seen.size < 12; id = links[id] && links[id].from) {
     seen.add(id);
-    for (const x of arr((loadChatFile(fsx, id) || {})[field])) out.add(x);
+    const st = loadChatFile(fsx, id);
+    if (!st) continue;
+    for (const x of arr(st[field])) out.ids.add(x);
+    out.facts.push(...st.facts.filter((f) => isObj(f) && f.status === "active"));
   }
   return out;
 }
@@ -7361,7 +7391,7 @@ export function liesToMove(fsx, chatId, st, dash, line) {
   for (const lie of liveLies(dash, line, overlay).live) {
     if (!lie.text || !Number.isFinite(lie.turn) || now - lie.turn < age) continue;
     if (lie.src === "inherit") earlier = earlier || movedBefore(fsx, chatId, "fromLies");
-    for (const holder of lie.believers) if (!moved.has(lie.id + "~" + holder) && !(lie.src === "inherit" && earlier.has(lie.id + "~" + holder))) out.push({ lie: lie.id, holder, liar: lie.liar, text: cut(lie.text, 300), src: noteSrc(dash, line, lie.src, lie.turn) });
+    for (const holder of lie.believers) if (!moved.has(lie.id + "~" + holder) && !(lie.src === "inherit" && earlier.ids.has(lie.id + "~" + holder))) out.push({ lie: lie.id, holder, liar: lie.liar, text: cut(lie.text, 300), src: noteSrc(dash, line, lie.src, lie.turn) });
   }
   return out;
 }
@@ -7480,7 +7510,10 @@ export function notesToMove(fsx, chatId, st, dash, line, userName) {
   for (const n of liveNotes(dash, line, overlay, true)) {
     if (told && n.tag === "pinned") continue;
     if (moved.has(n.id) || !n.text || !Number.isFinite(n.turn) || now - n.turn < age) continue;
-    if (n.src === "inherit" && (earlier = earlier || movedBefore(fsx, chatId, "fromNotes")).has(n.id)) continue;
+    if (n.src === "inherit") {
+      earlier = earlier || movedBefore(fsx, chatId, "fromNotes");
+      if (earlier.ids.has(n.id) || earlier.facts.some((f) => sameFact(n.text, f.text))) continue;
+    }
     const pinned = n.tag === "pinned";
     const weight = pinned ? "important" : n.tag === "important" || n.weight === "important" ? "important" : n.weight === "key" ? "key" : null;
     if (!weight) continue; // everyday notes fade
@@ -7785,6 +7818,7 @@ export function onTick(_ctx, host) {
           continue;
         }
         const checked = checkedChapters(fsx, chatId);
+        for (const g of gen === st ? [st] : [st, gen]) for (const ch of g.chapters) if (fitEdited(ch, line)) changed = true;
         if (markStale(st, line, checked)) changed = true;
         if (gen !== st && markStale(gen, line, checked)) changed = true;
         checked.save();
@@ -10584,6 +10618,7 @@ export function chapterRoute(fsx, body) {
       }
       ch.edited = true;
       ch.editedAt = now;
+      fitEdited(ch, line);
       // the user wrote it for the messages as they are now
       const r = rangeOf(ch, line);
       if (!r.orphan && !r.partial) ch.sig = chapterSig(line.slice(r.fromIdx, r.toIdx + 1));

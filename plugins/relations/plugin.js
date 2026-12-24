@@ -3947,7 +3947,32 @@ function normalizeState(raw, chatId) {
 /** The state of a chat and whether its file exists. */
 function loadState(fsx, chatId) {
   const raw = readJson(fsx, STATE_DIR + chatId + ".json", null);
-  return { state: normalizeState(raw, chatId), existed: raw !== null };
+  const state = normalizeState(raw, chatId);
+  if (isObj(raw) && isObj(raw.trimmed)) carryTrimmed(state, raw.trimmed);
+  return { state, existed: raw !== null };
+}
+
+/**
+ * Old history was deleted from the top of the chat (#693): the engine leaves `trimmed: { keys, last }`, the deleted messages' keys and
+ * the last reading among them. The chat goes on from that reading the way a chat goes on from an earlier one: the snapshot
+ * becomes the carried one, and what was noted, said and named in the deleted messages is carried with it.
+ */
+function carryTrimmed(state, trimmed) {
+  delete state.trimmed;
+  const keys = arr(trimmed.keys).map(String);
+  const snap = state.snapshots[trimmed.last];
+  if (!isObj(snap)) return;
+  const was = activeInherit(state);
+  const seed = seedOf({ state, snap, keys }, was ? was.from : null, was ? was.title : "", activeNotebook(state, keys), arr(snap.threads));
+  const gone = new Set([...keys, INHERIT_KEY]);
+  for (const bag of ["notebook", "names", "said", "journal"]) {
+    for (const [name, list] of Object.entries(isObj(state[bag]) ? state[bag] : {})) {
+      state[bag][name] = arr(list).filter((x) => !gone.has(x.src));
+      if (!state[bag][name].length) delete state[bag][name];
+    }
+  }
+  for (const k of keys) delete state.snapshots[k];
+  applyInherit(state, seed);
 }
 
 /** The registry file, when the run changed it or the chat has none yet (it starts as a copy of the earlier chat's). */
@@ -4039,12 +4064,18 @@ function buildInherit(fsx, chatId) {
   const from = linkedFrom(fsx, chatId);
   const end = from ? endStateOf(fsx, from) : null;
   if (!end) return null;
-  const cfg = loadConfig(fsx);
-  const alive = freshNotes(effectiveNotebook(end.state, end.keys, end.overlay).live, end.snap.turn, noteAgeOf(cfg));
+  const alive = freshNotes(effectiveNotebook(end.state, end.keys, end.overlay).live, end.snap.turn, noteAgeOf(loadConfig(fsx)));
+  const threads = effectiveThreads(end.overlay, end.snap.threads, end.snap.turn).filter((t) => t.status === "open" && str(t.text));
+  return seedOf(end, from, str(end.chat.meta.title) || from, alive, threads);
+}
+
+/** The carried state of the end of a story: `end` = { state, snap, keys }, with the notes and quests that count there. `from`: the earlier chat, null for this one's own deleted part. */
+function seedOf(end, from, title, alive, threads) {
+  const mark = from && end.chat ? { fromChat: from } : {};
   const notebook = {};
   let notes = 0;
   for (const [name, list] of Object.entries(alive)) {
-    const kept = arr(list).filter((n) => isObj(n) && str(n.text)).map(({ retiredBy: _r, ...n }) => ({ ...n, src: INHERIT_KEY, fromChat: from }));
+    const kept = arr(list).filter((n) => isObj(n) && str(n.text)).map(({ retiredBy: _r, ...n }) => ({ ...n, src: INHERIT_KEY, ...mark }));
     if (kept.length) {
       notebook[name] = kept;
       notes += kept.length;
@@ -4062,7 +4093,7 @@ function buildInherit(fsx, chatId) {
       .filter((s) => isObj(s) && str(s.text))
       .map((s) => {
         const { exposed: _x, ...rest } = s;
-        const c = { ...rest, src: INHERIT_KEY, fromChat: from };
+        const c = { ...rest, src: INHERIT_KEY, ...mark };
         // who still believes a lie is settled here: the new chat does not see the old chat's snapshot keys (#184 P4)
         if (Array.isArray(s.heardBy)) {
           const b = believersOf(s, name, end.keys, null);
@@ -4076,10 +4107,9 @@ function buildInherit(fsx, chatId) {
   // the people lines as they stand (the newest one per person): kept like what the characters said, the thoughts are not carried
   const journal = {};
   for (const [name, list] of Object.entries(effectiveJournal(end.state, end.keys))) {
-    const kept = arr(list).map((j) => ({ ...j, src: INHERIT_KEY, fromChat: from }));
+    const kept = arr(list).map((j) => ({ ...j, src: INHERIT_KEY, ...mark }));
     if (kept.length) journal[name] = kept;
   }
-  const threads = effectiveThreads(end.overlay, end.snap.threads, end.snap.turn).filter((t) => t.status === "open" && str(t.text));
   const { sig: _s, base: _b, partial: _p, fast: _f, ...snap } = end.snap;
   // the thought is not carried: a character's last thought belongs to the chat it was written in
   const chars = isObj(snap.chars)
@@ -4089,7 +4119,7 @@ function buildInherit(fsx, chatId) {
     inherited: {
       v: 1,
       from,
-      title: str(end.chat.meta.title) || from,
+      title,
       at: Date.now(),
       turn: end.snap.turn || 0,
       notes,
@@ -8396,12 +8426,15 @@ const SAID_RESTING = 24;
 /** What a present character said and is held to (#98): the strongest few of a turn; the user's own words are never kept. */
 function applySaid(ctx, out, present, turn, K) {
   const { state } = ctx;
-  const live = activeBySrc(state.said, ctx.line.map((l) => l.key));
-  const counted = effectiveSaid(state, ctx.line.map((l) => l.key), ctx.overlay);
+  const keys = ctx.line.map((l) => l.key);
+  // `live` with the ones the user took off the list (they are not written again), `counted` without them (they take no place)
+  const live = activeSaid(state, keys);
+  const counted = effectiveSaid(state, keys, ctx.overlay);
+  const on = keySet(keys);
   const limit = saidPerTurnOf(ctx.cfg);
   const fresh = {};
   const kept = ctx.keptOut || { user: 0, absent: 0 };
-  const notes = activeBySrc(state.notebook, ctx.line.map((l) => l.key));
+  const notes = activeBySrc(state.notebook, keys);
   let used = 0;
   // the strongest first, so the turn's room goes to what matters
   const reported = arr(out.said)
@@ -8442,7 +8475,7 @@ function applySaid(ctx, out, present, turn, K) {
       const raw = arr(state.said[who]).find((e) => e.id === oldest.id);
       if (raw) raw.outBy = K;
       counted[who] = mine.filter((e) => e.id !== oldest.id);
-      const resting = arr(state.said[who]).filter((e) => e.outBy);
+      const resting = arr(state.said[who]).filter((e) => on.has(e.src) && on.has(e.outBy));
       if (resting.length > SAID_RESTING) state.said[who] = arr(state.said[who]).filter((e) => !resting.slice(0, resting.length - SAID_RESTING).includes(e));
     }
     state.counters.said += 1;
@@ -12500,7 +12533,7 @@ function inheritInfo(fsx, chatId, state) {
   return {
     from,
     title: was ? was.title || "" : str((readChat(fsx, from) || { meta: {} }).meta.title),
-    on: !!activeInherit(state),
+    on: !!was && !!activeInherit(state),
     // the user chose to start clean (an earlier chat with no Dashboard state to carry is neither on nor off)
     off: !!was && was.off === true,
     notes: was ? Number(was.notes) || 0 : 0,
@@ -12508,7 +12541,7 @@ function inheritInfo(fsx, chatId, state) {
     canSwitch: !own,
     // linked after the chat had read turns of its own: its Dashboard was built without the earlier chat, and can be
     // rebuilt on top of it (the chat is read again, one sensor call; the user's own notes stay)
-    canRebase: own && !was && !!endStateOf(fsx, from),
+    canRebase: own && !isObj(state.inherited) && !!endStateOf(fsx, from),
   };
 }
 
@@ -13360,7 +13393,7 @@ function notesRoute(req, fsx) {
     if (p.type === "close") {
       // closing is the owner's yes; "keep" asks again only after as many checks as it took to get here
       const e = editOfThread(p.threadId);
-      if (op === "proposal-accept") e.status = "resolved";
+      if (op === "proposal-accept") Object.assign(e, { status: "resolved", at });
       else e.keptAt = at;
       ov.threads.edits[p.threadId] = e;
     } else if (op === "proposal-accept") {
@@ -13370,7 +13403,7 @@ function notesRoute(req, fsx) {
         // full: the owner names the open quest this one replaces
         const victim = threads.find((t) => t.id === str(b.replace) && t.status === "open" && (parent ? t.parent === parent : !t.parent && questKind(t) === kind));
         if (!victim) return bad("that kind is full: name an open quest of it to replace", 409);
-        ov.threads.edits[victim.id] = { ...editOfThread(victim.id), status: "resolved" };
+        ov.threads.edits[victim.id] = { ...editOfThread(victim.id), status: "resolved", at };
       }
       ov.counter += 1;
       ov.threads.added.push({ id: "ut" + ov.counter, text: p.text, ...(str(p.done) ? { done: str(p.done) } : {}), at: Date.now(), since: at, kind: p.kind, ...(parent ? { parent } : {}), proposed: true });

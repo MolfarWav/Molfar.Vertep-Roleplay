@@ -26,6 +26,8 @@ A character who is in touch from elsewhere (a text, a letter, a call, a video) i
 
 **The first reply.** The Dashboard reads a reply after it is written, so before the first one it knows nothing yet. Until then the model is told what the cards themselves say: how the speaker starts out toward you (from the [[soul]]) and the pairs from the card's Relations tab. It costs no call, says nothing about the scene, and gives way to what the Dashboard reads. A chat that continues another one starts from that chat's state instead.
 
+**Edits, deletions and branches.** A typing error mended in an old message changes nothing here. Rewrite an old message, and the Dashboard reads the chat anew from there on. Delete old history from the top, and the feelings, notes, vows and quests stay as they were. A branch starts with the Dashboard as it was at the branch message; from a message far back, whose reading is no longer kept (the newest 40 are), it starts empty.
+
 **Who has left.** For two readings after someone leaves, the note to the model also says "No longer here: Bram", since the messages above still show them in the room. When they come back, their place and mood are told anew.
 
 **When the Dashboard is behind.** A reading can fail, still be running, or be off (Manual mode), and in a group the second member answers before the first reply is read. The model is then told how old the note is ("as it was one reply ago") and that the newer messages are right. Two or more replies behind, the mood, what is in the hands and who stands where are left out; the feelings and what a character learned stay. A mood the story has not mentioned for a few replies also stops being told as the mood now. When the Dashboard says it is behind, press **Update** there.
@@ -66,7 +68,7 @@ The reply’s prompt carries up to four short lines about these pairs, as words 
 
 ## What a character said, and lies
 
-Under a person's notebook the **Said** list keeps the strong things they said and are held to: a vow, a threat, a confession, an order. A lie is kept there too, covered until you choose "Show hidden".
+Under a person's notebook the **Said** list keeps the strong things they said and are held to: a vow, a threat, a confession, an order. A lie is kept there too, covered until you choose "Show hidden". A character holds about eight of them at once: when a new one comes, the oldest makes room, and one you edited or the story hinges on goes last.
 
 When a character lies in front of others, the others take it as true. Their next replies treat it as something they were told and have no reason to doubt, until the story shows otherwise. Only the people who were in the scene are fooled, and only in their own replies: someone else speaking does not repeat the lie.
 

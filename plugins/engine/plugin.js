@@ -2472,26 +2472,45 @@ function dashHeadSig(m) {
   const t = String((m && m.text) || "").trim().replace(/\s+/g, " ").slice(0, 60);
   return t.length + ":" + dashTextSig([{ text: t }]);
 }
-/** Is the new text the old one with a typing error mended? Nine tenths of the letters (by threes) are the same, and the same numbers and denials stand in it. */
+/** How many letters differ, two swapped neighbours counted once; stops counting past `max`. */
+function lettersApart(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let before = [];
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+    }
+    before = prev;
+    prev = row;
+  }
+  return prev[b.length];
+}
+/**
+ * Is the new text the old one with typing errors mended? The same words in the same order, at most three of them changed, each a
+ * word of four letters or more by one letter (two from eight letters on). A changed name, number, denial, a word more or less
+ * is another text. Punctuation, spaces and capitals do not count.
+ */
 export function smallEdit(before, after) {
-  const plain = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim();
-  const a = plain(before);
-  const b = plain(after);
-  if (a === b) return true;
-  const threes = (t) => {
-    const out = new Map();
-    for (let i = 0; i + 3 <= t.length; i++) out.set(t.slice(i, i + 3), (out.get(t.slice(i, i + 3)) || 0) + 1);
-    return out;
-  };
-  const x = threes(a);
-  const y = threes(b);
-  let hit = 0;
-  for (const [g, n] of x) hit += Math.min(n, y.get(g) || 0);
-  const total = Math.max(1, a.length - 2) + Math.max(1, b.length - 2);
-  // a short line changes by a few letters: three of them are a typing error too
-  if ((2 * hit) / total < 0.9 && !(Math.abs(a.length - b.length) <= 2 && total - 2 * hit <= 8)) return false;
-  const weighty = (t) => (t.match(/\d+|(?<![\p{L}\p{N}])(?:not|no|never|none|cannot|\u043d\u0435|\u043d\u0456|\u043d\u0456\u043a\u043e\u043b\u0438|\u043d\u0435\u043c\u0430\u0454|\u043d\u0435\u0442|\u043d\u0438\u043a\u043e\u0433\u0434\u0430)(?![\p{L}\p{N}])|n['\u2019]t(?![\p{L}])/gu) || []).join(" ");
-  return weighty(a) === weighty(b);
+  const words = (t) => [...String(t || "").matchAll(/[\p{L}\p{M}\p{N}]+(?:['\u2019\u02BC][\p{L}\p{M}\p{N}]+)*/gu)].map((m) => ({ raw: m[0], w: m[0].toLowerCase().replace(/[\u2019\u02BC]/g, "'"), first: m.index === 0 || /(?:^|[.!?\n*"\u00ab\u201c\u2014-])\s*$/.test(String(t).slice(Math.max(0, m.index - 4), m.index)) }));
+  const a = words(before);
+  const b = words(after);
+  if (a.length !== b.length) return false;
+  let changed = 0;
+  for (let i = 0; i < a.length; i++) {
+    const x = a[i].w;
+    const y = b[i].w;
+    if (x === y) continue;
+    if (++changed > 3 || Math.min(x.length, y.length) < 4 || /\p{N}/u.test(x + y)) return false;
+    const name = (t) => !t.first && /^\p{Lu}/u.test(t.raw);
+    if (name(a[i]) || name(b[i])) return false;
+    // "not" and a prefix that denies: \u0437\u0433\u043e\u0434\u043d\u0430 / \u043d\u0435\u0437\u0433\u043e\u0434\u043d\u0430, willing / unwilling
+    if (x.endsWith(y) || y.endsWith(x)) return false;
+    if (lettersApart(x, y, 2) > (Math.min(x.length, y.length) >= 8 ? 2 : 1)) return false;
+  }
+  return true;
 }
 /**
  * The Dashboard trusts a reading while the text it read is as it was, so one letter changed far back, or old history deleted,
@@ -2521,6 +2540,31 @@ function resignDash(fsx, id, before, after) {
   if (changed) fsx.write(DASH_STATE_DIR + id + ".json", JSON.stringify(st, null, 2));
 }
 /**
+ * History deleted from the top: the readings that stay are signed anew, and the last one that goes is left for the Dashboard to
+ * carry on from (`trimmed`, read by `carryTrimmed` in plugins/relations), or the next reading would begin from strangers.
+ */
+function trimDash(fsx, id, before, after) {
+  const rel = DASH_STATE_DIR + id + ".json";
+  const was = jsonAt(fsx, rel);
+  resignDash(fsx, id, before, after);
+  if (!was || !was.snapshots) return;
+  const stay = new Set(after.map((m) => String(m.id)));
+  const keys = before.filter((m) => !stay.has(String(m.id))).map(swipeKey);
+  const at = new Map(before.map((m, i) => [swipeKey(m), i]));
+  const stands = (key) => {
+    const snap = was.snapshots[key];
+    if (!snap) return false;
+    if (typeof snap.sig !== "string" || !("base" in snap)) return true;
+    const from = snap.base === null ? -1 : at.has(snap.base) ? at.get(snap.base) : null;
+    return from !== null && dashTextSig(before.slice(from + 1, at.get(key) + 1).filter((m) => typeof m.text === "string" && m.text.trim())) === snap.sig;
+  };
+  const last = keys.filter(stands).pop() || (was.trimmed && was.trimmed.last) || "";
+  if (!last) return;
+  const st = jsonAt(fsx, rel);
+  st.trimmed = { keys: [...((was.trimmed && was.trimmed.keys) || []), ...keys], last };
+  fsx.write(rel, JSON.stringify(st, null, 2));
+}
+/**
  * A branch starts with the story as it was at its last message: what the Dashboard, the user's own notes on it and Meanwhile
  * hold up to there, the registry whole (ids must mean the same people), what the characters know of the lorebook, the World
  * DM's snapshots, and the link to the earlier chat. Nothing read after the branch message is copied, so a branch of a
@@ -2540,6 +2584,13 @@ function forkStory(fsx, fromId, meta, msgs) {
   if (reg) fsx.write("registry/" + toId + ".json", JSON.stringify({ ...reg, chatId: toId }));
   for (const dir of ["dashboard/voices/", "lore-known/", "world/snaps/"]) {
     const v = jsonAt(fsx, dir + fromId + ".json");
+    // the World DM goes back to what it knew before its first run past the branch message; when that is older than its snapshots
+    // reach, it would read the whole branch again, so it keeps the state it was copied with
+    if (dir === "world/snaps/") {
+      const past = v && list(v.snaps).find((x) => !here(x.upTo));
+      const known = past && past.core ? past.core.lastKey : "";
+      if (!meta.worldBookId || (known && !here(known))) continue;
+    }
     if (v) put(dir + toId + ".json", typeof v.chatId === "string" ? { ...v, chatId: toId } : v);
   }
 
@@ -2556,23 +2607,26 @@ function forkStory(fsx, fromId, meta, msgs) {
 
   const st = jsonAt(fsx, DASH_STATE_DIR + fromId + ".json");
   if (!st) return;
-  const keyed = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => here(k)));
+  // what an unread cut from the top left to carry on from belongs to the branch as well (`trimDash`)
+  const cut = new Set(list(st.trimmed && st.trimmed.keys));
+  const told = (key) => here(key) || cut.has(key);
+  const keyed = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => told(k)));
   /** { name: [entries] } without the later entries; `clean` takes a later mark off an entry that stays */
-  const bag = (b, clean = (x) => x) => Object.fromEntries(Object.entries(b || {}).map(([n, l]) => [n, list(l).filter((x) => here(x.src)).map(clean)]).filter(([, l]) => l.length));
+  const bag = (b, clean = (x) => x) => Object.fromEntries(Object.entries(b || {}).map(([n, l]) => [n, list(l).filter((x) => told(x.src)).map(clean)]).filter(([, l]) => l.length));
   const unmark = (field) => (x) => {
-    if (!x[field] || here(x[field])) return x;
+    if (!x[field] || told(x[field])) return x;
     const { [field]: _later, ...rest } = x;
     return rest;
   };
   const snapshots = keyed(st.snapshots);
   const last = msgs.map(swipeKey).filter((k) => snapshots[k]).pop();
-  if (!last && !st.inherited) return;
-  const turn = Number(((last ? snapshots[last] : st.inherited.snap) || {}).turn) || 0;
+  if (!last && !st.inherited && !st.trimmed) return;
+  const turn = Number(((last ? snapshots[last] : st.trimmed ? snapshots[st.trimmed.last] : st.inherited.snap) || {}).turn) || 0;
   put(DASH_STATE_DIR + toId + ".json", { ...st, chatId: toId, snapshots, places: keyed(st.places),
     ...(st.leaks ? { leaks: keyed(st.leaks) } : {}),
     ...(st.calendar && st.calendar.dates ? { calendar: { ...st.calendar, dates: keyed(st.calendar.dates) } } : {}),
     notebook: bag(st.notebook, unmark("retiredBy")),
-    said: bag(st.said, (s) => { const x = unmark("outBy")(s); return Array.isArray(x.exposed) ? { ...x, exposed: x.exposed.filter((e) => !e.by || here(e.by)) } : x; }),
+    said: bag(st.said, (s) => { const x = unmark("outBy")(s); return Array.isArray(x.exposed) ? { ...x, exposed: x.exposed.filter((e) => !e.by || told(e.by)) } : x; }),
     names: bag(st.names), history: bag(st.history), journal: bag(st.journal),
     agendaLog: list(st.agendaLog).filter((l) => here(l.src)),
     proposals: list(st.proposals).filter((p) => !(p.turn > turn)),
@@ -2580,9 +2634,10 @@ function forkStory(fsx, fromId, meta, msgs) {
   const own = jsonAt(fsx, "dashboard/notes/" + fromId + ".json");
   if (own) {
     const early = (n) => !(Number(n.turn ?? n.since) > turn);
+    const t = own.threads;
     put("dashboard/notes/" + toId + ".json", { ...own,
       added: Object.fromEntries(Object.entries(own.added || {}).map(([n, l]) => [n, list(l).filter(early)])),
-      ...(own.threads ? { threads: { ...own.threads, added: list(own.threads.added).filter(early) } } : {}),
+      ...(t ? { threads: { ...t, added: list(t.added).filter(early), queued: list(t.queued).filter(early), edits: Object.fromEntries(Object.entries(t.edits || {}).filter(([, e]) => !(Number(e.at ?? e.keptAt) > turn))) } } : {}),
       ...(own.pairChanges ? { pairChanges: list(own.pairChanges).filter((c) => here(c.src)) } : {}),
       ...(own.agendaChanges ? { agendaChanges: list(own.agendaChanges).filter((c) => here(c.src)) } : {}) });
   }
@@ -2590,7 +2645,7 @@ function forkStory(fsx, fromId, meta, msgs) {
 /** The folders that hold `<chat id>.json`. Litopys clears its own on the next tick (plugins/litopys, `pruneOrphans`). A plugin that adds one adds it here. */
 const CHAT_FILE_DIRS = ["dashboard/state/", "dashboard/notes/", "dashboard/notice/", "dashboard/nudge/", "dashboard/fast/", "dashboard/rebase/", "dashboard/voices/", "dashboard/agent/",
   "direction/state/", "meanwhile/state/", "registry/", "lore-known/", "fired-log/", "databank-trace/", "agents/runs/", "agents/inserts/",
-  "world/state/", "world/dice/", "world/snaps/", "litopys/prompt-cut/", ".cache/chat-scans/"];
+  "world/state/", "world/dice/", "world/snaps/", "litopys/prompt-cut/", ".cache/chat-scans/", ".cache/litopys/checked/"];
 /** Deletes a chat with everything kept under its id: the transcript, the meta, the facts vault, its own world book and the plugins' files. */
 function chatDelete(fsx, meta) {
   const id = meta.id;
@@ -2603,6 +2658,8 @@ function chatDelete(fsx, meta) {
   if (worldBook && (jsonAt(fsx, "lorebooks/" + worldBook + ".json") || {}).ownerChatId === id) drop("lorebooks/" + worldBook + ".json");
   for (const dir of CHAT_FILE_DIRS) drop(dir + id + ".json");
   drop("agents/state/" + id);
+  const feed = jsonAt(fsx, "meanwhile/feed.json");
+  if (feed && Array.isArray(feed.items) && feed.items.some((x) => x && x.chatId === id)) fsx.write("meanwhile/feed.json", JSON.stringify({ ...feed, items: feed.items.filter((x) => !x || x.chatId !== id) }, null, 2));
 }
 /** Fork: the new chat gets its own copy of the world book and the DM's state, so the two worlds
  *  part from the fork on. A DM that read past the fork point starts the copy from the fork. */
@@ -9790,7 +9847,7 @@ const toolX = (r) => ({
       // below keeps the anchor — only what comes after it dies
       const kept = scope === "below" ? chat.msgs.slice(0, idx + 1) : scope === "above" ? chat.msgs.slice(idx) : chat.msgs.filter((_, i) => i !== idx);
       saveChat(fsx, id, touch({ ...meta, tainted: true }), kept);
-      if (scope === "above") resignDash(fsx, id, chat.msgs, kept);
+      if (scope === "above") trimDash(fsx, id, chat.msgs, kept);
       return ok({ ok: true, remaining: kept.length });
     }
 
