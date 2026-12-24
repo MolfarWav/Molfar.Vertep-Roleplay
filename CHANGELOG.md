@@ -2,6 +2,16 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Changed: **the World DM's dice no longer spoil a scene.** A missed roll could burn the laptop on a quiet evening, or take back an escape the story had already given you. Now a failure costs what the scene can carry: an awkward moment at home, a complication in a quarrel, a wound only while a danger is still there. A calm genre and the pause after a big event hold it down too. What the story has settled stays settled, everyday actions are not checked, and a roll no longer decides what a character feels.
+- Changed: **code rolls by itself only in tense scenes.** The Action check has a new choice, "When to roll": when you ask, in tense scenes (now the default, also in chats that already use the dice) or in any scene. It never rolls by itself in rest, care, a heart-to-heart or slow closeness. In a fight or a chase it now works at every level that has dice; before, three levels were silent there.
+- New: **a dice button by the message box** (on a phone, a row in the + menu). Ask for a roll on what you are writing, with usual chances, on your side or against you, or say "No roll". It holds for that one message.
+- New: **protection from bad runs.** After a failure the next roll gets +1, and after two in a row the worst that can fall is "yes, but".
+- Changed: **your action and the world are two different things now.** "Dice" is called "Action check". "The world breaks in" moved to "What it adds to the story", beside the events, and works with the check off. Marks under a reply have their own icons and names: a dice for your action, a heart for a step toward closeness, a globe for the world.
+- New: press a mark to see why it rolled, what fell and what set the price; on the newest reply, "Rewrite without the check" is there too. "Recent rolls" says the same, and also when code kept silent and why.
+- Changed: one judge for one reply. Your stage direction or a big event decides by itself, with no roll beside it, and one reply gets either the action's roll or the closeness check, never both.
+
 ## 4.205.0 (2026-12-24)
 
 - New: **a Summary in place of the Personality lists (Molfar.Vertep#678).** Short labels ("Flaws: possessive") read as orders, and a card's doubts got lost in play. At the bottom of Profile > Personality, "Write Summary" turns the lists and the card's original text into plain prose. "Chats get" then sends either the lists or the Summary, never both, and shows the size of each. The lists stay in the form, and after you change one a line says that the text is older. Two switches let it cover Cognition and Behaviors too (Speech always goes on its own). Every character of a narrator card has its own. A card that has no Summary is sent exactly as before.
