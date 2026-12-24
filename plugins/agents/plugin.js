@@ -4372,6 +4372,8 @@ function growthLayout(g, name, room, placed) {
     used += t;
     keep.push(e);
   }
+  // oldest first from here on, as the blocks are written out
+  keep.reverse();
   if (!keep.length) return { text: "", tokens: 0, count: 0, omitted: live.length, kept: [] };
   const sectionBlocks = (list) => {
     const blocks = [];
