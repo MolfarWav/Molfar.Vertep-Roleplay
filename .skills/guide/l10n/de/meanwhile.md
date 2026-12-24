@@ -1,4 +1,4 @@
-<!-- source: 7bee531749ee -->
+<!-- source: 49c4d6f065b8 -->
 # Währenddessen: Das Leben abseits des Bildschirms
 
 Währenddessen lässt die Menschen, die nicht in der Szene sind, Dinge tun, während die Geschichte weitergeht: Bram verkauft am Hafen ein Pferd, Ada versteckt das Hauptbuch, eine Front rückt ihrem Ziel einen Schritt näher. Es ist eine Testversion, standardmäßig aus.
@@ -11,7 +11,7 @@ Währenddessen lässt die Menschen, die nicht in der Szene sind, Dinge tun, wäh
 
 Ein Durchlauf startet nach einer Antwort, wenn mindestens zwei neue Antworten eingegangen sind und entweder eine neue Szene begonnen hat oder die Story-Uhr um sechs Stunden weitergelaufen ist. Ein Durchlauf ist ein Modellaufruf. Er nutzt sein eigenes Modell, wenn du eines einstellst (die Zeile **Meanwhile model** in der Karte), sonst das des World DM, des Dashboard-Sensors, der Library, des Chats, der App. Die Karte sagt, welches. "Run a pass now" führt sofort einen aus.
 
-Ein Durchlauf fragt nach bis zu drei kleinen Ereignissen. Er liest die Szene, die gerade endete, die offenen Fäden des Dashboards, die Fronten und für jede Person, wo der World DM sie zuletzt zurückgelassen hat, damit ein Ereignis sie weiterbringt, statt den Moment zu wiederholen, in dem sie zurückblieb. Die App prüft jedes einzelne: Die Personen müssen welche sein, die der Chat kennt, niemals dein Charakter und niemals jemand, der in der Szene ist, und die Wirkungen müssen aus einer kurzen Liste stammen. Ein Ereignis, das eine Prüfung nicht besteht, wird komplett verworfen, und das Log sagt, warum. Ein Ereignis, das noch einmal sagt, was ein früheres Ereignis über dieselbe Person schon gesagt hat, wird ebenfalls verworfen („repeats an earlier event“). Wenn ein Modell nichts antwortet oder mitten in seiner Antwort stoppt, versucht der Durchlauf es einmal mehr mit mehr Spielraum; ein Durchlauf, der scheitert, wartet zehn Minuten.
+Ein Durchlauf fragt nach bis zu drei kleinen Ereignissen. Er liest die Szene, die gerade endete, die offenen Fäden des Dashboards, die Fronten und für jede Person, wo der World DM sie zuletzt zurückgelassen hat, was sie will, ihre engsten Bindungen und wohin ein früheres Ereignis sie gebracht hat, damit ein Ereignis sie weiterbringt, statt den Moment zu wiederholen, in dem sie zurückblieb. Die App prüft jedes einzelne: Die Personen müssen welche sein, die der Chat kennt, niemals dein Charakter und niemals jemand, der in der Szene ist, und die Wirkungen müssen aus einer kurzen Liste stammen. Ein Ereignis, das eine Prüfung nicht besteht, wird komplett verworfen, und das Log sagt, warum. Ein Ereignis, das noch einmal sagt, was ein früheres Ereignis über dieselbe Person schon gesagt hat, wird ebenfalls verworfen („repeats an earlier event“). Wenn ein Modell nichts antwortet oder mitten in seiner Antwort stoppt, versucht der Durchlauf es einmal mehr mit mehr Spielraum; ein Durchlauf, der scheitert, wartet zehn Minuten.
 
 ## Was die Karte zeigt
 
@@ -24,6 +24,16 @@ Ein Durchlauf fragt nach bis zu drei kleinen Ereignissen. Er liest die Szene, di
 Jedes behaltene Ereignis wird zu einer Erinnerung der Menschen, denen es widerfahren ist, und derer, die es gesehen haben, und von niemandem sonst: niemals deines Charakters. Es erreicht eine Antwort nach den üblichen Regeln des Story-Records ([[litopys]]): wenn einer dieser Menschen spricht, oder einer von ihnen für eine Erzähler- oder Gruppenantwort in der Szene ist. Wer davon weiß, kann es dann zur Sprache bringen, darauf anspielen oder danach handeln; die anderen dürfen nicht. Ein geheimes Ereignis wird außerdem mit "kept secret" markiert, damit einer Gruppenantwort gesagt wird, wer es geheim hält. Die Ereignisse werden nicht in die Facts der Library kopiert: Sie werden für jede Antwort aus der Währenddessen-Datei gelesen, kosten also nichts zum Behalten und verschwinden mit dem Swipe. Das "What fired"-Panel des Prompts listet sie wie jeden Fact.
 
 Wenn du Währenddessen ausschaltest, erreichen die Ereignisse die Antworten sofort nicht mehr.
+
+## Was die Ereignisse verändern
+
+Ein Ereignis kann Wirkungen haben, und mit **Events change the world** an (es ist an, solange Währenddessen an ist) zählen sie. Die Uhr einer Front rückt einen Schritt vor. Zwei Menschen kommen sich näher, kühlen ab oder überwerfen sich, und die Beziehungen zwischen Charakteren im Dashboard folgen dem; eine Seite, die du von Hand gesetzt hast, bleibt deine. Jemand, der umgezogen ist, steht beim nächsten Durchgang am neuen Ort, bis die Geschichte sie wieder zeigt. Der World DM liest bei seinem nächsten Zug, was abseits der Bühne geschehen ist: Er aktualisiert die Aufzeichnungen der Menschen, die es betroffen hat, und kann die Neuigkeit die Szene per Anruf, Nachricht oder Gespräch erreichen lassen. Ein geheimes Ereignis wird ihm niemals mitgeteilt.
+
+Der World DM und das Dashboard zählen jedes Ereignis einmal, bei der Lektüre, die sie ohnehin vornehmen, es gibt also keinen zusätzlichen Model-Call. Unter Everything listet die Karte die Wirkungen unter jedem Ereignis und sagt "counted at the next reading", solange eines wartet. Ereignisse von bevor du dies eingeschaltet hast, werden nicht gezählt.
+
+## Eigene Pläne abseits der Bühne
+
+Mit **Own plans** an in den Einstellungen des Dashboards ([[dashboard]]) kann ein Durchgang den Plan von jemandem bewegen, der abwesend ist. Die App wählt eine Person mit einem offenen eigenen Plan und würfelt von 1 bis 100: Bis 50 gelingt der nächste Schritt, bis 75 stößt er auf Schwierigkeiten, darüber wird diesmal nichts daraus. Das Model schreibt den Schritt als eines der Ereignisse und sagt, was die Person als Nächstes vorhat; der Plan im Dashboard übernimmt das als seinen neuen nächsten Schritt, und die Uhr eines langfristigen Plans rückt vor, wenn der Schritt gelungen ist. Ein Plan, der deinen Charakter betrifft, bewegt sich auf diese Weise nie. Das Log zeigt, wessen Plan es war, den Wurf und das Ergebnis. Der Schalter **People follow their own plans** schaltet es ab.
 
 ## Im Journal des Dashboards
 

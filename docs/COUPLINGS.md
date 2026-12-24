@@ -355,6 +355,12 @@ Date: 2026-11-05.
 - **Why / history:** #449, M2a; design in the engine repo `.fork/handoff/meanwhile-449/DESIGN.md`.
 - **Trap:** a change to the event's fields in the Meanwhile plugin needs the same change in `meanwhileFacts`. The Dashboard's leak check reads only the stored facts, so it does not look at these. The Library's Facts tab and the "Who knows" map do not list them either.
 
+## Off-screen effects are counted by their readers (Molfar.Vertep#675)
+- **Touches:** `plugins/meanwhile/plugin.js` (`buildEvents`: `applies`, `plan`; `rollPlan`, `planTask`, `effectsView`); `plugins/world/plugin.js` (`offscreenEvents`, `offscreenInput`, `applyOffscreen`, `mwSeen` in `CORE_KEYS` and `normalizeState`); `plugins/relations/plugin.js` (`offscreenEvents`, `applyOffscreenPairs`, `applyOffscreenPlans`, `snapshot.mwSeen`); `src/lib/meanwhile.ts` (`MeanwhileEffect`).
+- **Must stay true:** Meanwhile writes no other plugin's file. Each reader counts an event once and keeps the number of the last one it counted inside its own rewindable state (a World core key, a Dashboard snapshot), so a swipe or a delete takes both the change and the number back. Only events with `applies` count. The World DM is never told a secret event, because a record's text reaches the story. A plan about the player's character is neither rolled nor given a next step.
+- **Enforced in:** the functions above; `test/rp-offscreen-effects.test.ts` (also holds the two copies of `offscreenEvents` equal).
+- **Trap:** `withPairChanges` returns the base snapshot's own list when there are no edits: copy it before changing it in place.
+
 ## A World DM secret hint waits for Direction (Molfar.Vertep#545)
 
 - `plugins/world` `directionQueued` reads `direction/state/<chatId>.json` (`on`, `next.after`) and repeats `dueAfter` of `plugins/direction`: World runs first and Direction does not yield to a hint, so the hint waits. Change the shape of `next` or the due rule and change both.

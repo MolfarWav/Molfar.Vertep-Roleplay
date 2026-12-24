@@ -654,7 +654,7 @@ function chatRemove(fsx, id) {
 }
 // ==== END GENERATED: chat-store ====
 
-export const DEFAULT_CONFIG = { enabled: false, model: "", k: 3, clockHours: 6, minReplies: 2, spoilers: "hints", offCards: [], rumours: true };
+export const DEFAULT_CONFIG = { enabled: false, model: "", k: 3, clockHours: 6, minReplies: 2, spoilers: "hints", offCards: [], rumours: true, effects: true, plans: true };
 
 const VISIBILITY = ["secret", "local", "public"];
 const SPOILERS = ["none", "hints", "all"];
@@ -703,6 +703,9 @@ export function cleanConfig(raw) {
     offCards: unique(arr(r.offCards).filter((c) => typeof c === "string" && ID.test(c))).slice(0, OFF_CARDS_MAX),
     // rumours (S3): on unless switched off; Meanwhile itself is off by default
     rumours: r.rumours !== false,
+    // #675: what an event changes is counted (fronts, relations, records), and one person's own plan may move a step a pass
+    effects: r.effects !== false,
+    plans: r.plans !== false,
   };
 }
 
@@ -924,7 +927,10 @@ export function buildEvents(list, ctx, { k = DEFAULT_CONFIG.k, afterKey, next = 
     if (twin) return void dropped.push({ index, reason: "repeats an earlier event" });
     if (events.length >= k) return void dropped.push({ index, reason: "over the limit of " + k });
     seen.add(sig);
-    events.push({ id: "m" + n++, ...r.event, afterKey: str(afterKey), at: now, status: "active" });
+    // #675: the event that carries the rolled step of somebody's own plan (planTask); the first one that says so
+    const p = ctx.plan && !events.some((e) => e.plan) && (raw.plan === true || str(raw.next)) && r.event.who.includes(ctx.plan.who) ? ctx.plan : null;
+    const plan = p ? { plan: { who: p.who, id: p.id, outcome: p.outcome, got: p.got, next: cut(str(raw.next).split(" ").slice(0, 20).join(" "), 160) } } : {};
+    events.push({ id: "m" + n++, ...r.event, ...plan, ...(ctx.applies ? { applies: true } : {}), afterKey: str(afterKey), at: now, status: "active" });
   });
   return { events, dropped, next: n };
 }
@@ -1031,10 +1037,14 @@ const line = (id, name, extra, max = 160) => "- " + id + " " + cut(str(name), 60
 const firstSentence = (t) => (/^.{12,}?[.!?…](?=\s|$)/u.exec(str(t)) || [str(t)])[0];
 const NOW_MAX = 200;
 const ABOUT_MAX = 140;
+const GOAL_MAX = 200;
+const TIES_MAX = 3;
+const PERSON_MAX = 640;
+const whoWords = (p) => [p.about ? "is: " + cut(str(p.about), ABOUT_MAX) : "", p.goal ? "wants " + cut(str(p.goal), GOAL_MAX) : "", arr(p.ties).length ? "ties: " + p.ties.slice(0, TIES_MAX).join(", ") : "", p.where ? "at " + str(p.where) : ""];
 
 /**
  * The request's text. `input`: { k, scene: { place, present: [names] }, span (minutes), fronts: [{ id, name, goal, clock, size }],
- * threads: [text] (the story's open threads), npcs: [{ id, name, now, about, goal, where }] (`now`: where they stand in the story, `about`: who they are), absent: [{ id, name, about, goal, where }] (card characters whose Meanwhile switch is on),
+ * threads: [text] (the story's open threads), npcs: [{ id, name, now, about, goal, ties, where }] (`now`: where they stand in the story, `about`: who they are, `ties`: how they stand to others), absent: [{ id, name, about, goal, ties, where }] (card characters whose Meanwhile switch is on),
  * places: [{ id, name }], recent: [text] }. Lists are capped; `tokens` is an estimate (4 characters a token).
  */
 export function buildPrompt(input) {
@@ -1048,15 +1058,17 @@ export function buildPrompt(input) {
   const threads = arr(input.threads).map((t) => cut(str(t), 160)).filter(Boolean).slice(0, 5);
   if (threads.length) out.push("Open threads of the story (not settled yet):\n" + threads.map((t) => "- " + t).join("\n"));
   const npcs = arr(input.npcs).slice(0, 12);
-  if (npcs.length) out.push("People of the world:\n" + npcs.map((p) => line(p.id, p.name, [p.now ? "now: " + cut(str(p.now), NOW_MAX) : "", p.about ? "is: " + cut(str(p.about), ABOUT_MAX) : "", p.goal ? "wants " + str(p.goal) : "", p.where ? "at " + str(p.where) : ""].filter(Boolean).join("; "), 400)).join("\n"));
+  if (npcs.length) out.push("People of the world:\n" + npcs.map((p) => line(p.id, p.name, [p.now ? "now: " + cut(str(p.now), NOW_MAX) : "", ...whoWords(p)].filter(Boolean).join("; "), PERSON_MAX)).join("\n"));
   const absent = arr(input.absent).slice(0, 10);
-  if (absent.length) out.push("Characters who are away:\n" + absent.map((p) => line(p.id, p.name, [p.about ? "is: " + cut(str(p.about), ABOUT_MAX) : "", p.goal ? "wants " + str(p.goal) : "", p.where ? "at " + str(p.where) : ""].filter(Boolean).join("; "), 400)).join("\n"));
+  if (absent.length) out.push("Characters who are away:\n" + absent.map((p) => line(p.id, p.name, whoWords(p).filter(Boolean).join("; "), PERSON_MAX)).join("\n"));
   const places = arr(input.places).slice(0, 12);
   if (places.length) out.push("Places:\n" + places.map((p) => line(p.id, p.name)).join("\n"));
   const recent = arr(input.recent).slice(-6);
   if (recent.length) out.push("Recent events (do not repeat):\n" + recent.map((t) => "- " + cut(str(t), 160)).join("\n"));
   // S3: the rumour texts the code's rolls asked for (rumourTasks), "" when none
   if (str(input.rumourTasks)) out.push(String(input.rumourTasks));
+  // #675: the step of somebody's own plan the roll asked for (planTask), "" when none
+  if (str(input.planTask)) out.push(String(input.planTask));
   const system = SYSTEM.replace("{K}", String(k));
   const user = out.join("\n\n");
   return { system, user, tokens: Math.ceil((system.length + user.length) / 4) };
@@ -1157,6 +1169,124 @@ export function spoilerView(event, mode, index) {
   const hint = { ...base, who: event.who.map(nameOf), where: event.whereName || event.where, when: event.when };
   if (mode === "hints") return hint;
   return { ...hint, what: event.what, witnesses: event.witnesses.map(nameOf), effects: event.effects };
+}
+
+// ---------- own plans and effects (#675) ----------
+// The Dashboard keeps what a character wants for themselves (snapshot `agenda`, #573). At most one step of one absent person's plan
+// is played a pass: code picks the person and rolls how it goes, the model writes it as one of its events. Nothing is written into
+// another plugin's files: the event carries the step and the effects, and each reader (the Dashboard, the World DM) counts it once and
+// remembers the last number it counted in a snapshot of its own, so a swipe takes everything back.
+
+/** Of 100: up to PLAN_DONE the step is done, up to PLAN_SNAG it meets trouble, above that nothing comes of it this time. */
+export const PLAN_DONE = 50;
+export const PLAN_SNAG = 75;
+
+/** Whose plan moves this pass and how it goes, or null. `people`: [{ id, name, plan: { id, text, step } }]; `last`: who had the step before. */
+export function rollPlan({ people, last = "", random = Math.random }) {
+  const able = arr(people).filter((p) => isObj(p.plan) && str(p.plan.text));
+  if (!able.length) return null;
+  // somebody else than last time, when there is somebody else
+  const pool = able.length > 1 ? able.filter((p) => p.id !== last) : able;
+  const p = pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
+  const got = Math.min(100, Math.floor(random() * 100) + 1);
+  return { who: p.id, name: p.name, id: p.plan.id, text: p.plan.text, step: str(p.plan.step), got, outcome: got <= PLAN_DONE ? "done" : got <= PLAN_SNAG ? "snag" : "wait" };
+}
+
+/** The line that asks the model for that step, "" when nothing comes of it. */
+export function planTask(plan) {
+  if (!isObj(plan) || plan.outcome === "wait") return "";
+  return "A plan that moves this time: " + plan.who + " " + plan.name + " wants: " + cut(plan.text, 140) + ". " +
+    (plan.step ? "Their next step: " + cut(plan.step, 160) + ". " : "They have no next step yet: choose a small one. ") +
+    (plan.outcome === "done" ? "They take that step and it works out. " : "They try that step and it does not work out, for a plain reason. ") +
+    "Write this as one of the events, with " + plan.who + " in `who`; in that event also give \"plan\": true and \"next\": what " + plan.name + (plan.outcome === "done" ? " means to do after it" : " means to try instead") + " (at most 20 words, never about the player's character). One step only: the plan itself is not finished.";
+}
+
+/** Registry id -> the Dashboard's entry of that person in `map` (an object keyed by Dashboard names). */
+function byPerson(map, index, personIds) {
+  const low = new Map(Object.entries(isObj(personIds) ? personIds : {}).map(([n, id]) => [n.toLowerCase(), id]));
+  const out = new Map();
+  for (const [name, v] of Object.entries(isObj(map) ? map : {})) {
+    const id = low.get(name.toLowerCase());
+    const e = (typeof id === "string" && index.resolve(id)) || index.byName(name);
+    if (e && e.kind === "person" && !out.has(str(e.id))) out.set(str(e.id), { name, v });
+  }
+  return out;
+}
+
+const HORIZON_RANK = { today: 0, week: 1, arc: 2 };
+/** The plan of one person that can move without the player: open, not about them, not stuck; today's before the week's before a long one. */
+export function leadPlan(list) {
+  return arr(list)
+    .filter((t) => isObj(t) && t.status === "open" && str(t.text) && str(t.id) && t.involvesUser !== true && !t.stuck)
+    .sort((a, b) => (HORIZON_RANK[a.horizon] ?? 1) - (HORIZON_RANK[b.horizon] ?? 1))
+    .map((t) => ({ id: str(t.id), text: str(t.text), step: str(t.step) }))[0] || null;
+}
+
+/** How `name` stands to others, in a few words each, from the Dashboard's pairs: "Oda (sister, warm)". The strongest feelings first. */
+export function tieWords(edges, name) {
+  const words = (e) => {
+    const ties = arr(e.ties).map((t) => str(isObj(t) ? t.label || t.type : t)).filter(Boolean).slice(0, 2);
+    const feel = Number(e.feel);
+    const how = str(e.warmth) || (Number.isFinite(feel) && feel >= 25 ? "warm" : Number.isFinite(feel) && feel <= -15 ? "cold" : "");
+    return [...(ties.length ? ties : [str(e.role)]), how].filter(Boolean).join(", ");
+  };
+  return arr(edges)
+    .filter((e) => isObj(e) && str(e.from) === name && str(e.to))
+    .map((e) => ({ to: str(e.to), text: words(e), w: Math.abs(Number(e.feel) || 0) + (arr(e.ties).length ? 50 : 0) }))
+    .filter((e) => e.text)
+    .sort((a, b) => b.w - a.w)
+    .slice(0, TIES_MAX)
+    .map((e) => cut(e.to, 40) + " (" + cut(e.text, 60) + ")");
+}
+
+/** Registry id -> the place an off-screen move left them at. A person the scene has shown since is wherever the story put them. */
+export function whereabouts(events, index, snaps, msgs, personIds) {
+  const keys = arr(msgs).map(keyOf);
+  const out = new Map();
+  const seenAfter = (id, key) => {
+    const at = keys.indexOf(key);
+    return keys.slice(at + 1).some((k) => isObj(snaps[k]) && presentIds(index, arr(snaps[k].present).map(str), personIds).has(id));
+  };
+  for (const e of arr(events)) {
+    if (e.status !== "active") continue;
+    for (const f of arr(e.effects)) {
+      if (f.type !== "npc_moved") continue;
+      const who = index.resolve(str(f.who));
+      const pl = index.resolve(str(f.to));
+      if (who && pl) out.set(str(who.id), { place: str(pl.name), key: str(e.afterKey) });
+    }
+  }
+  for (const [id, w] of out) if (seenAfter(id, w.key)) out.delete(id);
+  return new Map([...out].map(([id, w]) => [id, w.place]));
+}
+
+/** What a card's own main character wants, for a chat whose Dashboard keeps no plans: the profile's goals. */
+const cardGoal = (card) => {
+  const p = isObj(card) && isObj(card.extensions) && isObj(card.extensions.molfar_profile) ? card.extensions.molfar_profile : {};
+  const g = isObj(p.goals) ? p.goals : {};
+  return firstSentence(["shortTerm", "unfinished", "life", "career"].map((k) => str(g[k])).find(Boolean) || "");
+};
+/** One plain sentence on a card's main character: the first real sentence of the description (a "Name: X" sheet gives none). */
+const cardAbout = (card, names) => {
+  const text = String((isObj(card) && (card.description || card.personality)) || "").replace(/\{\{\s*char\s*\}\}/gi, names.char).replace(/\{\{\s*user\s*\}\}/gi, names.user || "the user").replace(/[#*_>`<\[\]{}|]+/g, " ");
+  const s = firstSentence(text);
+  return /[.!?…]$/.test(s) && s.split(" ").length >= 4 && !/^[^.!?]{0,24}:/.test(s) ? s : "";
+};
+
+/** The effects of an event with names in place of ids; `done` says whether the reader that counts them has done so (absent: nothing to count). */
+function effectsView(e, nameOf, seen, fronts) {
+  const n = Number(str(e.id).slice(1)) || 0;
+  const out = arr(e.effects).map((f) => ({
+    type: f.type,
+    ...(f.who ? { who: nameOf(f.who) } : {}),
+    ...(f.a ? { a: nameOf(f.a), b: nameOf(f.b), change: f.change } : {}),
+    ...(f.to ? { to: nameOf(f.to) } : {}),
+    ...(f.item ? { item: nameOf(f.item) } : {}),
+    ...(f.front ? { front: fronts.get(f.front) || f.front } : {}),
+    ...(e.applies && f.type === "front_clock" ? { done: seen.world >= n } : e.applies && f.type === "relation" ? { done: seen.dash >= n } : {}),
+  }));
+  if (isObj(e.plan)) out.push({ type: "plan", who: nameOf(e.plan.who), outcome: e.plan.outcome, next: str(e.plan.next), done: seen.dash >= n });
+  return out;
 }
 
 // ---------- rumours (S3, #449 round 2) ----------
@@ -1593,13 +1723,25 @@ export function cardLines(card, names, who, max = CARD_LINES_MAX) {
 }
 
 /** What a pass reads: the scene at message `due.to`, the world's fronts and people, the cards that are away, the places. */
-export function gatherInput(fsx, chatId, state, cfg, due) {
+export function gatherInput(fsx, chatId, state, cfg, due, msgs = []) {
   const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
   const snaps = isObj(dash) && isObj(dash.snapshots) ? dash.snapshots : {};
   const last = isObj(snaps[due.to]) ? snaps[due.to] : {};
   const index = registryOf(fsx, chatId);
   const presentNames = arr(last.present).map(str).filter(Boolean).slice(0, 12);
   const present = presentIds(index, presentNames, isObj(dash) ? dash.personIds : null);
+  // #675: who an absent person is: their own plan, how they stand to others, where an off-screen move left them
+  const personIds = isObj(dash) ? dash.personIds : null;
+  const dashCfg = readJson(fsx, "dashboard/config.json", null);
+  const plansOn = isObj(dashCfg) && isObj(dashCfg.agenda) && dashCfg.agenda.on === true;
+  const plans = plansOn ? byPerson(last.agenda, index, personIds) : new Map();
+  const shown = byPerson({ ...(isObj(last.chars) ? last.chars : {}), ...Object.fromEntries(arr(last.edges).filter(isObj).map((e) => [str(e.from), 1])) }, index, personIds);
+  const moved = whereabouts(state.events, index, snaps, msgs, personIds);
+  const lifeOf = (id) => {
+    const mine = plans.get(id);
+    const plan = mine ? leadPlan(mine.v) : null;
+    return { plan, goal: plan ? plan.text + (plan.step ? " (next: " + plan.step + ")" : "") : "", ties: shown.has(id) ? tieWords(last.edges, shown.get(id).name) : [], where: moved.get(id) || "" };
+  };
   const world = readJson(fsx, "world/state/" + chatId + ".json", null);
   const fronts = arr(isObj(world) ? world.fronts : []).filter((x) => isObj(x) && x.status !== "past" && /^f\d{1,6}$/.test(str(x.id)));
   const regIds = isObj(world) && isObj(world.regIds) ? world.regIds : {};
@@ -1616,19 +1758,20 @@ export function gatherInput(fsx, chatId, state, cfg, due) {
     const e = typeof regIds[rec.id] === "string" ? take(regIds[rec.id]) : null;
     if (!e || OWN_SRC.includes(e.src)) continue;
     const now = isObj(rec.hook) ? str(rec.hook.text) : "";
-    npcs.push({ id: str(e.id), name: str(e.name), now, about: firstSentence(rec.text), where: "" });
+    npcs.push({ id: str(e.id), name: str(e.name), now, about: firstSentence(rec.text), ...lifeOf(str(e.id)) });
   }
   const absent = [];
   for (const e0 of index.byId.values()) {
     if (e0.kind !== "person" || e0.src !== "card" || cfg.offCards.includes(str(e0.card))) continue;
     const e = take(str(e0.id));
     if (!e) continue;
-    // who they are, in the card's own words; the card's main character is known by the name alone (their own lines would be the whole card)
+    // who they are, in the card's own words; of the card's main character one sentence (their own lines would be the whole card)
     const card = readJson(fsx, "characters/" + str(e0.card) + "/card.json", null);
     const main = isObj(card) && str(card.name).toLowerCase() === str(e.name).toLowerCase();
     const user = index.byId.get("user");
-    const about = isObj(card) && !main && /^[\w-]+$/.test(str(e0.card)) ? cardLines(card, [str(e.name), ...arr(e.aliases).map((a) => str(isObj(a) ? a.text : a))], { user: user ? str(user.name) : "", char: str(card.name) }, ABOUT_MAX) : "";
-    absent.push({ id: str(e.id), name: str(e.name), about, goal: "", where: "" });
+    const about = isObj(card) && !main && /^[\w-]+$/.test(str(e0.card)) ? cardLines(card, [str(e.name), ...arr(e.aliases).map((a) => str(isObj(a) ? a.text : a))], { user: user ? str(user.name) : "", char: str(card.name) }, ABOUT_MAX) : main ? cardAbout(card, { char: str(card.name), user: user ? str(user.name) : "" }) : "";
+    const life = lifeOf(str(e.id));
+    absent.push({ id: str(e.id), name: str(e.name), about, ...life, goal: life.goal || (main ? cardGoal(card) : "") });
   }
   const places = [...index.byId.values()].filter((e) => e.kind === "place" && !str(e.merged)).map((e) => ({ id: str(e.id), name: str(e.name) }));
   const input = {
@@ -1653,7 +1796,7 @@ export function gatherInput(fsx, chatId, state, cfg, due) {
     if (w) byPlace.set(w, [...(byPlace.get(w) || []), ...e.who, ...e.witnesses]);
   }
   const ties = tiesOf([...active.map((e) => [...e.who, ...e.witnesses]), ...byPlace.values(), ...facts.map((x) => x.knowers)]);
-  return { input, ctx: { index, present, fronts: fronts.map((x) => str(x.id)) }, people: npcs.length + absent.length, facts, ties };
+  return { input, ctx: { index, present, fronts: fronts.map((x) => str(x.id)) }, people: npcs.length + absent.length, movers: [...input.npcs, ...input.absent].filter((p) => p.plan), facts, ties };
 }
 
 const nameIn = (index) => (id) => {
@@ -1716,24 +1859,28 @@ function runRoute(req, host) {
     if (b.force !== true && state.lastFailAt && now - state.lastFailAt < COOLDOWN_MS) return ok({ ok: false, reason: "cooldown" });
     const due = dueFor(state, cfg, chat, fsx, chatId, b.force === true);
     if (!due.due) return ok({ ok: false, reason: due.reason });
-    const g = gatherInput(fsx, chatId, state, cfg, due);
+    const g = gatherInput(fsx, chatId, state, cfg, due, chat.msgs);
     if (!g.people) return ok({ ok: false, reason: "nobody" });
     const pick = modelFor(fsx, cfg, chat.meta);
     if (!pick.model) return ok({ ok: false, reason: "no-model" });
     // S3: the code rolls the rumours first; the model only writes the words a roll asked for
     const plan = planRumours({ rumours: state.rumours, events: state.events, facts: g.facts, ties: g.ties, present: g.ctx.present, on: cfg.rumours, random: typeof host.random === "function" ? host.random : undefined });
-    const input = { ...g.input, rumourTasks: rumourTasks(plan, nameIn(g.ctx.index)) };
+    // #675: one step of one absent person's own plan, rolled here too
+    const lastPlan = state.log.slice().reverse().find((l) => isObj(l.plan) && !l.undone);
+    const own = cfg.plans ? rollPlan({ people: g.movers, last: lastPlan ? str(lastPlan.plan.who) : "", ...(typeof host.random === "function" ? { random: host.random } : {}) }) : null;
+    const input = { ...g.input, rumourTasks: rumourTasks(plan, nameIn(g.ctx.index)), planTask: planTask(own) };
     host.llm.request("meanwhile", requestFor(input, pick.model, MAX_TOKENS));
-    return { __llmPending: true, stash: { due, model: pick.model, started: now, retry: false, plan } };
+    return { __llmPending: true, stash: { due, model: pick.model, started: now, retry: false, plan, own } };
   }
   // the answer: the pass is pinned to the message it was started at
   const due = isObj(stash.due) ? stash.due : null;
   if (!due || !due.to) return ok({ ok: false, reason: "error", message: "the pass lost its start" });
-  const g = gatherInput(fsx, chatId, state, cfg, due);
+  const g = gatherInput(fsx, chatId, state, cfg, due, chat.msgs);
+  const own = isObj(stash.own) ? stash.own : null;
   const plan = isObj(stash.plan) ? { hops: arr(stash.plan.hops), birth: isObj(stash.plan.birth) ? stash.plan.birth : null, fades: arr(stash.plan.fades), rolls: arr(stash.plan.rolls) } : { hops: [], birth: null, fades: [], rolls: [] };
   const retry = stash.retry === true;
   const again = (maxTokens) => {
-    host.llm.request("meanwhile_retry", requestFor({ ...g.input, rumourTasks: rumourTasks(plan, nameIn(g.ctx.index)) }, stash.model, maxTokens));
+    host.llm.request("meanwhile_retry", requestFor({ ...g.input, rumourTasks: rumourTasks(plan, nameIn(g.ctx.index)), planTask: planTask(own) }, stash.model, maxTokens));
     return { __llmPending: true, stash: { ...stash, retry: true } };
   };
   if (!retry && r.error && isRateLimit(r)) return again(MAX_TOKENS);
@@ -1753,13 +1900,15 @@ function runRoute(req, host) {
   // a model that thinks before it answers can run out in the middle of the JSON: ask once more with the larger limit
   if (!raw && !retry && (str(r.reasoning) || str(r.text).includes("{"))) return again(RETRY_TOKENS);
   if (!raw) return fail("bad-reply", "no events list in the answer");
-  const built = buildEvents(raw, g.ctx, { k: cfg.k, afterKey: due.to, next: state.next, now, earlier: state.events.filter((e) => e.status === "active") });
+  const built = buildEvents(raw, { ...g.ctx, applies: cfg.effects, plan: own && own.outcome !== "wait" ? own : null }, { k: cfg.k, afterKey: due.to, next: state.next, now, earlier: state.events.filter((e) => e.status === "active") });
   let st = recordPass(state, { events: built.events, next: built.next, key: due.to, at: now, reason: due.reason });
   // S3: the rumours the rolls asked for, with the texts the model wrote (a missing text leaves that step out)
   const rum = applyRumours(st, plan, rumourTexts(parseRumours(r.text)), { key: due.to, at: now });
   st = { ...st, rumours: rum.rumours, nextRumour: rum.nextRumour };
   const rumLog = plan.rolls.length ? { rolls: plan.rolls.slice(0, 20), ...(rum.born ? { born: rum.born.id } : {}), ...(rum.hops ? { hops: rum.hops } : {}), ...(rum.notes.length ? { notes: rum.notes.slice(0, 6) } : {}) } : null;
-  st = count({ ...st, lastFailAt: 0, log: [...st.log, { ...base, offered: raw.length, kept: built.events.length, dropped: built.dropped.map((d) => d.reason).slice(0, 10), events: built.events.map((e) => ({ id: e.id, who: e.who, visibility: e.visibility })), ...(rumLog ? { rumours: rumLog } : {}) }].slice(-LOG_KEEP) });
+  const carried = built.events.find((e) => e.plan);
+  const ownLog = own ? { who: own.who, got: own.got, need: PLAN_DONE, outcome: own.outcome, text: own.text, ...(own.outcome === "wait" ? {} : { event: carried ? carried.id : "" }) } : null;
+  st = count({ ...st, lastFailAt: 0, log: [...st.log, { ...base, offered: raw.length, kept: built.events.length, dropped: built.dropped.map((d) => d.reason).slice(0, 10), events: built.events.map((e) => ({ id: e.id, who: e.who, visibility: e.visibility })), ...(rumLog ? { rumours: rumLog } : {}), ...(ownLog ? { plan: ownLog } : {}) }].slice(-LOG_KEEP) });
   saveState(fsx, st);
   // M4: the feed Social may read
   try {
@@ -1786,12 +1935,24 @@ function stateRoute(req, host) {
   const named = (text) => String(text).replace(/\b[plo]\d{1,6}\b/g, (id) => nameOf(id));
   // a rumour roll names a person by id: the name, and under "Nothing" no names at all
   const rollsOf = (x) => (isObj(x) ? { ...x, rolls: arr(x.rolls).map((o) => (cfg.spoilers === "none" ? { kind: o.kind, need: o.need, got: o.got, hit: o.hit } : { ...o, ...(o.who ? { who: nameOf(o.who) } : {}) })), notes: arr(x.notes).map(named) } : undefined);
-  const log = state.log.slice().reverse().map((l) => ({ ...l, dropped: arr(l.dropped).map(named), events: arr(l.events).map((e) => (cfg.spoilers === "none" ? { id: e.id, visibility: e.visibility } : { ...e, who: arr(e.who).map(nameOf) })), ...(l.rumours ? { rumours: rollsOf(l.rumours) } : {}) }));
+  // whose plan moved and how it went; under Nothing no name, the plan's words only under Everything
+  const planOf = (p) => ({ got: p.got, need: p.need, outcome: p.outcome, written: p.outcome === "wait" || !!p.event, ...(cfg.spoilers === "none" ? {} : { who: nameOf(p.who) }), ...(cfg.spoilers === "all" ? { text: p.text } : {}) });
+  const log = state.log.slice().reverse().map((l) => ({ ...l, dropped: arr(l.dropped).map(named), events: arr(l.events).map((e) => (cfg.spoilers === "none" ? { id: e.id, visibility: e.visibility } : { ...e, who: arr(e.who).map(nameOf) })), ...(l.rumours ? { rumours: rollsOf(l.rumours) } : {}), ...(isObj(l.plan) ? { plan: planOf(l.plan) } : {}) }));
+  // #675: what each event changed, and whether it was counted yet; only under Everything
+  const world = readJson(fsx, "world/state/" + chatId + ".json", null);
+  const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
+  const snaps = isObj(dash) && isObj(dash.snapshots) ? dash.snapshots : {};
+  const newest = chat.msgs.map(keyOf).reverse().find((k) => isObj(snaps[k]));
+  const seen = { world: Number(isObj(world) && world.mwSeen) || 0, dash: Number(newest && snaps[newest].mwSeen) || 0 };
+  const frontNames = new Map(arr(isObj(world) ? world.fronts : []).filter(isObj).map((f) => [str(f.id), str(f.name)]));
+  const dashCfg = readJson(fsx, "dashboard/config.json", null);
   return ok({
     config: cfg,
     model: modelFor(fsx, cfg, chat.meta),
     due: { due: due.due, reason: due.reason, replies: due.replies || 0, spanMinutes: due.spanMinutes || 0 },
-    events: state.events.filter((e) => e.status === "active").reverse().map((e) => spoilerView(e, cfg.spoilers, index)),
+    events: state.events.filter((e) => e.status === "active").reverse().map((e) => ({ ...spoilerView(e, cfg.spoilers, index), ...(cfg.spoilers === "all" ? { effects: effectsView(e, nameOf, seen, frontNames) } : {}) })),
+    // the Dashboard keeps the plans; with its Own plans off there is nothing to move
+    ownPlans: isObj(dashCfg) && isObj(dashCfg.agenda) && dashCfg.agenda.on === true,
     // S3: what the spoiler setting allows (Nothing: none), active first, newest first
     rumours: cfg.spoilers === "none" ? [] : state.rumours.slice().reverse().sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1)).map((x) => rumourView(x, cfg.spoilers, nameOf)),
     log,

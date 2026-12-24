@@ -2,10 +2,13 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.208.0 (2026-12-24)
 
-- New: **"Fill it" for the example dialogue (Molfar.Vertep#679).** Examples set a character's voice, and most cards leave the field empty. In the card editor, Core > Example dialogue, the button reads the whole card and proposes four short scenes: a calm moment, under pressure, caught off guard, and a talk with somebody else the card names. Untick a scene, edit it, or press "Another" for a different one. Text you already have is never overwritten: "Add below" and "Replace" both say how many tokens the field will hold, since examples go with every reply. A long card keeps its personality whole, and a person the card does not name is pointed out.
+- New: **"Fill it" for the example dialogue (Molfar.Vertep#679).** Examples set a character's voice, and most cards leave the field empty. In the card editor, Core > Example dialogue, the button reads the whole card and proposes four short scenes: a calm moment, under pressure, caught off guard, and a talk with somebody else the card names. Untick a scene, edit it, or press "Another" for a different one. Text you already have stays until you choose: "Add below" and "Replace" both say how many tokens the field will hold, since examples go with every reply. A long card keeps its personality whole, and a person the card does not name is pointed out.
 - Changed: the Creator ("From an idea") writes its example dialogue the same way, four scenes instead of three.
+- New: **life off screen now changes the story (Molfar.Vertep#675).** Meanwhile's events used to stay in memory only. Now they count: a front's clock moves, two people grow closer or fall out, somebody is elsewhere or on their feet again. The World DM and the Dashboard count each event once, at their next reading, and a swipe takes it back. No extra model call. The World DM is also told what happened off screen (never a secret), so it can bring news by a call or by talk. Switch: "Events change the world" in the Meanwhile card, on wherever Meanwhile is on. Events from before this version are not counted.
+- New: **people follow their own plans while they are away.** With Own plans on in the Dashboard, each Meanwhile pass picks one absent person and rolls how their next step goes; the model writes it. Plans about your character do not move. The log shows who, the roll and what came of it. Switch: "People follow their own plans".
+- Changed: an absent person comes to a pass as somebody: a sentence of their card, what they want, their closest ties and where they went. Before, a card's own character was only a name.
 
 ## 4.207.0 (2026-12-24)
 

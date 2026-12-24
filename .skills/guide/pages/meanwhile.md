@@ -10,7 +10,7 @@ Open the chat's **World** sheet and find the card **Meanwhile**. Switch on "Let 
 
 A pass runs after a reply when at least two new replies have come and either a new scene began or the story clock moved by six hours. One pass is one model call. It uses its own model if you set one (the **Meanwhile model** row in the card), else the World DM's, the Dashboard sensor's, the Library's, the chat's, the app's. The card says which. "Run a pass now" runs one at once.
 
-A pass asks for up to three small events. It reads the scene that just closed, the Dashboard's open threads, the fronts and, for each person, where the World DM last left them, so an event carries them forward instead of replaying the moment they were left in. The app checks each one: the people must be ones the chat knows, never your character and never anyone who is in the scene, and the effects must come from a short list. An event that fails a check is dropped whole, and the log says why. An event that says again what an earlier event about the same person already said is dropped too ("repeats an earlier event"). If a model answers nothing, or stops in the middle of its answer, the pass tries once more with more room; a pass that fails waits ten minutes.
+A pass asks for up to three small events. It reads the scene that just closed, the Dashboard's open threads, the fronts and, for each person, where the World DM last left them, what they want, their closest ties and where an earlier event took them, so an event carries them forward instead of replaying the moment they were left in. The app checks each one: the people must be ones the chat knows, never your character and never anyone who is in the scene, and the effects must come from a short list. An event that fails a check is dropped whole, and the log says why. An event that says again what an earlier event about the same person already said is dropped too ("repeats an earlier event"). If a model answers nothing, or stops in the middle of its answer, the pass tries once more with more room; a pass that fails waits ten minutes.
 
 ## What the card shows
 
@@ -23,6 +23,16 @@ A pass asks for up to three small events. It reads the scene that just closed, t
 Each kept event becomes a memory of the people it happened to and of those who saw it, and of nobody else: never your character. It reaches a reply by the usual rules of the story record ([[litopys]]): when one of those people speaks, or one of them is in the scene for a narrator's or a group's reply. Someone who knows may then bring it up, hint at it or act on it; the others may not. A secret event is also marked "kept secret", so a group reply is told who keeps it. The events are not copied into the Library's Facts: they are read from the Meanwhile file for each reply, so they cost nothing to keep and leave with the swipe. The prompt's "What fired" panel lists them like any fact.
 
 If you switch Meanwhile off, the events stop reaching replies at once.
+
+## What the events change
+
+An event may have effects, and with **Events change the world** on (it is on while Meanwhile is on) they count. A front's clock moves one step. Two people grow closer, cool or fall out, and the Dashboard's relations between characters follow; a side you set by hand stays yours. Somebody who moved stands in the new place at the next pass, until the story shows them again. The World DM reads what happened off screen at its next turn: it updates the records of the people it touched and may let the news reach the scene by a call, a message or talk. It is never told a secret event.
+
+The World DM and the Dashboard count each event once, in the reading they do anyway, so there is no extra model call. Under Everything the card lists the effects below each event and says "counted at the next reading" while one waits. Events from before you switched this on are not counted.
+
+## Own plans off screen
+
+With **Own plans** on in the Dashboard's settings ([[dashboard]]), a pass may move a plan of somebody who is away. The app picks one person with an open plan of their own and rolls from 1 to 100: up to 50 the next step works out, up to 75 it meets trouble, above that nothing comes of it this time. The model writes the step as one of the events and says what the person means to do next; the plan in the Dashboard takes that as its new next step, and a long-term plan's clock moves when the step worked out. A plan about your character never moves this way. The log shows whose plan it was, the roll and the result. The switch **People follow their own plans** turns it off.
 
 ## In the Dashboard's journal
 

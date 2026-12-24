@@ -1,4 +1,4 @@
-<!-- source: 7bee531749ee -->
+<!-- source: 49c4d6f065b8 -->
 # Tymczasem: życie poza ekranem
 
 Tymczasem pozwala osobom, które nie są w scenie, robić rzeczy, gdy historia toczy się dalej: Bram sprzedaje konia w porcie, Ada ukrywa księgę, front zbliża się o krok do celu. To wersja testowa, domyślnie wyłączona.
@@ -11,7 +11,7 @@ Otwórz arkusz **World** czatu i znajdź kartę **Meanwhile**. Włącz "Let peop
 
 Przebieg uruchamia się po odpowiedzi, gdy pojawiły się co najmniej dwie nowe odpowiedzi i albo zaczęła się nowa scena, albo zegar historii przesunął się o sześć godzin. Jeden przebieg to jedno wywołanie modelu. Używa własnego modelu, jeśli go ustawisz (wiersz **Meanwhile model** na karcie), a jeśli nie — modelu World DM, czujnika Dashboard, Library, czatu, aplikacji. Karta mówi którego. "Run a pass now" uruchamia jeden od razu.
 
-Przebieg prosi o maksymalnie trzy małe zdarzenia. Czyta scenę, która właśnie się zamknęła, otwarte wątki Dashboard, fronty i dla każdej osoby to, gdzie World DM ostatnio ją zostawił, tak by zdarzenie popychało ją dalej, zamiast odtwarzać chwilę, w której została. Aplikacja sprawdza każde z nich: osoby muszą być znane czatowi, nigdy twoja postać i nigdy nikt, kto jest w scenie, a skutki muszą pochodzić z krótkiej listy. Zdarzenie, które nie przejdzie sprawdzenia, jest odrzucane w całości, a dziennik mówi dlaczego. Odrzucane jest też zdarzenie, które powtarza to, co wcześniejsze zdarzenie o tej samej osobie już powiedziało („repeats an earlier event”). Jeśli model nic nie odpowie lub przerwie w połowie odpowiedzi, przebieg próbuje jeszcze raz z większym marginesem; przebieg, który się nie powiedzie, czeka dziesięć minut.
+Przebieg prosi o maksymalnie trzy małe zdarzenia. Czyta scenę, która właśnie się zamknęła, otwarte wątki Dashboard, fronty i dla każdej osoby to, gdzie World DM ostatnio ją zostawił, czego chce, jej najbliższe więzi i gdzie wcześniejsze zdarzenie ją zaprowadziło, tak by zdarzenie popychało ją dalej, zamiast odtwarzać chwilę, w której została. Aplikacja sprawdza każde z nich: osoby muszą być znane czatowi, nigdy twoja postać i nigdy nikt, kto jest w scenie, a skutki muszą pochodzić z krótkiej listy. Zdarzenie, które nie przejdzie sprawdzenia, jest odrzucane w całości, a dziennik mówi dlaczego. Odrzucane jest też zdarzenie, które powtarza to, co wcześniejsze zdarzenie o tej samej osobie już powiedziało („repeats an earlier event”). Jeśli model nic nie odpowie lub przerwie w połowie odpowiedzi, przebieg próbuje jeszcze raz z większym marginesem; przebieg, który się nie powiedzie, czeka dziesięć minut.
 
 ## Co pokazuje karta
 
@@ -24,6 +24,16 @@ Przebieg prosi o maksymalnie trzy małe zdarzenia. Czyta scenę, która właśni
 Każde zachowane zdarzenie staje się wspomnieniem osób, którym się przydarzyło, i tych, które je widziały, i nikogo więcej: nigdy twojej postaci. Dociera do odpowiedzi według zwykłych zasad zapisu historii ([[litopys]]): gdy jedna z tych osób mówi albo jedna z nich jest w scenie przy odpowiedzi narratora lub grupy. Ktoś, kto wie, może to potem poruszyć, napomknąć o tym albo zadziałać na tej podstawie; inni nie mogą. Zdarzenie tajne jest też oznaczone jako "kept secret", więc odpowiedź grupowa wie, kto je zachowuje. Zdarzenia nie są kopiowane do Facts w Library: są czytane z pliku Meanwhile przy każdej odpowiedzi, więc nic nie kosztuje ich trzymanie i odchodzą ze swipe'em. Panel "What fired" w prompcie wymienia je jak każdy fakt.
 
 Jeśli wyłączysz Meanwhile, zdarzenia natychmiast przestają docierać do odpowiedzi.
+
+## Co zmieniają zdarzenia
+
+Zdarzenie może mieć skutki i przy włączonym **Events change the world** (a jest włączone, dopóki działa Meanwhile) są one brane pod uwagę. Zegar frontu przesuwa się o krok. Dwie osoby zbliżają się do siebie, ochładzają albo zrywają, a relacje między postaciami w Dashboard podążają za tym; strona ustawiona ręcznie pozostaje twoja. Ktoś, kto się przeprowadził, stoi w nowym miejscu przy następnym przebiegu, dopóki historia znów go nie pokaże. World DM czyta, co zdarzyło się poza sceną, w swojej następnej turze: aktualizuje zapisy ludzi, których to dotknęło, i może pozwolić wieściom dotrzeć na scenę przez telefon, wiadomość albo rozmowę. Nigdy nie mówi mu się o zdarzeniu tajnym.
+
+World DM i Dashboard liczą każde zdarzenie raz, przy czytaniu, które i tak wykonują, więc nie ma dodatkowego wywołania modelu. W Everything karta wymienia skutki pod każdym zdarzeniem i mówi „counted at the next reading”, dopóki któreś czeka. Zdarzenia sprzed włączenia tej opcji nie są liczone.
+
+## Własne plany poza sceną
+
+Przy włączonych **Own plans** w ustawieniach Dashboard ([[dashboard]]) przebieg może posunąć plan kogoś, kogo nie ma w pobliżu. Aplikacja wybiera jedną osobę z otwartym własnym planem i rzuca od 1 do 100: do 50 następny krok się udaje, do 75 napotyka kłopoty, powyżej nic z tego tym razem nie wychodzi. Model zapisuje ten krok jako jedno ze zdarzeń i mówi, co dana osoba zamierza zrobić dalej; plan w Dashboard przyjmuje to jako swój nowy następny krok, a zegar planu długoterminowego przesuwa się, gdy krok się udał. Plan dotyczący twojej postaci nigdy nie posuwa się w ten sposób. Dziennik pokazuje, czyj to był plan, rzut i wynik. Przełącznik **People follow their own plans** wyłącza to.
 
 ## W dzienniku Dashboard
 
