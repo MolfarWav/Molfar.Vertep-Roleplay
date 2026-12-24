@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.219.0'
+export const APP_VERSION = '4.220.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.growth-chain',
+    since: '4.220.0',
+    help: 'characters',
+    keywords: { en: 'how they changed growth portrait proposal replaces a block keep both something new update again memory', uk: 'як змінився персонаж портрет пропозиція замінює блок лишити обидва щось нове оновлення знову пам’ять' },
+    title: { en: 'A change after a change keeps one block', uk: 'Зміна після зміни лишає один блок' },
+    body: {
+      en: 'She left him, she dates another, she is engaged: in How they changed (a card\'s Memory tab) these are now one block with the newest text, also when the proposals waited together. Something new still goes beside the others. If the model mixed them up, a proposal has "Replaces a block…" and "Keep both".',
+      uk: 'Пішла від нього, зустрічається з іншим, заручена: у блоці «Як змінився персонаж» (вкладка «Пам’ять» картки) це тепер один блок з найновішим текстом, навіть якщо пропозиції чекали разом. «Щось нове» й далі стає поруч. Якщо модель переплутала, у пропозиції є «Замінює блок…» і «Лишити обидва».',
+    },
+  },
   {
     id: 'new.header-story-setup',
     since: '4.219.0',

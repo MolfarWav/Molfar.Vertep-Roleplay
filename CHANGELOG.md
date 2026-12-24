@@ -2,6 +2,14 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.220.0 (2026-12-24)
+
+- Changed: **"How they changed" follows a matter that changes again and again.** She leaves him, she dates another, she is engaged: proposals that waited together now become one block as you accept them, and the prompt has only the newest. Before, each one stayed beside the others.
+- New: **Replaces a block…** in a proposal puts it in the place of a block you pick, for when the model called something new that really changes a written one. **Keep both** does the opposite. "Something new" still goes beside the other blocks by itself.
+- Changed: the model checks the written blocks for what the story made untrue, not only the card, and is told that a new skill, trait or scar takes nothing away. An installed Character growth agent gets most of this without an update; the ready agent is 2.7.0.
+- Fixed: a block the model quoted together with its title was not recognised, so its update stood beside it.
+- Fixed: of two proposals from one look at the story that update the same block, the second no longer wipes the first.
+
 ## 4.219.0 (2026-12-24)
 
 More screens redrawn from the UI audit (Molfar.Vertep#703).
