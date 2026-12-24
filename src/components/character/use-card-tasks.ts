@@ -7,7 +7,7 @@ import { mergeTasks, requestLimits, resolveCardModel, sameTasks, taskLimits, typ
 import type { SideDraft } from '@/components/character/use-card-draft'
 
 /** Whose tasks: a card (by id; kept in its own settings file, written by the editor's Save changes) or a persona
- *  (kept on the persona itself and written at once, since the persona page has no Save button). */
+ *  (kept on the persona itself: `saved` is the page's draft over it, `write` changes that draft). */
 export type TasksOwner = string | { personaId: string; saved: CardTasks | undefined; write: (own: CardTasks | undefined) => void }
 
 /**
@@ -50,6 +50,14 @@ export function useCardTasks(owner: TasksOwner) {
     return () => { alive = false }
   }, [ownerId])
 
+  // the persona page's draft changed the choice itself (Discard, "Put back" in the list of changes)
+  const personaSaved = persona?.saved
+  useEffect(() => {
+    if (!personaRef.current || sameTasks(personaSaved ?? {}, editRef.current)) return
+    setSaved(personaSaved ?? {})
+    setEditState(personaSaved ?? {})
+  }, [personaSaved])
+
   const resolved = useMemo(() => resolveCardModel(edit.model, appModel, sensor, fallback), [edit.model, appModel, sensor, fallback])
   const info = useMemo(() => models.find((m) => m.ref === resolved.model) ?? null, [models, resolved.model])
   const dirty = loaded && !persona && !sameTasks(saved, edit)
@@ -89,8 +97,9 @@ export function useCardTasks(owner: TasksOwner) {
   }, [loaded, ownerId, saved, t])
 
   const discard = useCallback(() => setEditState(saved), [saved])
+  const keep = useCallback(() => { const mine = editRef.current; return () => setEditState(mine) }, [])
 
-  const side: SideDraft = useMemo(() => ({ dirty, label: t('ct.sideLabel'), panel: 'profile', save, discard }), [dirty, t, save, discard])
+  const side: SideDraft = useMemo(() => ({ dirty, label: t('ct.sideLabel'), panel: 'profile', save, discard, keep }), [dirty, t, save, discard, keep])
 
   const limits = useCallback((kind: TaskKind) => taskLimits(info, edit, kind), [info, edit])
 

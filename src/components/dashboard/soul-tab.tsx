@@ -352,7 +352,7 @@ export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
   }
 
   // what the editor's Save changes and Discard run, always over the latest edits
-  const sideRun = useRef({ save: async () => true, discard: () => {} })
+  const sideRun = useRef({ save: async () => true, discard: () => {}, keep: () => () => {} })
   sideRun.current = {
     save: () => new Promise<boolean>((resolve) => {
       // the card as it is now: the same Save has just written its other fields
@@ -377,6 +377,14 @@ export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
       })
       forget(editedNames)
     },
+    keep: () => {
+      const names = [...editedNames]
+      const mine = Object.fromEntries(names.flatMap((n) => (work[n] ? [[n, work[n]]] : [])))
+      return () => {
+        for (const n of names) edited.current.add(n)
+        setWork((w) => ({ ...w, ...mine }))
+      }
+    },
   }
   useEffect(() => {
     onSide?.(editedKey ? {
@@ -385,6 +393,7 @@ export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
       panel: 'soul',
       save: () => sideRun.current.save(),
       discard: () => sideRun.current.discard(),
+      keep: () => sideRun.current.keep(),
     } : null)
   }, [editedKey, onSide, t])
   useEffect(() => () => onSide?.(null), [onSide])

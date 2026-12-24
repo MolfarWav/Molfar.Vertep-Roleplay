@@ -422,6 +422,8 @@ interface AppState {
   convertCharacterToPersona: (id: ID, opts?: { overwrite?: boolean }) => ID | null
   /** resolves when the server has the change (also when saving failed: a toast says so) */
   updatePersona: (id: ID, patch: Partial<Persona>) => Promise<void>
+  /** The same for the persona page's Save changes: says whether it was stored, and puts the persona back when it was not. */
+  savePersona: (id: ID, patch: Partial<Persona>) => Promise<boolean>
   usePersona: (id: ID) => void
   addPersona: (init?: Partial<Persona> & { id?: ID }) => ID
   duplicatePersona: (id: ID) => ID
@@ -2493,6 +2495,21 @@ export const useApp = create<AppState>()(
         writeThrough('persona', saved)
         if (patch.isDefault) writeThrough('the default persona', j('/settings', { method: 'PUT', body: JSON.stringify({ personaId: id }) }))
         return saved.then(() => undefined, () => undefined)
+      },
+      savePersona: async (id, patch) => {
+        const before = get().personas.find((p) => p.id === id)
+        if (!before) return false
+        set((s) => ({ personas: s.personas.map((p) => (p.id === id ? { ...p, ...patch } : p)) }))
+        bumpMutate()
+        try {
+          await j(`/personas/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...before, ...patch, id }) })
+          return true
+        } catch {
+          // the draft still holds the edits; a persona that looks saved would make the next Save skip them
+          const back = Object.fromEntries(Object.keys(patch).map((k) => [k, before[k as keyof Persona]]))
+          set((s) => ({ personas: s.personas.map((p) => (p.id === id ? { ...p, ...back } : p)) }))
+          return false
+        }
       },
       usePersona: (id) => {
         const { personas, chats, activeChatId } = get()
