@@ -3987,7 +3987,7 @@ function buildInherit(fsx, chatId) {
     said,
     journal,
     counters: end.state.counters,
-    calendar: isObj(end.state.calendar) ? end.state.calendar : null,
+    calendar: calendarOn(end.state, end.keys),
     personIds: isObj(end.state.personIds) ? end.state.personIds : {},
     notPersons: arr(end.state.notPersons),
   };
@@ -4167,6 +4167,7 @@ function dropSnapshot(state, K) {
   delete state.snapshots[K];
   if (isObj(state.leaks)) delete state.leaks[K];
   if (isObj(state.places)) delete state.places[K];
+  if (isObj(state.calendar) && isObj(state.calendar.dates)) delete state.calendar.dates[K];
   if (Array.isArray(state.agendaLog)) state.agendaLog = state.agendaLog.filter((l) => !(isObj(l) && l.src === K));
   for (const [name, notes] of Object.entries(state.notebook)) {
     const kept = arr(notes).filter((n) => n.src !== K);
@@ -4977,7 +4978,7 @@ function previousStateText(ctx) {
   const B = ctx.base && ctx.base.snap;
   if (!B) return "Previous state\n(none: this is the start)\n" + limitsLine(ctx.cfg, []);
   const who = { user: ctx.userName, their: "their", self: "themself" };
-  const lines = [clockLine(B.clock || {}, ctx.state && ctx.state.calendar)];
+  const lines = [clockLine(B.clock || {}, ctx.state ? calendarOn(ctx.state, arr(ctx.line).map((l) => l.key)) : null)];
   const scene = [B.clock && B.clock.place, B.clock && B.clock.weather].filter(Boolean).join("; ");
   if (scene) lines.push(scene + ".");
   if (B.scene && B.scene.direction) lines.push("Scene kind: " + sceneKind(B.scene) + (B.scene.before ? " (before it: " + (B.scene.beforeKind || DIRECTION_KIND[B.scene.before] || B.scene.before) + ")" : "") + ".");
@@ -5734,7 +5735,7 @@ function askLeakCheck(host, ctx) {
 }
 
 /** What the new messages say about time (readTimeWords): from the player's lines only (they move the story's clock), or from all of them (the sensor's hint). */
-const timeHintOf = (msgs, onlyUser) => readTimeWords(arr(msgs).filter((m) => !onlyUser || (m && m.role === "user")).map((m) => str(m && m.text)).join("\n"));
+const timeHintOf = (msgs, onlyUser) => readTimeWords(arr(msgs).filter((m) => !onlyUser || (m && m.role === "user")).map((m) => str(m && m.text)));
 
 function sensorUser(ctx) {
   return [
@@ -5939,6 +5940,22 @@ const pad2 = (n) => (n < 10 ? "0" : "") + n;
 
 // Where each part of the day starts on the clock: a story that only says "evening" still gets a running clock (marked approx).
 const BAND_ANCHOR = { dawn: 6 * 60, morning: 9 * 60, "late morning": 11 * 60, day: 14 * 60, evening: 19 * 60, night: 23 * 60 };
+/** How long the weather stands into a new day with nothing said about it (minutes): a talk past midnight keeps its rain. */
+const WEATHER_HOLDS = 6 * 60;
+/** Words a sensor writes for a time besides the six parts of the day (#698). */
+const CLOCK_WORDS = {
+  noon: "12:00", midday: "12:00", midnight: "00:00", afternoon: "day", "early afternoon": "day", "late afternoon": "day", daytime: "day",
+  "early morning": "dawn", sunrise: "dawn", "mid-morning": "late morning", "early evening": "evening", sunset: "evening", dusk: "evening", twilight: "evening",
+  "late evening": "night", "late night": "night", nighttime: "night",
+};
+/** The sensor's time as "HH:MM" or a part of the day: "9:30 PM", "21:30:00", "about 21:30" and "afternoon" are read too. */
+function clockWord(v) {
+  const t = str(v).trim().toLowerCase().replace(/^(?:about|around|~|≈)\s*/, "");
+  if (Object.hasOwn(CLOCK_WORDS, t)) return CLOCK_WORDS[t];
+  const m = /^(\d{1,2})(?::(\d{2}))?(?::\d{2})?\s*(am|pm|a\.m\.|p\.m\.)?$/.exec(t);
+  if (!m || (!m[2] && !m[3])) return t;
+  return clock24(Number(m[1]), m[2] ? Number(m[2]) : 0, m[3] || "") || "";
+}
 const hhmm = (total) => pad2(Math.floor(total / 60)) + ":" + pad2(total % 60);
 
 /**
@@ -5954,7 +5971,11 @@ const hhmm = (total) => pad2(Math.floor(total / 60)) + ":" + pad2(total % 60);
 // A clock the user set by hand (`hand`, Molfar.Vertep#490) stands where the user put it: minutes move it on, but a time or a part
 // of the day the sensor names is taken only when the player's own lines state one (`hint`); the sensor's guess is not news.
 // A time the text states clears the mark.
-export function advanceClock(prevClock, out, op, hint) {
+// `story` is what ALL the new messages say about time, the reply too: it moves nothing by itself, but a day the sensor reports is
+// not an invented one when the reply says "three days later" (#698).
+export function advanceClock(prevClock, out, op, hint, story) {
+  const words = story || hint;
+  out = { ...out, time: clockWord(out.time) };
   const c = { day: 1, time: null, minutes: 0, band: null, place: null, weather: null, ...(prevClock || {}) };
   if (c.hand === true && !(hint && (hint.time || hint.band))) out = { ...out, time: undefined };
   // the date is worked out from the chat's calendar when the clock is read, never kept in a snapshot
@@ -5966,8 +5987,8 @@ export function advanceClock(prevClock, out, op, hint) {
   const day = num(out.day);
   // the day count only goes forward: a model that writes "day 1" in a continued chat does not set it back
   if (Number.isFinite(day) && day >= c.day) {
-    const said = hint ? Math.max(Math.floor(Number(hint.dayNo) || 0), c.day + Math.floor(Number(hint.days) || 0)) : 0;
-    c.day = Math.min(Math.floor(day), hint && prevClock ? Math.max(c.day + 1, said) : Infinity);
+    const said = words ? Math.max(Math.floor(Number(words.dayNo) || 0), c.day + Math.floor(Number(words.days) || 0)) : 0;
+    c.day = Math.min(Math.floor(day), words && prevClock ? Math.max(c.day + 1, said) : Infinity);
   }
   // where the time the text states falls on the clock (minutes after midnight), or null when it states none
   let stated = null;
@@ -6007,7 +6028,7 @@ export function advanceClock(prevClock, out, op, hint) {
   }
   // a new day the sensor claims while the time it names is later than the clock's (no midnight between), and no word in the text
   // jumps a day, is an invented day: sleeping through a night is not a new day (the sensor wrote "day 3" after a sleep in day 2)
-  if (hint && !(hint.days > 0) && stated !== null && prevTotal !== null && c.day === prevDay + 1 && stated > prevTotal && !(hint.dayNo >= c.day)) c.day = prevDay;
+  if (words && !(words.days > 0) && stated !== null && prevTotal !== null && c.day === prevDay + 1 && stated > prevTotal && !(words.dayNo >= c.day)) c.day = prevDay;
   // a time of day well before the clock's, with no new day number: the story went past midnight ("the next morning",
   // "07:00" after 23:00). Without this the clock rewinds inside the same day and every date after it is a day short (#207).
   // A small step back is the sensor correcting itself and stays on the same day.
@@ -6033,6 +6054,11 @@ export function advanceClock(prevClock, out, op, hint) {
   }
   if (str(out.place)) c.place = cut(str(out.place), 200);
   if (str(out.weather)) c.weather = cut(str(out.weather), 200);
+  // the sensor names the weather only when the text does: yesterday's snow does not fall on the story for ever (#698)
+  else if (c.day > prevDay && prevClock) {
+    const now = c.time ? Number(c.time.split(":")[0]) * 60 + Number(c.time.split(":")[1]) : null;
+    if (now === null || prevTotal === null || (c.day - prevDay) * 1440 + now - prevTotal >= WEATHER_HOLDS) c.weather = null;
+  }
   return c;
 }
 
@@ -6083,12 +6109,42 @@ const RE_NEXT_OTHER = new RegExp(L0 + "(?:наутро|на\\s+другий\\s+�
 const RE_DAYNO = new RegExp(L0 + "(?:день|day|дня)\\s+(\\d{1,4})" + L1, "gu");
 const NEXT_BAND = { ранку: "morning", ранок: "morning", утром: "morning", утра: "morning", утро: "morning", morning: "morning", вечора: "evening", вечір: "evening", вечером: "evening", вечер: "evening", evening: "evening", ночі: "night", ночь: "night", night: "night" };
 
-/** The text with direct speech, and the spaces a model writes as braille blanks, taken out; lower case. */
+// words that put a sentence in the future or into a wish: a time in it is a plan, not where the story is (#698)
+const RE_AHEAD = new RegExp(
+  L0 + "(?:tomorrow|let's|(?:i|we|you|he|she|it|they|that|there)(?:'ll|\\s+will|\\s+shall)|(?:am|are|is|'m|'re|'s) going to|gonna|" +
+    "завтра|післязавтра|послезавтра|давай|давайте|буду|будеш|буде|будемо|будете|будуть|будешь|будет|будем|будут)" + L1, "iu");
+/** A `*...*` span that is an action and not a stressed word: three words, a whole sentence, or the start of the line. */
+const isAction = (line, at, inner) => inner.trim().split(/\s+/).length >= 3 || /[.!?…]$/.test(inner.trim()) || !line.slice(0, at).trim();
+
+/**
+ * In a message that marks actions with asterisks and has no quote marks, what stands beside the asterisks is speech (`*I smile.*
+ * Dinner at 8:30 tomorrow?`): only the actions of such a line tell time. A line with no asterisks stays as it is.
+ */
+function actionsOnly(text) {
+  if (/["“”«»„]/.test(text)) return text;
+  return text
+    .split("\n")
+    .map((line) => {
+      const spans = [...line.matchAll(/(?<!\*)\*(?!\*)([^*\n]+)\*(?!\*)/g)];
+      return spans.some((m) => isAction(line, m.index, m[1])) ? spans.map((m) => m[1]).join(" ") : line;
+    })
+    .join("\n");
+}
+
+/** Without the sentences that ask or speak of what is ahead. */
+const withoutPlans = (text) =>
+  text
+    .split(/(?<=[.!?…])(?=\s+[^\p{Ll}\s])|(?<=\n)/u)
+    .filter((part) => !/\?["»”*]*\s*$/.test(part) && !RE_AHEAD.test(part))
+    .join("");
+
+/** The text with direct speech, plans and questions, and the spaces a model writes as braille blanks, taken out; lower case. */
 function outsideSpeech(text) {
   let s = String(text || "").replace(/[⠀ ​ ]/g, " ").replace(/[’ʼ`´]/g, "'");
+  s = actionsOnly(s);
   s = s.replace(/"[^"\n]{0,800}"/g, " ").replace(/“[^”\n]{0,800}”/g, " ").replace(/«[^»\n]{0,800}»/g, " ").replace(/„[^“”\n]{0,800}[“”]/g, " ");
   s = s.replace(/^[ \t]*[—–][^\n]*$/gm, " ");
-  return s.toLowerCase();
+  return withoutPlans(s).toLowerCase();
 }
 
 /** A time said with a part of the day ("9 pm", "о 9 ранку") as hours and minutes, or null when it is not a time. */
@@ -6111,9 +6167,10 @@ function clock24(h, mi, pod) {
  * What the story text says about time: { minutes, time, days, band, dayNo, nextBand, hits }. `minutes` is how long it says passed,
  * `time` an exact time it names ("HH:MM", the last one), `days` how many days it jumps, `band` the part of the day a "next
  * morning" names, `dayNo` a day number it writes ("day 5"), `hits` the phrases with what each means (for the sensor's hint).
+ * `text` is one message or a list of them: how a message marks its speech is settled per message.
  */
 export function readTimeWords(text) {
-  const s = outsideSpeech(text);
+  const s = arr(Array.isArray(text) ? text : [text]).map(outsideSpeech).join("\n");
   const out = { minutes: 0, time: null, days: 0, band: null, dayNo: 0, nextBand: null, hits: [] };
   if (!s.trim()) return out;
   const hit = (raw, says) => out.hits.push({ text: raw.replace(/\s+/g, " ").trim().slice(0, 60), says });
@@ -6209,7 +6266,7 @@ export function settleHint(prevClock, hint) {
  */
 export function withTimeHints(out, prevClock, hint) {
   if (!hint || !arr(hint.hits).length) return out;
-  const o = { ...out };
+  const o = { ...out, ...(out.time === undefined ? {} : { time: clockWord(out.time) }) };
   const day0 = Number(prevClock && prevClock.day) || 1;
   const days = hint.days;
   if (days > 0) {
@@ -6369,20 +6426,40 @@ export function localToday(now) {
 }
 
 /**
- * Keeps state.calendar in step with a turn that ended on story day `day`. A date the sensor read from the text
- * moves the calendar (unless the user set it); with no calendar yet it starts from today's date.
+ * Keeps state.calendar in step with the turn of message key K that ended on story day `day` (`keys` = the chat's line up to it). A
+ * date the sensor read from the text moves the calendar (unless the user set it); with no calendar yet it starts from today's date.
+ * The date belongs to the message it was read in (`dates`), over the calendar from before it (`base`): a rejected swipe or a deleted
+ * message takes its date away with it (#698).
  */
-export function noteCalendar(state, day, stated, today) {
+export function noteCalendar(state, day, stated, today, K, keys) {
   const cal = isObj(state.calendar) ? state.calendar : null;
   if (cal && cal.src === "user") return;
-  const off = cal && cal.off === true ? { off: true } : {};
+  if (!cal) state.calendar = { start: addDays(parseYmd(today) || localToday(), -(day - 1)), src: "today" };
   const date = parseYmd(stated);
-  if (date) state.calendar = { start: addDays(date, -(day - 1)), src: "text", ...off };
-  else if (!cal) state.calendar = { start: addDays(parseYmd(today) || localToday(), -(day - 1)), src: "today" };
+  if (date && K) {
+    const now = state.calendar;
+    const base = isObj(now.base) ? now.base : { start: now.start, src: now.src === "text" ? "text" : "today" };
+    const dates = Object.entries({ ...(isObj(now.dates) ? now.dates : {}), [K]: addDays(date, -(day - 1)) }).slice(-CALENDAR_DATES);
+    state.calendar = { start: base.start, src: "text", ...(now.off === true ? { off: true } : {}), base, dates: Object.fromEntries(dates) };
+  }
+  // `start` is what this line says, for the readers that take the calendar as it is
+  if (isObj(state.calendar.dates)) state.calendar.start = calendarOn(state, arr(keys)).start;
+}
+/** Dates read from the text that a chat keeps. */
+const CALENDAR_DATES = 40;
+
+/** The calendar of one line of the chat: the newest date stated on it, else the calendar from before any was. */
+export function calendarOn(state, keys) {
+  const cal = isObj(state.calendar) ? state.calendar : null;
+  if (!cal || cal.src !== "text" || !isObj(cal.dates)) return cal;
+  const { base, dates, ...rest } = cal;
+  for (let i = arr(keys).length - 1; i >= 0; i--) if (parseYmd(dates[keys[i]])) return { ...rest, start: dates[keys[i]] };
+  return { ...rest, ...(isObj(base) ? base : {}) };
 }
 
 /** What the Dashboard shows about the calendar: where it stands and whether it is hidden. null before the first reading. */
-export function calendarView(state, day) {
+export function calendarView(state, day, keys) {
+  if (keys) state = { calendar: calendarOn(state, keys) };
   const own = isObj(state.calendar) && isObj(state.calendar.custom) && customStartOf(state.calendar) ? state.calendar : null;
   if (own) {
     // `today`: the date of the present story day in it, which is what the editor starts from
@@ -9153,7 +9230,8 @@ function applySensor(ctx, out, op, model, unknownIds) {
   // what the player's own lines say about time (how long, what time, a jump of days) wins over a sensor that missed it.
   // Worked out before the characters: a new story day is a new meeting for familiarity (charEntry)
   const timeHint = settleHint(B && B.clock, timeHintOf(ctx.newMsgs, true));
-  const clock = advanceClock(B && B.clock, withTimeHints(out, B && B.clock, timeHint), op, timeHint);
+  const storyHint = settleHint(B && B.clock, timeHintOf(ctx.newMsgs, false));
+  const clock = advanceClock(B && B.clock, withTimeHints(out, B && B.clock, timeHint), op, timeHint, storyHint);
   ctx.clockNow = clock;
   const events = readEvents(out.events, ctx, known, unknownIds);
 
@@ -9191,7 +9269,7 @@ function applySensor(ctx, out, op, model, unknownIds) {
   applyBeliefEnd(ctx, out, turn, K);
   applyJournal(ctx, out, present, turn, K);
   applyNames(ctx, out, present, turn, K);
-  noteCalendar(state, clock.day, out.date, ctx.today);
+  noteCalendar(state, clock.day, out.date, ctx.today, K, ctx.line.map((l) => l.key));
   const prevLayout = isObj(B && B.layout) ? B.layout : {};
   // one place for every thing: what a character reports in `see` this turn leaves where it was
   settleThings(chars, ctx.things.claims);
@@ -10029,13 +10107,15 @@ function turnOf(ctx) {
   const t = isObj(ctx.turn) ? ctx.turn : ctx.request && isObj(ctx.request.turn) ? ctx.request.turn : {};
   const msgs = ctx.request && Array.isArray(ctx.request.messages) ? ctx.request.messages : [];
   const lastUser = msgs.filter((m) => m && m.role === "user" && typeof m.content === "string").slice(-1)[0];
+  // false = a reply already stands after that line, so this turn brought no new one (an empty send)
+  const fresh = !!lastUser && !msgs.slice(msgs.indexOf(lastUser) + 1).some((m) => m && m.role === "assistant");
   // the newest three messages of the request (not the system ones): what the scene is about now
   const recent = msgs
     .filter((m) => m && m.role !== "system" && typeof m.content === "string")
     .slice(-3)
     .map((m) => m.content.slice(-1500))
     .join("\n");
-  return { op: str(t.op), speakerName: str(t.speakerName), targetId: str(t.targetId), userText: lastUser ? lastUser.content.slice(-2000) : "", recent };
+  return { op: str(t.op), speakerName: str(t.speakerName), targetId: str(t.targetId), userText: lastUser ? lastUser.content.slice(-2000) : "", fresh, recent };
 }
 
 /** Is the name in the text, allowing for endings (Mariann for Marianna, Chandru for Chandra)? */
@@ -10453,15 +10533,18 @@ export function saidBlock(state, keys, holders, maxTokens, ov) {
   return lines.join("\n");
 }
 
-/** The player's lines after the newest snapshot, up to the reply being written: the text the sensor has not read yet. */
+/** The player's lines after the newest snapshot, up to the reply being written: the texts the sensor has not read yet. */
 function unsensedUserText(line, at, turn) {
   const end = (turn.op === "swipe" || turn.op === "continue") && turn.targetId ? line.findIndex((l) => l.msg.id === turn.targetId) : -1;
   const upto = end >= 0 ? end : line.length;
   const from = at.key === INHERIT_KEY ? 0 : line.findIndex((l) => l.key === at.key) + 1;
   const texts = line.slice(Math.max(0, from), upto).filter((l) => l.msg.role === "user").map((l) => str(l.msg.text)).filter(Boolean).slice(-3);
-  // a new line the chat file does not hold yet is the request's own
-  if (!texts.length && turn.op === "send" && str(turn.userText)) texts.push(str(turn.userText));
-  return texts.join("\n");
+  // a new line the chat file does not hold yet is the request's own. An empty send has none: the request's last user line was read
+  // long ago, and its "two hours later" would pass again with every such send (#698)
+  const text = str(turn.userText);
+  const old = turn.fresh === false || line.slice(0, Math.max(0, from)).some((l) => l.msg.role === "user" && str(l.msg.text) && str(l.msg.text) === text);
+  if (!texts.length && turn.op === "send" && text && !old) texts.push(text);
+  return texts;
 }
 
 /**
@@ -10620,7 +10703,7 @@ export function buildInsert(fsx, chatId, turn, cfg) {
     trailOf: (n) => at.keys.slice(-TREND_WINDOW * 3).map((k) => state.snapshots[k]).filter((x) => isObj(x) && isObj(x.chars) && isObj(x.chars[n]) && isObj(x.chars[n].stats)).slice(-TREND_WINDOW).map((x) => x.chars[n].stats),
     // linked to an earlier chat but never started from it: the Dashboard cannot say what is unknown (see knowsLine)
     soft: !isObj(state.inherited) && !!linkedFrom(fsx, chatId),
-    calendar: state.calendar,
+    calendar: calendarOn(state, at.keys),
     // the notes follow the scene: the user's message, the newest messages, who is here
     sceneText: [str(turn.userText), typeof turn.recent === "string" ? turn.recent : line.slice(-3).map((m) => str(m.text)).join("\n"), ...present].join("\n"),
   };
@@ -11074,7 +11157,7 @@ function previewInsert(req, fsx) {
     speakers,
     checks: {
       // code writes no digits but the date of the scene; any others here come from story text the sensor reported
-      digits: (insert.text.replace(DATE_WORDS_RE, "").replace(dateTextOf(state.calendar, (snap.clock || {}).day) || "", "").match(/\d+/g) || []).length,
+      digits: (insert.text.replace(DATE_WORDS_RE, "").replace(dateTextOf(calendarOn(state, activeLine(readChat(fsx, chatId).msgs).map((l) => l.key)), (snap.clock || {}).day) || "", "").match(/\d+/g) || []).length,
       noBlindSpot: !blind.some((b) => insert.text.includes(b)),
       notebookOf: insert.notebookOf,
     },
@@ -11458,7 +11541,7 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     fast: !!snap.fast,
     // the newest message has no snapshot yet: the catch-up has not run
     stale: idx !== keys.length - 1,
-    clock: isObj(snap.clock) ? clockWithDate(snap.clock, state.calendar) : null,
+    clock: isObj(snap.clock) ? clockWithDate(snap.clock, calendarOn(state, keys)) : null,
     // the clock one reading before, for the Dashboard's "12:51 → 12:56": its hour and day only, null when there is none
     prevClock: (() => {
       const j = nearestSnapshot(state, keys, idx);
@@ -11466,10 +11549,11 @@ export function stateView(fsx, chatId, state, keys, cfg) {
       return isObj(c) && str(c.time) ? { day: Number(c.day) || 1, time: c.time, ...(c.approx === true ? { approx: true } : {}) } : null;
     })(),
     // where the date comes from (text, today, user) and whether it is shown: the Dashboard lets the user change it
-    calendar: calendarView(state, isObj(snap.clock) ? snap.clock.day : 1),
+    calendar: calendarView(state, isObj(snap.clock) ? snap.clock.day : 1, keys),
     scenes: scenesOf(state, keys).map((sc) => {
-      const own = customDateOf(state.calendar, sc.day);
-      return own ? { ...sc, date: null, dateText: own.text } : { ...sc, date: dateOf(state.calendar, sc.day) };
+      const cal = calendarOn(state, keys);
+      const own = customDateOf(cal, sc.day);
+      return own ? { ...sc, date: null, dateText: own.text } : { ...sc, date: dateOf(cal, sc.day) };
     }),
     present,
     order,
@@ -11658,7 +11742,7 @@ function clockRoute(req, fsx) {
   }
   snap.clock = c;
   fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
-  return ok({ ok: true, clock: clockWithDate(c, state.calendar) });
+  return ok({ ok: true, clock: clockWithDate(c, calendarOn(state, keys)) });
 }
 
 // ---------- the player's own edits of the plans (#573) ----------

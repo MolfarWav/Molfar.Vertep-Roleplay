@@ -9,6 +9,10 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: the notebook line told the model that a character does not know anything else about you, even when Litopys said they do. It now says what they learned lately and where the rest of their knowledge comes from.
 - Fixed: a vow or a lie you edited out of a reply no longer counts when that reply is read again.
 - Fixed: two steps of the feelings were colder than the step below them ("polite and steady", "courteous"), and `{{user}}` in a Soul's "under strain" line reached the model as it is.
+- Fixed: **the story clock follows the text better (Molfar.Vertep#698).** "Three days later" in the model's own reply was shown to the sensor and then its right answer was refused. Now the words of a reply back the day it reports.
+- Fixed: "*I smile.* Let's have dinner at 8:30 tomorrow" set the clock to 8:30 tomorrow. In a line with `*actions*` and no quote marks only the actions tell time, and a question or a plan never does.
+- Fixed: an empty send after "Two hours later..." told the model two more hours had passed, each time.
+- Fixed: a date read in a rejected swipe stayed the story's date; it now goes and comes with its swipe. Yesterday's weather no longer stands on the next day unless the story says so. "9:30 PM", "noon" and "afternoon" from the sensor are understood.
 - Changed: Vertep Medium told the model that "Where things stand" is the story so far; it is where people and things are.
 
 ## 4.208.0 (2026-12-24)

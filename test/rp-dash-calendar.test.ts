@@ -161,7 +161,8 @@ describe("the chat's calendar", () => {
     const mock = mockHost();
     writeChat("c1", three());
     run(mock, "c1", { date: "1893-06-12", time: "morning" });
-    expect(readStateFile("c1").calendar).toEqual({ start: "1893-06-12", src: "text" });
+    // the date belongs to the message it was read in, over the calendar from before it (#698)
+    expect(readStateFile("c1").calendar).toEqual({ start: "1893-06-12", src: "text", base: { start: today, src: "today" }, dates: { "m3#0": "1893-06-12" } });
     expect(view(mock, "c1").view.clock.date).toBe("1893-06-12");
     // not a date: nothing changes
     writeChat("c1", [...three(), A("m4", "x"), U("m5", "y")]);
