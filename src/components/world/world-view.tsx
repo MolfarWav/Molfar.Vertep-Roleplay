@@ -3,6 +3,7 @@ import { ArrowLeft, BookOpenText, CaretRight, GearSix, Image, MapPin } from '@ph
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { PHONE_FULL, WorldTask } from './world-task'
+import { MeanwhileTask } from './meanwhile-window'
 import { MasterDetail } from '@/components/shell/master-detail'
 import { SectionPage } from '@/components/shell/section-page'
 import { useRelativeTime, useT } from '@/hooks/use-t'
@@ -200,7 +201,7 @@ function ChatDetail({ chatId, items, tab, onTabChange, onOpenSettings }: ChatDet
             </Button>
           </div>
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2" data-testid="world-parts">
+        <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-4" data-testid="world-parts">
           <WorldTask testid="world-tab-places" title={t('world.tab.places')} summary={t('world.part.places')} icon={MapPin} tone="teal" showTitle className={WIDE} {...part('places')}>
             <WorldPlaces key={chatId} wref={{ chatId }} onOpenBackgrounds={() => onTabChange('backgrounds')} onOpenRecord={(r, all) => toRecords({ records: all, editId: r.id })} onAdd={(kind, all) => toRecords({ records: all, add: kind })} />
           </WorldTask>
@@ -210,6 +211,7 @@ function ChatDetail({ chatId, items, tab, onTabChange, onOpenSettings }: ChatDet
           <WorldTask testid="world-tab-backgrounds" title={t('world.tab.backgrounds')} summary={t('world.part.backgrounds')} icon={Image} tone="pink" showTitle className={WIDE} {...part('backgrounds')}>
             <WorldBackgrounds key={chatId} wref={{ chatId }} worldName={chat?.title || storeTitle || ''} onOpenSettings={onOpenSettings} />
           </WorldTask>
+          <MeanwhileTask chatId={chatId} className={WIDE} />
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-5">

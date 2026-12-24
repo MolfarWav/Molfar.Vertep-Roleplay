@@ -13,7 +13,7 @@ const root = new URL('../', import.meta.url)
 const read = (rel: string) => fs.readFileSync(new URL(rel, root), 'utf8')
 const lf = (s: string) => s.replace(/\r\n/g, '\n')
 export const SOURCE = 'src/lib/entity-registry.js'
-export const PLUGINS = ['plugins/relations/plugin.js', 'plugins/world/plugin.js', 'plugins/litopys/plugin.js']
+export const PLUGINS = ['plugins/relations/plugin.js', 'plugins/world/plugin.js', 'plugins/litopys/plugin.js', 'plugins/meanwhile/plugin.js']
 export const BEGIN = '// ==== BEGIN GENERATED: src/lib/entity-registry.js (bun scripts/sync-registry.ts) ===='
 export const END = '// ==== END GENERATED: entity-registry ===='
 

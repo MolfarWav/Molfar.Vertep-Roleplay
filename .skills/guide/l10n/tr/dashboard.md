@@ -1,4 +1,4 @@
-<!-- source: f752416486e9 -->
+<!-- source: 05666e8915c8 -->
 # Sahne Panosu
 
 Pano; kimlerin orada olduğunu, her karakterin size karşı ne hissettiğini, ne giydiklerini ve neleri bildiklerini ve açık hikâye konularını takip eder. Masaüstünde, sohbetin yanındaki kompakt bir şerit seçtiğiniz blokları gösterir; tam görünüm için **Dashboard**'u açın. Telefonda ise bir portreden açın. *Scene dashboard* Yardım makalesi alanlarını listeler.
@@ -13,7 +13,7 @@ Sohbetin sağ tarafında bir özet açın. Masaüstü penceresini taşımak içi
 
 ## Neleri takip ediyor
 
-Sohbette bir portreye tıklayıp Dashboard'u seçerek açın. Tam görünümün dört sekmesi vardır: **Person** (tutum, ruh hali ve durum, kıyafet ve eşyalar), **Here** (yer, hava durumu, kimlerin orada olduğu), **Quests** (açık hikâye konuları) ve **Notes** (bir karakterin ne bildiği ve bunu görüp mü, duyup mu yoksa tahmin mi ettiği). Masaüstünde **Customize**, hangi özet bloklarının sohbet şeridinde sabit kalacağını seçer; bir bloğa tıklayarak tüm ayrıntılarını açın. "Constellation" bir karakterin size karşı nasıl durduğunu adlandırır, örneğin Friendship veya Romance. Journal bir karakterin düşüncesini ve hatıralarını içerir ve Meanwhile açıkken ([[meanwhile]]) o karakterin ekran dışında ne yaptığını gösterir; tam görünümden açın.
+Sohbette bir portreye tıklayıp Dashboard'u seçerek açın. Tam görünümün dört sekmesi vardır: **Person** (tutum, ruh hali ve durum, kıyafet ve eşyalar), **Here** (yer, hava durumu, kimlerin orada olduğu), **Quests** (açık hikâye konuları, kendi planları, sözleşmeler ve eklentisiyle [[meanwhile]] kutusu) ve **Notes** (bir karakterin ne bildiği ve bunu görüp mü, duyup mu yoksa tahmin mi ettiği). Masaüstünde **Customize**, hangi özet bloklarının sohbet şeridinde sabit kalacağını seçer; bir bloğa tıklayarak tüm ayrıntılarını açın. "Constellation" bir karakterin size karşı nasıl durduğunu adlandırır, örneğin Friendship veya Romance. Journal bir karakterin düşüncesini ve hatıralarını içerir ve Meanwhile açıkken ([[meanwhile]]) o karakterin ekran dışında ne yaptığını; tam görünümden açın.
 
 **Portrelerde var ama sahnede yok.** Direction açıkken ([[direction]]) bir grup sohbetinde, yönetmenin sahnede olmadığını söylediği biri (örneğin bir arabaya kapatılmış veya geride bırakılmış) soluk gösterilir, küçük bir kapı işareti taşır ve portrelerin altındaki bir satır onları adlandırır. Pano kendi listesini tutar ve onları çıkarmaz; solukluk yalnızca ikisinin anlaşamadığına dair bir ipucudur. Sensör artık sahnenin dışladığı veya geride bıraktığı birini de işaretler, bu yüzden bu nadir olmalıdır. Direction olmadan hiçbir şey soluk gösterilmez.
 

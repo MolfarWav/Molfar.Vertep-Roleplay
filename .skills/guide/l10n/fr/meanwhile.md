@@ -1,27 +1,60 @@
-<!-- source: 40ede62ee9ca -->
+<!-- source: 18064e3efb60 -->
 # Meanwhile : la vie hors écran
 
 Meanwhile permet aux personnes qui ne sont pas dans la scène de faire des choses pendant que l'histoire continue : Bram vend un cheval au port, Ada cache le grand livre, un front se rapproche d'un pas de son objectif. C'est une version de test, désactivée par défaut.
 
+## Où le trouver
+
+Dans le chat : **Tools** dans l'en-tête, puis **Meanwhile** (l'étoile à côté l'épingle dans l'en-tête). Sur téléphone : **Menu**, puis la tuile **Meanwhile**. Un point rose signifie qu'une nouvelle entre dans la prochaine réponse ou attend votre oui.
+
+Il est aussi dans le Dashboard : un bloc **Meanwhile** dans le Dashboard ouvert, et la dernière boîte de l'onglet **Quests**. Dans le Dashboard ouvert, le **Side panel** a une puce **Meanwhile** : appuyez dessus et le bloc est épinglé à côté du chat, appuyez encore et il disparaît (il n'est pas épinglé au départ). Sur téléphone, la barre du Dashboard au-dessus du chat montre un petit sablier pendant qu'une nouvelle est en route. La fiche du World DM et la page World du chat ont une tuile qui ouvre la même fenêtre.
+
 ## L'activer
 
-Ouvrez la fiche **World** du chat et trouvez la carte **Meanwhile**. Activez "Let people off screen act". L'interrupteur vaut pour tous les chats. Il a besoin que le **Dashboard** soit activé, car Meanwhile lit les scènes depuis celui-ci, et il a besoin de quelqu'un pour agir : une fiche de personnage qui n'est pas dans la scène, ou une personne du carnet du World DM.
+Ouvrez la fenêtre et activez "Let people off screen act". L'interrupteur vaut pour tous les chats. Il a besoin que le **Dashboard** soit activé, car Meanwhile lit les scènes depuis celui-ci, et il a besoin de quelqu'un pour agir : une fiche de personnage qui n'est pas dans la scène, ou une personne du carnet du World DM.
 
 ## Quand cela se déclenche
 
-Une passe se lance après une réponse quand au moins deux nouvelles réponses sont arrivées et qu'une nouvelle scène a commencé ou que l'horloge de l'histoire a avancé de six heures. Une passe, c'est un appel au modèle. Elle utilise son propre modèle si vous en avez défini un (la ligne **Meanwhile model** de la carte), sinon celui du World DM, du capteur du Dashboard, de la Library, du chat, de l'application. La carte indique lequel. "Run a pass now" en lance une immédiatement.
+Une passe se lance après une réponse quand au moins deux nouvelles réponses sont arrivées et qu'une nouvelle scène a commencé ou que l'horloge de l'histoire a avancé de six heures. Une nouvelle scène quelques minutes plus tard attend qu'environ une heure d'histoire se soit écoulée depuis la dernière passe : personne hors écran n'a eu le temps de faire quoi que ce soit. Quand l'horloge n'indique pas de temps, ou ne bouge presque pas pendant 24 réponses, la scène compte quand même. Une passe, c'est un appel au modèle. Elle utilise son propre modèle si vous en avez défini un (**Settings** dans la fenêtre, **Meanwhile model**), sinon celui du World DM, du capteur du Dashboard, de la Library, du chat, de l'application. La fenêtre indique lequel. "Run a pass now" en lance une immédiatement.
 
-Une passe demande jusqu'à trois petits événements. Elle lit la scène qui vient de se clore, les fils ouverts du Dashboard, les fronts et, pour chaque personne, l'endroit où le World DM l'a laissée, ce qu'elle veut, ses liens les plus proches et l'endroit où un événement antérieur l'a menée, pour qu'un événement la fasse avancer au lieu de rejouer le moment où elle est restée. L'application vérifie chacun d'eux : les personnes doivent être connues du chat, jamais votre personnage et jamais quelqu'un qui est dans la scène, et les effets doivent venir d'une liste courte. Un événement qui échoue à une vérification est écarté en entier, et le journal explique pourquoi. Un événement qui redit ce qu'un événement antérieur sur la même personne a déjà dit est lui aussi écarté (« repeats an earlier event »). Si un modèle ne répond rien, ou s'arrête au milieu de sa réponse, la passe réessaie une fois avec plus de marge ; une passe qui échoue attend dix minutes.
+Une passe demande jusqu'à trois petits événements. Elle lit le jour et l'heure de l'histoire, les dernières lignes de la scène, le chapitre le plus récent, les fils ouverts du Dashboard, les fronts et, pour chaque personne, l'endroit où le World DM l'a laissée, ce qu'elle veut, ses liens les plus proches et l'endroit où un événement antérieur l'a menée, pour qu'un événement la fasse avancer au lieu de rejouer le moment où elle est restée. L'application vérifie chacun d'eux : les personnes doivent être connues du chat, jamais votre personnage et jamais quelqu'un qui est dans la scène, et les effets doivent venir d'une liste courte. Une personne dont le nom ressemble à une autre orthographe de votre personnage (votre prénom avec un nom de famille, une forme abrégée) n'agit pas non plus, et le journal la nomme. Un événement doit aussi être écrit dans l'alphabet de l'histoire, et ne peut pas dire ce que fait votre personnage ou quelqu'un de la scène. Un événement qui échoue à une vérification est écarté en entier, et le journal explique pourquoi. Un événement qui redit ce qu'un événement antérieur sur la même personne a déjà dit est lui aussi écarté (« repeats an earlier event »). Si un modèle ne répond rien, ou s'arrête au milieu de sa réponse, la passe réessaie une fois avec plus de marge ; une passe qui échoue attend dix minutes.
 
-## Ce que montre la carte
+## Ce que montre la fenêtre
 
-- **What this card shows** : Nothing (seulement que quelque chose s'est passé), Hints (qui et où) ou Everything. La valeur par défaut est Hints, pour ne pas vous gâcher l'histoire.
-- **Off screen so far** : les événements, selon ce que ce réglage autorise.
-- **Log** : chaque passe : pourquoi elle s'est lancée (scène close, temps écoulé, à la main), combien d'événements le modèle a proposés et combien ont été gardés, pourquoi les autres ont été écartés, et l'erreur en cas d'échec.
+- **What this window shows** : Nothing (seulement que quelque chose s'est passé), Hints (qui et où) ou Everything. La valeur par défaut est Hints, pour ne pas vous gâcher l'histoire.
+- **Now** : les nouvelles en route, puis **Off screen so far**, les événements selon ce que ce réglage autorise. Appuyez sur l'un d'eux pour voir comment il peut vous parvenir et ce que vous pouvez en faire. « 2 of 3 » signifie que l'événement en transporte un autre.
+- **Rumours**, **Settings** et **Log**. Le journal contient chaque passe (pourquoi elle s'est lancée, combien d'événements le modèle a proposés, combien ont été gardés et pourquoi les autres ont été écartés) et chaque nouvelle : qui l'a apportée, pourquoi, les dés et si la réponse l'a racontée.
+
+## Comment une nouvelle vous parvient
+
+Avant chaque réponse, l'application cherche une nouvelle qui peut atteindre la scène maintenant, et en prend au plus une. Elle choisit le moyen elle-même :
+
+- quelqu'un dans la scène y a pris part ou l'a vue, et la mentionne ;
+- quelqu'un dans la scène a entendu la rumeur et la transmet ;
+- elle s'est passée à cet endroit même, et on en trouve une trace ;
+- quelqu'un qui vous connaît est absent et vous prévient : un appel, un message, une lettre ;
+- un événement public se commente tout près.
+
+La réponse reçoit une courte note avec la nouvelle et le moyen, dans la partie du prompt "News from off screen". Après la réponse, le capteur du Dashboard dit si votre personnage l'a apprise (c'est une ligne de plus dans la lecture qu'il fait de toute façon, aucun appel en plus). Si la réponse ne l'a pas racontée, la nouvelle a droit à un nouvel essai, puis elle reste hors écran. Une nouvelle que personne n'a pu apporter pendant 40 réponses est abandonnée.
+
+**News in the scene** (Settings) règle la fréquence : **Usual** laisse au moins 3 réponses entre deux nouvelles, puis chaque réponse a 60 chances sur 100 ; **Rare**, 8 réponses et 40 sur 100 ; **Never** laisse cela aux personnages, qui peuvent quand même se souvenir de ce qu'ils savent. Si vous nommez ou interrogez quelqu'un dont parle la nouvelle, elle vient sans les dés. Pendant un combat ou une scène intime, la nouvelle attend. Un événement secret ne vient jamais tout seul.
+
+Ce que vous pouvez faire d'une nouvelle, dans la fenêtre ou dans le bloc du Dashboard :
+
+- **Pull into the scene** : elle entre dans la prochaine réponse, avec ou sans les dés. C'est le seul moyen pour qu'un événement secret arrive.
+- **Leave off screen** : elle n'est plus apportée. **Undo my choice** annule l'un ou l'autre.
+- **Remove** : elle quitte l'histoire avec ses rumeurs ; l'avis a un Undo. Ce que le World DM et le Dashboard ont déjà compté reste.
+- Avec **Ask me first** activé, la nouvelle attend que vous appuyiez sur **Yes, into the scene**.
+
+Une réponse qui a raconté une nouvelle a un petit bouton **sablier** au bout de ses boutons. Appuyez dessus pour voir la nouvelle, ouvrir la fenêtre, ou **Write it without the news** : la réponse est régénérée et la nouvelle revient en attente.
+
+Pour laisser la note de côté dans un seul chat, désactivez "News from off screen" sur le Prompt board ([[canvas]]).
 
 ## Ce que les événements font à l'histoire
 
-Chaque événement gardé devient un souvenir pour les personnes à qui il est arrivé et pour celles qui l'ont vu, et pour personne d'autre : jamais votre personnage. Il atteint une réponse selon les règles habituelles du registre de l'histoire ([[litopys]]) : quand l'une de ces personnes parle, ou que l'une d'elles est dans la scène pour une réponse du narrateur ou d'un groupe. Quelqu'un qui sait peut alors l'évoquer, y faire allusion ou agir en conséquence ; les autres non. Un événement secret est aussi marqué "kept secret", afin qu'une réponse de groupe sache qui le garde. Les événements ne sont pas copiés dans les Facts de la Library : ils sont lus depuis le fichier Meanwhile à chaque réponse, donc ils ne coûtent rien à conserver et disparaissent avec le swipe. Le panneau "What fired" du prompt les liste comme n'importe quel fait.
+Chaque événement gardé devient un souvenir pour les personnes à qui il est arrivé et pour celles qui l'ont vu : jamais votre personnage. Un événement que personne ne cache atteint aussi les autres tout seul. Quelqu'un qui entre dans la scène après qu'il s'est produit en a entendu parler : un événement public partout, un événement local quand la scène se trouve à l'endroit même de l'événement. Quelqu'un qui a été avec vous tout ce temps, non.
+
+Il atteint une réponse selon les règles habituelles du registre de l'histoire ([[litopys]]) : quand l'une de ces personnes parle, ou que l'une d'elles est dans la scène. Dans une réponse de la carte d'un seul personnage, ce que les autres personnes de la scène savent (celles sans carte propre) arrive en note séparée qui dit que c'est le leur et non celui du personnage ; ce qu'elles gardent secret est laissé de côté. Quelqu'un qui sait peut alors l'évoquer, y faire allusion ou agir en conséquence ; les autres non. Un événement secret est aussi marqué "kept secret", afin qu'une réponse de groupe sache qui le garde. Les événements ne sont pas copiés dans les Facts de la Library : ils sont lus depuis le fichier Meanwhile à chaque réponse, donc ils ne coûtent rien à conserver et disparaissent avec le swipe. Le panneau "What fired" du prompt les liste comme n'importe quel fait.
 
 Si vous désactivez Meanwhile, les événements cessent immédiatement d'atteindre les réponses.
 
@@ -29,7 +62,7 @@ Si vous désactivez Meanwhile, les événements cessent immédiatement d'atteind
 
 Un événement peut avoir des effets, et avec **Events change the world** activé (il l'est tant que Meanwhile l'est), ils comptent. L'horloge d'un front avance d'un cran. Deux personnes se rapprochent, se refroidissent ou se brouillent, et les relations entre personnages du Dashboard suivent ; un côté que vous réglez à la main reste le vôtre. Quelqu'un qui a déménagé se tient dans le nouveau lieu au passage suivant, jusqu'à ce que l'histoire le montre à nouveau. Une personne qu'un événement a touchée garde l'humeur qu'il lui a laissée : quand vous allez vers elle, ou que vous la nommez dans votre message, la réponse sait comment elle va et ce qui l'a causé (pour un événement secret, seulement qu'elle garde quelque chose pour elle). Le World DM lit ce qui s'est passé hors écran à son prochain tour : il met à jour les fiches des personnes qu'il a touchées et peut laisser la nouvelle atteindre la scène par un appel, un message ou une discussion. On ne lui confie jamais un événement secret.
 
-Le World DM et le Dashboard comptent chaque événement une fois, dans la lecture qu'ils font de toute façon, donc il n'y a pas d'appel de modèle supplémentaire. Sous Everything, la carte liste les effets sous chaque événement et indique "counted at the next reading" pendant qu'un effet attend. Les événements antérieurs à l'activation de cette option ne sont pas comptés.
+Le World DM et le Dashboard comptent chaque événement une fois, dans la lecture qu'ils font de toute façon, donc il n'y a pas d'appel de modèle supplémentaire. Sous Everything, la fenêtre liste les effets sous chaque événement et indique "counted at the next reading" pendant qu'un effet attend. Les événements antérieurs à l'activation de cette option ne sont pas comptés.
 
 ## Plans personnels hors écran
 
@@ -47,15 +80,15 @@ La liste est dans le Dashboard, sous **Quests**, dans la boîte **Agreements**. 
 
 ## Dans le journal du Dashboard
 
-Dans le Dashboard en grand, le **Journal** d'un personnage a une section **Off screen (Meanwhile)** avec les événements arrivés à ce personnage, du plus récent au plus ancien, dans la mesure où le réglage de la carte les laisse apparaître : seulement où et quand sous Hints, le texte sous Everything, et rien sous Nothing. Il ne lit que le fichier Meanwhile ; il n'écrit rien dans le Dashboard, donc il part avec un swipe et ne demande aucun réglage supplémentaire. Sur téléphone, le Journal n'est pas affiché.
+Dans le Dashboard en grand, le **Journal** d'un personnage a une section **Off screen (Meanwhile)** avec les événements arrivés à ce personnage, du plus récent au plus ancien, dans la mesure où le réglage de la fenêtre les laisse apparaître : seulement où et quand sous Hints, le texte sous Everything, et rien sous Nothing. Il ne lit que le fichier Meanwhile ; il n'écrit rien dans le Dashboard, donc il part avec un swipe et ne demande aucun réglage supplémentaire.
 
 ## Rumeurs
 
-Pendant que Meanwhile est activé, les gens se transmettent aussi ce qu'ils ont entendu. Une rumeur part d'un événement hors écran ou d'un fait que certaines personnes gardent (un secret dans l'historique de l'histoire), raconté par quelqu'un qui le connaît et qui n'est pas dans la scène. Elle peut être vraie, déformée (un détail changé) ou fausse. À chaque transmission, une personne qui porte une rumeur peut la raconter à quelqu'un à qui elle est liée (elles ont participé à un même événement, ou elles connaissent le même fait), et en chemin elle peut changer. Une rumeur que personne ne transmet pendant un moment s'estompe. Le réglage **Rumours spread** sous le réglage Meanwhile désactive ceci ; il est activé tant que Meanwhile est activé.
+Pendant que Meanwhile est activé, les gens se transmettent aussi ce qu'ils ont entendu. Une rumeur part d'un événement hors écran ou d'un fait que certaines personnes gardent (un secret dans l'historique de l'histoire), raconté par un témoin ou quelqu'un d'autre qui était là, pas par la personne concernée, et seulement tant qu'elle n'est pas dans la scène. Elle peut être vraie, déformée (un détail changé) ou fausse. À chaque passe, une personne qui porte une rumeur peut la raconter à quelqu'un à qui elle est liée (elles ont participé à un même événement, se trouvent au même endroit, ont une relation dans le Dashboard, ou connaissent le même fait), et en chemin elle peut changer. Chaque auditeur garde la version qu'il a entendue. Les personnes qui étaient là elles-mêmes ne sont pas mises au courant. Une rumeur que personne ne transmet pendant un moment s'estompe. L'interrupteur **Rumours spread** dans Settings désactive ceci ; il est activé tant que Meanwhile est activé.
 
 Cela ne coûte aucun appel supplémentaire : l'app lance les dés pour chaque étape (les nombres sont dans le log) et le même appel au modèle de la transmission écrit les mots. Si le modèle omet les mots qu'un lancer demandait, cette étape est laissée de côté et le log le signale.
 
-La liste **Rumours** de la carte suit le même réglage que les événements : Hints montre de qui une rumeur parle et combien de personnes l'ont entendue ; Everything montre les mots, si elle est vraie, déformée ou fausse, qui l'a racontée à qui et ce que chacun a entendu. Une rumeur parvient à une réponse comme ouï-dire pour les personnes qui la portent (« heard as a rumour, not sure it is true ») ; la réponse d'un narrateur est aussi racontée quand elle est déformée ou fausse. Quelqu'un qui a entendu une rumeur vraie à propos d'un secret le soupçonne désormais (voir [[litopys]] « Suspicions and secrets »).
+L'onglet **Rumours** suit le même réglage que les événements : Hints montre de qui une rumeur parle et combien de personnes l'ont entendue ; Everything montre les mots, si elle est vraie, déformée ou fausse, qui l'a racontée à qui et ce que chacun a entendu. Une rumeur parvient à une réponse comme ouï-dire pour les personnes qui la portent (« heard as a rumour, not sure it is true ») ; la réponse d'un narrateur est aussi racontée quand elle est déformée ou fausse. Quelqu'un qui a entendu une rumeur vraie à propos d'un secret le soupçonne désormais (voir [[litopys]] « Suspicions and secrets »).
 
 ## Lettres avec des nouvelles
 

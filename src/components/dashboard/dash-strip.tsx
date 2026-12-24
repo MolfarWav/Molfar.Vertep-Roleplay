@@ -19,6 +19,9 @@ import { SignedBar } from './dash-bars'
 import { Constellation } from './constellation'
 import { useChangeSummary } from './change-chips'
 import { PIN_BLOCKS, type DashPin } from './dash-pins'
+import { useMeanwhileLine } from './dash-meanwhile'
+import { MeanwhileWindow } from '@/components/world/meanwhile-window'
+import { useMeanwhile } from '@/lib/meanwhile'
 import type { WorldHere } from '@/lib/world'
 
 const STRIP_TABS: DashTabId[] = ['person', 'here', 'quests', 'notes']
@@ -137,6 +140,9 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
   const [tab, setTab] = useState<DashTabId>('person')
   const [open, setOpen] = useState(false)
   const [priority, setPriority] = useState<'outfit' | 'mood'>()
+  const [meanwhileOpen, setMeanwhileOpen] = useState(false)
+  const meanwhile = useMeanwhile(chatId)
+  const meanwhileLine = useMeanwhileLine(meanwhile)
   const openTab = (id: DashTabId, first?: 'outfit' | 'mood') => {
     setTab(id)
     setPriority(first)
@@ -217,6 +223,11 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
         {firstQuest?.text || t('dash.threads.none')}
       </PinRow>
     )),
+    ...(meanwhile ? pinned('meanwhile', (
+      <PinRow id="meanwhile" onClick={() => setMeanwhileOpen(true)}>
+        {meanwhileLine}
+      </PinRow>
+    )) : []),
     ...pinned('here', (
       <PinRow id="here" onClick={() => openTab('here')}>
         {view.clock?.place || t('dash.here.unrecorded')}
@@ -241,6 +252,7 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
   return (
     <aside className="relative flex h-full shrink-0 flex-col border-l border-border bg-card" style={{ width }} aria-label={t('dash.title')} data-testid="dash-strip">
       <StripHandle width={width} onWidth={onWidth} />
+      <MeanwhileWindow chatId={chatId} open={meanwhileOpen} onOpenChange={setMeanwhileOpen} />
       <div className="flex h-11 shrink-0 items-center gap-2 border-b border-border px-3">
         <span className="font-heading text-[15px]">{t('dash.title')}</span>
         <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap font-mono text-caption text-muted-foreground">

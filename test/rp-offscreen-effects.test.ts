@@ -29,7 +29,7 @@ function files(more: Files = {}): Files {
     "dashboard/state/c1.json": JSON.stringify({
       personIds: { ada: "p1", cora: "p3" },
       snapshots: {
-        "m1#0": snap(), "m2#0": snap({ turn: 2 }), "m3#0": snap({ turn: 3, scene: { new: true } }),
+        "m1#0": snap({ clock: { day: 1, time: "08:00", place: "the mill" } }), "m2#0": snap({ turn: 2 }), "m3#0": snap({ turn: 3, scene: { new: true } }),
         "m4#0": snap({ turn: 4, agenda: { Ada: [PLAN] }, edges: [{ from: "Ada", to: "Bram", role: "", warmth: "warm", feel: 40, ties: [{ type: "sibling" }] }, { from: "Ada", to: "Cora", role: "rival", warmth: "", feel: -30 }] }),
       },
     }),

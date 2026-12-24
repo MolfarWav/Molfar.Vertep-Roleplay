@@ -556,7 +556,7 @@ describe("regLoad and regSave", () => {
 
 describe("the copies in the plugins", () => {
   it("each plugin carries exactly the source (run: bun scripts/sync-registry.ts)", () => {
-    expect(PLUGINS).toEqual(["plugins/relations/plugin.js", "plugins/world/plugin.js", "plugins/litopys/plugin.js"]);
+    expect(PLUGINS).toEqual(["plugins/relations/plugin.js", "plugins/world/plugin.js", "plugins/litopys/plugin.js", "plugins/meanwhile/plugin.js"]);
     expect(outOfDate()).toEqual([]);
   });
   it("the block is the source without `export`, and replacing it twice gives the same file", () => {
