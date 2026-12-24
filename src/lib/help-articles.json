@@ -2771,9 +2771,9 @@
       "extends": "help.shortcuts",
       "sources": [
         {
-          "path": "src/components/views/quickreplies-view.tsx",
+          "path": "src/lib/i18n.ts",
           "lines": "142-142",
-          "quote": "on app startup, after you send a message, after an AI reply commits, and when a chat opens."
+          "quote": "when the app opens, after you send a message, after a reply arrives, and when a chat is opened."
         },
         {
           "path": "src/lib/store.ts",
@@ -7474,7 +7474,7 @@
         {
           "path": "src/lib/i18n.ts",
           "lines": "6143-6143",
-          "quote": "'ct.app.nav': 'Card tasks',"
+          "quote": "'mh.card': 'Character writing',"
         },
         {
           "path": "src/lib/i18n.ts",
@@ -7492,9 +7492,9 @@
           "quote": "'ct.picTitle': 'Reading the portrait',"
         },
         {
-          "path": "src/components/views/settings-view.tsx",
+          "path": "src/components/settings/models-hub.tsx",
           "lines": "144-144",
-          "quote": "{ id: \"card-tasks\", label: t(\"ct.app.nav\", resolveLanguage(settings.language)) },"
+          "quote": "{ id: 'card-tasks', span: 1, label: t('mh.card'),"
         },
         {
           "path": "src/lib/card-tasks.ts",

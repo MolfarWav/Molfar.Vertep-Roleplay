@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { CircleNotch, Plus, UploadSimple, WarningCircle } from '@phosphor-icons/react'
+import { CircleNotch, Plus, WarningCircle, ArrowSquareIn } from '@phosphor-icons/react'
 import { create } from 'zustand'
 import { Button } from '@/components/ui/button'
 import {
@@ -149,7 +149,7 @@ export function WorldList({
           onClick={() => packageRef.current?.click()}
           data-testid="import-world-package"
         >
-          <UploadSimple className="size-4" aria-hidden="true" />
+          <ArrowSquareIn className="size-4" aria-hidden="true" />
           {t('world.pkg.import')}
         </Button>
 

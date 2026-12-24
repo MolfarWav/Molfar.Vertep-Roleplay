@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import {
   BookOpenText, Cpu, Eye, ImageSquare, Scroll, Sparkle, Brain, Compass,
   ArrowSquareOut, CircleNotch,
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { ModelPicker } from '@/components/settings/model-picker'
-import { resolveHelperModels } from '@/lib/helper-models'
+import { resolveHelperModels, type HelperId, type ModelSrc } from '@/lib/helper-models'
+import { useT } from '@/hooks/use-t'
+import { writeCanvasBoard } from '@/lib/canvas-board'
 import { useApp } from '@/lib/store'
-import { resolveLanguage } from '@/lib/i18n'
 import { j, fetchImageModels, type ImageModelInfo, embedConfig } from '@/lib/engine'
 import { fetchLitConfig, putLitConfig, type LitConfig } from '@/components/library/litopys-api'
 import { loadWorldConfig, saveWorldConfig, type WorldConfig } from '@/lib/world'
@@ -20,65 +21,50 @@ import { cn, shortModel } from '@/lib/utils'
 import { VisionChoice } from './vision-choice'
 import { LayoutGrid, LayoutToolbar, useLayoutMode } from '@/components/ui/layout-grid'
 
-const COPY = {
-  en: {
-    title: 'Models', subtitle: 'App defaults · Individual chats, cards and agent roles can override these choices.',
-    default: 'Chat replies', defaultDesc: 'The default model for new chats and any task that falls back to the app default.',
-    card: 'Character writing', cardDesc: 'Structure cards, fill empty fields, and rate a character’s Soul. A card can still override this.',
-    dashboard: 'Dashboard', dashboardDesc: 'Reads the current chat and updates its state. Empty follows the chat model.',
-    world: 'World DM', worldDesc: 'Updates the world after replies.', build: 'World builder', buildDesc: 'Creates or expands a world before play.',
-    chronicle: 'Litopys · Chronicle', chronicleDesc: 'Writes and organizes remembered story events. Empty follows the chat model.',
-    meantime: 'Meanwhile', meantimeDesc: 'Moves events forward between scenes. Empty follows World, Dashboard, Chronicle, chat, then default.',
-    direction: 'Story director', directionDesc: 'Plans story beats. No model means the director stays idle.',
-    letters: 'Letters', lettersDesc: 'Writes occasional notes from characters who have been away. Empty follows Chronicle, then default.',
-    agents: 'Agents', agentsDesc: 'Runs installed character agents. An agent or role can choose its own model.',
-    image: 'Image generation', imageDesc: 'Draws portraits and scene pictures. World backgrounds can choose a separate override.',
-    embeddings: 'Memory search', embeddingsDesc: 'Embeddings find related memories and facts; this does not write story text.',
-    useDefault: 'Automatic', useApp: 'Automatic', noModel: 'No model selected', loading: 'Loading saved choices…',
-    current: 'In force', source: 'Fallback', settings: 'Manage in engine settings', visionAuto: 'Automatic selection',
-    empty: 'No connected models are available yet.', changed: 'Model assignment saved.', error: 'Could not save this model assignment.',
-  },
-  uk: {
-    title: 'Моделі', subtitle: 'Для всього застосунку · Чат, картка або роль агента можуть мати власну модель.',
-    default: 'Відповіді в чаті', defaultDesc: 'Модель за замовчуванням для нових чатів і завдань, що переходять до налаштування застосунку.',
-    card: 'Робота з персонажами', cardDesc: 'Структурування карток, заповнення порожніх полів і оцінка душі персонажа. Картка може мати власну модель.',
-    dashboard: 'Дашборд', dashboardDesc: 'Читає поточний чат і оновлює його стан. Порожнє значення використовує модель чату.',
-    world: 'Ведучий гри', worldDesc: 'Оновлює світ після відповідей.', build: 'Створення світу', buildDesc: 'Створює або розширює світ перед грою.',
-    chronicle: 'Літопис', chronicleDesc: 'Записує та впорядковує події історії. Порожнє значення використовує модель чату.',
-    meantime: 'Тим часом', meantimeDesc: 'Розвиває події між сценами. Далі використовуються Світ, Дашборд, Хроніки, чат і модель за замовчуванням.',
-    direction: 'Режисер історії', directionDesc: 'Планує сюжетні події. Без моделі режисер не працює.',
-    letters: 'Листи', lettersDesc: 'Створює короткі нотатки від персонажів, яких давно не було. Далі використовуються Хроніки та модель за замовчуванням.',
-    agents: 'Агенти', agentsDesc: 'Запускає встановлених агентів персонажів. Агент або його роль може мати власну модель.',
-    image: 'Генерація зображень', imageDesc: 'Створює портрети й зображення сцен. Фони світу можуть мати окрему модель.',
-    embeddings: 'Пошук у пам’яті', embeddingsDesc: 'Векторні представлення знаходять пов’язані спогади й факти; текст історії не пишуть.',
-    useDefault: 'Автоматично', useApp: 'Автоматично', noModel: 'Модель не вибрано', loading: 'Завантаження збережених налаштувань…',
-    current: 'Зараз діє', source: 'Резерв', settings: 'Керувати в налаштуваннях рушія', visionAuto: 'Автоматичний вибір',
-    empty: 'Підключених моделей ще немає.', changed: 'Вибір моделі збережено.', error: 'Не вдалося зберегти вибір моделі.',
-  },
-} as const
+/** What answers while a card's own field is empty. `bad` = nothing would answer. */
+type Now = { text: string; from?: { card: string; label: string }; bad?: boolean }
 
-type CopyKey = keyof typeof COPY.en
+const goToCard = (card: string) => {
+  const el = document.querySelector<HTMLElement>(`[data-testid="models-hub-${card}"]`)
+  el?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  el?.querySelector<HTMLElement>('button[aria-label]')?.focus({ preventScroll: true })
+}
+
+const LINK = 'inline-flex min-h-8 items-center gap-1 text-left text-xs text-primary underline underline-offset-2 max-md:min-h-10'
+
+function NowLine({ now }: { now: Now }) {
+  const t = useT()
+  return (
+    <p className={cn('mt-1 flex flex-wrap items-center gap-x-2 break-words text-xs', now.bad ? 'text-destructive' : 'text-muted-foreground')}>
+      <span className="min-w-0 break-all">{t('mh.now', { model: now.text })}</span>
+      {now.from && <button type="button" className={LINK} onClick={() => goToCard(now.from!.card)}>{t('hm.from', { source: now.from.label })}</button>}
+    </p>
+  )
+}
 
 function ModelRow({
-  id, title, description, icon: Icon, tone, value, onChange, fallback, allowDefault = true, busy = false,
+  id, title, description, icon: Icon, tone, value, onChange, now, extra, allowDefault = true, required = false, busy = false,
 }: {
   id: string; title: string; description: string; icon: typeof Cpu; tone: string; value: string; onChange: (value: string) => void
-  fallback: string; allowDefault?: boolean; busy?: boolean
+  now?: Now; extra?: ReactNode; allowDefault?: boolean; required?: boolean; busy?: boolean
 }) {
-  const t = useApp((s) => resolveLanguage(s.settings.language) === 'uk' ? COPY.uk : COPY.en)
+  const t = useT()
   return (
     <section className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4" data-testid={`models-hub-${id}`}>
       <div className="flex min-w-0 items-start gap-3">
         <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl bg-muted', tone)}><Icon className="size-5" weight="duotone" aria-hidden="true" /></span>
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold">{title}</h3>
+          <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">{title}
+            {required && <span className="rounded-full border border-cta px-2 text-xs font-medium">{t('mh.needed')}</span>}
+          </h3>
           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{description}</p>
-          {!value && <p className="mt-1.5 break-all text-caption text-muted-foreground">{t.current} · {fallback}</p>}
+          {!value && now && <NowLine now={now} />}
+          {extra}
         </div>
       </div>
       <div className="flex min-w-0 items-center gap-2 [&>div]:w-full [&>div]:min-w-0">
-        {busy && <CircleNotch className="size-4 animate-spin text-muted-foreground" aria-label={t.loading} />}
-        <ModelPicker value={value} onChange={onChange} allowChatDefault={allowDefault} chatDefaultLabel={id === 'direction' ? (t === COPY.uk ? 'Вимкнено' : 'Off') : t.useDefault} ariaLabel={title} />
+        {busy && <CircleNotch className="size-4 animate-spin text-muted-foreground" aria-label={t('mh.loading')} />}
+        <ModelPicker value={value} onChange={onChange} allowChatDefault={allowDefault} required={required} placeholderText={t('mh.choose')} chatDefaultLabel={id === 'direction' ? t('mh.off') : t('mh.auto')} ariaLabel={title} />
       </div>
     </section>
   )
@@ -89,8 +75,8 @@ function ModelRow({
 export function ModelsHub() {
   const layout = useLayoutMode('models.hub')
   const settings = useApp((s) => s.settings)
-  const language = resolveLanguage(settings.language)
-  const t = COPY[language === 'uk' ? 'uk' : 'en']
+  const t = useT()
+  const setView = useApp((s) => s.setView)
   const model = useApp((s) => s.model)
   const setModel = useApp((s) => s.setModel)
   const updateSettings = useApp((s) => s.updateSettings)
@@ -102,7 +88,7 @@ export function ModelsHub() {
   const [letters, setLetters] = useState('')
   const [agents, setAgents] = useState('')
   const [imageModels, setImageModels] = useState<ImageModelInfo[]>([])
-  const [embedModel, setEmbedModel] = useState('')
+  const [embedModel, setEmbedModel] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -132,72 +118,94 @@ export function ModelsHub() {
 
   const save = useCallback(async (id: string, action: () => Promise<unknown>) => {
     setSaving(id)
-    try { await action(); toast.success(t.changed) }
-    catch (e) { toast.error(t.error, { description: e instanceof Error ? e.message : String(e) }) }
+    try { await action(); toast.success(t('mh.changed')) }
+    catch (e) { toast.error(t('mh.saveError'), { description: e instanceof Error ? e.message : String(e) }) }
     finally { setSaving(null) }
-  }, [t.changed, t.error])
+  }, [t])
 
   const effective = useMemo(() => resolveHelperModels({
     appDefault: model ?? '', chat: '', sensor: dash?.sensorModel ?? '', cardTasks: settings.cardTasks?.model ?? '',
     worldPlay: world?.model ?? '', worldBuild: world?.buildModel ?? '', meanwhile: meanwhile?.model ?? '',
     direction, library: lit?.model ?? '', letters, agents,
   }), [model, dash, settings.cardTasks, world, meanwhile, direction, lit, letters, agents])
-  const short = (ref: string) => ref ? shortModel(ref) : t.noModel
-  const liveLabel = (id: typeof effective[number]['id']) => {
-    const row = effective.find(r => r.id === id)
-    if (loading) return t.loading
-    if (!row) return t.noModel
-    if (row.source === 'chat') return language === 'uk' ? 'Модель чату' : 'Chat model'
-    return short(row.model)
+  // where a borrowed model comes from: the card of this page that holds it
+  const sources: Partial<Record<ModelSrc, { card: string; label: string }>> = {
+    sensor: { card: 'dashboard', label: t('mh.dashboard') },
+    world: { card: 'world-play', label: t('mh.world') },
+    litopys: { card: 'chronicle', label: t('mh.chronicle') },
+    default: { card: 'default', label: t('mh.default') },
   }
+  const nowOf = (id: HelperId): Now => {
+    const row = effective.find(r => r.id === id)
+    if (loading) return { text: t('mh.loading') }
+    if (row?.source === 'chat' && !row.model) return { text: t('hm.chatModel') }
+    // without a model of its own Direction is simply off: a choice, not a fault
+    if (!row?.model && id === 'direction') return { text: t('mh.nothingDirection') }
+    if (!row || !row.model) return { text: t('mh.nothing'), bad: true }
+    return { text: shortModel(row.model), from: sources[row.source] }
+  }
+  // the Soul rating also tries the chat's model, so it can differ from the card's other tasks
+  const soul = effective.find(r => r.id === 'soul')
+  const tasks = effective.find(r => r.id === 'cardTasks')
+  const soulDiffers = !loading && !!soul && !!tasks && (soul.model !== tasks.model || soul.source !== tasks.source)
   const imagePick = (v: string) => updateSettings({ imageGen: { ...(settings.imageGen ?? { enabled: false, model: '', promptPrefix: '', negativePrompt: '', interactive: true }), model: v } })
   const imageRef = settings.imageGen?.model ?? ''
 
-  const backgroundTitle = language === 'uk' ? 'Фони світу' : 'World backgrounds'
-  const inheritImage = language === 'uk' ? 'Використовувати модель малювання' : 'Use image generation model'
+  const backgroundTitle = t('mh.backgrounds')
+  const inheritImage = t('mh.inheritImage')
   const imageOptions = imageModels.map(m => ({ value: m.provider + '/' + m.id, label: m.favorite?.name || m.label, group: m.connectionName ?? m.provider }))
   const imageName = (ref: string) => {
     const entry = imageModels.find(m => m.provider + '/' + m.id === ref)
     return entry?.favorite?.name || entry?.label || ref
   }
 
+  const imageNow: Now = loading ? { text: t('mh.loading') }
+    : imageRef ? { text: imageName(imageRef) }
+    : imageModels.length ? { text: t('mh.auto') }
+    : { text: t('mh.nothingImage'), bad: !!settings.imageGen?.enabled }
+  const link = (label: string, onClick: () => void) => <button type="button" className={LINK} onClick={onClick}>{label}<ArrowSquareOut className="size-3.5 shrink-0" aria-hidden="true" /></button>
+
   return (
     <main className="mx-auto flex w-full max-w-[1300px] @container flex-col gap-4 p-3 sm:gap-5 sm:p-5" data-testid="models-hub">
-      <header className="flex items-center justify-between gap-2 text-sm text-muted-foreground"><span className="flex min-w-0 items-center gap-2"><Cpu className="size-5 shrink-0 text-cta" />{t.subtitle}</span><LayoutToolbar mode={layout} /></header>
-      {loading && <p className="text-xs text-muted-foreground" role="status">{t.loading}</p>}
-      {failed && <button className="text-left text-sm text-destructive underline" onClick={() => void refresh()}>{language === 'uk' ? 'Не всі налаштування завантажено. Повторити' : 'Some settings could not load. Retry'}</button>}
+      <header className="flex items-center justify-between gap-2 text-sm text-muted-foreground"><span className="flex min-w-0 items-center gap-2"><Cpu className="size-5 shrink-0 text-cta" />{t('mh.subtitle')}</span><LayoutToolbar mode={layout} /></header>
+      {loading && <p className="text-xs text-muted-foreground" role="status">{t('mh.loading')}</p>}
+      {failed && <button className="text-left text-sm text-destructive underline" onClick={() => void refresh()}>{t('mh.retry')}</button>}
       <fieldset disabled={loading || !!saving} className="min-w-0">
         <LayoutGrid mode={layout} columns={3} items={[
-          { id: 'default', span: 1, label: t.default, content: <ModelRow id="default" title={t.default} description={t.defaultDesc} icon={Cpu} tone="text-sky-600 dark:text-sky-400" value={model ?? ''} onChange={(v) => void save('default', () => setModel(v || null))} fallback={short(model ?? '')} allowDefault={false} busy={saving === 'default'} /> },
-          { id: 'card-tasks', span: 1, label: t.card, content: <ModelRow id="card-tasks" title={t.card} description={t.cardDesc} icon={Brain} tone="text-violet-600 dark:text-violet-400" value={settings.cardTasks?.model ?? ''} onChange={(v) => void save('card-tasks', async () => { updateSettings({ cardTasks: { model: v } }) })} fallback={liveLabel('cardTasks')} busy={saving === 'card-tasks'} /> },
-        { id: 'dashboard', span: 1, label: t.dashboard, content: <ModelRow id="dashboard" title={t.dashboard} description={t.dashboardDesc} icon={Eye} tone="text-emerald-600 dark:text-emerald-400" value={dash?.sensorModel ?? ''} onChange={(v) => void save('dashboard', async () => { const r = await j<{ sensorModel: string }>('/dashboard/config', { method: 'PUT', body: JSON.stringify({ sensorModel: v }) }); setDash({ sensorModel: r.sensorModel ?? v }) })} fallback={liveLabel('sensor')} busy={saving === 'dashboard'} /> },
-        { id: 'world-play', span: 1, label: t.world, content: <ModelRow id="world-play" title={t.world} description={t.worldDesc} icon={Compass} tone="text-amber-600 dark:text-amber-400" value={world?.model ?? ''} onChange={(v) => void save('world-play', async () => { setWorld(await saveWorldConfig({ model: v })) })} fallback={liveLabel('worldPlay')} busy={saving === 'world-play'} /> },
-        { id: 'world-build', span: 1, label: t.build, content: <ModelRow id="world-build" title={t.build} description={t.buildDesc} icon={Scroll} tone="text-orange-600 dark:text-orange-400" value={world?.buildModel ?? ''} onChange={(v) => void save('world-build', async () => { setWorld(await saveWorldConfig({ buildModel: v })) })} fallback={liveLabel('worldBuild')} busy={saving === 'world-build'} /> },
-        { id: 'chronicle', span: 1, label: t.chronicle, content: <ModelRow id="chronicle" title={t.chronicle} description={t.chronicleDesc} icon={BookOpenText} tone="text-cyan-600 dark:text-cyan-400" value={lit?.model ?? ''} onChange={(v) => void save('chronicle', async () => { const r = await putLitConfig({ model: v }); setLit(r) })} fallback={liveLabel('library')} busy={saving === 'chronicle'} /> },
-        { id: 'meanwhile', span: 1, label: t.meantime, content: <ModelRow id="meanwhile" title={t.meantime} description={t.meantimeDesc} icon={Sparkle} tone="text-pink-600 dark:text-pink-400" value={meanwhile?.model ?? ''} onChange={(v) => void save('meanwhile', async () => { const r = await saveMeanwhileConfig({ model: v }); setMeanwhile(r) })} fallback={liveLabel('meanwhile')} busy={saving === 'meanwhile'} /> },
-        { id: 'direction', span: 1, label: t.direction, content: <ModelRow id="direction" title={t.direction} description={t.directionDesc} icon={Compass} tone="text-indigo-600 dark:text-indigo-400" value={direction} onChange={(v) => void save('direction', async () => { setDirection(await saveDirectionModel(v)) })} fallback={liveLabel('direction')} busy={saving === 'direction'} /> },
-        { id: 'letters', span: 1, label: t.letters, content: <ModelRow id="letters" title={t.letters} description={t.lettersDesc} icon={BookOpenText} tone="text-lime-600 dark:text-lime-400" value={letters} onChange={(v) => void save('letters', async () => { await saveLettersConfig({ model: v }); if ((useLetters.getState().config.model ?? '') !== v) throw new Error(t.error); setLetters(v) })} fallback={liveLabel('letters')} busy={saving === 'letters'} /> },
-        { id: 'agents', span: 1, label: t.agents, content: <ModelRow id="agents" title={t.agents} description={t.agentsDesc} icon={Brain} tone="text-purple-600 dark:text-purple-400" value={agents} onChange={(v) => void save('agents', async () => { await saveAgentsModel(v); setAgents(v) })} fallback={liveLabel('agents')} busy={saving === 'agents'} /> },
-        { id: 'image', span: 1, label: t.image, content: <section className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4" data-testid="models-hub-image">
-          <div className="flex min-w-0 items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-rose-600 dark:text-rose-400"><ImageSquare className="size-5" weight="duotone" aria-hidden="true" /></span><div><h3 className="text-sm font-semibold">{t.image}</h3><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t.imageDesc}</p><p className="mt-1.5 break-all font-mono text-caption text-muted-foreground">{t.current}: {imageRef ? imageModels.find((x) => `${x.provider}/${x.id}` === imageRef)?.label ?? imageRef : t.useApp}</p></div></div>
-          <SearchSelect value={imageRef} ariaLabel={t.image} display={imageName(imageRef)} options={[{ value: '', label: t.useApp }, ...imageOptions]}
-            onChange={(v) => { imagePick(v); toast.success(t.changed) }} />
+          { id: 'default', span: 1, label: t('mh.default'), content: <ModelRow id="default" title={t('mh.default')} description={t('mh.defaultDesc')} icon={Cpu} tone="text-sky-600 dark:text-sky-400" value={model ?? ''} onChange={(v) => void save('default', () => setModel(v || null))} allowDefault={false} required={!model} busy={saving === 'default'} /> },
+          { id: 'card-tasks', span: 1, label: t('mh.card'), content: <ModelRow id="card-tasks" title={t('mh.card')} description={t('mh.cardDesc')} icon={Brain} tone="text-violet-600 dark:text-violet-400" value={settings.cardTasks?.model ?? ''} onChange={(v) => void save('card-tasks', async () => { updateSettings({ cardTasks: { model: v } }) })} now={nowOf('cardTasks')} extra={<>
+            {soulDiffers && <p className="mt-1 text-xs text-muted-foreground">{t('mh.soulNow', { model: nowOf('soul').text })}</p>}
+            {link(t('mh.openCharacters'), () => setView('characters'))}
+          </>} busy={saving === 'card-tasks'} /> },
+        { id: 'dashboard', span: 1, label: t('mh.dashboard'), content: <ModelRow id="dashboard" title={t('mh.dashboard')} description={t('mh.dashboardDesc')} icon={Eye} tone="text-emerald-600 dark:text-emerald-400" value={dash?.sensorModel ?? ''} onChange={(v) => void save('dashboard', async () => { const r = await j<{ sensorModel: string }>('/dashboard/config', { method: 'PUT', body: JSON.stringify({ sensorModel: v }) }); setDash({ sensorModel: r.sensorModel ?? v }) })} now={nowOf('sensor')} busy={saving === 'dashboard'} /> },
+        { id: 'world-play', span: 1, label: t('mh.world'), content: <ModelRow id="world-play" title={t('mh.world')} description={t('mh.worldDesc')} icon={Compass} tone="text-amber-600 dark:text-amber-400" value={world?.model ?? ''} onChange={(v) => void save('world-play', async () => { setWorld(await saveWorldConfig({ model: v })) })} now={nowOf('worldPlay')} busy={saving === 'world-play'} /> },
+        { id: 'world-build', span: 1, label: t('mh.build'), content: <ModelRow id="world-build" title={t('mh.build')} description={t('mh.buildDesc')} icon={Scroll} tone="text-orange-600 dark:text-orange-400" value={world?.buildModel ?? ''} onChange={(v) => void save('world-build', async () => { setWorld(await saveWorldConfig({ buildModel: v })) })} now={nowOf('worldBuild')} busy={saving === 'world-build'} /> },
+        { id: 'chronicle', span: 1, label: t('mh.chronicle'), content: <ModelRow id="chronicle" title={t('mh.chronicle')} description={t('mh.chronicleDesc')} icon={BookOpenText} tone="text-cyan-600 dark:text-cyan-400" value={lit?.model ?? ''} onChange={(v) => void save('chronicle', async () => { const r = await putLitConfig({ model: v }); setLit(r) })} now={nowOf('library')} busy={saving === 'chronicle'} /> },
+        { id: 'meanwhile', span: 1, label: t('mh.meantime'), content: <ModelRow id="meanwhile" title={t('mh.meantime')} description={t('mh.meantimeDesc')} icon={Sparkle} tone="text-pink-600 dark:text-pink-400" value={meanwhile?.model ?? ''} onChange={(v) => void save('meanwhile', async () => { const r = await saveMeanwhileConfig({ model: v }); setMeanwhile(r) })} now={nowOf('meanwhile')} busy={saving === 'meanwhile'} /> },
+        { id: 'direction', span: 1, label: t('mh.direction'), content: <ModelRow id="direction" title={t('mh.direction')} description={t('mh.directionDesc')} icon={Compass} tone="text-indigo-600 dark:text-indigo-400" value={direction} onChange={(v) => void save('direction', async () => { setDirection(await saveDirectionModel(v)) })} now={nowOf('direction')} busy={saving === 'direction'} /> },
+        { id: 'letters', span: 1, label: t('mh.letters'), content: <ModelRow id="letters" title={t('mh.letters')} description={t('mh.lettersDesc')} icon={BookOpenText} tone="text-lime-600 dark:text-lime-400" value={letters} onChange={(v) => void save('letters', async () => { await saveLettersConfig({ model: v }); if ((useLetters.getState().config.model ?? '') !== v) throw new Error(t('mh.saveError')); setLetters(v) })} now={nowOf('letters')} busy={saving === 'letters'} /> },
+        { id: 'agents', span: 1, label: t('mh.agents'), content: <ModelRow id="agents" title={t('mh.agents')} description={t('mh.agentsDesc')} icon={Brain} tone="text-purple-600 dark:text-purple-400" value={agents} onChange={(v) => void save('agents', async () => { await saveAgentsModel(v); setAgents(v) })} now={nowOf('agents')} extra={link(t('mh.openAgents'), () => { writeCanvasBoard('agents'); setView('canvas') })} busy={saving === 'agents'} /> },
+        { id: 'image', span: 1, label: t('mh.image'), content: <section className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4" data-testid="models-hub-image">
+          <div className="flex min-w-0 items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-rose-600 dark:text-rose-400"><ImageSquare className="size-5" weight="duotone" aria-hidden="true" /></span><div><h3 className="text-sm font-semibold">{t('mh.image')}</h3><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t('mh.imageDesc')}</p>{!imageRef && <NowLine now={imageNow} />}</div></div>
+          <SearchSelect value={imageRef} ariaLabel={t('mh.image')} display={imageName(imageRef)} options={[{ value: '', label: t('mh.auto') }, ...imageOptions]}
+            onChange={(v) => { imagePick(v); toast.success(t('mh.changed')) }} />
         </section> },
-        { id: 'vision', span: 1, label: language === 'uk' ? 'Розпізнавання зображень' : 'Image recognition', content: <VisionChoice /> },
+        { id: 'vision', span: 1, label: t('mh.vision'), content: <VisionChoice /> },
         { id: 'backgrounds', span: 1, label: backgroundTitle, content: <section className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4" data-testid="models-hub-backgrounds">
           <div className="flex min-w-0 items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-amber-500"><ImageSquare className="size-5" weight="duotone" aria-hidden /></span>
             <div><h3 className="text-sm font-semibold">{backgroundTitle}</h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{language === 'uk' ? 'Малює локації. Можна вибрати окрему модель для пейзажів.' : 'Draws locations. Choose a separate model for scenery if needed.'}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t('mh.backgroundsDesc')}</p>
+              {world && !world.imageModel && <NowLine now={imageNow} />}
             </div>
           </div>
           <SearchSelect disabled={!world} value={world?.imageModel ?? ''} ariaLabel={backgroundTitle} display={imageName(world?.imageModel ?? '')}
             options={[{ value: '', label: inheritImage }, ...imageOptions]}
             onChange={v => void save('backgrounds', async () => setWorld(await saveWorldConfig({ imageModel: v })))} />
         </section> },
-        { id: 'embeddings', span: 1, label: t.embeddings, content: <section className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4" data-testid="models-hub-embeddings">
-          <div className="flex min-w-0 items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-teal-600 dark:text-teal-400"><BookOpenText className="size-5" weight="duotone" aria-hidden="true" /></span><div><h3 className="text-sm font-semibold">{t.embeddings}</h3><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t.embeddingsDesc}</p><p className="mt-1.5 break-all font-mono text-caption text-muted-foreground">{embedModel || t.noModel}</p></div></div>
-          <button type="button" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border px-3 text-sm hover:bg-accent" onClick={() => void import('@/lib/shell-bridge').then(({ openSettingsTab }) => openSettingsTab('memory')).catch((e) => toast.error(String(e)))}><ArrowSquareOut className="size-4" aria-hidden="true" />{t.settings}</button>
+        { id: 'embeddings', span: 1, label: t('mh.embeddings'), content: <section className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4" data-testid="models-hub-embeddings">
+          <div className="flex min-w-0 items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-teal-600 dark:text-teal-400"><BookOpenText className="size-5" weight="duotone" aria-hidden="true" /></span><div><h3 className="text-sm font-semibold">{t('mh.embeddings')}</h3><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{t('mh.embeddingsDesc')}</p>{embedModel !== null && <NowLine now={embedModel ? { text: embedModel } : { text: t('mh.nothing'), bad: true }} />}</div></div>
+          <button type="button" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-border px-3 text-sm hover:bg-accent" onClick={() => void import('@/lib/shell-bridge').then(({ openSettingsTab }) => openSettingsTab('memory')).catch((e) => toast.error(String(e)))}><ArrowSquareOut className="size-4" aria-hidden="true" />{t('mh.engineSettings')}</button>
         </section> },
         ]} />
       </fieldset>

@@ -1,5 +1,5 @@
 import { useState, type DragEvent, type ReactNode } from 'react'
-import { DownloadSimple, Folder as FolderIcon, Funnel, Plus, Tag as TagIcon, Trash, X } from '@phosphor-icons/react'
+import { Folder as FolderIcon, Funnel, Plus, Tag as TagIcon, Trash, X, Export } from '@phosphor-icons/react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -315,7 +315,7 @@ export function SelectBar({ a, compact }: { a: SelectActions; compact?: boolean 
     </DropdownMenu>
   )
   const exportBtn = (
-    <Button variant="outline" className={btn()} disabled={none} onClick={a.onExport}><DownloadSimple className="size-4" aria-hidden="true" />{t('personas.export')}</Button>
+    <Button variant="outline" className={btn()} disabled={none} onClick={a.onExport}><Export className="size-4" aria-hidden="true" />{t('personas.export')}</Button>
   )
   const deleteBtn = (
     <Button variant="destructive" className={btn()} disabled={none} onClick={a.onDelete}><Trash className="size-4" aria-hidden="true" />{t('personas.delete')}</Button>

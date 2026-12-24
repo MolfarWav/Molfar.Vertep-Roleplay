@@ -2,12 +2,10 @@
 import { beginImport, forEachImport } from "@/lib/import-progress"
 import { t as tNow } from "@/lib/i18n"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Archive, BookOpen, MagnifyingGlass, Check, DownloadSimple, UploadSimple, Trash, FileCode, FileImage, FileText, Asterisk as RegexIcon, ArrowCounterClockwise, CaretRight } from '@phosphor-icons/react'
+import { Archive, BookOpen, MagnifyingGlass, Check, Trash, FileCode, FileImage, FileText, Asterisk as RegexIcon, ArrowCounterClockwise, CaretRight, ArrowSquareIn, Export } from '@phosphor-icons/react'
 import { ProseColorsSection } from "@/components/settings/prose-colors-section"
 import { CustomCssSection } from "@/components/settings/custom-css-section"
-import { CardTasksSection } from "@/components/settings/card-tasks-section"
 import { LeftoversRow } from "@/components/settings/leftovers-row"
-import { HelperModelsSection } from "@/components/settings/helper-models-section"
 import { PROSE_FONTS } from "@/components/theme-applier"
 import { toast } from "sonner"
 import { canOpenSettingsTab, openSettingsTab } from "@/lib/shell-bridge"
@@ -146,8 +144,6 @@ export function SettingsView() {
     { id: "themes", label: "Themes" },
     { id: "prose", label: "Prose Colors" },
     { id: "custom-css", label: "Custom CSS" },
-    { id: "card-tasks", label: t("ct.app.nav", resolveLanguage(settings.language)) },
-    { id: "helper-models", label: t("hm.nav", resolveLanguage(settings.language)) },
     { id: "studio-import", label: "Import" },
     { id: "data", label: "Data" },
     { id: "guide", label: t("guide.settings.title", resolveLanguage(settings.language)) },
@@ -363,10 +359,6 @@ export function SettingsView() {
               <ProseColorsSection />
             ) : section === "custom-css" ? (
               <CustomCssSection />
-            ) : section === "card-tasks" ? (
-              <CardTasksSection />
-            ) : section === "helper-models" ? (
-              <HelperModelsSection />
             ) : section === "studio-import" ? (
               <STImportSection />
             ) : section === "data" ? (
@@ -630,7 +622,7 @@ function STImportSection() {
             aria-label="Restore Roleplay data from a zip"
           />
           <Button variant="outline" size="sm" onClick={() => backupInput.current?.click()}>
-            <UploadSimple className="size-3.5" aria-hidden /> Choose file
+            <ArrowSquareIn className="size-3.5" aria-hidden /> Choose file
           </Button>
         </div>
         {rows.map((r) => (
@@ -650,7 +642,7 @@ function STImportSection() {
               aria-label={`Import ${r.title}`}
             />
             <Button variant="outline" size="sm" onClick={() => r.ref.current?.click()}>
-              <UploadSimple className="size-3.5" aria-hidden /> Choose files
+              <ArrowSquareIn className="size-3.5" aria-hidden /> Choose files
             </Button>
           </div>
         ))}
@@ -722,7 +714,7 @@ function DataSection() {
       <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Data</h3>
       <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
         <Button variant="outline" className="justify-start gap-2 bg-transparent" disabled={busy} onClick={() => void handleExport()}>
-          <DownloadSimple className="size-4" aria-hidden /> Export Roleplay data (zip)
+          <Export className="size-4" aria-hidden /> Export Roleplay data (zip)
         </Button>
         <input
           ref={importInput}
@@ -733,7 +725,7 @@ function DataSection() {
           aria-label="Import backup zip"
         />
         <Button variant="outline" className="justify-start gap-2 bg-transparent" disabled={busy} onClick={() => importInput.current?.click()}>
-          <UploadSimple className="size-4" aria-hidden /> Restore Roleplay data (zip)
+          <ArrowSquareIn className="size-4" aria-hidden /> Restore Roleplay data (zip)
         </Button>
         <Button
           variant="outline"

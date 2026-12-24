@@ -15,6 +15,10 @@ interface ModelPickerProps {
   placeholder?: string
   ariaLabel?: string
   hint?: string
+  /** nothing answers until one is picked: accent border */
+  required?: boolean
+  /** shown on the button while nothing is picked and there is no default row */
+  placeholderText?: string
 }
 
 /** Endpoint-aware engine model picker. The same model id can exist on several
@@ -28,6 +32,8 @@ export function ModelPicker({
   placeholder = 'provider/model-id',
   ariaLabel = 'Model',
   hint,
+  required = false,
+  placeholderText,
 }: ModelPickerProps) {
   const models = useApp((s) => s.models)
   const [open, setOpen] = useState(false)
@@ -84,8 +90,8 @@ export function ModelPicker({
           render={
             <button
               type="button"
-              className="flex w-full items-center gap-2 rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm transition-colors outline-none hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-              aria-label={`${ariaLabel}: ${current ? `${current.provider} ${shortModel(current.id)}` : value === '' ? chatDefaultLabel : value}`}
+              className={`flex min-h-10 w-full items-center gap-2 rounded-lg border ${required ? 'border-2 border-cta' : 'border-input'} bg-transparent px-2.5 py-2 text-sm transition-colors outline-none hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50`}
+              aria-label={`${ariaLabel}: ${current ? `${current.provider} ${shortModel(current.id)}` : value === '' ? (allowChatDefault ? chatDefaultLabel : (placeholderText ?? '')) : value}`}
             >
               {value === '' && allowChatDefault ? (
                 <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">{chatDefaultLabel}</span>
@@ -98,6 +104,8 @@ export function ModelPicker({
                     {shortModel(current.id)}
                   </span>
                 </span>
+              ) : value === '' && placeholderText ? (
+                <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">{placeholderText}</span>
               ) : (
                 <span className="min-w-0 flex-1 truncate text-left font-mono text-xs" title={value}>
                   {value}

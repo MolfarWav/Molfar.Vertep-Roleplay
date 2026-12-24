@@ -3,7 +3,7 @@ import { beginImport, forEachImport } from "@/lib/import-progress"
 import { t as tNow } from "@/lib/i18n"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { cleanPreview } from '@/lib/preview'
-import { Check, Flag, GitBranch, ChatCenteredText, PencilSimple, Trash, ArrowElbowDownRight, BookmarkSimple, FileText, FileCode, UploadSimple, BoxArrowUp, ClipboardText } from '@phosphor-icons/react'
+import { Check, Flag, GitBranch, ChatCenteredText, PencilSimple, Trash, ArrowElbowDownRight, BookmarkSimple, FileText, FileCode, BoxArrowUp, ClipboardText, ArrowSquareIn } from '@phosphor-icons/react'
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -447,7 +447,7 @@ export function ManageChatsDialog({
             aria-label="Import chat files"
           />
           <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => chatFileRef.current?.click()}>
-            <UploadSimple className="size-4" /> Import chat
+            <ArrowSquareIn className="size-4" /> Import chat
           </Button>
           <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => { setLogInitial(null); setLogOpen(true) }}>
             <ClipboardText className="size-4" /> Paste a chat log

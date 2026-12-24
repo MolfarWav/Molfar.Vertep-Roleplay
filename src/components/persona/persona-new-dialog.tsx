@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { ChatsCircle, FileText, PencilSimple, UploadSimple } from '@phosphor-icons/react'
+import { ChatsCircle, FileText, PencilSimple, ArrowSquareIn } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -123,7 +123,7 @@ export function PersonaNewDialog({ open, onOpenChange, startTag, onBlank, onCrea
                 onDrop={(e) => { e.preventDefault(); void readFile(e.dataTransfer.files?.[0]) }}
                 className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border px-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
-                <UploadSimple className="size-5" aria-hidden="true" />
+                <ArrowSquareIn className="size-5" aria-hidden="true" />
                 {fileName || t('personas.new.fileDrop')}
               </button>
               {problem && <p role="alert" className="text-sm text-destructive" data-testid="persona-new-file-problem">{problem}</p>}

@@ -1423,6 +1423,8 @@ export const useApp = create<AppState>()(
       closeWorldOpening: () => set({ worldOpening: null }),
       reloadChat: (chatId) => refreshChat(set, get, chatId),
       setSettingsSection: (s) => {
+        // these two sections are part of Models now; old links still carry their ids
+        if (s === 'card-tasks' || s === 'helper-models') { get().setView('models'); return }
         if (opensAsDrawer(get().view)) set({ selectedSettingsSection: s, ...openWindow(get(), 'settings') })
         else set({ selectedSettingsSection: s, view: 'settings' })
       },

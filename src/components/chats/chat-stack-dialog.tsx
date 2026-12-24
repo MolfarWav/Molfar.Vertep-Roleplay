@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import {
-  Archive as ArchiveIcon, ArrowRight, BookOpenText, CaretRight, ChatCircleText, DotsThree, DownloadSimple, Folder as FolderIcon, GitBranch,
+  Archive as ArchiveIcon, ArrowRight, BookOpenText, CaretRight, ChatCircleText, DotsThree, Export, Folder as FolderIcon, GitBranch,
   Info, PencilSimple, Plus, PushPin, PushPinSlash, Trash,
 } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
@@ -262,8 +262,8 @@ function ChatPanel({ chat, chats, onSelect, onClose, onDelete, onDeleteMany, onR
                     {chat.folderId === f.id ? `Remove from ${f.name}` : `Move to ${f.name}`}
                   </DropdownMenuItem>
                 ))}
-                <DropdownMenuItem onClick={() => { exportChatJSONL(chat, characters); toast.success('Exported as JSONL') }}><DownloadSimple className="size-4" aria-hidden="true" />Export JSONL</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => { exportChatTxt(chat, characters); toast.success('Exported as TXT') }}><DownloadSimple className="size-4" aria-hidden="true" />Export TXT</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { exportChatJSONL(chat, characters); toast.success('Exported as JSONL') }}><Export className="size-4" aria-hidden="true" />Export JSONL</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { exportChatTxt(chat, characters); toast.success('Exported as TXT') }}><Export className="size-4" aria-hidden="true" />Export TXT</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onClick={onDelete}><Trash className="size-4" aria-hidden="true" />{t('chats.panel.delete')}</DropdownMenuItem>
               </DropdownMenuGroup>

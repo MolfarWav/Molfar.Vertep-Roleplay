@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, BookOpenText, CaretRight, GearSix, Image, MapPin } from '@phosphor-icons/react'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { PHONE_FULL, WorldTask } from './world-task'
@@ -60,6 +61,8 @@ type ChatListProps = {
   listError: string
   selectedId: string | null
   onSelect: (id: string) => void
+  /** the chat open now: always in the list, even with the DM off there */
+  currentId: string | null
 }
 
 // shared with the rail, whose DM item opens this tab (#183)
@@ -111,17 +114,44 @@ function NoWorldChats({ className }: { className?: string }) {
   )
 }
 
-function ChatList({ items, listError, selectedId, onSelect }: ChatListProps) {
+function ChatList({ items, listError, selectedId, onSelect, currentId }: ChatListProps) {
   const t = useT()
   const rel = useRelativeTime()
+  const chats = useApp((s) => s.chats)
+  // the server lists only chats with a DM or records: add the open chat and the one asked for
+  const extra = Array.isArray(items)
+    ? [...new Set([currentId, selectedId])].flatMap((id) => {
+        const chat = id && !items.some((c) => c.chatId === id) ? chats.find((c) => c.id === id) : undefined
+        return chat ? [chat] : []
+      })
+    : []
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScrollArea className="min-h-0 flex-1">
         {listError && <p className="p-3 text-xs text-destructive">{t('world.list.loadError', { error: listError })}</p>}
         {items === 'missing' && <p className="p-3 text-xs text-muted-foreground">{t('world.missing')}</p>}
         {/* on a phone the list is the whole screen; on desktop the pane beside it says it */}
-        {Array.isArray(items) && items.length === 0 && !listError && <NoWorldChats className="md:hidden" />}
+        {Array.isArray(items) && items.length === 0 && !listError && !extra.length && <NoWorldChats className="md:hidden" />}
+        {Array.isArray(items) && items.length === 0 && !listError && extra.length > 0 && <p className="px-4 pt-4 text-sm text-muted-foreground">{t('world.list.offEverywhere')}</p>}
         <ul className="flex flex-col p-1.5">
+          {extra.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => onSelect(c.id)}
+                aria-current={c.id === selectedId ? 'true' : undefined}
+                data-testid="world-chat-off"
+                className={cn('relative flex min-h-12 w-full flex-col justify-center gap-0.5 rounded-md px-2 py-1.5 text-left text-sm max-md:pr-7', c.id === selectedId ? 'bg-accent' : 'hover:bg-accent/50')}
+              >
+                <span className="flex min-w-0 items-center gap-1.5 font-medium">
+                  <span className="min-w-0 truncate">{c.title}</span>
+                  {c.id === currentId && <Badge variant="outline" className="ml-auto">{t('world.list.current')}</Badge>}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">{t('world.list.off')}</span>
+                <CaretRight className="absolute right-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground md:hidden" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
           {Array.isArray(items) &&
             items.map((c) => {
               const failed = !!c.error
@@ -140,7 +170,8 @@ function ChatList({ items, listError, selectedId, onSelect }: ChatListProps) {
                     <span className="flex min-w-0 items-center gap-1.5 font-medium">
                       {failed && <span role="img" aria-label={t('world.list.failed')} className="size-2 shrink-0 rounded-full bg-destructive" />}
                       <span className="min-w-0 truncate">{c.title || c.cards.join(', ')}</span>
-                      <LevelChip level={c.level} className="ml-auto" />
+                      {c.chatId === currentId && <Badge variant="outline" className="ml-auto">{t('world.list.current')}</Badge>}
+                      <LevelChip level={c.level} className={c.chatId === currentId ? '' : 'ml-auto'} />
                     </span>
                     <span className={cn('truncate text-[11px]', failed ? 'text-destructive' : 'text-muted-foreground')}>
                       {t('world.list.counts', { n: c.records, f: c.fronts })}
@@ -278,6 +309,7 @@ export function WorldView() {
   }
   const [tick, setTick] = useState(0)
   const chats = useApp((s) => s.chats)
+  const activeChatId = useApp((s) => s.activeChatId)
   const libraryCharacter = (chatId: string | undefined) => (chatId ? chats.find((c) => c.id === chatId)?.characterId ?? null : null)
   const focusChat = useApp((s) => s.focusWorldChatId)
   const liveViews = useWorldLive((s) => s.views)
@@ -413,7 +445,7 @@ export function WorldView() {
           <aside aria-label={t('world.list.aria')} className="flex h-full min-h-0 flex-col">
             <PaneHeader top={top} onTop={changeTop} onOpenSettings={() => openSettings()} waiting={!!memory && memory.waiting > 0} />
             {top === 'chats' ? (
-              <ChatList items={items} listError={listError} selectedId={selectedId} onSelect={(id) => void guard(() => selectChat(id))} />
+              <ChatList items={items} listError={listError} selectedId={selectedId} currentId={activeChatId} onSelect={(id) => void guard(() => selectChat(id))} />
             ) : top === 'worlds' ? (
               <WorldList selectedId={worldId} onSelect={selectWorld} />
             ) : (

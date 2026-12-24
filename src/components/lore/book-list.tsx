@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { BookOpenText, CaretRight, DotsThreeVertical, DownloadSimple, Funnel, Globe, MagnifyingGlass, Plus, Pulse, Sparkle, UploadSimple } from '@phosphor-icons/react'
+import { BookOpenText, CaretRight, DotsThreeVertical, Funnel, Globe, MagnifyingGlass, Plus, Pulse, Sparkle, ArrowSquareIn, Export } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Pager, clampPage } from '@/components/ui/pager'
@@ -95,7 +95,7 @@ export function BookList({ books, characters, selectedId, query, onQuery, filter
             <PopoverContent align="end" className="w-80 max-w-[calc(100vw-1rem)] gap-1 p-2" data-testid="new-book-popup">
               <ActionTile icon={BookOpenText} tone="amber" label={t('lore.new.blank')} hint={t('lore.new.blankHint')} onClick={() => { setAddOpen(false); onNew() }} />
               {canAskMolfar() && <ActionTile icon={Sparkle} tone="violet" label={t('lore.molfar')} hint={t('lore.new.molfarHint')} onClick={() => { setAddOpen(false); onMolfar() }} />}
-              <ActionTile icon={DownloadSimple} tone="sky" label={t('lore.import')} hint={t('lore.new.importHint')} onClick={() => { setAddOpen(false); importInput.current?.click() }} />
+              <ActionTile icon={ArrowSquareIn} tone="sky" label={t('lore.import')} hint={t('lore.new.importHint')} onClick={() => { setAddOpen(false); importInput.current?.click() }} />
             </PopoverContent>
           </Popover>
           <DropdownMenu>
@@ -106,14 +106,14 @@ export function BookList({ books, characters, selectedId, query, onQuery, filter
             } />
             <DropdownMenuContent align="end" className="w-72">
               <DropdownMenuItem disabled={!onExportOne || exporting} onClick={() => onExportOne?.()}>
-                <UploadSimple className="size-4" aria-hidden="true" />
+                <Export className="size-4" aria-hidden="true" />
                 <span className="flex flex-col">
                   {t('lore.exportOpen')}
                   {!onExportOne && <span className="text-xs text-muted-foreground">{t('lore.export.pick')}</span>}
                 </span>
               </DropdownMenuItem>
               <DropdownMenuItem disabled={exporting || books.length === 0} onClick={onExportAll}>
-                <UploadSimple className="size-4" aria-hidden="true" />{t('lore.exportAll', { n: books.length })}
+                <Export className="size-4" aria-hidden="true" />{t('lore.exportAll', { n: books.length })}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onActiveChats}>

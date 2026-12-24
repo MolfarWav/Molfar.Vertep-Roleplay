@@ -1,7 +1,7 @@
 // Which model each background helper runs on, and where it comes from (GitHub #509).
 //
 // Every helper has its own fallback chain and the chains overlap: the Dashboard's sensor model quietly runs the
-// World DM, Meanwhile and the agents when their own field is empty. This is the one place that lists them, read-only.
+// World DM, Meanwhile and the agents when their own field is empty. The Models page shows what each one runs on.
 // It changes no behaviour: each plugin keeps its own copy of its chain (plugins cannot import each other), and
 // `test/rp-helper-models.test.ts` checks this file against those copies on every combination of set fields. Change a
 // chain in a plugin and this order with it, or that test fails.

@@ -2,7 +2,7 @@
 import { beginImport, forEachImport } from '@/lib/import-progress'
 import { t as tNow } from '@/lib/i18n'
 import { useEffect, useRef, useState } from 'react'
-import { BracketsCurly, CodeSimple, Faders, MagicWand, Wrench, SlidersHorizontal, Plus, Copy, Trash, Lock, SealCheck, Eye, DownloadSimple, UploadSimple, ArrowsOut, X, GitDiff, Books as LibraryIcon, DotsSixVertical, Star, DotsThreeVertical, PencilSimple, ChatCircle, CaretRight } from '@phosphor-icons/react'
+import { BracketsCurly, CodeSimple, Faders, MagicWand, Wrench, SlidersHorizontal, Plus, Copy, Trash, Lock, SealCheck, Eye, ArrowSquareIn, Export, ArrowsOut, X, GitDiff, Books as LibraryIcon, DotsSixVertical, Star, DotsThreeVertical, PencilSimple, ChatCircle, CaretRight } from '@phosphor-icons/react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -177,7 +177,7 @@ export function PresetsView() {
             aria-label="Import preset file"
           />
           <Button variant="ghost" size="sm" className="ml-auto size-7 p-0" onClick={() => importRef.current?.click()} aria-label="Import preset">
-            <UploadSimple className="size-4" aria-hidden="true" />
+            <ArrowSquareIn className="size-4" aria-hidden="true" />
           </Button>
           <Button variant="ghost" size="sm" className="size-7 p-0" onClick={() => { const src = preset ?? presets[0]; if (src) { const id = duplicatePreset(src.id); select(id) } }} aria-label="New preset (copy of the open one)">
             <Plus className="size-4" aria-hidden="true" />
@@ -197,9 +197,8 @@ export function PresetsView() {
                     {p.isDefault && <Star weight="fill" className="size-3.5 shrink-0 text-amber-500" role="img" aria-label={t('pc.default')} />}
                     {p.readOnly && <Lock className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />}
                   </span>
-                  <span className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                    {p.id === activeId && <SealCheck className="size-3 text-primary" aria-hidden="true" />}
-                    {p.id === activeId && <span className="text-primary">currently using</span>}
+                  <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    {p.id === activeId && <Badge variant="secondary"><SealCheck aria-hidden="true" />{t('pv.inUse')}</Badge>}
                     <span>{p.sections.filter((s) => s.enabled).length}/{p.sections.length} prompts</span>
                   </span>
                   <CaretRight className="absolute right-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground md:hidden" aria-hidden="true" />
@@ -260,65 +259,64 @@ export function PresetsView() {
               aria-label="Preset name"
             />
             {preset.readOnly && <Badge variant="outline">stock · read-only</Badge>}
-            {preset.id === activeId && <Badge variant="secondary">currently using</Badge>}
-            <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
-              <Button data-guide="presets.peek" variant="outline" size="sm" className="text-xs" onClick={() => setPeekOpen(true)}>
-                <Eye className="size-3.5" aria-hidden="true" />Prompt peek
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs"
-                disabled={presets.length < 2}
-                onClick={() => setDiffOpen(true)}
-              >
-                <GitDiff className="size-3.5" aria-hidden="true" />Compare
-              </Button>
-              <Button variant="outline" size="sm" className="text-xs" onClick={() => importRef.current?.click()}>
-                <DownloadSimple className="size-3.5" aria-hidden="true" />Import
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="text-xs"
-                onClick={() => {
-                  // the saved setups of its Choices travel with the file (#526)
-                  void useApp.getState().loadPresetSetups().then((setups) => {
-                    downloadJson(presetExport(preset, useApp.getState().regexScripts, setups[preset.id]), `${preset.name.replace(/[^\w-]+/g, '_')}.json`)
-                    toast.success('Exported preset')
-                  })
-                }}
-              >
-                <UploadSimple className="size-3.5" aria-hidden="true" />Export
-              </Button>
-              {preset.readOnly ? (
-                <Button size="sm" className="text-xs" onClick={() => { const id = duplicatePreset(preset.id); setSelectedId(id); toast.success('Editable copy created') }}>
-                  Create editable copy
-                </Button>
+            <div className="ml-auto flex items-center justify-end gap-1.5">
+              {preset.id === activeId ? (
+                <Badge variant="secondary"><SealCheck aria-hidden="true" />{t('pv.inUse')}</Badge>
               ) : (
-                <>
-                  <Button variant="ghost" size="sm" onClick={() => { const id = duplicatePreset(preset.id); setSelectedId(id) }} aria-label="Duplicate preset">
-                    <Copy className="size-4" aria-hidden="true" />
-                  </Button>
-                  {activeChatId && (
-                    <Button variant="ghost" size="sm" onClick={() => useInChat(preset)} disabled={preset.id === activePresetId} className="text-sm">{t('preset.useInChat')}</Button>
-                  )}
-                  <Button variant="ghost" size="sm" onClick={() => makeDefault(preset)} disabled={preset.isDefault} title={t('pc.makeDefaultTip')} className="text-sm">
-                    <Star className="size-4" aria-hidden="true" />{preset.isDefault ? t('pc.default') : t('pc.makeDefault')}
-                  </Button>
-                  <Button variant="ghost" size="sm" className="text-destructive" onClick={() => void confirm({
-                    title: `Delete ${preset.name}?`,
-                    description: 'The preset file is removed from disk. Chats that used it fall back to the default.',
-                  }).then((yes) => {
-                    if (!yes) return
-                    deletePreset(preset.id); setSelectedId(presets.find((p) => p.id !== preset.id)?.id ?? ""); setDetailOpen(false)
-                  })} aria-label="Delete preset">
-                    <Trash className="size-4" aria-hidden="true" />
-                  </Button>
-                </>
+                <Button variant="outline" size="sm" className="max-md:h-10" title={activeChatId ? t('preset.useInChat') : t('pc.makeDefaultTip')}
+                  onClick={() => (activeChatId ? useInChat(preset) : makeDefault(preset))}>{t('pv.use')}</Button>
               )}
+              <DropdownMenu>
+                <DropdownMenuTrigger render={
+                  <Button variant="ghost" size="icon-sm" className="max-md:size-10" aria-label={t('pv.more')} title={t('pv.more')}>
+                    <DotsThreeVertical className="size-4" aria-hidden="true" />
+                  </Button>
+                } />
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuItem onClick={() => importRef.current?.click()}>
+                    <ArrowSquareIn className="size-4" aria-hidden="true" />{t('pv.import')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => {
+                    // the saved setups of its Choices travel with the file (#526)
+                    void useApp.getState().loadPresetSetups().then((setups) => {
+                      downloadJson(presetExport(preset, useApp.getState().regexScripts, setups[preset.id]), `${preset.name.replace(/[^\w-]+/g, '_')}.json`)
+                      toast.success(t('pv.exported'))
+                    })
+                  }}>
+                    <Export className="size-4" aria-hidden="true" />{t('pv.export')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled={presets.length < 2} onClick={() => setDiffOpen(true)}>
+                    <GitDiff className="size-4" aria-hidden="true" />{t('pv.compare')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => { const id = duplicatePreset(preset.id); setSelectedId(id) }}>
+                    <Copy className="size-4" aria-hidden="true" />{t('pv.duplicate')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem disabled={preset.isDefault} onClick={() => makeDefault(preset)} title={t('pc.makeDefaultTip')}>
+                    <Star className="size-4" aria-hidden="true" />{preset.isDefault ? t('pc.default') : t('pc.makeDefault')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="text-destructive"
+                    disabled={preset.readOnly || preset.id === 'default' || presets.length <= 1}
+                    onClick={() => void confirm({
+                      title: t('pv.deleteQ', { name: preset.name }),
+                      description: t('pv.deleteHint'),
+                    }).then((yes) => {
+                      if (!yes) return
+                      deletePreset(preset.id); setSelectedId(presets.find((p) => p.id !== preset.id)?.id ?? ''); setDetailOpen(false)
+                    })}
+                  >
+                    <Trash className="size-4" aria-hidden="true" />{t('pv.delete')}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </header>
+
+            <div className="px-4 pt-3">
+              <Button data-guide="presets.peek" variant="outline" size="sm" className="max-md:h-10" onClick={() => setPeekOpen(true)}>
+                <Eye className="size-3.5" aria-hidden="true" />{t('pv.peek')}
+              </Button>
+            </div>
 
             <div data-guide="presets.tabs" className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,45%),1fr))] gap-2 px-4 pt-3">
               <WorldTask showTitle testid="preset-part-samplers" title="Samplers" tone="sky" icon={Faders} className="max-h-[90dvh] sm:max-w-3xl"
@@ -382,10 +380,17 @@ export function PresetsView() {
                 </div>
               </WorldTask>
             </div>
+            {preset.readOnly && (
+              <div className="px-4 pt-3">
+                <Button size="sm" className="max-md:h-10" onClick={() => { const id = duplicatePreset(preset.id); setSelectedId(id); toast.success(t('pv.copyMade')) }}>
+                  {t('pv.editableCopy')}
+                </Button>
+              </div>
+            )}
             <div className={cn('p-4', preset.readOnly && 'pointer-events-none opacity-60')}>
                 {preset.readOnly && (
                   <p role="note" className="mb-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                    Stock preset: everything below is read-only. Use “Create editable copy” above to change it.
+                    {t('pv.stockNote')}
                   </p>
                 )}
                 <SectionEditor preset={preset} onSelect={select} />
