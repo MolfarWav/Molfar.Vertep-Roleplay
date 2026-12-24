@@ -324,8 +324,8 @@ describe("threads left open (#86)", () => {
     expect(open(v).map((t: any) => t.text)).toEqual(names.slice(2).map((x) => "Chore " + x));
     const mock2 = mockHost();
     setConfig({ maxEveryday: 3 });
-    const w = play(mock2, { open: names.slice(0, 5).map((x) => item("Chore " + x, "everyday")) });
-    expect(open(w).map((t: any) => t.text)).toEqual(["Chore c", "Chore d", "Chore e"]);
+    const w = play(mock2, { open: names.slice(0, 5).map((x) => item("Errand " + x, "everyday")) });
+    expect(open(w).map((t: any) => t.text)).toEqual(["Errand c", "Errand d", "Errand e"]);
   });
 });
 
