@@ -20,7 +20,6 @@ import { SectionPage, PaneTitle } from '@/components/shell/section-page'
 import { downloadTextFile } from '@/lib/export'
 import { cn } from '@/lib/utils'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { useBackClose } from '@/hooks/use-back-close'
 import { useT } from '@/hooks/use-t'
 import { PersonaPage } from '@/components/persona/persona-page'
 import { parsePersonaFile } from '@/lib/persona-new'
@@ -474,7 +473,6 @@ export function PersonasView() {
   )
 
   const back = () => setDetailOpen(false)
-  useBackClose(detailOpen && !!p, back)
 
   return (
     <SectionPage section="personas" count={personas.length} hideOnPhone={detailOpen && !!p}>

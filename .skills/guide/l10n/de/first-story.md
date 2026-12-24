@@ -1,4 +1,4 @@
-<!-- source: 48625789cc04 -->
+<!-- source: 97efc1a7d132 -->
 # Deine erste Geschichte
 
 Das ist der kürzeste Weg von einem leeren Roleplay zu einer laufenden Geschichte, dazu eine Liste dessen, was von selbst passiert, damit dich nichts überrascht. Du brauchst zuerst eine Modellverbindung: siehe [[vertep:models]].
@@ -6,7 +6,7 @@ Das ist der kürzeste Weg von einem leeren Roleplay zu einer laufenden Geschicht
 ## Schritte
 
 1. **Wähle eine Figur.** Bis zu deinem ersten Chat zeigt Home eine fertige Figur, Dzvinka, mit einem **Start chat**-Button. Wenn noch kein Modell verbunden ist, drücke zuerst oben auf **Connect a model**; die Aufforderung verschwindet von selbst, sobald ein Modell da ist. Um jemand anderen zu spielen, nutze einen der drei Wege unten: **Import card** (eine PNG- oder JSON-Datei), **Find one in the Marketplace** oder **Create your own**. Eine Karte, die du mitbringst oder erstellst, nimmt Dzvinkas Platz auf Home ein. Nach dem ersten Chat zeigt Home diesen Chat und deine Bibliothek, und die Zeile **Add to Home** enthält die anderen Blöcke; diejenigen mit etwas zu zeigen, kommen von selbst. Siehe [[characters]].
-2. **Speichere sie.** Der Karteneditor hält Änderungen in einem Entwurf, bis du „Save changes“ drückst.
+2. **Speichere sie.** Der Karteneditor hält Änderungen in einem Entwurf, bis du unten auf die große Schaltfläche „Save changes“ drückst.
 3. **Wähle eine Persona** (wen du spielst) im Bereich Personas oder behalte die Standard-Persona. „Use this persona“ macht sie zu deiner Standard-Persona.
 4. **Starte einen Chat.** Drücke „New chat“ auf der Karte. Solange deine Persona noch "You" ist, fragt der Schritt zuerst "What is your name in the story?" (du kannst es leer lassen). Drücke **Start**: der Chat öffnet sich mit der ersten Nachricht der Karte. Preset und Agenten findest du unter **Style of replies**.
 5. **Prüfe das Modell.** Die Pille in der Chat-Kopfzeile hat einen Model-Tab; dort ein Modell zu wählen ändert nur diesen Chat.

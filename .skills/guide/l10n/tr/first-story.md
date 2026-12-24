@@ -1,4 +1,4 @@
-<!-- source: 48625789cc04 -->
+<!-- source: 97efc1a7d132 -->
 # İlk hikâyeniz
 
 Bu, boş bir Roleplay'den çalışan bir hikâyeye giden en kısa yol ile hiçbir şeyin sizi şaşırtmaması için kendiliğinden olanların listesidir. Önce bir model bağlantısına ihtiyacınız var: bkz. [[vertep:models]].
@@ -6,7 +6,7 @@ Bu, boş bir Roleplay'den çalışan bir hikâyeye giden en kısa yol ile hiçbi
 ## Adımlar
 
 1. **Bir karakter seçin.** İlk sohbetinize kadar Home'da hazır bir karakter olan Dzvinka ve bir **Start chat** düğmesi görünür. Henüz bir model bağlı değilse önce üstteki **Connect a model** düğmesine basın; model bağlandığında istek kendiliğinden kaybolur. Başka biriyle oynamak için aşağıdaki üç yoldan birini kullanın: **Import card** (PNG veya JSON dosyası), **Find one in the Marketplace** veya **Create your own**. Getirdiğiniz ya da oluşturduğunuz kart Home'da Dzvinka'nın yerini alır. İlk sohbetten sonra Home o sohbeti ve kütüphanenizi gösterir, **Add to Home** satırında diğer bloklar bulunur; gösterecek bir şeyi olanlar kendiliğinden gelir. Bkz. [[characters]].
-2. **Kaydedin.** Kart düzenleyici, "Save changes"e basana kadar düzenlemeleri bir taslakta tutar.
+2. **Kaydedin.** Kart düzenleyici, en alttaki büyük "Save changes" düğmesine basana kadar düzenlemeleri bir taslakta tutar.
 3. **Bir persona seçin** (oynadığınız kişi) Personas bölümünde ya da varsayılanı koruyun. "Use this persona" onu varsayılanınız yapar.
 4. **Bir sohbet başlatın.** Kartta "New chat"e basın. Personanız hâlâ "You" iken adım önce "What is your name in the story?" diye sorar (boş bırakabilirsiniz). **Start**'a basın: sohbet, kartın ilk mesajıyla açılır. Preset ve ajanlar **Style of replies** altındadır.
 5. **Modeli kontrol edin.** Sohbet başlığındaki hapta bir Model sekmesi vardır; orada bir model seçmek yalnızca bu sohbeti değiştirir.

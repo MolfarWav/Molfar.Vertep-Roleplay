@@ -12,7 +12,7 @@ import { useApp, type ViewKey } from '@/lib/store'
 import { useCanvasBoard } from '@/lib/canvas-board'
 import { useWorldTop } from '@/lib/world-nav'
 import { RAIL_HUES } from '@/components/shell/rail-hues'
-import { hasUnsaved, watchUnsaved } from '@/lib/leave-guard'
+import { cardUnsaved, personaUnsaved, watchUnsaved } from '@/lib/leave-guard'
 import { cn } from '@/lib/utils'
 
 /** Windows sit above the page (the dim layer is z-30) and below menus, tooltips and confirm dialogs (z-50). */
@@ -128,7 +128,8 @@ export function DesktopWindows({ render, surface }: {
   const pinned = useApp((s) => s.pinnedWindows)
   const minimized = useApp((s) => s.minimizedWindows)
   const dim = useApp((s) => s.windowDim)
-  const unsaved = useSyncExternalStore(watchUnsaved, hasUnsaved, hasUnsaved)
+  const unsavedCard = useSyncExternalStore(watchUnsaved, cardUnsaved, cardUnsaved)
+  const unsavedPersona = useSyncExternalStore(watchUnsaved, personaUnsaved, personaUnsaved)
   const escaped = useRef<Event | null>(null)
   const t = useT()
   const title = useWindowTitle()
@@ -182,7 +183,7 @@ export function DesktopWindows({ render, surface }: {
                   {item && <item.icon className={cn('size-4.5 shrink-0', RAIL_HUES[item.hue])} aria-hidden="true" />}
                   <span className="truncate">{label}</span>
                   {isPinned && <PushPin weight="fill" className="size-3.5 shrink-0 text-cta" aria-label={t('window.pinned')} />}
-                  {unsaved && (key === 'characters' || key === 'groups') && (
+                  {(key === 'personas' ? unsavedPersona : unsavedCard && (key === 'characters' || key === 'groups')) && (
                     <span role="img" aria-label={t('window.unsaved')} title={t('window.unsaved')} className="size-2 shrink-0 rounded-full bg-amber-500" />
                   )}
                 </DialogTitle>

@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/switch'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import type { useConfirm } from '@/components/ui/confirm'
 import { MemorySection } from '@/components/character/memory-section'
+import { ChangedWord } from '@/components/character/changed'
 import { BookLinks } from '@/components/lore/book-links'
 import { useApp } from '@/lib/store'
 import { bookUsage } from '@/lib/lore-usage'
@@ -28,8 +29,14 @@ export interface SectionCounts { profile: string; bindings: number; lorebooks: n
 
 const labelKey = (s: PersonaSection) => `personas.sec.${s}` as Parameters<ReturnType<typeof useT>>[0]
 
+/** The one meaning of the amber dot on a tab: something in it is not saved yet. */
+function UnsavedDot() {
+  const t = useT()
+  return <span role="img" aria-label={t('cd.unsavedTab')} title={t('cd.unsavedTab')} data-testid="tab-dot" className="size-2 shrink-0 rounded-full bg-amber-500" />
+}
+
 /** Desktop: the tab strip under the hero. Arrow keys move between tabs (one tab stop, roving). */
-export function PersonaTabStrip({ value, onChange, counts }: { value: PersonaSection; onChange: (s: PersonaSection) => void; counts: SectionCounts }) {
+export function PersonaTabStrip({ value, onChange, counts, changed }: { value: PersonaSection; onChange: (s: PersonaSection) => void; counts: SectionCounts; changed: ReadonlySet<string> }) {
   const t = useT()
   const count = (s: PersonaSection): string | number | null =>
     s === 'profile' ? counts.profile : s === 'bindings' ? counts.bindings || null : s === 'lorebooks' ? counts.lorebooks || null : s === 'gallery' ? counts.gallery || null : null
@@ -54,6 +61,7 @@ export function PersonaTabStrip({ value, onChange, counts }: { value: PersonaSec
           <button key={s} type="button" role="tab" data-tab={s} tabIndex={on ? 0 : -1} aria-selected={on} data-active={on || undefined} onClick={() => onChange(s)} className={cn(TAB_BUTTON, SECTION_TINT[s])}>
             {t(labelKey(s))}
             {n !== null && <span className="tabular-nums opacity-80">{n}</span>}
+            {changed.has(s) && <UnsavedDot />}
           </button>
         )
       })}
@@ -80,7 +88,7 @@ export function PersonaStatColumn({ chats, tokens, messages, goesWith, onChats }
 }
 
 /** Phone: one 56 px row per section (a coloured dot, the name, a short hint, a chevron). */
-export function PersonaSectionList({ onOpen, hints }: { onOpen: (s: PersonaSection) => void; hints: Record<PersonaSection, string> }) {
+export function PersonaSectionList({ onOpen, hints, changed }: { onOpen: (s: PersonaSection) => void; hints: Record<PersonaSection, string>; changed: ReadonlySet<string> }) {
   const t = useT()
   return (
     <ul className="flex flex-col pb-24" data-testid="persona-section-list">
@@ -89,6 +97,7 @@ export function PersonaSectionList({ onOpen, hints }: { onOpen: (s: PersonaSecti
           <button type="button" onClick={() => onOpen(s)} className="flex min-h-14 w-full items-center gap-3 px-4 text-left" data-testid={`persona-row-${s}`}>
             <span className={cn('size-2.5 shrink-0 rounded-full', SECTION_DOT[s])} aria-hidden="true" />
             <span className="text-[15px] font-semibold">{t(labelKey(s))}</span>
+            {changed.has(s) && <UnsavedDot />}
             <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{hints[s]}</span>
             <CaretRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           </button>
@@ -100,7 +109,10 @@ export function PersonaSectionList({ onOpen, hints }: { onOpen: (s: PersonaSecti
 
 export interface BodyProps {
   p: Persona
+  /** into the page's draft, kept by Save changes */
   update: (patch: Partial<Persona>) => void
+  /** kept at once: the books and the gallery */
+  keep: (patch: Partial<Persona>) => void
   profile: PersonaProfileState
   tasks: CardTasksState
   characters: Character[]
@@ -167,15 +179,17 @@ export function PersonaSectionBody({ section, b }: { section: PersonaSection; b:
                 <SelectItem value="chat">Lock to chat</SelectItem>
               </SelectContent>
             </Select>
+            <ChangedWord id="binding" />
             <label className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground">
               <Switch checked={p.autoLock} onCheckedChange={(v) => update({ autoLock: v })} aria-label="Auto-lock" />
               Auto-lock
             </label>
+            <ChangedWord id="autoLock" />
             <InfoTip label="About auto-lock">When two personas are bound to the same character, the auto-locked one is chosen for new chats with it.</InfoTip>
           </div>
           {p.binding === 'character' && (
             <div className="flex flex-col gap-1">
-              <Label className="text-xs">Bound characters</Label>
+              <div className="flex items-center gap-1.5"><Label className="text-xs">Bound characters</Label><ChangedWord id="boundCharacterIds" /></div>
               <div className="flex flex-wrap gap-1.5">
                 {b.characters.filter((c) => !c.isGroup).map((c) => (
                   <button
@@ -196,7 +210,8 @@ export function PersonaSectionBody({ section, b }: { section: PersonaSection; b:
     case 'lorebooks':
       return (
         <Block title={t('personas.sec.lorebooks')}>
-          <PersonaBooks p={p} update={update} characters={b.characters} />
+          <PersonaBooks p={p} update={b.keep} characters={b.characters} />
+          <p className="text-xs text-muted-foreground">{t('personas.page.keptAtOnce')}</p>
         </Block>
       )
     case 'memory':
@@ -214,6 +229,7 @@ export function PersonaSectionBody({ section, b }: { section: PersonaSection; b:
               className="size-10 cursor-pointer rounded border-0 bg-transparent p-0 md:size-8"
             />
             <span className="text-xs text-muted-foreground">{p.dialogueColor || 'the theme\'s quote colour'}</span>
+            <ChangedWord id="dialogueColor" />
             {p.dialogueColor && <Button variant="ghost" size="sm" className="max-md:h-11" onClick={() => update({ dialogueColor: '' })}>Reset</Button>}
             <InfoTip label="About dialogue colour">The colour of this persona&apos;s quoted speech in the chat. A message takes the colour of the persona it was sent under, so changing it repaints that persona&apos;s earlier messages too.</InfoTip>
           </div>
@@ -236,7 +252,7 @@ export function PersonaSectionBody({ section, b }: { section: PersonaSection; b:
       return (
         <div className="flex flex-col gap-3" data-testid="persona-gallery">
           <div className="flex items-center gap-2">
-            <p className="text-xs text-muted-foreground">{t('personas.gallery.count', { n: gallery.length })}</p>
+            <p className="text-xs text-muted-foreground">{t('personas.gallery.count', { n: gallery.length })}. {t('personas.page.keptAtOnce')}</p>
             <Button variant="outline" size="sm" className="ml-auto h-8 max-md:h-11" onClick={b.onGenerate}><MagicWand className="size-4" aria-hidden="true" />{t('personas.image.title')}</Button>
           </div>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
@@ -247,7 +263,7 @@ export function PersonaSectionBody({ section, b }: { section: PersonaSection; b:
                   <Button variant="secondary" size="sm" className="h-8 min-w-0 flex-1 text-xs max-md:h-11" disabled={p.avatar === url} onClick={() => b.onUseAsPortrait(url)}>{t('personas.image.useAsPortrait')}</Button>
                   <Button
                     variant="ghost" size="sm" className="h-8 max-md:size-11" aria-label={t('personas.gallery.remove')} title={t('personas.gallery.remove')}
-                    onClick={() => void b.confirm({ title: t('personas.gallery.removeTitle'), description: t('personas.gallery.removeDesc'), actionLabel: t('personas.gallery.remove') }).then((yes) => { if (yes) update({ gallery: removeGallery(gallery, url) }) })}
+                    onClick={() => void b.confirm({ title: t('personas.gallery.removeTitle'), description: t('personas.gallery.removeDesc'), actionLabel: t('personas.gallery.remove') }).then((yes) => { if (yes) b.keep({ gallery: removeGallery(gallery, url) }) })}
                   >
                     <Trash className="size-4" aria-hidden="true" />
                   </Button>

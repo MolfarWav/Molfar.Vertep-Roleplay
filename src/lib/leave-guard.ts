@@ -6,31 +6,43 @@
 export interface LeaveGuard {
   /** The editor holds changes that are not saved. */
   dirty: () => boolean
+  /** Whether a state change takes the user away from this editor; without it, `movesAway` (the card editor) answers. */
+  moves?: (current: Record<string, unknown>, next: Record<string, unknown> | null | undefined) => boolean
   /** Ask the user; call `go` when the change may proceed (after Save or Discard), never when they stay. */
   ask: (go: () => void) => void
 }
 
-let guard: LeaveGuard | null = null
+// a card and a persona can be open in two windows at once, so there can be two
+let guards: LeaveGuard[] = []
 
-/** Registers the guard; the returned function removes it (only if it is still the one registered). */
+/** Registers a guard; the returned function removes it. */
 export function setLeaveGuard(g: LeaveGuard): () => void {
-  guard = g
-  return () => { if (guard === g) guard = null }
+  guards = [...guards, g]
+  return () => { guards = guards.filter((x) => x !== g) }
 }
 
-export function currentLeaveGuard(): LeaveGuard | null {
-  return guard
-}
-
-// Whether the card editor holds unsaved changes, for the dot in its window's title.
-let unsaved = false
+// Which editors hold unsaved changes, for the dot in their window's title.
+export type UnsavedWindow = 'card' | 'persona'
+const unsaved = { card: false, persona: false }
 const watchers = new Set<() => void>()
-export function noteUnsaved(value: boolean): void {
-  if (unsaved === value) return
-  unsaved = value
+export function noteUnsaved(where: UnsavedWindow, value: boolean): void {
+  if (unsaved[where] === value) return
+  unsaved[where] = value
   for (const w of watchers) w()
 }
-export const hasUnsaved = () => unsaved
+export const cardUnsaved = () => unsaved.card
+export const personaUnsaved = () => unsaved.persona
+
+// How many save bars stand on the screen (with changes, or offering to bring the discarded ones back). Things that pop up in
+// the lower right corner keep away from them.
+let bars = 0
+export function noteSaveBar(): () => void {
+  bars++
+  for (const w of watchers) w()
+  return () => { bars--; for (const w of watchers) w() }
+}
+export const saveBarShown = () => bars > 0
+export const hasUnsaved = () => unsaved.card || unsaved.persona
 export function watchUnsaved(fn: () => void): () => void {
   watchers.add(fn)
   return () => { watchers.delete(fn) }
@@ -59,21 +71,32 @@ export function movesAway(current: Record<string, unknown>, next: Record<string,
   return PLACE_KEYS.some((k) => k in next && next[k] !== current[k])
 }
 
+/** The persona page: it is left when the Personas section closes, or when the app opens another persona in it. */
+export function movesFromPersona(current: Record<string, unknown>, next: Record<string, unknown> | null | undefined): boolean {
+  if (!next) return false
+  if (next.focusPersonaId) return true
+  const open = (s: Record<string, unknown>) =>
+    s.view === 'personas' || s.drawer === 'personas' || (Array.isArray(s.drawerParents) && s.drawerParents.includes('personas'))
+  return open(current) && !open({ ...current, ...next })
+}
+
 /**
- * Wraps a store `set`: a change that moves the user away from a dirty card editor waits for the
- * guard's answer. Everything else (and every change while nothing is dirty) goes straight through.
+ * Wraps a store `set`: a change that moves the user away from a dirty editor waits for the
+ * guard's answer (two dirty editors ask one after the other). Everything else (and every change while nothing is dirty) goes straight through.
  */
 export function guardLeaving<S extends Record<string, unknown>>(
   raw: (partial: unknown, replace?: unknown) => void,
   get: () => S,
 ): (partial: unknown, replace?: unknown) => void {
   return (partial, replace) => {
-    const g = guard
-    if (g?.dirty()) {
+    const dirty = guards.filter((g) => g.dirty())
+    if (dirty.length) {
       const current = get()
       const next = typeof partial === 'function' ? (partial as (s: S) => Record<string, unknown>)(current) : (partial as Record<string, unknown>)
-      if (movesAway(current, next)) {
-        g.ask(() => raw(partial, replace))
+      const held = dirty.filter((g) => (g.moves ?? movesAway)(current, next))
+      if (held.length) {
+        const from = (i: number): void => { const g = held[i]; if (g) g.ask(() => from(i + 1)); else raw(partial, replace) }
+        from(0)
         return
       }
     }

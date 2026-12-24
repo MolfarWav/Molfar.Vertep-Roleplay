@@ -3,7 +3,7 @@
 // need React: which fields really changed, and how a save meets a card that changed
 // while the editor was open (Molfar, the Soul tab, sync). Pure: no store, no DOM.
 
-import type { Character } from '@/lib/types'
+import type { Character, Persona } from '@/lib/types'
 
 export type CardPatch = Partial<Character>
 
@@ -17,12 +17,12 @@ export function sameValue(a: unknown, b: unknown): boolean {
 }
 
 /** The part of `patch` that really differs from `base`: a field put back to what it was drops out. */
-export function effectivePatch(base: Character, patch: CardPatch): CardPatch {
+export function effectivePatch<T extends object = Character>(base: T, patch: Partial<T>): Partial<T> {
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(patch)) {
-    if (!sameValue((base as unknown as Record<string, unknown>)[k], v)) out[k] = v
+    if (!sameValue((base as Record<string, unknown>)[k], v)) out[k] = v
   }
-  return out as CardPatch
+  return out as Partial<T>
 }
 
 /** How many fields the draft changes. */
@@ -64,24 +64,29 @@ export function changedPanels(base: Character, patch: CardPatch): Set<string> {
   return panels
 }
 
-/** What a changed field is called in the conflict list. */
-export const FIELD_LABEL: Partial<Record<keyof Character, string>> = {
-  name: 'Name', tags: 'Tags', description: 'Description', descVariants: 'Description variants', firstMessage: 'First message',
-  altGreetings: 'Alternate greetings', groupGreetings: 'Group greetings', avatar: 'Portrait', exampleDialogue: 'Example dialogue',
-  systemPromptOverride: 'System prompt override', postHistoryInstructions: 'Post-history instructions', depthPrompt: 'Depth prompt',
-  scenario: 'Scenario', scenarioVariants: 'Scenario variants', personality: 'Personality', personalityVariants: 'Personality variants',
-  creatorNotes: 'Creator notes', creator: 'Creator', version: 'Version', css: 'Character CSS', colors: 'Colors',
-  expressions: 'Sprites', defaultExpression: 'Default sprite', outfit: 'Sprite outfit', gallery: 'Gallery', voiceProvider: 'Voice provider', voiceId: 'Voice',
-  cardExtras: 'Profile and card extras', favorite: 'Favorite', versions: 'Version history',
-  embeddedLorebookId: 'Embedded lorebook', linkedLorebookIds: 'Linked lorebooks',
+/** The panel of the persona page each field is edited in. The name, pronouns, title, tags and portrait stand in its header. */
+export const PERSONA_PANEL: Partial<Record<keyof Persona, string>> = {
+  description: 'core', profile: 'profile', cardTasks: 'profile', binding: 'bindings', boundCharacterIds: 'bindings', autoLock: 'bindings', dialogueColor: 'colours',
+}
+
+/** The tabs of the persona page that hold a changed field. A profile edit rewrites the description: only its own tab is marked. */
+export function changedPersonaPanels(base: Persona, patch: Partial<Persona>): Set<string> {
+  const changed = effectivePatch(base, patch)
+  const panels = new Set<string>()
+  for (const k of Object.keys(changed) as (keyof Persona)[]) {
+    const p = PERSONA_PANEL[k]
+    if (p) panels.add(p)
+  }
+  if ('profile' in changed) panels.delete('core')
+  return panels
 }
 
 /** The result of laying a draft over the card as it is stored now. */
-export interface DraftMerge {
+export interface DraftMerge<T extends object = Character> {
   /** Fields that can be written as they are: the stored card did not touch them since the draft began. */
-  patch: CardPatch
+  patch: Partial<T>
   /** Fields both sides changed, with the editor's value: written only when the user keeps theirs. */
-  conflicting: CardPatch
+  conflicting: Partial<T>
 }
 
 /** A three-way merge of `extras`: sub-keys of the card extras (and of its `extensions`) that only one side changed. */
@@ -113,11 +118,11 @@ function mergeExtras(base: Record<string, unknown> | undefined, stored: Record<s
  * (the card now). A field only the draft changed is written. A field both sides changed is a conflict, except
  * `cardExtras`, which is merged one sub-key at a time (the Soul tab and the profile write different ones).
  */
-export function mergeDraft(base: Character, stored: Character, mine: CardPatch): DraftMerge {
+export function mergeDraft<T extends object = Character>(base: T, stored: T, mine: Partial<T>): DraftMerge<T> {
   const patch: Record<string, unknown> = {}
   const conflicting: Record<string, unknown> = {}
-  const b = base as unknown as Record<string, unknown>
-  const s = stored as unknown as Record<string, unknown>
+  const b = base as Record<string, unknown>
+  const s = stored as Record<string, unknown>
   for (const [k, v] of Object.entries(effectivePatch(base, mine))) {
     if (sameValue(s[k], b[k])) { patch[k] = v; continue }
     if (sameValue(s[k], v)) continue // already stored, nothing to write
@@ -127,10 +132,5 @@ export function mergeDraft(base: Character, stored: Character, mine: CardPatch):
     }
     conflicting[k] = v
   }
-  return { patch: patch as CardPatch, conflicting: conflicting as CardPatch }
-}
-
-/** The names of the conflicting fields, for the dialog. */
-export function conflictLabels(m: DraftMerge): string[] {
-  return (Object.keys(m.conflicting) as (keyof Character)[]).map((k) => FIELD_LABEL[k] ?? String(k))
+  return { patch: patch as Partial<T>, conflicting: conflicting as Partial<T> }
 }

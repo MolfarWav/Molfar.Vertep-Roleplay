@@ -2,6 +2,17 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.223.0 (2026-12-24)
+
+One way to save a card and a persona (Molfar.Vertep#715).
+
+- Changed: **the card editor and the persona page save the same way.** While something is not saved, a bar stands at the bottom with a big Save changes button. "Show changes" opens the list: every changed field, what it was, what it is now, and **Put back** for that field alone.
+- New: **Discard can be undone.** "Changes discarded" stays with **Bring them back** until your next edit.
+- Changed: a persona no longer saves on every key press. Leaving it with unsaved changes asks first, as on a card. Its lorebooks, gallery and memory are still kept at once.
+- Changed: a changed field has an amber edge and the word "changed". An amber dot on a tab now means only "not saved": the Soul tab's "not rated yet" and "a proposal waits" dots are violet.
+- Changed: Duplicate, Export, Usage and Delete of a persona moved into one **Actions** button, Delete last and red.
+- Changed: the What's new card waits while you have unsaved changes, and notices move to the top of the screen, so nothing covers Save changes.
+
 ## 4.222.0 (2026-12-24)
 
 The first minutes of a new account (Molfar.Vertep#715).

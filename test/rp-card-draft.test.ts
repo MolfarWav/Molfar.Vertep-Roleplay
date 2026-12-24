@@ -3,7 +3,7 @@
  * that changed in the meantime, and the guard that asks before the user leaves with unsaved changes.
  */
 import { describe, expect, it } from "bun:test";
-import { changedCount, changedPanels, conflictLabels, effectivePatch, mergeDraft, sameValue } from "../src/lib/card-draft";
+import { changedCount, changedPanels, effectivePatch, mergeDraft, sameValue } from "../src/lib/card-draft";
 import { guardLeaving, movesAway, setLeaveGuard } from "../src/lib/leave-guard";
 import type { Character } from "../src/lib/types";
 
@@ -70,7 +70,6 @@ describe("mergeDraft", () => {
     const m = mergeDraft(base, stored, { description: "mine", tags: ["x"] });
     expect(m.patch).toEqual({ tags: ["x"] });
     expect(m.conflicting).toEqual({ description: "mine" });
-    expect(conflictLabels(m)).toEqual(["Description"]);
   });
 
   it("a field already stored with the same value is no conflict and nothing to write", () => {

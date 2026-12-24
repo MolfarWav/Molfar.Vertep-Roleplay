@@ -1,8 +1,9 @@
-import { useId, useState, type ReactNode } from 'react'
-import { CaretLeft, ChartBar, Copy, DotsThree, MagicWand, Plus, SealCheck, Trash, X, Export } from '@phosphor-icons/react'
+import { useId, useState } from 'react'
+import { CaretLeft, MagicWand, Plus, SealCheck, SquaresFour, X } from '@phosphor-icons/react'
+import { CHANGED_BOX, ChangedWord, useChanged } from '@/components/character/changed'
+import { PersonaActions } from '@/components/persona/persona-actions'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useT } from '@/hooks/use-t'
 import { formatTokens } from '@/lib/tokens'
 import type { Persona, Tag } from '@/lib/types'
@@ -90,6 +91,7 @@ export function TagEditor({ p, a, center }: { p: Persona; a: HeroActions; center
           <Plus className="size-3" aria-hidden="true" />{t('personas.page.addTag')}
         </button>
       )}
+      <ChangedWord id="tags" />
     </div>
   )
 }
@@ -105,8 +107,9 @@ function InUseBadge() {
 
 function Portrait({ p, a, className }: { p: Persona; a: HeroActions; className: string }) {
   const t = useT()
+  const changed = useChanged('avatar')
   return (
-    <button type="button" onClick={a.onPickPortrait} aria-label={t('personas.page.changePortrait')} title={t('personas.page.changePortrait')} className={cn('group relative shrink-0 overflow-hidden bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring', className)} data-testid="persona-portrait">
+    <button type="button" onClick={a.onPickPortrait} aria-label={t('personas.page.changePortrait')} title={t('personas.page.changePortrait')} className={cn('group relative shrink-0 overflow-hidden bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring', className, changed && 'border-4 border-amber-500')} data-testid="persona-portrait">
       <img src={p.avatar || DEFAULT_AVATAR} alt="" className="size-full object-cover" />
       <span className="absolute inset-x-0 bottom-0 bg-background/70 py-1 text-center text-[11px] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 max-md:opacity-100">{t('personas.page.change')}</span>
     </button>
@@ -116,9 +119,7 @@ function Portrait({ p, a, className }: { p: Persona; a: HeroActions; className: 
 /** Desktop: the banner with the portrait overlapping its edge, the name, pronouns, title, tags and the two main buttons. */
 export function PersonaHero({ p, a }: { p: Persona; a: HeroActions }) {
   const t = useT()
-  const tool = (icon: ReactNode, label: string, onClick: () => void, extra?: string) => (
-    <Button variant="outline" size="sm" className={cn('h-8 bg-background/60', extra)} onClick={onClick}>{icon}<span className="max-lg:sr-only">{label}</span></Button>
-  )
+  const changed = { name: useChanged('name'), pronouns: useChanged('pronouns'), title: useChanged('title') }
   return (
     <div className="relative shrink-0 border-b border-border" data-testid="persona-hero">
       <div className="absolute inset-0 bg-gradient-to-br from-primary/25 via-card to-background" aria-hidden="true" />
@@ -128,21 +129,21 @@ export function PersonaHero({ p, a }: { p: Persona; a: HeroActions }) {
             <CaretLeft className="size-5" aria-hidden="true" />{t('personas.page.back')}
           </button>
         </div>
-        <div className="absolute top-3 right-4 flex items-center gap-2">
-          {tool(<Copy className="size-4" aria-hidden="true" />, t('personas.duplicate'), a.onDuplicate)}
-          {tool(<Export className="size-4" aria-hidden="true" />, t('personas.export'), a.onExport)}
-          {tool(<ChartBar className="size-4" aria-hidden="true" />, t('personas.page.usage'), a.onUsage)}
-          {tool(<Trash className="size-4" aria-hidden="true" />, t('personas.delete'), a.onDelete, 'text-destructive')}
+        <div className="absolute top-3 right-4">
+          <PersonaActions
+            onDuplicate={a.onDuplicate} onExport={a.onExport} onUsage={a.onUsage} onDelete={a.onDelete}
+            trigger={<Button variant="outline" className="h-10 gap-2 bg-background/60" data-testid="persona-actions"><SquaresFour className="size-5" weight="fill" aria-hidden="true" />{t('ca.title')}</Button>}
+          />
         </div>
         <Portrait p={p} a={a} className="absolute -bottom-9 left-5 h-[176px] w-[140px] rounded-2xl border-4 border-background shadow-md" />
         <div className="flex min-w-0 items-end gap-4">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <input value={p.name} onChange={(e) => a.update({ name: e.target.value })} aria-label={t('personas.page.nameAria')} style={{ width: `${Math.max(p.name.length, 6) + 3}ch` }} className={cn(inline, 'h-10 max-w-full flex-none px-2 font-heading text-[26px] leading-none font-bold')} data-testid="persona-name" />
-              <input value={p.pronouns} onChange={(e) => a.update({ pronouns: e.target.value })} aria-label={t('personas.page.pronounsAria')} placeholder={t('personas.page.pronouns')} className={cn(inline, 'h-6 w-24 shrink-0 rounded-full border-sky-500/50 px-2.5 text-[11px] text-sky-700 dark:text-sky-300')} data-testid="persona-pronouns" />
+              <input value={p.name} onChange={(e) => a.update({ name: e.target.value })} aria-label={t('personas.page.nameAria')} style={{ width: `${Math.max(p.name.length, 6) + 3}ch` }} className={cn(inline, 'h-10 max-w-full flex-none px-2 font-heading text-[26px] leading-none font-bold', changed.name && CHANGED_BOX)} data-testid="persona-name" />
+              <input value={p.pronouns} onChange={(e) => a.update({ pronouns: e.target.value })} aria-label={t('personas.page.pronounsAria')} placeholder={t('personas.page.pronouns')} className={cn(inline, 'h-6 w-24 shrink-0 rounded-full border-sky-500/50 px-2.5 text-[11px] text-sky-700 dark:text-sky-300', changed.pronouns && CHANGED_BOX)} data-testid="persona-pronouns" />
               {a.inUse && <InUseBadge />}
             </div>
-            <input value={p.title} onChange={(e) => a.update({ title: e.target.value })} aria-label={t('personas.page.titleAria')} placeholder={t('personas.page.titlePlaceholder')} className={cn(inline, 'h-8 w-full px-2 text-sm text-muted-foreground')} data-testid="persona-title" />
+            <input value={p.title} onChange={(e) => a.update({ title: e.target.value })} aria-label={t('personas.page.titleAria')} placeholder={t('personas.page.titlePlaceholder')} className={cn(inline, 'h-8 w-full px-2 text-sm text-muted-foreground', changed.title && CHANGED_BOX)} data-testid="persona-title" />
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <TagEditor p={p} a={a} />
               <button type="button" disabled={a.chats === 0} onClick={a.onChats} className="rounded-full border border-sky-500/50 px-2.5 py-0.5 text-[11px] text-sky-700 underline disabled:no-underline disabled:opacity-60 dark:text-sky-300" data-testid="persona-chats-chip">
@@ -164,6 +165,7 @@ export function PersonaHero({ p, a }: { p: Persona; a: HeroActions }) {
 /** Phone: the top bar (back, title, ⋯) and the centred header with three stat buttons. */
 export function PersonaPhoneHeader({ p, a }: { p: Persona; a: HeroActions }) {
   const t = useT()
+  const changed = { name: useChanged('name'), pronouns: useChanged('pronouns'), title: useChanged('title') }
   const stat = (label: string, cls: string, onClick?: () => void, disabled?: boolean) => (
     <button type="button" onClick={onClick} disabled={disabled || !onClick} className={cn('flex h-11 min-w-0 flex-1 items-center justify-center truncate rounded-xl border px-2 text-xs disabled:opacity-100', cls)}>{label}</button>
   )
@@ -172,25 +174,19 @@ export function PersonaPhoneHeader({ p, a }: { p: Persona; a: HeroActions }) {
       <div className="flex items-center border-b border-border px-2 py-1.5">
         <Button variant="ghost" className="size-11 p-0" onClick={a.onBack} aria-label={t('personas.page.back')} data-testid="persona-back"><CaretLeft className="size-5" aria-hidden="true" /></Button>
         <span className="text-base font-bold">{t('personas.page.persona')}</span>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={<Button variant="ghost" className="ml-auto size-11 p-0" aria-label={t('personas.more')}><DotsThree className="size-6" aria-hidden="true" /></Button>} />
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={a.onDuplicate}><Copy className="size-4" aria-hidden="true" />{t('personas.duplicate')}</DropdownMenuItem>
-            <DropdownMenuItem onClick={a.onExport}><Export className="size-4" aria-hidden="true" />{t('personas.export')}</DropdownMenuItem>
-            <DropdownMenuItem onClick={a.onUsage}><ChartBar className="size-4" aria-hidden="true" />{t('personas.page.usage')}</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onClick={a.onDelete}><Trash className="size-4" aria-hidden="true" />{t('personas.delete')}</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <PersonaActions
+          onDuplicate={a.onDuplicate} onExport={a.onExport} onUsage={a.onUsage} onDelete={a.onDelete}
+          trigger={<Button variant="outline" className="ml-auto size-11 p-0" aria-label={t('ca.title')} data-testid="persona-actions"><SquaresFour className="size-5" weight="fill" aria-hidden="true" /></Button>}
+        />
       </div>
       <div className="flex flex-col items-center gap-2 bg-gradient-to-b from-primary/20 to-background px-4 pt-4 pb-3">
         <Portrait p={p} a={a} className="h-[150px] w-[120px] rounded-2xl" />
         <div className="flex w-full min-w-0 items-center justify-center gap-2">
-          <input value={p.name} onChange={(e) => a.update({ name: e.target.value })} aria-label={t('personas.page.nameAria')} className={cn(inline, 'h-11 min-w-0 flex-1 px-2 text-center font-heading text-[22px] font-bold')} data-testid="persona-name" />
+          <input value={p.name} onChange={(e) => a.update({ name: e.target.value })} aria-label={t('personas.page.nameAria')} className={cn(inline, 'h-11 min-w-0 flex-1 px-2 text-center font-heading text-[22px] font-bold', changed.name && CHANGED_BOX)} data-testid="persona-name" />
           {a.inUse && <InUseBadge />}
         </div>
-        <input value={p.pronouns} onChange={(e) => a.update({ pronouns: e.target.value })} aria-label={t('personas.page.pronounsAria')} placeholder={t('personas.page.pronouns')} className={cn(inline, 'h-9 w-32 rounded-full text-center text-xs')} data-testid="persona-pronouns" />
-        <input value={p.title} onChange={(e) => a.update({ title: e.target.value })} aria-label={t('personas.page.titleAria')} placeholder={t('personas.page.titlePlaceholder')} className={cn(inline, 'h-11 w-full px-2 text-center text-sm text-muted-foreground')} data-testid="persona-title" />
+        <input value={p.pronouns} onChange={(e) => a.update({ pronouns: e.target.value })} aria-label={t('personas.page.pronounsAria')} placeholder={t('personas.page.pronouns')} className={cn(inline, 'h-9 w-32 rounded-full text-center text-xs', changed.pronouns && CHANGED_BOX)} data-testid="persona-pronouns" />
+        <input value={p.title} onChange={(e) => a.update({ title: e.target.value })} aria-label={t('personas.page.titleAria')} placeholder={t('personas.page.titlePlaceholder')} className={cn(inline, 'h-11 w-full px-2 text-center text-sm text-muted-foreground', changed.title && CHANGED_BOX)} data-testid="persona-title" />
         <TagEditor p={p} a={a} center />
         <div className="mt-1 flex w-full gap-2">
           {stat(t('personas.chatsLink', { n: a.chats }), 'border-sky-500/50 bg-sky-500/10 text-sky-700 underline dark:text-sky-300', a.onChats, a.chats === 0)}
