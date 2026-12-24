@@ -184,7 +184,7 @@ describe("the note in the reply", () => {
   });
   it("fits the room reserved for it at its longest", () => {
     const long = "The moneylender's boy ran over the bridge with the ledger under his coat. ".repeat(5).slice(0, 299);
-    for (const way of ["witness", "hearsay", "trace", "word", "talk"]) {
+    for (const way of ["witness", "hearsay", "murmur", "trace", "word", "talk"]) {
       const text = mw.newsBlock({ way, by: "p1", text: long, before: long, when: "late in the evening", where: "the harbour" }, () => "Oleksandra Hordiienko", "Maksymilian") as string;
       expect(Math.ceil(text.length / 4)).toBeLessThanOrEqual(mw.NEWS_BLOCK_TOKENS);
     }

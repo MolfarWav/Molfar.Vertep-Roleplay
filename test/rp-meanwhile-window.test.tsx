@@ -93,7 +93,7 @@ describe("what the player can do", () => {
 
 it("every key the window builds at run time is in both dictionaries", () => {
   const keys = [
-    ...["witness", "hearsay", "trace", "word", "talk", "letter"].map((x) => `mw.way.${x}`), ...["off", "part", "skip", "nothing", "gap", "roll", "ask", "combat", "explicit"].map((x) => `mw.hold.${x}`),
+    ...["witness", "hearsay", "murmur", "trace", "word", "talk", "letter"].map((x) => `mw.way.${x}`), ...["off", "part", "skip", "nothing", "gap", "roll", "ask", "combat", "explicit"].map((x) => `mw.hold.${x}`),
     ...["way", "wait", "told", "secret", "draft", "gone"].map((x) => `mw.st.${x}`), ...["pull", "yes", "fade", "back", "drop"].flatMap((x) => [`mw.act.${x}`, `mw.act.${x}.hint`, `mw.toast.${x}`]),
     ...["restore", "apart"].flatMap((x) => [`mw.act.${x}`, `mw.toast.${x}`]), ...["offer", "held", "told", "no", "pull", "fade", "yes", "back", "drop", "restore"].map((x) => `mw.log.${x}`),
     ...["pulled", "approved", "retry", "asked", "roll", "combat", "explicit", "dice"].map((x) => `mw.log.why.${x}`), ...["made", "way", "waits", "told"].map((x) => `mw.step.${x}`),

@@ -3833,10 +3833,14 @@ export function meanwhileRumours(fsx, chatId, canon, opts) {
       const n = nameOf(c.who);
       if (!n) continue;
       const k = str(c.text);
-      if (!versions.has(k)) versions.set(k, { text: k, truth: ["true", "twisted", "false"].includes(c.truth) ? c.truth : "true", names: [], tellers: new Set(), at: Number(c.at) || 0 });
+      if (!versions.has(k)) versions.set(k, { text: k, truth: ["true", "twisted", "false"].includes(c.truth) ? c.truth : "true", names: [], tellers: new Set(), own: [], talk: new Set(), at: Number(c.at) || 0 });
       const v = versions.get(k);
       if (!v.names.some((x) => x.toLowerCase() === n.toLowerCase())) v.names.push(n);
-      v.tellers.add(nameOf(c.from));
+      // `via`: heard in the talk of a group or a place, not from one person
+      const circle = str(c.via) ? arr(r.circles).find((x) => isObj(x) && x.id === c.via && str(x.name)) : null;
+      if (circle) v.talk.add(str(circle.name));
+      else v.own.push(n);
+      v.tellers.add(circle ? "the talk at or among " + str(circle.name) : nameOf(c.from));
     }
     // M3: the version a letter passed on reaches the player too
     const told = isObj(r.toldUser) ? str(r.toldUser.by) : "";
@@ -3849,7 +3853,7 @@ export function meanwhileRumours(fsx, chatId, canon, opts) {
     for (const v of versions.values()) {
       if (!v.names.length) continue;
       if (toldName && user && v.names.some((x) => x.toLowerCase() === toldName.toLowerCase()) && !v.names.some((x) => x.toLowerCase() === user.toLowerCase())) v.names.push(user);
-      facts.push({ id: "mr:" + str(r.id) + ":" + ++i, text: v.text, subject: nameOf(r.subject) || v.names[0], knownBy: v.names, type: "event", weight: "everyday", pinned: false, status: "active", rumour: true, truth: v.truth, ...(v.tellers.size === 1 && [...v.tellers][0] ? { told: [...v.tellers][0] } : {}), origin: "meanwhile", src: { from: null, to: null }, at: v.at, updatedAt: v.at });
+      facts.push({ id: "mr:" + str(r.id) + ":" + ++i, text: v.text, subject: nameOf(r.subject) || v.names[0], knownBy: v.names, type: "event", weight: "everyday", pinned: false, status: "active", rumour: true, truth: v.truth, ...(v.tellers.size === 1 && [...v.tellers][0] ? { told: [...v.tellers][0] } : {}), ...(v.talk.size ? { heardBy: [...new Set(v.own), ...[...v.talk].map((x) => "people of " + x)] } : {}), origin: "meanwhile", src: { from: null, to: null }, at: v.at, updatedAt: v.at });
       if (v.truth === "true") {
         const about = str(r.about);
         const id = /^m\d+$/.test(about) ? "mw:" + about : about;
@@ -4034,7 +4038,7 @@ function indexAtTime(line, time) {
 export function factLineOf(f, solo, groups, suspicion) {
   // #449 S3: a rumour is hearsay to those who carry it; a reply that voices several is told when it is not true
   if (isObj(f) && f.rumour === true) {
-    const who = arr(f.knownBy).map(str).filter(Boolean);
+    const who = arr(f.heardBy || f.knownBy).map(str).filter(Boolean);
     const from = str(f.told) ? " from " + str(f.told) : "";
     const truth = solo ? "" : f.truth === "false" ? " (untrue)" : f.truth === "twisted" ? " (garbled)" : "";
     return "- " + (solo ? "Heard as a rumour" + from + ", not sure it is true: " : (who.join(", ") || "Someone") + " heard a rumour" + from + ": ") + str(f.text) + truth;

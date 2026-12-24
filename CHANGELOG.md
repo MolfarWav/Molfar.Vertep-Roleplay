@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- New: **rumours go round whole groups and places (Molfar.Vertep#564).** Somebody who carries a rumour may tell a whole group (a guild, a crew, a family) or everybody at a place. From then on the people there know it, those who come by later hear it, and one of them may carry it into another group. When the story takes you to that place you may overhear it, even if nobody there knows you. A secret never goes this way. The app finds the groups and places in the World DM's records by itself and rolls the dice; there is no extra model call. The Rumours tab names who talks of it, the log shows every roll, and Settings has a switch "Rumours go round groups and places" (on).
+- Changed: a fact told to a group ("group: Guild of Ravens" in "Known to") can now start a rumour, told by one of its people.
+- Fixed: a rumour that should change on the way often came back in the same words, or with a detail only added, and was still marked garbled. The model is now told to get a detail wrong, and the same words are no longer called garbled. Files `plugins/meanwhile/plugin.js`, `plugins/litopys/plugin.js`, `src/components/world/meanwhile-window.tsx`.
+
 ## 4.212.0 (2026-12-24)
 
 - New: **news from off screen reaches you.** What people did while they were away used to stay in the memory file. Now the app brings it into the scene by itself, one piece at a time: somebody who was there brings it up, a rumour is passed on, a trace is found in the place, or word is sent. The reply gets a short note, the Dashboard's sensor says whether you learned it (no extra call), and news that was not told gets one more try. Never during a fight or an intimate scene; a secret only if you pull it in. How often, and "Ask me first", are in Meanwhile > Settings.
