@@ -8,7 +8,15 @@ On desktop **Play** opens your character and persona galleries, group list, save
 
 ## From an idea
 
-Write a few words about the character and pin the facts that must stay, such as a name or an age. **Show concepts** gives three different takes. Each shows what shaped the character, their inner conflict and the hook into a first scene. Press **New one** on a concept to replace it, or **Three new** for a fresh set, and answer the quick questions to steer the card. Then pick a depth: **Quick** writes the card only, **Full** and **Deep** add example dialogue and offer a lorebook for the people, places and secrets the card points to. **Adult details** is off by default and is never offered for a character under 18. Nothing is saved until **Save**; the card then opens in the editor. Under **Models** you can give ideas and writing their own models; empty means the model of Character writing in Models. If a pinned fact is missing from the result, the review says which one.
+Three steps, shown on top of the window: **Idea**, **Concepts**, **Card**. Press a step to go back to it. Going back and forward costs nothing; a button that asks a model says how many calls it takes.
+
+1. **Idea.** Write a few words about the character and pin the facts that must stay, such as a name or an age. Under **Models** you can give ideas and writing their own models; empty means the model of Character writing in Models. Press **Show concepts**.
+2. **Concepts.** Three different takes, side by side (one at a time on a phone). Each shows what shaped the character, what they are at war with and the hook into a first scene. **Another** makes a new one in that place, and the arrows beside it bring the earlier one back. **Three new** does it for all three. Tap a trait to pin it. Answer the quick questions with one of the answers or your own words to steer the card. Below, pick the depth: **Quick** writes the card only, **Full** and **Deep** add example dialogue. **Closeness and sexuality** is off by default and is never offered for a character under 18. Then press **Write**.
+3. **Card.** Every part can be changed before it is saved: who they are (name, tags and the Profile), the scenario, the first message, the example dialogue and a lorebook for the people, places and secrets the card points to. The example dialogue can be written again after you changed the card. The app checks your pinned facts and says which one is missing. **Save and start chat** opens a chat at once, **Save and open editor** opens the card.
+
+If you go back, change something and press **Write again**, the card before stays: press **The card before** to switch between the two.
+
+Nothing is saved as a character until you press one of the two Save buttons. If you close the window earlier, the unfinished character is kept in this browser, and a model that is writing goes on. **New character** then shows it on top with **Continue** and **Discard**. Only one unfinished character is kept; a new one from an idea takes its place, after a question.
 
 ## Arrange the editor
 

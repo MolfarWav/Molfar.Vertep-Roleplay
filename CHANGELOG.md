@@ -2,6 +2,18 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+New character, From an idea: nothing you paid for is lost (Molfar.Vertep#629).
+
+- Changed: **three steps instead of five.** Idea, Concepts, Card, shown on top of the window. The concepts stand side by side, and depth, language and closeness are under them. Every button that asks a model says how many calls it takes.
+- New: **going back is free.** The concepts and the card stay, and forward leads to them without a new call. If you changed something and write again, the card before is one press away.
+- New: **closing the window keeps the draft** in this browser, and a model that is writing goes on. New character shows the unfinished one on top, with Continue and Discard.
+- New: **the card can be changed before it is saved,** part by part: name, tags and the Profile, scenario, first message, example dialogue, lorebook. The example dialogue can be written again after a change.
+- New: **Save and start chat.** Save and open editor stands beside it.
+- New: another version of a concept no longer replaces the one before it: the arrows bring it back. A tap on a trait pins it, and a quick question takes your own answer.
+- Fixed: without a model the wizard offered only a blank card. Now it has a button to Models.
+
 ## 4.223.0 (2026-12-24)
 
 One way to save a card and a persona (Molfar.Vertep#715).
