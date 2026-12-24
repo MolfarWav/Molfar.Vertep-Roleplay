@@ -6,7 +6,7 @@ import type { Agreement, DashView } from "../src/lib/dashboard";
 
 (globalThis as unknown as { location: unknown }).location = { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
 const { AgreementsBox, agreementWhen, agreementHow } = await import("../src/components/dashboard/dash-agreements");
-const { effectLine, meetLogLine } = await import("../src/components/world/world-meanwhile");
+const { effectLine, meetLogLine } = await import("../src/components/world/meanwhile-text");
 const { t: say } = await import("../src/lib/i18n");
 const t = ((key: any, vars?: any) => say(key, "en", vars)) as any;
 

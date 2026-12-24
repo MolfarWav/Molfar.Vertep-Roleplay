@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Clock, Flag, Heart, MapPin, Notebook, PushPin, Sparkle, TShirt, UsersThree, Pulse } from '@phosphor-icons/react'
+import { Clock, Flag, Heart, Hourglass, MapPin, Notebook, PushPin, Sparkle, TShirt, UsersThree, Pulse } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
@@ -11,6 +11,7 @@ export const PIN_BLOCKS = {
   changes: ['dash.since.title', Sparkle, 'scene'],
   attitude: ['dash.attitude', Heart, 'people'],
   quests: ['dash.threads', Flag, 'plot'],
+  meanwhile: ['world.mw.title', Hourglass, 'plot'],
   here: ['dash.tab.here', MapPin, 'place'],
   mood: ['dash.pulse', Pulse, 'scene'],
   outfit: ['dash.outfit.title', TShirt, 'thing'],

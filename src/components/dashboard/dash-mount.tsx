@@ -382,7 +382,7 @@ export function DashPhoneMount({ chatId }: { chatId: string }) {
   if (!view || !dash.focus) return null
   return (
     <div className="lg:hidden">
-      <DashPhoneBar view={view} focus={dash.focus} onOpen={() => setOpen(true)} />
+      <DashPhoneBar chatId={chatId} view={view} focus={dash.focus} onOpen={() => setOpen(true)} />
       <Dialog
         open={open}
         onOpenChange={(o) => {

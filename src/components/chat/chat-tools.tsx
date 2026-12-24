@@ -2,16 +2,16 @@
 // as tinted buttons with their live state in the middle of the chat header; the phone shows the same as tiles at the
 // top of the chat menu. The tools open the sheets chat-view owns; this file only draws them.
 
-import { Brain, CaretRight, CrownSimple, Lightning, Note, Stack } from '@phosphor-icons/react'
+import { Brain, CaretRight, CrownSimple, Hourglass, Lightning, Note, Stack } from '@phosphor-icons/react'
 import type { Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 import type { WorldDot } from '@/components/world/world-status'
 
-export type ToolKey = 'note' | 'lore' | 'record' | 'world'
+export type ToolKey = 'note' | 'lore' | 'record' | 'world' | 'meanwhile'
 
 /** The keys the header (or the phone tiles) carry, so the "More" menu leaves them out. */
-export const TOOL_KEYS: readonly ToolKey[] = ['note', 'lore', 'record', 'world']
+export const TOOL_KEYS: readonly ToolKey[] = ['note', 'lore', 'record', 'world', 'meanwhile']
 
 /** Border and fill by tool, from the same palette as the chips these replace (never colour alone: icon, word and state text too). */
 export const TINT: Record<ToolKey | 'carries', { box: string; icon: string }> = {
@@ -19,9 +19,10 @@ export const TINT: Record<ToolKey | 'carries', { box: string; icon: string }> = 
   lore: { box: 'border-sky-500/40 bg-sky-500/10', icon: 'text-sky-600 dark:text-sky-300' },
   record: { box: 'border-violet-500/40 bg-violet-500/10', icon: 'text-violet-600 dark:text-violet-300' },
   world: { box: 'border-emerald-500/40 bg-emerald-500/10', icon: 'text-emerald-600 dark:text-emerald-300' },
+  meanwhile: { box: 'border-pink-500/40 bg-pink-500/10', icon: 'text-pink-600 dark:text-pink-300' },
   carries: { box: 'border-dashed border-border bg-muted/40', icon: 'text-muted-foreground' },
 }
-export const ICON: Record<ToolKey | 'carries', PhosphorIcon> = { note: Note, lore: Lightning, record: Brain, world: CrownSimple, carries: Stack }
+export const ICON: Record<ToolKey | 'carries', PhosphorIcon> = { note: Note, lore: Lightning, record: Brain, world: CrownSimple, meanwhile: Hourglass, carries: Stack }
 
 export interface ToolState {
   noteWritten: boolean
@@ -29,6 +30,8 @@ export interface ToolState {
   chapters: number | null
   /** null = the World DM is off for this chat */
   world: WorldDot
+  /** Meanwhile: whether news is on its way into the scene; undefined in an app without the plugin */
+  meanwhile?: { on: boolean; news: boolean }
   /** Tokens this chat carries; null = nothing to show (a plain chat) */
   total: number | null
 }
@@ -38,6 +41,7 @@ export interface ToolHandlers {
   lore: () => void
   record: () => void
   world: () => void
+  meanwhile: () => void
   carries: () => void
 }
 
@@ -47,7 +51,7 @@ interface ToolItem {
   /** The full name and the state in words, for screen readers and the title */
   aria: string
   badge: string | null
-  dot: 'note' | 'ok' | 'failed' | 'running' | null
+  dot: 'note' | 'ok' | 'failed' | 'running' | 'news' | null
   onSelect: () => void
 }
 
@@ -71,6 +75,12 @@ export function useToolItems(state: ToolState, on: ToolHandlers, compact: boolea
       aria: state.world === 'running' ? t('world.status.running') : state.world === 'failed' ? t('world.status.failed') : state.world === 'ok' ? t('world.status.on') : t('world.menu'),
     },
   ]
+  if (state.meanwhile) {
+    items.push({
+      key: 'meanwhile', short: t('world.mw.title'), badge: null, dot: state.meanwhile.news ? 'news' : null, onSelect: on.meanwhile,
+      aria: `${t('world.mw.title')}, ${state.meanwhile.news ? t('mw.news.some') : t(state.meanwhile.on ? 'world.sum.on' : 'world.sum.off')}`,
+    })
+  }
   if (state.total != null) {
     items.push({
       key: 'carries', short: compact ? `~${state.total}` : t('tools.carries', { n: state.total }), badge: null, dot: null, onSelect: on.carries,
@@ -88,6 +98,7 @@ export function Dot({ kind }: { kind: NonNullable<ToolItem['dot']> }) {
         'size-2 shrink-0 rounded-full',
         kind === 'note' && 'bg-amber-500',
         kind === 'ok' && 'bg-emerald-500',
+        kind === 'news' && 'bg-pink-500',
         kind === 'failed' && 'bg-destructive',
         kind === 'running' && 'animate-pulse bg-amber-500 motion-reduce:animate-none',
       )}
