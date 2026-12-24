@@ -332,7 +332,8 @@ interface AppState {
   continueReply: (chatId: ID) => void
   forkChat: (chatId: ID, messageId: ID) => Promise<ID>
   forkAndOpen: (chatId: ID, messageId: ID) => Promise<void>
-  updateChat: (chatId: ID, patch: Partial<Chat>) => void
+  /** resolves to whether the engine took the change */
+  updateChat: (chatId: ID, patch: Partial<Chat>) => Promise<boolean>
   /** opts: the preset and picks the new-chat step chose (absent = the character's memory, else the default preset) */
   newChat: (charId: ID, greetingIndex?: number, opts?: { presetId?: ID; presetVars?: Record<string, string | string[]>; turns?: ChatTurns; agents?: AgentBindingOpt; personaId?: ID | null; model?: string; direction?: boolean }) => Promise<ID>
   /** `continues`: the chat this one picks up (#262); the step always opens, preselected on it */
@@ -1902,14 +1903,18 @@ export const useApp = create<AppState>()(
         bumpMutate()
         set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, ...patch } : c)) }))
         const body = chatPatchOf(patch)
-        void (async () => {
+        return (async () => {
           try {
             if (Object.keys(body).length) {
               await j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify(body) })
               // a chat nobody has answered yet re-reads {{user}} in its greeting on the engine's side
               if ('personaId' in body) await refreshChat(set, get, chatId)
             }
-          } catch (e) { toast.error(String((e as Error).message ?? e)) }
+            return true
+          } catch (e) {
+            toast.error(String((e as Error).message ?? e))
+            return false
+          }
         })()
       },
       setChatPreset: async (chatId, body) => {

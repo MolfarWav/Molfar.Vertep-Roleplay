@@ -47,7 +47,7 @@ export function DicePickButton({ chatId, disabled }: { chatId: string; disabled:
           <Button
             variant={pick ? 'default' : 'outline'}
             size="icon"
-            className="size-9 shrink-0 max-sm:hidden"
+            className="size-9 shrink-0 max-sm:hidden max-md:size-11"
             disabled={disabled}
             aria-label={t('world.pick.title')}
             title={t('world.pick.title')}
@@ -102,7 +102,7 @@ export function DicePickChip({ chatId }: { chatId: string }) {
         onClick={() => setDicePick(chatId, null)}
         aria-label={t('world.pick.cancel')}
         title={t('world.pick.cancel')}
-        className="flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground max-md:size-9"
+        className="flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground max-md:size-11"
       >
         <X className="size-3" />
       </button>
