@@ -53,6 +53,8 @@ export interface FoldProps {
   title: string
   /** one line of what is set, shown only while the fold is closed */
   summary?: string
+  /** on a phone the summary goes under the title, whole, instead of being cut beside it */
+  stack?: boolean
   /** a 10 px square before the title, in the tone's colour */
   tone?: ToneName
   /** an icon before the title, in the tone's ink (muted when there is no tone) */
@@ -66,7 +68,7 @@ export interface FoldProps {
   children: ReactNode
 }
 
-export function Fold({ id, title, summary, tone, icon: Icon, count, defaultOpen = false, flat = false, className, children }: FoldProps) {
+export function Fold({ id, title, summary, stack = false, tone, icon: Icon, count, defaultOpen = false, flat = false, className, children }: FoldProps) {
   const [open, setOpen] = useState(() => readFoldOpen(id, defaultOpen))
   const parent = useContext(FoldContext)
   const parentId = parent?.id ?? null
@@ -105,13 +107,16 @@ export function Fold({ id, title, summary, tone, icon: Icon, count, defaultOpen 
         >
           {tone ? <span aria-hidden="true" className={cn("size-2.5 shrink-0 rounded-sm", TONES[tone].square)} /> : null}
           {Icon ? <Icon aria-hidden="true" className={cn("size-5 shrink-0", tone ? TONES[tone].ink : "text-muted-foreground")} /> : null}
-          <span className="shrink-0 text-body font-semibold">{title}</span>
+          <span className={cn("shrink-0 text-body font-semibold", stack && "max-md:min-w-0 max-md:shrink")}>
+            {title}
+            {stack && !open && summary ? <span className="block text-caption font-normal text-muted-foreground md:hidden">{summary}</span> : null}
+          </span>
           {count && count > 0 ? (
             <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-border bg-background px-1.5 text-caption font-medium text-muted-foreground tabular-nums">
               {count}
             </span>
           ) : null}
-          {!open && summary ? <span className="min-w-0 flex-1 truncate text-caption text-muted-foreground">{summary}</span> : null}
+          {!open && summary ? <span className={cn("min-w-0 flex-1 truncate text-caption text-muted-foreground", stack && "max-md:hidden")}>{summary}</span> : null}
           <CaretDown
             aria-hidden="true"
             className={cn("ml-auto size-5 shrink-0 text-foreground transition-transform", open && "rotate-180")}

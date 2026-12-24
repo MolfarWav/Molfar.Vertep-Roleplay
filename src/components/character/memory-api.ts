@@ -168,6 +168,10 @@ export interface GrowthEntry {
   /** The quote is items of a list line of the Profile ("Flaws: a, b"): the line's label. Only those items are left out. */
   list?: string
   cut?: false
+  /** Sentences it quoted before the card's text changed; one of them counts again when the card says it again. */
+  former?: { quote: string; list?: string }[]
+  /** The id of a block that also acts in other chats and says the same sentence: where this one acts, that one is not sent. */
+  over?: string
   /** A card that voices several characters keeps a portrait of each: the one this block is about. None = the card as a whole (#450). */
   of?: string
   /** Older texts of this block, newest first (up to 3). */
@@ -194,7 +198,10 @@ export interface GrowthEntry {
 export type GrowthReach = 'card' | 'source' | 'continues' | 'chosen' | 'skipped' | 'none'
 
 /** Where the card says what a block quotes: the field, the words around it on the same line, and what the quote costs. */
-export interface GrowthCite { field: 'description' | 'personality' | 'scenario'; before: string; quote: string; after: string; tokens: number }
+export interface GrowthCite { field: 'description' | 'personality' | 'scenario'; before: string; quote: string; after: string; tokens: number; /** the sentence is one of the Summary the card sends: the block takes its place there (#678) */ summary?: true }
+
+/** The Summary as a chat gets it (#678): per character with a changed sentence, the text in pieces; `was` is what a piece replaced and `ids` whose text it is. */
+export interface GrowthSummary { people: { name: string; pieces: { text: string; was?: string; ids?: string[] }[] }[]; count: number; /** what the changes add (or save) in tokens */ tokens: number }
 
 export interface GrowthView {
   /** What each block takes of the room, by block id. */
@@ -203,6 +210,12 @@ export interface GrowthView {
   left?: string[]
   /** The card around each block's quote; a block with a quote and none here: the card no longer says it. */
   cites?: Record<string, GrowthCite>
+  /** Only on a card that sends a Summary: its text as the asked chat gets it. */
+  summary?: GrowthSummary
+  /** Blocks that stand in that text; they take nothing of the room. */
+  placed?: string[]
+  /** Blocks not sent because another block of this story says their sentence anew. */
+  anew?: string[]
   growth: { v: 2; next: number; entries: GrowthEntry[]; inject: { enabled: boolean; maxTokens: number; remind?: boolean } }
   /** The section names in the order the portrait shows them. */
   sections: GrowthSection[]
@@ -259,6 +272,10 @@ export const growthActs = (r: GrowthReach) => r !== 'skipped' && r !== 'none'
 /** One model call: which sentence of the card the block replaces. `found` false when the card says no such thing. */
 export const locateGrowth = (cardId: string, id: string, forChat?: string) =>
   j<GrowthView & { found: boolean }>('/agents/growth/locate', { method: 'POST', body: JSON.stringify({ cardId, id, ...(forChat ? { forChat } : {}) }) })
+
+/** One model call for every block whose sentence the card no longer says: `found` of `asked` have a new one. */
+export const locateAllGrowth = (cardId: string, forChat?: string) =>
+  j<GrowthView & { found: number; asked: number }>('/agents/growth/locate', { method: 'POST', body: JSON.stringify({ cardId, all: true, ...(forChat ? { forChat } : {}) }) })
 
 /** The hand button: one bigger look at a chat of this card; up to 4 blocks come back as proposals. `added` is how many were stored. */
 export const updateGrowthFromStory = (cardId: string, chatId: string) =>
