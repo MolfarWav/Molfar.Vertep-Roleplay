@@ -1,4 +1,4 @@
-<!-- source: 897800d54ad0 -->
+<!-- source: 85725573dc2e -->
 # La Dashboard della scena
 
 La Dashboard tiene traccia di chi è presente, come ogni personaggio si sente nei tuoi confronti, cosa indossano e cosa sanno, e i fili narrativi aperti. Su desktop, una striscia compatta accanto alla chat mostra i blocchi che scegli; apri **Dashboard** per la vista completa. Su un telefono, aprila da un ritratto. L'articolo di aiuto *Scene dashboard* elenca i suoi campi.
@@ -43,7 +43,7 @@ Il pulsante "Story, move" accanto a Send prepara una spinta una tantum per la pr
 
 ## Cosa è cambiato, nella chat
 
-Sotto la risposta più recente, una riga attenuata dice cosa ha registrato la Dashboard per essa: "Changed: Ada · trust fell, mood calm → tense, +2". Toccala per aprire le stesse targhette della riga "Since your last reply" della Dashboard; una targhetta apre la scheda corrispondente della Dashboard (sul telefono, il suo foglio in basso). Nella Dashboard la riga stessa si ripiega con la freccia nel suo titolo, e **×** mette via queste modifiche finché non ce ne sono di nuove. Le risposte più vecchie non mostrano nulla, e la riga aspetta mentre una risposta viene scritta o la Dashboard si sta ancora aggiornando. Per nasconderla, disattiva "Show what changed under the newest reply" in Settings > Chat Behavior.
+Sotto la risposta più recente, alla fine dei suoi pulsanti, un piccolo pulsante con una scintilla e un numero dice quante cose ha registrato la Dashboard per essa; un punto rosso significa che qualcosa è calato. Toccalo per una finestra con le stesse targhette della riga "Since your last reply" della Dashboard e ciò che i personaggi hanno notato; una targhetta apre la scheda corrispondente della Dashboard (sul telefono, il suo foglio in basso). Nella Dashboard la riga stessa si ripiega con la freccia nel suo titolo, e **×** mette via queste modifiche finché non ce ne sono di nuove. Le risposte più vecchie non hanno pulsante, e il pulsante aspetta mentre una risposta viene scritta o la Dashboard si sta ancora aggiornando. Per nasconderlo, disattiva "Show what changed under the newest reply" in Settings > Chat Behavior.
 
 ## Quante quest
 

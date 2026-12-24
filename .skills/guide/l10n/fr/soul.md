@@ -1,4 +1,4 @@
-<!-- source: c6101176bdb6 -->
+<!-- source: 8d260525e8a0 -->
 # Âme d'un personnage
 
 Une âme est le tempérament d'un personnage envers vous : comment il vous traite au début de l'histoire, à quelle vitesse chaque sentiment grandit, et ce qui le blesse ou lui plaît davantage. C'est l'entrée des nombres de relation du Tableau de bord ([[dashboard]]). Vous avez besoin de cette page si vous voulez qu'un personnage réagisse à sa manière, ou si vous vous demandez pourquoi une proposition est apparue.
@@ -11,7 +11,7 @@ L'âme ne stocke pas ce qui arrive dans une histoire. Elle ne change jamais pend
 
 ## Où elle se modifie
 
-Ouvrez une carte, puis l'onglet **Âme**. Chaque personnage est une pastille en haut : une carte avec un seul personnage a une pastille, une carte narrateur en a une par personnage récurrent. Choisissez une pastille et modifiez ses champs, puis appuyez sur « Enregistrer l'âme ». Les traits et spectres enregistrés sont fixes ; « Modifier » les déverrouille, et l'onglet avertit qu'un changement touche les prochains tours de chaque discussion avec cette carte. « Supprimer l'âme » est dans le menu « Plus d'actions ». « Ajouter » ou « Ajouter à la main » crée vous-même une âme pour un nom.
+Ouvrez une carte, puis l'onglet **Âme**. Chaque personnage est une pastille en haut : une carte avec un seul personnage a une pastille, une carte narrateur en a une par personnage récurrent. Choisissez une pastille et modifiez ses champs, puis appuyez sur « Enregistrer l'âme ». Le « Save changes » propre à la carte en bas enregistre aussi les modifications d'âme non enregistrées, et quitter la carte alors qu'il en reste demande d'abord confirmation. Les traits et spectres enregistrés sont fixes ; « Modifier » les déverrouille, et l'onglet avertit qu'un changement touche les prochains tours de chaque discussion avec cette carte. « Supprimer l'âme » est dans le menu « Plus d'actions ». « Ajouter » ou « Ajouter à la main » crée vous-même une âme pour un nom.
 
 Seuls les personnages principaux reçoivent une âme. Les passants inventés par l'histoire restent volontairement sans.
 

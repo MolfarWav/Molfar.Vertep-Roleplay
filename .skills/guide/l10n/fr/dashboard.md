@@ -1,4 +1,4 @@
-<!-- source: 897800d54ad0 -->
+<!-- source: 85725573dc2e -->
 # Le tableau de bord de scène
 
 Le tableau de bord suit qui est présent, ce que chaque personnage ressent pour vous, ce qu'ils portent et savent, ainsi que les intrigues ouvertes. Sur ordinateur, une bande compacte à côté du chat affiche les blocs que vous choisissez ; ouvrez **Dashboard** pour la vue complète. Sur téléphone, ouvrez-le depuis un portrait. L'article d'aide *Scene dashboard* énumère ses champs.
@@ -43,7 +43,7 @@ Le bouton « Story, move » à côté de Send arme une relance unique pour la r�
 
 ## Ce qui a changé, dans le chat
 
-Sous la réponse la plus récente, une ligne discrète indique ce que le tableau de bord a enregistré pour elle : « Changed: Ada · trust fell, mood calm → tense, +2 ». Appuyez dessus pour déplier les mêmes puces que la ligne « Since your last reply » du tableau de bord ; une puce ouvre l'onglet correspondant du tableau de bord (sur un téléphone, sa feuille inférieure). Dans le tableau de bord, la ligne elle-même se replie avec la flèche de son titre, et **×** masque ces changements jusqu'à ce qu'il y en ait de nouveaux. Les réponses plus anciennes n'affichent rien, et la ligne attend pendant qu'une réponse s'écrit ou que le tableau de bord est encore en train de se mettre à jour. Pour la masquer, désactivez « Show what changed under the newest reply » dans Settings > Chat Behavior.
+Sous la réponse la plus récente, à la fin de ses boutons, un petit bouton avec une étincelle et un nombre indique combien de choses le tableau de bord a enregistrées pour elle ; un point rouge signifie que quelque chose a baissé. Appuyez dessus pour une fenêtre avec les mêmes puces que la ligne « Since your last reply » du tableau de bord et ce que les personnages ont remarqué ; une puce ouvre l'onglet correspondant du tableau de bord (sur un téléphone, sa feuille inférieure). Dans le tableau de bord, la ligne elle-même se replie avec la flèche de son titre, et **×** masque ces changements jusqu'à ce qu'il y en ait de nouveaux. Les réponses plus anciennes n'ont pas de bouton, et il attend pendant qu'une réponse s'écrit ou que le tableau de bord est encore en train de se mettre à jour. Pour le masquer, désactivez « Show what changed under the newest reply » dans Settings > Chat Behavior.
 
 ## Combien de quêtes
 

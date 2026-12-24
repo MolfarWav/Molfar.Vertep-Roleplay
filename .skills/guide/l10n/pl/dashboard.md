@@ -1,4 +1,4 @@
-<!-- source: 897800d54ad0 -->
+<!-- source: 85725573dc2e -->
 # Panel sceny
 
 Panel śledzi, kto jest obecny, co każda postać do ciebie czuje, co noszą i wiedzą, oraz otwarte wątki fabularne. Na komputerze kompaktowy pasek obok czatu pokazuje wybrane przez ciebie bloki; otwórz **Dashboard**, aby zobaczyć pełny widok. W telefonie otwórz go z portretu. Artykuł pomocy *Panel sceny* wymienia jego pola.
@@ -43,7 +43,7 @@ Przycisk "Story, move" obok Send uzbraja jednorazowe szturchnięcie dla następn
 
 ## Co się zmieniło, na czacie
 
-Pod najnowszą odpowiedzią przygaszona linia mówi, co Panel dla niej zarejestrował: "Changed: Ada · trust fell, mood calm → tense, +2". Naciśnij ją, aby rozwinąć te same chipy co rząd "Since your last reply" w Panelu; chip otwiera pasującą kartę Panelu (na telefonie jego dolny arkusz). W Panelu sam rząd zwija się strzałką w swoim tytule, a **×** odkłada te zmiany do czasu, aż pojawią się nowe. Starsze odpowiedzi nie pokazują nic, a linia czeka, gdy odpowiedź jest pisana lub Panel wciąż się aktualizuje. Aby ją ukryć, wyłącz "Show what changed under the newest reply" w Settings > Chat Behavior.
+Pod najnowszą odpowiedzią, na końcu jej przycisków, mały przycisk z iskrą i liczbą mówi, ile rzeczy Panel dla niej zarejestrował; czerwona kropka oznacza, że coś spadło. Naciśnij go, aby otworzyć wyskakujące okno z tymi samymi chipami co rząd "Since your last reply" w Panelu i z tym, co zauważyły postacie; chip otwiera pasującą kartę Panelu (na telefonie jego dolny arkusz). W Panelu sam rząd zwija się strzałką w swoim tytule, a **×** odkłada te zmiany do czasu, aż pojawią się nowe. Starsze odpowiedzi nie mają przycisku, a on czeka, gdy odpowiedź jest pisana lub Panel wciąż się aktualizuje. Aby go ukryć, wyłącz "Show what changed under the newest reply" w Settings > Chat Behavior.
 
 ## Ile zadań
 

@@ -1,4 +1,4 @@
-<!-- source: c6101176bdb6 -->
+<!-- source: 8d260525e8a0 -->
 # Alma de um personagem
 
 Uma alma é o temperamento de um personagem em relação a você: como ele o trata quando a história começa, quão rápido cada sentimento cresce, e o que o fere ou agrada mais. É a entrada dos números de relacionamento do Dashboard ([[dashboard]]). Você precisa desta página se quiser que um personagem reaja do seu jeito, ou se quiser saber por que uma proposta apareceu.
@@ -11,7 +11,7 @@ A alma não guarda o que acontece em uma história. Ela nunca muda durante o jog
 
 ## Onde é editada
 
-Abra um cartão e depois a aba **Alma**. Cada personagem é um chip no topo: um cartão com um personagem tem um chip, um cartão narrador tem um por personagem recorrente. Escolha um chip e edite seus campos, depois pressione "Salvar alma". Traços e espectros salvos são fixos; "Editar" os desbloqueia, e a aba avisa que uma mudança toca os próximos turnos de todos os chats com este cartão. "Apagar alma" está no menu "Mais ações". "Adicionar" ou "Adicionar manualmente" cria uma alma para um nome você mesmo.
+Abra um cartão e depois a aba **Alma**. Cada personagem é um chip no topo: um cartão com um personagem tem um chip, um cartão narrador tem um por personagem recorrente. Escolha um chip e edite seus campos, depois pressione "Salvar alma". O "Save changes" do próprio cartão na parte de baixo também grava edições de alma não salvas, e sair do cartão com algumas pergunta antes. Traços e espectros salvos são fixos; "Editar" os desbloqueia, e a aba avisa que uma mudança toca os próximos turnos de todos os chats com este cartão. "Apagar alma" está no menu "Mais ações". "Adicionar" ou "Adicionar manualmente" cria uma alma para um nome você mesmo.
 
 Somente personagens principais recebem uma alma. Transeuntes que a história inventa ficam sem uma de propósito.
 

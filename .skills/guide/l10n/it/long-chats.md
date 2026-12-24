@@ -1,4 +1,4 @@
-<!-- source: fea0273c4392 -->
+<!-- source: dd5897a37be1 -->
 # Chat lunghe e costo in token
 
 Una chat che va avanti per settimane cresce, e ogni risposta ne manda sempre di più al modello. Questa pagina è per chi ha risposte che diventano lente o costose, o per chi ha un modello che dimentica l'inizio della storia.
@@ -55,12 +55,12 @@ Una parte condensata perde piccoli dettagli (il colore di un mantello); i ricord
 
 Una storia che hai finito può andare nell'**Archive**. È uno stato della chat, non uno spostamento: la chat resta dove è, quindi la sua memoria, i suoi collegamenti sul Canvas e qualsiasi libro fatto da essa continuano a funzionare.
 
-- In Chats, scegli una chat e premi **Archive** (il pulsante ambra nel suo pannello), oppure selezionane diverse con Select. In una chat è nel menu sotto "Manage chat".
-- Una chat archiviata esce dalla lista e da Home. La riga ambra **Archive** sotto i filtri le apre; **Back to chats** torna indietro.
-- Si apre in sola lettura: puoi leggere, copiare, creare un ramo da un messaggio, esportare e guardare la sua Dashboard e Library, ma non inviare, swipare, modificare o eliminare. Il suo posto in fondo offre **Continue in a new chat**. **Unarchive** (nel suo pannello o nel banner) la rende di nuovo normale.
+- In Chats, apri la copertina di un personaggio, scegli una chat e premi il pulsante ambra **Archive**, oppure selezionane diverse con Select. In una chat è nel menu sotto "Manage chat".
+- Una chat archiviata esce dallo scaffale e da Home. Il pulsante ambra **Archive** in cima a Chats le apre; **Back to chats** torna indietro.
+- Si apre in sola lettura: puoi leggere, copiare, creare un ramo da un messaggio, esportare e guardare la sua Dashboard e Library, ma non inviare, swipare, modificare o eliminare. Il suo posto in fondo offre **Continue in a new chat**. **Unarchive** (nella sua finestra in Chats o nel banner) la rende di nuovo normale.
 - La conferma offre **Archive and continue** quando nessuna chat continua ancora questa.
 - **Succede da solo** quando una chat diventa la chat precedente di un'altra: un collegamento sul Canvas, Continue in a new chat, il popup qui sopra, o una scelta in "Continues". Un toast con Undo lo segnala. I rami non sono continuazioni e restano come sono. Disattivalo nella Library, ingranaggio "Litopys settings", "Archive the earlier chat when it is continued".
-- Una chat di 100 messaggi o più rimasta ferma per una settimana riceve una piccola etichetta "Long chat · archive?" nella lista e un suggerimento nel suo pannello. Niente viene archiviato al posto tuo.
+- Una chat di 100 messaggi o più rimasta ferma per una settimana riceve un piccolo segno ambra: sulla copertina, e come "Long chat · archive?" nell'elenco Select, con un suggerimento nella sua finestra. Niente viene archiviato al posto tuo.
 
 Perché farlo: la chat precedente non cambia più, quindi la sua memoria resta stabile e una nuova chat che la continua la legge come una storia conclusa ([[litopys]]).
 
