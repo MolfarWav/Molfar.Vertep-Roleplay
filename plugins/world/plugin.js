@@ -2730,7 +2730,7 @@ export function sceneOf(fsx, chatId, msgs) {
     objects: layoutThings(isObj(last.layout) ? last.layout.objects : []),
     left: isObj(last.layout) && isObj(last.layout.left) ? { place: cut(str(last.layout.left.place), NAME_MAX * 2), objects: layoutThings(last.layout.left.objects) } : null,
     // the sensor's own lines per character (free text), for the outfit when the sensor keeps it
-    chars: Object.fromEntries(Object.entries(isObj(last.chars) ? last.chars : {}).filter(([, c]) => isObj(c) && (str(c.outfit) || str(c.holding) || sceneItems(c.items).length)).slice(0, 12).map(([n, c]) => [cut(n, NAME_MAX), { outfit: cut(str(c.outfit), 300), holding: cut(str(c.holding), 200), ...(sceneItems(c.items).length ? { items: sceneItems(c.items) } : {}) }])),
+    chars: Object.fromEntries(Object.entries(isObj(last.chars) ? last.chars : {}).filter(([, c]) => isObj(c) && (str(c.outfit) || str(c.holding) || sceneItems(c.items).length)).slice(0, 12).map(([n, c]) => [cut(n, NAME_MAX), { outfit: cut(str(c.outfit), 300), holding: cut(str(c.holding), 200), ...(heldLongAgo(c, last) ? { heldLongAgo: true } : {}), ...(sceneItems(c.items).length ? { items: sceneItems(c.items) } : {}) }])),
     // objects of the places the scene left, kept by place id (layout.byPlace, when the Dashboard writes it)
     ...(isObj(last.layout) && isObj(last.layout.byPlace) && Object.keys(last.layout.byPlace).length
       ? { byPlace: Object.fromEntries(Object.entries(last.layout.byPlace).filter(([k]) => /^l\d{1,6}$/.test(k)).slice(0, 12).map(([k, v]) => [k, layoutThings(v)])) }
@@ -5350,6 +5350,10 @@ export function splitItems(text) {
   return cleanItems(str(text).split(/\s*[,;]\s*|\s+(?:and|і|та|и)\s+/i).map((x) => x.replace(/[.]+$/, "")), WEARING_MAX);
 }
 
+/** The Dashboard's rule for things in the hands (HELD_TURNS in plugins/relations): three readings with no word of them, and they are not told as held. */
+const HELD_TURNS = 3;
+const heldLongAgo = (c, snap) => Number.isFinite(c.heldTurn) && (Number(snap.turn) || 0) - c.heldTurn >= HELD_TURNS;
+
 /** What the sensor says each character wears and holds, in the shape of state.carry (carried and nearby stay empty). */
 export function sensorCarry(scene) {
   const out = {};
@@ -5357,7 +5361,7 @@ export function sensorCarry(scene) {
     // the sensor's lines first; a registered item list stands in for a line that is missing
     const items = arr(c.items);
     const wearing = str(c.outfit) ? splitItems(c.outfit) : cleanItems(items.filter((x) => x.kind === "wear").map((x) => x.text), WEARING_MAX);
-    const hands = str(c.holding) ? cut(str(c.holding), ITEM_MAX * 2) : cut(items.filter((x) => x.kind === "hold").map((x) => x.text).join(", "), ITEM_MAX * 2);
+    const hands = c.heldLongAgo ? "" : str(c.holding) ? cut(str(c.holding), ITEM_MAX * 2) : cut(items.filter((x) => x.kind === "hold").map((x) => x.text).join(", "), ITEM_MAX * 2);
     const ids = items.map((x) => x.id).filter(Boolean);
     if (wearing.length || hands || ids.length) out[who] = { wearing, carried: [], nearby: [], hands, ...(ids.length ? { ids } : {}), at: 0 };
   }

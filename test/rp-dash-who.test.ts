@@ -231,3 +231,30 @@ describe("one person under two names", () => {
     expect(insert(mock).text).toContain("Toward Taras:");
   });
 });
+
+describe("the player holds the scene (Direction's lock, #701)", () => {
+  it("the scene line names the locked members, not the last reading's people", () => {
+    fs.mkdirSync(path.join(root, "characters/bram"), { recursive: true });
+    fs.writeFileSync(path.join(root, "characters/bram/card.json"), JSON.stringify({ spec: "chara_card_v2", name: "Bram" }));
+    fs.mkdirSync(path.join(root, "groups"), { recursive: true });
+    fs.mkdirSync(path.join(root, "direction/state"), { recursive: true });
+    fs.writeFileSync(path.join(root, "groups/g1.json"), JSON.stringify({ id: "g1", memberIds: ["aria", "bram"] }));
+    writeChat("c1", [U("m1", "Hello."), A("m2", "We sit.")], { characterId: "aria", groupId: "g1", characterIds: ["aria", "bram"] });
+    const mock = mockHost([reply({ present: ["Aria", "Bram"], chars: { Bram: { mood: "bored", at: "by the stove" } } })]);
+    update(mock, "c1");
+    expect(insert(mock, { speakerName: "Aria" }).text).toMatch(/Present: [^\n]*Bram/);
+    fs.writeFileSync(path.join(root, "direction/state/c1.json"), JSON.stringify({ on: false, lock: { ids: ["aria"] } }));
+    const text = insert(mock, { speakerName: "Aria" }).text as string;
+    expect(text).toMatch(/Present: [^\n]*Aria/);
+    expect(text).not.toMatch(/Present: [^\n]*Bram/);
+    expect(text).not.toContain("by the stove");
+    fs.writeFileSync(path.join(root, "direction/state/c1.json"), JSON.stringify({ on: true, lock: null }));
+    expect(insert(mock, { speakerName: "Aria" }).text).toMatch(/Present: [^\n]*Bram/);
+  });
+});
+
+it("an enemy who has come to trust and love is no longer told as an enemy (#701)", () => {
+  const stats = { trust: 0, comfort: 0, attraction: 0, respect: 45, affection: 0 };
+  expect(P.constellationOf(stats, "hostile").id).toBe("grudging_respect");
+  expect(P.constellationOf({ ...stats, trust: 60, comfort: 50, attraction: 65, affection: 70 }, "hostile").id).toBe("passion");
+});

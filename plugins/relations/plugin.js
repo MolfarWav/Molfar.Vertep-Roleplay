@@ -926,7 +926,7 @@ const within = (v, n) => Math.abs(v) <= n;
 export const CONSTELLATIONS = [
   { id: "contempt", test: (s) => s.respect < -50 },
   { id: "hatred", test: (s) => s.affection < -50 && s.trust < -20 },
-  { id: "grudging_respect", test: (s, cls) => cls === "hostile" && s.respect > 30 },
+  { id: "grudging_respect", test: (s, cls) => cls === "hostile" && s.respect > 30 && s.trust <= 30 && s.affection <= 30 },
   { id: "fear", test: (s) => s.comfort < -50 && s.respect > 0 },
   { id: "betrayed", test: (s) => s.trust < -40 && s.affection > 15 },
   { id: "love_hate", test: (s) => s.attraction > 35 && s.affection < -15 },
@@ -11308,6 +11308,14 @@ function promptTexts(v, user) {
 /** Readings the scene line still says that someone has left. */
 const LEFT_TURNS = 2;
 
+/** The members the player locked into the scene (plugins/direction keeps the file: `lock.ids`; plugins do not import each other); [] with no lock. */
+function lockedNames(fsx, chatId, meta, members) {
+  if (!meta || !meta.groupId) return [];
+  const st = readJson(fsx, "direction/state/" + chatId + ".json", null);
+  const ids = isObj(st) && isObj(st.lock) ? arr(st.lock.ids).map(String) : [];
+  return members.filter((m) => ids.includes(String(m.id))).map((m) => str(m.card.name)).filter(Boolean);
+}
+
 export function buildInsert(fsx, chatId, turn, cfg) {
   if (turn.op === "impersonate") return null;
   const chat = readChat(fsx, chatId);
@@ -11322,11 +11330,15 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   const at = existed ? snapshotFor(state, line, turn) : null;
   // nothing was read yet: the cards still say how everyone stands
   if (!at || !isObj(at.snap.chars)) return startInsert(fsx, chatId, chat, state, line, turn, cfg);
-  const { names: cards, souls } = chatCharacters(fsx, chat.meta);
+  const { names: cards, souls, members } = chatCharacters(fsx, chat.meta);
   // what the user removed and a second name of one soul never reach the prompt
   const snap = { ...withoutNames(at.snap, [...removedOf(state), ...notPersonsIn(state, Object.keys(at.snap.chars))]) };
   const player = userNameOf(fsx, chat.meta);
   for (const k of ["chars", "clock", "layout", "edges", "threads", "agenda", "agreements", "userGone"]) if (snap[k] !== undefined) snap[k] = promptTexts(snap[k], player);
+  const people = insertPeople(fsx, chat, chatId, state, snap, souls);
+  // while the player holds the scene (the lock of Direction), its line says who is here: two lists in one prompt named different people (#701)
+  const locked = lockedNames(fsx, chatId, chat.meta, members);
+  if (locked.length) snap.present = unique(locked.map((n) => people.dash(n) || n));
   // the clock of the scene line: the player's newest line is in no snapshot yet (the sensor reads it after the reply)
   const clockSnap = provisionalClock(snap, line, at, turn);
   // the clock it moved from: the newest snapshot's own when the player's line moved it, else the snapshot before it
@@ -11347,7 +11359,6 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   const present = arr(snap.present).filter((n) => snap.chars[n]);
   const group = !!chat.meta.groupId;
   // a one-card chat whose card is in the scene is an ordinary character chat: the card speaks
-  const people = insertPeople(fsx, chat, chatId, state, snap, souls);
   const words = playerWords(line, turn);
   const groupFile = group ? readJson(fsx, "groups/" + chat.meta.groupId + ".json", null) : null;
   const narratorGroup = isObj(groupFile) && groupFile.generationMode === "narrator";

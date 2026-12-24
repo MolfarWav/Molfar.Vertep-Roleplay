@@ -1253,6 +1253,8 @@ describe("rp studio engine: names behavior + prompt post-processing", () => {
     const req = m.requests[0]!.req as { messages: { role: string }[] };
     const roles = req.messages.map((x) => x.role);
     for (let i = 1; i < roles.length; i++) expect(roles[i]).not.toBe(roles[i - 1]);
+    // the hooks' notes come after this: the request says how to put the shape right (#702)
+    expect((req as { shape?: unknown }).shape).toEqual({ mode: "merge" });
 
     presetWith({ sections: [], promptPostProcessing: { enabled: true, mode: "single" } });
     const m2 = mockHost();
@@ -1262,6 +1264,7 @@ describe("rp studio engine: names behavior + prompt post-processing", () => {
     const req2 = m2.requests[0]!.req as { messages: { role: string }[] };
     expect(req2.messages).toHaveLength(1);
     expect(req2.messages[0]!.role).toBe("user");
+    expect((req2 as { shape?: unknown }).shape).toEqual({ mode: "single", last: "two" });
   }, 30_000);
 
   it("squash merges only consecutive system entries, never turns", async () => {

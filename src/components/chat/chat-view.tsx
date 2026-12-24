@@ -1285,11 +1285,9 @@ export function ChatView() {
                 size="sm"
                 disabled={selectedIds.length === 0}
                 onClick={() => {
-                  const n = selectedIds.length
                   keepPlace(new Set(selectedIds))
                   deleteMessages(chat.id, selectedIds)
                   setDeleteMode(false)
-                  toast.success(`Deleted ${n} message${n === 1 ? '' : 's'}`)
                 }}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >

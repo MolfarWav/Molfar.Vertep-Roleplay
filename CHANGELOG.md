@@ -30,8 +30,16 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: after you deleted a swipe, the one left got the mood, the notes and the vows of the deleted text.
 - Fixed: **a big scene no longer pushes the prompt over the model's window (Molfar.Vertep#702).** The room kept for the Dashboard was a fixed figure; a scene of eight people took four times as much, and Cyrillic half as much again. It is measured now, before the history is cut.
 - Fixed: a bracket, a line break or `{{user}}` in a note, a vow or a quest could close the app's own note in the prompt and make the rest read as an instruction. Such texts are made harmless on their way into the prompt; the Dashboard keeps them as they were written.
+- Fixed: **a preset's prompt post-processing now covers the notes of the apps too (Molfar.Vertep#702).** Merge, Semi-strict and Strict were done before the Dashboard, Litopys and the World added theirs, so a strict provider got two turns of one role again. With "Single message" or a compact history those notes stood above the whole chat; now they stand before the newest turn.
+- Fixed: while you hold a group scene with the lock, the Dashboard's line names the same people as the lock. It could name someone the lock keeps out.
+- Fixed: an enemy who has come to trust or love your character is no longer told as an enemy. The World's note no longer puts a thing back in somebody's hands that nobody has mentioned for three readings.
 - Changed: the plain Default preset of a new workspace says what the notes in square brackets are.
 - Changed: Vertep Medium told the model that "Where things stand" is the story so far; it is where people and things are.
+- New: **a deleted message can be put back.** "Delete this", "Delete this and below" and "Delete messages" used to erase at once, with no question. Now the messages leave the screen and a notice offers Undo for ten seconds. If you write on, regenerate or change the chat sooner, the deletion is written first, so a reply never builds on what you deleted. The World DM keeps its records until then, so Undo brings back the whole moment.
+- Fixed: "Delete this and below" left the message it was pressed on. It now does what it says.
+- Fixed: **soul edits were lost when you left the card.** They were outside the editor's unsaved changes. Now they count there: the Save changes bar shows, leaving asks, and Save changes writes them with the rest.
+- Fixed: **"Reset look and local settings" erased your shortcuts, tags and own themes.** It now resets settings only. Voices, canvas boards and the language stay too.
+- Fixed: **the app deleted some chats by itself at start-up.** A branch made from the greeting or a new group chat looked "empty" and was gone after a reload. Now only a one-on-one chat with nothing but its greeting is cleaned up, after a day, and never one you pinned, filed, tagged or gave a note or a lorebook.
 
 ## 4.209.1 (2026-12-24)
 

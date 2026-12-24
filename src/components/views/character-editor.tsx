@@ -49,7 +49,7 @@ import { ErrorBoundary } from '@/components/ui/error-boundary'
 import { previewPendingTranslation } from '@/lib/card-translate'
 import { usePendingTranslations, savePendingTranslation, discardPendingTranslation } from '@/lib/card-translate-store'
 import { TranslateMenu } from '@/components/character/translate-menu'
-import { useCardDraft } from '@/components/character/use-card-draft'
+import { useCardDraft, type SideDraft } from '@/components/character/use-card-draft'
 import { useCardTasks } from '@/components/character/use-card-tasks'
 import { ExamplesFill } from '@/components/character/examples-fill'
 import { DraftDialogs } from '@/components/character/draft-dialogs'
@@ -189,7 +189,9 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
   )
   // every edit goes to the draft; the card is written once, by Save changes (GitHub #103)
   const tasks = useCardTasks(character.id)
-  const draftState = useCardDraft(character, { frozen: !!preview, side: tasks.side })
+  const [soulSide, setSoulSide] = useState<SideDraft | null>(null)
+  const sides = useMemo(() => (soulSide ? [tasks.side, soulSide] : [tasks.side]), [tasks.side, soulSide])
+  const draftState = useCardDraft(character, { frozen: !!preview, sides })
   const { up, dirty, dirtyNow, count: changeCount, panels: changedPanelSet, cRef } = draftState
   const c: Character = preview ? { ...draftState.c, ...preview.patch } : draftState.c
   // the phone's back gesture asks about unsaved changes and stays when there are some
@@ -797,7 +799,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             {!c.isGroup && (
               <TabsContent value="soul" keepMounted className="min-w-0">
                 <ErrorBoundary resetKey={c.id} what="The soul">
-                  <SoulTab layout={tab === 'soul' ? layoutMode : { ...layoutMode, id: 'character.soul', editing: false }} key={c.id} c={character} tasks={tasks} active={tab === 'soul'} onStatus={setSoulStatus} />
+                  <SoulTab layout={tab === 'soul' ? layoutMode : { ...layoutMode, id: 'character.soul', editing: false }} key={c.id} c={character} tasks={tasks} active={tab === 'soul'} onStatus={setSoulStatus} onSide={setSoulSide} />
                 </ErrorBoundary>
               </TabsContent>
             )}
