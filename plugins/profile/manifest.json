@@ -1,7 +1,7 @@
 {
   "name": "Card profile",
   "version": "1.4.0",
-  "description": "\"Structure it\" and \"Fill empty\" for the Profile tab, \"Write Summary\" (the character in free prose, in place of the Personality lists), \"Suggest from text\" for the Relations tab (starting pairs from the card and its lorebook), three drafts for a new persona, the Creator's steps for a new character (concepts, the whole card, example dialogue, a small lorebook; prompt pack character@1, nothing filed), and the group editor's scene generation: one model call proposes profile fields, a group's shared scenario or one of its openings, filed as a draft the user accepts or discards. Nothing on a card or a group changes here. Drafts live in data/profile-drafts/ (<characterId>.json, summary-<characterId>.json, persona-<id>.json, group-<groupId>.json).",
+  "description": "Helps you write a character's profile, summary and personas, create new characters and plan group scenes; you accept or discard each draft.",
   "origin": "local",
   "permissions": [
     "routes",

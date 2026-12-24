@@ -1,7 +1,7 @@
 {
   "name": "Agentic Tools",
   "version": "1.1.1",
-  "description": "Gives the model callable tools during roleplay generation. Built-ins: dice rolls, character-drawn pictures, and local toy control (companion-app style); users and agents can add custom tools as JSON+JS in data/tools/. Remove this plugin and tool calling is gone.",
+  "description": "Lets the model use tools during a reply: dice rolls, pictures the character draws, and local toy control.",
   "origin": "local",
   "permissions": [
     "routes",
