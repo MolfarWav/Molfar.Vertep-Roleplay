@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.214.0 (2026-12-24)
 
 - Fixed: **a fact that takes an old one back is no longer dropped as its copy (Molfar.Vertep#692).** "Aria has not agreed" was so close in letters to "Aria has agreed" that Litopys threw it away and the old one stayed true; the same with "owes 300" and "owes 800", or a gate that was open and is closed. Now both are kept and the later one counts. The same words in another form are still left out.
 - Fixed: **merging two facts keeps a secret secret.** The merged fact lost its "Kept secret" mark, who only suspects it, who can prove it, and the search words, so a question in the language of the chat could not find it. Merges you already have get these back from their parts by themselves; the text of no fact changes, and facts you edited keep your answer on who knows them.

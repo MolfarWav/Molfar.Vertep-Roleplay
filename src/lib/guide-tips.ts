@@ -7,9 +7,33 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.213.0'
+export const APP_VERSION = '4.214.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.memory-follows',
+    since: '4.214.0',
+    help: 'story',
+    keywords: { en: 'memory facts edit delete branch fork typing error refused scene try again leave it out record litopys dashboard', uk: 'пам\'ять факти правка видалити гілка одруківка відмова сцена спробувати ще раз лишити без розділу запис літопис панель' },
+    title: { en: 'Memory follows your edits', uk: 'Пам\'ять іде за вашими правками' },
+    body: {
+      en: 'Edit or delete messages, and the facts read from the old text leave the record with it. A branch starts with the Dashboard as it was at that message. A scene the model refuses no longer stops the others: it waits in the record and the Inbox with "Try again" and "Leave it out".',
+      uk: 'Виправте або видаліть повідомлення, і факти зі старого тексту підуть із запису разом із ним. Гілка починається з тією панеллю сцени, що була на тому повідомленні. Сцена, яку модель відмовилась описати, більше не спиняє решту: вона чекає в записі та у «Вхідних».',
+    },
+  },
+  {
+    id: 'new.dash-locks',
+    since: '4.214.0',
+    help: 'world',
+    target: 'dash.clock',
+    open: { view: 'chat', panel: 'dashboard' },
+    keywords: { en: 'lock garment clothes place keep the scene here outfit pencil generation data told the model pair card', uk: 'закріпити одяг місце тримати сцену тут олівець дані генерації що сказано моделі пара картка' },
+    title: { en: 'Lock clothes and the place', uk: 'Закріпіть одяг і місце' },
+    body: {
+      en: 'The Dashboard no longer has to be corrected after every reply. Lock a worn thing in the pencil of "Outfit and things", or the place in the pencil next to the date. A pair your card states is believed until the story turns it, and Generation data of a reply shows what the Dashboard told the model.',
+      uk: 'Панель сцени більше не треба виправляти після кожної відповіді. Закріпіть одяг в олівці «Одяг і речі» або місце в олівці біля дати. Парі, записаній у картці, вірять, доки її не змінить історія, а дані генерації відповіді показують, що панель сказала моделі.',
+    },
+  },
   {
     id: 'new.profile-intimacy',
     since: '4.213.0',
