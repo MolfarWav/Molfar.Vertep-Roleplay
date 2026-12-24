@@ -18,6 +18,8 @@ import {
   ChatText,
   LockSimple,
   MapPin,
+  ChatSlash,
+  ChatCircle,
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { ConsolidateBar } from './consolidate'
@@ -68,6 +70,7 @@ import {
   editLitFact,
   pinLitFact,
   unpinLitFact,
+  quietLitFact,
   retireLitFact,
   restoreLitFact,
   deleteLitFact,
@@ -86,7 +89,7 @@ export interface TabProps {
 
 const FACT_TYPES: LitFactType[] = ['event', 'trait', 'change', 'relation', 'world', 'plan', 'belief']
 const FACT_WEIGHTS: LitFactWeight[] = ['everyday', 'important', 'key']
-const STATE_FILTERS = ['active', 'pinned', 'retired', 'superseded', 'all'] as const
+const STATE_FILTERS = ['active', 'pinned', 'quiet', 'retired', 'superseded', 'all'] as const
 type StateFilter = (typeof STATE_FILTERS)[number]
 
 const WEIGHT_ORDER: Record<LitFactWeight, number> = { key: 0, important: 1, everyday: 2 }
@@ -134,6 +137,7 @@ function statusKey(status: LitFactStatus) {
 
 function stateKey(state: StateFilter) {
   if (state === 'pinned') return 'lit.state.pinned'
+  if (state === 'quiet') return 'lit.quiet'
   if (state === 'all') return 'lit.status.all'
   return statusKey(state as LitFactStatus)
 }
@@ -583,6 +587,9 @@ export function useFactControls(chat: LitChat, onChat: (c: LitChat) => void, lin
         fact.pinned
           ? { key: 'unpin', label: t('lit.unpin'), icon: PushPinSlash, run: () => run(fact.id, withToast(t('lit.unpinnedToast'), () => unpinLitFact(chat.chatId, fact.id))) }
           : { key: 'pin', label: t('lit.pin'), icon: PushPin, run: () => pinFlow.pin(fact) },
+        fact.quiet
+          ? { key: 'unquiet', label: t('lit.unquiet'), icon: ChatCircle, run: () => run(fact.id, withToast(t('lit.unquietToast'), () => quietLitFact(chat.chatId, fact.id, false))) }
+          : { key: 'quiet', label: t('lit.quiet'), icon: ChatSlash, run: () => run(fact.id, withToast(t('lit.quietToast'), () => quietLitFact(chat.chatId, fact.id, true))) },
         { key: 'retire', label: fact.type === 'belief' ? t('lit.beliefEnd') : t('lit.retire'), icon: Archive, run: () => run(fact.id, withToast(t('lit.retiredToast'), () => retireLitFact(chat.chatId, fact.id))) },
       )
     }
@@ -653,6 +660,8 @@ export function FactItem({ fact, ctl, compact = false, slot = '' }: { fact: LitF
   let cause = fact.because && fact.because !== fact.id ? ctl.factById.get(fact.because) : undefined
   for (let hop = 0; cause?.mergedInto && hop < 5; hop++) cause = ctl.factById.get(cause.mergedInto) ?? cause
   if (cause?.id === fact.id) cause = undefined
+  // #694: an answer that took an older one's place
+  const replaced = fact.supersedes ?? (fact.replaces && ctl.factById.has(fact.replaces) ? fact.replaces : undefined)
   const effects = ctl.effectsOf.get(fact.id) ?? []
   const open = ctl.openFact
   const snippet = (f: LitFact, n = 110) => (f.text.length > n ? f.text.slice(0, n - 1) + '…' : f.text)
@@ -719,6 +728,12 @@ export function FactItem({ fact, ctl, compact = false, slot = '' }: { fact: LitF
                 {t('lit.pinned')}
               </Badge>
             )}
+            {fact.quiet && (
+              <Badge variant="outline" className={cn('gap-1 text-caption', TONE.kind)} title={t('lit.quietToast')} data-testid="fact-quiet">
+                <ChatSlash className="size-3" aria-hidden="true" />
+                {t('lit.quiet')}
+              </Badge>
+            )}
             {!fact.pinned && fact.pinProposed && (
               <Badge variant="outline" className={cn('gap-1 text-[10px]', TONE.pinProposed)}>
                 <PushPin className="size-3" aria-hidden="true" />
@@ -729,7 +744,7 @@ export function FactItem({ fact, ctl, compact = false, slot = '' }: { fact: LitF
             {originKey(fact.origin) && <Badge variant="outline" className={cn('text-[10px]', fact.origin === 'merge' ? TONE.merged : TONE.yours)}>{t(originKey(fact.origin)!)}</Badge>}
             {fact.status !== 'active' && <Badge variant="outline" className={cn('text-[10px]', TONE.gone)}>{t(statusKey(fact.status))}</Badge>}
             {fact.mergedInto && <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full whitespace-normal text-left leading-4 [overflow-wrap:anywhere] text-[10px]', TONE.merged)}>{t('lit.mergedInto', { id: textOf(fact.mergedInto) })}</Badge>}
-            {fact.supersedes && <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full whitespace-normal text-left leading-4 [overflow-wrap:anywhere] text-[10px]', TONE.kind)}>{t('lit.supersedes', { id: textOf(fact.supersedes) })}</Badge>}
+            {replaced && <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full whitespace-normal text-left leading-4 [overflow-wrap:anywhere] text-[10px]', TONE.kind)}>{t('lit.supersedes', { id: textOf(replaced) })}</Badge>}
             {effects.length > 0 && (
               <button
                 type="button"
@@ -875,6 +890,7 @@ export function FactsTab({ chat, onChat }: TabProps) {
         }
         if (stateFilter === 'active') return f.status === 'active'
         if (stateFilter === 'pinned') return f.status === 'active' && f.pinned
+        if (stateFilter === 'quiet') return f.status === 'active' && f.quiet === true
         if (stateFilter === 'all') return true
         return f.status === stateFilter
       })

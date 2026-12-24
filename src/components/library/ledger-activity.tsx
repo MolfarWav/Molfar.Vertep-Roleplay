@@ -49,6 +49,8 @@ function activityText(a: LitActivity, t: (key: MsgKey, vars?: Record<string, str
     case 'fact.pin':
       return typeof d.replaced === 'string' ? t('lit.act.factPinReplace', { text, replaced: d.replaced }) : t('lit.act.factPin', { text })
     case 'fact.unpin': return t('lit.act.factUnpin', { text })
+    case 'fact.quiet': return t('lit.act.factQuiet', { text })
+    case 'fact.unquiet': return t('lit.act.factUnquiet', { text })
     case 'fact.retire': return t('lit.act.factRetire', { text })
     case 'fact.restore': return t('lit.act.factRestore', { text })
     case 'fact.delete': return t('lit.act.factDelete', { text })

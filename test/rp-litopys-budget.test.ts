@@ -167,12 +167,11 @@ describe("the order of the facts", () => {
 });
 
 describe("the full record", () => {
-  it("puts the chapters in story order above the history and the facts below it", () => {
+  it("puts the chapters in story order above the history, with the facts told before it (#694)", () => {
     const { ins, chapters } = chat(300, { budget: 16000 });
     expect(ins.full).toBe(true);
     expect(ins.head).toContain("the story so far");
-    expect(ins.head).not.toContain("Facts:");
-    expect(ins.tail).toContain("Facts:");
+    expect(ins.head).toContain("Facts:");
     expect(ins.tail).not.toContain("Scene 0:");
     const at = (c: any) => ins.head.indexOf("Scene " + c.id.slice(1) + ":");
     const held = chapters.filter((c) => at(c) >= 0);
@@ -212,7 +211,7 @@ describe("the full record", () => {
     const ask = () => L.llmRequest({ key: "reply", request: { messages: [{ role: "system", content: "sys" }, { role: "user", content: "hello" }] }, turn: { op: "send", chatId: "c1", speakerName: "Aria" } }, host);
     writeJson("litopys/chats/c1.json", record(3));
     const labels = (res: any) => res.promptSources.parts.map((p: any) => p.label);
-    expect(labels(ask())).toEqual(["Litopys · full record, story so far", "Litopys · full record, facts"]);
+    expect(labels(ask())).toEqual(["Litopys · full record, story so far"]);
     expect(readJson("litopys/insert/c1.json").full).toBe(true);
     // 300 facts do not fit 800 tokens: the ranked layout, and the sidecar no longer says "full"
     writeJson("litopys/chats/c1.json", record(300));

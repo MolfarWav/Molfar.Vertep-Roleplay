@@ -217,7 +217,7 @@ describe("the memory wording is editable (#113)", () => {
     expect(cont).not.toContain("This chat CONTINUES that story");
     const own = textOf(L.llmRequest(ctx("winter", "Aria"), host));
     // the player's sentence follows the header; the order of the facts is said after it
-    expect(own).toContain("[Story record (Litopys): what stays true. It happened; answer from it. " + L.FACT_ORDER + "]");
+    expect(own).toContain("[Story record (Litopys): the story so far, up to the messages below. It happened; answer from it. " + L.FACT_ORDER + " ");
   });
 
   it("restoring one sentence brings the default back; an empty one counts as the default", () => {

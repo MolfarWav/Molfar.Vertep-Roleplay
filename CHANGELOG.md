@@ -2,11 +2,19 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## 4.217.0 (2026-12-24)
+## 4.218.0 (2026-12-24)
 
 - New: **rumours go round whole groups and places (Molfar.Vertep#564).** Somebody who carries a rumour may tell a whole group (a guild, a crew, a family) or everybody at a place. From then on the people there know it, those who come by later hear it, and one of them may carry it into another group. When the story takes you to that place you may overhear it, even if nobody there knows you. A secret never goes this way. The app finds the groups and places in the World DM's records by itself and rolls the dice; there is no extra model call. The Rumours tab names who talks of it, the log shows every roll, and Settings has a switch "Rumours go round groups and places" (on).
 - Changed: a fact told to a group ("group: Guild of Ravens" in "Known to") can now start a rumour, told by one of its people.
 - Fixed: a rumour that should change on the way often came back in the same words, or with a detail only added, and was still marked garbled. The model is now told to get a detail wrong, and the same words are no longer called garbled. Files `plugins/meanwhile/plugin.js`, `plugins/litopys/plugin.js`, `src/components/world/meanwhile-window.tsx`.
+
+## 4.217.0 (2026-12-24)
+
+- New: **a fact can stay quiet (Molfar.Vertep#694).** "Only when asked", next to Pin, keeps a fact true but out of the prompt until the last two messages speak of it. A character stops bringing up the old wound in every scene and still answers when you ask. A filter in the Facts list shows them.
+- New: **one answer at a time.** Where somebody lives, who has the key, who leads the guild, whether the arm still hurts, what two people are to each other: a newer answer now takes the older one's place, and the prompt says what used to be. The old fact is retired by itself with an Undo, or waits for your yes, as the setting Suggestions says; one you pinned, wrote or edited always waits. Who has not learned the news still believes the old answer.
+- New: **a question about an old detail of this chat gets the original lines.** When your message shares several rare words with a scene that left the prompt, one short passage of it goes in word for word. It follows the switch "Word-for-word memories of earlier chats" and takes its room from the memory size.
+- Fixed: a character's recollection could tell what that character does not know. One that repeats a hidden fact is held back until they learn it.
+- Changed: facts older than the messages in the prompt now stand above them, so the provider's cache keeps them. On a long chat a reply sends about 60% fewer new tokens, on shorter ones about 8%.
 
 ## 4.216.0 (2026-12-24)
 
