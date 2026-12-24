@@ -1,9 +1,9 @@
-<!-- source: 0bd40065f8c2 -->
+<!-- source: edf9107d8c50 -->
 # Réglages d'une entrée de lorebook
 
 Chaque réglage d'une entrée de lorebook et de son livre, dans l'ordre de l'éditeur, avec sa valeur par défaut. Servez-vous-en quand une entrée se déclenche trop souvent, trop rarement ou au mauvais endroit ; [[lorebooks]] explique l'ensemble.
 
-Ouvrez une entrée dans l'onglet **Entries** d'un livre ("Add entry" en crée une) ; les modifications sont "Saved as you type". **Select several** modifie plusieurs entrées à la fois.
+Ouvrez une entrée dans l'onglet **Entries** d'un livre ("Add entry" en crée une) ; les modifications sont "Saved as you type". Dans la liste, l'icône indique ce qui déclenche une entrée : un éclair (toujours active), un message (quand elle est mentionnée), un cerveau (par le sens), une marque rouge (une entrée à clés sans clés, qui ne se déclenche jamais ; la puce **Needs attention** n'affiche que celles-ci). La ligne sous le titre indique ses clés. **Select several** modifie plusieurs entrées à la fois.
 
 ## Le haut de l'entrée
 

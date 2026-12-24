@@ -24,9 +24,8 @@ function StripChip({ pressed, dashed, testId, onClick, children }: {
       onClick={onClick}
       data-testid={testId}
       className={cn(
-        'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-caption font-medium max-md:h-10',
-        dashed && 'border-dashed',
-        pressed ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground',
+        'flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:h-10',
+        pressed ? 'border-cta/50 bg-cta/15 font-semibold text-foreground' : dashed ? 'border-dashed border-border text-muted-foreground hover:text-foreground' : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
       )}
     >
       {children}
@@ -67,27 +66,27 @@ export function FolderStrip(p: FolderStripProps) {
       aria-label={t('characters.folders.aria')}
       data-testid="folder-strip"
       data-guide="characters.folders"
-      className="flex items-center gap-1.5 overflow-x-auto px-3 py-2 md:px-4"
+      className="-mx-4 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] md:-mx-8 md:px-8 [&::-webkit-scrollbar]:hidden"
     >
       <StripChip pressed={p.folder === null && !p.unfiledOn} testId="folder-all" onClick={() => p.onFolder(null)}>
         {t('characters.folders.all')}
-        <span className="tabular-nums opacity-70">{p.total}</span>
+        <span className="tabular-nums">{p.total}</span>
       </StripChip>
       <StripChip pressed={p.favOn} testId="folder-favourites" onClick={p.onFavourites}>
-        <Star className="size-3.5" weight={p.favOn ? 'fill' : 'regular'} aria-hidden="true" />
+        <Star className="size-4 text-amber-500" weight={p.favOn ? 'fill' : 'regular'} aria-hidden="true" />
         {t('characters.folders.favourites')}
-        <span className="tabular-nums opacity-70">{p.favourites}</span>
+        <span className="tabular-nums">{p.favourites}</span>
       </StripChip>
       {p.folders.map((f) => (
         <StripChip key={f.id} pressed={p.folder === f.name} testId="folder-chip" onClick={() => p.onFolder(f.name)}>
-          <FolderIcon className="size-3.5" style={{ color: f.color }} aria-hidden="true" />
+          <FolderIcon className="size-4" weight={p.folder === f.name ? 'fill' : 'regular'} style={{ color: f.color }} aria-hidden="true" />
           {f.name}
-          <span className="tabular-nums opacity-70">{p.counts.get(f.name) ?? 0}</span>
+          <span className="tabular-nums">{p.counts.get(f.name) ?? 0}</span>
         </StripChip>
       ))}
       <StripChip pressed={p.unfiledOn} testId="folder-none" onClick={p.onUnfiled}>
         {t('characters.folders.none')}
-        <span className="tabular-nums opacity-70">{p.unfiled}</span>
+        <span className="tabular-nums">{p.unfiled}</span>
       </StripChip>
       <StripChip dashed pressed={false} testId="folder-new" onClick={p.onNew}>
         <Plus className="size-3.5" aria-hidden="true" />

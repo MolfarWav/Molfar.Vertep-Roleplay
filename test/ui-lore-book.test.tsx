@@ -43,16 +43,22 @@ describe("entry row", () => {
   const base = { id: "e1", title: "Smuggler routes", keys: [] as string[], content: "some text", status: "normal", enabled: true, position: "after_char", depth: 4, order: 100, probability: 100, sticky: 0, cooldown: 0, delay: 0, delayUntilRecursion: false, characterFilter: [], tagFilter: [], triggerFilters: [], group: "" } as unknown as Entry;
   const row = (e: Entry) => renderToStaticMarkup(<EntryRowHead e={e} open={false} selecting={false} checked={false} onCheck={() => {}} onToggle={() => {}} onEnable={() => {}} />);
 
-  it("a keyed entry without keys shows the plain warning, not a tiny red word", () => {
+  it("a keyed entry without keys says so in words, with the red mark", () => {
     const html = row(base);
     expect(hasEither(html, "lore.needsKeys")).toBe(true);
-    expect(html).not.toContain("text-destructive");
+    expect(html).toContain("text-red-600");
   });
 
   it("an entry with keys shows them and no warning", () => {
     const html = row({ ...base, keys: ["tide", "low water"] } as Entry);
-    expect(html).toContain("tide");
+    expect(html).toContain("tide, low water");
     expect(hasEither(html, "lore.needsKeys")).toBe(false);
+  });
+
+  it("more than three keys: three and how many are left; the place in the prompt stays in the editor", () => {
+    const html = row({ ...base, keys: ["a1", "b2", "c3", "d4", "e5"] } as Entry);
+    expect(html).toContain("a1, b2, c3 +2");
+    expect(hasEither(html, "lore.posShort.after_char")).toBe(false);
   });
 
   it("the status chip carries the status word of the entry", () => {

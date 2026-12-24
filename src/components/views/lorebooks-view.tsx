@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useState } from 'react'
-import { CircleNotch, FolderSimplePlus, Plus } from '@phosphor-icons/react'
+import { CircleNotch, ListBullets, SlidersHorizontal, UsersThree } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -159,7 +159,7 @@ export function LorebooksView() {
       onBack={() => setDetailOpen(false)}
       detailTitle={book?.name}
       backLabel={t('lore.backToList')}
-      masterWidth="w-[380px]"
+      masterWidth="w-[340px]"
       master={
         <BookList
           books={lorebooks}
@@ -412,7 +412,7 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
           ev.dataTransfer.setData(LORE_DRAG, JSON.stringify(ids))
           ev.dataTransfer.effectAllowed = 'move'
         } : undefined}
-        className={cn('rounded-lg border border-border', !e.enabled && 'opacity-60', open && 'border-ring bg-accent/40')}
+        className={cn('border-b border-border hover:bg-accent/40', !e.enabled && 'opacity-60', open && 'bg-accent/60')}
       >
         <EntryRowHead
           e={e}
@@ -436,23 +436,16 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
       <ScrollArea className="min-h-0 min-w-0 flex-1">
         <BookHeader book={book} characters={characters} onUpdate={onUpdate} onDelete={onDelete} onDuplicate={onDuplicate} onTest={onTest} />
         <Tabs value={tab} onValueChange={(v) => setTab(v as BookTab)} className="gap-0">
-          {/* the tabs, and on Entries the two things you do there, on one row: no half-empty line above the search */}
-          <div className="flex flex-wrap items-center gap-2 px-4 pt-3">
-            <TabsList className="h-9 w-full max-md:h-11 md:w-auto">
-              <TabsTrigger value="entries">{t('lore.tab.entries')}</TabsTrigger>
-              <TabsTrigger value="rules">{t('lore.tab.rules')}</TabsTrigger>
-              <TabsTrigger value="used">{`${t('lore.tab.usedBy')} (${users})`}</TabsTrigger>
+          <div className="border-b border-border px-4 py-2">
+            <TabsList variant="line" className="h-10! w-full justify-start gap-1 overflow-x-auto p-0 md:w-auto">
+              {([['entries', ListBullets, 'text-sky-600 dark:text-sky-400', book.entries.length], ['rules', SlidersHorizontal, 'text-violet-600 dark:text-violet-400', null], ['used', UsersThree, 'text-emerald-600 dark:text-emerald-400', users]] as const).map(([v, Icon, ink, n]) => (
+                <TabsTrigger key={v} value={v} className="h-10 flex-none gap-1.5 rounded-lg border border-transparent px-3 text-sm after:hidden data-active:border-cta/50 data-active:bg-cta/15! data-active:font-semibold">
+                  <Icon className={cn('size-4', ink)} weight={tab === v ? 'fill' : 'regular'} aria-hidden="true" />
+                  {t(v === 'used' ? 'lore.tab.usedBy' : `lore.tab.${v}`)}
+                  {n != null && <span className="tabular-nums">{n}</span>}
+                </TabsTrigger>
+              ))}
             </TabsList>
-            {tab === 'entries' && (
-              <div className="ml-auto flex items-center gap-2 max-md:w-full max-md:justify-end">
-                <Button variant="tonal" className="max-md:h-10" onClick={() => { setNewFolderIn(''); setNewFolderOpen(true) }} data-testid="new-folder">
-                  <FolderSimplePlus className="size-4" aria-hidden="true" />{t('lore.folder.new')}
-                </Button>
-                <Button variant="default" className="max-md:h-10" onClick={() => addEntry()}>
-                  <Plus className="size-4" aria-hidden="true" />{t('lore.addEntry')}
-                </Button>
-              </div>
-            )}
           </div>
 
           <TabsContent value="entries" className="flex flex-col gap-3 px-4 py-3">
@@ -467,6 +460,8 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
               onFilter={(f) => { setFilter(f); setEntryPage(0); setLimits({}) }}
               counts={counts}
               badgesInfo={t('lore.badges.info')}
+              onNewFolder={() => { setNewFolderIn(''); setNewFolderOpen(true) }}
+              onAdd={() => addEntry()}
             />
             {selected.length > 0 && (
               <BulkBar
@@ -507,7 +502,7 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
               </>
             ) : (
               <>
-                <ul className="flex flex-col gap-2">
+                <ul className="-mx-4 flex flex-col border-t border-border md:px-0">
                   {pagedEntries.map(renderRow)}
                   {entries.length === 0 && <li className="px-1 py-6 text-center text-caption text-muted-foreground">{t('lore.entries.none')}</li>}
                 </ul>

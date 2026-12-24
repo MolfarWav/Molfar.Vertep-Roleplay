@@ -1,4 +1,4 @@
-<!-- source: f979ae71a0fc -->
+<!-- source: 7c4e616b6a89 -->
 # Lorebooks
 
 Een lorebook bevat korte notities over een wereld: plaatsen, mensen, regels, dingen. Elke notitie is een **item**, en het komt alleen bij het verzoek aan het model wanneer de chat het nodig heeft. Lees dit om een wereld te bouwen of om te zien waarom een personage iets wist.
@@ -7,7 +7,7 @@ Gebruik het voor vaste feiten die er alleen toe doen wanneer ze ter sprake komen
 
 ## Waar boeken staan
 
-De sectie **Lorebooks** toont elk boek. Een geopend boek heeft de tabbladen **Entries**, **Rules** (de instellingen ervan) en **Used by** (de kaarten ervan). De boeken van een kaart staan op het tabblad **Lorebook** in de kaarteditor; in een chat opent **Backstage** ze over de chat heen.
+De sectie **Lorebooks** toont elk boek. De **+** boven de lijst maakt een leeg boek, een met Molfar, of importeert een bestand; de filter houdt alleen globale, eigen, gedeelde of niet-gekoppelde boeken. Een geopend boek heeft de tabbladen **Entries**, **Rules** (de instellingen ervan) en **Used by** (de kaarten ervan). De boeken van een kaart staan op het tabblad **Lorebook** in de kaarteditor; in een chat opent **Backstage** ze over de chat heen.
 
 ## Hoe een boek een chat bereikt
 
@@ -37,8 +37,8 @@ Het promptbord kan een boek voor één chat uitzetten ([[canvas]]). Meerdere boe
 
 ## Importeren, exporteren, vertalen
 
-Importeren neemt de eigen bestanden van de app en World Info-bestanden van SillyTavern; items zonder tekst worden overgeslagen. Exporteren bewaart één boek, of alle boeken in een zip, in het formaat van de app met Global uit. **Translate this lorebook** (het "More"-menu van het boek) houdt de oude sleutels naast de nieuwe.
+Importeren neemt de eigen bestanden van de app en World Info-bestanden van SillyTavern; items zonder tekst worden overgeslagen. Exporteren (de ⋮ boven de lijst, of in het boek) bewaart één boek, of alle boeken in een zip, in het formaat van de app met Global uit. **Translate this lorebook** (het "More"-menu van het boek) houdt de oude sleutels naast de nieuwe.
 
 ## Molfar en je boeken
 
-**Create with Molfar** in de boekenlijst bouwt samen met jou een boek. Molfar kan ook items toevoegen, wijzigen en verwijderen, een boek maken en het koppelen. Hij toont zo'n wijziging in zijn chat en schrijft pas wanneer je op **Apply** drukt; voor een gedeeld boek noemt de kaart hoeveel andere kaarten, groepen, persona's en chats het bereikt. Ook ongedaan maken vraagt het eerst. Het wereldboek van een chat bewerk je in het tabblad World. Een grote klus, zoals een hele wereld, kan hij rechtstreeks naar het bestand schrijven; zijn antwoord zegt wat er veranderde. Zie [[characters]], [[vertep:molfar]].
+**+**, **Create with Molfar** boven de boekenlijst bouwt samen met jou een boek. Molfar kan ook items toevoegen, wijzigen en verwijderen, een boek maken en het koppelen. Hij toont zo'n wijziging in zijn chat en schrijft pas wanneer je op **Apply** drukt; voor een gedeeld boek noemt de kaart hoeveel andere kaarten, groepen, persona's en chats het bereikt. Ook ongedaan maken vraagt het eerst. Het wereldboek van een chat bewerk je in het tabblad World. Een grote klus, zoals een hele wereld, kan hij rechtstreeks naar het bestand schrijven; zijn antwoord zegt wat er veranderde. Zie [[characters]], [[vertep:molfar]].

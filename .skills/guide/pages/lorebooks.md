@@ -6,7 +6,7 @@ Use it for stable facts that matter only when they come up; [[memory]] compares 
 
 ## Where books live
 
-The **Lorebooks** section lists every book. An open book has the tabs **Entries**, **Rules** (its settings) and **Used by** (its cards). A card's books are on its **Lorebook** tab in the card editor; in a chat, **Backstage** opens them over the chat.
+The **Lorebooks** section lists every book. The **+** above the list makes an empty book, one with Molfar, or imports a file; the funnel keeps global, own, shared or unlinked books only. An open book has the tabs **Entries**, **Rules** (its settings) and **Used by** (its cards). A card's books are on its **Lorebook** tab in the card editor; in a chat, **Backstage** opens them over the chat.
 
 ## How a book reaches a chat
 
@@ -36,8 +36,8 @@ The Prompt board can switch a book off for one chat ([[canvas]]). Several books 
 
 ## Import, export, translate
 
-Import takes the app's own files and SillyTavern World Info files; entries with no text are skipped. Export saves one book, or all in a zip, in the app's format with Global off. **Translate this lorebook** (the book's "More" menu) keeps the old keys beside the new.
+Import takes the app's own files and SillyTavern World Info files; entries with no text are skipped. Export (the ⋮ above the list, or in the book) saves one book, or all in a zip, in the app's format with Global off. **Translate this lorebook** (the book's "More" menu) keeps the old keys beside the new.
 
 ## Molfar and your books
 
-**Create with Molfar** in the book list builds a book with you. Molfar can also add, change and delete entries, make a book and link it. He shows such a change in his chat and writes only when you press **Apply**; for a shared book the card names how many other cards, groups, personas and chats it reaches. Undo asks too. A chat's world book is edited in the World tab. A large job, such as a whole world, he may write straight to the file; his reply says what changed. See [[characters]], [[vertep:molfar]].
+**+**, **Create with Molfar** above the book list builds a book with you. Molfar can also add, change and delete entries, make a book and link it. He shows such a change in his chat and writes only when you press **Apply**; for a shared book the card names how many other cards, groups, personas and chats it reaches. Undo asks too. A chat's world book is edited in the World tab. A large job, such as a whole world, he may write straight to the file; his reply says what changed. See [[characters]], [[vertep:molfar]].

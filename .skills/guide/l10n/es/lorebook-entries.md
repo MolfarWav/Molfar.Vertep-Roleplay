@@ -1,9 +1,9 @@
-<!-- source: 0bd40065f8c2 -->
+<!-- source: edf9107d8c50 -->
 # Ajustes de una entrada de lorebook
 
 Cada ajuste de una entrada de lorebook y de su libro, en el orden del editor, con su valor por defecto. Úsalo cuando una entrada se activa demasiado, demasiado poco o en el lugar equivocado; [[lorebooks]] explica el conjunto.
 
-Abre una entrada en la pestaña **Entries** de un libro ("Add entry" crea una); los cambios quedan "Saved as you type". **Select several** cambia muchas entradas a la vez.
+Abre una entrada en la pestaña **Entries** de un libro ("Add entry" crea una); los cambios quedan "Saved as you type". En la lista el icono dice qué hace que se active una entrada: un rayo (siempre activa), un mensaje (cuando se menciona), un cerebro (por significado), una marca roja (una entrada con claves sin claves, que nunca se activa; el chip **Needs attention** muestra solo estas). La línea bajo el título nombra sus claves. **Select several** cambia muchas entradas a la vez.
 
 ## La parte superior de la entrada
 
