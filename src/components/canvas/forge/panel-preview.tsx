@@ -31,13 +31,13 @@ export function PanelPreview({ panel, state, full }: { panel: Obj; state: State;
   const shape: AgentPanel = { id: String(panel.id), title: String(panel.title ?? ''), widgets }
   return (
     <div className="flex flex-col gap-1" data-testid="forge-panel-preview">
-      <span className="text-[11px] font-medium text-muted-foreground">{t('fg.pv.title')}</span>
+      <span className="text-caption font-medium text-muted-foreground">{t('fg.pv.title')}</span>
       {bar ? (
         <>
           <div className="rounded-md border border-border bg-card" data-testid="forge-preview-bar">
             <BarRow>{widgets.map((w, i) => <Widget key={i} w={w} set={set} chatId={null} compact />)}</BarRow>
           </div>
-          {widgets.some((w) => !FITS_A_BAR.has(w.w)) && <p className="text-[11px] leading-snug text-muted-foreground">{t('fg.pv.barNone')}</p>}
+          {widgets.some((w) => !FITS_A_BAR.has(w.w)) && <p className="text-caption leading-snug text-muted-foreground">{t('fg.pv.barNone')}</p>}
         </>
       ) : (
         <div className="w-[min(360px,100%)] rounded-md border border-border bg-card p-3" data-testid="forge-preview-float">

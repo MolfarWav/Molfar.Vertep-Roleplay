@@ -741,7 +741,7 @@ export function GrowthForm({ t, sections, cast, initial, submitLabel, acceptLabe
             { id: 'card', on: false, title: t('mem.grow.where.mode.card', { name: where.name }), hint: t('mem.grow.where.mode.card.hint') },
           ] as const).map((m) => (
             <label key={m.id} className="flex min-h-10 cursor-pointer items-start gap-3 rounded-md border border-border p-2.5 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-              <input type="radio" name={`${uid}-where`} className="mt-1 size-4 accent-primary" checked={story === m.on} onChange={() => setStory(m.on)} data-testid={`mem-grow-form-where-${m.id}`} />
+              <input type="radio" name={`${uid}-where`} className="mt-1 size-4 accent-cta" checked={story === m.on} onChange={() => setStory(m.on)} data-testid={`mem-grow-form-where-${m.id}`} />
               <span className="min-w-0">
                 <span className="block break-words text-body font-medium">{m.title}</span>
                 <span className="block text-caption text-muted-foreground">{m.hint}</span>

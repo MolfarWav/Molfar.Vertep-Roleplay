@@ -1,4 +1,4 @@
-<!-- source: 4a0160c2e57b -->
+<!-- source: a7d9b9d328a0 -->
 # Roleplay: a visão geral
 
 Roleplay é o app de histórias do Molfar Vertep: você mantém fichas de personagens, joga conversas com eles e deixa o app acompanhar a cena, lembrar da história e mover o mundo ao seu redor. Esta página é um mapa. O próprio **Help** do app (na barra lateral) tem um artigo curto para quase toda tela; este guia explica como as partes se encaixam. Conecte provedores nas Configurações principais ([[vertep:models]]). Abra **Game setup → Models** para escolher quais modelos disponíveis cuidam de cada tarefa.
@@ -23,21 +23,21 @@ Para reordenar os atalhos de conversa, fixe pelo menos duas ferramentas com as e
 
 ## Onde ficam as coisas
 
-No desktop, escolha Home ou abra um dos quatro menus. No celular, use as abas inferiores fora de uma conversa ou **Menu → Go to** dentro de uma conversa.
+No desktop, escolha Home ou abra um dos quatro menus. No celular, use as abas inferiores; **More** abre **All sections** nos mesmos quatro grupos. Dentro de uma conversa, **Menu** termina com **Home** e **All sections**.
 
 - **Play** abre Chats, as galerias de characters e personas, Groups e Marketplace.
 - **Create** inicia um novo card de character ou abre o criador de personas com opções de escrita, entrevista e arquivo.
 - **Story & lore** contém Lorebooks, Library, Canvas, Chat worlds e My worlds.
 - **Game setup** contém Game Master, Models, Presets, Agents, Shortcuts, Tools e Roleplay settings. O selo dela inclui propostas de memória do Game Master pendentes.
-- **Inbox** e **Help** permanecem na parte de baixo. O Inbox lista o trabalho que espera por você, como tarefas em segundo plano que falharam e sugestões.
+- **Inbox** e **Help** permanecem na parte de baixo. O Help abre com cinco primeiras perguntas como passos numerados e uma busca; os artigos ficam dobrados por tópico logo abaixo. O Inbox lista o trabalho que espera por você, como tarefas em segundo plano que falharam e sugestões.
 
-As seções abrem em diálogos centralizados. Abrir uma seção vinculada desce um nível; **Back** volta um nível, e **Escape** fecha o diálogo atual. Reabrir uma seção que já está no caminho retorna ao seu diálogo existente. No celular, as páginas de seção e a navegação fora de uma conversa mantêm o layout de página.
+As seções abrem em diálogos centralizados. Abrir uma seção vinculada desce um nível; **Back** volta um nível, e **Escape** fecha o diálogo atual. Reabrir uma seção que já está no caminho retorna ao seu diálogo existente. No celular, as páginas de seção e a navegação fora de uma conversa mantêm o layout de página. O **?** no título de uma seção diz o que há ali e pode mostrar passo a passo; o único tour que começa sozinho é o da sua primeira conversa.
 
 As configurações do próprio Roleplay não têm item na barra lateral. Abra-as em **Game setup** ou com o botão "Roleplay settings" no cabeçalho do Home, que aparece após o seu primeiro chat (no celular, no menu).
 
 A seção World tem três destinos na sua lista: **Chats**, **Worlds** e **DM**. Escolha uma conversa ou um world salvo para abrir sua visão geral. Os botões acima dela (**Places**, **World book**, **Backgrounds** e **Details** para um world salvo) abrem cada parte em um popup. Um novo world começa em **Create → New world**. **DM** contém perfis compartilhados e a memória do DM; a engrenagem abre as World settings. Em uma conversa, **Build world** e **Run history** ficam acima desses botões.
 
-No celular, as abas inferiores ficam ocultas dentro de uma conversa. Pressione **Menu**: **Go to** no final lista cada seção. Uma seção abre sobre a conversa, então a conversa permanece onde estava. **Back to chat** na parte inferior (ou a seta no topo) fecha a seção.
+No celular, as abas inferiores ficam ocultas dentro de uma conversa. Pressione **Menu**: no final, **Home** sai da conversa e **All sections** lista cada seção. Uma seção abre sobre a conversa, então a conversa permanece onde estava. **Back to chat** na parte inferior (ou a seta no topo) fecha a seção.
 
 ## Dentro de uma conversa
 

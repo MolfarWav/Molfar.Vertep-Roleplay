@@ -20,5 +20,8 @@ export function guideTarget(event: Event | undefined): boolean {
 /** detail: 'lorebooks' | 'presets'. That view opens its first entry (a phone shows the list first). */
 export const GUIDE_DETAIL_EVENT = 'rp-guide-detail'
 
+/** detail: a Place. The "?" of that place asks for its tour, step by step. */
+export const GUIDE_TOUR_EVENT = 'rp-guide-tour'
+
 /** detail: { id } of a tip. Home's "Did you know?" asks the guide to show the tip (the same as the help list's Show me). */
 export const GUIDE_SHOW_EVENT = 'rp-guide-show'

@@ -359,7 +359,7 @@ export function PresetsView() {
                         className="text-sm"
                       />
                       {UTILITY_PROMPT_META[key]?.hint && (
-                        <p className="text-[11px] leading-relaxed text-muted-foreground">
+                        <p className="text-caption leading-relaxed text-muted-foreground">
                           {UTILITY_PROMPT_META[key].hint}
                         </p>
                       )}
@@ -488,7 +488,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
           (xml tags or a markdown heading) at assembly */}
       {!ro && (preset.groups ?? []).length > 0 && (
         <div className="flex flex-col gap-1.5 rounded-md border border-border px-2.5 py-2">
-          <p className="text-[11px] text-muted-foreground">{t('preset.groups.help')}</p>
+          <p className="text-caption text-muted-foreground">{t('preset.groups.help')}</p>
           {(preset.groups ?? []).map((g) => (
             <div key={g.id} className="flex flex-wrap items-center gap-1.5">
               <Input
@@ -498,7 +498,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                 aria-label={`Group ${g.name} name`}
               />
               <Select value={g.wrapFormat} onValueChange={(v) => v && upGroup(g.id, { wrapFormat: v as never })}>
-                <SelectTrigger className="h-7 w-28 text-[11px]" aria-label={`Wrap format for ${g.name}`}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-7 w-28 text-caption" aria-label={`Wrap format for ${g.name}`}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="xml">xml tags</SelectItem>
                   <SelectItem value="markdown">markdown heading</SelectItem>
@@ -513,7 +513,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
         </div>
       )}
       {!ro && (
-        <Button variant="ghost" size="sm" className="h-7 self-start text-[11px] text-muted-foreground" onClick={addGroup}>
+        <Button variant="ghost" size="sm" className="h-7 self-start text-caption text-muted-foreground" onClick={addGroup}>
           <Plus className="size-3.5" aria-hidden="true" /> Add group
         </Button>
       )}
@@ -544,8 +544,8 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     <Lock className="size-3.5" aria-hidden="true" />
                   </span>
                 )}
-                {s.marker && <Badge variant="outline" className="shrink-0 text-[10px]">{s.marker}</Badge>}
-                {s.content && <Badge variant="secondary" className="shrink-0 text-[10px]">{formatTokens(estimateTokens(s.content))} tok</Badge>}
+                {s.marker && <Badge variant="outline" className="shrink-0 text-caption">{s.marker}</Badge>}
+                {s.content && <Badge variant="secondary" className="shrink-0 text-caption">{formatTokens(estimateTokens(s.content))} tok</Badge>}
               </span>
               {/* explicit open control — the whole-row tap can be claimed by
                   the drag gesture (touch hold, or browsers that don't
@@ -584,18 +584,18 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
           <div className="flex flex-col gap-1">
             <button type="button" onClick={addBlank} className="flex items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent">
               <span>New custom prompt</span>
-              <Badge variant="secondary" className="text-[10px]">text</Badge>
+              <Badge variant="secondary" className="text-caption">text</Badge>
             </button>
             {library.length > 0 && (
               <>
-                <p className="mt-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <p className="mt-1 px-2 text-caption font-semibold uppercase tracking-wider text-muted-foreground">
                   Removed
                 </p>
                 {library.map((l) => (
                   <div key={l.id} className="flex items-center gap-1">
                     <button type="button" onClick={() => addFromLibrary(l)} className="flex min-w-0 flex-1 items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent">
                       <span className="truncate">{l.name}</span>
-                      {l.marker && <Badge variant="outline" className="shrink-0 text-[10px]">{l.marker}</Badge>}
+                      {l.marker && <Badge variant="outline" className="shrink-0 text-caption">{l.marker}</Badge>}
                     </button>
                     <Button
                       variant="ghost" size="sm" className="size-6 shrink-0 p-0 text-muted-foreground hover:text-destructive"
@@ -627,27 +627,27 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {s.marker === 'chatHistory' ? (
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-caption text-muted-foreground">
                       Role is fixed, chat turns are naturally user/assistant.
                     </span>
                   ) : (
                     <>
-                      <span className="text-[11px] text-muted-foreground">Send as</span>
+                      <span className="text-caption text-muted-foreground">Send as</span>
                       <Select value={s.role} onValueChange={(v) => v && upSection(s.id, { role: v as never })}>
-                        <SelectTrigger className="h-7 w-24 text-[11px]" aria-label="Role" disabled={ro}><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="h-7 w-24 text-caption" aria-label="Role" disabled={ro}><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="system">system</SelectItem>
                           <SelectItem value="user">user</SelectItem>
                           <SelectItem value="assistant">assistant</SelectItem>
                         </SelectContent>
                       </Select>
-                      <span className="text-[11px] text-muted-foreground">
+                      <span className="text-caption text-muted-foreground">
                         {s.marker === 'nsfw' ? 'Empty sends nothing. Type the prompt you want sent.' : 'Empty uses the engine-built text. Type your own to override.'}
                       </span>
                     </>
                   )}
                   <Button
-                    variant="ghost" size="sm" className="ml-auto h-6 text-[11px] text-muted-foreground hover:text-foreground"
+                    variant="ghost" size="sm" className="ml-auto h-6 text-caption text-muted-foreground hover:text-foreground"
                     disabled={ro}
                     onClick={() => removeToLibrary(s.id)}
                   >
@@ -677,7 +677,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     aria-label="Section name"
                   />
                   <Select value={s.role} onValueChange={(v) => v && upSection(s.id, { role: v as never })}>
-                    <SelectTrigger className="h-7 w-24 text-[11px]" aria-label="Role" disabled={ro}><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-7 w-24 text-caption" aria-label="Role" disabled={ro}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="system">system</SelectItem>
                       <SelectItem value="user">user</SelectItem>
@@ -685,17 +685,17 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     </SelectContent>
                   </Select>
                   <Select value={s.position} onValueChange={(v) => v && upSection(s.id, { position: v as never })}>
-                    <SelectTrigger className="h-7 w-28 text-[11px]" aria-label="Position" disabled={ro}><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-7 w-28 text-caption" aria-label="Position" disabled={ro}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="relative">relative</SelectItem>
                       <SelectItem value="in-chat">in-chat @depth</SelectItem>
                     </SelectContent>
                   </Select>
                   {s.position === 'in-chat' && (
-                    <Input type="number" value={s.depth} disabled={ro} onChange={(e) => upSection(s.id, { depth: Number(e.target.value) })} className="h-7 w-14 text-[11px]" aria-label="Depth" />
+                    <Input type="number" value={s.depth} disabled={ro} onChange={(e) => upSection(s.id, { depth: Number(e.target.value) })} className="h-7 w-14 text-caption" aria-label="Depth" />
                   )}
                   <Select value={s.groupId ?? 'none'} onValueChange={(v) => upSection(s.id, { groupId: v === 'none' ? null : v })}>
-                    <SelectTrigger className="h-7 w-28 text-[11px]" aria-label={`Group for ${s.name}`} disabled={ro || !(preset.groups ?? []).length}>
+                    <SelectTrigger className="h-7 w-28 text-caption" aria-label={`Group for ${s.name}`} disabled={ro || !(preset.groups ?? []).length}>
                       <SelectValue>{(v) => v === 'none' ? 'no group' : (groupName(v as ID) ?? 'no group')}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
@@ -707,7 +707,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     value={s.condition ?? ''}
                     disabled={ro}
                     onChange={(e) => upSection(s.id, { condition: e.target.value })}
-                    className="h-7 w-40 font-mono text-[11px]"
+                    className="h-7 w-40 font-mono text-caption"
                     placeholder="if: var==value"
                     aria-label={`Condition for ${s.name}`}
                   />
@@ -738,7 +738,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                   style={{ fieldSizing: 'content' } as React.CSSProperties}
                 />
 
-                <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
+                <div className="flex flex-wrap items-center gap-1 text-caption text-muted-foreground">
                   <span className="mr-1">Macros:</span>
                   {MACRO_HINTS.map((m) => (
                     <code key={m} className="rounded bg-muted px-1 py-0.5">{m}</code>
@@ -746,7 +746,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                 </div>
 
                 <div className="flex flex-col gap-2 rounded-md border border-primary/40 bg-primary/5 px-2.5 py-2">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
                     <span>Triggers:</span>
                     {triggerOptions.map((tg) => (
                       <button
@@ -788,7 +788,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               {maximized?.name}
-              {maximized?.marker && <Badge variant="outline" className="text-[10px]">{maximized.marker}</Badge>}
+              {maximized?.marker && <Badge variant="outline" className="text-caption">{maximized.marker}</Badge>}
               <span className="ml-auto mr-6 text-xs font-normal text-muted-foreground">
                 {maximized ? formatTokens(estimateTokens(maximized.content)) : 0} tok
               </span>
@@ -803,7 +803,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                 aria-label={`${maximized.name} content maximized`}
                 className="min-h-0 flex-1 resize-none font-mono text-sm"
               />
-              <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-1 text-caption text-muted-foreground">
                 {MACRO_HINTS.map((m) => (
                   <code key={m} className="rounded bg-muted px-1 py-0.5">{m}</code>
                 ))}
@@ -844,7 +844,7 @@ function PresetRegexPanel({ preset }: { preset: Preset }) {
         <p className="text-xs font-medium">{t('preset.regexTitle')} · {bound.length}</p>
         {!ro && bound.length > 0 && (
           <Button
-            variant="ghost" size="sm" className="ml-auto h-6 text-[11px] text-destructive"
+            variant="ghost" size="sm" className="ml-auto h-6 text-caption text-destructive"
             onClick={() => void confirm({
               title: t('preset.regexDeleteAllTitle', { n: bound.length }),
               description: t('preset.regexDeleteAllBody'),
@@ -870,11 +870,11 @@ function PresetRegexPanel({ preset }: { preset: Preset }) {
         <div key={r.id} className={cn('flex flex-wrap items-center gap-2 rounded-md border border-border px-2.5 py-1.5', !r.enabled && 'opacity-60')}>
           <Switch checked={r.enabled} disabled={ro} onCheckedChange={(v) => updateRegex(r.id, { enabled: v })} aria-label={`Enable ${r.name}`} />
           <span className="min-w-0 flex-1 truncate text-xs font-medium">{r.name}</span>
-          <code className="hidden min-w-0 max-w-56 truncate font-mono text-[10px] text-muted-foreground sm:block">
+          <code className="hidden min-w-0 max-w-56 truncate font-mono text-caption text-muted-foreground sm:block">
             {r.find || '—'} → {r.replace || '—'}
           </code>
           <Button
-            variant="ghost" size="sm" className="h-6 text-[11px] text-muted-foreground hover:text-foreground"
+            variant="ghost" size="sm" className="h-6 text-caption text-muted-foreground hover:text-foreground"
             disabled={ro}
             onClick={() => updateRegex(r.id, { scope: 'global', scopeTargetId: null })}
           >
@@ -885,7 +885,7 @@ function PresetRegexPanel({ preset }: { preset: Preset }) {
       {!ro && (
         <div className="flex flex-wrap items-center gap-1.5">
           <Select value={pick} onValueChange={(v) => v && setBindId(v)} disabled={candidates.length === 0}>
-            <SelectTrigger className="h-7 w-44 text-[11px]" aria-label={candidates.length === 0 ? t('preset.regexNoFree') : t('preset.regexPick')}>
+            <SelectTrigger className="h-7 w-44 text-caption" aria-label={candidates.length === 0 ? t('preset.regexNoFree') : t('preset.regexPick')}>
               <SelectValue placeholder={candidates.length === 0 ? t('preset.regexNoFree') : t('preset.regexPick')} />
             </SelectTrigger>
             <SelectContent>

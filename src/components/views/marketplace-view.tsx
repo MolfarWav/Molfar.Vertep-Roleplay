@@ -24,6 +24,7 @@ import { ProxyImage } from '@/components/marketplace/proxy-image'
 import { j, downscaleRemoteImage } from '@/lib/engine'
 import { clearMarketOpen, peekMarketOpen } from '@/lib/home-market'
 import { importCardFiles, importCardFromLink, importAnyCardLink, JANNY_MESSAGE } from '@/lib/card-import'
+import { JanitorImportDialog } from '@/components/character/janitor-import'
 import {
   TRANSLATE_LANGUAGES, TRANSLATE_CONCURRENCY, runLimited, planPreview, buildPreview, loadTranslateTo, saveTranslateTo,
   type PreviewOutput,
@@ -463,6 +464,7 @@ export function MarketplaceView() {
   const [linkBusy, setLinkBusy] = useState(false)
   const [linkError, setLinkError] = useState<string | null>(null)
   const [linkJanny, setLinkJanny] = useState<string | null>(null)
+  const [janitor, setJanitor] = useState<string | null>(null)
 
   /** Ids only mean something inside their source. */
   const keyOf = (item: MarketplaceItem) => `${item.source ?? source}:${item.id}`
@@ -744,7 +746,10 @@ export function MarketplaceView() {
     setLinkBusy(true)
     try {
       const r = await importAnyCardLink(url, hydrate)
-      if (r.status === 'browser-only') {
+      if (r.status === 'janitor') {
+        setJanitor(r.openUrl)
+        setLinkValue('')
+      } else if (r.status === 'browser-only') {
         setLinkJanny(r.openUrl)
       } else {
         added(r.names[0] ?? 'Character', r.characters[0], r.skippedBooks ?? 0, r.notes ?? [])
@@ -993,7 +998,7 @@ export function MarketplaceView() {
                 key={chip.label}
                 type="button"
                 onClick={() => { setFilters({ ...filters, ...chip.reset }); setPage(1) }}
-                className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground transition-colors hover:border-primary"
+                className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-primary"
                 aria-label={`Remove filter ${chip.label}`}
               >
                 {chip.label}
@@ -1008,7 +1013,7 @@ export function MarketplaceView() {
               <button
                 type="button"
                 onClick={() => patch({ creator: null, page: 1 })}
-                className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground transition-colors hover:border-primary"
+                className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-primary"
                 aria-label={`Stop browsing ${creator}`}
               >
                 <User className="size-3" aria-hidden="true" />
@@ -1021,7 +1026,7 @@ export function MarketplaceView() {
                 key={t}
                 type="button"
                 onClick={() => patch({ tags: tags.filter((x) => x !== t), page: 1 })}
-                className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground transition-colors hover:border-primary"
+                className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-primary"
                 aria-label={`Remove tag filter ${t}`}
               >
                 {t}
@@ -1032,7 +1037,7 @@ export function MarketplaceView() {
               <button
                 type="button"
                 onClick={() => patch({ tagsMode: tagsMode === 'all' ? 'any' : 'all', page: 1 })}
-                className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+                className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground transition-colors hover:text-foreground"
                 aria-label={`Match ${tagsMode === 'all' ? 'any' : 'all'} tags instead`}
               >
                 {tagsMode === 'all' ? 'all tags' : 'any tag'}
@@ -1041,19 +1046,20 @@ export function MarketplaceView() {
             <button
               type="button"
               onClick={() => patch({ tags: [], creator: null, page: 1 })}
-              className="rounded-full px-2 py-0.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+              className="rounded-full px-2 py-0.5 text-caption text-muted-foreground transition-colors hover:text-foreground"
             >
               clear
             </button>
           </div>
         )}
-        {NOTES[source] && <p className="text-[11px] leading-4 text-muted-foreground">{NOTES[source]}</p>}
+        {NOTES[source] && <p className="text-caption leading-4 text-muted-foreground">{NOTES[source]}</p>}
         {source === 'wyvern' && applied && (
-          <p className="text-[11px] leading-4 text-muted-foreground">A search term ranks by relevance, so the sort does not apply.</p>
+          <p className="text-caption leading-4 text-muted-foreground">A search term ranks by relevance, so the sort does not apply.</p>
         )}
         {source === 'risurealm' && sort === 'downloads' && !applied && (
-          <p className="text-[11px] leading-4 text-muted-foreground">Most downloaded only orders a search: type a word and press Enter.</p>
+          <p className="text-caption leading-4 text-muted-foreground">Most downloaded only orders a search: type a word and press Enter.</p>
         )}
+        <JanitorImportDialog open={janitor !== null} onOpenChange={(o) => { if (!o) setJanitor(null) }} link={janitor ?? ''} />
         <form onSubmit={(e) => void importLink(e)} className="flex flex-col gap-1.5" aria-label="Import a card from a link">
           {linkError && <p role="alert" className="text-xs text-destructive">{linkError}</p>}
           {linkJanny && (
@@ -1111,7 +1117,7 @@ export function MarketplaceView() {
               <EmptyDescription>Could not reach the marketplace. Check your connection and try again.</EmptyDescription>
               <div className="flex items-center gap-1 text-xs text-muted-foreground" data-testid="market-error-detail">
                 Technical detail
-                <InfoTip label="Technical detail"><code className="break-all font-mono text-[11px]">{error}</code></InfoTip>
+                <InfoTip label="Technical detail"><code className="break-all font-mono text-caption">{error}</code></InfoTip>
               </div>
             </EmptyHeader>
           </Empty>
@@ -1151,38 +1157,38 @@ export function MarketplaceView() {
                       className="aspect-square w-full object-cover"
                     />
                     {item.nsfw && (
-                      <Badge className="absolute left-1.5 top-1.5 bg-destructive/90 text-[10px] text-white">18+</Badge>
+                      <Badge className="absolute left-1.5 top-1.5 bg-destructive/90 text-caption text-white">18+</Badge>
                     )}
                     {libraryNames.has(item.name.trim().toLowerCase()) && (
                       <span
                         title="You may already have a character with this name"
-                        className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-background/85 px-1.5 py-0.5 text-[10px] font-medium text-foreground backdrop-blur"
+                        className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-background/85 px-1.5 py-0.5 text-caption font-medium text-foreground backdrop-blur"
                       >
                         <BookBookmark className="size-3" aria-hidden="true" />library
                       </span>
                     )}
                     <span
                       title={`From ${sourceName(item.source ?? source)}`}
-                      className="absolute bottom-1.5 right-1.5 rounded-full bg-background/85 px-1.5 py-0.5 text-[10px] font-medium text-foreground backdrop-blur"
+                      className="absolute bottom-1.5 right-1.5 rounded-full bg-background/85 px-1.5 py-0.5 text-caption font-medium text-foreground backdrop-blur"
                     >
                       {sourceName(item.source ?? source)}
                     </span>
                     {downloaded.has(keyOf(item)) && (
-                      <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                      <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-cta text-cta-foreground">
                         <Check className="size-3" aria-hidden="true" />
                       </span>
                     )}
                   </span>
                   <span className="flex flex-col gap-1 p-2.5">
                     <span className="line-clamp-1 text-sm font-semibold">{item.name}</span>
-                    {item.creator && <span className="line-clamp-1 text-[11px] text-muted-foreground">by {item.creator}</span>}
+                    {item.creator && <span className="line-clamp-1 text-caption text-muted-foreground">by {item.creator}</span>}
                     <span className="line-clamp-2 text-xs text-muted-foreground">{item.tagline || item.description}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
                       <FeatureBadges item={item} />
-                      {item.topics.slice(0, 3).map((t) => <Badge key={t} variant="secondary" className="text-[10px]">{t}</Badge>)}
+                      {item.topics.slice(0, 3).map((t) => <Badge key={t} variant="secondary" className="text-caption">{t}</Badge>)}
                     </span>
                     {(item.downloads > 0 || item.favorites > 0) && (
-                      <span className="mt-1 flex items-center gap-2 text-[10px] text-muted-foreground">
+                      <span className="mt-1 flex items-center gap-2 text-caption text-muted-foreground">
                         {item.downloads > 0 && <span className="flex items-center gap-0.5" title="Downloads"><DownloadSimple className="size-3" aria-hidden="true" />{fmtCount(item.downloads)}</span>}
                         {item.favorites > 0 && <span className="flex items-center gap-0.5" title="Favorites"><Heart className="size-3" aria-hidden="true" />{fmtCount(item.favorites)}</span>}
                       </span>
@@ -1216,7 +1222,7 @@ export function MarketplaceView() {
                   <div className="flex min-w-0 flex-col items-start gap-1.5">
                     <DialogTitle className="leading-tight">{detail.name}</DialogTitle>
                     <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                      <span className="rounded-full border border-border bg-accent px-2 py-0.5 text-[10px] font-medium text-accent-foreground">{sourceName(detailSource)}</span>
+                      <span className="rounded-full border border-border bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground">{sourceName(detailSource)}</span>
                       {detailSource === 'chub' || detailSource === 'charavault' ? (
                         <button
                           type="button"
@@ -1231,7 +1237,7 @@ export function MarketplaceView() {
                       ) : null}
                       {detail.createdAt && <span>{new Date(detail.createdAt).toLocaleDateString()}</span>}
                     </DialogDescription>
-                    <span className="flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                    <span className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
                       {detail.downloads > 0 && <span className="flex items-center gap-0.5" title="Downloads"><DownloadSimple className="size-3" aria-hidden="true" />{fmtCount(detail.downloads)}</span>}
                       {detail.favorites > 0 && <span className="flex items-center gap-0.5" title="Favorites"><Heart className="size-3" aria-hidden="true" />{fmtCount(detail.favorites)}</span>}
                       {detail.tokens > 0 && <span title="Token estimate for the card">{fmtCount(detail.tokens)} tok</span>}
@@ -1244,7 +1250,7 @@ export function MarketplaceView() {
                       )}
                     </span>
                     {libraryNames.has(detail.name.trim().toLowerCase()) && (
-                      <span className="flex items-center gap-1 rounded-full border border-border bg-accent px-2 py-0.5 text-[10px] text-muted-foreground">
+                      <span className="flex items-center gap-1 rounded-full border border-border bg-accent px-2 py-0.5 text-caption text-muted-foreground">
                         <BookBookmark className="size-3" aria-hidden="true" />
                         you may already have a character with this name
                       </span>
@@ -1256,14 +1262,14 @@ export function MarketplaceView() {
                           type="button"
                           onClick={() => { toggleTag(t); closeDetail() }}
                           title={`Filter the catalog by ${t}`}
-                          className="rounded-full border border-transparent bg-accent px-2 py-0.5 text-[10px] text-accent-foreground transition-colors hover:border-primary/50"
+                          className="rounded-full border border-transparent bg-accent px-2 py-0.5 text-caption text-accent-foreground transition-colors hover:border-primary/50"
                         >
                           {t}
                         </button>
                       ) : (
-                        <span key={t} className="rounded-full bg-accent px-2 py-0.5 text-[10px] text-accent-foreground">{t}</span>
+                        <span key={t} className="rounded-full bg-accent px-2 py-0.5 text-caption text-accent-foreground">{t}</span>
                       ))}
-                      {detail.topics.length > 12 && <Badge variant="outline" className="text-[10px]">+{detail.topics.length - 12}</Badge>}
+                      {detail.topics.length > 12 && <Badge variant="outline" className="text-caption">+{detail.topics.length - 12}</Badge>}
                     </span>
                   </div>
                 </div>
@@ -1315,7 +1321,7 @@ export function MarketplaceView() {
 
               {detailSource !== 'janny' && (
               <div className="flex flex-col gap-3 border-t border-border pt-3">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Card preview</h3>
+                <h3 className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">Card preview</h3>
                 {detailLoading && (
                   <p className="flex items-center gap-2 text-xs text-muted-foreground">
                     <CircleNotch className="size-3.5 animate-spin" aria-hidden="true" />Loading the card…
@@ -1332,10 +1338,10 @@ export function MarketplaceView() {
                     {greetings.length > 0 && (
                       <section className="flex flex-col gap-1.5">
                         <span className="flex items-center justify-between">
-                          <h4 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">First message</h4>
+                          <h4 className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">First message</h4>
                           {greetings.length > 1 && (
                             <span className="flex items-center gap-1">
-                              <span className="text-[10px] tabular-nums text-muted-foreground">{greetingIdx + 1}/{greetings.length}</span>
+                              <span className="text-caption tabular-nums text-muted-foreground">{greetingIdx + 1}/{greetings.length}</span>
                               <Button variant="outline" size="sm" className="size-6 p-0" disabled={greetingIdx === 0} onClick={() => setGreetingIdx((i) => i - 1)} aria-label="Previous greeting"><CaretLeft className="size-3.5" aria-hidden="true" /></Button>
                               <Button variant="outline" size="sm" className="size-6 p-0" disabled={greetingIdx >= greetings.length - 1} onClick={() => setGreetingIdx((i) => i + 1)} aria-label="Next greeting"><CaretRight className="size-3.5" aria-hidden="true" /></Button>
                             </span>
@@ -1353,7 +1359,7 @@ export function MarketplaceView() {
                     <CardSection title="System prompt" text={shown.data!.systemPrompt} />
                     <CardSection title="Post-history instructions" text={shown.data!.postHistoryInstructions} />
                     {detailData.lorebookEntries !== 0 && (
-                      <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
                         <BookOpenText className="size-3.5" aria-hidden="true" />
                         {detailData.lorebookEntries < 0
                           ? 'Has a lorebook, imported on download.'
@@ -1382,7 +1388,7 @@ export function MarketplaceView() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={getOnJanny}
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-md bg-cta px-3 text-xs font-medium text-cta-foreground hover:bg-cta/80"
                   >
                     <ArrowSquareOut className="size-3.5" aria-hidden="true" />Get on {sourceName(detailSource)}
                   </a>
@@ -1456,7 +1462,7 @@ function DropBar({ hydrate, onOpen }: { hydrate: () => Promise<void>; onOpen: (i
       {done && (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" role="status">
           {done.names.length > 0 ? <>Imported: {done.names.join(', ')}</> : <span className="text-muted-foreground">Nothing was imported.</span>}
-          {done.names.length > 0 && <Button variant="outline" size="sm" className="h-6 text-[11px]" onClick={() => onOpen(done.first)}>{done.names.length > 1 ? 'Open the first' : 'Open character'}</Button>}
+          {done.names.length > 0 && <Button variant="outline" size="sm" className="h-6 text-caption" onClick={() => onOpen(done.first)}>{done.names.length > 1 ? 'Open the first' : 'Open character'}</Button>}
         </p>
       )}
     </div>
@@ -1468,12 +1474,12 @@ function FeatureBadges({ item }: { item: Pick<MarketplaceItem, 'hasLore' | 'hasE
   return (
     <>
       {item.hasLore && (
-        <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-500/60 bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+        <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-500/60 bg-amber-500/15 px-1.5 py-0.5 text-caption font-medium text-amber-700 dark:text-amber-300">
           <BookOpenText className="size-3" aria-hidden="true" />Lorebook
         </span>
       )}
       {item.hasEmotions && (
-        <span className="inline-flex items-center gap-0.5 rounded-full border border-rose-500/60 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-medium text-rose-700 dark:text-rose-300">
+        <span className="inline-flex items-center gap-0.5 rounded-full border border-rose-500/60 bg-rose-500/15 px-1.5 py-0.5 text-caption font-medium text-rose-700 dark:text-rose-300">
           <Smiley className="size-3" aria-hidden="true" />Emotions
         </span>
       )}
@@ -1488,7 +1494,7 @@ function CardSection({ title, text, markdown = false }: { title: string; text: s
   if (!trimmed) return null
   return (
     <section className="flex flex-col gap-1.5">
-      <h4 className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{title}</h4>
+      <h4 className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">{title}</h4>
       <div className={cn('max-h-56 overflow-y-auto rounded-md bg-accent/40 px-3 py-2 text-xs leading-5', !markdown && 'whitespace-pre-wrap')}>
         {markdown ? <Markdown content={trimmed} css={false} /> : trimmed}
       </div>
@@ -1553,7 +1559,7 @@ function TagsPicker(props: {
             <Tag className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">Tags</span>
             {props.tags.length > 0 && (
-              <span className="flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+              <span className="flex min-w-4 items-center justify-center rounded-full bg-cta px-1 text-caption font-semibold text-cta-foreground">
                 {props.tags.length}
               </span>
             )}
@@ -1587,12 +1593,12 @@ function TagsPicker(props: {
                 aria-pressed={active}
                 className={cn(
                   'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-accent',
-                  active && 'text-primary',
+                  active && 'text-cta',
                 )}
               >
                 <Check className={cn('size-3.5 shrink-0', !active && 'invisible')} aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">{v.tag}</span>
-                {v.n > 0 && <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">{v.n}</span>}
+                {v.n > 0 && <span className="shrink-0 text-caption tabular-nums text-muted-foreground">{v.n}</span>}
               </button>
             )
           })}
@@ -1641,7 +1647,7 @@ function FiltersPanel(props: {
 
   const num = (key: 'minTokens' | 'maxTokens' | 'maxDaysAgo' | 'minTags', label: string, placeholder: string) => (
     <label className="flex min-w-0 flex-1 flex-col gap-1">
-      <span className="text-[11px] text-muted-foreground">{label}</span>
+      <span className="text-caption text-muted-foreground">{label}</span>
       <Input
         type="number"
         min={1}
@@ -1675,7 +1681,7 @@ function FiltersPanel(props: {
             <SlidersHorizontal className="size-4" aria-hidden="true" />
             <span className="hidden sm:inline">Filters</span>
             {active > 0 && (
-              <span className="flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+              <span className="flex min-w-4 items-center justify-center rounded-full bg-cta px-1 text-caption font-semibold text-cta-foreground">
                 {active}
               </span>
             )}
@@ -1686,7 +1692,7 @@ function FiltersPanel(props: {
         <div className="max-h-[min(70dvh,32rem)] space-y-3 overflow-y-auto p-3">
           {!cv && (<>
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] text-muted-foreground">Adult cards</span>
+            <span className="text-caption text-muted-foreground">Adult cards</span>
             <div className="flex gap-1">
               {([['safe', 'Hide'], ['include', 'Include'], ['only', 'Only']] as const).map(([v, label]) => (
                 <Button
@@ -1727,7 +1733,7 @@ function FiltersPanel(props: {
           </div>
 
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-muted-foreground">Min rating</span>
+            <span className="text-caption text-muted-foreground">Min rating</span>
             <Select value={draft.minAiRating || 'any'} onValueChange={(v) => set('minAiRating', v == null || v === 'any' ? '' : String(v))}>
               <SelectTrigger className="h-8 text-xs" aria-label="Minimum rating">
                 <SelectValue />
@@ -1741,7 +1747,7 @@ function FiltersPanel(props: {
           </>)}
 
           <label className="flex flex-col gap-1">
-            <span className="text-[11px] text-muted-foreground">Exclude tags</span>
+            <span className="text-caption text-muted-foreground">Exclude tags</span>
             <Input
               value={excludeText}
               onChange={(e) => setExcludeText(e.target.value)}
@@ -1754,7 +1760,7 @@ function FiltersPanel(props: {
           {(!cv || lorebookOnly.length > 0) && (<>
           <Separator />
 
-          <span className="block text-[11px] text-muted-foreground">Must have</span>
+          <span className="block text-caption text-muted-foreground">Must have</span>
           <div className="grid gap-2">
             {(cv ? lorebookOnly : REQUIREMENTS).map((r) => (
               <label key={r.key} className="flex items-center gap-2 text-xs">

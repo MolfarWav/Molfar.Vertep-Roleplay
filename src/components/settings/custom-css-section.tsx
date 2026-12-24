@@ -1,7 +1,8 @@
 
 import { useEffect, useRef, useState } from "react"
-import { Check, ArrowCounterClockwise, Warning } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, Warning } from '@phosphor-icons/react'
 import { toast } from "sonner"
+import type { ChangeRow } from "@/components/character/use-record-draft"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { useApp } from "@/lib/store"
@@ -49,41 +50,60 @@ export function lintCss(css: string): string | null {
   return null
 }
 
-/** Typed but not applied: kept while the app is open, so going to another section does not lose it. `base` is
+/** Typed but not saved: kept while the app is open, so going to another section does not lose it. `base` is
  *  what was applied when it was typed; once that changes (reset, import) the draft is stale. */
 let kept: { base: string; text: string } | null = null
 
-/**
- * Custom CSS: a plain editor whose contents are injected into
- * a <style> tag on every change. Applied last, so it wins over theme variables.
- */
-export function CustomCssSection() {
-  const saved = useApp((s) => s.settings.customCss)
-  const updateSettings = useApp((s) => s.updateSettings)
+/** The custom CSS being typed and its save bar: the same bar as in the card editor (Molfar.Vertep#715, RPB-26). */
+export function useCssDraft() {
   const t = useT()
-  const [draft, setDraft] = useState(() => (kept && kept.base === saved ? kept.text : saved))
-  const ref = useRef<HTMLTextAreaElement>(null)
-  const seen = useRef(saved)
+  const stored = useApp((s) => s.settings.customCss)
+  const updateSettings = useApp((s) => s.updateSettings)
+  const [draft, setDraft] = useState(() => (kept && kept.base === stored ? kept.text : stored))
+  const [dropped, setDropped] = useState<string | null>(null)
+  const [saved, setSaved] = useState(false)
+  const seen = useRef(stored)
 
   // Pull in external changes (theme import, reset) without clobbering typing.
   useEffect(() => {
-    if (seen.current === saved) return
-    seen.current = saved
-    setDraft(saved)
+    if (seen.current === stored) return
+    seen.current = stored
+    setDraft(stored)
+  }, [stored])
+  useEffect(() => { kept = draft === stored ? null : { base: stored, text: draft } }, [draft, stored])
+  useEffect(() => {
+    if (!saved) return
+    const id = setTimeout(() => setSaved(false), 2500)
+    return () => clearTimeout(id)
   }, [saved])
-  useEffect(() => { kept = draft === saved ? null : { base: saved, text: draft } }, [draft, saved])
 
+  const edit = (text: string) => { setDraft(text); setDropped(null); setSaved(false) }
+  const discard = () => { setDropped(draft); setDraft(stored) }
   const error = lintCss(draft)
-  const dirty = draft !== saved
-
-  const apply = () => {
-    if (error) {
-      toast.error(error)
-      return
-    }
-    updateSettings({ customCss: draft })
-    toast.success(t("stg.css.applied"))
+  const dirty = draft !== stored
+  return {
+    draft, edit, error, dirty, saved, discard,
+    discarded: dropped !== null,
+    undo: () => { if (dropped !== null) edit(dropped) },
+    forget: () => setDropped(null),
+    save: () => {
+      if (error) { toast.error(error); return }
+      setDropped(null)
+      updateSettings({ customCss: draft })
+      setSaved(true)
+    },
+    rows: dirty ? [{ id: "customCss", label: t("stg.sec.css"), parts: [{ before: stored, after: draft }], revert: discard }] satisfies ChangeRow[] : [],
   }
+}
+
+/**
+ * Custom CSS: a plain editor whose contents are injected into
+ * a <style> tag once saved. Applied last, so it wins over theme variables.
+ */
+export function CustomCssSection({ css }: { css: ReturnType<typeof useCssDraft> }) {
+  const t = useT()
+  const { draft, edit: setDraft, error, save: apply } = css
+  const ref = useRef<HTMLTextAreaElement>(null)
 
   const insert = (css: string) => {
     const next = draft.trim() ? `${draft.replace(/\s+$/, "")}\n\n${css}` : css
@@ -97,19 +117,19 @@ export function CustomCssSection() {
   return (
     <div className="flex flex-col gap-3" data-set="css-editor">
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("stg.sec.css")}</h3>
+        <h4 className="text-sm font-semibold">{t("stg.sec.css")}</h4>
         <p className="mt-1 text-xs text-muted-foreground">
           {t("stg.css.intro")}{" "}
-          <code className="rounded bg-muted px-1 py-0.5 text-[11px]">.mes_text</code>,{" "}
-          <code className="rounded bg-muted px-1 py-0.5 text-[11px]">.mes_text q</code>,{" "}
-          <code className="rounded bg-muted px-1 py-0.5 text-[11px]">.mes_text em</code>,{" "}
-          <code className="rounded bg-muted px-1 py-0.5 text-[11px]">.chat-column</code>.
+          <code className="rounded bg-muted px-1 py-0.5 text-xs">.mes_text</code>,{" "}
+          <code className="rounded bg-muted px-1 py-0.5 text-xs">.mes_text q</code>,{" "}
+          <code className="rounded bg-muted px-1 py-0.5 text-xs">.mes_text em</code>,{" "}
+          <code className="rounded bg-muted px-1 py-0.5 text-xs">.chat-column</code>.
         </p>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
         {SNIPPETS.map((s) => (
-          <Button key={s.name} variant="outline" size="sm" className="h-7 text-xs max-md:h-10" onClick={() => insert(s.css)}>
+          <Button key={s.name} variant="outline" size="sm" className="h-8 text-xs max-md:h-10" onClick={() => insert(s.css)}>
             + {t(s.name)}
           </Button>
         ))}
@@ -141,7 +161,7 @@ export function CustomCssSection() {
           className="w-full resize-y rounded-md border border-border bg-background px-3 py-2 font-mono text-xs leading-relaxed outline-none focus:ring-1 focus:ring-ring"
         />
         {error ? (
-          <p className="flex items-center gap-1.5 text-[11px] text-destructive" role="alert">
+          <p className="flex items-center gap-1.5 text-xs text-destructive" role="alert">
             <Warning className="size-3 shrink-0" aria-hidden="true" />
             {error}
           </p>
@@ -150,33 +170,12 @@ export function CustomCssSection() {
         )}
       </div>
 
-      {dirty && <p className="text-caption text-amber-700 dark:text-amber-300" role="status">{t("stg.css.notApplied")}</p>}
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" onClick={apply} disabled={!dirty || !!error} className="gap-1.5 max-md:h-10">
-          <Check className="size-3.5" aria-hidden="true" />
-          {t("stg.css.apply")}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setDraft(saved)}
-          disabled={!dirty}
-          className="max-md:h-10"
-        >
-          {t("stg.css.revert")}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="ml-auto gap-1.5 text-muted-foreground max-md:h-10"
-          onClick={() => { setDraft(""); updateSettings({ customCss: "" }); toast.success(t("stg.css.cleared")) }}
-          disabled={!draft && !saved}
-        >
+      {draft && (
+        <Button variant="ghost" size="sm" className="w-fit gap-1.5 text-muted-foreground max-md:h-10" onClick={() => setDraft("")}>
           <ArrowCounterClockwise className="size-3.5" aria-hidden="true" />
           {t("stg.css.clear")}
         </Button>
-      </div>
+      )}
     </div>
   )
 }

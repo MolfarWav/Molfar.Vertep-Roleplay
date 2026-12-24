@@ -1,4 +1,4 @@
-<!-- source: a8972d2148d2 -->
+<!-- source: d5abdca9c3e9 -->
 # Das Szenen-Dashboard
 
 Das Dashboard verfolgt, wer anwesend ist, wie jeder Charakter über dich denkt, was sie tragen und wissen, und die offenen Handlungsstränge. Auf dem Desktop zeigt ein kompakter Streifen neben dem Chat die Blöcke, die du auswählst; öffne **Dashboard** für die vollständige Ansicht. Auf dem Handy öffnest du es über ein Porträt. Der Hilfe-Artikel *Scene dashboard* listet seine Felder auf.
@@ -99,7 +99,7 @@ Es fügt dem Sensor-Aufruf etwa 430 Tokens hinzu, seiner Antwort 60 bis 120 und 
 
 ## Wann es aktualisiert wird
 
-Der Button "Settings" im Dashboard öffnet seine Einstellungen, und **Set up > Dashboard settings** in der Chat-Kopfzeile (auf einem Telefon: Menu > Set up) führt direkt dorthin; der Sensor-Tab hat den Modus und den Schalter **Tell me about proposed souls**. Seine übrigen Teile (wie er liest, Erinnerungen, Quests, Journal, eigene Pläne, Prompts) öffnen sich als Fenster über die farbigen Buttons auf diesem Tab:
+Der Button "Settings" im Dashboard öffnet seine Einstellungen, und **Set up > Dashboard settings** in der Chat-Kopfzeile (auf einem Telefon: Menu > Set up) führt direkt dorthin; der Sensor-Tab hat den Modus und den Schalter **Tell me about proposed souls**. Seine übrigen Teile (wie er liest, Erinnerungen, Quests, Journal, eigene Pläne, Prompts) öffnen sich als Fenster über die farbigen Buttons auf diesem Tab. Änderungen an den Einstellungen und am Ereignis-Vokabular warten auf **Save changes** unten; **Show changes** listet sie auf, und **Put back** setzt eine einzelne Änderung zurück:
 
 - **Sensor** (Standard): Nach jeder Antwort liest ein Modell die neuen Nachrichten und meldet, was passiert ist.
 - **Fast: inside the story reply**: Für starke Modelle. Das Story-Modell schreibt den Bericht selbst am Ende seiner Antwort, ohne separaten Aufruf, was jeder Antwort einige Tokens hinzufügt. Wenn es den Bericht auslässt, läuft der übliche Sensor.

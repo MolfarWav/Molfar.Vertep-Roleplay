@@ -37,7 +37,7 @@ export function CharacterPicker({ ids, onChange }: { ids: string[]; onChange: (i
             {characters.map((c) => (
               <li key={c.id}>
                 <label className="flex min-h-10 items-center gap-2 rounded-md px-1.5 text-body hover:bg-accent/50 md:min-h-8">
-                  <input type="checkbox" className="size-4 accent-primary" checked={ids.includes(c.id)} onChange={() => toggle(c.id)} />
+                  <input type="checkbox" className="size-4 accent-cta" checked={ids.includes(c.id)} onChange={() => toggle(c.id)} />
                   <span className="truncate">{c.name}</span>
                 </label>
               </li>

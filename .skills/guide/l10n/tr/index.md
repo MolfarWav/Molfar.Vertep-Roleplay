@@ -1,4 +1,4 @@
-<!-- source: 4a0160c2e57b -->
+<!-- source: a7d9b9d328a0 -->
 # Rol yapma: genel bakış
 
 Rol yapma, Molfar Vertep'in hikâye uygulamasıdır: karakter kartları tutarsınız, onlarla sohbetler oynatırsınız ve uygulamanın sahneyi izlemesine, hikâyeyi hatırlamasına ve etrafınızdaki dünyayı yürütmesine izin verirsiniz. Bu sayfa bir haritadır. Uygulamanın kendi **Help** bölümünde (kenar çubuğunda) neredeyse her ekran için kısa bir makale vardır; bu kılavuz parçaların nasıl bir araya geldiğini açıklar. Sağlayıcıları ana Ayarlar'da bağlayın ([[vertep:models]]). Her görevi hangi mevcut modellerin üstleneceğini seçmek için **Game setup → Models** bölümünü açın.
@@ -23,21 +23,21 @@ Sohbet kısayollarını yeniden sıralamak için başlık menülerindeki yıldı
 
 ## Neler nerede
 
-Masaüstünde Home'u seçin veya dört menüden birini açın. Telefonda bir sohbetin dışında alttaki sekmeleri, sohbetin içinde **Menu → Go to** yolunu kullanın.
+Masaüstünde Home'u seçin veya dört menüden birini açın. Telefonda alt sekmeleri kullanın; **More** aynı dört gruptaki **All sections**'ı açar. Bir sohbetin içinde **Menu**'nün sonunda **Home** ve **All sections** bulunur.
 
 - **Play**; Chats, karakter ve persona galerileri, Groups ve Marketplace'i açar.
 - **Create** yeni bir karakter kartı başlatır veya persona oluşturucuyu yazma, görüşme ve dosya seçenekleriyle açar.
 - **Story & lore**; Lorebooks, Library, Canvas, Chat worlds ve My worlds içerir.
 - **Game setup**; Game Master, Models, Presets, Agents, Shortcuts, Tools ve Roleplay settings içerir. Rozetinde bekleyen Game Master hafıza önerileri yer alır.
-- **Inbox** ve **Help** en altta kalır. Inbox, sizi bekleyen işleri listeler: başarısız arka plan işleri ve öneriler gibi.
+- **Inbox** ve **Help** en altta kalır. Help, numaralı adımlar halinde beş ilk soru ve bir aramayla açılır; makaleler aşağıda konuya göre katlanmış olarak listelenir. Inbox, sizi bekleyen işleri listeler: başarısız arka plan işleri ve öneriler gibi.
 
-Bölümler ortalanmış pencerelerde açılır. Bağlantılı bir bölümü açmak bir seviye derine iner; **Back** bir seviye geri döner ve **Escape** açık olan pencereyi kapatır. Yolda zaten bulunan bir bölümü yeniden açmak, var olan penceresine döner. Telefonlarda bölüm sayfaları ve bir sohbetin dışındaki gezinme, sayfa düzenlerini korur.
+Bölümler ortalanmış pencerelerde açılır. Bağlantılı bir bölümü açmak bir seviye derine iner; **Back** bir seviye geri döner ve **Escape** açık olan pencereyi kapatır. Yolda zaten bulunan bir bölümü yeniden açmak, var olan penceresine döner. Telefonlarda bölüm sayfaları ve bir sohbetin dışındaki gezinme, sayfa düzenlerini korur. Bir bölümün başlığındaki **?**, orada ne olduğunu söyler ve adım adım gösterebilir; kendiliğinden başlayan tek tur, ilk sohbetinizdeki turdur.
 
 Rol yapmanın kendi ayarlarının kenar çubuğunda bir öğesi yoktur. Bunları **Game setup**’dan veya Home başlığındaki "Roleplay settings" düğmesiyle açın; bu düğme ilk sohbetinizden sonra orada olur (telefonda menüde).
 
 World bölümünün listesinde üç hedef vardır: **Chats**, **Worlds** ve **DM**. Genel görünümünü açmak için bir sohbet veya kayıtlı bir dünya seçin. Üstündeki düğmeler (**Places**, **World book**, **Backgrounds** ve kayıtlı bir dünya için **Details**) her bir bölümü bir açılır pencerede açar. Yeni bir dünya **Create → New world** ile başlar. **DM** ortak profilleri ve DM hafızasını içerir; dişli simgesi World ayarlarını açar. Bir sohbette **Build world** ve **Run history**, bu düğmelerin üstünde yer alır.
 
-Telefonda bir sohbetin içinde alt sekmeler gizlidir. **Menu** düğmesine basın: sonundaki **Go to** her bölümü listeler. Bir bölüm sohbetin üzerinde açılır, böylece sohbet olduğu yerde kalır. Alttaki **Back to chat** (veya üstteki ok) bölümü kapatır.
+Telefonda bir sohbetin içinde alt sekmeler gizlidir. **Menu** düğmesine basın: sonundaki **Home** sohbetten çıkar ve **All sections** her bölümü listeler. Bir bölüm sohbetin üzerinde açılır, böylece sohbet olduğu yerde kalır. Alttaki **Back to chat** (veya üstteki ok) bölümü kapatır.
 
 ## Bir sohbetin içinde
 

@@ -104,7 +104,7 @@ function CastStatus({ chatId, stamp, lore }: { chatId: string; stamp: string; lo
             ))}
           </ul>
         )}
-        <button type="button" onClick={load} className="self-start text-caption text-primary underline-offset-2 hover:underline max-md:min-h-10">
+        <button type="button" onClick={load} className="self-start text-caption text-cta underline-offset-2 hover:underline max-md:min-h-10">
           {t('world.dice.log.refresh')}
         </button>
       </div>
@@ -136,7 +136,7 @@ function CastLog({ chatId, stamp }: { chatId: string; stamp: string }) {
               ))}
             </ul>
           )}
-          <button type="button" onClick={load} className="self-start text-caption text-primary underline-offset-2 hover:underline max-md:min-h-10">
+          <button type="button" onClick={load} className="self-start text-caption text-cta underline-offset-2 hover:underline max-md:min-h-10">
             {t('world.dice.log.refresh')}
           </button>
         </div>

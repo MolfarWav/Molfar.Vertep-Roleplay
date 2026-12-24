@@ -150,7 +150,7 @@ export function WorkerLine({
             {t('lit.w.rebuild', { n: buildN, total: buildTotal })}
           </div>
           <div className="h-1 overflow-hidden rounded bg-muted">
-            <div className="h-full bg-primary transition-all" style={{ width: `${buildPct}%` }} />
+            <div className="h-full bg-cta transition-all" style={{ width: `${buildPct}%` }} />
           </div>
         </div>
       )}

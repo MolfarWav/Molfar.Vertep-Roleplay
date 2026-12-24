@@ -1,4 +1,4 @@
-<!-- source: 9e81cfca03a6 -->
+<!-- source: fe521e987784 -->
 # キャラクター、ペルソナ、グループ
 
 遊ぶものはすべて4つのセクションに分かれています：Characters、Groups、Personas、Marketplace。このページではそれぞれの役割を説明します。詳細はヘルプ記事「*Your characters*」「*The card editor tabs*」「*Groups of characters*」をご覧ください。
@@ -82,6 +82,7 @@ Turnsタブには**How they talk**もあります：**Interruptions**（メン�
 ## カードの入手
 
 - 「Import card」はPNGまたはJSONファイルを1つでも複数でも受け付け、Chub、RisuRealm、CharaVault、Botbooru、または直接ファイルへのリンクにも対応します。
+- **From JanitorAI**（Characters、⋯メニュー、Import。「Import from a link」やMarketplaceにJanitorAIのリンクを貼り付けても同じウィンドウが開きます）を使うと、あたかもVertepがあなたのAIモデルであるかのように、サイトからVertepへキャラクターを送れます。ページに「Proxy allowed」と表示されているキャラクターでのみ機能し、それ以外は届きません。**Get the address**を押し、3つの値をJanitorAIのチャットのAPI Settingsに貼り付けて、短いメッセージを送ってください。ウィンドウにキャラクターが表示されます：テキストを確認し、JanitorAIで使っている名前を入力して{{user}}に戻し、画像を追加し（キャラクターのページでコピーしてウィンドウでCtrl+Vを押すか、ファイルをドロップします。サイトは画像を送らないためです）、インポートします。その後、Profileタブの**Structure it**でテキストがフィールドに整理されます。これには管理者アカウントが必要です。アドレスはウィンドウを開いている間だけ有効で、最大30分です。Vertepが動いているコンピューターのブラウザーでは、キャラクターは直接そこへ届きます。別のデバイスから、またはJanitorAIが「Failed to fetch」と表示する場合は、代わりにウィンドウでインターネットアドレスを取得できます（**Get an internet address**）：それにはVertepのコンピューターに無料プログラム`cloudflared`が必要で（ウィンドウにインストール方法が表示されます）、キャラクターのテキストはCloudflareを経由します。lorebookは丸ごとは渡ってきません：JanitorAIはチャット内の単語が呼び起こすエントリだけを、keywordなしで送ります。メッセージにそのキャラクターの世界の人物や場所の名前を入れてください。ウィンドウを開いている間、同じチャットでもう1通送るとさらに追加されます。それらはカード自身のlorebookになります。Vertepが各エントリに名前を付け、内容からkeywordを付けます。ウィンドウで確認してください。keywordがあれば、チャットにその言葉が出たときだけエントリが呼び起こされ、なければ常に有効です。インポート後にメッセージで**Tidy the lorebook with Molfar**を押すと、Molfarにブックの整理を頼めます。彼は最初に計画を示します。インポート前にエントリを結合したり、切ったり（`---`の行）、削除したりもできます。
 - Marketplaceは複数のソースを同時に検索します。結果を開いてカード全体を読んでからインポートしてください。各ソースには独自の並べ替え順（Trendingもその一つです）とアダルトフィルターがあり、設定したフィルターは×付きのチップとして表示され、手動ダウンロードが必要なものもあります。
 - リンクからインポートしたカードは、そのリンクを**Source**（Advancedタブ、CreatorとVersionの隣）に保持します。1行に1つです。自分で追加することもできます。
 - **Actions**、**Export**はカードを内包したPNG、画像付きのCHARX、またはプレーンなJSONを書き出します。

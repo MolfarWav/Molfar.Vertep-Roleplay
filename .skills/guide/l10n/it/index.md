@@ -1,4 +1,4 @@
-<!-- source: 4a0160c2e57b -->
+<!-- source: a7d9b9d328a0 -->
 # Roleplay: il quadro generale
 
 Roleplay è l'app di narrazione di Molfar Vertep: tieni le schede dei personaggi, giochi le chat con loro e lasci che l'app segua la scena, ricordi la storia e faccia girare il mondo intorno a te. Questa pagina è una mappa. L'**Help** dell'app stessa (nella barra laterale) ha un breve articolo per quasi ogni schermata; questa guida spiega come le parti stanno insieme. Collega i provider nelle impostazioni principali ([[vertep:models]]). Apri **Game setup → Models** per scegliere quali modelli disponibili gestiscono ciascun compito.
@@ -22,21 +22,21 @@ Per riordinare le scorciatoie della chat, fissa almeno due strumenti con le stel
 
 ## Dove si trovano le cose
 
-Sul desktop scegli Home o apri uno dei quattro menu. Su un telefono usa le schede in basso fuori da una chat oppure **Menu → Go to** all'interno di una chat.
+Sul desktop scegli Home o apri uno dei quattro menu. Su un telefono usa le schede in basso; **More** apre **All sections** negli stessi quattro gruppi. All'interno di una chat, **Menu** termina con **Home** e **All sections**.
 
 - **Play** apre Chats, le gallerie dei personaggi e delle personas, Groups e Marketplace.
 - **Create** avvia una nuova character card o apre il creatore di personas con opzioni di scrittura, intervista e file.
 - **Story & lore** contiene Lorebooks, Library, Canvas, Chat worlds e My worlds.
 - **Game setup** contiene Game Master, Models, Presets, Agents, Shortcuts, Tools e Roleplay settings. Il suo badge include le proposte in attesa per la Memory del Game Master.
-- **Inbox** e **Help** restano in fondo. L'Inbox elenca il lavoro che ti aspetta, come lavori in background falliti e suggerimenti.
+- **Inbox** e **Help** restano in fondo. Help si apre con cinque prime domande come passi numerati e una ricerca; gli articoli sono raggruppati per argomento qui sotto. L'Inbox elenca il lavoro che ti aspetta, come lavori in background falliti e suggerimenti.
 
-Le sezioni si aprono in finestre di dialogo centrate. Aprire una sezione collegata scende di un livello; **Back** torna indietro di un livello, e **Escape** chiude la finestra di dialogo corrente. Riaprire una sezione già presente nel percorso riporta alla sua finestra di dialogo esistente. Sui telefoni, le pagine delle sezioni e la navigazione fuori da una chat mantengono il loro layout di pagina.
+Le sezioni si aprono in finestre di dialogo centrate. Aprire una sezione collegata scende di un livello; **Back** torna indietro di un livello, e **Escape** chiude la finestra di dialogo corrente. Riaprire una sezione già presente nel percorso riporta alla sua finestra di dialogo esistente. Sui telefoni, le pagine delle sezioni e la navigazione fuori da una chat mantengono il loro layout di pagina. Il **?** nel titolo di una sezione dice cosa c'è e può mostrarlo passo dopo passo; l'unico tour che parte da solo è quello nella tua prima chat.
 
 Le impostazioni di Roleplay non hanno una voce nella barra laterale. Aprirle in **Game setup** oppure con il pulsante "Roleplay settings" nell'intestazione di Home, che compare dopo la prima chat (sul telefono, nel menu).
 
 La sezione World ha tre destinazioni nel suo elenco: **Chats**, **Worlds** e **DM**. Scegli una chat o un mondo salvato per aprirne la panoramica. I pulsanti sopra di essa (**Places**, **World book**, **Backgrounds** e **Details** per un mondo salvato) aprono ogni parte in un popup. Un nuovo mondo si crea da **Create → New world**. **DM** contiene i profili condivisi e la Memory del DM; l'ingranaggio apre World settings. In una chat, **Build world** e **Run history** si trovano sopra quei pulsanti.
 
-Su un telefono le schede in basso sono nascoste all'interno di una chat. Premi **Menu**: **Go to** alla sua fine elenca ogni sezione. Una sezione si apre sopra la chat, così la chat resta dov'era. **Back to chat** in basso (o la freccia in alto) chiude la sezione.
+Su un telefono le schede in basso sono nascoste all'interno di una chat. Premi **Menu**: alla sua fine **Home** lascia la chat e **All sections** elenca ogni sezione. Una sezione si apre sopra la chat, così la chat resta dov'era. **Back to chat** in basso (o la freccia in alto) chiude la sezione.
 
 ## Dentro una chat
 

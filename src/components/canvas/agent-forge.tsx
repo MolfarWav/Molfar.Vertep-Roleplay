@@ -223,7 +223,7 @@ export function AgentForge() {
       <div role="tablist" className="flex shrink-0 gap-1 border-b border-border p-1.5">
         {(['card', 'agent', 'try'] as const).map((k) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-            className={cn('flex-1 rounded-md px-2 py-1.5 text-xs font-semibold max-md:min-h-10', tab === k ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent')}>
+            className={cn('flex-1 rounded-md px-2 py-1.5 text-xs font-semibold max-md:min-h-10', tab === k ? 'bg-cta/20 text-foreground' : 'text-muted-foreground hover:bg-accent')}>
             {k === 'card' ? t('fg.tab.card') : k === 'agent' ? t('fg.tab.agent') : t('fg.tab.try')}
           </button>
         ))}
@@ -268,19 +268,19 @@ export function AgentForge() {
   const list = (
     <div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-3" data-testid="forge-list">
       <Popover>
-        <PopoverTrigger className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 max-md:h-11" data-testid="forge-new">
+        <PopoverTrigger className="flex h-9 items-center justify-center gap-1.5 rounded-md bg-cta px-3 text-sm font-semibold text-cta-foreground hover:bg-cta/80 max-md:h-11" data-testid="forge-new">
           <Plus className="size-4" aria-hidden="true" />{t('fg.new')}<CaretDown className="size-3" aria-hidden="true" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-72 p-1.5">
           <button type="button" className="flex w-full flex-col gap-0.5 rounded-md px-2.5 py-2 text-left hover:bg-accent max-md:min-h-11" onClick={() => void create(null)} data-testid="forge-new-empty">
             <span className="text-sm font-medium">{t('fg.new.empty')}</span>
-            <span className="text-[11px] text-muted-foreground">{t('fg.new.emptyHint')}</span>
+            <span className="text-caption text-muted-foreground">{t('fg.new.emptyHint')}</span>
           </button>
-          <p className="px-2.5 pb-1 pt-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.new.recipes')}</p>
+          <p className="px-2.5 pb-1 pt-2 text-caption font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.new.recipes')}</p>
           {AGENT_RECIPES.map((r, i) => (
             <button key={String(r.agent?.id)} type="button" className="flex w-full flex-col gap-0.5 rounded-md px-2.5 py-2 text-left hover:bg-accent max-md:min-h-11" onClick={() => void create(i)}>
               <span className="text-sm font-medium">{String(r.agent?.name ?? r.title)}</span>
-              <span className="text-[11px] leading-snug text-muted-foreground">{String(r.agent?.description ?? '')}</span>
+              <span className="text-caption leading-snug text-muted-foreground">{String(r.agent?.description ?? '')}</span>
             </button>
           ))}
         </PopoverContent>
@@ -289,13 +289,13 @@ export function AgentForge() {
       {installed === null && <p className="text-xs text-muted-foreground">{t('ag.noPlugin')}</p>}
 
       <section className="flex flex-col gap-1.5" aria-label={t('fg.drafts')}>
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.drafts')}</h3>
+        <h3 className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.drafts')}</h3>
         {drafts.length === 0 && <p className="text-xs text-muted-foreground">{t('fg.drafts.none')}</p>}
         {drafts.map((d) => (
           <div key={d.name} className={cn('flex items-center gap-1 rounded-md border pr-1', cur?.name === d.name ? 'border-primary bg-primary/5' : 'border-border')}>
             <button type="button" className="flex min-w-0 flex-1 flex-col gap-0.5 px-2.5 py-2 text-left max-md:min-h-11" onClick={() => void openDraft(d.name)} data-testid={`forge-open-${d.name}`}>
               <span className="truncate text-sm font-medium">{d.title}</span>
-              <span className={cn('flex items-center gap-1 text-[11px]', d.errors.length ? 'text-destructive' : 'text-muted-foreground')}>
+              <span className={cn('flex items-center gap-1 text-caption', d.errors.length ? 'text-destructive' : 'text-muted-foreground')}>
                 {d.errors.length ? <Warning className="size-3" aria-hidden="true" /> : <Check className="size-3 text-emerald-500" aria-hidden="true" />}
                 {d.errors.length ? t('ag.drafts.problems', { n: d.errors.length }) : d.installed ? t('ag.drafts.installed') : t('ag.drafts.ok')}
               </span>
@@ -310,13 +310,13 @@ export function AgentForge() {
 
       {installed && installed.some((a) => !drafts.some((d) => d.name === a.id)) && (
         <section className="flex flex-col gap-1.5" aria-label={t('fg.installed')}>
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.installed')}</h3>
-          <p className="text-[11px] leading-snug text-muted-foreground">{t('fg.installed.hint')}</p>
+          <h3 className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.installed')}</h3>
+          <p className="text-caption leading-snug text-muted-foreground">{t('fg.installed.hint')}</p>
           {installed.filter((a) => !drafts.some((d) => d.name === a.id)).map((a) => (
             <button key={a.id} type="button" className="flex min-h-9 items-center gap-2 rounded-md border border-border px-2.5 py-2 text-left hover:bg-accent max-md:min-h-11" onClick={() => void openInstalled(a.id)}>
               <PencilSimple className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate text-sm">{a.name}</span>
-              <span className="shrink-0 text-[11px] text-muted-foreground">{t('fg.editCopy')}</span>
+              <span className="shrink-0 text-caption text-muted-foreground">{t('fg.editCopy')}</span>
             </button>
           ))}
         </section>
@@ -348,7 +348,7 @@ export function AgentForge() {
           </>
         )}
       </div>
-      <span className="flex items-center gap-1 text-[11px] text-muted-foreground" role="status" title={t('fg.saved')}>
+      <span className="flex items-center gap-1 text-caption text-muted-foreground" role="status" title={t('fg.saved')}>
         {saving === 'saving' ? t('fg.saving') : saving === 'failed' ? <span className="text-destructive">{t('fg.saveFailed')}</span> : <><FloppyDisk className="size-3.5" aria-hidden="true" /><span className="sr-only">{t('fg.saved')}</span></>}
       </span>
       <Button variant="ghost" size="icon" className="max-md:size-10" onClick={() => setHist((h) => undo(h))} disabled={!hist.past.length} title={t('canvas.undo')} aria-label={t('canvas.undo')}><ArrowCounterClockwise className="size-4" /></Button>
@@ -364,7 +364,7 @@ export function AgentForge() {
           {CARD_ORDER.map((type) => (
             <button key={type} type="button" className="flex w-full flex-col gap-0.5 rounded-md px-2.5 py-2 text-left hover:bg-accent max-md:min-h-11" onClick={() => addCard(type)}>
               <span className="text-sm font-medium">{AGENT_CARDS[type]?.label ?? type}</span>
-              <span className="text-[11px] leading-snug text-muted-foreground">{t(`fg.hint.${type}` as MsgKey)}</span>
+              <span className="text-caption leading-snug text-muted-foreground">{t(`fg.hint.${type}` as MsgKey)}</span>
             </button>
           ))}
         </PopoverContent>
@@ -376,18 +376,18 @@ export function AgentForge() {
         <PopoverContent align="end" className="w-72 p-1.5">
           <button type="button" className="flex w-full flex-col gap-0.5 rounded-md px-2.5 py-2 text-left hover:bg-accent max-md:min-h-11" onClick={() => { setMoreOpen(false); exportFile() }} data-testid="forge-export">
             <span className="text-sm font-medium">{t('fg.export')}</span>
-            <span className="text-[11px] leading-snug text-muted-foreground">{t('fg.export.hint')}</span>
+            <span className="text-caption leading-snug text-muted-foreground">{t('fg.export.hint')}</span>
           </button>
           <button type="button" className="flex w-full flex-col gap-0.5 rounded-md px-2.5 py-2 text-left hover:bg-accent max-md:min-h-11" onClick={() => { setMoreOpen(false); void saveCopy() }} data-testid="forge-copy">
             <span className="text-sm font-medium">{t('fg.copy')}</span>
-            <span className="text-[11px] leading-snug text-muted-foreground">{t('fg.copy.hint')}</span>
+            <span className="text-caption leading-snug text-muted-foreground">{t('fg.copy.hint')}</span>
           </button>
         </PopoverContent>
       </Popover>
       <Button size="sm" className="max-md:h-10" disabled={busy || problems > 0} onClick={() => void install()} data-testid="forge-install">
         <UploadSimple className="size-4" aria-hidden="true" />{installedCopy ? t('ag.drafts.update') : t('ag.drafts.install')}
       </Button>
-      {problems > 0 && <span className="basis-full text-[11px] text-destructive">{t('fg.installBlocked', { n: problems })}</span>}
+      {problems > 0 && <span className="basis-full text-caption text-destructive">{t('fg.installBlocked', { n: problems })}</span>}
     </div>
   )
 
@@ -398,8 +398,8 @@ export function AgentForge() {
         {problems ? t('fg.check.problems', { n: problems }) : t('fg.check.ok')}
         {report.warnings.length > 0 && <span className="text-amber-600 dark:text-amber-400">· {t('fg.check.warnings', { n: report.warnings.length })}</span>}
         <span className="ml-auto flex items-center gap-2 text-muted-foreground" data-testid="forge-chips">
-          <span className="rounded-full border border-border px-2 py-0.5 text-[11px]">{t('fg.trigger.after')}{(cur.agent.trigger?.everyN ?? 1) > 1 ? ` · ${t('fg.chip.every', { n: cur.agent.trigger.everyN })}` : ''}</span>
-          <span className="rounded-full border border-border px-2 py-0.5 text-[11px]">{t('fg.check.calls', { n: report.maxCalls })}</span>
+          <span className="rounded-full border border-border px-2 py-0.5 text-caption">{t('fg.trigger.after')}{(cur.agent.trigger?.everyN ?? 1) > 1 ? ` · ${t('fg.chip.every', { n: cur.agent.trigger.everyN })}` : ''}</span>
+          <span className="rounded-full border border-border px-2 py-0.5 text-caption">{t('fg.check.calls', { n: report.maxCalls })}</span>
         </span>
       </summary>
       <ul className="flex max-h-40 flex-col gap-0.5 overflow-y-auto px-3 pb-2">
@@ -440,9 +440,9 @@ export function AgentForge() {
                       <button type="button" onClick={() => pick(n.id)} className={cn('flex min-h-12 w-full items-center gap-2 rounded-md border px-3 py-2 text-left', i?.errors ? 'border-destructive/50' : 'border-border')} data-testid={`forge-card-${n.id}`}>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium">{n.title}</span>
-                          <span className="block truncate text-[11px] text-muted-foreground">{AGENT_CARDS[n.type]?.label ?? n.type}</span>
+                          <span className="block truncate text-caption text-muted-foreground">{AGENT_CARDS[n.type]?.label ?? n.type}</span>
                         </span>
-                        {i?.errors ? <span className="shrink-0 text-[11px] text-destructive">{t('fg.badge.errors', { n: i.errors })}</span> : null}
+                        {i?.errors ? <span className="shrink-0 text-caption text-destructive">{t('fg.badge.errors', { n: i.errors })}</span> : null}
                       </button>
                     </li>
                   )

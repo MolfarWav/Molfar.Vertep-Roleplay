@@ -161,7 +161,7 @@ export function ChatPicker({
                   <span className="flex items-center gap-1.5">
                     <span className="min-w-0 truncate text-sm">{r.main}</span>
                     {r.group && (
-                      <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                      <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">
                         <UsersThree className="size-3" aria-hidden="true" />{t('canvas.prompt.group')}
                       </span>
                     )}

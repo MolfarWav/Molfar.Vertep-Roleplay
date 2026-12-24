@@ -164,7 +164,7 @@ function BoardSwitch({ checked, onFlip, disabled, label, big }: {
       className={cn(
         'relative shrink-0 rounded-full transition-colors',
         big ? 'h-6 w-11' : 'h-5 w-9',
-        checked ? 'bg-primary' : 'bg-muted-foreground/30',
+        checked ? 'bg-cta' : 'bg-muted-foreground/30',
         disabled && 'cursor-not-allowed opacity-50'
       )}
     >
@@ -240,7 +240,7 @@ function UnsentLine({ sentOnly, count, onShow, onHide, t, inline }: {
     <div className={cn('flex min-w-0 items-center gap-2 text-xs text-muted-foreground', inline ? 'justify-end' : 'justify-between rounded-md bg-muted/60 px-2 py-1.5')}>
       <span className="min-w-0 truncate">{sentOnly ? t('canvas.prompt.notSent', { n: count }) : t('canvas.prompt.showingAll')}</span>
       <button
-        className={cn('shrink-0 font-semibold text-primary hover:underline', inline && 'min-h-10 px-1')}
+        className={cn('shrink-0 font-semibold text-cta hover:underline', inline && 'min-h-10 px-1')}
         onClick={sentOnly ? onShow : onHide}
       >
         {sentOnly ? t('canvas.prompt.showAll') : t('canvas.prompt.hideUnsent')}
@@ -816,7 +816,7 @@ export function PromptBoard({ chatId, chats, onPickChat, editable, phoneList }: 
               type="checkbox"
               checked={sentOnly}
               onChange={e => setSentOnly(e.target.checked)}
-              className="h-3.5 w-3.5 accent-primary"
+              className="h-3.5 w-3.5 accent-cta"
             />
             {t('canvas.prompt.sentOnly')}
           </label>
@@ -1218,7 +1218,7 @@ function DetailsPanel({ item, t, showText, setShowText, history, setHistory, edi
               aria-checked={history.thinking}
               className={cn(
                 'relative h-5 w-9 rounded-full transition-colors',
-                history.thinking ? 'bg-primary' : 'bg-muted-foreground/30',
+                history.thinking ? 'bg-cta' : 'bg-muted-foreground/30',
                 !editable && 'opacity-50'
               )}
               disabled={!editable}

@@ -1,4 +1,4 @@
-<!-- source: 00e49e99ff4a -->
+<!-- source: bc29defb4783 -->
 # Lorebook'lar
 
 Bir lorebook bir dünya hakkında kısa notlar tutar: yerler, insanlar, kurallar, nesneler. Her not bir **girdidir** ve modele giden isteğe yalnızca sohbetin ona ihtiyacı olduğunda katılır. Bir dünya kurmak ya da bir karakterin bir şeyi neden bildiğini görmek için bu sayfayı okuyun.
@@ -8,6 +8,8 @@ Onu yalnızca gündeme geldiklerinde önemli olan kalıcı bilgiler için kullan
 ## Kitaplar nerede durur
 
 **Lorebooks** bölümü tüm kitapları listeler. Listenin üstündeki **+** boş bir kitap, Molfar ile bir kitap oluşturur veya bir dosya içe aktarır; huni yalnızca global, kendi, paylaşılan veya bağlanmamış kitapları tutar. Açık bir kitabın **Entries**, **Rules** (ayarları) ve **Used by** (kartları) sekmeleri vardır. Bir kartın kitapları, kart düzenleyicideki **Lorebook** sekmesindedir; bir sohbette **Backstage** onları sohbetin üzerinde açar.
+
+**Kaydetme.** Bir kitap, bir kart gibi kaydedilir. Bir şey kaydedilmediği sürece, altta **Save changes** ile bir çubuk durur: tüm kitap, girdileri ve kuralları için tek bir çubuk. **Show changes**, değişen, yeni ve silinen her girdiyi eskiden ne olduğu ve şimdi ne olduğuyla listeler ve **Put back** yalnızca onu geri alır. **Discard** her şeyi atar ve **Bring them back** bunu geri alır. Başka bir kitap açmak veya ayrılmak önce sorar. Dışa aktarma, saklanan kitabı kaydeder, bu yüzden kaydedilmemiş değişiklikleri de sorar.
 
 ## Bir kitap bir sohbete nasıl ulaşır
 

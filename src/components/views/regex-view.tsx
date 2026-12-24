@@ -253,7 +253,7 @@ export function RegexView() {
         </span>
       )}
       <span
-        className={cn("size-1.5 shrink-0 rounded-full", script.enabled ? "bg-primary" : "bg-muted-foreground/30")}
+        className={cn("size-1.5 shrink-0 rounded-full", script.enabled ? "bg-cta" : "bg-muted-foreground/30")}
         aria-hidden
       />
     </button>

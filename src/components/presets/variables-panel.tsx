@@ -134,7 +134,7 @@ function VariableCard({
     <div className="flex flex-col gap-2 rounded-md border border-border px-2.5 py-2 text-sm" data-var-editor={v.name}>
       <div className="flex flex-wrap items-center gap-2">
         <code className="text-xs text-primary">{`{{${v.name}}}`}</code>
-        <Badge variant="outline" className="text-[10px]">{v.type}</Badge>
+        <Badge variant="outline" className="text-caption">{v.type}</Badge>
         <div className="ml-auto flex items-center gap-0.5">
           <Button variant="ghost" size="icon-sm" className="size-6 p-0" disabled={ro || first} aria-label={`Move ${v.name} up`} onClick={() => onMove(-1)}>
             <ArrowUp className="size-3.5" aria-hidden="true" />
@@ -152,19 +152,19 @@ function VariableCard({
 
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <Label className="text-[11px] text-muted-foreground">Name (used in the prompt)</Label>
+          <Label className="text-caption text-muted-foreground">Name (used in the prompt)</Label>
           <Input
             value={v.name} disabled={ro} aria-label={`Name of ${v.name}`} className="h-7 font-mono text-xs"
             onChange={(e) => onChange({ name: e.target.value.replace(/[^\w.-]/g, '') })}
           />
         </div>
         <div className="flex flex-col gap-1">
-          <Label className="text-[11px] text-muted-foreground">Label (shown to the user)</Label>
+          <Label className="text-caption text-muted-foreground">Label (shown to the user)</Label>
           <Input value={v.label} disabled={ro} aria-label={`Label for ${v.name}`} className="h-7 text-xs" onChange={(e) => onChange({ label: e.target.value })} />
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <Label className="text-[11px] text-muted-foreground">Type</Label>
+        <Label className="text-caption text-muted-foreground">Type</Label>
         <Select value={v.type} onValueChange={(t) => t && changeType(t as VarType)} disabled={ro}>
           <SelectTrigger className="h-7 w-full text-xs sm:w-72" aria-label={`Type of ${v.name}`}><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -176,12 +176,12 @@ function VariableCard({
       {v.type === 'choice' && (
         <>
           <div className="flex flex-col gap-1">
-            <Label className="text-[11px] text-muted-foreground">Question (a help line under the label)</Label>
+            <Label className="text-caption text-muted-foreground">Question (a help line under the label)</Label>
             <Input value={v.question ?? ''} disabled={ro} aria-label={`Question for ${v.name}`} className="h-7 text-xs" onChange={(e) => onChange({ question: e.target.value })} />
           </div>
           <div className="flex flex-wrap items-end gap-3">
             <div className="flex flex-col gap-1">
-              <Label className="text-[11px] text-muted-foreground">Display</Label>
+              <Label className="text-caption text-muted-foreground">Display</Label>
               <Select value={v.display ?? 'list'} onValueChange={(d) => d && onChange({ display: d as 'list' | 'buttons' })} disabled={ro}>
                 <SelectTrigger className="h-7 w-32 text-xs" aria-label={`Display of ${v.name}`}><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -196,13 +196,13 @@ function VariableCard({
             </label>
             {v.multi && (
               <div className="flex flex-col gap-1">
-                <Label className="text-[11px] text-muted-foreground">Separator</Label>
+                <Label className="text-caption text-muted-foreground">Separator</Label>
                 <Input value={v.separator ?? ', '} disabled={ro} aria-label={`Separator of ${v.name}`} className="h-7 w-24 font-mono text-xs" onChange={(e) => onChange({ separator: e.target.value })} />
               </div>
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label className="text-[11px] text-muted-foreground">
+            <Label className="text-caption text-muted-foreground">
               Options: the label is what the user picks, the text is what goes into the prompt{v.multi ? ' (tick the ones on by default)' : ' (the marked one is the default)'}
             </Label>
             {choices.map((c, i) => (
@@ -214,9 +214,9 @@ function VariableCard({
                   aria-label={`${c.label || 'Option'} is a default`}
                   disabled={ro}
                   onClick={() => setDefault(c.id)}
-                  className={`mt-1.5 flex size-4 shrink-0 items-center justify-center border ${v.multi ? 'rounded-[4px]' : 'rounded-full'} ${defaults.includes(c.id) ? 'border-primary bg-primary' : 'border-input'}`}
+                  className={`mt-1.5 flex size-4 shrink-0 items-center justify-center border ${v.multi ? 'rounded-[4px]' : 'rounded-full'} ${defaults.includes(c.id) ? 'border-cta bg-cta' : 'border-input'}`}
                 >
-                  {defaults.includes(c.id) && <span className="size-1.5 rounded-full bg-primary-foreground" />}
+                  {defaults.includes(c.id) && <span className="size-1.5 rounded-full bg-cta-foreground" />}
                 </button>
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <Input value={c.label} disabled={ro} aria-label={`Label of option ${i + 1}`} placeholder="Label" className="h-7 text-xs" onChange={(e) => updateChoice(c.id, { label: e.target.value })} />
@@ -254,7 +254,7 @@ function VariableCard({
 
       {v.type !== 'choice' && v.type !== 'toggle' && (
         <>
-          {v.options && <span className="text-[11px] text-muted-foreground">Options: {v.options.join(' / ') || 'none'}</span>}
+          {v.options && <span className="text-caption text-muted-foreground">Options: {v.options.join(' / ') || 'none'}</span>}
           {v.type === 'slider' && (
             <div className="flex gap-2">
               <Input type="number" value={v.min ?? 0} disabled={ro} aria-label={`Minimum of ${v.name}`} className="h-7 w-20 text-xs" onChange={(e) => onChange({ min: Number(e.target.value) })} />
@@ -262,7 +262,7 @@ function VariableCard({
             </div>
           )}
           <div className="flex flex-col gap-1">
-            <Label className="text-[11px] text-muted-foreground">Default</Label>
+            <Label className="text-caption text-muted-foreground">Default</Label>
             <Input value={v.defaultValue} disabled={ro} aria-label={`Default for ${v.name}`} className="h-7 text-xs" onChange={(e) => onChange({ defaultValue: e.target.value })} />
           </div>
         </>

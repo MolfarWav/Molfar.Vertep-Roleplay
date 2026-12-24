@@ -45,7 +45,7 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
             ))}
           </SelectContent>
         </Select>
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <p className="text-caption leading-relaxed text-muted-foreground">
           {NAMES_HELP[preset.namesBehavior]}
         </p>
         <NamesPreview behavior={preset.namesBehavior} />
@@ -68,7 +68,7 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
             ))}
           </SelectContent>
         </Select>
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <p className="text-caption leading-relaxed text-muted-foreground">
           Rides the request body. Models with a verbosity control act on it; others ignore it. Auto sends nothing.
         </p>
       </section>
@@ -78,7 +78,7 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
         <label className="flex items-start justify-between gap-3">
           <span className="text-sm">
             Continue prefill
-            <span className="mt-0.5 block text-[11px] font-normal leading-relaxed text-muted-foreground">
+            <span className="mt-0.5 block text-caption font-normal leading-relaxed text-muted-foreground">
               On: a continue sends the partial reply as the trailing assistant turn and nothing else, so the model resumes mid-sentence. Off: the continue nudge is appended as a new turn instead.
             </span>
           </span>
@@ -96,7 +96,7 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
         <label className="flex items-start justify-between gap-3">
           <span className="text-sm">
             Compact system messages
-            <span className="mt-0.5 block text-[11px] font-normal leading-relaxed text-muted-foreground">
+            <span className="mt-0.5 block text-caption font-normal leading-relaxed text-muted-foreground">
               Merge consecutive messages with the same role into one block. Denser prompts, less per-message overhead.
             </span>
           </span>
@@ -133,7 +133,7 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
         <label className="flex items-start justify-between gap-3">
           <span className="text-sm">
             Compact chat history
-            <span className="mt-0.5 block text-[11px] font-normal leading-relaxed text-muted-foreground">
+            <span className="mt-0.5 block text-caption font-normal leading-relaxed text-muted-foreground">
               Send the whole chat as one message instead of alternating turns. Turns are labeled by the prefixes below.
             </span>
           </span>
@@ -163,7 +163,7 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
+              <p className="text-caption leading-relaxed text-muted-foreground">
                 {COMPACT_ROLE_HELP[preset.compactHistory.role]}
               </p>
             </div>
@@ -201,7 +201,7 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
                 />
               </div>
             ))}
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <p className="text-caption leading-relaxed text-muted-foreground">
               {'{{user}} and {{char}} expand. \\n is a newline.'}
             </p>
 
@@ -214,7 +214,7 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
                 className="h-8 font-mono text-xs"
                 aria-label="Compact history stop string"
               />
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
+              <p className="text-caption leading-relaxed text-muted-foreground">
                 Halts the model the moment it writes this. The default is the user prefix, so it stops instead of playing your turn.
               </p>
             </div>
@@ -227,7 +227,7 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
         <label className="flex items-start justify-between gap-3">
           <span className="text-sm">
             Prompt post-processing
-            <span className="mt-0.5 block text-[11px] font-normal leading-relaxed text-muted-foreground">
+            <span className="mt-0.5 block text-caption font-normal leading-relaxed text-muted-foreground">
               Restructure the assembled message list right before it is sent, for endpoints that mishandle repeated roles.
             </span>
           </span>
@@ -261,7 +261,7 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
                   </SelectGroup>
                 </SelectContent>
               </Select>
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
+              <p className="text-caption leading-relaxed text-muted-foreground">
                 {POST_MODE_HELP[preset.promptPostProcessing.mode]}
               </p>
             </div>
@@ -347,9 +347,9 @@ function NamesPreview({ behavior }: { behavior: Preset['namesBehavior'] }) {
     <div className="flex flex-col gap-1 rounded-md border border-border bg-muted/40 p-2">
       {([['Solo chat', false], ['Group chat', true]] as const).map(([label, isGroup]) => (
         <div key={label} className="flex items-center gap-2">
-          <span className="w-16 shrink-0 text-[10px] text-muted-foreground">{label}</span>
-          <Badge variant="outline" className="shrink-0 text-[10px]">{roleTag}</Badge>
-          <code className="truncate font-mono text-[11px] text-muted-foreground">
+          <span className="w-16 shrink-0 text-caption text-muted-foreground">{label}</span>
+          <Badge variant="outline" className="shrink-0 text-caption">{roleTag}</Badge>
+          <code className="truncate font-mono text-caption text-muted-foreground">
             {prefixed(isGroup)}
           </code>
         </div>

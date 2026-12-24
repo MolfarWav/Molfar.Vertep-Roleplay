@@ -186,7 +186,7 @@ export function AgentSets({ onOpenAgents }: { onOpenAgents: () => void }) {
                 {sets.length === 0 && <option value="">{t('as.noSets')}</option>}
                 {sets.map((s) => <option key={s.id} value={s.id}>{s.name}{s.id === defaultSet ? ` · ${t('ag.sets.default')}` : ''}</option>)}
               </select>
-              {dirty && <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] text-amber-600 dark:text-amber-400" data-testid="as-dirty">{t('as.dirty')}</span>}
+              {dirty && <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-caption text-amber-600 dark:text-amber-400" data-testid="as-dirty">{t('as.dirty')}</span>}
               <span className="flex-1 max-md:hidden" />
               {saved && <Button size="sm" className="shrink-0 max-md:h-10" disabled={!dirty || busy || !name.trim()} onClick={() => void persist(saved.id, name.trim(), items)} data-testid="as-save">{t('as.save')}</Button>}
             </div>
@@ -237,16 +237,16 @@ export function AgentSets({ onOpenAgents }: { onOpenAgents: () => void }) {
                 <p className="text-xs text-muted-foreground">{t('as.sandboxLead')}</p>
                 <div className="flex flex-wrap items-end gap-3">
                   <div className="flex min-w-0 flex-col gap-1">
-                    <span className="text-[11px] text-muted-foreground">{t('as.numbersFrom')}</span>
+                    <span className="text-caption text-muted-foreground">{t('as.numbersFrom')}</span>
                     <ChatPicker chats={chatRows} value={numbersChat} onChange={setRunChat} className="max-md:h-10" />
                   </div>
                   <label className="flex flex-col gap-1">
-                    <span className="text-[11px] text-muted-foreground">{t('as.replyTakes')}</span>
+                    <span className="text-caption text-muted-foreground">{t('as.replyTakes')}</span>
                     <Input value={replySec} onChange={(e) => setReplySec(e.target.value)} inputMode="decimal" className="h-8 w-24 max-md:h-10" aria-label={t('as.replyTakes')} data-testid="as-reply" />
                   </label>
                   <div className="ml-auto flex gap-2" aria-live="polite">
-                    <div className="rounded-lg bg-muted px-3 py-1.5 text-center" data-testid="as-wait"><b className="block text-sm">{seconds(turn.waitMs)}</b><span className="text-[10px] text-muted-foreground">{t('as.kpiWait')}</span></div>
-                    <div className="rounded-lg bg-muted px-3 py-1.5 text-center" data-testid="as-calls"><b className="block text-sm">{turn.calls}</b><span className="text-[10px] text-muted-foreground">{t('as.kpiCalls')}</span></div>
+                    <div className="rounded-lg bg-muted px-3 py-1.5 text-center" data-testid="as-wait"><b className="block text-sm">{seconds(turn.waitMs)}</b><span className="text-caption text-muted-foreground">{t('as.kpiWait')}</span></div>
+                    <div className="rounded-lg bg-muted px-3 py-1.5 text-center" data-testid="as-calls"><b className="block text-sm">{turn.calls}</b><span className="text-caption text-muted-foreground">{t('as.kpiCalls')}</span></div>
                   </div>
                 </div>
                 <div className="relative flex flex-col gap-1.5 rounded-lg bg-muted/40 p-2" role="img" aria-label={t('as.timeAria', { wait: seconds(turn.waitMs), calls: turn.calls })}>
@@ -256,10 +256,10 @@ export function AgentSets({ onOpenAgents }: { onOpenAgents: () => void }) {
                       cls={cn(LANE_BAR[b.lane], !b.known && 'border-2 border-dashed border-foreground/50 bg-transparent')} />
                   ))}
                   <div className="relative ml-0 h-4 md:ml-[9.5rem]" aria-hidden="true">
-                    {ticks(span).map((tk) => <span key={tk} className="absolute -translate-x-1/2 whitespace-nowrap text-[10px] text-muted-foreground" style={{ left: `${(tk / span) * 100}%` }}>{Math.round(tk / 1000)} s</span>)}
+                    {ticks(span).map((tk) => <span key={tk} className="absolute -translate-x-1/2 whitespace-nowrap text-caption text-muted-foreground" style={{ left: `${(tk / span) * 100}%` }}>{Math.round(tk / 1000)} s</span>)}
                   </div>
                 </div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-caption text-muted-foreground">
                   {runs.length === 0 ? t('as.noRuns') : t('as.fromRuns', { n: runs.length })}{runs.length > 0 && turn.bars.some((b) => !b.known) ? ` ${t('as.guess')}` : ''}
                 </p>
               </section>
@@ -268,8 +268,8 @@ export function AgentSets({ onOpenAgents }: { onOpenAgents: () => void }) {
                 {LANES.filter((l) => l !== 'manual' || lane('manual').length > 0).map((l) => (
                   <div key={l} className="flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-2.5" data-testid={`as-lane-${l}`}>
                     <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground"><span className={cn('size-2 rounded-full', LANE_DOT[l])} aria-hidden="true" />{t(`as.lane.${l}` as MsgKey)}</h3>
-                    <p className="text-[11px] text-muted-foreground">{t(`as.laneHint.${l}` as MsgKey)}</p>
-                    {lane(l).length === 0 && <p className="rounded-md border border-dashed border-border px-2 py-3 text-center text-[11px] text-muted-foreground">{t('as.laneEmpty')}</p>}
+                    <p className="text-caption text-muted-foreground">{t(`as.laneHint.${l}` as MsgKey)}</p>
+                    {lane(l).length === 0 && <p className="rounded-md border border-dashed border-border px-2 py-3 text-center text-caption text-muted-foreground">{t('as.laneEmpty')}</p>}
                     {lane(l).map((it) => {
                       const a = info.get(it.agent)
                       const c = costs.byAgent.get(it.agent)
@@ -279,8 +279,8 @@ export function AgentSets({ onOpenAgents }: { onOpenAgents: () => void }) {
                             <span className="min-w-0 flex-1 truncate text-sm font-medium">{nameOf(it.agent)}</span>
                             <Switch size="sm" className="max-md:after:-inset-y-3.5" checked={it.on} aria-label={t('as.on', { name: nameOf(it.agent) })} onCheckedChange={(on) => setItem(it.agent, (x) => ({ ...x, on }))} />
                           </div>
-                          {!a && <p className="flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-400"><Warning className="size-3" aria-hidden="true" />{t('ag.wait.notInstalled')}</p>}
-                          {c && <p className="text-[11px] text-muted-foreground">{t('as.cost', { time: seconds(c.ms), n: c.calls })}{c.known ? '' : ' ?'}</p>}
+                          {!a && <p className="flex items-center gap-1 text-caption text-amber-600 dark:text-amber-400"><Warning className="size-3" aria-hidden="true" />{t('ag.wait.notInstalled')}</p>}
+                          {c && <p className="text-caption text-muted-foreground">{t('as.cost', { time: seconds(c.ms), n: c.calls })}{c.known ? '' : ' ?'}</p>}
                           <div className="flex items-center gap-2">
                             <label className="sr-only" htmlFor={`as-lane-${it.agent}`}>{t('as.moveTo', { name: nameOf(it.agent) })}</label>
                             <select id={`as-lane-${it.agent}`} data-testid={`as-move-${it.agent}`} value={l}
@@ -313,17 +313,17 @@ export function AgentSets({ onOpenAgents }: { onOpenAgents: () => void }) {
               <div key={a.id} className={cn('flex flex-col gap-1.5 rounded-lg border bg-card p-2.5', here ? 'border-emerald-500/50' : 'border-border')} data-testid={`as-lib-${a.id}`}>
                 <div className="flex items-baseline gap-2">
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{a.name}</span>
-                  <span className="shrink-0 text-[10px] text-muted-foreground">{a.version}</span>
+                  <span className="shrink-0 text-caption text-muted-foreground">{a.version}</span>
                 </div>
-                {a.description && <p className="line-clamp-2 text-[11px] text-muted-foreground">{a.description}</p>}
-                <div className="flex flex-wrap gap-1 text-[10px]">
+                {a.description && <p className="line-clamp-2 text-caption text-muted-foreground">{a.description}</p>}
+                <div className="flex flex-wrap gap-1 text-caption">
                   <span className="rounded-full bg-muted px-1.5 py-0.5">{t(`as.lane.${a.trigger.when ?? 'after'}` as MsgKey)}</span>
                   <span className="rounded-full bg-muted px-1.5 py-0.5">{t('as.calls', { n: a.maxCalls })}</span>
                   {!a.runnable && <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-amber-600 dark:text-amber-400">{t('as.waiting')}</span>}
                 </div>
-                <p className="text-[11px] text-muted-foreground">{where.length ? t('as.inSets', { names: where.join(', ') }) : t('as.inNoSets')}</p>
+                <p className="text-caption text-muted-foreground">{where.length ? t('as.inSets', { names: where.join(', ') }) : t('as.inNoSets')}</p>
                 {saved && (here
-                  ? <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400"><Check className="size-3" aria-hidden="true" />{t('as.inThis')}</span>
+                  ? <span className="flex items-center gap-1 text-caption font-medium text-emerald-600 dark:text-emerald-400"><Check className="size-3" aria-hidden="true" />{t('as.inThis')}</span>
                   : <Button variant="outline" size="sm" className="self-start max-md:h-10" onClick={() => setItems((l) => putInLane(l, a.id, a.trigger.when ?? 'after'))} data-testid={`as-add-${a.id}`}>
                     <Plus className="size-3.5" aria-hidden="true" />{t('as.add')}
                   </Button>)}
@@ -342,7 +342,7 @@ export function AgentSets({ onOpenAgents }: { onOpenAgents: () => void }) {
 function TimeRow({ label, sub, from, to, span, cls }: { label: string; sub: string; from: number; to: number; span: number; cls: string }) {
   return (
     <div className="grid items-center gap-x-2 gap-y-0.5 md:grid-cols-[9rem_1fr]">
-      <div className="min-w-0 leading-tight"><span className="block truncate text-xs font-medium">{label}</span><span className="block truncate text-[10px] text-muted-foreground">{sub}</span></div>
+      <div className="min-w-0 leading-tight"><span className="block truncate text-xs font-medium">{label}</span><span className="block truncate text-caption text-muted-foreground">{sub}</span></div>
       <div className="relative h-6 rounded bg-background/60">
         <div className={cn('absolute inset-y-0 min-w-1.5 rounded', cls)} style={{ left: `${(from / span) * 100}%`, width: `${Math.max(((to - from) / span) * 100, 1)}%` }} />
       </div>

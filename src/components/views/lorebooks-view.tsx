@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { CircleNotch, ListBullets, SlidersHorizontal, UsersThree } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -24,6 +24,10 @@ import { entryFilterCounts, matchesEntryFilter, type BookFilter, type EntryFilte
 import { addToFolderList, buildTree, cleanFolderList, cleanFolderTones, folderAncestors, folderOf, folderParent, inFolder, isFolderTone, renamePath, setFolderTone, type FolderTone, hasFolders, listFolders, moveToFolder, removeFolder, renameFolder, renameInFolderList, setFolderEnabled } from '@/lib/lore-folders'
 import type { Lorebook, LoreEntry } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { DraftDialogs } from '@/components/character/draft-dialogs'
+import { SaveBar } from '@/components/character/save-bar'
+import { useBookDraft, type BookDraft } from '@/components/lore/use-book-draft'
+import { entryKey } from '@/lib/book-draft'
 import { BookHeader } from '@/components/lore/book-header'
 import { BookList } from '@/components/lore/book-list'
 import { BookSettings } from '@/components/lore/book-settings'
@@ -58,7 +62,6 @@ export function LorebooksView() {
   const t = useT()
   const lorebooks = useApp((s) => s.lorebooks)
   const characters = useApp((s) => s.characters)
-  const updateLorebook = useApp((s) => s.updateLorebook)
   const addLorebook = useApp((s) => s.addLorebook)
   const duplicateLorebook = useApp((s) => s.duplicateLorebook)
   const deleteLorebook = useApp((s) => s.deleteLorebook)
@@ -69,7 +72,10 @@ export function LorebooksView() {
   const [selectedId, setSelectedId] = useState(lorebooks[0]?.id ?? null)
   const [detailOpen, setDetailOpen] = useState(false)
   useGuidePlace('lorebooks', lorebooks.length > 0)
-  const [testOpen, setTestOpen] = useState(false)
+  const [testBook, setTestBook] = useState<Lorebook | null>(null)
+  /** the open book's draft: another book, a new one or the way back asks about unsaved changes first */
+  const editor = useRef<BookDraft | null>(null)
+  const go = (then: () => void) => { if (editor.current?.dirtyNow()) editor.current.leave(then); else then() }
   const [confirm, confirmDialog] = useConfirm()
   const [activeViewerOpen, setActiveViewerOpen] = useState(false)
   const [bookQuery, setBookQuery] = useState('')
@@ -120,8 +126,9 @@ export function LorebooksView() {
   }
 
   const select = (id: string) => {
-    setSelectedId(id)
-    setDetailOpen(true)
+    const open = () => { setSelectedId(id); setDetailOpen(true) }
+    if (id === book?.id) open()
+    else go(open)
   }
 
   // "Open" on a card's book (character editor) lands here with that book chosen
@@ -156,7 +163,7 @@ export function LorebooksView() {
     <div className="relative h-full min-h-0">
     <MasterDetail layoutId="lorebooks"
       detailOpen={detailOpen && !!book}
-      onBack={() => setDetailOpen(false)}
+      onBack={() => go(() => setDetailOpen(false))}
       detailTitle={book?.name}
       backLabel={t('lore.backToList')}
       masterWidth="w-[340px]"
@@ -173,9 +180,9 @@ export function LorebooksView() {
           onPage={setBookPage}
           pageSize={BOOK_PAGE}
           onSelect={select}
-          onNew={() => select(addLorebook())}
+          onNew={() => go(() => select(addLorebook()))}
           onImport={importFiles}
-          onExportOne={book && !book.stub ? () => exportOneBook(book) : null}
+          onExportOne={book && !book.stub ? () => { if (editor.current) editor.current.withSavedCard(t('cd.act.export'), () => exportSaved(book.id)); else exportOneBook(book) } : null}
           onExportAll={() => void exportAll()}
           exporting={exporting}
           onMolfar={() => void createWithMolfar()}
@@ -200,8 +207,8 @@ export function LorebooksView() {
         ) : book ? (
           <BookEditor
             key={book.id}
-            book={book}
-            onUpdate={(patch) => updateLorebook(book.id, patch)}
+            stored={book}
+            editor={editor}
             onDelete={() => void confirm({
               title: t('lore.book.deleteTitle', { name: book.name }),
               description: t('lore.book.deleteBody'),
@@ -209,8 +216,12 @@ export function LorebooksView() {
               if (!yes) return
               deleteLorebook(book.id); setSelectedId(lorebooks.find((b) => b.id !== book.id)?.id ?? ''); setDetailOpen(false)
             })}
-            onDuplicate={() => { setSelectedId(duplicateLorebook(book.id)); toast.success(t('lore.book.duplicated')) }}
-            onTest={() => setTestOpen(true)}
+            onDuplicate={() => {
+              const copy = duplicateLorebook(book.id)
+              if (!editor.current?.dirtyNow()) setSelectedId(copy)
+              toast.success(t('lore.book.duplicated'))
+            }}
+            onTest={setTestBook}
           />
         ) : (
           <div className="flex flex-1 items-center justify-center text-body text-muted-foreground">{t('lore.books.none')}</div>
@@ -219,7 +230,7 @@ export function LorebooksView() {
     />
     </div>
 
-      <KeywordTest open={testOpen} onOpenChange={setTestOpen} book={book && !book.stub ? book : null} />
+      <KeywordTest open={!!testBook} onOpenChange={(o) => { if (!o) setTestBook(null) }} book={testBook} />
       <ActiveEntriesViewer open={activeViewerOpen} onOpenChange={setActiveViewerOpen} />
       {confirmDialog}
     </SectionPage>
@@ -233,12 +244,20 @@ const newEntry = (): LoreEntry => ({ id: uid('we'), title: 'New entry', memo: ''
 /** A copy that is a new entry of its own: no engine uid carried over. */
 const asCopy = (e: LoreEntry, extra?: Partial<LoreEntry>): LoreEntry => ({ ...e, ...extra, id: uid('entry'), uid: undefined })
 
+/** The file is made from the book as saved, not from what is being typed. */
+const exportSaved = (id: string) => { const b = useApp.getState().lorebooks.find((x) => x.id === id); if (b && !b.stub) exportOneBook(b) }
+
 /** The book page: header, then the tabs Entries | Rules | Used by. Each tab is its own screen, so the entries never
  *  share a page with the rules. An entry opens in the side panel (a full page on a phone), not inline. */
-function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
-  book: Lorebook; onUpdate: (p: Partial<Lorebook>) => void; onDelete: () => void; onDuplicate: () => void; onTest: () => void
+function BookEditor({ stored, editor, onDelete, onDuplicate, onTest }: {
+  stored: Lorebook; editor: RefObject<BookDraft | null>; onDelete: () => void; onDuplicate: () => void; onTest: (book: Lorebook) => void
 }) {
   const t = useT()
+  // `book` is the stored one with the unsaved changes laid over it; `onUpdate` changes only those
+  const draft = useBookDraft(stored)
+  const { book, update: onUpdate, changed } = draft
+  editor.current = draft
+  useEffect(() => () => { editor.current = null }, [editor])
   const [tab, setTab] = useState<BookTab>('entries')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<(typeof SORTS)[number]>('order')
@@ -416,6 +435,7 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
       >
         <EntryRowHead
           e={e}
+          changed={changed.has(entryKey(e.id))}
           open={open}
           selecting={selecting}
           checked={selected.includes(e.id)}
@@ -427,6 +447,11 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
     )
   }
 
+  const saveBar = (
+    <SaveBar rows={draft.rows} saving={draft.saving} saved={draft.savedFlash} discarded={draft.discarded}
+      onSave={() => void draft.saveNow()} onDiscard={draft.discard} onUndo={draft.undoDiscard} onForget={draft.forgetDiscard} />
+  )
+
   return (
     // @container: the detail pane spans from a phone page to a narrow drawer to a full page; the grids below must
     // follow the PANE's width, not the viewport, or fixed-width label+input rows crush into each other
@@ -434,7 +459,8 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       {/* the header, the tabs and the entries scroll together: a toolbar pinned at the top eats the phone screen */}
       <ScrollArea className="min-h-0 min-w-0 flex-1">
-        <BookHeader book={book} characters={characters} onUpdate={onUpdate} onDelete={onDelete} onDuplicate={onDuplicate} onTest={onTest} />
+        <BookHeader book={book} characters={characters} changed={changed} onUpdate={onUpdate} onDelete={onDelete} onTest={() => onTest(book)}
+          onDuplicate={() => draft.withSavedCard(t('cd.act.duplicate'), onDuplicate)} onExport={() => draft.withSavedCard(t('cd.act.export'), () => exportSaved(book.id))} onSaved={draft.withSavedCard} />
         <Tabs value={tab} onValueChange={(v) => setTab(v as BookTab)} className="gap-0">
           <div className="border-b border-border px-4 py-2">
             <TabsList variant="line" className="h-10! w-full justify-start gap-1 overflow-x-auto p-0 md:w-auto">
@@ -520,6 +546,8 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
           </TabsContent>
         </Tabs>
       </ScrollArea>
+      {/* on a phone the page scrolls as one, so the bar sticks to its lower edge */}
+      <div className="shrink-0 bg-background max-md:sticky max-md:bottom-0 max-md:z-20">{saveBar}</div>
 
       {panelOpen && active && (
         <Dialog open disablePointerDismissal onOpenChange={(open) => { if (!open) setActiveId(null) }}>
@@ -528,6 +556,8 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
             <EntryEditor
               key={active.id}
               entry={active}
+              before={stored.entries.find((x) => x.id === active.id)}
+              footer={saveBar}
               folders={folders}
               onChange={(patch) => { upEntry(active.id, patch); if (patch.folder) { openFolder(patch.folder); if (!listed.includes(patch.folder)) onUpdate({ folders: addToFolderList(listed, patch.folder) }) } }}
               onDelete={() => deleteEntry(active)}
@@ -569,6 +599,7 @@ function BookEditor({ book, onUpdate, onDelete, onDuplicate, onTest }: {
       <NewFolderDialog open={newFolderOpen} onOpenChange={setNewFolderOpen} parent={newFolderIn} existing={folders.map((f) => f.name)} onCreate={createFolder} />
       <RenameFolderDialog folder={renaming} folders={folders} tone={renaming ? toneOf(renaming) : undefined} onOpenChange={(o) => { if (!o) setRenaming(null) }} onRename={doRename} />
       {confirmDialog}
+      <DraftDialogs prompt={draft.prompt} labels={draft.labels} saving={draft.saving} onSaveThen={(then) => void draft.saveThen(then)} onDiscardThen={draft.discardThen} onClose={draft.closePrompt} />
     </div>
   )
 }

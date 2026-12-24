@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 import { API, j, fileToDataUrl, fileToRawBase64, downscaleRemoteImage, storeImageAsset, SPRITE_MAX_PX, SPRITE_QUALITY } from '@/lib/engine'
+import { isJanitorLink } from '@/lib/janitor-card'
 import { extractCharaFromPng } from '@/lib/interop'
 import { beginImport, type ImportRun } from '@/lib/import-progress'
 import { t } from '@/lib/i18n'
@@ -408,7 +409,7 @@ async function importFromLinkIn(run: ImportRun, url: string, hydrate: () => Prom
   return { ...out, sourceLabel: where.sourceLabel }
 }
 
-/** The inline/toast text for a JannyAI or JanitorAI link. */
+/** The inline/toast text for a JannyAI link. */
 export const JANNY_MESSAGE = 'JannyAI cards must be downloaded in the browser: open the page, download the card, then drop it in the JannyAI tab.'
 
 /** chub card links map to the full-resolution card image; the app's img
@@ -431,16 +432,18 @@ export async function fullSizeAvatar(pageUrl: string): Promise<string | undefine
 
 export type LinkImport =
   | { status: 'browser-only'; openUrl: string }
+  | { status: 'janitor'; openUrl: string } // JanitorAI sends its characters itself: JanitorImportDialog
   | { status: 'imported'; characters: string[]; names: string[]; sourceLabel: string; skippedBooks?: number; notes?: string[] }
 
 /** One entry for every card link, used by the Store and the Characters page:
- *  JannyAI/JanitorAI pages are never fetched ('browser-only', with the page to
- *  open); chub links keep their own route (POST /import/url, full-size
+ *  JannyAI/JanitorAI pages are never fetched ('browser-only' and 'janitor', with
+ *  the page to open); chub links keep their own route (POST /import/url, full-size
  *  portrait first); anything else (RisuRealm, CharaVault, direct file links)
  *  goes through importCardFromLink. Throws with a plain-words message. */
 export async function importAnyCardLink(url: string, hydrate: () => Promise<void>): Promise<LinkImport> {
   const link = url.trim()
   const openUrl = browserOnlyLink(link)
+  if (isJanitorLink(link)) return { status: 'janitor', openUrl: link }
   if (openUrl) return { status: 'browser-only', openUrl }
   if (isChubLink(link)) {
     const avatar = await fullSizeAvatar(link)

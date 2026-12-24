@@ -1,4 +1,4 @@
-<!-- source: 4a0160c2e57b -->
+<!-- source: a7d9b9d328a0 -->
 # Juego de rol: la visión general
 
 El juego de rol es la app de historias de Molfar Vertep: guardas cartas de personajes, juegas chats con ellos y dejas que la app siga la escena, recuerde la historia y haga funcionar el mundo a tu alrededor. Esta página es un mapa. El propio **Help** de la app (en la barra lateral) tiene un artículo breve para casi cada pantalla; esta guía explica cómo encajan las partes. Conecta los proveedores en los Ajustes principales ([[vertep:models]]). Abre **Game setup → Models** para elegir qué modelos disponibles se encargan de cada tarea.
@@ -23,21 +23,21 @@ Para reordenar los atajos del chat, fija al menos dos herramientas con las estre
 
 ## Dónde está cada cosa
 
-En el escritorio, elige Home o abre uno de los cuatro menús. En un teléfono, usa las pestañas inferiores fuera de un chat o **Menu → Go to** dentro de un chat.
+En el escritorio, elige Home o abre uno de los cuatro menús. En un teléfono, usa las pestañas inferiores; **More** abre **All sections** en los mismos cuatro grupos. Dentro de un chat, **Menu** termina con **Home** y **All sections**.
 
 - **Play** abre Chats, las galerías de personajes y personas, Groups y Marketplace.
 - **Create** inicia una nueva tarjeta de personaje o abre el creador de personas con opciones de escritura, entrevista y archivo.
 - **Story & lore** contiene Lorebooks, Library, Canvas, Chat worlds y My worlds.
 - **Game setup** contiene Game Master, Models, Presets, Agents, Shortcuts, Tools y Roleplay settings. Su insignia incluye las propuestas de memoria de Game Master pendientes.
-- **Inbox** y **Help** permanecen abajo del todo. El Inbox enumera el trabajo que te espera, como trabajos en segundo plano fallidos y sugerencias.
+- **Inbox** y **Help** permanecen abajo del todo. Help se abre con cinco primeras preguntas como pasos numerados y una búsqueda; los artículos aparecen plegados por tema debajo. El Inbox enumera el trabajo que te espera, como trabajos en segundo plano fallidos y sugerencias.
 
-Las secciones se abren en diálogos centrados. Abrir una sección enlazada va un nivel más adentro; **Back** vuelve un nivel y **Escape** cierra el diálogo actual. Volver a abrir una sección que ya está en la ruta devuelve a su diálogo existente. En teléfonos, las páginas de sección y la navegación fuera de un chat mantienen su diseño de página.
+Las secciones se abren en diálogos centrados. Abrir una sección enlazada va un nivel más adentro; **Back** vuelve un nivel y **Escape** cierra el diálogo actual. Volver a abrir una sección que ya está en la ruta devuelve a su diálogo existente. En teléfonos, las páginas de sección y la navegación fuera de un chat mantienen su diseño de página. El **?** en el título de una sección dice qué hay allí y puede mostrarlo paso a paso; el único tour que empieza solo es el de tu primer chat.
 
 Los ajustes propios del juego de rol no tienen elemento en la barra. Ábrelos en **Game setup**, o con el botón "Roleplay settings" en la cabecera de Home, que aparece después de tu primer chat (en un teléfono, en el menú).
 
 La sección World tiene tres destinos en su lista: **Chats**, **Worlds** y **DM**. Elige un chat o un mundo guardado para abrir su resumen. Los botones de encima (**Places**, **World book**, **Backgrounds** y **Details** para un mundo guardado) abren cada parte en una ventana emergente. Un mundo nuevo se empieza desde **Create → New world**. **DM** contiene perfiles compartidos y la memoria del DM; el engranaje abre los ajustes de World. En un chat, **Build world** y **Run history** están encima de esos botones.
 
-En un teléfono, las pestañas inferiores están ocultas dentro de un chat. Pulsa **Menu**: **Go to** al final enumera todas las secciones. Una sección se abre sobre el chat, así que el chat se queda donde estaba. **Back to chat** en la parte inferior (o la flecha de arriba) cierra la sección.
+En un teléfono, las pestañas inferiores están ocultas dentro de un chat. Pulsa **Menu**: al final, **Home** sale del chat y **All sections** enumera todas las secciones. Una sección se abre sobre el chat, así que el chat se queda donde estaba. **Back to chat** en la parte inferior (o la flecha de arriba) cierra la sección.
 
 ## Dentro de un chat
 

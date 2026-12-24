@@ -69,7 +69,7 @@ export function WhereDialog({ entry, name, label, chats, t, act, busy, onClose }
               <input
                 type="radio"
                 name={`${uid}-mode`}
-                className="mt-1 size-4 accent-primary"
+                className="mt-1 size-4 accent-cta"
                 checked={mode === m.id}
                 disabled={m.disabled}
                 onChange={() => { if (mode !== m.id) void act({ op: 'scope', id: entry.id, scope: m.id }) }}

@@ -98,7 +98,7 @@ It adds about 430 tokens to the sensor call, 60 to 120 to its answer, and about 
 
 ## When it updates
 
-The "Settings" button inside the Dashboard opens its settings, and so does **Set up > Dashboard settings** in the chat header (on a phone: Menu > Set up), which goes straight there; the Sensor tab has the mode and the switch **Tell me about proposed souls**. Its other parts (how it reads, reminders, quests, journal, own plans, prompts) open as windows from the coloured buttons on that tab:
+The "Settings" button inside the Dashboard opens its settings, and so does **Set up > Dashboard settings** in the chat header (on a phone: Menu > Set up), which goes straight there; the Sensor tab has the mode and the switch **Tell me about proposed souls**. Its other parts (how it reads, reminders, quests, journal, own plans, prompts) open as windows from the coloured buttons on that tab. Changes to the settings and to the event vocabulary wait for **Save changes** at the bottom; **Show changes** lists them, and **Put back** returns one alone:
 
 - **Sensor** (default): after each reply a model reads the new messages and reports what happened.
 - **Fast: inside the story reply**: for strong models. The story model writes the report itself at the end of its reply, with no separate call, adding some tokens to every reply. If it leaves the report out, the usual sensor runs.

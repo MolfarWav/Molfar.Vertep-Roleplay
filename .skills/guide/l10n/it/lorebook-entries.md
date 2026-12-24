@@ -1,9 +1,9 @@
-<!-- source: 7fd14b1e2f7e -->
+<!-- source: d4d3ff4bfd39 -->
 # Impostazioni delle voci di lorebook
 
 Ogni impostazione di una voce di lorebook e del suo libro, nell'ordine dell'editor, con il suo valore predefinito. Usala quando una voce scatta troppo spesso, troppo di rado o nel punto sbagliato; [[lorebooks]] spiega l'insieme.
 
-Apri una voce nella scheda **Entries** di un libro ("Add entry" ne crea una); le modifiche sono "Saved as you type". Nell'elenco l'icona dice cosa fa scattare una voce: un fulmine (sempre attiva), un messaggio (quando viene menzionata), un cervello (per significato), un segno rosso (una voce con chiavi ma senza chiavi, che non scatta mai; il filtro **Needs attention** mostra solo queste). La riga sotto il titolo indica le sue chiavi. **Select several** cambia molte voci in una volta.
+Apri una voce nella scheda **Entries** di un libro ("Add entry" ne crea una); le modifiche restano in una bozza finché non premi **Save changes** in fondo (vedi [[lorebooks]]); un puntino ambra nell'elenco segnala una voce modificata. Nell'elenco l'icona dice cosa fa scattare una voce: un fulmine (sempre attiva), un messaggio (quando viene menzionata), un cervello (per significato), un segno rosso (una voce con chiavi ma senza chiavi, che non scatta mai; il filtro **Needs attention** mostra solo queste). La riga sotto il titolo indica le sue chiavi. **Select several** cambia molte voci in una volta.
 
 ## La parte alta della voce
 

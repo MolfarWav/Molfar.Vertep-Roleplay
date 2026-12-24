@@ -1,4 +1,4 @@
-<!-- source: a8972d2148d2 -->
+<!-- source: d5abdca9c3e9 -->
 # La Dashboard della scena
 
 La Dashboard tiene traccia di chi è presente, come ogni personaggio si sente nei tuoi confronti, cosa indossano e cosa sanno, e i fili narrativi aperti. Su desktop, una striscia compatta accanto alla chat mostra i blocchi che scegli; apri **Dashboard** per la vista completa. Su un telefono, aprila da un ritratto. L'articolo di aiuto *Scene dashboard* elenca i suoi campi.
@@ -99,7 +99,7 @@ Aggiunge circa 430 token alla chiamata del sensore, da 60 a 120 alla sua rispost
 
 ## Quando si aggiorna
 
-Il pulsante "Settings" dentro la Dashboard apre le sue impostazioni, e lo fa anche **Set up > Dashboard settings** nell'intestazione della chat (sul telefono: Menu > Set up), che va dritto lì; la scheda Sensor ha la modalità e l'interruttore **Tell me about proposed souls**. Le sue altre parti (come legge, promemoria, missioni, diario, piani propri, prompt) si aprono come finestre dai pulsanti colorati su quella scheda:
+Il pulsante "Settings" dentro la Dashboard apre le sue impostazioni, e lo fa anche **Set up > Dashboard settings** nell'intestazione della chat (sul telefono: Menu > Set up), che va dritto lì; la scheda Sensor ha la modalità e l'interruttore **Tell me about proposed souls**. Le sue altre parti (come legge, promemoria, missioni, diario, piani propri, prompt) si aprono come finestre dai pulsanti colorati su quella scheda. Le modifiche alle impostazioni e al vocabolario degli eventi aspettano **Save changes** in fondo; **Show changes** le elenca, e **Put back** ne ripristina una sola:
 
 - **Sensor** (predefinita): dopo ogni risposta un modello legge i nuovi messaggi e segnala cosa è successo.
 - **Fast: inside the story reply**: per modelli forti. Il modello della storia scrive da sé il resoconto alla fine della sua risposta, senza una chiamata separata, aggiungendo qualche token a ogni risposta. Se omette il resoconto, parte il sensore abituale.

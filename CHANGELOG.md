@@ -16,6 +16,22 @@ A new character, written part by part (Molfar.Vertep#629).
 - New: **Save and start chat.** Save and open editor stands beside it.
 - Fixed: without a model the wizard offered only a blank card. Now it has a button to Models.
 
+## 4.225.0 (2026-12-25)
+
+The rest of the interface review: finding things, the look of the app, saving, and what the colours mean (Molfar.Vertep#715).
+
+- Changed: **Help opens with five first questions.** Start a chat, connect a model, rewrite a reply, delete, make a group: each is a card with numbered steps and a Show button. Search is on top, and the articles are folded by topic, with the announcements of old versions apart.
+- Changed: **tours no longer start in every section.** The only one that starts by itself is in your first chat. Elsewhere the "?" in the title says what is there, shows it step by step on request, and opens the whole Help.
+- Changed: **on a phone, "All sections" has the same four groups as the menu on the left**, with coloured tiles. The chat's Menu ends with Home and All sections.
+- Changed: **one Appearance page instead of four.** Language and theme, text, layout, and, folded, text colours and Custom CSS, each block with its own Defaults that can be undone. A sample of a chat beside them shows every change at once; on a phone it stays at the top.
+- Changed: **lorebooks, the Dashboard's settings and Custom CSS save the way a card does**: a bar with a big Save changes, the list of changes, Put back for one of them, and Discard that can be undone. A lorebook no longer writes on every key press; changed entries have an amber dot, and leaving asks first.
+- Changed: **colours mean one thing.** One colour (cyan in Vertep, green in Daylight) is what acts: the main button, ticks, sliders and links. An open tab is tinted. Red is left for deletion and errors.
+- Changed: text smaller than 12 px is gone from the Marketplace, presets, the agent boards, the Dashboard's settings and the bar over the message box. The other windows follow.
+
+## 4.224.0 (2026-12-24)
+
+- New: **import from JanitorAI** (Characters, ⋯, Import, From JanitorAI, or paste the character's link). JanitorAI sends the character to Vertep through its own API proxy setting, as if Vertep were your model; you check the text, add the picture and import, then Structure it sorts it into fields. Only characters whose author allows proxies can come this way. The lorebook entries your message wakes up come too and become the card's own lorebook, each with a short title and keywords taken from what it is about; Molfar can then tidy the book from the message that says the card is imported. In a browser on the computer where Vertep runs nothing else is needed; from another device it takes the free program cloudflared. Needs Molfar Vertep 1.29.0 or newer.
+
 ## 4.223.0 (2026-12-24)
 
 One way to save a card and a persona (Molfar.Vertep#715).

@@ -166,7 +166,7 @@ export function PlaceBackgroundDialog({ open, onOpenChange, wref, place, folderI
                           <span className="aspect-video w-full bg-cover bg-center" style={{ backgroundImage: `url(${b.url})` }} aria-hidden="true" />
                           <span className="truncate px-2 py-1 text-xs">{b.name}</span>
                           {on && (
-                            <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
+                            <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-full bg-cta px-1.5 py-0.5 text-[10px] font-medium text-cta-foreground">
                               <Check className="size-3" weight="bold" aria-hidden="true" />
                               {t('world.places.bgCurrent')}
                             </span>

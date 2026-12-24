@@ -1,4 +1,4 @@
-<!-- source: 4a0160c2e57b -->
+<!-- source: a7d9b9d328a0 -->
 # Roleplay: przegląd
 
 Roleplay to aplikacja do opowiadania historii w Molfar Vertep: przechowujesz karty postaci, prowadzisz z nimi czaty, a aplikacja śledzi scenę, pamięta historię i prowadzi świat wokół ciebie. Ta strona to mapa. Wbudowana **Help** aplikacji (w panelu bocznym) ma krótki artykuł do niemal każdego ekranu; ten przewodnik wyjaśnia, jak wszystko do siebie pasuje. Połączenia z dostawcami skonfigurujesz w głównych Ustawieniach ([[vertep:models]]). Otwórz **Game setup → Models**, aby wybrać, które dostępne modele obsługują poszczególne zadania.
@@ -23,21 +23,21 @@ Aby zmienić kolejność skrótów czatu, przypnij co najmniej dwa narzędzia gw
 
 ## Gdzie co jest
 
-Na komputerze wybierz Home albo otwórz jedno z czterech menu. Na telefonie używaj dolnych zakładek poza czatem lub **Menu → Go to** wewnątrz czatu.
+Na komputerze wybierz Home albo otwórz jedno z czterech menu. Na telefonie używaj dolnych zakładek; **More** otwiera **All sections** w tych samych czterech grupach. W czacie **Menu** kończy się pozycjami **Home** i **All sections**.
 
 - **Play** otwiera Chats, galerie postaci i person, Groups oraz Marketplace.
 - **Create** rozpoczyna nową kartę postaci albo otwiera kreator person z opcjami pisania, wywiadu i pliku.
 - **Story & lore** zawiera Lorebooks, Library, Canvas, Chat worlds i My worlds.
 - **Game setup** zawiera Game Master, Models, Presets, Agents, Shortcuts, Tools i Roleplay settings. Jego plakietka uwzględnia oczekujące propozycje pamięci Game Mastera.
-- **Inbox** i **Help** pozostają na dole. Inbox pokazuje pracę, która na ciebie czeka, np. nieudane zadania w tle i sugestie.
+- **Inbox** i **Help** pozostają na dole. Help otwiera się z pięcioma pierwszymi pytaniami jako numerowanymi krokami i wyszukiwarką; artykuły są poniżej pogrupowane według tematów. Inbox pokazuje pracę, która na ciebie czeka, np. nieudane zadania w tle i sugestie.
 
-Sekcje otwierają się w wyśrodkowanych oknach. Otwarcie powiązanej sekcji przechodzi o jeden poziom głębiej; **Back** wraca o jeden poziom, a **Escape** zamyka bieżące okno. Ponowne otwarcie sekcji, która już jest na ścieżce, wraca do jej istniejącego okna. Na telefonach strony sekcji i nawigacja poza czatem zachowują swój układ strony.
+Sekcje otwierają się w wyśrodkowanych oknach. Otwarcie powiązanej sekcji przechodzi o jeden poziom głębiej; **Back** wraca o jeden poziom, a **Escape** zamyka bieżące okno. Ponowne otwarcie sekcji, która już jest na ścieżce, wraca do jej istniejącego okna. Na telefonach strony sekcji i nawigacja poza czatem zachowują swój układ strony. **?** w tytule sekcji mówi, co się tam znajduje, i może pokazać to krok po kroku; jedyny samoczynnie uruchamiający się przewodnik to ten w twoim pierwszym czacie.
 
 Ustawienia samego Roleplay nie mają pozycji w panelu. Otwórz je w **Game setup** lub przyciskiem "Roleplay settings" w nagłówku Home, który pojawia się po pierwszej rozmowie (na telefonie w menu).
 
 Sekcja World ma trzy miejsca na swojej liście: **Chats**, **Worlds** i **DM**. Wybierz czat lub zapisany świat, aby otworzyć jego przegląd. Przyciski nad nim (**Places**, **World book**, **Backgrounds** i **Details** dla zapisanego świata) otwierają każdą część w okienku. Nowy świat zaczyna się od **Create → New world**. **DM** zawiera współdzielone profile i pamięć MG; zębatka otwiera ustawienia World. W czacie **Build world** i **Run history** znajdują się nad tymi przyciskami.
 
-Na telefonie dolne zakładki są ukryte wewnątrz czatu. Naciśnij **Menu**: **Go to** na jego końcu wylicza każdą sekcję. Sekcja otwiera się nad czatem, więc czat pozostaje tam, gdzie był. **Back to chat** na dole (lub strzałka u góry) zamyka sekcję.
+Na telefonie dolne zakładki są ukryte wewnątrz czatu. Naciśnij **Menu**: na jego końcu **Home** opuszcza czat, a **All sections** wylicza każdą sekcję. Sekcja otwiera się nad czatem, więc czat pozostaje tam, gdzie był. **Back to chat** na dole (lub strzałka u góry) zamyka sekcję.
 
 ## Wewnątrz czatu
 

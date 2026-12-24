@@ -144,7 +144,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                 aria-selected={tab === tb.id}
                 onClick={() => setTab(tb.id)}
                 className={cn(
-                  'flex min-w-0 items-center justify-center gap-1.5 rounded-md px-1.5 py-1.5 text-[11px] font-medium transition-colors',
+                  'flex min-w-0 items-center justify-center gap-1.5 rounded-md px-1.5 py-1.5 text-caption font-medium transition-colors',
                   'flex-1',
                   tab === tb.id ? 'bg-card text-foreground shadow-sm ring-1 ring-border' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                 )}
@@ -168,25 +168,25 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                 <SlidersHorizontal className="size-4 shrink-0 text-amber-500" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-semibold">{preset?.name ?? t('quick.noPreset')}</span>
-                  <span className="block truncate font-mono text-[10px] text-muted-foreground">{presetMeta(preset, preset ? totalOf(preset.id) : undefined, t)}</span>
+                  <span className="block truncate font-mono text-caption text-muted-foreground">{presetMeta(preset, preset ? totalOf(preset.id) : undefined, t)}</span>
                 </span>
               </button>
               {/* the two actions stand out: the fonts are alike, so color and shape carry the weight */}
               <button
                 type="button"
                 onClick={() => pick(() => setPanelOpen(true))}
-                className="flex shrink-0 items-center gap-1.5 rounded-md bg-[color-mix(in_oklab,var(--primary)_70%,black)] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm hover:brightness-110 dark:bg-[color-mix(in_oklab,var(--primary)_80%,white)] dark:text-primary-foreground"
+                className="flex shrink-0 items-center gap-1.5 rounded-md bg-[color-mix(in_oklab,var(--primary)_70%,black)] px-2.5 py-1.5 text-caption font-semibold text-white shadow-sm hover:brightness-110 dark:bg-[color-mix(in_oklab,var(--primary)_80%,white)] dark:text-primary-foreground"
                 title={t('pc.openTip')}
               >
                 <ListChecks className="size-3.5" aria-hidden="true" /> {t('pc.open')}
                 {preset && preset.variables.length > 0 && (
-                  <span className="rounded-full bg-black/15 px-1.5 text-[10px] font-bold tabular-nums dark:bg-white/25">{preset.variables.length}</span>
+                  <span className="rounded-full bg-black/15 px-1.5 text-caption font-bold tabular-nums dark:bg-white/25">{preset.variables.length}</span>
                 )}
               </button>
               <button
                 type="button"
                 onClick={() => { if (preset) go(() => focusPreset(preset.id)) }}
-                className="flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-[11px] font-medium text-foreground hover:border-primary/60 hover:bg-accent"
+                className="flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-caption font-medium text-foreground hover:border-primary/60 hover:bg-accent"
                 title={t('quick.openPreset')}
               >
                 <PencilSimple className="size-3.5" aria-hidden="true" /> {t('quick.edit')}
@@ -211,11 +211,11 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                   {persona?.name ?? t('quick.noPersona')}
                   {persona?.pronouns ? <span className="ml-1 font-normal text-muted-foreground">· {persona.pronouns}</span> : null}
                 </span>
-                <span className="block truncate text-[10px] text-muted-foreground">
+                <span className="block truncate text-caption text-muted-foreground">
                   {persona?.title || persona?.description || '—'}
                 </span>
               </span>
-              <span className="flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
+              <span className="flex shrink-0 items-center gap-1 text-caption text-muted-foreground">
                 <PencilSimple className="size-3" aria-hidden="true" /> {t('quick.edit')}
               </span>
             </button>
@@ -225,14 +225,14 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
               <ModelMark model={current?.ref ?? model ?? ''} className="size-4 shrink-0 text-emerald-500" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold">{modelLabel}</span>
-                <span className="block truncate font-mono text-[10px] text-muted-foreground">
+                <span className="block truncate font-mono text-caption text-muted-foreground">
                   {current ? `${current.provider} · ${current.id}` : model ?? '—'}
                 </span>
               </span>
               <button
                 type="button"
                 onClick={() => go(() => setUp(current?.ref ?? model))}
-                className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[10px] text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-caption text-muted-foreground hover:bg-accent hover:text-foreground"
                 title={t('quick.modelHint')}
               >
                 <GearSix className="size-3" aria-hidden="true" /> {t('quick.setup')}
@@ -262,10 +262,10 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className={cn('block truncate text-xs', active && 'font-semibold')}>{p.name}</span>
-                          <span className="block truncate font-mono text-[10px] text-muted-foreground">{presetMeta(p, totalOf(p.id), t)}</span>
+                          <span className="block truncate font-mono text-caption text-muted-foreground">{presetMeta(p, totalOf(p.id), t)}</span>
                         </span>
                         {p.isDefault && (
-                          <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[9px] text-muted-foreground">{t('quick.default')}</span>
+                          <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">{t('quick.default')}</span>
                         )}
                       </CommandItem>
                     )
@@ -292,7 +292,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                             <span className="truncate">{p.name}</span>
                             {active && <Check className="size-3 shrink-0 text-sky-500" aria-hidden="true" />}
                           </span>
-                          <span className="block truncate text-[10px] text-muted-foreground">
+                          <span className="block truncate text-caption text-muted-foreground">
                             {p.title || p.description || '—'}
                           </span>
                         </span>
@@ -342,7 +342,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
             onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_AVATAR }}
           />
           <span className="min-w-0 flex-1">
-            <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">{t('quick.playAs')}</span>
+            <span className="block text-caption uppercase tracking-wider text-muted-foreground">{t('quick.playAs')}</span>
             <span className="block truncate font-heading text-base">{persona?.name ?? t('quick.noPersona')}</span>
           </span>
           <PencilSimple className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -350,18 +350,18 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => unfold('preset')} aria-expanded={open && tab === 'preset'}
             className={cn(rowCls, open && tab === 'preset' ? 'border-amber-500/60 bg-accent' : 'border-border hover:bg-accent/50')}>
-            <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-amber-500"><SlidersHorizontal className="size-3" aria-hidden="true" />{t('quick.preset')}</span>
+            <span className="flex items-center gap-1 text-caption uppercase tracking-wider text-amber-500"><SlidersHorizontal className="size-3" aria-hidden="true" />{t('quick.preset')}</span>
             <span className="w-full truncate text-sm">{preset?.name ?? '—'}</span>
           </button>
           <button type="button" onClick={() => { if (model) unfold('profile'); else go(() => setUp(null)) }} aria-expanded={open && tab === 'profile'}
             className={cn(rowCls, open && tab === 'profile' ? 'border-emerald-500/60 bg-accent' : 'border-border hover:bg-accent/50')}>
-            <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-emerald-500"><Cpu className="size-3" aria-hidden="true" />{t('quick.model')}</span>
+            <span className="flex items-center gap-1 text-caption uppercase tracking-wider text-emerald-500"><Cpu className="size-3" aria-hidden="true" />{t('quick.model')}</span>
             <span className="w-full truncate font-mono text-xs">{modelLabel}</span>
           </button>
         </div>
         <button type="button" onClick={() => unfold('agents')} aria-expanded={open && tab === 'agents'}
           className={cn(rowCls, 'w-full', open && tab === 'agents' ? 'border-violet-500/60 bg-accent' : 'border-border hover:bg-accent/50')}>
-          <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-violet-500"><Robot className="size-3" aria-hidden="true" />{t('quick.agents')}</span>
+          <span className="flex items-center gap-1 text-caption uppercase tracking-wider text-violet-500"><Robot className="size-3" aria-hidden="true" />{t('quick.agents')}</span>
           <span className="w-full truncate text-sm">{agentsLine}</span>
         </button>
         {/* the tiles open their list over the menu, as the header buttons do on a wide screen */}

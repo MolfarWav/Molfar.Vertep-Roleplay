@@ -122,7 +122,7 @@ export function Widget({ w, set, chatId, compact }: { w: PanelWidget; set: Pick<
           <span className="text-muted-foreground">{label}</span>
           <span className="font-semibold tabular-nums">
             {shown}
-            {diff !== 0 && <span className={cn('ml-1.5 text-[10px] font-medium', diff > 0 ? 'text-emerald-500' : 'text-amber-500')}>{diff > 0 ? '+' : ''}{fmt(diff)}</span>}
+            {diff !== 0 && <span className={cn('ml-1.5 text-caption font-medium', diff > 0 ? 'text-emerald-500' : 'text-amber-500')}>{diff > 0 ? '+' : ''}{fmt(diff)}</span>}
           </span>
         </div>
         {w.w !== 'number' && (
@@ -155,9 +155,9 @@ export function Widget({ w, set, chatId, compact }: { w: PanelWidget; set: Pick<
   return (
     <div className="flex flex-col gap-1 text-xs">
       {label && <span className="text-muted-foreground">{label}</span>}
-      {shownRows.length === 0 ? <span className="text-[11px] text-muted-foreground">—</span> : w.w === 'table' ? (
+      {shownRows.length === 0 ? <span className="text-caption text-muted-foreground">—</span> : w.w === 'table' ? (
         <table className="w-full text-left">
-          <thead><tr>{cols.map((c) => <th key={c} className="pr-2 pb-0.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">{c}</th>)}</tr></thead>
+          <thead><tr>{cols.map((c) => <th key={c} className="pr-2 pb-0.5 text-caption font-medium uppercase tracking-wider text-muted-foreground">{c}</th>)}</tr></thead>
           <tbody>{shownRows.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c} className="pr-2 py-0.5 tabular-nums">{fmt(r[c])}</td>)}</tr>)}</tbody>
         </table>
       ) : (
@@ -243,7 +243,7 @@ export function AgentFloat({ chatId, msgKey }: { chatId: string; msgKey: string 
           data-testid="agent-float"
         >
           <Robot className="size-5" aria-hidden="true" />
-          {unseen > 0 && <span className="absolute -top-1 -right-1 flex min-w-4 items-center justify-center rounded-full bg-violet-500 px-1 text-[10px] font-bold text-white tabular-nums">{unseen}</span>}
+          {unseen > 0 && <span className="absolute -top-1 -right-1 flex min-w-4 items-center justify-center rounded-full bg-violet-500 px-1 text-caption font-bold text-white tabular-nums">{unseen}</span>}
         </PopoverTrigger>
         <PopoverContent side="top" align="end" className="max-h-[70dvh] w-[min(360px,calc(100vw-16px))] overflow-y-auto p-3">
           <div className="flex flex-col gap-4">

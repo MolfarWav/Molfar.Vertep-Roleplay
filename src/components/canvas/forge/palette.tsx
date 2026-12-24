@@ -38,7 +38,7 @@ export function Palette({ onAdd }: { onAdd: (type: string) => void }) {
       {groups.length === 0 && <p className="text-xs text-muted-foreground">{t('fg.pal.none')}</p>}
       {groups.map((g) => (
         <section key={g.key} className="flex flex-col gap-1">
-          <h4 className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t(g.key)}</h4>
+          <h4 className="mt-1 text-caption font-semibold uppercase tracking-wider text-muted-foreground">{t(g.key)}</h4>
           {g.types.map((type) => (
             <button
               key={type}
@@ -50,7 +50,7 @@ export function Palette({ onAdd }: { onAdd: (type: string) => void }) {
               <i className="w-1.5 shrink-0 rounded-sm" style={{ background: `var(${AGENT_CARDS[type]?.colorVar ?? '--k-data'})` }} aria-hidden="true" />
               <span className="min-w-0 text-[13px] font-medium leading-tight">
                 {AGENT_CARDS[type]?.label ?? type}
-                <small className="block text-[11px] font-normal leading-snug text-muted-foreground">{t(`fg.hint.${type}` as MsgKey)}</small>
+                <small className="block text-caption font-normal leading-snug text-muted-foreground">{t(`fg.hint.${type}` as MsgKey)}</small>
               </span>
             </button>
           ))}
@@ -66,7 +66,7 @@ export function Abilities({ needs, calls }: { needs: string[]; calls: number }) 
   const lines = needs.filter((n) => n !== 'llm').map((n) => describeNeed(n, t))
   return (
     <section className="rounded-md border border-border bg-background p-2.5 text-xs" data-testid="forge-abilities" aria-label={t('fg.can')}>
-      <h4 className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.can')}</h4>
+      <h4 className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.can')}</h4>
       <ul className="mt-1.5 flex flex-col gap-1">
         {lines.map((l) => (
           <li key={l} className="flex gap-1.5"><span className="font-bold text-primary" aria-hidden="true">✓</span>{l}</li>
@@ -76,7 +76,7 @@ export function Abilities({ needs, calls }: { needs: string[]; calls: number }) 
           {calls ? t('ag.review.calls', { n: calls }) : t('fg.can.noCalls')}
         </li>
       </ul>
-      <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{t('fg.can.note')}</p>
+      <p className="mt-2 text-caption leading-snug text-muted-foreground">{t('fg.can.note')}</p>
     </section>
   )
 }
@@ -91,20 +91,20 @@ export function PlacesGuide() {
   const t = useT()
   return (
     <details className="rounded-md border border-border bg-background p-2.5 text-xs" data-testid="forge-places-guide">
-      <summary className="cursor-pointer select-none text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.guide.title')}</summary>
-      <p className="mt-2 text-[11px] leading-snug text-muted-foreground">{t('fg.guide.lead')}</p>
+      <summary className="cursor-pointer select-none text-caption font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.guide.title')}</summary>
+      <p className="mt-2 text-caption leading-snug text-muted-foreground">{t('fg.guide.lead')}</p>
       <ul className="mt-2 flex flex-col gap-2">
         {KINDS.map((k) => (
           <li key={k} className="rounded-md border border-border/60 p-2">
             <b className="block text-[13px] font-medium">{t(`fg.kind.${k}` as MsgKey)}</b>
-            <span className="block text-[11px] text-muted-foreground">{t(`fg.guide.${k}` as MsgKey)}</span>
-            <span className="mt-1 block text-[11px]">
+            <span className="block text-caption text-muted-foreground">{t(`fg.guide.${k}` as MsgKey)}</span>
+            <span className="mt-1 block text-caption">
               {t('fg.guide.where')} {(SHOW_BY_KIND[k] ?? []).map((pl, i) => `${t(`fg.place.${pl}` as MsgKey)}${i === 0 ? ` (${t('fg.guide.first')})` : ''}`).join(', ')}
             </span>
           </li>
         ))}
       </ul>
-      <ul className="mt-2 flex list-disc flex-col gap-1 pl-4 text-[11px] leading-snug text-muted-foreground">
+      <ul className="mt-2 flex list-disc flex-col gap-1 pl-4 text-caption leading-snug text-muted-foreground">
         {(['rule1', 'rule2', 'rule3', 'rule4'] as const).map((r) => <li key={r}>{t(`fg.guide.${r}` as MsgKey)}</li>)}
       </ul>
     </details>

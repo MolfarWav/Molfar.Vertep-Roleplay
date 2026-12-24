@@ -1,16 +1,19 @@
-// The help list ("?" in the rail): every help tip of the guide, searchable, grouped.
-// A dialog on desktop, a full-height bottom sheet on phones. "Show me" hands the tip to
-// the guide host, which closes the list, opens the place and points at the element.
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { CaretDown, MagnifyingGlass } from '@phosphor-icons/react'
+// The help list ("?" in the rail): the five things a new player asks first as cards, then every help tip by topic, each
+// folded to its title; a search replaces both with one ranked run. A dialog on desktop, a full-height bottom sheet on
+// phones. "Show me" hands the tip to the guide host, which closes the list, opens the place and points at the element.
+import { useCallback, useMemo, useRef, type ReactNode } from 'react'
+import { ArrowLeft, ArrowsClockwise, Brain, CaretDown, CaretRight, ChatCircleDots, Compass, Cpu, GlobeHemisphereWest, Graph, MagnifyingGlass, PlayCircle, Question, SlidersHorizontal, Trash, User, UsersThree, type Icon } from '@phosphor-icons/react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useT } from '@/hooks/use-t'
-import { HELP_GROUPS, canShowMe, searchHelp, tipText, type HelpGroup, type Text, type Tip } from '@/lib/guide'
+import { RAIL_HUES, RAIL_TILES, type RailHue } from '@/components/shell/rail-hues'
+import { HELP_GROUPS, canShowMe, helpTopic, searchHelp, tipText, type HelpGroup, type Text, type Tip } from '@/lib/guide'
+import { QUICK_HELP, type QuickHelp } from '@/lib/help-quick'
 import type { Lang, MsgKey } from '@/lib/i18n'
 import { TIPS } from '@/lib/guide-tips'
+import { canOpenModelSettings } from '@/lib/shell-bridge'
 import { useApp } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
@@ -23,6 +26,18 @@ const GROUP_KEY: Record<HelpGroup, MsgKey> = {
   setup: 'guide.group.setup',
   help: 'guide.group.help',
 }
+
+const GROUP_LOOK: Record<HelpGroup, { icon: Icon; hue: RailHue }> = {
+  chat: { icon: ChatCircleDots, hue: 'rose' },
+  story: { icon: Brain, hue: 'violet' },
+  characters: { icon: User, hue: 'emerald' },
+  world: { icon: GlobeHemisphereWest, hue: 'lime' },
+  canvas: { icon: Graph, hue: 'teal' },
+  setup: { icon: SlidersHorizontal, hue: 'sky' },
+  help: { icon: Question, hue: 'zinc' },
+}
+
+const QUICK_ICON: Record<QuickHelp['icon'], Icon> = { play: PlayCircle, model: Cpu, rewrite: ArrowsClockwise, delete: Trash, group: UsersThree }
 
 const TIPS_BY_ID = new Map(TIPS.map((tip) => [tip.id, tip]))
 
@@ -48,12 +63,26 @@ function ArticleText({ text, lang }: { text: Text; lang: Lang }) {
   )
 }
 
+/** Where the reader is in the list. The guide host keeps it, so "Back to help" lands on the same page. */
+export interface HelpNav {
+  query: string
+  /** a card's page */
+  quick: string | null
+  topic: HelpGroup | null
+  /** the topic's "What changed lately" is unfolded */
+  news: boolean
+  /** the unfolded tips */
+  open: string[]
+}
+export const HELP_START: HelpNav = { query: '', quick: null, topic: null, news: false, open: [] }
+
 interface Props {
   open: boolean
   onClose: () => void
-  query: string
-  onQuery: (q: string) => void
+  nav: HelpNav
+  onNav: (patch: Partial<HelpNav>) => void
   onShowMe: (tip: Tip) => void
+  onConnect: () => void
   /** the footer link: the commands and macros reference */
   onReference: () => void
   lang: Lang
@@ -62,127 +91,169 @@ interface Props {
 
 export function HelpList(p: Props) {
   const t = useT()
+  const { nav, onNav, lang } = p
   const hasChats = useApp((s) => s.chats.length > 0)
   const searchRef = useRef<HTMLInputElement>(null)
-  const found = useMemo(() => searchHelp(TIPS, p.query), [p.query])
-  // With a query the list is one ranked run (the best match first); without one it is grouped.
-  const ranked = p.query.trim() !== ''
-  const groups = ranked
-    ? [{ id: undefined, tips: found }].filter((g) => g.tips.length > 0)
-    : HELP_GROUPS.map((g) => ({ id: g as HelpGroup | undefined, tips: found.filter((tip) => tip.help === g) })).filter((g) => g.tips.length > 0)
-  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set())
-  const toggle = (id: string) =>
-    setExpanded((cur) => {
-      const next = new Set(cur)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
-  const listed = useMemo(() => new Set(TIPS.filter((tip) => tip.help).map((tip) => tip.id)), [])
-  /** A "See also" link: clear the search so the target is in the list, open it, scroll to it. */
+  const ranked = nav.query.trim() !== ''
+  const found = useMemo(() => (ranked ? searchHelp(TIPS, nav.query) : []), [ranked, nav.query])
+  const topics = useMemo(() => HELP_GROUPS.map((id) => ({ id, ...helpTopic(TIPS, id) })), [])
+  const quick = QUICK_HELP.find((q) => q.id === nav.quick)
+  const toggle = (id: string) => onNav({ open: nav.open.includes(id) ? nav.open.filter((x) => x !== id) : [...nav.open, id] })
+  /** A "See also" link: leave the search so the target is in its topic, open it, scroll to it. */
   const jump = useCallback(
-    (id: string) => {
-      p.onQuery('')
-      setExpanded((cur) => new Set(cur).add(id))
+    (tip: Tip) => {
+      onNav({ query: '', quick: null, topic: tip.help ?? null, news: nav.news || (!!tip.since && !tip.helpBody), open: [...nav.open, tip.id] })
       requestAnimationFrame(() =>
-        requestAnimationFrame(() => document.querySelector(`[data-help-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'start' })),
+        requestAnimationFrame(() => document.querySelector(`[data-help-id="${CSS.escape(tip.id)}"]`)?.scrollIntoView({ block: 'start' })),
       )
     },
-    [p],
+    [onNav, nav.news, nav.open],
   )
+
+  const showMe = (tip: Tip, main = false) =>
+    !tip.open && !tip.target ? null : canShowMe(tip.open, { hasChats, narrow: p.mobile }) ? (
+      <Button variant={main ? 'default' : 'outline'} size={main ? 'lg' : 'sm'} className={cn('w-fit', !main && 'max-md:h-10')} onClick={() => p.onShowMe(tip)}>
+        <Compass aria-hidden="true" />{t('guide.showMe')}
+      </Button>
+    ) : (
+      <p className="text-caption text-muted-foreground">{t('guide.needsChat')}</p>
+    )
+
+  const row = (tip: Tip, withGroup = false) => {
+    const open = nav.open.includes(tip.id)
+    const related = (tip.related ?? []).flatMap((id) => TIPS_BY_ID.get(id) ?? []).filter((x) => x.help && x.id !== tip.id)
+    return (
+      <li key={tip.id} data-help-id={tip.id} className="scroll-mt-4">
+        <button type="button" aria-expanded={open} aria-controls={`help-${tip.id}`} onClick={() => toggle(tip.id)}
+          className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+          <span className={cn('min-w-0 flex-1', open && 'font-semibold')}>{tipText(tip.helpTitle ?? tip.title, lang)}</span>
+          {withGroup && tip.help && <span className="shrink-0 text-caption text-muted-foreground">{t(GROUP_KEY[tip.help])}</span>}
+          <Caret open={open} />
+        </button>
+        {open && (
+          <div id={`help-${tip.id}`} className="flex flex-col gap-2.5 px-3 pt-1 pb-4 text-sm leading-relaxed text-foreground/90">
+            <p>{tipText(tip.helpBody ?? tip.body, lang)}</p>
+            {tip.where && (
+              <p className="text-muted-foreground">
+                <span className="font-medium text-foreground">{t('guide.help.where')}:</span> {tipText(tip.where, lang)}
+              </p>
+            )}
+            {tip.details && <ArticleText text={tip.details} lang={lang} />}
+            {showMe(tip)}
+            {related.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-caption text-muted-foreground">{t('guide.help.related')}:</span>
+                {related.map((x) => (
+                  <Button key={x.id} variant="outline" size="sm" className="h-7 px-2 text-caption max-md:h-10" onClick={() => jump(x)}>
+                    {tipText(x.helpTitle ?? x.title, lang)}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </li>
+    )
+  }
+
+  let content: ReactNode
+  if (ranked) {
+    content = found.length > 0 ? <ul className="flex flex-col pt-1">{found.map((tip) => row(tip, true))}</ul> : (
+      <div className="flex flex-col items-center gap-1 px-4 py-10 text-center" role="status">
+        <p className="font-heading text-[17px] text-foreground">{t('guide.help.empty')}</p>
+        <p className="max-w-xs text-sm text-muted-foreground">{t('guide.help.emptyHint')}</p>
+      </div>
+    )
+  } else if (quick) {
+    content = (
+      <div className="flex flex-col gap-4 pt-1">
+        <Button variant="ghost" className="-ml-1 w-fit max-md:h-10" onClick={() => onNav({ quick: null })}><ArrowLeft aria-hidden="true" />{t('guide.place.all')}</Button>
+        <h3 className="font-heading text-[24px] leading-tight">{tipText(quick.title, lang)}</h3>
+        <ol className="flex flex-col gap-3">
+          {quick.steps.map((step, i) => (
+            <li key={step.en} className="flex items-start gap-3 text-[15px] leading-relaxed">
+              <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-cta/20 text-sm font-bold text-[color-mix(in_oklch,var(--cta),var(--foreground)_35%)]">{i + 1}</span>
+              <span className="min-w-0 flex-1 pt-0.5">{tipText(step, lang)}</span>
+            </li>
+          ))}
+        </ol>
+        {quick.connect
+          ? canOpenModelSettings() && <Button size="lg" className="w-fit" onClick={p.onConnect}><Cpu aria-hidden="true" />{t('home.first.connect')}</Button>
+          : showMe(quick, true)}
+      </div>
+    )
+  } else {
+    content = (
+      <>
+        <div className="grid grid-cols-1 gap-2.5 pt-1 sm:grid-cols-6">
+          {QUICK_HELP.map((q, i) => {
+            const QIcon = QUICK_ICON[q.icon]
+            return (
+              <button key={q.id} type="button" data-testid={q.id} onClick={() => onNav({ quick: q.id })}
+                className={cn('flex min-h-[76px] items-center gap-3 rounded-xl border px-3.5 py-3 text-left outline-none hover:brightness-110 focus-visible:ring-2 focus-visible:ring-ring', RAIL_TILES[q.tone], i < 3 ? 'sm:col-span-2' : 'sm:col-span-3')}>
+                <QIcon weight="fill" className={cn('size-7 shrink-0', RAIL_HUES[q.tone])} aria-hidden="true" />
+                <span className="min-w-0">
+                  <span className="block text-[16px] leading-tight font-semibold">{tipText(q.title, lang)}</span>
+                  <span className="mt-1 block text-caption leading-snug text-muted-foreground">{tipText(q.body, lang)}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        <h3 className="mt-6 mb-2 text-sm font-semibold text-muted-foreground">{t('guide.help.topics')}</h3>
+        <div className="flex flex-col gap-2">
+          {topics.map(({ id, steady, news }) => {
+            const open = nav.topic === id
+            const { icon: TIcon, hue } = GROUP_LOOK[id]
+            return (
+              <section key={id} className="rounded-lg border border-border bg-card">
+                <button type="button" aria-expanded={open} onClick={() => onNav({ topic: open ? null : id, news: false })}
+                  className="flex min-h-12 w-full items-center gap-3 rounded-lg px-3.5 text-left outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+                  <TIcon className={cn('size-5 shrink-0', RAIL_HUES[hue])} aria-hidden="true" />
+                  <span className="min-w-0 flex-1 font-semibold">{t(GROUP_KEY[id])}</span>
+                  <span className="text-caption text-muted-foreground">{steady.length + news.length}</span>
+                  <Caret open={open} />
+                </button>
+                {open && (
+                  <div className="border-t border-border p-1">
+                    <ul>{steady.map((tip) => row(tip))}</ul>
+                    {news.length > 0 && (
+                      <div className={cn(steady.length > 0 && 'mt-1 border-t border-border pt-1')}>
+                        <button type="button" aria-expanded={nav.news} onClick={() => onNav({ news: !nav.news })}
+                          className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left text-sm text-muted-foreground outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+                          <span className="flex-1">{t('guide.help.changed')}</span>
+                          <span className="text-caption">{news.length}</span>
+                          <Caret open={nav.news} />
+                        </button>
+                        {nav.news && <ul>{news.map((tip) => row(tip))}</ul>}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+            )
+          })}
+        </div>
+      </>
+    )
+  }
 
   const body = (
     <>
-      <div className="relative shrink-0 px-4 pb-2">
-        <MagnifyingGlass className="pointer-events-none absolute top-1/2 left-7 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <div className="relative shrink-0 px-4 pb-3 md:px-6">
+        <MagnifyingGlass className="pointer-events-none absolute top-5 left-7 size-4 -translate-y-1/2 text-muted-foreground md:left-9" aria-hidden="true" />
         <Input
           ref={searchRef}
           type="search"
-          value={p.query}
-          onChange={(e) => p.onQuery(e.target.value)}
+          value={nav.query}
+          onChange={(e) => onNav({ query: e.target.value })}
           placeholder={t('guide.help.search')}
           aria-label={t('guide.help.search')}
-          className="h-10 pl-9 text-base md:h-9 md:text-sm"
+          className="h-10 pl-9 text-[16px] md:text-sm"
         />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4" data-testid="help-results">
-        {groups.length === 0 ? (
-          <div className="flex flex-col items-center gap-1 px-4 py-10 text-center" role="status">
-            <p className="font-heading text-[17px] text-foreground">{t('guide.help.empty')}</p>
-            <p className="max-w-xs text-sm text-muted-foreground">{t('guide.help.emptyHint')}</p>
-          </div>
-        ) : (
-          groups.map((g) => (
-            <section key={g.id ?? 'ranked'} className="mb-4 last:mb-0" aria-labelledby={g.id ? `help-group-${g.id}` : undefined}>
-              {g.id && (
-                <h3 id={`help-group-${g.id}`} className="sticky top-0 z-10 bg-popover py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {t(GROUP_KEY[g.id])}
-                </h3>
-              )}
-              <ul className="flex flex-col divide-y divide-border">
-                {g.tips.map((tip) => {
-                  const open = expanded.has(tip.id)
-                  const related = (tip.related ?? []).filter((id) => listed.has(id) && id !== tip.id)
-                  return (
-                    <li key={tip.id} data-help-id={tip.id} className="flex scroll-mt-10 flex-col gap-1.5 py-3 first:pt-1.5">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <div className="font-heading text-[16px] leading-tight text-foreground">{tipText(tip.helpTitle ?? tip.title, p.lang)}</div>
-                        {ranked && tip.help && <span className="shrink-0 text-xs text-muted-foreground">{t(GROUP_KEY[tip.help])}</span>}
-                      </div>
-                      <p className="text-sm leading-relaxed text-muted-foreground">{tipText(tip.helpBody ?? tip.body, p.lang)}</p>
-                      {(tip.details || tip.open || tip.target) && (
-                        <div className="flex flex-wrap items-center gap-2">
-                          {tip.details && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="-ml-2 max-md:h-10"
-                              aria-expanded={open}
-                              aria-controls={`help-more-${tip.id}`}
-                              onClick={() => toggle(tip.id)}
-                            >
-                              {t(open ? 'guide.help.less' : 'guide.help.more')}
-                              <CaretDown className={cn('size-3.5 transition-transform', open && 'rotate-180')} aria-hidden="true" />
-                            </Button>
-                          )}
-                          {(tip.open || tip.target) &&
-                            (canShowMe(tip.open, { hasChats, narrow: p.mobile }) ? (
-                              <Button variant="outline" size="sm" className="max-md:h-10" onClick={() => p.onShowMe(tip)}>
-                                {t('guide.showMe')}
-                              </Button>
-                            ) : (
-                              <p className="text-xs text-muted-foreground">{t('guide.needsChat')}</p>
-                            ))}
-                        </div>
-                      )}
-                      {open && tip.details && (
-                        <div id={`help-more-${tip.id}`} className="flex flex-col gap-2 text-sm leading-relaxed text-foreground/90">
-                          {tip.where && (
-                            <p className="text-muted-foreground">
-                              <span className="font-medium text-foreground">{t('guide.help.where')}:</span> {tipText(tip.where, p.lang)}
-                            </p>
-                          )}
-                          <ArticleText text={tip.details} lang={p.lang} />
-                          {related.length > 0 && (
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-xs text-muted-foreground">{t('guide.help.related')}:</span>
-                              {related.map((id) => (
-                                <Button key={id} variant="outline" size="sm" className="h-7 px-2 text-xs max-md:h-10" onClick={() => jump(id)}>
-                                  {tipText(TIPS_BY_ID.get(id)!.helpTitle ?? TIPS_BY_ID.get(id)!.title, p.lang)}
-                                </Button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </li>
-                  )
-                })}
-              </ul>
-            </section>
-          ))
-        )}
-      </div>
-      <div className="shrink-0 border-t border-border px-4 py-2">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-5 md:px-6" data-testid="help-results">{content}</div>
+      <div className="shrink-0 border-t border-border px-4 py-2 md:px-6">
         <Button variant="ghost" size="sm" className="-ml-2 max-md:h-10" onClick={p.onReference}>
           {t('guide.help.reference')}
         </Button>
@@ -210,9 +281,9 @@ export function HelpList(p: Props) {
     <Dialog open={p.open} onOpenChange={(o) => { if (!o) p.onClose() }}>
       <DialogContent
         initialFocus={searchRef}
-        className="flex h-[min(720px,calc(100dvh-4rem))] max-h-none flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
+        className="flex h-[min(820px,calc(100dvh-4rem))] max-h-none flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
       >
-        <DialogHeader className="shrink-0 px-4 pt-4 pb-3 pr-12">
+        <DialogHeader className="shrink-0 px-4 pt-4 pb-3 pr-12 md:px-6">
           <DialogTitle className="font-heading text-lg">{t('guide.help.title')}</DialogTitle>
           <DialogDescription className="sr-only">{t('guide.help.desc')}</DialogDescription>
         </DialogHeader>
@@ -220,4 +291,9 @@ export function HelpList(p: Props) {
       </DialogContent>
     </Dialog>
   )
+}
+
+function Caret({ open }: { open: boolean }) {
+  const Mark = open ? CaretDown : CaretRight
+  return <Mark className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 }

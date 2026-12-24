@@ -488,7 +488,7 @@ function RecordCard({ r, editing, busy, onEdit, onCancel, onSave, onOp, onPin, p
       ) : null}
       <p className={cn('mt-1.5 whitespace-pre-wrap break-words text-muted-foreground', past && 'opacity-70', !open && 'line-clamp-2')} data-testid="record-text">{r.text}</p>
       {r.text.length > 140 && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-0.5 text-caption text-primary underline-offset-2 hover:underline max-md:min-h-10">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-0.5 text-caption text-cta underline-offset-2 hover:underline max-md:min-h-10">
           {open ? t('world.rec.less') : t('world.rec.more')}
         </button>
       )}
@@ -717,7 +717,7 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
               onClick={() => setKind(k)}
               className={cn(
                 'inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors max-md:h-10',
-                k === 'all' ? (on ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground hover:bg-accent') : cn(tone, on ? 'ring-1 ring-current font-semibold' : 'opacity-80 hover:opacity-100'),
+                k === 'all' ? (on ? 'border-cta/50 bg-cta/15 font-semibold text-foreground' : 'border-border text-muted-foreground hover:bg-accent') : cn(tone, on ? 'ring-1 ring-current font-semibold' : 'opacity-80 hover:opacity-100'),
               )}
             >
               {k === 'all' ? t('world.rec.all') : t(`world.kinds.${k}` as MsgKey)}

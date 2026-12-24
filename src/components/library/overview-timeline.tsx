@@ -37,7 +37,7 @@ function Node({ tone, children }: { tone: 'ok' | 'stale' | 'edited' | 'gap' | 'o
         aria-hidden="true"
         className={cn(
           'absolute top-3 left-[3px] size-2.5 rounded-full',
-          tone === 'ok' && 'bg-primary',
+          tone === 'ok' && 'bg-cta',
           tone === 'stale' && 'bg-amber-500',
           tone === 'edited' && 'border-2 border-primary bg-background',
           tone === 'gap' && 'border-2 border-dashed border-muted-foreground bg-background',

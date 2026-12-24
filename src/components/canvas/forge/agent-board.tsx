@@ -315,7 +315,7 @@ export function AgentBoard({ probe, graph, editable, onChange, onRemoveNode, sel
           const text = seen.state === 'value' ? probeLabel(seen.value) : seen.state === 'wait' ? '…' : '∅'
           return (
             <span key={`p-${e.id}`} data-testid={`probe-${e.id}`} data-probe={seen.state}
-              className={cn('pointer-events-none absolute z-10 max-w-44 -translate-x-1/2 -translate-y-1/2 truncate rounded-full border bg-card px-1.5 text-[10px] leading-4 shadow-sm', seen.state === 'value' ? 'border-emerald-500/60 text-foreground' : 'border-amber-500/70 text-amber-600 dark:text-amber-400')}
+              className={cn('pointer-events-none absolute z-10 max-w-44 -translate-x-1/2 -translate-y-1/2 truncate rounded-full border bg-card px-1.5 text-caption leading-4 shadow-sm', seen.state === 'value' ? 'border-emerald-500/60 text-foreground' : 'border-amber-500/70 text-amber-600 dark:text-amber-400')}
               style={{ left: m.x, top: m.y }}>
               {text}
             </span>
@@ -354,7 +354,7 @@ export function AgentBoard({ probe, graph, editable, onChange, onRemoveNode, sel
             >
               <div className="flex items-center gap-2 rounded-t-lg border-b border-border pl-2.5 pr-2" style={{ height: HEAD, borderLeft: `5px solid ${color}` }}>
                 <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{n.title}</span>
-                <span className="shrink-0 text-[10px] text-muted-foreground">{calls ? t('fg.board.call', { n: calls }) : (AGENT_CARDS[n.type]?.label ?? n.type)}</span>
+                <span className="shrink-0 text-caption text-muted-foreground">{calls ? t('fg.board.call', { n: calls }) : (AGENT_CARDS[n.type]?.label ?? n.type)}</span>
               </div>
               {rows > 0 ? (
                 <div className="relative" style={{ height: rows * ROW + PAD * 2, paddingTop: PAD }}>
@@ -362,7 +362,7 @@ export function AgentBoard({ probe, graph, editable, onChange, onRemoveNode, sel
                     const pin = ins[i]
                     const pout = outs[i]
                     return (
-                      <div key={i} className="relative flex items-center justify-between gap-2 px-3.5 text-[11px] text-muted-foreground" style={{ height: ROW }}>
+                      <div key={i} className="relative flex items-center justify-between gap-2 px-3.5 text-caption text-muted-foreground" style={{ height: ROW }}>
                         <span className="min-w-0 truncate" title={pin ? `${pin.label ?? pin.id} · ${pin.type}` : undefined}>{pin ? `${pin.label ?? pin.id}${pin.optional ? ' ·' : ''}` : ''}</span>
                         <span className="min-w-0 truncate text-right" title={pout ? `${pout.label ?? pout.id} · ${pout.type}` : undefined}>{pout ? (pout.label ?? pout.id) : ''}</span>
                         {pin && <Dot side="in" node={n.id} port={pin.id} type={pin.type} state={wired.has(`${n.id}:${pin.id}`) ? 'wired' : pin.optional ? 'open' : 'missing'} glow={drag?.type === 'wire' ? (accepts.has(`${n.id}:${pin.id}`) ? 'ok' : 'no') : undefined} hot={over === `${n.id}:${pin.id}`} />}
@@ -372,10 +372,10 @@ export function AgentBoard({ probe, graph, editable, onChange, onRemoveNode, sel
                   })}
                 </div>
               ) : (
-                <p className="line-clamp-2 px-3 pt-2 text-[11px] leading-snug text-muted-foreground">{n.note || t('fg.board.noteEmpty')}</p>
+                <p className="line-clamp-2 px-3 pt-2 text-caption leading-snug text-muted-foreground">{n.note || t('fg.board.noteEmpty')}</p>
               )}
               {(bad?.errors || bad?.warnings) ? (
-                <span className={cn('absolute -top-2 right-2 rounded-full px-1.5 text-[10px] font-semibold leading-4 text-white', bad.errors ? 'bg-destructive' : 'bg-amber-500')}>
+                <span className={cn('absolute -top-2 right-2 rounded-full px-1.5 text-caption font-semibold leading-4 text-white', bad.errors ? 'bg-destructive' : 'bg-amber-500')}>
                   {bad.errors ? t('fg.badge.errors', { n: bad.errors }) : t('fg.badge.warnings', { n: bad.warnings })}
                 </span>
               ) : null}
@@ -423,7 +423,7 @@ function Dot({ side, node, port, type, state, glow, hot }: { side: 'in' | 'out';
           state === 'missing' && 'border-dashed border-amber-500',
           glow === 'ok' && 'scale-150 border-primary ring-4 ring-primary/40',
           glow === 'no' && 'opacity-40',
-          hot && glow === 'ok' && 'bg-primary',
+          hot && glow === 'ok' && 'bg-cta',
         )}
       />
     </span>

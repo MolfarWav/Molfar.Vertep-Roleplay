@@ -1,4 +1,4 @@
-<!-- source: a8972d2148d2 -->
+<!-- source: d5abdca9c3e9 -->
 # Sahne Panosu
 
 Pano; kimlerin orada olduğunu, her karakterin size karşı ne hissettiğini, ne giydiklerini ve neleri bildiklerini ve açık hikâye konularını takip eder. Masaüstünde, sohbetin yanındaki kompakt bir şerit seçtiğiniz blokları gösterir; tam görünüm için **Dashboard**'u açın. Telefonda ise bir portreden açın. *Scene dashboard* Yardım makalesi alanlarını listeler.
@@ -99,7 +99,7 @@ Sensör çağrısına yaklaşık 430 token, cevabına 60 ila 120 ve her yanıta 
 
 ## Ne zaman güncellenir
 
-Pano içindeki "Settings" düğmesi ayarlarını açar; sohbet başlığındaki **Set up > Dashboard settings** de aynısını yapar (telefonda: Menu > Set up) ve doğrudan oraya gider; Sensor sekmesinde mod ve **Tell me about proposed souls** anahtarı vardır. Diğer bölümleri (nasıl okuduğu, hatırlatıcılar, görevler, günlük, kendi planları, istemler) o sekmedeki renkli düğmelerden pencere olarak açılır:
+Pano içindeki "Settings" düğmesi ayarlarını açar; sohbet başlığındaki **Set up > Dashboard settings** de aynısını yapar (telefonda: Menu > Set up) ve doğrudan oraya gider; Sensor sekmesinde mod ve **Tell me about proposed souls** anahtarı vardır. Diğer bölümleri (nasıl okuduğu, hatırlatıcılar, görevler, günlük, kendi planları, istemler) o sekmedeki renkli düğmelerden pencere olarak açılır. Ayarlarda ve olay sözlüğünde yapılan değişiklikler, alttaki **Save changes** düğmesine basılana kadar bekler; **Show changes** bunları listeler, **Put back** ise tek birini geri alır:
 
 - **Sensor** (varsayılan): her yanıttan sonra bir model yeni mesajları okur ve ne olduğunu bildirir.
 - **Fast: inside the story reply**: güçlü modeller için. Hikâye modeli raporu yanıtının sonunda kendisi yazar, ayrı bir çağrı olmadan, her yanıta biraz token ekleyerek. Raporu atlarsa olağan sensör çalışır.

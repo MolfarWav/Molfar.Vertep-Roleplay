@@ -1,4 +1,4 @@
-<!-- source: a8972d2148d2 -->
+<!-- source: d5abdca9c3e9 -->
 # El panel de escena
 
 El panel de escena sigue quién está presente, cómo se siente cada personaje hacia ti, qué llevan puesto y qué saben, y los hilos narrativos abiertos. En el escritorio, una franja compacta junto al chat muestra los bloques que elijas; abre **Dashboard** para verlo completo. En el teléfono, ábrelo desde un retrato. El artículo de ayuda *Scene dashboard* enumera sus campos.
@@ -99,7 +99,7 @@ Añade unos 430 tokens a la llamada del sensor, de 60 a 120 a su respuesta, y un
 
 ## Cuándo se actualiza
 
-El botón "Settings" dentro del panel de escena abre sus ajustes, y también lo hace **Set up > Dashboard settings** en el encabezado del chat (en un teléfono: Menu > Set up), que va directo allí; la pestaña Sensor tiene el modo y el interruptor **Tell me about proposed souls**. Sus demás partes (cómo lee, recordatorios, misiones, diario, planes propios, prompts) se abren como ventanas desde los botones de colores de esa pestaña:
+El botón "Settings" dentro del panel de escena abre sus ajustes, y también lo hace **Set up > Dashboard settings** en el encabezado del chat (en un teléfono: Menu > Set up), que va directo allí; la pestaña Sensor tiene el modo y el interruptor **Tell me about proposed souls**. Sus demás partes (cómo lee, recordatorios, misiones, diario, planes propios, prompts) se abren como ventanas desde los botones de colores de esa pestaña. Los cambios en los ajustes y en el vocabulario de eventos esperan a **Save changes** en la parte inferior; **Show changes** los enumera, y **Put back** devuelve uno solo:
 
 - **Sensor** (por defecto): tras cada respuesta un modelo lee los mensajes nuevos y reporta lo que pasó.
 - **Fast: inside the story reply**: para modelos fuertes. El modelo de historia escribe el reporte él mismo al final de su respuesta, sin llamada aparte, añadiendo algunos tokens a cada respuesta. Si omite el reporte, se ejecuta el sensor habitual.

@@ -236,7 +236,7 @@ export function BackgroundsTab() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={bg.url || DEFAULT_AVATAR} alt="" className="size-full object-cover" />
                 {active && (
-                  <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                  <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-cta text-cta-foreground">
                     <Check className="size-3.5" aria-hidden="true" />
                   </span>
                 )}

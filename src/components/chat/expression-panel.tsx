@@ -291,7 +291,7 @@ function CastStrip({ members, shown, keys, said, outfits, view, moodOf, pinned, 
         aria-label={t('sprites.win.autoAria')}
         title={t('sprites.win.autoAria')}
         data-testid="cast-auto"
-        className={cn('h-10 shrink-0 rounded-full border px-3 text-xs font-medium shadow-lg', pinned === null ? 'border-primary bg-primary text-primary-foreground' : 'border-border/60 bg-card text-foreground')}
+        className={cn('h-10 shrink-0 rounded-full border px-3 text-xs font-medium shadow-lg', pinned === null ? 'border-cta/60 bg-[color-mix(in_oklch,var(--cta)_25%,var(--card))] font-semibold text-foreground' : 'border-border/60 bg-card text-foreground')}
       >
         {t('sprites.win.auto')}
       </button>
@@ -311,7 +311,7 @@ function CastStrip({ members, shown, keys, said, outfits, view, moodOf, pinned, 
               <img src={sp.sprite.url} alt="" draggable={false} className="size-full object-cover object-top" />
             </button>
             {pinned === m.key && (
-              <span className="pointer-events-none absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+              <span className="pointer-events-none absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-cta text-cta-foreground" aria-hidden="true">
                 <PushPin className="size-2.5" weight="fill" />
               </span>
             )}
@@ -722,7 +722,7 @@ function StageMenu({ chat, layout, members, current, phone, update, area }: {
             type="range" min={MIN_VISIBLE} max={100} step={5} value={layout.visible}
             onChange={(e) => update((l) => ({ ...l, visible: Number(e.target.value) }))}
             aria-label={t('sprites.win.visible')}
-            className="h-8 min-w-0 flex-1 accent-primary max-md:h-10"
+            className="h-8 min-w-0 flex-1 accent-cta max-md:h-10"
             data-testid="stage-visible"
           />
           <span className="w-9 shrink-0 text-right tabular-nums text-muted-foreground">{layout.visible}%</span>
@@ -745,7 +745,7 @@ function StageMenu({ chat, layout, members, current, phone, update, area }: {
               type="range" min={0} max={100} step={5} value={layout.scrim}
               onChange={(e) => update((l) => ({ ...l, scrim: Number(e.target.value) }))}
               aria-label={t('sprites.win.scrim')}
-              className="h-8 min-w-0 flex-1 accent-primary max-md:h-10"
+              className="h-8 min-w-0 flex-1 accent-cta max-md:h-10"
               data-testid="stage-scrim"
             />
             <span className="w-9 shrink-0 text-right tabular-nums text-muted-foreground">{layout.scrim}%</span>

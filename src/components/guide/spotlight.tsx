@@ -200,7 +200,7 @@ export function Spotlight(p: SpotlightProps) {
             {p.total > 1 ? (
               <div className="flex flex-1 items-center justify-center gap-1" aria-label={t('guide.counter', { n: p.step + 1, total: p.total })} role="img">
                 {Array.from({ length: p.total }, (_, i) => (
-                  <span key={i} className={cn('size-1.5 rounded-full', i === p.step ? 'bg-primary' : 'bg-muted-foreground/30')} />
+                  <span key={i} className={cn('size-1.5 rounded-full', i === p.step ? 'bg-cta' : 'bg-muted-foreground/30')} />
                 ))}
               </div>
             ) : (

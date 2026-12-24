@@ -1,4 +1,4 @@
-<!-- source: 9e81cfca03a6 -->
+<!-- source: fe521e987784 -->
 # 角色、人设与群组
 
 你游玩的一切都存在于四个板块中：角色、群组、人设和市场。本页说明各自的用途；帮助文章*你的角色*、*卡片编辑器标签页*和*角色群组*有详细说明。
@@ -82,6 +82,7 @@ Turns 标签页还有 **How they talk**：**Interruptions**（成员会插话、
 ## 获取卡片
 
 - "Import card" 接受 PNG 或 JSON 文件，一个或多个，以及指向 Chub、RisuRealm、CharaVault、Botbooru 或直接文件的链接。
+- **From JanitorAI**（Characters 的 ⋯ 菜单中的 Import；粘贴到 "Import from a link" 或 Marketplace 里的 JanitorAI 链接会打开同一个窗口）让该网站把角色发送给 Vertep，就像 Vertep 是你的 AI 模型一样。它适用于页面上写着 "Proxy allowed" 的角色；其他角色不会到达。按 **Get the address**，把三个值粘贴到 JanitorAI 上聊天的 API Settings 中，然后发送任意一条短消息。角色会出现在窗口中：检查文本，输入你在 JanitorAI 上使用的名字，让它重新变成 {{user}}，添加图片（在角色页面上复制并在窗口中按 Ctrl+V，或拖入文件；该网站不会发送图片），然后导入。之后在 Profile 标签页上 **Structure it** 会把文本整理进各个字段。它需要管理员账号。该地址只在窗口打开期间有效，最多 30 分钟。在运行 Vertep 的电脑上的浏览器中，角色会直接到达它那里。从其他设备，或者如果 JanitorAI 显示 "Failed to fetch"，窗口可以改用互联网地址（**Get an internet address**）：这需要 Vertep 电脑上装有免费程序 `cloudflared`（窗口会显示如何安装），角色的文本随后会经过 Cloudflare。lorebook 不会完整传来：JanitorAI 只发送聊天中的词语唤醒的条目，而且不带它们的关键词。在消息中提到角色世界里的人名或地名；窗口打开时，在同一聊天中再发一条消息会带来更多。它们会成为卡片自己的 lorebook。Vertep 会为每个条目命名，并根据其内容给出关键词；在窗口中检查它们。有关键词的条目只有在聊天提到某个词时才会唤醒，没有关键词的条目则始终启用。导入后，在消息中 **Tidy the lorebook with Molfar** 会请 Molfar 整理这本书；他会先展示一个计划。在导入前可以合并、拆分（用一行 `---`）或删除条目。
 - 市场会同时搜索多个来源；打开结果可在导入前阅读完整卡片。每个来源有自己的排序（Trending 是其中之一）和成人内容过滤器，你设置的过滤器会显示为带 × 的标签，有些需要手动下载。
 - 从链接导入的卡片会在 **Source**（Advanced 标签页，位于 Creator 和 Version 旁边）中保留该链接，每行一个条目；你也可以添加自己的。
 - **Actions**、**Export** 写出一个内含卡片的 PNG、带有其图片的 CHARX，或纯 JSON。

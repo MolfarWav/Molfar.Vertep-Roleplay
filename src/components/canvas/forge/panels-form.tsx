@@ -25,10 +25,10 @@ export function PanelsForm({ panels, state, onChange }: { panels: Obj[]; state: 
   const { containerRef, dragId, ordered, rowProps } = useDragList(items, (o) => onChange(droppedItems(panels, o)))
   return (
     <div className="flex flex-col gap-2" data-testid="forge-panels-form">
-      {panels.length === 0 && <p className="text-[11px] leading-snug text-muted-foreground">{t('fg.panels.none')}</p>}
+      {panels.length === 0 && <p className="text-caption leading-snug text-muted-foreground">{t('fg.panels.none')}</p>}
       {panels.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('fg.pv.mode')}>
-          <span className="text-[11px] text-muted-foreground">{t('fg.pv.mode')}</span>
+          <span className="text-caption text-muted-foreground">{t('fg.pv.mode')}</span>
           {([true, false] as const).map((v) => (
             <Button key={String(v)} variant={full === v ? 'secondary' : 'outline'} size="sm" className="max-md:h-10" aria-pressed={full === v} onClick={() => setFull(v)} data-testid={`forge-sample-${v ? 'full' : 'empty'}`}>
               {t(v ? 'fg.pv.full' : 'fg.pv.empty')}
@@ -188,7 +188,7 @@ function WidgetRow({ id, w, state, dragging, grip, onChange, onRemove, at, count
             </Field>
           )}
         </>
-      ) : <p className="text-[11px] leading-snug text-muted-foreground">{t('fg.widget.otherHint')}</p>}
+      ) : <p className="text-caption leading-snug text-muted-foreground">{t('fg.widget.otherHint')}</p>}
     </div>
   )
 }
@@ -255,9 +255,9 @@ function HtmlForm({ w, state, onChange }: { w: Obj; state: State; onChange: (w: 
       )}
       {!model && slots.length > 0 && (
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label={t('fg.tpl.insert')}>
-          <span className="text-[11px] text-muted-foreground">{t('fg.tpl.insert')}</span>
+          <span className="text-caption text-muted-foreground">{t('fg.tpl.insert')}</span>
           {slots.map((s) => (
-            <Button key={s.label} variant="outline" size="sm" className="h-7 px-2 font-mono text-[11px] max-md:h-10" onClick={() => put(s.insert)}>{s.label}</Button>
+            <Button key={s.label} variant="outline" size="sm" className="h-7 px-2 font-mono text-caption max-md:h-10" onClick={() => put(s.insert)}>{s.label}</Button>
           ))}
         </div>
       )}

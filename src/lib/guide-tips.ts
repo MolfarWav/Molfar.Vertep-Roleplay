@@ -7,9 +7,53 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.223.0'
+export const APP_VERSION = '4.225.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.help-first',
+    since: '4.225.0',
+    help: 'help',
+    keywords: { en: 'help question mark tour steps first questions all sections phone menu groups', uk: 'довідка знак питання тур кроки перші питання усі розділи телефон меню групи' },
+    title: { en: 'Help: five first questions, and a ? in every section', uk: 'Довідка: п’ять перших питань і «?» у розділах' },
+    body: {
+      en: 'Help opens with five common questions, each with numbered steps and a Show button. Tours no longer start in every section: press ? in a section’s title to see what is there or to go step by step. On a phone, All sections has the same four groups as the menu on a computer.',
+      uk: 'Довідка відкривається п’ятьма частими питаннями: у кожного кроки й кнопка «Показати». Тури більше не запускаються в кожному розділі: натисніть «?» у заголовку, щоб побачити, що тут є, або пройти по кроках. На телефоні «Усі розділи» мають ті самі чотири групи, що й меню на комп’ютері.',
+    },
+  },
+  {
+    id: 'new.look-page',
+    since: '4.225.0',
+    help: 'setup',
+    keywords: { en: 'appearance look theme font text size layout avatars text colours custom css sample defaults', uk: 'вигляд тема шрифт розмір тексту макет аватари кольори тексту власний css зразок типові' },
+    title: { en: 'Appearance: one page with a sample of a chat', uk: '«Вигляд»: одна сторінка зі зразком чату' },
+    body: {
+      en: 'Themes, text colours and Custom CSS moved into Appearance in the Roleplay settings. A sample of a chat beside them shows every change at once, and each block has its own Defaults button. Text colours and CSS are folded at the bottom.',
+      uk: 'Теми, кольори тексту й власний CSS тепер у розділі «Вигляд» налаштувань Roleplay. Зразок чату поруч показує кожну зміну одразу, а в кожного блоку є своя кнопка «Типові». Кольори тексту й CSS згорнуті внизу.',
+    },
+  },
+  {
+    id: 'new.book-save',
+    since: '4.225.0',
+    help: 'world',
+    keywords: { en: 'lorebook save changes entry draft put back discard dashboard settings css', uk: 'лорбук зберегти зміни запис чернетка повернути відкинути налаштування панелі css' },
+    title: { en: 'Lorebooks wait for Save changes', uk: 'Лорбуки чекають на «Зберегти зміни»' },
+    body: {
+      en: 'A lorebook no longer saves by itself while you type. Edits wait in a draft with the same bar a card has: Save changes, the list of what changed, and Put back for one entry. The Dashboard settings and Custom CSS work the same way.',
+      uk: 'Лорбук більше не зберігається сам, поки ви пишете. Правки чекають у чернетці з такою самою смугою, як у картки: «Зберегти зміни», список змін і «Повернути» для одного запису. Так само працюють налаштування панелі й власний CSS.',
+    },
+  },
+  {
+    id: 'new.from-janitorai',
+    since: '4.224.0',
+    help: 'characters',
+    keywords: { en: 'janitorai janitor import character card proxy address key api settings lorebook', uk: 'janitorai джанітор імпорт персонаж картка проксі адреса ключ лорбук' },
+    title: { en: 'Characters from JanitorAI', uk: 'Персонажі з JanitorAI' },
+    body: {
+      en: 'Characters → ⋯ → Import → From JanitorAI. The window gives you an address and a key for the API settings on JanitorAI; one message in the chat there brings the character here. It works when the author allows proxies. The lorebook entries your message woke up come too, with keywords. Needs Molfar Vertep 1.29.0.',
+      uk: 'Персонажі → ⋯ → Імпорт → З JanitorAI. Вікно дасть адресу й ключ для налаштувань API на JanitorAI; одне повідомлення в тамтешньому чаті принесе персонажа сюди. Працює, коли автор дозволив проксі. Записи лорбуку, які розбудило повідомлення, теж прийдуть, із ключовими словами. Потрібен Molfar Vertep 1.29.0.',
+    },
+  },
   {
     id: 'new.one-save',
     since: '4.223.0',
@@ -1140,8 +1184,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'guide tutorial walkthrough replay what is new', uk: 'гайд підказки навчання повторити що нового' },
     title: { en: 'Tours', uk: 'Тури' },
     body: {
-      en: 'The first time you open a section, a short tour shows what is there. Turn tours off or play them again in Settings, Guide.',
-      uk: 'Коли ви вперше відкриваєте розділ, короткий тур показує, що в ньому є. Вимкнути тури чи пройти їх знову можна в Налаштуваннях, розділ «Гайд».',
+      en: 'A short tour runs once, in your first chat. In any other section press ? in its title: it says what is there and can show it step by step. Turn the tour off or play it again in Settings, Guide.',
+      uk: 'Короткий тур запускається один раз, у першому чаті. В інших розділах натисніть «?» у заголовку: там сказано, що тут є, і можна пройти це по кроках. Вимкнути тур чи пройти його знову можна в Налаштуваннях, розділ «Гайд».',
     },
   },
 
@@ -2106,8 +2150,8 @@ const HAND_TIPS: Tip[] = [
     help: 'setup',
     title: { en: 'Settings', uk: 'Налаштування' },
     body: {
-      en: 'Settings hold appearance (language, font, width, text size), chat behaviour, streaming, themes, custom CSS, Import and My data. Import takes presets, characters, regex, lorebooks and chat JSONL; a backup zip is restored in My data. The search finds settings and jumps to them. Models are in Game setup → Models; connections are set up in the Settings of the shell around this app. The shell’s Settings also list this app under App settings and open these settings.',
-      uk: 'У налаштуваннях: вигляд (мова, шрифт, ширина, розмір тексту), поведінка чату, показ відповідей, теми, власний CSS, «Імпорт» і «Мої дані». «Імпорт» приймає пресети, персонажів, regex, лорбуки й чати у JSONL; zip-копію відновлюють у «Моїх даних». Пошук знаходить налаштування й переходить до них. Моделі — у «Налаштувати гру» → «Моделі»; підключення налаштовуються в «Налаштуваннях» оболонки навколо цього застосунку. Оболонка також показує цей застосунок у групі «Налаштування застосунків» і відкриває ці налаштування.',
+      en: 'Settings hold appearance (language, theme, font, text size, width, text colours, custom CSS, with a sample of a chat beside them), chat behaviour, streaming, Import and My data. Import takes presets, characters, regex, lorebooks and chat JSONL; a backup zip is restored in My data. The search finds settings and jumps to them. Models are in Game setup → Models; connections are set up in the Settings of the shell around this app. The shell’s Settings also list this app under App settings and open these settings.',
+      uk: 'У налаштуваннях: вигляд (мова, тема, шрифт, розмір тексту, ширина, кольори тексту, власний CSS, поруч зразок чату), поведінка чату, показ відповідей, «Імпорт» і «Мої дані». «Імпорт» приймає пресети, персонажів, regex, лорбуки й чати у JSONL; zip-копію відновлюють у «Моїх даних». Пошук знаходить налаштування й переходить до них. Моделі — у «Налаштувати гру» → «Моделі»; підключення налаштовуються в «Налаштуваннях» оболонки навколо цього застосунку. Оболонка також показує цей застосунок у групі «Налаштування застосунків» і відкриває ці налаштування.',
     },
     keywords: { en: 'theme font language dark light css import sillytavern api key model connection', uk: 'тема шрифт мова темна світла css імпорт api ключ модель підключення' },
   },
@@ -2259,6 +2303,7 @@ export const TOURS: Tour[] = [
   {
     id: 'composer',
     place: 'chat',
+    auto: true,
     steps: ['tour.composer.input', 'tour.composer.options', 'tour.composer.send'],
   },
   {

@@ -462,7 +462,7 @@ function MessageImage({ src, alt, title }: { src?: string; alt?: string; title?:
   if (!resolved) return null
   if (failed) {
     return (
-      <a href={remote ?? resolved} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline">
+      <a href={remote ?? resolved} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-cta underline">
         {alt?.trim() || (remote ? (remote.match(/^https?:\/\/([^/?#]+)/i)?.[1] ?? 'image') : 'image')}
       </a>
     )
@@ -509,7 +509,7 @@ export const Markdown = memo(function Markdown({ content, className, scope, css 
         // 5px around the whole list, zero item gaps
         '[&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-10 [&_ol]:pl-10 [&_ul]:my-[5px] [&_ol]:my-[5px] [&_li]:my-0',
         '[&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-border [&_th]:px-2 [&_th]:py-1 [&_td]:border [&_td]:border-border [&_td]:px-2 [&_td]:py-1',
-        '[&_a]:text-primary [&_a]:underline [&_img]:rounded-md [&_img]:max-h-80 [&_img]:max-w-full',
+        '[&_a]:text-cta [&_a]:underline [&_img]:rounded-md [&_img]:max-h-80 [&_img]:max-w-full',
         '[&_h1]:text-lg [&_h1]:font-semibold [&_h2]:text-base [&_h2]:font-semibold [&_h3]:text-sm [&_h3]:font-semibold',
         '[&_.katex-display]:my-2 [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden',
         className,
