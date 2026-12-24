@@ -7,9 +7,47 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.214.0'
+export const APP_VERSION = '4.215.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.characters-filter',
+    since: '4.215.0',
+    help: 'characters',
+    target: 'characters.title',
+    open: { view: 'characters', list: true },
+    keywords: { en: 'characters filter tags creator sort folders chat button card', uk: 'персонажі фільтр теги автор порядок папки кнопка чату картка' },
+    title: { en: 'Characters: two rows and a Chat button', uk: 'Персонажі: два рядки й кнопка чату' },
+    body: {
+      en: 'Tags, the creator and the order are in one Filter, with a search among the tags. Every card has a button that starts a new chat at once.',
+      uk: 'Теги, автор і порядок зібрані в одному «Фільтрі» з пошуком серед тегів. На кожній картці є кнопка, що одразу починає новий чат.',
+    },
+  },
+  {
+    id: 'new.card-editor-top',
+    since: '4.215.0',
+    help: 'characters',
+    target: 'editor.tabs',
+    open: { view: 'chat', panel: 'editor', tab: 'core' },
+    keywords: { en: 'card editor tabs actions export versions translate duplicate scenario sprites look voice', uk: 'редактор картки вкладки дії експорт версії переклад копія сценарій спрайти вигляд голос' },
+    title: { en: 'The card editor: seven tabs and Actions', uk: 'Редактор картки: сім вкладок і «Дії»' },
+    body: {
+      en: 'Translation, versions, export and the rest are in Actions, and Chat is big. Sprites, Gallery, Colors and Voice are together in Look & voice. Scenario moved to Core.',
+      uk: 'Переклад, версії, експорт та інше тепер у «Діях», а «Чат» великий. Спрайти, галерея, кольори й голос зібрані у вкладці «Вигляд і голос». Сценарій переїхав у «Головне».',
+    },
+  },
+  {
+    id: 'new.lore-icons',
+    since: '4.215.0',
+    help: 'world',
+    open: { view: 'lorebooks', detail: true },
+    keywords: { en: 'lorebook entry icon always on when mentioned needs attention keys new book import', uk: 'лорбук запис значок завжди за згадкою потребує уваги ключі нова книга імпорт' },
+    title: { en: 'Lorebooks: the icon says what makes an entry fire', uk: 'Лорбуки: значок каже, від чого запис спрацьовує' },
+    body: {
+      en: 'A lightning is always on, a message waits for its word, a red mark has no keys and never fires. New, imported and Molfar’s books are under the + above the list.',
+      uk: 'Блискавка працює завжди, повідомлення чекає на своє слово, червона позначка не має ключів і не спрацює. Нова книга, імпорт і книга з Мольфаром сховані під + над списком.',
+    },
+  },
   {
     id: 'new.memory-follows',
     since: '4.214.0',
@@ -1208,8 +1246,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'home' },
     title: { en: 'The Characters page, tidied', uk: 'Сторінка персонажів, прибрана' },
     body: {
-      en: 'One bar holds Characters and Groups, search, sort, view, Import and New. Tiles show chats and tokens larger, with icons for a lorebook and sprites. Tags take two rows at most; All tags has the rest, with search and sort.',
-      uk: 'Одна панель тримає Персонажів і Групи, пошук, сортування, вигляд, Імпорт і Створити. Плитки показують чати й токени більшими, з іконками лорбука та спрайтів. Теги займають щонайбільше два рядки; решта в «Усі теги», з пошуком і сортуванням.',
+      en: 'One bar holds Characters and Groups, search, sort, view, Import and New. Tiles show chats and tokens larger, with icons for a lorebook and sprites. The tags are in Filter now, with a search.',
+      uk: 'Одна панель тримає Персонажів і Групи, пошук, сортування, вигляд, Імпорт і Створити. Плитки показують чати й токени більшими, з іконками лорбука та спрайтів. Теги тепер у «Фільтрі», з пошуком.',
     },
   },
   // ── What's new: failures reach the inbox

@@ -1,4 +1,4 @@
-<!-- source: f979ae71a0fc -->
+<!-- source: 7c4e616b6a89 -->
 # Lorebook
 
 Un lorebook contiene brevi note su un mondo: luoghi, persone, regole, cose. Ogni nota è una **voce**, e si unisce alla richiesta al modello solo quando la chat ne ha bisogno. Leggi questa pagina per costruire un mondo o per capire perché un personaggio sapeva qualcosa.
@@ -7,7 +7,7 @@ Usalo per fatti stabili che contano solo quando vengono fuori; [[memory]] lo con
 
 ## Dove stanno i libri
 
-La sezione **Lorebooks** elenca tutti i libri. Un libro aperto ha le schede **Entries**, **Rules** (le sue impostazioni) e **Used by** (le sue card). I libri di una card sono nella sua scheda **Lorebook** nell'editor della card; in una chat, **Backstage** li apre sopra la chat.
+La sezione **Lorebooks** elenca tutti i libri. Il **+** sopra l'elenco crea un libro vuoto, uno con Molfar, o importa un file; l'imbuto tiene solo i libri globali, propri, condivisi o non collegati. Un libro aperto ha le schede **Entries**, **Rules** (le sue impostazioni) e **Used by** (le sue card). I libri di una card sono nella sua scheda **Lorebook** nell'editor della card; in una chat, **Backstage** li apre sopra la chat.
 
 ## Come un libro arriva in una chat
 
@@ -37,8 +37,8 @@ La board del prompt può spegnere un libro per una sola chat ([[canvas]]). Più 
 
 ## Importare, esportare, tradurre
 
-L'importazione accetta i file dell'app stessa e i file World Info di SillyTavern; le voci senza testo vengono saltate. L'esportazione salva un libro, o tutti in uno zip, nel formato dell'app con Global disattivato. **Translate this lorebook** (il menu "More" del libro) conserva le vecchie chiavi accanto alle nuove.
+L'importazione accetta i file dell'app stessa e i file World Info di SillyTavern; le voci senza testo vengono saltate. L'esportazione (il ⋮ sopra l'elenco, o nel libro) salva un libro, o tutti in uno zip, nel formato dell'app con Global disattivato. **Translate this lorebook** (il menu "More" del libro) conserva le vecchie chiavi accanto alle nuove.
 
 ## Molfar e i tuoi libri
 
-**Create with Molfar** nell'elenco dei libri costruisce un libro insieme a te. Molfar può anche aggiungere, cambiare ed eliminare voci, creare un libro e collegarlo. Mostra una modifica del genere nella sua chat e scrive solo quando premi **Apply**; per un libro condiviso la card indica quante altre card, gruppi, personas e chat raggiunge. Anche l'annullamento chiede conferma. Il world book di una chat si modifica nella scheda World. Un lavoro grande, come un mondo intero, può scriverlo direttamente nel file; la sua risposta dice cosa è cambiato. Vedi [[characters]], [[vertep:molfar]].
+**+**, **Create with Molfar** sopra l'elenco dei libri costruisce un libro insieme a te. Molfar può anche aggiungere, cambiare ed eliminare voci, creare un libro e collegarlo. Mostra una modifica del genere nella sua chat e scrive solo quando premi **Apply**; per un libro condiviso la card indica quante altre card, gruppi, personas e chat raggiunge. Anche l'annullamento chiede conferma. Il world book di una chat si modifica nella scheda World. Un lavoro grande, come un mondo intero, può scriverlo direttamente nel file; la sua risposta dice cosa è cambiato. Vedi [[characters]], [[vertep:molfar]].

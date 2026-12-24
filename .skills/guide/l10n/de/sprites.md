@@ -1,4 +1,4 @@
-<!-- source: 6f8044399295 -->
+<!-- source: 752ef529abeb -->
 # Sprites und Sprite-Fenster
 
 Sprites sind kleine Bilder einer Figur, eines pro Emotion, die über dem Chat erscheinen und sich mit dem Verlauf der Geschichte ändern. Diese Seite ist für alle, die mehrere Figuren gleichzeitig sehen möchten, in einer Gruppe oder mit einer Erzählerkarte, oder die einen Visual-Novel-Look aufbauen wollen.
@@ -7,7 +7,7 @@ Sprites sind kleine Bilder einer Figur, eines pro Emotion, die über dem Chat er
 
 Ein Sprite-Fenster schwebt über dem Chat und zeigt **eine Figur**. Das Bild wird anhand der letzten eigenen Zeilen dieser Figur gewählt (siehe "Wie die Emotion gewählt wird"; es wird kein Modell aufgerufen), und es bleibt, bis die Figur wieder spricht. Eine Erzählerkarte, die ihre Figuren als Zeilen schreibt ("Aria: ..."), gibt jeder ihre eigenen Zeilen; eine, die Prosa schreibt ("Aria lacht vor Freude"), gibt jeder die Sätze, die sie nennen, und wenn diese keine Emotion zeigen, entscheidet die ganze Nachricht. Ziehe ein Fenster an eine beliebige Stelle, ziehe seine untere Ecke, um die Größe zu ändern (Doppelklick auf die Ecke stellt die Standardgröße wieder her), und drücke **×**, um es zu einem kleinen runden Chip zusammenzuklappen; drücke auf den Chip, um es zurückzuholen.
 
-Sprites fügst du einer Karte im Editor hinzu, im Tab **More**, unter **Sprites**. Settings > Chat Behavior hat einen Schalter, "Expression Sprites", der jedes Fenster ausschaltet, und zwei Auswahlmöglichkeiten, welches Bild wohin geht.
+Sprites fügst du einer Karte im Editor hinzu, im Tab **Look & voice**, unter **Sprites**. Settings > Chat Behavior hat einen Schalter, "Expression Sprites", der jedes Fenster ausschaltet, und zwei Auswahlmöglichkeiten, welches Bild wohin geht.
 
 ## Welches Bild wohin gehört
 

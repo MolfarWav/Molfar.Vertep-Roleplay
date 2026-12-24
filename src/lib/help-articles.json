@@ -611,12 +611,12 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1242-1242",
+          "lines": "1425-1425",
           "quote": "Dialogue set off by a dash (— Hello) is coloured like quoted speech, with the author\\'s words between two dashes left plain."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1242-1242",
+          "lines": "1425-1425",
           "quote": "A voice is found when the story spells its name in the other script (Ember as Эмбер)."
         },
         {
@@ -712,7 +712,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1661-1661",
+          "lines": "1844-1844",
           "quote": "A persona is who you play: name, pronouns and description. “Use this persona” makes it your default and switches the open chat to it."
         },
         {
@@ -764,7 +764,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1638-1638",
+          "lines": "1821-1821",
           "quote": "A group puts several characters into one chat. Create one with New group; its editor has Overview, Members, Scene, Turns, Lore and Chats."
         },
         {
@@ -826,7 +826,7 @@
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1649-1649",
+          "lines": "1832-1832",
           "quote": "In a group’s Turns tab, Generation mode is either Narrator (one reply voices everyone) or Each in turn."
         },
         {
@@ -939,17 +939,17 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1446-1446",
+          "lines": "1629-1629",
           "quote": "Quests are the open questions and promises that drive the story: main ones (what it is about now), side ones, and small everyday ones that end by themselves."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1231-1231",
+          "lines": "1414-1414",
           "quote": "Story, move can pick a quest or a step, or add a Twist: something outside the quests."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1470-1470",
+          "lines": "1653-1653",
           "quote": "The arrow beside it picks one open quest to pull on."
         }
       ]
@@ -991,7 +991,7 @@
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1458-1458",
+          "lines": "1641-1641",
           "quote": "You can add a note, edit one, pin it or mark it important or everyday, and remove it or bring it back."
         }
       ]
@@ -1179,7 +1179,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1552-1552",
+          "lines": "1735-1735",
           "quote": "Record in the chat header (on a phone: Menu) opens the Library record of this chat in a side panel: chapters, facts and proposals, with an option to rebuild"
         },
         {
@@ -1231,7 +1231,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1274-1274",
+          "lines": "1457-1457",
           "quote": "Litopys follows the scenes you see"
         },
         {
@@ -1279,7 +1279,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1506-1506",
+          "lines": "1689-1689",
           "quote": "Litopys, the chronicler, writes a chapter after each scene closes and keeps facts about the story."
         },
         {
@@ -1346,7 +1346,7 @@
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1518-1518",
+          "lines": "1701-1701",
           "quote": "Overview shows a chat’s story as a timeline of chapters with its characters beside it."
         }
       ]
@@ -1383,7 +1383,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1528-1528",
+          "lines": "1711-1711",
           "quote": "Facts are things the story has established, each with a type, a weight and who knows it; pin the important ones."
         },
         {
@@ -1495,7 +1495,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1540-1540",
+          "lines": "1723-1723",
           "quote": "The map shows which chats continue which, and it is view-only."
         },
         {
@@ -1545,7 +1545,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1564-1564",
+          "lines": "1747-1747",
           "quote": "World in the chat header (on a phone: Menu) switches on a game master for this chat."
         },
         {
@@ -1693,7 +1693,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "989-989",
+          "lines": "1172-1172",
           "quote": "In World, the Profiles tab holds the built-in DMs and your own: open one, change its prompts, roll a block back to the default."
         },
         {
@@ -1740,7 +1740,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "999-999",
+          "lines": "1182-1182",
           "quote": "Start tab drafts records and fronts from its cards or a short interview"
         },
         {
@@ -1792,7 +1792,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1044-1044",
+          "lines": "1227-1227",
           "quote": "Backgrounds tab links a folder, plans a set of pictures for its places"
         },
         {
@@ -1849,7 +1849,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1313-1313",
+          "lines": "1496-1496",
           "quote": "the arrows flip between its versions (swipes). The right arrow on the last version asks the model for a new one"
         },
         {
@@ -1901,7 +1901,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1325-1325",
+          "lines": "1508-1508",
           "quote": "press Edit to change its text, then Save. The buttons appear when you point at a message"
         },
         {
@@ -1953,7 +1953,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1337-1337",
+          "lines": "1520-1520",
           "quote": "redoes the last reply and lets you say what to change. The hint goes to the model for that one reply"
         },
         {
@@ -2005,7 +2005,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1349-1349",
+          "lines": "1532-1532",
           "quote": "holds Copy text, Translate, Speak, Bookmark, Fork here, Generation data, Prompt peek, Hide from AI, Move up and down"
         },
         {
@@ -2057,7 +2057,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1361-1361",
+          "lines": "1544-1544",
           "quote": "starts a new chat from that message and leaves the original unchanged"
         },
         {
@@ -2109,7 +2109,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1373-1373",
+          "lines": "1556-1556",
           "quote": "shows the request behind that reply, and Generation data shows its model, tokens, cost and time"
         },
         {
@@ -2161,7 +2161,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1384-1384",
+          "lines": "1567-1567",
           "quote": "such as /continue, /impersonate, /regenerate and your own shortcuts. Macros like {{char}}, {{user}} and {{roll:d20}} are filled in"
         },
         {
@@ -2213,7 +2213,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1396-1396",
+          "lines": "1579-1579",
           "quote": "holds Convert to group, Branches, Bookmarks and Display settings, then Start new chat, Delete messages and Manage chat files"
         },
         {
@@ -2264,7 +2264,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "874-874",
+          "lines": "1057-1057",
           "quote": "the second continues the first and gets the earlier story as backstory. Dashed wires are branches forked from a message."
         },
         {
@@ -2306,7 +2306,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "779-779",
+          "lines": "962-962",
           "quote": "See every part of a chat’s request to the model with its tokens, and switch parts off for that chat only."
         },
         {
@@ -2352,7 +2352,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "792-792",
+          "lines": "975-975",
           "quote": "only the last N messages, whose messages (everyone’s, only the player’s, only the character’s), and whether to send thinking blocks"
         },
         {
@@ -2399,22 +2399,22 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "906-906",
+          "lines": "1089-1089",
           "quote": "Each card is one part: preset sections, card fields, persona, lorebooks. Most have a switch that turns the part off for this chat only."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "894-894",
+          "lines": "1077-1077",
           "quote": "The board shows what this chat sends to the model with its next reply."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "915-915",
+          "lines": "1098-1098",
           "quote": "Everything that stays on, in order, with the total tokens."
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "924-924",
+          "lines": "1107-1107",
           "quote": "Details list what was taken and why something was left out, and show the text itself."
         }
       ]
@@ -2451,7 +2451,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1687-1687",
+          "lines": "1870-1870",
           "quote": "A lorebook is a set of entries about your world. An entry joins the request when its keywords show up in the chat, or always if you set it so."
         },
         {
@@ -2498,7 +2498,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1699-1699",
+          "lines": "1882-1882",
           "quote": "The Global switch adds a book to every chat, whichever character or persona is in it."
         },
         {
@@ -2545,7 +2545,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1711-1711",
+          "lines": "1894-1894",
           "quote": "Paste a message to see which entries of a book would fire and why, or what was held back."
         },
         {
@@ -2592,7 +2592,7 @@
       "sources": [
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1747-1747",
+          "lines": "1930-1930",
           "quote": "A preset is the set of instructions and settings the model gets with every reply."
         },
         {
@@ -2602,7 +2602,7 @@
         },
         {
           "path": "src/lib/guide-tips.ts",
-          "lines": "1924-1924",
+          "lines": "2107-2107",
           "quote": "Shows the final request this preset builds for a chat, so you can see what the model really gets."
         },
         {

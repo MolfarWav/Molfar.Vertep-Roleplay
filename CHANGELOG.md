@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.215.0 (2026-12-24)
 
 Three screens redrawn from the UI audit (Molfar.Vertep#703).
 
