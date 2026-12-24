@@ -1,4 +1,4 @@
-<!-- source: 49c4d6f065b8 -->
+<!-- source: 40ede62ee9ca -->
 # Enquanto isso: a vida fora da tela
 
 O Enquanto isso deixa as pessoas que não estão na cena fazerem coisas enquanto a história continua: Bram vende um cavalo no porto, Ada esconde o livro-caixa, uma frente avança um passo rumo ao seu objetivo. É uma versão de teste, desligada por padrão.
@@ -27,13 +27,23 @@ Se você desligar o Meanwhile, os eventos param de chegar às respostas na hora.
 
 ## O que os eventos mudam
 
-Um evento pode ter efeitos, e com **Events change the world** ligado (está ligado enquanto o Meanwhile está ligado) eles contam. O relógio de uma front anda uma casa. Duas pessoas se aproximam, esfriam ou brigam, e as relações entre personagens do Dashboard acompanham; um lado que você definiu à mão continua seu. Alguém que se mudou fica no lugar novo na próxima passada, até que a história o mostre de novo. O World DM lê o que aconteceu fora de cena na sua próxima vez: ele atualiza os registros das pessoas que tocou e pode deixar a notícia chegar à cena por uma ligação, uma mensagem ou conversa. Nunca lhe contam um evento secreto.
+Um evento pode ter efeitos, e com **Events change the world** ligado (está ligado enquanto o Meanwhile está ligado) eles contam. O relógio de uma front anda uma casa. Duas pessoas se aproximam, esfriam ou brigam, e as relações entre personagens do Dashboard acompanham; um lado que você definiu à mão continua seu. Alguém que se mudou fica no lugar novo na próxima passada, até que a história o mostre de novo. Uma pessoa tocada por um evento mantém o estado em que ele a deixou: quando você vai até ela, ou a nomeia na sua mensagem, a resposta sabe como ela está e o que causou aquilo (para um evento secreto, apenas que ela guarda algo para si). O World DM lê o que aconteceu fora de cena na sua próxima vez: ele atualiza os registros das pessoas que tocou e pode deixar a notícia chegar à cena por uma ligação, uma mensagem ou conversa. Nunca lhe contam um evento secreto.
 
 O World DM e o Dashboard contam cada evento uma vez, na leitura que já fazem de todo modo, então não há chamada extra de modelo. Sob Everything o cartão lista os efeitos abaixo de cada evento e diz "counted at the next reading" enquanto um espera. Eventos anteriores a você ligar isto não são contados.
 
 ## Planos próprios fora de cena
 
 Com **Own plans** ligado nas configurações do Dashboard ([[dashboard]]), uma passada pode mover o plano de alguém que está ausente. O app escolhe uma pessoa com um plano próprio em aberto e rola de 1 a 100: até 50 o próximo passo dá certo, até 75 encontra problema, acima disso nada resulta desta vez. O modelo escreve o passo como um dos eventos e diz o que a pessoa pretende fazer em seguida; o plano no Dashboard toma isso como seu novo próximo passo, e o relógio de um plano de longo prazo anda quando o passo deu certo. Um plano sobre o seu personagem nunca se move desse jeito. O registro mostra de quem era o plano, a rolagem e o resultado. O interruptor **People follow their own plans** desliga isso.
+
+## Encontros fora de cena
+
+Quando os eventos deixaram duas pessoas ausentes no mesmo lugar, o app escolhe um desses pares por passada e rola de 1 a 100: até 60 elas se encontram. O modelo escreve o encontro como um dos eventos, e notícias podem passar entre elas a partir de então. O registro mostra quem, onde, a rolagem e se elas se encontraram. O interruptor **People meet off screen** desliga isso.
+
+## Acordos
+
+"Virei amanhã às oito" é mantido. Com **People keep agreements** ligado (fica ligado enquanto o Meanwhile está ligado), o sensor do Dashboard anota quem combinou com quem, sobre o quê, onde e quando. Precisa de um dia ou uma hora que os dois lados aceitaram; "algum dia" e um desejo não são acordos. Quando o relógio da história chega lá, a resposta é informada do que acontece. O app rolou isso quando o acordo foi feito: até 70 a pessoa o cumpre no horário, até 85 ela se atrasa de 15 a 57 minutos, até 94 chega a notícia de que foi cancelado, acima disso ela esquece. Se a história pula muito além do horário, a resposta é informada de como foi. Não há chamada extra de modelo, e funciona com o World DM desligado. No modo rápido do sensor (**Fast: inside the story reply**) os acordos não são registrados.
+
+A lista fica no Dashboard, em **Quests**, na caixa **Agreements**. **Call off** remove um, com Undo; **Show past** lista os anteriores com como cada um foi e sua rolagem. A rolagem de um que ainda espera não é mostrada, para não estragar a história. Um deslize na resposta onde eles combinaram desfaz o acordo.
 
 ## No diário do Dashboard
 

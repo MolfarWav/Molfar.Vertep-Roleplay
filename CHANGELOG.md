@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.209.0 (2026-12-24)
+
+- New: **people keep agreements (Molfar.Vertep#675).** "I will come tomorrow at eight" is written down by the Dashboard. When the story's clock gets there, the person comes, is late, sends word that it is off, or forgets; the app rolls it. The list is in the Dashboard, under Quests: call one off, or look at how the past ones went and their rolls. It works with the World DM off and costs no extra model call. Works while Meanwhile is on; switch: "People keep agreements".
+- New: **people meet off screen.** When events have left two absent people at the same place, a Meanwhile pass rolls whether they meet, the model writes the meeting, and news can pass between them. Switch: "People meet off screen".
+- New: **a person comes back in the mood life off screen left them in.** An event may leave somebody shaken or proud; when you go to them, the reply knows how they are and why. The cause of a secret event is not told.
+
 ## 4.208.0 (2026-12-24)
 
 - New: **"Fill it" for the example dialogue (Molfar.Vertep#679).** Examples set a character's voice, and most cards leave the field empty. In the card editor, Core > Example dialogue, the button reads the whole card and proposes four short scenes: a calm moment, under pressure, caught off guard, and a talk with somebody else the card names. Untick a scene, edit it, or press "Another" for a different one. Text you already have stays until you choose: "Add below" and "Replace" both say how many tokens the field will hold, since examples go with every reply. A long card keeps its personality whole, and a person the card does not name is pointed out.

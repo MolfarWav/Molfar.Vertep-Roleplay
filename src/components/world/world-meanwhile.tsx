@@ -24,6 +24,7 @@ import {
   type MeanwhileEffect,
   type MeanwhileEvent,
   type MeanwhileLogEntry,
+  type MeanwhileMeetLog,
   type MeanwhilePlanLog,
   type MeanwhileRumour,
   type MeanwhileRumourLog,
@@ -47,6 +48,7 @@ export function effectLine(t: T, f: MeanwhileEffect): string {
     : f.type === 'relation' && f.change ? t(`world.mw.fx.${f.change}` as MsgKey, { a: f.a ?? '', b: f.b ?? '' })
     : f.type === 'npc_moved' ? t('world.mw.fx.moved', { who: f.who ?? '', to: f.to ?? '' })
     : f.type === 'injury_healed' ? t('world.mw.fx.healed', { who: f.who ?? '' })
+    : f.type === 'mood' ? t('world.mw.fx.mood', { who: f.who ?? '', mood: f.mood ?? '' })
     : f.type === 'item_moved' ? t('world.mw.fx.item', { item: f.item ?? '', to: f.to ?? '' })
     : f.type === 'plan' ? t(f.outcome === 'snag' ? 'world.mw.fx.planSnag' : 'world.mw.fx.plan', { who: f.who ?? '' }) + (f.next ? ` ${t('world.mw.fx.next', { next: f.next })}` : '')
     : ''
@@ -58,6 +60,13 @@ export function planLogLine(t: T, p: MeanwhilePlanLog): string {
   const how = t(`world.mw.pl.${p.outcome}` as MsgKey)
   const line = p.who ? t('world.mw.pl.line', { who: p.who, got: p.got, how }) : t('world.mw.pl.lineNoName', { got: p.got, how })
   return [line, p.text ? `(${p.text})` : '', p.written ? '' : t('world.mw.pl.missing')].filter(Boolean).join(' ')
+}
+
+/** Two absent people at one place: who, the roll and whether they met. */
+export function meetLogLine(t: T, m: MeanwhileMeetLog): string {
+  const how = t(m.met ? 'world.mw.meet.met' : 'world.mw.meet.missed', { need: m.need })
+  const line = m.a && m.b ? t('world.mw.meet.line', { a: m.a, b: m.b, place: m.place ?? '', got: m.got, how }) : t('world.mw.meet.lineNoName', { got: m.got, how })
+  return m.written ? line : `${line} ${t('world.mw.meet.missing')}`
 }
 
 /** The rolls of one pass as a short sentence: "Rumours: spread Ada 12/45 hit, twist 50/30 miss, born r1". Under "Everything" every roll and what was left out; else the first four. */
@@ -87,7 +96,8 @@ export function logLine(t: T, l: MeanwhileLogEntry, spoilers?: MeanwhileSpoilers
   const undone = l.undone ? `${line} ${t('world.mw.log.undone')}` : line
   const rum = spoilers && l.rumours ? rumourLogLine(t, l.rumours, spoilers) : ''
   const own = spoilers && l.plan ? planLogLine(t, l.plan) : ''
-  return [undone, own, rum].filter(Boolean).join(' ')
+  const met = spoilers && l.meet ? meetLogLine(t, l.meet) : ''
+  return [undone, own, met, rum].filter(Boolean).join(' ')
 }
 
 /** The closed fold's summary: how many go round and how many heard, "None yet", or "Off" when the switch is off. */
@@ -215,6 +225,16 @@ export function MeanwhileCard({ chatId, asTask }: { chatId: string; asTask?: boo
           {cfg.plans !== undefined && (
             <SettingRow label={t('world.mw.plans.switch')} info={t('world.mw.plans.switch.hint')} status={cfg.plans && state.ownPlans === false ? t('world.mw.plans.needs') : undefined}>
               <Switch checked={cfg.plans} onCheckedChange={(v) => void save({ plans: v })} aria-label={t('world.mw.plans.switch')} data-testid="mw-plans-switch" />
+            </SettingRow>
+          )}
+          {cfg.meetings !== undefined && (
+            <SettingRow label={t('world.mw.meet.switch')} info={t('world.mw.meet.switch.hint')}>
+              <Switch checked={cfg.meetings} onCheckedChange={(v) => void save({ meetings: v })} aria-label={t('world.mw.meet.switch')} data-testid="mw-meetings-switch" />
+            </SettingRow>
+          )}
+          {cfg.agreements !== undefined && (
+            <SettingRow label={t('world.mw.agree.switch')} info={t('world.mw.agree.switch.hint')} status={cfg.agreements && state.agreements ? t('world.mw.agree.open', { n: state.agreements }) : undefined}>
+              <Switch checked={cfg.agreements} onCheckedChange={(v) => void save({ agreements: v })} aria-label={t('world.mw.agree.switch')} data-testid="mw-agreements-switch" />
             </SettingRow>
           )}
           <SettingRow label={t('world.mw.modelRow')} info={t('world.mw.modelRow.hint')}>

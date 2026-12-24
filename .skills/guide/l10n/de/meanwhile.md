@@ -1,4 +1,4 @@
-<!-- source: 49c4d6f065b8 -->
+<!-- source: 40ede62ee9ca -->
 # Währenddessen: Das Leben abseits des Bildschirms
 
 Währenddessen lässt die Menschen, die nicht in der Szene sind, Dinge tun, während die Geschichte weitergeht: Bram verkauft am Hafen ein Pferd, Ada versteckt das Hauptbuch, eine Front rückt ihrem Ziel einen Schritt näher. Es ist eine Testversion, standardmäßig aus.
@@ -27,13 +27,23 @@ Wenn du Währenddessen ausschaltest, erreichen die Ereignisse die Antworten sofo
 
 ## Was die Ereignisse verändern
 
-Ein Ereignis kann Wirkungen haben, und mit **Events change the world** an (es ist an, solange Währenddessen an ist) zählen sie. Die Uhr einer Front rückt einen Schritt vor. Zwei Menschen kommen sich näher, kühlen ab oder überwerfen sich, und die Beziehungen zwischen Charakteren im Dashboard folgen dem; eine Seite, die du von Hand gesetzt hast, bleibt deine. Jemand, der umgezogen ist, steht beim nächsten Durchgang am neuen Ort, bis die Geschichte sie wieder zeigt. Der World DM liest bei seinem nächsten Zug, was abseits der Bühne geschehen ist: Er aktualisiert die Aufzeichnungen der Menschen, die es betroffen hat, und kann die Neuigkeit die Szene per Anruf, Nachricht oder Gespräch erreichen lassen. Ein geheimes Ereignis wird ihm niemals mitgeteilt.
+Ein Ereignis kann Wirkungen haben, und mit **Events change the world** an (es ist an, solange Währenddessen an ist) zählen sie. Die Uhr einer Front rückt einen Schritt vor. Zwei Menschen kommen sich näher, kühlen ab oder überwerfen sich, und die Beziehungen zwischen Charakteren im Dashboard folgen dem; eine Seite, die du von Hand gesetzt hast, bleibt deine. Jemand, der umgezogen ist, steht beim nächsten Durchgang am neuen Ort, bis die Geschichte sie wieder zeigt. Ein Mensch, den ein Ereignis berührt hat, behält die Stimmung, in der es ihn zurückgelassen hat: Wenn du zu ihm gehst oder ihn in deiner Nachricht nennst, weiß die Antwort, wie es ihm geht und was der Auslöser war (bei einem geheimen Ereignis nur, dass er etwas für sich behält). Der World DM liest bei seinem nächsten Zug, was abseits der Bühne geschehen ist: Er aktualisiert die Aufzeichnungen der Menschen, die es betroffen hat, und kann die Neuigkeit die Szene per Anruf, Nachricht oder Gespräch erreichen lassen. Ein geheimes Ereignis wird ihm niemals mitgeteilt.
 
 Der World DM und das Dashboard zählen jedes Ereignis einmal, bei der Lektüre, die sie ohnehin vornehmen, es gibt also keinen zusätzlichen Model-Call. Unter Everything listet die Karte die Wirkungen unter jedem Ereignis und sagt "counted at the next reading", solange eines wartet. Ereignisse von bevor du dies eingeschaltet hast, werden nicht gezählt.
 
 ## Eigene Pläne abseits der Bühne
 
 Mit **Own plans** an in den Einstellungen des Dashboards ([[dashboard]]) kann ein Durchgang den Plan von jemandem bewegen, der abwesend ist. Die App wählt eine Person mit einem offenen eigenen Plan und würfelt von 1 bis 100: Bis 50 gelingt der nächste Schritt, bis 75 stößt er auf Schwierigkeiten, darüber wird diesmal nichts daraus. Das Model schreibt den Schritt als eines der Ereignisse und sagt, was die Person als Nächstes vorhat; der Plan im Dashboard übernimmt das als seinen neuen nächsten Schritt, und die Uhr eines langfristigen Plans rückt vor, wenn der Schritt gelungen ist. Ein Plan, der deinen Charakter betrifft, bewegt sich auf diese Weise nie. Das Log zeigt, wessen Plan es war, den Wurf und das Ergebnis. Der Schalter **People follow their own plans** schaltet es ab.
+
+## Treffen abseits der Bühne
+
+Wenn Ereignisse zwei abwesende Personen am selben Ort zurückgelassen haben, wählt die App ein solches Paar pro Durchgang und würfelt von 1 bis 100: Bis 60 treffen sie sich. Das Model schreibt das Treffen als eines der Ereignisse, und Neuigkeiten können von da an zwischen ihnen weitergegeben werden. Das Log zeigt, wer, wo, den Wurf und ob sie sich getroffen haben. Der Schalter **People meet off screen** schaltet es ab.
+
+## Abmachungen
+
+„Ich komme morgen um acht“ wird eingehalten. Mit **People keep agreements** an (das ist an, solange Meanwhile an ist), schreibt der Sensor des Dashboards auf, wer mit wem was, wo und wann vereinbart hat. Es braucht einen Tag oder eine Stunde, die beide Seiten angenommen haben; „irgendwann“ und ein Wunsch sind keine Abmachungen. Wenn die Uhr der Geschichte dort ankommt, wird der Antwort gesagt, was passiert. Die App hat gewürfelt, als die Abmachung getroffen wurde: Bis 70 hält die Person sie pünktlich ein, bis 85 verspätet sie sich um 15 bis 57 Minuten, bis 94 kommt Wort, dass es nichts wird, darüber vergisst sie es. Wenn die Geschichte weit über die Zeit springt, wird der Antwort gesagt, wie es gelaufen ist. Es gibt keinen zusätzlichen Aufruf des Models, und es funktioniert mit dem World DM aus. Im schnellen Modus des Sensors (**Fast: inside the story reply**) werden Abmachungen nicht erfasst.
+
+Die Liste steht im Dashboard, unter **Quests**, im Kasten **Agreements**. **Call off** entfernt eine, mit einem Undo; **Show past** listet die früheren auf, mit Verlauf und Wurf. Der Wurf einer noch ausstehenden wird nicht gezeigt, damit er die Geschichte nicht verderben kann. Ein Wischen der Antwort, wo sie zugestimmt haben, nimmt die Abmachung zurück.
 
 ## Im Journal des Dashboards
 

@@ -1,4 +1,4 @@
-<!-- source: 49c4d6f065b8 -->
+<!-- source: 40ede62ee9ca -->
 # Meanwhile: leven buiten het scherm
 
 Meanwhile laat de mensen die niet in de scène zijn dingen doen terwijl het verhaal doorgaat: Bram verkoopt een paard in de haven, Ada verstopt het grootboek, een front komt een stap dichter bij zijn doel. Het is een testversie, standaard uit.
@@ -27,13 +27,23 @@ Als je Meanwhile uitzet, bereiken de gebeurtenissen de antwoorden meteen niet me
 
 ## Wat de gebeurtenissen veranderen
 
-Een gebeurtenis kan gevolgen hebben, en met **Events change the world** aan (die staat aan zolang Meanwhile aan staat) tellen ze mee. De klok van een front schuift één stap op. Twee mensen groeien naar elkaar toe, bekoelen of krijgen ruzie, en de relaties tussen personages in het Dashboard volgen; een kant die je met de hand hebt gezet blijft van jou. Iemand die verhuisd is staat bij de volgende doorgang op de nieuwe plek, totdat het verhaal hen weer laat zien. De World DM leest wat off screen gebeurd is bij zijn volgende beurt: hij werkt de records bij van de mensen die hij geraakt heeft en kan het nieuws de scène laten bereiken via een oproep, een bericht of een gesprek. Een geheime gebeurtenis wordt hem nooit verteld.
+Een gebeurtenis kan gevolgen hebben, en met **Events change the world** aan (die staat aan zolang Meanwhile aan staat) tellen ze mee. De klok van een front schuift één stap op. Twee mensen groeien naar elkaar toe, bekoelen of krijgen ruzie, en de relaties tussen personages in het Dashboard volgen; een kant die je met de hand hebt gezet blijft van jou. Iemand die verhuisd is staat bij de volgende doorgang op de nieuwe plek, totdat het verhaal hen weer laat zien. Iemand die door een gebeurtenis geraakt is, behoudt de stemming waarin die gebeurtenis hem of haar heeft achtergelaten: ga je naar hen toe, of noem je hun naam in je bericht, dan weet het antwoord hoe ze zich voelen en waardoor dat komt (bij een geheime gebeurtenis alleen dat ze iets voor zichzelf houden). De World DM leest wat off screen gebeurd is bij zijn volgende beurt: hij werkt de records bij van de mensen die hij geraakt heeft en kan het nieuws de scène laten bereiken via een oproep, een bericht of een gesprek. Een geheime gebeurtenis wordt hem nooit verteld.
 
 De World DM en het Dashboard tellen elke gebeurtenis één keer, in de lezing die ze toch al doen, dus er is geen extra model call. Onder Everything vermeldt de kaart de gevolgen onder elke gebeurtenis en zegt "counted at the next reading" zolang er een wacht. Gebeurtenissen van voordat je dit aanzette, worden niet geteld.
 
 ## Eigen plannen off screen
 
 Met **Own plans** aan in de instellingen van het Dashboard ([[dashboard]]), kan een doorgang een plan verplaatsen van iemand die weg is. De app kiest één persoon met een open eigen plan en rolt van 1 tot 100: tot 50 lukt de volgende stap, tot 75 loopt die op moeilijkheden uit, daarboven komt er deze keer niets van terecht. Het model schrijft de stap als een van de gebeurtenissen en zegt wat de persoon nu van plan is; het plan in het Dashboard neemt dat als zijn nieuwe volgende stap, en de klok van een langetermijnplan schuift op wanneer de stap gelukt is. Een plan over jouw personage beweegt nooit op deze manier. Het log toont wiens plan het was, de worp en het resultaat. De schakelaar **People follow their own plans** zet dit uit.
+
+## Ontmoetingen off screen
+
+Wanneer gebeurtenissen twee afwezige personen op dezelfde plek hebben achtergelaten, kiest de app zo'n paar tijdens een doorgang en rolt van 1 tot 100: tot 60 ontmoeten ze elkaar. Het model schrijft de ontmoeting als een van de gebeurtenissen, en nieuws kan vanaf dan tussen hen overgaan. Het log toont wie, waar, de worp en of ze elkaar ontmoet hebben. De schakelaar **People meet off screen** zet dit uit.
+
+## Afspraken
+
+"Ik kom morgen om acht uur" wordt bewaard. Met **People keep agreements** aan (het staat aan zolang Meanwhile aan staat), schrijft de sensor van het Dashboard op wie met wie afsprak, waarover, waar en wanneer. Het heeft een dag of een uur nodig dat beide kanten aanvaardden; "ooit eens" en een wens zijn geen afspraken. Wanneer de klok van het verhaal daar aankomt, wordt aan het antwoord verteld wat er gebeurt. De app rolde het toen de afspraak gemaakt werd: tot 70 houdt de persoon zich er op tijd aan, tot 85 is die 15 tot 57 minuten te laat, tot 94 komt bericht dat het niet doorgaat, daarboven vergeet die het. Als het verhaal ver voorbij het tijdstip springt, wordt aan het antwoord verteld hoe het ging. Er is geen extra modelaanroep, en het werkt met de World DM uit. In de snelle modus van de sensor (**Fast: inside the story reply**) worden afspraken niet opgemerkt.
+
+De lijst staat in het Dashboard, onder **Quests**, in het vak **Agreements**. **Call off** verwijdert er een, met een Undo; **Show past** zet de eerdere op een rij met hoe elke ging en zijn worp. De worp van een die nog wacht, wordt niet getoond, zodat die het verhaal niet kan verklappen. Een veeg van het antwoord waar ze afspraken, neemt de afspraak terug.
 
 ## In het journaal van het Dashboard
 

@@ -4888,13 +4888,13 @@ export const LANGUAGE_REMINDER =
   "Language, once more: every text value in English (outfit, holding, mood, condition, place, thread text), whatever language the story is written in; only thought and people lines are in the story language; names exactly as the story spells them.";
 const ENGLISH_RULE = "Write every text value in English, whatever language the story is written in.";
 
-export function sensorSystem(cfg, vocab) {
+export function sensorSystem(cfg, vocab, more = "") {
   const prompt = journalFree(cfg, promptOf("sensor", cfg));
   return (
     prompt +
     "\n\nEvent vocabulary\n" + vocabularyText(vocab, cfg) +
     "\n\nOutput shape\n" + shapeFor(cfg) +
-    "\nLeave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + USER_GONE_RULE + agendaRule(cfg) +
+    "\nLeave out any key the new messages give nothing for. date: only a whole date the text states (day, month and year), never a guess.\n" + USER_GONE_RULE + agendaRule(cfg) + more +
     (prompt.includes(ENGLISH_RULE) ? "\n" + LANGUAGE_REMINDER : "")
   );
 }
@@ -5014,6 +5014,7 @@ function previousStateText(ctx) {
   }
   if (journalOnOf(ctx.cfg)) lines.push(...journalPreviousLines(ctx, B));
   lines.push(...agendaPreviousLines(ctx, B));
+  lines.push(...agreementLines(ctx, B));
   const open = arr(ctx.threads).filter((t) => t.status === "open");
   if (open.length) lines.push("Open threads: " + open.map(threadLabel).join(", "));
   lines.push(limitsLine(ctx.cfg, ctx.threads));
@@ -8697,6 +8698,279 @@ export function applyOffscreenPlans(ctx, agenda, list, chars, turn) {
   return agenda;
 }
 
+// ---------- agreements with a date, and a mood with its cause (#675) ----------
+// "I will come tomorrow at eight": the sensor notices it (one more key in its call, only while Meanwhile and its switch are on), the
+// snapshot keeps it, code rolls how it goes and compares the story clock with it, and the reply's insert says it when the time comes.
+const AGREE_OPEN_MAX = 6;
+const AGREE_NEW_MAX = 2;
+const AGREE_KEPT = 8;
+const AGREE_DAYS_MAX = 60;
+const AGREE_WHAT_MAX = 120;
+/** Minutes: told this early; the word of a cancelled one comes this long before; past this the moment is over (longer when no hour was said). */
+const AGREE_LEAD = 10;
+const AGREE_WORD = 60;
+const AGREE_OVER = 180;
+const AGREE_OVER_LOOSE = 480;
+/** Of 100: up to 70 it is kept, up to 85 late, up to 94 called off, above that forgotten. */
+export const AGREE_ROLLS = { kept: 70, late: 85, off: 94 };
+export const agreementOutcome = (roll) => (roll <= AGREE_ROLLS.kept ? "kept" : roll <= AGREE_ROLLS.late ? "late" : roll <= AGREE_ROLLS.off ? "off" : "forgot");
+/** How late a late one is, in minutes: 15 to 57, from the same roll. */
+export const agreementLate = (roll) => (agreementOutcome(roll) === "late" ? 15 + (roll - AGREE_ROLLS.kept - 1) * 3 : 0);
+
+/** Meanwhile's settings as far as the Dashboard needs them: is it on, and are agreements kept. */
+export function agreementsOn(fsx) {
+  const m = fsx ? readJson(fsx, "meanwhile/config.json", null) : null;
+  return isObj(m) && m.enabled === true && m.agreements !== false;
+}
+
+/** What the sensor is told, after everything else in its prompt; "" while the switch is off. */
+export function agreementRule(on) {
+  if (!on) return "";
+  return (
+    "\n\nAgreements\nAdd one more key to the JSON, \"agreements\", only when the new messages show a named character settle on a day or an hour with somebody: to come, to meet, to call, to bring a thing, to go somewhere together. " +
+    "Shape: { \"new\": [ { \"id\": null, \"who\": \"<Name>\", \"with\": \"user\", \"what\": \"come to the bakery\", \"place\": \"the bakery\", \"days\": 1, \"time\": \"20:00\" } ], \"over\": [\"a1\"] }.\n" +
+    "- who: the character who is to do it, never the user's character. When the user's character is the one who will come, who is the character they will meet, and what is that character's side of it (\"wait for the user's character at the gate\"). with: \"user\" for the user's character, else a name.\n" +
+    "- what: a few words that start with a verb, at most 12. place: where, or \"\" when it was not said.\n" +
+    "- days: how many days after the day the new messages end on: 0 the same day, 1 tomorrow. time: the hour on a 24-hour clock (\"in two hours\" is the clock's time plus two hours, noon is 12:00, midnight is 00:00 of the next day); when only a part of the day was said, that part (dawn, morning, late morning, day, evening, night); \"\" when neither was said.\n" +
+    "- Both sides agreed to it in the text. A wish, an offer nobody answered, an order, \"soon\" or \"some day\", a habit (\"every morning\") and what is happening right now are not agreements.\n" +
+    "- An agreement listed in the Previous state is not new. When its time or place changes, write it again with its id. over: the ids of listed ones the new messages show done or called off.\n" +
+    "Most turns have none: leave \"agreements\" out then."
+  );
+}
+
+/** Minutes of the story clock from the start of day 1, or null when it shows no hour. */
+const clockTotal = (c) => (isObj(c) && /^\d{1,2}:\d{2}$/.test(str(c.time)) ? ((Number(c.day) || 1) - 1) * 1440 + minutesOfClock(c) : null);
+const agreementDue = (a) => (a.day - 1) * 1440 + minutesOfClock(a);
+
+/** A stored agreement as it may stay (a snapshot is read back from a file), or null. */
+export function cleanAgreement(a) {
+  if (!isObj(a) || !/^a\d+$/.test(str(a.id)) || !safeKey(str(a.who)) || !str(a.what)) return null;
+  const day = num(a.day);
+  const roll = num(a.roll);
+  if (!Number.isFinite(day) || day < 1 || !/^\d{2}:\d{2}$/.test(str(a.time)) || !Number.isFinite(roll)) return null;
+  const status = ["kept", "late", "off", "forgot", "done"].includes(a.status) ? a.status : "open";
+  return {
+    id: str(a.id), who: str(a.who), with: str(a.with) || "user", what: cut(str(a.what), AGREE_WHAT_MAX), place: cut(str(a.place), 80),
+    day: Math.round(day), time: str(a.time), ...(a.approx === true ? { approx: true } : {}), roll: clamp(Math.round(roll), 1, 100),
+    made: Number.isFinite(num(a.made)) ? Math.round(num(a.made)) : 0, born: Number.isFinite(num(a.born)) ? Math.round(num(a.born)) : 0, status,
+    ...(num(a.told) > 0 ? { told: Math.round(num(a.told)) } : {}),
+    ...(a.passed === true ? { passed: true } : {}),
+    ...(status !== "open" && Number.isFinite(num(a.closedAt)) ? { closedAt: Math.round(num(a.closedAt)) } : {}),
+  };
+}
+
+/** Which open agreements the player called off by hand: they are neither told nor counted. */
+const agreementsOff = (overlay) => new Set(arr(overlay && overlay.agreementsOff).map(str));
+
+/**
+ * Where an agreement stands on this clock: "wait" (not yet), "now" (kept, it is that time), "overdue" (late, not here yet), "arrives" (late,
+ * now), "off" (word comes that it is off), "forgot", or "passed" (the story jumped over the time).
+ */
+export function agreementPhase(a, clock) {
+  const now = clockTotal(clock);
+  if (now === null) return "wait";
+  const due = agreementDue(a);
+  const outcome = agreementOutcome(a.roll);
+  if (now > due + agreementLate(a.roll) + (a.approx ? AGREE_OVER_LOOSE : AGREE_OVER)) return "passed";
+  // word comes an hour before; for one made at short notice, halfway to it
+  if (outcome === "off") return now >= Math.max(due - AGREE_WORD, a.made ? a.made + (due - a.made) / 2 : 0) ? "off" : "wait";
+  if (outcome === "forgot") return now >= due + 15 ? "forgot" : "wait";
+  if (now < due - AGREE_LEAD) return "wait";
+  if (outcome === "late") return now >= due + agreementLate(a.roll) ? "arrives" : "overdue";
+  return "now";
+}
+
+/** A roll of 1 to 100 from a text: a re-read of the same message rolls the same, another swipe does not. */
+const rollOf = (text) => (parseInt(textSig([{ text }]), 16) % 100) + 1;
+
+/** When a reported agreement falls: { day, time, approx }, or null when it states neither a day nor an hour, or that time is now or behind. */
+export function agreementTime(raw, clock) {
+  const day0 = Number(clock && clock.day) || 1;
+  const now = clockTotal(clock);
+  const d = num(raw.days);
+  const days = Number.isFinite(d) ? Math.round(d) : null;
+  if (days !== null && (days < 0 || days > AGREE_DAYS_MAX)) return null;
+  const said = str(raw.time).toLowerCase();
+  const hm = /^(\d{1,2}):(\d{2})$/.exec(said);
+  const exact = !!hm && Number(hm[1]) < 24 && Number(hm[2]) < 60;
+  const band = BAND_WORDS.includes(said) ? said : "";
+  if (!exact && !band && !days) return null;
+  let at = exact ? Number(hm[1]) * 60 + Number(hm[2]) : BAND_ANCHOR[band || "day"];
+  let day = day0 + (days || 0);
+  if (now !== null && (day - 1) * 1440 + at <= now) {
+    const behind = now - ((day - 1) * 1440 + at);
+    // "this evening", said in the evening: later in it
+    if (band && bandOfHour(Math.floor((now % 1440) / 60)) === band) {
+      const later = now + 60;
+      day = Math.floor(later / 1440) + 1;
+      at = later % 1440;
+    } else if (behind < 60 || band) return null; // it is happening now
+    else day += 1; // "at eight", said at nine: the next one
+  }
+  return { day, time: hhmm(at), ...(exact ? {} : { approx: true }) };
+}
+
+/**
+ * The agreements of the new snapshot: the base snapshot's, with what the last reply was told counted, the sensor's report and the guards.
+ * `shown` is the clock the reply was written against (the base's, moved by the player's own words): what its insert said is worked out
+ * again from it, so nothing has to be written while a reply is made.
+ */
+export function applyAgreements(ctx, out, present, clock, turn, shown) {
+  const { state } = ctx;
+  const B = ctx.base && ctx.base.snap;
+  const list = arr(B && B.agreements).map(cleanAgreement).filter(Boolean);
+  if (!ctx.agreementsOn) return list;
+  const hand = agreementsOff(ctx.overlay);
+  const open = () => list.filter((a) => a.status === "open" && !hand.has(a.id));
+  const close = (a, status) => {
+    a.status = status;
+    a.closedAt = turn;
+  };
+  for (const a of open()) {
+    const phase = agreementPhase(a, shown);
+    if (phase === "wait" || phase === "overdue") continue;
+    a.told = (a.told || 0) + 1;
+    if (phase === "passed") a.passed = true;
+    // one who was to come and is not in the scene yet is told once more
+    if (phase === "passed" || phase === "off" || phase === "forgot" || a.told >= 2 || present.includes(a.who)) close(a, agreementOutcome(a.roll));
+  }
+  const rep = isObj(out && out.agreements) ? out.agreements : {};
+  const over = new Set(arr(rep.over).map(str));
+  for (const a of open()) if (over.has(a.id) && a.told) close(a, agreementOutcome(a.roll));
+  for (const raw of arr(rep.new).filter(isObj).slice(0, AGREE_NEW_MAX)) {
+    const who = sideOf(raw.who, userAll(ctx), [], ctx);
+    if (!who || who === "user" || !safeKey(who) || !ctx.isKnown(who)) continue;
+    const side = sideOf(raw.with, userAll(ctx), [], ctx) || "user";
+    const what = cut(limitWords(str(raw.what).replace(/^to\s+/i, "").replace(/[.!?]+$/, ""), 16), AGREE_WHAT_MAX);
+    const when = agreementTime(raw, clock);
+    if (!what || !when) continue;
+    const place = cut(str(raw.place), 80);
+    const told = open().find((x) => x.id === str(raw.id)) || open().find((x) => x.who === who && (Math.abs(agreementDue(x) - agreementDue(when)) <= 90 || agendaOverlap(x.what, what) > 0.5));
+    const made = clockTotal(clock) ?? 0;
+    if (told) {
+      // told again: only a changed time or place is news
+      if (agreementDue(told) !== agreementDue(when) && !(when.approx && told.day === when.day)) {
+        delete told.approx;
+        delete told.told;
+        Object.assign(told, when, { made });
+      }
+      if (place) told.place = place;
+      // a moved one is often called over as well (seen with GLM 5.3 and Gemma 4): the new date wins
+      over.delete(told.id);
+      continue;
+    }
+    if (open().length >= AGREE_OPEN_MAX) continue;
+    state.counters.agreement = (Number(state.counters.agreement) || 0) + 1;
+    list.push({ id: "a" + state.counters.agreement, who, with: side === who ? "user" : side, what, place, ...when, roll: rollOf(ctx.K + "|" + who + "|" + when.day + "|" + when.time), made, born: turn, status: "open" });
+  }
+  for (const a of open()) if (over.has(a.id)) close(a, "done");
+  const live = open();
+  const past = list.filter((a) => !live.includes(a)).sort((a, b) => (num(b.closedAt) || turn) - (num(a.closedAt) || turn));
+  return [...live, ...past.slice(0, AGREE_KEPT)];
+}
+
+/** Previous state lines for the sensor: the open agreements with their ids. */
+export function agreementLines(ctx, B) {
+  if (!ctx.agreementsOn || !B) return [];
+  const hand = agreementsOff(ctx.overlay);
+  const open = arr(B.agreements).map(cleanAgreement).filter((a) => a && a.status === "open" && !hand.has(a.id));
+  if (!open.length) return [];
+  return ["Agreements: " + open.map((a) => a.id + " " + a.who + " with " + (a.with === "user" ? ctx.userName : a.with) + ": " + a.what + (a.place ? " (" + a.place + ")" : "") + ", day " + a.day + ", " + (a.approx ? bandOfHour(Number(a.time.split(":")[0])) : a.time)).join("; ") + "."];
+}
+
+/** The mood an off-screen event left an absent person in, on `chars` in place, with what caused it (a secret event only says that there is something). */
+export function applyOffscreenMoods(ctx, chars, list, present, clock) {
+  for (const ev of arr(list)) {
+    for (const f of arr(ev.effects)) {
+      if (!isObj(f) || f.type !== "mood" || !str(f.mood)) continue;
+      const name = charOfId(ctx, chars, str(f.who));
+      if (!name || present.includes(name)) continue;
+      chars[name].mood = cut(str(f.mood), 80);
+      chars[name].moodFrom = { ...(ev.visibility === "secret" ? { secret: true } : { what: cut(str(ev.what), 200) }), day: Number(clock && clock.day) || 1 };
+    }
+  }
+  return chars;
+}
+
+/** The most tokens the agreements part takes in the reply prompt (insertCeiling and the engine plugin's table say the same). */
+export const AGREEMENT_BLOCK_TOKENS = 200;
+const AGREE_SHOWN = 2;
+const MOOD_DAYS = 3;
+
+/**
+ * What the reply is told when the story clock reaches an agreement, and how a person who may walk in now feels and why. Facts for the scene,
+ * not orders: who keeps it was rolled when it was made. `moods` is off where one speaker must not know another's feelings (a group). "" when there is nothing.
+ */
+export function agreementsBlock(snap, clock, user, { userText = "", overlay = null, moods = true, on = true } = {}) {
+  const hand = agreementsOff(overlay);
+  const here = arr(snap && snap.present);
+  const due = !on ? [] : arr(snap && snap.agreements).map(cleanAgreement).filter((a) => a && a.status === "open" && !hand.has(a.id))
+    .map((a) => ({ a, phase: agreementPhase(a, clock) })).filter((x) => x.phase !== "wait")
+    .sort((x, y) => agreementDue(x.a) - agreementDue(y.a)).slice(0, AGREE_SHOWN);
+  const day = Number(clock && clock.day) || 1;
+  const lines = due.map(({ a, phase }) => {
+    const other = a.with === "user" ? user : a.with;
+    const when = (a.day === day ? "today" : a.day === day - 1 ? "yesterday" : a.day === day + 1 ? "tomorrow" : "on day " + a.day) + (a.approx ? "" : " at " + a.time);
+    const head = a.who + " agreed with " + other + ": " + a.what + (a.place ? " (" + a.place + ")" : "") + ", " + when + ". ";
+    // the words of two places may differ for one place, so only a match is said as sure
+    const same = !a.place || (str(clock && clock.place) && samePlace(clock.place, a.place));
+    const does = same ? a.who + (a.place ? " comes and does it in this reply" : " does it in this reply, the way the scene allows") : a.who + " is at " + a.place + " for it: if the scene is there, they come in during this reply; if not, they wait there";
+    if (phase === "now") return head + (here.includes(a.who) ? "It is that time now, and " + a.who + " remembers." : "It is that time now, and " + a.who + " keeps it: " + does + ".");
+    if (phase === "overdue") return head + "It is past that time and " + a.who + " is late: not there yet, and no word.";
+    if (phase === "arrives") return head + a.who + " is " + agreementLate(a.roll) + " minutes late, and keeps it now: " + does + ".";
+    if (phase === "off") return head + a.who + " cannot do it, and word of that reaches " + other + " now, with a plain reason.";
+    if (phase === "forgot") return head + "The time has come and gone, and " + a.who + " forgot: " + a.who + " is not here, does not come and sends no word.";
+    const how = { kept: a.who + " kept it", late: a.who + " kept it, but came late", off: a.who + " had sent word that it was off", forgot: a.who + " forgot about it" }[agreementOutcome(a.roll)];
+    return head + "The story has moved past that time: " + how + ". Both remember it when it comes up.";
+  });
+  const coming = due.filter((x) => x.phase === "now" || x.phase === "arrives").map((x) => x.a.who);
+  const chars = isObj(snap && snap.chars) ? snap.chars : {};
+  const felt = !moods ? [] : Object.keys(chars)
+    .filter((n) => !here.includes(n) && isObj(chars[n]) && isObj(chars[n].moodFrom) && str(chars[n].mood) && day - (num(chars[n].moodFrom.day) || day) <= MOOD_DAYS && (coming.includes(n) || (userText && mentions(userText, n))))
+    .slice(0, AGREE_SHOWN)
+    .map((n) => n + " is not in the scene; if they come in or are reached now, their mood is: " + chars[n].mood + ". " + (str(chars[n].moodFrom.what) ? "What caused it: " + chars[n].moodFrom.what : "They keep to themselves what caused it."));
+  const all = [...lines, ...felt];
+  if (!all.length) return "";
+  const text = (l) => "[The story clock and life off screen. Let it happen in the scene in your own words, never as a report:\n- " + l.join("\n- ") + "]";
+  while (all.length > 1 && estimateTokens(text(all)) > AGREEMENT_BLOCK_TOKENS) all.pop();
+  const made = text(all);
+  return estimateTokens(made) > AGREEMENT_BLOCK_TOKENS ? made.slice(0, AGREEMENT_BLOCK_TOKENS * 3) + "...]" : made;
+}
+
+/** The agreements as the Dashboard shows them: open ones by date, without the roll (it would tell the end), then past ones with it. */
+export function agreementsView(snap, overlay, cal, hidden = []) {
+  const hand = agreementsOff(overlay);
+  const day = Number(snap && snap.clock && snap.clock.day) || 1;
+  const list = arr(snap && snap.agreements).map(cleanAgreement).filter((a) => a && !hidden.includes(a.who));
+  const view = ({ roll, made: _made, told: _told, ...a }) => {
+    const status = a.status === "open" && hand.has(a.id) ? "hand" : a.status;
+    return {
+      ...clockWithDate(a, cal), status, inDays: a.day - day,
+      ...(["kept", "late", "off", "forgot"].includes(status) ? { roll, ...(status === "late" ? { lateBy: agreementLate(roll) } : {}) } : {}),
+    };
+  };
+  const all = list.map(view);
+  return [...all.filter((a) => a.status === "open").sort((a, b) => agreementDue(a) - agreementDue(b)), ...all.filter((a) => a.status !== "open").sort((a, b) => (b.closedAt || 0) - (a.closedAt || 0))];
+}
+
+/** POST /dashboard/agreement { chatId, id, op: "drop" | "restore" }: the player calls an agreement off by hand, or takes that back. */
+function agreementRoute(req, fsx) {
+  const b = isObj(req.body) ? req.body : {};
+  const chatId = str(b.chatId);
+  const id = str(b.id);
+  if (!CHAT_ID.test(chatId)) return ok({ ok: false, error: "chatId required" }, 400);
+  if (!readChat(fsx, chatId)) return ok({ ok: false, error: "no such chat" }, 404);
+  if (!["drop", "restore"].includes(str(b.op))) return ok({ ok: false, error: "unknown op" }, 400);
+  const { state } = loadStateFor(fsx, chatId);
+  const known = [...Object.values(state.snapshots), (activeInherit(state) || {}).snap].some((s) => arr(isObj(s) ? s.agreements : null).some((a) => isObj(a) && a.id === id));
+  if (!known) return ok({ ok: false, error: "no such agreement" }, 404);
+  const overlay = loadOverlay(fsx, chatId);
+  const rest = arr(overlay.agreementsOff).map(str).filter((x) => x !== id);
+  overlay.agreementsOff = str(b.op) === "drop" ? [...rest, id].slice(-60) : rest;
+  saveOverlay(fsx, chatId, overlay);
+  return ok({ ok: true });
+}
+
 // ---------- a character's own agenda (#573) ----------
 // What a character wants for themselves, apart from the player: up to AGENDA_OPEN_MAX open plans, each with a horizon, a next step and a
 // finish line. Kept by the sensor in the same call, behind a switch (config `agenda.on`, off by default); the guards live here, in code.
@@ -9223,6 +9497,7 @@ function applySensor(ctx, out, op, model, unknownIds) {
   const mwBefore = (ctx.base && ctx.base.key && Number(B && B.mwSeen)) || 0;
   ctx.offscreen = ctx.fsx && ctx.chatId ? offscreenEvents(ctx.fsx, ctx.chatId, mwBefore, ctx.line.slice(0, -1).map((l) => l.key)) : [];
   const mwSeen = ctx.offscreen.length ? ctx.offscreen[ctx.offscreen.length - 1].n : mwBefore;
+  applyOffscreenMoods(ctx, chars, ctx.offscreen, present, clock);
   const snapshot = {
     turn,
     at: Math.max(Date.now(), 1 + Math.max(0, ...Object.values(state.snapshots).map((x) => x.at || 0))),
@@ -9256,6 +9531,9 @@ function applySensor(ctx, out, op, model, unknownIds) {
   const agenda = applyAgenda(ctx, out, present, chars, turn, userGone, isObj(clock) ? clock.day : 0);
   if (agenda) snapshot.agenda = agenda;
   if (mwSeen) snapshot.mwSeen = mwSeen;
+  // the clock the reply was written against: the base's, moved by the player's own words (provisionalClock)
+  const agreements = applyAgreements(ctx, out, present, clock, turn, timeHint.hits.length ? advanceClock(B && B.clock, withTimeHints({}, B && B.clock, timeHint), "send", timeHint) : B && B.clock);
+  if (agreements.length) snapshot.agreements = agreements;
   // the watched happenings the sensor says took place: only ids it was asked about (a lorebook secret opens on them)
   const asked = new Set(arr(ctx.watch || watchedHappenings(ctx.fsx, ctx.meta, state)).map((w) => w.id));
   const happened = unique(arr(out.happened).map(str).filter((id) => asked.has(id)));
@@ -9645,6 +9923,8 @@ function planUpdate(fsx, chatId, op) {
     fsx,
     chatId,
     overlay,
+    // #675: agreements with a date are asked for and settled only while Meanwhile keeps them
+    agreementsOn: agreementsOn(fsx),
     // the base snapshot's threads with the user's edits and additions: what the sensor sees and carries
     threads: effectiveThreads(overlay, base && base.snap.threads, base ? base.snap.turn : 0),
     op: existing ? "resense" : op,
@@ -9681,7 +9961,7 @@ function askSensor(host, ctx, key) {
   ctx.watch = watchedHappenings(ctx.fsx, ctx.meta, ctx.state);
   host.llm.request(key, {
     ...(model ? { model } : {}),
-    systemPrompt: sensorSystem(ctx.cfg, ctx.vocab) + watchText(ctx.watch),
+    systemPrompt: sensorSystem(ctx.cfg, ctx.vocab, agreementRule(ctx.agreementsOn)) + watchText(ctx.watch),
     messages: [{ role: "user", content: ctx.sensorText }],
     ...callParams(ctx.fsx, ctx.cfg, ctx.meta, 0.2),
   });
@@ -10646,7 +10926,10 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   // a person's own plans, where the notebook may show (the same rule as the journal): the speaker's; in a narrator chat the focus people's, or everyone present
   const whose = !agendaOnOf(cfg) ? [] : speaker ? [speaker] : notesFor.length ? (agendaScopeOf(cfg) === "present" ? present : notesFor.filter((n) => focus.includes(n))) : [];
   const agendaText = whose.length ? agendaBlock(snap, ctx.user, whose.filter((n) => n !== ctx.user).slice(0, agendaShownOf(cfg)), cfg) : "";
-  return { text, agendaText, agendaTokens: agendaText ? estimateTokens(agendaText) : 0, layoutTokens: layoutText ? estimateTokens(layoutText) : 0, saidText, saidTokens: saidText ? estimateTokens(saidText) : 0, journalText, journalTokens: journalText ? estimateTokensScript(journalText) : 0, tokens: estimateTokens(text), wanted, budget, trimmed, notesCut, notesWanted, overEvenBare, focus, notebookOf: notes.filter((n) => focus.includes(n) && (limit > 0 || hasPinned(n))), key: at.key };
+  // #675: an agreement the clock has reached, and how a person who may walk in feels. A group member's reply gets no other person's mood
+  const mw = readJson(fsx, "meanwhile/config.json", null);
+  const agreementText = isObj(mw) && mw.enabled === true ? agreementsBlock(snap, clockSnap.clock, ctx.user, { userText: str(turn.userText) || unsensedUserText(line, at, turn), overlay, moods: !group || narratorGroup, on: agreementsOn(fsx) }) : "";
+  return { text, agreementText, agendaText, agendaTokens: agendaText ? estimateTokens(agendaText) : 0, layoutTokens: layoutText ? estimateTokens(layoutText) : 0, saidText, saidTokens: saidText ? estimateTokens(saidText) : 0, journalText, journalTokens: journalText ? estimateTokensScript(journalText) : 0, tokens: estimateTokens(text), wanted, budget, trimmed, notesCut, notesWanted, overEvenBare, focus, notebookOf: notes.filter((n) => focus.includes(n) && (limit > 0 || hasPinned(n))), key: at.key };
 }
 
 /**
@@ -10698,6 +10981,9 @@ export function insertCeiling(ctx, host) {
   if (journalOnOf(cfg) && journalInjectOf(cfg) && !off("plugin:journal")) rows.push({ id: "dashboard journal", tokens: journalTokensOf(cfg) * (group ? GROUP_FOCUS : FULL_FOCUS) });
   // the own plans of the people shown (#573): AGENDA_BLOCK_TOKENS each; a card chat shows the speaker, or two when the card is out of the scene. The engine's table says the same
   if (agendaOnOf(cfg)) rows.push({ id: "dashboard agenda", tokens: AGENDA_BLOCK_TOKENS * (group ? agendaShownOf(cfg) : 2) });
+  // agreements and the mood of a person who comes back (#675): one part, only while Meanwhile is on. The engine's table says the same
+  const mw = readJson(fsx, "meanwhile/config.json", null);
+  if (isObj(mw) && mw.enabled === true) rows.push({ id: "dashboard agreements", tokens: AGREEMENT_BLOCK_TOKENS });
   return ceilingAnswer(rows);
 }
 /** An answer with no row would read as no answer at all (the engine drops empty ones and its plugin falls back to its table): a zero row says "asked, nothing to reserve". */
@@ -10751,6 +11037,10 @@ export function llmRequest(ctx, host) {
         if (insert.agendaText) {
           messages = withTailInsert(messages, insert.agendaText);
           promptSources.parts.push({ kind: "dashboard", label: "Dashboard · own plans", text: String(insert.agendaText).trim() });
+        }
+        if (insert.agreementText) {
+          messages = withTailInsert(messages, insert.agreementText);
+          promptSources.parts.push({ kind: "dashboard", label: "Dashboard · agreements", text: String(insert.agreementText).trim() });
         }
         if (insert.saidText && !offForChat(fsx, chatId, "plugin:said")) {
           messages = withTailInsert(messages, insert.saidText);
@@ -11444,6 +11734,8 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     agenda: agendaViewOf(effectiveAgenda(snap, overlay, keys, idx >= 0 ? idx : -1, snap.turn || 0), hidden, state),
     agendaLog: arr(state.agendaLog).filter((l) => isObj(l) && keys.includes(l.src)).slice().reverse().map(({ src: _src, ...line }) => line),
     agendaCfg: { on: agendaOnOf(cfg), scope: agendaScopeOf(cfg), todayTurns: agendaTodayOf(cfg), weekTurns: agendaWeekOf(cfg), stuck: agendaStuckOf(cfg), checkEvery: threadCheckOf(cfg) },
+    // agreements with a date (#675): open ones without their roll, past ones with it
+    agreements: { on: agreementsOn(fsx), list: agreementsView(snap, overlay, state.calendar, [...hidden, ...notPersonsIn(state, arr(snap.agreements).map((a) => str(a && a.who)))]) },
     suggest,
     usage: state.usage,
     lastError: state.lastError,
@@ -11953,6 +12245,11 @@ function foldSnapshot(sn, from, into) {
     // the person kept keeps their own plans; a merged-in person's plans are used only when the kept one has none
     if (!ownKey(sn.agenda, into) || !arr(sn.agenda[into]).length) sn.agenda[into] = sn.agenda[from];
     delete sn.agenda[from];
+  }
+  for (const a of arr(sn.agreements)) {
+    if (!isObj(a)) continue;
+    if (a.who === from) a.who = into;
+    if (a.with === from) a.with = into;
   }
   for (const e of arr(sn.events)) {
     if (!isObj(e)) continue;
@@ -12587,6 +12884,7 @@ export function handleRoute(req, host) {
   if (path === "/dashboard/clock" && method === "POST") return clockRoute(req, fsx);
   if (path === "/dashboard/pair" && method === "POST") return pairRoute(req, fsx);
   if (path === "/dashboard/agenda" && method === "POST") return agendaRoute(req, fsx);
+  if (path === "/dashboard/agreement" && method === "POST") return agreementRoute(req, fsx);
   if (path === "/dashboard/leak" && method === "POST") return leakRoute(req, fsx);
   if (path === "/dashboard/preview" && method === "GET") return previewInsert(req, fsx);
   if (path === "/dashboard/notice" && method === "GET") {
