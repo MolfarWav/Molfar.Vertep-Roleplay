@@ -32,7 +32,7 @@ export function DraftDialogs({ prompt, labels, saving, onSaveThen, onDiscardThen
   const fields = fieldList(labels, (n) => t('cd.fieldsMore', { n }))
   return (
     <Dialog open={!!prompt} onOpenChange={(o) => { if (!o && !saving) onClose() }}>
-      <DialogContent className="sm:max-w-md" data-testid="draft-dialog" data-question="">
+      <DialogContent className="sm:max-w-xl" data-testid="draft-dialog" data-question="">
         {prompt?.kind === 'leave' && (
           <>
             <DialogHeader>

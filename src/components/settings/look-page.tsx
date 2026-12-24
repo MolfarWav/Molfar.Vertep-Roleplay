@@ -72,7 +72,7 @@ export function LookPage({ renderControl, extraOpen, onExtraOpen, detailRef }: {
     const restore = () => {
       const before = Object.fromEntries(keys.map((k) => [k, settings[k]])) as Partial<AppSettings>
       updateSettings(Object.fromEntries(keys.map((k) => [k, defaults[k]])) as Partial<AppSettings>)
-      toast.success(t('stg.look.restored'), { action: { label: t('ed.undo'), onClick: () => updateSettings(before) } })
+      toast.success(t('stg.look.restored'), { action: { label: t('tr.field.undo'), onClick: () => updateSettings(before) } })
     }
     return (
       <Button variant="ghost" size="sm" className="shrink-0 max-md:h-10" disabled={keys.length === 0} onClick={restore}
@@ -160,8 +160,8 @@ function ChatSample({ settings: s }: { settings: AppSettings }) {
   const card = useApp((x) => x.characters.find((c) => c.id === x.activeCharacterId && !c.isGroup) ?? x.characters.find((c) => !c.isGroup))
   const pad = s.messageSpacing === 'compact' ? 'py-1' : s.messageSpacing === 'cozy' ? 'py-2' : 'py-3'
   return (
-    <figure aria-label={t('stg.look.sample')} data-testid="look-sample" className="max-h-[32dvh] overflow-y-auto rounded-xl border border-border bg-background px-3 py-2 @3xl:max-h-[70dvh]">
-      <figcaption className="text-caption text-muted-foreground">{t('stg.look.sample')}</figcaption>
+    <figure aria-label={t('stg.look.sample')} data-testid="look-sample" className="max-h-[24dvh] overflow-hidden rounded-xl border border-border bg-background px-3 py-2 @3xl:max-h-[70dvh] @3xl:overflow-y-auto">
+      <figcaption className="text-caption text-muted-foreground max-md:sr-only">{t('stg.look.sample')}</figcaption>
       <div className="look-stage mx-auto flex flex-col transition-[width]" data-no-av={s.hideAvatars ? '' : undefined} style={{ width: WIDTH[s.chatWidth] ?? '100%' }}>
         {s.dayDividers && (
           <div className="my-2 flex items-center gap-3" aria-hidden="true">
