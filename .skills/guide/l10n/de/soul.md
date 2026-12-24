@@ -1,4 +1,4 @@
-<!-- source: c6101176bdb6 -->
+<!-- source: 8d260525e8a0 -->
 # Soul eines Charakters
 
 Eine Soul ist das Temperament eines Charakters dir gegenüber: wie er dich behandelt, wenn die Geschichte beginnt, wie schnell jedes Gefühl wächst und was ihn mehr verletzt oder erfreut. Sie ist die Eingabe der Beziehungszahlen des Dashboards ([[dashboard]]). Du brauchst diese Seite, wenn ein Charakter auf seine eigene Weise reagieren soll oder wenn du dich fragst, warum ein Vorschlag erschien.
@@ -11,7 +11,7 @@ Die Soul speichert nicht, was in einer Geschichte passiert. Sie verändert sich 
 
 ## Wo sie bearbeitet wird
 
-Öffne eine Karte, dann den **Soul**-Tab. Jeder Charakter ist ein Chip oben: Eine Karte mit einem Charakter hat einen Chip, eine Erzählerkarte hat einen pro wiederkehrendem Charakter. Wähle einen Chip und bearbeite seine Felder, dann drücke „Save soul“. Gespeicherte Merkmale und Spektren sind fixiert; „Edit“ entsperrt sie, und der Tab warnt, dass eine Änderung die nächsten Züge jedes Chats mit dieser Karte berührt. „Delete soul“ ist im Menü „More actions“. „Add“ oder „Add by hand“ erstellt selbst eine Soul für einen Namen.
+Öffne eine Karte, dann den **Soul**-Tab. Jeder Charakter ist ein Chip oben: Eine Karte mit einem Charakter hat einen Chip, eine Erzählerkarte hat einen pro wiederkehrendem Charakter. Wähle einen Chip und bearbeite seine Felder, dann drücke „Save soul“. Das eigene „Save changes“ der Karte unten schreibt auch ungespeicherte Soul-Änderungen, und beim Verlassen der Karte mit solchen wirst du zuerst gefragt. Gespeicherte Merkmale und Spektren sind fixiert; „Edit“ entsperrt sie, und der Tab warnt, dass eine Änderung die nächsten Züge jedes Chats mit dieser Karte berührt. „Delete soul“ ist im Menü „More actions“. „Add“ oder „Add by hand“ erstellt selbst eine Soul für einen Namen.
 
 Nur Hauptcharaktere bekommen eine Soul. Vorübergehende Personen, die die Geschichte erfindet, bleiben absichtlich ohne.
 

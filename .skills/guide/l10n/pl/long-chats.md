@@ -1,4 +1,4 @@
-<!-- source: fea0273c4392 -->
+<!-- source: dd5897a37be1 -->
 # Długie czaty i koszt tokenów
 
 Czat, który trwa tygodniami, rośnie, a każda odpowiedź wysyła do modelu coraz więcej z niego. Ta strona jest dla każdego, czyje odpowiedzi stają się wolne lub drogie albo czyj model zapomina początek historii.
@@ -55,12 +55,12 @@ Skondensowana część gubi drobne szczegóły (kolor płaszcza); wspomnienia s�
 
 Historię, którą skończyłeś, można wysłać do **Archive**. To status czatu, nie przeniesienie: czat zostaje tam, gdzie jest, więc jego pamięć, jego linki na Canvas i każda książka z niego zrobiona działają dalej.
 
-- W Chats wybierz czat i naciśnij **Archive** (bursztynowy przycisk w jego panelu) albo zaznacz kilka przez Select. W czacie jest w menu pod "Manage chat".
-- Zarchiwizowany czat znika z listy i z Home. Bursztynowy wiersz **Archive** pod filtrami otwiera je; **Back to chats** wraca.
-- Otwiera się tylko do czytania: możesz czytać, kopiować, odgałęziać się od wiadomości, eksportować i zaglądać do jego Dashboard i Library, ale nie wysyłać, przesuwać, edytować ani usuwać. Jego miejsce na dole oferuje **Continue in a new chat**. **Unarchive** (w jego panelu lub banerze) przywraca go do normy.
+- W Chats otwórz okładkę postaci, wybierz czat i naciśnij bursztynowy przycisk **Archive** albo zaznacz kilka przez Select. W czacie jest w menu pod "Manage chat".
+- Zarchiwizowany czat znika z półki i z Home. Bursztynowy przycisk **Archive** na górze Chats otwiera je; **Back to chats** wraca.
+- Otwiera się tylko do czytania: możesz czytać, kopiować, odgałęziać się od wiadomości, eksportować i zaglądać do jego Dashboard i Library, ale nie wysyłać, przesuwać, edytować ani usuwać. Jego miejsce na dole oferuje **Continue in a new chat**. **Unarchive** (w jego wyskakującym oknie w Chats lub banerze) przywraca go do normy.
 - Potwierdzenie oferuje **Archive and continue**, gdy żaden czat jeszcze tego nie kontynuuje.
 - **Dzieje się to samo** gdy czat staje się wcześniejszym czatem innego: link na Canvas, Continue in a new chat, wyskakujące okno powyżej albo wybór w "Continues". Powiadomienie z Undo to mówi. Odgałęzienia nie są kontynuacjami i zostają jak są. Wyłącz to w Library, zębatka "Litopys settings", "Archive the earlier chat when it is continued".
-- Czat o 100 wiadomościach lub więcej, który milczy od tygodnia, dostaje w liście mały znacznik "Long chat · archive?" i podpowiedź w swoim panelu. Nic nie jest archiwizowane za ciebie.
+- Czat o 100 wiadomościach lub więcej, który milczy od tygodnia, dostaje mały bursztynowy znacznik: na okładce oraz jako "Long chat · archive?" na liście Select, z podpowiedzią w swoim wyskakującym oknie. Nic nie jest archiwizowane za ciebie.
 
 Po co to robić: wcześniejszy czat już się nie zmienia, więc jego pamięć pozostaje stabilna, a nowy czat, który go kontynuuje, czyta go jako skończoną historię ([[litopys]]).
 

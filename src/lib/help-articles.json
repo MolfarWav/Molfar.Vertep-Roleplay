@@ -2914,8 +2914,8 @@
         "uk": "Теги — це мітки на картках: їх задають у полі картки та в керуванні тегами. Чати можна складати в теки на сторінці «Чати»."
       },
       "details": {
-        "en": "In a card, type tags into the field labelled “Tags (comma separated)”, with a comma between them.\n\nIn the tag manager, a tag whose visibility is switched off leaves the tag row of the Characters page.\n\nOn the Characters page, a tag ticked as a folder in the tag manager shows as a folder in the row above the list, with a count. A card can sit in several folders: Move to folder in its ⋯ menu (or in the selection bar) adds one, and No folder takes them all off. New folder makes a tag and ticks it as a folder at once.\n\nFolders hold chats. Name a new folder on the Chats page; it opens at once. Deleting a folder does not delete its chats: they stay, just without a folder.",
-        "uk": "На картці впишіть теги в поле «Tags (comma separated)», через коми.\n\nУ «Керувати тегами» тег, у якого вимкнено видимість, зникає з рядка тегів на сторінці персонажів.\n\nНа сторінці персонажів тег, позначений у «Керувати тегами» як папка, показується папкою в рядку над списком, з кількістю. Картка може бути в кількох папках. «Перенести до папки» в її меню ⋯ (або в панелі вибору) додає одну, а «Без папки» прибирає всі. «Нова папка» створює тег і одразу позначає його папкою.\n\nТеки складаються з чатів. Введіть назву, щоб створити теку на сторінці «Чати»: вона одразу відкривається. Видалення теки не видаляє її чати: вони лишаються без теки."
+        "en": "In a card, type tags into the field labelled “Tags (comma separated)”, with a comma between them.\n\nIn the tag manager, a tag whose visibility is switched off leaves the tag row of the Characters page.\n\nOn the Characters page, a tag ticked as a folder in the tag manager shows as a folder in the row above the list, with a count. A card can sit in several folders: Move to folder in its ⋯ menu (or in the selection bar) adds one, and No folder takes them all off. New folder makes a tag and ticks it as a folder at once.\n\nFolders hold chats. On the Chats page, press Filter, then \"New chat folder\", and name it; it opens at once. Deleting a folder does not delete its chats: they stay, just without a folder.",
+        "uk": "На картці впишіть теги в поле «Tags (comma separated)», через коми.\n\nУ «Керувати тегами» тег, у якого вимкнено видимість, зникає з рядка тегів на сторінці персонажів.\n\nНа сторінці персонажів тег, позначений у «Керувати тегами» як папка, показується папкою в рядку над списком, з кількістю. Картка може бути в кількох папках. «Перенести до папки» в її меню ⋯ (або в панелі вибору) додає одну, а «Без папки» прибирає всі. «Нова папка» створює тег і одразу позначає його папкою.\n\nТеки складаються з чатів. На сторінці «Чати» натисніть «Фільтр», потім «Нова тека чатів» і введіть назву: тека одразу відкриється. Видалення теки не видаляє її чати: вони лишаються без теки."
       },
       "related": [
         "help.characters",
@@ -2935,7 +2935,7 @@
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "111-111",
+          "lines": "114-114",
           "quote": "setActiveFolderId(addFolder(name, 'chats'))"
         },
         {
@@ -4018,20 +4018,20 @@
         "uk": "Сторінка «Чати»"
       },
       "aliases": {
-        "en": "chats page list search sort recent most messages name filter one-on-one groups select move delete folder pinned today this week",
-        "uk": "сторінка чати список пошук сортування нещодавні найбільше повідомлень за назвою фільтр один на один групи вибрати перенести видалити тека закріплені сьогодні цього тижня"
+        "en": "chats page list search sort recent most messages name filter one-on-one groups select move delete folder pinned today this week shelf cover archive continue where you stopped",
+        "uk": "сторінка чати список пошук сортування нещодавні найбільше повідомлень за назвою фільтр один на один групи вибрати перенести видалити тека закріплені сьогодні цього тижня полиця обкладинка архів продовжити де ви зупинились"
       },
       "short": {
-        "en": "The Chats page lists every chat. Search it, sort it, filter it to one-on-one or group chats, and select several to move or delete.",
-        "uk": "Сторінка «Чати» показує всі чати. Їх можна шукати, сортувати, фільтрувати за типом «Один на один» чи «Групи» та вибрати кілька для переносу чи видалення."
+        "en": "The Chats page is a shelf: one cover for each character or group, with all its chats behind it. Search, sort and filter it, or select several chats to move, archive or delete.",
+        "uk": "Сторінка «Чати» — це полиця: одна обкладинка на персонажа чи групу, а за нею всі їхні чати. Їх можна шукати, сортувати, фільтрувати, а кілька чатів одразу перенести, архівувати чи видалити."
       },
       "where": {
         "en": "Menu → Chats.",
         "uk": "Меню → Чати."
       },
       "details": {
-        "en": "Search. The box matches the chat title, the character’s name and the preview line under each chat.\n\nSort. The menu beside the search box offers Recent, Most messages and By name. Recent lists the chats in groups: Pinned first, then Today, This week and Earlier. Most messages puts the longest chats first. By name sorts by the character’s name. The choice is kept in this browser.\n\nKind. All, One-on-one and Groups filter the list, and each shows how many chats it holds. A Persona menu appears when there are two or more personas, and a Character menu when the chats use two or more characters.\n\nFolders. Folder chips follow the kind buttons. How folders work is in Tags and folders.\n\nSelect. Select turns on picking: tap chats to tick them. A bar at the bottom shows \"N selected\" with \"Select all\", \"Move to…\" and \"Delete\". \"Move to…\" appears only when folders exist; it picks a folder, or \"No folder\".\n\nDelete. Delete always asks first. The dialog says the messages go too and cannot be undone.\n\nNew chat. The \"New chat\" button at the top opens the Characters page, where you pick a card (see Starting a new chat).\n\nOpening a chat. On a desktop, a click shows the chat on the right and a double-click opens it. On a phone, a tap opens it.",
-        "uk": "Пошук. Поле шукає за назвою чату, іменем персонажа й рядком попереднього перегляду під чатом.\n\nСортування. Меню біля поля пошуку має «Нещодавні», «Найбільше повідомлень» і «За назвою». «Нещодавні» ділять список на групи: спершу «Закріплені», далі «Сьогодні», «Цього тижня» і «Раніше». «Найбільше повідомлень» ставить найдовші чати першими, «За назвою» сортує за іменем персонажа. Вибір зберігається в цьому браузері.\n\nТип. «Усі», «Один на один» і «Групи» фільтрують список і показують, скільки чатів у кожному. Меню «Персона» з’являється, коли персон дві чи більше; меню «Персонаж» — коли чати використовують двох чи більше персонажів.\n\nТеки. Ряд тек іде після фільтрів. Як працюють теки, описано в статті «Теги й теки».\n\nВибір. «Вибрати» вмикає вибір: торкайтеся чатів, щоб позначити їх. Внизу з’являється рядок «Вибрано: N» з кнопками «Вибрати всі», «Перемістити…» і «Видалити». «Перемістити…» з’являється, коли теки є; там обирають теку або «Без теки».\n\nВидалення. «Видалити» завжди питає першим. Діалог попереджає, що повідомлення теж зникнуть і скасувати це не можна.\n\nНовий чат. Кнопка «Новий чат» угорі відкриває розділ «Персонажі»: оберіть картку там (див. «Початок нового чату»).\n\nВідкриття. На комп’ютері клік показує чат справа, подвійний клік відкриває його. На телефоні дотик відкриває чат."
+        "en": "The shelf. Each character or group has one cover. Under the name you see how many chats there are and when you last played. A pin on the cover means that one of the chats is pinned; such covers come first.\n\nContinue. The round button on the picture opens the newest chat at once.\n\nThe popup. Click or tap the cover to see its chats. \"Where you stopped\" shows the last messages of the chat you picked, and the list below holds all chats with this character: pick one to see it, then press \"Continue chat\". New chat, Pin, Archive and the ⋯ menu (rename, branch, delete and more) are there too. \"Story and settings\" opens the story so far, the persona, the preset, the model and the lorebooks.\n\nSearch. The box matches the chat title, the character’s name and the preview line of each chat.\n\nFilter. The Filter button holds the order (Recent, Most messages, By name), the Character and Persona menus and \"New chat folder\". The order is kept in this browser. A Character or Persona menu appears when there are two or more to choose from. An active filter stands as a chip above the shelf; tap it to remove it.\n\nKind and folders. All, One-on-one and Groups show how many chats each holds. Your folders follow them. How folders work is in Tags and folders.\n\nSelect. Select turns the shelf into a list of single chats: tap them to tick them. A bar at the bottom shows \"N selected\" with \"Select all\", \"Move to…\", \"Archive\" and \"Delete\". \"Move to…\" appears only when folders exist.\n\nDelete. Delete always asks first. The dialog says the messages go too and cannot be undone.\n\nNew chat. The \"New chat\" button at the top opens the Characters page, where you pick a card (see Starting a new chat).",
+        "uk": "Полиця. Кожен персонаж чи група має одну обкладинку. Під іменем видно, скільки є чатів і коли ви грали востаннє. Шпилька на обкладинці означає, що один із чатів закріплено; такі обкладинки йдуть першими.\n\nПродовжити. Кругла кнопка на картинці одразу відкриває найновіший чат.\n\nВікно чатів. Натисніть обкладинку, щоб побачити її чати. «Де ви зупинились» показує останні повідомлення вибраного чату, а список нижче містить усі чати з цим персонажем: виберіть потрібний і натисніть «Продовжити чат». Там само є новий чат, закріплення, архів і меню ⋯ (перейменувати, гілка, видалити та інше). «Історія й налаштування» відкриває історію досі, персону, пресет, модель і лорбуки.\n\nПошук. Поле шукає за назвою чату, іменем персонажа й рядком попереднього перегляду.\n\nФільтр. Кнопка «Фільтр» містить порядок («Нещодавні», «Найбільше повідомлень», «За назвою»), меню «Персонаж» і «Персона» та «Нова тека чатів». Порядок зберігається в цьому браузері. Меню персонажа чи персони з’являється, коли є з чого обирати: двоє чи більше. Увімкнений фільтр стоїть над полицею окремою кнопкою; торкніться її, щоб прибрати.\n\nТип і теки. «Усі», «Один на один» і «Групи» показують, скільки чатів у кожному. Далі йдуть ваші теки. Як вони працюють, описано в статті «Теги й теки».\n\nВибір. «Вибрати» перетворює полицю на список окремих чатів: торкайтеся їх, щоб позначити. Внизу з’являється рядок «Вибрано: N» з кнопками «Вибрати всі», «Перемістити…», «В архів…» і «Видалити». «Перемістити…» з’являється, лише коли є теки.\n\nВидалення. «Видалити» завжди питає першим. Діалог попереджає, що повідомлення теж зникнуть і скасувати це не можна.\n\nНовий чат. Кнопка «Новий чат» угорі відкриває розділ «Персонажі»: оберіть картку там (див. «Початок нового чату»)."
       },
       "related": [
         "kb.tags-folders",
@@ -4041,168 +4041,168 @@
       "sources": [
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "234-234",
+          "lines": "229-229",
           "quote": "placeholder={t('chats.search')}"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4007-4007",
+          "lines": "4278-4278",
           "quote": "'chats.search': 'Search chats',"
         },
         {
-          "path": "src/components/views/chats-view.tsx",
-          "lines": "243-243",
-          "quote": "<SelectItem value=\"recent\">{t('chats.sortRecent')}</SelectItem>"
+          "path": "src/components/chats/chats-filter.tsx",
+          "lines": "14-14",
+          "quote": "{ value: 'recent', label: 'chats.sortRecent' }"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4016-4016",
+          "lines": "4287-4287",
           "quote": "'chats.sortMessages': 'Most messages',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4017-4017",
+          "lines": "4288-4288",
           "quote": "'chats.sortName': 'By name',"
         },
         {
-          "path": "src/lib/chat-list.ts",
-          "lines": "39-39",
-          "quote": "if (sort === 'messages') out.sort((a, b) => sizeOf(b) - sizeOf(a)"
+          "path": "src/components/chats/chats-filter.tsx",
+          "lines": "31-31",
+          "quote": "data-testid=\"chats-filter\""
         },
         {
-          "path": "src/lib/chat-list.ts",
-          "lines": "43-43",
-          "quote": "Pinned chats first, then (sorting by recent only) one group per period"
+          "path": "src/lib/i18n.ts",
+          "lines": "4289-4289",
+          "quote": "'chats.filter': 'Filter',"
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "lines": "12524-12524",
+          "quote": "'chats.filter': 'Фільтр',"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "105-105",
+          "lines": "108-108",
           "quote": "try { localStorage.setItem(SORT_KEY, s) }"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "135-135",
+          "lines": "138-138",
           "quote": "c.title.toLowerCase().includes(q) || !!owner?.name.toLowerCase().includes(q)"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "131-131",
+          "lines": "134-134",
           "quote": "(kind === 'group') === !!byId.get(c.characterId)?.isGroup"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4031-4031",
+          "lines": "4310-4310",
           "quote": "'chats.kind.single': 'One-on-one',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4032-4032",
+          "lines": "4311-4311",
           "quote": "'chats.kind.group': 'Groups',"
         },
         {
           "path": "src/components/chat/chat-filters.tsx",
-          "lines": "23-23",
-          "quote": "if (personaOpts.length < 2 && characterOpts.length < 2) return null"
+          "lines": "34-34",
+          "quote": "{characterOpts.length > 1 && ("
+        },
+        {
+          "path": "src/components/chats/chat-cover.tsx",
+          "lines": "43-43",
+          "quote": "onClick={() => onOpen(newest.id)}"
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "lines": "4294-4294",
+          "quote": "'chats.cover.continue': 'Continue the newest chat with {name}',"
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "lines": "4378-4378",
+          "quote": "'chats.panel.where': 'Where you stopped',"
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "lines": "12613-12613",
+          "quote": "'chats.panel.where': 'Де ви зупинились',"
+        },
+        {
+          "path": "src/components/chats/chat-stack-dialog.tsx",
+          "lines": "195-195",
+          "quote": "onClick={() => openChat(chat.id)}"
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "lines": "4338-4338",
+          "quote": "'chats.panel.continue': 'Continue chat',"
+        },
+        {
+          "path": "src/components/chats/chat-stack-dialog.tsx",
+          "lines": "302-302",
+          "quote": "<Fold id=\"chat-stack-more\""
+        },
+        {
+          "path": "src/lib/i18n.ts",
+          "lines": "4297-4297",
+          "quote": "'chats.stack.more': 'Story and settings',"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "251-251",
+          "lines": "238-238",
           "quote": "{selecting ? t('chats.done') : t('chats.select')}"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "370-370",
+          "lines": "378-378",
           "quote": "{t('chats.selected', { n: picked.size })}"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4042-4042",
+          "lines": "4320-4320",
           "quote": "'chats.selected': '{n} selected',"
         },
         {
-          "path": "src/components/views/chats-view.tsx",
-          "lines": "374-374",
-          "quote": "{chatFolders.length > 0 && ("
-        },
-        {
           "path": "src/lib/i18n.ts",
-          "lines": "4045-4045",
+          "lines": "4323-4323",
           "quote": "'chats.moveTo': 'Move to…',"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "384-384",
+          "lines": "392-392",
           "quote": "{t('chats.noFolder')}</DropdownMenuItem>"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "400-400",
+          "lines": "408-408",
           "quote": "onClick={() => setConfirmIds([...picked])}"
         },
         {
-          "path": "src/components/views/chats-view.tsx",
-          "lines": "401-401",
-          "quote": "{t('chats.panel.delete')}"
-        },
-        {
           "path": "src/lib/i18n.ts",
-          "lines": "4095-4095",
+          "lines": "4373-4373",
           "quote": "'chats.panel.delete': 'Delete',"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "4048-4048",
+          "lines": "4326-4326",
           "quote": "This permanently removes the messages too. It cannot be undone."
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "228-228",
+          "lines": "232-232",
           "quote": "onClick={() => setView('characters')}"
         },
         {
           "path": "src/lib/i18n.ts",
-          "lines": "1356-1356",
+          "lines": "1597-1597",
           "quote": "'home.newChat': 'New chat',"
-        },
-        {
-          "path": "src/components/views/chats-view.tsx",
-          "lines": "153-153",
-          "quote": "setDetailOpen(true)"
-        },
-        {
-          "path": "src/components/views/chats-view.tsx",
-          "lines": "171-171",
-          "quote": "onDoubleClick={() => { if (!selecting) useApp.getState().openChat(chat.id) }}"
-        },
-        {
-          "path": "src/lib/i18n.ts",
-          "lines": "4034-4034",
-          "quote": "'chats.when.pinned': 'Pinned',"
-        },
-        {
-          "path": "src/lib/i18n.ts",
-          "lines": "4036-4036",
-          "quote": "'chats.when.week': 'This week',"
         },
         {
           "path": "src/lib/i18n.ts",
           "lines": "92-92",
           "quote": "'nav.chats': 'Chats',"
-        },
-        {
-          "path": "src/lib/i18n.ts",
-          "lines": "9295-9295",
-          "quote": "Закріплені"
-        },
-        {
-          "path": "src/lib/i18n.ts",
-          "lines": "11861-11861",
-          "quote": "'chats.when.week': 'Цього тижня',"
-        },
-        {
-          "path": "src/lib/i18n.ts",
-          "lines": "11920-11920",
-          "quote": "'chats.panel.delete': 'Видалити',"
         }
       ]
     },

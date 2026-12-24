@@ -1,4 +1,4 @@
-<!-- source: 897800d54ad0 -->
+<!-- source: 85725573dc2e -->
 # O Painel da cena
 
 O Painel acompanha quem está presente, como cada personagem se sente em relação a você, o que vestem e sabem, e os fios da história em aberto. No computador, uma faixa compacta ao lado do chat mostra os blocos que você escolher; abra **Dashboard** para a visualização completa. No celular, abra-o a partir de um retrato. O artigo de Ajuda *Scene dashboard* lista seus campos.
@@ -43,7 +43,7 @@ O botão "Story, move" ao lado de Send arma um empurrão único para a próxima 
 
 ## O que mudou, no chat
 
-Sob a resposta mais recente, uma linha discreta diz o que o Painel registrou para ela: "Changed: Ada · trust fell, mood calm → tense, +2". Toque nela para desdobrar os mesmos chips da linha "Since your last reply" do Painel; um chip abre a aba correspondente do Painel (no celular, sua folha inferior). No Painel, a própria linha se recolhe com a seta no título, e **×** dispensa essas mudanças até que haja novas. Respostas mais antigas não mostram nada, e a linha espera enquanto uma resposta está sendo escrita ou o Painel ainda está atualizando. Para escondê-la, desligue "Show what changed under the newest reply" em Settings > Chat Behavior.
+Sob a resposta mais recente, ao final de seus botões, um pequeno botão com um brilho e um número diz quantas coisas o Painel registrou para ela; um ponto vermelho significa que algo caiu. Toque nele para abrir um popup com os mesmos chips da linha "Since your last reply" do Painel e o que os personagens notaram; um chip abre a aba correspondente do Painel (no celular, sua folha inferior). No Painel, a própria linha se recolhe com a seta no título, e **×** dispensa essas mudanças até que haja novas. Respostas mais antigas não têm botão, e ele espera enquanto uma resposta está sendo escrita ou o Painel ainda está atualizando. Para escondê-lo, desligue "Show what changed under the newest reply" em Settings > Chat Behavior.
 
 ## Quantas missões
 

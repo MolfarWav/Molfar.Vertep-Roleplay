@@ -1,4 +1,4 @@
-<!-- source: c6101176bdb6 -->
+<!-- source: 8d260525e8a0 -->
 # Alma de un personaje
 
 Un alma es el temperamento de un personaje hacia ti: cómo te trata cuando la historia empieza, qué tan rápido crece cada sentimiento y qué le hiere o le agrada más. Es la entrada de los números de relación del Dashboard ([[dashboard]]). Necesitas esta página si quieres que un personaje reaccione a su manera, o si te preguntas por qué apareció una propuesta.
@@ -11,7 +11,7 @@ El alma no guarda lo que ocurre en una historia. Nunca cambia durante el juego; 
 
 ## Dónde se edita
 
-Abre una tarjeta, luego la pestaña **Soul**. Cada personaje es una ficha arriba: una tarjeta con un personaje tiene una ficha, una tarjeta de narrador tiene una por personaje recurrente. Elige una ficha y edita sus campos, luego pulsa "Save soul". Los rasgos y espectros guardados quedan fijos; "Edit" los desbloquea, y la pestaña advierte que un cambio toca los próximos turnos de cada chat con esta tarjeta. "Delete soul" está en el menú "More actions". "Add" o "Add by hand" crea un alma para un nombre tú mismo.
+Abre una tarjeta, luego la pestaña **Soul**. Cada personaje es una ficha arriba: una tarjeta con un personaje tiene una ficha, una tarjeta de narrador tiene una por personaje recurrente. Elige una ficha y edita sus campos, luego pulsa "Save soul". El propio "Save changes" de la tarjeta, abajo, guarda también los cambios de alma sin guardar, y salir de la tarjeta con alguno pregunta primero. Los rasgos y espectros guardados quedan fijos; "Edit" los desbloquea, y la pestaña advierte que un cambio toca los próximos turnos de cada chat con esta tarjeta. "Delete soul" está en el menú "More actions". "Add" o "Add by hand" crea un alma para un nombre tú mismo.
 
 Solo los personajes principales tienen alma. Los transeúntes que la historia inventa se dejan sin ella a propósito.
 

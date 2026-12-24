@@ -46,7 +46,7 @@ The "Story, move" button next to Send arms a one-time nudge for the next reply; 
 
 ## What changed, in the chat
 
-Under the newest reply, a muted line says what the Dashboard recorded for it: "Changed: Ada · trust fell, mood calm → tense, +2". Tap it to unfold the same chips as the Dashboard's "Since your last reply" row; a chip opens the matching Dashboard tab (on a phone, its bottom sheet). In the Dashboard the row itself folds with the arrow in its title, and **×** puts these changes away until there are new ones. Older replies show nothing, and the line waits while a reply is being written or the Dashboard is still updating. To hide it, switch off "Show what changed under the newest reply" in Settings > Chat Behavior.
+Under the newest reply, at the end of its buttons, a small button with a spark and a number says how many things the Dashboard recorded for it; a red dot means that something fell. Tap it for a popup with the same chips as the Dashboard's "Since your last reply" row and what the characters noticed; a chip opens the matching Dashboard tab (on a phone, its bottom sheet). In the Dashboard the row itself folds with the arrow in its title, and **×** puts these changes away until there are new ones. Older replies have no button, and it waits while a reply is being written or the Dashboard is still updating. To hide it, switch off "Show what changed under the newest reply" in Settings > Chat Behavior.
 
 ## How many quests
 

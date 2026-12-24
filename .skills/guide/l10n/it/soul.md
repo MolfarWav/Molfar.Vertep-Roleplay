@@ -1,4 +1,4 @@
-<!-- source: c6101176bdb6 -->
+<!-- source: 8d260525e8a0 -->
 # Anima di un personaggio
 
 Un'anima è il temperamento di un personaggio verso di te: come ti tratta all'inizio della storia, quanto velocemente cresce ogni sentimento e cosa lo ferisce o gli piace di più. È l'input dei numeri di relazione della Dashboard ([[dashboard]]). Ti serve questa pagina se vuoi che un personaggio reagisca a modo suo, o se ti chiedi perché è apparsa una proposta.
@@ -11,7 +11,7 @@ L'anima non conserva ciò che accade in una storia. Non cambia mai durante il gi
 
 ## Dove si modifica
 
-Apri una scheda, poi la scheda **Anima**. Ogni personaggio è una linguetta in alto: una scheda con un personaggio ha una linguetta, una scheda narratore ne ha una per ogni personaggio ricorrente. Scegli una linguetta e modifica i suoi campi, poi premi "Salva anima". I tratti e gli spettri salvati sono fissi; "Modifica" li sblocca e la scheda avverte che un cambiamento tocca i prossimi turni di ogni chat con questa scheda. "Elimina anima" è nel menu "Altre azioni". "Aggiungi" o "Aggiungi a mano" crea tu stesso un'anima per un nome.
+Apri una scheda, poi la scheda **Soul**. Ogni personaggio è una linguetta in alto: una scheda con un personaggio ha una linguetta, una scheda narratore ne ha una per ogni personaggio ricorrente. Scegli una linguetta e modifica i suoi campi, poi premi "Save soul". Il "Save changes" della scheda in fondo scrive anche le modifiche non salvate dell'anima, e uscendo dalla scheda con alcune viene chiesto prima. I tratti e gli spettri salvati sono fissi; "Edit" li sblocca e la scheda avverte che un cambiamento tocca i prossimi turni di ogni chat con questa scheda. "Delete soul" è nel menu "More actions". "Add" o "Add by hand" crea tu stesso un'anima per un nome.
 
 Solo i personaggi principali ricevono un'anima. I passanti che la storia inventa ne restano senza, di proposito.
 

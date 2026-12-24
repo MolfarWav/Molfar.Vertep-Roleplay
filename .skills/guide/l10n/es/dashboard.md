@@ -1,4 +1,4 @@
-<!-- source: 897800d54ad0 -->
+<!-- source: 85725573dc2e -->
 # El panel de escena
 
 El panel de escena sigue quién está presente, cómo se siente cada personaje hacia ti, qué llevan puesto y qué saben, y los hilos narrativos abiertos. En el escritorio, una franja compacta junto al chat muestra los bloques que elijas; abre **Dashboard** para verlo completo. En el teléfono, ábrelo desde un retrato. El artículo de ayuda *Scene dashboard* enumera sus campos.
@@ -43,7 +43,7 @@ El botón "Story, move" junto a Send arma un empujón de una sola vez para la si
 
 ## Qué cambió, en el chat
 
-Bajo la respuesta más reciente, una línea atenuada dice lo que el panel de escena registró para ella: "Changed: Ada · trust fell, mood calm → tense, +2". Púlsala para desplegar los mismos chips que la fila "Since your last reply" del panel; un chip abre la pestaña correspondiente del panel (en un teléfono, su hoja inferior). En el panel, la propia fila se pliega con la flecha de su título, y **×** oculta estos cambios hasta que haya nuevos. Las respuestas más antiguas no muestran nada, y la línea espera mientras se escribe una respuesta o el panel aún se está actualizando. Para ocultarla, desactiva "Show what changed under the newest reply" en Settings > Chat Behavior.
+Bajo la respuesta más reciente, al final de sus botones, un botón pequeño con un destello y un número dice cuántas cosas registró el panel de escena para ella; un punto rojo significa que algo bajó. Púlsalo para abrir una ventana emergente con los mismos chips que la fila "Since your last reply" del panel y lo que notaron los personajes; un chip abre la pestaña correspondiente del panel (en un teléfono, su hoja inferior). En el panel, la propia fila se pliega con la flecha de su título, y **×** oculta estos cambios hasta que haya nuevos. Las respuestas más antiguas no tienen botón, y este espera mientras se escribe una respuesta o el panel aún se está actualizando. Para ocultarlo, desactiva "Show what changed under the newest reply" en Settings > Chat Behavior.
 
 ## Cuántas misiones
 

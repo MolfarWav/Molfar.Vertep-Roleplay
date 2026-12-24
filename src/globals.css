@@ -97,7 +97,7 @@
   --group: #7c4dde;
   --group-foreground: #ffffff;
   /* the Chats page's time groups: each period its own hue, none of them the group violet */
-  --when-pinned: #b26a00;
+  --when-pinned: #8a5200;
   --when-today: #0b7f8c;
   --when-week: #2f64b8;
   --when-earlier: #6e675e;
@@ -642,6 +642,14 @@ h1 {
 }
 .look-stage .ls-acts.is-touch .ls-act-label {
   display: none;
+}
+/* what the newest reply changed: always in sight, unlike the actions beside it */
+.look-stage .ls-changes {
+  font-size: 12px;
+}
+.look-stage .ls-acts.is-touch + .ls-changes {
+  min-width: 48px;
+  height: 40px;
 }
 
 /* a scene change */

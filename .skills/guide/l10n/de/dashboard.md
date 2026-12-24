@@ -1,4 +1,4 @@
-<!-- source: 897800d54ad0 -->
+<!-- source: 85725573dc2e -->
 # Das Szenen-Dashboard
 
 Das Dashboard verfolgt, wer anwesend ist, wie jeder Charakter über dich denkt, was sie tragen und wissen, und die offenen Handlungsstränge. Auf dem Desktop zeigt ein kompakter Streifen neben dem Chat die Blöcke, die du auswählst; öffne **Dashboard** für die vollständige Ansicht. Auf dem Handy öffnest du es über ein Porträt. Der Hilfe-Artikel *Scene dashboard* listet seine Felder auf.
@@ -43,7 +43,7 @@ Der Button "Story, move" neben Send rüstet einen einmaligen Anstoß für die n�
 
 ## Was sich geändert hat, im Chat
 
-Unter der neuesten Antwort sagt eine gedämpfte Zeile, was das Dashboard für sie festgehalten hat: "Changed: Ada · trust fell, mood calm → tense, +2". Tippe darauf, um dieselben Chips wie in der Zeile "Since your last reply" des Dashboards aufzuklappen; ein Chip öffnet den passenden Dashboard-Tab (auf einem Telefon dessen Bottom Sheet). Im Dashboard lässt sich die Zeile selbst mit dem Pfeil in ihrer Überschrift einklappen, und **×** blendet diese Änderungen aus, bis es neue gibt. Ältere Antworten zeigen nichts, und die Zeile wartet, während eine Antwort geschrieben wird oder das Dashboard noch aktualisiert. Um sie auszublenden, schalte "Show what changed under the newest reply" in Settings > Chat Behavior aus.
+Unter der neuesten Antwort, am Ende ihrer Buttons, sagt ein kleiner Button mit einem Funken und einer Zahl, wie viele Dinge das Dashboard für sie festgehalten hat; ein roter Punkt bedeutet, dass etwas gefallen ist. Tippe darauf für ein Popup mit denselben Chips wie in der Zeile "Since your last reply" des Dashboards und dem, was die Charaktere bemerkt haben; ein Chip öffnet den passenden Dashboard-Tab (auf einem Telefon dessen Bottom Sheet). Im Dashboard lässt sich die Zeile selbst mit dem Pfeil in ihrer Überschrift einklappen, und **×** blendet diese Änderungen aus, bis es neue gibt. Ältere Antworten haben keinen Button, und er wartet, während eine Antwort geschrieben wird oder das Dashboard noch aktualisiert. Um ihn auszublenden, schalte "Show what changed under the newest reply" in Settings > Chat Behavior aus.
 
 ## Wie viele Quests
 

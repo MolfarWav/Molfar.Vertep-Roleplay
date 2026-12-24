@@ -1,4 +1,4 @@
-<!-- source: 897800d54ad0 -->
+<!-- source: 85725573dc2e -->
 # Sahne Panosu
 
 Pano; kimlerin orada olduğunu, her karakterin size karşı ne hissettiğini, ne giydiklerini ve neleri bildiklerini ve açık hikâye konularını takip eder. Masaüstünde, sohbetin yanındaki kompakt bir şerit seçtiğiniz blokları gösterir; tam görünüm için **Dashboard**'u açın. Telefonda ise bir portreden açın. *Scene dashboard* Yardım makalesi alanlarını listeler.
@@ -43,7 +43,7 @@ Send'in yanındaki "Story, move" düğmesi sonraki yanıt için tek seferlik bir
 
 ## Sohbette neler değişti
 
-En yeni yanıtın altında, soluk bir satır Pano'nun onun için ne kaydettiğini söyler: "Changed: Ada · trust fell, mood calm → tense, +2". Pano'nun "Since your last reply" satırındaki aynı etiketleri açmak için ona dokunun; bir etiket ilgili Pano sekmesini açar (telefonda alt sayfasını). Panoda satırın kendisi başlığındaki oka tıklanarak katlanır ve **×** yeni değişiklikler olana kadar bu değişiklikleri ortadan kaldırır. Daha eski yanıtlar hiçbir şey göstermez ve bir yanıt yazılırken veya Pano hâlâ güncellenirken satır bekler. Gizlemek için Settings > Chat Behavior içinde "Show what changed under the newest reply" seçeneğini kapatın.
+En yeni yanıtın altında, düğmelerinin sonunda, bir kıvılcım ve bir sayı taşıyan küçük bir düğme Pano'nun onun için kaç şey kaydettiğini söyler; kırmızı bir nokta bir şeyin düştüğü anlamına gelir. Pano'nun "Since your last reply" satırındaki aynı etiketleri ve karakterlerin ne fark ettiğini gösteren bir açılır pencere için ona dokunun; bir etiket ilgili Pano sekmesini açar (telefonda alt sayfasını). Panoda satırın kendisi başlığındaki oka tıklanarak katlanır ve **×** yeni değişiklikler olana kadar bu değişiklikleri ortadan kaldırır. Daha eski yanıtların düğmesi yoktur ve bir yanıt yazılırken veya Pano hâlâ güncellenirken düğme bekler. Gizlemek için Settings > Chat Behavior içinde "Show what changed under the newest reply" seçeneğini kapatın.
 
 ## Kaç görev
 

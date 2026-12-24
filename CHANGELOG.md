@@ -35,6 +35,13 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: an enemy who has come to trust or love your character is no longer told as an enemy. The World's note no longer puts a thing back in somebody's hands that nobody has mentioned for three readings.
 - Changed: the plain Default preset of a new workspace says what the notes in square brackets are.
 - Changed: Vertep Medium told the model that "Where things stand" is the story so far; it is where people and things are.
+
+## 4.210.0 (2026-12-24)
+
+- Changed: **Chats is a shelf now.** One cover for each character or group instead of a long list with a panel beside it. The round button on the picture continues the newest chat; the cover opens a popup with where you stopped, all chats with this character, New chat, Pin, Archive and the rest. Order, Character, Persona and New chat folder moved into one Filter button. Select still shows single chats to tick. The order "By character" and the arrangeable blocks of the old panel are gone: the shelf does the first, the popup the second.
+- Changed: **what a reply changed is one small button.** The lines "Changed: ..." and "State updated ..." under the newest reply became a button with a number at the end of its buttons. It opens a popup with the changes and what the characters noticed; a red dot means that something fell. A line shows only while the Dashboard is updating, failed or out of date.
+- Fixed: the amber Archive button and the pinned marks were too pale to read in the light theme.
+- Fixed: the chat stays at its end when the Dashboard's update adds a scene heading above the newest reply.
 - New: **a deleted message can be put back.** "Delete this", "Delete this and below" and "Delete messages" used to erase at once, with no question. Now the messages leave the screen and a notice offers Undo for ten seconds. If you write on, regenerate or change the chat sooner, the deletion is written first, so a reply never builds on what you deleted. The World DM keeps its records until then, so Undo brings back the whole moment.
 - Fixed: "Delete this and below" left the message it was pressed on. It now does what it says.
 - Fixed: **soul edits were lost when you left the card.** They were outside the editor's unsaved changes. Now they count there: the Save changes bar shows, leaving asks, and Save changes writes them with the rest.

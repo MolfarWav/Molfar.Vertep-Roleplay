@@ -1,4 +1,4 @@
-<!-- source: c6101176bdb6 -->
+<!-- source: 8d260525e8a0 -->
 # Dusza postaci
 
 Dusza to temperament postaci wobec ciebie: jak cię traktuje, gdy historia się zaczyna, jak szybko rośnie każde uczucie i co ją bardziej rani albo cieszy. To wejście liczb relacji Pulpitu ([[dashboard]]). Ta strona jest ci potrzebna, jeśli chcesz, żeby postać reagowała po swojemu, albo jeśli zastanawiasz się, skąd wzięła się propozycja.
@@ -11,7 +11,7 @@ Dusza nie przechowuje tego, co dzieje się w historii. Nigdy nie zmienia się po
 
 ## Gdzie się ją edytuje
 
-Otwórz kartę, potem zakładkę **Soul**. Każda postać to chip na górze: karta z jedną postacią ma jeden chip, karta narratora ma jeden na każdą powracającą postać. Wybierz chip i edytuj pola, potem naciśnij „Save soul”. Zapisane cechy i widma są stałe; „Edit” je odblokowuje, a zakładka ostrzega, że zmiana dotyka kolejnych tur każdego czatu z tą kartą. „Delete soul” jest w menu „More actions”. „Add” lub „Add by hand” tworzy duszę dla imienia samodzielnie.
+Otwórz kartę, potem zakładkę **Soul**. Każda postać to chip na górze: karta z jedną postacią ma jeden chip, karta narratora ma jeden na każdą powracającą postać. Wybierz chip i edytuj pola, potem naciśnij „Save soul”. Własne „Save changes” karty na dole zapisuje także niezapisane zmiany duszy, a wyjście z karty z takimi zmianami najpierw pyta o potwierdzenie. Zapisane cechy i widma są stałe; „Edit” je odblokowuje, a zakładka ostrzega, że zmiana dotyka kolejnych tur każdego czatu z tą kartą. „Delete soul” jest w menu „More actions”. „Add” lub „Add by hand” tworzy duszę dla imienia samodzielnie.
 
 Tylko główne postacie dostają duszę. Przechodnie, których wymyśla historia, celowo zostają bez duszy.
 

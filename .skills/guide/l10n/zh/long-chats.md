@@ -1,4 +1,4 @@
-<!-- source: fea0273c4392 -->
+<!-- source: dd5897a37be1 -->
 # 长聊天与 token 开销
 
 一个持续数周的聊天会不断增长，每条回复都会把更多内容发给模型。如果你的回复变慢或变贵，或者模型忘记了故事的开头，这一页就是为你准备的。
@@ -55,12 +55,12 @@
 
 你已经完成的故事可以进入 **Archive**。这是聊天的一种状态，不是移动：聊天会留在原地，所以它的记忆、它在 Canvas 上的链接以及由它制作的任何书都继续有效。
 
-- 在 Chats 中，选择一个聊天并按 **Archive**（它面板里的琥珀色按钮），或者用 Select 勾选多个。在聊天中，它在 "Manage chat" 下的菜单里。
-- 已归档的聊天会离开列表和 Home。筛选器下方的琥珀色 **Archive** 行会打开它们；**Back to chats** 返回。
-- 它以只读方式打开：你可以阅读、复制、从某条消息分支、导出，并查看它的 Dashboard 和 Library，但不能发送、滑动、编辑或删除。它底部的位置提供 **Continue in a new chat**。**Unarchive**（在它的面板或横幅中）会让它恢复正常。
+- 在 Chats 中，打开某个角色的封面，选择一个聊天并按琥珀色 **Archive** 按钮，或者用 Select 勾选多个。在聊天中，它在 "Manage chat" 下的菜单里。
+- 已归档的聊天会离开书架和 Home。Chats 顶部的琥珀色 **Archive** 按钮会打开它们；**Back to chats** 返回。
+- 它以只读方式打开：你可以阅读、复制、从某条消息分支、导出，并查看它的 Dashboard 和 Library，但不能发送、滑动、编辑或删除。它底部的位置提供 **Continue in a new chat**。**Unarchive**（在 Chats 中它的弹窗或横幅中）会让它恢复正常。
 - 当还没有聊天延续这个聊天时，确认框会提供 **Archive and continue**。
 - **它会自行发生**：当一个聊天成为另一个聊天的较早聊天时——Canvas 上的链接、Continue in a new chat、上面的弹窗，或 "Continues" 中的选择。会有一个带 Undo 的提示说明这一点。分支不是延续，会保持原样。可以在 Library、齿轮 "Litopys settings"、"Archive the earlier chat when it is continued" 中关闭它。
-- 一个有 100 条或更多消息、并且已经安静了一周的聊天，会在列表中得到一个小标签 "Long chat · archive?"，并在它的面板中有一条提示。不会替你归档任何东西。
+- 一个有 100 条或更多消息、并且已经安静了一周的聊天，会得到一个小琥珀色标记：在封面上，以及在 Select 列表中显示为 "Long chat · archive?"，并在它的弹窗中有一条提示。不会替你归档任何东西。
 
 为什么要这样做：较早的聊天不再变化，所以它的记忆保持稳定，而延续它的新聊天会把它当作一个已完成的故事来读取（[[litopys]]）。
 

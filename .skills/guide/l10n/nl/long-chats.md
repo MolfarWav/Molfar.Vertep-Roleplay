@@ -1,4 +1,4 @@
-<!-- source: fea0273c4392 -->
+<!-- source: dd5897a37be1 -->
 # Lange chats en tokenkosten
 
 Een chat die weken meegaat groeit, en elk antwoord stuurt er meer van naar het model. Deze pagina is voor iedereen wiens antwoorden traag of duur worden, of wiens model het begin van het verhaal vergeet.
@@ -55,12 +55,12 @@ Een samengevat deel laat kleine details vallen (de kleur van een mantel); de woo
 
 Een verhaal dat je af hebt kun je naar het **Archief** sturen. Het is een status op de chat, geen verplaatsing: de chat blijft waar hij is, dus zijn geheugen, zijn links op het Canvas en elk boek dat ervan is gemaakt blijven werken.
 
-- Kies in Chats een chat en druk op **Archive** (de amberkleurige knop in zijn paneel), of vink er meerdere aan met Select. In een chat zit het in het menu onder "Manage chat".
-- Een gearchiveerde chat verlaat de lijst en Home. De amberkleurige rij **Archive** onder de filters opent ze; **Back to chats** keert terug.
-- Hij opent alleen-lezen: je kunt lezen, kopiëren, vertakken vanaf een bericht, exporteren en zijn Dashboard en Library bekijken, maar niet versturen, swipen, bewerken of verwijderen. Zijn plek onderaan biedt **Continue in a new chat**. **Unarchive** (in zijn paneel of de banner) maakt hem weer normaal.
+- Open in Chats de omslag van een personage, kies een chat en druk op de amberkleurige knop **Archive**, of vink er meerdere aan met Select. In een chat zit het in het menu onder "Manage chat".
+- Een gearchiveerde chat verlaat de plank en Home. De amberkleurige knop **Archive** bovenaan Chats opent ze; **Back to chats** keert terug.
+- Hij opent alleen-lezen: je kunt lezen, kopiëren, vertakken vanaf een bericht, exporteren en zijn Dashboard en Library bekijken, maar niet versturen, swipen, bewerken of verwijderen. Zijn plek onderaan biedt **Continue in a new chat**. **Unarchive** (in zijn popup in Chats of de banner) maakt hem weer normaal.
 - De bevestiging biedt **Archive and continue** wanneer nog geen chat deze voortzet.
 - **Het gebeurt vanzelf** wanneer een chat de eerdere chat van een andere wordt: een link op het Canvas, Continue in a new chat, de popup hierboven, of een keuze in "Continues". Een toast met Undo zegt het. Vertakkingen zijn geen voortzettingen en blijven zoals ze zijn. Zet het uit in de Library, tandwiel "Litopys settings", "Archive the earlier chat when it is continued".
-- Een chat van 100 berichten of meer die een week stil is geweest krijgt een klein label "Long chat · archive?" in de lijst en een hint in zijn paneel. Er wordt niets voor je gearchiveerd.
+- Een chat van 100 berichten of meer die een week stil is geweest krijgt een klein amberkleurig merkteken: op de omslag, en als "Long chat · archive?" in de Select-lijst, met een hint in zijn popup. Er wordt niets voor je gearchiveerd.
 
 Waarom zou je: de eerdere chat verandert niet meer, dus het geheugen ervan blijft stabiel en een nieuwe chat die hem voortzet leest hem als een afgerond verhaal ([[litopys]]).
 
