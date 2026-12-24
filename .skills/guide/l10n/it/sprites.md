@@ -1,13 +1,34 @@
-<!-- source: 127493676099 -->
+<!-- source: 6f8044399295 -->
 # Sprite e finestre degli sprite
 
 Gli sprite sono piccole immagini di un personaggio, una per emozione, che compaiono sopra la chat e cambiano man mano che la storia procede. Questa pagina è per chi vuole vedere più personaggi insieme, in un gruppo o con una scheda narratore, o creare un aspetto da visual novel.
 
 ## Cos'è una finestra degli sprite
 
-Una finestra degli sprite fluttua sopra la chat e mostra **un personaggio**. Sceglie l'immagine dalle ultime battute di quel personaggio (con le stesse regole di parole chiave di prima; non viene chiamato nessun modello), e l'immagine resta finché il personaggio non parla di nuovo. Una scheda narratore che scrive i suoi personaggi come battute ("Aria: ...") dà a ciascuno le proprie battute; una che scrive in prosa ("Aria ride di gioia") dà a ciascuno le frasi che li nominano, e quando queste non mostrano emozioni, decide l'intero messaggio. Trascina una finestra dove vuoi, trascina il suo angolo inferiore per ridimensionarla (doppio clic sull'angolo per tornare alla dimensione predefinita) e premi **×** per ripiegarla in una piccola pastiglia rotonda; premi la pastiglia per riportarla.
+Una finestra degli sprite fluttua sopra la chat e mostra **un personaggio**. Sceglie l'immagine dalle ultime battute di quel personaggio (vedi "Come viene scelta l'emozione"; nessun modello viene chiamato), e l'immagine resta finché il personaggio non parla di nuovo. Una scheda narratore che scrive i suoi personaggi come battute ("Aria: ...") dà a ciascuno le proprie battute; una che scrive in prosa ("Aria ride di gioia") dà a ciascuno le frasi che li nominano, e quando queste non mostrano emozioni, decide l'intero messaggio. Trascina una finestra dove vuoi, trascina il suo angolo inferiore per ridimensionarla (doppio clic sull'angolo per tornare alla dimensione predefinita) e premi **×** per ripiegarla in una piccola pastiglia rotonda; premi la pastiglia per riportarla.
 
-Gli sprite si aggiungono a una scheda nell'editor, scheda **More**, **Sprites**. Le Impostazioni hanno un interruttore, "Expression Sprites", che spegne tutte le finestre.
+Gli sprite si aggiungono a una scheda nell'editor, scheda **More**, **Sprites**. Settings > Chat Behavior ha un interruttore, "Expression Sprites", che spegne tutte le finestre, e due scelte di quale immagine va dove.
+
+## Quale immagine va dove
+
+Un personaggio può avere fino a tre set di immagini: **Portrait** (testa e spalle), **Waist up** e **Full body**. Ogni posto nella chat mostra il suo set:
+
+- **Beside the text** (l'avatar a sinistra di una risposta, e le piccole immagini rotonde sopra la casella del messaggio su un telefono): Portrait, a meno che tu non ne scelga un altro.
+- **In the windows**: Waist up, a meno che tu non ne scelga un altro.
+
+Scegli per ogni chat in Settings > Chat Behavior: "Sprite beside the text" e "Sprite in the windows". Scegli per una chat nell'ingranaggio di una finestra degli sprite, sotto "Which picture goes where, in this chat"; "As in Settings" torna indietro. Un personaggio che non ha il set scelto mostra quello più vicino che ha. Se l'ingranaggio dice che gli sprite non dicono ancora la loro vista, apri gli Sprites della card e imposta la vista delle sue immagini.
+
+## Come viene scelta l'emozione
+
+L'app legge la parte della risposta del personaggio per sentimenti e gesti, in inglese, ucraino e russo ("she smirked", "he yawned", "her cheeks flushed"). La fine di una risposta pesa più del suo inizio, ciò che viene raccontato pesa più di ciò che viene detto ad alta voce, e "not angry" non conta come arrabbiato.
+
+Quando il Dashboard è attivo, conta anche l'umore che ha letto per quel personaggio. Decide quando il testo stesso non mostra alcun sentimento; un sentimento forte nel testo ha la precedenza. Questo non aggiunge chiamate al modello.
+
+Un set piccolo è sufficiente. Con dodici facce (calma, sorriso, timida, triste, arrabbiata, sorpresa, risata, assonnata, compiaciuta, amore, spaventata, disgusto) ogni sentimento che l'app conosce mostra la faccia più vicina. Una risposta senza sentimento mostra l'espressione predefinita della card, poi la faccia calma o neutra, poi una allegra, poi la prima immagine. I nomi dei file possono essere anche in ucraino o russo.
+
+## Aggiungere un'intera cartella
+
+Negli Sprites della card, **Add a folder** (o trascina una cartella sul pannello) prende ogni immagine al suo interno. I nomi dei file dicono l'emozione, e anche i nomi delle cartelle vengono letti: `portrait`, `avatars`, `bust`, `waist-up` o `full` dicono la vista, e un'altra cartella è un outfit. Una finestra mostra come ogni file è stato interpretato prima che venga memorizzato qualcosa.
 
 ## Una finestra o più
 

@@ -1,13 +1,34 @@
-<!-- source: 127493676099 -->
+<!-- source: 6f8044399295 -->
 # Sprites und Sprite-Fenster
 
 Sprites sind kleine Bilder einer Figur, eines pro Emotion, die über dem Chat erscheinen und sich mit dem Verlauf der Geschichte ändern. Diese Seite ist für alle, die mehrere Figuren gleichzeitig sehen möchten, in einer Gruppe oder mit einer Erzählerkarte, oder die einen Visual-Novel-Look aufbauen wollen.
 
 ## Was ein Sprite-Fenster ist
 
-Ein Sprite-Fenster schwebt über dem Chat und zeigt **eine Figur**. Das Bild wird anhand der letzten eigenen Zeilen dieser Figur gewählt (mit denselben Stichwortregeln wie bisher; es wird kein Modell aufgerufen), und es bleibt, bis die Figur wieder spricht. Eine Erzählerkarte, die ihre Figuren als Zeilen schreibt ("Aria: ..."), gibt jeder ihre eigenen Zeilen; eine, die Prosa schreibt ("Aria lacht vor Freude"), gibt jeder die Sätze, die sie nennen, und wenn diese keine Emotion zeigen, entscheidet die ganze Nachricht. Ziehe ein Fenster an eine beliebige Stelle, ziehe seine untere Ecke, um die Größe zu ändern (Doppelklick auf die Ecke stellt die Standardgröße wieder her), und drücke **×**, um es zu einem kleinen runden Chip zusammenzuklappen; drücke auf den Chip, um es zurückzuholen.
+Ein Sprite-Fenster schwebt über dem Chat und zeigt **eine Figur**. Das Bild wird anhand der letzten eigenen Zeilen dieser Figur gewählt (siehe "Wie die Emotion gewählt wird"; es wird kein Modell aufgerufen), und es bleibt, bis die Figur wieder spricht. Eine Erzählerkarte, die ihre Figuren als Zeilen schreibt ("Aria: ..."), gibt jeder ihre eigenen Zeilen; eine, die Prosa schreibt ("Aria lacht vor Freude"), gibt jeder die Sätze, die sie nennen, und wenn diese keine Emotion zeigen, entscheidet die ganze Nachricht. Ziehe ein Fenster an eine beliebige Stelle, ziehe seine untere Ecke, um die Größe zu ändern (Doppelklick auf die Ecke stellt die Standardgröße wieder her), und drücke **×**, um es zu einem kleinen runden Chip zusammenzuklappen; drücke auf den Chip, um es zurückzuholen.
 
-Sprites fügst du einer Karte im Editor hinzu, im Tab **More**, unter **Sprites**. In den Einstellungen gibt es einen Schalter, "Expression Sprites", der alle Fenster ausschaltet.
+Sprites fügst du einer Karte im Editor hinzu, im Tab **More**, unter **Sprites**. Settings > Chat Behavior hat einen Schalter, "Expression Sprites", der jedes Fenster ausschaltet, und zwei Auswahlmöglichkeiten, welches Bild wohin geht.
+
+## Welches Bild wohin gehört
+
+Eine Figur kann bis zu drei Bildersätze haben: **Portrait** (Kopf und Schultern), **Waist up** und **Full body**. Jeder Ort im Chat zeigt seinen eigenen Satz:
+
+- **Beside the text** (der Avatar links von einer Antwort und die kleinen runden Bilder über dem Nachrichtenfeld auf einem Telefon): Portrait, sofern du kein anderes wählst.
+- **In the windows**: Waist up, sofern du kein anderes wählst.
+
+Wähle für jeden Chat in Settings > Chat Behavior: "Sprite beside the text" und "Sprite in the windows". Wähle für einen Chat im Zahnrad eines Sprite-Fensters, unter "Which picture goes where, in this chat"; "As in Settings" führt zurück. Eine Figur, der der gewählte Satz fehlt, zeigt den nächsten, den sie hat. Wenn das Zahnrad sagt, dass die Sprites ihre Ansicht noch nicht angeben, öffne die Sprites der Karte und setze die Ansicht ihrer Bilder.
+
+## Wie die Emotion gewählt wird
+
+Die App liest den eigenen Teil der Figur in der Antwort nach Gefühlen und Gesten, auf Englisch, Ukrainisch und Russisch ("she smirked", "he yawned", "her cheeks flushed"). Das Ende einer Antwort wiegt mehr als ihr Anfang, Erzähltes wiegt mehr als laut Gesagtes, und "not angry" zählt nicht als verärgert.
+
+Wenn das Dashboard an ist, zählt auch die Stimmung, die es für diese Figur gelesen hat. Es entscheidet, wenn der Text selbst kein Gefühl zeigt; ein starkes Gefühl im Text hat Vorrang. Das fügt keinen Modellaufruf hinzu.
+
+Ein kleiner Satz genügt. Mit zwölf Gesichtern (calm, smile, shy, sad, angry, surprised, laugh, sleepy, smirk, love, scared, disgust) zeigt jedes Gefühl, das die App kennt, das nächste Gesicht. Eine Antwort ohne Gefühl zeigt den Standardausdruck der Karte, dann das ruhige oder neutrale Gesicht, dann ein fröhliches, dann das erste Bild. Dateinamen dürfen auch auf Ukrainisch oder Russisch sein.
+
+## Einen ganzen Ordner hinzufügen
+
+In den Sprites der Karte übernimmt **Add a folder** (oder ziehe einen Ordner auf das Panel) jedes Bild darin. Dateinamen nennen die Emotion, und Ordnernamen werden ebenfalls gelesen: `portrait`, `avatars`, `bust`, `waist-up` oder `full` nennen die Ansicht, und ein weiterer Ordner ist ein Outfit. Ein Fenster zeigt, wie jede Datei verstanden wurde, bevor etwas gespeichert wird.
 
 ## Ein Fenster oder mehrere
 

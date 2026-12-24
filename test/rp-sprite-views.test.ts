@@ -9,7 +9,10 @@ import {
   hasSpriteSets,
   parseEmotionAssetName,
   parseSpriteFile,
+  parseSpritePath,
   pickView,
+  placeKey,
+  placeView,
   resolveSprite,
   spriteKey,
   viewOf,
@@ -78,9 +81,9 @@ describe('which sprite shows', () => {
     expect(pickView([], 'full')).toBeNull()
     expect(resolveSprite(['joy'], mixed)?.url).toBe('u:default/bust/joy')
   })
-  it('the chat choice reaches the message picture, inside the outfit', () => {
+  it('the wanted view reaches the message picture, inside the outfit', () => {
     const card = { expressions: [...mixed, sp('joy', 'portrait', 'coat')] }
-    const p = pickSprite('She smiles, happy.', card, [], undefined, { '': 'full' })
+    const p = pickSprite('She smiles, happy.', card, [], undefined, 'full')
     expect(p?.views).toEqual(['bust', 'full'])
     expect(p?.view).toBe('full')
     expect(p?.sprite.url).toBe('u:default/full/joy')
@@ -129,5 +132,47 @@ describe('saving, loading and CHARX keep the view', () => {
     }
     // an outfit with an @ that is not a view stays the outfit
     expect(parseEmotionAssetName('me@home__joy')).toEqual({ name: 'joy', outfit: 'me@home' })
+  })
+})
+
+describe('which view goes where', () => {
+  it('a character\'s own choice, then the chat\'s, then the setting, then portrait and waist up', () => {
+    expect(placeView('avatar', undefined, undefined)).toBe('portrait')
+    expect(placeView('window', undefined, undefined)).toBe('bust')
+    expect(placeView('window', undefined, 'full', '')).toBe('full')
+    const chat = { [placeKey('window')]: 'portrait', [placeKey('avatar')]: 'full', '': 'bust', '@c1': 'full' }
+    expect(placeView('window', chat, 'full', 'Aria')).toBe('portrait')
+    expect(placeView('window', chat, 'portrait', '@c1')).toBe('full')
+    // the portrait beside the text does not follow a window's per-character choice
+    expect(placeView('avatar', chat, 'bust')).toBe('full')
+    expect(placeView('avatar', { '': 'full' }, 'bust')).toBe('bust')
+  })
+  it('one card shows a portrait beside the text and a waist-up picture in the window', () => {
+    const card = { expressions: [sp('smile', 'portrait'), sp('smile', 'bust'), sp('smile', 'full')] }
+    expect(pickSprite('She smiles.', card, [], undefined, placeView('avatar', undefined, undefined))?.sprite.url).toBe('u:default/portrait/smile')
+    expect(pickSprite('She smiles.', card, [], undefined, placeView('window', undefined, undefined))?.sprite.url).toBe('u:default/bust/smile')
+  })
+  it('a missing view falls to the closest framing', () => {
+    expect(pickView(['full', 'bust'], 'portrait')).toBe('bust')
+    expect(pickView(['portrait', 'full'], 'bust')).toBe('full')
+    expect(pickView(['portrait', ''], 'bust')).toBe('')
+  })
+})
+
+describe('a pack dropped with its folders', () => {
+  it('reads the clothes and the view from the folders, the name first', () => {
+    expect(parseSpritePath('yae-miko/ready/formal/full/smile.png')).toMatchObject({ emotion: 'smile', outfit: 'formal', view: 'full', character: '' })
+    expect(parseSpritePath('yae-miko/ready/everyday/avatars/calm.png')).toMatchObject({ emotion: 'calm', outfit: '', view: 'portrait', known: true })
+    expect(parseSpritePath('swim/shy_bust.png')).toMatchObject({ emotion: 'shy', outfit: 'swim', view: 'bust' })
+    expect(parseSpritePath('Aria/gala/joy.png', [{ label: 'Aria', key: 'Aria' }])).toMatchObject({ character: 'Aria', outfit: 'gala', emotion: 'joy' })
+    // the only folder is the pack's name, not clothes
+    expect(parseSpritePath('yae-miko/joy.png')).toMatchObject({ outfit: '' })
+    expect(parseSpritePath('joy_pyjamas.png')).toMatchObject(parseSpriteFile('joy_pyjamas.png'))
+  })
+  it('beside an avatars folder, "portrait" is the waist-up one; sheets come in switched off', () => {
+    const files = batchFromNames(['p/everyday/avatars/smile.png', 'p/everyday/portrait/smile.png', 'p/everyday/full/smile.png', 'p/swim/portrait/smile.png', 'p/everyday/avatars/sheets/smile.png'], [])
+    expect(files.map((f) => f.view)).toEqual(['portrait', 'bust', 'full', 'portrait', 'portrait'])
+    expect(files.map((f) => f.skip)).toEqual([false, false, false, false, true])
+    expect(files[0]!.name).toBe('smile.png')
   })
 })

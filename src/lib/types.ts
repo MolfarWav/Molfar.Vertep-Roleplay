@@ -347,7 +347,8 @@ export interface Chat {
   agents?: { preset?: string; own?: { agent: string }[] }
   /** the outfit each speaker's sprite wears in this chat (chat meta `spriteOutfits`): key = a voice's name, '' = the card itself */
   spriteOutfits?: Record<string, string>
-  /** the view each speaker's sprite shows in this chat (chat meta `spriteViews`), same keys as `spriteOutfits` */
+  /** the view each speaker's sprite shows in this chat (chat meta `spriteViews`), same keys as `spriteOutfits`; `#avatar` and `#window` are the
+   *  chat's choice for the portrait beside a reply and for the sprite windows */
   spriteViews?: Record<string, string>
   /** this chat's own wardrobe per character (chat meta `wardrobes`), keys like `spriteOutfits` ("" the chat's card, "@<card id>" a
    *  group member); a key that is absent reads the card base (src/lib/wardrobe.ts chatWardrobe) */
@@ -983,6 +984,10 @@ export interface AppSettings {
   expandMessageActions: boolean
   /** floating expression sprite for the latest speaker (when they have sprites) */
   showExpressionSprites: boolean
+  /** the sprite view beside a reply and in the sprite windows (portrait, bust, full); absent = portrait and bust.
+   *  A chat's own choice is in `Chat.spriteViews` under `#avatar` and `#window` */
+  spriteAvatarView?: 'portrait' | 'bust' | 'full'
+  spriteWindowView?: 'portrait' | 'bust' | 'full'
   /** the floating map of the chat's places (shown in a chat whose World book has places); absent = on */
   showPlaceMap: boolean
   reducedMotion: boolean

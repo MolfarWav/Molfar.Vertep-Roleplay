@@ -1,13 +1,34 @@
-<!-- source: 127493676099 -->
+<!-- source: 6f8044399295 -->
 # Sprites et fenêtres de sprites
 
 Les sprites sont de petites images d'un personnage, une par émotion, qui apparaissent par-dessus le chat et changent au fil de l'histoire. Cette page s'adresse à ceux qui veulent voir plusieurs personnages à la fois, dans un groupe ou avec une carte de narrateur, ou qui veulent obtenir un rendu de visual novel.
 
 ## Ce qu'est une fenêtre de sprite
 
-Une fenêtre de sprite flotte au-dessus du chat et montre **un personnage**. Elle choisit l'image d'après les dernières répliques de ce personnage (avec les mêmes règles de mots-clés qu'avant ; aucun modèle n'est appelé), et l'image reste jusqu'à ce que le personnage reparle. Une carte de narrateur qui écrit ses personnages sous forme de répliques (« Aria : ... ») donne à chacun ses propres répliques ; une carte qui écrit en prose (« Aria rit de joie ») donne à chacun les phrases qui le nomment, et quand celles-ci n'expriment aucune émotion, c'est tout le message qui décide. Faites glisser une fenêtre où vous voulez, faites glisser son coin inférieur pour la redimensionner (double-clic sur le coin pour revenir à la taille par défaut) et appuyez sur **×** pour la replier en une petite pastille ronde ; appuyez sur la pastille pour la rouvrir.
+Une fenêtre de sprite flotte au-dessus du chat et montre **un personnage**. Elle choisit l'image d'après les dernières répliques de ce personnage (voir « Comment l'émotion est choisie » ; aucun modèle n'est appelé), et l'image reste jusqu'à ce que le personnage reparle. Une carte de narrateur qui écrit ses personnages sous forme de répliques (« Aria : ... ») donne à chacun ses propres répliques ; une carte qui écrit en prose (« Aria rit de joie ») donne à chacun les phrases qui le nomment, et quand celles-ci n'expriment aucune émotion, c'est tout le message qui décide. Faites glisser une fenêtre où vous voulez, faites glisser son coin inférieur pour la redimensionner (double-clic sur le coin pour revenir à la taille par défaut) et appuyez sur **×** pour la replier en une petite pastille ronde ; appuyez sur la pastille pour la rouvrir.
 
-Les sprites s'ajoutent à une carte dans l'éditeur, onglet **Plus**, **Sprites**. Les paramètres ont un interrupteur, « Expression Sprites », qui désactive toutes les fenêtres.
+Les sprites s'ajoutent à une carte dans l'éditeur, onglet **Plus**, **Sprites**. Settings > Chat Behavior a un interrupteur, « Expression Sprites », qui désactive toutes les fenêtres, et deux choix pour savoir quelle image va où.
+
+## Quelle image va où
+
+Un personnage peut avoir jusqu'à trois jeux d'images : **Portrait** (tête et épaules), **Waist up** et **Full body**. Chaque endroit de la conversation montre son propre jeu :
+
+- **Beside the text** (l'avatar à gauche d'une réplique, et les petites images rondes au-dessus de la zone de message sur un téléphone) : Portrait, sauf si vous choisissez un autre jeu.
+- **In the windows** : Waist up, sauf si vous choisissez un autre jeu.
+
+Choisissez pour chaque conversation dans Settings > Chat Behavior : « Sprite beside the text » et « Sprite in the windows ». Choisissez pour une conversation dans l'engrenage d'une fenêtre de sprite, sous « Which picture goes where, in this chat » ; « As in Settings » y ramène. Un personnage qui n'a pas le jeu choisi montre le plus proche qu'il possède. Si l'engrenage dit que les sprites n'indiquent pas encore leur vue, ouvrez les Sprites de la carte et définissez la vue de ses images.
+
+## Comment l'émotion est choisie
+
+L'application lit la partie du personnage dans la réplique pour y trouver sentiments et gestes, en anglais, en ukrainien et en russe (« she smirked », « he yawned », « her cheeks flushed »). La fin d'une réplique pèse plus que son début, ce qui est raconté pèse plus que ce qui est dit à voix haute, et « not angry » ne compte pas comme de la colère.
+
+Quand le Dashboard est activé, l'humeur qu'il a lue pour ce personnage compte aussi. Il décide quand le texte lui-même ne montre aucun sentiment ; un sentiment fort dans le texte passe en premier. Cela n'ajoute aucun appel de modèle.
+
+Un petit jeu suffit. Avec douze visages (calme, sourire, timide, triste, en colère, surpris, rire, endormi, sourire en coin, amour, peur, dégoût), chaque sentiment que l'application connaît montre le visage le plus proche. Une réplique sans sentiment montre l'expression par défaut de la carte, puis le visage calme ou neutre, puis un visage joyeux, puis la première image. Les noms de fichiers peuvent être en ukrainien ou en russe aussi.
+
+## Ajouter un dossier entier
+
+Dans les Sprites de la carte, **Add a folder** (ou déposez un dossier sur le panneau) prend chaque image à l'intérieur. Les noms de fichiers indiquent l'émotion, et les noms de dossiers sont lus aussi : `portrait`, `avatars`, `bust`, `waist-up` ou `full` indiquent la vue, et un autre dossier est une tenue. Une fenêtre montre comment chaque fichier a été compris avant que quoi que ce soit soit enregistré.
 
 ## Une fenêtre ou plusieurs
 

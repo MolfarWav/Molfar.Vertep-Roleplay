@@ -32,6 +32,7 @@ import {
   growthActs,
   growthReach,
   loadGrowth,
+  locateAllGrowth,
   locateGrowth,
   putGrowth,
   updateGrowthFromStory,
@@ -39,6 +40,7 @@ import {
 import { growthTwins } from '@/lib/growth-twins'
 import { AddButton, Block } from './memory-block'
 import { type FindInCard, GrowthCiteBox } from './memory-growth-cite'
+import { LostSentences, PlaceBadge, StorySummary, growthRowId, lostGrowth } from './memory-growth-summary'
 import { type CardChat, WhereChip, WhereDialog } from './memory-growth-where'
 import { TokenField } from './memory-token-field'
 
@@ -165,15 +167,17 @@ export function GrowthBlock({ card }: { card: Character }) {
   useEffect(() => { setPicked(readChatChoice(card.id)) }, [card.id])
   const chosen = picked && ofCard.length > 1 ? (ofCard.find((c) => c.id === picked) ?? null) : null
   const chatId = chosen?.id ?? null
+  // a card with one chat has nothing to pick, and its numbers and its Summary are that chat's
+  const askFor = chatId ?? (ofCard.length === 1 ? ofCard[0]!.id : undefined)
   const pick = (id: string | null) => { setPicked(id); keepChatChoice(card.id, id) }
   const [onlyWith, setOnlyWith] = useState(readOnlyWith)
 
   const load = useCallback(() => {
     setLoadError(null)
-    loadGrowth(card.id, chatId ?? undefined)
+    loadGrowth(card.id, askFor)
       .then((v) => { if (alive.current) setData(v) })
       .catch((e) => { if (alive.current) setLoadError(e instanceof Error && e.message ? e.message : String(e)) })
-  }, [card.id, chatId])
+  }, [card.id, askFor])
   // a new card starts from the loading state; another chat of the same card keeps the list until its answer comes
   useEffect(() => { setData(null) }, [card.id])
   useEffect(() => { load() }, [load])
@@ -181,7 +185,7 @@ export function GrowthBlock({ card }: { card: Character }) {
   const act: Act = async (patch) => {
     setBusy((n) => n + 1)
     try {
-      const v = await putGrowth(card.id, patch, chatId ?? undefined)
+      const v = await putGrowth(card.id, patch, askFor)
       if (alive.current) setData(v)
       return true
     } catch (e) {
@@ -194,13 +198,29 @@ export function GrowthBlock({ card }: { card: Character }) {
 
   const findInCard: FindInCard = async (id) => {
     try {
-      const v = await locateGrowth(card.id, id, chatId ?? undefined)
+      const v = await locateGrowth(card.id, id, askFor)
       if (alive.current) setData(v)
       if (v.found) toast.success(t('mem.grow.cite.found'))
       return v.found
     } catch (e) {
       toast.error(e instanceof Error && e.message ? e.message : String(e))
       return null
+    }
+  }
+
+  const [finding, setFinding] = useState(false)
+  const findAll = async () => {
+    if (finding) return
+    setFinding(true)
+    try {
+      const v = await locateAllGrowth(card.id, askFor)
+      if (alive.current) setData(v)
+      if (v.found) toast.success(t('mem.grow.lost.done', { n: v.found, all: v.asked }))
+      else toast(t('mem.grow.lost.none'))
+    } catch (e) {
+      toast.error(e instanceof Error && e.message ? e.message : String(e))
+    } finally {
+      if (alive.current) setFinding(false)
     }
   }
 
@@ -213,7 +233,7 @@ export function GrowthBlock({ card }: { card: Character }) {
     try {
       const v = await updateGrowthFromStory(card.id, storyChat.id)
       // the answer is about the whole card: read it again for the chosen chat, so the numbers are that chat's
-      if (alive.current) { setData(v); if (chatId) load() }
+      if (alive.current) { setData(v); if (askFor) load() }
       if (v.added > 0) toast.success(t('mem.grow.update.done', { n: v.added }))
       else if (!v.refused?.length) toast(t('mem.grow.update.none'))
       // what was left out and why (a repeat, a full list, no member named): the plugin's own words, so a quiet "nothing" is never a guess
@@ -260,11 +280,11 @@ export function GrowthBlock({ card }: { card: Character }) {
         onOnlyWith: (on) => { setOnlyWith(on); keepOnlyWith(on) },
       }
     : undefined
-  return <GrowthBody card={card} data={data} t={t} act={act} onFind={findInCard} busy={busy > 0} chats={cardChats} view={view} story={{ title: storyChat ? storyChat.title || t('mem.untitled') : null, reading, onRead: () => void readStory(), chosen: !!chosen }} />
+  return <GrowthBody card={card} data={data} t={t} act={act} onFind={findInCard} onFindAll={() => void findAll()} finding={finding} busy={busy > 0} chats={cardChats} view={view} story={{ title: storyChat ? storyChat.title || t('mem.untitled') : null, reading, onRead: () => void readStory(), chosen: !!chosen }} />
 }
 
 /** The block itself, from a loaded list. Split from `GrowthBlock` so it renders without a server. */
-export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, onFind }: { card: Pick<Character, 'id' | 'name'>; data: GrowthView; t: T; act: Act; busy: boolean; story?: StoryRead; chats?: CardChat[]; view?: ChatView; onFind?: FindInCard }) {
+export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, onFind, onFindAll, finding = false }: { card: Pick<Character, 'id' | 'name'>; data: GrowthView; t: T; act: Act; busy: boolean; story?: StoryRead; chats?: CardChat[]; view?: ChatView; onFind?: FindInCard; /** looks for every sentence the card no longer says, in one request */ onFindAll?: () => void; finding?: boolean }) {
   const [confirm, confirmDialog] = useConfirm()
   // the block whose "Where it acts" dialog is open (read again from the list, so it shows what is saved)
   const [whereId, setWhereId] = useState<string | null>(null)
@@ -362,6 +382,11 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, 
         </div>
       )}
 
+      {growth.inject.enabled && data.summary && data.summary.count > 0 && (view && !here
+        ? <p className="text-caption text-muted-foreground" data-testid="mem-grow-summary-pick">{t('mem.grow.sum.pick')}</p>
+        : <StorySummary cardId={card.id} summary={data.summary} t={t} />)}
+      {onFindAll && <LostSentences n={lostGrowth(data).length} busy={finding} onFind={onFindAll} t={t} />}
+
       {proposed.length > 0 && (
         <section className="flex flex-col gap-2 rounded-lg border border-amber-500/50 bg-amber-500/10 p-2.5" aria-labelledby={`${card.id}-grow-waiting`} data-testid="mem-grow-waiting">
           <header>
@@ -424,12 +449,13 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, 
                   const on = pending[e.id] ?? e.on
                   const older = e.prev?.length ?? 0
                   return (
-                    <li key={e.id} className="flex items-start gap-3 border-t border-border py-2 first:border-t-0" data-testid="mem-grow-entry">
+                    <li key={e.id} id={growthRowId(card.id, e.id)} tabIndex={-1} className="flex scroll-mt-14 items-start gap-3 rounded-md border-t border-border py-2 outline-none first:border-t-0 focus:ring-2 focus:ring-ring/60" data-testid="mem-grow-entry">
                       <Switch checked={on} onCheckedChange={(v) => setOn(e, v)} aria-label={t('mem.grow.use', { name: growthLabel(e) })} className="mt-1.5 max-md:mt-3 max-md:after:-inset-y-4" />
                       <div className="flex min-w-0 flex-1 flex-col gap-1 py-1">
                         <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                           {e.title && <span className={`break-words text-body font-medium${on ? '' : ' text-muted-foreground'}`}>{e.title}</span>}
                           <Chips e={e} t={t} />
+                          {on && (here || !view) && <PlaceBadge id={e.id} data={data} t={t} />}
                           <Cost n={data.cost?.[e.id]} t={t} />
                         </div>
                         <FoldText text={e.text} t={t} muted={!on} />
@@ -514,6 +540,7 @@ export function GrowthBody({ card, data, t, act, busy, story, chats = [], view, 
                 : view
                   ? t('mem.grow.cost.all', { used: tokens.used, room: tokens.room })
                   : t('mem.grow.cost', { used: tokens.used, room: tokens.room })}
+            {growth.inject.enabled && (here || !view) && !!data.placed?.length && ` ${t('mem.grow.cost.placed', { n: data.placed.length })}`}
           </p>
           {/* with every chat shown the numbers add up all the stories, so "does not fit" would be about no real chat */}
           {growth.inject.enabled && tokens.omitted > 0 && (here || !view) && (

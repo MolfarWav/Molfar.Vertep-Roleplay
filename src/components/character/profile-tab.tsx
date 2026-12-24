@@ -30,7 +30,7 @@ import type { LayoutMode } from '@/components/ui/layout-grid'
 import { useUk } from '@/components/ui/layout-grid'
 import { useProfileSummary } from '@/components/profile/profile-summary'
 
-export function ProfileTab({ c, up, tasks, onOpenRelations, layout }: { c: Character; up: (patch: Partial<Character>) => void; tasks: CardTasksState; onOpenRelations?: () => void; layout?: LayoutMode }) {
+export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout }: { c: Character; up: (patch: Partial<Character>) => void; tasks: CardTasksState; onOpenRelations?: () => void; /** opens the card's Memory tab, from the Summary */ onOpenMemory?: () => void; layout?: LayoutMode }) {
   const uk = useUk()
   const p = profileOf(c)
   const [adoptMsg, setAdoptMsg] = useState<string | null>(null)
@@ -61,7 +61,7 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, layout }: { c: Chara
   const fill = useFillEmpty(draft, current, c.avatar, vision, tasks, cardText, member)
   const [readOpen, setReadOpen] = useState(false)
   const [reading, setReading] = useState(false)
-  const summary = useProfileSummary({ c, p, shown: current, at, member, tasks, up, blocked: !!draft.busy || fill.busy || reading, model: tasks.resolved.model ? shortModel(tasks.resolved.model) : '' })
+  const summary = useProfileSummary({ c, p, shown: current, at, member, tasks, up, blocked: !!draft.busy || fill.busy || reading, model: tasks.resolved.model ? shortModel(tasks.resolved.model) : '', onOpenMemory })
   const structureButton = <StructureButton busy={draft.busy === 'structure'} disabled={!!draft.busy} progress={draft.progress} onClick={() => void draft.runStructure()} />
   const modelPanel = <CardModelPanel tasks={tasks} c={c} vision={vision} hasPortrait={hasPortrait(c.avatar)} />
   const textModel = tasks.resolved.model ? shortModel(tasks.resolved.model) : ''

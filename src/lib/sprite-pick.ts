@@ -1,5 +1,5 @@
 import { leadVoiceIn, type DialogueVoice } from '@/lib/dialogue-voices'
-import { detectExpressionLabels, outfitName, outfitsIn, pickOutfit, pickView, resolveSprite, spritePool, viewsIn, type SpriteLike, type SpriteView } from '@/lib/expressions'
+import { outfitName, outfitsIn, pickOutfit, pickView, readEmotion, resolveSprite, spritePool, viewsIn, type MoodRead, type SpriteLike, type SpriteView } from '@/lib/expressions'
 
 /** The parts of a card the sprite pick reads. */
 export interface SpriteCard {
@@ -48,23 +48,25 @@ export function lastSpeaker(text: string, voices: readonly DialogueVoice[], spri
  * The sprite a message shows. A card without characters or outfits behaves as it always did; a Narrator card
  * with sprites per voice shows the voice that speaks last, and its emotion comes from that voice's own lines
  * (the whole message when they say nothing). `outfits` is the chat's choice per speaker (key: the voice's name,
- * '' for the card itself); a card's `outfit` is the default for everyone who has it. `views` is the chat's view
- * choice per speaker, same keys.
+ * '' for the card itself); a card's `outfit` is the default for everyone who has it. `view` is the view wanted
+ * (`placeView`), and `moodOf` gives the mood the Dashboard read for a speaker ('' = the card itself) in this message.
  */
 export function pickSprite(
   text: string,
   card: SpriteCard,
   voices: readonly DialogueVoice[] = [],
   outfits?: Record<string, string>,
-  views?: Record<string, string>,
+  view?: string,
+  moodOf?: (character: string) => MoodRead | null,
 ): PickedSprite | null {
   const sprites = card.expressions
   if (!sprites.some((s) => s.url)) return null
   const who = lastSpeaker(text, voices, sprites)
   const character = who?.name ?? ''
-  const own = who ? detectExpressionLabels(who.text) : []
-  const labels = own.length ? own : detectExpressionLabels(text)
-  return pickSpriteFor(labels, card, character, outfits?.[character], views?.[character])
+  const mood = moodOf?.(character)
+  const own = who ? readEmotion(who.text, mood) : []
+  const labels = own.length ? own : readEmotion(text, mood)
+  return pickSpriteFor(labels, card, character, outfits?.[character], view)
 }
 
 /**

@@ -12,6 +12,7 @@ import type { Member } from '@/components/character/structure-draft'
 import {
   LISTS,
   acceptSummary,
+  castOf,
   originalVersion,
   personName,
   setSummaryCover,
@@ -30,6 +31,8 @@ import {
 } from '@/lib/profile'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import type { Character } from '@/lib/types'
+import { useApp } from '@/lib/store'
+import { type GrowthView, growthActs, growthReach, loadGrowth } from '@/components/character/memory-api'
 
 /** What the Summary block needs from the card's editor; without it (a persona, the Creator) the block is not shown. */
 export interface SummaryControl {
@@ -46,14 +49,30 @@ export interface SummaryControl {
   free: boolean
   /** another character of the card without a name yet: the model could not find it in the text */
   nameless: boolean
+  /** what "How they changed" does to this text: the stories that say some of it anew, and the changes whose sentence the text on screen lost */
+  stories: { changed: number; lost: number }
+  /** opens the card's Memory tab, where that is seen and edited */
+  openMemory?: () => void
   run: () => void
   accept: (text: string) => void
   drop: () => void
 }
 export const SummaryContext = createContext<SummaryControl | null>(null)
 
+/** The stories of the card that say a sentence of `text` anew, and the blocks whose sentence is in none of `all` (the card's Summaries on screen). */
+export function summaryStories(v: Pick<GrowthView, 'growth' | 'placed' | 'cites'> | null, chats: string[], text: string, all: string[]): { changed: number; lost: number } {
+  if (!v || !v.growth.inject.enabled) return { changed: 0, lost: 0 }
+  const placed = v.growth.entries.filter((e) => v.placed?.includes(e.id))
+  const quote = (id: string) => v.cites?.[id]?.quote ?? ''
+  const here = placed.filter((e) => text.includes(quote(e.id)))
+  return {
+    changed: chats.filter((id) => here.some((e) => growthActs(growthReach(e, id)))).length,
+    lost: placed.filter((e) => !all.some((x) => x.includes(quote(e.id)))).length,
+  }
+}
+
 /** The Summary's model call and its filed proposal, for the character the form shows (0 = the card's own, n = the cast's n-th). */
-export function useProfileSummary({ c, p, shown, at, member, tasks, up, blocked, model }: {
+export function useProfileSummary({ c, p, shown, at, member, tasks, up, blocked, model, onOpenMemory }: {
   c: Character
   p: Profile | null
   shown: Profile | null
@@ -63,6 +82,7 @@ export function useProfileSummary({ c, p, shown, at, member, tasks, up, blocked,
   up: (patch: Partial<Character>) => void
   blocked: boolean
   model: string
+  onOpenMemory?: () => void
 }): SummaryControl | undefined {
   const t = useT()
   const [draft, setDraft] = useState<SummaryDraft | null>(null)
@@ -81,7 +101,22 @@ export function useProfileSummary({ c, p, shown, at, member, tasks, up, blocked,
     return () => { alive = false }
   }, [query, live, writing])
 
+  // what the stories did to the saved text; only read here, the Memory tab changes it
+  const [growth, setGrowth] = useState<GrowthView | null>(null)
+  useEffect(() => {
+    let alive = true
+    setGrowth(null)
+    if (!live) return
+    loadGrowth(c.id).then((v) => { if (alive) setGrowth(v) }).catch(() => { /* no plugin: no line */ })
+    return () => { alive = false }
+  }, [c.id, live])
+  const chats = useApp((s) => s.chats)
+  const characters = useApp((s) => s.characters)
+
   if (!p || !shown) return undefined
+  const groups = new Set(characters.filter((x) => x.isGroup && x.members?.includes(c.id)).map((x) => x.id))
+  const ofCard = chats.filter((x) => (x.characterId === c.id || groups.has(x.characterId)) && !x.temporary).map((x) => x.id)
+  const stories = summaryStories(growth, ofCard, summaryText(shown), [p, ...castOf(p)].map(summaryText))
   const original = originalVersion(c.versions)
   const run = async () => {
     const covers = summaryWants(shown)
@@ -123,6 +158,8 @@ export function useProfileSummary({ c, p, shown, at, member, tasks, up, blocked,
     originalAt: original?.savedAt ?? null,
     free: !!p.free,
     nameless: at > 0 && !member,
+    stories,
+    openMemory: onOpenMemory,
     run: () => { void run() },
     accept: (text) => {
       if (!mine) return
@@ -224,6 +261,7 @@ export function SummaryBlock({ p, save, id }: { p: Profile; save: (next: Profile
           className="max-h-[60vh] text-sm"
         />
       )}
+      <StoriesLine s={s} />
       <div className="flex flex-col gap-1">
         <div className="flex flex-wrap gap-x-6 gap-y-1">
           {cover('cognition', t('ps.coverCognition'))}
@@ -245,6 +283,19 @@ export function SummaryBlock({ p, save, id }: { p: Profile; save: (next: Profile
         </p>
       </div>
     </section>
+  )
+}
+
+/** What the stories did to this text ("How they changed"): how many say some of it anew, or that a rewrite took their sentences away. */
+function StoriesLine({ s }: { s: SummaryControl }) {
+  const t = useT()
+  const { changed, lost } = s.stories
+  if (!changed && !lost) return null
+  return (
+    <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground" data-testid="summary-stories">
+      {lost > 0 ? t('ps.stories.lost', { n: lost }) : t('ps.stories', { n: changed })}
+      {s.openMemory && <Button variant="link" size="sm" className="h-auto p-0 text-xs max-md:min-h-10" onClick={s.openMemory}>{t('ps.stories.open')}</Button>}
+    </p>
   )
 }
 

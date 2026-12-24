@@ -5081,8 +5081,8 @@
         "uk": "Редактор картки, далі «Ще», далі «Спрайти». Картинка з’являється в чаті."
       },
       "details": {
-        "en": "How the picture follows the mood. The app reads the newest character message for feeling words, such as sad, angry or laugh, in English, Ukrainian or Russian. It shows the sprite with that name. A more specific feeling is checked first. With no match, the card’s default expression shows, then the sprite named neutral, then the first sprite.\n\nSprites are pictures named for their emotion. A Narrator card can give each voice its own; sprites with no voice are shared.\n\nAdding pictures. “Add sprite pack” opens a check window for picture files; dropping files on the panel works too. Nothing is stored until you press the Add button.\n\nSingle expressions. “Add expression” makes an empty slot, and “replace” under it puts a picture in. Press an expression’s name to make it the default, marked “def”.\n\nOutfits. “Wear by default” makes an outfit the card’s outfit. “Delete outfit” asks first. Nothing is written until you press “Save changes”.\n\nOn the picture. Drag it to move it. The × folds it into a small chip (“Fold into a small chip”); press the chip to show it again. With several outfits, a menu on the picture changes the outfit for this chat.\n\nSettings. Under Chat Behavior, “Expression Sprites” shows or hides the picture in every chat; it is on by default. With no sprites, no picture shows.",
-        "uk": "Як картинка слідує за настроєм. Застосунок читає останнє повідомлення персонажа. Він шукає слова, що називають почуття, наприклад «сумно», «смішно» чи «злий», а також їхні українські й російські форми. Далі показує спрайт із таким іменем. Вужче почуття перевіряється раніше. Якщо нічого не пасує, показується типова емоція, далі «neutral», а потім перший спрайт.\n\nСпрайт — картинка, назва якої каже емоцію, наприклад «joy» чи «angry». Для картки «Narrator» кожен голос може мати свої спрайти. Спільні спрайти, без голосу, показуються самій картці й голосу, що не має своїх.\n\nДодавання картинок. «Додати пак спрайтів» відкриває вікно перевірки для файлів-картинок; файли можна й перетягнути на панель. Нічого не зберігається, доки ви не натиснете «Додати» з кількістю спрайтів.\n\nОкремі емоції. «Додати емоцію» створює порожнє місце, а «замінити» під ним ставить картинку. Натисніть назву емоції, щоб зробити її типовою; позначка «за зам.» покаже, яка саме.\n\nОдяг. «Носити за замовчуванням» робить одяг основним для картки. «Видалити одяг» питає перед тим, як прибрати спрайти. Нічого не записується, доки ви не натиснете «Зберегти зміни».\n\nНа картинці. Її можна перетягнути. Значок × згортає її в кружечок; натисніть його, щоб показати знову. Якщо в персонажа кілька одягів, меню на картинці змінює одяг для цього чату.\n\nНалаштування. У розділі Chat Behavior перемикач «Expression Sprites» показує або ховає картинку у всіх чатах. Типово він увімкнений. Без спрайтів картинки не видно."
+        "en": "How the picture follows the mood. The app reads the newest character message for feelings and gestures in English, Ukrainian or Russian, and shows the closest sprite. The mood the Dashboard read helps where the text shows none. With no match, the card’s default expression shows, then a calm or neutral sprite, then a cheerful one, then the first sprite.\n\nSprites are pictures named for their emotion. A Narrator card can give each voice its own; sprites with no voice are shared.\n\nAdding pictures. “Add sprite pack” opens a check window for picture files; dropping files on the panel works too. “Add a folder” takes a folder and reads outfit and view from folder names. Nothing is stored until you press the Add button.\n\nSingle expressions. “Add expression” makes an empty slot, and “replace” under it puts a picture in. Press an expression’s name to make it the default, marked “def”.\n\nOutfits. “Wear by default” makes an outfit the card’s outfit. “Delete outfit” asks first. Nothing is written until you press “Save changes”.\n\nOn the picture. Drag it to move it. The × folds it into a small chip (“Fold into a small chip”); press the chip to show it again. With several outfits, a menu on the picture changes the outfit for this chat.\n\nSettings. Under Chat Behavior, “Expression Sprites” shows or hides the picture in every chat; it is on by default. “Sprite beside the text” and “Sprite in the windows” choose portrait, waist up or full body for each place. With no sprites, no picture shows.",
+        "uk": "Як картинка слідує за настроєм. Застосунок читає останнє повідомлення персонажа. Він шукає почуття й жести українською, російською та англійською, наприклад «сумно» чи «засміялася». Далі показує найближчий спрайт, який має персонаж. Якщо Dashboard прочитав настрій персонажа, він допомагає там, де текст почуття не називає. Якщо нічого не пасує, показується типова емоція, далі спокійний чи нейтральний спрайт, потім веселий, а потім перший.\n\nСпрайт — картинка, назва якої каже емоцію, наприклад «joy» чи «angry». Для картки «Narrator» кожен голос може мати свої спрайти. Спільні спрайти, без голосу, показуються самій картці й голосу, що не має своїх.\n\nДодавання картинок. «Додати пак спрайтів» відкриває вікно перевірки для файлів-картинок; файли можна й перетягнути на панель. «Додати папку» бере цілу папку й читає одяг і ракурс із назв папок. Нічого не зберігається, доки ви не натиснете «Додати» з кількістю спрайтів.\n\nОкремі емоції. «Додати емоцію» створює порожнє місце, а «замінити» під ним ставить картинку. Натисніть назву емоції, щоб зробити її типовою; позначка «за зам.» покаже, яка саме.\n\nОдяг. «Носити за замовчуванням» робить одяг основним для картки. «Видалити одяг» питає перед тим, як прибрати спрайти. Нічого не записується, доки ви не натиснете «Зберегти зміни».\n\nНа картинці. Її можна перетягнути. Значок × згортає її в кружечок; натисніть його, щоб показати знову. Якщо в персонажа кілька одягів, меню на картинці змінює одяг для цього чату.\n\nНалаштування. У розділі Chat Behavior перемикач «Expression Sprites» показує або ховає картинку у всіх чатах. Типово він увімкнений. «Спрайт біля тексту» і «Спрайт у вікнах» вибирають, який набір показує кожне місце: портрет, по пояс чи на повний зріст. Без спрайтів картинки не видно."
       },
       "related": [
         "kb.card-editor",
@@ -5169,7 +5169,7 @@
         {
           "path": "src/components/character/sprites-panel.tsx",
           "lines": "261-261",
-          "quote": "if (!busy) choose(e.dataTransfer.files)"
+          "quote": "if (!busy) void filesOfDrop(e.dataTransfer).then(choose"
         },
         {
           "path": "src/components/character/sprites-panel.tsx",
@@ -5269,7 +5269,7 @@
         {
           "path": "src/components/chat/expression-panel.tsx",
           "lines": "391-391",
-          "quote": "the outfit: only when this character has more than one; the choice is kept for this chat"
+          "quote": "the outfit and the view: each only when this character has more than one; the choice is kept for this chat"
         },
         {
           "path": "src/components/chat/expression-panel.tsx",
@@ -5284,7 +5284,7 @@
         {
           "path": "src/components/chat/expression-panel.tsx",
           "lines": "131-131",
-          "quote": "if (!show || !members.length) return null"
+          "quote": "if (!show || !members.length ||"
         },
         {
           "path": "src/components/views/settings-view.tsx",
@@ -5309,12 +5309,12 @@
         {
           "path": "src/lib/expressions.ts",
           "lines": "10-10",
-          "quote": "Order is priority: the resolver walks matched labels in this order"
+          "quote": "Which of the matched labels wins is scored (`readEmotion`)"
         },
         {
           "path": "src/lib/expressions.ts",
           "lines": "12-12",
-          "quote": "emotions come before the broad ones they would otherwise be swallowed by"
+          "quote": "breaks a tie, so narrow emotions come before the broad ones they would"
         },
         {
           "path": "src/lib/expressions.ts",
@@ -5324,7 +5324,7 @@
         {
           "path": "src/lib/expressions.ts",
           "lines": "132-132",
-          "quote": "const fallback = (defaultExpression && byName(defaultExpression)) || byName('neutral') || have[0]!"
+          "quote": "return (defaultExpression && byName(defaultExpression)) || faceOf('neutral') || faceOf('joy') || have[0]!"
         },
         {
           "path": "src/lib/expressions.ts",
@@ -5358,8 +5358,8 @@
         "uk": "Шестірня на картинці спрайта в чаті."
       },
       "details": {
-        "en": "Each window shows one character, picked by that character’s own last lines. The picture stays until they speak again.\n\nPress the gear on a picture to open “Sprite windows”. “Add window” adds one, up to 8. “Shows” picks “Whoever speaks”, “Next in the scene” or one named character. A “Next in the scene” window keeps its character while they stay in the scene. When one leaves, the window goes blank (“Nobody here”), or disappears with “Hide empty windows”.\n\n“Transparent background” removes the frame and backing, and clicks pass through to the chat. Move such a window by its grip. “Row at the bottom” and “Grid” place the windows; drag them from there. “Visible part” cuts the pictures at the waist or the bust. “Windows are” sets where they sit: “In front of the text”, “Behind the text”, or “In a strip under the text”, a band the chat keeps for them. “Back to one window” undoes it all.\n\nThe scene is the Dashboard’s “Present” list. Without the Dashboard, it is whoever spoke in the last six messages.\n\nThe layout is saved for the chat in this browser only. On a phone one window shows, and the others are small round pictures: tap one to show that character. On a phone “Windows are” offers “In front of the text” and “Behind the text”: behind, the picture can be as tall as the chat and the text stays readable.",
-        "uk": "Кожне вікно показує одного персонажа за його власними останніми репліками. Картинка тримається, доки він знову не заговорить.\n\nНатисніть шестірню на картинці, щоб відкрити «Вікна спрайтів». «Додати вікно» додає ще одне, до 8. «Показує» вибирає «Того, хто говорить», «Наступного у сцені» або одного названого персонажа. Вікно «Наступного у сцені» тримає свого персонажа, доки той у сцені. Коли він іде, вікно порожніє («Тут нікого») або зникає, якщо ввімкнено «Ховати порожні вікна».\n\n«Прозорий фон» прибирає рамку й підкладку, а кліки проходять крізь вікно до чату. Таке вікно рухають за ручку. «Рядком унизу» і «Сіткою» розкладають вікна, далі їх можна перетягнути. «Видно» обрізає картинки по пояс або по груди. «Вікна» вирішують, де вони стоять: «Поверх тексту», «Позаду тексту» або «У смузі під текстом», яку чат лишає для них. «Повернути одне вікно» скасовує все.\n\nСцена — це список «Присутні» з Dashboard. Без Dashboard це ті, хто говорив в останніх шести повідомленнях.\n\nРозкладка зберігається для чату лише в цьому браузері. На телефоні видно одне вікно, решта — маленькі круглі картинки: торкніться однієї, щоб показати цього персонажа. На телефоні «Вікна» пропонують «Поверх тексту» і «Позаду тексту»: позаду картинка може бути заввишки з чат, а текст лишається читабельним."
+        "en": "Each window shows one character, picked by that character’s own last lines. The picture stays until they speak again.\n\nPress the gear on a picture to open “Sprite windows”. “Add window” adds one, up to 8. “Shows” picks “Whoever speaks”, “Next in the scene” or one named character. A “Next in the scene” window keeps its character while they stay in the scene. When one leaves, the window goes blank (“Nobody here”), or disappears with “Hide empty windows”.\n\n“Transparent background” removes the frame and backing, and clicks pass through to the chat. Move such a window by its grip. “Row at the bottom” and “Grid” place the windows; drag them from there. “Visible part” cuts the pictures at the waist or the bust. “Windows are” sets where they sit: “In front of the text”, “Behind the text”, or “In a strip under the text”, a band the chat keeps for them. “Which picture goes where, in this chat” picks the set of pictures for the portrait beside the text and for the windows. “Back to one window” undoes it all.\n\nThe scene is the Dashboard’s “Present” list. Without the Dashboard, it is whoever spoke in the last six messages.\n\nThe layout is saved for the chat in this browser only. On a phone one window shows, and the others are small round pictures: tap one to show that character. On a phone “Windows are” offers “In front of the text” and “Behind the text”: behind, the picture can be as tall as the chat and the text stays readable.",
+        "uk": "Кожне вікно показує одного персонажа за його власними останніми репліками. Картинка тримається, доки він знову не заговорить.\n\nНатисніть шестірню на картинці, щоб відкрити «Вікна спрайтів». «Додати вікно» додає ще одне, до 8. «Показує» вибирає «Того, хто говорить», «Наступного у сцені» або одного названого персонажа. Вікно «Наступного у сцені» тримає свого персонажа, доки той у сцені. Коли він іде, вікно порожніє («Тут нікого») або зникає, якщо ввімкнено «Ховати порожні вікна».\n\n«Прозорий фон» прибирає рамку й підкладку, а кліки проходять крізь вікно до чату. Таке вікно рухають за ручку. «Рядком унизу» і «Сіткою» розкладають вікна, далі їх можна перетягнути. «Видно» обрізає картинки по пояс або по груди. «Вікна» вирішують, де вони стоять: «Поверх тексту», «Позаду тексту» або «У смузі під текстом», яку чат лишає для них. «Яка картинка де, у цьому чаті» вибирає набір картинок для портрета біля тексту і для вікон. «Повернути одне вікно» скасовує все.\n\nСцена — це список «Присутні» з Dashboard. Без Dashboard це ті, хто говорив в останніх шести повідомленнях.\n\nРозкладка зберігається для чату лише в цьому браузері. На телефоні видно одне вікно, решта — маленькі круглі картинки: торкніться однієї, щоб показати цього персонажа. На телефоні «Вікна» пропонують «Поверх тексту» і «Позаду тексту»: позаду картинка може бути заввишки з чат, а текст лишається читабельним."
       },
       "related": [
         "kb.sprites"

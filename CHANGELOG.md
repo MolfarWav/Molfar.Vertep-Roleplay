@@ -2,6 +2,18 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.207.0 (2026-12-24)
+
+- New: **a story changes the Summary itself (Molfar.Vertep#678).** When chats get the Summary, a block of "How they changed" that updates the card used to go into a part of its own, far from the text it corrected. Now its words stand where the replaced sentence stood, only in the chats where the block acts; the card and the other stories keep the old sentence. In the Memory tab pick a chat and open "Summary in this story" to read the whole text as that chat gets it, with the new sentences marked and, on a switch, the old ones. A proposal shows its place in the paragraph, and "Put it in place of this sentence" turns that off. "Only with" one person and something new still go into the separate part.
+- New: after you rewrite the Summary, one notice says how many changes lost their sentence, and "Find all" looks for all of them in one request. The Profile tab says in how many stories the Summary reads differently.
+- Fixed: a second change of the same sentence revises the first one instead of standing beside it.
+- New: **choose which sprite goes where.** A character may have three sets of pictures: portrait, waist up and full body. The portrait beside a reply and the sprite windows now each show their own set, by default the portrait beside the text and waist up in the windows. Settings > Chat Behavior has "Sprite beside the text" and "Sprite in the windows"; the gear on a sprite window has the same two choices for one chat. A set the character lacks falls to the closest one.
+- Fixed: **sprites show the right emotion more often.** The word lists knew few gestures and tripped on lookalikes: the Ukrainian "більше" (more) read as pain, "подивився" (looked) as surprise. Any reply without a feeling showed the first sprite by alphabet, often "angry". The lists now know laughing, smirking, yawning, blushing and many more in English, Ukrainian and Russian; "not angry" no longer counts as angry; the end of a reply weighs more than its start. On 90 replies written for the check and kept out of the tuning, the right face came up 44 times instead of 20.
+- New: **the Dashboard's mood helps to pick the face.** When the Dashboard has read a character's mood for that reply, it decides wherever the text shows no feeling. No extra model call.
+- New: **a small set of faces is enough.** Every emotion the app knows falls to the closest face the character has, so a set of twelve (calm, smile, shy, sad, angry, surprised, laugh, sleepy, smirk, love, scared, disgust) works as it is, and sprite names in Ukrainian or Russian are understood.
+- Fixed: **a sprite window no longer blinks when the mood changes.** It vanished until the next picture had loaded, and on a busy engine it could say "Nobody here". The picture shown now stays until the next one is ready.
+- New: **add a folder of sprites.** The card's Sprites panel takes a whole folder, by button or by dropping it, and reads the outfit and the view from the folder names.
+
 ## 4.206.0 (2026-12-24)
 
 - Changed: **the World DM's dice no longer spoil a scene.** A missed roll could burn the laptop on a quiet evening, or take back an escape the story had already given you. Now a failure costs what the scene can carry: an awkward moment at home, a complication in a quarrel, a wound only while a danger is still there. A calm genre and the pause after a big event hold it down too. What the story has settled stays settled, everyday actions are not checked, and a roll no longer decides what a character feels.

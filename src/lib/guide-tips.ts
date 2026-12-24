@@ -7,10 +7,32 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.206.0'
+export const APP_VERSION = '4.207.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.sprite-places',
+    since: '4.207.0',
+    help: 'characters',
+    keywords: { en: 'sprite sprites portrait waist up full body beside the text windows which picture goes where emotion mood face add a folder', uk: 'спрайт спрайти портрет по пояс повний зріст біля тексту у вікнах яка картинка де емоція настрій обличчя додати папку' },
+    title: { en: 'Choose which sprite goes where', uk: 'Вибирайте, який спрайт де' },
+    body: {
+      en: 'If a character has portrait, waist-up and full-body sprites, the portrait now stands beside the text and waist up in the windows. Change it in Settings > Chat Behavior, or for one chat in the gear of a sprite window. The right emotion also comes up more often, and the card takes a whole folder of sprites.',
+      uk: 'Якщо персонаж має портрет, спрайти по пояс і на повний зріст, то тепер портрет стоїть біля тексту, а у вікнах картинка по пояс. Змінити це можна в «Налаштування > Chat Behavior», а для одного чату в шестірні вікна спрайта. Правильна емоція трапляється частіше, а картка приймає цілу папку спрайтів.',
+    },
+  },
+  {
+    id: 'new.story-summary',
+    since: '4.207.0',
+    help: 'characters',
+    keywords: { en: 'how they changed summary in this story replace sentence growth memory portrait find all separate part', uk: 'як змінився персонаж опис характеру в цій історії замінити речення пам\'ять портрет знайти всі окремою частиною' },
+    title: { en: 'A story changes the Summary itself', uk: 'Історія змінює сам опис характеру' },
+    body: {
+      en: 'When chats get the Summary, a change from "How they changed" now stands in the text in place of the old sentence, only in the story where it happened. In the Memory tab pick a chat and open "Summary in this story" to read it. The card stays as it was.',
+      uk: 'Коли в чат іде опис характеру, зміна з «Як змінився персонаж» тепер стоїть у самому тексті на місці старого речення, лише в тій історії, де вона сталася. На вкладці «Пам\'ять» виберіть чат і відкрийте «Опис характеру в цій історії». Картка лишається, як була.',
+    },
+  },
   {
     id: 'new.dice-fit',
     since: '4.206.0',
