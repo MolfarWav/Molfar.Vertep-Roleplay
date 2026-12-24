@@ -179,6 +179,8 @@ export interface LitFact {
   whens?: LitAnchor[]
   /** Where it came from: message ids and the chapter id (null for user facts). */
   src?: { from: string | null; to: string | null; chapter?: string }
+  /** #689: later messages its present words speak for (a merge's parts, the chapter that reworded it); it stands at the latest. */
+  asOf?: string[]
   at: number
   updatedAt: number
 }

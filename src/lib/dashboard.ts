@@ -156,6 +156,31 @@ export const agendaOpen = (plans: AgendaPlan[]): AgendaPlan[] =>
   plans.filter((p) => p.status === 'open').sort((a, b) => HORIZON_RANK[a.horizon] - HORIZON_RANK[b.horizon] || a.born - b.born)
 /** One person's plans in a view; none for an older plugin. */
 export const agendaOf = (view: { agenda?: Record<string, AgendaPlan[]> } | null | undefined, name: string): AgendaPlan[] => view?.agenda?.[name] ?? []
+/** What a person settled on for a day or an hour (#675). `inDays`: from the story's day now. `roll` comes only once the time has come. */
+export interface Agreement {
+  id: string
+  who: string
+  /** 'user' or a name */
+  with: string
+  what: string
+  place: string
+  day: number
+  time: string
+  /** no exact hour was said */
+  approx?: boolean
+  inDays: number
+  /** the date in the ordinary calendar; a world's own calendar gives it as words */
+  date?: string | null
+  dateText?: string | null
+  /** done: the story settled it before the time; hand: the player called it off */
+  status: 'open' | 'kept' | 'late' | 'off' | 'forgot' | 'done' | 'hand'
+  roll?: number
+  lateBy?: number
+  /** the story jumped over the time */
+  passed?: boolean
+  born: number
+  closedAt?: number
+}
 /** The journal settings of a view, the defaults for every field an older engine leaves out. */
 export function journalOf(view: { journal?: Partial<JournalSettings> | null } | null | undefined): JournalSettings {
   const j = view?.journal
@@ -290,6 +315,8 @@ export interface DashView {
   agenda?: Record<string, AgendaPlan[]>
   agendaLog?: AgendaLogLine[]
   agendaCfg?: AgendaSettings
+  /** agreements with a date (#675), open ones first; absent on an older plugin */
+  agreements?: { on: boolean; list: Agreement[] }
   /** pairs of characters that may be one person (display names), and why; absent on an older plugin */
   suggest?: DashSuggest[]
 }

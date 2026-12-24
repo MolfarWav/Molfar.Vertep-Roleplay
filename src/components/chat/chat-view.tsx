@@ -663,8 +663,11 @@ export function ChatView() {
   const lastPromptIndex = !chat?.promptCut ? null : chat.promptCut.upTo ? chat.messages.findIndex((m) => m.id === chat.promptCut!.upTo) : -1
   const windowIndex = lastPromptIndex !== null && (lastPromptIndex >= 0 || chat?.promptCut?.count === 0) ? lastPromptIndex : windowEstimate
   const litCeiling = chat?.litopysCut?.upTo ? chat.messages.findIndex((m) => m.id === chat.litopysCut!.upTo) : -1
-  // out of the window and not held by a chapter: forgotten
-  const cutoffIndex = windowIndex > litCeiling ? windowIndex : -1
+  // out of the window and not held by a chapter: forgotten. The last prompt says which those are (the window may cut deeper
+  // than the ceiling and still have a chapter for all of it); before any prompt, whatever lies past the ceiling
+  const lost = lastPromptIndex !== null && windowIndex === lastPromptIndex ? chat?.promptCut?.lost : undefined
+  const lostIndex = lost?.upTo ? chat!.messages.findIndex((m) => m.id === lost.upTo) : -1
+  const cutoffIndex = lost ? lostIndex : windowIndex > litCeiling ? windowIndex : -1
 
   // Actual spend: sum the REAL per-generation costs the engine reported on
   // each swipe. No pricing table is guessed client-side — messages generated
@@ -720,7 +723,7 @@ export function ChatView() {
     return out
   }, [chat?.presetNotes, chat?.messages])
   // out of the window and held by a chapter: older in the record
-  const summaryCutIndex = Math.min(litCeiling, windowIndex)
+  const summaryCutIndex = lost && windowIndex > lostIndex ? windowIndex : Math.min(litCeiling, windowIndex)
 
   // A dead 'chat' state (stale persisted id, the chat deleted from another
   // client mid-view) used to dead-end on "No chat selected" — fall back to
@@ -1163,7 +1166,7 @@ export function ChatView() {
                   <div className="my-3 flex items-center gap-3">
                     <div className="h-px flex-1 bg-destructive/40" />
                     <span className="rounded-full border border-destructive/40 px-2.5 py-0.5 text-caption font-medium uppercase tracking-wider text-destructive">
-                      Out of context, messages above are forgotten
+                      {lost ? t('chat.lostAbove', { n: lost.count }) : t('chat.forgottenAbove')}
                     </span>
                     <div className="h-px flex-1 bg-destructive/40" />
                   </div>
@@ -1172,7 +1175,7 @@ export function ChatView() {
                   <div className="my-3 flex items-center gap-3">
                     <div className="h-px flex-1 bg-border" />
                     <span className="rounded-full border border-border px-2.5 py-0.5 text-caption font-medium uppercase tracking-wider text-muted-foreground">
-                      {t('lit.olderInRecord')}
+                      {lost?.count ? t('lit.olderInRecordBut', { n: lost.count }) : t('lit.olderInRecord')}
                     </span>
                     <div className="h-px flex-1 bg-border" />
                   </div>

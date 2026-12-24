@@ -1,4 +1,4 @@
-<!-- source: 72d71d17f26d -->
+<!-- source: fea0273c4392 -->
 # Długie czaty i koszt tokenów
 
 Czat, który trwa tygodniami, rośnie, a każda odpowiedź wysyła do modelu coraz więcej z niego. Ta strona jest dla każdego, czyje odpowiedzi stają się wolne lub drogie albo czyj model zapomina początek historii.
@@ -23,7 +23,7 @@ Zapis ma własny rozmiar. W tym samym bloku "Memory size" jest domyślnie Auto: 
 
 W tym samym bloku "Older messages leave the prompt" ma dwa wybory:
 
-- **Only when the window is full** (domyślnie): każda wiadomość jest wysyłana, dopóki się mieści.
+- **Only when the window is full** (domyślnie): każda wiadomość jest wysyłana, dopóki się mieści. Potem najstarsze sceny są usuwane w całości, a ich rozdziały zajmują ich miejsce. Czerwona linia na czacie, „Messages above that are in neither the prompt nor a chapter”, oznacza, że okno jest za małe na scenę, która nie ma jeszcze rozdziału: poczekaj na rozdział albo wybierz model z większym oknem.
 - **By scenes**: gdy tylko rozdział zawiera scenę, scena jest zastępowana rozdziałem. Tylko ostatnie wiadomości zostają słowo w słowo ("Direct messages after the scenes", 2 lub więcej). Najnowsza scena nie ma jeszcze rozdziału, więc jest wysyłana w całości.
 
 "By scenes" kosztuje trochę szczegółów: rozdział to opowiedzenie na nowo, więc słaby model może zgubić drobiazg. Przypnij fakt, który nigdy nie może zginąć ([[litopys]]). Inne cięcia:

@@ -654,12 +654,12 @@ function chatRemove(fsx, id) {
 }
 // ==== END GENERATED: chat-store ====
 
-export const DEFAULT_CONFIG = { enabled: false, model: "", k: 3, clockHours: 6, minReplies: 2, spoilers: "hints", offCards: [], rumours: true, effects: true, plans: true };
+export const DEFAULT_CONFIG = { enabled: false, model: "", k: 3, clockHours: 6, minReplies: 2, spoilers: "hints", offCards: [], rumours: true, effects: true, plans: true, meetings: true, agreements: true };
 
 const VISIBILITY = ["secret", "local", "public"];
 const SPOILERS = ["none", "hints", "all"];
 const RELATION_CHANGES = ["closer", "cooler", "break"];
-const EFFECT_TYPES = ["front_clock", "relation", "item_moved", "npc_moved", "injury_healed"];
+const EFFECT_TYPES = ["front_clock", "relation", "item_moved", "npc_moved", "injury_healed", "mood"];
 const WHAT_MIN = 12;
 const WHAT_MAX = 280;
 const WHERE_MAX = 80;
@@ -706,6 +706,9 @@ export function cleanConfig(raw) {
     // #675: what an event changes is counted (fronts, relations, records), and one person's own plan may move a step a pass
     effects: r.effects !== false,
     plans: r.plans !== false,
+    // two absent people at one place may meet; agreements with a date are noticed and told by the Dashboard, the switch lives here
+    meetings: r.meetings !== false,
+    agreements: r.agreements !== false,
   };
 }
 
@@ -851,6 +854,10 @@ function cleanEffect(ctx, raw, knowers) {
   // a witness counts too, as the prompt says: "the herbalist sets his leg, seen by him" is an event about both
   if (!knowers.includes(who.id)) return bad("effect: " + who.id + " is not in who or witnesses");
   if (type === "injury_healed") return { ok: true, effect: { type, who: who.id } };
+  if (type === "mood") {
+    const mood = cut(str(raw.mood).replace(/[.!]+$/, ""), 80);
+    return mood ? { ok: true, effect: { type, who: who.id, mood } } : bad("effect: mood without words");
+  }
   const to = str(raw.to);
   const pl = PLACE_ID.test(to) ? ctx.index.resolve(to) : null;
   if (!pl || pl.kind !== "place") return bad("effect: unknown place " + to);
@@ -1028,7 +1035,7 @@ const SYSTEM = [
   "- Do not decide what the player's character does or feels. Do not resolve a front's goal; it may only move closer.",
   "- `what` is one or two sentences (12 to 280 characters) in the language the story is told in; so are `where` (a place id from the list, or a few words) and `when` (a few words, or empty).",
   "- `visibility`: secret (only who and witnesses ever learn it), local (people nearby will hear of it), public (the whole place will).",
-  "- `effects` (at most 3, usually none) are proposals from this list only: {\"type\":\"front_clock\",\"front\":\"f1\"}, {\"type\":\"relation\",\"a\":\"p1\",\"b\":\"p2\",\"change\":\"closer|cooler|break\"}, {\"type\":\"npc_moved\",\"who\":\"p1\",\"to\":\"l1\"}, {\"type\":\"injury_healed\",\"who\":\"p1\"}. A person in an effect must be in who or witnesses.",
+  "- `effects` (at most 3, usually none) are proposals from this list only: {\"type\":\"front_clock\",\"front\":\"f1\"}, {\"type\":\"relation\",\"a\":\"p1\",\"b\":\"p2\",\"change\":\"closer|cooler|break\"}, {\"type\":\"npc_moved\",\"who\":\"p1\",\"to\":\"l1\"}, {\"type\":\"injury_healed\",\"who\":\"p1\"}, {\"type\":\"mood\",\"who\":\"p1\",\"mood\":\"shaken, on edge\"} (how an event that touches a person leaves them, 1 to 5 words in English). A person in an effect must be in who or witnesses.",
   "- Do not repeat the recent events, not even reworded: an event is a step beyond them (a decision, a move, a meeting, a message), never the same moment again. If nothing fits, answer with an empty list.",
   "Answer with one JSON object and nothing else: {\"events\":[{\"who\":[\"p1\"],\"what\":\"...\",\"where\":\"l1\",\"when\":\"...\",\"witnesses\":[],\"visibility\":\"secret\",\"effects\":[]}]}",
 ].join("\n");
@@ -1040,7 +1047,7 @@ const ABOUT_MAX = 140;
 const GOAL_MAX = 200;
 const TIES_MAX = 3;
 const PERSON_MAX = 640;
-const whoWords = (p) => [p.about ? "is: " + cut(str(p.about), ABOUT_MAX) : "", p.goal ? "wants " + cut(str(p.goal), GOAL_MAX) : "", arr(p.ties).length ? "ties: " + p.ties.slice(0, TIES_MAX).join(", ") : "", p.where ? "at " + str(p.where) : ""];
+const whoWords = (p) => [p.about ? "is: " + cut(str(p.about), ABOUT_MAX) : "", p.goal ? "wants " + cut(str(p.goal), GOAL_MAX) : "", arr(p.ties).length ? "ties: " + p.ties.slice(0, TIES_MAX).join(", ") : "", p.where ? "at " + str(p.where) : "", p.agreed ? "has agreed to: " + cut(str(p.agreed), 160) : ""];
 
 /**
  * The request's text. `input`: { k, scene: { place, present: [names] }, span (minutes), fronts: [{ id, name, goal, clock, size }],
@@ -1069,6 +1076,8 @@ export function buildPrompt(input) {
   if (str(input.rumourTasks)) out.push(String(input.rumourTasks));
   // #675: the step of somebody's own plan the roll asked for (planTask), "" when none
   if (str(input.planTask)) out.push(String(input.planTask));
+  // #675: two people the roll lets meet (meetTask), "" when none
+  if (str(input.meetTask)) out.push(String(input.meetTask));
   const system = SYSTEM.replace("{K}", String(k));
   const user = out.join("\n\n");
   return { system, user, tokens: Math.ceil((system.length + user.length) / 4) };
@@ -1201,6 +1210,58 @@ export function planTask(plan) {
     "Write this as one of the events, with " + plan.who + " in `who`; in that event also give \"plan\": true and \"next\": what " + plan.name + (plan.outcome === "done" ? " means to do after it" : " means to try instead") + " (at most 20 words, never about the player's character). One step only: the plan itself is not finished.";
 }
 
+/** Of 100: up to this, two absent people who are at the same place meet. */
+export const MEET = 60;
+/** How many of the newest events are looked at for "they had an event together already". */
+const MEET_LOOK = 8;
+
+/** Registry id -> { id, name } of the place each person's newest event left them at: a move, or the place of an event they were in. The scene has not shown them since. */
+export function standing(events, index, snaps, msgs, personIds) {
+  const keys = arr(msgs).map(keyOf);
+  const out = new Map();
+  for (const e of arr(events)) {
+    if (e.status !== "active") continue;
+    const put = (who, place) => {
+      const p = index.resolve(str(who));
+      const pl = PLACE_ID.test(str(place)) ? index.resolve(str(place)) : null;
+      if (p && pl && pl.kind === "place") out.set(str(p.id), { id: str(pl.id), name: str(pl.name), key: str(e.afterKey) });
+    };
+    for (const w of [...arr(e.who), ...arr(e.witnesses)]) put(w, e.where);
+    for (const f of arr(e.effects)) if (f.type === "npc_moved") put(f.who, f.to);
+  }
+  const shown = (id, key) => keys.slice(keys.indexOf(key) + 1).some((k) => isObj(snaps[k]) && presentIds(index, arr(snaps[k].present).map(str), personIds).has(id));
+  for (const [id, w] of out) if (shown(id, w.key)) out.delete(id);
+  return out;
+}
+
+/** The pairs of `ids` who stand at one place and had no event together lately: [{ a, b, place }]. */
+export function meetPairs(ids, where, events) {
+  const lately = arr(events).filter((e) => e.status === "active").slice(-MEET_LOOK);
+  const together = (a, b) => lately.some((e) => [...arr(e.who), ...arr(e.witnesses)].includes(a) && [...arr(e.who), ...arr(e.witnesses)].includes(b));
+  const out = [];
+  for (let i = 0; i < ids.length; i++)
+    for (let j = i + 1; j < ids.length; j++) {
+      const x = where.get(ids[i]);
+      const y = where.get(ids[j]);
+      if (x && y && x.id === y.id && !together(ids[i], ids[j])) out.push({ a: ids[i], b: ids[j], place: x.id });
+    }
+  return out;
+}
+
+/** Which pair may meet this pass and whether they do, or null when nobody shares a place. */
+export function rollMeeting(pairs, random = Math.random) {
+  if (!arr(pairs).length) return null;
+  const p = pairs[Math.min(pairs.length - 1, Math.floor(random() * pairs.length))];
+  const got = Math.min(100, Math.floor(random() * 100) + 1);
+  return { ...p, got, met: got <= MEET };
+}
+
+/** The line that asks the model for that meeting, "" when they miss each other. */
+export function meetTask(m, nameOf) {
+  if (!isObj(m) || !m.met) return "";
+  return "Two people who meet this time: " + m.a + " " + nameOf(m.a) + " and " + m.b + " " + nameOf(m.b) + ", both at " + m.place + " " + nameOf(m.place) + ". Write one of the events about it, with both in `who` and \"where\": \"" + m.place + "\": what they talk about or do, out of what each of them wants and knows. If they are strangers, a short exchange is enough.";
+}
+
 /** Registry id -> the Dashboard's entry of that person in `map` (an object keyed by Dashboard names). */
 function byPerson(map, index, personIds) {
   const low = new Map(Object.entries(isObj(personIds) ? personIds : {}).map(([n, id]) => [n.toLowerCase(), id]));
@@ -1282,8 +1343,9 @@ function effectsView(e, nameOf, seen, fronts) {
     ...(f.a ? { a: nameOf(f.a), b: nameOf(f.b), change: f.change } : {}),
     ...(f.to ? { to: nameOf(f.to) } : {}),
     ...(f.item ? { item: nameOf(f.item) } : {}),
+    ...(f.mood ? { mood: f.mood } : {}),
     ...(f.front ? { front: fronts.get(f.front) || f.front } : {}),
-    ...(e.applies && f.type === "front_clock" ? { done: seen.world >= n } : e.applies && f.type === "relation" ? { done: seen.dash >= n } : {}),
+    ...(e.applies && f.type === "front_clock" ? { done: seen.world >= n } : e.applies && (f.type === "relation" || f.type === "mood") ? { done: seen.dash >= n } : {}),
   }));
   if (isObj(e.plan)) out.push({ type: "plan", who: nameOf(e.plan.who), outcome: e.plan.outcome, next: str(e.plan.next), done: seen.dash >= n });
   return out;
@@ -1735,12 +1797,23 @@ export function gatherInput(fsx, chatId, state, cfg, due, msgs = []) {
   const dashCfg = readJson(fsx, "dashboard/config.json", null);
   const plansOn = isObj(dashCfg) && isObj(dashCfg.agenda) && dashCfg.agenda.on === true;
   const plans = plansOn ? byPerson(last.agenda, index, personIds) : new Map();
+  // an open agreement with a date (the Dashboard keeps them): the pass must not send that person away from it
+  const agreed = new Map();
+  if (cfg.agreements) {
+    const today = Number(isObj(last.clock) && last.clock.day) || 1;
+    for (const a of arr(last.agreements)) {
+      if (!isObj(a) || a.status !== "open" || !str(a.who)) continue;
+      const days = (Number(a.day) || today) - today;
+      const says = str(a.what) + (str(a.place) ? " (" + str(a.place) + ")" : "") + ", " + (days <= 0 ? "today" : days === 1 ? "tomorrow" : "in " + days + " days") + (a.approx ? "" : " at " + str(a.time));
+      for (const id of byPerson({ [str(a.who)]: 1 }, index, personIds).keys()) if (!agreed.has(id)) agreed.set(id, says);
+    }
+  }
   const shown = byPerson({ ...(isObj(last.chars) ? last.chars : {}), ...Object.fromEntries(arr(last.edges).filter(isObj).map((e) => [str(e.from), 1])) }, index, personIds);
   const moved = whereabouts(state.events, index, snaps, msgs, personIds);
   const lifeOf = (id) => {
     const mine = plans.get(id);
     const plan = mine ? leadPlan(mine.v) : null;
-    return { plan, goal: plan ? plan.text + (plan.step ? " (next: " + plan.step + ")" : "") : "", ties: shown.has(id) ? tieWords(last.edges, shown.get(id).name) : [], where: moved.get(id) || "" };
+    return { plan, goal: plan ? plan.text + (plan.step ? " (next: " + plan.step + ")" : "") : "", ties: shown.has(id) ? tieWords(last.edges, shown.get(id).name) : [], where: moved.get(id) || "", agreed: agreed.get(id) || "" };
   };
   const world = readJson(fsx, "world/state/" + chatId + ".json", null);
   const fronts = arr(isObj(world) ? world.fronts : []).filter((x) => isObj(x) && x.status !== "past" && /^f\d{1,6}$/.test(str(x.id)));
@@ -1796,7 +1869,7 @@ export function gatherInput(fsx, chatId, state, cfg, due, msgs = []) {
     if (w) byPlace.set(w, [...(byPlace.get(w) || []), ...e.who, ...e.witnesses]);
   }
   const ties = tiesOf([...active.map((e) => [...e.who, ...e.witnesses]), ...byPlace.values(), ...facts.map((x) => x.knowers)]);
-  return { input, ctx: { index, present, fronts: fronts.map((x) => str(x.id)) }, people: npcs.length + absent.length, movers: [...input.npcs, ...input.absent].filter((p) => p.plan), facts, ties };
+  return { input, ctx: { index, present, fronts: fronts.map((x) => str(x.id)) }, people: npcs.length + absent.length, movers: [...input.npcs, ...input.absent].filter((p) => p.plan), pairs: meetPairs([...input.npcs, ...input.absent].map((p) => p.id), standing(state.events, index, snaps, msgs, personIds), state.events), facts, ties };
 }
 
 const nameIn = (index) => (id) => {
@@ -1868,19 +1941,22 @@ function runRoute(req, host) {
     // #675: one step of one absent person's own plan, rolled here too
     const lastPlan = state.log.slice().reverse().find((l) => isObj(l.plan) && !l.undone);
     const own = cfg.plans ? rollPlan({ people: g.movers, last: lastPlan ? str(lastPlan.plan.who) : "", ...(typeof host.random === "function" ? { random: host.random } : {}) }) : null;
-    const input = { ...g.input, rumourTasks: rumourTasks(plan, nameIn(g.ctx.index)), planTask: planTask(own) };
+    // two absent people at one place; a pass that writes one event leaves it to the plan
+    const meet = cfg.meetings && (cfg.k > 1 || !planTask(own)) ? rollMeeting(g.pairs, typeof host.random === "function" ? host.random : undefined) : null;
+    const input = { ...g.input, rumourTasks: rumourTasks(plan, nameIn(g.ctx.index)), planTask: planTask(own), meetTask: meetTask(meet, nameIn(g.ctx.index)) };
     host.llm.request("meanwhile", requestFor(input, pick.model, MAX_TOKENS));
-    return { __llmPending: true, stash: { due, model: pick.model, started: now, retry: false, plan, own } };
+    return { __llmPending: true, stash: { due, model: pick.model, started: now, retry: false, plan, own, meet } };
   }
   // the answer: the pass is pinned to the message it was started at
   const due = isObj(stash.due) ? stash.due : null;
   if (!due || !due.to) return ok({ ok: false, reason: "error", message: "the pass lost its start" });
   const g = gatherInput(fsx, chatId, state, cfg, due, chat.msgs);
   const own = isObj(stash.own) ? stash.own : null;
+  const meet = isObj(stash.meet) ? stash.meet : null;
   const plan = isObj(stash.plan) ? { hops: arr(stash.plan.hops), birth: isObj(stash.plan.birth) ? stash.plan.birth : null, fades: arr(stash.plan.fades), rolls: arr(stash.plan.rolls) } : { hops: [], birth: null, fades: [], rolls: [] };
   const retry = stash.retry === true;
   const again = (maxTokens) => {
-    host.llm.request("meanwhile_retry", requestFor({ ...g.input, rumourTasks: rumourTasks(plan, nameIn(g.ctx.index)), planTask: planTask(own) }, stash.model, maxTokens));
+    host.llm.request("meanwhile_retry", requestFor({ ...g.input, rumourTasks: rumourTasks(plan, nameIn(g.ctx.index)), planTask: planTask(own), meetTask: meetTask(meet, nameIn(g.ctx.index)) }, stash.model, maxTokens));
     return { __llmPending: true, stash: { ...stash, retry: true } };
   };
   if (!retry && r.error && isRateLimit(r)) return again(MAX_TOKENS);
@@ -1908,7 +1984,9 @@ function runRoute(req, host) {
   const rumLog = plan.rolls.length ? { rolls: plan.rolls.slice(0, 20), ...(rum.born ? { born: rum.born.id } : {}), ...(rum.hops ? { hops: rum.hops } : {}), ...(rum.notes.length ? { notes: rum.notes.slice(0, 6) } : {}) } : null;
   const carried = built.events.find((e) => e.plan);
   const ownLog = own ? { who: own.who, got: own.got, need: PLAN_DONE, outcome: own.outcome, text: own.text, ...(own.outcome === "wait" ? {} : { event: carried ? carried.id : "" }) } : null;
-  st = count({ ...st, lastFailAt: 0, log: [...st.log, { ...base, offered: raw.length, kept: built.events.length, dropped: built.dropped.map((d) => d.reason).slice(0, 10), events: built.events.map((e) => ({ id: e.id, who: e.who, visibility: e.visibility })), ...(rumLog ? { rumours: rumLog } : {}), ...(ownLog ? { plan: ownLog } : {}) }].slice(-LOG_KEEP) });
+  const metIn = meet && meet.met ? built.events.find((e) => e.who.includes(meet.a) && e.who.includes(meet.b)) : null;
+  const meetLog = meet ? { a: meet.a, b: meet.b, place: meet.place, got: meet.got, need: MEET, met: meet.met, ...(metIn ? { event: metIn.id } : {}) } : null;
+  st = count({ ...st, lastFailAt: 0, log: [...st.log, { ...base, offered: raw.length, kept: built.events.length, dropped: built.dropped.map((d) => d.reason).slice(0, 10), events: built.events.map((e) => ({ id: e.id, who: e.who, visibility: e.visibility })), ...(rumLog ? { rumours: rumLog } : {}), ...(ownLog ? { plan: ownLog } : {}), ...(meetLog ? { meet: meetLog } : {}) }].slice(-LOG_KEEP) });
   saveState(fsx, st);
   // M4: the feed Social may read
   try {
@@ -1937,7 +2015,8 @@ function stateRoute(req, host) {
   const rollsOf = (x) => (isObj(x) ? { ...x, rolls: arr(x.rolls).map((o) => (cfg.spoilers === "none" ? { kind: o.kind, need: o.need, got: o.got, hit: o.hit } : { ...o, ...(o.who ? { who: nameOf(o.who) } : {}) })), notes: arr(x.notes).map(named) } : undefined);
   // whose plan moved and how it went; under Nothing no name, the plan's words only under Everything
   const planOf = (p) => ({ got: p.got, need: p.need, outcome: p.outcome, written: p.outcome === "wait" || !!p.event, ...(cfg.spoilers === "none" ? {} : { who: nameOf(p.who) }), ...(cfg.spoilers === "all" ? { text: p.text } : {}) });
-  const log = state.log.slice().reverse().map((l) => ({ ...l, dropped: arr(l.dropped).map(named), events: arr(l.events).map((e) => (cfg.spoilers === "none" ? { id: e.id, visibility: e.visibility } : { ...e, who: arr(e.who).map(nameOf) })), ...(l.rumours ? { rumours: rollsOf(l.rumours) } : {}), ...(isObj(l.plan) ? { plan: planOf(l.plan) } : {}) }));
+  const meetOf = (m) => ({ got: m.got, need: m.need, met: m.met === true, written: !m.met || !!m.event, ...(cfg.spoilers === "none" ? {} : { a: nameOf(m.a), b: nameOf(m.b), place: nameOf(m.place) }) });
+  const log = state.log.slice().reverse().map((l) => ({ ...l, dropped: arr(l.dropped).map(named), events: arr(l.events).map((e) => (cfg.spoilers === "none" ? { id: e.id, visibility: e.visibility } : { ...e, who: arr(e.who).map(nameOf) })), ...(l.rumours ? { rumours: rollsOf(l.rumours) } : {}), ...(isObj(l.plan) ? { plan: planOf(l.plan) } : {}), ...(isObj(l.meet) ? { meet: meetOf(l.meet) } : {}) }));
   // #675: what each event changed, and whether it was counted yet; only under Everything
   const world = readJson(fsx, "world/state/" + chatId + ".json", null);
   const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
@@ -1953,6 +2032,8 @@ function stateRoute(req, host) {
     events: state.events.filter((e) => e.status === "active").reverse().map((e) => ({ ...spoilerView(e, cfg.spoilers, index), ...(cfg.spoilers === "all" ? { effects: effectsView(e, nameOf, seen, frontNames) } : {}) })),
     // the Dashboard keeps the plans; with its Own plans off there is nothing to move
     ownPlans: isObj(dashCfg) && isObj(dashCfg.agenda) && dashCfg.agenda.on === true,
+    // the Dashboard keeps the agreements: how many wait, for the line under the switch
+    agreements: newest ? arr(snaps[newest].agreements).filter((a) => isObj(a) && a.status === "open").length : 0,
     // S3: what the spoiler setting allows (Nothing: none), active first, newest first
     rumours: cfg.spoilers === "none" ? [] : state.rumours.slice().reverse().sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1)).map((x) => rumourView(x, cfg.spoilers, nameOf)),
     log,

@@ -21,11 +21,15 @@ export interface MeanwhileConfig {
   effects?: boolean
   /** #675: a pass may move one step of one absent person's own plan (default on; missing from an older plugin) */
   plans?: boolean
+  /** #675: two absent people at one place may meet (default on; missing from an older plugin) */
+  meetings?: boolean
+  /** #675: agreements with a date are noticed and told by the Dashboard (default on; missing from an older plugin) */
+  agreements?: boolean
 }
 
 /** What an event changed, with names. `done`: counted yet or not (absent when nothing counts it). */
 export interface MeanwhileEffect {
-  type: 'front_clock' | 'relation' | 'item_moved' | 'npc_moved' | 'injury_healed' | 'plan' | string
+  type: 'front_clock' | 'relation' | 'item_moved' | 'npc_moved' | 'injury_healed' | 'mood' | 'plan' | string
   who?: string
   a?: string
   b?: string
@@ -35,6 +39,7 @@ export interface MeanwhileEffect {
   front?: string
   outcome?: 'done' | 'snag'
   next?: string
+  mood?: string
   done?: boolean
 }
 
@@ -47,6 +52,18 @@ export interface MeanwhilePlanLog {
   /** the model wrote the step (always true for "wait": there is nothing to write) */
   written: boolean
   text?: string
+}
+
+/** Two absent people at one place and what the roll said. No names under "Nothing". */
+export interface MeanwhileMeetLog {
+  a?: string
+  b?: string
+  place?: string
+  got: number
+  need: number
+  met: boolean
+  /** the model wrote the meeting (always true when they missed each other) */
+  written: boolean
 }
 
 /** An event as the panel may see it: `none` has no names, `hints` no text, `all` everything. */
@@ -120,6 +137,7 @@ export interface MeanwhileLogEntry {
   undone?: boolean
   rumours?: MeanwhileRumourLog
   plan?: MeanwhilePlanLog
+  meet?: MeanwhileMeetLog
 }
 
 export interface MeanwhileState {
@@ -131,6 +149,8 @@ export interface MeanwhileState {
   rumours?: MeanwhileRumour[]
   /** the Dashboard's Own plans are on: without them there is no plan to move */
   ownPlans?: boolean
+  /** how many agreements wait for their time (the Dashboard keeps them) */
+  agreements?: number
   log: MeanwhileLogEntry[]
   usage: { input: number; output: number; cost: number; runs: number }
 }

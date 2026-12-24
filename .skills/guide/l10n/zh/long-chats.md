@@ -1,4 +1,4 @@
-<!-- source: 72d71d17f26d -->
+<!-- source: fea0273c4392 -->
 # 长聊天与 token 开销
 
 一个持续数周的聊天会不断增长，每条回复都会把更多内容发给模型。如果你的回复变慢或变贵，或者模型忘记了故事的开头，这一页就是为你准备的。
@@ -23,7 +23,7 @@
 
 在同一个区块里，"Older messages leave the prompt" 有两个选项：
 
-- **Only when the window is full**（默认）：只要放得下，每条消息都会发送。
+- **Only when the window is full**（默认）：只要放得下，每条消息都会发送。然后最旧的场景整体退出，其章节取而代之。聊天中的一条红线“Messages above that are in neither the prompt nor a chapter”表示窗口太小，放不下一个还没有章节的场景：等待章节，或者选择窗口更大的模型。
 - **By scenes**：一旦某一章包含了一个场景，这个场景就会被这一章替换。只有最后几条消息保持逐字发送（"Direct messages after the scenes"，2 条或更多）。最新的场景还没有对应的章，所以会完整发送。
 
 "By scenes" 会损失一些细节：一章是复述，所以较弱的模型可能会丢掉小东西。把绝不能丢失的事实钉住（[[litopys]]）。其他削减方式：

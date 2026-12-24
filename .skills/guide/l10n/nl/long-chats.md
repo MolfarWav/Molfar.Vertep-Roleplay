@@ -1,4 +1,4 @@
-<!-- source: 72d71d17f26d -->
+<!-- source: fea0273c4392 -->
 # Lange chats en tokenkosten
 
 Een chat die weken meegaat groeit, en elk antwoord stuurt er meer van naar het model. Deze pagina is voor iedereen wiens antwoorden traag of duur worden, of wiens model het begin van het verhaal vergeet.
@@ -23,7 +23,7 @@ Het record heeft zijn eigen grootte. In hetzelfde blok is "Memory size" standaar
 
 In hetzelfde blok heeft "Older messages leave the prompt" twee keuzes:
 
-- **Only when the window is full** (standaard): elk bericht wordt verstuurd zolang het past.
+- **Only when the window is full** (standaard): elk bericht wordt verstuurd zolang het past. Daarna verdwijnen de oudste scènes in hun geheel en nemen hun hoofdstukken hun plaats in. Een rode lijn in de chat, "Messages above that are in neither the prompt nor a chapter", betekent dat het venster te klein is voor een scène die nog geen hoofdstuk heeft: wacht op het hoofdstuk, of kies een model met een groter venster.
 - **By scenes**: zodra een hoofdstuk een scène bevat, wordt de scène vervangen door het hoofdstuk. Alleen de laatste berichten blijven woord voor woord ("Direct messages after the scenes", 2 of meer). De nieuwste scène heeft nog geen hoofdstuk, dus die wordt volledig verstuurd.
 
 "By scenes" kost wat detail: een hoofdstuk is een navertelling, dus een zwak model kan iets kleins verliezen. Pin een feit vast dat nooit verloren mag gaan ([[litopys]]). Andere bezuinigingen:

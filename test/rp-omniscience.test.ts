@@ -208,7 +208,7 @@ describe("omniscience: the optional hidden plan for a narrator (#184 P1d)", () =
     planOn();
     for (const op of ["send", "next", "swipe"]) expect(textOf(L.llmRequest(withOp(op), mockHost().host))).toContain("Hidden plan");
     expect(textOf(L.llmRequest(withOp("continue"), mockHost().host))).not.toContain("Hidden plan");
-    expect(L.llmRequest(withOp("impersonate"), mockHost().host)).toBeNull();
+    expect(textOf(L.llmRequest(withOp("impersonate"), mockHost().host))).not.toContain("Hidden plan");
   });
 
   it("needs the brief: not for one character's reply, not when the brief switch is off, not when nothing is restricted", () => {
