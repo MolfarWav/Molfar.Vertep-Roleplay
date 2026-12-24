@@ -3,7 +3,7 @@
 
 import type { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
-import type { WorldDiceMode, WorldDiceStat, WorldDiceTilt } from '@/lib/world'
+import type { WorldDiceMode, WorldDiceStat, WorldDiceTilt, WorldDiceWhen } from '@/lib/world'
 
 export type T = ReturnType<typeof useT>
 
@@ -26,9 +26,10 @@ export function eventLineKey(v: { eventStage?: 'seed' | 'land'; eventWaited?: bo
 }
 
 /** "events on" or "events off", then "dice: Hint" when the dice are known: the adds-to-the-story card's chips. */
-export function addsChips(t: T, v: { insert: boolean; dice?: WorldDiceMode; pause?: number }): string[] {
+export function addsChips(t: T, v: { insert: boolean; dice?: WorldDiceMode; pause?: number; life?: number }): string[] {
   const out = [v.insert ? t('world.chip.eventsOn') : t('world.chip.eventsOff')]
   if (v.pause && v.pause > 0) out.push(t('world.chip.pause', { n: v.pause }))
+  if (v.life && v.life > 0) out.push(t('world.chip.life', { n: v.life }))
   if (v.dice) out.push(t('world.chip.dice', { mode: t(`world.opt.dice.${v.dice}` as MsgKey) }))
   return out
 }
@@ -38,13 +39,19 @@ export function limitsSummary(t: T, v: { textMax: number; changesMax: number }):
   return t('world.fold.limitsSum', { chars: v.textMax, n: v.changesMax })
 }
 
-/** The Dice details fold, closed: "By the action · Even · 30% of replies · world 10%". */
-export function diceSummary(t: T, v: { stat: WorldDiceStat; tilt: WorldDiceTilt; chance: number; life: number }): string {
+/** The action check's tile: "Off", or "Hint · in tense scenes". */
+export function checkSummary(t: T, v: { mode: WorldDiceMode; when?: WorldDiceWhen }): string {
+  const mode = t(`world.opt.dice.${v.mode}` as MsgKey)
+  return v.mode === 'off' || !v.when ? mode : `${mode} · ${t(`world.opt.diceWhen.${v.when}` as MsgKey)}`
+}
+
+/** The Dice details fold, closed: "By the action · Even · 30% of replies · closeness 10%". */
+export function diceSummary(t: T, v: { stat: WorldDiceStat; tilt: WorldDiceTilt; chance: number; pace: number }): string {
   return t('world.fold.diceSum', {
     stat: t(`world.opt.diceStat.${v.stat}` as MsgKey),
     tilt: t(`world.opt.diceTilt.${v.tilt}` as MsgKey),
     chance: v.chance,
-    life: v.life,
+    pace: v.pace,
   })
 }
 

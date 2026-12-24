@@ -149,7 +149,7 @@ describe("each plugin's ceiling is the table's row for the same chat", () => {
     agree({});
     writeJson("world/state/c1.json", { settings: { level: "director", insert: true, dice: "d6" } });
     agree({});
-    expect(byId(askAll("c1"))).toMatchObject({ "world here": 258, "world event": 115, "world dice": 60 });
+    expect(byId(askAll("c1"))).toMatchObject({ "world here": 258, "world event": 115, "world dice": 600 });
     agree({ promptBoard: { off: ["plugin:world"] } });
   });
   it("World: a cast deck with cards makes room for the card's text in the note of a new person", () => {

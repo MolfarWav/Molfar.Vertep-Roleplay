@@ -79,7 +79,7 @@ describe("world state", () => {
       ],
       log: [1, { at: 1 }],
     }, "c1");
-    expect(s.settings).toEqual({ level: "off", everyN: 50, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "off", castShow: false, tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false, fit: true });
+    expect(s.settings).toEqual({ level: "off", everyN: 50, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, diceWhen: "", diceFit: "", diceGuard: "", lifeApart: false, lifeShow: "", breather: -1, diceShow: false, cast: "off", castShow: false, tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false, fit: true });
     expect(s.entities.map((e) => [e.id, e.kind, e.status, e.aliases])).toEqual([["n1", "person", "active", []], ["n7", "fact", "past", ["Cee"]]]);
     expect(s.nextId).toBe(8);
     expect(s.log).toEqual([{ at: 1 }]);
@@ -164,7 +164,7 @@ describe("routes", () => {
     expect(route(m.host, "POST", "/world/update", { chatId: "c1" }).json).toEqual({ ok: true, skipped: "off" });
     expect(route(m.host, "PUT", "/world/settings", { chatId: "c1", level: "boss" }).status).toBe(400);
     const on = route(m.host, "PUT", "/world/settings", { chatId: "c1", level: "chronicler", everyN: 1 }).json;
-    expect(on.settings).toEqual({ level: "chronicler", everyN: 1, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "normal", castShow: false, tidy: true, castDeck: true, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false, fit: true });
+    expect(on.settings).toEqual({ level: "chronicler", everyN: 1, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, diceWhen: "", diceFit: "", diceGuard: "", lifeApart: false, lifeShow: "", breather: -1, diceShow: false, cast: "normal", castShow: false, tidy: true, castDeck: true, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false, fit: true });
     // reads the last two messages (everyN * 2, at least 2), not the whole chat
     expect(JSON.parse(m.files["world/state/c1.json"]!).lastKey).toBe("m2#0");
   });
@@ -402,7 +402,7 @@ describe("the llmRequest hook", () => {
 });
 
 describe("the dice (code rolls before the reply)", () => {
-  const diceProfile = (dice: string, extra: Record<string, unknown> = {}) => ({ id: "living", options: { dice, diceStat: "affection", diceChance: 100, ...extra } });
+  const diceProfile = (dice: string, extra: Record<string, unknown> = {}) => ({ id: "living", options: { dice, diceStat: "affection", diceChance: 100, diceWhen: "any", diceFit: false, ...extra } });
   const req = (extra: Record<string, unknown> = {}) => ({ key: "reply", request: { sessionId: "c1", messages: [{ role: "system", content: "sys" }, { role: "user", content: "I take her hand." }] }, turn: { op: "send", ...extra } });
   const snap = (stats: Record<string, number>) => ({ ...calm("social"), present: ["Odarka"], chars: { Odarka: { stats } } });
   const withDice = (dice: string, extra: Record<string, string> = {}, level = "living") => {
@@ -557,14 +557,15 @@ describe("the dice (code rolls before the reply)", () => {
     expect(paceInsert({ gated: true, outcome: "full", total: 11 } as any, "flavour", "", null)).toContain("closeness-wise not known");
     // through the hook: a Pace part in the Inspector, a "pace" row in the log, a chat's 0 means never
     const m = withDice("flavour", {}, "living");
-    expect(route(m.host, "PUT", "/world/settings", { chatId: "c1", dicePace: 100 }).json.dice.pace).toBe(100);
+    // (the action's own roll waits for the player here: one reply gets one of the two checks)
+    expect(route(m.host, "PUT", "/world/settings", { chatId: "c1", dicePace: 100, diceWhen: "ask" }).json.dice.pace).toBe(100);
     const out = llmRequest(req(), m.host) as { promptSources: any };
     expect(out.promptSources.parts.map((p: any) => p.label)).toContain("Pace");
     const log = route(m.host, "GET", "/world/dice", {}, { chatId: "c1" }).json.rolls;
     expect(log.some((r: any) => r.kind === "pace" && r.inserted === true && r.who === "Odarka")).toBe(true);
     route(m.host, "PUT", "/world/profiles", { id: "living", options: { dice: "flavour", diceStat: "auto", diceChance: 100, dicePace: 100 } });
     expect(route(m.host, "PUT", "/world/settings", { chatId: "c1", dicePace: 0 }).json.dice.pace).toBe(0);
-    expect((llmRequest(req(), m.host) as any).promptSources.parts.map((p: any) => p.label)).not.toContain("Pace");
+    expect(llmRequest(req(), m.host)).toBe(null);
     expect(route(m.host, "PUT", "/world/settings", { chatId: "c1", dicePace: -1 }).json.dice.pace).toBe(100);
     // with the dice off, nothing is rolled
     expect(llmRequest(req(), withDice("off", { dicePace: 100 }).host)).toBe(null);
@@ -585,13 +586,13 @@ describe("the dice (code rolls before the reply)", () => {
     expect(llmRequest(req(), m.host)).toBe(null);
     const view = route(m.host, "PUT", "/world/settings", { chatId: "c1", dice: "strict", diceStat: "comfort", diceChance: 100 }).json;
     expect(view.settings).toMatchObject({ dice: "strict", diceStat: "comfort", diceChance: 100 });
-    expect(view.dice).toEqual({ mode: "strict", stat: "comfort", chance: 100, tilt: "even", life: 0, pace: 0 });
+    expect(view.dice).toEqual({ mode: "strict", stat: "comfort", chance: 100, tilt: "even", life: 0, pace: 0, when: "any", fit: false, guard: true });
     const out = llmRequest(req(), m.host) as { promptSources: any };
     expect(out.promptSources.parts[0].text).toContain("(comfort of Odarka)");
     expect(out.promptSources.parts[0].text).toContain("This result binds");
     // "" hands the decision back to the profile
     const back = route(m.host, "PUT", "/world/settings", { chatId: "c1", dice: "", diceStat: "", diceChance: 0 }).json;
-    expect(back.dice).toEqual({ mode: "off", stat: "affection", chance: 100, tilt: "even", life: 0, pace: 0 });
+    expect(back.dice).toEqual({ mode: "off", stat: "affection", chance: 100, tilt: "even", life: 0, pace: 0, when: "any", fit: false, guard: true });
     expect(llmRequest(req(), m.host)).toBe(null);
   });
 
@@ -1009,7 +1010,7 @@ describe("P3 stage 2: profile options", () => {
     expect(after.fronts[0].clock).toBe(clockStep(d).by);
     expect(!!after.fronts[0].stirred).toBe(clockStep(d).stirred);
     expect(after.clockReplies).toBe(1);
-    expect(route(m.host, "GET", "/world/profiles").json.profiles.find((p: any) => p.id === "living").options).toEqual({ clocks: "code", clockEvery: 2, eventByClock: true, deck: false, dice: "off", diceStat: "auto", diceChance: 25, diceTilt: "even", diceLife: 0, dicePace: 0, breather: 4, leadUp: true, cast: "normal", castDeck: true });
+    expect(route(m.host, "GET", "/world/profiles").json.profiles.find((p: any) => p.id === "living").options).toEqual({ clocks: "code", clockEvery: 2, eventByClock: true, deck: false, dice: "off", diceStat: "auto", diceChance: 25, diceTilt: "even", diceLife: 0, dicePace: 0, diceWhen: "tense", diceFit: true, diceGuard: true, lifeApart: false, breather: 4, leadUp: true, cast: "normal", castDeck: true });
   });
 });
 

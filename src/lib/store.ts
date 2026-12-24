@@ -47,7 +47,7 @@ import {
   enginePersonaToUI, presetToEngine, enginePresetToUI,
   lorebookToEngine, engineLorebookToUI, regexToEngine, engineRegexToUI, updateMessageDirections,
 } from './engine'
-import { carryWorld, libraryBooks, rollbackWorld, triggerWorldUpdate, worldSettling } from './world'
+import { carryWorld, libraryBooks, postDicePick, rollbackWorld, setDicePick, triggerWorldUpdate, useDicePick, worldSettling } from './world'
 import { triggerMeanwhile } from './meanwhile'
 import { directionOnForNewChat, directionSetForNewChat, triggerDirection } from './direction'
 import { listAgentSets, listInstalledAgents, triggerAgentsRun, triggerParallelAgents } from './agents'
@@ -1515,6 +1515,17 @@ export const useApp = create<AppState>()(
             }
           } catch { /* provider failed — send exactly what was typed */ }
         }
+        // the player's word on this message's roll goes to the World DM first: its code rolls while the request is built
+        const dicePick = useDicePick.getState().chats[chatId]
+        if (dicePick) {
+          try {
+            await postDicePick(chatId, dicePick)
+            setDicePick(chatId, null)
+          } catch {
+            toast.error(t('world.pick.failed', resolveLanguage(get().settings.language)))
+            return 'not-sent'
+          }
+        }
         const before = new Set(chat.messages.map((m) => m.id))
         // whether THIS send was stopped is told by the clock, not by a flag per chat: a second send started right after a
         // Stop used to clear the flag before this one had read it, and the stopped message came back into the box (#384)
@@ -1539,6 +1550,8 @@ export const useApp = create<AppState>()(
         // the run failed: the transcript is refreshed by now; the turn either landed or it did not
         const landed = get().chats.find((c) => c.id === chatId)?.messages.some((m) =>
           m.role === 'user' && !before.has(m.id) && !m.id.startsWith('pending-') && m.swipes[m.activeSwipe]?.content === splitDirections(sendText).text)
+        // the message comes back to the box, and the choice for its roll with it
+        if (!landed && dicePick) setDicePick(chatId, dicePick)
         return landed ? 'sent' : 'not-sent'
       },
       stopStreaming: () => {

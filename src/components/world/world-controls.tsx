@@ -13,7 +13,7 @@ import { FitCard, fitSummary, kindName } from '@/components/world/world-fit'
 import { Switch } from '@/components/ui/switch'
 import { TONES } from '@/components/ui/tone'
 import { WorldTask } from './world-task'
-import { DiceFields } from './dice-fields'
+import { DiceFields, LifeFields } from './dice-fields'
 import { DiceLog } from './dice-log'
 import { CastCard } from './world-cast'
 import { CastDeckCard } from './world-cast-deck'
@@ -22,7 +22,7 @@ import { LearningCard } from './world-memory'
 import { MeanwhileCard } from './world-meanwhile'
 import { WorldRecords } from './world-records'
 import { SoFarTiles, type TileKey } from './world-so-far'
-import { addsChips, eventLineKey, limitsSummary, scheduleChips, writesChips } from './world-summaries'
+import { addsChips, checkSummary, eventLineKey, limitsSummary, scheduleChips, writesChips } from './world-summaries'
 import { SoulModelPicker } from '@/components/dashboard/soul-model-picker'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
@@ -462,12 +462,14 @@ export function WorldControls({
       stat={view.dice.stat}
       chance={view.dice.chance}
       tilt={view.dice.tilt}
-      life={view.dice.life}
       pace={view.dice.pace}
+      when={view.dice.when}
+      fit={view.dice.fit}
+      guard={view.dice.guard}
       show={view.settings.diceShow}
       disabled={!on}
       onShow={(v) => void save({ diceShow: v }).then(() => refreshDice(chatId, true))}
-      onChange={(p) => void save({ ...(p.dice ? { dice: p.dice } : {}), ...(p.diceStat ? { diceStat: p.diceStat } : {}), ...(p.diceChance ? { diceChance: p.diceChance } : {}), ...(p.diceTilt ? { diceTilt: p.diceTilt } : {}), ...(p.diceLife !== undefined ? { diceLife: p.diceLife } : {}), ...(p.dicePace !== undefined ? { dicePace: p.dicePace } : {}) })}
+      onChange={(p) => void save(p).then(() => refreshDice(chatId, true))}
     >
       {!isWorld && <DiceLog chatId={chatId} />}
     </DiceFields>
@@ -481,7 +483,7 @@ export function WorldControls({
       icon={Sparkle}
       id="adds"
       title={t('world.card.adds')}
-      chips={addsChips(t, { insert: view.settings.insert, pause: view.pause })}
+      chips={addsChips(t, { insert: view.settings.insert, pause: view.pause, life: view.dice?.life })}
       dimmed={!on}
       note={on ? undefined : t('world.card.offAdds')}
     >
@@ -492,6 +494,15 @@ export function WorldControls({
         <SettingRow label={t('world.opt.breather')} info={t('world.opt.breatherHint')}>
           <NumControl label={t('world.opt.breather')} value={view.breather} min={0} max={20} disabled={!on} onCommit={(n) => void save({ breather: n })} />
         </SettingRow>
+      )}
+      {view.dice && (
+        <LifeFields
+          life={view.dice.life}
+          show={view.settings.lifeShow ? view.settings.lifeShow === 'on' : view.settings.diceShow}
+          disabled={!on}
+          onLife={(n) => void save({ diceLife: n })}
+          onShow={isWorld ? undefined : (v) => void save({ lifeShow: v }).then(() => refreshDice(chatId, true))}
+        />
       )}
       {view.leadUp !== undefined && (
         <>
@@ -663,12 +674,12 @@ export function WorldControls({
           {writesCard}
         </WorldTask>
         {addsCard && (
-          <WorldTask title={t('world.card.adds')} icon={Sparkle} tone="violet" summary={on ? addsChips(t, { insert: view.settings.insert, pause: view.pause }).join(' · ') : enabled(false)}>
+          <WorldTask title={t('world.card.adds')} icon={Sparkle} tone="violet" summary={on ? addsChips(t, { insert: view.settings.insert, pause: view.pause, life: view.dice?.life }).join(' · ') : enabled(false)}>
             {addsCard}
           </WorldTask>
         )}
         {addsCard && view.dice && (
-          <WorldTask title={t('world.opt.dice')} icon={DiceFive} tone="amber" summary={on ? t(`world.opt.dice.${view.dice.mode}` as MsgKey) : enabled(false)}>
+          <WorldTask title={t('world.opt.dice')} icon={DiceFive} tone="amber" testid="world-check" summary={on ? checkSummary(t, view.dice) : enabled(false)}>
             <Card className="gap-0 py-0">{diceFields}</Card>
           </WorldTask>
         )}
