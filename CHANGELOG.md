@@ -2,6 +2,14 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Fixed: **a fact that takes an old one back is no longer dropped as its copy (Molfar.Vertep#692).** "Aria has not agreed" was so close in letters to "Aria has agreed" that Litopys threw it away and the old one stayed true; the same with "owes 300" and "owes 800", or a gate that was open and is closed. Now both are kept and the later one counts. The same words in another form are still left out.
+- Fixed: **merging two facts keeps a secret secret.** The merged fact lost its "Kept secret" mark, who only suspects it, who can prove it, and the search words, so a question in the language of the chat could not find it. Merges you already have get these back from their parts by themselves; the text of no fact changes, and facts you edited keep your answer on who knows them.
+- Fixed: the chapter writer could correct only the 40 newest facts. Now pinned facts, key facts and the ones the scene speaks of are among those it reads. The prompt is no longer than before.
+- Fixed: when the model named who knows a fact as plain text ("Aria") and not as a list, everyone in the scene learned it, a secret too.
+- Fixed: Consolidate facts gave up at the first answer it could not read. It now understands more forms of an answer and asks once more before it stops.
+
 ## 4.211.0 (2026-12-24)
 
 - Fixed: **the Dashboard no longer passes off an old scene as this moment (Molfar.Vertep#697).** When its reading failed, was still running or was switched off, the model still read "Aria is right now: ..." from replies ago. Now the note says how old it is and that the newer messages are right; the second member who answers in a group and Continue get the same. After two or more replies the mood, the hands and the places are left out, while the feelings and what the character learned stay.

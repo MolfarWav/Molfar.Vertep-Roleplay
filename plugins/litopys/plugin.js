@@ -1665,6 +1665,54 @@ export function diceSimilarity(a, b) {
   return (2 * hit) / (x.size + y.size);
 }
 
+// ---------- the duplicate guard: near in letters, different in meaning (#692) ----------
+// Trigram likeness is blind to the one word that turns a sentence around: "has agreed" / "has not agreed" is 0.954 and
+// "owes 300" / "owes 800" is 0.947, both over DICE_LIMIT, so the new truth was dropped and the old one stayed.
+/** Words that deny (English, Ukrainian, Russian; an English "n't" counts too). */
+const DENIALS = new Set("not no never none nobody nothing nowhere neither nor without cannot \u043d\u0435 \u043d\u0456 \u043d\u0456\u043a\u043e\u043b\u0438 \u043d\u0456\u0445\u0442\u043e \u043d\u0456\u043a\u043e\u0433\u043e \u043d\u0456\u043a\u043e\u043c\u0443 \u043d\u0456\u0447\u043e\u0433\u043e \u043d\u0456\u0434\u0435 \u0436\u043e\u0434\u0435\u043d \u0436\u043e\u0434\u043d\u0430 \u0436\u043e\u0434\u043d\u043e\u0433\u043e \u0436\u043e\u0434\u043d\u043e\u0457 \u043d\u0435\u043c\u0430\u0454 \u043d\u0435\u043c\u0430 \u0431\u0435\u0437 \u043d\u0435\u0442 \u043d\u0438 \u043d\u0438\u043a\u043e\u0433\u0434\u0430 \u043d\u0438\u043a\u0442\u043e \u043d\u0438\u043a\u043e\u0433\u043e \u043d\u0438\u043a\u043e\u043c\u0443 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0438\u0433\u0434\u0435 \u043d\u0435\u043b\u044c\u0437\u044f".split(" "));
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20, thirty: 30, forty: 40, fifty: 50, hundred: 100, thousand: 1000, once: "1x", twice: "2x", first: "1st", second: "2nd", third: "3rd" };
+/** Beginnings that turn a word into its opposite: trusts / distrusts, able / unable. */
+const DENYING_PREFIXES = ["un", "in", "im", "ir", "il", "dis", "non", "\u043d\u0435", "\u0431\u0435\u0437", "\u0431\u0435\u0441"];
+
+/** The words of a text without the thousand separators of its numbers: "340,000" is one number. */
+const guardWords = (text) =>
+  normText(text)
+    .replace(/(\d)[ ,\u00a0](?=\d{3}(?!\d))/g, "$1")
+    .split(/[^\p{L}\p{N}'.:]+/u)
+    .map((w) => w.replace(/^['.:]+|['.:]+$/g, ""))
+    .filter(Boolean);
+/** The same word in another form ("waits", "waited"). A name only by its ending: Marko and Marta are two people. */
+function wordVariant(a, b, name) {
+  if (a === b || sameWordM3b(a, b)) return true;
+  if (name) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i >= 3 && i >= Math.min(a.length, b.length) - 2 && i >= Math.max(a.length, b.length) / 2;
+}
+/** Does one of two near-equal texts deny the other, or give another number? With `swap` also: does it put another word in the place of one of its own (open / closed, Bram / Oren)? */
+export function saysOtherwise(a, b, swap = false) {
+  const x = guardWords(a);
+  const y = guardWords(b);
+  const denials = (list) => list.filter((w) => DENIALS.has(w) || w.endsWith("n't")).length;
+  if (denials(x) !== denials(y)) return true;
+  const numbers = (list) => list.map((w) => (/\d/.test(w) ? w : Object.hasOwn(NUMBER_WORDS, w) ? String(NUMBER_WORDS[w]) : "")).filter(Boolean).sort().join(" ");
+  if (numbers(x) !== numbers(y)) return true;
+  // the words of one text the other does not have, in any form
+  const names = new Set([...String(a).matchAll(/\p{Lu}[\p{L}\p{N}']+/gu), ...String(b).matchAll(/\p{Lu}[\p{L}\p{N}']+/gu)].map((m) => normText(m[0])));
+  const own = (list, other) => [...new Set(list)].filter((w) => !other.some((o) => wordVariant(w, o, names.has(w) && names.has(o))));
+  const left = own(x, y);
+  const right = own(y, x);
+  if (left.some((w) => right.some((o) => DENYING_PREFIXES.some((p) => (w.length > 3 && o.startsWith(p) && wordVariant(w, o.slice(p.length))) || (o.length > 3 && w.startsWith(p) && wordVariant(o, w.slice(p.length))))))) return true;
+  if (!swap) return false;
+  const plain = (list) => list.filter((w) => !WORD_STOP_M3B.has(w));
+  // one for one: "telling her" / "having told her" only rewords
+  return plain(left).length > 0 && plain(left).length === plain(right).length;
+}
+/** Does the record already hold this fact: nearly the same letters, and no word that says otherwise. A swapped word counts as news: a fact too many can be merged later, a dropped one is gone. */
+export function sameFact(a, b) {
+  return diceSimilarity(a, b) >= DICE_LIMIT && !saysOtherwise(a, b, true);
+}
+
 /** Token estimate by script (ported from engine): ASCII ~3.5 chars a token,
  *  other letters ~2, CJK and the rest 1. */
 export function estimateTokens(text) {
@@ -3101,6 +3149,35 @@ export function sceneLies(dash, line, scene) {
   return out.slice(0, 4);
 }
 
+/** How many Known facts one scene's worker reads, and how many of them are kept for the pinned, the key ones and the ones the scene speaks of. */
+const KNOWN_FACTS = 40;
+const KNOWN_PINNED = 12;
+const KNOWN_KEY = 8;
+const KNOWN_NEAR = 10;
+/**
+ * #692: the Known facts of a scene when there are more than fit: the pinned ones, the key ones and the ones the scene speaks of
+ * get their places first, the newest fill the rest. Only the newest were shown, so an older fact could never be corrected.
+ * `facts` come newest first and keep that order.
+ */
+export function knownFactsFor(facts, sceneText) {
+  if (facts.length <= KNOWN_FACTS) return facts;
+  const pick = new Set();
+  const take = (list, most) => {
+    let n = 0;
+    for (const f of list) {
+      if (n >= most || pick.size >= KNOWN_FACTS) return;
+      if (pick.has(f)) continue;
+      pick.add(f);
+      n++;
+    }
+  };
+  take(facts.filter((f) => f.pinned === true), KNOWN_PINNED);
+  take(facts.filter((f) => f.weight === "key"), KNOWN_KEY);
+  take(rankFacts(facts, sceneText, undefined, undefined, {}), KNOWN_NEAR);
+  take(facts, KNOWN_FACTS);
+  return facts.filter((f) => pick.has(f));
+}
+
 export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   const scene = work.scene;
   const who = opts.names || {};
@@ -3133,10 +3210,18 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
     return false;
   });
   activeFacts.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  // the scene as the worker reads it
+  const sceneMsgs = [];
+  for (let i = scene.fromIdx; i <= scene.toIdx; i++) {
+    const m = line[i];
+    const name = m.role === "user" ? meta && meta.userName ? meta.userName : m.name : m.name || "Character";
+    const text = str(opts.view ? opts.view(String(m.text), m.role) : m.text);
+    if (text) sceneMsgs.push({ name, text });
+  }
   // #580: the plans not finished yet get their own block, so the worker checks each against the scene
   const openPlans = openPlansOf(st, activeFacts);
   const openIds = new Set(openPlans.map((f) => f.id));
-  const factLines = activeFacts.filter((f) => !openIds.has(f.id)).slice(0, 40).map((f) => f.id + ": " + (f.type === "belief" ? "(" + str(f.holder) + " believes this, and it is untrue) " : "") + f.text);
+  const factLines = knownFactsFor(activeFacts.filter((f) => !openIds.has(f.id)), sceneMsgs.map((m) => m.text).join("\n")).map((f) => f.id + ": " + (f.type === "belief" ? "(" + str(f.holder) + " believes this, and it is untrue) " : "") + f.text);
   if (factLines.length) parts.push("Known facts\n" + factLines.join("\n"));
   if (openPlans.length) parts.push("Open plans\n" + openPlans.map((f) => f.id + ": " + f.text).join("\n"));
   // the groups of people in this scene: the worker may name one in knownBy by its token (#184 P7)
@@ -3161,13 +3246,6 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   if (lies.length) parts.push("Told as true, but untrue\n" + lies.map((l) => "- " + l.liar + " told " + l.to.join(", ") + ": " + l.text + " They believe it. Do not record it as a fact, and do not write it into the chapter as true.").join("\n"));
 
   // Scene messages: read whole when they fit one budget; a long one keeps its start and end, never the first 1500 only (#236)
-  const sceneMsgs = [];
-  for (let i = scene.fromIdx; i <= scene.toIdx; i++) {
-    const m = line[i];
-    const name = m.role === "user" ? meta && meta.userName ? meta.userName : m.name : m.name || "Character";
-    const text = str(opts.view ? opts.view(String(m.text), m.role) : m.text);
-    if (text) sceneMsgs.push({ name, text });
-  }
   const sceneCap = fairCap(sceneMsgs.map((x) => x.text.length), SCENE_TEXT_MAX, SCENE_MSG_FLOOR);
   const msgLines = sceneMsgs.map((x) => "[" + x.name + "] " + cutMiddle(x.text, sceneCap));
   // #99: who could remember this scene on their own: any named character besides the player
@@ -4990,7 +5068,11 @@ export function widensKnowledge(parts) {
   if (sets.every((s) => s === null)) return false;
   if (sets.some((s) => s === null)) return true;
   const union = new Set(sets.flatMap((s) => [...s]));
-  return sets.some((s) => s.size < union.size);
+  if (sets.some((s) => s.size < union.size)) return true;
+  // who suspects one part would suspect all of them (#692)
+  const hints = parts.map((f) => new Set(arr(f.suspectedBy).map((k) => str(k).toLowerCase())));
+  const hinted = new Set(hints.flatMap((s) => [...s]));
+  return hints.some((s) => s.size < hinted.size);
 }
 
 /** Why a change to these facts must wait for the user: "widens", "protected" (pinned, edited, written by the user, key) or "kind" (a change or belief fact); "" when it is routine. */
@@ -5048,6 +5130,37 @@ function acceptAdd(st, p, now) {
 }
 
 /**
+ * #692: what one fact made of others keeps besides the words and the knowers: the search words of all of them (facts are in
+ * English, a chat mostly is not, so without them only vectors find the fact), who suspects it, who can prove it, and that it
+ * is a secret when any part was one. Missing keys are left out.
+ */
+function knowingOf(parts, knownBy, text) {
+  const words = parts.map((f) => arr(f.also));
+  // a word of each part in turn, so a long list of the first does not push out the others
+  const turns = Array.from({ length: Math.max(0, ...words.map((w) => w.length)) }, (_, i) => words.map((w) => w[i]).filter(Boolean)).flat();
+  const also = cleanAlso(turns, text);
+  const suspectedBy = knownBy === "all" ? [] : suspectsOf(parts.flatMap((f) => arr(f.suspectedBy)), knownBy);
+  const provenBy = proversOf(parts.flatMap((f) => arr(f.provenBy)), knownBy).provenBy;
+  const secret = knownBy !== "all" && parts.some((f) => f.secret === true);
+  return { ...(suspectedBy.length ? { suspectedBy } : {}), ...(provenBy.length ? { provenBy } : {}), ...(secret ? { secret: true } : {}), ...(also.length ? { also } : {}) };
+}
+
+/** Facts merged before #692 get those back from their parts, once per chat; the user's own answer on who knows an edited fact stays. Returns whether the record changed. */
+export function mendMerges(st) {
+  if (st.mended) return false;
+  st.mended = true;
+  // facts are listed in the order they were made, so a merge of merges finds its parts already mended
+  for (const f of st.facts) {
+    if (!isObj(f) || f.origin !== "merge") continue;
+    const parts = st.facts.filter((x) => isObj(x) && arr(f.merges).includes(x.id));
+    const got = knowingOf(parts, f.knownBy, f.text);
+    if (f.edited === true) for (const k of ["suspectedBy", "provenBy", "secret"]) delete got[k];
+    for (const [k, v] of Object.entries(got)) if (f[k] === undefined) f[k] = v;
+  }
+  return true;
+}
+
+/**
  * Merges the facts of a merge proposal into one new fact (the parts are retired and point to it). Returns { merged, moved }
  * where `moved` lists the facts whose cause was repointed ([id, old because]) so an Undo can put them back.
  */
@@ -5060,6 +5173,7 @@ function mergeFacts(st, p, targets, text, now) {
     text,
     subject: first.subject,
     knownBy,
+    ...knowingOf(targets, knownBy, text),
     type: first.type,
     weight,
     // the merged fact keeps a pin its parts of the same subject had: that subject's pin count does not grow
@@ -5273,6 +5387,22 @@ export function suspectsOf(v, knownBy, canon) {
   return out.slice(0, 12);
 }
 
+/** #692: names the way a model gives them: a list, or one string ("Aria", "Aria and Bram"). */
+function namesIn(v) {
+  if (Array.isArray(v)) return v.map((x) => str(x)).filter(Boolean);
+  if (typeof v !== "string") return [];
+  return str(v).split(/\s*[,;\/&+\n]\s*|\s+(?:and|\u0442\u0430|\u0456|\u0439|\u0438)\s+/iu).map((x) => str(x)).filter(Boolean);
+}
+const EVERYONE = /^(?:all|everyone|everybody|public)$/i;
+const NO_ONE = /^(?:none|nobody|no one|no-one)$/i;
+/** Who knows a new fact by the model's `knownBy`: "all", the names it gave, or [] when it gave none. A secret is never everyone's while a name stands beside it. */
+export function toldTo(v, secret) {
+  const list = namesIn(v);
+  const names = list.filter((n) => !EVERYONE.test(n));
+  if (names.length < list.length && !(secret && names.length)) return "all";
+  return names;
+}
+
 function factOp(op) {
   const raw = str(op.op || op.action).toLowerCase();
   if (raw === "add" || raw === "new" || raw === "create" || raw === "insert") return "add";
@@ -5367,9 +5497,12 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       // a model that says nothing (or nothing usable) about who knows gets the people of the scene, not everyone (#184 P1a)
       // a group token stays only when it is one of this chat's groups (#184 P7)
       const chatGroupsHere = ctx.canon && ctx.canon.groups ? ctx.canon.groups : null;
-      const told = Array.isArray(op.knownBy) ? dedupeNames(op.knownBy.map((x) => str(x)).filter(Boolean).map(canon)).filter((n) => !isGroupToken(n) || (chatGroupsHere && chatGroupsHere.has(n))) : [];
+      const given = toldTo(op.knownBy, op.secret === true);
+      // "nobody" leaves the one it is about, never the whole scene
+      const heard = given === "all" ? [] : given.map((n) => (NO_ONE.test(n) ? subject : n));
+      const told = dedupeNames(heard.map(canon)).filter((n) => !isGroupToken(n) || (chatGroupsHere && chatGroupsHere.has(n)));
       const witnesses = dedupeNames(arr(ctx.witnesses).map(str).filter(Boolean).map(canon));
-      let knownBy = op.knownBy === "all" ? "all" : told.length ? told : witnesses.length ? witnesses : "all";
+      let knownBy = given === "all" ? "all" : told.length ? told : witnesses.length ? witnesses : "all";
       // #184 P3: a fact that says what a flagged reply leaked does not make the leaking character a knower
       for (const h of arr(ctx.held)) {
         if (!h.texts.some((t) => saysHeld(text, t))) continue;
@@ -5381,17 +5514,17 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       if (Array.isArray(knownBy) && subject.toLowerCase() !== "world" && !knownBy.some((k) => k.toLowerCase() === subject.toLowerCase())) knownBy = [subject, ...knownBy];
       // #416: who only suspects it (never a knower), and whether its knowers keep it secret
       // #449 S2: who can prove it (each a knower)
-      const proof = proversOf(op.provenBy, knownBy, canon);
+      const proof = proversOf(namesIn(op.provenBy), knownBy, canon);
       if (proof.learn.length && Array.isArray(knownBy)) knownBy = [...knownBy, ...proof.learn];
-      const suspectedBy = knownBy === "all" ? [] : suspectsOf(op.suspectedBy, knownBy, canon);
+      const suspectedBy = knownBy === "all" ? [] : suspectsOf(namesIn(op.suspectedBy), knownBy, canon);
       const secret = op.secret === true && knownBy !== "all";
       const typeMap = ["event", "trait", "change", "relation", "world", "plan"];
       const type = typeMap.includes(op.type) ? op.type : "event";
       const weightMap = ["everyday", "important", "key"];
       const weight = weightMap.includes(op.weight) ? op.weight : "everyday";
-      // Skip when Dice >= 0.85 against any active fact with the same subject
+      // an active fact of the same subject already says it
       const dup = st.facts.some(
-        (f) => f.status === "active" && str(f.subject).toLowerCase() === subject.toLowerCase() && diceSimilarity(text, f.text) >= DICE_LIMIT,
+        (f) => f.status === "active" && str(f.subject).toLowerCase() === subject.toLowerCase() && sameFact(text, f.text),
       );
       if (dup) {
         skip("dup", op);
@@ -5410,8 +5543,8 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       if (ctx.riskyAdds) {
         const why = addRisk(st, { text, subject, type });
         if (why) {
-          if (!st.proposals.some((q) => q.op === "add" && q.status === "pending" && diceSimilarity(str(q.text), text) >= DICE_LIMIT)) {
-            queueAdd(st, [{ text, subject, knownBy, type, weight, pinned: false, ...(because ? { because } : {}), ...(also.length ? { also } : {}), src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], why, "chapter " + chapterId, chapterId, now);
+          if (!st.proposals.some((q) => q.op === "add" && q.status === "pending" && sameFact(str(q.text), text))) {
+            queueAdd(st, [{ text, subject, knownBy, ...(suspectedBy.length ? { suspectedBy } : {}), ...(proof.provenBy.length ? { provenBy: proof.provenBy } : {}), ...(secret ? { secret: true } : {}), type, weight, pinned: false, ...(because ? { because } : {}), ...(also.length ? { also } : {}), src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], why, "chapter " + chapterId, chapterId, now);
           }
           continue;
         }
@@ -5450,7 +5583,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         continue;
       }
       const leaked = new Set(arr(ctx.held).filter((h) => h.texts.some((t) => saysHeld(target.text, t))).map((h) => canon(h.who).toLowerCase()));
-      const fresh = (v) => (Array.isArray(v) ? dedupeNames(v.map((x) => str(x)).filter(Boolean).map(canon)) : []).filter((n) => !leaked.has(n.toLowerCase()) && !isGroupToken(n));
+      const fresh = (v) => dedupeNames(namesIn(v).filter((n) => !EVERYONE.test(n) && !NO_ONE.test(n)).map(canon)).filter((n) => !leaked.has(n.toLowerCase()) && !isGroupToken(n));
       // #449 S2: holding proof means knowing: a prover joins the knowers
       const proofIn = target.knownBy === "all" ? [] : fresh(op.provenBy);
       const learn = [...fresh(op.knownBy), ...proofIn];
@@ -5497,7 +5630,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         // #184 P5: a new version of a change fact waits for a yes; accepting it retires the old one
         const because = ctx.causes === false ? "" : causeOf(st, op);
         if (!st.proposals.some((q) => q.op === "add" && q.status === "pending" && arr(q.facts).some((d) => isObj(d) && d.supersedes === target.id))) {
-          queueAdd(st, [{ text, subject: target.subject, knownBy: target.knownBy, weight: target.weight, pinned: target.pinned, type: "change", ...(because && because !== target.id ? { because } : {}), supersedes: target.id, src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], "change", "chapter " + chapterId, chapterId, now);
+          queueAdd(st, [{ text, subject: target.subject, knownBy: target.knownBy, ...knowingOf([target], target.knownBy, text), weight: target.weight, pinned: target.pinned, type: "change", ...(because && because !== target.id ? { because } : {}), supersedes: target.id, src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], "change", "chapter " + chapterId, chapterId, now);
         }
       } else if ((op.type === "change" || target.type === "change") && target.edited !== true) {
         // Apply at once: supersede
@@ -5509,6 +5642,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
           text,
           subject: target.subject,
           knownBy: target.knownBy,
+          ...knowingOf([target], target.knownBy, text),
           weight: target.weight,
           pinned: target.pinned,
           type: "change",
@@ -5529,7 +5663,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         // #580: a plan told how it ended: the rewrite also turns it into an event, so it stops being listed as open
         const closes = target.type === "plan" && str(op.type).toLowerCase() === "event";
         // the worker restating a fact in nearly the same words is no change (the Consolidate pass has the same rule); a closure is a change of type too
-        if (identical || (!closes && isNearCopy(target.text, text))) skip("same", op, target.id);
+        if (identical || (!closes && sameFact(target.text, text))) skip("same", op, target.id);
         else {
           st.proposals.push({
             id: "p" + ++st.counters.proposal,
@@ -5911,7 +6045,7 @@ export function migrateChat(fsx, chatId, meta, line, now) {
   function addFact(text, extras) {
     const t = str(text);
     if (!t) return null;
-    if (activeFacts().some((f) => diceSimilarity(t, f.text) >= DICE_LIMIT)) return null;
+    if (activeFacts().some((f) => sameFact(t, f.text))) return null;
     st.counters.fact += 1;
     const id = "f" + st.counters.fact;
     st.facts.push({
@@ -6527,7 +6661,7 @@ export function importMemories(st, list, now) {
   for (const m of arr(list)) {
     const text = cut(str(m && m.text), 300);
     if (!text) continue;
-    if (st.facts.some((f) => f.status === "active" && diceSimilarity(text, f.text) >= DICE_LIMIT)) continue;
+    if (st.facts.some((f) => f.status === "active" && sameFact(text, f.text))) continue;
     const pinned = m.pinned === true;
     st.counters.fact += 1;
     st.facts.push({
@@ -6890,7 +7024,7 @@ export function moveLies(fsx, chatId, st, dash, line, now, cfg) {
   const risky = !!cfg && cfg.proposals === "risky";
   for (const x of list) {
     st.fromLies.push(x.lie + "~" + x.holder);
-    if (st.facts.some((f) => f.status === "active" && f.type === "belief" && str(f.holder) === x.holder && diceSimilarity(x.text, f.text) >= DICE_LIMIT)) continue;
+    if (st.facts.some((f) => f.status === "active" && f.type === "belief" && str(f.holder) === x.holder && sameFact(x.text, f.text))) continue;
     const draft = {
       text: x.text,
       subject: x.holder,
@@ -6945,7 +7079,7 @@ export function moveNotes(fsx, chatId, st, dash, line, userName, now) {
   let n = 0;
   for (const x of list) {
     st.fromNotes.push(x.noteId);
-    if (st.facts.some((f) => f.status === "active" && diceSimilarity(x.text, f.text) >= DICE_LIMIT)) continue;
+    if (st.facts.some((f) => f.status === "active" && sameFact(x.text, f.text))) continue;
     st.counters.fact += 1;
     st.facts.push({
       id: "f" + st.counters.fact,
@@ -7209,6 +7343,7 @@ export function onTick(_ctx, host) {
         let changed = ensured.changed;
         if (fixMigratedWeights(st)) changed = true;
         if (placeOldFacts(fsx, chatId, st, dash, line)) changed = true;
+        if (mendMerges(st)) changed = true;
         if (moveNotes(fsx, chatId, st, dash, line, str(meta.userName) || "You", now) > 0) changed = true;
         if (moveLies(fsx, chatId, st, dash, line, now, chatCfg) > 0) changed = true;
         // a rebuild writes a new generation beside the record in use and swaps it in when done
@@ -7858,7 +7993,8 @@ export function smallFact(f) {
 /** Can these facts be folded into one: two or more small facts of one subject that the same people know. */
 export function foldable(parts) {
   if (!Array.isArray(parts) || parts.length < 2 || !parts.every(smallFact)) return false;
-  const who = (f) => (f.knownBy === "all" ? "all" : JSON.stringify(arr(f.knownBy).map((n) => str(n).toLowerCase()).sort()));
+  const names = (v) => arr(v).map((n) => str(n).toLowerCase()).sort();
+  const who = (f) => (f.knownBy === "all" ? "all" : JSON.stringify([names(f.knownBy), names(f.suspectedBy)]));
   const subj = (f) => str(f.subject).toLowerCase();
   return parts.every((f) => subj(f) === subj(parts[0]) && who(f) === who(parts[0]));
 }
@@ -7984,16 +8120,28 @@ export function buildConsolidateRequest(facts, cfg, meta, anchorsOf, who = {}, p
   return req;
 }
 
+/** #692: the ops of a Consolidate answer wherever the model put them: under `ops` (or a like name), grouped by kind ({"merge": [...]}), or one op alone; `{}` says there is nothing to fix. null = not an answer. */
+function opsIn(v) {
+  if (!v) return null;
+  const named = [v.ops, v.proposals, v.operations, v.changes, v.fixes].find(Array.isArray);
+  if (named) return named;
+  const kinds = ["merge", "fold", "rewrite", "retire"].filter((k) => Array.isArray(v[k]));
+  if (kinds.length) return kinds.flatMap((op) => v[op].filter(isObj).map((o) => ({ ...o, op })));
+  if (typeof v.op === "string") return [v];
+  return Object.keys(v).length ? null : [];
+}
+
 /** The model's ops, checked against the batch: unknown ids, empty texts and odd shapes are dropped. */
 export function parseConsolidateReply(text, batchIds) {
   if (!text) return null;
   let s = String(text).trim();
   const fence = /```(?:json)?\s*([\s\S]*?)```/.exec(s);
   if (fence) s = fence[1].trim();
+  // a bare list of ops, without the object around it
+  if (s.startsWith("[")) s = '{"ops":' + s + "}";
   const fo = firstObject(s);
-  const v = fo.body ? parseObj(fo.body) : null;
-  if (!v) return null;
-  const list = Array.isArray(v.ops) ? v.ops : Array.isArray(v.proposals) ? v.proposals : null;
+  // a reply cut at its limit keeps the ops it finished, as a chapter's reply does
+  const list = [fo.body, ...fo.cuts].map((body) => (body ? opsIn(parseObj(body)) : null)).find(Boolean);
   if (!list) return null;
   const inBatch = new Set(arr(batchIds));
   const out = [];
@@ -8023,9 +8171,9 @@ export function parseConsolidateReply(text, batchIds) {
   return out;
 }
 
-/** A rewrite that only rewords: the same text, or a copy that differs by a word or two (Dice likeness at or above DICE_LIMIT). Not worth the user's click. */
+/** A rewrite that only rewords: the same text, or a copy that differs by a word or two (Dice likeness at or above DICE_LIMIT) and neither denies the old one nor changes a number (#692). Not worth the user's click. */
 export function isNearCopy(oldText, newText) {
-  return normText(oldText) === normText(newText) || diceSimilarity(oldText, newText) >= DICE_LIMIT;
+  return normText(oldText) === normText(newText) || (diceSimilarity(oldText, newText) >= DICE_LIMIT && !saysOtherwise(oldText, newText));
 }
 
 /**
@@ -8065,7 +8213,8 @@ export function addConsolidateProposals(st, ops, now, anchorsOf, opts = {}) {
   return added;
 }
 
-const consolidateKey = (chatId, job) => "lit_cons_" + chatId + "_" + job.at + "_" + job.next;
+// a batch asked for the second time (`again`) has its own key, or the answer that could not be read would come back
+const consolidateKey = (chatId, job) => "lit_cons_" + chatId + "_" + job.at + "_" + job.next + (job.again === job.next ? "_again" : "");
 
 /** One tick's Consolidate step: apply an answer, else send the next batch. true = the tick is done. */
 function consolidateStep(fsx, host, chatId, st, cfg, meta, now, line, dash) {
@@ -8083,17 +8232,25 @@ function consolidateStep(fsx, host, chatId, st, cfg, meta, now, line, dash) {
     if (saveChatFile(fsx, st)) wake(fsx, chatId, false);
     return true;
   }
-  const key = consolidateKey(chatId, job);
+  let key = consolidateKey(chatId, job);
   const results = host.llm && host.llm.results ? host.llm.results : {};
   const reply = results[key];
-  if (reply) {
+  // an answer that says nothing (empty, prose, broken JSON) is asked for once more, right away, before the run gives up (#692)
+  const again = !!reply && !reply.error && job.again !== next && !parseConsolidateReply(reply.text, batches[next]);
+  if (again) {
+    job.again = next;
+    if (!saveChatFile(fsx, st)) return true;
+    key = consolidateKey(chatId, job);
+  }
+  if (reply && !again) {
     // re-read: the user may have accepted a proposal or cancelled since the request went out
     for (let attempt = 0; attempt < 2; attempt++) {
       const cur = attempt ? loadChatFile(fsx, chatId) : st;
       if (!cur || !isObj(cur.consolidate) || cur.consolidate.state !== "working" || consolidateKey(chatId, cur.consolidate) !== key) break;
       const ops = reply.error ? null : parseConsolidateReply(reply.text, batches[next]);
       if (!ops) {
-        cur.consolidate = { ...cur.consolidate, state: "failed", error: cut(badReply(reply, CONSOLIDATE_MAX_TOKENS), 200), at: now };
+        // the answer itself is kept (never shown to a model), so the next look at a failure has something to read
+        cur.consolidate = { ...cur.consolidate, ...(str(reply.text) ? { reply: cut(str(reply.text), 1000) } : {}), state: "failed", error: cut(badReply(reply, CONSOLIDATE_MAX_TOKENS), 200), at: now };
         delete cur.consolidate.batches;
         addActivity(cur, "worker", "consolidate.fail", "Consolidating facts failed: " + badReply(reply, CONSOLIDATE_MAX_TOKENS), [], now, {});
       } else {
@@ -8778,7 +8935,7 @@ export function applyTurns(st, { scene, chapterId, chapterText, ops, now, canon,
   // a scene the reader marked always proposes one: when the model gave none, the chapter's own words stand in
   if (!text && mark) text = cutAtSentence(str(chapterText).replace(/\s+/g, " ").trim(), TURN_CHARS);
   const live = st.turns.filter((t) => !t.overriddenBy);
-  if (text && !live.some((t) => diceSimilarity(text, t.text) >= DICE_LIMIT)) {
+  if (text && !live.some((t) => isNearCopy(t.text, text))) {
     const people = dedupeNames(arr(witnesses).map(str).filter(Boolean).map(nm));
     const target = addOp && str(addOp.undoes) ? live.find((t) => t.id === str(addOp.undoes)) : null;
     const turn = {
