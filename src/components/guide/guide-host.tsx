@@ -111,6 +111,8 @@ export function GuideHost() {
   const [helpNav, setHelpNav] = useState<HelpNav>(HELP_START)
   const moveHelp = useCallback((patch: Partial<HelpNav>) => setHelpNav((cur) => ({ ...cur, ...patch })), [])
   const saveBar = useSyncExternalStore(watchUnsaved, saveBarShown, saveBarShown)
+  // the New character window has its own buttons at the bottom: the card would lie over them
+  const newCharacter = useApp((s) => s.newCharacterOpen)
 
   // the More sheet a "Show me" opened closes with the spotlight that pointed into it
   useEffect(() => {
@@ -269,7 +271,7 @@ export function GuideHost() {
   }
 
   // it stands over the corner where an editor keeps Save changes: it waits until that bar is gone
-  if (card && !saveBar) {
+  if (card && !saveBar && !newCharacter) {
     return (
       <>
       {helpList}

@@ -14,6 +14,7 @@ A new character, written part by part (Molfar.Vertep#629).
 - New: **the app checks the card without a model**: something you kept is missing, the age differs between two places, the example dialogue is older than the card, the name is taken.
 - New: **going back is free, and closing the window keeps the draft** in this browser. A model that is writing goes on. New character shows the unfinished one on top, with Continue and Discard. If you write the card again, the one before is one press away.
 - New: **Save and start chat.** Save and open editor stands beside it.
+- Changed: the What's new card waits while the New character window is open.
 - Fixed: without a model the wizard offered only a blank card. Now it has a button to Models.
 
 ## 4.225.0 (2026-12-25)
