@@ -5,6 +5,10 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 ## Unreleased
 
 - Changed: **section windows show every title.** Windows you have not moved stand in a ladder, a whole title bar apart, and pressing a title brings that window to the front. The title bar keeps the section's icon and name, an orange dot for a card with unsaved changes, and three buttons: "⋯", maximize and close. Keep open, minimize, the place and size reset and the background dim are in "⋯". Moving, resizing and snapping work as before.
+- New: **the card's clothes are a figure you dress.** Write "black coat, white shirt, boots" in one line and press Dress, or press a place and type the thing. The shape and the colour come from the words, and another shape is one press away. A thing without a colour is grey. No model is asked.
+- New: **the Dashboard shows the same figure** in "Outfit and things": what is worn now, what is new, wet or torn. The pencil, the lock and Save to card work as before.
+- Changed: more words for clothes are known (vest, corset, wreath, pullover and others, in English, Ukrainian and Russian), so fewer things land among the accessories.
+- Fixed: a few texts on the card's Profile tab were in English in the Ukrainian interface.
 - Changed: questions such as "Save your changes before leaving?" no longer have maximize and reset buttons.
 - Fixed: Escape could close two section windows at once.
 

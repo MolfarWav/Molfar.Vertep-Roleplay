@@ -8,6 +8,8 @@
 // Pure: no React, no store. The engine keeps the same cleaning rules in plugins/engine/plugin.js
 // (`cleanWardrobesMeta`); test/rp-wardrobe.test.ts checks that both agree.
 
+import { autoShape } from '@/lib/garments'
+
 /** Body slots, then worn slots, in the order the Dashboard shows them. */
 export const BODY_SLOTS = ['hair', 'makeup', 'marks'] as const
 export const WORN_SLOTS = [
@@ -29,6 +31,7 @@ export type ItemState = (typeof ITEM_STATES)[number]
 export const LABEL_MAX = 120
 export const NEARBY_MAX = 20
 const ID_RE = /^[A-Za-z0-9_-]{1,24}$/
+const SHAPE_RE = /^[a-z]{2,12}$/
 const PLACE_MAX = 80
 const KEYS_MAX = 50
 const KEY_MAX = 120
@@ -39,6 +42,8 @@ export interface WardrobeItem {
   label: string
   /** wet, torn, open (unbuttoned); absent = as it should be */
   state?: ItemState[]
+  /** the figure's drawing picked by hand (an id in lib/garments.ts); absent = the label's words pick it */
+  shape?: string
 }
 
 /** A thing taken off: it stays in the scene, not deleted. */
@@ -70,7 +75,8 @@ function cleanItem(v: unknown): WardrobeItem | null {
   const label = typeof v.label === 'string' ? v.label.trim().slice(0, LABEL_MAX) : ''
   if (!ID_RE.test(id) || !label) return null
   const state = Array.isArray(v.state) ? ITEM_STATES.filter((s) => (v.state as unknown[]).includes(s)) : []
-  return { id, label, ...(state.length ? { state } : {}) }
+  const shape = typeof v.shape === 'string' && SHAPE_RE.test(v.shape) ? v.shape : ''
+  return { id, label, ...(state.length ? { state } : {}), ...(shape ? { shape } : {}) }
 }
 
 /**
@@ -180,7 +186,7 @@ export function putItem(w: Wardrobe, slot: SlotKey, item: WardrobeItem, place?: 
   const next = clone(w)
   const label = item.label.trim().slice(0, LABEL_MAX)
   if (!label || !ID_RE.test(item.id)) return next
-  const it: WardrobeItem = { id: item.id, label, ...(item.state?.length ? { state: ITEM_STATES.filter((s) => item.state!.includes(s)) } : {}) }
+  const it: WardrobeItem = { id: item.id, label, ...(item.state?.length ? { state: ITEM_STATES.filter((s) => item.state!.includes(s)) } : {}), ...(item.shape ? { shape: item.shape } : {}) }
   takeOut(next, it.id)
   for (const other of CLEARS[slot] ?? []) {
     for (const old of next.slots[other] ?? []) toNearby(next, old, other, place)
@@ -238,6 +244,34 @@ export function setItemState(w: Wardrobe, id: string, state: ItemState, on: bool
   return next
 }
 
+/** Change one item in place (its name, its drawing). An empty name changes nothing; `shape: ''` gives the drawing back to the words. */
+export function editItem(w: Wardrobe, id: string, patch: { label?: string; shape?: string }): Wardrobe {
+  const next = clone(w)
+  for (const slot of SLOTS) {
+    const it = next.slots[slot]?.find((i) => i.id === id)
+    if (!it) continue
+    const label = patch.label?.trim().slice(0, LABEL_MAX)
+    if (label) it.label = label
+    if (patch.shape !== undefined) {
+      if (SHAPE_RE.test(patch.shape)) it.shape = patch.shape
+      else delete it.shape
+    }
+  }
+  return next
+}
+
+/** Drawings picked by hand on the card, kept for things of the same name and slot ("save to card" brings plain items from the chat). */
+export function keepShapes(next: Wardrobe, from: Wardrobe | null | undefined): Wardrobe {
+  const out = clone(next)
+  for (const slot of SLOTS) {
+    for (const it of out.slots[slot] ?? []) {
+      const old = from?.slots[slot]?.find((i) => i.label.toLowerCase() === it.label.toLowerCase())
+      if (old?.shape && !it.shape) it.shape = old.shape
+    }
+  }
+  return out
+}
+
 /** Forget a nearby item (it is gone for good). */
 export function forgetNearby(w: Wardrobe, id: string): Wardrobe {
   const next = clone(w)
@@ -272,19 +306,19 @@ export const SLOT_WORDS: [SlotKey, string[]][] = [
   ['legwear', ['stocking', 'tights', 'pantyhose', 'sock', 'панчох', 'колгот', 'шкарпет', 'чулк', 'чулок', 'носк', 'носок']],
   ['full', ['dress', 'gown', 'sundress', 'robe', 'bathrobe', 'kimono', 'yukata', 'jumpsuit', 'overalls', 'armour', 'armor', 'uniform',
     'сукн', 'плаття', 'платт', 'платье', 'платья', 'халат', 'кімоно', 'кимоно', 'комбінезон', 'комбинезон', 'обладунк', 'броня', 'латы', 'уніформ', 'униформ']],
-  ['outer', ['coat', 'jacket', 'blazer', 'parka', 'windbreaker', 'cloak', 'cape', 'cardigan', 'кардиган', 'mantle', 'raincoat', 'trench', 'пальт', 'куртк', 'піджак', 'пиджак', 'плащ',
-    'жакет', 'мантія', 'мантия', 'шуба', 'кожух']],
+  ['outer', ['coat', 'jacket', 'blazer', 'parka', 'windbreaker', 'cloak', 'cape', 'cardigan', 'кардиган', 'mantle', 'raincoat', 'trench', 'vest', 'waistcoat', 'пальт', 'куртк', 'піджак', 'пиджак', 'плащ',
+    'жакет', 'мантія', 'мантия', 'шуба', 'кожух', 'жилет', 'накидк', 'свита', 'свитк']],
   ['feet', ['shoe', 'sneaker', 'trainer', 'boot', 'heels', 'sandal', 'slipper', 'loafer', 'flats', 'взутт', 'обув', 'кросівк', 'кроссовк', 'черевик', 'ботин',
     'чобот', 'сапог', 'туфл', 'босоніж', 'сандал', 'капц', 'тапоч', 'тапк', 'кед']],
   ['hands', ['glove', 'mitten', 'gauntlet', 'рукавич', 'перчат', 'рукавиц']],
   ['head', ['hat', 'cap', 'beanie', 'hood', 'helmet', 'crown', 'tiara', 'headband', 'bandana', 'beret', 'капелюх', 'шапк', 'кепк', 'шолом', 'шлем', 'корон',
-    'берет', 'капюшон', 'хустк', 'платок']],
+    'берет', 'капюшон', 'хустк', 'платок', 'wreath', 'circlet', 'вінок', 'вінк', 'венок', 'венк', 'каптур']],
   ['face', ['glasses', 'spectacles', 'sunglasses', 'mask', 'veil', 'goggles', 'monocle', 'окуляр', 'очки', 'маск', 'вуаль']],
-  ['hair', ['hair', 'braid', 'ponytail', 'pigtail', 'волосс', 'волос', 'коса', 'коси', 'косичк', 'зачіск', 'прическ']],
+  ['hair', ['hair', 'braid', 'ponytail', 'pigtail', 'волосс', 'волос', 'коса', 'коси', 'косичк', 'зачіск', 'прическ', 'каре']],
   ['makeup', ['makeup', 'lipstick', 'mascara', 'eyeliner', 'blush', 'макіяж', 'макияж', 'помад']],
   ['marks', ['tattoo', 'scar', 'piercing', 'birthmark', 'тату', 'шрам', 'пірсинг', 'пирсинг', 'рубец']],
   ['top', ['shirt', 'blouse', 'top', 'tee', 'tank', 'camisole', 'sweater', 'jumper', 'pullover', 'hoodie', 'sweatshirt', 'tunic', 'вишиванк',
-    'сороч', 'блуз', 'футбол', 'майк', 'светр', 'свитер', 'худі', 'толстовк', 'кофт', 'топ', 'тунік', 'туник', 'водолазк']],
+    'сороч', 'блуз', 'футбол', 'майк', 'светр', 'свитер', 'худі', 'толстовк', 'кофт', 'топ', 'тунік', 'туник', 'водолазк', 'corset', 'bustier', 'корсет', 'джемпер']],
   ['bottom', ['skirt', 'pants', 'trousers', 'jeans', 'slacks', 'leggings', 'shorts', 'спідниц', 'юбк', 'штан', 'брюк', 'джинс', 'шорт', 'лосин', 'легінс', 'леггинс']],
 ]
 
@@ -349,6 +383,31 @@ function sortInto(w: Wardrobe, labels: { id?: string; label: string; slot?: Slot
     next = putItem(next, target, { id, label: l.label, ...(state.length ? { state } : {}) })
   }
   return next
+}
+
+/**
+ * The card editor's "describe the clothes" line: each named thing goes to its slot and takes the place of what was there. Two
+ * things of one line never push each other out: the second goes to accessories. `odd`: names neither a slot word nor an
+ * accessory's shape knows (now accessories);
+ * `off`: what came off to make room.
+ */
+export function dressFromLine(w: Wardrobe, text: string): { wardrobe: Wardrobe; put: number; odd: string[]; off: string[] } {
+  let next = baseOf(w)
+  const taken = new Set<SlotKey>()
+  const odd: string[] = []
+  const labels = splitOutfit(text)
+  for (const label of labels) {
+    const known = slotOf(label)
+    if (!known && !autoShape('accessories', label)) odd.push(label)
+    let slot = known ?? 'accessories'
+    if (SLOT_MAX[slot] === 1 && [slot, ...(CLEARS[slot] ?? [])].some((s) => taken.has(s))) slot = 'accessories'
+    taken.add(slot)
+    const state = statesOf(label)
+    next = baseOf(putItem(next, slot, { id: nextWardrobeId(next), label, ...(state.length ? { state } : {}) }))
+  }
+  const left = new Set(SLOTS.flatMap((s) => itemsIn(next, s).map((i) => i.label.toLowerCase())))
+  const off = SLOTS.flatMap((s) => itemsIn(w, s).map((i) => i.label)).filter((l) => !left.has(l.toLowerCase()))
+  return { wardrobe: next, put: labels.length, odd, off }
 }
 
 /** A wardrobe from a free-text outfit ("Attire: black jeans, white top"). Null when the text names nothing. */

@@ -512,11 +512,12 @@ Characters: alternates, versions, per-chat choice — exact shapes:
   Model, rules and reading order: `src/lib/wardrobe.ts`; the engine's cleaner
   (`cleanWardrobesMeta`) and the sensor's word table must match it (tests
   rp-wardrobe and rp-wardrobe-sensor). Screens (2C): the Dashboard's Outfit card
-  shows worn things by slot (`dash-wardrobe.tsx`; hair, makeup and marks only in
-  the card editor), its edit mode moves a thing to a slot and sets its state (ops
+  shows a dressed figure and a row per thing (`dash-wardrobe.tsx`; the figure is
+  `character/figure.tsx`, its shapes and the colour words are
+  `src/lib/garments.ts`, no model call), its edit mode moves a thing to a slot and sets its state (ops
   `item-slot`, `item-state`), and "Save to card" writes the card base; the card
   editor's Profile tab has a Wardrobe section (`character/wardrobe-editor.tsx`).
-  Slot and state labels: `src/lib/wardrobe-i18n.ts`.
+  Slot, state and shape labels: `src/lib/wardrobe-i18n.ts`.
 
 Rules of thumb:
 - JSON edits: keep the exact same shape the files already use; the app's
