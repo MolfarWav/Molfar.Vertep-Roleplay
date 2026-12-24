@@ -116,9 +116,9 @@ describe("findScenes", () => {
     // a dashboard that knows the chat but marks no boundary: one long scene
     const scenes = L.findScenes(line(msgs), { snapshots: { "m2#0": { clock: { day: 1, time: "10:00", place: "Hall" }, present: [] } } }, cfg);
     expect(scenes.map((s) => [s.from, s.to, s.kind])).toEqual([
-      ["m1", "m34", "part"],
-      ["m35", "m67", "part"],
-      ["m68", "m100", "part"],
+      ["m1", "m40", "part"],
+      ["m41", "m80", "part"],
+      ["m81", "m100", "part"],
     ]);
     for (const s of scenes) expect(s.count).toBeLessThanOrEqual(40);
   });

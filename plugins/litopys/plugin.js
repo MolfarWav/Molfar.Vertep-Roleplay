@@ -1767,6 +1767,64 @@ export function diceSimilarity(a, b) {
   return (2 * hit) / (x.size + y.size);
 }
 
+// ---------- the duplicate guard: near in letters, different in meaning (#692) ----------
+// Trigram likeness is blind to the one word that turns a sentence around: "has agreed" / "has not agreed" is 0.954 and
+// "owes 300" / "owes 800" is 0.947, both over DICE_LIMIT, so the new truth was dropped and the old one stayed.
+/** Words that deny (English, Ukrainian, Russian; an English "n't" counts too). */
+const DENIALS = new Set("not no never none nobody nothing nowhere neither nor without cannot \u043d\u0435 \u043d\u0456 \u043d\u0456\u043a\u043e\u043b\u0438 \u043d\u0456\u0445\u0442\u043e \u043d\u0456\u043a\u043e\u0433\u043e \u043d\u0456\u043a\u043e\u043c\u0443 \u043d\u0456\u0447\u043e\u0433\u043e \u043d\u0456\u0434\u0435 \u0436\u043e\u0434\u0435\u043d \u0436\u043e\u0434\u043d\u0430 \u0436\u043e\u0434\u043d\u043e\u0433\u043e \u0436\u043e\u0434\u043d\u043e\u0457 \u043d\u0435\u043c\u0430\u0454 \u043d\u0435\u043c\u0430 \u0431\u0435\u0437 \u043d\u0435\u0442 \u043d\u0438 \u043d\u0438\u043a\u043e\u0433\u0434\u0430 \u043d\u0438\u043a\u0442\u043e \u043d\u0438\u043a\u043e\u0433\u043e \u043d\u0438\u043a\u043e\u043c\u0443 \u043d\u0438\u0447\u0435\u0433\u043e \u043d\u0438\u0433\u0434\u0435 \u043d\u0435\u043b\u044c\u0437\u044f".split(" "));
+const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, twenty: 20, thirty: 30, forty: 40, fifty: 50, hundred: 100, thousand: 1000, once: "1x", twice: "2x", first: "1st", second: "2nd", third: "3rd" };
+/** Beginnings that turn a word into its opposite: trusts / distrusts, able / unable. */
+const DENYING_PREFIXES = ["un", "in", "im", "ir", "il", "dis", "non", "\u043d\u0435", "\u0431\u0435\u0437", "\u0431\u0435\u0441"];
+
+/** Words that take back a part of what is said: "almost killed" is no killing (English, Ukrainian). "by" tells who did it from whom it was done to. */
+const HEDGES = new Set("almost nearly half maybe perhaps possibly probably allegedly supposedly former formerly used longer anymore by \u043c\u0430\u0439\u0436\u0435 \u043c\u0430\u0431\u0443\u0442\u044c \u043c\u043e\u0436\u043b\u0438\u0432\u043e \u043b\u0435\u0434\u044c \u043d\u0456\u0431\u0438\u0442\u043e \u043a\u043e\u043b\u0438\u0441\u044c \u043a\u043e\u043b\u0438\u0448\u043d\u0456\u0439 \u043a\u043e\u043b\u0438\u0448\u043d\u044f".split(" "));
+
+/** The words of a text without the thousand separators of its numbers: "340,000" is one number. */
+const guardWords = (text) =>
+  normText(text)
+    .replace(/(\d)[ ,\u00a0](?=\d{3}(?!\d))/g, "$1")
+    .split(/[^\p{L}\p{N}'.:]+/u)
+    .map((w) => w.replace(/^['.:]+|['.:]+$/g, ""))
+    .filter(Boolean);
+/** The same word in another form ("waits", "waited"). A name only by its ending: Marko and Marta are two people. */
+function wordVariant(a, b, name) {
+  if (a === b || sameWordM3b(a, b)) return true;
+  if (name) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i >= 3 && i >= Math.min(a.length, b.length) - 2 && i >= Math.max(a.length, b.length) / 2;
+}
+/** Does one of two near-equal texts deny the other, give another number, hedge ("almost") or turn the people round ("Oren owes Bram" / "Bram owes Oren")? With `swap` also: does it put another word in the place of one of its own (open / closed, Bram / Oren)? */
+export function saysOtherwise(a, b, swap = false) {
+  const x = guardWords(a);
+  const y = guardWords(b);
+  const denials = (list) => list.filter((w) => DENIALS.has(w) || w.endsWith("n't")).length;
+  if (denials(x) !== denials(y)) return true;
+  const numbers = (list) => list.map((w) => (/\d/.test(w) ? w : Object.hasOwn(NUMBER_WORDS, w) ? String(NUMBER_WORDS[w]) : "")).filter(Boolean).sort().join(" ");
+  if (numbers(x) !== numbers(y)) return true;
+  // the words of one text the other does not have, in any form
+  const names = new Set([...String(a).matchAll(/\p{Lu}[\p{L}\p{N}']+/gu), ...String(b).matchAll(/\p{Lu}[\p{L}\p{N}']+/gu)].map((m) => normText(m[0])));
+  const own = (list, other) => [...new Set(list)].filter((w) => !other.some((o) => wordVariant(w, o, names.has(w) && names.has(o))));
+  const left = own(x, y);
+  const right = own(y, x);
+  if (left.some((w) => right.some((o) => DENYING_PREFIXES.some((p) => (w.length > 3 && o.startsWith(p) && wordVariant(w, o.slice(p.length))) || (o.length > 3 && w.startsWith(p) && wordVariant(o, w.slice(p.length))))))) return true;
+  const hedges = (list) => list.filter((w) => HEDGES.has(w)).length;
+  if (hedges(x) !== hedges(y)) return true;
+  // the same people the other way round: "Oren owes Bram" / "Bram owes Oren"
+  const people = (list) => [...new Set(list.filter((w) => names.has(w)))];
+  const px = people(x);
+  const seen = people(y).map((w) => px.findIndex((o) => wordVariant(w, o, true))).filter((i) => i >= 0);
+  if (seen.some((v, i) => i > 0 && v < seen[i - 1])) return true;
+  if (!swap) return false;
+  const plain = (list) => list.filter((w) => !WORD_STOP_M3B.has(w));
+  // one for one: "telling her" / "having told her" only rewords
+  return plain(left).length > 0 && plain(left).length === plain(right).length;
+}
+/** Does the record already hold this fact: nearly the same letters, and no word that says otherwise. A swapped word counts as news: a fact too many can be merged later, a dropped one is gone. */
+export function sameFact(a, b) {
+  return diceSimilarity(a, b) >= DICE_LIMIT && !saysOtherwise(a, b, true);
+}
+
 /** Token estimate by script (ported from engine): ASCII ~3.5 chars a token,
  *  other letters ~2, CJK and the rest 1. */
 export function estimateTokens(text) {
@@ -2549,15 +2607,10 @@ export function findScenes(line, dash, cfg, marks) {
   for (const r of merged) {
     const len = r.toIdx - r.fromIdx + 1;
     if (len > maxMessages) {
-      // n parts of nearly equal size, none over the maximum
-      const n = Math.ceil(len / maxMessages);
-      const base = Math.floor(len / n);
-      const extra = len % n;
-      let fromIdx = r.fromIdx;
-      for (let i = 0; i < n; i++) {
-        const toIdx = fromIdx + base + (i < extra ? 1 : 0) - 1;
-        scenes.push({ fromIdx, toIdx, kind: "part", marked: r.marked === true });
-        fromIdx = toIdx + 1;
+      // whole parts from the scene's start, the rest in the last one. Parts of equal size moved their borders with every
+      // message a growing scene got, so each border left a small chapter: 54 to 82 of them for 600 messages (#691)
+      for (let fromIdx = r.fromIdx; fromIdx <= r.toIdx; fromIdx += maxMessages) {
+        scenes.push({ fromIdx, toIdx: Math.min(r.toIdx, fromIdx + maxMessages - 1), kind: "part", whole: r.fromIdx, marked: r.marked === true });
       }
     } else {
       scenes.push({ fromIdx: r.fromIdx, toIdx: r.toIdx, kind: "scene", marked: r.marked === true });
@@ -2602,6 +2655,8 @@ export function findScenes(line, dash, cfg, marks) {
       closed,
       open: false,
       marked: s.marked === true,
+      // the parts of one long scene name the message it began at
+      ...(s.kind === "part" ? { whole: s.whole } : {}),
     });
   }
   // Mark the last scene as open
@@ -2621,6 +2676,30 @@ export function rangeOf(ch, line) {
   const toAt = at(ch.to);
   if (toAt >= fromIdx) return { fromIdx, toIdx: toAt, orphan: false, partial: false };
   return { fromIdx, toIdx: Math.min(line.length - 1, fromIdx + Math.max(1, Number(ch.count) || 1) - 1), orphan: false, partial: true };
+}
+
+/**
+ * A chapter the user edited keeps the ids of its messages (`ids`): when its last ones are deleted it ends at the last one left. By
+ * its count alone it would lie over the messages after it, and nobody would tell those (#691). True when it changed.
+ */
+function fitEdited(ch, line) {
+  if (!isObj(ch) || ch.edited !== true) return false;
+  const r = rangeOf(ch, line);
+  if (r.orphan) return false;
+  if (!r.partial) {
+    const ids = line.slice(r.fromIdx, r.toIdx + 1).map((m) => m.id);
+    if (Array.isArray(ch.ids) && ch.ids.length === ids.length && ids.every((id, i) => id === ch.ids[i])) return false;
+    ch.ids = ids;
+    return true;
+  }
+  if (!Array.isArray(ch.ids)) return false;
+  const mine = new Set(ch.ids);
+  let last = r.fromIdx;
+  for (let i = r.fromIdx; i <= r.toIdx; i++) if (mine.has(line[i].id)) last = i;
+  ch.to = line[last].id;
+  ch.count = last - r.fromIdx + 1;
+  ch.ids = line.slice(r.fromIdx, last + 1).map((m) => m.id);
+  return true;
 }
 
 /** A chapter whose messages changed (or went missing) is stale. True when any chapter changed. */
@@ -2774,18 +2853,20 @@ export function cutCount(st, line, cfg) {
 
 
 /**
- * The oldest closed scene that needs a chapter: { scene, replaces } or null.
+ * The oldest closed scene that needs a chapter: { scene, replaces, absorbs? } or null.
  * A scene has a chapter when one overlaps it. A stale chapter of kind scene or part (not
- * merged, not edited) is rebuilt in place. A merged chapter (the old summary) ends
+ * merged, not edited) is rebuilt in place, over the messages no other chapter tells; `absorbs` are the other stale
+ * chapters inside that stretch, which the new one replaces too (#691). A merged chapter (the old summary) ends
  * mid-scene: the part of the scene after it still gets its own chapter.
+ * `model`: the model that would write it; a scene that model refused (`st.refused`) is passed over.
  */
-export function pickWork(st, line, dash, cfg) {
-  return workList(st, line, dash, cfg, 1)[0] || null;
+export function pickWork(st, line, dash, cfg, model) {
+  return workList(st, line, dash, cfg, 1, model)[0] || null;
 }
 
 /** M4a: how many closed scenes still wait for a chapter (the "next" of the worker line). */
-export function countWork(st, line, dash, cfg) {
-  return workList(st, line, dash, cfg, Infinity).length;
+export function countWork(st, line, dash, cfg, model) {
+  return workList(st, line, dash, cfg, Infinity, model).length;
 }
 
 /**
@@ -2806,33 +2887,113 @@ export function skipRanges(st, line) {
   return out;
 }
 
-function workList(st, line, dash, cfg, limit) {
-  const minMessages = (cfg.scene && cfg.scene.minMessages) || DEFAULT_CONFIG.scene.minMessages;
+function workList(st, line, dash, cfg, limit, model) {
   const ranges = st.chapters.map((ch) => ({ ch, r: rangeOf(ch, line) })).filter((x) => !x.r.orphan);
   const skips = skipRanges(st, line);
   const out = [];
-  for (const scene of findScenes(line, dash, cfg, st.marks).filter((x) => x.closed)) {
+  const add = (work) => {
+    if (!isRefused(st, work.scene, line, model)) out.push(work);
+  };
+  const part = (scene, fromIdx, toIdx) => ({ ...scene, from: line[fromIdx].id, to: line[toIdx].id, fromIdx, toIdx, count: toIdx - fromIdx + 1 });
+  const size = cfg.scene || DEFAULT_CONFIG.scene;
+  const min = clamp(size.minMessages, 1, 40);
+  const max = clamp(size.maxMessages, 10, 200);
+  // every run of a closed scene that no usable chapter tells and the user did not leave out gets a chapter, or the cut would stop
+  // there for good; a stale chapter in the run is replaced
+  const usable = [...ranges.filter((x) => x.ch.kind === "merged" || !x.ch.stale || x.ch.edited).map((x) => x.r), ...skips];
+  const old = ranges.filter((x) => x.ch.kind !== "merged" && x.ch.stale && !x.ch.edited);
+  const put = ({ scene, fromIdx, toIdx }) => {
+    const over = old.filter((x) => x.r.fromIdx <= toIdx && x.r.toIdx >= fromIdx);
+    const target = over.find((x) => x.r.fromIdx === fromIdx && x.r.toIdx === toIdx) || over[0];
+    const absorbs = over.filter((x) => x !== target && x.r.fromIdx >= fromIdx && x.r.toIdx <= toIdx).map((x) => x.ch.id);
+    add({ scene: fromIdx === scene.fromIdx && toIdx === scene.toIdx ? scene : part(scene, fromIdx, toIdx), replaces: target ? target.ch.id : null, ...(absorbs.length ? { absorbs } : {}) });
+  };
+  const scenes = findScenes(line, dash, cfg, st.marks);
+  let held = null;
+  for (const scene of scenes) {
     if (out.length >= limit) break;
-    if (skips.some((r) => r.fromIdx <= scene.toIdx && r.toIdx >= scene.fromIdx)) continue;
-    const hit = ranges.filter((x) => x.r.fromIdx <= scene.toIdx && x.r.toIdx >= scene.fromIdx);
-    if (!hit.length) {
-      out.push({ scene, replaces: null });
-      continue;
+    const runs = untoldRuns(scene, usable);
+    // the parts of one long scene are cut by number, not by meaning: after a deletion a chapter lies over a border and leaves a
+    // few messages on each side of it, which go together
+    if (held) {
+      const next = runs[0];
+      const count = next ? next.toIdx - held.fromIdx + 1 : 0;
+      const small = next && Math.min(held.toIdx - held.fromIdx + 1, next.toIdx - next.fromIdx + 1) < min;
+      if (next && scene.closed && scene.whole === held.scene.whole && next.fromIdx === held.toIdx + 1 && count <= (small ? max + min : max)) runs[0] = { fromIdx: held.fromIdx, toIdx: next.toIdx };
+      // a few messages before a part that is still open wait for it
+      else if (scene.closed || scene.whole !== held.scene.whole || held.toIdx - held.fromIdx + 1 >= min || !next || next.fromIdx !== held.toIdx + 1 || old.some((x) => x.r.fromIdx <= held.toIdx && x.r.toIdx >= held.fromIdx)) put(held);
+      held = null;
+      if (out.length >= limit) break;
     }
-    const own = hit.filter((x) => x.ch.kind !== "merged");
-    if (own.length) {
-      const target = own.find((x) => x.ch.from === scene.from && x.ch.to === scene.to) || own[0];
-      if (target.ch.stale && !target.ch.edited) {
-        out.push({ scene, replaces: target.ch.id });
-        continue;
-      }
+    if (!scene.closed) break;
+    const last = runs[runs.length - 1];
+    for (const run of runs) {
+      if (run === last && scene.kind === "part" && run.toIdx === scene.toIdx) held = { scene, ...run };
+      else put({ scene, ...run });
     }
-    // the old summary, or a chapter written before the scene grew (a greeting that later
-    // joined it), ends mid-scene: cover what comes after it
-    const after = Math.max(...hit.map((x) => x.r.toIdx)) + 1;
-    if (after <= scene.toIdx && scene.toIdx - after + 1 >= minMessages) {
-      out.push({ scene: { ...scene, from: line[after].id, fromIdx: after, count: scene.toIdx - after + 1, label: scene.label }, replaces: null });
-    }
+  }
+  if (held && out.length < limit) put(held);
+  return out;
+}
+
+/** The runs of a scene's messages that none of these index ranges holds, in order. */
+function untoldRuns(scene, ranges) {
+  const near = ranges.filter((r) => r.fromIdx <= scene.toIdx && r.toIdx >= scene.fromIdx).sort((a, b) => a.fromIdx - b.fromIdx);
+  const runs = [];
+  let i = scene.fromIdx;
+  for (const r of near) {
+    if (r.fromIdx > i) runs.push({ fromIdx: i, toIdx: r.fromIdx - 1 });
+    i = Math.max(i, r.toIdx + 1);
+  }
+  if (i <= scene.toIdx) runs.push({ fromIdx: i, toIdx: scene.toIdx });
+  return runs;
+}
+
+// ---------- a scene the model will not write (#691) ----------
+// st.refused = [{ from, to, sig, n, at, model, error }]: the closed scenes whose request brought no chapter, with how many
+// times. After SCENE_TRIES the worker goes on to the next scene and this one waits for the reader's Retry, for an edit of its
+// messages (`sig`) or for another model. A failure of the connection is no refusal: it is not counted, and the worker waits. A
+// request that ran out of time may be either, so it has a longer count of its own (`slow`, SLOW_TRIES).
+export const SCENE_TRIES = 3;
+export const SLOW_TRIES = 6;
+const DECLINED = /moderat|flagged|safety|prohibit|content.?(?:policy|filter)|usage polic|harmful|sensitive|refus(?:al|ed to|es)|recitation/i;
+const SLOW = /time(?:d)?[ -]?out|\b(?:408|504|524)\b|deadline/i;
+const OUTAGE = /rate.?limit|too many requests|\b(?:401|402|403|408|429|5\d\d)\b|abort|network|fetch failed|socket|econn|enotfound|resolve host|overloaded|unavailable|unauthorized|api key|credit|quota|billing|no model|not configured/i;
+const refusedOf = (st, scene) => arr(st && st.refused).find((x) => isObj(x) && x.from === scene.from && x.to === scene.to);
+const gaveUp = (x) => isObj(x) && (Number(x.n) >= SCENE_TRIES || Number(x.slow) >= SLOW_TRIES);
+/** What a failed request says of its scene: "declined" (no chapter came, or a filter stopped it), "slow" (out of time) or "" (the connection, the key, the balance: nothing about the scene). */
+export function failureOf(error) {
+  const e = str(error);
+  if (!e || DECLINED.test(e)) return "declined";
+  if (SLOW.test(e)) return "slow";
+  return OUTAGE.test(e) ? "" : "declined";
+}
+const sceneSig = (scene, line) => chapterSig(line.slice(scene.fromIdx, scene.toIdx + 1));
+function isRefused(st, scene, line, model) {
+  const x = refusedOf(st, scene);
+  return gaveUp(x) && x.sig === sceneSig(scene, line) && (!model || !x.model || x.model === model);
+}
+/** One more request for this scene that brought no chapter; `why` as `failureOf` says. */
+function noteRefused(st, scene, line, message, model, now, why) {
+  const was = refusedOf(st, scene);
+  const sig = sceneSig(scene, line);
+  const same = !!was && was.sig === sig && was.model === str(model);
+  const n = (same && Number(was.n)) || 0;
+  const slow = (same && Number(was.slow)) || 0;
+  const here = new Set(line.map((m) => m.id));
+  // no limit on how many wait: one dropped from the list would be asked again for ever
+  st.refused = arr(st.refused).filter((x) => isObj(x) && x !== was && here.has(x.from) && here.has(x.to));
+  st.refused.push({ from: scene.from, to: scene.to, sig, n: why === "slow" ? n : n + 1, ...(why === "slow" || slow ? { slow: why === "slow" ? slow + 1 : slow } : {}), at: now, model: str(model), error: cut(str(message), 200) });
+}
+/** The scenes given up on as they stand now, with message numbers, for the view. */
+function refusedView(st, line, model) {
+  const out = [];
+  for (const x of arr(st && st.refused)) {
+    if (!isObj(x)) continue;
+    const fromIdx = line ? line.findIndex((m) => m.id === x.from) : -1;
+    const toIdx = line ? line.findIndex((m) => m.id === x.to) : -1;
+    if (line ? fromIdx < 0 || toIdx < fromIdx || !isRefused(st, { from: x.from, to: x.to, fromIdx, toIdx }, line, model) : !gaveUp(x)) continue;
+    out.push({ from: str(x.from), to: str(x.to), fromNo: fromIdx + 1, toNo: toIdx + 1, tries: Math.max(Number(x.n) || 0, Number(x.slow) || 0), at: Number(x.at) || 0, error: str(x.error) });
   }
   return out;
 }
@@ -3202,6 +3363,35 @@ export function sceneLies(dash, line, scene) {
   return out.slice(0, 4);
 }
 
+/** How many Known facts one scene's worker reads, and how many of them are kept for the pinned, the key ones and the ones the scene speaks of. */
+const KNOWN_FACTS = 40;
+const KNOWN_PINNED = 12;
+const KNOWN_KEY = 8;
+const KNOWN_NEAR = 10;
+/**
+ * #692: the Known facts of a scene when there are more than fit: the pinned ones, the key ones and the ones the scene speaks of
+ * get their places first, the newest fill the rest. Only the newest were shown, so an older fact could never be corrected.
+ * `facts` come newest first and keep that order.
+ */
+export function knownFactsFor(facts, sceneText) {
+  if (facts.length <= KNOWN_FACTS) return facts;
+  const pick = new Set();
+  const take = (list, most) => {
+    let n = 0;
+    for (const f of list) {
+      if (n >= most || pick.size >= KNOWN_FACTS) return;
+      if (pick.has(f)) continue;
+      pick.add(f);
+      n++;
+    }
+  };
+  take(facts.filter((f) => f.pinned === true), KNOWN_PINNED);
+  take(facts.filter((f) => f.weight === "key"), KNOWN_KEY);
+  take(rankFacts(facts, sceneText, undefined, undefined, {}), KNOWN_NEAR);
+  take(facts, KNOWN_FACTS);
+  return facts.filter((f) => pick.has(f));
+}
+
 export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   const scene = work.scene;
   const who = opts.names || {};
@@ -3222,8 +3412,12 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   // a fact told to a group reaches the worker when a member is in the scene (#184 P7)
   const groups = opts.canon && opts.canon.groups ? opts.canon.groups : null;
   const nameSetG = groups ? new Set([...nameSet, ...groups.tokensFor(nameSet)]) : nameSet;
+  // #691: the facts of the chapter this one replaces were read from the old text: the worker writes them anew
+  const own = new Set(work.replaces ? [work.replaces, ...arr(work.absorbs)] : []);
+  const inside = own.size ? toldInside(st, scene, line) : () => false;
   const activeFacts = st.facts.filter((f) => {
     if (f.status !== "active") return false;
+    if (own.size && f.origin === "chapter" && isObj(f.src) && (own.has(str(f.src.chapter)) || inside(f)) && !userKeeps(st, f)) return false;
     const subj = str(f.subject).toLowerCase();
     if (subj === "world") return true;
     if (nameSet.has(key(f.subject))) return true;
@@ -3234,10 +3428,18 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
     return false;
   });
   activeFacts.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  // the scene as the worker reads it
+  const sceneMsgs = [];
+  for (let i = scene.fromIdx; i <= scene.toIdx; i++) {
+    const m = line[i];
+    const name = m.role === "user" ? meta && meta.userName ? meta.userName : m.name : m.name || "Character";
+    const text = str(opts.view ? opts.view(String(m.text), m.role) : m.text);
+    if (text) sceneMsgs.push({ name, text });
+  }
   // #580: the plans not finished yet get their own block, so the worker checks each against the scene
   const openPlans = openPlansOf(st, activeFacts);
   const openIds = new Set(openPlans.map((f) => f.id));
-  const factLines = activeFacts.filter((f) => !openIds.has(f.id)).slice(0, 40).map((f) => f.id + ": " + (f.type === "belief" ? "(" + str(f.holder) + " believes this, and it is untrue) " : "") + f.text);
+  const factLines = knownFactsFor(activeFacts.filter((f) => !openIds.has(f.id)), sceneMsgs.map((m) => m.text).join("\n")).map((f) => f.id + ": " + (f.type === "belief" ? "(" + str(f.holder) + " believes this, and it is untrue) " : "") + f.text);
   if (factLines.length) parts.push("Known facts\n" + factLines.join("\n"));
   if (openPlans.length) parts.push("Open plans\n" + openPlans.map((f) => f.id + ": " + f.text).join("\n"));
   // the groups of people in this scene: the worker may name one in knownBy by its token (#184 P7)
@@ -3262,13 +3464,6 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   if (lies.length) parts.push("Told as true, but untrue\n" + lies.map((l) => "- " + l.liar + " told " + l.to.join(", ") + ": " + l.text + " They believe it. Do not record it as a fact, and do not write it into the chapter as true.").join("\n"));
 
   // Scene messages: read whole when they fit one budget; a long one keeps its start and end, never the first 1500 only (#236)
-  const sceneMsgs = [];
-  for (let i = scene.fromIdx; i <= scene.toIdx; i++) {
-    const m = line[i];
-    const name = m.role === "user" ? meta && meta.userName ? meta.userName : m.name : m.name || "Character";
-    const text = str(opts.view ? opts.view(String(m.text), m.role) : m.text);
-    if (text) sceneMsgs.push({ name, text });
-  }
   const sceneCap = fairCap(sceneMsgs.map((x) => x.text.length), SCENE_TEXT_MAX, SCENE_MSG_FLOOR);
   const msgLines = sceneMsgs.map((x) => "[" + x.name + "] " + cutMiddle(x.text, sceneCap));
   // #99: who could remember this scene on their own: any named character besides the player
@@ -5148,6 +5343,122 @@ export function applyQuiet(st, cfg, now) {
 // ---------- review by risk (#184 P5) ----------
 const knownSet = (f) => (f.knownBy === "all" ? null : new Set(arr(f.knownBy).map((k) => str(k).toLowerCase())));
 
+// ---------- facts leave with the text they were read from (#691) ----------
+/** A fact that stays whatever happens to its scene: written, edited, accepted, restored (`kept`) or pinned by the user, or a note of the Dashboard. A pin the worker applied by itself is not the user's. */
+function userKeeps(st, f) {
+  if (f.origin === "user" || f.origin === "dashboard" || f.edited === true || f.kept === true) return true;
+  return f.pinned === true && !arr(st.proposals).some((p) => isObj(p) && p.op === "pin" && p.auto === true && p.status === "accepted" && arr(p.targets).includes(f.id));
+}
+
+/**
+ * These chapters are rewritten or their messages are gone: what they alone stand behind leaves the record. Their facts retire
+ * (`goneWith` names the chapter), except the ones `userKeeps`; a merge that holds one of them is taken apart and its other parts come
+ * back; what these chapters reworded, retired or replaced in facts of other scenes by themselves is as it was before; their
+ * waiting proposals expire. `also(f)`: more facts to treat as told there. Returns the retired facts.
+ */
+export function leaveWith(st, ids, now, also) {
+  const gone = new Set(ids);
+  const told = (f) => isObj(f) && f.origin === "chapter" && isObj(f.src) && (gone.has(str(f.src.chapter)) || (typeof also === "function" && also(f)));
+  const byId = new Map(st.facts.filter(isObj).map((f) => [f.id, f]));
+  for (const p of st.proposals.slice().reverse()) {
+    if (!isObj(p) || !gone.has(str(p.chapter))) continue;
+    if (p.status === "pending") {
+      settle(p, "expired", now);
+      continue;
+    }
+    if (p.auto !== true || p.status !== "accepted" || !isObj(p.undo)) continue;
+    const target = byId.get(arr(p.targets)[0]);
+    let back = false;
+    if (p.op === "rewrite" && target && target.status === "active" && target.edited !== true && str(target.text) === cut(str(p.text), 300)) {
+      unrewriteFact(st, p, target);
+      target.updatedAt = now;
+      back = true;
+    } else if (p.op === "retire") back = Array.isArray(undoRetireOrMerge(st, p, now));
+    if (!back) continue;
+    p.status = "rejected";
+    p.undone = true;
+    p.settledAt = now;
+  }
+  const retire = (f) => {
+    f.status = "retired";
+    f.pinned = false;
+    f.goneWith = isObj(f.src) ? str(f.src.chapter) : "";
+    f.updatedAt = now;
+    expireProposals(st, f.id, now);
+  };
+  // merges, the newest first: a merge of merges comes apart level by level
+  const holds = (f, seen = new Set()) => !!f && !seen.has(f.id) && (told(f) || (f.origin === "merge" && arr(f.merges).some((id) => holds(byId.get(id), seen.add(f.id)))));
+  for (const m of st.facts.slice().reverse()) {
+    if (!isObj(m) || m.origin !== "merge" || m.status !== "active" || userKeeps(st, m) || !holds(m)) continue;
+    retire(m);
+    for (const id of arr(m.merges)) {
+      const f = byId.get(id);
+      if (!f || f.status !== "retired" || f.mergedInto !== m.id) continue;
+      delete f.mergedInto;
+      if (told(f) && !userKeeps(st, f)) continue;
+      f.status = "active";
+      f.updatedAt = now;
+    }
+  }
+  const out = [];
+  for (const f of st.facts) {
+    if (!told(f) || f.status !== "active" || userKeeps(st, f)) continue;
+    retire(f);
+    out.push(f);
+  }
+  // what one of them had replaced holds again
+  for (const f of out) {
+    const old = f.supersedes ? byId.get(f.supersedes) : null;
+    if (!old || old.status !== "superseded" || told(old) || st.facts.some((x) => isObj(x) && x.status === "active" && x.supersedes === old.id)) continue;
+    old.status = "active";
+    old.updatedAt = now;
+  }
+  return out;
+}
+
+/** Told by this chapter, or by one the user deleted whose messages lie inside the scene (its facts stayed, and no record names them any more). */
+function toldInside(st, scene, line) {
+  const have = new Set(st.chapters.map((c) => c.id));
+  const at = new Map(line.map((m, i) => [m.id, i]));
+  const inside = (id) => at.has(id) && at.get(id) >= scene.fromIdx && at.get(id) <= scene.toIdx;
+  return (f) => !!str(f.src.chapter) && !have.has(f.src.chapter) && inside(f.src.from) && inside(f.src.to);
+}
+
+/**
+ * Chapters whose first message was deleted, and facts whose chapter and messages are both gone, leave the record: the facts as
+ * in `leaveWith`, the turning points with them. A hidden message is not a deleted one. What is left of such a scene gets a
+ * chapter of its own. A stale chapter whose messages other chapters tell goes too. `msgs`: every message of the chat. Returns whether the record changed.
+ */
+export function dropGone(st, line, msgs, now) {
+  const all = new Set(msgs.map((m) => m && m.id));
+  const plain = (ch) => isObj(ch) && ch.kind !== "merged" && ch.edited !== true;
+  const gone = st.chapters.filter((ch) => plain(ch) && !!str(ch.from) && !all.has(ch.from));
+  const fresh = st.chapters.filter((ch) => isObj(ch) && (ch.stale !== true || ch.edited === true)).map((ch) => ({ ch, r: rangeOf(ch, line) })).filter((x) => !x.r.orphan);
+  for (const ch of st.chapters) {
+    if (!plain(ch) || ch.stale !== true || gone.includes(ch)) continue;
+    const r = rangeOf(ch, line);
+    if (!r.orphan && !untoldRuns(r, fresh.map((x) => x.r)).length) gone.push(ch);
+  }
+  const have = new Set(st.chapters.filter((ch) => !gone.includes(ch)).map((ch) => ch.id));
+  const lost = (f) => !!str(f.src.chapter) && !have.has(f.src.chapter) && !!f.src.from && !!f.src.to && !all.has(f.src.from) && !all.has(f.src.to);
+  if (!gone.length && !st.facts.some((f) => isObj(f) && f.status === "active" && f.origin === "chapter" && isObj(f.src) && lost(f) && !userKeeps(st, f))) return false;
+  const ids = gone.map((ch) => ch.id);
+  const left = leaveWith(st, ids, now, lost);
+  for (const t of arr(st.turns).filter((x) => ids.includes(x.chapterId) && x.origin !== "user" && x.edited !== true)) dropTurn(st, t.id);
+  st.chapters = st.chapters.filter((ch) => !gone.includes(ch));
+  if (!gone.length && !left.length) return false;
+  addActivity(st, "worker", "chapter.gone", gone.length + " chapters and " + left.length + " facts left the record: their messages were deleted", [...ids, ...left.map((f) => f.id)], now, { chapters: gone.length, facts: left.length });
+  return true;
+}
+
+/** Is every message of the chat here? While a sync brings the files a part may be missing or the tail behind, and messages only look deleted. */
+function wholeChat(rc) {
+  const count = isObj(rc.meta) && isObj(rc.meta.transcript) ? rc.meta.transcript.count : null;
+  if (Number.isInteger(count) && count !== rc.msgs.length) return false;
+  const read = new Set(rc.msgs.map((m) => (chatOrigin(m) || {}).n));
+  return chatPartsOf(rc.meta).every((p) => read.has(p.n));
+}
+
 /** Would merging these facts tell someone what only others knew? A restricted fact next to a public one, or restricted sets that differ. */
 export function widensKnowledge(parts) {
   if (!Array.isArray(parts) || parts.length < 2) return false;
@@ -5155,7 +5466,11 @@ export function widensKnowledge(parts) {
   if (sets.every((s) => s === null)) return false;
   if (sets.some((s) => s === null)) return true;
   const union = new Set(sets.flatMap((s) => [...s]));
-  return sets.some((s) => s.size < union.size);
+  if (sets.some((s) => s.size < union.size)) return true;
+  // who suspects one part would suspect all of them (#692)
+  const hints = parts.map((f) => new Set(arr(f.suspectedBy).map((k) => str(k).toLowerCase())));
+  const hinted = new Set(hints.flatMap((s) => [...s]));
+  return hints.some((s) => s.size < hinted.size);
 }
 
 /** Why a change to these facts must wait for the user: "widens", "protected" (pinned, edited, written by the user, key) or "kind" (a change or belief fact); "" when it is routine. */
@@ -5213,6 +5528,37 @@ function acceptAdd(st, p, now) {
 }
 
 /**
+ * #692: what one fact made of others keeps besides the words and the knowers: the search words of all of them (facts are in
+ * English, a chat mostly is not, so without them only vectors find the fact), who suspects it, who can prove it, and that it
+ * is a secret when any part was one. Missing keys are left out.
+ */
+function knowingOf(parts, knownBy, text) {
+  const words = parts.map((f) => arr(f.also));
+  // a word of each part in turn, so a long list of the first does not push out the others
+  const turns = Array.from({ length: Math.max(0, ...words.map((w) => w.length)) }, (_, i) => words.map((w) => w[i]).filter(Boolean)).flat();
+  const also = cleanAlso(turns, text);
+  const suspectedBy = knownBy === "all" ? [] : suspectsOf(parts.flatMap((f) => arr(f.suspectedBy)), knownBy);
+  const provenBy = proversOf(parts.flatMap((f) => arr(f.provenBy)), knownBy).provenBy;
+  const secret = knownBy !== "all" && parts.some((f) => f.secret === true);
+  return { ...(suspectedBy.length ? { suspectedBy } : {}), ...(provenBy.length ? { provenBy } : {}), ...(secret ? { secret: true } : {}), ...(also.length ? { also } : {}) };
+}
+
+/** Facts merged before #692 get those back from their parts, once per chat; the user's own answer on who knows an edited fact stays. Returns whether the record changed. */
+export function mendMerges(st) {
+  if (st.mended) return false;
+  st.mended = true;
+  // facts are listed in the order they were made, so a merge of merges finds its parts already mended
+  for (const f of st.facts) {
+    if (!isObj(f) || f.origin !== "merge") continue;
+    const parts = st.facts.filter((x) => isObj(x) && arr(f.merges).includes(x.id));
+    const got = knowingOf(parts, f.knownBy, f.text);
+    if (f.edited === true) for (const k of ["suspectedBy", "provenBy", "secret"]) delete got[k];
+    for (const [k, v] of Object.entries(got)) if (f[k] === undefined) f[k] = v;
+  }
+  return true;
+}
+
+/**
  * Merges the facts of a merge proposal into one new fact (the parts are retired and point to it). Returns { merged, moved }
  * where `moved` lists the facts whose cause was repointed ([id, old because]) so an Undo can put them back.
  */
@@ -5225,6 +5571,7 @@ function mergeFacts(st, p, targets, text, now) {
     text,
     subject: first.subject,
     knownBy,
+    ...knowingOf(targets, knownBy, text),
     type: first.type,
     weight,
     // the merged fact keeps a pin its parts of the same subject had: that subject's pin count does not grow
@@ -5438,6 +5785,26 @@ export function suspectsOf(v, knownBy, canon) {
   return out.slice(0, 12);
 }
 
+/** #692: names the way a model gives them: a list, or one string ("Aria", "Aria and Bram"). */
+function namesIn(v) {
+  if (Array.isArray(v)) return v.map((x) => str(x)).filter(Boolean);
+  if (typeof v !== "string") return [];
+  return str(v).replace(/\([^)]*\)/g, " ").split(/\s*[,;\/&+\n]\s*|\s+(?:and|\u0442\u0430|\u0456|\u0439|\u0438)\s+/iu).map((x) => str(x).replace(/^(?:only|just|\u043b\u0438\u0448\u0435|\u0442\u0456\u043b\u044c\u043a\u0438|\u0442\u043e\u043b\u044c\u043a\u043e)\s+|\s+(?:only|alone)$/giu, "")).filter(Boolean);
+}
+const EVERYONE = /^(?:all|everyone|everybody|public|\u0432\u0441\u0456|\u0443\u0441\u0456|\u0432\u0441\u0435)$/iu;
+/** The people of the scene in other words than their names: "all present", "everyone in the scene", "\u0443\u0441\u0456 \u043f\u0440\u0438\u0441\u0443\u0442\u043d\u0456". */
+const PRESENT = /\b(?:present|here|witness(?:es)?|others?|in the (?:scene|room))\b|\u043f\u0440\u0438\u0441\u0443\u0442\u043d|\u0441\u0432\u0456\u0434\u043a|\u0441\u0432\u0438\u0434\u0435\u0442\u0435\u043b|\u0443 \u0441\u0446\u0435\u043d\u0456|\u0432 \u0441\u0446\u0435\u043d\u0435/iu;
+const NO_ONE = /^(?:none|nobody|no one|no-one)$/i;
+/** Who knows a new fact by the model's `knownBy`: "all", the names it gave, or [] when it gave none (the caller takes the people of the scene). A secret is never everyone's while a name stands beside it. */
+export function toldTo(v, secret) {
+  const list = namesIn(v);
+  // "all present" is the scene's people, whoever else is named
+  if (list.some((n) => PRESENT.test(n) && !EVERYONE.test(n) && n === n.toLowerCase().replace(/^./, n[0]))) return [];
+  const names = list.filter((n) => !EVERYONE.test(n));
+  if (names.length < list.length && !(secret && names.length)) return "all";
+  return names;
+}
+
 function factOp(op) {
   const raw = str(op.op || op.action).toLowerCase();
   if (raw === "add" || raw === "new" || raw === "create" || raw === "insert") return "add";
@@ -5465,9 +5832,19 @@ export function causeOf(st, op) {
 /** #184 P6: at most this many left-out ops are remembered for the Memory view. */
 const SKIPS_MAX = 12;
 
+/** Chapters stay in story order; one whose messages are gone goes last. */
+function sortChapters(st, line) {
+  const pos = new Map(st.chapters.map((c) => {
+    const r = rangeOf(c, line);
+    return [c, r.orphan ? line.length : r.fromIdx];
+  }));
+  st.chapters.sort((a, b) => pos.get(a) - pos.get(b));
+}
+
 /** item 8: mutate st including st.worker; returns the chapter object made. */
 export function applyWorkerResult(st, work, parsed, ctx) {
   const { scene, replaces } = work;
+  const absorbs = arr(work.absorbs);
   const { now, model, usage, ms, line } = ctx;
   // the entity registry (ctx.canon): a person keeps one name; "world" and "all" and unknown names stay as written
   const canon = typeof ctx.canon === "function" ? (n) => str(ctx.canon(str(n))) || str(n) : (n) => str(n);
@@ -5481,6 +5858,11 @@ export function applyWorkerResult(st, work, parsed, ctx) {
   const skip = (why, op, id) => {
     if (skips.length < SKIPS_MAX) skips.push({ why, text: cut(str(op && (op.text || op.reason)), 140), ...(id ? { id } : {}) });
   };
+
+  // #691: the facts of the text that was here before leave first; one the new text tells again comes back as itself
+  const before = replaces ? leaveWith(st, [replaces, ...absorbs], now, toldInside(st, scene, line)) : [];
+  for (const t of arr(st.turns).filter((x) => absorbs.includes(x.chapterId) && x.origin !== "user" && x.edited !== true)) dropTurn(st, t.id);
+  if (absorbs.length) st.chapters = st.chapters.filter((c) => !absorbs.includes(c.id));
 
   const newChapter = {
     id: chapterId,
@@ -5507,12 +5889,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
   const at = replaces ? st.chapters.findIndex((c) => c.id === replaces) : -1;
   if (at >= 0) st.chapters[at] = newChapter;
   else st.chapters.push(newChapter);
-  // chapters stay in story order; one whose messages are gone goes last
-  const pos = (c) => {
-    const r = rangeOf(c, line);
-    return r.orphan ? Infinity : r.fromIdx;
-  };
-  st.chapters.sort((a, b) => pos(a) - pos(b));
+  sortChapters(st, line);
 
   // Fact ops
   const ops = arr(parsed.facts);
@@ -5532,9 +5909,12 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       // a model that says nothing (or nothing usable) about who knows gets the people of the scene, not everyone (#184 P1a)
       // a group token stays only when it is one of this chat's groups (#184 P7)
       const chatGroupsHere = ctx.canon && ctx.canon.groups ? ctx.canon.groups : null;
-      const told = Array.isArray(op.knownBy) ? dedupeNames(op.knownBy.map((x) => str(x)).filter(Boolean).map(canon)).filter((n) => !isGroupToken(n) || (chatGroupsHere && chatGroupsHere.has(n))) : [];
+      const given = toldTo(op.knownBy, op.secret === true);
+      // "nobody" leaves the one it is about, never the whole scene
+      const heard = given === "all" ? [] : given.map((n) => (NO_ONE.test(n) ? subject : n));
+      const told = dedupeNames(heard.map(canon)).filter((n) => !isGroupToken(n) || (chatGroupsHere && chatGroupsHere.has(n)));
       const witnesses = dedupeNames(arr(ctx.witnesses).map(str).filter(Boolean).map(canon));
-      let knownBy = op.knownBy === "all" ? "all" : told.length ? told : witnesses.length ? witnesses : "all";
+      let knownBy = given === "all" ? "all" : told.length ? told : witnesses.length ? witnesses : "all";
       // #184 P3: a fact that says what a flagged reply leaked does not make the leaking character a knower
       for (const h of arr(ctx.held)) {
         if (!h.texts.some((t) => saysHeld(text, t))) continue;
@@ -5546,17 +5926,17 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       if (Array.isArray(knownBy) && subject.toLowerCase() !== "world" && !knownBy.some((k) => k.toLowerCase() === subject.toLowerCase())) knownBy = [subject, ...knownBy];
       // #416: who only suspects it (never a knower), and whether its knowers keep it secret
       // #449 S2: who can prove it (each a knower)
-      const proof = proversOf(op.provenBy, knownBy, canon);
+      const proof = proversOf(namesIn(op.provenBy), knownBy, canon);
       if (proof.learn.length && Array.isArray(knownBy)) knownBy = [...knownBy, ...proof.learn];
-      const suspectedBy = knownBy === "all" ? [] : suspectsOf(op.suspectedBy, knownBy, canon);
+      const suspectedBy = knownBy === "all" ? [] : suspectsOf(namesIn(op.suspectedBy), knownBy, canon);
       const secret = op.secret === true && knownBy !== "all";
       const typeMap = ["event", "trait", "change", "relation", "world", "plan"];
       const type = typeMap.includes(op.type) ? op.type : "event";
       const weightMap = ["everyday", "important", "key"];
       const weight = weightMap.includes(op.weight) ? op.weight : "everyday";
-      // Skip when Dice >= 0.85 against any active fact with the same subject
+      // an active fact of the same subject already says it
       const dup = st.facts.some(
-        (f) => f.status === "active" && str(f.subject).toLowerCase() === subject.toLowerCase() && diceSimilarity(text, f.text) >= DICE_LIMIT,
+        (f) => f.status === "active" && str(f.subject).toLowerCase() === subject.toLowerCase() && sameFact(text, f.text),
       );
       if (dup) {
         skip("dup", op);
@@ -5575,14 +5955,15 @@ export function applyWorkerResult(st, work, parsed, ctx) {
       if (ctx.riskyAdds) {
         const why = addRisk(st, { text, subject, type });
         if (why) {
-          if (!st.proposals.some((q) => q.op === "add" && q.status === "pending" && diceSimilarity(str(q.text), text) >= DICE_LIMIT)) {
-            queueAdd(st, [{ text, subject, knownBy, type, weight, pinned: false, ...(because ? { because } : {}), ...(also.length ? { also } : {}), src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], why, "chapter " + chapterId, chapterId, now);
+          if (!st.proposals.some((q) => q.op === "add" && q.status === "pending" && sameFact(str(q.text), text))) {
+            queueAdd(st, [{ text, subject, knownBy, ...(suspectedBy.length ? { suspectedBy } : {}), ...(proof.provenBy.length ? { provenBy: proof.provenBy } : {}), ...(secret ? { secret: true } : {}), type, weight, pinned: false, ...(because ? { because } : {}), ...(also.length ? { also } : {}), src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], why, "chapter " + chapterId, chapterId, now);
           }
           continue;
         }
       }
+      const again = before.find((f) => f.status === "retired" && sameName(f.subject, subject) && sameFact(text, f.text));
       const fact = {
-        id: "f" + ++st.counters.fact,
+        id: again ? again.id : "f" + ++st.counters.fact,
         text,
         subject,
         knownBy,
@@ -5600,7 +5981,10 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         at: now,
         updatedAt: now,
       };
-      st.facts.push(fact);
+      if (again) {
+        st.facts[st.facts.indexOf(again)] = fact;
+        before.splice(before.indexOf(again), 1);
+      } else st.facts.push(fact);
       factAdds.push(fact);
       // only the user pins; the worker proposes a pin for a key fact (M4a)
       if (weight === "key") {
@@ -5615,7 +5999,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         continue;
       }
       const leaked = new Set(arr(ctx.held).filter((h) => h.texts.some((t) => saysHeld(target.text, t))).map((h) => canon(h.who).toLowerCase()));
-      const fresh = (v) => (Array.isArray(v) ? dedupeNames(v.map((x) => str(x)).filter(Boolean).map(canon)) : []).filter((n) => !leaked.has(n.toLowerCase()) && !isGroupToken(n));
+      const fresh = (v) => dedupeNames(namesIn(v).filter((n) => !EVERYONE.test(n) && !NO_ONE.test(n)).map(canon)).filter((n) => !leaked.has(n.toLowerCase()) && !isGroupToken(n));
       // #449 S2: holding proof means knowing: a prover joins the knowers
       const proofIn = target.knownBy === "all" ? [] : fresh(op.provenBy);
       const learn = [...fresh(op.knownBy), ...proofIn];
@@ -5662,7 +6046,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         // #184 P5: a new version of a change fact waits for a yes; accepting it retires the old one
         const because = ctx.causes === false ? "" : causeOf(st, op);
         if (!st.proposals.some((q) => q.op === "add" && q.status === "pending" && arr(q.facts).some((d) => isObj(d) && d.supersedes === target.id))) {
-          queueAdd(st, [{ text, subject: target.subject, knownBy: target.knownBy, weight: target.weight, pinned: target.pinned, type: "change", ...(because && because !== target.id ? { because } : {}), supersedes: target.id, src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], "change", "chapter " + chapterId, chapterId, now);
+          queueAdd(st, [{ text, subject: target.subject, knownBy: target.knownBy, ...knowingOf([target], target.knownBy, text), weight: target.weight, pinned: target.pinned, type: "change", ...(because && because !== target.id ? { because } : {}), supersedes: target.id, src: { from: scene.from, to: scene.to, chapter: chapterId }, origin: "chapter" }], "change", "chapter " + chapterId, chapterId, now);
         }
       } else if ((op.type === "change" || target.type === "change") && target.edited !== true) {
         // Apply at once: supersede
@@ -5674,6 +6058,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
           text,
           subject: target.subject,
           knownBy: target.knownBy,
+          ...knowingOf([target], target.knownBy, text),
           weight: target.weight,
           pinned: target.pinned,
           type: "change",
@@ -5694,7 +6079,7 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         // #580: a plan told how it ended: the rewrite also turns it into an event, so it stops being listed as open
         const closes = target.type === "plan" && str(op.type).toLowerCase() === "event";
         // the worker restating a fact in nearly the same words is no change (the Consolidate pass has the same rule); a closure is a change of type too
-        if (identical || (!closes && isNearCopy(target.text, text))) skip("same", op, target.id);
+        if (identical || (!closes && sameFact(target.text, text))) skip("same", op, target.id);
         else {
           st.proposals.push({
             id: "p" + ++st.counters.proposal,
@@ -5786,6 +6171,8 @@ export function applyWorkerResult(st, work, parsed, ctx) {
   if (ctx.reply) st.worker.reply = cut(ctx.reply, 4000);
   delete st.worker.error;
   delete st.worker.retryAt;
+  // this scene is written: whatever was counted against it is over
+  if (arr(st.refused).length) st.refused = st.refused.filter((x) => isObj(x) && !(x.from === scene.from && x.to === scene.to) && line.some((m) => m.id === x.from));
   return newChapter;
 }
 
@@ -6076,7 +6463,7 @@ export function migrateChat(fsx, chatId, meta, line, now) {
   function addFact(text, extras) {
     const t = str(text);
     if (!t) return null;
-    if (activeFacts().some((f) => diceSimilarity(t, f.text) >= DICE_LIMIT)) return null;
+    if (activeFacts().some((f) => sameFact(t, f.text))) return null;
     st.counters.fact += 1;
     const id = "f" + st.counters.fact;
     st.facts.push({
@@ -6213,6 +6600,12 @@ export function forkFrom(fsx, parentSt, parentLine, parentMessageId, chatId, chi
       copiedIds.add(f.id);
     }
   }
+
+  // the Dashboard's notes and lies come along in a branch (#693): one that is a fact here already is not moved again
+  const said = readDash(fsx, parentSt.chatId);
+  const notes = new Map(Object.values(isObj(said) && isObj(said.notebook) ? said.notebook : {}).flatMap(arr).filter(isObj).map((n) => [str(n.id), str(n.text)]));
+  child.fromNotes = arr(parentSt.fromNotes).filter((id) => !notes.has(id) || child.facts.some((f) => sameFact(notes.get(id), f.text)));
+  child.fromLies = arr(parentSt.fromLies).filter((x) => child.facts.some((f) => f.lie && f.lie + "~" + f.holder === x && f.status === "active"));
 
   for (const f of child.facts) {
     if (f.status === "retired" && f.mergedInto && !copiedIds.has(f.mergedInto) && inForce(byId.get(f.mergedInto))) {
@@ -6692,7 +7085,7 @@ export function importMemories(st, list, now) {
   for (const m of arr(list)) {
     const text = cut(str(m && m.text), 300);
     if (!text) continue;
-    if (st.facts.some((f) => f.status === "active" && diceSimilarity(text, f.text) >= DICE_LIMIT)) continue;
+    if (st.facts.some((f) => f.status === "active" && sameFact(text, f.text))) continue;
     const pinned = m.pinned === true;
     st.counters.fact += 1;
     st.facts.push({
@@ -6836,10 +7229,25 @@ export function repeatsCardText(rule, sentences) {
   return lines.length > 1 && lines.every((l) => list.some((s) => lineOverlaps(l, s)));
 }
 
+/** What the chats this one continues have moved already (`fromNotes` or `fromLies`, ids are kept when notes are carried) and the facts they hold: those reach this chat as its backstory. */
+function movedBefore(fsx, chatId, field) {
+  const out = { ids: new Set(), facts: [] };
+  const links = loadLinks(fsx);
+  const seen = new Set([chatId]);
+  for (let id = links[chatId] && links[chatId].from; id && !seen.has(id) && seen.size < 12; id = links[id] && links[id].from) {
+    seen.add(id);
+    const st = loadChatFile(fsx, id);
+    if (!st) continue;
+    for (const x of arr(st[field])) out.ids.add(x);
+    out.facts.push(...st.facts.filter((f) => isObj(f) && f.status === "active"));
+  }
+  return out;
+}
+
 /** Notebook notes as they count (ported from relations activeNotebook + effectiveNotebook, reading only). */
 function liveNotes(dash, line, overlay, withCarried) {
   const keys = new Set(line.map((m) => m.id + "#" + (Number.isFinite(m.swipe) ? m.swipe : 0)));
-  // notes a continued chat carried in count for a card's memory, not for the notes-to-facts move (#100)
+  // notes a continued chat carried in (#100, #693)
   if (withCarried) keys.add("inherit");
   const edits = isObj(overlay && overlay.edits) ? overlay.edits : {};
   const out = [];
@@ -6944,7 +7352,7 @@ export function placeOldFacts(fsx, chatId, st, dash, line) {
  * `raw` also lists a lie that is not on the line, or that the user removed, with its state: [{ id, retired, onLine }].
  */
 function liveLies(dash, line, overlay) {
-  const keys = new Set(line.map((m) => m.id + "#" + (Number.isFinite(m.swipe) ? m.swipe : 0)));
+  const keys = new Set([...line.map((m) => m.id + "#" + (Number.isFinite(m.swipe) ? m.swipe : 0)), "inherit"]);
   const edits = isObj(overlay && overlay.edits) ? overlay.edits : {};
   const out = [];
   const gone = [];
@@ -6979,9 +7387,11 @@ export function liesToMove(fsx, chatId, st, dash, line) {
   const moved = new Set(arr(st.fromLies));
   const overlay = readJson(fsx, "dashboard/notes/" + chatId + ".json", null);
   const out = [];
+  let earlier = null;
   for (const lie of liveLies(dash, line, overlay).live) {
     if (!lie.text || !Number.isFinite(lie.turn) || now - lie.turn < age) continue;
-    for (const holder of lie.believers) if (!moved.has(lie.id + "~" + holder)) out.push({ lie: lie.id, holder, liar: lie.liar, text: cut(lie.text, 300), src: noteSrc(dash, line, lie.src, lie.turn) });
+    if (lie.src === "inherit") earlier = earlier || movedBefore(fsx, chatId, "fromLies");
+    for (const holder of lie.believers) if (!moved.has(lie.id + "~" + holder) && !(lie.src === "inherit" && earlier.ids.has(lie.id + "~" + holder))) out.push({ lie: lie.id, holder, liar: lie.liar, text: cut(lie.text, 300), src: noteSrc(dash, line, lie.src, lie.turn) });
   }
   return out;
 }
@@ -7055,7 +7465,7 @@ export function moveLies(fsx, chatId, st, dash, line, now, cfg) {
   const risky = !!cfg && cfg.proposals === "risky";
   for (const x of list) {
     st.fromLies.push(x.lie + "~" + x.holder);
-    if (st.facts.some((f) => f.status === "active" && f.type === "belief" && str(f.holder) === x.holder && diceSimilarity(x.text, f.text) >= DICE_LIMIT)) continue;
+    if (st.facts.some((f) => f.status === "active" && f.type === "belief" && str(f.holder) === x.holder && sameFact(x.text, f.text))) continue;
     const draft = {
       text: x.text,
       subject: x.holder,
@@ -7093,8 +7503,17 @@ export function notesToMove(fsx, chatId, st, dash, line, userName) {
   const moved = new Set(arr(st.fromNotes));
   const overlay = readJson(fsx, "dashboard/notes/" + chatId + ".json", null);
   const out = [];
-  for (const n of liveNotes(dash, line, overlay)) {
+  // a pinned note stays in the Dashboard's block for good: as a fact too it would be told twice in every reply (#693)
+  const dcfg = readJson(fsx, "dashboard/config.json", {});
+  const told = !(isObj(dcfg) && isObj(dcfg.injection) && dcfg.injection.enabled === false) && !offForChat(fsx, chatId, "plugin:relations");
+  let earlier = null;
+  for (const n of liveNotes(dash, line, overlay, true)) {
+    if (told && n.tag === "pinned") continue;
     if (moved.has(n.id) || !n.text || !Number.isFinite(n.turn) || now - n.turn < age) continue;
+    if (n.src === "inherit") {
+      earlier = earlier || movedBefore(fsx, chatId, "fromNotes");
+      if (earlier.ids.has(n.id) || earlier.facts.some((f) => sameFact(n.text, f.text))) continue;
+    }
     const pinned = n.tag === "pinned";
     const weight = pinned ? "important" : n.tag === "important" || n.weight === "important" ? "important" : n.weight === "key" ? "key" : null;
     if (!weight) continue; // everyday notes fade
@@ -7110,7 +7529,7 @@ export function moveNotes(fsx, chatId, st, dash, line, userName, now) {
   let n = 0;
   for (const x of list) {
     st.fromNotes.push(x.noteId);
-    if (st.facts.some((f) => f.status === "active" && diceSimilarity(x.text, f.text) >= DICE_LIMIT)) continue;
+    if (st.facts.some((f) => f.status === "active" && sameFact(x.text, f.text))) continue;
     st.counters.fact += 1;
     st.facts.push({
       id: "f" + st.counters.fact,
@@ -7139,11 +7558,12 @@ function dropLostCauses(facts) {
 }
 
 /** The new generation replaces the record: its chapters and facts, plus user and dashboard facts added meanwhile. */
-export function finishRebuild(st, now) {
+export function finishRebuild(st, now, line) {
   const g = st.rebuild;
   if (!isObj(g)) return false;
   const carried = new Set(arr(g.carried));
   const inUse = new Map(arr(st.facts).map((f) => [f.id, f]));
+  const was = arr(st.chapters).filter(isObj);
   // a carried fact the user edited, retired or deleted during the rebuild stays that way
   const facts = arr(g.facts)
     .map((f) => (carried.has(f.id) ? (inUse.has(f.id) ? { ...inUse.get(f.id) } : null) : f))
@@ -7161,6 +7581,15 @@ export function finishRebuild(st, now) {
     facts.push(copy);
   }
   st.chapters = arr(g.chapters);
+  // #691: a scene the model refused this time keeps the chapter and the facts the record had for it
+  const refused = arr(g.refused).filter(gaveUp);
+  for (const ch of was.filter((c) => refused.some((x) => c.from === x.from || c.to === x.to) && !st.chapters.some((k) => k.id === c.id || k.from === c.from || k.to === c.to))) {
+    st.chapters.push(ch);
+    for (const f of inUse.values()) if (f.status === "active" && isObj(f.src) && f.src.chapter === ch.id && !ids.has(f.id)) facts.push({ ...f });
+  }
+  if (Array.isArray(line)) sortChapters(st, line);
+  if (refused.length) st.refused = refused;
+  else delete st.refused;
   dropLostCauses(facts);
   st.facts = facts;
   st.proposals = arr(g.proposals);
@@ -7186,7 +7615,7 @@ export function finishRebuild(st, now) {
 
 /** Facts the user wrote or touched (or the dashboard gave): a rebuild keeps them. */
 function keptByUser(f) {
-  return f.origin === "user" || f.origin === "dashboard" || f.edited === true || f.pinned === true;
+  return f.origin === "user" || f.origin === "dashboard" || f.edited === true || f.kept === true || f.pinned === true;
 }
 
 /** Start over from the messages, as a new generation beside the record in use: chapters and the facts written
@@ -7357,6 +7786,11 @@ export function onTick(_ctx, host) {
       return;
     }
 
+    // a finished answer is there for this pass only: its chat goes first, or a chat that became newer meanwhile would lose it (#691)
+    const answered = Object.keys((host.llm && host.llm.results) || {});
+    const hasAnswer = (x) => (answered.some((k) => k.includes("_" + x.chatId + "_")) ? 1 : 0);
+    if (answered.length) chats.sort((a, b) => hasAnswer(b) - hasAnswer(a));
+
     for (const item of chats) {
       try {
         const { chatId, meta } = item;
@@ -7374,6 +7808,7 @@ export function onTick(_ctx, host) {
         let changed = ensured.changed;
         if (fixMigratedWeights(st)) changed = true;
         if (placeOldFacts(fsx, chatId, st, dash, line)) changed = true;
+        if (mendMerges(st)) changed = true;
         if (moveNotes(fsx, chatId, st, dash, line, str(meta.userName) || "You", now) > 0) changed = true;
         if (moveLies(fsx, chatId, st, dash, line, now, chatCfg) > 0) changed = true;
         // a rebuild writes a new generation beside the record in use and swaps it in when done
@@ -7383,9 +7818,14 @@ export function onTick(_ctx, host) {
           continue;
         }
         const checked = checkedChapters(fsx, chatId);
+        for (const g of gen === st ? [st] : [st, gen]) for (const ch of g.chapters) if (fitEdited(ch, line)) changed = true;
         if (markStale(st, line, checked)) changed = true;
         if (gen !== st && markStale(gen, line, checked)) changed = true;
         checked.save();
+        if (wholeChat(rc)) {
+          if (dropGone(st, line, rc.msgs, now)) changed = true;
+          if (gen !== st && dropGone(gen, line, rc.msgs, now)) changed = true;
+        }
         if (tidyArcs(st, now)) changed = true;
         const scenes = findScenes(line, dash, chatCfg, st.marks);
         const lastScene = scenes[scenes.length - 1];
@@ -7404,7 +7844,8 @@ export function onTick(_ctx, host) {
           st.cut = { upTo, count: cut, at: now };
           changed = true;
         }
-        const works = workList(gen, line, dash, chatCfg, Infinity);
+        const model = str(chatCfg.model) || str(meta.model);
+        const works = workList(gen, line, dash, chatCfg, Infinity, model);
         const work = works[0] || null;
         // M4a+: closed scenes left, for the worker line and the chat list
         if (!isObj(gen.queue) || gen.queue.next !== works.length) {
@@ -7423,7 +7864,7 @@ export function onTick(_ctx, host) {
           continue;
         }
         if (!work && gen !== st) {
-          finishRebuild(st, now);
+          finishRebuild(st, now, line);
           if (saveChatFile(fsx, st)) wake(fsx, chatId, false);
           continue;
         }
@@ -7454,7 +7895,11 @@ export function onTick(_ctx, host) {
         const key = keyOf(st, gen, work);
         const shortKey = key + "_short";
         const results = host.llm && host.llm.results ? host.llm.results : {};
-        const replyKey = results[shortKey] ? shortKey : results[key] ? key : null;
+        // the messages changed while the model wrote: that answer tells the old text, so the scene is asked for again (#691)
+        const sig = sceneSig(work.scene, line);
+        const outdated = isObj(gen.inFlight) && str(gen.inFlight.sig) && gen.inFlight.sig !== sig;
+        const replyKey = outdated ? null : results[shortKey] ? shortKey : results[key] ? key : null;
+        if (outdated) delete gen.sizeRetry;
         if (replyKey) {
           const reply = results[replyKey];
           const parsed = reply && !reply.error && reply.text ? parseWorkerReply(reply.text) : null;
@@ -7462,7 +7907,7 @@ export function onTick(_ctx, host) {
           if (parsed && replyKey === key && wordCount(parsed.chapter.text) > sceneWords(line, work.scene)) {
             const maxWords = sizeLimit(line, work.scene);
             gen.sizeRetry = { key, maxWords, words: wordCount(parsed.chapter.text) };
-            gen.inFlight = { key: shortKey, from: work.scene.from, to: work.scene.to, fromNo: work.scene.fromIdx + 1, toNo: work.scene.toIdx + 1, since: now };
+            gen.inFlight = { key: shortKey, from: work.scene.from, to: work.scene.to, fromNo: work.scene.fromIdx + 1, toNo: work.scene.toIdx + 1, sig, since: now };
             if (!saveChatFile(fsx, st)) return;
             beat(fsx, chatId, now);
             if (typeof host.llm.request === "function") host.llm.request(shortKey, buildWorkerRequest(gen, work, line, dash, chatCfg, meta, { maxWords, names: helperNames(fsx, meta), view: storyView(fsx, meta), notCast: narratorNames(fsx, meta), canon: litCanon(fsx, chatId, meta, dash), cardRules: chatCfg.habits !== false ? cardHabitRules(fsx, meta) : [] }));
@@ -7479,7 +7924,7 @@ export function onTick(_ctx, host) {
               cur = loadChatFile(fsx, chatId);
               if (!cur) break;
               g = isObj(cur.rebuild) ? cur.rebuild : cur;
-              w = pickWork(g, line, dash, chatCfg);
+              w = pickWork(g, line, dash, chatCfg, model);
               if (!w || keyOf(cur, g, w) !== key) break;
             }
             delete g.inFlight;
@@ -7542,6 +7987,9 @@ export function onTick(_ctx, host) {
               const wasOk = !isObj(g.worker) || g.worker.ok !== false;
               const message = badReply(reply, WORKER_MAX_TOKENS);
               failWorker(g, w, message, { now, model: reply && reply.model, usage: reply && reply.usage, ms: reply && reply.genTimeMs, reply: reply && reply.text });
+              // a connection that is down says nothing about the scene; any other failure counts against it
+              const why = failureOf(reply && reply.error);
+              if (why) noteRefused(g, w.scene, line, message, model, now, why);
               if (wasOk) addActivity(cur, by, "worker.fail", "The worker failed: " + str(message), [], now, { error: str(message) });
               if (!saveChatFile(fsx, cur)) continue;
             }
@@ -7554,7 +8002,7 @@ export function onTick(_ctx, host) {
         const retry = isObj(gen.sizeRetry) && gen.sizeRetry.key === key ? gen.sizeRetry : null;
         const sendKey = retry ? shortKey : key;
         // M4a+: the request in flight, so the view can show the worker alive
-        gen.inFlight = { key: sendKey, from: work.scene.from, to: work.scene.to, fromNo: work.scene.fromIdx + 1, toNo: work.scene.toIdx + 1, since: now };
+        gen.inFlight = { key: sendKey, from: work.scene.from, to: work.scene.to, fromNo: work.scene.fromIdx + 1, toNo: work.scene.toIdx + 1, sig, since: now };
         if (!saveChatFile(fsx, st)) return;
         beat(fsx, chatId, now);
         const req = buildWorkerRequest(gen, work, line, dash, chatCfg, meta, { ...(retry ? { maxWords: retry.maxWords } : {}), names: helperNames(fsx, meta), view: storyView(fsx, meta), notCast: narratorNames(fsx, meta), canon: litCanon(fsx, chatId, meta, dash), cardRules: chatCfg.habits !== false ? cardHabitRules(fsx, meta) : [] });
@@ -8023,7 +8471,8 @@ export function smallFact(f) {
 /** Can these facts be folded into one: two or more small facts of one subject that the same people know. */
 export function foldable(parts) {
   if (!Array.isArray(parts) || parts.length < 2 || !parts.every(smallFact)) return false;
-  const who = (f) => (f.knownBy === "all" ? "all" : JSON.stringify(arr(f.knownBy).map((n) => str(n).toLowerCase()).sort()));
+  const names = (v) => arr(v).map((n) => str(n).toLowerCase()).sort();
+  const who = (f) => (f.knownBy === "all" ? "all" : JSON.stringify([names(f.knownBy), names(f.suspectedBy)]));
   const subj = (f) => str(f.subject).toLowerCase();
   return parts.every((f) => subj(f) === subj(parts[0]) && who(f) === who(parts[0]));
 }
@@ -8149,16 +8598,28 @@ export function buildConsolidateRequest(facts, cfg, meta, anchorsOf, who = {}, p
   return req;
 }
 
+/** #692: the ops of a Consolidate answer wherever the model put them: under `ops` (or a like name), grouped by kind ({"merge": [...]}), or one op alone; `{}` says there is nothing to fix. null = not an answer. */
+function opsIn(v) {
+  if (!v) return null;
+  const named = [v.ops, v.proposals, v.operations, v.changes, v.fixes].find(Array.isArray);
+  if (named) return named;
+  const kinds = ["merge", "fold", "rewrite", "retire"].filter((k) => Array.isArray(v[k]));
+  if (kinds.length) return kinds.flatMap((op) => v[op].filter(isObj).map((o) => ({ ...o, op })));
+  if (typeof v.op === "string") return [v];
+  return Object.keys(v).length ? null : [];
+}
+
 /** The model's ops, checked against the batch: unknown ids, empty texts and odd shapes are dropped. */
 export function parseConsolidateReply(text, batchIds) {
   if (!text) return null;
   let s = String(text).trim();
   const fence = /```(?:json)?\s*([\s\S]*?)```/.exec(s);
   if (fence) s = fence[1].trim();
+  // a bare list of ops, without the object around it
+  if (s.startsWith("[")) s = '{"ops":' + s + "}";
   const fo = firstObject(s);
-  const v = fo.body ? parseObj(fo.body) : null;
-  if (!v) return null;
-  const list = Array.isArray(v.ops) ? v.ops : Array.isArray(v.proposals) ? v.proposals : null;
+  // a reply cut at its limit keeps the ops it finished, as a chapter's reply does
+  const list = [fo.body, ...fo.cuts].map((body) => (body ? opsIn(parseObj(body)) : null)).find(Boolean);
   if (!list) return null;
   const inBatch = new Set(arr(batchIds));
   const out = [];
@@ -8188,9 +8649,9 @@ export function parseConsolidateReply(text, batchIds) {
   return out;
 }
 
-/** A rewrite that only rewords: the same text, or a copy that differs by a word or two (Dice likeness at or above DICE_LIMIT). Not worth the user's click. */
+/** A rewrite that only rewords: the same text, or a copy that differs by a word or two (Dice likeness at or above DICE_LIMIT) and neither denies the old one nor changes a number (#692). Not worth the user's click. */
 export function isNearCopy(oldText, newText) {
-  return normText(oldText) === normText(newText) || diceSimilarity(oldText, newText) >= DICE_LIMIT;
+  return normText(oldText) === normText(newText) || (diceSimilarity(oldText, newText) >= DICE_LIMIT && !saysOtherwise(oldText, newText));
 }
 
 /**
@@ -8230,7 +8691,8 @@ export function addConsolidateProposals(st, ops, now, anchorsOf, opts = {}) {
   return added;
 }
 
-const consolidateKey = (chatId, job) => "lit_cons_" + chatId + "_" + job.at + "_" + job.next;
+// a batch asked for the second time (`again`) has its own key, or the answer that could not be read would come back
+const consolidateKey = (chatId, job) => "lit_cons_" + chatId + "_" + job.at + "_" + job.next + (job.again === job.next ? "_again" : "");
 
 /** One tick's Consolidate step: apply an answer, else send the next batch. true = the tick is done. */
 function consolidateStep(fsx, host, chatId, st, cfg, meta, now, line, dash) {
@@ -8248,17 +8710,25 @@ function consolidateStep(fsx, host, chatId, st, cfg, meta, now, line, dash) {
     if (saveChatFile(fsx, st)) wake(fsx, chatId, false);
     return true;
   }
-  const key = consolidateKey(chatId, job);
+  let key = consolidateKey(chatId, job);
   const results = host.llm && host.llm.results ? host.llm.results : {};
   const reply = results[key];
-  if (reply) {
+  // an answer that says nothing (empty, prose, broken JSON) is asked for once more, right away, before the run gives up (#692)
+  const again = !!reply && !reply.error && job.again !== next && !parseConsolidateReply(reply.text, batches[next]);
+  if (again) {
+    job.again = next;
+    if (!saveChatFile(fsx, st)) return true;
+    key = consolidateKey(chatId, job);
+  }
+  if (reply && !again) {
     // re-read: the user may have accepted a proposal or cancelled since the request went out
     for (let attempt = 0; attempt < 2; attempt++) {
       const cur = attempt ? loadChatFile(fsx, chatId) : st;
       if (!cur || !isObj(cur.consolidate) || cur.consolidate.state !== "working" || consolidateKey(chatId, cur.consolidate) !== key) break;
       const ops = reply.error ? null : parseConsolidateReply(reply.text, batches[next]);
       if (!ops) {
-        cur.consolidate = { ...cur.consolidate, state: "failed", error: cut(badReply(reply, CONSOLIDATE_MAX_TOKENS), 200), at: now };
+        // the answer itself is kept (never shown to a model), so the next look at a failure has something to read
+        cur.consolidate = { ...cur.consolidate, ...(str(reply.text) ? { reply: cut(str(reply.text), 1000) } : {}), state: "failed", error: cut(badReply(reply, CONSOLIDATE_MAX_TOKENS), 200), at: now };
         delete cur.consolidate.batches;
         addActivity(cur, "worker", "consolidate.fail", "Consolidating facts failed: " + badReply(reply, CONSOLIDATE_MAX_TOKENS), [], now, {});
       } else {
@@ -8943,7 +9413,7 @@ export function applyTurns(st, { scene, chapterId, chapterText, ops, now, canon,
   // a scene the reader marked always proposes one: when the model gave none, the chapter's own words stand in
   if (!text && mark) text = cutAtSentence(str(chapterText).replace(/\s+/g, " ").trim(), TURN_CHARS);
   const live = st.turns.filter((t) => !t.overriddenBy);
-  if (text && !live.some((t) => diceSimilarity(text, t.text) >= DICE_LIMIT)) {
+  if (text && !live.some((t) => sameFact(t.text, text))) {
     const people = dedupeNames(arr(witnesses).map(str).filter(Boolean).map(nm));
     const target = addOp && str(addOp.undoes) ? live.find((t) => t.id === str(addOp.undoes)) : null;
     const turn = {
@@ -10092,6 +10562,8 @@ export function factRoute(fsx, body) {
     if (op === "restore") {
       if (fact.status !== "retired") return { status: 409, json: { error: "not retired" } };
       fact.status = "active";
+      // the user's word: an edit of its scene does not take it away again (#691)
+      fact.kept = true;
       fact.updatedAt = now;
       addActivity(st, "user", "fact.restore", "Restored: " + quote(fact.text), [fact.id], now, { text: fact.text });
       return;
@@ -10146,6 +10618,7 @@ export function chapterRoute(fsx, body) {
       }
       ch.edited = true;
       ch.editedAt = now;
+      fitEdited(ch, line);
       // the user wrote it for the messages as they are now
       const r = rangeOf(ch, line);
       if (!r.orphan && !r.partial) ch.sig = chapterSig(line.slice(r.fromIdx, r.toIdx + 1));
@@ -10182,17 +10655,36 @@ export function chapterRoute(fsx, body) {
  * The reader sets a run of messages apart as a scene of its own (a short turning point the sensor
  * folded into a longer scene). It is never merged, gets its own chapter, and the worker is told it
  * matters. Chapters written over the same messages before are rewritten to the new scene layout.
+ * POST /litopys/scenes { chatId, op: "retry" | "leave", from, to } (#691): a scene the model would not write is asked for
+ * again, or stays out of the record like a chapter deleted with "keep these messages out".
  */
 export function sceneRoute(fsx, body) {
   const b = isObj(body) ? body : {};
   const op = str(b.op);
   if (op === "mark-many") return markManyRoute(fsx, b);
   if (op === "suggest" || op === "suggest-cancel" || op === "suggest-clear") return suggestRoute(fsx, b, op);
-  if (op !== "mark" && op !== "unmark") return bad("unknown op");
+  if (!["mark", "unmark", "retry", "leave"].includes(op)) return bad("unknown op");
   const chatId = str(b.chatId);
   let woke = false;
   const res = mutateChat(fsx, chatId, (st, line) => {
     const now = Date.now();
+    if (op === "retry" || op === "leave") {
+      const gen = isObj(st.rebuild) ? st.rebuild : st;
+      const x = refusedOf(gen, { from: str(b.from), to: str(b.to) });
+      if (!x) return { status: 404, json: { error: "no such scene" } };
+      gen.refused = gen.refused.filter((y) => y !== x);
+      const fromIdx = line.findIndex((m) => m.id === x.from);
+      const toIdx = line.findIndex((m) => m.id === x.to);
+      if (op === "leave" && fromIdx >= 0 && toIdx >= fromIdx) {
+        const out = { from: x.from, to: x.to, count: toIdx - fromIdx + 1, at: now };
+        st.skipScenes.push(out);
+        if (gen !== st) gen.skipScenes = [...arr(gen.skipScenes), { ...out }];
+      }
+      if (op === "retry" && isObj(gen.worker)) delete gen.worker.retryAt;
+      addActivity(st, "user", "scene." + op, (op === "retry" ? "Asked again for a chapter of messages " : "Left out of the record: messages ") + (fromIdx + 1) + "-" + (toIdx + 1), [], now, { fromNo: fromIdx + 1, toNo: toIdx + 1 });
+      woke = true;
+      return;
+    }
     if (isObj(st.rebuild)) return { status: 409, json: { error: "rebuilding" } };
     st.marks = arr(st.marks).filter(isObj);
     let range;
@@ -10578,6 +11070,7 @@ export function proposalRoute(fsx, body) {
     if (p.op === "add") {
       const made = acceptAdd(st, p, now);
       if (!made.length) return bad("the proposal has no text");
+      for (const f of st.facts) if (made.includes(f.id)) f.kept = true;
       settle(p, "accepted", now);
       addActivity(st, "user", "proposal.accept", "Accepted a proposal: " + what, [p.id, ...made], now, { op: "add", text: str(p.text) });
       return;
@@ -10640,7 +11133,7 @@ function chatSubject(fsx, meta) {
  * rebuilding), the request in flight, the last chapter written, the scenes left and a state.
  * next: closed scenes left (counted fresh by the chat view, as of the last tick in the list).
  */
-function workerView(st, line, next, beatAt, now) {
+function workerView(st, line, next, beatAt, now, model) {
   if (!st) return null;
   const gen = isObj(st.rebuild) ? st.rebuild : st;
   const w = isObj(gen.worker) ? gen.worker : {};
@@ -10670,6 +11163,9 @@ function workerView(st, line, next, beatAt, now) {
   if (Number.isFinite(w.ms)) out.ms = w.ms;
   if (isObj(w.facts)) out.facts = { got: Number(w.facts.got) || 0, added: Number(w.facts.added) || 0, skipped: Number(w.facts.skipped) || 0 };
   if (w.retryAt) out.retryAt = Number(w.retryAt) || 0;
+  // #691: scenes the model would not write, waiting for a Retry
+  const refused = refusedView(gen, line, model);
+  if (refused.length) out.refused = refused;
   return out;
 }
 
@@ -10734,7 +11230,8 @@ export function chatView(fsx, chatId) {
   const globalCfg = loadConfig(fsx);
   const cfg = withChatConfig(globalCfg, st);
   const gen = st ? (isObj(st.rebuild) ? st.rebuild : st) : null;
-  const next = gen ? countWork(gen, line, readDash(fsx, chatId), cfg) : 0;
+  const model = str(cfg.model) || str(rc.meta.model);
+  const next = gen ? countWork(gen, line, readDash(fsx, chatId), cfg, model) : 0;
   const chapters = [];
   for (const ch of st ? st.chapters : []) {
     const r = rangeOf(ch, line);
@@ -10772,7 +11269,7 @@ export function chatView(fsx, chatId) {
     habits: st ? st.habits.filter((k) => k.status !== "rejected") : [],
     scene: st ? st.scene : { openFrom: null },
     sceneFromNo: st && st.scene && st.scene.openFrom ? line.findIndex((m) => m.id === st.scene.openFrom) + 1 : 0,
-    worker: workerView(st, line, next, beatAt(fsx), Date.now()),
+    worker: workerView(st, line, next, beatAt(fsx), Date.now(), model),
     activity: st ? st.activity : [],
     // M4a: scenes the user deleted and kept out of the record, as message numbers
     marks: st ? markRanges(line, st.marks).map((x) => ({ id: x.id, fromNo: x.fromIdx + 1, toNo: x.toIdx + 1, ...(x.title ? { title: x.title } : {}) })) : [],

@@ -1,4 +1,4 @@
-<!-- source: da45bd4b3cd0 -->
+<!-- source: 9a727a27a095 -->
 # Litopys: kronika opowieści
 
 Litopys (kronika) to długa pamięć jednego czatu. Czyta opowieść w tle i pisze rozdział dla każdej zakończonej sceny oraz fakty, które opowieść ustanowiła. Gdy czat staje się zbyt długi dla okna modelu, kronika niesie opowieść dalej. Używaj jej do długich opowieści; nie musisz jej uruchamiać.
@@ -73,7 +73,9 @@ Gdy coś czeka na twoją odpowiedź, w czacie pokazuje się kolorowe powiadomien
 
 "Rebuild from scratch" przepisuje rozdziały i fakty z wiadomości w tle, około jednego wywołania modelu co 30 sekund. Twoje własne, edytowane i przypięte fakty oraz edytowane rozdziały zostają, a bieżąca kronika jest używana, dopóki nowa nie będzie gotowa. Odmawia startu, jeśli żadna scena się nie zamknęła.
 
-Jeśli edytujesz wiadomości po napisaniu rozdziału, ten rozdział jest oznaczany jako nieaktualny i przepisywany.
+Jeśli edytujesz wiadomości po napisaniu rozdziału, ten rozdział jest oznaczany jako nieaktualny i przepisywany, a fakty odczytane ze starego tekstu znikają razem z nim; fakt, o którym nowy tekst nadal mówi, zostaje. Jeśli usuniesz wiadomości, ich rozdział i fakty też znikają z kroniki. Fakty, które napisałeś, edytowałeś, przyjąłeś, przywróciłeś lub przypiąłeś, zostają zawsze. Scena, którą ukryjesz w całości, zachowuje swój zapis; ukryta częściowo jest pisana na nowo z pozostałych wiadomości.
+
+Jeśli model trzy razy z rzędu nie napisze sceny (odmawia albo jego odpowiedź jest pusta), Litopys przechodzi do następnych scen. Scena czeka na kafelku **Record state** w kronice czatu oraz w Inbox: "Try again" prosi jeszcze raz (może pomóc inny model Library), "Leave it out" zostawia te wiadomości poza kroniką. Utracone połączenie nie liczy się jako odmowa: wtedy Litopys czeka i sam próbuje ponownie.
 
 ## Powiązane
 

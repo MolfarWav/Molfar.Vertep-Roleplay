@@ -1085,6 +1085,20 @@ describe("agents change Dashboard fields", () => {
     expect(snapOf().clock.weather).toBe("fog");
   });
 
+  it("leaves what the player locked alone: the place, and the clothes of somebody with a locked garment (#706)", () => {
+    makeChat("c1", CHAT);
+    const snaps = structuredClone(SNAPS) as any;
+    snaps["m2#0"].chars.Maren.items = [{ id: "o1", kind: "wear", text: "boots", lock: true }];
+    writeDash("c1", { snapshots: snaps, placeLock: { place: "the mill" } });
+    const r = dashSet([
+      { op: "dash.set", field: "place", value: "the road" },
+      { op: "dash.set", field: "outfit", of: "Maren", value: "barefoot" },
+      { op: "dash.set", field: "outfit", of: "Aria", value: "a grey cloak" },
+    ]);
+    expect(r.refused.map((x) => x.why)).toEqual(["the player locked the place", "the player locked a garment of Maren"]);
+    expect(r.applied.map((x) => x.field)).toEqual(["outfit"]);
+  });
+
   it("refuses what it cannot place, and says why", () => {
     setup();
     const why = (w: Json, msgs?: any) => dashSet([w], msgs).refused.map((x) => x.why);
