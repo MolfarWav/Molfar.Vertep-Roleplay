@@ -6,6 +6,7 @@ import { Archive, BookOpen, MagnifyingGlass, Check, DownloadSimple, UploadSimple
 import { ProseColorsSection } from "@/components/settings/prose-colors-section"
 import { CustomCssSection } from "@/components/settings/custom-css-section"
 import { CardTasksSection } from "@/components/settings/card-tasks-section"
+import { LeftoversRow } from "@/components/settings/leftovers-row"
 import { HelperModelsSection } from "@/components/settings/helper-models-section"
 import { PROSE_FONTS } from "@/components/theme-applier"
 import { toast } from "sonner"
@@ -737,6 +738,7 @@ function DataSection() {
         >
           <Trash className="size-4" aria-hidden /> Reset look and local settings
         </Button>
+        <LeftoversRow />
         <p className="text-[11px] text-muted-foreground">
           These cover Roleplay only: characters, chats, presets, lorebooks, personas, regex and the pictures they use. The whole profile (every app, Molfar, connections) is saved in Molfar Vertep's Settings › Backup.
           {canOpenSettingsTab() && (

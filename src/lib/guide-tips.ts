@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.215.0'
+export const APP_VERSION = '4.216.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.chat-leftovers',
+    since: '4.216.0',
+    help: 'setup',
+    keywords: { en: 'delete files deleted chats leftovers disk space clean up data settings', uk: 'видалити файли видалених чатів залишки місце на диску прибрати дані налаштування' },
+    title: { en: 'Clean up after deleted chats', uk: 'Приберіть за видаленими чатами' },
+    body: {
+      en: 'Chats deleted before 4.214.0 left their Dashboard, world and agent records on the disk. Settings > Data says how many files there are, and "Delete files of deleted chats" removes them after you confirm. The chats you have are not touched.',
+      uk: 'Чати, видалені до версії 4.214.0, лишили на диску записи панелі сцени, світу й агентів. Налаштування > Data показує, скільки їх, а «Видалити файли видалених чатів» прибирає їх після підтвердження. Чатів, які у вас є, це не зачіпає.',
+    },
+  },
   {
     id: 'new.characters-filter',
     since: '4.215.0',

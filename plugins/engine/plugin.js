@@ -2710,6 +2710,33 @@ function chatDelete(fsx, meta) {
   const feed = jsonAt(fsx, "meanwhile/feed.json");
   if (feed && Array.isArray(feed.items) && feed.items.some((x) => x && x.chatId === id)) fsx.write("meanwhile/feed.json", JSON.stringify({ ...feed, items: feed.items.filter((x) => !x || x.chatId !== id) }, null, 2));
 }
+/**
+ * Files under the id of a chat that is gone: chats deleted before 4.214.0 left them behind. Only the player's press removes them.
+ * A chat lives while any file of its own is in `chats/`. A file changed within the last hour is left alone: a chat that is being
+ * branched, or pulled by a sync, may have its Dashboard here before its messages. No chats at all, or an unreadable folder: nothing is offered.
+ */
+const LEFTOVER_AGE = 60 * 60 * 1000;
+export function chatLeftovers(fsx, now = Date.now()) {
+  const names = (dir) => { try { return fsx.list(dir.replace(/[/]$/, "")); } catch { return []; } };
+  const live = new Set(names("chats").filter((n) => !n.endsWith(".memories.json")).map((n) => n.replace(/[.](?:meta[.]json|jsonl|parts)$/, "")));
+  if (!live.size) return [];
+  const gone = (id) => /^[A-Za-z0-9_-]{1,140}$/.test(id) && !live.has(id);
+  const found = [];
+  for (const dir of CHAT_FILE_DIRS) for (const n of names(dir)) if (n.endsWith(".json") && gone(n.slice(0, -5))) found.push({ id: n.slice(0, -5), path: dir + n });
+  for (const n of names("chats")) if (n.endsWith(".memories.json") && gone(n.slice(0, -14))) found.push({ id: n.slice(0, -14), path: "chats/" + n });
+  for (const n of names("agents/state")) if (gone(n)) found.push({ id: n, path: "agents/state/" + n });
+  // a chat's own world book is hidden from the Lorebooks tab, so the player cannot remove it there; one a living chat reads stays
+  const books = names("lorebooks").filter((n) => n.startsWith("world-") && n.endsWith(".json"));
+  if (books.length) {
+    const used = new Set([...live].flatMap((id) => worldBookOf(jsonAt(fsx, "chats/" + id + ".meta.json") || {})));
+    for (const n of books) {
+      const owner = (jsonAt(fsx, "lorebooks/" + n) || {}).ownerChatId;
+      if (typeof owner === "string" && gone(owner) && !used.has(n.slice(0, -5))) found.push({ id: owner, path: "lorebooks/" + n });
+    }
+  }
+  const stats = fsx.stat(found.map((f) => f.path));
+  return found.flatMap((f, i) => (stats[i] && now - stats[i].mtimeMs > LEFTOVER_AGE ? [{ ...f, size: stats[i].size || 0 }] : []));
+}
 /** Fork: the new chat gets its own copy of the world book and the DM's state, so the two worlds
  *  part from the fork on. A DM that read past the fork point starts the copy from the fork. */
 function forkWorld(fsx, fromId, meta, msgs) {
@@ -8405,6 +8432,16 @@ export function handleRoute(req, host) {
       characterBookIds: card ? cardBookIds([card]) : [],
     });
     return ok({ fired: wi.trace, skipped: wi.skipped, blocked: wi.blocked, usedChars: wi.used, budgetChars: wi.budgetChars });
+  }
+
+  // ---------- files of deleted chats (Settings > Data) ----------
+  if (head === "leftovers" && !id && (req.method === "GET" || req.method === "DELETE")) {
+    const all = chatLeftovers(fsx);
+    if (req.method === "GET") return ok({ files: all.length, chats: new Set(all.map((f) => f.id)).size, bytes: all.reduce((n, f) => n + f.size, 0) });
+    // a call has a time limit and a removal takes some milliseconds: the page asks again while files are left
+    let removed = 0;
+    for (const f of all.slice(0, 1000)) { try { fsx.remove(f.path); removed++; } catch {} }
+    return ok({ removed, left: all.length - removed });
   }
 
   // ---------- export backup (zip, store entries) ----------
