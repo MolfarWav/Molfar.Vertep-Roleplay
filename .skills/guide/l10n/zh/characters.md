@@ -1,15 +1,36 @@
-<!-- source: fe521e987784 -->
+<!-- source: d11cb43f8739 -->
 # 角色、人设与群组
 
 你游玩的一切都存在于四个板块中：角色、群组、人设和市场。本页说明各自的用途；帮助文章*你的角色*、*卡片编辑器标签页*和*角色群组*有详细说明。
 
 ## 游玩或创建
 
-在桌面端，**Play** 会打开你的角色和人设图库、群组列表、已保存的聊天和市场。使用 **Create → New character** 开始创建角色：**From an idea** 用模型构建一个，**Write it myself** 打开一张空白卡片，**Import a card** 从其他应用导入 PNG 或 JSON 卡片。角色页面和 Home 上的 **New character** 按钮会打开相同的选择。**Create → New persona** 让你自己撰写、参加简短访谈或导入文件；它会在你所在的位置打开，人设图库中的 **New persona** 按钮会打开同一个弹窗。
+在桌面端，**Play** 会打开你的角色和人设图库、群组列表、已保存的聊天和市场。使用 **Create → New character** 开始创建角色：**From an idea**、**From my notes** 和 **From a picture** 用模型构建一个，**Write it myself** 打开一张空白卡片，**Import a card** 从其他应用导入 PNG 或 JSON 卡片。角色页面和 Home 上的 **New character** 按钮会打开相同的选择。**Create → New persona** 让你自己撰写、参加简短访谈或导入文件；它会在你所在的位置打开，人设图库中的 **New persona** 按钮会打开同一个弹窗。
 
-## From an idea
+## 用模型创建的角色
 
-写下关于角色的几句话，并固定必须保留的事实，例如名字或年龄。**Show concepts** 给出三种不同的构想。每种都会展示是什么塑造了这个角色、他们的内心冲突，以及进入第一幕的钩子。按某个构想上的 **New one** 可将其替换，或按 **Three new** 换一组全新的，并回答快速问题来引导卡片。然后选择深度：**Quick** 只写卡片，**Full** 和 **Deep** 会添加示例对话，并为卡片指向的人物、地点和秘密提供 lorebook。**Adult details** 默认关闭，且绝不会为 18 岁以下的角色提供。在 **Save** 之前不会保存任何内容；随后卡片会在编辑器中打开。在 **Models** 下，你可以为构思和写作指定各自的模型；留空表示使用 Models 中 Character writing 的模型。如果结果中缺少某个已固定的事实，审阅会指出是哪一个。
+**New character** 显示五种开始方式。三种会请模型来做，并说明花费：**From an idea**（一句话）、**From my notes**（你粘贴、拖入或从 .txt 或 .md 文件打开的文本；你写的内容会保留，只填补空缺）和 **From a picture**（Vision 模型说出它看到的内容，你修改文字，角色就根据这些文字创建；图片会成为头像）。没有 Vision 模型时，你自己描述图片。另外两种，**Write it myself** 和 **Import a card**，什么都不问。
+
+然后是三个步骤，显示在窗口顶部：**Idea**、**Concepts**、**Card**。按一个步骤可以回到那里。来回切换不花任何费用；会请模型的按钮会说明需要调用几次。
+
+1. **Idea。** 写下想法、笔记或描述图片的文字。在 **Keep exactly** 下固定必须保留的事实，比如名字或年龄。**A wish** 给出一个方向（更黑暗、更有趣）。在 **Models** 下，你可以给想法和写作分别指定模型；留空表示使用 Models 中 Character 写作所用的模型。按 **Show concepts**。
+2. **Concepts。** 三个不同的方案，并排显示（手机上一次一个）。每个都显示角色在对抗什么，以及第一个场景。**Another** 在该位置生成一个新的，旁边的箭头可以把前一个带回来。**Three new** 对三个全部重新生成。点按一个特征，让它在之后的每个版本中保留。回答快速问题，选择一个答案或用自己的话，来引导卡片。在下方选择 **Size**：**Quick** 只写卡片，**Full** 增加示例对话，**Deep** 还会增加一个 lorebook 和第二个开场。**Closeness and sex** 默认关闭，且绝不会提供给 18 岁以下的角色。然后按 **Write**。
+3. **Card。** 卡片的各个部分列在左侧（手机上上下排列；按一个部分即可打开）。此时还没有保存任何内容，每个部分都可以手动修改。
+
+各部分：
+
+- **Who she is**（他、他们）：名字、标签和 Profile。
+- **Summary**：聊天时读取的文字，代替 Profile 中的列表。
+- **You and the character**：你对它们来说是谁、它们多了解你、它们如何遇见你，以及什么让它们更亲近或更疏远。Soul 从这里开始；它的自动评分会保留你的选择，并填补其余部分。
+- **People around them**：每个人都包含他们对角色来说是谁、角色对他们来说是谁，以及他们之间现在的真实情况。它们会进入 Profile 的 Relationships，两个方向都会进入 Relations 标签页。
+- **First message**，连同场景，以及 **Example dialogue**。
+- **Lorebook**、**Portrait** 和 **Second opening** 是可选的：加号标记尚未存在的部分。
+
+**Redo only this part** 重新写一个部分，如果你输入了愿望就带上它，消耗一次调用。**The version before** 带回之前的内容。**Keep as is** 锁定一个部分：新的调用会逐字保留它，即使你重写整张卡片也一样。如果你返回、做了修改并按 **Write again**，之前的卡片会保留：按 **The card before** 在两者之间切换。
+
+卡片旁边的 **Checked for you** 不需要模型。当你在 **Keep exactly** 中保留的内容在卡片或 Summary 中缺失时，当年龄在两个地方不一致时（**Show both places** 会把它们并排显示），当示例对话比卡片旧时，以及当你已经有一张同名卡片时，它会告诉你。
+
+**Save and start chat** 立即打开聊天，**Save and open editor** 打开卡片。在你按下其中之一之前，不会作为角色保存任何内容。如果你更早关闭窗口，未完成的角色会保存在此浏览器中，正在写作的模型会继续。**New character** 随后会把它显示在最上面，带有 **Continue** 和 **Discard**。只保留一个未完成的角色；新的会取代它，但会先问一下。
 
 ## 整理编辑器
 

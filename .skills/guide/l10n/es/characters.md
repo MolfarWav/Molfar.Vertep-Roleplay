@@ -1,15 +1,36 @@
-<!-- source: fe521e987784 -->
+<!-- source: d11cb43f8739 -->
 # Personajes, personas y grupos
 
 Todo con lo que juegas vive en cuatro secciones: Characters, Groups, Personas y Marketplace. Esta página explica para qué sirve cada una; los artículos de ayuda *Your characters*, *The card editor tabs* y *Groups of characters* tienen los detalles.
 
 ## Jugar o crear
 
-En escritorio, **Play** abre tus galerías de personajes y personas, la lista de grupos, los chats guardados y Marketplace. Usa **Create → New character** para empezar un personaje: **From an idea** crea uno con un modelo, **Write it myself** abre una tarjeta en blanco, **Import a card** toma una tarjeta PNG o JSON de otra app. El botón **New character** en la página Characters y en Home abre la misma elección. **Create → New persona** te permite escribir, responder a la entrevista breve o importar un archivo; se abre donde estés, y el botón **New persona** en la galería de personas abre el mismo popup.
+En escritorio, **Play** abre tus galerías de personajes y personas, la lista de grupos, los chats guardados y Marketplace. Usa **Create → New character** para empezar un personaje: **From an idea**, **From my notes** y **From a picture** crean uno con un modelo, **Write it myself** abre una tarjeta en blanco, **Import a card** toma una tarjeta PNG o JSON de otra app. El botón **New character** en la página Characters y en Home abre la misma elección. **Create → New persona** te permite escribir, responder a la entrevista breve o importar un archivo; se abre donde estés, y el botón **New persona** en la galería de personas abre el mismo popup.
 
-## A partir de una idea
+## Un personaje hecho con un modelo
 
-Escribe unas palabras sobre el personaje y fija los datos que deben permanecer, como un nombre o una edad. **Show concepts** da tres versiones distintas. Cada una muestra qué dio forma al personaje, su conflicto interno y el gancho hacia una primera escena. Pulsa **New one** en un concepto para reemplazarlo, o **Three new** para un conjunto nuevo, y responde a las preguntas rápidas para dirigir la tarjeta. Luego elige una profundidad: **Quick** escribe solo la tarjeta, **Full** y **Deep** añaden diálogo de ejemplo y ofrecen un lorebook para las personas, lugares y secretos que la tarjeta señala. **Adult details** está desactivado por defecto y nunca se ofrece para un personaje menor de 18. Nada se guarda hasta **Save**; la tarjeta se abre entonces en el editor. En **Models** puedes dar a las ideas y a la escritura sus propios modelos; vacío significa el modelo de Character writing en Models. Si un dato fijado falta en el resultado, la revisión dice cuál.
+**New character** muestra cinco formas de empezar. Tres piden un modelo y dicen lo que cuestan: **From an idea** (una frase), **From my notes** (un texto que pegas, arrastras o abres desde un archivo .txt o .md; lo que escribiste se queda y solo se rellenan los huecos) y **From a picture** (un modelo Vision dice lo que ve, tú corriges las palabras y el personaje se hace con ellas; la imagen pasa a ser el retrato). Sin un modelo Vision describes tú la imagen. Las otras dos, **Write it myself** e **Import a card**, no piden nada.
+
+Luego vienen tres pasos, que se muestran arriba de la ventana: **Idea**, **Concepts**, **Card**. Pulsa un paso para volver a él. Ir y volver no cuesta nada; un botón que pide un modelo dice cuántas llamadas hace.
+
+1. **Idea.** Escribe la idea, las notas o las palabras para la imagen. En **Keep exactly** fija los datos que deben quedarse, como un nombre o una edad. **A wish** da una dirección (más oscuro, más divertido). En **Models** puedes dar a las ideas y a la escritura sus propios modelos; vacío significa el modelo de Character writing en Models. Pulsa **Show concepts**.
+2. **Concepts.** Tres versiones distintas, una al lado de otra (de una en una en un teléfono). Cada una muestra contra qué lucha el personaje y la primera escena. **Another** hace una nueva en ese lugar, y las flechas de al lado traen de vuelta la anterior. **Three new** lo hace para las tres. Toca un rasgo para conservarlo en cada versión siguiente. Responde a las preguntas rápidas, con una de las respuestas o con tus propias palabras, para guiar la tarjeta. Abajo, elige el **Size**: **Quick** escribe solo la tarjeta, **Full** añade diálogo de ejemplo, **Deep** añade además un lorebook y una segunda apertura. **Closeness and sex** está desactivado por defecto y nunca se ofrece para un personaje menor de 18. Luego pulsa **Write**.
+3. **Card.** Las partes de la tarjeta están en la izquierda (en un teléfono, una debajo de otra; pulsa una parte para abrirla). Todavía no se guarda nada, y cada parte se puede cambiar a mano.
+
+Las partes:
+
+- **Who she is** (he, they): el nombre, las etiquetas y el Profile.
+- **Summary**: el texto que leen los chats en lugar de las listas del Profile.
+- **You and the character**: quién eres tú para el personaje, qué tan bien te conoce, cómo te conoce y qué los acerca o los aleja. El Soul parte de esto; su valoración automática mantiene tu elección y rellena el resto.
+- **People around them**: cada uno con quién es para el personaje, quién es el personaje para él y qué es verdad entre ellos ahora. Van a Relationships del Profile, y en ambos sentidos a la pestaña Relations.
+- **First message**, con el escenario, y **Example dialogue**.
+- **Lorebook**, **Portrait** y **Second opening** son opcionales: un más marca lo que todavía no está.
+
+**Redo only this part** escribe otra vez una parte, con tu deseo si escribes uno, por una llamada. **The version before** trae de vuelta lo que había. **Keep as is** bloquea una parte: una llamada nueva la deja palabra por palabra, también cuando escribes toda la tarjeta de nuevo. Si vuelves atrás, cambias algo y pulsas **Write again**, la tarjeta anterior se queda: pulsa **The card before** para cambiar entre las dos.
+
+**Checked for you**, junto a la tarjeta, no necesita modelo. Dice cuándo falta en la tarjeta o en el Summary algo que fijaste, cuándo la edad difiere entre dos lugares (**Show both places** los pone uno al lado del otro), cuándo el diálogo de ejemplo es más antiguo que la tarjeta y cuándo ya tienes una tarjeta con este nombre.
+
+**Save and start chat** abre un chat al momento, **Save and open editor** abre la tarjeta. Nada se guarda como personaje hasta que pulses uno de ellos. Si cierras la ventana antes, el personaje sin terminar se guarda en este navegador, y un modelo que está escribiendo sigue. **New character** entonces lo muestra arriba con **Continue** y **Discard**. Solo se guarda un personaje sin terminar; uno nuevo ocupa su lugar, después de una pregunta.
 
 ## Organizar el editor
 

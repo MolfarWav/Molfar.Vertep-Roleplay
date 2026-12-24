@@ -1,15 +1,36 @@
-<!-- source: fe521e987784 -->
+<!-- source: d11cb43f8739 -->
 # Personaggi, persone e gruppi
 
 Tutto ciò con cui giochi vive in quattro sezioni: Characters, Groups, Personas e Marketplace. Questa pagina spiega a cosa serve ciascuna; gli articoli della Guida *Your characters*, *The card editor tabs* e *Groups of characters* contengono i dettagli.
 
 ## Gioca o crea
 
-Su desktop **Play** apre le tue gallerie di personaggi e persone, l'elenco dei gruppi, le chat salvate e il Marketplace. Usa **Create → New character** per iniziare un personaggio: **From an idea** ne costruisce uno con un modello, **Write it myself** apre una scheda vuota, **Import a card** prende una scheda PNG o JSON da un'altra app. Il pulsante **New character** nella pagina Characters e in Home apre la stessa scelta. **Create → New persona** ti permette di scrivere, fare la breve intervista o importare un file; si apre dove ti trovi, e il pulsante **New persona** nella galleria delle persone apre la stessa finestra.
+Su desktop **Play** apre le tue gallerie di personaggi e persone, l'elenco dei gruppi, le chat salvate e il Marketplace. Usa **Create → New character** per iniziare un personaggio: **From an idea**, **From my notes** e **From a picture** ne costruiscono uno con un modello, **Write it myself** apre una scheda vuota, **Import a card** prende una scheda PNG o JSON da un'altra app. Il pulsante **New character** nella pagina Characters e in Home apre la stessa scelta. **Create → New persona** ti permette di scrivere, fare la breve intervista o importare un file; si apre dove ti trovi, e il pulsante **New persona** nella galleria delle persone apre la stessa finestra.
 
-## From an idea
+## Un personaggio creato con un modello
 
-Scrivi qualche parola sul personaggio e fissa i fatti che devono restare, come un nome o un'età. **Show concepts** dà tre versioni diverse. Ognuna mostra cosa ha plasmato il personaggio, il suo conflitto interiore e l'aggancio a una prima scena. Premi **New one** su un concetto per sostituirlo, o **Three new** per un set nuovo, e rispondi alle domande rapide per guidare la scheda. Poi scegli una profondità: **Quick** scrive solo la scheda, **Full** e **Deep** aggiungono dialoghi di esempio e offrono un lorebook per le persone, i luoghi e i segreti a cui la scheda rimanda. **Adult details** è disattivato per impostazione predefinita e non viene mai offerto per un personaggio sotto i 18 anni. Nulla viene salvato finché non premi **Save**; la scheda poi si apre nell'editor. Sotto **Models** puoi dare a idee e scrittura modelli propri; vuoto significa il modello di Character writing in Models. Se un fatto fissato manca dal risultato, la revisione dice quale.
+**New character** mostra cinque modi per iniziare. Tre chiedono a un modello e dicono quanto costano: **From an idea** (una frase), **From my notes** (un testo che incolli, trascini o apri da un file .txt o .md; quello che hai scritto resta e si riempiono solo gli spazi vuoti) e **From a picture** (un modello Vision dice cosa vede, tu correggi le parole e il personaggio nasce da quelle; l'immagine diventa il ritratto). Senza un modello Vision descrivi tu l'immagine. Gli altri due, **Write it myself** e **Import a card**, non chiedono nulla.
+
+Poi ci sono tre passaggi, mostrati in cima alla finestra: **Idea**, **Concepts**, **Card**. Premi un passaggio per tornarci. Andare avanti e indietro non costa nulla; un pulsante che chiede a un modello dice quante chiamate servono.
+
+1. **Idea.** Scrivi l'idea, le note o le parole per l'immagine. Sotto **Keep exactly** fissa i fatti che devono restare, come un nome o un'età. **A wish** dà una direzione (più cupo, più divertente). Sotto **Models** puoi dare alle idee e alla scrittura i loro modelli; vuoto significa il modello di Character writing in Models. Premi **Show concepts**.
+2. **Concepts.** Tre versioni diverse, affiancate (una alla volta sul telefono). Ognuna mostra ciò contro cui il personaggio combatte e la prima scena. **Another** ne crea una nuova in quel punto, e le frecce accanto riportano quella precedente. **Three new** lo fa per tutte e tre. Tocca un tratto per tenerlo in ogni versione successiva. Rispondi alle domande rapide, con una delle risposte o con parole tue, per guidare la scheda. Sotto, scegli la **Size**: **Quick** scrive solo la scheda, **Full** aggiunge il dialogo di esempio, **Deep** aggiunge anche un lorebook e una seconda apertura. **Closeness and sex** è disattivato per impostazione predefinita e non viene mai offerto per un personaggio sotto i 18 anni. Poi premi **Write**.
+3. **Card.** Le parti della scheda sono elencate a sinistra (sul telefono, una sotto l'altra; premi una parte per aprirla). Nulla è ancora salvato, e ogni parte si può cambiare a mano.
+
+Le parti:
+
+- **Who she is** (he, they): il nome, i tag e il Profile.
+- **Summary**: il testo che le chat leggono al posto degli elenchi del Profile.
+- **You and the character**: chi sei tu per loro, quanto ti conoscono, come ti incontrano e cosa li avvicina o li allontana. Il Soul parte da qui; la sua valutazione automatica mantiene la tua scelta e riempie il resto.
+- **People around them**: ognuno con chi è per il personaggio, chi è il personaggio per lui e cosa è vero tra loro adesso. Vanno in Relationships del Profile, ed entrambe le direzioni nella scheda Relations.
+- **First message**, con lo scenario, e **Example dialogue**.
+- **Lorebook**, **Portrait** e **Second opening** sono facoltativi: un più segna ciò che non c'è ancora.
+
+**Redo only this part** riscrive una parte, con il tuo desiderio se ne scrivi uno, per una chiamata. **The version before** riporta quello che c'era. **Keep as is** blocca una parte: una nuova chiamata la lascia parola per parola, anche quando riscrivi tutta la scheda. Se torni indietro, cambi qualcosa e premi **Write again**, la scheda precedente resta: premi **The card before** per passare da una all'altra.
+
+**Checked for you**, accanto alla scheda, non ha bisogno di un modello. Dice quando qualcosa che hai fissato manca dalla scheda o dal Summary, quando l'età è diversa in due punti (**Show both places** li mette affiancati), quando il dialogo di esempio è più vecchio della scheda e quando hai già una scheda con questo nome.
+
+**Save and start chat** apre subito una chat, **Save and open editor** apre la scheda. Nulla viene salvato come personaggio finché non premi uno dei due. Se chiudi la finestra prima, il personaggio incompleto resta in questo browser, e un modello che sta scrivendo continua. **New character** allora lo mostra in cima con **Continue** e **Discard**. Si tiene solo un personaggio incompleto; uno nuovo prende il suo posto, dopo una domanda.
 
 ## Disporre l'editor
 

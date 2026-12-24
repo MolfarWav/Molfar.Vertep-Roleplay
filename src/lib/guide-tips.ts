@@ -7,9 +7,22 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.225.0'
+export const APP_VERSION = '4.226.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.character-parts',
+    since: '4.226.0',
+    help: 'characters',
+    target: 'characters.new',
+    open: { view: 'characters', list: true },
+    keywords: { en: 'create new character idea notes picture concepts wizard redo lock keep draft unfinished second opening', uk: 'створити новий персонаж ідея нотатки картинка концепти майстер переписати замок чернетка незавершений другий початок' },
+    title: { en: 'New character: written part by part', uk: 'Новий персонаж: частина за частиною' },
+    body: {
+      en: 'Start from an idea, your notes or a picture and choose one of three concepts. The card comes in parts: change any of them, have one written again for one call, or lock it. If you close the window, New character brings the unfinished one back.',
+      uk: 'Почніть з ідеї, своїх нотаток або картинки й оберіть один із трьох концептів. Картка складається з частин: кожну можна змінити, переписати за один виклик або замкнути. Якщо закрити вікно, «Новий персонаж» поверне незавершене.',
+    },
+  },
   {
     id: 'new.help-first',
     since: '4.225.0',

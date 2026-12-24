@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.226.0 (2026-12-25)
 
 A new character, written part by part (Molfar.Vertep#629).
 
