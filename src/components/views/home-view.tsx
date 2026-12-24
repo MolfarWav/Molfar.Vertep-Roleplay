@@ -1,8 +1,8 @@
 // Home: a bento of blocks (docs/UI-CATALOG.md 7.5, 8). The order, the widths and the hidden blocks are the user's
 // (Customize), kept in the settings; lib/home-layout.ts has the rules. Continue is the page's one filled button.
 
-import { useMemo, useState } from 'react'
-import { Gear, PencilSimple } from '@phosphor-icons/react'
+import { useEffect, useMemo, useState } from 'react'
+import { Cpu, Flag, Gear, Globe, Lightbulb, Newspaper, PencilSimple, Star, Storefront, Tray } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -14,7 +14,7 @@ import { canOpenModelSettings, openModelSettings } from '@/lib/shell-bridge'
 import { replyRef } from '@/lib/reply-model'
 import { SectionPage } from '@/components/shell/section-page'
 import {
-  SPAN_CLASS, cycleSize, hideBlock, hiddenBlocks, moveBlock, resetHomeLayout, restoreBlock, setMarketSuggest,
+  SPAN_CLASS, cycleSize, hideBlock, hiddenBlocks, isFirstHome, moveBlock, seenLayout, settleHomeLayout, startHomeLayout, resetHomeLayout, restoreBlock, setMarketSuggest,
   shownBlocks, sizeOf, sanitizeHomeLayout, type HomeBlockId, type HomeLayout,
 } from '@/lib/home-layout'
 import { useMarketSuggest } from '@/lib/home-market'
@@ -23,10 +23,12 @@ import { LibraryBlock } from '@/components/home/block-library'
 import { MarketBlock } from '@/components/home/block-market'
 import { WorldBlock } from '@/components/home/block-world'
 import { WaitingBlock } from '@/components/home/block-waiting'
-import { QuestsBlock } from '@/components/home/block-quests'
+import { QuestsBlock, useRecentQuests } from '@/components/home/block-quests'
 import { FavouritesBlock } from '@/components/home/block-favourites'
 import { NewsBlock } from '@/components/home/block-news'
 import { HelpBlock } from '@/components/home/block-help'
+import { useInboxRows } from '@/components/shell/inbox'
+import { AddBlocks, FirstHome, type AddItem } from '@/components/home/first-home'
 import { EditBar, CustomizePanel } from '@/components/home/home-edit'
 import { PHONE_ACTION, WithMolfarButton } from '@/components/home/home-actions'
 
@@ -43,6 +45,17 @@ const BLOCK_NAME: Record<HomeBlockId, MsgKey> = {
   help: 'home.help',
 }
 
+/** The blocks a new account's page offers under the grid, with the tone and icon each has in its own heading. */
+const ADDABLE: Pick<AddItem, 'id' | 'tone' | 'icon'>[] = [
+  { id: 'market', tone: 'amber', icon: Storefront },
+  { id: 'world', tone: 'teal', icon: Globe },
+  { id: 'favourites', tone: 'violet', icon: Star },
+  { id: 'waiting', tone: 'sky', icon: Tray },
+  { id: 'quests', tone: 'pink', icon: Flag },
+  { id: 'news', tone: 'emerald', icon: Newspaper },
+  { id: 'help', tone: 'slate', icon: Lightbulb },
+]
+
 /** Home: the blocks in the user's order, Customize to move, resize and hide them. */
 export function HomeView() {
   const t = useT()
@@ -55,22 +68,64 @@ export function HomeView() {
   const navigate = useApp((s) => s.navigate)
   const updateSettings = useApp((s) => s.updateSettings)
   const stored = useApp((s) => s.settings.homeLayout)
-  const layout: HomeLayout = useMemo(() => sanitizeHomeLayout(stored), [stored])
+  const saved: HomeLayout = useMemo(() => sanitizeHomeLayout(stored), [stored])
+  // no chat yet: the first steps instead of the blocks (the owner's variant A, #715)
+  const hydrated = useApp((s) => s.hydrated)
+  const chatCount = useApp((s) => s.chats.length)
+  const first = hydrated && isFirstHome(chatCount, stored)
+  useEffect(() => {
+    if (first && !stored) updateSettings({ homeLayout: startHomeLayout() })
+  }, [first, stored, updateSettings])
+  // a new account's page: blocks come by themselves once they have something to show
+  const start = saved.start === true && !first
+  const { total: waiting } = useInboxRows()
+  const { total: quests } = useRecentQuests(start)
+  const favourites = useApp((s) => s.characters.some((c) => c.favorite && !c.isGroup))
+  const filled = useMemo(() => {
+    const ids: HomeBlockId[] = []
+    if (waiting > 0) ids.push('waiting')
+    if (quests > 0) ids.push('quests')
+    if (favourites) ids.push('favourites')
+    return ids
+  }, [waiting, quests, favourites])
+  const layout = useMemo(() => seenLayout(saved, filled), [saved, filled])
   const [editing, setEditing] = useState(false)
-  const market = useMarketSuggest(layout.marketSuggest !== false)
+  const market = useMarketSuggest(layout.marketSuggest !== false && !(layout.start && layout.hidden.includes('market')))
   const shown = shownBlocks(layout, market.card !== null)
   const write = (next: HomeLayout) => updateSettings({ homeLayout: next })
+
+  // 0.9.2: models are chosen and set up in the shell's Settings
+  const connect = () => {
+    const hint = () => toast.info('Models are set up in the main Settings, under Connections.')
+    if (!canOpenModelSettings()) { hint(); return }
+    void openModelSettings(model).catch(hint)
+  }
+
+  if (first) {
+    return (
+      <SectionPage
+        section="home"
+        flowActions
+        actions={ref ? (
+          <Button variant="outline" className="max-md:h-11" title={modelLabel} onClick={connect}>
+            <Cpu className="text-emerald-700 dark:text-emerald-300" aria-hidden="true" /> {t('home.first.modelReady')}
+          </Button>
+        ) : null}
+      >
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="px-4 py-4 md:px-8 md:py-6">
+            <FirstHome hasModel={ref !== null} onConnect={connect} />
+          </div>
+        </ScrollArea>
+      </SectionPage>
+    )
+  }
 
   const actions = (
     <>
       <button
         type="button"
-        // 0.9.2: models are chosen and set up in the shell's Settings
-        onClick={() => {
-          const hint = () => toast.info('Models are set up in the main Settings, under Connections.')
-          if (!canOpenModelSettings()) { hint(); return }
-          void openModelSettings(model).catch(hint)
-        }}
+        onClick={connect}
         className="block max-w-[9rem] truncate rounded-lg border border-border bg-secondary px-2.5 py-1 font-mono text-caption text-muted-foreground transition-colors hover:text-foreground max-md:h-10 sm:max-w-[16rem]"
         aria-label={`${t('nav.connections')}: ${modelLabel}`}
       >
@@ -84,7 +139,7 @@ export function HomeView() {
       </Button>
       <WithMolfarButton />
       {!editing && (
-        <Button variant="outline" className={cn('gap-1.5', PHONE_ACTION)} data-guide="home.customize" aria-expanded={editing} onClick={() => setEditing(true)}>
+        <Button variant="outline" className={cn('gap-1.5', PHONE_ACTION)} data-guide="home.customize" aria-expanded={editing} onClick={() => { if (layout.start) write(settleHomeLayout(saved, filled)); setEditing(true) }}>
           <PencilSimple aria-hidden="true" /> {t('home.customize')}
         </Button>
       )}
@@ -144,6 +199,12 @@ export function HomeView() {
               )
             })}
           </div>
+          {start && !editing && (
+            <AddBlocks
+              items={ADDABLE.filter((b) => layout.hidden.includes(b.id)).map((b) => ({ ...b, name: t(BLOCK_NAME[b.id]) }))}
+              onAdd={(id) => write(restoreBlock(saved, id))}
+            />
+          )}
         </div>
       </ScrollArea>
     </SectionPage>

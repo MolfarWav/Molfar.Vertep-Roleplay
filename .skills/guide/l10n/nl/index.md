@@ -1,4 +1,4 @@
-<!-- source: cd9d57d18ba8 -->
+<!-- source: 4a0160c2e57b -->
 # Roleplay: het overzicht
 
 Roleplay is de verhalen-app van Molfar Vertep: je bewaart personagekaarten, speelt chats met ze en laat de app het tafereel volgen, het verhaal onthouden en de wereld om je heen laten draaien. Deze pagina is een kaart. De eigen **Help** van de app (in de rail) heeft een kort artikel voor bijna elk scherm; deze gids legt uit hoe de onderdelen samenhangen. Verbind providers in de hoofdinstellingen ([[vertep:models]]). Open **Game setup → Models** om te kiezen welke beschikbare modellen elke taak uitvoeren.
@@ -33,7 +33,7 @@ Kies op desktop Home of open een van de vier menu's. Gebruik op een telefoon de 
 
 Secties openen in gecentreerde dialoogvensters. Een gekoppelde sectie openen gaat een niveau dieper; **Back** gaat een niveau terug, en **Escape** sluit het huidige dialoogvenster. Een sectie die al op het pad staat opnieuw openen, brengt je terug naar het bestaande dialoogvenster. Op telefoons behouden sectiepagina's en navigatie buiten een chat hun pagina-indeling.
 
-De eigen instellingen van Roleplay hebben geen plek in de rail. Open ze met de knop "Roleplay settings" in de kop van Home (op een telefoon in het menu).
+De eigen instellingen van Roleplay hebben geen plek in de rail. Open ze in **Game setup**, of met de knop "Roleplay settings" in de kop van Home, die pas beschikbaar is na je eerste chat (op een telefoon in het menu).
 
 Het World-gedeelte heeft drie bestemmingen in de lijst: **Chats**, **Worlds** en **DM**. Kies een chat of opgeslagen world om het overzicht ervan te openen. De knoppen erboven (**Places**, **World book**, **Backgrounds**, en **Details** voor een opgeslagen world) openen elk onderdeel in een pop-up. Een nieuwe world begin je met **Create → New world**. **DM** bevat gedeelde profielen en DM-geheugen; het tandwiel opent World settings. In een chat staan **Build world** en **Run history** boven die knoppen.
 

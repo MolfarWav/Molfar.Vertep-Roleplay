@@ -2,6 +2,13 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.222.0 (2026-12-24)
+
+The first minutes of a new account (Molfar.Vertep#715).
+
+- New: **Home for a new account has one step.** Until the first chat it shows a ready character with Start chat, and three quieter ways below: import a card, the Marketplace, create your own. With no model connected it asks for one first, and the request goes away by itself once a model is there. A card you import or make is offered instead of the ready one.
+- New: after the first chat Home holds that chat and your library. The other blocks wait in the row Add to Home; the inbox, quests and favourites come by themselves when they have something to show. A Home that already has chats stays as it was.
+
 ## 4.221.0 (2026-12-24)
 
 Clothes on a figure, and section windows you can tell apart (Molfar.Vertep#715).

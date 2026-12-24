@@ -55,6 +55,31 @@ export function defaultHomeLayout(): HomeLayout {
   return { order: [...DEFAULT_ORDER], hidden: [], marketSuggest: true }
 }
 
+/** Blocks that are empty until the story brings something, so a new account's page adds them when they have it. */
+export const FILLED_LATER: readonly HomeBlockId[] = ['waiting', 'quests', 'favourites']
+
+/** A new account's page: the last chat and the library. `start` marks it: the other blocks are offered in a row under
+ *  the grid, and those of FILLED_LATER come by themselves once they have something to show. */
+export function startHomeLayout(): HomeLayout {
+  return { ...defaultHomeLayout(), hidden: DEFAULT_ORDER.filter((id) => id !== 'continue' && id !== 'library'), start: true }
+}
+
+/** Home shows the first steps: no chat yet, and the page is not one the user has arranged. */
+export function isFirstHome(chats: number, stored: AppSettings['homeLayout']): boolean {
+  return chats === 0 && (!stored || stored.start === true)
+}
+
+/** The layout as it is seen: on a new account's page the blocks in `filled` are on it. The stored layout does not change. */
+export function seenLayout(layout: HomeLayout, filled: readonly HomeBlockId[]): HomeLayout {
+  return layout.start ? { ...layout, hidden: layout.hidden.filter((id) => !filled.includes(id as HomeBlockId)) } : layout
+}
+
+/** What Customize starts from: the page as seen, from now on arranged by the user. */
+export function settleHomeLayout(layout: HomeLayout, filled: readonly HomeBlockId[]): HomeLayout {
+  const { start: _start, ...rest } = seenLayout(layout, filled)
+  return rest
+}
+
 /** Repairs a stored layout: unknown ids dropped, duplicates dropped, blocks missing from the order appended in
  *  default order (a block a later build adds shows up at the end), bad sizes dropped, and `marketSuggest`
  *  is on unless it is stored as false. Anything that is not an object gives the default page. */
@@ -72,6 +97,7 @@ export function sanitizeHomeLayout(raw: unknown): HomeLayout {
     for (const id of r.hidden) if (isHomeBlock(id) && !hidden.includes(id)) hidden.push(id)
   }
   const layout: HomeLayout = { order, hidden, marketSuggest: r.marketSuggest !== false }
+  if (r.start === true) layout.start = true
   if (r.sizes && typeof r.sizes === 'object' && !Array.isArray(r.sizes)) {
     const sizes: Record<string, HomeSize> = {}
     for (const [id, size] of Object.entries(r.sizes as Record<string, unknown>)) {

@@ -149,6 +149,8 @@ Home (`views/home-view.tsx`, blocks in `components/home/block-*.tsx`) is a bento
 library card, a Marketplace card (`lib/home-market.ts`, one request an hour, left out when offline or switched off), a
 world tile on a library picture, waiting on you, open quests gathered from the 12 latest chats (one request, GET /dashboard/quests; a row opens its chat), favourites, What's new and a tip. Its order,
 widths and hidden blocks are per user in `settings.homeLayout`, changed in Customize; the rules are in `lib/home-layout.ts`.
+Before the first chat Home is `home/first-home.tsx` instead (`isFirstHome`); it stores `homeLayout.start`, and while that mark is there the hidden
+blocks are offered under the grid and the filled ones show by themselves. Customize or Reset drops the mark.
 
 ## Phase status
 

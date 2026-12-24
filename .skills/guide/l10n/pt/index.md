@@ -1,4 +1,4 @@
-<!-- source: cd9d57d18ba8 -->
+<!-- source: 4a0160c2e57b -->
 # Roleplay: a visão geral
 
 Roleplay é o app de histórias do Molfar Vertep: você mantém fichas de personagens, joga conversas com eles e deixa o app acompanhar a cena, lembrar da história e mover o mundo ao seu redor. Esta página é um mapa. O próprio **Help** do app (na barra lateral) tem um artigo curto para quase toda tela; este guia explica como as partes se encaixam. Conecte provedores nas Configurações principais ([[vertep:models]]). Abra **Game setup → Models** para escolher quais modelos disponíveis cuidam de cada tarefa.
@@ -33,7 +33,7 @@ No desktop, escolha Home ou abra um dos quatro menus. No celular, use as abas in
 
 As seções abrem em diálogos centralizados. Abrir uma seção vinculada desce um nível; **Back** volta um nível, e **Escape** fecha o diálogo atual. Reabrir uma seção que já está no caminho retorna ao seu diálogo existente. No celular, as páginas de seção e a navegação fora de uma conversa mantêm o layout de página.
 
-As configurações do próprio Roleplay não têm item na barra lateral. Abra-as com o botão "Roleplay settings" no cabeçalho do Home (no celular, no menu).
+As configurações do próprio Roleplay não têm item na barra lateral. Abra-as em **Game setup** ou com o botão "Roleplay settings" no cabeçalho do Home, que aparece após o seu primeiro chat (no celular, no menu).
 
 A seção World tem três destinos na sua lista: **Chats**, **Worlds** e **DM**. Escolha uma conversa ou um world salvo para abrir sua visão geral. Os botões acima dela (**Places**, **World book**, **Backgrounds** e **Details** para um world salvo) abrem cada parte em um popup. Um novo world começa em **Create → New world**. **DM** contém perfis compartilhados e a memória do DM; a engrenagem abre as World settings. Em uma conversa, **Build world** e **Run history** ficam acima desses botões.
 
