@@ -752,20 +752,19 @@ function DataSection() {
       <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Reset local UI state?</AlertDialogTitle>
+            <AlertDialogTitle>Reset look and settings?</AlertDialogTitle>
             <AlertDialogDescription>
-              Resets appearance settings, themes, quick replies and tags to their defaults. Server data
-              (characters, chats, presets, lorebooks, stored by the engine) is not touched;
-              delete those from their own views.
+              Theme, fonts, layout, custom CSS and chat behavior go back to their defaults. What you
+              made stays: your own themes, shortcuts, tags, folders, voices, canvas boards, characters and chats.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => { resetAll(); toast.success("Local UI state reset, server data untouched") }}
+              onClick={() => { resetAll(); toast.success("Look and settings are back to their defaults") }}
               className="bg-destructive text-white hover:bg-destructive/90"
             >
-              Reset everything
+              Reset settings
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

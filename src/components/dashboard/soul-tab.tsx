@@ -29,6 +29,7 @@ import { SoulForm, type VocabEvent } from './soul-form'
 import { SoulGuests } from './soul-guests'
 import { SoulModelPicker } from './soul-model-picker'
 import type { CardTasksState } from '@/components/character/use-card-tasks'
+import type { SideDraft } from '@/components/character/use-card-draft'
 import { mk, type Effect } from './effect-text'
 import type { LayoutMode } from '@/components/ui/layout-grid'
 
@@ -57,7 +58,11 @@ export type SoulStatus = 'unrated' | 'pending' | 'failed' | null
 const UNRATED_POLL_MS = 10_000
 const UNRATED_POLL_FOR_MS = 5 * 60_000
 
-export function SoulTab({ c, tasks, active, onStatus, layout }: { layout?: LayoutMode; c: Character; tasks: CardTasksState; active: boolean; onStatus?: (status: SoulStatus) => void }) {
+export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
+  layout?: LayoutMode; c: Character; tasks: CardTasksState; active: boolean; onStatus?: (status: SoulStatus) => void
+  /** the edits no "Save soul" has written yet, for the editor's own Save, Discard and question on leaving */
+  onSide?: (side: SideDraft | null) => void
+}) {
   const t = useT()
   const updateCharacter = useApp((s) => s.updateCharacter)
   const updateSettings = useApp((s) => s.updateSettings)
@@ -123,12 +128,9 @@ export function SoulTab({ c, tasks, active, onStatus, layout }: { layout?: Layou
     })
   }, [savedKey])
 
-  useEffect(() => {
-    if (!dirtyNames.length) return
-    const warn = (e: BeforeUnloadEvent) => { e.preventDefault() }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirtyNames.length])
+  // only the user's own edits can be lost: a proposal that was opened but not changed stays on the server
+  const editedNames = dirtyNames.filter((n) => edited.current.has(n))
+  const editedKey = editedNames.join('\n')
 
   // ── data from the plugin ──
   const loadDraft = useCallback(async () => {
@@ -347,6 +349,44 @@ export function SoulTab({ c, tasks, active, onStatus, layout }: { layout?: Layou
     toast.success(t('soul.saved'))
     if (pendingNames.includes(name)) await dropDraft(true, name)
   }
+
+  // what the editor's Save changes and Discard run, always over the latest edits
+  const sideRun = useRef({ save: async () => true, discard: () => {} })
+  sideRun.current = {
+    save: () => new Promise<boolean>((resolve) => {
+      // the card as it is now: the same Save has just written its other fields
+      const card = useApp.getState().characters.find((x) => x.id === c.id) ?? c
+      const done = Object.fromEntries(editedNames.map((n) => [n, finalize(n, work[n]!)]))
+      updateCharacter(c.id, withSouls(card, { ...soulsOf({ cardExtras: card.cardExtras }), ...done }), (stored) => {
+        if (!stored) { resolve(false); return }
+        setWork((w) => ({ ...w, ...done }))
+        forget(editedNames)
+        resolve(true)
+        void (async () => { for (const n of editedNames) if (pendingNames.includes(n)) await dropDraft(true, n) })()
+      })
+    }),
+    discard: () => {
+      setWork((w) => {
+        const next = { ...w }
+        for (const n of editedNames) {
+          if (saved[n]) next[n] = saved[n]
+          else delete next[n]
+        }
+        return next
+      })
+      forget(editedNames)
+    },
+  }
+  useEffect(() => {
+    onSide?.(editedKey ? {
+      dirty: true,
+      label: `${t('soul.tab')} (${editedKey.split('\n').join(', ')})`,
+      panel: 'soul',
+      save: () => sideRun.current.save(),
+      discard: () => sideRun.current.discard(),
+    } : null)
+  }, [editedKey, onSide, t])
+  useEffect(() => () => onSide?.(null), [onSide])
 
   /** Accept all: every proposed soul and the proposal's minor names go into the card. */
   const acceptAll = async () => {

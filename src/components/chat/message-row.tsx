@@ -243,6 +243,7 @@ export const MessageRow = memo(function MessageRow({
   const regenerate = useApp((s) => s.regenerate)
   const editMessage = useApp((s) => s.editMessage)
   const deleteMessage = useApp((s) => s.deleteMessage)
+  const deleteMessages = useApp((s) => s.deleteMessages)
   const toggleHidden = useApp((s) => s.toggleHidden)
   const toggleBookmark = useApp((s) => s.toggleBookmark)
   const moveMessage = useApp((s) => s.moveMessage)
@@ -631,7 +632,7 @@ export const MessageRow = memo(function MessageRow({
       case 'moveUp': moveMessage(chat.id, message.id, -1); break
       case 'moveDown': moveMessage(chat.id, message.id, 1); break
       case 'delete': deleteMessage(chat.id, message.id, 'this'); break
-      case 'deleteBelow': deleteMessage(chat.id, message.id, 'below'); break
+      case 'deleteBelow': deleteMessages(chat.id, chat.messages.slice(index).map((m) => m.id)); break
     }
   }
   const actionGroups = messageActions({

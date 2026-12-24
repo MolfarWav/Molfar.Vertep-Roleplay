@@ -47,6 +47,8 @@ import {
   enginePersonaToUI, presetToEngine, enginePresetToUI,
   lorebookToEngine, engineLorebookToUI, regexToEngine, engineRegexToUI, updateMessageDirections,
 } from './engine'
+import { holdDelete, putBack, UNDO_MS, withoutHeld } from './held-deletes'
+import { isAbandonedChat } from './abandoned-chat'
 import { carryWorld, libraryBooks, postDicePick, rollbackWorld, setDicePick, triggerWorldUpdate, useDicePick, worldSettling } from './world'
 import { triggerMeanwhile } from './meanwhile'
 import { directionOnForNewChat, directionSetForNewChat, triggerDirection } from './direction'
@@ -910,18 +912,9 @@ export const useApp = create<AppState>()(
           // when the hydrate started is stale by the time fetches land.
           const kept = sweepDone ? chatsFull : chatsFull.filter((c, i) => {
             const meta = chatMetas.chats[i]
-            // An unknown transcript (failed fetch) or a list that saw lines
-            // the snapshot lost (torn read mid-save) means "don't know",
-            // never "empty" — both are off-limits to the sweep. A chat the
-            // list saw with 2+ lines can't be never-touched: creation seeds
-            // at most one message.
-            // The sweep can no longer read a transcript it never loaded, so it
-            // judges from the list meta: abandoned means the engine counted at
-            // most one line AND none of them was a user turn. A meta carrying
-            // no count at all is "don't know" — never "empty".
-            if (typeof meta?.messageCount !== 'number') return true
-            if (meta.messageCount > 1 || meta.hasUser === true) return true
-            if (c.id !== get().activeChatId && !sessionNewChats.has(c.id) && !sessionOpenedChats.has(c.id) && meta.tainted !== true) {
+            // judged from the list meta: the sweep reads no transcript (abandoned-chat.ts)
+            if (!isAbandonedChat(meta, Date.now())) return true
+            if (c.id !== get().activeChatId && !sessionNewChats.has(c.id) && !sessionOpenedChats.has(c.id)) {
               void j(`/chats/${encodeURIComponent(c.id)}`, { method: 'DELETE' }).catch(() => undefined)
               return false
             }
@@ -1376,7 +1369,7 @@ export const useApp = create<AppState>()(
             const held = get().chats.find((c) => c.id === chatId)
             if (!held) return
             const page = { messages: (r.messages ?? []).map(engineMessageToUI), ...pageFields(r, (r.messages ?? []).length) }
-            const next = prependPage(held, page)
+            const next = strip(prependPage(held, page))
             if (next) set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? next : c)) }))
             else await loadWhole(set, get, chatId)
             return
@@ -1397,7 +1390,7 @@ export const useApp = create<AppState>()(
           if (mutateSeq !== seqAtStart) return false
           const held = get().chats.find((c) => c.id === chatId)
           if (!held) return false
-          const next = prependPage(held, { messages: (r.messages ?? []).map(engineMessageToUI), ...pageFields(r, (r.messages ?? []).length) })
+          const next = strip(prependPage(held, { messages: (r.messages ?? []).map(engineMessageToUI), ...pageFields(r, (r.messages ?? []).length) }))
           if (!next) { await refreshChat(set, get, chatId); return false }
           set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? next : c)) }))
           return true
@@ -1752,39 +1745,25 @@ export const useApp = create<AppState>()(
         })()
       },
       deleteMessage: (chatId, messageId, mode = 'this') => {
-        bumpMutate()
-        set((s) => ({ chats: s.chats.map((c) => {
-          if (c.id !== chatId) return c
-          const idx = c.messages.findIndex((m) => m.id === messageId)
-          if (idx < 0) return c
-          let messages = c.messages
-          if (mode === 'this') messages = c.messages.filter((m) => m.id !== messageId)
-          else if (mode === 'above') messages = c.messages.slice(idx)
-          // below keeps the anchor — only what comes after it dies
-          else messages = c.messages.slice(0, idx + 1)
-          return { ...c, messages }
-        }) }))
-        void (async () => {
-          try {
-            const scope = mode === 'this' ? 'one' : mode
-            await j(`/chats/${encodeURIComponent(chatId)}/messages/${encodeURIComponent(messageId)}?scope=${scope}`, { method: 'DELETE' })
-            void rollbackWorld(chatId)
-            void refreshLists(set, get)
-          } catch (e) { toast.error(String((e as Error).message ?? e)); await refreshChat(set, get, chatId) }
-        })()
+        const all = get().chats.find((c) => c.id === chatId)?.messages ?? []
+        const idx = all.findIndex((m) => m.id === messageId)
+        if (idx < 0) return
+        // below keeps the anchor: only what comes after it dies
+        const doomed = mode === 'this' ? [all[idx]!] : mode === 'above' ? all.slice(0, idx) : all.slice(idx + 1)
+        deleteWithUndo(set, get, chatId, doomed.map((m) => m.id), [[messageId, mode === 'this' ? 'one' : mode]])
       },
       deleteMessages: (chatId, messageIds) => {
+        const all = get().chats.find((c) => c.id === chatId)?.messages ?? []
         const kill = new Set(messageIds)
-        if (kill.size === 0) return
-        bumpMutate()
-        set((s) => ({ chats: s.chats.map((c) => c.id === chatId ? { ...c, messages: c.messages.filter((m) => !kill.has(m.id)) } : c) }))
-        void (async () => {
-          for (const mid of messageIds) {
-            try { await j(`/chats/${encodeURIComponent(chatId)}/messages/${encodeURIComponent(mid)}`, { method: 'DELETE' }) } catch { /* already gone */ }
-          }
-          void rollbackWorld(chatId)
-          void refreshLists(set, get)
-        })()
+        const first = all.findIndex((m) => kill.has(m.id))
+        if (first < 0) return
+        const ids = all.filter((m) => kill.has(m.id)).map((m) => m.id)
+        // everything from one message down is one cut, not a request per message
+        const tail = ids.length === all.length - first
+        const cuts: Array<[ID, DeleteScope]> = !tail ? ids.map((id) => [id, 'one'])
+          : first > 0 ? [[all[first - 1]!.id, 'below']]
+          : [[ids[0]!, 'below'], [ids[0]!, 'one']]
+        deleteWithUndo(set, get, chatId, ids, cuts)
       },
       setDeleteMode: (on) => set({ deleteMode: on }),
       setHelpOpen: (v) => set({ helpOpen: v }),
@@ -2808,12 +2787,16 @@ export const useApp = create<AppState>()(
       addTag: (name, scope) => { bumpMutate(); set((s) => ({ tags: [...s.tags, { id: uid('tag'), name, color: '#7fb8d9', textColor: '#111318', visible: true, asFolder: false, order: s.tags.length, ...(scope ? { scope } : {}) }] })) },
       deleteTag: (id) => { bumpMutate(); set((s) => ({ tags: s.tags.filter((t) => t.id !== id) })) },
       resetAll: () => {
-        // The look only, as the confirm dialog says: appearance settings, themes, quick replies and tags.
-        // Folders, backgrounds and connection profiles are collections of the library (data/library.json,
-        // written through to the engine) and the engine's data lives in the engine: neither is reset here.
-        const { settings, themes, qrSets, tags } = localSeed()
-        set({ settings, themes, qrSets, tags, view: 'home', activeChatId: null, activeCharacterId: null, drawer: null, drawerParents: [] })
-        toast.success('Local UI state reset, server data (characters, chats, presets…) untouched')
+        // Settings only, as the confirm dialog says. What the user made stays: shortcuts, tags, folders, backgrounds,
+        // connection profiles, own themes, and the pieces of work that live in the settings bag (canvas boards, voices).
+        const cur = get()
+        const { settings, themes } = localSeed()
+        const { canvasBoard, canvasBoards, tts, language } = cur.settings
+        set({
+          settings: { ...settings, language, tts, ...(canvasBoard ? { canvasBoard } : {}), ...(canvasBoards ? { canvasBoards } : {}) },
+          themes: [...themes, ...cur.themes.filter((x) => !x.builtin && !themes.some((s) => s.id === x.id))],
+          view: 'home', activeChatId: null, activeCharacterId: null, drawer: null, drawerParents: [],
+        })
       },
     })
     },
@@ -2935,6 +2918,49 @@ function uiChat(get: GetFn, meta: EngineChatMeta, msgs: EngineMessage[]): Chat {
   const g = get().characters.find((c) => c.id === chat.characterId)?.group
   if (g) chat.groupSettings = chatGroupSettings(g, chat.turns)
   return chat
+}
+
+/** A chat with an older page put in front: the messages being deleted stay out of it. */
+const strip = (c: Chat | null): Chat | null => c && { ...c, messages: withoutHeld(c.id, c.messages) }
+
+type DeleteScope = 'one' | 'above' | 'below'
+
+/** Takes messages off the screen at once and off the disk when the notice with Undo closes (lib/held-deletes.ts). */
+function deleteWithUndo(set: SetFn, get: GetFn, chatId: ID, ids: ID[], cuts: Array<[ID, DeleteScope]>) {
+  const before = get().chats.find((c) => c.id === chatId)?.messages
+  if (!before || !ids.length) return
+  const gone = new Set(ids)
+  const lang = resolveLanguage(get().settings.language)
+  const noticeId = `undo-${uid('del')}`
+  const held = holdDelete(chatId, ids, async () => {
+    try {
+      for (const [id, scope] of cuts) {
+        await j(`/chats/${encodeURIComponent(chatId)}/messages/${encodeURIComponent(id)}?scope=${scope}`, { method: 'DELETE', ungated: true, keepalive: true })
+      }
+    } catch (e) {
+      // the engine kept them: show what is really there
+      if (!(e instanceof ApiError && e.status === 404)) toast.error(String((e as Error).message ?? e))
+      setTimeout(() => void refreshChat(set, get, chatId), 0)
+      return
+    }
+    // the next reply waits for this, so it reads the world as it is without these messages
+    await rollbackWorld(chatId)
+    void refreshLists(set, get)
+  }, () => toast.dismiss(noticeId))
+  const show = (fn: (msgs: Message[]) => Message[]) => {
+    bumpMutate()
+    set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, messages: fn(c.messages) } : c)) }))
+  }
+  show((msgs) => msgs.filter((m) => !gone.has(m.id)))
+  toast(ids.length === 1 ? t('msg.deletedOne', lang) : t('msg.deletedMany', lang, { n: ids.length }), {
+    id: noticeId,
+    duration: UNDO_MS,
+    // at the bottom right it would cover Send for its ten seconds
+    position: 'top-center',
+    action: { label: t('msg.undoDelete', lang), onClick: () => { if (held.undo()) show((msgs) => putBack(before, msgs, gone)) } },
+    onAutoClose: held.commit,
+    onDismiss: held.commit,
+  })
 }
 
 /** A server answer that may be one page of a chat (lib/chat-page.ts). */

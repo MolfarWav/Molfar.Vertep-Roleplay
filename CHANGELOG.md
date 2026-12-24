@@ -2,6 +2,14 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- New: **a deleted message can be put back.** "Delete this", "Delete this and below" and "Delete messages" used to erase at once, with no question. Now the messages leave the screen and a notice offers Undo for ten seconds. If you write on, regenerate or change the chat sooner, the deletion is written first, so a reply never builds on what you deleted. The World DM keeps its records until then, so Undo brings back the whole moment.
+- Fixed: "Delete this and below" left the message it was pressed on. It now does what it says.
+- Fixed: **soul edits were lost when you left the card.** They were outside the editor's unsaved changes. Now they count there: the Save changes bar shows, leaving asks, and Save changes writes them with the rest.
+- Fixed: **"Reset look and local settings" erased your shortcuts, tags and own themes.** It now resets settings only. Voices, canvas boards and the language stay too.
+- Fixed: **the app deleted some chats by itself at start-up.** A branch made from the greeting or a new group chat looked "empty" and was gone after a reload. Now only a one-on-one chat with nothing but its greeting is cleaned up, after a day, and never one you pinned, filed, tagged or gave a note or a lorebook.
+
 ## 4.209.1 (2026-12-24)
 
 - Fixed: **memory no longer passes old facts off as the newest (Molfar.Vertep#689).** The reply model is told that facts are listed oldest first and the later one is true now, but three kinds stood in the wrong place: a Dashboard note or lie that became a fact was always last, a merged fact stood where its oldest part was told, and a reworded fact kept its old place. Each now stands where its words were last true. Facts already in your chats are put in order by themselves the next time Litopys looks at the chat; their texts do not change.
