@@ -1185,6 +1185,11 @@ name starts with `_` is a template the app list skips). Fields, as the engine re
 | `order` | Run order inside the same scope (smaller first), then by name. |
 
 When it runs follows from `markdownOnly` and `promptOnly`:
+- `{{vertep.guide}}` (#706): the app's own guide to its bracketed notes (`NOTES_GUIDE`, engine plugin): what the app is, one line for each
+  kind of note whose feature is on in this chat, and the rule for tags. A preset puts it where its list of notes would stand and adds only
+  what is its own (its order of priorities, its voice). Without a chat (a cost estimate) it names every kind. A new note, or a new opening
+  of an old one, goes into the table: `test/rp-notes-guide.test.ts` fails for one that is in neither the table nor its list of exceptions.
+  The built-in Lite, Medium, Molfar and FRANKENX use it; Sola describes the notes in her own voice, with the flags.
 - neither: the text is rewritten as the message is saved, so the chat file holds the new text and the screen and the prompt both show it;
 - `markdownOnly`: only the screen changes (hide a block, restyle text);
 - `promptOnly`: only the prompt changes (drop something from what the model reads);

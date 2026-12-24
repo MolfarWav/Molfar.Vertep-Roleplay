@@ -471,13 +471,15 @@ describe("built-in Vertep Lite", () => {
 
   it("says Vertep is the app, not something in the story (#237)", () => {
     const core = read().prompts.find((x: { content?: string }) => (x.content ?? "").includes("## Notes from Vertep"));
-    expect(core.content).toContain("Vertep is the roleplay app this story runs in, not a place, person, power or thing inside the story; never bring it into the story.");
-    expect(core.content).not.toContain("The app adds notes");
+    expect(core.content).toMatch(/## Notes from Vertep\n\{\{vertep\.guide\}\}$/); // the app's own text (#706)
+    expect(eng.notesGuide(null)).toContain("Vertep is the roleplay app this story runs in, not a place, person, power or thing inside the story; never bring it into the story.");
   });
 
   it("stays light: under 3k tokens with the heaviest picks", () => {
     const p = read();
-    const costs = eng.presetCosts(p, {}, false) as { total: number; vars: Record<string, Record<string, number>> };
+    // a chat with the usual features on: the guide to the app's notes speaks of those only
+    const usual = { litopys: true, memories: true, castknowledge: true, dashboard: true, databank: true };
+    const costs = eng.presetCosts(p, {}, false, usual) as { total: number; vars: Record<string, Record<string, number>> };
     expect(costs.total).toBeLessThan(2700); // 2500 before the message format block (about 120 tokens)
     const heaviest = Object.entries(costs.vars).map(([name, by]) => {
       const def = p.studio.variables.find((v: { name: string }) => v.name === name).defaults[0];
@@ -650,7 +652,7 @@ describe("built-in presets name every note the app adds to the prompt", () => {
   ];
   const textOf = (id: string) => {
     const p = JSON.parse(fs.readFileSync(new URL(`../data/presets/${id}.json`, import.meta.url), "utf8"));
-    return p.studio.sections.map((s: { content?: string }) => s.content ?? "").join("\n").replace(/\[How … is right now/g, "[How ... is right now");
+    return p.studio.sections.map((s: { content?: string }) => s.content ?? "").join("\n").replace("{{vertep.guide}}", eng.notesGuide(null)).replace(/\[How … is right now/g, "[How ... is right now");
   };
   for (const id of ["_vertep-lite", "_molfar", "_frankenx"]) {
     it(`${id} lists them and says Vertep is the app, not part of the story`, () => {
