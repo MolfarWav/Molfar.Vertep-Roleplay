@@ -1,4 +1,4 @@
-<!-- source: f752416486e9 -->
+<!-- source: 05666e8915c8 -->
 # Het scènepaneel
 
 Het Dashboard houdt bij wie aanwezig is, hoe elk personage zich tegenover jou voelt, wat ze dragen en weten, en de open verhaallijnen. Op desktop toont een compacte strook naast de chat de blokken die je kiest; open **Dashboard** voor het volledige overzicht. Op een telefoon open je het vanuit een portret. Het Help-artikel *Scene dashboard* somt de velden op.
@@ -13,7 +13,7 @@ Open een samenvatting aan de rechterkant van de chat. Sleep de titelbalk om het 
 
 ## Wat het bijhoudt
 
-Open het door op een portret in de chat te klikken en Dashboard te kiezen. De volledige weergave heeft vier tabbladen: **Person** (houding, stemming en toestand, outfit en dingen), **Here** (plaats, weer, wie aanwezig is), **Quests** (open verhaallijnen) en **Notes** (wat een personage weet, en of die het zag, hoorde of raadde). Op desktop kiest **Customize** welke samenvattingsblokken vastgezet blijven in de chatstrook; klik op een blok om de volledige details te openen. De Constellation benoemt hoe een personage tegenover je staat, bijvoorbeeld Friendship of Romance. De Journal bevat de gedachte en herinneringen van een personage, en, wanneer Meanwhile aanstaat ([[meanwhile]]), wat dat personage buiten beeld deed; open hem vanuit de volledige weergave.
+Open het door op een portret in de chat te klikken en Dashboard te kiezen. De volledige weergave heeft vier tabbladen: **Person** (houding, stemming en toestand, outfit en dingen), **Here** (plaats, weer, wie aanwezig is), **Quests** (open verhaallijnen, eigen plannen, afspraken en, met zijn plugin, het [[meanwhile]]-vak) en **Notes** (wat een personage weet, en of die het zag, hoorde of raadde). Op desktop kiest **Customize** welke samenvattingsblokken vastgezet blijven in de chatstrook; klik op een blok om de volledige details te openen. De Constellation benoemt hoe een personage tegenover je staat, bijvoorbeeld Friendship of Romance. De Journal bevat de gedachte en herinneringen van een personage, en, wanneer Meanwhile aanstaat ([[meanwhile]]), wat dat personage buiten beeld deed; open hem vanuit de volledige weergave.
 
 **Iemand staat in de portretten maar niet in de scène.** In een groepschat met Direction aan ([[direction]]) wordt iemand van wie de regisseur zegt dat die niet in de scène is (bijvoorbeeld buiten een auto gesloten, of achtergelaten) vervaagd weergegeven, met een klein deurmerk, en een regel onder de portretten noemt hen. Het Dashboard houdt zijn eigen lijst bij en verwijdert hen niet; de vervaging is alleen een hint dat de twee het oneens zijn. De sensor slaat nu ook iemand over die de scène buitensloot of achterliet, dus dit zou zeldzaam moeten zijn. Zonder Direction is niets vervaagd.
 

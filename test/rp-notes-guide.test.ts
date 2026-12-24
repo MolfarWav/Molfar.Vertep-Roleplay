@@ -50,6 +50,12 @@ describe("{{vertep.guide}}", () => {
     for (const r of eng.NOTES_GUIDE) expect(say(null)).toContain("[" + r.notes[0] + " …]");
     expect(eng.presetFeatureNames({ prompts: [{ content: "{{vertep.guide}}" }] })).toEqual(eng.FEATURE_NAMES);
   });
+  it("news from off screen is spoken of only while Meanwhile may send it", () => {
+    const fsx = (c: object) => ({ read: (f: string) => { if (f !== "meanwhile/config.json") throw new Error("none"); return JSON.stringify(c); }, list: () => [] });
+    expect(say(eng.chatFeatures(fsx({ enabled: true }), { id: "c1" }))).toContain("News from off screen");
+    for (const c of [{}, { enabled: true, news: "never" }]) expect(say(eng.chatFeatures(fsx(c), { id: "c1" }))).not.toContain("off screen");
+    expect(eng.chatFeatures(fsx({ enabled: true }), { id: "c1", promptBoard: { off: ["plugin:meanwhile"] } }).offscreen).toBeUndefined();
+  });
   it("a group chat is known by its meta", () => {
     const fsx = { read: () => { throw new Error("none"); }, list: () => [] };
     expect(eng.chatFeatures(fsx, { id: "c1", groupId: "g" }).group).toBe(true);

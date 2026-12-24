@@ -1,4 +1,4 @@
-<!-- source: 0041f287ae20 -->
+<!-- source: da45bd4b3cd0 -->
 # Litopys: hikâye kaydı
 
 Litopys (vakayiname), bir sohbetin uzun hafızasıdır. Hikâyeyi arka planda okur ve tamamlanan her sahne için bir bölüm, ayrıca hikâyenin kurduğu olguları yazar. Bir sohbet modelin penceresi için fazla uzadığında, kayıt hikâyeyi ileri taşır. Uzun hikâyeler için kullanın; başlatmanıza gerek yok.

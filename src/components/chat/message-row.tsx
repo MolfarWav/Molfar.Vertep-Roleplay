@@ -6,6 +6,7 @@ import { CaretDown, PencilSimple, Copy, Trash, ArrowsClockwise, Translate, Speak
 import { Badge } from '@/components/ui/badge'
 import { ChangesButton } from '@/components/chat/changes-button'
 import { SentNotes } from '@/components/chat/sent-notes'
+import { MeanwhileNote } from '@/components/chat/meanwhile-note'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -1056,6 +1057,7 @@ export const MessageRow = memo(function MessageRow({
                 </div>
               )}
               {canAct && !isUser && <ChangesButton chatId={chat.id} message={message} last={message.id === chat.messages[chat.messages.length - 1]?.id} />}
+              {canAct && !isUser && <MeanwhileNote chatId={chat.id} message={message} last={message.id === chat.messages[chat.messages.length - 1]?.id} />}
             </div>
           )}
         </div>

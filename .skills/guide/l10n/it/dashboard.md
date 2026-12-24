@@ -1,4 +1,4 @@
-<!-- source: f752416486e9 -->
+<!-- source: 05666e8915c8 -->
 # La Dashboard della scena
 
 La Dashboard tiene traccia di chi è presente, come ogni personaggio si sente nei tuoi confronti, cosa indossano e cosa sanno, e i fili narrativi aperti. Su desktop, una striscia compatta accanto alla chat mostra i blocchi che scegli; apri **Dashboard** per la vista completa. Su un telefono, aprila da un ritratto. L'articolo di aiuto *Scene dashboard* elenca i suoi campi.
@@ -13,7 +13,7 @@ Apri un riepilogo sul lato destro della chat. Trascina la barra del titolo per s
 
 ## Cosa tiene traccia
 
-Aprila cliccando su un ritratto nella chat e scegliendo Dashboard. La vista completa ha quattro schede: **Person** (atteggiamento, umore e stato, outfit e cose), **Here** (luogo, meteo, chi è presente), **Quests** (fili narrativi aperti) e **Notes** (cosa sa un personaggio, e se l'ha visto, sentito o intuito). Su desktop, **Customize** sceglie quali blocchi riepilogativi restano fissati nella striscia della chat; clicca su un blocco per aprirne i dettagli completi. La "Constellation" dà un nome a come un personaggio si pone verso di te, per esempio Friendship o Romance. Il Journal contiene il pensiero e i ricordi di un personaggio, e, quando Meanwhile è attivo ([[meanwhile]]), cosa ha fatto quel personaggio fuori scena; aprilo dalla vista completa.
+Aprila cliccando su un ritratto nella chat e scegliendo Dashboard. La vista completa ha quattro schede: **Person** (atteggiamento, umore e stato, outfit e cose), **Here** (luogo, meteo, chi è presente), **Quests** (fili narrativi aperti, piani propri, accordi e, con il suo plugin, il riquadro [[meanwhile]]) e **Notes** (cosa sa un personaggio, e se l'ha visto, sentito o intuito). Su desktop, **Customize** sceglie quali blocchi riepilogativi restano fissati nella striscia della chat; clicca su un blocco per aprirne i dettagli completi. La Constellation dà un nome a come un personaggio si pone verso di te, per esempio Friendship o Romance. Il Journal contiene il pensiero e i ricordi di un personaggio, e, quando Meanwhile è attivo ([[meanwhile]]), cosa ha fatto quel personaggio fuori scena; aprilo dalla vista completa.
 
 **Qualcuno è nei ritratti ma non nella scena.** In una chat di gruppo con Direction attivo ([[direction]]), una persona che il regista dice non essere nella scena (per esempio chiusa fuori da un'auto, o lasciata indietro) è mostrata sbiadita, con un piccolo segno a forma di porta, e una riga sotto i ritratti la nomina. La Dashboard tiene il proprio elenco e non li rimuove; lo sbiadire è solo un indizio che i due non concordano. Ora il sensore segnala anche qualcuno che la scena ha chiuso fuori o lasciato indietro, quindi questo dovrebbe essere raro. Senza Direction nulla è sbiadito.
 

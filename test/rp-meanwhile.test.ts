@@ -164,9 +164,25 @@ describe("dueReason", () => {
   });
 
   it("runs when a new scene began since the cursor", () => {
-    const s = snaps({ "m1#0": snap(1, "10:00"), "m2#0": snap(1, "10:05", true), "m3#0": snap(1, "10:10") });
+    const s = snaps({ "m1#0": snap(1, "10:00"), "m2#0": snap(1, "11:00", true), "m3#0": snap(1, "11:10") });
     const r = mw.dueReason({ state: state(), cfg: cfg(), msgs: msgs(3), snaps: s });
     expect(r).toMatchObject({ due: true, reason: "scene", to: "m3#0", replies: 3 });
+  });
+
+  it("a new scene minutes later waits: nobody off screen has had time for anything", () => {
+    const s = snaps({ "m1#0": snap(1, "10:00"), "m2#0": snap(1, "10:05", true), "m3#0": snap(1, "10:10"), "m4#0": snap(1, "11:05") });
+    expect(mw.dueReason({ state: state(), cfg: cfg(), msgs: msgs(3), snaps: s })).toMatchObject({ due: false, reason: "soon", spanMinutes: 10 });
+    // the minutes gather since the last pass, so the scene is not lost
+    expect(mw.dueReason({ state: state(), cfg: cfg(), msgs: msgs(4), snaps: s })).toMatchObject({ due: true, reason: "scene", spanMinutes: 65 });
+  });
+
+  it("a clock that says no time, or hardly moves for many replies, does not hold a scene back for ever", () => {
+    const untimed = snaps({ "m1#0": { clock: {}, scene: { new: false } }, "m2#0": { clock: {}, scene: { new: true } }, "m3#0": { scene: { new: false } } });
+    expect(mw.dueReason({ state: state(), cfg: cfg(), msgs: msgs(3), snaps: untimed })).toMatchObject({ due: true, reason: "scene" });
+    const n = mw.LONG_REPLIES;
+    const slow = Object.fromEntries(msgs(n).map((m: { id: string }, i: number) => [m.id + "#0", snap(1, "10:0" + (i % 10), i === 1)]));
+    expect(mw.dueReason({ state: state(), cfg: cfg(), msgs: msgs(n - 1), snaps: slow }).reason).toBe("soon");
+    expect(mw.dueReason({ state: state(), cfg: cfg(), msgs: msgs(n), snaps: slow })).toMatchObject({ due: true, reason: "scene" });
   });
 
   it("runs when the story clock moved by the span, and not before", () => {

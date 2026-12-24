@@ -71,7 +71,8 @@ describe("the rolls of a pass", () => {
     expect(busy.hops).toEqual([]);
     const shut = mw.planRumours({ rumours: [rumour()], events: [], facts: [], ties, present: new Set(["p2"]), random: dice(0) });
     expect(shut.hops).toEqual([]);
-    expect(shut.rolls[0]).toMatchObject({ kind: "spread", hit: true, none: true });
+    // nobody is left to tell: there is nothing to roll for
+    expect(shut.rolls).toEqual([]);
   });
 
   it("fades a rumour that went nowhere for a while", () => {
@@ -110,7 +111,7 @@ describe("the model's texts and the state", () => {
     expect(text).toContain("- new: about m2");
     expect(text).toContain("told by Dov");
     expect(text).toContain("FALSE");
-    expect(text).toContain("- r1: Ada passes on");
+    expect(text).toContain("- r1, to p2: Ada passes on");
     expect(text).not.toContain("to Cora");
     expect(mw.rumourTasks({ hops: [], birth: null, fades: [], rolls: [] }, nameOf)).toBe("");
   });
@@ -217,7 +218,7 @@ describe("a pass with a rumour", () => {
   it("rolls first, asks for the words with the events, keeps the rumour and logs every roll", () => {
     const files = world();
     const asked: any[] = [];
-    // birth 0 < 35; candidate 0 (f1); teller index 0 (p1); truth 10 -> true
+    // birth 0 < 35; candidate 0 (f1); teller index 0 (p2: p1 is who it is about); truth 10 -> true
     const host: any = { fs: makeFs(files), llm: { results: {}, request: (key: string, req: any) => void asked.push({ key, req }) }, random: dice(0, 0, 0, 10) };
     let out = mw.handleRoute({ method: "POST", path: "/meanwhile/run", body: { chatId: CHAT, force: true } }, host);
     expect(out.__llmPending).toBe(true);
@@ -226,7 +227,7 @@ describe("a pass with a rumour", () => {
     out = mw.handleRoute({ method: "POST", path: "/meanwhile/run", body: { chatId: CHAT, force: true }, stash: out.stash }, host);
     expect(out.json.ok).toBe(true);
     const saved = JSON.parse(files["meanwhile/state/" + CHAT + ".json"]!);
-    expect(saved.rumours[0]).toMatchObject({ id: "r1", about: "f1", source: "p1", truth: "true", carriers: [{ who: "p1", key: "m4#0" }] });
+    expect(saved.rumours[0]).toMatchObject({ id: "r1", about: "f1", source: "p2", truth: "true", carriers: [{ who: "p2", key: "m4#0" }] });
     const st = mw.handleRoute({ method: "GET", path: "/meanwhile/state", query: { chatId: CHAT } }, host).json;
     expect(st.rumours[0]).toMatchObject({ id: "r1", about: "Ada", heard: 1, text: "Word is Ada owes Bram a lot of money." });
     expect(st.log[0].rumours.born).toBe("r1");

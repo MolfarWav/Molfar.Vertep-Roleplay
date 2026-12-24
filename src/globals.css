@@ -647,7 +647,7 @@ h1 {
 .look-stage .ls-changes {
   font-size: 12px;
 }
-.look-stage .ls-acts.is-touch + .ls-changes {
+.look-stage .ls-acts.is-touch ~ .ls-changes {
   min-width: 48px;
   height: 40px;
 }

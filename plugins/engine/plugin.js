@@ -1236,28 +1236,32 @@ export function chatFeatures(fsx, meta) {
     const lifeShare = lifeOwn >= 0 ? lifeOwn : Number.isFinite(Number(opt.diceLife)) && Number(opt.diceLife) >= 0 ? Number(opt.diceLife) : 0;
     life = lifeShare > 0 && (dice || st.lifeApart === true || (lifeOwn < 0 && opt.lifeApart === true));
   }
+  // Meanwhile (plugins/meanwhile): its switch, and news allowed. Only the guide to the notes asks, so it is no flag of a preset
+  const mw = read("meanwhile/config.json");
+  const offscreen = mw.enabled === true && mw.news !== "never" && !isOff("plugin:meanwhile");
   // engine-side: the Data bank and the author's note follow the chat's prompt board
   const authornote = !isOff("authorNote") && !!(m.authorNoteObject ? String(obj(m.authorNoteObject).text || "").trim() : String(m.authorNote || "").trim());
-  return { litopys, memories, castknowledge, hiddenplan, dashboard, fastsensor, world, worldnews, dice, life, databank: !isOff("databank"), authornote, ...(m.groupId ? { group: true } : {}) };
+  return { litopys, memories, castknowledge, hiddenplan, dashboard, fastsensor, world, worldnews, dice, life, databank: !isOff("databank"), authornote, ...(m.groupId ? { group: true } : {}), ...(offscreen ? { offscreen: true } : {}) };
 }
 
 // ---------- the guide to the app's notes (#706) ----------
 // Every preset had its own list of the bracketed notes and what to do with each, so a new or reworded note was explained in some presets,
 // in others not, and a chat with half the features off paid for the lot. The app writes the notes, so it owns the list: a preset says
 // {{vertep.guide}} where the list goes and keeps only what is its own (its voice, where the notes stand in its order of priorities).
-// `when`: the feature flags that bring the note (any of them; none = always), "group" = a group chat. `notes`: how each opens, as
+// `when`: the feature flags that bring the note (any of them; none = always), "group" = a group chat, "offscreen" = Meanwhile may send its news. `notes`: how each opens, as
 // test/rp-notes-guide.test.ts checks against the plugins.
 export const NOTES_GUIDE = [
   { notes: ["Direction for this reply only", "For this reply only", "Write the next reply only as", "Stage directions"], text: "the Human's out-of-character instruction for this one reply; the characters do not hear it." },
   { when: ["litopys"], notes: ["Story record (Litopys)", "Backstory (Litopys)", "Earlier in this story"], text: "what happened before: established events." },
   { when: ["litopys"], notes: ["Character habits"], text: "show them as behaviour when they fit." },
-  { when: ["memories", "castknowledge"], notes: ["What each character remembers", "Who knows what"], text: "each acts only on what they know and remember." },
+  { when: ["memories", "castknowledge"], notes: ["What each character remembers", "Who knows what", "What others here know"], text: "each acts only on what they know and remember." },
   { when: ["hiddenplan"], notes: ["Hidden plan (Litopys)"], text: "it steers what they do; the prose never states it." },
   { when: ["dashboard"], notes: ["Background, the scene", "How … is right now", "How they stand to each other", "What … thinks and feels"], text: "let it shape tone, distance and choices; never recite it." },
   { when: ["dashboard"], notes: ["Where things stand", "What … has said"], text: "true until the story changes it; never list it." },
   { when: ["dashboard"], notes: ["Open threads", "Own plans"], text: "roads the story may take, not orders." },
   { when: ["world"], notes: ["Where and what, now", "The story we are playing"], text: "the state and the frame of the world; keep to it." },
   { when: ["worldnews"], notes: ["World news", "A small touch for this reply", "A quiet detail for this reply"], text: "only if it fits, in passing: talk, a rumour, a message, something seen." },
+  { when: ["offscreen"], notes: ["News from off screen"], text: "{{user}} learns it in this reply, in a line or two inside the scene." },
   { when: ["worldnews", "group"], notes: ["WORLD EVENT", "SCENE EVENT", "SCENE"], text: "it holds in this reply, inside the scene, and the characters react in character." },
   { when: ["dice"], notes: ["FATE", "PACE"], text: "the hidden outcome of what {{user}} attempts; show it only through what happens." },
   { when: ["life"], notes: ["LIFE"], text: "something from outside breaks in; weave it in and let the others react." },
@@ -3234,6 +3238,8 @@ function hookInsertTable(fsx, chatId, meta, windowTokens) {
     // agreements with a date and the mood of a person who comes back (#675): 200 tokens, only while Meanwhile is on
     if ((jsonAt(fsx, "meanwhile/config.json") || {}).enabled === true) add("dashboard agreements", 200);
   }
+  // one piece of off-screen news for the reply (NEWS_BLOCK_TOKENS in the Meanwhile plugin)
+  if ((jsonAt(fsx, "meanwhile/config.json") || {}).enabled === true && !off("plugin:meanwhile")) add("meanwhile news", 420);
 
   // Litopys: the story insert, the backstory link, and the long memories its hook adds beside them
   const lit = jsonAt(fsx, "litopys/config.json") || {};
@@ -5101,7 +5107,7 @@ function cleanTurns(t) {
 }
 /** Per-chat prompt switches (meta.promptBoard): which prompt parts this chat
  *  leaves out. Absent = everything on. */
-const PROMPT_BOARD_OFF_KEYS = ["databank", "authorNote", "stageDirections","plugin:litopys", "plugin:relations", "plugin:said", "plugin:journal", "plugin:cardmemory", "plugin:cardhabits", "plugin:cardgrowth", "plugin:personamemory", "plugin:worldmemory", "plugin:recollections", "plugin:verbatim", "plugin:presence", "plugin:world"];
+const PROMPT_BOARD_OFF_KEYS = ["databank", "authorNote", "stageDirections","plugin:litopys", "plugin:relations", "plugin:said", "plugin:journal", "plugin:cardmemory", "plugin:cardhabits", "plugin:cardgrowth", "plugin:personamemory", "plugin:worldmemory", "plugin:recollections", "plugin:verbatim", "plugin:presence", "plugin:world", "plugin:meanwhile"];
 const PROMPT_BOARD_OFF_RE = /^(section|book):[A-Za-z0-9_.\-]{1,128}$/;
 const PROMPT_BOARD_DEFAULT_HISTORY = { lastN: 0, only: "all", thinking: true };
 /** A literal string inside a RegExp. */
@@ -6563,6 +6569,11 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   if (["living", "director", "antagonist", "anime", "fanservice", "chaos"].includes(worldLevel)) {
     board.push({ key: "plugin:world", label: "World DM events", kind: "plugin", state: isOff("plugin:world") ? "off" : "on" });
   }
+  // news from off screen, only while Meanwhile is on and may send any
+  try {
+    const mw = readJsonFile(fsx, "meanwhile/config.json") || {};
+    if (mw.enabled === true && mw.news !== "never") board.push({ key: "plugin:meanwhile", label: "News from off screen", kind: "plugin", state: isOff("plugin:meanwhile") ? "off" : "on" });
+  } catch {}
   src.board = board;
   // the feature flags (#237): each one, whether it is on here and whether the preset's text asks for it
   {

@@ -23,6 +23,7 @@ import { useGuidePlace } from '@/components/guide/place'
 import { DashRelations } from './dash-relations'
 import { AgendaBox, leadPlanText } from './dash-agenda'
 import { AgreementsBox } from './dash-agreements'
+import { MeanwhileBox } from './dash-meanwhile'
 import { PinPicker, type useStripPins } from './dash-pins'
 import { LayoutGrid, LayoutToolbar, useLayoutMode } from '@/components/ui/layout-grid'
 
@@ -164,6 +165,7 @@ export function DashWide({ pinState, chatId, notebookSignal, view, here, focus, 
 
         <SuggestCallout focus={focus} />
           </> },
+          { id: 'meanwhile', label: t('world.mw.title'), span: 24, minSpan: 6, content: <MeanwhileBox chatId={chatId} events={2} /> },
           { id: 'constellation', label: t('dash.tab.constellation'), span: 8, minSpan: 6, content: <Box data-guide="dash.constellation" title={t('dash.tab.constellation')} tone="people" icon={Star} count={statCount}>
             <div className="flex flex-col items-center gap-1 px-10 pt-2">
               <Constellation stats={char.stats} prevStats={char.prev?.stats} id={char.constellation} prevId={char.prevConstellation} size={250} labels />

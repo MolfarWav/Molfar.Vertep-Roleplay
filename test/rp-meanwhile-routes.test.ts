@@ -29,7 +29,7 @@ function world(more: Files = {}): Files {
     "settings.json": JSON.stringify({ model: "app/model" }),
     ["dashboard/state/" + CHAT + ".json"]: JSON.stringify({
       personIds: { cora: "p3", mira: "user" },
-      snapshots: { "m1#0": snap(1, "10:00"), "m2#0": snap(1, "10:10"), "m3#0": snap(1, "10:20", { scene: { new: true } }), "m4#0": snap(1, "10:30") },
+      snapshots: { "m1#0": snap(1, "10:00"), "m2#0": snap(1, "10:10"), "m3#0": snap(1, "11:20", { scene: { new: true } }), "m4#0": snap(1, "11:30") },
     }),
     ["registry/" + CHAT + ".json"]: JSON.stringify({
       entities: [
@@ -120,7 +120,7 @@ describe("the routes", () => {
   it("a pass reads a person's hook, the scene's name and the open threads of the last snapshot", () => {
     const files = world();
     const dash = JSON.parse(files["dashboard/state/" + CHAT + ".json"]);
-    dash.snapshots["m4#0"] = snap(1, "10:30", {
+    dash.snapshots["m4#0"] = snap(1, "11:30", {
       scene: { new: false, label: "Cora leaves the mill" },
       threads: [
         { id: "t1", text: "Bram plans to leave town", status: "open", kind: "side" },
@@ -272,7 +272,7 @@ describe("the state view and the config", () => {
     expect(v.events[0].who).toEqual(["Ada"]);
     mw.handleRoute({ method: "PUT", path: "/meanwhile/config", body: { spoilers: "none" } }, h);
     v = state(h);
-    expect(v.events[0]).toEqual({ id: "m1", visibility: "secret", status: "active" });
+    expect(v.events[0]).toEqual({ id: "m1", visibility: "secret", status: "active", news: "secret" });
     expect(v.log[0].events[0]).toEqual({ id: "m1", visibility: "secret" });
     expect(v.usage.runs).toBe(1);
   });
