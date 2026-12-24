@@ -2,7 +2,7 @@
 
 Every setting of a lorebook entry and of its book, in the editor's order, with its default. Use it when an entry fires too often, too rarely or in the wrong place; [[lorebooks]] explains the whole.
 
-Open an entry on a book's **Entries** tab ("Add entry" makes one); changes are "Saved as you type". **Select several** changes many entries at once.
+Open an entry on a book's **Entries** tab ("Add entry" makes one); changes are "Saved as you type". In the list the icon says what makes an entry fire: a lightning (always on), a message (when mentioned), a brain (by meaning), a red mark (a keyed entry with no keys, which never fires; the **Needs attention** chip shows only these). The line under the title names its keys. **Select several** changes many entries at once.
 
 ## The top of the entry
 

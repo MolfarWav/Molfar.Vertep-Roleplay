@@ -22,6 +22,15 @@ export function needsKeys(e: Pick<LoreEntry, 'status' | 'keys'>): boolean {
   return e.status === 'normal' && e.keys.length === 0
 }
 
+/** The chips worth showing, in the order they stand: the kinds of entry, what needs a look, then on and off once something
+ *  is off. The chosen one always stays, so it can be seen and left. */
+export function shownEntryFilters(counts: Record<EntryFilter, number>, chosen: EntryFilter): EntryFilter[] {
+  const show: Record<EntryFilter, boolean> = {
+    all: true, constant: counts.constant > 0, keyed: counts.keyed > 0, vector: counts.vector > 0, nokeys: counts.nokeys > 0, on: counts.off > 0, off: counts.off > 0,
+  }
+  return (['all', 'constant', 'keyed', 'vector', 'nokeys', 'on', 'off'] as const).filter((f) => show[f] || f === chosen)
+}
+
 export function entryFilterCounts(entries: LoreEntry[]): Record<EntryFilter, number> {
   const out = {} as Record<EntryFilter, number>
   for (const f of ENTRY_FILTERS) out[f] = entries.filter((e) => matchesEntryFilter(e, f)).length

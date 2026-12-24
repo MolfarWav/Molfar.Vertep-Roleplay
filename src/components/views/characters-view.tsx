@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MagnifyingGlass, Star, SquaresFour, List, Plus, Chats, Copy, Trash, Tag, DotsThree, CheckSquare, DownloadSimple, EnvelopeSimple, Users, FileCode, LinkSimple, UserCircle, Funnel, X, CircleNotch, Check, SortAscending, Folder as FolderIcon, MagicWand, PenNib } from '@phosphor-icons/react'
+import { MagnifyingGlass, Star, SquaresFour, List, Plus, Chats, Copy, Trash, Tag, DotsThree, CheckSquare, DownloadSimple, EnvelopeSimple, Users, FileCode, LinkSimple, UserCircle, CircleNotch, Check, ChatCircleText, Folder as FolderIcon, MagicWand } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -8,8 +8,6 @@ import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { useIsMobile } from '@/hooks/use-mobile'
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator,
   DropdownMenuGroup, DropdownMenuLabel, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger,
@@ -24,7 +22,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { loadForExport, loadOwnBooks, useApp } from '@/lib/store'
 import { useGuidePlace } from '@/components/guide/place'
 import type { Character, Chat } from '@/lib/types'
-import { PaneTitle, SectionPage, useSectionHost } from '@/components/shell/section-page'
+import { SectionPage } from '@/components/shell/section-page'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { DEFAULT_AVATAR, cn, readableNameColor } from '@/lib/utils'
 import { characterToExportCard } from '@/lib/engine'
@@ -43,18 +41,12 @@ import { LettersOffer } from '@/components/letters/letters-offer'
 import { folderCounts, folderTags, inFolder, moveToFolder, noFolder, removeFromFolder, resolveFolder } from '@/lib/character-folders'
 import { ownBookOnlyFor } from '@/lib/lore-usage'
 import { TagManager } from '@/components/tags/tag-manager'
-import { TagRow } from '@/components/tags/tag-row'
-import { PickerChip } from '@/components/ui/picker-chip'
+import { ActiveFilters, CharactersFilter, type CharacterSort } from '@/components/views/characters-filter'
+import { DeleteCardDialog } from '@/components/character/delete-card-dialog'
 import { cardMatches, creatorKey, creatorsOf } from '@/lib/character-search'
 import { CreateGroupDialog } from '@/components/chat/create-group-dialog'
 import { GroupEditor } from '@/components/groups/group-editor'
 import { CardMarkers, FolderStrip, MoveToFolderItems, NewFolderDialog } from '@/components/views/characters-list-parts'
-
-type SortKey = 'az' | 'newest' | 'oldest' | 'favorites' | 'recent' | 'chats' | 'tokens' | 'random'
-const SORT_OPTIONS: [SortKey, string][] = [
-  ['recent', 'Recent'], ['az', 'A–Z'], ['newest', 'Newest'], ['oldest', 'Oldest'],
-  ['favorites', 'Favorites'], ['chats', 'Most chats'], ['tokens', 'Most tokens'], ['random', 'Random'],
-]
 
 /** The text a list shows and searches: a summary carries the description's start only. */
 const listText = (c: Character) => (c.stub ? c.blurb ?? '' : c.description)
@@ -89,7 +81,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
 
   const [query, setQuery] = useState('')
   const [grid, setGrid] = useState(true)
-  const [sort, setSort] = useState<SortKey>('recent')
+  const [sort, setSort] = useState<CharacterSort>('recent')
   const [tagFilter, setTagFilter] = useState<string[]>([])
   // the folder strip's choice: a tag name, null = All
   const [folderChoice, setFolderChoice] = useState<string | null>(null)
@@ -103,12 +95,6 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
   const [batchMode, setBatchMode] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
   const [tagManagerOpen, setTagManagerOpen] = useState(false)
-  const [filterOpen, setFilterOpen] = useState(false)
-  const [tagQuery, setTagQuery] = useState('')
-  const [tagSort, setTagSort] = useState<'count' | 'az'>('count')
-  const isMobile = useIsMobile()
-  // a page on a phone draws the big title itself (SectionPage); a drawer gets the title in the header
-  const titleInPage = useSectionHost() === 'page'
   const addTag = useApp((s) => s.addTag)
   const updateTag = useApp((s) => s.updateTag)
   const [urlOpen, setUrlOpen] = useState(false)
@@ -186,13 +172,8 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
   const hasBook = (c: Character) => hasBookIn(c, bookIds)
   // an own book nobody else uses goes with its card unless the user says no
   const [alsoBook, setAlsoBook] = useState(true)
-  useEffect(() => { if (confirmDelete || confirmBatch) setAlsoBook(true) }, [confirmDelete, confirmBatch])
+  useEffect(() => { if (confirmBatch) setAlsoBook(true) }, [confirmBatch])
   const bookName = (id: string | null) => lorebooks.find((b) => b.id === id)?.name ?? ''
-  const deletingGroup = !!confirmDelete && !!characters.find((c) => c.id === confirmDelete)?.isGroup
-  const singleOwnId = confirmDelete ? ownBookOnlyFor(characters, confirmDelete) : null
-  const singleOwn = singleOwnId && lorebooks.some((b) => b.id === singleOwnId) ? singleOwnId : null
-  const singleShared = !!confirmDelete && !singleOwn && !!characters.find((c) => c.id === confirmDelete)?.embeddedLorebookId
-    && !!lorebooks.find((b) => b.id === characters.find((c) => c.id === confirmDelete)?.embeddedLorebookId)
   const batchOwn = confirmBatch ? selected.map((id) => ownBookOnlyFor(characters, id)).filter((x): x is string => !!x && !!lorebooks.find((b) => b.id === x)) : []
   const batchShared = confirmBatch
     ? selected.filter((id) => { const o = characters.find((c) => c.id === id)?.embeddedLorebookId; return !!o && !batchOwn.includes(o) && !!lorebooks.find((b) => b.id === o) }).length
@@ -260,22 +241,14 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
   const creators = useMemo(() => creatorsOf(soloCards), [soloCards])
   const groupCards = useMemo(() => characters.filter((c) => c.isGroup), [characters])
   const shownCount = mode === 'groups' ? groupCards.length : soloCards.length
-  const favorites = soloCards.filter((c) => c.favorite)
+  const favorites = soloCards.filter((c) => c.favorite).length
   const unfiledCount = useMemo(() => soloCards.filter((c) => noFolder(c, folders)).length, [soloCards, folders])
 
-  /** Tag filter chips: the tag manager owns color, visibility and order —
-   *  tags in use but never configured in the manager fall back to neutral
-   *  chips at the end (alphabetical). */
-  const tagChips = useMemo(() => {
-    const meta = new Map(tags.map((t) => [t.name, t]))
-    return Array.from(new Set(soloCards.flatMap((c) => c.tags)))
-      .filter((name) => meta.get(name)?.visible !== false)
-      .sort((a, b) => {
-        const oa = meta.get(a)?.order ?? Number.MAX_SAFE_INTEGER
-        const ob = meta.get(b)?.order ?? Number.MAX_SAFE_INTEGER
-        return oa !== ob ? oa - ob : a.localeCompare(b)
-      })
-      .map((name) => ({ name, tag: meta.get(name) }))
+  /** The tags the Filter popup offers: those on the cards, without the hidden ones and without the folders,
+   *  which stand in their own row (a folder is a tag with a mark). */
+  const tagNames = useMemo(() => {
+    const meta = new Map(tags.map((tg) => [tg.name, tg]))
+    return Array.from(new Set(soloCards.flatMap((c) => c.tags))).filter((name) => meta.get(name)?.visible !== false && !meta.get(name)?.asFolder)
   }, [soloCards, tags])
 
   const folderCount = useMemo(() => folderCounts(soloCards, folders), [soloCards, folders])
@@ -284,13 +257,6 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
     for (const c of soloCards) for (const tg of c.tags) m.set(tg, (m.get(tg) ?? 0) + 1)
     return m
   }, [soloCards])
-  const panelChips = useMemo(() => {
-    const q = tagQuery.trim().toLowerCase()
-    const list = tagChips.filter(({ name }) => !q || name.toLowerCase().includes(q))
-    return tagSort === 'az'
-      ? [...list].sort((a, b) => a.name.localeCompare(b.name))
-      : [...list].sort((a, b) => (tagCounts.get(b.name) ?? 0) - (tagCounts.get(a.name) ?? 0) || a.name.localeCompare(b.name))
-  }, [tagChips, tagQuery, tagSort, tagCounts])
   const PAGE_SIZE = 24
   const paged = useMemo(() => filtered.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE), [filtered, page])
   // the portraits the list left out, for the cards on this page
@@ -314,30 +280,6 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
   }
   if (active) {
     return <CharacterEditor key={active.id} character={active} onClose={() => openCharacter(null)} />
-  }
-
-  const tagChip = (name: string, tag: (typeof tagChips)[number]['tag'], big?: boolean) => {
-    const n = soloCards.filter((c) => c.tags.includes(name)).length
-    const active = tagFilter.includes(name)
-    return (
-      <button
-        key={name}
-        type="button"
-        aria-pressed={active}
-        onClick={() => { setTagFilter((f) => f.includes(name) ? f.filter((x) => x !== name) : [...f, name]); setPage(0) }}
-        style={tag ? { backgroundColor: tag.color, color: tag.textColor, borderColor: 'transparent' } : undefined}
-        className={cn(
-          'shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-caption transition-colors',
-          big && 'h-8 px-3 text-xs',
-          active ? 'font-medium' : 'hover:text-foreground',
-          !tag && (active ? 'border-transparent bg-accent text-accent-foreground' : 'border-border text-muted-foreground'),
-          tag && !active && 'opacity-75 hover:opacity-100',
-          tag && active && big && 'ring-2 ring-primary',
-        )}
-      >
-        {name} <span className="opacity-60">{n}</span>
-      </button>
-    )
   }
 
   // folders: a card carries a folder's name in its tags; moving adds it (a card may sit in several folders)
@@ -392,44 +334,26 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
   }
 
   const newButton = mode === 'groups' ? (
-    <Button data-guide="groups.create" className="h-10 shrink-0 md:h-8" data-testid="new-group" onClick={() => setGroupOpen(true)}>
-      <Plus className="size-4" aria-hidden="true" />{t('groups.create')}
+    <Button size="lg" data-guide="groups.create" className="h-10 shrink-0 font-semibold" data-testid="new-group" onClick={() => setGroupOpen(true)}>
+      <Plus weight="bold" aria-hidden="true" />{t('groups.create')}
     </Button>
   ) : (
-    <Button size="lg" data-guide="characters.new" className="max-md:h-10 shrink-0" data-testid="new-character" onClick={() => useApp.setState({ newCharacterOpen: true })}>
-      <Plus className="size-4" aria-hidden="true" />{t('characters.createCharacter')}
+    <Button size="lg" data-guide="characters.new" className="h-10 shrink-0 font-semibold" data-testid="new-character" onClick={() => useApp.setState({ newCharacterOpen: true })}>
+      <Plus weight="bold" aria-hidden="true" />{t('characters.createCharacter')}
     </Button>
-  )
-
-  const sortMenu = (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={
-        <Button variant="outline" className="size-10 shrink-0 p-0 md:size-8 2xl:w-auto 2xl:gap-1.5 2xl:px-2.5 2xl:text-xs" aria-label={t('characters.sort')} title={t('characters.sort')}>
-          <SortAscending className="size-4" aria-hidden="true" />
-          <span className="max-2xl:hidden">{SORT_OPTIONS.find(([v]) => v === sort)?.[1]}</span>
-        </Button>
-      } />
-      <DropdownMenuContent align="end">
-        {SORT_OPTIONS.map(([v, label]) => (
-          <DropdownMenuItem key={v} onClick={() => { setSort(v); setPage(0) }}>
-            <Check className={cn('size-4', sort !== v && 'opacity-0')} aria-hidden="true" />{label}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
   )
 
   const viewToggle = (
-    <Button variant="ghost" className="size-10 p-0 md:size-8" onClick={() => setGrid(!grid)} aria-label={grid ? t('characters.viewList') : t('characters.viewGrid')} title={grid ? t('characters.viewList') : t('characters.viewGrid')}>
+    <Button variant="outline" className="size-10 shrink-0 p-0" onClick={() => setGrid(!grid)} aria-label={grid ? t('characters.viewList') : t('characters.viewGrid')} title={grid ? t('characters.viewList') : t('characters.viewGrid')}>
       {grid ? <List className="size-4" aria-hidden="true" /> : <SquaresFour className="size-4" aria-hidden="true" />}
     </Button>
   )
 
-  // the rare tools: select several, import, the tags and folders (the tag row keeps the common ones)
+  // the rare tools: select several, import, the tags and folders
   const moreMenu = (
     <DropdownMenu>
       <DropdownMenuTrigger render={
-        <Button data-guide="characters.more" variant="outline" className="size-10 shrink-0 p-0 md:size-8" aria-label={t('characters.more')} title={t('characters.more')}>
+        <Button data-guide="characters.more" variant="outline" className="size-10 shrink-0 p-0" aria-label={t('characters.more')} title={t('characters.more')}>
           <DotsThree className="size-4" aria-hidden="true" />
         </Button>
       } />
@@ -464,34 +388,12 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
     </DropdownMenu>
   )
 
-  const tagsPanel = (
-    <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-4 md:px-0 md:pb-0">
-      <div className="flex flex-wrap items-center gap-2">
-        <Input value={tagQuery} onChange={(e) => setTagQuery(e.target.value)} placeholder={t('characters.tagsFind')} className="h-10 min-w-40 flex-1 text-sm md:h-8" aria-label={t('characters.tagsFind')} />
-        <div role="group" aria-label={t('characters.tagsTitle')} className="flex gap-1">
-          {(['count', 'az'] as const).map((k) => (
-            <button key={k} type="button" aria-pressed={tagSort === k} onClick={() => setTagSort(k)} className={cn('h-10 rounded-md border px-2.5 text-xs md:h-8', tagSort === k ? 'border-primary/60 bg-primary/15 text-primary' : 'border-border text-muted-foreground hover:bg-accent/60')}>
-              {t(k === 'count' ? 'characters.tagsByCount' : 'characters.tagsByName')}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-1.5" data-testid="all-tags-list">
-        {panelChips.map(({ name, tag }) => tagChip(name, tag, true))}
-        {tagChips.length === 0 && <span className="text-xs text-muted-foreground">{t('characters.tagsNone')}</span>}
-        {tagChips.length > 0 && panelChips.length === 0 && <span className="text-xs text-muted-foreground">{t('characters.tagsNoMatch')}</span>}
-      </div>
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" className="h-10 md:h-8" onClick={() => setTagManagerOpen(true)}>
-          <Tag className="size-4" aria-hidden="true" />{t('characters.tagsManage')}
-        </Button>
-        {tagFilter.length > 0 && (
-          <Button variant="ghost" className="h-10 md:h-8" onClick={() => { setTagFilter([]); setPage(0) }}>{t('characters.tagsClear')}</Button>
-        )}
-        <Button className="ml-auto h-10 md:h-8" onClick={() => setFilterOpen(false)}>{t('characters.tagsDone')}</Button>
-      </div>
-    </div>
-  )
+  const toggleTag = (name: string) => { setTagFilter((f) => f.includes(name) ? f.filter((x) => x !== name) : [...f, name]); setPage(0) }
+  const activeFilters = [
+    ...tagFilter.map((name) => ({ key: `tag:${name}`, label: name, onRemove: () => toggleTag(name) })),
+    ...(creator !== null ? [{ key: 'creator', label: t('characters.byCreator', { name: creators.find((r) => r.key === creator)?.name ?? creator }), onRemove: () => { setCreator(null); setPage(0) } }] : []),
+  ]
+  const search = mode === 'groups' ? t('groups.search') : t('characters.search')
 
   const batchActions = (
     <div className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -531,9 +433,9 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
   )
 
   return (
-    <SectionPage section={mode} count={shownCount} actions={newButton}>
+    <SectionPage section={mode} count={shownCount}>
     <div className="flex h-full min-h-0 flex-col">
-      {/* header + tag filter + favorites scroll WITH the grid — a pinned
+      {/* the header scrolls WITH the grid — a pinned
           toolbar eats the viewport on mobile once the keyboard opens */}
       <ScrollArea className="min-h-0 flex-1">
       <input
@@ -545,28 +447,41 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
         onChange={(e) => { void importFiles(e.target.files); e.target.value = '' }}
         aria-label="Import character cards"
       />
-      {/* the header in rows, hairlines between them: title and New (a drawer; on a phone the page's own title
-          carries New), search and sort, the folders, the tags and tools, the active filters, the selection bar */}
-      <header className="flex flex-col divide-y divide-border border-b border-border">
-        {!titleInPage && (
-          <div className="flex items-center gap-3 px-3 py-3 md:px-4 md:py-2.5">
-            <PaneTitle section={mode} count={shownCount} />
-            <div className="ml-auto flex shrink-0 items-center">{newButton}</div>
+      {/* two rows: the search and the tools, then the folders. The title is the page's own or the window's bar. */}
+      <header className="flex flex-col gap-3 border-b border-border px-4 py-3 md:px-8">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-0 flex-1 basis-40 md:max-w-sm">
+            <MagnifyingGlass className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input value={query} onChange={(e) => { setQuery(e.target.value); setPage(0) }} placeholder={search} className="h-10 pl-9 text-sm" aria-label={search} />
           </div>
-        )}
-        <div className="flex items-center gap-2 px-3 py-2 md:px-4">
-          <div className="relative min-w-0 flex-1 md:max-w-80">
-            <MagnifyingGlass className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <Input value={query} onChange={(e) => { setQuery(e.target.value); setPage(0) }} placeholder={mode === 'groups' ? t('groups.search') : t('characters.search')} className="h-10 pl-8 text-sm md:h-8" aria-label={mode === 'groups' ? t('groups.search') : t('characters.search')} />
-          </div>
-          {mode === 'characters' && sortMenu}
+          <div className="shrink-0 md:order-last">{newButton}</div>
+          {mode === 'characters' && (
+            <div className="flex min-w-0 items-center gap-2 max-md:w-full md:flex-1">
+              <CharactersFilter
+                tags={tagNames}
+                counts={tagCounts}
+                chosen={tagFilter}
+                onToggleTag={toggleTag}
+                creators={creators}
+                creator={creator}
+                onCreator={(v) => { setCreator(v); setPage(0) }}
+                sort={sort}
+                onSort={(v) => { setSort(v); setPage(0) }}
+                onManage={() => setTagManagerOpen(true)}
+                onClear={() => { setTagFilter([]); setCreator(null); setPage(0) }}
+              />
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]"><ActiveFilters items={activeFilters} /></div>
+              {viewToggle}
+              {moreMenu}
+            </div>
+          )}
         </div>
-        {mode === 'characters' && (<>
+        {mode === 'characters' && (
           <FolderStrip
             folders={folders}
             counts={folderCount}
             total={soloCards.length}
-            favourites={favorites.length}
+            favourites={favorites}
             unfiled={unfiledCount}
             folder={folder}
             unfiledOn={unfiled}
@@ -576,58 +491,12 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
             onFavourites={() => { setFavOnly((v) => !v); setPage(0) }}
             onNew={() => setNewFolderFor([])}
           />
-          {/* the tag row: on desktop the tags in use (two rows at most; the rest is behind All tags), on a phone
-              the tags live in the All tags sheet */}
-          <div className="flex items-start gap-2 px-3 py-2 md:gap-1.5 md:px-4 md:py-1.5">
-            {!isMobile && <TagRow chips={tagChips} counts={tagCounts} render={(name, tag) => tagChip(name, tag)} />}
-            <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-1 md:pt-0.5">
-              {creators.length > 0 && (
-                <PickerChip
-                  testId="creator-filter"
-                  label={t('characters.creator')}
-                  icon={<PenNib className="size-3.5 shrink-0" aria-hidden="true" />}
-                  allLabel={t('home.all')}
-                  value={creator}
-                  options={creators.map((r) => ({ value: r.key, label: r.name, count: r.count }))}
-                  onChange={(v) => { setCreator(v); setPage(0) }}
-                />
-              )}
-              <Button variant="outline" size="sm" className="h-10 px-2.5 text-caption md:h-6 md:px-2" onClick={() => setFilterOpen(true)} data-testid="all-tags">
-                <Funnel className="size-3.5" aria-hidden="true" />{t('characters.allTags', { n: tagChips.length })}
-                {tagFilter.length > 0 && <Badge className="h-4 min-w-4 px-1 text-caption">{tagFilter.length}</Badge>}
-              </Button>
-              {!isMobile && (
-                <Button variant="ghost" size="sm" className="h-6 shrink-0 px-2 text-caption" onClick={() => setTagManagerOpen(true)}>
-                  <Tag className="size-3.5" aria-hidden="true" />{t('characters.tagsManage')}
-                </Button>
-              )}
-              {viewToggle}
-              {moreMenu}
-            </div>
-          </div>
-          {/* active tag filters on a phone, each with its own way out; the chips scroll sideways */}
-          {isMobile && tagFilter.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto px-3 py-2">
-              {tagFilter.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => { setTagFilter((f) => f.filter((x) => x !== name)); setPage(0) }}
-                  className="flex h-10 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-accent px-3 text-caption text-accent-foreground"
-                  aria-label={`Remove the ${name} filter`}
-                >
-                  {name}<X className="size-3" aria-hidden="true" />
-                </button>
-              ))}
-              <Button variant="ghost" className="h-10 shrink-0 px-2 text-caption" onClick={() => { setTagFilter([]); setPage(0) }}>{t('characters.tagsClear')}</Button>
-            </div>
-          )}
-        </>)}
+        )}
         {mode === 'characters' && batchMode && selected.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto px-3 py-2 md:px-4">{batchActions}</div>
+          <div className="flex items-center gap-2 overflow-x-auto">{batchActions}</div>
         )}
       </header>
-      <LettersOffer className="mx-3 mt-3 md:mx-4" />
+      <LettersOffer className="mx-4 mt-3 md:mx-8" />
 
       <CreateGroupDialog open={groupOpen} onOpenChange={setGroupOpen} />
       <NewFolderDialog open={newFolderFor !== null} onOpenChange={(o) => { if (!o) setNewFolderFor(null) }} onCreate={onNewFolder} />
@@ -638,21 +507,6 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
           <CircleNotch className="size-3.5 animate-spin" aria-hidden="true" />
           {t('characters.listFilling', { n: rosterPending })}
         </p>
-      )}
-
-      {/* favorites hotswap bar */}
-      {mode === 'characters' && favorites.length > 0 && (
-        <div className="flex items-center gap-2 border-b border-border px-4 py-1.5">
-          <Star className="size-3.5 text-primary" aria-hidden="true" />
-          {favorites.map((c) => (
-            <button key={c.id} type="button" onClick={() => { void startChatAndOpen(c.id) }} title={`Quick chat with ${c.name}`} className="transition-transform hover:scale-110">
-              <Avatar className="size-7 rounded-md">
-                <AvatarImage src={c.avatar || DEFAULT_AVATAR} alt={c.name} />
-                <AvatarFallback>{c.name.slice(0, 2)}</AvatarFallback>
-              </Avatar>
-            </button>
-          ))}
-        </div>
       )}
 
         {mode === 'groups' ? (
@@ -666,7 +520,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
             </EmptyHeader>
           </Empty>
         ) : grid ? (
-          <div data-guide="characters.grid" className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div data-guide="characters.grid" className="grid grid-cols-2 gap-3 p-4 md:px-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {paged.map((c) => {
               const chatCount = chatCounts.get(c.id) ?? 0
               const tokens = cardTokens(c)
@@ -695,7 +549,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                       <span className="mt-1 flex flex-wrap gap-1">
                         {c.tags.slice(0, 3).map((t) => <Badge key={t} variant="secondary" className="text-caption">{t}</Badge>)}
                       </span>
-                      <span className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                      <span className="mt-1 flex min-h-9 flex-wrap items-center gap-x-2.5 gap-y-1 pr-11 text-xs">
                         {chatCount > 0 && (
                           <span className="flex items-center gap-1 font-semibold tabular-nums text-sky-600 dark:text-sky-400"><Chats className="size-4" weight="fill" aria-hidden="true" />{t('characters.chatsN', { n: chatCount })}</span>
                         )}
@@ -704,6 +558,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                       </span>
                     </span>
                   </button>
+                  {!batchMode && <QuickChat name={c.name} onClick={() => { void startChatAndOpen(c.id) }} className="absolute bottom-2 right-2" />}
                   {/* touch has no hover: the kebab must not depend on it */}
                   <div className="absolute right-1.5 top-1.5 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100">
                     <DropdownMenu>
@@ -757,7 +612,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
         ) : (
           <ul className="flex flex-col divide-y divide-border">
             {paged.map((c) => (
-              <li key={c.id} className="group flex items-center gap-3 px-4 py-2 hover:bg-accent/50">
+              <li key={c.id} className="group flex items-center gap-3 px-4 py-2 hover:bg-accent/50 md:px-8">
                 {batchMode && (
                   <Checkbox checked={selected.includes(c.id)} onCheckedChange={(v) => setSelected((s) => v ? [...s, c.id] : s.filter((x) => x !== c.id))} aria-label={`Select ${c.name}`} />
                 )}
@@ -779,9 +634,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                     {c.tags.slice(0, 4).map((t) => <Badge key={t} variant="secondary" className="text-caption">{t}</Badge>)}
                   </span>
                 </button>
-                <Button variant="ghost" size="sm" onClick={() => { void startChatAndOpen(c.id) }} aria-label={`New chat with ${c.name}`}>
-                  <Chats className="size-4" aria-hidden="true" />
-                </Button>
+                <QuickChat name={c.name} onClick={() => { void startChatAndOpen(c.id) }} />
               </li>
             ))}
           </ul>
@@ -822,48 +675,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
       </Dialog>
 
       <TagManager open={tagManagerOpen} onOpenChange={setTagManagerOpen} tags={tags} usage={(name) => characters.filter((c) => c.tags.includes(name)).length} />
-      {/* every tag, searchable and sortable: a sheet on a phone, a dialog on desktop */}
-      {isMobile ? (
-        <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
-          <SheetContent side="bottom" className="max-h-[80dvh]">
-            <SheetHeader>
-              <SheetTitle>{t('characters.tagsTitle')}</SheetTitle>
-            </SheetHeader>
-            {tagsPanel}
-          </SheetContent>
-        </Sheet>
-      ) : (
-        <Dialog open={filterOpen} onOpenChange={setFilterOpen}>
-          <DialogContent className="max-h-[80dvh] overflow-y-auto sm:max-w-lg">
-            <DialogHeader>
-              <DialogTitle>{t('characters.tagsTitle')}</DialogTitle>
-            </DialogHeader>
-            {tagsPanel}
-          </DialogContent>
-        </Dialog>
-      )}
-
-      <AlertDialog open={!!confirmDelete} onOpenChange={(o) => !o && setConfirmDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{deletingGroup ? 'Delete this group?' : 'Delete this character?'}</AlertDialogTitle>
-            <AlertDialogDescription>{deletingGroup
-              ? 'This removes the group and all of its chats. Its members stay. This cannot be undone.'
-              : 'This removes the character and all of their chats. This cannot be undone.'}</AlertDialogDescription>
-            {singleOwn && (
-              <label className="mt-2 flex items-start gap-2 text-sm text-foreground">
-                <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={alsoBook} onChange={(e) => setAlsoBook(e.target.checked)} />
-                <span>{t('lore.del.alsoBook', { name: bookName(singleOwn) })}</span>
-              </label>
-            )}
-            {singleShared && <p className="mt-2 text-xs text-muted-foreground">{t('lore.del.sharedNote')}</p>}
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { if (confirmDelete) deleteCharacter(confirmDelete, { withBook: !!singleOwn && alsoBook }); setConfirmDelete(null); toast.success(deletingGroup ? 'Group deleted' : 'Character deleted') }}>Delete</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DeleteCardDialog id={confirmDelete} onClose={() => setConfirmDelete(null)} />
 
       <AlertDialog open={!!convertTarget} onOpenChange={(o) => !o && setConvertTarget(null)}>
         <AlertDialogContent>
@@ -924,6 +736,17 @@ function CardByline({ c, inline }: { c: Character; inline?: boolean }) {
   )
 }
 
+/** Straight into a new chat with this card: the loud button on every card. */
+function QuickChat({ name, onClick, className }: { name: string; onClick: () => void; className?: string }) {
+  const t = useT()
+  const label = t('chats.panel.newChat', { name })
+  return (
+    <Button size="icon" className={cn('size-9 shrink-0 max-md:size-10', className)} onClick={onClick} aria-label={label} title={label} data-testid="quick-chat">
+      <ChatCircleText weight="fill" className="size-4.5" aria-hidden="true" />
+    </Button>
+  )
+}
+
 /** The card has no portrait: a neutral silhouette and the words, not a "?" that reads as a broken image. */
 function NoPortrait({ name }: { name: string }) {
   return (
@@ -955,7 +778,7 @@ function GroupTiles({ groups, chats, onCreate, onDelete, hasAny }: {
     )
   }
   return (
-    <div data-guide="groups.list" className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    <div data-guide="groups.list" className="grid grid-cols-2 gap-3 p-4 md:px-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
       {groups.map((c) => {
         const members = (c.group?.memberIds ?? []).map((id) => characters.find((m) => m.id === id)).filter((m): m is Character => !!m)
         const chatCount = chats.filter((ch) => ch.characterId === c.id).length
@@ -976,12 +799,13 @@ function GroupTiles({ groups, chats, onCreate, onDelete, hasAny }: {
                   <span className="min-w-0 truncate">{c.name}</span>
                   {c.favorite && <Star weight="fill" className="size-3 shrink-0 text-primary" aria-hidden="true" />}
                 </span>
-                <span className="flex items-center gap-2 text-caption text-muted-foreground">
+                <span className="flex min-h-9 flex-wrap items-center gap-x-2 pr-11 text-caption text-muted-foreground">
                   <span className="flex items-center gap-0.5 font-medium text-group"><Users className="size-3" weight="fill" aria-hidden="true" />{members.length} {members.length === 1 ? 'member' : 'members'}</span>
                   <span className="flex items-center gap-0.5"><Chats className="size-3" aria-hidden="true" />{chatCount} {chatCount === 1 ? 'chat' : 'chats'}</span>
                 </span>
               </span>
             </button>
+            <QuickChat name={c.name} onClick={() => { void startChatAndOpen(c.id) }} className="absolute bottom-2 right-2 bg-group text-group-foreground hover:bg-group/90" />
             <div className="absolute right-1.5 top-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 max-md:opacity-100">
               <DropdownMenu>
                 <DropdownMenuTrigger render={<Button variant="secondary" size="sm" className="size-7 p-0" aria-label={`${c.name} actions`}><DotsThree className="size-4" aria-hidden="true" /></Button>} />

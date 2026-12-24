@@ -6,6 +6,19 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 - New: **files of deleted chats can be removed.** Chats deleted before 4.214.0 left their Dashboard, world, Meanwhile and agent records on the disk, and their hidden world book. Settings > Data now says how many there are and how much they take, and "Delete files of deleted chats" removes them for good after you confirm. Nothing of a chat you still have is touched, and a file changed within the last hour waits.
 
+## 4.215.0 (2026-12-24)
+
+Three screens redrawn from the UI audit (Molfar.Vertep#703).
+
+- Changed: **the top of Characters is two rows instead of six.** Tags, the creator and the order are in one **Filter** popup with a search among the tags; what you picked stands beside it with a × to take it off. Below are the folders. The strip of favourites is gone: Favourites is in the folder row.
+- New: **a Chat button on every card**, in the grid and in the list, on groups too. It was two taps deep in the ⋯ menu.
+- Changed: **the card editor has one row at the top:** the portrait and name, its size and chats, **Actions** and a big **Chat**. Actions is a popup of tiles that say what they do: Translate, Versions, Token report, Duplicate, Export, Copy the id, Arrange the blocks, Delete. A card can now be deleted from its editor (it asks first).
+- Changed: **seven tabs with icons and colours instead of thirteen,** the same on a phone. Sprites, Gallery, Colors and Voice are parts of **Look & voice**; Regex is a part of Advanced; a tab opens on the part you left. **Scenario moved from Advanced to Core.**
+- Removed: moving the buttons of the card editor's header one by one. They are inside Actions now.
+- Changed: **Lorebooks has one loud button, Add entry.** An empty book, one with Molfar and an import are under one **+**; the kinds of book are under the funnel; the open book says its entries, tokens and cards in one line.
+- Changed: **an entry shows what makes it fire by its icon:** a lightning (always on), a message (when mentioned), a brain (by meaning), a red mark (no keys yet, so it never fires). Its keys are on the line below. Where the text goes in the prompt ("before char") is in the entry's editor only. A filter chip with nothing behind it is not shown.
+- Fixed: the Delete button of "Delete this character?" had the colour of Save. It is red.
+
 ## 4.214.0 (2026-12-24)
 
 - Fixed: **a fact that takes an old one back is no longer dropped as its copy (Molfar.Vertep#692).** "Aria has not agreed" was so close in letters to "Aria has agreed" that Litopys threw it away and the old one stayed true; the same with "owes 300" and "owes 800", or a gate that was open and is closed. Now both are kept and the later one counts. The same words in another form are still left out.

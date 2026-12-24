@@ -1,9 +1,9 @@
-<!-- source: 0bd40065f8c2 -->
+<!-- source: edf9107d8c50 -->
 # Configurações de uma entrada de lorebook
 
 Todas as configurações de uma entrada de lorebook e do seu livro, na ordem do editor, com o valor padrão. Use esta página quando uma entrada dispara demais, de menos ou no lugar errado; [[lorebooks]] explica o conjunto.
 
-Abra uma entrada na aba **Entries** de um livro ("Add entry" cria uma); as mudanças são "Saved as you type". **Select several** muda muitas entradas de uma vez.
+Abra uma entrada na aba **Entries** de um livro ("Add entry" cria uma); as mudanças são "Saved as you type". Na lista, o ícone indica o que faz uma entrada disparar: um raio (sempre ativa), uma mensagem (quando mencionada), um cérebro (por significado), uma marca vermelha (uma entrada com chave sem chaves, que nunca dispara; o chip **Needs attention** mostra apenas estas). A linha sob o título nomeia suas chaves. **Select several** muda muitas entradas de uma vez.
 
 ## O topo da entrada
 
