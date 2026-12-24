@@ -2,7 +2,8 @@
 // prompt of a fresh chat, turned back into a card. The site's own API-proxy setting does the sending, so only
 // characters whose author allows proxies ever arrive. Pure: the window shows the result and the user corrects it.
 //
-// The prompt's layout is not documented by the site. What is recognised by its label goes to its field; anything
+// The prompt's layout is not documented by the site. Seen on 2026-12-24: one system message with <Name's Persona>,
+// <Scenario> and <UserPersona>, then a user "." the site adds, the first message, and "Name: text" from the user. What is recognised by its label goes to its field; anything
 // else stays in the description, so nothing is lost and "Structure it" can sort it later.
 
 export interface PromptMessage { role: 'system' | 'user' | 'assistant'; content: string }
@@ -57,9 +58,9 @@ const WRAPPER = new Set(['system', 'system prompt', 'instructions', 'prompt', 'c
 /** Reads the prompt of a new chat. `name` is what the page's link says, for a prompt that names nobody. */
 export function readJanitorPrompt(messages: PromptMessage[], name = ''): JanitorDraft {
   const firstReply = messages.findIndex((m) => m.role === 'assistant')
-  const firstUser = messages.find((m) => m.role === 'user')?.content ?? ''
-  // the site puts the speaker's name before the user's line
-  let userName = /^\s*([^:\n<>{}]{1,40}):\s/.exec(firstUser)?.[1]?.trim() ?? ''
+  // the site puts the speaker's name before the user's line, but opens the chat with a nameless "." of its own
+  let userName = messages.filter((m) => m.role === 'user')
+    .map((m) => /^\s*([^:\n<>{}]{1,40}):\s/.exec(m.content)?.[1]?.trim()).find(Boolean) ?? ''
   let charName = ''
   const description: string[] = []
   const scenario: string[] = []

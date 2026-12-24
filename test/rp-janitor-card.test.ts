@@ -9,6 +9,22 @@ const TAGGED: PromptMessage[] = [
 ];
 
 describe("readJanitorPrompt", () => {
+  it('reads the layout the site really sends: its own "." first, the name only in the next line', () => {
+    const d = readJanitorPrompt([
+      { role: 'system', content: "\n<Mira's Persona>> *Core*\n\n* Age: 31\n* Never speak for Сем.</Mira's Persona>\n<Scenario>A port.\n</setting>\n<Rules>Slow pace.</Rules></Scenario>\n<UserPersona>Сем is a sailor.</UserPersona>\n" },
+      { role: 'user', content: '.' },
+      { role: 'assistant', content: '"You are late, Сем."' },
+      { role: 'user', content: 'Сем: Well?\n\n.' },
+    ])
+    expect(d.name).toBe('Mira')
+    expect(d.userName).toBe('Сем')
+    expect(d.description).toBe('> *Core*\n\n* Age: 31\n* Never speak for Сем.')
+    expect(d.scenario).toContain('A port.')
+    expect(d.firstMessage).toBe('"You are late, Сем."')
+    expect(userMentions(d)).toBe(2)
+    expect(JSON.stringify(d)).not.toContain('sailor')
+  })
+
   it("sorts labelled blocks and leaves the player's persona out", () => {
     expect(readJanitorPrompt(TAGGED)).toEqual({
       name: "Mira", userName: "Sam",
