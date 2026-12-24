@@ -167,7 +167,7 @@ export function PinLimitDialog(props: {
   const [selected, setSelected] = useState<string | null>(null)
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onCancel()}>
-      <DialogContent data-testid="pin-limit-dialog">
+      <DialogContent data-question="" data-testid="pin-limit-dialog">
         <DialogHeader>
           <DialogTitle>{t('lit.pinLimitTitle', { name: subject, n: limit })}</DialogTitle>
           <DialogDescription>{t('lit.pinLimitBody')}</DialogDescription>

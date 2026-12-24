@@ -59,7 +59,7 @@ import { MOBILE_BREAKPOINT } from '@/hooks/use-mobile'
 import { buildImagePrompt, generateImage, modelHints, postPicture, type GeneratedImage } from './image-gen'
 import { triggerDashUpdate } from './dash-live'
 import { LANG_ENGLISH } from './world-start'
-import { baseOf, cardIdOfKey, withChatWardrobe, type Wardrobe } from './wardrobe'
+import { baseOf, keepShapes, cardIdOfKey, withChatWardrobe, type Wardrobe } from './wardrobe'
 import { applySceneBackground } from './world-backgrounds'
 import { presetImportFull } from './import-shapes'
 import { uniquePresetName, type ImportReport } from './preset-report'
@@ -2171,7 +2171,7 @@ export const useApp = create<AppState>()(
         const card = cardId ? get().characters.find((c) => c.id === cardId) : undefined
         const own = shown ?? chat?.wardrobes?.[key]
         if (!card || card.isGroup || !own) return false
-        get().updateCharacter(card.id, { wardrobe: baseOf(own) })
+        get().updateCharacter(card.id, { wardrobe: keepShapes(baseOf(own), card.wardrobe) })
         return true
       },
       moveChatMember: (chatId, memberId, dir) => {

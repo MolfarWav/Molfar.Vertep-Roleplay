@@ -173,6 +173,16 @@ Not covered, use the calls below or the editor: the avatar, removing a cast memb
    up within a second: do not read the file back or check with git. A write_file refusal means the
    JSON text is broken: fix the text, never patch the file afterwards.
 
+## Clothes at the start: `/studio/wardrobe`
+
+What the character wears when a new chat begins:
+`{ "v": 1, "slots": { "outer": [{ "id": "w1", "label": "black wool coat" }], "feet": [{ "id": "w2", "label": "brown boots" }] } }`.
+Slots: `hair`, `makeup`, `marks`, `head`, `face`, `outer`, `top`, `bottom`, `full` (a dress or robe, instead of `top`
+and `bottom`), `underTop`, `underBottom`, `legwear`, `feet`, `hands`, `accessories`, `held`. One thing per slot;
+`marks` and `accessories` hold up to 12, `held` 2. Name the garment and its colour in `label`: the figure in the
+editor and on the Dashboard is drawn from those words. `shape` is the user's own pick: keep it, do not write one.
+Set the whole object with one `json_set`. A card without it uses the `Attire:` line of its description.
+
 ## Voices: one Narrator card, several speakers
 A card that plays several characters (`extensions.molfar_card_type` = `narrator`) lists them in
 `/studio/voices`: `[{ "name": "Aria", "color": "#e06c75" }]`. In a chat each voice's quoted speech gets its

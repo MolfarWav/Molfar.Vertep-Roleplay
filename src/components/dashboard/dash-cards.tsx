@@ -12,7 +12,8 @@ import { Constellation } from './constellation'
 import { HostilityBar, PulseBar, SignedBar } from './dash-bars'
 import { AvatarImg, Box, ChangeBadge, CLASS_MARK, GOLD_TEXT, MARK, useTx } from './dash-common'
 import { ManagePerson, PutBackButton } from './dash-merge'
-import { SaveToCardButton, SlotControls, SlotRows, wornSlots } from './dash-wardrobe'
+import { OutfitFigure, SaveToCardButton, SlotControls, freshNames, outfitRows, useWardrobeTarget, wornSlots } from './dash-wardrobe'
+import { cardWardrobe } from '@/lib/wardrobe'
 import { useDashMaybe, type NotesAct } from './dash-context'
 import { cn } from '@/lib/utils'
 import { withKeys } from '@/lib/unique-keys'
@@ -187,13 +188,18 @@ export function DmOffNote({ chatId, onReload }: { chatId: string; onReload: () =
 
 // ---------- Outfit and things ----------
 
-/** Groups with a small icon and label, then chips: Wearing, In hands, Carried, Nearby. Empty groups are not drawn. */
+/** The figure in what is worn and held, then chips with a small icon and label: Carried, Nearby. Empty groups are not drawn. */
 export function OutfitBody({ name, char, here, chatId, onReload }: { name: string; char: DashChar; here: WorldHere | null; chatId: string; onReload: () => void }) {
   const t = useT()
   const o = outfitOf(name, char, here)
   const diff = sensorDifference(name, here)
-  // the Dashboard's own items carry slots (Block 2B): show what is worn by slot; the DM's lists stay plain
-  const slotted = here?.carrySource !== 'dm' && wornSlots(ledgerOf(char)).length > 0
+  const card = cardWardrobe(useWardrobeTarget(chatId, name)?.card)
+  // the Dashboard's own items carry slots (Block 2B); the DM's lists are plain names, sorted into slots by their words
+  const own = here?.carrySource !== 'dm' && wornSlots(ledgerOf(char)).length > 0
+  const worn: DashItem[] = own ? ledgerOf(char).filter((i) => i.kind === 'wear') : o.wearing.map((text, n) => ({ id: `dm-${n}`, kind: 'wear', text }))
+  const rows = outfitRows(worn, o.hands, own ? freshNames(char) : new Set(), card)
+  // every worn name must have its row; if a slot has no room for one, the plain list shows them all
+  const drawn = rows.worn.length > 0 && rows.worn.length >= (own ? 1 : o.wearing.length)
   if (outfitEmpty(o)) {
     return (
       <div className="flex flex-col gap-2" data-testid="dash-outfit-empty">
@@ -204,21 +210,22 @@ export function OutfitBody({ name, char, here, chatId, onReload }: { name: strin
   }
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      {slotted ? (
+      {drawn ? (
+        <OutfitFigure {...rows} heldLabel={<GroupLabel icon={Hand}>{t('dash.outfit.hands')}</GroupLabel>} />
+      ) : (
         <>
-          <GroupLabel icon={TShirt}>{t('dash.outfit.wearing')}</GroupLabel>
-          <SlotRows items={ledgerOf(char)} />
-        </>
-      ) : o.wearing.length > 0 && (
-        <>
-          <GroupLabel icon={TShirt}>{t('dash.outfit.wearing')}</GroupLabel>
-          <Chips>{withKeys(o.wearing, String).map(({ item: w, key: k }) => <Chip key={k}>{w}</Chip>)}</Chips>
-        </>
-      )}
-      {o.hands.length > 0 && (
-        <>
-          <GroupLabel icon={Hand}>{t('dash.outfit.hands')}</GroupLabel>
-          <Chips>{withKeys(o.hands, String).map(({ item: h, key: k }) => <Chip key={k} tone="thing">{h}</Chip>)}</Chips>
+          {o.wearing.length > 0 && (
+            <>
+              <GroupLabel icon={TShirt}>{t('dash.outfit.wearing')}</GroupLabel>
+              <Chips>{withKeys(o.wearing, String).map(({ item: w, key: k }) => <Chip key={k}>{w}</Chip>)}</Chips>
+            </>
+          )}
+          {o.hands.length > 0 && (
+            <>
+              <GroupLabel icon={Hand}>{t('dash.outfit.hands')}</GroupLabel>
+              <Chips>{withKeys(o.hands, String).map(({ item: h, key: k }) => <Chip key={k} tone="thing">{h}</Chip>)}</Chips>
+            </>
+          )}
         </>
       )}
       {o.carried.length > 0 && (

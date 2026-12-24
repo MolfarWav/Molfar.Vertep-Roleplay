@@ -5181,10 +5181,11 @@ function cleanWardrobeItem(v) {
   const label = typeof v.label === "string" ? v.label.trim().slice(0, 120) : "";
   if (!WARDROBE_ID.test(id) || !label) return null;
   const state = Array.isArray(v.state) ? WARDROBE_STATES.filter((s) => v.state.includes(s)) : [];
-  return { id, label, ...(state.length ? { state } : {}) };
+  const shape = typeof v.shape === "string" && /^[a-z]{2,12}$/.test(v.shape) ? v.shape : "";
+  return { id, label, ...(state.length ? { state } : {}), ...(shape ? { shape } : {}) };
 }
 
-/** One wardrobe: fixed slots of items { id, label, state? }, plus `nearby` (things taken off) unless `base` (a card). Empty is kept. */
+/** One wardrobe: fixed slots of items { id, label, state?, shape? }, plus `nearby` (things taken off) unless `base` (a card). Empty is kept. */
 export function cleanWardrobeMeta(v, base = false) {
   if (!v || typeof v !== "object" || Array.isArray(v)) return null;
   const seen = new Set();

@@ -427,6 +427,6 @@ Date: 2026-11-05.
 - **Fails in:** `test/rp-notes-guide.test.ts`, `test/rp-preset-choices.test.ts` (Lite stays light).
 
 ### Locks and the card's pairs hold against every writer (Molfar.Vertep#706)
-- **Touches:** `applyLedger`, `settleSlots`, `lockBars`, `charEntry`, `applySensor`, `reapplyAgentWrites`, `mergeEdge`, `applyEdges`, `stepPair`, `applyOffscreenPairs` (`plugins/relations`); `applyDashWrites` (`plugins/agents`); `SlotControls`, `SlotRows`, `SceneBlock` in `src/components/dashboard/`.
+- **Touches:** `applyLedger`, `settleSlots`, `lockBars`, `charEntry`, `applySensor`, `reapplyAgentWrites`, `mergeEdge`, `applyEdges`, `stepPair`, `applyOffscreenPairs` (`plugins/relations`); `applyDashWrites` (`plugins/agents`); `SlotControls`, `OutfitFigure`, `SceneBlock` in `src/components/dashboard/`.
 - **Must stay true:** a new way to change a worn item or the place asks for the lock first; a new pair event that changes what two people are to each other joins `PAIR_TURNS`.
 - **Fails in:** `test/rp-dash-locks.test.ts`, `test/rp-pair-card.test.ts`, `test/rp-agents-plugin.test.ts`.
