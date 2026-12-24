@@ -81,8 +81,9 @@ link" on the Characters page) installs a card from a link:
 - chub, RisuRealm, CharaVault, Wyvern and Pygmalion card pages;
 - a direct file link on GitHub (a `github.com/.../blob/...` page works too),
   Hugging Face, Catbox or Discord's CDN;
-- JannyAI and JanitorAI pages are never fetched. The app says so and offers to
-  open the page; download the card there and drop it on the JannyAI bar.
+- JannyAI and JanitorAI pages are never fetched. For JannyAI the app offers to open the
+  page; download the card there and drop it on the JannyAI bar. JanitorAI sends a
+  character itself, through its own API proxy setting: Characters, Import, From JanitorAI.
 
 For any other host, download the file in your browser and drop it on the bar in
 the JannyAI source (it accepts any PNG, JSON or charx card, whatever its origin).

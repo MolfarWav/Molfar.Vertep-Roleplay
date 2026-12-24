@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MagnifyingGlass, Star, SquaresFour, List, Plus, Chats, Copy, Trash, Tag, DotsThree, CheckSquare, EnvelopeSimple, Users, FileCode, LinkSimple, UserCircle, CircleNotch, Check, ChatCircleText, Folder as FolderIcon, MagicWand, Export } from '@phosphor-icons/react'
+import { MagnifyingGlass, Star, SquaresFour, List, Plus, Chats, Copy, Trash, Tag, DotsThree, CheckSquare, EnvelopeSimple, Users, FileCode, LinkSimple, PlugsConnected, UserCircle, CircleNotch, Check, ChatCircleText, Folder as FolderIcon, MagicWand, Export } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -42,6 +42,7 @@ import { ownBookOnlyFor } from '@/lib/lore-usage'
 import { TagManager } from '@/components/tags/tag-manager'
 import { ActiveFilters, CharactersFilter, type CharacterSort } from '@/components/views/characters-filter'
 import { DeleteCardDialog } from '@/components/character/delete-card-dialog'
+import { JanitorImportDialog } from '@/components/character/janitor-import'
 import { cardMatches, creatorKey, creatorsOf } from '@/lib/character-search'
 import { CreateGroupDialog } from '@/components/chat/create-group-dialog'
 import { GroupEditor } from '@/components/groups/group-editor'
@@ -109,6 +110,8 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
   const [portraitsOpen, setPortraitsOpen] = useState(false)
   const portraitTargets = useMemo(() => (mode === 'characters' ? missingPortraits(characters) : []), [mode, characters])
   const [urlValue, setUrlValue] = useState('')
+  // the JanitorAI window: the character's page link, '' without one; null = closed
+  const [janitor, setJanitor] = useState<string | null>(null)
   const [urlBusy, setUrlBusy] = useState(false)
   const [page, setPage] = useState(0)
   const hydrated = useApp((s) => s.hydrated)
@@ -123,9 +126,11 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
     if (!urls.length) return
     setUrlBusy(true)
     let okCount = 0
+    let janitorLink: string | null = null
     for (const url of urls) {
       try {
         const r = await importAnyCardLink(url, hydrate)
+        if (r.status === 'janitor') { janitorLink ??= r.openUrl; continue }
         if (r.status === 'browser-only') {
           toast.error(JANNY_MESSAGE, { action: { label: 'Open', onClick: () => window.open(r.openUrl, '_blank', 'noopener,noreferrer') } })
           continue
@@ -137,11 +142,12 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
         toast.error(url.split('/').pop() ?? url, { description: String((e as Error).message ?? e) })
       }
     }
-    if (okCount) {
+    if (okCount || janitorLink) {
       setUrlOpen(false)
       setUrlValue('')
-      await hydrate()
     }
+    if (okCount) await hydrate()
+    if (janitorLink) setJanitor(janitorLink)
     setUrlBusy(false)
   }
 
@@ -369,6 +375,9 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setUrlOpen(true)}>
             <LinkSimple className="size-4" aria-hidden="true" />{t('characters.importUrl')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setJanitor('')} data-testid="characters-import-janitor">
+            <PlugsConnected className="size-4" aria-hidden="true" />{t('characters.importJanitor')}
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
@@ -648,6 +657,8 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
 
       <LettersDialog open={lettersOpen} onOpenChange={setLettersOpen} />
       <MissingPortraitsDialog open={portraitsOpen} onOpenChange={setPortraitsOpen} targets={portraitTargets} onApply={(id, url) => updateCharacter(id, { avatar: url })} />
+
+      <JanitorImportDialog open={janitor !== null} onOpenChange={(o) => { if (!o) setJanitor(null) }} link={janitor ?? ''} />
 
       <Dialog open={urlOpen} onOpenChange={setUrlOpen}>
         <DialogContent className="sm:max-w-md">

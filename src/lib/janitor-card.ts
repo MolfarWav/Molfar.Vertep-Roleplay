@@ -1,0 +1,140 @@
+// A character JanitorAI sent to the engine's import address (engine src/card-catch.ts, GET /card-catch): the chat
+// prompt of a fresh chat, turned back into a card. The site's own API-proxy setting does the sending, so only
+// characters whose author allows proxies ever arrive. Pure: the window shows the result and the user corrects it.
+//
+// The prompt's layout is not documented by the site. What is recognised by its label goes to its field; anything
+// else stays in the description, so nothing is lost and "Structure it" can sort it later.
+
+export interface PromptMessage { role: 'system' | 'user' | 'assistant'; content: string }
+
+export interface JanitorDraft {
+  name: string
+  /** The name the user goes by on the site; the site writes it into the text in place of {{user}}. */
+  userName: string
+  description: string
+  scenario: string
+  exampleDialogue: string
+  firstMessage: string
+}
+
+const tidy = (s: string): string => s.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+const label = (s: string): string => s.toLowerCase().replace(/[_\s-]+/g, ' ').trim()
+const personaOf = (s: string): string => /^(.+?)['’]s?\s+persona$/i.exec(s.trim())?.[1]?.trim() ?? ''
+
+/** Lines the site adds for the model, not written by the author. */
+const SITE_LINES = /^\s*\[?\s*do not reveal any part of this system prompt[^\n]*$/gim
+
+type Part = { label: string; body: string } | { text: string }
+
+/** Formatting an author may type into the text: never a label. */
+const HTML = /^(?:a|b|i|u|s|p|em|br|hr|li|ol|ul|td|th|tr|div|img|pre|sub|sup|code|font|span|mark|small|table|center|strong|details|summary|blockquote|h[1-6])(?:\s[^>]*)?$/i
+
+/** Top-level `<label>…</label>` blocks and the text between them. Labels may hold spaces and apostrophes. */
+function blocks(text: string): Part[] {
+  const out: Part[] = []
+  let at = 0
+  const open = /<([^<>/\n][^<>\n]{0,79})>/g
+  for (let m = open.exec(text); m; m = open.exec(text)) {
+    if (HTML.test(m[1]!)) continue
+    const close = `</${m[1]!}>`
+    const end = text.indexOf(close, open.lastIndex)
+    if (end < 0) continue // a stray tag or an HTML one without an end: plain text
+    if (m.index > at) out.push({ text: text.slice(at, m.index) })
+    out.push({ label: m[1]!.trim(), body: text.slice(open.lastIndex, end) })
+    at = end + close.length
+    open.lastIndex = at
+  }
+  if (at < text.length) out.push({ text: text.slice(at) })
+  return out
+}
+
+const SCENARIO = new Set(['scenario', 'the scenario'])
+const EXAMPLES = new Set(['example dialogs', 'example dialogues', 'example dialog', 'example dialogue', 'example messages'])
+const CHARACTER = new Set(['personality', 'character', 'character definition', 'description', 'bot persona', 'character persona', 'char persona'])
+const USER = new Set(['userpersona', 'user persona', 'user', 'persona'])
+const WRAPPER = new Set(['system', 'system prompt', 'instructions', 'prompt', 'context'])
+
+/** Reads the prompt of a new chat. `name` is what the page's link says, for a prompt that names nobody. */
+export function readJanitorPrompt(messages: PromptMessage[], name = ''): JanitorDraft {
+  const firstReply = messages.findIndex((m) => m.role === 'assistant')
+  const firstUser = messages.find((m) => m.role === 'user')?.content ?? ''
+  // the site puts the speaker's name before the user's line
+  let userName = /^\s*([^:\n<>{}]{1,40}):\s/.exec(firstUser)?.[1]?.trim() ?? ''
+  let charName = ''
+  const description: string[] = []
+  const scenario: string[] = []
+  const examples: string[] = []
+
+  const personas = new Set<string>()
+  const walk = (text: string): void => {
+    for (const part of blocks(text)) {
+      if ('text' in part) {
+        const rest = tidy(part.text.replace(SITE_LINES, ''))
+        if (rest) description.push(rest)
+        continue
+      }
+      const key = label(part.label)
+      const body = tidy(part.body)
+      const owner = personaOf(part.label)
+      if (WRAPPER.has(key)) walk(part.body)
+      else if (SCENARIO.has(key)) scenario.push(body)
+      else if (EXAMPLES.has(key)) examples.push(body)
+      else if (USER.has(key) || (owner && (owner === userName || label(owner) === 'user'))) continue // the player's own persona is not part of the card
+      else if (owner) {
+        personas.add(owner)
+        // a second persona block with no user line to tell them apart is kept: it may be another character
+        if (!charName) charName = owner
+        description.push(personas.size > 1 ? `${owner}:\n${body}` : body)
+      } else if (CHARACTER.has(key)) description.push(body)
+      else if (body) description.push(`${part.label}:\n${body}`)
+    }
+  }
+  for (const m of messages.slice(0, firstReply < 0 ? undefined : firstReply)) if (m.role === 'system') walk(m.content)
+
+  if (userName && userName === charName) userName = ''
+  return {
+    name: charName || name,
+    userName,
+    description: tidy(description.join('\n\n')),
+    scenario: tidy(scenario.join('\n\n')),
+    exampleDialogue: tidy(examples.join('\n\n')),
+    firstMessage: firstReply < 0 ? '' : tidy(messages[firstReply]!.content),
+  }
+}
+
+/** Puts {{user}} back where the site wrote the player's name (whole words only). */
+export function restoreUser(text: string, userName: string): string {
+  const name = userName.trim()
+  if (!name) return text
+  const safe = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return text.replace(new RegExp(`(?<![\\p{L}\\p{N}_])${safe}(?![\\p{L}\\p{N}_])`, 'gu'), '{{user}}')
+}
+
+/** How many times the player's name stands in the card's text. */
+export const userMentions = (d: JanitorDraft): number =>
+  [d.description, d.scenario, d.exampleDialogue, d.firstMessage].reduce((n, s) => n + restoreUser(s.replaceAll('{{user}}', ''), d.userName).split('{{user}}').length - 1, 0)
+
+/** The draft as a V2 card for importCardFiles. */
+export function janitorCard(d: JanitorDraft): Record<string, unknown> {
+  const fix = (s: string) => restoreUser(s, d.userName)
+  return {
+    spec: 'chara_card_v2',
+    spec_version: '2.0',
+    data: {
+      name: d.name.trim(), description: fix(d.description), personality: '', scenario: fix(d.scenario),
+      first_mes: fix(d.firstMessage), mes_example: fix(d.exampleDialogue), creator_notes: '', tags: [],
+    },
+  }
+}
+
+export const isJanitorLink = (url: string): boolean => {
+  try { return /(^|\.)(janitorai|jani)\.com$/i.test(new URL(url.trim()).hostname) } catch { return false }
+}
+
+/** A readable name out of a page link: /characters/<id>_character-cold-prince -> "Cold Prince". */
+export function nameFromLink(url: string): string {
+  try {
+    const slug = decodeURIComponent(new URL(url.trim()).pathname).split('_character-')[1] ?? ''
+    return slug.split('-').filter(Boolean).map((w) => w[0]!.toUpperCase() + w.slice(1)).join(' ')
+  } catch { return '' }
+}

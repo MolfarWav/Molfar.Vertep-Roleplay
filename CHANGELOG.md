@@ -2,6 +2,10 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- New: **import from JanitorAI** (Characters, ⋯, Import, From JanitorAI, or paste the character's link). JanitorAI sends the character to Vertep through its own API proxy setting, as if Vertep were your model; you check the text, add the picture and import, then Structure it sorts it into fields. Only characters whose author allows proxies can come this way. Needs a Molfar Vertep newer than 1.28.0 and the free program cloudflared.
+
 ## 4.219.0 (2026-12-24)
 
 More screens redrawn from the UI audit (Molfar.Vertep#703).
