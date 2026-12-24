@@ -2,6 +2,14 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- New: **a deleted message can be put back.** "Delete this", "Delete this and below" and "Delete messages" used to erase at once, with no question. Now the messages leave the screen and a notice offers Undo for ten seconds. If you write on, regenerate or change the chat sooner, the deletion is written first, so a reply never builds on what you deleted. The World DM keeps its records until then, so Undo brings back the whole moment.
+- Fixed: "Delete this and below" left the message it was pressed on. It now does what it says.
+- Fixed: **soul edits were lost when you left the card.** They were outside the editor's unsaved changes. Now they count there: the Save changes bar shows, leaving asks, and Save changes writes them with the rest.
+- Fixed: **"Reset look and local settings" erased your shortcuts, tags and own themes.** It now resets settings only. Voices, canvas boards and the language stay too.
+- Fixed: **the app deleted some chats by itself at start-up.** A branch made from the greeting or a new group chat looked "empty" and was gone after a reload. Now only a one-on-one chat with nothing but its greeting is cleaned up, after a day, and never one you pinned, filed, tagged or gave a note or a lorebook.
+
 ## 4.208.0 (2026-12-24)
 
 - New: **"Fill it" for the example dialogue (Molfar.Vertep#679).** Examples set a character's voice, and most cards leave the field empty. In the card editor, Core > Example dialogue, the button reads the whole card and proposes four short scenes: a calm moment, under pressure, caught off guard, and a talk with somebody else the card names. Untick a scene, edit it, or press "Another" for a different one. Text you already have stays until you choose: "Add below" and "Replace" both say how many tokens the field will hold, since examples go with every reply. A long card keeps its personality whole, and a person the card does not name is pointed out.

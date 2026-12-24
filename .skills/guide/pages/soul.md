@@ -10,7 +10,7 @@ The soul does not store what happens in a story. It never changes during play; t
 
 ## Where it is edited
 
-Open a card, then the **Soul** tab. Each character is a chip at the top: a card with one character has one chip, a narrator card has one per recurring character. Pick a chip and edit its fields, then press "Save soul". Saved traits and spectra are fixed; "Edit" unlocks them, and the tab warns that a change touches the next turns of every chat with this card. "Delete soul" is in the "More actions" menu. "Add" or "Add by hand" creates a soul for a name yourself.
+Open a card, then the **Soul** tab. Each character is a chip at the top: a card with one character has one chip, a narrator card has one per recurring character. Pick a chip and edit its fields, then press "Save soul". The card's own "Save changes" at the bottom writes unsaved soul edits too, and leaving the card with some asks first. Saved traits and spectra are fixed; "Edit" unlocks them, and the tab warns that a change touches the next turns of every chat with this card. "Delete soul" is in the "More actions" menu. "Add" or "Add by hand" creates a soul for a name yourself.
 
 Only main characters get a soul. Passers-by the story invents are left without one on purpose.
 

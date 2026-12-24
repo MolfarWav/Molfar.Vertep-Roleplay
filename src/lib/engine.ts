@@ -14,6 +14,7 @@ import type {
 import { uid } from './tokens'
 import { cleanPlaceMap as placeMapOf } from './place-map'
 import { flushDraft } from './drafts'
+import { chatWritten, flushHeld, withoutHeld } from './held-deletes'
 import { cleanFolder, cleanFolderList, cleanFolderTones } from './lore-folders'
 import { cleanMoreKeys, cleanSceneFilter } from './lore-conditions'
 import { beginImport } from './import-progress'
@@ -220,12 +221,15 @@ export class ApiError extends Error {
   }
 }
 
-export async function j<T>(path: string, init?: RequestInit & { body?: string; signal?: AbortSignal }): Promise<T> {
+export async function j<T>(path: string, { ungated, ...init }: RequestInit & { body?: string; signal?: AbortSignal; ungated?: boolean } = {}): Promise<T> {
+  // messages deleted a moment ago (Undo still open) leave the disk before anything else is written to their chat
+  const written = ungated ? null : chatWritten(path, init.method, init.body)
+  if (written) await flushHeld(written)
   let res: Response
   try {
     res = await fetch(API + path, {
       ...init,
-      headers: { 'content-type': 'application/json', ...init?.headers },
+      headers: { 'content-type': 'application/json', ...init.headers },
     })
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e
@@ -1090,7 +1094,7 @@ export function engineChatToUI(meta: EngineChatMeta, msgs: EngineMessage[]): Cha
     id: meta.id,
     characterId: meta.groupId ?? meta.characterId ?? '',
     title: meta.title,
-    messages: msgs.map(engineMessageToUI),
+    messages: withoutHeld(meta.id, msgs).map(engineMessageToUI),
     createdAt: meta.createdAt,
     updatedAt: meta.updatedAt ?? meta.createdAt,
     branches: [],

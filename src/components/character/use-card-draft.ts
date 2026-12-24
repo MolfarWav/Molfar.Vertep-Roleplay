@@ -8,7 +8,7 @@ import { cardOperations } from '@/lib/card-operations'
 import { setLeaveGuard } from '@/lib/leave-guard'
 import type { DraftPrompt } from '@/components/character/draft-dialogs'
 
-/** A change held beside the card's fields that the same Save writes (the card's model choice, #104). */
+/** A change held beside the card's fields that the same Save writes (the card's model choice, #104; the Soul tab's edits). */
 export interface SideDraft {
   dirty: boolean
   /** Shown in the list of unsaved changes. */
@@ -19,12 +19,14 @@ export interface SideDraft {
   discard: () => void
 }
 
+const NO_SIDES: readonly SideDraft[] = []
+
 /**
  * The card editor's working copy (GitHub #103). `up(patch)` changes the draft only; nothing reaches the
  * card until `saveNow`. The card shown is the stored one with the draft laid over it. A draft that
- * meets a card changed in the meantime (Molfar, the Soul tab, sync) asks which side to keep.
+ * meets a card changed in the meantime (Molfar, an accepted soul proposal, sync) asks which side to keep.
  */
-export function useCardDraft(character: Character, opts: { frozen: boolean; side?: SideDraft | null }) {
+export function useCardDraft(character: Character, opts: { frozen: boolean; sides?: readonly SideDraft[] }) {
   const t = useT()
   const updateCharacter = useApp((s) => s.updateCharacter)
   const [draft, setDraft] = useState<CardPatch>({})
@@ -33,8 +35,9 @@ export function useCardDraft(character: Character, opts: { frozen: boolean; side
   const baseRef = useRef<Character | null>(null)
   const characterRef = useRef(character)
   characterRef.current = character
-  const sideRef = useRef(opts.side ?? null)
-  sideRef.current = opts.side ?? null
+  const sides = opts.sides ?? NO_SIDES
+  const sidesRef = useRef(sides)
+  sidesRef.current = sides
   const frozenRef = useRef(opts.frozen)
   frozenRef.current = opts.frozen
   const [saving, setSaving] = useState(false)
@@ -48,24 +51,23 @@ export function useCardDraft(character: Character, opts: { frozen: boolean; side
   useEffect(() => () => { if (flashTimer.current) clearTimeout(flashTimer.current) }, [])
 
   const effective = useMemo(() => effectivePatch(baseRef.current ?? character, draft), [draft, character])
-  const sideDirty = !!opts.side?.dirty
-  const count = Object.keys(effective).length + (sideDirty ? 1 : 0)
+  const count = Object.keys(effective).length + sides.filter((s) => s.dirty).length
   const dirty = count > 0
   const labels = useMemo(() => {
     const out = (Object.keys(effective) as (keyof Character)[]).map((k) => FIELD_LABEL[k] ?? String(k))
-    if (sideDirty && opts.side) out.push(opts.side.label)
+    for (const s of sides) if (s.dirty) out.push(s.label)
     return out
-  }, [effective, sideDirty, opts.side])
+  }, [effective, sides])
   const panels = useMemo(() => {
     const p = changedPanels(baseRef.current ?? character, draft)
-    if (sideDirty && opts.side) p.add(opts.side.panel)
+    for (const s of sides) if (s.dirty) p.add(s.panel)
     return p
-  }, [draft, character, sideDirty, opts.side])
+  }, [draft, character, sides])
 
   /** Read at any moment (the store asks while a state change is still on its way to a render). */
   const dirtyNow = useCallback(() => {
     const base = baseRef.current ?? characterRef.current
-    return Object.keys(effectivePatch(base, draftRef.current)).length > 0 || !!sideRef.current?.dirty
+    return Object.keys(effectivePatch(base, draftRef.current)).length > 0 || sidesRef.current.some((s) => s.dirty)
   }, [])
 
   const c: Character = useMemo(() => ({ ...character, ...draft }), [character, draft])
@@ -109,14 +111,14 @@ export function useCardDraft(character: Character, opts: { frozen: boolean; side
     flashTimer.current = setTimeout(() => setSavedFlash(false), 2500)
   }
 
-  /** Writes `patch` once (and the side change), then clears the draft. Resolves false when the engine refused. */
+  /** Writes `patch` once, then the side changes one by one, then clears the draft. Resolves false when the engine refused. */
   const commit = (patch: CardPatch): Promise<boolean> => new Promise((resolve) => {
     const snapshot = draftRef.current
     savingRef.current = true
     setSaving(true)
     const finish = async (stored: boolean) => {
       let ok = stored
-      if (ok && sideRef.current?.dirty) ok = await sideRef.current.save()
+      for (const s of sidesRef.current) if (ok && s.dirty) ok = await s.save()
       savingRef.current = false
       setSaving(false)
       if (ok) { settle(snapshot); flash() } else toast.error(t('cd.failed'))
@@ -143,7 +145,7 @@ export function useCardDraft(character: Character, opts: { frozen: boolean; side
 
   const discard = useCallback(() => {
     clearAll()
-    sideRef.current?.discard()
+    for (const s of sidesRef.current) if (s.dirty) s.discard()
   }, [])
 
   const closePrompt = () => {
