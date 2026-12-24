@@ -2643,7 +2643,7 @@ function forkStory(fsx, fromId, meta, msgs) {
   }
 }
 /** The folders that hold `<chat id>.json`. Litopys clears its own on the next tick (plugins/litopys, `pruneOrphans`). A plugin that adds one adds it here. */
-const CHAT_FILE_DIRS = ["dashboard/state/", "dashboard/notes/", "dashboard/notice/", "dashboard/nudge/", "dashboard/fast/", "dashboard/rebase/", "dashboard/voices/", "dashboard/agent/",
+const CHAT_FILE_DIRS = ["dashboard/state/", "dashboard/notes/", "dashboard/notice/", "dashboard/nudge/", "dashboard/fast/", "dashboard/rebase/", "dashboard/voices/", "dashboard/agent/", "dashboard/sent/",
   "direction/state/", "meanwhile/state/", "registry/", "lore-known/", "fired-log/", "databank-trace/", "agents/runs/", "agents/inserts/",
   "world/state/", "world/dice/", "world/snaps/", "litopys/prompt-cut/", ".cache/chat-scans/", ".cache/litopys/checked/"];
 /** Deletes a chat with everything kept under its id: the transcript, the meta, the facts vault, its own world book and the plugins' files. */
