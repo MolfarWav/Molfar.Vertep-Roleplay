@@ -1,4 +1,4 @@
-<!-- source: da45bd4b3cd0 -->
+<!-- source: 9a727a27a095 -->
 # Litopys: hikâye kaydı
 
 Litopys (vakayiname), bir sohbetin uzun hafızasıdır. Hikâyeyi arka planda okur ve tamamlanan her sahne için bir bölüm, ayrıca hikâyenin kurduğu olguları yazar. Bir sohbet modelin penceresi için fazla uzadığında, kayıt hikâyeyi ileri taşır. Uzun hikâyeler için kullanın; başlatmanıza gerek yok.
@@ -73,7 +73,9 @@ Bir şey yanıtınızı beklediğinde, sohbette renkli bir bildirim görünür, 
 
 "Rebuild from scratch" bölümleri ve olguları mesajlardan arka planda yeniden yazar, yaklaşık her 30 saniyede bir model çağrısı. Kendi olgularınız, düzenlenmiş ve sabitlenmiş olgular ve düzenlenmiş bölümler kalır ve yeni kayıt hazır olana kadar mevcut kayıt kullanılır. Hiçbir sahne kapanmadıysa başlamayı reddeder.
 
-Bir bölüm yazıldıktan sonra mesajları düzenlerseniz, o bölüm bayat olarak işaretlenir ve yeniden yazılır.
+Bir bölüm yazıldıktan sonra mesajları düzenlerseniz, o bölüm bayat olarak işaretlenir ve yeniden yazılır; eski metinden okunan olgular da onunla birlikte gider, yeni metnin hâlâ anlattığı bir olgu kalır. Mesajları silerseniz, onların bölümü ve olguları da kayıttan çıkar. Yazdığınız, düzenlediğiniz, kabul ettiğiniz, geri yüklediğiniz ya da sabitlediğiniz olgular her zaman kalır. Bütünüyle gizlediğiniz bir sahne kaydını korur; bir kısmını gizlediğiniz sahne ise kalan mesajlardan yeniden yazılır.
+
+Model bir sahneyi art arda üç kez yazmazsa (reddederse ya da yanıtı boşsa) Litopys sonraki sahnelerle devam eder. Sahne, sohbet kaydının **Record state** kutucuğunda ve Inbox'ta bekler: "Try again" bir kez daha ister (başka bir Kütüphane modeli yardımcı olabilir), "Leave it out" o mesajları kaydın dışında tutar. Kopan bir bağlantı ret sayılmaz: o zaman Litopys bekler ve kendisi yeniden dener.
 
 ## İlgili
 

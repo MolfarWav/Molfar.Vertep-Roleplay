@@ -1,4 +1,4 @@
-<!-- source: da45bd4b3cd0 -->
+<!-- source: 9a727a27a095 -->
 # Litopys : la chronique de l'histoire
 
 Litopys (la chronique) est la longue mémoire d'un chat. Elle lit l'histoire en arrière-plan et écrit un chapitre pour chaque scène terminée, ainsi que les faits que l'histoire a établis. Quand un chat devient trop long pour la fenêtre du modèle, la chronique fait avancer l'histoire. Utilisez-la pour les longues histoires ; vous n'avez pas besoin de l'activer.
@@ -73,7 +73,9 @@ Quand quelque chose attend votre réponse, une notice colorée s'affiche dans le
 
 "Rebuild from scratch" réécrit les chapitres et les faits à partir des messages en arrière-plan, environ un appel au modèle toutes les 30 secondes. Vos faits personnels, édités et épinglés ainsi que les chapitres édités restent, et la chronique actuelle est utilisée jusqu'à ce que la nouvelle soit prête. Il refuse de démarrer si aucune scène ne s'est close.
 
-Si vous modifiez des messages après qu'un chapitre a été écrit, ce chapitre est marqué comme périmé et réécrit.
+Si vous modifiez des messages après qu'un chapitre a été écrit, ce chapitre est marqué comme périmé et réécrit, et les faits lus dans l'ancien texte partent avec lui ; un fait que le nouveau texte raconte encore reste. Si vous supprimez les messages, leur chapitre et leurs faits quittent aussi la chronique. Les faits que vous avez écrits, modifiés, acceptés, restaurés ou épinglés restent toujours. Une scène que vous masquez en entier garde sa chronique ; une scène que vous masquez en partie est réécrite à partir des messages restants.
+
+Si le modèle n'écrit pas une scène (il refuse, ou sa réponse est vide) trois fois de suite, Litopys continue avec les scènes suivantes. La scène attend dans la tuile **Record state** de la chronique du chat, et dans l'Inbox : "Try again" redemande une fois de plus (un autre modèle de la Library peut aider), "Leave it out" laisse ces messages hors de la chronique. Une connexion perdue ne compte pas comme un refus : Litopys attend alors et réessaie de lui-même.
 
 ## En lien
 

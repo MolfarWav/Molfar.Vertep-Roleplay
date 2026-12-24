@@ -99,7 +99,7 @@ const isListField = (key: string, field: string): boolean => !!LIST_FIELDS[key]?
 export function fieldCatalogue(): Record<string, string[]> {
   return {
     core: Object.keys(CORE),
-    profile: [...PROFILE_FIELDS.keys(), 'summary'],
+    profile: [...PROFILE_FIELDS.keys(), 'summary', 'intimacy'],
     soul: ['class', 'pronouns', 'coping', 'aliases', ...Object.entries(SOUL_GROUPS).flatMap(([group, g]) => g.keys.map((k) => `${group}.${k}`))],
     variant: Object.keys(VARIANTS),
     relations: ['pair'],
@@ -181,17 +181,17 @@ function slot(card: Json, ref: FieldRef): Slot {
     }
   }
 
-  // the free prose that stands in for the lists while it is on; writing it does not switch it on
-  if (group === 'profile' && rest === 'summary') {
+  // the free prose that stands in for the lists (or for Closeness and Sexuality) while it is on; writing it does not switch it on
+  if (group === 'profile' && (rest === 'summary' || rest === 'intimacy')) {
     const at = (c: Json) => profileSubject(profileRaw(c), ref.subject)
     return {
-      get: (c) => bagOf((at(c).profile as unknown as Bag).summary).text,
+      get: (c) => bagOf((at(c).profile as unknown as Bag)[rest]).text,
       check: (v) => textValue(v, ref.field),
       put: (c, v, now) => {
         const root = profileRaw(c)!
         const { profile: subject, index } = at(c)
-        const stamped = summaryFits(normalizeProfile({ ...subject, summary: { ...bagOf((subject as unknown as Bag).summary), text: v } }))
-        const changed = { ...subject, summary: stamped.summary }
+        const stamped = summaryFits(normalizeProfile({ ...subject, [rest]: { ...bagOf((subject as unknown as Bag)[rest]), text: v } }), rest)
+        const changed = { ...subject, [rest]: stamped[rest] }
         writeProfile(c, (index < 0 ? changed : { ...root, cast: root.cast!.map((m, i) => (i === index ? changed : m)) }) as Profile, now)
       },
     }
@@ -314,7 +314,10 @@ export function cardOutline(card: Json) {
   const root = profileRaw(card)
   const cast = root && Array.isArray(root.cast) ? root.cast : []
   // "sent": the card's text carries the Summary and not the lists, so a change of a list reaches no chat
-  const summaryOf = (m: unknown) => { const p = normalizeProfile(m); return summaryText(p) ? { summary: summaryOn(p) ? 'sent' : 'kept' } : {} }
+  const summaryOf = (m: unknown) => {
+    const p = normalizeProfile(m)
+    return Object.fromEntries((['summary', 'intimacy'] as const).filter((kind) => summaryText(p, kind)).map((kind) => [kind, summaryOn(p, kind) ? 'sent' : 'kept']))
+  }
   const subjects = root
     ? [
         { id: 'main', name: profileName(normalizeProfile(root)).slice(0, 96), ...summaryOf(root) },

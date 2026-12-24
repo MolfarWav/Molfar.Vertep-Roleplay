@@ -28,7 +28,7 @@ import { shortModel } from '@/lib/utils'
 import { TabBlocks } from '@/components/ui/tab-blocks'
 import type { LayoutMode } from '@/components/ui/layout-grid'
 import { useUk } from '@/components/ui/layout-grid'
-import { useProfileSummary } from '@/components/profile/profile-summary'
+import { useCardGrowth, useProfileSummary } from '@/components/profile/profile-summary'
 
 export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout }: { c: Character; up: (patch: Partial<Character>) => void; tasks: CardTasksState; onOpenRelations?: () => void; /** opens the card's Memory tab, from the Summary */ onOpenMemory?: () => void; layout?: LayoutMode }) {
   const uk = useUk()
@@ -61,7 +61,10 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
   const fill = useFillEmpty(draft, current, c.avatar, vision, tasks, cardText, member)
   const [readOpen, setReadOpen] = useState(false)
   const [reading, setReading] = useState(false)
-  const summary = useProfileSummary({ c, p, shown: current, at, member, tasks, up, blocked: !!draft.busy || fill.busy || reading, model: tasks.resolved.model ? shortModel(tasks.resolved.model) : '', onOpenMemory })
+  const [writing, setWriting] = useState<string | null>(null)
+  const summaryArgs = { c, p, shown: current, at, member, tasks, up, blocked: !!draft.busy || fill.busy || reading, model: tasks.resolved.model ? shortModel(tasks.resolved.model) : '', onOpenMemory, growth: useCardGrowth(c.id, !!p), writing, setWriting }
+  const summary = useProfileSummary(summaryArgs)
+  const intimacy = useProfileSummary({ ...summaryArgs, kind: 'intimacy' })
   const structureButton = <StructureButton busy={draft.busy === 'structure'} disabled={!!draft.busy} progress={draft.progress} onClick={() => void draft.runStructure()} />
   const modelPanel = <CardModelPanel tasks={tasks} c={c} vision={vision} hasPortrait={hasPortrait(c.avatar)} />
   const textModel = tasks.resolved.model ? shortModel(tasks.resolved.model) : ''
@@ -123,7 +126,7 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
         textModel={textModel}
         vision={vision}
         hasPortrait={hasPortrait(c.avatar)}
-        busy={!!draft.busy || fill.busy || reading || !!summary?.busy}
+        busy={!!draft.busy || fill.busy || reading || !!summary?.busy || !!intimacy?.busy}
         structure={structurable ? { run: () => void draft.runStructure(), busy: draft.busy === 'structure', progress: draft.progress } : undefined}
         fill={fillable ? { run: () => fill.run(), busy: fill.busy, member: at > 0 } : undefined}
         read={at === 0 ? { open: () => setReadOpen(true), busy: reading } : undefined}
@@ -205,7 +208,7 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
         save={saveShown}
         mode="character"
         onOpenRelations={onOpenRelations}
-        summary={summary}
+        summary={{ summary, intimacy }}
         fill={fillable ? { busy: fill.busy || !!draft.busy, run: fill.run, ...(at === 0 ? { readPicture: { busy: reading, open: () => setReadOpen(true) } } : {}) } : undefined}
       />
       <ReadPictureDialog

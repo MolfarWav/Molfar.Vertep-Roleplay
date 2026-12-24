@@ -7,9 +7,44 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.212.0'
+export const APP_VERSION = '4.214.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.memory-follows',
+    since: '4.214.0',
+    help: 'story',
+    keywords: { en: 'memory facts edit delete branch fork typing error refused scene try again leave it out record litopys dashboard', uk: 'пам\'ять факти правка видалити гілка одруківка відмова сцена спробувати ще раз лишити без розділу запис літопис панель' },
+    title: { en: 'Memory follows your edits', uk: 'Пам\'ять іде за вашими правками' },
+    body: {
+      en: 'Edit or delete messages, and the facts read from the old text leave the record with it. A branch starts with the Dashboard as it was at that message. A scene the model refuses no longer stops the others: it waits in the record and the Inbox with "Try again" and "Leave it out".',
+      uk: 'Виправте або видаліть повідомлення, і факти зі старого тексту підуть із запису разом із ним. Гілка починається з тією панеллю сцени, що була на тому повідомленні. Сцена, яку модель відмовилась описати, більше не спиняє решту: вона чекає в записі та у «Вхідних».',
+    },
+  },
+  {
+    id: 'new.dash-locks',
+    since: '4.214.0',
+    help: 'world',
+    target: 'dash.clock',
+    open: { view: 'chat', panel: 'dashboard' },
+    keywords: { en: 'lock garment clothes place keep the scene here outfit pencil generation data told the model pair card', uk: 'закріпити одяг місце тримати сцену тут олівець дані генерації що сказано моделі пара картка' },
+    title: { en: 'Lock clothes and the place', uk: 'Закріпіть одяг і місце' },
+    body: {
+      en: 'The Dashboard no longer has to be corrected after every reply. Lock a worn thing in the pencil of "Outfit and things", or the place in the pencil next to the date. A pair your card states is believed until the story turns it, and Generation data of a reply shows what the Dashboard told the model.',
+      uk: 'Панель сцени більше не треба виправляти після кожної відповіді. Закріпіть одяг в олівці «Одяг і речі» або місце в олівці біля дати. Парі, записаній у картці, вірять, доки її не змінить історія, а дані генерації відповіді показують, що панель сказала моделі.',
+    },
+  },
+  {
+    id: 'new.profile-intimacy',
+    since: '4.213.0',
+    help: 'characters',
+    keywords: { en: 'intimacy closeness touch hug kiss affection tenderness trust sexuality summary profile covers', uk: 'близькість дотик обійми поцілунок ніжність довіра сексуальність опис близькості профіль охоплює' },
+    title: { en: 'Intimacy: how a character takes a hug', uk: 'Intimacy: як персонаж приймає обійми' },
+    body: {
+      en: 'Profile > Intimacy (it was Sexuality) now has Closeness too: touch, affection, letting someone in, what they treasure. Closeness and Sexuality each have a switch, and both are off until you turn them on. "Write Summary" there turns them into one plain text for chats.',
+      uk: 'У Profile > Intimacy (раніше Sexuality) тепер є й Closeness: дотик, ніжність, як персонаж підпускає до себе, що цінує. Closeness і Sexuality мають окремі перемикачі, і обидва вимкнені, доки ви їх не ввімкнете. «Опис близькості» зводить їх в один звичайний текст для чатів.',
+    },
+  },
   {
     id: 'new.meanwhile-news',
     since: '4.212.0',

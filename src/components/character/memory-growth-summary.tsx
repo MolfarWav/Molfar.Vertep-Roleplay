@@ -41,7 +41,7 @@ export function StorySummary({ cardId, summary, t }: { cardId: string; summary: 
         </label>
         {summary.people.map((who, i) => (
           <div key={i} className="flex min-w-0 flex-col gap-1">
-            {who.name && <h4 className="text-body font-medium">{who.name}</h4>}
+            {who.name && who.name !== summary.people[i - 1]?.name && <h4 className="text-body font-medium">{who.name}</h4>}
             <p className="break-words text-body whitespace-pre-line" data-testid="mem-grow-summary-text">
               {who.pieces.map((p, k) => {
                 const ids = p.ids

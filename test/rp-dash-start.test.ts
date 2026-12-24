@@ -120,7 +120,8 @@ describe("in the request", () => {
     expect(out.messages.at(-1).content).toBe("Hello.");
     expect(out.messages[0].content).toContain("Anna toward Kai: ");
     expect(out.promptSources.parts[0].label).toBe("Relationship dashboard");
-    expect(writes).toEqual([]);
+    // only the copy of what was sent, kept for the reply (#706)
+    expect(writes).toEqual(["dashboard/sent/c1.json"]);
   });
   it("follows the Dashboard's own switches", () => {
     expect(ask(files({ more: { "dashboard/config.json": J({ injection: { enabled: false } }) } })).out).toBe(null);

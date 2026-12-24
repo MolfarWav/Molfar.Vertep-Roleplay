@@ -27,6 +27,8 @@ export interface LitWorker {
   inFlight?: { from: string; to: string; fromNo: number; toNo: number; since: number }
   /** true while this is the worker of a rebuild in progress. */
   rebuild?: boolean
+  /** #691: closed scenes the model would not write after several tries; they wait for a Retry (numbers are 0 in the chat list). */
+  refused?: { from: string; to: string; fromNo: number; toNo: number; tries: number; at: number; error: string }[]
 }
 
 export type LitWorkerState = 'working' | 'retry' | 'idle' | 'queued' | 'stalled'
@@ -212,7 +214,7 @@ export type LitProposalStatus = 'pending' | 'accepted' | 'rejected' | 'expired'
 
 export type LitActivityKind =
   | 'fact.add' | 'fact.edit' | 'fact.pin' | 'fact.unpin' | 'fact.retire' | 'fact.restore' | 'fact.delete'
-  | 'chapter.edit' | 'chapter.rewrite' | 'chapter.delete' | 'chapter.write'
+  | 'chapter.edit' | 'chapter.rewrite' | 'chapter.delete' | 'chapter.write' | 'chapter.gone' | 'scene.retry' | 'scene.leave'
   | 'proposal.accept' | 'proposal.reject' | 'proposal.auto' | 'proposal.undo'
   | 'worker.fail' | 'import' | 'notes.move' | 'belief.move' | 'belief.end' | 'rebuild.start' | 'rebuild.finish'
   | 'arc.ask' | 'arc.write' | 'arc.rewrite' | 'arc.delete' | 'arc.drop' | 'arc.fail'
@@ -541,6 +543,9 @@ export const markLitScenes = (chatId: string, ranges: { from: string; to: string
 export const suggestLitScenes = (chatId: string) => post<LitChat>('/litopys/scenes', { chatId, op: 'suggest' })
 export const cancelSuggestLitScenes = (chatId: string) => post<LitChat>('/litopys/scenes', { chatId, op: 'suggest-cancel' })
 export const clearSuggestLitScenes = (chatId: string) => post<LitChat>('/litopys/scenes', { chatId, op: 'suggest-clear' })
+/** #691: ask again for a scene the model refused, or keep its messages out of the record. */
+export const retryLitScene = (chatId: string, from: string, to: string) => post<LitChat>('/litopys/scenes', { chatId, op: 'retry', from, to })
+export const leaveLitScene = (chatId: string, from: string, to: string) => post<LitChat>('/litopys/scenes', { chatId, op: 'leave', from, to })
 export const unmarkLitScene = (chatId: string, id: string) => post<LitChat>('/litopys/scenes', { chatId, op: 'unmark', id })
 export const deleteLitChapter = (chatId: string, id: string, keepGone: boolean) => post<LitChat>('/litopys/chapters', { chatId, op: 'delete', id, keepGone })
 

@@ -1,4 +1,4 @@
-<!-- source: da45bd4b3cd0 -->
+<!-- source: 9a727a27a095 -->
 # Litopys: het verhaalverslag
 
 Litopys (de kroniek) is het langetermijngeheugen van één chat. Het leest het verhaal op de achtergrond en schrijft een hoofdstuk voor elke afgeronde scène, plus de feiten die het verhaal heeft vastgesteld. Wanneer een chat te lang wordt voor het venster van het model, draagt het verslag het verhaal verder. Gebruik het voor lange verhalen; je hoeft het niet te starten.
@@ -73,7 +73,9 @@ Wanneer iets op je antwoord wacht, verschijnt er een gekleurde melding in de cha
 
 "Rebuild from scratch" herschrijft de hoofdstukken en feiten uit de berichten op de achtergrond, ongeveer één modelaanroep per 30 seconden. Je eigen, bewerkte en vastgepinde feiten en bewerkte hoofdstukken blijven, en het huidige verslag wordt gebruikt tot het nieuwe klaar is. Het weigert te starten als er geen scène is afgesloten.
 
-Als je berichten bewerkt nadat een hoofdstuk is geschreven, wordt dat hoofdstuk gemarkeerd als verouderd en herschreven.
+Als je berichten bewerkt nadat een hoofdstuk is geschreven, wordt dat hoofdstuk gemarkeerd als verouderd en herschreven, en de feiten die uit de oude tekst zijn gelezen verdwijnen mee; een feit dat de nieuwe tekst nog steeds vertelt, blijft. Verwijder je de berichten, dan verdwijnen hun hoofdstuk en feiten ook uit het verslag. Feiten die je zelf hebt geschreven, bewerkt, geaccepteerd, hersteld of vastgepind blijven altijd. Een scène die je helemaal verbergt, houdt haar verslag; een die je deels verbergt, wordt opnieuw geschreven uit de overgebleven berichten.
+
+Als het model een scène drie keer achter elkaar niet wil schrijven (het weigert, of het antwoord is leeg), gaat Litopys verder met de volgende scènes. De scène wacht in de tegel **Record state** van het verslag van de chat, en in de Inbox: "Try again" vraagt het nog een keer (een ander model voor de Library kan helpen), "Leave it out" houdt die berichten buiten het verslag. Een verbroken verbinding telt niet als weigering: dan wacht Litopys en probeert het vanzelf opnieuw.
 
 ## Gerelateerd
 

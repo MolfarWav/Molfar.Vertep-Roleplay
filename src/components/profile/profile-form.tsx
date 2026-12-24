@@ -29,7 +29,7 @@ import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { FieldDescription } from '@/components/ui/field'
 import { useT } from '@/hooks/use-t'
-import { ListsAreNotes, SummaryBlock, SummaryContext, type SummaryControl } from '@/components/profile/profile-summary'
+import { ListsAreNotes, SummaryBlock, SummaryContext, type SummaryControls } from '@/components/profile/profile-summary'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { cn } from '@/lib/utils'
 import {
@@ -40,6 +40,7 @@ import {
   BACKGROUND,
   BEHAVIORS,
   CIRCLES,
+  CLOSENESS,
   COGNITION,
   GOALS,
   LISTS,
@@ -62,7 +63,10 @@ import type { LayoutMode } from '@/components/ui/layout-grid'
 // input and lose focus.
 
 export type SectionKey = keyof typeof SECTION_FIELDS
-type FormId = 'identity' | SectionId | 'notes'
+/** `intimacy` is one card of the form over two sections, Closeness and Sexuality (a persona has the second alone). */
+type FormId = 'identity' | SectionId | 'intimacy' | 'notes'
+type IntimacyPart = 'closeness' | 'sexuality'
+const INTIMACY_PARTS: readonly IntimacyPart[] = ['closeness', 'sexuality']
 type Mode = 'character' | 'persona'
 export interface FillControl {
   busy: boolean
@@ -103,6 +107,7 @@ const SECTIONS: readonly SectionMeta[] = [
   { id: 'circles', title: 'Circles', Icon: UsersThree, accent: 'teal', switchable: true },
   { id: 'trauma', title: 'Trauma', Icon: HeartBreak, accent: 'red', switchable: true },
   { id: 'relationships', title: 'Relationships', Icon: Heart, accent: 'rose', switchable: true },
+  { id: 'intimacy', title: 'Intimacy', Icon: Fire, accent: 'fuchsia', switchable: false, hint: 'Only for adult characters. Closeness and Sexuality each have their own switch, and both start off.' },
   { id: 'sexuality', title: 'Sexuality', Icon: Fire, accent: 'fuchsia', switchable: true, hint: 'Only for adult characters.' },
   { id: 'notes', title: 'Notes', Icon: NotePencil, accent: 'slate', switchable: false, hint: 'Text that fits no field; it follows the fields in the text.' },
 ]
@@ -119,7 +124,7 @@ const EXTRA_LABELS: Record<string, Record<string, string>> = {
   sexuality: { turnOns: 'Turn-ons', turnOffs: 'Turn-offs', kinks: 'Kinks', boundaries: 'Boundaries', notes: 'Intimacy notes' },
 }
 const ROWS: Record<string, readonly (readonly [string, string])[]> = {
-  appearance: APPEARANCE, lists: LISTS, cognition: COGNITION, behaviors: BEHAVIORS, goals: GOALS, background: [...BACKGROUND, ...CIRCLES], sexuality: SEXUALITY,
+  appearance: APPEARANCE, lists: LISTS, cognition: COGNITION, behaviors: BEHAVIORS, goals: GOALS, background: [...BACKGROUND, ...CIRCLES], closeness: CLOSENESS, sexuality: SEXUALITY,
 }
 const CIRCLE_KEYS = new Set(['affiliations', ...CIRCLES.map(([k]) => k)])
 
@@ -130,11 +135,12 @@ export function fieldLabel(key: string, field: string): string {
     : (EXTRA_LABELS[key]?.[field] ?? ROWS[key]?.find(([k]) => k === field)?.[1])
   const section = key === 'background' && CIRCLE_KEYS.has(field)
     ? 'Circles'
+    : key === 'closeness' ? 'Closeness'
     : (SECTIONS.find((s) => (s.id === 'personality' ? 'lists' : s.id) === key)?.title ?? key)
   return `${section} · ${label ?? field}`
 }
 
-const LONG = new Set(['marks', 'attire', 'other', 'summary', 'coping', 'boundaries', 'notes', ...COGNITION.map(([k]) => k), ...BEHAVIORS.map(([k]) => k), ...GOALS.map(([k]) => k)])
+const LONG = new Set(['marks', 'attire', 'other', 'summary', 'coping', 'boundaries', 'notes', ...COGNITION.map(([k]) => k), ...CLOSENESS.map(([k]) => k), ...BEHAVIORS.map(([k]) => k), ...GOALS.map(([k]) => k)])
 const SUGGEST: Record<string, string[]> = {
   orientation: ['Heterosexual', 'Homosexual', 'Bisexual', 'Pansexual', 'Asexual'],
   romantic: ['Heteroromantic', 'Homoromantic', 'Biromantic', 'Panromantic', 'Demiromantic', 'Aromantic'],
@@ -143,7 +149,14 @@ const SUGGEST: Record<string, string[]> = {
   position: ['Dominant', 'Submissive', 'Switch'],
   experience: ['None', 'Little', 'Some experience', 'Experienced'],
 }
-const PLACEHOLDER: Record<string, string> = { measurements: 'bust-waist-hips, e.g. 90-60-90' }
+const PLACEHOLDER: Record<string, string> = {
+  measurements: 'bust-waist-hips, e.g. 90-60-90',
+  touch: 'Hugs, personal space, who may touch them and how they answer it',
+  affection: 'How they show tenderness, what a kiss means to them',
+  lettingIn: 'The pace, what earns it, what makes them pull back',
+  treasures: 'What they value most in close moments',
+  afterwards: 'How they are once the moment is over',
+}
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const bagOf = (p: Profile, key: string): Record<string, unknown> => (isObj(p[key]) ? (p[key] as Record<string, unknown>) : {})
@@ -161,6 +174,7 @@ function sectionText(p: Profile, id: FormId): string {
     : id === 'behaviors' && summaryHolds(p, 'behaviors') ? { behaviors: { speech: p.behaviors?.speech ?? '' } }
     : id === 'background' ? { background: pick(new Set([...BACKGROUND.map(([k]) => k), 'summary'])) }
     : id === 'circles' ? { background: pick(CIRCLE_KEYS) }
+    : id === 'intimacy' ? { closeness: p.closeness, sexuality: p.sexuality, intimacy: p.intimacy }
     : { [id]: p[id] }
   const r = compileProfile({ ...part, sections: p.sections })
   return [r.description, r.personality].filter(Boolean).join('\n')
@@ -176,6 +190,7 @@ function counts(p: Profile, id: FormId, mode: Mode): [number, number] | null {
     const n = bagOf(p, 'notes')
     return mode === 'persona' ? [isFilled(n.description) ? 1 : 0, 1] : [['description', 'personality'].filter((k) => isFilled(n[k])).length, 2]
   }
+  if (id === 'intimacy') return INTIMACY_PARTS.map((x) => counts(p, x, mode)!).reduce<[number, number]>((a, b) => [a[0] + b[0], a[1] + b[1]], [0, 0])
   const { key, fields } = SECTION_FIELDS[id]
   const bag = bagOf(p, key)
   const skip = skippedFields(p)
@@ -197,6 +212,7 @@ function blurb(id: FormId): string {
     : id === 'background' ? ROWS.background?.filter(([k]) => !CIRCLE_KEYS.has(k))
     : id === 'circles' ? CIRCLES
     : id === 'sexuality' ? ROWS.sexuality
+    : id === 'closeness' || id === 'intimacy' ? CLOSENESS
     : undefined
   if (rows) return rows.slice(0, 4).map(([, label]) => label.toLowerCase()).join(', ')
   const extra = id === 'trauma' ? EXTRA_LABELS.trauma : undefined
@@ -221,12 +237,12 @@ function TextField({ label, value, onChange, placeholder, options }: { label: st
   )
 }
 
-function AreaField({ label, value, onChange, rows = 2 }: { label: string; value?: string; onChange: (v: string) => void; rows?: number }) {
+function AreaField({ label, value, onChange, rows = 2, placeholder }: { label: string; value?: string; onChange: (v: string) => void; rows?: number; placeholder?: string }) {
   const id = useId()
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <Label htmlFor={id} className="text-xs">{label}</Label>
-      <Textarea id={id} aria-label={label} rows={rows} value={value ?? ''} onChange={(e) => onChange(e.target.value)} className="text-sm" />
+      <Textarea id={id} aria-label={label} rows={rows} value={value ?? ''} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className="text-sm" />
     </div>
   )
 }
@@ -309,7 +325,7 @@ function RowsGrid({ p, save, pkey, rows }: { p: Profile; save: Save; pkey: strin
       {rows.filter(([field]) => !skip.has(field) || isFilled(bag[field])).map(([field, label]) => (
         <div key={field} className={cn('min-w-0', LONG.has(field) && '@md:col-span-2')}>
           {LONG.has(field)
-            ? <AreaField label={label} value={bag[field] as string | undefined} onChange={(v) => set(field, v)} rows={field === 'summary' ? 5 : 2} />
+            ? <AreaField label={label} value={bag[field] as string | undefined} placeholder={PLACEHOLDER[field]} onChange={(v) => set(field, v)} rows={field === 'summary' ? 5 : 2} />
             : <TextField label={label} value={bag[field] as string | undefined} placeholder={PLACEHOLDER[field]} options={pkey === 'sexuality' ? SUGGEST[field] : undefined} onChange={(v) => set(field, v)} />}
           {RETIRED.has(`${pkey}.${field}`) && RETIRED_HINTS[field] && <FieldDescription className="pt-1 text-xs">{RETIRED_HINTS[field]}</FieldDescription>}
         </div>
@@ -376,7 +392,7 @@ function RelationshipsEditor({ p, save }: { p: Profile; save: Save }) {
 /** The lists, then the Summary that can stand in for them (a card's characters only). */
 function PersonalityFields({ p, save }: { p: Profile; save: Save }) {
   const target = useId()
-  const notes = !!useContext(SummaryContext) && summaryOn(p)
+  const notes = !!useContext(SummaryContext)?.summary && summaryOn(p)
   return (
     <>
       <ListsAreNotes p={p} target={target} />
@@ -392,14 +408,55 @@ function PersonalityFields({ p, save }: { p: Profile; save: Save }) {
   )
 }
 
-/** Said in Cognition and Behaviors while the Summary holds them. */
+/** Said in a section while a Summary holds it. */
 function HeldNote({ id, p }: { id: FormId; p: Profile }) {
   const t = useT()
+  if ((id === 'closeness' || id === 'sexuality') && summaryHolds(p, id)) return <p className="rounded-md bg-fuchsia-500/10 px-2 py-1.5 text-xs">{t('pi.notes')}</p>
   if ((id !== 'cognition' && id !== 'behaviors') || !summaryHolds(p, id)) return null
   return <p className="rounded-md bg-violet-500/10 px-2 py-1.5 text-xs">{t(id === 'cognition' ? 'ps.heldCognition' : 'ps.heldBehaviors')}</p>
 }
 
-function SectionFields({ id, p, save, mode }: { id: FormId; p: Profile; save: Save; mode: Mode }) {
+const PART_META: Record<IntimacyPart, SectionMeta> = {
+  closeness: { id: 'closeness', title: 'Closeness', Icon: Heart, accent: 'fuchsia', switchable: true },
+  sexuality: { id: 'sexuality', title: 'Sexuality', Icon: Fire, accent: 'fuchsia', switchable: true },
+}
+
+/** Closeness and Sexuality, each with its own switch and Fill empty, then the Summary that can stand in for them. */
+function IntimacyFields({ p, save, mode, fill }: { p: Profile; save: Save; mode: Mode; fill?: FillControl }) {
+  const target = useId()
+  return (
+    <>
+      {INTIMACY_PARTS.map((id) => {
+        const on = sectionOn(p, id)
+        const s = PART_META[id]
+        const count = counts(p, id, mode)
+        return (
+          <section key={id} aria-label={s.title} className="flex min-w-0 flex-col gap-3 rounded-lg border border-border p-3" data-testid={`profile-part-${id}`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className={cn('text-sm font-semibold', !on && 'text-muted-foreground')}>{s.title}</h3>
+              {count && <span className="text-xs tabular-nums text-muted-foreground">filled {count[0]}/{count[1]}</span>}
+              <div className="ml-auto flex items-center gap-2">
+                {!!fill && on && Object.keys(emptyFields(p, id)).length > 0 && (
+                  <Button variant="ghost" size="sm" className="h-7 text-xs max-md:h-11" disabled={fill.busy} onClick={() => fill.run(id)} title="A model proposes values for this section's empty fields; you review before anything changes">
+                    <MagicWand className="size-3.5" aria-hidden="true" />Fill empty
+                  </Button>
+                )}
+                <InChatsSwitch s={s} on={on} p={p} save={save} />
+              </div>
+            </div>
+            {on && <HeldNote id={id} p={p} />}
+            {on
+              ? <div className={cn(summaryHolds(p, id) && 'opacity-75')}><SectionFields id={id} p={p} save={save} mode={mode} /></div>
+              : <p className="text-xs text-muted-foreground">{offText(id, mode)}</p>}
+          </section>
+        )
+      })}
+      <SummaryBlock p={p} save={save} id={target} kind="intimacy" />
+    </>
+  )
+}
+
+function SectionFields({ id, p, save, mode, fill }: { id: FormId; p: Profile; save: Save; mode: Mode; fill?: FillControl }) {
   const grid = (children: ReactNode) => <div className="grid gap-3 @md:grid-cols-2">{children}</div>
   switch (id) {
     case 'identity': {
@@ -444,6 +501,10 @@ function SectionFields({ id, p, save, mode }: { id: FormId; p: Profile; save: Sa
       )
     case 'relationships':
       return <RelationshipsEditor p={p} save={save} />
+    case 'intimacy':
+      return <IntimacyFields p={p} save={save} mode={mode} fill={fill} />
+    case 'closeness':
+      return grid(<RowsGrid p={p} save={save} pkey="closeness" rows={CLOSENESS} />)
     case 'sexuality':
       return grid(
         <>
@@ -469,7 +530,7 @@ function SectionFields({ id, p, save, mode }: { id: FormId; p: Profile; save: Sa
 /** What a switched-off section means, in the words of the screen. Some sections start off by themselves. */
 function offText(id: string, mode: Mode): string {
   const text = mode === 'persona' ? 'the description' : 'Description and Personality'
-  const why = id === 'sexuality' ? ' It starts off until you turn it on.' : id === 'trauma' || id === 'circles' || id === 'cognition' ? ' It starts off until one of its fields is filled.' : ''
+  const why = id === 'sexuality' || id === 'closeness' ? ' It starts off until you turn it on.' : id === 'trauma' || id === 'circles' || id === 'cognition' ? ' It starts off until one of its fields is filled.' : ''
   return `Off: these fields are kept but not written into ${text}, so chats do not see them. Fill empty skips this section.${why}`
 }
 
@@ -524,7 +585,7 @@ function SectionCard({ s, p, save, mode, fill, anchor, on, count, fold }: {
             )}
             {s.hint && <p className="text-xs text-muted-foreground">{s.hint}</p>}
             {on && <HeldNote id={s.id} p={p} />}
-            {on ? <SectionFields id={s.id} p={p} save={save} mode={mode} /> : <p className="text-xs text-muted-foreground">{offText(s.id, mode)}</p>}
+            {on ? <SectionFields id={s.id} p={p} save={save} mode={mode} fill={fill} /> : <p className="text-xs text-muted-foreground">{offText(s.id, mode)}</p>}
           </div>
         )}
       </section>
@@ -556,7 +617,7 @@ function SectionCard({ s, p, save, mode, fill, anchor, on, count, fold }: {
       </div>
       {s.hint && <p className="text-xs text-muted-foreground">{s.hint}</p>}
       {on && <HeldNote id={s.id} p={p} />}
-      {on ? <SectionFields id={s.id} p={p} save={save} mode={mode} /> : <p className="text-xs text-muted-foreground">{offText(s.id, mode)}</p>}
+      {on ? <SectionFields id={s.id} p={p} save={save} mode={mode} fill={fill} /> : <p className="text-xs text-muted-foreground">{offText(s.id, mode)}</p>}
     </section>
   )
 }
@@ -567,13 +628,13 @@ function scrollToSection(anchor: string) {
   document.getElementById(anchor)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
 
-export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations, summary, layout, before = [] }: { p: Profile; /** a character's card: the Summary under the Personality lists */ summary?: SummaryControl; save: Save; mode: Mode; fill?: FillControl; /** the sections become blocks the player arranges, after the ones in `before` */ layout?: LayoutMode; before?: TabBlock[]; /** fold each section into a row (Identity open at first) */ fold?: boolean; /** a character's card: opens its Relations tab from the Relationships section */ onOpenRelations?: () => void }) {
+export function ProfileForm({ p, save, mode, fill, fold, onOpenRelations, summary, layout, before = [] }: { p: Profile; /** a character's card: the Summaries under Personality and Intimacy */ summary?: SummaryControls; save: Save; mode: Mode; fill?: FillControl; /** the sections become blocks the player arranges, after the ones in `before` */ layout?: LayoutMode; before?: TabBlock[]; /** fold each section into a row (Identity open at first) */ fold?: boolean; /** a character's card: opens its Relations tab from the Relationships section */ onOpenRelations?: () => void }) {
   const uid = useId()
   const [opened, setOpened] = useState<ReadonlySet<FormId>>(() => new Set<FormId>(['identity']))
   const toggle = (id: FormId) => setOpened((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const anchor = (id: FormId) => `${uid}-section-${id}`
-  // a persona has no Cognition section (the user plays it)
-  const meta = SECTIONS.filter((s) => mode !== 'persona' || s.id !== 'cognition').map((s) => {
+  // a persona has no Cognition and no Closeness (the user plays it), so its Sexuality stands alone
+  const meta = SECTIONS.filter((s) => (mode === 'persona' ? s.id !== 'cognition' && s.id !== 'intimacy' : s.id !== 'sexuality')).map((s) => {
     const count = counts(p, s.id, mode)
     return { s, on: !s.switchable || sectionOn(p, s.id as SectionId), count, done: !!count && count[0] > 0 }
   })
