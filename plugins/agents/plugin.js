@@ -4364,7 +4364,8 @@ function growthLayout(g, name, room, placed) {
     + (live.some((e) => e.kind === "except") ? " A part headed \"only with\" someone holds with that person alone; with everyone else the character stays as described above." : "");
   let used = approxTokens(head) + 4;
   const keep = [];
-  const order = [...live].sort((a, b) => b.at - a.at);
+  // reversed first: of two blocks written in the same millisecond the later one is the newer
+  const order = [...live].reverse().sort((a, b) => b.at - a.at);
   for (const e of order) {
     const t = growthCost(e, named);
     if (used + t > cap) continue;
@@ -4526,7 +4527,7 @@ function listCuts(entries, user, char, card) {
 const GROWTH_REMIND = { blocks: 2, chars: 500 };
 function growthRemind(g, name) {
   if (!g.inject.remind) return null;
-  const live = growthLive(g.entries).sort((a, b) => b.at - a.at).slice(0, GROWTH_REMIND.blocks).reverse();
+  const live = [...growthLive(g.entries)].reverse().sort((a, b) => b.at - a.at).slice(0, GROWTH_REMIND.blocks).reverse();
   if (!live.length) return null;
   const who = name || "the character";
   const text = "(Reminder: this is how " + who + " is now, and it wins over the card.)\n" + live.map((e) => "- " + (e.of ? e.of + ", " : "") + growthHeading(e) + ": " + clip(e.text.replace(/\s+/g, " "), GROWTH_REMIND.chars)).join("\n");
@@ -4629,7 +4630,7 @@ function growthRemindFor(members) {
   if (!on.length) return null;
   if (members.length === 1) return growthRemind(on[0].g, on[0].name);
   const all = on.flatMap((m) => growthLive(m.g.entries).map((e) => ({ e, name: m.name })));
-  const live = all.sort((x, y) => y.e.at - x.e.at).slice(0, GROWTH_REMIND.blocks).reverse();
+  const live = [...all].reverse().sort((x, y) => y.e.at - x.e.at).slice(0, GROWTH_REMIND.blocks).reverse();
   if (!live.length) return null;
   const text = "(Reminder: this is how they are now, and it wins over the cards.)\n" + live.map((x) => "- " + (x.e.of || x.name || "A member") + ", " + growthHeading(x.e) + ": " + clip(x.e.text.replace(/\s+/g, " "), GROWTH_REMIND.chars)).join("\n");
   return { text, tokens: approxTokens(text) + 4 };
