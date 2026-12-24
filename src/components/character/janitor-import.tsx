@@ -2,9 +2,10 @@
 // proxy setting), so nothing here reads the site. The engine opens the address (GET/POST/DELETE /card-catch); this
 // window shows what to paste there, waits, and lets the user check the card before it is written.
 
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type ReactNode } from 'react'
-import { ArrowSquareOut, CircleNotch, Copy, ImageSquare, WarningCircle } from '@phosphor-icons/react'
+import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type ReactNode } from 'react'
+import { ArrowLineUp, ArrowSquareOut, CircleNotch, Copy, ImageSquare, Plus, Trash, WarningCircle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
+import { KeyChips } from '@/components/lore/key-chips'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -13,7 +14,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/hooks/use-t'
 import { importCardFiles } from '@/lib/card-import'
 import { ApiError, fileToDataUrl, j } from '@/lib/engine'
-import { addLore, isJanitorLink, janitorCard, loreEntries, nameFromLink, readJanitorPrompt, userMentions, type JanitorDraft, type PromptMessage } from '@/lib/janitor-card'
+import { isJanitorLink, janitorCard, nameFromLink, newLore, readJanitorPrompt, suggestKeys, userMentions, type JanitorDraft, type LoreDraft, type PromptMessage } from '@/lib/janitor-card'
+import { addKeys } from '@/lib/lore-entry'
 import { useApp } from '@/lib/store'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { copyText } from '@/lib/utils'
@@ -60,6 +62,57 @@ const Step = ({ n, children }: { n: number; children: ReactNode }) => (
   </li>
 )
 
+/** The entries that came with the message: what each says, and the words that will wake it up in Vertep. */
+function LoreList({ list, names, onChange }: { list: LoreDraft[]; names: string[]; onChange: (list: LoreDraft[]) => void }) {
+  const t = useT()
+  const set = (i: number, p: Partial<LoreDraft>) => onChange(list.map((e, n) => (n === i ? { ...e, ...p } : e)))
+  const offers = list.map((e) => suggestKeys(e.content, names).filter((k) => addKeys(e.keys, [k]).length > e.keys.length))
+  const waiting = offers.filter((o) => o.length).length
+  const icon = 'max-md:size-10'
+  return (
+    <section className="flex min-w-0 flex-col gap-2" aria-labelledby="janitor-lore-title" data-testid="janitor-lore">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id="janitor-lore-title" className="text-sm font-medium">{t('janitor.lorebook')} <span className="font-normal text-muted-foreground">{t('janitor.loreCount', { n: list.length })}</span></h3>
+        {waiting > 0 && (
+          <Button variant="outline" size="sm" className="max-md:h-10" onClick={() => onChange(list.map((e, i) => ({ ...e, keys: addKeys(e.keys, offers[i]!) })))}>
+            <Plus className="size-3.5" aria-hidden="true" />{t('janitor.loreAllKeys')}
+          </Button>
+        )}
+      </div>
+      <p className="text-xs text-muted-foreground">{t(list.length ? 'janitor.loreHint' : 'janitor.loreEmpty')}</p>
+      {list.map((e, i) => (
+        <div key={i} className="flex min-w-0 flex-col gap-2 rounded-lg border p-2">
+          <div className="flex items-start gap-1">
+            <div className="min-w-0 flex-1">
+              <KeyChips keys={e.keys} onChange={(keys) => set(i, { keys })} label={t('janitor.loreKeys', { n: i + 1 })} placeholder={t('janitor.loreAlways')} />
+            </div>
+            {i > 0 && (
+              <Button variant="ghost" size="icon-sm" className={icon} aria-label={t('janitor.loreJoin')} title={t('janitor.loreJoin')}
+                onClick={() => onChange(list.flatMap((x, n) => (n === i ? [] : n === i - 1 ? [{ keys: addKeys(x.keys, e.keys), content: `${x.content}\n\n${e.content}` }] : [x])))}>
+                <ArrowLineUp className="size-4" aria-hidden="true" />
+              </Button>
+            )}
+            <Button variant="ghost" size="icon-sm" className={icon} aria-label={t('janitor.loreRemove')} title={t('janitor.loreRemove')} onClick={() => onChange(list.filter((_, n) => n !== i))}>
+              <Trash className="size-4" aria-hidden="true" />
+            </Button>
+          </div>
+          {offers[i]!.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              {t('janitor.loreOffer')}
+              {offers[i]!.map((k) => (
+                <Button key={k} variant="outline" size="xs" className="max-md:h-10" onClick={() => set(i, { keys: addKeys(e.keys, [k]) })}>
+                  <Plus className="size-3" aria-hidden="true" />{k}
+                </Button>
+              ))}
+            </div>
+          )}
+          <Textarea value={e.content} rows={3} aria-label={t('janitor.loreText', { n: i + 1 })} className="field-sizing-fixed text-xs" onChange={(x) => set(i, { content: x.target.value })} />
+        </div>
+      ))}
+    </section>
+  )
+}
+
 export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: boolean; onOpenChange: (open: boolean) => void; link?: string }) {
   const t = useT()
   const hydrate = useApp((s) => s.hydrate)
@@ -87,9 +140,9 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
       // one more message in the same chat brings more of its lorebook; another character waits its turn
       if (next.name !== now.name) return
       seen.current = s.caught.seq
-      const { text, added } = addLore(now.draft.lorebook, next.lorebook)
-      if (added) toast.success(t('janitor.loreAdded', { n: added })); else toast(t('janitor.loreNone'))
-      setDraft({ ...now.draft, lorebook: text, userName: now.draft.userName || next.userName })
+      const fresh = newLore(now.draft.lorebook, next.lorebook)
+      if (fresh.length) toast.success(t('janitor.loreAdded', { n: fresh.length })); else toast(t('janitor.loreNone'))
+      setDraft({ ...now.draft, lorebook: [...now.draft.lorebook, ...fresh], userName: now.draft.userName || next.userName })
       return
     }
     seen.current = s.caught.seq
@@ -150,6 +203,16 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
     void usePicture(file)
   }
 
+  // a picture file or a picture out of a page; text dragged between the fields is left alone
+  const carriesPicture = (e: DragEvent) => !!draft && ['Files', 'text/uri-list'].some((k) => e.dataTransfer.types.includes(k))
+  const onDrop = (e: DragEvent) => {
+    if (!carriesPicture(e)) return
+    e.preventDefault()
+    const file = Array.from(e.dataTransfer.files).find((f) => f.type.startsWith('image/'))
+    // dragged out of a page, some browsers hand over its address alone, and the app does not read the site
+    if (file) void usePicture(file); else toast(t('janitor.dropLink'))
+  }
+
   const save = async (next: boolean) => {
     if (!draft) return
     setSaving(true)
@@ -173,7 +236,7 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl" onPaste={onPaste} data-testid="janitor-import">
+      <DialogContent className="sm:max-w-xl" onPaste={onPaste} onDragOver={(e) => { if (carriesPicture(e)) e.preventDefault() }} onDrop={onDrop} data-testid="janitor-import">
         <DialogHeader>
           <DialogTitle>{t('janitor.title')}</DialogTitle>
           <DialogDescription>{t(draft ? 'janitor.checkHint' : 'janitor.intro')}</DialogDescription>
@@ -269,13 +332,7 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
                 <Textarea id={`janitor-${f}`} value={draft[f]} rows={f === 'description' ? 6 : 3} className="field-sizing-fixed text-xs" onChange={(e) => patch({ [f]: e.target.value })} />
               </div>
             ))}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="janitor-lorebook" className="justify-between">
-                {t('janitor.lorebook')}<span className="font-normal text-muted-foreground">{t('janitor.loreCount', { n: loreEntries(draft.lorebook).length })}</span>
-              </Label>
-              {draft.lorebook !== '' && <Textarea id="janitor-lorebook" value={draft.lorebook} rows={6} className="field-sizing-fixed text-xs" onChange={(e) => patch({ lorebook: e.target.value })} />}
-              <p className="text-xs text-muted-foreground">{t(draft.lorebook ? 'janitor.loreHint' : 'janitor.loreEmpty')}</p>
-            </div>
+            <LoreList list={draft.lorebook} names={[draft.name, draft.userName]} onChange={(lorebook) => patch({ lorebook })} />
             <div className="sticky -bottom-4 -mx-4 -mb-4 flex flex-wrap justify-end gap-2 border-t bg-popover p-4">
               <Button variant="ghost" className="max-md:h-11" disabled={saving} onClick={() => { setDraft(null); setAvatar('') }}>{t('janitor.skip')}</Button>
               <Button variant="outline" className="max-md:h-11" disabled={saving || !draft.name.trim()} onClick={() => void save(true)}>{t('janitor.saveNext')}</Button>

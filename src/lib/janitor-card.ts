@@ -17,9 +17,12 @@ export interface JanitorDraft {
   scenario: string
   exampleDialogue: string
   firstMessage: string
-  /** The lorebook entries that arrived, with a line "---" between them. */
-  lorebook: string
+  /** The lorebook entries that arrived. */
+  lorebook: LoreDraft[]
 }
+
+/** No keywords: the entry is always on, since one that waits for a word it does not have would never fire. */
+export interface LoreDraft { keys: string[]; content: string }
 
 const tidy = (s: string): string => s.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
 const label = (s: string): string => s.toLowerCase().replace(/[_\s-]+/g, ' ').trim()
@@ -75,13 +78,43 @@ function groupLore(text: string): string[] {
   return out
 }
 
-export const loreEntries = (text: string): string[] => `\n${text}\n`.replace(/\r\n/g, '\n').split(SPLIT).map(tidy).filter(Boolean)
+/** The entries as they are saved: a line "---" the user typed cuts one in two, both under its keywords. */
+export const loreEntries = (list: LoreDraft[]): LoreDraft[] =>
+  list.flatMap((e) => `\n${e.content}\n`.replace(/\r\n/g, '\n').split(SPLIT).map((s) => ({ keys: e.keys, content: tidy(s) }))).filter((e) => e.content)
 
-/** Adds the entries of `more` that `have` does not hold yet; `added` says how many. */
-export function addLore(have: string, more: string): { text: string; added: number } {
-  const old = loreEntries(have)
-  const fresh = loreEntries(more).filter((e) => !old.some((o) => o.includes(e)))
-  return { text: [...old, ...fresh].join('\n---\n'), added: fresh.length }
+/** The entries of `more` that `have` does not hold yet. */
+export const newLore = (have: LoreDraft[], more: LoreDraft[]): LoreDraft[] => more.filter((e) => !have.some((o) => o.content.includes(e.content)))
+
+/** Latin letters without their marks (Eikō -> Eiko); other scripts stay, й is not и. */
+const plain = (s: string): string => s.replace(/\p{Script=Latin}/gu, (c) => c.normalize('NFD').replace(/\p{M}/gu, ''))
+const NAME = /\p{Lu}[\p{L}\p{N}'’-]*(?:[ \t]+(?:\p{Lu}|\d)[\p{L}\p{N}'’-]*)*/gu
+/** "Sae Kikuchi is …": what an entry is about stands before its first verb. */
+const SUBJECT = /^(?:(?:the|a|an)\s+)?([\p{L}\p{N}][^.,:;!?()\n]{1,50}?)\s+(?:is|are|was|were|has|have|had|lies|stands|serves)\s/iu
+const NOT_A_SUBJECT = /^(?:s?he|it|they|this|that|these|those|there|here|you|i|we|who|what|when|where|if|as|in|on|at|for|with|after|before|while|although|his|her|its|their|my|your|our|all|some|many|most|each|every|no|one)\b/i
+
+/**
+ * Keywords to offer for an entry: the thing it is about, by its full and short name. The site sends none, and a wrong
+ * one silences the entry, so little is offered and nothing is set without the user. `not`: names that are always in the
+ * chat, the character's and the player's.
+ */
+export function suggestKeys(content: string, not: string[]): string[] {
+  const text = content.replace(/\{\{\w+\}\}/g, '_').replace(/[*_#`]+/g, ' ')
+  const known = new Set(not.flatMap((n) => [n, ...n.split(/\s+/)]).map((n) => plain(n.toLowerCase())).filter(Boolean))
+  const lines = text.split('\n').map((l) => l.trim()).filter(Boolean)
+  const subject = lines.slice(0, 2).map((l) => SUBJECT.exec(l)?.[1]?.trim() ?? '').find((s) => s && !NOT_A_SUBJECT.test(s) && s.split(/\s+/).length <= 4) ?? ''
+  const heading = lines.length > 1 && lines[0]!.length <= 40 && !/[.!?]$/.test(lines[0]!) ? lines[0]!.replace(/:$/, '') : ''
+  const about = (subject || heading).replace(/['’]s$/, '')
+  // an entry about the character, or about nothing with a name, is better always on
+  if (!about || /['’]s\s/.test(about) || about.split(/\s+/).some((w) => known.has(plain(w.toLowerCase())))) return []
+  const out = [about]
+  const words = about.split(/\s+/)
+  if (words.length > 1) {
+    // "Sae" for "Sae Kikuchi", when the text itself calls it so
+    const short = [...text.matchAll(NAME)].map((m) => m[0].replace(/['’]s$/, '')).filter((n) => n === words[0])
+    if (short.length > 1) out.push(words[0]!)
+  }
+  for (const k of [...out]) if (plain(k) !== k) out.push(plain(k))
+  return out
 }
 
 /** Reads the prompt of a new chat. `name` is what the page's link says, for a prompt that names nobody. */
@@ -91,7 +124,7 @@ export function readJanitorPrompt(messages: PromptMessage[], name = ''): Janitor
   const said = messages.filter((m) => m.role === 'user')
   let userName = said.map((m) => /^\s*([^:\n<>{}]{1,40}):\s/.exec(m.content.replace(CONTEXT, ''))?.[1]?.trim()).find(Boolean) ?? ''
   const lorebook = said.flatMap((m) => [...m.content.matchAll(CONTEXT)]).flatMap((m) => groupLore(m[1]!))
-    .reduce((have, e) => addLore(have, e).text, '')
+    .reduce<LoreDraft[]>((have, content) => [...have, ...newLore(have, [{ keys: [], content }])], [])
   let charName = ''
   const description: string[] = []
   const scenario: string[] = []
@@ -145,18 +178,18 @@ export function restoreUser(text: string, userName: string): string {
 
 /** How many times the player's name stands in the card's text. */
 export const userMentions = (d: JanitorDraft): number =>
-  [d.description, d.scenario, d.exampleDialogue, d.firstMessage, d.lorebook].reduce((n, s) => n + restoreUser(s.replaceAll('{{user}}', ''), d.userName).split('{{user}}').length - 1, 0)
+  [d.description, d.scenario, d.exampleDialogue, d.firstMessage, ...d.lorebook.map((e) => e.content)].reduce((n, s) => n + restoreUser(s.replaceAll('{{user}}', ''), d.userName).split('{{user}}').length - 1, 0)
 
 const entryTitle = (s: string): string => {
   const line = s.split('\n')[0]!.replace(/[*_#]/g, '').trim()
   return line.length <= 60 ? line : `${line.slice(0, 60).replace(/\s+\S*$/, '')}…`
 }
 
-/** The draft as a V2 card for importCardFiles. Entries come always on: the site sends no keywords, and one without them would never fire. */
+/** The draft as a V2 card for importCardFiles. */
 export function janitorCard(d: JanitorDraft): Record<string, unknown> {
   const fix = (s: string) => restoreUser(s, d.userName)
   const entries = loreEntries(d.lorebook).map((e, id) => ({
-    id, keys: [], secondary_keys: [], comment: entryTitle(fix(e)), content: fix(e), constant: true, selective: false,
+    id, keys: e.keys, secondary_keys: [], comment: entryTitle(fix(e.content)), content: fix(e.content), constant: !e.keys.length, selective: false,
     insertion_order: 100 + id, enabled: true, position: 'after_char', extensions: {},
   }))
   return {

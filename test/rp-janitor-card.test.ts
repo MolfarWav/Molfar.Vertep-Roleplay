@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { addLore, isJanitorLink, janitorCard, loreEntries, nameFromLink, readJanitorPrompt, restoreUser, userMentions, type PromptMessage } from "../src/lib/janitor-card";
+import { isJanitorLink, janitorCard, loreEntries, nameFromLink, newLore, readJanitorPrompt, restoreUser, suggestKeys, userMentions, type PromptMessage } from "../src/lib/janitor-card";
 
 // invented samples: the site documents no layout, so these cover the shapes the reader must survive
 const TAGGED: PromptMessage[] = [
@@ -32,7 +32,7 @@ describe("readJanitorPrompt", () => {
       scenario: "Sam comes back to the port.",
       exampleDialogue: "Mira: You are late, Sam.",
       firstMessage: "\"The tide is late,\" Mira says to Sam.",
-      lorebook: "",
+      lorebook: [],
     });
   });
   it("tells the two persona blocks apart by the name on the user's line", () => {
@@ -62,7 +62,7 @@ describe("the lorebook entries that woke up", () => {
   it("come from the user's line, apart from the card, and do not hide the name", () => {
     expect(d.userName).toBe("Sam");
     expect(d.description).not.toContain("Port Vey");
-    expect(loreEntries(d.lorebook)).toEqual([long("Port Vey floods."), "THE LIGHTHOUSE\n\nIt is dark.\n\nSam broke it.", long("Mira fears {{user}}.")]);
+    expect(d.lorebook.map((e) => e.content)).toEqual([long("Port Vey floods."), "THE LIGHTHOUSE\n\nIt is dark.\n\nSam broke it.", long("Mira fears {{user}}.")]);
   });
   it("become the card's own book, always on", () => {
     const { character_book: book } = (janitorCard(d) as { data: { character_book: { name: string; entries: Record<string, unknown>[] } } }).data;
@@ -73,10 +73,25 @@ describe("the lorebook entries that woke up", () => {
   });
   it("grow with the next message, each entry once", () => {
     const next = readJanitorPrompt(chat(`<context>${long("Port Vey floods.")}\n\n${long("The guild lies.")}</context>\nSam: guild`));
-    const r = addLore(d.lorebook, next.lorebook);
-    expect(r.added).toBe(1);
-    expect(loreEntries(r.text)).toHaveLength(4);
-    expect(addLore(r.text, next.lorebook).added).toBe(0);
+    const fresh = newLore(d.lorebook, next.lorebook);
+    expect(fresh.map((e) => e.content)).toEqual([long("The guild lies.")]);
+    expect(newLore([...d.lorebook, ...fresh], next.lorebook)).toEqual([]);
+  });
+  it("wait for their keywords once they have some; a line of dashes cuts an entry in two", () => {
+    const lorebook = [{ keys: ["Port Vey"], content: "It floods.\n---\nIt burns." }, { keys: [], content: " " }];
+    expect(loreEntries(lorebook)).toEqual([{ keys: ["Port Vey"], content: "It floods." }, { keys: ["Port Vey"], content: "It burns." }]);
+    const { entries } = (janitorCard({ ...d, lorebook }) as { data: { character_book: { entries: object[] } } }).data.character_book;
+    expect(entries).toHaveLength(2);
+    expect(entries[0]).toMatchObject({ keys: ["Port Vey"], constant: false });
+  });
+  it("get keywords offered for what they are about, and none when that is the character or nothing", () => {
+    const keys = (s: string) => suggestKeys(s, ["Mira Vos", "Sam"]);
+    expect(keys("Oona Reed is Mira's friend. Oona sings, and Oona drinks in Lisbon.")).toEqual(["Oona Reed", "Oona"]);
+    expect(keys("PORT VĒY\n\nPort Vēy is a harbour town.")).toEqual(["Port Vēy", "Port Vey"]);
+    expect(keys("Lockpicking is one of Mira's skills.")).toEqual(["Lockpicking"]);
+    expect(keys("The Guild has three doors.")).toEqual(["Guild"]);
+    expect(keys("Йосип is a miller.")).toEqual(["Йосип"]);
+    for (const s of ["Mira Vos is a pilot.", "She is late.", "If {{user}} is kind, she thaws.", "Mira's boat is old.", "Rain falls."]) expect(keys(s)).toEqual([]);
   });
 });
 
