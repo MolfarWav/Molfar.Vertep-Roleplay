@@ -34,9 +34,9 @@ describe("writesChips", () => {
 
 describe("addsChips", () => {
   it("English: events on or off, then the dice mode when known", () => {
-    expect(addsChips(en, { insert: true, dice: "flavour" })).toEqual(["events on", "dice: Hint"]);
-    expect(addsChips(en, { insert: false, dice: "strict" })).toEqual(["events off", "dice: Binding"]);
-    expect(addsChips(en, { insert: true, dice: "off" })).toEqual(["events on", "dice: Off"]);
+    expect(addsChips(en, { insert: true, dice: "flavour" })).toEqual(["events on", "action check: Hint"]);
+    expect(addsChips(en, { insert: false, dice: "strict" })).toEqual(["events off", "action check: Binding"]);
+    expect(addsChips(en, { insert: true, dice: "off" })).toEqual(["events on", "action check: Off"]);
   });
 
   it("without the dice (the view has none yet) only the events chip", () => {
@@ -44,7 +44,7 @@ describe("addsChips", () => {
   });
 
   it("Ukrainian", () => {
-    expect(addsChips(uk, { insert: true, dice: "flavour" })).toEqual(["події увімкнено", "кубик: Підказка"]);
+    expect(addsChips(uk, { insert: true, dice: "flavour" })).toEqual(["події увімкнено", "перевірка дії: Підказка"]);
     expect(addsChips(uk, { insert: false })).toEqual(["події вимкнено"]);
   });
 });
@@ -64,12 +64,12 @@ describe("limitsSummary", () => {
 
 describe("diceSummary", () => {
   it("stat, luck, the share of replies and the world's share, in order", () => {
-    expect(diceSummary(en, { stat: "auto", tilt: "even", chance: 30, life: 10 })).toBe("By the action · Even · 30% of replies · world 10%");
-    expect(diceSummary(en, { stat: "affection", tilt: "harsh", chance: 100, life: 0 })).toBe("Affection · Harsh · 100% of replies · world 0%");
+    expect(diceSummary(en, { stat: "auto", tilt: "even", chance: 30, pace: 10 })).toBe("By the action · Even · 30% of replies · closeness 10%");
+    expect(diceSummary(en, { stat: "affection", tilt: "harsh", chance: 100, pace: 0 })).toBe("Affection · Harsh · 100% of replies · closeness 0%");
   });
 
   it("Ukrainian", () => {
-    expect(diceSummary(uk, { stat: "auto", tilt: "kind", chance: 25, life: 5 })).toBe("За дією · М’яко · 25% відповідей · світ 5%");
+    expect(diceSummary(uk, { stat: "auto", tilt: "kind", chance: 25, pace: 5 })).toBe("За дією · М’яко · 25% відповідей · близькість 5%");
   });
 });
 

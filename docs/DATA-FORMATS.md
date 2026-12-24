@@ -769,7 +769,16 @@ player switches it on for that chat. It writes:
     "Storyteller" since Molfar.Vertep#502; the id stays), `antagonist`, `anime` (Molfar.Vertep#500: anime fantasy, the extraordinary
     enters an ordinary story by omen, sign and reveal), `fanservice` (Molfar.Vertep#506: light situation comedy made from the scene;
     hard events, none in a fight), `chaos` (a hard event for the next reply). `antagonist`, `anime` and `chaos`
-    also send events and dice in a fight. The built-in `anime` profile has `options.eventByClock` on unless the player turned it off.
+    also send events, the life die and the pacing die in a fight; the check of an action rolls in a fight at every level that has it. The built-in `anime` profile has `options.eventByClock` on unless the player turned it off.
+  - The check of an action (`settings`, empty = the profile's `options`): `dice`, `diceStat`, `diceChance`, `diceTilt`, `dicePace`, and since
+    2026-12-24 `diceWhen` (`ask`, `tense`, `any`; default `tense`), `diceFit` and `diceGuard` (`on`, `off` or empty in a chat, booleans in a
+    profile; default on). `diceLife` is the world's own die and needs no `dice`: `lifeApart: true` (set by code the first time either is
+    saved) says so, and without it a number left from an older version stays silent while the dice are off. `lifeShow` (`on`, `off`, empty =
+    as `diceShow`) marks the replies the world broke into.
+  - `world/dice/<chatId>.json` is `{ v, rolls, next? }`. A roll of an action also has `scene`, `mute` (no roll: `scene`, `directed`, `event`,
+    `player`), `from: "player"` with `odds` (`even`, `good`, `bad`), `price` (`small`, `medium`, `big`) with `priceWhy` (`scene`, `story`,
+    `pause`), `run` (failures in a row before it), `plus` and `floor` (raised to `yes_but`). `next` is the player's word on the next roll,
+    `{ pick: "roll" | "none", odds, set, used?, by?, swipe?, at }` (`swipe`: only for the reply being rewritten), written by `POST /world/dice { chatId, pick, odds?, swipe? }` just before the reply is asked for.
   - Profile blocks (`world/profiles/<id>.json`, `blocks`): `keeper`, `level`, `shared`, `event` and, at the levels with events,
     `life` (Molfar.Vertep#500): what each size of the "life intervenes" die means, one line each, `minor: ...`, `notable: ...`,
     `major: ...`; a missing or broken line keeps the level's default (`lifeBlock`, `lifeTiers`). Each level has its own defaults

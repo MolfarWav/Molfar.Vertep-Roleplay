@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const { SoFarTiles } = await import("../src/components/world/world-so-far");
 const { DiceFields } = await import("../src/components/world/dice-fields");
 
-const base = { stat: "auto" as const, tilt: "even" as const, chance: 30, life: 10 };
+const base = { stat: "auto" as const, tilt: "even" as const, chance: 30, pace: 10 };
 const dice = (mode: "off" | "flavour" | "strict", extra: Partial<Parameters<typeof DiceFields>[0]> = {}) =>
   renderToStaticMarkup(
     <DiceFields mode={mode} {...base} onChange={() => {}} {...extra}>
@@ -70,7 +70,7 @@ describe("SoFarTiles", () => {
 describe("DiceFields", () => {
   it("off: the mode radio group with Off checked, the explanation, and no details fold", () => {
     const html = dice("off");
-    expect(html).toContain('data-testid="dice-options"');
+    expect(html).toContain('data-testid="dice-mode-options"');
     expect(html).toContain('role="radiogroup"');
     expect(html).toMatch(/role="radio"[^>]*aria-checked="true"[^>]*>[^<]*/);
     expect(html).toContain('data-testid="dice-mode-hint"');
@@ -85,19 +85,21 @@ describe("DiceFields", () => {
     expect(html).toContain("30%");
     expect(html).toContain("ROLL LOG");
     const radios = [...html.matchAll(/role="radio"[^>]*aria-checked="(true|false)"/g)].map((m) => m[1]);
-    expect(radios).toEqual(["false", "true", "false"]);
+    // the mode, then when to roll (tense scenes by default)
+    expect(radios).toEqual(["false", "true", "false", "false", "true", "false"]);
+    expect(html).toContain('data-testid="dice-when-options"');
   });
 
   it("the picked mode is the one aria-checked (strict = the third button)", () => {
     const html = dice("strict");
     const radios = [...html.matchAll(/role="radio"[^>]*aria-checked="(true|false)"/g)].map((m) => m[1]);
-    expect(radios).toEqual(["false", "false", "true"]);
+    expect(radios.slice(0, 3)).toEqual(["false", "false", "true"]);
   });
 
   it("disabled: every radio button is disabled", () => {
     const html = dice("flavour", { disabled: true });
     const buttons = html.match(/<button[^>]*role="radio"[^>]*>/g) ?? [];
-    expect(buttons.length).toBe(3);
+    expect(buttons.length).toBe(6);
     for (const b of buttons) expect(b).toContain("disabled");
   });
 });
