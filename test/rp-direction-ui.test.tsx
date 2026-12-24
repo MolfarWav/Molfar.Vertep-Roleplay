@@ -7,7 +7,7 @@ import { describe, expect, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
 (globalThis as any).location ??= { pathname: "/app/u/roleplay/", origin: "http://localhost", href: "http://localhost/app/u/roleplay/", search: "", hash: "" };
-const { DirectorBarView } = await import("../src/components/chat/director-bar");
+const { DirectorBarView, DirectionOffChip } = await import("../src/components/chat/director-bar");
 const { PresenceMark } = await import("../src/components/chat/group-member-bar");
 const { actLine, barMode, errorKey, fireBlockedKey, fireFor, lastRun, logWords, markText, namesOf, presenceOf, ruleStatusLine, tagKey } = await import("../src/lib/direction-ui");
 const { RuleNumbers, RulesTabView } = await import("../src/components/chat/direction-sheet");
@@ -59,25 +59,14 @@ describe("the director bar", () => {
     expect(html).toContain("3 here");
   });
 
-  it("no model: a tonal 'Pick a model', the switch disabled with its reason in words, no scene chip, no Rules button", () => {
-    const html = bar(base({ config: { model: "" }, chat: { on: false, lock: null, returning: null } }));
-    expect(html).toContain('data-mode="no-model"');
-    expect(html).toContain("Pick a model");
-    expect(html).toContain("Pick a model first");
-    expect(html).toContain('data-testid="director-need-model"');
-    expect(html).not.toContain('data-testid="director-scene"');
-    expect(html).not.toContain('data-testid="director-rules"');
-    expect(/data-testid="director-switch"[^>]*data-disabled|data-disabled[^>]*data-testid="director-switch"|disabled=""[^>]*data-testid="director-switch"|data-testid="director-switch"[^>]*disabled=""/.test(html)).toBe(true);
-  });
-
-  it("off: folds to the icon, 'Direction: off' and the switch", () => {
-    const html = bar(base({ chat: { on: false, lock: null, returning: null } }));
-    expect(html).toContain('data-mode="off"');
-    expect(html).toContain("Direction: off");
-    expect(html).toContain('data-testid="director-switch"');
-    expect(html).not.toContain('data-testid="director-scene"');
-    expect(html).not.toContain('data-testid="director-model"');
-    expect(html).not.toContain('data-testid="director-rules"');
+  it("off or no model: no bar at all, one chip stands for it and does not ask for a model", () => {
+    for (const st of [base({ chat: { on: false, lock: null, returning: null } }), base({ config: { model: "" } })]) {
+      expect(bar(st)).toBe("");
+      const chip = renderToStaticMarkup(<DirectionOffChip chat={{ id: "c1" } as never} state={st} />);
+      expect(chip).toContain('data-testid="director-off"');
+      expect(chip).toContain("Direction: off");
+      expect(chip).not.toContain("Pick a model");
+    }
   });
 
   it("running: the scene chip pulses and says it is reading", () => {
