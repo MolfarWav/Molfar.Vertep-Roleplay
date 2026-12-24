@@ -1,4 +1,4 @@
-<!-- source: 48625789cc04 -->
+<!-- source: 97efc1a7d132 -->
 # La tua prima storia
 
 Questo è il percorso più breve da un Roleplay vuoto a una storia in corso, e un elenco di ciò che avviene da solo affinché nulla ti sorprenda. Prima ti serve una connessione a un modello: vedi [[vertep:models]].
@@ -6,7 +6,7 @@ Questo è il percorso più breve da un Roleplay vuoto a una storia in corso, e u
 ## Passi
 
 1. **Scegli un personaggio.** Fino alla prima chat, la Home mostra un personaggio pronto, Dzvinka, con il pulsante **Start chat**. Se nessun modello è ancora connesso, premi prima **Connect a model** in alto; la richiesta scompare da sola quando c'è un modello. Per interpretare qualcun altro, usa una delle tre opzioni qui sotto: **Import card** (un file PNG o JSON), **Find one in the Marketplace** o **Create your own**. Una scheda che porti o crei prende il posto di Dzvinka nella Home. Dopo la prima chat la Home mostra quella chat e la tua libreria, e la riga **Add to Home** contiene gli altri blocchi; quelli che hanno qualcosa da mostrare compaiono da soli. Vedi [[characters]].
-2. **Salvala.** L'editor della scheda conserva le modifiche in una bozza finché non premi "Save changes".
+2. **Salvala.** L'editor della scheda conserva le modifiche in una bozza finché non premi il grande pulsante "Save changes" in fondo.
 3. **Scegli una persona** (chi interpreti) nella sezione Persone, oppure mantieni quella predefinita. "Use this persona" la rende predefinita.
 4. **Avvia una chat.** Premi "New chat" sulla scheda. Finché la tua persona è ancora "You", il passo chiede prima "What is your name in the story?" (puoi lasciarlo vuoto). Premi **Start**: la chat si apre con il primo messaggio della scheda. Preset e agenti sono sotto **Style of replies**.
 5. **Controlla il modello.** La pillola nell'intestazione della chat ha una scheda Model; scegliere lì un modello cambia solo questa chat.

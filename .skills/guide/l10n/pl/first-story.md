@@ -1,4 +1,4 @@
-<!-- source: 48625789cc04 -->
+<!-- source: 97efc1a7d132 -->
 # Twoja pierwsza historia
 
 To najkrótsza droga od pustego Roleplay do działającej historii oraz lista tego, co dzieje się samo, aby nic cię nie zaskoczyło. Najpierw potrzebujesz połączenia z modelem: zobacz [[vertep:models]].
@@ -6,7 +6,7 @@ To najkrótsza droga od pustego Roleplay do działającej historii oraz lista te
 ## Kroki
 
 1. **Wybierz postać.** Zanim zaczniesz pierwszą rozmowę, na Home widzisz jedną gotową postać — Dzvinkę — z przyciskiem **Start chat**. Jeśli jeszcze nie podłączono modelu, najpierw naciśnij **Connect a model** u góry; ten komunikat zniknie sam, gdy model będzie dostępny. Żeby zagrać kogoś innego, skorzystaj z jednej z trzech opcji poniżej: **Import card** (plik PNG lub JSON), **Find one in the Marketplace** lub **Create your own**. Karta, którą wczytasz lub stworzysz, zajmie miejsce Dzvinki na Home. Po pierwszej rozmowie Home wyświetla tę rozmowę i twoją bibliotekę, a w wierszu **Add to Home** znajdują się pozostałe bloki; te, które mają co pokazać, pojawiają się same. Zobacz [[characters]].
-2. **Zapisz ją.** Edytor kart trzyma zmiany w szkicu, dopóki nie naciśniesz „Save changes”.
+2. **Zapisz ją.** Edytor kart trzyma zmiany w szkicu, dopóki nie naciśniesz dużego przycisku „Save changes” na dole.
 3. **Wybierz personę** (kim grasz) w sekcji Personas albo zostaw domyślną. „Use this persona” czyni ją twoją domyślną.
 4. **Zacznij czat.** Naciśnij „New chat” na karcie. Dopóki twoja persona to wciąż "You", krok najpierw pyta „What is your name in the story?” (możesz zostawić puste). Naciśnij **Start**: czat otwiera się z pierwszą wiadomością karty. Preset i agenci są pod **Style of replies**.
 5. **Sprawdź model.** Pigułka w nagłówku czatu ma kartę Model; wybór modelu tam zmienia tylko ten czat.

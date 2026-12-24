@@ -1,4 +1,4 @@
-<!-- source: 48625789cc04 -->
+<!-- source: 97efc1a7d132 -->
 # Je eerste verhaal
 
 Dit is de kortste weg van een lege Roleplay naar een lopend verhaal, en een lijst van wat vanzelf gebeurt zodat niets je verrast. Je hebt eerst een modelverbinding nodig: zie [[vertep:models]].
@@ -6,7 +6,7 @@ Dit is de kortste weg van een lege Roleplay naar een lopend verhaal, en een lijs
 ## Stappen
 
 1. **Kies een personage.** Tot je eerste chat zie je op Home één kant-en-klaar personage, Dzvinka, met een knop **Start chat**. Is er nog geen model aangesloten, druk dan eerst boven aan op **Connect a model**; dat verzoek verdwijnt vanzelf zodra er een model is. Wil je iemand anders spelen, gebruik dan een van de drie manieren hieronder: **Import card** (een PNG- of JSON-bestand), **Find one in the Marketplace** of **Create your own**. Een kaart die je meeneemt of maakt, neemt de plek van Dzvinka op Home in. Na de eerste chat toont Home die chat en je bibliotheek, en de rij **Add to Home** bevat de andere blokken; die met iets te tonen komen vanzelf. Zie [[characters]].
-2. **Sla hem op.** De kaarteditor bewaart wijzigingen in een concept totdat je op "Save changes" drukt.
+2. **Sla hem op.** De kaarteditor bewaart wijzigingen in een concept totdat je onderaan op de grote knop "Save changes" drukt.
 3. **Kies een persona** (wie je speelt) in de sectie Persona's, of behoud de standaard. "Use this persona" maakt hem je standaard.
 4. **Start een chat.** Druk op "New chat" op de kaart. Zolang je persona nog "You" is, vraagt de stap eerst "What is your name in the story?" (je kunt het leeg laten). Druk op **Start**: de chat opent met het eerste bericht van de kaart. Preset en agents staan onder **Style of replies**.
 5. **Controleer het model.** De pil in de chatkop heeft een tabblad Model; daar een model kiezen wijzigt alleen deze chat.

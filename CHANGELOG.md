@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.223.0 (2026-12-24)
 
 One way to save a card and a persona (Molfar.Vertep#715).
 
