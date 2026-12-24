@@ -1,4 +1,4 @@
-<!-- source: 40e763b1bdd1 -->
+<!-- source: f433e270ab75 -->
 # 캐릭터, 페르소나 및 그룹
 
 플레이하는 모든 것은 네 개의 섹션에 있습니다: Characters, Groups, Personas, Marketplace. 이 페이지는 각각의 용도를 설명합니다. 세부 사항은 도움말 문서 *Your characters*, *The card editor tabs*, *Groups of characters*에 있습니다.
@@ -38,7 +38,7 @@
 
 Identity와 Notes를 제외한 모든 섹션에는 "In chats" 스위치가 있습니다. 꺼진 섹션은 필드를 유지하지만 텍스트를 작성하지 않으므로 채팅이 보지 못하고 모든 채팅이 더 적은 토큰을 나릅니다. "Fill empty"도 이를 건너뜁니다. Sexuality, Trauma, Circles, Cognition은 켜거나 채우기 전까지 꺼진 상태로 시작합니다.
 
-**Summary**는 Personality 섹션 하단에 있습니다. 그 위의 목록(Strengths, Flaws, Traits 등)은 채우고 훑어보기 쉽지만, 모델은 짧은 라벨을 명령으로 읽는 경향이 있어 캐릭터의 의심을 잃습니다. Summary는 같은 캐릭터를 평이한 산문으로 표현하며 목록을 대신합니다. "Chats get"은 "Lists" 또는 "Summary" 중 하나만 보내며, 각각의 크기를 표시합니다. "Write Summary"는 목록과 카드의 원본 텍스트에서 작성하며, Versions가 첫 "Structure it" 이전의 내용을 보존합니다. 제안을 편집한 다음 "Use this" 또는 "Discard"를 누르세요. 직접 작성할 수도 있습니다. 채팅이 Summary를 받는 동안 목록은 메모로 남습니다. 하나를 변경하면 텍스트를 다시 쓰거나 여전히 맞는지 확인하라는 줄이 나타납니다. "Also covers Cognition"과 "Also covers Behaviors"는 해당 섹션을 산문에 포함하며, 그러면 별도로 전송되지 않습니다. Speech는 항상 전송됩니다. 내레이터 카드의 각 캐릭터는 자체 Summary를 가지며, 페르소나에는 없습니다. 좋은 순서는 "Structure it", "Fill empty", "Write Summary"입니다.
+**Summary**는 Personality 섹션 하단에 있습니다. 그 위의 목록(Strengths, Flaws, Traits 등)은 채우고 훑어보기 쉽지만, 모델은 짧은 라벨을 명령으로 읽는 경향이 있어 캐릭터의 의심을 잃습니다. Summary는 같은 캐릭터를 평이한 산문으로 표현하며 목록을 대신합니다. "Chats get"은 "Lists" 또는 "Summary" 중 하나만 보내며, 각각의 크기를 표시합니다. "Write Summary"는 목록과 카드의 원본 텍스트에서 작성하며, Versions가 첫 "Structure it" 이전의 내용을 보존합니다. 제안을 편집한 다음 "Use this" 또는 "Discard"를 누르세요. 직접 작성할 수도 있습니다. 채팅이 Summary를 받는 동안 목록은 메모로 남습니다. 하나를 변경하면 텍스트를 다시 쓰거나 여전히 맞는지 확인하라는 줄이 나타납니다. "Also covers Cognition"과 "Also covers Behaviors"는 해당 섹션을 산문에 포함하며, 그러면 별도로 전송되지 않습니다. Speech는 항상 전송됩니다. 이야기가 캐릭터를 바꾸었을 때("How they changed", Memory 탭), 그 이야기는 바뀐 문장이 담긴 Summary를 받고, 여기의 텍스트는 당신이 쓴 그대로 남습니다; 그 아래 줄은 몇 개의 이야기에서 다르게 읽히는지 알려주고, "Open Memory"가 그곳으로 이어집니다. 내레이터 카드의 각 캐릭터는 자체 Summary를 가지며, 페르소나에는 없습니다. 좋은 순서는 "Structure it", "Fill empty", "Write Summary"입니다.
 
 **Cognition**은 Personality 바로 뒤에 있습니다: 캐릭터가 살면서 알게 된 것(처리한 구체적 상황과 아직 새로운 것), 자신을 보는 방식, 맹점(그 시각과 행동이 갈라지는 지점; 카드가 근거를 주지 않으면 비워 두세요), 사고 방식(무엇을 알아차리고 어떻게 판단하는지). 특성 목록 바로 뒤에 Personality에 기록됩니다. 카드의 모든 캐릭터가 가지며, 내레이터 카드의 추가 캐릭터도 가집니다. 페르소나에는 없습니다. 켜고 "Fill empty"를 눌러 검토할 제안을 받거나, "Structure it"이 카드에 이미 있는 내용을 가져가게 하세요.
 

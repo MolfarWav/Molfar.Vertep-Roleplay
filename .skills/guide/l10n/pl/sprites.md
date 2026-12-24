@@ -1,13 +1,34 @@
-<!-- source: 127493676099 -->
+<!-- source: 6f8044399295 -->
 # Sprite'y i okna sprite'ów
 
 Sprite'y to małe obrazki postaci, po jednym na każdą emocję, które pojawiają się nad czatem i zmieniają się wraz z biegiem historii. Ta strona jest dla tych, którzy chcą widzieć kilka postaci naraz, w grupie lub z kartą narratora, albo zbudować wygląd jak z visual novel.
 
 ## Czym jest okno sprite'a
 
-Okno sprite'a unosi się nad czatem i pokazuje **jedną postać**. Wybiera obrazek na podstawie ostatnich kwestii tej postaci (według tych samych reguł słów kluczowych co dotąd; żaden model nie jest wywoływany), a obrazek zostaje, dopóki postać znów się nie odezwie. Karta narratora, która zapisuje swoje postacie jako kwestie ("Aria: ..."), daje każdej z nich własne kwestie; ta, która pisze prozą ("Aria śmieje się z radości"), daje każdej z nich zdania, które je nazywają, a gdy nie pokazują one emocji, decyduje cała wiadomość. Przeciągnij okno, gdzie chcesz, przeciągnij jego dolny róg, aby zmienić rozmiar (dwukrotne kliknięcie rogu przywraca rozmiar domyślny), i naciśnij **×**, aby zwinąć je do małej okrągłej pastylki; naciśnij pastylkę, aby je przywrócić.
+Okno sprite'a unosi się nad czatem i pokazuje **jedną postać**. Wybiera obrazek na podstawie ostatnich kwestii tej postaci (patrz „Jak wybierana jest emocja”; żaden model nie jest wywoływany), a obrazek zostaje, dopóki postać znów się nie odezwie. Karta narratora, która zapisuje swoje postacie jako kwestie ("Aria: ..."), daje każdej z nich własne kwestie; ta, która pisze prozą ("Aria śmieje się z radości"), daje każdej z nich zdania, które je nazywają, a gdy nie pokazują one emocji, decyduje cała wiadomość. Przeciągnij okno, gdzie chcesz, przeciągnij jego dolny róg, aby zmienić rozmiar (dwukrotne kliknięcie rogu przywraca rozmiar domyślny), i naciśnij **×**, aby zwinąć je do małej okrągłej pastylki; naciśnij pastylkę, aby je przywrócić.
 
-Sprite'y dodajesz do karty w edytorze, w zakładce **More**, **Sprites**. W ustawieniach jest jeden przełącznik, "Expression Sprites", który wyłącza wszystkie okna.
+Sprite'y dodajesz do karty w edytorze, w zakładce **More**, **Sprites**. Settings > Chat Behavior ma przełącznik „Expression Sprites”, który wyłącza wszystkie okna, oraz dwa wybory, który obrazek gdzie trafia.
+
+## Który obrazek gdzie trafia
+
+Postać może mieć do trzech zestawów obrazków: **Portrait** (głowa i ramiona), **Waist up** i **Full body**. Każde miejsce w czacie pokazuje swój własny zestaw:
+
+- **Beside the text** (awatara po lewej stronie odpowiedzi i małe okrągłe obrazki nad polem wiadomości na telefonie): Portrait, chyba że wybierzesz inny.
+- **In the windows**: Waist up, chyba że wybierzesz inny.
+
+Wybierz dla każdego czatu w Settings > Chat Behavior: „Sprite beside the text” i „Sprite in the windows”. Wybierz dla jednego czatu w zębatce okna sprite'a, pod „Which picture goes where, in this chat”; „As in Settings” wraca. Postać, która nie ma wybranego zestawu, pokazuje najbliższy, jaki ma. Jeśli zębatka mówi, że sprite'y nie podają jeszcze swojego widoku, otwórz Sprites karty i ustaw widok jej obrazków.
+
+## Jak wybierana jest emocja
+
+Aplikacja czyta własną część odpowiedzi postaci w poszukiwaniu uczuć i gestów, po angielsku, ukraińsku i rosyjsku („she smirked”, „he yawned”, „her cheeks flushed”). Koniec odpowiedzi waży więcej niż jej początek, to, co opowiedziane, waży więcej niż to, co powiedziane na głos, a „not angry” nie liczy się jako złość.
+
+Gdy Dashboard jest włączony, nastrój, który odczytał dla tej postaci, też się liczy. Decyduje, gdy sam tekst nie pokazuje żadnego uczucia; silne uczucie w tekście ma pierwszeństwo. To nie dodaje wywołania modelu.
+
+Mały zestaw wystarczy. Przy dwunastu twarzach (calm, smile, shy, sad, angry, surprised, laugh, sleepy, smirk, love, scared, disgust) każde uczucie, które zna aplikacja, pokazuje najbliższą twarz. Odpowiedź bez uczucia pokazuje domyślną ekspresję karty, potem twarz spokojną lub neutralną, potem wesołą, potem pierwszy obrazek. Nazwy plików mogą być też po ukraińsku lub rosyjsku.
+
+## Dodawanie całego folderu
+
+W Sprites karty **Add a folder** (albo upuszczenie folderu na panel) bierze każdy obrazek w środku. Nazwy plików mówią emocję, a nazwy folderów też są czytane: `portrait`, `avatars`, `bust`, `waist-up` lub `full` mówią widok, a kolejny folder to strój. Okno pokazuje, jak każdy plik został zrozumiany, zanim cokolwiek zostanie zapisane.
 
 ## Jedno okno czy kilka
 

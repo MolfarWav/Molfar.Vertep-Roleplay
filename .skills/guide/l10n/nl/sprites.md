@@ -1,13 +1,34 @@
-<!-- source: 127493676099 -->
+<!-- source: 6f8044399295 -->
 # Sprites en spritevensters
 
 Sprites zijn kleine plaatjes van een personage, één per emotie, die boven de chat verschijnen en veranderen naarmate het verhaal vordert. Deze pagina is voor wie meerdere personages tegelijk wil zien, in een groep of met een vertellerkaart, of een visual-novel-look wil opbouwen.
 
 ## Wat een spritevenster is
 
-Een spritevenster zweeft boven de chat en toont **één personage**. Het kiest het plaatje op basis van de laatste regels van dat personage zelf (met dezelfde trefwoordregels als voorheen; er wordt geen model aangeroepen), en het plaatje blijft staan tot het personage weer spreekt. Een vertellerkaart die zijn personages als regels schrijft ("Aria: ...") geeft elk van hen hun eigen regels; een die proza schrijft ("Aria lacht van vreugde") geeft elk van hen de zinnen die hen noemen, en wanneer die geen emotie tonen, beslist het hele bericht. Sleep een venster waar je maar wilt, sleep de onderste hoek om het formaat te wijzigen (dubbelklik op de hoek om terug te gaan naar het standaardformaat) en druk op **×** om het op te vouwen tot een klein rond bolletje; druk op het bolletje om het terug te halen.
+Een spritevenster zweeft boven de chat en toont **één personage**. Het kiest het plaatje op basis van de laatste regels van dat personage zelf (zie "Hoe de emotie wordt gekozen"; er wordt geen model aangeroepen), en het plaatje blijft staan tot het personage weer spreekt. Een vertellerkaart die zijn personages als regels schrijft ("Aria: ...") geeft elk van hen hun eigen regels; een die proza schrijft ("Aria lacht van vreugde") geeft elk van hen de zinnen die hen noemen, en wanneer die geen emotie tonen, beslist het hele bericht. Sleep een venster waar je maar wilt, sleep de onderste hoek om het formaat te wijzigen (dubbelklik op de hoek om terug te gaan naar het standaardformaat) en druk op **×** om het op te vouwen tot een klein rond bolletje; druk op het bolletje om het terug te halen.
 
-Sprites voeg je aan een kaart toe in de editor, tabblad **More**, **Sprites**. Instellingen heeft één schakelaar, "Expression Sprites", die alle vensters uitzet.
+Sprites voeg je aan een kaart toe in de editor, tabblad **More**, **Sprites**. Settings > Chat Behavior heeft een schakelaar, "Expression Sprites", die elk venster uitzet, en twee keuzes voor welk plaatje waar komt.
+
+## Welk plaatje waar komt
+
+Een personage kan tot drie sets plaatjes hebben: **Portrait** (hoofd en schouders), **Waist up** en **Full body**. Elke plek in de chat toont zijn eigen set:
+
+- **Beside the text** (de avatar links van een antwoord, en de kleine ronde plaatjes boven het berichtvak op een telefoon): Portrait, tenzij je een andere kiest.
+- **In the windows**: Waist up, tenzij je een andere kiest.
+
+Kies voor elke chat in Settings > Chat Behavior: "Sprite beside the text" en "Sprite in the windows". Kies voor één chat in het tandwiel van een spritevenster, onder "Which picture goes where, in this chat"; "As in Settings" gaat terug. Een personage dat de gekozen set niet heeft, toont de dichtstbijzijnde die het wel heeft. Als het tandwiel zegt dat de sprites hun aanzicht nog niet zeggen, open dan de Sprites van de kaart en stel het aanzicht van de plaatjes in.
+
+## Hoe de emotie wordt gekozen
+
+De app leest het eigen deel van het personage in het antwoord op gevoelens en gebaren, in het Engels, Oekraïens en Russisch ("she smirked", "he yawned", "her cheeks flushed"). Het einde van een antwoord weegt zwaarder dan het begin, wat verteld wordt weegt zwaarder dan wat hardop wordt gezegd, en "not angry" telt niet als boos.
+
+Wanneer het Dashboard aan staat, telt de stemming die het voor dat personage las ook mee. Het beslist wanneer de tekst zelf geen gevoel toont; een sterk gevoel in de tekst gaat voor. Dit voegt geen modelaanroep toe.
+
+Een kleine set is genoeg. Met twaalf gezichten (kalm, glimlach, verlegen, verdrietig, boos, verrast, lach, slaperig, grijns, liefde, bang, walging) toont elk gevoel dat de app kent het dichtstbijzijnde gezicht. Een antwoord zonder gevoel toont de standaarduitdrukking van de kaart, daarna het kalme of neutrale gezicht, dan een vrolijk gezicht, dan het eerste plaatje. Bestandsnamen mogen ook in het Oekraïens of Russisch zijn.
+
+## Een hele map toevoegen
+
+In de Sprites van de kaart neemt **Add a folder** (of zet een map neer op het paneel) elk plaatje erin. Bestandsnamen zeggen de emotie, en mapnamen worden ook gelezen: `portrait`, `avatars`, `bust`, `waist-up` of `full` zeggen het aanzicht, en een andere map is een outfit. Een venster toont hoe elk bestand werd begrepen voordat er iets wordt opgeslagen.
 
 ## Eén venster of meerdere
 

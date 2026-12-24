@@ -1,4 +1,4 @@
-<!-- source: 40e763b1bdd1 -->
+<!-- source: f433e270ab75 -->
 # 角色、人设与群组
 
 你游玩的一切都存在于四个板块中：角色、群组、人设和市场。本页说明各自的用途；帮助文章*你的角色*、*卡片编辑器标签页*和*角色群组*有详细说明。
@@ -38,7 +38,7 @@
 
 除 Identity 和 Notes 外，每个部分都有一个 "In chats" 开关。关闭的部分保留其字段但不写入任何文本，因此聊天看不到它，每个聊天携带的 token 也更少；"Fill empty" 也会跳过它。Sexuality、Trauma、Circles 和 Cognition 初始为关闭，直到你开启或填写它们。
 
-**Summary** 位于 Personality 部分的底部。它上面的列表（Strengths、Flaws、Traits 等）容易填写和浏览，但模型倾向于把简短标签当作指令，从而丢失角色的疑虑。Summary 是用平实散文描述的同一个角色，并取代这些列表："Chats get" 会发送 "Lists" 或 "Summary"，绝不会同时发送，并显示各自的大小。"Write Summary" 会根据列表和卡片的原始文本撰写它，Versions 会保留第一次 "Structure it" 之前的原始文本；你可以编辑提议，然后按 "Use this" 或 "Discard"。你也可以手动编写。当聊天使用 Summary 时，列表会保留为你的笔记：在你更改其中一项后，会有一行提示重写文本或确认它仍然适用。"Also covers Cognition" 和 "Also covers Behaviors" 会把那些部分纳入散文，之后它们就不会单独发送；Speech 始终会发送。叙述者卡片的每个角色都有自己的 Summary；人设没有。一个良好的顺序是 "Structure it"，然后 "Fill empty"，再 "Write Summary"。
+**Summary** 位于 Personality 部分的底部。它上面的列表（Strengths、Flaws、Traits 等）容易填写和浏览，但模型倾向于把简短标签当作指令，从而丢失角色的疑虑。Summary 是用平实散文描述的同一个角色，并取代这些列表："Chats get" 会发送 "Lists" 或 "Summary"，绝不会同时发送，并显示各自的大小。"Write Summary" 会根据列表和卡片的原始文本撰写它，Versions 会保留第一次 "Structure it" 之前的原始文本；你可以编辑提议，然后按 "Use this" 或 "Discard"。你也可以手动编写。当聊天使用 Summary 时，列表会保留为你的笔记：在你更改其中一项后，会有一行提示重写文本或确认它仍然适用。"Also covers Cognition" 和 "Also covers Behaviors" 会把那些部分纳入散文，之后它们就不会单独发送；Speech 始终会发送。当一个故事改变了角色（“How they changed”，Memory 标签页）时，那个故事会得到带有已更改句子的 Summary，而这里的文本保持你编写时的原样；它下面有一行说明在多少个故事中读起来不同，“Open Memory”会带你到那里。叙述者卡片的每个角色都有自己的 Summary；人设没有。一个良好的顺序是 "Structure it"，然后 "Fill empty"，再 "Write Summary"。
 
 **Cognition** 紧接在 Personality 之后：角色从亲身经历中知道什么（他们处理过的具体情境，以及对他们来说仍然陌生的事物）、他们如何看待自己、他们的盲点（这种看法与他们的行为在哪里出现分歧；除非卡片提供了依据，否则留空）以及他们如何思考（他们会注意到什么以及如何判断）。它会写入 Personality，紧跟在特质列表之后。卡片的每个角色都有它，叙述者卡片中添加的角色也有；人设没有。开启它并按下它的 "Fill empty" 可获得一份建议供你审阅，或者让 "Structure it" 采用卡片已经写出的内容。
 

@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.207.0 (2026-12-24)
 
 - New: **a story changes the Summary itself (Molfar.Vertep#678).** When chats get the Summary, a block of "How they changed" that updates the card used to go into a part of its own, far from the text it corrected. Now its words stand where the replaced sentence stood, only in the chats where the block acts; the card and the other stories keep the old sentence. In the Memory tab pick a chat and open "Summary in this story" to read the whole text as that chat gets it, with the new sentences marked and, on a switch, the old ones. A proposal shows its place in the paragraph, and "Put it in place of this sentence" turns that off. "Only with" one person and something new still go into the separate part.
 - New: after you rewrite the Summary, one notice says how many changes lost their sentence, and "Find all" looks for all of them in one request. The Profile tab says in how many stories the Summary reads differently.

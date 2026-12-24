@@ -1,13 +1,34 @@
-<!-- source: 127493676099 -->
+<!-- source: 6f8044399295 -->
 # Sprite'lar ve sprite pencereleri
 
 Sprite'lar, bir karakterin her duygu için bir tane olan küçük resimleridir; sohbetin üzerinde görünür ve hikâye ilerledikçe değişir. Bu sayfa, birden fazla karakteri aynı anda görmek isteyenler (bir grupta ya da anlatıcı kartıyla) ve görsel roman görünümü kurmak isteyenler için.
 
 ## Sprite penceresi nedir
 
-Bir sprite penceresi sohbetin üzerinde süzülür ve **tek bir karakteri** gösterir. Resmi, o karakterin kendi son repliklerinden seçer (eskisiyle aynı anahtar sözcük kurallarıyla; hiçbir model çağrılmaz) ve resim, karakter yeniden konuşana kadar kalır. Karakterlerini replik olarak yazan bir anlatıcı kartı ("Aria: ...") her birine kendi repliklerini verir; düz yazı yazan bir kart ("Aria laughs with joy") ise her birine onları adlandıran cümleleri verir ve bunlar hiçbir duygu göstermediğinde tüm mesaj karar verir. Bir pencereyi istediğin yere sürükle, yeniden boyutlandırmak için alt köşesini sürükle (varsayılan boyuta dönmek için köşeye çift tıkla) ve onu küçük yuvarlak bir çipe katlamak için **×** düğmesine bas; geri getirmek için çipe bas.
+Bir sprite penceresi sohbetin üzerinde süzülür ve **tek bir karakteri** gösterir. Resmi, o karakterin kendi son repliklerinden seçer (bkz. "Duygu nasıl seçilir"; hiçbir model çağrılmaz) ve resim, karakter yeniden konuşana kadar kalır. Karakterlerini replik olarak yazan bir anlatıcı kartı ("Aria: ...") her birine kendi repliklerini verir; düz yazı yazan bir kart ("Aria laughs with joy") ise her birine onları adlandıran cümleleri verir ve bunlar hiçbir duygu göstermediğinde tüm mesaj karar verir. Bir pencereyi istediğin yere sürükle, yeniden boyutlandırmak için alt köşesini sürükle (varsayılan boyuta dönmek için köşeye çift tıkla) ve onu küçük yuvarlak bir çipe katlamak için **×** düğmesine bas; geri getirmek için çipe bas.
 
-Sprite'lar, düzenleyicide bir karta **More** sekmesinden, **Sprites** bölümünden eklenir. Ayarlar'da tüm pencereleri kapatan tek bir anahtar var: "Expression Sprites".
+Sprite'lar, düzenleyicide bir karta **More** sekmesinden, **Sprites** bölümünden eklenir. Settings > Chat Behavior'da tüm pencereleri kapatan bir anahtar ("Expression Sprites") ve hangi resmin nerede görüneceğine dair iki seçenek vardır.
+
+## Hangi resim nerede görünür
+
+Bir karakterin en fazla üç resim seti olabilir: **Portrait** (baş ve omuzlar), **Waist up** ve **Full body**. Sohbetteki her yer kendi setini gösterir:
+
+- **Beside the text** (bir repliğin solundaki avatar ve telefonda mesaj kutusunun üstündeki küçük yuvarlak resimler): Başka birini seçmediğiniz sürece Portrait.
+- **In the windows**: Başka birini seçmediğiniz sürece Waist up.
+
+Her sohbet için Settings > Chat Behavior'da seçin: "Sprite beside the text" ve "Sprite in the windows". Tek bir sohbet için bir sprite penceresinin dişlisinden, "Which picture goes where, in this chat" altından seçin; "As in Settings" geri döner. Seçilen seti olmayan bir karakter, sahip olduğu en yakın olanı gösterir. Dişli, sprite'ların henüz görünümlerini söylemediğini söylüyorsa, kartın Sprites bölümünü açın ve resimlerinin görünümünü ayarlayın.
+
+## Duygu nasıl seçilir
+
+Uygulama, repliğin karakterin kendine ait olan bölümünü İngilizce, Ukraynaca ve Rusça olarak duygular ve jestler için okur ("she smirked", "he yawned", "her cheeks flushed"). Bir repliğin sonu başlangıcından daha ağır basar, anlatılan şey yüksek sesle söylenenden daha ağır basar ve "not angry" kızgın sayılmaz.
+
+Dashboard açıkken, o karakter için okuduğu ruh hali de sayılır. Metnin kendisi hiçbir duygu göstermediğinde o karar verir; metindeki güçlü bir duygu önce gelir. Bu hiçbir model çağrısı eklemez.
+
+Küçük bir set yeterlidir. On iki yüzle (calm, smile, shy, sad, angry, surprised, laugh, sleepy, smirk, love, scared, disgust) uygulamanın bildiği her duygu en yakın yüzü gösterir. Duygusuz bir replik kartın varsayılan ifadesini gösterir, sonra sakin ya da nötr yüzü, sonra neşeli birini, sonra ilk resmi. Dosya adları Ukraynaca ya da Rusça da olabilir.
+
+## Bütün bir klasör ekleme
+
+Kartın Sprites bölümünde, **Add a folder** (ya da panelin üzerine bir klasör bırakın) içindeki her resmi alır. Dosya adları duyguyu söyler ve klasör adları da okunur: `portrait`, `avatars`, `bust`, `waist-up` ya da `full` görünümü söyler, başka bir klasör ise bir kıyafettir. Bir pencere, herhangi bir şey saklanmadan önce her dosyanın nasıl anlaşıldığını gösterir.
 
 ## Tek pencere ya da birkaç pencere
 
