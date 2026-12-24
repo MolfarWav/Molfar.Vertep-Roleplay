@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { isJanitorLink, janitorCard, nameFromLink, readJanitorPrompt, restoreUser, userMentions, type PromptMessage } from "../src/lib/janitor-card";
+import { addLore, isJanitorLink, janitorCard, loreEntries, nameFromLink, readJanitorPrompt, restoreUser, userMentions, type PromptMessage } from "../src/lib/janitor-card";
 
 // invented samples: the site documents no layout, so these cover the shapes the reader must survive
 const TAGGED: PromptMessage[] = [
@@ -32,6 +32,7 @@ describe("readJanitorPrompt", () => {
       scenario: "Sam comes back to the port.",
       exampleDialogue: "Mira: You are late, Sam.",
       firstMessage: "\"The tide is late,\" Mira says to Sam.",
+      lorebook: "",
     });
   });
   it("tells the two persona blocks apart by the name on the user's line", () => {
@@ -50,6 +51,32 @@ describe("readJanitorPrompt", () => {
   it("reads the card before the first reply only", () => {
     const d = readJanitorPrompt([...TAGGED, { role: "system", content: "Write long replies." }]);
     expect(d.description).not.toContain("long replies");
+  });
+});
+
+describe("the lorebook entries that woke up", () => {
+  const long = (s: string) => `${s} ${"The tide keeps its own count. ".repeat(15)}`.trim();
+  const chat = (user: string): PromptMessage[] => [...TAGGED.slice(0, 2), { role: "user", content: user }];
+  const d = readJanitorPrompt(chat(`<context>\n${long("Port Vey floods.")}\n\nTHE LIGHTHOUSE\n\nIt is dark.\n\nSam broke it.\n\n${long("Mira fears {{user}}.")}\n</context>\n\nSam: Port`));
+
+  it("come from the user's line, apart from the card, and do not hide the name", () => {
+    expect(d.userName).toBe("Sam");
+    expect(d.description).not.toContain("Port Vey");
+    expect(loreEntries(d.lorebook)).toEqual([long("Port Vey floods."), "THE LIGHTHOUSE\n\nIt is dark.\n\nSam broke it.", long("Mira fears {{user}}.")]);
+  });
+  it("become the card's own book, always on", () => {
+    const { character_book: book } = (janitorCard(d) as { data: { character_book: { name: string; entries: Record<string, unknown>[] } } }).data;
+    expect(book.name).toBe("Mira");
+    expect(book.entries.map((e) => [e.constant, e.enabled])).toEqual([[true, true], [true, true], [true, true]]);
+    expect(book.entries[1]).toMatchObject({ comment: "THE LIGHTHOUSE", content: "THE LIGHTHOUSE\n\nIt is dark.\n\n{{user}} broke it." });
+    expect((janitorCard(readJanitorPrompt(TAGGED)) as { data: object }).data).not.toHaveProperty("character_book");
+  });
+  it("grow with the next message, each entry once", () => {
+    const next = readJanitorPrompt(chat(`<context>${long("Port Vey floods.")}\n\n${long("The guild lies.")}</context>\nSam: guild`));
+    const r = addLore(d.lorebook, next.lorebook);
+    expect(r.added).toBe(1);
+    expect(loreEntries(r.text)).toHaveLength(4);
+    expect(addLore(r.text, next.lorebook).added).toBe(0);
   });
 });
 

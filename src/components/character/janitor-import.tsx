@@ -13,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/hooks/use-t'
 import { importCardFiles } from '@/lib/card-import'
 import { ApiError, fileToDataUrl, j } from '@/lib/engine'
-import { isJanitorLink, janitorCard, nameFromLink, readJanitorPrompt, userMentions, type JanitorDraft, type PromptMessage } from '@/lib/janitor-card'
+import { addLore, isJanitorLink, janitorCard, loreEntries, nameFromLink, readJanitorPrompt, userMentions, type JanitorDraft, type PromptMessage } from '@/lib/janitor-card'
 import { useApp } from '@/lib/store'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { copyText } from '@/lib/utils'
@@ -23,6 +23,8 @@ interface CatchState {
   status: 'off' | 'starting' | 'waiting' | 'no-tunnel' | 'failed'
   url?: string
   key?: string
+  /** The address works only in a browser on the computer where the engine runs. */
+  local?: boolean
   error?: string
   caught?: { seq: number; at: number; messages: PromptMessage[] }
 }
@@ -33,6 +35,8 @@ const installCommand = (): string => {
   if (/Windows/i.test(p)) return 'winget install --id Cloudflare.cloudflared'
   return /Mac/i.test(p) ? 'brew install cloudflared' : ''
 }
+/** The browser runs on the engine's own computer: the site's page can reach it with no tunnel. */
+const SAME_COMPUTER = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)
 const FIELDS = ['description', 'scenario', 'exampleDialogue', 'firstMessage'] as const
 
 function CopyRow({ label, value }: { label: string; value: string }) {
@@ -62,7 +66,10 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
   const openCharacterOnTab = useApp((s) => s.openCharacterOnTab)
   const [state, setState] = useState<CatchState>({ status: 'off' })
   const [asking, setAsking] = useState(false)
+  const [local, setLocal] = useState(SAME_COMPUTER)
   const [draft, setDraft] = useState<JanitorDraft | null>(null)
+  /** The draft as a poll sees it, and the name it arrived with (the user may change it in the field). */
+  const shown = useRef<{ draft: JanitorDraft; name: string } | null>(null)
   const [avatar, setAvatar] = useState('')
   const [saving, setSaving] = useState(false)
   /** The last character already shown or saved: a poll does not bring it back. */
@@ -73,11 +80,28 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
   const take = useCallback((s: CatchState) => {
     setState(s)
     if (!s.caught || s.caught.seq <= seen.current) return
-    seen.current = s.caught.seq
     // the link names the first character only
-    setDraft(readJanitorPrompt(s.caught.messages, s.caught.seq === 1 ? nameFromLink(page) : ''))
+    const next = readJanitorPrompt(s.caught.messages, s.caught.seq === 1 ? nameFromLink(page) : '')
+    const now = shown.current
+    if (now) {
+      // one more message in the same chat brings more of its lorebook; another character waits its turn
+      if (next.name !== now.name) return
+      seen.current = s.caught.seq
+      const { text, added } = addLore(now.draft.lorebook, next.lorebook)
+      if (added) toast.success(t('janitor.loreAdded', { n: added })); else toast(t('janitor.loreNone'))
+      setDraft({ ...now.draft, lorebook: text, userName: now.draft.userName || next.userName })
+      return
+    }
+    seen.current = s.caught.seq
+    shown.current = { draft: next, name: next.name }
+    setDraft(next)
     setAvatar('')
-  }, [page])
+  }, [page, t])
+
+  useEffect(() => {
+    if (!draft) shown.current = null
+    else if (shown.current) shown.current.draft = draft
+  }, [draft])
 
   // the address lives as long as the window
   useEffect(() => {
@@ -85,13 +109,14 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
     return () => {
       seen.current = 0
       setState({ status: 'off' })
+      setLocal(SAME_COMPUTER)
       setDraft(null)
       setAvatar('')
       void j('/card-catch', { method: 'DELETE' }).catch(() => { /* it closes by itself */ })
     }
   }, [open])
 
-  const polling = open && !draft && (state.status === 'starting' || state.status === 'waiting')
+  const polling = open && (state.status === 'starting' || state.status === 'waiting')
   useEffect(() => {
     if (!polling) return
     let alive = true
@@ -103,11 +128,12 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
     return () => { alive = false; clearInterval(id) }
   }, [polling, take]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const start = async () => {
+  const start = async (here = local) => {
     setAsking(true)
+    setLocal(here)
     try {
       seen.current = 0
-      take(await j<CatchState>('/card-catch', { method: 'POST', body: '{}' }))
+      take(await j<CatchState>('/card-catch', { method: 'POST', body: JSON.stringify({ local: here }) }))
     } catch (e) {
       setState({ status: 'failed', error: e instanceof ApiError && e.status === 404 ? t('janitor.oldEngine') : String((e as Error).message ?? e) })
     } finally { setAsking(false) }
@@ -170,7 +196,7 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
         )}
         {!draft && !live && (
           <div className="flex flex-col gap-3">
-            {state.status !== 'no-tunnel' && <p className="text-xs text-muted-foreground">{t('janitor.privacy')}</p>}
+            {state.status !== 'no-tunnel' && <p className="text-xs text-muted-foreground">{t(local ? 'janitor.privacyLocal' : 'janitor.privacy')}</p>}
             <Button className="self-end max-md:h-11 max-md:w-full" disabled={asking || state.status === 'starting'} onClick={() => void start()}>
               {(asking || state.status === 'starting') && <CircleNotch className="size-4 animate-spin" aria-hidden="true" />}
               {t(state.status === 'starting' ? 'janitor.opening' : state.status === 'no-tunnel' || state.status === 'failed' ? 'janitor.again' : 'janitor.start')}
@@ -195,11 +221,20 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
                 <CopyRow label={t('janitor.key')} value={state.key!} />
                 <CopyRow label={t('janitor.model')} value="vertep" />
               </Step>
-              <Step n={3}><p>{t('janitor.step3')}</p></Step>
+              <Step n={3}>
+                <p>{t('janitor.step3')}</p>
+                <p className="text-xs text-muted-foreground">{t('janitor.loreTip')}{state.local && <> {t('janitor.allowLocal')}</>}</p>
+              </Step>
             </ol>
             <p aria-live="polite" className="flex items-center gap-2 rounded-lg border bg-muted/40 p-3 text-muted-foreground">
               <CircleNotch className="size-4 shrink-0 animate-spin" aria-hidden="true" />{t('janitor.waiting')}
             </p>
+            {state.local && (
+              <div className="flex flex-col items-start gap-1 text-xs text-muted-foreground">
+                <p>{t('janitor.useTunnelHint')}</p>
+                <Button variant="link" size="sm" className="h-auto p-0 text-xs max-md:min-h-11" disabled={asking} onClick={() => void start(false)}>{t('janitor.useTunnel')}</Button>
+              </div>
+            )}
           </>
         )}
 
@@ -234,6 +269,13 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
                 <Textarea id={`janitor-${f}`} value={draft[f]} rows={f === 'description' ? 6 : 3} className="field-sizing-fixed text-xs" onChange={(e) => patch({ [f]: e.target.value })} />
               </div>
             ))}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="janitor-lorebook" className="justify-between">
+                {t('janitor.lorebook')}<span className="font-normal text-muted-foreground">{t('janitor.loreCount', { n: loreEntries(draft.lorebook).length })}</span>
+              </Label>
+              {draft.lorebook !== '' && <Textarea id="janitor-lorebook" value={draft.lorebook} rows={6} className="field-sizing-fixed text-xs" onChange={(e) => patch({ lorebook: e.target.value })} />}
+              <p className="text-xs text-muted-foreground">{t(draft.lorebook ? 'janitor.loreHint' : 'janitor.loreEmpty')}</p>
+            </div>
             <div className="sticky -bottom-4 -mx-4 -mb-4 flex flex-wrap justify-end gap-2 border-t bg-popover p-4">
               <Button variant="ghost" className="max-md:h-11" disabled={saving} onClick={() => { setDraft(null); setAvatar('') }}>{t('janitor.skip')}</Button>
               <Button variant="outline" className="max-md:h-11" disabled={saving || !draft.name.trim()} onClick={() => void save(true)}>{t('janitor.saveNext')}</Button>

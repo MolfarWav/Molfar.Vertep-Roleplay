@@ -3,7 +3,8 @@
 // characters whose author allows proxies ever arrive. Pure: the window shows the result and the user corrects it.
 //
 // The prompt's layout is not documented by the site. Seen on 2026-12-24: one system message with <Name's Persona>,
-// <Scenario> and <UserPersona>, then a user "." the site adds, the first message, and "Name: text" from the user. What is recognised by its label goes to its field; anything
+// <Scenario> and <UserPersona>, then a user "." the site adds, the first message, and "Name: text" from the user. The
+// lorebook entries that line woke up stand before it in <context>, with no keywords and no marks between them. What is recognised by its label goes to its field; anything
 // else stays in the description, so nothing is lost and "Structure it" can sort it later.
 
 export interface PromptMessage { role: 'system' | 'user' | 'assistant'; content: string }
@@ -16,6 +17,8 @@ export interface JanitorDraft {
   scenario: string
   exampleDialogue: string
   firstMessage: string
+  /** The lorebook entries that arrived, with a line "---" between them. */
+  lorebook: string
 }
 
 const tidy = (s: string): string => s.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
@@ -55,12 +58,40 @@ const CHARACTER = new Set(['personality', 'character', 'character definition', '
 const USER = new Set(['userpersona', 'user persona', 'user', 'persona'])
 const WRAPPER = new Set(['system', 'system prompt', 'instructions', 'prompt', 'context'])
 
+const CONTEXT = /<context>([\s\S]*?)<\/context>/gi
+const SPLIT = /\n\s*-{3,}\s*\n/
+/** A paragraph this long is taken for an entry of its own; shorter neighbours belong together. */
+const OWN_ENTRY = 400
+
+/** The site joins entries with blank lines, the same way an entry joins its paragraphs, so the borders are a guess the user can move. */
+function groupLore(text: string): string[] {
+  const out: string[] = []
+  let short: string[] = []
+  const flush = () => { if (short.length) out.push(short.join('\n\n')); short = [] }
+  for (const p of tidy(text).split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean)) {
+    if (p.length >= OWN_ENTRY) { flush(); out.push(p) } else short.push(p)
+  }
+  flush()
+  return out
+}
+
+export const loreEntries = (text: string): string[] => `\n${text}\n`.replace(/\r\n/g, '\n').split(SPLIT).map(tidy).filter(Boolean)
+
+/** Adds the entries of `more` that `have` does not hold yet; `added` says how many. */
+export function addLore(have: string, more: string): { text: string; added: number } {
+  const old = loreEntries(have)
+  const fresh = loreEntries(more).filter((e) => !old.some((o) => o.includes(e)))
+  return { text: [...old, ...fresh].join('\n---\n'), added: fresh.length }
+}
+
 /** Reads the prompt of a new chat. `name` is what the page's link says, for a prompt that names nobody. */
 export function readJanitorPrompt(messages: PromptMessage[], name = ''): JanitorDraft {
   const firstReply = messages.findIndex((m) => m.role === 'assistant')
   // the site puts the speaker's name before the user's line, but opens the chat with a nameless "." of its own
-  let userName = messages.filter((m) => m.role === 'user')
-    .map((m) => /^\s*([^:\n<>{}]{1,40}):\s/.exec(m.content)?.[1]?.trim()).find(Boolean) ?? ''
+  const said = messages.filter((m) => m.role === 'user')
+  let userName = said.map((m) => /^\s*([^:\n<>{}]{1,40}):\s/.exec(m.content.replace(CONTEXT, ''))?.[1]?.trim()).find(Boolean) ?? ''
+  const lorebook = said.flatMap((m) => [...m.content.matchAll(CONTEXT)]).flatMap((m) => groupLore(m[1]!))
+    .reduce((have, e) => addLore(have, e).text, '')
   let charName = ''
   const description: string[] = []
   const scenario: string[] = []
@@ -100,6 +131,7 @@ export function readJanitorPrompt(messages: PromptMessage[], name = ''): Janitor
     scenario: tidy(scenario.join('\n\n')),
     exampleDialogue: tidy(examples.join('\n\n')),
     firstMessage: firstReply < 0 ? '' : tidy(messages[firstReply]!.content),
+    lorebook,
   }
 }
 
@@ -113,17 +145,27 @@ export function restoreUser(text: string, userName: string): string {
 
 /** How many times the player's name stands in the card's text. */
 export const userMentions = (d: JanitorDraft): number =>
-  [d.description, d.scenario, d.exampleDialogue, d.firstMessage].reduce((n, s) => n + restoreUser(s.replaceAll('{{user}}', ''), d.userName).split('{{user}}').length - 1, 0)
+  [d.description, d.scenario, d.exampleDialogue, d.firstMessage, d.lorebook].reduce((n, s) => n + restoreUser(s.replaceAll('{{user}}', ''), d.userName).split('{{user}}').length - 1, 0)
 
-/** The draft as a V2 card for importCardFiles. */
+const entryTitle = (s: string): string => {
+  const line = s.split('\n')[0]!.replace(/[*_#]/g, '').trim()
+  return line.length <= 60 ? line : `${line.slice(0, 60).replace(/\s+\S*$/, '')}…`
+}
+
+/** The draft as a V2 card for importCardFiles. Entries come always on: the site sends no keywords, and one without them would never fire. */
 export function janitorCard(d: JanitorDraft): Record<string, unknown> {
   const fix = (s: string) => restoreUser(s, d.userName)
+  const entries = loreEntries(d.lorebook).map((e, id) => ({
+    id, keys: [], secondary_keys: [], comment: entryTitle(fix(e)), content: fix(e), constant: true, selective: false,
+    insertion_order: 100 + id, enabled: true, position: 'after_char', extensions: {},
+  }))
   return {
     spec: 'chara_card_v2',
     spec_version: '2.0',
     data: {
       name: d.name.trim(), description: fix(d.description), personality: '', scenario: fix(d.scenario),
       first_mes: fix(d.firstMessage), mes_example: fix(d.exampleDialogue), creator_notes: '', tags: [],
+      ...(entries.length ? { character_book: { name: d.name.trim(), description: '', extensions: {}, entries } } : {}),
     },
   }
 }
