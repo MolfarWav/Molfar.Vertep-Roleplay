@@ -4993,6 +4993,16 @@ function journalPreviousLines(ctx, B) {
   return out;
 }
 
+/** What the character cards say two people of the scene are to each other, while it stands (#706): the sensor is not to guess it anew. */
+function cardPairLines(B) {
+  const here = arr(B.present);
+  const rows = arr(B.edges)
+    .filter((e) => fromCard(e) && here.includes(e.from) && here.includes(e.to))
+    .slice(0, 12)
+    .map((e) => e.to + " is " + e.from + "'s " + (str(e.role) || pairCleanTies(e.ties).map((t) => t.label || t.type).join(", ")));
+  return rows.length ? ["Stated by their character cards, true until the story itself changes it (then name what happened in pairEvents): " + rows.join("; ") + "."] : [];
+}
+
 /** How many characters outside the scene still get their items listed for the sensor (the ones whose clothes came up last). */
 const AWAY_LISTED = 3;
 function previousStateText(ctx) {
@@ -5040,6 +5050,7 @@ function previousStateText(ctx) {
     if (arr(B.layout.objects).length) lines.push("Objects here: " + B.layout.objects.map((o) => (o.id ? o.id + " " : "") + objectText(o)).join("; ") + ".");
   }
   if (journalOnOf(ctx.cfg)) lines.push(...journalPreviousLines(ctx, B));
+  lines.push(...cardPairLines(B));
   lines.push(...agendaPreviousLines(ctx, B));
   lines.push(...agreementLines(ctx, B));
   const open = arr(ctx.threads).filter((t) => t.status === "open");
@@ -8548,13 +8559,19 @@ export function cleanEdge(e) {
 /**
  * The stored edge `prev` taking what the sensor said now (`next`, from `cleanEdge`): role and warmth are the sensor's newest words;
  * rung, feel, marks and by are the code's and stay. Ties come from the sensor only when it named some and the pair was not set by hand.
+ * A pair that stands as a character card states it (`fromCard`, #706) keeps the card's role and ties: only its warmth follows the sensor.
  */
 export function mergeEdge(prev, next) {
   const old = cleanEdge(prev) || {};
-  const out = { ...old, from: next.from, to: next.to, role: next.role, warmth: next.warmth };
-  if (next.ties && old.by !== "player") out.ties = next.ties;
+  // a pair the card states keeps the card's words and ties until the story turns it (stepPair takes the mark off); the warmth is of today
+  const card = fromCard(old);
+  const out = { ...old, from: next.from, to: next.to, role: card ? old.role : next.role, warmth: next.warmth };
+  if (next.ties && old.by !== "player" && !card) out.ties = next.ties;
   return out;
 }
+
+/** Does this side still stand as a character card states it: made from the card, with a word or a tie of the card on it (a card may state only a closeness). */
+const fromCard = (e) => isObj(e) && e.origin === "card" && !!(str(e.role) || arr(e.ties).length);
 
 /** Ties that no mirror carries: romantic ones and `other` belong to one side only. */
 const oneSidedTie = (t) => !PAIR_TIE_TYPES[t.type].inverse;
@@ -8608,15 +8625,16 @@ export function applyEdges(ctx, B, out) {
     const at = edges.findIndex((x) => x.from === from && x.to === to);
     const merged = at >= 0 ? mergeEdge(edges[at], edge) : edge;
     const reverse = edges.find((x) => x.from === to && x.to === from);
-    if (edge.ties && merged.by !== "player" && reverse?.by === "player") {
-      // A sensor report cannot change a two-sided tie held by the player on the other side.
+    const held = (x) => x?.by === "player" || fromCard(x);
+    if (edge.ties && !held(merged) && held(reverse)) {
+      // A sensor report cannot change a two-sided tie held by the player, or stated by a card, on the other side.
       const ties = pairMirrorOnto(merged.ties, reverse.ties);
       if (ties.length) merged.ties = ties;
       else delete merged.ties;
     }
     if (at >= 0) edges[at] = merged;
     else edges.push(merged);
-    if (edge.ties && merged.by !== "player") mirrorEdgeTies(edges, merged);
+    if (edge.ties && !held(merged) && !held(reverse)) mirrorEdgeTies(edges, merged);
   }
   return edges;
 }
@@ -8706,6 +8724,9 @@ export const PAIR_EVENT_ALIASES = {
 // a card's starting pair (`pairStartState`) is held to the same numbers as an event (`stepPair`).
 export { PAIR_RUNG_FEEL };
 const PAIR_EVENTS_PER_TURN = 4;
+// The events after which two people may no longer be what a card said of them (#706): from then on the sensor's words and ties for the
+// pair count again. A quarrel, a threat or a favour changes how they feel, not what they are to each other.
+const PAIR_TURNS = new Set(["alliance", "kiss", "betrayal", "broke_up", "reconciled"]);
 
 /**
  * One side of a pair after an event: `feel` moves by `delta`, the rung rises by at most one step and never falls, except that a cold
@@ -8721,6 +8742,7 @@ export function stepPair(edge, name, delta, turn) {
   if (feel <= PAIR_COLD_FEEL) rung = Math.min(rung, 2);
   if (def.cap !== undefined) rung = Math.min(rung, def.cap);
   const next = { ...edge, feel, rung, ev: { k: name, turn } };
+  if (PAIR_TURNS.has(name)) delete next.origin;
   if (rung !== was) next.marks = [...arr(edge.marks), { turn, k: "rung", v: PAIR_RUNGS[rung], ...(rung > was ? { up: true } : {}) }].slice(-EDGE_MARKS_KEPT);
   return next;
 }
@@ -8863,6 +8885,7 @@ function personWords(s) {
  * `origin: "card"`. A two-sided tie is mirrored onto the other side; closeness and feeling are not (a grudge or a crush stays one-sided),
  * but when the other person's own row names this one, that row starts the other direction in the same moment, so each card says its own
  * side. A pair that has an edge in either direction is never touched, whoever started it, so a card edited later changes new pairs only.
+ * It runs before the sensor's report of the turn is read, so the sensor's first word does not take the card's place (#706).
  * A person the registry does not know is never made. Edits `edges` in place.
  */
 export function seedCardPairs(ctx, edges, chars) {
@@ -8964,6 +8987,8 @@ export function applyOffscreenPairs(ctx, edges, list, chars, turn) {
         const edge = i >= 0 ? edges[i] : { from, to, role: "", warmth: "" };
         if (edge.by === "player") continue;
         const next = stepPair(edge, name, delta, turn);
+        // a break off screen turns the pair as one in the scene does: what the card said is over
+        if (f.change === "break") delete next.origin;
         if (i >= 0) edges[i] = next;
         else edges.push(next);
       }
@@ -9828,7 +9853,8 @@ function applySensor(ctx, out, op, model, unknownIds) {
       // a copy: without edits withPairChanges hands back the base snapshot's own list
       const edges = [...withPairChanges(base >= 0 || (B && !ctx.base.key) ? B?.edges : [], ctx.overlay, keys, base, end, turn)];
       applyOffscreenPairs(ctx, edges, ctx.offscreen, chars, turn);
-      const read = seedCardPairs(ctx, applyPairEvents(ctx, applyEdges(ctx, { edges }, out), out, turn), chars);
+      // the card speaks first (#706), then what happened between them this turn, then the sensor's words for how they stand
+      const read = applyEdges(ctx, { edges: applyPairEvents(ctx, seedCardPairs(ctx, edges, chars), out, turn) }, out);
       return withPairChanges(read, ctx.overlay, keys, end, end + 1, turn);
     })(),
     threads: applyThreads(ctx, out, turn),
