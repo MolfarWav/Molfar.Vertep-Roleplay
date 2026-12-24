@@ -6354,7 +6354,7 @@ const en = {
   'janitor.useTunnelHint': 'Does JanitorAI say “Failed to fetch”? An address on the internet may work instead. The character’s text then passes through Cloudflare’s servers.',
   'janitor.useTunnel': 'Get an internet address',
   'janitor.lorebook': 'Lorebook',
-  'janitor.loreCount': '{n} entries',
+  'janitor.loreCount': 'Entries: {n}',
   'janitor.loreHint': 'A line with --- separates two entries. JanitorAI sends no keywords, so they come in always on; add keywords later on the Lorebook tab. While this window is open, one more message in the same chat adds the entries it wakes up.',
   'janitor.loreEmpty': 'No entries came with this message. JanitorAI sends only those its words wake up: name people or places from the character’s world in the same chat, and they are added here.',
   'janitor.loreAdded': 'Lorebook entries added: {n}',
