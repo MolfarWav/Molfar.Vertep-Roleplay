@@ -404,3 +404,13 @@ Date: 2026-11-05.
 - **Why / history:** #573; the plan is `.fork/handoff/character-agenda-573/PLAN.md` in the engine repo.
 - **Trap:** the Plan check is worked out twice: `planCheckText` in the sensor prompt and `plansInCheck` again in `commitUpdate` (`ctx.planChecked`), because the route runs in two passes and the first pass's ctx is gone; both read the base snapshot and config, so they agree. A step moved every turn is not "left alone": only the Plan check, by age from `born`, catches a want the story presses forever.
 - **Trap:** fast mode (the report in the story reply) does not carry the agenda key: with `mode: "fast"` the plans stand still. Seeds come from `molfar_profile.goals` only; a character with no profile starts with none, and the sensor opens them.
+
+### The guide to the app's bracketed notes (Molfar.Vertep#706)
+- **Touches:** `NOTES_GUIDE`, `notesGuide`, `chatFeatures` (`group`), `presetFeatureNames`, `expandMacros` (`plugins/engine/plugin.js`); the openings of the notes in `plugins/relations`, `litopys`, `world`, `direction`, `engine` and the group nudge in `src/lib/seed.ts`; `{{vertep.guide}}` in `data/presets/` (Lite, Medium, Molfar, FRANKENX, each with its `_` twin and twice in the file); Sola's own words for the notes.
+- **Must stay true:** a note the story model gets under a bracketed name is in the table, or explains itself and is in the test's list of exceptions. The words after the bracket in the table are how the plugin really opens it. Sola is edited by hand when a kind of note is added.
+- **Fails in:** `test/rp-notes-guide.test.ts`, `test/rp-preset-choices.test.ts` (Lite stays light).
+
+### Locks and the card's pairs hold against every writer (Molfar.Vertep#706)
+- **Touches:** `applyLedger`, `settleSlots`, `lockBars`, `charEntry`, `applySensor`, `reapplyAgentWrites`, `mergeEdge`, `applyEdges`, `stepPair`, `applyOffscreenPairs` (`plugins/relations`); `applyDashWrites` (`plugins/agents`); `SlotControls`, `SlotRows`, `SceneBlock` in `src/components/dashboard/`.
+- **Must stay true:** a new way to change a worn item or the place asks for the lock first; a new pair event that changes what two people are to each other joins `PAIR_TURNS`.
+- **Fails in:** `test/rp-dash-locks.test.ts`, `test/rp-pair-card.test.ts`, `test/rp-agents-plugin.test.ts`.

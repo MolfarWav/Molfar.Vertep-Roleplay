@@ -81,6 +81,8 @@ export interface Edge {
   ev?: { k: string; turn: number }
   by?: 'player'
   origin?: 'card'
+  /** a story event changed the pair, and only the card's family tie still stands (#706) */
+  turned?: boolean
 }
 export type NoteTag = 'pinned' | 'important' | 'everyday'
 export const NOTE_TAGS: readonly NoteTag[] = ['pinned', 'important', 'everyday']

@@ -206,6 +206,23 @@ describe("pairs from the card", () => {
     expect(side(lastEdges("c1"), "Dov", "Aria").ties).toEqual([{ type: "rival" }]);
   });
 
+  it("a brother who betrays is still a brother: the card's family tie stays beside the story's", () => {
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Aria and Bram."), U("m3", "Go on.")]);
+    mock.push(sensor(["Aria", "Bram"], { pairEvents: [{ from: "Bram", to: "Aria", event: "betrayal" }], edges: [{ from: "Aria", to: "Bram", role: "traitor", warmth: "hurt", ties: ["rival"] }] }));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const kin = (e: any) => e.ties.map((t: any) => t.type).sort();
+    expect(side(lastEdges("c1"), "Aria", "Bram")).toMatchObject({ role: "traitor", origin: "card" });
+    expect(kin(side(lastEdges("c1"), "Aria", "Bram"))).toEqual(["rival", "sibling"]);
+    expect(kin(side(lastEdges("c1"), "Bram", "Aria"))).toEqual(["rival", "sibling"]);
+    // and in the next readings too
+    fs.appendFileSync(path.join(root, "chats", "c1.jsonl"), JSON.stringify(A("m4", "Later.")) + "\n" + JSON.stringify(U("m5", "Go on.")) + "\n");
+    mock.push(sensor(["Aria", "Bram"], { edges: [{ from: "Aria", to: "Bram", role: "enemy", warmth: "cold", ties: ["boss"] }] }));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    expect(side(lastEdges("c1"), "Aria", "Bram").role).toBe("enemy");
+    expect(kin(side(lastEdges("c1"), "Aria", "Bram"))).toEqual(["boss", "sibling"]);
+  });
+
   it("a pair the sensor described before the card said anything stays the sensor's", () => {
     const edges = [{ from: "Aria", to: "Bram", role: "rival", warmth: "cold" }];
     expect(P.mergeEdge(edges[0], { from: "Aria", to: "Bram", role: "friend", warmth: "warm", ties: [{ type: "colleague" }] })).toMatchObject({ role: "friend", ties: [{ type: "colleague" }] });

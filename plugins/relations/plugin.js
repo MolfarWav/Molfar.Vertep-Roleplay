@@ -8652,6 +8652,7 @@ export function cleanEdge(e) {
   // the last event counted for the pair, so that the same one is not counted again on the next turn
   if (isObj(e.ev) && typeof e.ev.k === "string" && e.ev.k.length > 0 && e.ev.k.length <= 24 && Number.isFinite(num(e.ev.turn))) out.ev = { k: e.ev.k, turn: Math.round(num(e.ev.turn)) };
   if (e.origin === "card") out.origin = "card";
+  if (e.origin === "card" && e.turned === true) out.turned = true;
   if (e.by === "player") out.by = "player";
   return out;
 }
@@ -8666,12 +8667,24 @@ export function mergeEdge(prev, next) {
   // a pair the card states keeps the card's words and ties until the story turns it (stepPair takes the mark off); the warmth is of today
   const card = fromCard(old);
   const out = { ...old, from: next.from, to: next.to, role: card ? old.role : next.role, warmth: next.warmth };
-  if (next.ties && old.by !== "player" && !card) out.ties = next.ties;
+  // the story turned the pair, but a brother who betrays is still a brother: the family ties of the card stay beside the story's own
+  const kin = old.turned ? kinTies(old) : [];
+  if (next.ties && old.by !== "player" && !card) out.ties = kin.length ? pairCleanTies([...kin, ...next.ties.filter((t) => !KIN_TIES.has(t.type))]) : next.ties;
   return out;
 }
 
+const KIN_TIES = new Set(["parent", "child", "sibling", "relative"]);
+const kinTies = (e) => arr(e && e.ties).filter((t) => isObj(t) && KIN_TIES.has(t.type));
+
+/** The story changed what a card said of this side: the mark of the card goes, or, when the card made them family, stays for that alone. In place. */
+function turnCardPair(edge) {
+  if (edge.origin !== "card") return;
+  if (kinTies(edge).length) edge.turned = true;
+  else delete edge.origin;
+}
+
 /** Does this side still stand as a character card states it: made from the card, with a word or a tie of the card on it (a card may state only a closeness). */
-const fromCard = (e) => isObj(e) && e.origin === "card" && !!(str(e.role) || arr(e.ties).length);
+const fromCard = (e) => isObj(e) && e.origin === "card" && e.turned !== true && !!(str(e.role) || arr(e.ties).length);
 
 /** Ties that no mirror carries: romantic ones and `other` belong to one side only. */
 const oneSidedTie = (t) => !PAIR_TIE_TYPES[t.type].inverse;
@@ -8842,7 +8855,7 @@ export function stepPair(edge, name, delta, turn) {
   if (feel <= PAIR_COLD_FEEL) rung = Math.min(rung, 2);
   if (def.cap !== undefined) rung = Math.min(rung, def.cap);
   const next = { ...edge, feel, rung, ev: { k: name, turn } };
-  if (PAIR_TURNS.has(name)) delete next.origin;
+  if (PAIR_TURNS.has(name)) turnCardPair(next);
   if (rung !== was) next.marks = [...arr(edge.marks), { turn, k: "rung", v: PAIR_RUNGS[rung], ...(rung > was ? { up: true } : {}) }].slice(-EDGE_MARKS_KEPT);
   return next;
 }
@@ -9088,7 +9101,7 @@ export function applyOffscreenPairs(ctx, edges, list, chars, turn) {
         if (edge.by === "player") continue;
         const next = stepPair(edge, name, delta, turn);
         // a break off screen turns the pair as one in the scene does: what the card said is over
-        if (f.change === "break") delete next.origin;
+        if (f.change === "break") turnCardPair(next);
         if (i >= 0) edges[i] = next;
         else edges.push(next);
       }
