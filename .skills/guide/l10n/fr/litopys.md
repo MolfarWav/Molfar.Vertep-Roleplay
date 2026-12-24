@@ -1,4 +1,4 @@
-<!-- source: 880a416c3fe3 -->
+<!-- source: 5d63e3d0b40d -->
 # Litopys : la chronique de l'histoire
 
 Litopys (la chronique) est la longue mémoire d'un chat. Elle lit l'histoire en arrière-plan et écrit un chapitre pour chaque scène terminée, ainsi que les faits que l'histoire a établis. Quand un chat devient trop long pour la fenêtre du modèle, la chronique fait avancer l'histoire. Utilisez-la pour les longues histoires ; vous n'avez pas besoin de l'activer.
@@ -23,7 +23,7 @@ Litopys (la chronique) est la longue mémoire d'un chat. Elle lit l'histoire en 
 
 ## Où regarder
 
-Appuyez sur **Record** dans l'en-tête du chat (sur un téléphone, dans le Menu) pour ouvrir la chronique de ce chat dans un panneau latéral. La section **Library** du rail affiche la chronique de chaque chat. Elle a deux vues : Overview (une chronologie, une carte par personnage, les propositions en attente) et Details avec les onglets Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity et Settings. L'onglet Activity journalise ce que Litopys a fait, avec Undo quand c'est possible. La roue dentée ("Litopys settings") définit comment la chronique est écrite.
+Ouvrez **Memory** dans le menu **Story** de l'en-tête du chat (sur un téléphone, dans le Menu) pour ouvrir la chronique de ce chat dans un panneau latéral. La section **Library** du rail affiche la chronique de chaque chat. Elle a deux vues : Overview (une chronologie, une carte par personnage, les propositions en attente) et Details avec les onglets Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity et Settings. L'onglet Activity journalise ce que Litopys a fait, avec Undo quand c'est possible. La roue dentée ("Litopys settings") définit comment la chronique est écrite.
 
 ## Souvenirs mot pour mot des chats antérieurs
 

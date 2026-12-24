@@ -1,4 +1,4 @@
-<!-- source: 880a416c3fe3 -->
+<!-- source: 5d63e3d0b40d -->
 # Litopys: der Geschichtsverlauf
 
 Litopys (die Chronik) ist das Langzeitgedächtnis eines Chats. Sie liest die Geschichte im Hintergrund und schreibt für jede abgeschlossene Szene ein Kapitel, dazu die Fakten, die die Geschichte etabliert hat. Wenn ein Chat zu lang für das Fenster des Modells wird, trägt der Verlauf die Geschichte weiter. Nutze ihn für lange Geschichten; du musst ihn nicht starten.
@@ -23,7 +23,7 @@ Litopys (die Chronik) ist das Langzeitgedächtnis eines Chats. Sie liest die Ges
 
 ## Wo du nachschaust
 
-Drücke **Record** in der Chat-Kopfzeile (auf einem Handy im Menu) für den Verlauf dieses Chats in einem Seitenbereich. Der **Library**-Abschnitt der Leiste zeigt den Verlauf jedes Chats. Er hat zwei Ansichten: Overview (eine Zeitleiste, eine Karte pro Figur, wartende Proposals) und Details mit den Tabs Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity und Settings. Der Activity-Tab protokolliert, was Litopys getan hat, mit Undo, wo möglich. Das Zahnrad ("Litopys settings") legt fest, wie der Verlauf geschrieben wird.
+Öffne **Memory** im **Story**-Menü der Chat-Kopfzeile (auf einem Handy im Menu) für den Verlauf dieses Chats in einem Seitenbereich. Der **Library**-Abschnitt der Leiste zeigt den Verlauf jedes Chats. Er hat zwei Ansichten: Overview (eine Zeitleiste, eine Karte pro Figur, wartende Proposals) und Details mit den Tabs Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity und Settings. Der Activity-Tab protokolliert, was Litopys getan hat, mit Undo, wo möglich. Das Zahnrad ("Litopys settings") legt fest, wie der Verlauf geschrieben wird.
 
 ## Wörtliche Erinnerungen an frühere Chats
 

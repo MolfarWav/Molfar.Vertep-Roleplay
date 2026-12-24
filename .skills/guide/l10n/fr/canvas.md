@@ -1,4 +1,4 @@
-<!-- source: 045cbad8d708 -->
+<!-- source: b3230689c3cc -->
 # Canvas : liens entre discussions, requête et agents
 
 Canvas est l'atelier technique de Roleplay : un seul écran avec des planches, où vous voyez et modifiez la façon dont les discussions se relient et ce que chaque discussion envoie au modèle. Vous n'en avez pas besoin pour jouer. Ouvrez-le quand une histoire a besoin d'une suite, quand une réponse vous a surpris, ou quand vous construisez des agents.
@@ -22,7 +22,7 @@ Choisissez une discussion pour voir la requête qu'elle envoie au modèle. La pl
 - **Parts** liste chaque partie de la requête : le prompt principal, la carte du personnage, le persona, les entrées de lorebook, le dialogue d'exemple, les sections du préréglage et l'historique, chacune avec son nombre de jetons et son état. Une partie peut être désactivée dans le préréglage, désactivée pour cette discussion, vide, ou non prévue pour ce type de réponse. Vous pouvez désactiver une partie pour cette seule discussion sans toucher au préréglage. **Only what is sent** masque le reste, et le total montre ce que reçoit le modèle.
 - **Memory** explique pourquoi la mémoire a mis ce qu'elle a mis dans la dernière réponse : [[memory]] en donne la description complète.
 
-Pour un aperçu plus rapide de ce qui s'est déclenché seulement dans la dernière réponse, utilisez le bouton **Fired** dans l'en-tête de la discussion. La vue Memory et **Fired** lisent le même registre ; Fired compte aussi sur toute la discussion.
+Pour un aperçu plus rapide de ce qui s'est déclenché seulement dans la dernière réponse, utilisez **What fired** dans le menu **Story** de l'en-tête de la discussion. La vue Memory et **What fired** lisent le même registre ; What fired compte aussi sur toute la discussion.
 
 ## Agents et Agent sets
 

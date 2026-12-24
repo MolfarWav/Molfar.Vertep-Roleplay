@@ -1,4 +1,4 @@
-<!-- source: 7c4e616b6a89 -->
+<!-- source: 00e49e99ff4a -->
 # Lorebooks
 
 Een lorebook bevat korte notities over een wereld: plaatsen, mensen, regels, dingen. Elke notitie is een **item**, en het komt alleen bij het verzoek aan het model wanneer de chat het nodig heeft. Lees dit om een wereld te bouwen of om te zien waarom een personage iets wist.
@@ -33,7 +33,7 @@ Het promptbord kan een boek voor één chat uitzetten ([[canvas]]). Meerdere boe
 
 ## Zien wat vuurde
 
-**Fired** (de bliksem in de chatheader) toont wat in het laatste antwoord ging, wat werd tegengehouden en waarom ([[memory]]). In een boek controleert **Test triggers** een geplakt bericht ("Use chat" leent de timers en de kaart van een chat); **Active in the open chat**, in het "More"-menu van de boekenlijst, controleert de open chat. Beide lezen alleen sleutels en gooien nooit voor de kans.
+**What fired** (het **Story**-menu van de chatheader) toont wat in het laatste antwoord ging, wat werd tegengehouden en waarom ([[memory]]). In een boek controleert **Test triggers** een geplakt bericht ("Use chat" leent de timers en de kaart van een chat); **Active in the open chat**, in het "More"-menu van de boekenlijst, controleert de open chat. Beide lezen alleen sleutels en gooien nooit voor de kans.
 
 ## Importeren, exporteren, vertalen
 

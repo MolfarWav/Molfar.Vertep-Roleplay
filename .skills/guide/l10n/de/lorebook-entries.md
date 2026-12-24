@@ -1,4 +1,4 @@
-<!-- source: edf9107d8c50 -->
+<!-- source: 7fd14b1e2f7e -->
 # Einstellungen eines Lorebook-Eintrags
 
 Jede Einstellung eines Lorebook-Eintrags und seines Buchs, in der Reihenfolge des Editors, mit ihrem Standardwert. Nutze das, wenn ein Eintrag zu oft, zu selten oder an der falschen Stelle auslöst; [[lorebooks]] erklärt das Ganze.
@@ -81,7 +81,7 @@ Die ersten drei: "Book default", "On" oder "Off".
 
 - **Context %** (25): der Platz beginnt bei einem Viertel des Kontexts des Modells, abzüglich seiner Antwortlänge. Eine höhere Zahl macht ihn größer; eine niedrigere macht ihn nicht kleiner.
 - **Budget cap** (0 = keine): eine harte Grenze, in Zeichen (etwa vier pro Token).
-- **Overflow alert**: aufbewahrt, zeigt aber noch keine Warnung; Fired listet, was das Budget abgeschnitten hat.
+- **Overflow alert**: aufbewahrt, zeigt aber noch keine Warnung; What fired listet, was das Budget abgeschnitten hat.
 
 ### Reihenfolge und Ketten
 

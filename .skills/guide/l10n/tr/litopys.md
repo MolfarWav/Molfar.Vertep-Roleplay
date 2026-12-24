@@ -1,4 +1,4 @@
-<!-- source: 880a416c3fe3 -->
+<!-- source: 5d63e3d0b40d -->
 # Litopys: hikâye kaydı
 
 Litopys (vakayiname), bir sohbetin uzun hafızasıdır. Hikâyeyi arka planda okur ve tamamlanan her sahne için bir bölüm, ayrıca hikâyenin kurduğu olguları yazar. Bir sohbet modelin penceresi için fazla uzadığında, kayıt hikâyeyi ileri taşır. Uzun hikâyeler için kullanın; başlatmanıza gerek yok.
@@ -23,7 +23,7 @@ Litopys (vakayiname), bir sohbetin uzun hafızasıdır. Hikâyeyi arka planda ok
 
 ## Nereye bakmalı
 
-Bu sohbetin kaydı için sohbet başlığındaki **Record** düğmesine basın (telefonda Menu içinde) ve bir yan panel açılır. Rayın **Library** bölümü her sohbetin kaydını gösterir. İki görünümü vardır: Overview (bir zaman çizelgesi, her karakter için bir kart, bekleyen öneriler) ve Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity ve Settings sekmeleriyle Details. Activity sekmesi Litopys'in ne yaptığını kaydeder, mümkün olduğunda Undo ile. Dişli ("Litopys settings") kaydın nasıl yazıldığını ayarlar.
+Bu sohbetin kaydı için sohbet başlığının **Story** menüsündeki **Memory**'yi açın (telefonda Menu içinde) ve bir yan panel açılır. Rayın **Library** bölümü her sohbetin kaydını gösterir. İki görünümü vardır: Overview (bir zaman çizelgesi, her karakter için bir kart, bekleyen öneriler) ve Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity ve Settings sekmeleriyle Details. Activity sekmesi Litopys'in ne yaptığını kaydeder, mümkün olduğunda Undo ile. Dişli ("Litopys settings") kaydın nasıl yazıldığını ayarlar.
 
 ## Önceki sohbetlerin kelimesi kelimesine hatıraları
 

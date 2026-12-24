@@ -1,11 +1,11 @@
-<!-- source: c09bca66bc64 -->
+<!-- source: 1cb7ab60f41d -->
 # Bu arada: ekran dışındaki hayat
 
 Meanwhile, sahnede olmayan kişilerin hikâye devam ederken bir şeyler yapmasını sağlar: Bram limanda bir at satar, Ada defteri saklar, bir cephe hedefine bir adım daha yaklaşır. Bu bir test sürümüdür, varsayılan olarak kapalıdır.
 
 ## Nerede
 
-Sohbette: başlıktaki **Tools**, ardından **Meanwhile** (yanındaki yıldız onu başlığa sabitler). Telefonda: **Menu**, ardından **Meanwhile** kutucuğu. Pembe bir nokta, bir haberin bir sonraki yanıta girdiğini ya da sizin onayınızı beklediğini gösterir.
+Sohbette: başlıktaki **Story**, ardından **Meanwhile** (yanındaki yıldız onu başlığa sabitler). Telefonda: **Menu**, ardından **Meanwhile** kutucuğu. Pembe bir nokta, bir haberin bir sonraki yanıta girdiğini ya da sizin onayınızı beklediğini gösterir.
 
 Dashboard'da da vardır: açık Dashboard'da bir **Meanwhile** bloğu ve **Quests** sekmesinin son kutusu. Açık Dashboard'da **Side panel**'de bir **Meanwhile** çipi vardır: basın ve blok sohbetin yanına sabitlenir, tekrar basın ve gider (başlangıçta sabitlenmemiştir). Telefonda, Dashboard'ın sohbetin üzerindeki çubuğu haber yoldayken küçük bir kum saati gösterir. World DM'in sayfasında ve sohbetin World sayfasında aynı pencereyi açan bir kutucuk vardır.
 

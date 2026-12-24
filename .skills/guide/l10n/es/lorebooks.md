@@ -1,4 +1,4 @@
-<!-- source: 7c4e616b6a89 -->
+<!-- source: 00e49e99ff4a -->
 # Lorebooks
 
 Un lorebook guarda notas breves sobre un mundo: lugares, personas, reglas, cosas. Cada nota es una **entrada**, y se une a la petición al modelo solo cuando el chat la necesita. Lee esto para construir un mundo o para ver por qué un personaje sabía algo.
@@ -33,7 +33,7 @@ El tablero de prompts puede desactivar un libro para un chat ([[canvas]]). Vario
 
 ## Ver qué se activó
 
-**Fired** (el rayo de la cabecera del chat) muestra qué entró en la última respuesta, qué se retuvo y por qué ([[memory]]). En un libro, **Test triggers** comprueba un mensaje pegado ("Use chat" toma prestados los temporizadores y la tarjeta de un chat); **Active in the open chat**, en el menú "More" de la lista de libros, comprueba el chat abierto. Ambos leen solo claves y nunca tiran la probabilidad.
+**What fired** (el menú **Story** de la cabecera del chat) muestra qué entró en la última respuesta, qué se retuvo y por qué ([[memory]]). En un libro, **Test triggers** comprueba un mensaje pegado ("Use chat" toma prestados los temporizadores y la tarjeta de un chat); **Active in the open chat**, en el menú "More" de la lista de libros, comprueba el chat abierto. Ambos leen solo claves y nunca tiran la probabilidad.
 
 ## Importar, exportar, traducir
 

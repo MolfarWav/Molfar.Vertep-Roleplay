@@ -1,11 +1,11 @@
-<!-- source: c09bca66bc64 -->
+<!-- source: 1cb7ab60f41d -->
 # Meanwhile: leven buiten het scherm
 
 Meanwhile laat de mensen die niet in de scène zijn dingen doen terwijl het verhaal doorgaat: Bram verkoopt een paard in de haven, Ada verstopt het grootboek, een front komt een stap dichter bij zijn doel. Het is een testversie, standaard uit.
 
 ## Waar het zit
 
-In de chat: **Tools** in de kop, dan **Meanwhile** (het sterretje ernaast zet het vast in de kop). Op een telefoon: **Menu**, dan de tegel **Meanwhile**. Een roze stip betekent dat nieuws het volgende antwoord in gaat of op je ja wacht.
+In de chat: **Story** in de kop, dan **Meanwhile** (het sterretje ernaast zet het vast in de kop). Op een telefoon: **Menu**, dan de tegel **Meanwhile**. Een roze stip betekent dat nieuws het volgende antwoord in gaat of op je ja wacht.
 
 Het zit ook in het Dashboard: een **Meanwhile**-blok in het open Dashboard, en het laatste vak van het tabblad **Quests**. In het open Dashboard heeft **Side panel** een **Meanwhile**-chip: druk erop en het blok wordt naast de chat vastgezet, druk nog eens en het is weg (aanvankelijk staat het niet vast). Op een telefoon toont de balk van het Dashboard boven de chat een klein zandloper terwijl nieuws onderweg is. Het blad van de World DM en de World-pagina van de chat hebben een tegel die hetzelfde venster opent.
 

@@ -1,4 +1,4 @@
-<!-- source: 45efabb467af -->
+<!-- source: 7355c8a524a7 -->
 # Sua primeira história
 
 Este é o caminho mais curto de um Roleplay vazio até uma história em andamento, e uma lista do que acontece sozinho para que nada o surpreenda. Você precisa primeiro de uma conexão com modelo: veja [[vertep:models]].
@@ -8,7 +8,7 @@ Este é o caminho mais curto de um Roleplay vazio até uma história em andament
 1. **Obtenha um cartão.** Na Home, pressione "New character" e escreva um, ou "Import card" para trazer um cartão PNG ou JSON de um arquivo. Você também pode buscar na seção Marketplace, ou pressionar "With Molfar" para que o Molfar rascunhe um cartão a partir da sua ideia. Veja [[characters]].
 2. **Salve-o.** O editor de cartões mantém as edições em um rascunho até você pressionar "Save changes".
 3. **Escolha uma persona** (quem você interpreta) na seção Personas, ou mantenha a padrão. "Use this persona" a torna sua padrão.
-4. **Inicie um chat.** Pressione "New chat" no cartão. O chat abre com a primeira mensagem do cartão.
+4. **Inicie um chat.** Pressione "New chat" no cartão. Enquanto sua persona ainda for "You", o passo primeiro pergunta "What is your name in the story?" (você pode deixar vazio). Pressione **Start**: o chat abre com a primeira mensagem do cartão. Preset e agentes ficam em **Style of replies**.
 5. **Confira o modelo.** O selo no cabeçalho do chat tem uma aba Model; escolher um modelo ali muda só este chat.
 6. **Escreva.** Sob cada resposta você pode folhear outras versões (swipes); a seta à direita na última versão pede uma nova. Para refazer uma resposta com uma direção, use "Regenerate with a hint" no menu "+". Para direcionar a resposta à mensagem que você está escrevendo, coloque a instrução entre colchetes duplos dentro dela, por exemplo `I walk in. [[Aria is hiding a secret.]]`: o modelo lê isso como uma direção de cena, não como algo que você disse (o menu "+" tem "Stage direction", que digita os colchetes para você). O botão "More" de uma mensagem oferece edit, fork, prompt peek e mais.
 

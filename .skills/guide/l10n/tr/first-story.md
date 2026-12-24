@@ -1,4 +1,4 @@
-<!-- source: 45efabb467af -->
+<!-- source: 7355c8a524a7 -->
 # İlk hikâyeniz
 
 Bu, boş bir Roleplay'den çalışan bir hikâyeye giden en kısa yol ile hiçbir şeyin sizi şaşırtmaması için kendiliğinden olanların listesidir. Önce bir model bağlantısına ihtiyacınız var: bkz. [[vertep:models]].
@@ -8,7 +8,7 @@ Bu, boş bir Roleplay'den çalışan bir hikâyeye giden en kısa yol ile hiçbi
 1. **Bir kart edinin.** Home'da "New character"e basın ve bir tane yazın ya da bir dosyadan PNG veya JSON kart getirmek için "Import card"a basın. Marketplace bölümünde de arama yapabilir ya da Molfar'ın fikrinizden bir kart taslağı hazırlaması için "With Molfar"a basabilirsiniz. Bkz. [[characters]].
 2. **Kaydedin.** Kart düzenleyici, "Save changes"e basana kadar düzenlemeleri bir taslakta tutar.
 3. **Bir persona seçin** (oynadığınız kişi) Personas bölümünde ya da varsayılanı koruyun. "Use this persona" onu varsayılanınız yapar.
-4. **Bir sohbet başlatın.** Kartta "New chat"e basın. Sohbet, kartın ilk mesajıyla açılır.
+4. **Bir sohbet başlatın.** Kartta "New chat"e basın. Personanız hâlâ "You" iken adım önce "What is your name in the story?" diye sorar (boş bırakabilirsiniz). **Start**'a basın: sohbet, kartın ilk mesajıyla açılır. Preset ve ajanlar **Style of replies** altındadır.
 5. **Modeli kontrol edin.** Sohbet başlığındaki hapta bir Model sekmesi vardır; orada bir model seçmek yalnızca bu sohbeti değiştirir.
 6. **Yazın.** Her yanıtın altında diğer sürümler arasında gezinebilirsiniz (kaydırmalar); son sürümdeki sağ ok yenisini ister. Bir yanıtı yön vererek yeniden yapmak için "+" menüsündeki "Regenerate with a hint"i kullanın. Yanıtı yazdığınız mesaja yönlendirmek için, mesajın içinde talimatı çift köşeli parantez içine koyun, örneğin `I walk in. [[Aria is hiding a secret.]]`: model bunu sizin söylediğiniz bir şey olarak değil, bir sahne yönergesi olarak okur ("+" menüsündeki "Stage direction" parantezleri sizin yerinize yazar). Bir mesajdaki "More" düğmesi düzenleme, çatal, istem önizlemesi ve daha fazlasını sunar.
 

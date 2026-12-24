@@ -1,4 +1,4 @@
-<!-- source: edf9107d8c50 -->
+<!-- source: 7fd14b1e2f7e -->
 # Impostazioni delle voci di lorebook
 
 Ogni impostazione di una voce di lorebook e del suo libro, nell'ordine dell'editor, con il suo valore predefinito. Usala quando una voce scatta troppo spesso, troppo di rado o nel punto sbagliato; [[lorebooks]] spiega l'insieme.
@@ -81,7 +81,7 @@ Le prime tre: "Book default", "On" o "Off".
 
 - **Context %** (25): lo spazio parte da un quarto del contesto del modello, meno la lunghezza della sua risposta. Un numero più alto lo rende più grande; uno più basso non lo rende più piccolo.
 - **Budget cap** (0 = nessuno): un limite rigido, in caratteri (circa quattro per token).
-- **Overflow alert**: conservato, ma per ora non mostra alcun avviso; Fired elenca cosa ha tagliato il budget.
+- **Overflow alert**: conservato, ma per ora non mostra alcun avviso; What fired elenca cosa ha tagliato il budget.
 
 ### Order and chains
 

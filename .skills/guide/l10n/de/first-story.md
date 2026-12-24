@@ -1,4 +1,4 @@
-<!-- source: 45efabb467af -->
+<!-- source: 7355c8a524a7 -->
 # Deine erste Geschichte
 
 Das ist der kürzeste Weg von einem leeren Roleplay zu einer laufenden Geschichte, dazu eine Liste dessen, was von selbst passiert, damit dich nichts überrascht. Du brauchst zuerst eine Modellverbindung: siehe [[vertep:models]].
@@ -8,7 +8,7 @@ Das ist der kürzeste Weg von einem leeren Roleplay zu einer laufenden Geschicht
 1. **Hol eine Karte.** Drücke auf Home „New character“ und schreibe eine, oder „Import card“, um eine PNG- oder JSON-Karte aus einer Datei zu holen. Du kannst auch den Bereich Marketplace durchsuchen oder „With Molfar“ drücken, damit Molfar eine Karte aus deiner Idee entwirft. Siehe [[characters]].
 2. **Speichere sie.** Der Karteneditor hält Änderungen in einem Entwurf, bis du „Save changes“ drückst.
 3. **Wähle eine Persona** (wen du spielst) im Bereich Personas oder behalte die Standard-Persona. „Use this persona“ macht sie zu deiner Standard-Persona.
-4. **Starte einen Chat.** Drücke „New chat“ auf der Karte. Der Chat öffnet sich mit der ersten Nachricht der Karte.
+4. **Starte einen Chat.** Drücke „New chat“ auf der Karte. Solange deine Persona noch "You" ist, fragt der Schritt zuerst "What is your name in the story?" (du kannst es leer lassen). Drücke **Start**: der Chat öffnet sich mit der ersten Nachricht der Karte. Preset und Agenten findest du unter **Style of replies**.
 5. **Prüfe das Modell.** Die Pille in der Chat-Kopfzeile hat einen Model-Tab; dort ein Modell zu wählen ändert nur diesen Chat.
 6. **Schreibe.** Unter jeder Antwort kannst du durch andere Versionen blättern (Swipes); der rechte Pfeil auf der letzten Version verlangt eine neue. Um eine Antwort mit einer Richtung neu zu erzeugen, nutze „Regenerate with a hint“ im „+“-Menü. Um die Antwort auf die Nachricht zu lenken, die du schreibst, setze die Anweisung in doppelte Klammern darin, zum Beispiel `Ich trete ein. [[Aria verbirgt ein Geheimnis.]]`: Das Modell liest es als Regieanweisung, nicht als etwas, das du gesagt hast („Stage direction“ im „+“-Menü tippt die Klammern für dich). Der Button „More“ an einer Nachricht bietet Bearbeiten, Fork, Prompt-Vorschau und mehr.
 

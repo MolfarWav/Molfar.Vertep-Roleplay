@@ -1,4 +1,4 @@
-<!-- source: 880a416c3fe3 -->
+<!-- source: 5d63e3d0b40d -->
 # Litopys：故事记录
 
 Litopys（编年史）是一个聊天的长期记忆。它在后台阅读故事，为每个完成的场景写下一章，并记录故事已确立的事实。当聊天长到超出模型的窗口时，记录会带着故事继续向前。用它来处理长篇故事；你不需要手动启动它。
@@ -23,7 +23,7 @@ Litopys（编年史）是一个聊天的长期记忆。它在后台阅读故事�
 
 ## 在哪里查看
 
-在聊天标题栏按 **Record**（在手机上，在 Menu 中）即可在侧边面板中打开这个聊天的记录。侧栏的 **Library** 部分显示每个聊天的记录。它有两个视图：Overview（一条时间线，每个角色一张卡片，等待中的建议）和 Details，带有标签 Chapters、Facts、Who knows、Turning points、Proposals、Habits、Activity 和 Settings。Activity 标签记录 Litopys 做了什么，尽可能带有 Undo。齿轮（"Litopys settings"）设置记录如何被写入。
+在聊天标题栏的 **Story** 菜单中打开 **Memory**（在手机上，在 Menu 中）即可在侧边面板中打开这个聊天的记录。侧栏的 **Library** 部分显示每个聊天的记录。它有两个视图：Overview（一条时间线，每个角色一张卡片，等待中的建议）和 Details，带有标签 Chapters、Facts、Who knows、Turning points、Proposals、Habits、Activity 和 Settings。Activity 标签记录 Litopys 做了什么，尽可能带有 Undo。齿轮（"Litopys settings"）设置记录如何被写入。
 
 ## 早期聊天的逐字记忆
 

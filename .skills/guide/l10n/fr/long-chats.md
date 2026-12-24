@@ -1,4 +1,4 @@
-<!-- source: dd5897a37be1 -->
+<!-- source: f1ab85becbe1 -->
 # Conversations longues et coût en tokens
 
 Une conversation qui dure des semaines grandit, et chaque réponse en envoie davantage au modèle. Cette page s'adresse à ceux dont les réponses deviennent lentes ou coûteuses, ou dont le modèle oublie le début de l'histoire.
@@ -7,7 +7,7 @@ Une conversation qui dure des semaines grandit, et chaque réponse en envoie dav
 
 Par défaut, toute la conversation est envoyée tant que la fenêtre a de la place. Sur une grande fenêtre, le coût ne cesse de grimper, c'est pourquoi l'en-tête de la conversation a un bouton **Request size** à côté des outils d'histoire (sur téléphone : dans le Menu). Il indique combien de tokens la dernière requête a envoyés, l'intégralité du prompt tel que le fournisseur l'a compté, et quel modèle l'a reçu. Appuyez dessus pour voir le modèle, sa fenêtre et votre limite. Il est bleu-vert en dessous des trois quarts de la limite, ambre à partir de là, et rouge avec un signe d'avertissement au-delà. Le tableau Canvas Prompt liste chaque partie d'une requête ([[canvas]]).
 
-La fenêtre comporte aussi une section **Prompt cache**. Les fournisseurs gardent le début d'une requête dans un cache et facturent bien moins ce qu'ils en lisent, elle indique donc quelle part de la dernière requête venait du cache (une barre et des comptes de tokens), quelle part y a été écrite et quelle part est passée au prix plein, ainsi que le réglage de cache de ce modèle (défini dans les Settings principaux, Connections and models, le modèle, Cache lifetime : voir [[vertep:models]]). Avec Keep alive activé, elle indique aussi combien de requêtes keep-alive ont été envoyées et pourquoi cela ne tourne pas quand cela ne tourne pas. **Show where the cache ends** ouvre le prompt peek avec la coupure marquée : les blocs servis depuis le cache sont verts, le bloc où il se termine est ambre, le reste est au prix plein, et chaque source (carte, lorebook, historique...) dit si elle a été mise en cache. La coupure est une estimation, comptée avec notre propre tokenizer. Si rien n'est mis en cache après la deuxième réponse d'une conversation, le modèle ou sa connexion ne met pas en cache.
+Si la taille de la fenêtre du modèle est inconnue, la fenêtre l'indique et propose de la définir. La fenêtre comporte aussi une section **Prompt cache**. Les fournisseurs gardent le début d'une requête dans un cache et facturent bien moins ce qu'ils en lisent, elle indique donc quelle part de la dernière requête venait du cache (une barre et des comptes de tokens), quelle part y a été écrite et quelle part est passée au prix plein, ainsi que le réglage de cache de ce modèle (défini dans les Settings principaux, Connections and models, le modèle, Cache lifetime : voir [[vertep:models]]). Avec Keep alive activé, elle indique aussi combien de requêtes keep-alive ont été envoyées et pourquoi cela ne tourne pas quand cela ne tourne pas. **Show where the cache ends** ouvre le prompt peek avec la coupure marquée : les blocs servis depuis le cache sont verts, le bloc où il se termine est ambre, le reste est au prix plein, et chaque source (carte, lorebook, historique...) dit si elle a été mise en cache. La coupure est une estimation, comptée avec notre propre tokenizer. Si rien n'est mis en cache après la deuxième réponse d'une conversation, le modèle ou sa connexion ne met pas en cache.
 
 Quand une réponse fait dépasser la limite à la requête, une fenêtre s'ouvre :
 
@@ -37,7 +37,7 @@ Dans le même bloc, "Older messages leave the prompt" propose deux choix :
 
 À une pause naturelle, une nouvelle conversation qui continue l'ancienne démarre avec un petit prompt et sait quand même ce qui s'est passé.
 
-1. Dans la conversation, ouvrez "More" et choisissez **Continue in a new chat**, ou appuyez sur Yes dans la fenêtre.
+1. Dans la conversation, ouvrez le menu **⋮** (sur un téléphone : **Menu**, puis **Manage chat**) et choisissez **Continue in a new chat**, ou appuyez sur Yes dans la fenêtre.
 2. La nouvelle conversation est créée immédiatement et s'ouvre. Elle conserve le preset et ses choix, le persona, le modèle, l'ensemble d'agents, l'ordre de passage d'un groupe et le monde du World DM.
 3. Elle reçoit l'ancienne histoire comme backstory, dans la limite du "Backstory budget". Les trois conversations précédentes les plus proches sont lues en entier : chapitres, faits et turning points. Les conversations plus anciennes d'une longue chaîne ne sont pas abandonnées : elles voyagent dans une partie condensée (voir ci-dessous). Les anciens messages ne sont pas envoyés.
 
@@ -74,4 +74,4 @@ Dans la Bibliothèque, Litopys, "Save as a book" copie les chapitres, arcs et fa
 
 ## Vérifier ce que le modèle a reçu
 
-Si un personnage oublie quelque chose, ouvrez Canvas > Prompt et passez de "Parts" à "Memory" : cela montre quels faits sont entrés et lesquels ont été laissés de côté, et pourquoi. Le bouton **Fired** dans l'en-tête de la conversation le montre pour la dernière réponse et toute la conversation.
+Si un personnage oublie quelque chose, ouvrez Canvas > Prompt et passez de "Parts" à "Memory" : cela montre quels faits sont entrés et lesquels ont été laissés de côté, et pourquoi. **What fired** dans le menu **Story** de l'en-tête de la conversation le montre pour la dernière réponse et toute la conversation.

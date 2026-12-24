@@ -1,4 +1,4 @@
-<!-- source: 752ef529abeb -->
+<!-- source: 11dc6a183199 -->
 # Sprite e finestre degli sprite
 
 Gli sprite sono piccole immagini di un personaggio, una per emozione, che compaiono sopra la chat e cambiano man mano che la storia procede. Questa pagina è per chi vuole vedere più personaggi insieme, in un gruppo o con una scheda narratore, o creare un aspetto da visual novel.
@@ -7,7 +7,7 @@ Gli sprite sono piccole immagini di un personaggio, una per emozione, che compai
 
 Una finestra degli sprite fluttua sopra la chat e mostra **un personaggio**. Sceglie l'immagine dalle ultime battute di quel personaggio (vedi "Come viene scelta l'emozione"; nessun modello viene chiamato), e l'immagine resta finché il personaggio non parla di nuovo. Una scheda narratore che scrive i suoi personaggi come battute ("Aria: ...") dà a ciascuno le proprie battute; una che scrive in prosa ("Aria ride di gioia") dà a ciascuno le frasi che li nominano, e quando queste non mostrano emozioni, decide l'intero messaggio. Trascina una finestra dove vuoi, trascina il suo angolo inferiore per ridimensionarla (doppio clic sull'angolo per tornare alla dimensione predefinita) e premi **×** per ripiegarla in una piccola pastiglia rotonda; premi la pastiglia per riportarla.
 
-Gli sprite si aggiungono a una scheda nell'editor, scheda **Look & voice**, **Sprites**. Settings > Chat Behavior ha un interruttore, "Expression Sprites", che spegne tutte le finestre, e due scelte di quale immagine va dove.
+Gli sprite si aggiungono a una scheda nell'editor, scheda **Look & voice**, **Sprites**. Roleplay settings > Chat behaviour ha un interruttore, "Character sprites", che spegne tutte le finestre, e due scelte di quale immagine va dove.
 
 ## Quale immagine va dove
 
@@ -16,7 +16,7 @@ Un personaggio può avere fino a tre set di immagini: **Portrait** (testa e spal
 - **Beside the text** (l'avatar a sinistra di una risposta, e le piccole immagini rotonde sopra la casella del messaggio su un telefono): Portrait, a meno che tu non ne scelga un altro.
 - **In the windows**: Waist up, a meno che tu non ne scelga un altro.
 
-Scegli per ogni chat in Settings > Chat Behavior: "Sprite beside the text" e "Sprite in the windows". Scegli per una chat nell'ingranaggio di una finestra degli sprite, sotto "Which picture goes where, in this chat"; "As in Settings" torna indietro. Un personaggio che non ha il set scelto mostra quello più vicino che ha. Se l'ingranaggio dice che gli sprite non dicono ancora la loro vista, apri gli Sprites della card e imposta la vista delle sue immagini.
+Scegli per ogni chat in Roleplay settings > Chat behaviour: "Sprite beside the text" e "Sprite in the windows". Scegli per una chat nell'ingranaggio di una finestra degli sprite, sotto "Which picture goes where, in this chat"; "As in Settings" torna indietro. Un personaggio che non ha il set scelto mostra quello più vicino che ha. Se l'ingranaggio dice che gli sprite non dicono ancora la loro vista, apri gli Sprites della card e imposta la vista delle sue immagini.
 
 ## Come viene scelta l'emozione
 

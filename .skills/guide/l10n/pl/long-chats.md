@@ -1,4 +1,4 @@
-<!-- source: dd5897a37be1 -->
+<!-- source: f1ab85becbe1 -->
 # Długie czaty i koszt tokenów
 
 Czat, który trwa tygodniami, rośnie, a każda odpowiedź wysyła do modelu coraz więcej z niego. Ta strona jest dla każdego, czyje odpowiedzi stają się wolne lub drogie albo czyj model zapomina początek historii.
@@ -7,7 +7,7 @@ Czat, który trwa tygodniami, rośnie, a każda odpowiedź wysyła do modelu cor
 
 Domyślnie cały czat jest wysyłany, dopóki okno ma miejsce. Przy dużym oknie koszt stale rośnie, więc nagłówek czatu ma przycisk **Request size** obok narzędzi historii (na telefonie: w Menu). Pokazuje, ile tokenów wysłało ostatnie żądanie, cały prompt tak, jak policzył go dostawca, i który model go dostał. Naciśnij go, aby zobaczyć model, jego okno i twój limit. Jest turkusowy poniżej trzech czwartych limitu, od tego miejsca bursztynowy, a po przekroczeniu czerwony ze znakiem ostrzeżenia. Tablica Canvas Prompt wymienia każdą część żądania ([[canvas]]).
 
-Wyskakujące okno ma też sekcję **Prompt cache**. Dostawcy trzymają początek żądania w cache i liczą znacznie mniej za to, co z niego czytają, więc pokazuje, ile z ostatniego żądania przyszło z cache (pasek i liczby tokenów), ile zostało do niego zapisane i ile poszło w pełnej cenie, oraz ustawienie cache tego modelu (ustawiane w głównych Settings, Connections and models, model, Cache lifetime: patrz [[vertep:models]]). Przy włączonym Keep alive pokazuje też, ile żądań keep-alive wysłano i dlaczego nie działa, gdy nie działa. **Show where the cache ends** otwiera podgląd promptu z zaznaczonym cięciem: bloki obsłużone z cache są zielone, blok, w którym się kończy, bursztynowy, reszta jest w pełnej cenie, a każde źródło (karta, lorebook, historia...) mówi, czy było w cache. Cięcie jest szacunkiem, liczonym naszym własnym tokenizerem. Jeśli po drugiej odpowiedzi czatu nic nie jest w cache, model lub jego połączenie nie cachuje.
+Jeśli rozmiar okna modelu jest nieznany, wyskakujące okno to mówi i proponuje jego ustawienie. Wyskakujące okno ma też sekcję **Prompt cache**. Dostawcy trzymają początek żądania w cache i liczą znacznie mniej za to, co z niego czytają, więc pokazuje, ile z ostatniego żądania przyszło z cache (pasek i liczby tokenów), ile zostało do niego zapisane i ile poszło w pełnej cenie, oraz ustawienie cache tego modelu (ustawiane w głównych Settings, Connections and models, model, Cache lifetime: patrz [[vertep:models]]). Przy włączonym Keep alive pokazuje też, ile żądań keep-alive wysłano i dlaczego nie działa, gdy nie działa. **Show where the cache ends** otwiera podgląd promptu z zaznaczonym cięciem: bloki obsłużone z cache są zielone, blok, w którym się kończy, bursztynowy, reszta jest w pełnej cenie, a każde źródło (karta, lorebook, historia...) mówi, czy było w cache. Cięcie jest szacunkiem, liczonym naszym własnym tokenizerem. Jeśli po drugiej odpowiedzi czatu nic nie jest w cache, model lub jego połączenie nie cachuje.
 
 Gdy odpowiedź wypchnie żądanie poza limit, otwiera się wyskakujące okno:
 
@@ -37,7 +37,7 @@ W tym samym bloku "Older messages leave the prompt" ma dwa wybory:
 
 W naturalnym momencie przerwy nowy czat, który kontynuuje stary, zaczyna od małego promptu i nadal wie, co się stało.
 
-1. W czacie otwórz "More" i wybierz **Continue in a new chat** albo naciśnij Yes w wyskakującym oknie.
+1. W czacie otwórz menu **⋮** (na telefonie: **Menu**, a potem **Manage chat**) i wybierz **Continue in a new chat** albo naciśnij Yes w wyskakującym oknie.
 2. Nowy czat jest tworzony od razu i otwiera się. Zachowuje preset i jego wybory, personę, model, zestaw agentów, kolejność tur w grupie i świat World DM.
 3. Dostaje starą historię jako backstory, w granicach "Backstory budget". Trzy najbliższe wcześniejsze czaty są czytane w całości: rozdziały, fakty i punkty zwrotne. Starsze czaty długiego łańcucha nie są odrzucane: jadą w jednej skondensowanej części (patrz niżej). Stare wiadomości nie są wysyłane.
 
@@ -74,4 +74,4 @@ W Library, Litopys, "Save as a book" kopiuje rozdziały, łuki i fakty czatu na 
 
 ## Sprawdź, co dostał model
 
-Jeśli postać o czymś zapomina, otwórz Canvas > Prompt i przełącz z "Parts" na "Memory": pokazuje, które fakty weszły, a które zostały pominięte i dlaczego. Przycisk **Fired** w nagłówku czatu pokazuje to dla ostatniej odpowiedzi i całego czatu.
+Jeśli postać o czymś zapomina, otwórz Canvas > Prompt i przełącz z "Parts" na "Memory": pokazuje, które fakty weszły, a które zostały pominięte i dlaczego. **What fired** w menu **Story** nagłówka czatu pokazuje to dla ostatniej odpowiedzi i całego czatu.

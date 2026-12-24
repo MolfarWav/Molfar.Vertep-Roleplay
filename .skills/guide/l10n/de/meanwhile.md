@@ -1,11 +1,11 @@
-<!-- source: c09bca66bc64 -->
+<!-- source: 1cb7ab60f41d -->
 # Währenddessen: Das Leben abseits des Bildschirms
 
 Währenddessen lässt die Menschen, die nicht in der Szene sind, Dinge tun, während die Geschichte weitergeht: Bram verkauft am Hafen ein Pferd, Ada versteckt das Hauptbuch, eine Front rückt ihrem Ziel einen Schritt näher. Es ist eine Testversion, standardmäßig aus.
 
 ## Wo es zu finden ist
 
-Im Chat: **Tools** in der Kopfzeile, dann **Meanwhile** (der Stern daneben heftet es in die Kopfzeile). Auf dem Handy: **Menu**, dann die Kachel **Meanwhile**. Ein rosa Punkt bedeutet, dass eine Neuigkeit in die nächste Antwort eingeht oder auf dein Ja wartet.
+Im Chat: **Story** in der Kopfzeile, dann **Meanwhile** (der Stern daneben heftet es in die Kopfzeile). Auf dem Handy: **Menu**, dann die Kachel **Meanwhile**. Ein rosa Punkt bedeutet, dass eine Neuigkeit in die nächste Antwort eingeht oder auf dein Ja wartet.
 
 Es ist auch im Dashboard: ein **Meanwhile**-Block im offenen Dashboard und die letzte Kachel des Tabs **Quests**. Im offenen Dashboard hat das **Side panel** einen **Meanwhile**-Chip: Drücke ihn, und der Block wird neben dem Chat angeheftet, drücke nochmal, und er ist weg (anfangs ist er nicht angeheftet). Auf dem Handy zeigt die Leiste des Dashboards über dem Chat eine kleine Sanduhr, während eine Neuigkeit unterwegs ist. Das Blatt des World DM und die World-Seite des Chats haben eine Kachel, die dasselbe Fenster öffnet.
 

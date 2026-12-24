@@ -7,9 +7,53 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.218.0'
+export const APP_VERSION = '4.219.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.header-story-setup',
+    since: '4.219.0',
+    help: 'chat',
+    keywords: { en: 'header story set up tools editors note fired record memory rename title pinned', uk: 'шапка історія налаштувати інструменти редактори нотатка спрацювало запис пам’ять перейменувати назва закріпити' },
+    title: { en: 'Chat header: Story and Set up', uk: 'Шапка чату: «Історія» й «Налаштувати»' },
+    body: {
+      en: 'Tools is now Story: Author\'s note, Memory, World, Meanwhile and What fired. Editors is now Set up: the card, the preset, the lorebooks. Tap the chat\'s title to rename it.',
+      uk: '«Інструменти» тепер «Історія»: нотатка автора, пам’ять, світ, «Тим часом» і «Що спрацювало». «Редактори» тепер «Налаштувати»: картка, пресет, лорбуки. Натисніть на назву чату, щоб її змінити.',
+    },
+  },
+  {
+    id: 'new.not-started',
+    since: '4.219.0',
+    help: 'chat',
+    keywords: { en: 'not started greeting only empty chats deleted automatically clean up new chat picker', uk: 'не розпочаті лише привітання порожні чати видаляються самі прибрати новий чат вибір' },
+    title: { en: 'Chats with only a greeting stay', uk: 'Чати з самим привітанням лишаються' },
+    body: {
+      en: 'They used to be deleted by themselves at start-up. Now they are folded under Not started in the character\'s window, and only you delete them.',
+      uk: 'Раніше вони видалялися самі під час запуску. Тепер вони згорнуті в «Не розпочаті» у вікні персонажа, і видаляєте їх лише ви.',
+    },
+  },
+  {
+    id: 'new.models-one-place',
+    since: '4.219.0',
+    help: 'setup',
+    keywords: { en: 'models card tasks helper models character writing one page now automatic', uk: 'моделі завдання картки моделі помічників робота з персонажами одна сторінка зараз автоматично' },
+    title: { en: 'Every model on one page', uk: 'Усі моделі на одній сторінці' },
+    body: {
+      en: 'Card tasks and Helper models are gone from the settings: everything is in Models now. Each card says which model works at the moment.',
+      uk: 'Розділів «Завдання картки» й «Моделі помічників» у налаштуваннях більше немає: усе тепер у «Моделях». Кожна картка каже, яка модель працює зараз.',
+    },
+  },
+  {
+    id: 'new.settings-search',
+    since: '4.219.0',
+    help: 'setup',
+    keywords: { en: 'settings search find backup copy restore my data groups', uk: 'налаштування пошук знайти резервна копія відновити мої дані групи' },
+    title: { en: 'Settings: search and a safer restore', uk: 'Налаштування: пошук і безпечніше відновлення' },
+    body: {
+      en: 'Search finds every setting, also by other words for it, and leads to its row. In My data, Restore first shows what the copy holds and asks.',
+      uk: 'Пошук знаходить кожне налаштування, навіть за іншим словом, і веде до його рядка. У «Моїх даних» відновлення спершу показує, що є в копії, і перепитує.',
+    },
+  },
   {
     id: 'new.rumour-circles',
     since: '4.218.0',

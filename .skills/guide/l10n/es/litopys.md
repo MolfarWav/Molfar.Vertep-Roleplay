@@ -1,4 +1,4 @@
-<!-- source: 880a416c3fe3 -->
+<!-- source: 5d63e3d0b40d -->
 # Litopys: el registro de la historia
 
 Litopys (la crónica) es la memoria larga de un chat. Lee la historia en segundo plano y escribe un capítulo por cada escena terminada, además de los hechos que la historia ha establecido. Cuando un chat se vuelve demasiado largo para la ventana del modelo, el registro lleva la historia hacia adelante. Úsalo para historias largas; no necesitas iniciarlo.
@@ -23,7 +23,7 @@ Litopys (la crónica) es la memoria larga de un chat. Lee la historia en segundo
 
 ## Dónde mirar
 
-Pulsa **Record** en la cabecera del chat (en un teléfono, en el Menu) para ver el registro de este chat en un panel lateral. La sección **Library** de la barra lateral muestra el registro de cada chat. Tiene dos vistas: Overview (una línea de tiempo, una tarjeta por personaje, propuestas en espera) y Details con las pestañas Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity y Settings. La pestaña Activity registra lo que hizo Litopys, con Undo donde sea posible. El engranaje ("Litopys settings") establece cómo se escribe el registro.
+Abre **Memory** en el menú **Story** de la cabecera del chat (en un teléfono, en el Menu) para ver el registro de este chat en un panel lateral. La sección **Library** de la barra lateral muestra el registro de cada chat. Tiene dos vistas: Overview (una línea de tiempo, una tarjeta por personaje, propuestas en espera) y Details con las pestañas Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity y Settings. La pestaña Activity registra lo que hizo Litopys, con Undo donde sea posible. El engranaje ("Litopys settings") establece cómo se escribe el registro.
 
 ## Recuerdos palabra por palabra de chats anteriores
 

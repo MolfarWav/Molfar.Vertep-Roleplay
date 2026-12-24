@@ -1,4 +1,4 @@
-<!-- source: 45efabb467af -->
+<!-- source: 7355c8a524a7 -->
 # Votre première histoire
 
 Voici le chemin le plus court d'un Roleplay vide à une histoire qui tourne, et une liste de ce qui se passe tout seul pour que rien ne vous surprenne. Il vous faut d'abord une connexion à un modèle : voir [[vertep:models]].
@@ -8,7 +8,7 @@ Voici le chemin le plus court d'un Roleplay vide à une histoire qui tourne, et 
 1. **Obtenez une carte.** Sur Home, appuyez sur « New character » et écrivez-en une, ou « Import card » pour importer une carte PNG ou JSON depuis un fichier. Vous pouvez aussi chercher dans la section Marché, ou appuyer sur « With Molfar » pour que Molfar rédige une carte à partir de votre idée. Voir [[characters]].
 2. **Enregistrez-la.** L'éditeur de carte garde les modifications dans un brouillon jusqu'à ce que vous appuyiez sur « Save changes ».
 3. **Choisissez un persona** (celui que vous incarnez) dans la section Personas, ou gardez celui par défaut. « Use this persona » en fait votre persona par défaut.
-4. **Commencez une discussion.** Appuyez sur « New chat » sur la carte. La discussion s'ouvre avec le premier message de la carte.
+4. **Commencez une discussion.** Appuyez sur « New chat » sur la carte. Tant que votre persona est encore « You », l'étape demande d'abord « What is your name in the story? » (vous pouvez laisser vide). Appuyez sur **Start** : la discussion s'ouvre avec le premier message de la carte. Les presets et les agents se trouvent sous **Style of replies**.
 5. **Vérifiez le modèle.** La pastille dans l'en-tête de la discussion a un onglet Model ; y choisir un modèle ne change que cette discussion.
 6. **Écrivez.** Sous chaque réponse, vous pouvez feuilleter d'autres versions (balayages) ; la flèche droite sur la dernière version en demande une nouvelle. Pour refaire une réponse avec une direction, utilisez « Regenerate with a hint » dans le menu « + ». Pour orienter la réponse vers le message que vous écrivez, mettez l'instruction entre doubles crochets dedans, par exemple `J'entre. [[Aria cache un secret.]]` : le modèle la lit comme une indication de scène, et non comme quelque chose que vous avez dit (le menu « + » propose « Stage direction » pour taper les crochets à votre place). Le bouton « More » d'un message propose modifier, bifurquer, aperçu de requête et plus.
 

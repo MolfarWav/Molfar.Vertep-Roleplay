@@ -1,4 +1,4 @@
-<!-- source: dd5897a37be1 -->
+<!-- source: f1ab85becbe1 -->
 # Lange chats en tokenkosten
 
 Een chat die weken meegaat groeit, en elk antwoord stuurt er meer van naar het model. Deze pagina is voor iedereen wiens antwoorden traag of duur worden, of wiens model het begin van het verhaal vergeet.
@@ -7,7 +7,7 @@ Een chat die weken meegaat groeit, en elk antwoord stuurt er meer van naar het m
 
 Standaard wordt de hele chat verstuurd zolang het venster ruimte heeft. Bij een groot venster blijft de kosten stijgen, dus de chatkop heeft een knop **Request size** naast de verhaalgereedschappen (op een telefoon: in het Menu). Hij toont hoeveel tokens het laatste verzoek verstuurde, de hele prompt zoals de provider die telde, en welk model hem kreeg. Druk erop voor het model, zijn venster en jouw limiet. Hij is blauwgroen onder driekwart van de limiet, amberkleurig vanaf daar, en rood met een waarschuwingsbord erboven. Het bord Canvas Prompt somt elk deel van een verzoek op ([[canvas]]).
 
-De popup heeft ook een sectie **Prompt cache**. Providers houden het begin van een verzoek in een cache en rekenen veel minder voor wat ze eruit lezen, dus hij toont hoeveel van het laatste verzoek uit de cache kwam (een balk en tokenaantallen), hoeveel erin werd geschreven en hoeveel tegen de volle prijs ging, en de cache-instelling van dit model (ingesteld in de hoofdinstellingen, Connections and models, het model, Cache lifetime: zie [[vertep:models]]). Met Keep alive aan toont hij ook hoeveel keep-alive-verzoeken er werden verstuurd en waarom het niet loopt wanneer het niet loopt. **Show where the cache ends** opent de prompt peek met de knip gemarkeerd: blokken die uit de cache worden bediend zijn groen, het blok waar hij eindigt is amberkleurig, de rest is volle prijs, en elke bron (card, lorebook, history...) zegt of hij gecachet was. De knip is een schatting, geteld met onze eigen tokenizer. Als er na het tweede antwoord van een chat niets gecachet is, cachet het model of zijn verbinding niet.
+Als de grootte van het venster van het model onbekend is, zegt de popup dat en biedt aan om die in te stellen. De popup heeft ook een sectie **Prompt cache**. Providers houden het begin van een verzoek in een cache en rekenen veel minder voor wat ze eruit lezen, dus hij toont hoeveel van het laatste verzoek uit de cache kwam (een balk en tokenaantallen), hoeveel erin werd geschreven en hoeveel tegen de volle prijs ging, en de cache-instelling van dit model (ingesteld in de hoofdinstellingen, Connections and models, het model, Cache lifetime: zie [[vertep:models]]). Met Keep alive aan toont hij ook hoeveel keep-alive-verzoeken er werden verstuurd en waarom het niet loopt wanneer het niet loopt. **Show where the cache ends** opent de prompt peek met de knip gemarkeerd: blokken die uit de cache worden bediend zijn groen, het blok waar hij eindigt is amberkleurig, de rest is volle prijs, en elke bron (card, lorebook, history...) zegt of hij gecachet was. De knip is een schatting, geteld met onze eigen tokenizer. Als er na het tweede antwoord van een chat niets gecachet is, cachet het model of zijn verbinding niet.
 
 Wanneer een antwoord het verzoek over de limiet duwt, opent een popup:
 
@@ -37,7 +37,7 @@ In hetzelfde blok heeft "Older messages leave the prompt" twee keuzes:
 
 Op een natuurlijk breekpunt begint een nieuwe chat die de oude voortzet met een kleine prompt en weet toch wat er is gebeurd.
 
-1. Open in de chat "More" en kies **Continue in a new chat**, of druk op Yes in de popup.
+1. Open in de chat het **⋮**-menu (op een telefoon: **Menu**, dan **Manage chat**) en kies **Continue in a new chat**, of druk op Yes in de popup.
 2. De nieuwe chat wordt meteen aangemaakt en opent. Hij behoudt de preset en zijn keuzes, persona, model, agent set, de beurtvolgorde van een groep en de wereld van de World DM.
 3. Hij krijgt het oude verhaal als backstory, binnen het "Backstory budget". De drie dichtstbijzijnde eerdere chats worden volledig gelezen: hoofdstukken, feiten en keerpunten. Oudere chats van een lange keten worden niet weggelaten: ze rijden mee in één samengevat deel (zie hieronder). De oude berichten worden niet verstuurd.
 
@@ -74,4 +74,4 @@ In de Library, Litopys, kopieert "Save as a book" de hoofdstukken, arcs en feite
 
 ## Controleer wat het model kreeg
 
-Als een personage iets vergeet, open Canvas > Prompt en schakel van "Parts" naar "Memory": het toont welke feiten erin gingen en welke werden weggelaten, en waarom. De knop **Fired** in de chatkop toont het voor het laatste antwoord en de hele chat.
+Als een personage iets vergeet, open Canvas > Prompt en schakel van "Parts" naar "Memory": het toont welke feiten erin gingen en welke werden weggelaten, en waarom. **What fired** in het **Story**-menu van de chatkop toont het voor het laatste antwoord en de hele chat.

@@ -1,11 +1,11 @@
-<!-- source: c09bca66bc64 -->
+<!-- source: 1cb7ab60f41d -->
 # Enquanto isso: a vida fora da tela
 
 O Enquanto isso deixa as pessoas que não estão na cena fazerem coisas enquanto a história continua: Bram vende um cavalo no porto, Ada esconde o livro-caixa, uma frente avança um passo rumo ao seu objetivo. É uma versão de teste, desligada por padrão.
 
 ## Onde fica
 
-No chat: **Tools** no cabeçalho, depois **Meanwhile** (a estrela ao lado fixa no cabeçalho). No celular: **Menu**, depois o bloco **Meanwhile**. Um ponto rosa significa que notícias vão para a próxima resposta ou esperam seu sim.
+No chat: **Story** no cabeçalho, depois **Meanwhile** (a estrela ao lado fixa no cabeçalho). No celular: **Menu**, depois o bloco **Meanwhile**. Um ponto rosa significa que notícias vão para a próxima resposta ou esperam seu sim.
 
 Também está no Dashboard: um bloco **Meanwhile** no Dashboard aberto, e a última caixa da aba **Quests**. No Dashboard aberto, o **Side panel** tem um chip **Meanwhile**: pressione-o e o bloco fica fixado ao lado do chat; pressione de novo e ele some (no começo não fica fixado). No celular, a barra do Dashboard sobre o chat mostra uma pequena ampulheta enquanto notícias estão a caminho. A ficha do World DM e a página World do chat têm um bloco que abre a mesma janela.
 

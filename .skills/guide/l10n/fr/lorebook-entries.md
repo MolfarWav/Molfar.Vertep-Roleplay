@@ -1,4 +1,4 @@
-<!-- source: edf9107d8c50 -->
+<!-- source: 7fd14b1e2f7e -->
 # Réglages d'une entrée de lorebook
 
 Chaque réglage d'une entrée de lorebook et de son livre, dans l'ordre de l'éditeur, avec sa valeur par défaut. Servez-vous-en quand une entrée se déclenche trop souvent, trop rarement ou au mauvais endroit ; [[lorebooks]] explique l'ensemble.
@@ -81,7 +81,7 @@ Les trois premiers : "Book default", "On" ou "Off".
 
 - **Context %** (25) : la place commence à un quart du contexte du modèle, moins la longueur de sa réplique. Un nombre plus élevé l'agrandit ; un nombre plus bas ne la réduit pas.
 - **Budget cap** (0 = aucun) : une limite stricte, en caractères (environ quatre par token).
-- **Overflow alert** : conservé, mais n'affiche encore aucun avertissement ; Fired liste ce que le budget a coupé.
+- **Overflow alert** : conservé, mais n'affiche encore aucun avertissement ; What fired liste ce que le budget a coupé.
 
 ### Ordre et chaînes
 

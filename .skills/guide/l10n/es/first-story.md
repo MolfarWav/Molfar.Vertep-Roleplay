@@ -1,4 +1,4 @@
-<!-- source: 45efabb467af -->
+<!-- source: 7355c8a524a7 -->
 # Tu primera historia
 
 Este es el camino más corto desde un Roleplay vacío hasta una historia en marcha, y una lista de lo que ocurre solo para que nada te sorprenda. Primero necesitas una conexión de modelo: véase [[vertep:models]].
@@ -8,7 +8,7 @@ Este es el camino más corto desde un Roleplay vacío hasta una historia en marc
 1. **Consigue una tarjeta.** En Home pulsa "New character" y escribe una, o "Import card" para traer una tarjeta PNG o JSON desde un archivo. También puedes buscar en la sección Marketplace, o pulsar "With Molfar" para que Molfar redacte una tarjeta a partir de tu idea. Véase [[characters]].
 2. **Guárdala.** El editor de tarjetas mantiene los cambios en un borrador hasta que pulsas "Save changes".
 3. **Elige una persona** (a quién interpretas) en la sección Personas, o conserva la predeterminada. "Use this persona" la hace tu predeterminada.
-4. **Inicia un chat.** Pulsa "New chat" en la tarjeta. El chat se abre con el primer mensaje de la tarjeta.
+4. **Inicia un chat.** Pulsa "New chat" en la tarjeta. Mientras tu persona siga siendo "You", el paso primero pregunta "What is your name in the story?" (puedes dejarlo vacío). Pulsa **Start**: el chat se abre con el primer mensaje de la tarjeta. Preset y agentes están en **Style of replies**.
 5. **Revisa el modelo.** La píldora del encabezado del chat tiene una pestaña Model; elegir un modelo allí cambia solo este chat.
 6. **Escribe.** Bajo cada respuesta puedes pasar entre otras versiones (deslizamientos); la flecha derecha en la última versión pide una nueva. Para rehacer una respuesta con dirección, usa "Regenerate with a hint" en el menú "+". Para dirigir la respuesta hacia lo que escribes, pon la instrucción entre dobles corchetes dentro del mensaje, por ejemplo `Entro. [[Aria oculta un secreto.]]`: el modelo lo lee como una acotación escénica, no como algo que dijiste tú (el menú "+" tiene "Stage direction" para escribir los corchetes por ti). El botón "More" de un mensaje ofrece editar, bifurcar, vistazo al prompt y más.
 

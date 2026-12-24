@@ -1,4 +1,4 @@
-<!-- source: 880a416c3fe3 -->
+<!-- source: 5d63e3d0b40d -->
 # Litopys: il resoconto della storia
 
 Litopys (la cronaca) è la memoria lunga di una chat. Legge la storia in background e scrive un capitolo per ogni scena conclusa, più i fatti che la storia ha stabilito. Quando una chat diventa troppo lunga per la finestra del modello, il resoconto porta avanti la storia. Usalo per storie lunghe; non devi avviarlo.
@@ -23,7 +23,7 @@ Litopys (la cronaca) è la memoria lunga di una chat. Legge la storia in backgro
 
 ## Dove guardare
 
-Premi **Record** nell'intestazione della chat (sul telefono, nel Menu) per il resoconto di questa chat in un pannello laterale. La sezione **Library** della barra laterale mostra il resoconto di ogni chat. Ha due viste: Overview (una cronologia, una card per personaggio, proposte in attesa) e Details con le schede Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity e Settings. La scheda Activity registra cosa ha fatto Litopys, con Undo dove possibile. L'ingranaggio ("Litopys settings") stabilisce come viene scritto il resoconto.
+Apri **Memory** nel menu **Story** dell'intestazione della chat (sul telefono, nel Menu) per il resoconto di questa chat in un pannello laterale. La sezione **Library** della barra laterale mostra il resoconto di ogni chat. Ha due viste: Overview (una cronologia, una card per personaggio, proposte in attesa) e Details con le schede Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity e Settings. La scheda Activity registra cosa ha fatto Litopys, con Undo dove possibile. L'ingranaggio ("Litopys settings") stabilisce come viene scritto il resoconto.
 
 ## Ricordi parola per parola delle chat precedenti
 

@@ -1,4 +1,4 @@
-<!-- source: 47c71082f269 -->
+<!-- source: 528f4530c278 -->
 # 角色、人设与群组
 
 你游玩的一切都存在于四个板块中：角色、群组、人设和市场。本页说明各自的用途；帮助文章*你的角色*、*卡片编辑器标签页*和*角色群组*有详细说明。
@@ -9,7 +9,7 @@
 
 ## From an idea
 
-写下关于角色的几句话，并固定必须保留的事实，例如名字或年龄。**Show concepts** 给出三种不同的构想。每种都会展示是什么塑造了这个角色、他们的内心冲突，以及进入第一幕的钩子。按某个构想上的 **New one** 可将其替换，或按 **Three new** 换一组全新的，并回答快速问题来引导卡片。然后选择深度：**Quick** 只写卡片，**Full** 和 **Deep** 会添加示例对话，并为卡片指向的人物、地点和秘密提供 lorebook。**Adult details** 默认关闭，且绝不会为 18 岁以下的角色提供。在 **Save** 之前不会保存任何内容；随后卡片会在编辑器中打开。在 **Models** 下，你可以为构思和写作指定各自的模型；留空表示使用 Card tasks 模型。如果结果中缺少某个已固定的事实，审阅会指出是哪一个。
+写下关于角色的几句话，并固定必须保留的事实，例如名字或年龄。**Show concepts** 给出三种不同的构想。每种都会展示是什么塑造了这个角色、他们的内心冲突，以及进入第一幕的钩子。按某个构想上的 **New one** 可将其替换，或按 **Three new** 换一组全新的，并回答快速问题来引导卡片。然后选择深度：**Quick** 只写卡片，**Full** 和 **Deep** 会添加示例对话，并为卡片指向的人物、地点和秘密提供 lorebook。**Adult details** 默认关闭，且绝不会为 18 岁以下的角色提供。在 **Save** 之前不会保存任何内容；随后卡片会在编辑器中打开。在 **Models** 下，你可以为构思和写作指定各自的模型；留空表示使用 Models 中 Character writing 的模型。如果结果中缺少某个已固定的事实，审阅会指出是哪一个。
 
 ## 整理编辑器
 
@@ -17,13 +17,13 @@
 
 ## 卡片
 
-卡片就是一个角色：描述、性格、场景和第一条消息。写入 `group: Guild of Ravens` 或 `faction: Guild of Ravens` 的标签也会把卡片中的角色加入该群组，因此告诉群组的记忆事实他们也会知道（[[litopys]]）。角色板块以网格或列表显示你的卡片，带有搜索、文件夹和收藏（星标）。**Filter** 包含标签（可在其中搜索）、创建者、排序和 **Manage tags**；你选中的项会显示在按钮旁边，每项都带一个 × 可将其移除。每张卡片上带消息的圆角按钮会与该角色开始新聊天。每个名字下方显示卡片的昵称（如果不同）和创建者；搜索可以按名称、昵称、创建者、标签或描述查找卡片，Filter 中的 Creator 会保留某位作者的卡片。打开卡片即可编辑：顶部是它的名称、以 token 计的大小（点击可打开 token 报告）、它的聊天、**Actions** 和大号的 **Chat** 按钮。**Actions** 包含 Translate、Versions、Token report、Duplicate、Export、Copy the id、Arrange the blocks 和 Delete。"N chats" 会打开它所在的聊天列表（自己的和群组的），点击即可打开每个聊天，"All in Chats" 会在 Chats 中显示它们。Chats 是一个书架，每个角色或群组各有一个封面：点击封面查看它的聊天，或按图片上的圆形按钮继续最新的聊天。那里的 **Filter** 包含排序、Character 和 Persona 菜单以及 New chat folder。编辑会保留在草稿中，直到点击 "Save changes"；带着未保存的编辑离开时会先询问。
+卡片就是一个角色：描述、性格、场景和第一条消息。写入 `group: Guild of Ravens` 或 `faction: Guild of Ravens` 的标签也会把卡片中的角色加入该群组，因此告诉群组的记忆事实他们也会知道（[[litopys]]）。角色板块以网格或列表显示你的卡片，带有搜索、文件夹和收藏（星标）。**Filter** 包含标签（可在其中搜索）、创建者、排序和 **Manage tags**；你选中的项会显示在按钮旁边，每项都带一个 × 可将其移除。每张卡片上带消息的圆角按钮会与该角色开始新聊天。每个名字下方显示卡片的昵称（如果不同）和创建者；搜索可以按名称、昵称、创建者、标签或描述查找卡片，Filter 中的 Creator 会保留某位作者的卡片。打开卡片即可编辑：顶部是它的名称、以 token 计的大小（点击可打开 token 报告）、它的聊天、**Actions** 和大号的 **Chat** 按钮。**Actions** 包含 Translate、Versions、Token report、Duplicate、Export、Copy the id、Arrange the blocks 和 Delete。"N chats" 会打开它所在的聊天列表（自己的和群组的），点击即可打开每个聊天，"All in Chats" 会在 Chats 中显示它们。Chats 是一个书架，每个角色或群组各有一个封面：点击封面查看它的聊天，或按图片上的圆形按钮继续你最近写过内容的最新聊天。你还没写过任何内容的聊天会保留在该窗口的 **Not started (N)** 下，并带有一个全部删除的按钮。**New chat** 会打开一个带搜索和标签的角色选择器。那里的 **Filter** 包含排序、Character 和 Persona 菜单以及 New chat folder。编辑会保留在草稿中，直到点击 "Save changes"；带着未保存的编辑离开时会先询问。
 
 内置代理 Molfar 可以在不读取整个文件的情况下，只修改卡片、其习惯或某个 lorebook 中的一处：一个字段、新增或删除的 lorebook 条目、一本新书、与某本书的链接、再加一个角色或灵魂、一张图库图片或一个立绘。它会在聊天中向你展示确切的改动，只有在你按下 Apply、并且期间没有任何变化时才会写入；它也可以撤销改动，同样需要你同意。已填写的字段或你已接受的习惯，只有在你要求时才会被替换；Molfar 添加的习惯会在 Memory 标签中等待你同意。如果某本书是共享的，Molfar 会说明这次改动会影响哪些卡片、群组、人设和聊天。
 
 编辑器有六个标签页：
 
-- **Core**：卡片文本、场景和问候语，以及作为其第二部分的示例对话。当卡片有创建者备注时，它们会先显示，使用作者的 Markdown 和 CSS（保留在该面板内）以及作者姓名渲染；如果它们会剧透故事，可以折叠起来，卡片会在这台设备上记住这一点。带有多种语言备注的卡片会显示一行语言选项。在名称下方，**Nickname**（卡片 v3）是聊天中对角色的称呼，也是 {{char}} 读取的内容，因此名称本身可以描述卡片的构思。设置、聊天行为、"Nickname only in {{char}}" 会在聊天中保留卡片名称，并仅对 {{char}} 使用昵称。
+- **Core**：卡片文本、场景和问候语，以及作为其第二部分的示例对话。当卡片有创建者备注时，它们会先显示，使用作者的 Markdown 和 CSS（保留在该面板内）以及作者姓名渲染；如果它们会剧透故事，可以折叠起来，卡片会在这台设备上记住这一点。带有多种语言备注的卡片会显示一行语言选项。在名称下方，**Nickname**（卡片 v3）是聊天中对角色的称呼，也是 {{char}} 读取的内容，因此名称本身可以描述卡片的构思。Roleplay 设置 > 聊天行为，在 **More** 下，"Nickname only in {{char}}" 会在聊天中保留卡片名称，并仅对 {{char}} 使用昵称。
 - **Profile**：将同一段描述拆分为结构化字段（身份、外貌、目标）。每次保存都会把它们写回卡片文本。旁白卡片可以在这里描述整个角色阵容。见下方的“Profile 标签页”。
 - **Soul**：角色如何回应你，以及习惯。见 [[soul]]。
 - **Memory**：角色记得的已结束聊天。见 [[memory]]。
@@ -57,7 +57,7 @@
 - "Fill empty" 仅为空字段提议值。肖像只会随 Appearance 字段一起发送到图片模型；其他所有内容都发送到文本模型，不带图片。同时请求两者是两次调用和一个待审阅的提议。对于超过模型窗口的卡片，它会读取与所填字段相关的部分（用于特质、恐惧和目标的 Personality 文本，用于外貌和背景的 Description），提议中会说明它读取了卡片的多少内容。
 - "Read from picture" 根据肖像或你附加的图片重写 Appearance 字段。除非你取消勾选，"Rewrite fields that are already filled" 默认勾选，窗口会记住你的选择。
 
-"Models" 保存此卡片的两项选择，随 "Save changes" 一起保存：文本模型（Structure it、Fill empty、Soul 评分）和 "Reading the portrait"。"Don't send the portrait" 使 Fill empty 仅使用文本；Read from picture 仍然有效。每张卡片的全局选择在 Roleplay 设置中的 "Card tasks"。
+"Models" 保存此卡片的两项选择，随 "Save changes" 一起保存：文本模型（Structure it、Fill empty、Soul 评分）和 "Reading the portrait"。"Don't send the portrait" 使 Fill empty 仅使用文本；Read from picture 仍然有效。每张卡片的全局选择在 **Game setup → Models** 中的 "Character writing"。
 
 **关系。** **Relations** 标签页位于 Profile 和 Soul 旁边（在手机上它位于 **Profile** 列表中），显示与 Dashboard 相同的图和列表，但针对的是这张卡：当**新对话**开始时，它的角色彼此之间是什么立场。其中的人物来自 Profile（卡自身的角色、叙事者卡的每个添加角色，以及 Relationships 行中的每个名字）和卡的 lorebook：若卡自身的文本用到了某个关于人物的条目（它说明年龄或描述人物，且不在地点文件夹中）的标题，该条目会自行出现在图上，其他任何条目都可以从列表中添加；你也可以直接输入名字。打开一对关系可查看双方，并**编辑**其中一方：亲密度（Stranger 到 Confidant）、感觉（Cold、Cool、Neutral、Warm、Close）以及纽带（sibling、rival、boss 等）；每一项都是可选的，双向纽带也会写到另一方上。仅由 Profile 声明的关系对（其 Relationships 行）会标记为 **From the Profile**；在标签页中保存一方会将其保留在卡上，而 Profile 保持原样。冷淡的感觉会让一对关系停留在 Acquaintance 以下，而从 Acquaintance 起的亲密度需要足够温暖的感觉，这与 Dashboard 遵循的规则相同。它是静态的：对话的 Dashboard 只会在双方都在其上、且这对关系还没有边时复制一次（[[dashboard]]），之后便自行跟随故事发展；此处的更改只会影响新对话。角色对你的感受属于 Soul 标签页。以相同字词写成的两种形式（“Yu Ji-eun”和“Ji-eun Yu”）属于同一个节点，玩家永远不是节点。**Remove** 会将任何人从图上移除，也包括 Profile 或 lorebook 提到的人物：他们的关系对会被移除，新对话也不会再与他们建立关系对；**Bring back** 会让他们重新出现在图上。**Suggest from text** 会让卡自身任务所用的模型（Models）阅读这张卡及其 lorebook 中提到其人物的条目，并提出关系对，也包括尚未出现在图上的 lorebook 人物（此类提议会显示 **Adds to the graph**）；每条提议都会显示它所依据的文本原文。勾选要保留的提议并按 **Keep**，然后保存更改。你在标签页中设定的方向不会再被提议；会替换 Profile 行的方向初始时不会勾选。已禁用和秘密的 lorebook 条目不会被发送。过长的卡会分段读取。群组卡和 personas 没有这个标签页；Profile 的 Relationships 部分会链接到它。
 
@@ -71,14 +71,14 @@
 
 **Members answer each other.** 在 Each in turn 且 "Who answers" 设置为 Natural 时，当你发送空消息或场景自行继续时，被另一个成员点名（“Bob，你去哪儿了？”）的成员会更常被选中。你自己点名的成员总是会回答，即使是在他们自己的回复之后。设置 **Members answer each other**（Turns 标签页，或某个聊天中消息框上方的 Turns 按钮）会更进一步：该成员会立即回答，无需等待你。选择 **One reply** 或连续 **Up to two**；每次都是一次额外的模型调用，默认关闭。以转向你结尾的回复不会触发回答，对已静音成员或 Direction 表示不在场景中的人也不会。为什么某个成员获得了回合，会写在消息菜单的 **Generation data** 中："Why this member"。
 
-Turns 标签页还有 **How they talk**：**Interruptions**（成员会插话、互相抢话，或在符合其性格时忽略问题）、**Own goals**（当计划违背他们的本性时，成员会反对、讨价还价或拒绝，即使这会与你产生紧张关系）和 **Draw in quiet members**（沉默了一段时间的人会获得更多回答机会，旁白场景也会被要求把他们带入）。前两项为 Off、Can 或 Should：Can 在符合场景时允许，Should 则期望如此，如果每条回复都变成争吵，就回到 Can。新群组以 Can 和 Draw in 开启；旧群组在你开启之前保持全部关闭。聊天自身的 Turns 按钮可以仅为一个聊天更改它们，而群组的 New chat 对话框在 **How they talk** 下也有同样的三项（在你更改其中一项之前显示为关闭，并显示 "group default"），因此聊天可以以自己的设置开始。在 Members 标签页中，打开成员的 "In this group" 部分，给他们一个仅此群组使用的 **voice**：最多两种说话习惯（说话断断续续、从不提问）和最多五句示例台词。几句话比形容词更能教会节奏，不同角色对同一消息应有不同回应。
+Turns 标签页还有 **How they talk**：**Interruptions**（成员会插话、互相抢话，或在符合其性格时忽略问题）、**Own goals**（当计划违背他们的本性时，成员会反对、讨价还价或拒绝，即使这会与你产生紧张关系）和 **Draw in quiet members**（沉默了一段时间的人会获得更多回答机会，旁白场景也会被要求把他们带入）。前两项为 Off、Can 或 Should：Can 在符合场景时允许，Should 则期望如此，如果每条回复都变成争吵，就回到 Can。新群组以 Can 和 Draw in 开启；旧群组在你开启之前保持全部关闭。聊天自身的 Turns 按钮可以仅为一个聊天更改它们，而群组的 New chat 步骤在 **Style of replies** 下的 **How they talk** 中也有同样的三项（在你更改其中一项之前显示为关闭，并显示 "group default"），因此聊天可以以自己的设置开始。在 Members 标签页中，打开成员的 "In this group" 部分，给他们一个仅此群组使用的 **voice**：最多两种说话习惯（说话断断续续、从不提问）和最多五句示例台词。几句话比形容词更能教会节奏，不同角色对同一消息应有不同回应。
 
 群组不是卡片：删除群组会删除其聊天，但绝不会删除其成员。没有自己颜色的成员会自动获得不同颜色。
 
 ## 获取卡片
 
 - "Import card" 接受 PNG 或 JSON 文件，一个或多个，以及指向 Chub、RisuRealm、CharaVault、Botbooru 或直接文件的链接。
-- 市场会同时搜索多个来源；打开结果可在导入前阅读完整卡片。每个来源有自己的排序和成人内容过滤器，有些需要手动下载。
+- 市场会同时搜索多个来源；打开结果可在导入前阅读完整卡片。每个来源有自己的排序（Trending 是其中之一）和成人内容过滤器，你设置的过滤器会显示为带 × 的标签，有些需要手动下载。
 - 从链接导入的卡片会在 **Source**（Advanced 标签页，位于 Creator 和 Version 旁边）中保留该链接，每行一个条目；你也可以添加自己的。
 - **Actions**、**Export** 写出一个内含卡片的 PNG、带有其图片的 CHARX，或纯 JSON。
 - Home 上（以及 Lorebooks 中）的 "With Molfar" 会请 Molfar 与你一起起草卡片或 lorebook。见 [[vertep:molfar]]。
@@ -87,11 +87,11 @@ Turns 标签页还有 **How they talk**：**Interruptions**（成员会插话、
 
 一张你很久没玩的卡片可以用自己的口吻给你写一封短信。信会以绿色 Letter 的形式到达收件箱（Home 的 "Waiting on you"、侧栏中的收件箱按钮）。打开它会在一个阅读器中显示整封信：谁写的、什么时候、为什么。已读的信会离开计数，但仍留在收件箱中，显示为灰色并标记为 Read，直到你将其关闭。在阅读器中，**Reply in the chat** 会打开旧聊天（或 **Reply in a new chat** 会与该卡片开始一个新聊天），并在消息框中引用该信，供你在信下回复；在你发送之前不会发出任何内容，而这封信也就完成了。来自没有 Soul 的卡片的信还会有 **Open the Soul tab**。**Dismiss** 会删除这封信，**Stop letters** 会停止该卡片写信。信绝不会自行写入聊天，也绝不会虚构事件。
 
-它**在你开启之前是关闭的**。关闭期间，一张绿色卡片 "Let your characters write to you" 会显示在角色板块顶部和 Home 的 "Waiting on you" 中：**Turn on** 立即开启，**Not now** 永久隐藏该卡片。各项数值（闲置天数、每天信件数、同一卡片两封信之间的天数、写作模型）和你停止的卡片在 Characters、More、Letters from cards 中。应用打开时每隔几小时检查一次信件：闲置 14 天的聊天、14 天未玩的卡片，以及没有 Soul 的已玩卡片（一次）。如果写作模型连续三次检查失败（或未设置），收件箱会显示红色的 "Letters" 失败及原因，Open 会带你到 Letters 设置；收到一封信、更换模型或关闭信件都会清除它。
+它**在你开启之前是关闭的**。关闭期间，一张绿色卡片 "Let your characters write to you" 会显示在 Home 的 "Waiting on you" 和收件箱中：**Turn on** 立即开启，**Not now** 永久隐藏该卡片。各项数值（闲置天数、每天信件数、同一卡片两封信之间的天数、写作模型）和你停止的卡片在 Characters、More、Letters from cards 中。应用打开时每隔几小时检查一次信件：闲置 14 天的聊天、14 天未玩的卡片，以及没有 Soul 的已玩卡片（一次）。如果写作模型连续三次检查失败（或未设置），收件箱会显示红色的 "Letters" 失败及原因，Open 会带你到 Letters 设置；收到一封信、更换模型或关闭信件都会清除它。
 
 ## 为没有头像的卡片绘制肖像
 
-没有自己图片的卡片（什么都没有，或默认头像）可以被绘制。**单张卡片：**在卡片编辑器中，肖像下方的 "Draw" 会打开一个对话框：选择图像模型，文本模型（Card tasks 模型）会写出卡片描述，你可以编辑，然后图像模型将其绘制出来。图片会立即进入卡片的 Gallery，"Use as portrait" 使其成为头像。**多张卡片：**Characters、More、"Draw missing portraits (N)" 会询问使用哪个模型，然后通过进度卡片依次绘制；Cancel 会在卡片之间停止，失败的卡片会连同原因列出。
+没有自己图片的卡片（什么都没有，或默认头像）可以被绘制。**单张卡片：**在卡片编辑器中，肖像下方的 "Draw" 会打开一个对话框：选择图像模型，文本模型（"Character writing" 模型）会写出卡片描述，你可以编辑，然后图像模型将其绘制出来。图片会立即进入卡片的 Gallery，"Use as portrait" 使其成为头像。**多张卡片：**Characters、More、"Draw missing portraits (N)" 会询问使用哪个模型，然后通过进度卡片依次绘制；Cancel 会在卡片之间停止，失败的卡片会连同原因列出。
 
 "Draw with" 列出 Settings > Images 中的图像模型：本地 ComfyUI 或 Forge，以及 API 模型。首选是应用自带的图像模型（Extensions > Image generation）；此处选择仅对肖像记忆，且角色的 "Generate image"（Personas，角色的肖像）提供相同的 "Draw with" 并共享该选择。标签训练的模型会得到一行标签，API 模型会得到一段文字。只有名字的卡片没有可描述的内容，对话框会说明这一点。图像生成必须开启（Extensions）；对话框会提示并为你打开 Extensions 的 Image Generation 标签页。
 

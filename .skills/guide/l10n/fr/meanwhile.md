@@ -1,11 +1,11 @@
-<!-- source: c09bca66bc64 -->
+<!-- source: 1cb7ab60f41d -->
 # Meanwhile : la vie hors écran
 
 Meanwhile permet aux personnes qui ne sont pas dans la scène de faire des choses pendant que l'histoire continue : Bram vend un cheval au port, Ada cache le grand livre, un front se rapproche d'un pas de son objectif. C'est une version de test, désactivée par défaut.
 
 ## Où le trouver
 
-Dans le chat : **Tools** dans l'en-tête, puis **Meanwhile** (l'étoile à côté l'épingle dans l'en-tête). Sur téléphone : **Menu**, puis la tuile **Meanwhile**. Un point rose signifie qu'une nouvelle entre dans la prochaine réponse ou attend votre oui.
+Dans le chat : **Story** dans l'en-tête, puis **Meanwhile** (l'étoile à côté l'épingle dans l'en-tête). Sur téléphone : **Menu**, puis la tuile **Meanwhile**. Un point rose signifie qu'une nouvelle entre dans la prochaine réponse ou attend votre oui.
 
 Il est aussi dans le Dashboard : un bloc **Meanwhile** dans le Dashboard ouvert, et la dernière boîte de l'onglet **Quests**. Dans le Dashboard ouvert, le **Side panel** a une puce **Meanwhile** : appuyez dessus et le bloc est épinglé à côté du chat, appuyez encore et il disparaît (il n'est pas épinglé au départ). Sur téléphone, la barre du Dashboard au-dessus du chat montre un petit sablier pendant qu'une nouvelle est en route. La fiche du World DM et la page World du chat ont une tuile qui ouvre la même fenêtre.
 

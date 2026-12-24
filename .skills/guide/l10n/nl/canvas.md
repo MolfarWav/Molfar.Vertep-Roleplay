@@ -1,4 +1,4 @@
-<!-- source: 045cbad8d708 -->
+<!-- source: b3230689c3cc -->
 # Canvas: chatkoppelingen, de prompt en agents
 
 Canvas is de technische werkbank van Roleplay: één scherm met borden, waar je ziet en wijzigt hoe chats met elkaar zijn verbonden en wat elke chat naar het model stuurt. Je hebt het niet nodig om te spelen. Open het wanneer een verhaal een vervolg nodig heeft, wanneer een antwoord je verraste, of wanneer je agents bouwt.
@@ -22,7 +22,7 @@ Kies een chat om het verzoek te zien dat hij naar het model stuurt. Het bord hee
 - **Parts** somt elk onderdeel van het verzoek op: de hoofdprompt, de kaart van het personage, de persona, lorebook-items, voorbeelddialogen, presetsecties en de geschiedenis, elk met zijn tokenaantal en zijn status. Een onderdeel kan uit staan in de preset, uit staan voor deze chat, leeg zijn, of niet bij dit soort antwoord horen. Je kunt een onderdeel voor deze ene chat uitzetten zonder de preset aan te raken. **Only what is sent** verbergt de rest, en het totaal toont wat het model krijgt.
 - **Memory** legt uit waarom het geheugen deed wat het voor het laatste antwoord heeft ingevoegd: [[memory]] heeft de volledige beschrijving.
 
-Voor een snelle blik op alleen wat in het laatste antwoord is geactiveerd, gebruik je de knop **Fired** in de chatkop. De Memory-weergave en **Fired** lezen hetzelfde archief; Fired telt ook over de hele chat.
+Voor een snelle blik op alleen wat in het laatste antwoord is geactiveerd, gebruik je **What fired** in het menu **Story** van de chatkop. De Memory-weergave en **What fired** lezen hetzelfde archief; What fired telt ook over de hele chat.
 
 ## Agents and Agent sets
 
