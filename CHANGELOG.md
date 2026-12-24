@@ -24,6 +24,12 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: messages sent, or a swipe made, while the Dashboard was still reading got the answer for the older text.
 - Fixed: a deleted chat left the files of the Dashboard, Meanwhile, the registry, agents and others behind, and its world book when it went with its character or group. Files of chats deleted before this stay where they are.
 
+## 4.213.0 (2026-12-24)
+
+- New: **Intimacy in the card's Profile, with a Summary of its own.** The Sexuality section is now Intimacy and has two parts, each with its own switch, both off until you turn them on. **Closeness** is new: touch, affection, letting someone in, what the character treasures, how they are afterwards. It works without the other part, for a romance with nothing explicit. **Sexuality** has the same fields as before.
+- New: the **Intimacy Summary** says both parts in one plain text, like the Summary of Personality: chats get the fields or the text, never both, and a switch for each part chooses what the text covers. A text that covers a part you switched off is held back.
+- "How they changed" replaces sentences in this Summary too, per story, and has a Closeness section. The ready agent Character growth is 2.6.0 for it.
+- Cards without the new fields are sent exactly as before.
 ## 4.212.0 (2026-12-24)
 
 - New: **news from off screen reaches you.** What people did while they were away used to stay in the memory file. Now the app brings it into the scene by itself, one piece at a time: somebody who was there brings it up, a rumour is passed on, a trace is found in the place, or word is sent. The reply gets a short note, the Dashboard's sensor says whether you learned it (no extra call), and news that was not told gets one more try. Never during a fight or an intimate scene; a secret only if you pull it in. How often, and "Ask me first", are in Meanwhile > Settings.

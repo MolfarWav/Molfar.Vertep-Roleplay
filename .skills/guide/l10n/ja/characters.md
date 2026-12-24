@@ -1,4 +1,4 @@
-<!-- source: 5e3583f0b59c -->
+<!-- source: 14dcaa3555ab -->
 # キャラクター、ペルソナ、グループ
 
 遊ぶものはすべて4つのセクションに分かれています：Characters、Groups、Personas、Marketplace。このページではそれぞれの役割を説明します。詳細はヘルプ記事「*Your characters*」「*The card editor tabs*」「*Groups of characters*」をご覧ください。
@@ -40,11 +40,13 @@
 
 このタブはカードのDescriptionとPersonalityを書き込むフォームであり、チャットが読むのはこれです。タブを開くとその旨の行が表示され、その下に「Free write」スイッチがあります：Free writeがオンのときはDescriptionとPersonalityを自分で書き、フィールドはそれらを変更しません（保持されますが、チャットには見えません）。「Structure it」を承認するとFree writeが再びオフになります。
 
-IdentityとNotesを除くすべてのセクションに「In chats」スイッチがあります。オフにしたセクションはフィールドを保持しますがテキストを書き込まないため、チャットには見えず、すべてのチャットがより少ないトークンで済みます。「Fill empty」もそのセクションをスキップします。Sexuality、Trauma、Circles、Cognitionは、オンにするか入力するまでオフのままです。
+IdentityとNotesを除くすべてのセクションに「In chats」スイッチがあります。オフにしたセクションはフィールドを保持しますがテキストを書き込まないため、チャットには見えず、すべてのチャットがより少ないトークンで済みます。「Fill empty」もそのセクションをスキップします。Trauma、Circles、Cognitionは、オンにするか入力するまでオフのままです。Intimacyの2つの部分であるClosenessとSexualityは、オンにするまでオフのままです。
 
 **Summary**はPersonalityセクションの一番下にあります。その上のリスト（Strengths、Flaws、Traitsなど）は入力しやすく見やすいですが、モデルは短いラベルを命令として読みがちで、キャラクターの迷いが失われます。Summaryは同じキャラクターを平易な文章で表したもので、リストの代わりになります。「Chats get」では「Lists」か「Summary」のどちらか一方だけが送られ、両方は送られません。それぞれのサイズも表示されます。「Write Summary」は、リストとカードの元のテキストからSummaryを作成します。元のテキストは、最初の「Structure it」より前のものがVersionsに保持されています。提案を編集してから「Use this」または「Discard」を押せます。手で書くこともできます。チャットにSummaryが送られている間、リストは自分のメモとして残ります。リストを変更すると、テキストを書き直すか、まだ合っていると確認するかを提案する行が表示されます。「Also covers Cognition」と「Also covers Behaviors」をオンにすると、それらのセクションが文章に取り込まれ、単独では送信されなくなります。Speechは常に送信されます。ストーリーがキャラクターを変えた場合（Memoryタブの「How they changed」）、そのストーリーには変更された文を含むSummaryが入り、ここのテキストはあなたが書いたまま残ります。その下の行には、いくつのストーリーで異なる読み方になるかが表示され、「Open Memory」でそこへ移動します。ナレーターカードの各キャラクターにはそれぞれ独自のSummaryがあります。ペルソナにはありません。良い順序は、「Structure it」→「Fill empty」→「Write Summary」です。
 
 **Cognition**はPersonalityの直後にあります：キャラクターがそれを生きて知っていること（実際に対処した具体的な状況と、まだ新しいこと）、自分自身をどう見ているか、盲点（その見方と実際の行動がずれる部分。カードに根拠がない限り空のままにします）、そして考え方（何に気づき、どう判断するか）です。これは特性リストの直後にPersonalityへ書き込まれます。カードの各キャラクターにあり、ナレーターカードの追加キャラクターにもあります。ペルソナにはありません。オンにして「Fill empty」を押すと、確認用の提案が表示されます。または「Structure it」に、カードにすでに書かれている内容を取り込ませることもできます。
+
+**Intimacy**は大人のキャラクター向けで、2つの部分からなり、それぞれに独自の「In chats」スイッチと独自の「Fill empty」があります。**Closeness**は、キャラクターがタッチ、優しさ、信頼をどう生きるかです。Touch（ハグ、パーソナルスペース）、Affection（愛情の示し方、キスがその人にとって何を意味するか）、Letting someone in（そのペース、何が信頼を得させるか、何が引き込させるか）、Treasures in closeness、After closeness。**Sexuality**はセックスに関する部分で、以前と同じフィールドを持ちます。1つ目を2つ目なしで使うこともできます。露骨な要素のないロマンスとして。一番下には**Intimacy Summary**があります。両方の部分を、何が誰に依存し、なぜなのかを述べる1つの平易な文章にしたものです。これはPersonalityのSummaryと同じように動作します。「Chats get」は「Fields」か「Summary」のどちらか一方だけを送り、両方は送りません。「Write Summary」は入力したフィールドからテキストを提案し、「Covers Closeness」と「Covers Sexuality」で何を取り込むかを選びます。カバーされない部分は単独で送信されます。テキストがカバーしている部分をオフにすると、テキストを書き直すまで、もう一方の部分のフィールドがチャットに送られます。ストーリーは最初のSummaryと同じようにこれを変更します。ペルソナにはSexualityしかありません。
 
 いくつかの古いフィールドは廃止されました：Scent、Quirks、Habits、Body language、Motivations、Under stress。これらのいずれかが入力済みのカードでは、その内容は保持され、テキストに残り、現在の所属先を示す行が表示されます（MotivationsはGoals、Under stressはSoulのcoping、その他はSpeech、Socially、Background、Notes）。空のものは非表示になり、再び入力するボタンはありません。Litopysがチャットから学ぶHabitsは別のもので、そのまま残ります（[[litopys]]）。
 
