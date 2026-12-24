@@ -2,6 +2,11 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- New: **"Fill it" for the example dialogue (Molfar.Vertep#679).** Examples set a character's voice, and most cards leave the field empty. In the card editor, Core > Example dialogue, the button reads the whole card and proposes four short scenes: a calm moment, under pressure, caught off guard, and a talk with somebody else the card names. Untick a scene, edit it, or press "Another" for a different one. Text you already have is never overwritten: "Add below" and "Replace" both say how many tokens the field will hold, since examples go with every reply. A long card keeps its personality whole, and a person the card does not name is pointed out.
+- Changed: the Creator ("From an idea") writes its example dialogue the same way, four scenes instead of three.
+
 ## 4.207.0 (2026-12-24)
 
 - New: **a story changes the Summary itself (Molfar.Vertep#678).** When chats get the Summary, a block of "How they changed" that updates the card used to go into a part of its own, far from the text it corrected. Now its words stand where the replaced sentence stood, only in the chats where the block acts; the card and the other stories keep the old sentence. In the Memory tab pick a chat and open "Summary in this story" to read the whole text as that chat gets it, with the new sentences marked and, on a switch, the old ones. A proposal shows its place in the paragraph, and "Put it in place of this sentence" turns that off. "Only with" one person and something new still go into the separate part.
