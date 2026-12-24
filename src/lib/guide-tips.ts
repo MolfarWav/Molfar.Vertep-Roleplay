@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.212.0'
+export const APP_VERSION = '4.213.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.profile-intimacy',
+    since: '4.213.0',
+    help: 'characters',
+    keywords: { en: 'intimacy closeness touch hug kiss affection tenderness trust sexuality summary profile covers', uk: 'близькість дотик обійми поцілунок ніжність довіра сексуальність опис близькості профіль охоплює' },
+    title: { en: 'Intimacy: how a character takes a hug', uk: 'Intimacy: як персонаж приймає обійми' },
+    body: {
+      en: 'Profile > Intimacy (it was Sexuality) now has Closeness too: touch, affection, letting someone in, what they treasure. Closeness and Sexuality each have a switch, and both are off until you turn them on. "Write Summary" there turns them into one plain text for chats.',
+      uk: 'У Profile > Intimacy (раніше Sexuality) тепер є й Closeness: дотик, ніжність, як персонаж підпускає до себе, що цінує. Closeness і Sexuality мають окремі перемикачі, і обидва вимкнені, доки ви їх не ввімкнете. «Опис близькості» зводить їх в один звичайний текст для чатів.',
+    },
+  },
   {
     id: 'new.meanwhile-news',
     since: '4.212.0',

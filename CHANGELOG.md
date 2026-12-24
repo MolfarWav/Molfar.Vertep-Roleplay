@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.213.0 (2026-12-24)
 
 - New: **Intimacy in the card's Profile, with a Summary of its own.** The Sexuality section is now Intimacy and has two parts, each with its own switch, both off until you turn them on. **Closeness** is new: touch, affection, letting someone in, what the character treasures, how they are afterwards. It works without the other part, for a romance with nothing explicit. **Sexuality** has the same fields as before.
 - New: the **Intimacy Summary** says both parts in one plain text, like the Summary of Personality: chats get the fields or the text, never both, and a switch for each part chooses what the text covers. A text that covers a part you switched off is held back.
