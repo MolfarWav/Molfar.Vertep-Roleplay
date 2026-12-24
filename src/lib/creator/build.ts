@@ -10,7 +10,9 @@ import type { CrExpansion, CrLoreEntry } from '@/lib/creator/packs/character.js'
 export function profileOf(exp: CrExpansion): Profile {
   const p = { ...(exp.profile as Profile) }
   const identity = { ...(p.identity ?? {}) }
-  if (!identity.first) identity.first = exp.name
+  // the family name has a field of its own: "Marta Sey" with Sey there is Marta, not "Marta Sey Sey"
+  const family = identity.family?.trim()
+  if (!identity.first) identity.first = family && exp.name.endsWith(` ${family}`) ? exp.name.slice(0, -family.length).trim() : exp.name
   p.identity = identity
   const notes = { ...(exp.notes.personality ? { personality: exp.notes.personality } : {}), ...(exp.notes.description ? { description: exp.notes.description } : {}) }
   if (Object.keys(notes).length) p.notes = notes

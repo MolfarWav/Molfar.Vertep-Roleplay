@@ -55,6 +55,12 @@ describe("building the card", () => {
   it("is the same card for the same draft (a second save writes one record)", () => {
     expect(buildCharacter("char_1", 5, exp)).toEqual(buildCharacter("char_1", 5, exp));
   });
+  it("an empty first name is filled from the card's name without the family name twice", () => {
+    const named = (name: string, identity: Record<string, string>) => profileOf({ ...exp, name, profile: { identity } }).identity;
+    expect(named("Marta Sey", { family: "Sey" })).toEqual({ first: "Marta", family: "Sey" });
+    expect(named("Marta Sey", {})).toEqual({ first: "Marta Sey" });
+    expect(named("Sey", { family: "Sey" })).toEqual({ first: "Sey", family: "Sey" });
+  });
   it("gives a layer the text that will be saved", () => {
     const l = layerCard(exp);
     expect(l.name).toBe("Ira");
