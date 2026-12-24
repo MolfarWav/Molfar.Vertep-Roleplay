@@ -122,7 +122,12 @@ export function viewIsOfReply(view: Pick<DashView, 'key' | 'stale'> | null | und
   return !!view && msg.role === 'assistant' && !view.stale && view.key === `${msg.id}#${msg.activeSwipe}`
 }
 
-/** Whether the line under a reply shows: the newest message, the setting on, the Dashboard read, no reply being written, no update running, the view that reply's own, something changed. */
+/** What the characters noted down in the newest reply (heard, saw, remember), in the Dashboard's order of people. */
+export function noticedThisTurn(view: Pick<DashView, 'order' | 'chars' | 'turn'>): { name: string; note: DashChar['notebook'][number] }[] {
+  return view.order.flatMap((name) => (view.chars[name]?.notebook ?? []).filter((n) => n.turn === view.turn).map((note) => ({ name, note })))
+}
+
+/** Whether the button under a reply shows: the newest message, the setting on, the Dashboard read, no reply being written, no update running, the view that reply's own, something changed. */
 export function changesLineVisible(o: { last: boolean; on: boolean; ready: boolean; writing: boolean; updating: boolean; ofReply: boolean; count: number }): boolean {
   return o.last && o.on && o.ready && !o.writing && !o.updating && o.ofReply && o.count > 0
 }

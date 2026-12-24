@@ -64,9 +64,7 @@ import { ConvertToGroupDialog } from './convert-to-group-dialog'
 import { FieldVariantPicker } from './field-variant-picker'
 import { PresetNoteLine } from './preset-note'
 import { AgentNotes } from './agent-notes'
-import { ChangesNote } from './changes-note'
 import { DiceNote } from './dice-note'
-import { MeanwhileNote } from './meanwhile-note'
 import { MeanwhileWindow } from '@/components/world/meanwhile-window'
 import { newsDue, useMeanwhile } from '@/lib/meanwhile'
 import { DirectionNote } from './direction-note'
@@ -1242,9 +1240,7 @@ export function ChatView() {
                 )}
                 {!deleteMode && notesAfter.get(msg.id)?.map((n) => <PresetNoteLine key={n.id} note={n} />)}
                 {!deleteMode && <AgentNotes chatId={chat.id} message={msg} last={i === chat.messages.length - 1} />}
-                {!deleteMode && <ChangesNote chatId={chat.id} message={msg} last={i === chat.messages.length - 1} />}
                 {!deleteMode && <DiceNote chatId={chat.id} message={msg} index={base + i} before={[chat.messages[i - 1]?.id ?? '', chat.messages[i - 2]?.id ?? '']} />}
-                {!deleteMode && <MeanwhileNote chatId={chat.id} message={msg} last={i === chat.messages.length - 1} onOpen={() => setMeanwhileOpen(true)} />}
                 {!deleteMode && <DirectionNote chatId={chat.id} message={msg} />}
                 {!deleteMode && <LeakNote chatId={chat.id} message={msg} last={i === chat.messages.length - 1} />}
                 {base + i === 0 && !deleteMode && !msg.edited && <OpeningHint chatId={chat.id} opening={carries.mine?.carries?.opening} />}

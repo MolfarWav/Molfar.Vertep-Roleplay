@@ -1456,6 +1456,8 @@ describe("who keeps what the characters wear and hold (#176)", () => {
     expect(splitItems("grey coat, black jeans and white sneakers.")).toEqual(["grey coat", "black jeans", "white sneakers"]);
     expect(splitItems("сіра куртка та джинси; кеди")).toEqual(["сіра куртка", "джинси", "кеди"]);
     expect(splitItems("серое пальто и шарф")).toEqual(["серое пальто", "шарф"]);
+    // the Dashboard's rule (#701): nobody has mentioned the cup for three readings, so it is not told as held
+    expect(sensorCarry({ chars: { Odarka: { outfit: "coat", holding: "cup", heldLongAgo: true } } }).Odarka.hands).toBe("");
     expect(sensorCarry({ chars: { Odarka: { outfit: "coat", holding: "cup" }, Nobody: { outfit: "", holding: "" } } })).toEqual({ Odarka: { wearing: ["coat"], carried: [], nearby: [], hands: "cup", at: 0 } });
   });
 

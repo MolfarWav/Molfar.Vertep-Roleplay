@@ -2,8 +2,7 @@ import { messageTotal } from './chat-page'
 // The Chats page list: sorting and the time groups (pinned, today, this week,
 // earlier). Pure, so the page and the tests share one definition.
 
-/** 'character': one section per character, the one played most recently first (the Chats page's "By character"). */
-export type ChatSort = 'recent' | 'messages' | 'name' | 'character'
+export type ChatSort = 'recent' | 'messages' | 'name'
 export type ChatKind = 'all' | 'single' | 'group'
 export type TimeGroup = 'pinned' | 'today' | 'week' | 'earlier'
 
@@ -42,28 +41,16 @@ export function sortChats<T extends ListChat>(chats: T[], sort: ChatSort, sizeOf
   return out
 }
 
-/** A section's key: a time group, one list, or `char:<characterId>` when grouping by character. */
-export type SectionKey = TimeGroup | 'all' | `char:${string}`
+/** A section's key: a time group, or one list. */
+export type SectionKey = TimeGroup | 'all'
 
-/** Pinned chats first, then (sorting by recent) one group per period, (by character) one group per character
- *  in the order of their newest chat; other sorts keep one list after the pins. `ownerOf` names a chat's
- *  character (its card or group); only the character grouping reads it. */
-export function groupChats<T extends ListChat>(chats: T[], sort: ChatSort, now: number = Date.now(), ownerOf?: (c: T) => string): { key: SectionKey; chats: T[] }[] {
+/** Pinned chats first, then (sorting by recent only) one group per period; other sorts keep one list after the pins.
+ *  The list one ticks chats in; the shelf itself uses stackChats. */
+export function groupChats<T extends ListChat>(chats: T[], sort: ChatSort, now: number = Date.now()): { key: SectionKey; chats: T[] }[] {
   const pinned = chats.filter((c) => c.pinned)
   const rest = chats.filter((c) => !c.pinned)
   const out: { key: SectionKey; chats: T[] }[] = []
   if (pinned.length) out.push({ key: 'pinned', chats: pinned })
-  if (sort === 'character' && ownerOf) {
-    const byOwner = new Map<string, T[]>()
-    for (const c of [...rest].sort((a, b) => b.updatedAt - a.updatedAt)) {
-      const id = ownerOf(c)
-      const list = byOwner.get(id)
-      if (list) list.push(c)
-      else byOwner.set(id, [c])
-    }
-    for (const [id, list] of byOwner) out.push({ key: `char:${id}`, chats: list })
-    return out
-  }
   if (sort !== 'recent') {
     if (rest.length) out.push({ key: 'all', chats: rest })
     return out
@@ -73,4 +60,19 @@ export function groupChats<T extends ListChat>(chats: T[], sort: ChatSort, now: 
     if (part.length) out.push({ key, chats: part })
   }
   return out
+}
+
+/** The shelf: one stack per character or group, in the order its first chat has in the (already sorted) list, so
+ *  "recent" puts the character played last first. Stacks with a pinned chat lead, and a pinned chat leads its stack. */
+export function stackChats<T extends ListChat>(sorted: T[], ownerOf: (c: T) => string): { ownerId: string; chats: T[] }[] {
+  const byOwner = new Map<string, T[]>()
+  for (const c of sorted) {
+    const id = ownerOf(c)
+    const list = byOwner.get(id)
+    if (list) list.push(c)
+    else byOwner.set(id, [c])
+  }
+  const pinsFirst = <X,>(list: X[], pinned: (x: X) => boolean): X[] => [...list.filter(pinned), ...list.filter((x) => !pinned(x))]
+  const stacks = [...byOwner].map(([ownerId, chats]) => ({ ownerId, chats: pinsFirst(chats, (c) => !!c.pinned) }))
+  return pinsFirst(stacks, (s) => !!s.chats[0]?.pinned)
 }

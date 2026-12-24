@@ -29,7 +29,7 @@ export function defaultSamplers(): SamplerSettings {
 // their working defaults too, except the empty-send replacement which stays
 // blank (an empty box sends nothing at all).
 export const DEFAULT_MAIN_PROMPT =
-  "Write {{char}}'s next reply in a fictional roleplay chat between {{char}} and {{user}}. Stay in character, describe actions and atmosphere, and never speak or act for {{user}}."
+  "Write {{char}}'s next reply in a fictional roleplay chat between {{char}} and {{user}}. Stay in character, describe actions and atmosphere, and never speak or act for {{user}}. The app adds notes in square brackets: they are background for you and no part of the story, so never quote or mention them; where the newest messages say otherwise, the messages are right."
 
 /** Compact-history defaults: turns labeled by a bold speaker tag, the whole
  *  chat sent as one assistant message, generation stopped when the model

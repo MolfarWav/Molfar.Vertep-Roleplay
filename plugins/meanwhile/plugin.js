@@ -3082,12 +3082,15 @@ export function pickNews(state, sc, cfg) {
   return { item: top, why: "roll", got, need: rate.need, try: top.tries + 1 };
 }
 
+/** A text of a model or a card as it goes into the note: a bracket would close the note, a macro would be expanded. */
+const noteText = (v) => str(v).replace(/\{\{\s*user\s*\}\}/gi, "the player's character").replace(/\{\{|\}\}/g, "").replace(/\[/g, "(").replace(/\]/g, ")");
+
 /** The note for the reply. The news itself is in the story's language, the rest in English, like every other insert. */
 export function newsBlock(o, nameOf, user) {
-  const by = o.by ? nameOf(o.by) : "";
-  const you = user || "the player's character";
-  const facts = (str(o.before) ? cut(str(o.before), 160) + " Then: " : "") + str(o.text);
-  const at = [str(o.when), str(o.where)].filter(Boolean).join(", ");
+  const by = o.by ? noteText(nameOf(o.by)) : "";
+  const you = noteText(user) || "the player's character";
+  const facts = (str(o.before) ? cut(noteText(o.before), 160) + " Then: " : "") + noteText(o.text);
+  const at = [noteText(o.when), noteText(o.where)].filter(Boolean).join(", ");
   const how = {
     witness: by + (o.did ? " was part of this" : " saw or heard this") + " and brings it up now: in " + by + "'s own words and with " + by + "'s own feeling about it, or by a look or a slip if " + by + " would rather not say it straight.",
     hearsay: by + " heard this talk and passes it on as hearsay, in " + by + "'s own words. Nobody here can vouch for it.",
@@ -3097,6 +3100,9 @@ export function newsBlock(o, nameOf, user) {
   }[o.way];
   return "[News from off screen: " + you + " does not know this yet, and learns it in this reply.\n" + facts + (at ? " (" + at + ")" : "") + "\n" + how + "\nGive it a line or two inside the scene and let people react; do not turn the reply into a report. Answer what " + you + " just said or did as well. If the story has already shown otherwise, the story is right: leave this out. Never mention this note.]";
 }
+
+/** The same words the Dashboard takes for sleep (plugins/relations `ASLEEP`). */
+const ASLEEP = /\b(?:asleep|sleeping|unconscious|passed out|knocked out|fainted|in a coma)\b/i;
 
 /** The scene the next reply is written in, as the queue needs it. `msgs` end with the message before that reply. */
 function newsScene(fsx, chatId, msgs, { speakerName = "", group = false, userText = "" } = {}) {
@@ -3109,7 +3115,9 @@ function newsScene(fsx, chatId, msgs, { speakerName = "", group = false, userTex
   }
   const index = registryOf(fsx, chatId);
   const personIds = isObj(dash) ? dash.personIds : null;
-  const present = presentIds(index, arr(last.present).map(str), personIds);
+  // who sleeps is in the scene and brings nothing
+  const asleep = (n) => isObj(last.chars) && isObj(last.chars[n]) && ASLEEP.test(str(last.chars[n].condition));
+  const present = presentIds(index, arr(last.present).map(str).filter((n) => !asleep(n)), personIds);
   const known = new Set(byPerson(isObj(last.chars) ? last.chars : {}, index, personIds).keys());
   for (const e of index.byId.values()) if (e.kind === "person" && e.src === "card") known.add(str((index.resolve(str(e.id)) || e).id));
   const voice = group && speakerName && !REG_NARR.test(speakerName) ? [...presentIds(index, [speakerName], personIds)][0] || "" : "";
@@ -3147,8 +3155,10 @@ export function llmRequest(ctx, host) {
       if (at < 0) return null;
       msgs = msgs.slice(0, at);
     }
-    const lastUser = req.messages.filter((m) => m && m.role === "user" && typeof m.content === "string").slice(-1)[0];
-    const sc = newsScene(fsx, chatId, msgs, { speakerName: str(turn.speakerName), group: !!chat.meta.groupId, userText: lastUser ? lastUser.content.slice(-1200) : "" });
+    // the player's words from the chat, not from the request: a preset may put its own text in the user role
+    const line = msgs.slice(-NEWS_LOOK).filter((m) => m.role === "user" && !m.hidden && str(m.text)).slice(-1)[0];
+    const userText = str(turn.userText) || (line ? str(line.text) : "");
+    const sc = newsScene(fsx, chatId, msgs, { speakerName: str(turn.speakerName), group: !!chat.meta.groupId, userText: userText.slice(-1200) });
     const now = Date.now();
     let state = settleOffers(was, msgs, sc.snaps, { final: true, now });
     // a swipe of the reply gets the news its first version was offered

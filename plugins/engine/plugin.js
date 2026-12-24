@@ -6293,6 +6293,10 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   // role alternations. \n escapes in the fields are real newlines.
   const chCfg = preset && preset.studio && typeof preset.studio.compactHistory === "object" ? preset.studio.compactHistory : null;
   const compactOn = !!(chCfg && chCfg.enabled === true && history.length > 0);
+  // the newest turn as it stands in the request, for the shape the hooks' notes are put into (Molfar.Vertep#702)
+  let lastTurnText = history.length ? String(history[history.length - 1].content || "") : "";
+  // the player's own words when they are the newest turn, "" when a reply is: merged with a section of the preset nobody can tell them apart
+  const newestIsUser = history.length > 0 && history[history.length - 1].role === "user" ? lastTurnText : "";
   if (compactOn && history.length > 0) {
     const sep = chCfg.separator === "space" ? " " : chCfg.separator === "newline" ? "\n" : "\n\n";
     const unesc = (s) => String(s == null ? "" : s).replace(/\\n/g, "\n");
@@ -6301,6 +6305,7 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
       const ctx = { ...mc, charName: (visibleHist[i] && visibleHist[i].name) || charName };
       const pre = expandMacros(unesc(isUser ? chCfg.userPrefix : chCfg.charPrefix), ctx);
       const suf = expandMacros(unesc(isUser ? chCfg.userSuffix : chCfg.charSuffix), ctx);
+      if (i === history.length - 1) lastTurnText = pre + h.content + suf;
       return pre + h.content + suf;
     }).join(sep);
     const role = chCfg.role === "user" || chCfg.role === "system" ? chCfg.role : "assistant";
@@ -6564,6 +6569,11 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
     messages.length = 0;
     messages.push(...list);
   }
+  // The hooks add their notes after this, so the last of them (plugins/agents) puts the shape right once more (Molfar.Vertep#702):
+  // the mode, and how the newest turn begins where the history is one message, so a note goes before that turn, not above the chat
+  const ppMode = pp && pp.enabled === true && pp.mode && pp.mode !== "none" ? pp.mode : null;
+  const newestTurn = lastTurnText && messages.some((m) => m.role !== "system" && String(m.content).lastIndexOf(lastTurnText) > 0) ? lastTurnText : null;
+  const shape = ppMode || (compactOn && newestTurn) ? { user: newestIsUser, ...(ppMode ? { mode: ppMode } : {}), ...((ppMode === "single" || compactOn) && newestTurn ? { last: newestTurn } : {}) } : null;
   // the prefill rides as the FINAL turn — after squash, so it stays separate
   if (assistantPrefill) {
     addPart("prefill", "Assistant prefill", assistantPrefill);
@@ -6643,6 +6653,7 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
     // a utility prompt (Write for me, the continue nudge) expanded like the preset's sections: the chat's picks,
     // the variables the sections set, the feature flags (#237); never written back to the chat's variables
     expandUtility: (t) => expandMacros(String(t || ""), { ...mc, vars: { ...(mc.vars || {}) } }),
+    ...(shape ? { shape } : {}),
     ...(assistantPrefill ? { assistantPrefill } : {}),
     ...(preset && typeof preset.reasoning === "string" && preset.reasoning !== "off" ? { reasoning: preset.reasoning } : {}),
     ...(preset && preset.reasoningTags && preset.reasoningTags.open && preset.reasoningTags.close ? { reasoningTags: preset.reasoningTags } : {}),
@@ -7968,6 +7979,7 @@ export function handleRoute(req, host) {
       ...(a.thinkingBudget ? { thinkingBudget: a.thinkingBudget } : {}),
       ...(a.promptFormat ? { promptFormat: a.promptFormat } : {}),
       ...(a.assistantPrefill ? { assistantPrefill: a.assistantPrefill } : {}),
+      ...(a.shape ? { shape: a.shape } : {}),
       ...(toolDefs && toolDefs.length ? { tools: toolDefs } : {}),
     });
   }
@@ -9098,12 +9110,14 @@ const toolX = (r) => ({
           ...(a.promptFormat ? { promptFormat: a.promptFormat } : {}),
           ...(a.paramsSource ? { paramsSource: a.paramsSource } : {}),
           ...(a.assistantPrefill ? { assistantPrefill: a.assistantPrefill } : {}),
+          ...(a.shape ? { shape: a.shape } : {}),
           // where each part came from, for the engine's prompt inspector (never sent to the model)
           ...(a.sources ? { promptSources: a.sources } : {}),
           wantsTools: true,
           stream: { chatId: id, name: speaker ? speaker.name : "" },
           // who speaks and what kind of turn, for llmRequest hooks (never sent to the model)
-          turn: turnLabels({ op: "send", chatId: id, speakerId: speaker ? speaker.id : "", speakerName: speaker ? speaker.name : "" }, sp, a),
+          // the player's new line, "" for an empty send: a hook must not take a preset part of the user role for it (Molfar.Vertep#699)
+          turn: turnLabels({ op: "send", chatId: id, speakerId: speaker ? speaker.id : "", speakerName: speaker ? speaker.name : "", userText: text }, sp, a),
         });
         markGenerating();
         return pendingOut(meta, a.trimmed || a.tooSmall || plan ? { ...(a.trimmed ? { trimmed: a.trimmed } : {}), ...(a.tooSmall ? { tooSmall: a.tooSmall } : {}), ...(plan ? { plan } : {}), ...(turnWhy ? { turnWhy } : {}) } : undefined);
@@ -9189,11 +9203,12 @@ const toolX = (r) => ({
           ...(a.promptFormat ? { promptFormat: a.promptFormat } : {}),
           ...(a.paramsSource ? { paramsSource: a.paramsSource } : {}),
           ...(a.assistantPrefill ? { assistantPrefill: a.assistantPrefill } : {}),
+          ...(a.shape ? { shape: a.shape } : {}),
           // where each part came from, for the engine's prompt inspector (never sent to the model)
           ...(a.sources ? { promptSources: a.sources } : {}),
           wantsTools: true,
           stream: { chatId: id, name: speaker.name },
-          turn: turnLabels({ op: "next", chatId: id, speakerId: speaker.id, speakerName: speaker.name }, sp, a),
+          turn: turnLabels({ op: "next", chatId: id, speakerId: speaker.id, speakerName: speaker.name, userText: "" }, sp, a),
         });
         markGenerating();
         return pendingOut(meta, a.trimmed || a.tooSmall ? { ...(a.trimmed ? { trimmed: a.trimmed } : {}), ...(a.tooSmall ? { tooSmall: a.tooSmall } : {}) } : undefined);
@@ -9270,11 +9285,12 @@ const toolX = (r) => ({
           ...(a.promptFormat ? { promptFormat: a.promptFormat } : {}),
           ...(a.paramsSource ? { paramsSource: a.paramsSource } : {}),
           ...(a.assistantPrefill ? { assistantPrefill: a.assistantPrefill } : {}),
+          ...(a.shape ? { shape: a.shape } : {}),
           // where each part came from, for the engine's prompt inspector (never sent to the model)
           ...(a.sources ? { promptSources: a.sources } : {}),
           wantsTools: true,
           stream: { chatId: id, name: msg.name },
-          turn: turnLabels({ op: "swipe", chatId: id, speakerId: speaker.id, speakerName: speaker.name, targetId: msg.id }, sp, a),
+          turn: turnLabels({ op: "swipe", chatId: id, speakerId: speaker.id, speakerName: speaker.name, targetId: msg.id, userText: "" }, sp, a),
         });
         markGenerating();
         return pendingOut(meta);
@@ -9411,11 +9427,12 @@ const toolX = (r) => ({
           ...(a.promptFormat ? { promptFormat: a.promptFormat } : {}),
           ...(a.paramsSource ? { paramsSource: a.paramsSource } : {}),
           ...(a.assistantPrefill ? { assistantPrefill: a.assistantPrefill } : {}),
+          ...(a.shape ? { shape: a.shape } : {}),
           // where each part came from, for the engine's prompt inspector (never sent to the model)
           ...(a.sources ? { promptSources: a.sources } : {}),
           wantsTools: true,
           stream: { chatId: id, name: msg.name },
-          turn: turnLabels({ op: "continue", chatId: id, speakerId: speaker ? speaker.id : "", speakerName: msg.name, targetId: msg.id }, sp, a),
+          turn: turnLabels({ op: "continue", chatId: id, speakerId: speaker ? speaker.id : "", speakerName: msg.name, targetId: msg.id, userText: "" }, sp, a),
         });
         markGenerating();
         return pendingOut(meta);
@@ -9544,6 +9561,7 @@ const toolX = (r) => ({
           ...(a.promptFormat ? { promptFormat: a.promptFormat } : {}),
           ...(a.paramsSource ? { paramsSource: a.paramsSource } : {}),
           ...(a.assistantPrefill ? { assistantPrefill: a.assistantPrefill } : {}),
+          ...(a.shape ? { shape: a.shape } : {}),
           // where each part came from, for the engine's prompt inspector (never sent to the model)
           ...(a.sources ? { promptSources: a.sources } : {}),
         });

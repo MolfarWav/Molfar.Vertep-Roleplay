@@ -847,7 +847,13 @@ export function regSeed(reg, { cards = [], personaName, personaText, souls = {} 
     const wrapped = item.card && typeof item.card === "object";
     const card = wrapped ? item.card : item;
     const id = item.id;
-    for (const p of regCardNames(card).persons) regSeedOne(reg, p, "card", id);
+    const named = regCardNames(card);
+    // the card of one person was renamed: the person it was stays, and learns the new name (Molfar.Vertep#699)
+    if (id && named.cardIsPerson && named.persons.length === 1 && !resolveName(reg, named.persons[0].name, "person")) {
+      const mine = reg.entities.filter((e) => e.card === String(id) && !e.merged && e.id !== "user");
+      if (mine.length === 1) regAliasList(mine[0], [named.persons[0].name], "card");
+    }
+    for (const p of named.persons) regSeedOne(reg, p, "card", id);
   }
   regReconcile(reg);
   if (personaName && personaText) {

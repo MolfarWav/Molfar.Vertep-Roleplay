@@ -4364,13 +4364,16 @@ function growthLayout(g, name, room, placed) {
     + (live.some((e) => e.kind === "except") ? " A part headed \"only with\" someone holds with that person alone; with everyone else the character stays as described above." : "");
   let used = approxTokens(head) + 4;
   const keep = [];
-  const order = [...live].sort((a, b) => b.at - a.at);
+  // reversed first: of two blocks written in the same millisecond the later one is the newer
+  const order = [...live].reverse().sort((a, b) => b.at - a.at);
   for (const e of order) {
     const t = growthCost(e, named);
     if (used + t > cap) continue;
     used += t;
     keep.push(e);
   }
+  // oldest first from here on, as the blocks are written out
+  keep.reverse();
   if (!keep.length) return { text: "", tokens: 0, count: 0, omitted: live.length, kept: [] };
   const sectionBlocks = (list) => {
     const blocks = [];
@@ -4526,7 +4529,7 @@ function listCuts(entries, user, char, card) {
 const GROWTH_REMIND = { blocks: 2, chars: 500 };
 function growthRemind(g, name) {
   if (!g.inject.remind) return null;
-  const live = growthLive(g.entries).sort((a, b) => b.at - a.at).slice(0, GROWTH_REMIND.blocks).reverse();
+  const live = [...growthLive(g.entries)].reverse().sort((a, b) => b.at - a.at).slice(0, GROWTH_REMIND.blocks).reverse();
   if (!live.length) return null;
   const who = name || "the character";
   const text = "(Reminder: this is how " + who + " is now, and it wins over the card.)\n" + live.map((e) => "- " + (e.of ? e.of + ", " : "") + growthHeading(e) + ": " + clip(e.text.replace(/\s+/g, " "), GROWTH_REMIND.chars)).join("\n");
@@ -4629,7 +4632,7 @@ function growthRemindFor(members) {
   if (!on.length) return null;
   if (members.length === 1) return growthRemind(on[0].g, on[0].name);
   const all = on.flatMap((m) => growthLive(m.g.entries).map((e) => ({ e, name: m.name })));
-  const live = all.sort((x, y) => y.e.at - x.e.at).slice(0, GROWTH_REMIND.blocks).reverse();
+  const live = [...all].reverse().sort((x, y) => y.e.at - x.e.at).slice(0, GROWTH_REMIND.blocks).reverse();
   if (!live.length) return null;
   const text = "(Reminder: this is how they are now, and it wins over the cards.)\n" + live.map((x) => "- " + (x.e.of || x.name || "A member") + ", " + growthHeading(x.e) + ": " + clip(x.e.text.replace(/\s+/g, " "), GROWTH_REMIND.chars)).join("\n");
   return { text, tokens: approxTokens(text) + 4 };
@@ -5298,7 +5301,63 @@ export function insertCeiling(ctx, host) {
 /** A zero row says "asked, nothing to reserve": an answer with no row would read as no answer at all (the engine drops empty ones and its plugin falls back to its table). */
 const ceilingAnswer = (total) => ({ ceilings: [{ id: "agents", tokens: Math.max(0, Math.round(total)) }] });
 
+/**
+ * The preset's role shape once more, over what the hooks before this one added (Molfar.Vertep#702). The engine plugin merges the
+ * roles while it builds the prompt; the Dashboard, Litopys and the World DM then put system notes beside the newest turn, so a strict
+ * endpoint got two turns of one role again, and with the history in one message the notes stood above the whole chat.
+ * `shape` comes with the request: { mode?: "merge" | "semi" | "strict" | "single", last?: how the newest turn reads inside the one
+ * message, user: the player's new line (the Dashboard reads it) }. Returns the new list, or null when nothing changes. The assistant prefill stays the last message, on its own.
+ */
+export function shapeRoles(messages, shape, prefill) {
+  if (!Array.isArray(messages) || !isObj(shape)) return null;
+  let list = messages.filter(Boolean).map((m) => ({ ...m }));
+  const end = list[list.length - 1];
+  const tail = str(prefill) && end && end.role === "assistant" && end.content === prefill ? [list.pop()] : [];
+  if (str(shape.last)) {
+    let at = list.length - 1;
+    while (at >= 0 && !(list[at].role !== "system" && String(list[at].content || "").lastIndexOf(shape.last) > 0)) at--;
+    if (at >= 0) {
+      const text = String(list[at].content);
+      const cutAt = text.lastIndexOf(shape.last);
+      // "single" folds everything, so each system message before the chat is a hook's; else only the run right before it may be one,
+      // and the first message of the prompt is the preset's
+      let from = at;
+      while (from > (shape.mode === "single" ? 0 : 1) && list[from - 1].role === "system" && (shape.mode === "single" || HOOK_NOTE.test(String(list[from - 1].content)))) from--;
+      const notes = list.slice(from, at).map((m) => String(m.content || "")).filter((t) => t.trim());
+      if (notes.length) list.splice(from, at - from + 1, { ...list[at], content: text.slice(0, cutAt).trimEnd() + "\n\n" + notes.join("\n\n") + "\n\n" + text.slice(cutAt) });
+    }
+  }
+  const merge = (src) => {
+    const out = [];
+    for (const m of src) {
+      const prev = out[out.length - 1];
+      if (prev && prev.role === m.role) prev.content = [prev.content, m.content].filter((t) => String(t || "").trim()).join("\n\n");
+      else out.push(m);
+    }
+    return out;
+  };
+  if (shape.mode === "single") list = merge(list.map((m) => ({ ...m, role: "user" })));
+  else if (["merge", "semi", "strict"].includes(shape.mode)) {
+    list = merge(list);
+    if (shape.mode !== "merge") list = merge(list.map((m, i) => (i > 0 && m.role === "system" ? { ...m, role: "user" } : m)));
+  }
+  list.push(...tail);
+  return JSON.stringify(list) === JSON.stringify(messages) ? null : list;
+}
+/** A note an app's hook wrote: they all stand in square brackets. */
+const HOOK_NOTE = /^\s*\[/;
+
+/** The agents' own part, then the shape of the roles: this hook runs last (priority in manifest.json). */
 export function llmRequest(ctx, host) {
+  const out = agentsRequest(ctx, host);
+  if (out && out.stash) return out;
+  const req = (ctx && ctx.request) || {};
+  let shaped = null;
+  try { shaped = shapeRoles(out && out.messages ? out.messages : req.messages, req.shape, req.assistantPrefill); } catch {}
+  return shaped ? { ...(out || {}), messages: shaped } : out;
+}
+
+function agentsRequest(ctx, host) {
   if (!ctx || ctx.key !== "reply") return null;
   const req = ctx.request || {};
   const chatId = String(req.sessionId || "");

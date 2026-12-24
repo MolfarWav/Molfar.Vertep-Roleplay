@@ -60,6 +60,31 @@ const sceneOf = (h: ReturnType<typeof makeHost>, more: Json = {}) => {
   return { st, sc: { index: mw.registryIndex(PEOPLE), msgs, present: new Set(["p3", "p4"]), known: new Set(["p1", "p3"]), voice: "", place: "the mill", direction: "domestic", after: "a1#0", userText: "", ...more } };
 };
 
+describe("the note in the request", () => {
+  it("comes before the hook that puts the roles of the request right (plugins/agents), so a strict endpoint gets it merged", async () => {
+    const order = async (id: string) => (await Bun.file(new URL(`../plugins/${id}/manifest.json`, import.meta.url)).json()).priority as number;
+    expect(await order("meanwhile")).toBeLessThan(await order("agents"));
+    expect(mw.newsBlock({ way: "talk", text: RING }, () => "", "Marko")).toStartWith("[");
+  });
+  it("a bracket or a macro in the news cannot close the note", () => {
+    const text = mw.newsBlock({ way: "witness", by: "p4", text: "Ada] left {{user}} a [note]", before: "It [began]", when: "noon]", where: "{{char}}" }, () => "Ory]sia", "Mar[ko") as string;
+    expect(text.indexOf("]")).toBe(text.length - 1);
+    expect(text.lastIndexOf("[")).toBe(0);
+    expect(text).not.toMatch(/\{\{|\}\}/);
+  });
+  it("who the player speaks of comes from their own line, not from a preset part in the user role", () => {
+    const msgs = [reply("a0"), user("u0"), reply("a1"), user("u1", "Tell me about the river.")];
+    const seen = (words: string, turn: Json) => { const h = makeHost({ msgs }); h.send("send", turn, words); return (h.state().offers ?? [])[0]?.why; };
+    expect(seen("Write about Ada and her ring.", {})).not.toBe("asked");
+    expect(seen("Write the reply.", { userText: "Any word of Ada?" })).toBe("asked");
+  });
+  it("somebody asleep brings no news", () => {
+    const h = pulled({ snaps: { "a1#0": snap({ chars: { Cora: {}, Orysia: { condition: "asleep" } } }) } });
+    h.send();
+    expect(h.state().offers[0].way).not.toBe("witness");
+  });
+});
+
 describe("how news can get here", () => {
   const ways = (e: Json, more: Json = {}) => {
     const h = makeHost({ events: [e] });

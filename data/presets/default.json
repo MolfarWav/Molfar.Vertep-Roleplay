@@ -7,7 +7,7 @@
       "name": "Main Prompt",
       "role": "system",
       "marker": true,
-      "content": "Write {{char}}'s next reply in a fictional roleplay chat between {{char}} and {{user}}. Stay in character, describe actions and atmosphere, and never speak or act for {{user}}."
+      "content": "Write {{char}}'s next reply in a fictional roleplay chat between {{char}} and {{user}}. Stay in character, describe actions and atmosphere, and never speak or act for {{user}}. The app adds notes in square brackets: they are background for you and no part of the story, so never quote or mention them; where the newest messages say otherwise, the messages are right."
     },
     {
       "identifier": "worldInfoBefore",

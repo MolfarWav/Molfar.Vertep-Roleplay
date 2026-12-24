@@ -45,7 +45,7 @@ What you can do with a piece of news, in the window or in the Dashboard's block:
 - **Remove**: it leaves the story with its rumours; the notice has Undo. What the World DM and the Dashboard already counted stays.
 - With **Ask me first** on, news waits until you press **Yes, into the scene**.
 
-Under a reply that told news there is a small line, "News reached you". Press it to see the news, open the window, or **Write it without the news**: the reply is regenerated and the news goes back to waiting.
+A reply that told news has a small **hourglass** button at the end of its buttons. Press it to see the news, open the window, or **Write it without the news**: the reply is regenerated and the news goes back to waiting.
 
 To leave the note out in one chat only, switch off "News from off screen" on the Prompt board ([[canvas]]).
 

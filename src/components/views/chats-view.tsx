@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { MagnifyingGlass, ArrowsDownUp, Chats, Users, Plus, X, Folder as FolderIcon, PushPin, CheckSquare, Square, Trash, GitBranch } from '@phosphor-icons/react'
+import { MagnifyingGlass, Chats, User, Users, Plus, X, Folder as FolderIcon, PushPin, CheckSquare, Square, Trash, GitBranch } from '@phosphor-icons/react'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -18,18 +17,18 @@ import { Archive, ArrowLeft, CaretRight } from '@phosphor-icons/react'
 import { isArchived, suggestArchive } from '@/lib/archive'
 import { ArchiveDialog } from '@/components/chats/archive-dialog'
 import { useApp } from '@/lib/store'
-import { useIsMobile } from '@/hooks/use-mobile'
 import { useT } from '@/hooks/use-t'
 import { ChatPreviewText } from '@/components/chat/chat-preview-text'
-import { NO_FILTER, filterChats, type ChatFilter } from '@/lib/chat-filters'
-import { groupChats, sortChats, type ChatKind, type ChatSort } from '@/lib/chat-list'
-import { ChatFilters } from '@/components/chat/chat-filters'
+import { ALL, NO_FILTER, chatHasCharacter, filterChats, type ChatFilter } from '@/lib/chat-filters'
+import { groupChats, sortChats, stackChats, type ChatKind, type ChatSort, type TimeGroup } from '@/lib/chat-list'
 import { SectionPage } from '@/components/shell/section-page'
-import { MasterDetail } from '@/components/shell/master-detail'
-import { ChatAvatar, ChatPanel } from '@/components/chats/chat-panel'
+import { ChatAvatar } from '@/components/chats/chat-avatar'
+import { ChatCover } from '@/components/chats/chat-cover'
+import { ChatStackDialog } from '@/components/chats/chat-stack-dialog'
+import { ChatsFilter } from '@/components/chats/chats-filter'
 import { timeAgo } from '@/lib/tokens'
 import { toast } from 'sonner'
-import { cn, DEFAULT_AVATAR } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { useAttention } from '@/lib/attention'
 import { NeedsYouBadge } from '@/components/shell/needs-you-badge'
 import type { Character, Chat } from '@/lib/types'
@@ -39,23 +38,22 @@ const SORT_KEY = 'rp.chats.sort'
 const readSort = (): ChatSort => {
   try {
     const v = localStorage.getItem(SORT_KEY)
-    return v === 'messages' || v === 'name' || v === 'character' ? v : 'recent'
+    return v === 'messages' || v === 'name' ? v : 'recent'
   } catch { return 'recent' }
 }
 
 /** Each time group's heading takes its own hue (tokens in globals.css). */
-const GROUP_TONE: Record<string, string> = {
-  pinned: 'text-when-pinned', today: 'text-when-today', week: 'text-when-week', earlier: 'text-when-earlier', all: 'text-muted-foreground',
+const GROUP_TONE: Record<TimeGroup, string> = {
+  pinned: 'text-when-pinned', today: 'text-when-today', week: 'text-when-week', earlier: 'text-when-earlier',
 }
-const GROUP_LINE: Record<string, string> = {
-  pinned: 'bg-when-pinned/40', today: 'bg-when-today/40', week: 'bg-when-week/40', earlier: 'bg-when-earlier/40', all: 'bg-border',
+const GROUP_LINE: Record<TimeGroup, string> = {
+  pinned: 'bg-when-pinned/40', today: 'bg-when-today/40', week: 'bg-when-week/40', earlier: 'bg-when-earlier/40',
 }
 
 export function ChatsView() {
   const t = useT()
   // #55: Library proposals waiting per chat
   const waiting = useAttention((s) => s.litopys)
-  const isMobile = useIsMobile()
   const chats = useApp((s) => s.chats)
   const characters = useApp((s) => s.characters)
   const deleteChat = useApp((s) => s.deleteChat)
@@ -72,21 +70,26 @@ export function ChatsView() {
   const [sort, setSortState] = useState<ChatSort>(readSort)
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null)
   const [filter, setFilter] = useState<ChatFilter>(NO_FILTER)
-  // "N chats" in a card's editor lands here with that card chosen
+  // the cover whose popup is open, and the chat shown in it
+  const [openOwner, setOpenOwner] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  // "N chats" in a card's editor lands here: on that card's popup, or, when it also plays in groups, on all its covers
   const wantsCharacter = useApp((s) => s.chatsCharacterFilter)
   useEffect(() => {
     if (!wantsCharacter) return
-    setFilter({ ...NO_FILTER, characterId: wantsCharacter })
+    const st = useApp.getState()
+    const owners = new Set(st.chats.filter((c) => !isArchived(c) && chatHasCharacter(c, st.characters, wantsCharacter)).map((c) => c.characterId))
     setQuery('')
     setActiveFolderId(null)
+    setSelectedId(null)
+    setShowArchive(false)
+    if (owners.size === 1) { setFilter(NO_FILTER); setOpenOwner([...owners][0]!) } else setFilter({ ...NO_FILTER, characterId: wantsCharacter })
     useApp.setState({ chatsCharacterFilter: null })
   }, [wantsCharacter])
   // "N chats" on a persona lands here with only that persona's chats, until its chip is removed or Chats is left
   const personaOnly = useApp((s) => s.chatsPersonaFilter)
   const personas = useApp((s) => s.personas)
   useEffect(() => () => { useApp.setState({ chatsPersonaFilter: null }) }, [])
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [detailOpen, setDetailOpen] = useState(false)
   const [selecting, setSelecting] = useState(false)
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [confirmIds, setConfirmIds] = useState<string[] | null>(null)
@@ -136,49 +139,43 @@ export function ChatsView() {
       })
     return sortChats(list, sort, (c) => messageTotal(c), (c) => byId.get(c.characterId)?.name ?? '')
   }, [chats, characters, query, activeFolderId, filter, kind, sort, byId, personaOnly, showArchive])
-  const sections = useMemo(() => groupChats(filtered, sort, Date.now(), (c) => c.characterId), [filtered, sort])
+  const stacks = useMemo(() => stackChats(filtered, (c) => c.characterId), [filtered])
+  // the list with ticks, one row per chat: only while selecting
+  const sections = useMemo(() => (selecting ? groupChats(filtered, sort) : []), [selecting, filtered, sort])
 
-  // desktop: the panel always shows a chat, the top one until another is picked
-  const selected = filtered.find((c) => c.id === selectedId) ?? (isMobile ? undefined : sections[0]?.chats[0])
-  useEffect(() => {
-    if (isMobile && detailOpen && !selected) setDetailOpen(false)
-  }, [isMobile, detailOpen, selected])
+  // big portraits are sent when a screen asks for them
+  const wantAvatars = useApp((s) => s.wantAvatars)
+  useEffect(() => { wantAvatars(stacks.map((s) => s.ownerId)) }, [stacks, wantAvatars])
 
-  const pick = (id: string) => {
-    if (selecting) {
-      setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
-      return
-    }
-    setSelectedId(id)
-    setDetailOpen(true)
-  }
+  // the popup lists every chat behind the cover, also those the search or a filter leaves out
+  const openChats = useMemo(() => {
+    const mine = openOwner === null ? [] : chats.filter((c) => c.characterId === openOwner && isArchived(c) === showArchive)
+    return stackChats(sortChats(mine, 'recent', () => 0, () => ''), (c) => c.characterId)[0]?.chats ?? []
+  }, [chats, openOwner, showArchive])
+
+  const toggle = (id: string) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const stopSelecting = () => { setSelecting(false); setPicked(new Set()) }
-  const groupLabel = (key: string) => key.startsWith('char:')
-    ? byId.get(key.slice(5))?.name ?? t('chats.panel.unknown')
-    : t(`chats.when.${key}` as Parameters<typeof t>[0])
+  const membersOf = (owner: Character | undefined): Character[] => owner?.isGroup
+    ? (owner.group?.memberIds ?? owner.members ?? []).map((id) => byId.get(id)).filter((c): c is Character => !!c)
+    : []
+  const narrowed = !!query.trim() || kind !== 'all' || !!activeFolderId || !!personaOnly || filter.characterId !== ALL || filter.personaId !== ALL
 
   const row = (chat: Chat) => {
     const owner = ownerOf(chat)
     const isGroup = !!owner?.isGroup
-    const members = isGroup ? (owner?.group?.memberIds ?? owner?.members ?? []).map((id) => byId.get(id)).filter((c): c is Character => !!c) : []
-    const on = !selecting && !isMobile && selected?.id === chat.id
+    const members = membersOf(owner)
     const ticked = picked.has(chat.id)
     return (
       <li key={chat.id}>
         <button
           type="button"
-          onClick={() => pick(chat.id)}
-          onDoubleClick={() => { if (!selecting) useApp.getState().openChat(chat.id) }}
-          aria-current={on ? 'true' : undefined}
-          aria-pressed={selecting ? ticked : undefined}
-          className={cn(
-            'flex w-full items-center gap-3 border-l-2 border-transparent px-4 py-2.5 text-left transition-colors hover:bg-accent/50',
-            on && (isGroup ? 'border-l-group bg-accent/70' : 'border-l-primary bg-accent/70'),
-          )}
+          onClick={() => toggle(chat.id)}
+          aria-pressed={ticked}
+          className={cn('flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-accent/50 md:px-8', ticked && 'bg-accent/60')}
         >
-          {selecting && (ticked
+          {ticked
             ? <CheckSquare className="size-5 shrink-0 text-primary" weight="fill" aria-hidden="true" />
-            : <Square className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />)}
+            : <Square className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
           <ChatAvatar owner={owner} members={members} size={42} />
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5 text-sm font-medium">
@@ -220,273 +217,266 @@ export function ChatsView() {
     )
   }
 
-  const master = (
-    <div className="flex h-full min-h-0 flex-col">
-      <ScrollArea className="min-h-0 flex-1">
-        <div className="space-y-2.5 border-b border-border px-4 py-3">
-          {/* the one loud primary action of the screen (docs/UI-CATALOG.md button ladder) */}
-          <Button size="lg" className="w-full justify-center gap-1.5 font-heading text-body font-semibold" onClick={() => setView('characters')}>
-            <Plus weight="bold" aria-hidden="true" /> {t('home.newChat')}
+  const showAll = () => { setQuery(''); setKind('all'); setActiveFolderId(null); setFilter(NO_FILTER); useApp.setState({ chatsPersonaFilter: null }) }
+  const newFolder = () => { setFolderName(''); setFolderOpen(true) }
+  const KINDS = [['all', Chats], ['single', User], ['group', Users]] as const
+
+  const toolbar = (
+    <div className="shrink-0 space-y-3 border-b border-border px-4 py-3 md:px-8">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-0 flex-1 basis-40 md:max-w-sm">
+          <MagnifyingGlass className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('chats.search')} className="h-10 pl-9 text-sm" aria-label={t('chats.search')} />
+        </div>
+        {/* the one loud primary action of the screen (docs/UI-CATALOG.md button ladder) */}
+        <Button size="lg" className="h-10 font-semibold md:order-last" onClick={() => setView('characters')}>
+          <Plus weight="bold" aria-hidden="true" />{t('home.newChat')}
+        </Button>
+        <span className="flex flex-wrap items-center gap-2 max-md:w-full md:ml-auto">
+          <ChatsFilter sort={sort} onSort={setSort} filter={filter} onFilter={setFilter} onNewFolder={newFolder} />
+          <Button variant={selecting ? 'tonal' : 'outline'} className="h-10 gap-1.5" aria-pressed={selecting} onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
+            <CheckSquare aria-hidden="true" weight={selecting ? 'fill' : 'regular'} />{selecting ? t('chats.done') : t('chats.select')}
           </Button>
-          <div className="flex items-center gap-2">
-            <div className="relative min-w-0 flex-1">
-              <MagnifyingGlass className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('chats.search')} className="h-9 pl-8 text-sm max-sm:h-10" aria-label={t('chats.search')} />
-            </div>
-            <Select value={sort} onValueChange={(v) => setSort(v as ChatSort)}>
-              {/* a secondary control, not a text field: filled with the muted surface and a sort icon, same height as the search */}
-              <SelectTrigger className="w-auto shrink-0 border-border bg-muted font-medium data-[size=default]:h-9 max-sm:data-[size=default]:h-10 dark:bg-muted" aria-label={t('chats.sort')}>
-                <ArrowsDownUp className="text-muted-foreground" aria-hidden="true" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="recent">{t('chats.sortRecent')}</SelectItem>
-                <SelectItem value="messages">{t('chats.sortMessages')}</SelectItem>
-                <SelectItem value="name">{t('chats.sortName')}</SelectItem>
-                <SelectItem value="character">{t('chats.sortCharacter')}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button variant={selecting ? 'tonal' : 'outline'} className="h-9 min-w-[4.75rem] shrink-0 gap-1.5 font-medium max-sm:h-10" onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
-              <CheckSquare aria-hidden="true" />
-              {selecting ? t('chats.done') : t('chats.select')}
-            </Button>
-          </div>
-          {/* who: the kind as one segmented switch, then the Character and Persona popups (search inside) */}
-          <div role="group" aria-label={t('home.filterBy')} className="flex flex-wrap items-center gap-1.5" data-testid="chats-filter-row">
-            <div className="flex h-8 shrink-0 items-center rounded-full border border-border bg-muted/50 p-0.5 max-sm:h-10">
-              {(['all', 'single', 'group'] as const).map((k) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-pressed={kind === k}
-                  onClick={() => setKind(k)}
-                  className={cn(
-                    'flex h-full items-center gap-1 rounded-full px-2.5 text-xs transition-colors',
-                    kind === k
-                      ? k === 'group' ? 'bg-group/20 font-medium text-group' : 'bg-background font-medium text-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {k === 'group' && <Users className="size-3" aria-hidden="true" />}
-                  {t(`chats.kind.${k}` as Parameters<typeof t>[0])}
-                  <span className="tabular-nums opacity-70">{counts[k]}</span>
-                </button>
-              ))}
-            </div>
-            <ChatFilters value={filter} onChange={setFilter} />
-          </div>
-          {/* where: the folders, scrolling sideways */}
-          <div className="-mx-4 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain px-4 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <FolderIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            {chatFolders.map((f) => (
-              <span key={f.id} className="flex shrink-0 items-center">
-                <button
-                  type="button"
-                  aria-pressed={activeFolderId === f.id}
-                  onClick={() => setActiveFolderId(activeFolderId === f.id ? null : f.id)}
-                  className={`flex h-8 items-center gap-1.5 rounded-full border pl-2.5 text-xs max-sm:h-10 ${activeFolderId === f.id ? 'border-primary bg-primary/10 text-primary pr-1' : 'border-border text-muted-foreground hover:text-foreground pr-2.5'}`}
-                >
-                  <FolderIcon className="size-3" style={{ color: f.color }} aria-hidden="true" />
-                  {f.name}
-                  <span className="tabular-nums opacity-70">{chats.filter((c) => c.folderId === f.id).length}</span>
-                  {activeFolderId === f.id && (
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Delete folder ${f.name}`}
-                      className="rounded-full p-0.5 hover:bg-accent"
-                      onClick={(e) => { e.stopPropagation(); deleteFolder(f.id); setActiveFolderId(null); toast.success('Folder deleted') }}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); deleteFolder(f.id); setActiveFolderId(null) } }}
-                    >
-                      <X className="size-3" aria-hidden="true" />
-                    </span>
-                  )}
-                </button>
-              </span>
-            ))}
-            <button
-              type="button"
-              onClick={() => { setFolderName(''); setFolderOpen(true) }}
-              className="flex h-8 shrink-0 items-center gap-1 rounded-full border border-dashed border-border px-2.5 text-xs text-muted-foreground hover:text-foreground max-sm:h-9"
-            >
-              <Plus className="size-3" aria-hidden="true" /> {t('chats.newFolder')}
-            </button>
-          </div>
           {(archivedCount > 0 || showArchive) && (
             <button
               type="button"
               aria-pressed={showArchive}
               data-testid="archive-entry"
-              onClick={() => { setShowArchive((v) => !v); setSelectedId(null); setDetailOpen(false) }}
-              className="flex min-h-10 w-full items-center gap-2 rounded-lg border border-when-pinned/50 bg-when-pinned/15 text-when-pinned hover:bg-when-pinned/25 px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => { setShowArchive((v) => !v); setOpenOwner(null); setPicked(new Set()) }}
+              className="flex h-10 items-center gap-1.5 rounded-lg border border-when-pinned/50 bg-when-pinned/15 px-3 text-sm font-medium text-when-pinned hover:bg-when-pinned/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {showArchive ? <ArrowLeft className="size-4 shrink-0" aria-hidden="true" /> : <Archive className="size-4 shrink-0" weight="fill" aria-hidden="true" />}
-              <span className="flex-1 text-left">{showArchive ? t('chats.archive.back') : t('chats.kind.archive')}</span>
-              <span className="tabular-nums">{archivedCount}</span>
-              {!showArchive && <CaretRight className="size-3.5 shrink-0" aria-hidden="true" />}
+              {showArchive ? t('chats.archive.back') : <>{t('chats.kind.archive')} <span className="tabular-nums">{archivedCount}</span></>}
             </button>
           )}
-          {personaOnly && (
+        </span>
+      </div>
+      {/* what kind, then the folders: one row that scrolls sideways on a phone */}
+      <div role="group" aria-label={t('home.filterBy')} data-testid="chats-filter-row" className="-mx-4 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] md:-mx-8 md:px-8 [&::-webkit-scrollbar]:hidden">
+        {KINDS.map(([k, Icon]) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={kind === k}
+            onClick={() => setKind(k)}
+            className={cn(
+              'flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-sm:h-10',
+              kind === k
+                ? k === 'group' ? 'border-group/50 bg-group/20 font-semibold text-group' : 'border-cta/50 bg-cta/15 font-semibold text-foreground'
+                : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground',
+            )}
+          >
+            <Icon className={cn('size-4', k === 'group' && 'text-group')} weight={kind === k ? 'fill' : 'regular'} aria-hidden="true" />
+            {t(`chats.kind.${k}` as Parameters<typeof t>[0])}
+            <span className="tabular-nums">{counts[k]}</span>
+          </button>
+        ))}
+        {chatFolders.length > 0 && <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-border" />}
+        {chatFolders.map((f) => (
+          <span key={f.id} className="flex shrink-0 items-center">
             <button
               type="button"
-              onClick={() => useApp.setState({ chatsPersonaFilter: null })}
-              className="flex h-8 w-fit max-w-full items-center gap-1 rounded-full bg-accent px-2.5 text-xs text-accent-foreground max-sm:h-10"
-              aria-label={t('chats.personaChipRemove')}
-              data-testid="chats-persona-chip"
+              aria-pressed={activeFolderId === f.id}
+              onClick={() => setActiveFolderId(activeFolderId === f.id ? null : f.id)}
+              className={`flex h-8 items-center gap-1.5 rounded-full border pl-2.5 text-xs max-sm:h-10 ${activeFolderId === f.id ? 'border-primary bg-primary/10 text-primary pr-1' : 'border-border text-muted-foreground hover:text-foreground pr-2.5'}`}
             >
-              <span className="truncate">{t('chats.personaChip', { name: personas.find((p) => p.id === personaOnly)?.name ?? '?' })}</span>
-              <X className="size-3 shrink-0" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        {filtered.length === 0 ? (
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon"><Chats aria-hidden="true" /></EmptyMedia>
-              <EmptyTitle>{t('chats.emptyTitle')}</EmptyTitle>
-              <EmptyDescription>{t('chats.emptyHint')}</EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        ) : (
-          sections.map((sec) => (
-            <section key={sec.key} aria-label={sec.key === 'all' ? undefined : groupLabel(sec.key)}>
-              {sec.key !== 'all' && (
-                <h3 className={cn('flex items-center gap-2 px-4 pb-1 pt-3.5 text-xs font-semibold', sec.key.startsWith('char:') ? 'text-foreground/90' : 'uppercase tracking-wider', GROUP_TONE[sec.key])}>
-                  {sec.key === 'pinned' && <PushPin className="size-3.5" weight="fill" aria-hidden="true" />}
-                  {sec.key.startsWith('char:') && <img src={byId.get(sec.key.slice(5))?.avatar || DEFAULT_AVATAR} alt="" className="size-5 shrink-0 rounded object-cover" />}
-                  {groupLabel(sec.key)}
-                  <span className="tabular-nums font-normal opacity-80">{sec.chats.length}</span>
-                  <span className={cn('h-px flex-1', GROUP_LINE[sec.key] ?? 'bg-border')} aria-hidden="true" />
-                </h3>
+              <FolderIcon className="size-3" style={{ color: f.color }} aria-hidden="true" />
+              {f.name}
+              <span className="tabular-nums">{live.filter((c) => c.folderId === f.id).length}</span>
+              {activeFolderId === f.id && (
+                <span
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Delete folder ${f.name}`}
+                  className="rounded-full p-0.5 hover:bg-accent"
+                  onClick={(e) => { e.stopPropagation(); deleteFolder(f.id); setActiveFolderId(null); toast.success('Folder deleted') }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); deleteFolder(f.id); setActiveFolderId(null) } }}
+                >
+                  <X className="size-3" aria-hidden="true" />
+                </span>
               )}
-              <ul>{sec.chats.map(row)}</ul>
-            </section>
-          ))
-        )}
-      </ScrollArea>
-      {selecting && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-border bg-card px-4 py-2.5">
-          <span className="flex-1 text-sm text-muted-foreground">{t('chats.selected', { n: picked.size })}</span>
-          <Button variant="ghost" size="sm" className="max-sm:h-10" onClick={() => setPicked(picked.size === filtered.length ? new Set() : new Set(filtered.map((c) => c.id)))}>
-            {picked.size === filtered.length ? t('chats.selectNone') : t('chats.selectAll')}
-          </Button>
-          {chatFolders.length > 0 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="secondary" size="sm" className="max-sm:h-10" disabled={!picked.size}><FolderIcon className="size-4" aria-hidden="true" />{t('chats.moveTo')}</Button>} />
-              <DropdownMenuContent align="end">
-                <DropdownMenuGroup>
-                  {chatFolders.map((f) => (
-                    <DropdownMenuItem key={f.id} onClick={() => { for (const id of picked) updateChat(id, { folderId: f.id }); toast.success(`Moved to ${f.name}`); stopSelecting() }}>
-                      <FolderIcon className="size-4" style={{ color: f.color }} aria-hidden="true" />{f.name}
-                    </DropdownMenuItem>
-                  ))}
-                  <DropdownMenuItem onClick={() => { for (const id of picked) updateChat(id, { folderId: null }); stopSelecting() }}>{t('chats.noFolder')}</DropdownMenuItem>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-          <Button
-            variant="secondary"
-            size="sm"
-            className="max-sm:h-10"
-            disabled={!picked.size}
-            onClick={() => {
-              if (showArchive) { for (const id of picked) updateChat(id, { archived: false }); toast.success(t('chats.unarchived')); stopSelecting() } else setArchiveIds([...picked])
-            }}
+            </button>
+          </span>
+        ))}
+        {personaOnly && (
+          <button
+            type="button"
+            onClick={() => useApp.setState({ chatsPersonaFilter: null })}
+            className="flex h-8 w-fit max-w-full items-center gap-1 rounded-full bg-accent px-2.5 text-xs text-accent-foreground max-sm:h-10"
+            aria-label={t('chats.personaChipRemove')}
+            data-testid="chats-persona-chip"
           >
-            <Archive className="size-4" aria-hidden="true" />{showArchive ? t('chats.panel.unarchive') : t('chats.archive.confirm')}
-          </Button>
-          <Button variant="destructive" size="sm" className="max-sm:h-10" disabled={!picked.size} onClick={() => setConfirmIds([...picked])}>
-            <Trash className="size-4" aria-hidden="true" />{t('chats.panel.delete')}
-          </Button>
-        </div>
-      )}
+            <span className="truncate">{t('chats.personaChip', { name: personas.find((p) => p.id === personaOnly)?.name ?? '?' })}</span>
+            <X className="size-3 shrink-0" aria-hidden="true" />
+          </button>
+        )}
+        {/* a picked character or persona stays in sight, with its own cross */}
+        {([['characterId', byId.get(filter.characterId)?.name], ['personaId', personas.find((p) => p.id === filter.personaId)?.name]] as const).map(([key, name]) => filter[key] !== ALL && (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setFilter({ ...filter, [key]: ALL })}
+            aria-label={t('chats.filterRemove', { name: name ?? '?' })}
+            className="flex h-8 max-w-48 shrink-0 items-center gap-1 rounded-full border border-cta/50 bg-cta/15 px-2.5 text-xs font-medium max-sm:h-10"
+          >
+            <span className="truncate">{name ?? '?'}</span><X className="size-3 shrink-0" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
     </div>
   )
 
-  const detail = selected ? (
-    <ChatPanel
-      chat={selected}
-      onDelete={() => setConfirmIds([selected.id])}
-      onRename={() => { setRenameId(selected.id); setRenameValue(selected.title) }}
-      onArchive={() => setArchiveIds([selected.id])}
-    />
-  ) : (
+  const body = filtered.length === 0 ? (
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon"><Chats aria-hidden="true" /></EmptyMedia>
-        <EmptyTitle>{t('chats.pickTitle')}</EmptyTitle>
+        <EmptyTitle>{t('chats.emptyTitle')}</EmptyTitle>
+        <EmptyDescription>{t('chats.emptyHint')}</EmptyDescription>
       </EmptyHeader>
+      {narrowed && <Button variant="outline" className="max-sm:h-10" onClick={showAll}>{t('chats.filterClear')}</Button>}
     </Empty>
+  ) : selecting ? (
+    sections.map((sec) => (
+      <section key={sec.key} aria-label={sec.key === 'all' ? undefined : t(`chats.when.${sec.key}`)}>
+        {sec.key !== 'all' && (
+          <h3 className={cn('flex items-center gap-2 px-4 pb-1 pt-3.5 text-xs font-semibold md:px-8', GROUP_TONE[sec.key])}>
+            {sec.key === 'pinned' && <PushPin className="size-3.5" weight="fill" aria-hidden="true" />}
+            {t(`chats.when.${sec.key}`)}
+            <span className="tabular-nums font-normal">{sec.chats.length}</span>
+            <span className={cn('h-px flex-1', GROUP_LINE[sec.key])} aria-hidden="true" />
+          </h3>
+        )}
+        <ul className="max-w-5xl">{sec.chats.map(row)}</ul>
+      </section>
+    ))
+  ) : (
+    <ul data-testid="chats-shelf" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.25rem),1fr))] gap-3 px-4 pb-6 pt-3 md:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] md:gap-4 md:px-8">
+      {stacks.map((stack) => {
+        const owner = byId.get(stack.ownerId)
+        return (
+          <ChatCover
+            key={stack.ownerId}
+            owner={owner}
+            members={membersOf(owner)}
+            chats={stack.chats}
+            waiting={stack.chats.reduce((n, c) => n + (waiting[c.id] ?? 0), 0)}
+            onOpen={(id) => { setSelectedId(id); setOpenOwner(stack.ownerId) }}
+            onContinue={(id) => useApp.getState().openChat(id)}
+          />
+        )
+      })}
+    </ul>
   )
 
   return (
     <SectionPage section="chats" count={live.length} hideOnPhone>
-      <MasterDetail layoutId="chats"
-        detailOpen={detailOpen && !!selected}
-        onBack={() => setDetailOpen(false)}
-        detailTitle={selected?.title}
-        masterWidth="w-[26rem]"
-        master={master}
-        detail={detail}
-      />
-
-      <Dialog open={folderOpen} onOpenChange={setFolderOpen}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader><DialogTitle>{t('chats.folderTitle')}</DialogTitle></DialogHeader>
-          <Input
-            autoFocus
-            value={folderName}
-            onChange={(e) => setFolderName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.nativeEvent.isComposing || e.keyCode === 229) return
-              if (e.key === 'Enter') { e.preventDefault(); createFolder() }
-            }}
-            placeholder={t('chats.folderName')}
-            aria-label={t('chats.folderName')}
-          />
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setFolderOpen(false)}>{t('chats.cancel')}</Button>
-            <Button onClick={createFolder} disabled={!folderName.trim()}>{t('chats.folderCreate')}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <ArchiveDialog ids={archiveIds} onClose={() => { setArchiveIds(null); stopSelecting() }} />
-
-      <AlertDialog open={!!confirmIds} onOpenChange={(o) => !o && setConfirmIds(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('chats.deleteTitle', { n: confirmIds?.length ?? 1 })}</AlertDialogTitle>
-            <AlertDialogDescription>{t('chats.deleteDesc')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('chats.cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
+      <div className="flex h-full min-h-0 flex-col">
+        {toolbar}
+        <ScrollArea className="min-h-0 flex-1">{body}</ScrollArea>
+        {selecting && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-border bg-card px-4 py-2.5">
+            <span className="flex-1 text-sm text-muted-foreground">{t('chats.selected', { n: picked.size })}</span>
+            <Button variant="ghost" size="sm" className="max-sm:h-10" onClick={() => setPicked(picked.size === filtered.length ? new Set() : new Set(filtered.map((c) => c.id)))}>
+              {picked.size === filtered.length ? t('chats.selectNone') : t('chats.selectAll')}
+            </Button>
+            {chatFolders.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger render={<Button variant="secondary" size="sm" className="max-sm:h-10" disabled={!picked.size}><FolderIcon className="size-4" aria-hidden="true" />{t('chats.moveTo')}</Button>} />
+                <DropdownMenuContent align="end">
+                  <DropdownMenuGroup>
+                    {chatFolders.map((f) => (
+                      <DropdownMenuItem key={f.id} onClick={() => { for (const id of picked) updateChat(id, { folderId: f.id }); toast.success(`Moved to ${f.name}`); stopSelecting() }}>
+                        <FolderIcon className="size-4" style={{ color: f.color }} aria-hidden="true" />{f.name}
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuItem onClick={() => { for (const id of picked) updateChat(id, { folderId: null }); stopSelecting() }}>{t('chats.noFolder')}</DropdownMenuItem>
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              className="max-sm:h-10"
+              disabled={!picked.size}
               onClick={() => {
-                for (const id of confirmIds ?? []) deleteChat(id)
-                toast.success(t('chats.deleted', { n: confirmIds?.length ?? 1 }))
-                setConfirmIds(null)
-                stopSelecting()
+                if (showArchive) { for (const id of picked) updateChat(id, { archived: false }); toast.success(t('chats.unarchived')); stopSelecting() } else setArchiveIds([...picked])
               }}
             >
-              {t('chats.panel.delete')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+              <Archive className="size-4" aria-hidden="true" />{showArchive ? t('chats.panel.unarchive') : t('chats.archive.confirm')}
+            </Button>
+            <Button variant="destructive" size="sm" className="max-sm:h-10" disabled={!picked.size} onClick={() => setConfirmIds([...picked])}>
+              <Trash className="size-4" aria-hidden="true" />{t('chats.panel.delete')}
+            </Button>
+          </div>
+        )}
+      </div>
 
-      <Dialog open={!!renameId} onOpenChange={(o) => !o && setRenameId(null)}>
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader><DialogTitle>{t('chats.renameTitle')}</DialogTitle></DialogHeader>
-          <Input value={renameValue} onChange={(e) => setRenameValue(e.target.value)} aria-label={t('chats.renameTitle')} />
-          <DialogFooter>
-            <Button onClick={() => { if (renameId) updateChat(renameId, { title: renameValue }); setRenameId(null); toast.success('Renamed') }}>{t('chats.save')}</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ChatStackDialog
+        chats={openChats}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        onClose={() => setOpenOwner(null)}
+        onDelete={(id) => setConfirmIds([id])}
+        onRename={(chat) => { setRenameId(chat.id); setRenameValue(chat.title) }}
+        onArchive={(id) => setArchiveIds([id])}
+      >
+        <Dialog open={folderOpen} onOpenChange={setFolderOpen}>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader><DialogTitle>{t('chats.folderTitle')}</DialogTitle></DialogHeader>
+            <Input
+              autoFocus
+              value={folderName}
+              onChange={(e) => setFolderName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing || e.keyCode === 229) return
+                if (e.key === 'Enter') { e.preventDefault(); createFolder() }
+              }}
+              placeholder={t('chats.folderName')}
+              aria-label={t('chats.folderName')}
+            />
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setFolderOpen(false)}>{t('chats.cancel')}</Button>
+              <Button onClick={createFolder} disabled={!folderName.trim()}>{t('chats.folderCreate')}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <ArchiveDialog ids={archiveIds} onClose={() => { setArchiveIds(null); stopSelecting() }} />
+
+        <AlertDialog open={!!confirmIds} onOpenChange={(o) => !o && setConfirmIds(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t('chats.deleteTitle', { n: confirmIds?.length ?? 1 })}</AlertDialogTitle>
+              <AlertDialogDescription>{t('chats.deleteDesc')}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t('chats.cancel')}</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                onClick={() => {
+                  for (const id of confirmIds ?? []) deleteChat(id)
+                  toast.success(t('chats.deleted', { n: confirmIds?.length ?? 1 }))
+                  setConfirmIds(null)
+                  stopSelecting()
+                }}
+              >
+                {t('chats.panel.delete')}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <Dialog open={!!renameId} onOpenChange={(o) => !o && setRenameId(null)}>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader><DialogTitle>{t('chats.renameTitle')}</DialogTitle></DialogHeader>
+            <Input value={renameValue} onChange={(e) => setRenameValue(e.target.value)} aria-label={t('chats.renameTitle')} />
+            <DialogFooter>
+              <Button onClick={() => { if (renameId) updateChat(renameId, { title: renameValue }); setRenameId(null); toast.success('Renamed') }}>{t('chats.save')}</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </ChatStackDialog>
     </SectionPage>
   )
 }

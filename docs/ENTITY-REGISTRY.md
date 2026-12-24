@@ -54,6 +54,8 @@ One function, `resolveName(registry, text, kind)`, kept as one block of code tha
 4. one letter off for names of 6 letters or more, when exactly one entity is that close;
 5. nothing: the caller decides (a new person, or nothing for a thing that is only mentioned).
 
+A card of one person that was renamed (its person has the card id, and the new name is nobody's) keeps its person: the new name is an alias (Molfar.Vertep#699).
+
 Two candidates at the same step is no match (the caller creates the entity and the pair goes to `suggest`). A pair in `apart` never matches. When a story spelling is found by steps 2-4 it is saved as an alias (`src: "seen"`), so the next lookup is exact.
 
 ## Where names come from (imported cards are not tidy)

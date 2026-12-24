@@ -1,4 +1,4 @@
-<!-- source: c6101176bdb6 -->
+<!-- source: 8d260525e8a0 -->
 # Bir karakterin soul'u
 
 Bir soul, bir karakterin size karşı mizacıdır: hikâye başlarken size nasıl davrandığı, her duygunun ne kadar hızlı büyüdüğü ve onu daha çok inciten ya da memnun eden şeyler. Dashboard'un ilişki sayılarının girdisidir ([[dashboard]]). Bir karakterin kendi tarzında tepki vermesini istiyorsanız veya bir önerinin neden göründüğünü merak ediyorsanız bu sayfaya ihtiyacınız var.
@@ -11,7 +11,7 @@ Soul, bir hikâyede olanları saklamaz. Oyun sırasında asla değişmez; deği�
 
 ## Nerede düzenlenir
 
-Bir kartı açın, sonra **Soul** sekmesini. Her karakter üstte bir çiptir: tek karakterli bir kartta bir çip vardır; bir anlatıcı kartta yinelenen her karakter için bir çip. Bir çip seçin, alanlarını düzenleyin, sonra "Save soul"e basın. Kaydedilen özellikler ve spektrumlar sabittir; "Edit" onları açar ve sekme, bir değişikliğin bu kartla açılan her sohbetin sonraki turlarına dokunacağı konusunda uyarır. "Delete soul", "More actions" menüsündedir. "Add" veya "Add by hand" bir ad için kendiniz bir soul oluşturur.
+Bir kartı açın, sonra **Soul** sekmesini. Her karakter üstte bir çiptir: tek karakterli bir kartta bir çip vardır; bir anlatıcı kartta yinelenen her karakter için bir çip. Bir çip seçin, alanlarını düzenleyin, sonra "Save soul"e basın. Kartın alt kısmındaki kendi "Save changes" ögesi kaydedilmemiş soul düzenlemelerini de yazar ve bazıları varken karttan ayrılmak önce sorar. Kaydedilen özellikler ve spektrumlar sabittir; "Edit" onları açar ve sekme, bir değişikliğin bu kartla açılan her sohbetin sonraki turlarına dokunacağı konusunda uyarır. "Delete soul", "More actions" menüsündedir. "Add" veya "Add by hand" bir ad için kendiniz bir soul oluşturur.
 
 Yalnızca ana karakterler soul alır. Hikâyenin uydurduğu gelip geçenler bilerek soulsuz bırakılır.
 
