@@ -7,10 +7,21 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.205.0'
+export const APP_VERSION = '4.206.0'
 
 const HAND_TIPS: Tip[] = [
   // What's new
+  {
+    id: 'new.dice-fit',
+    since: '4.206.0',
+    help: 'world',
+    keywords: { en: 'dice roll action check when to roll tense scenes button chances price fails failure streak world breaks in rewrite without the check', uk: 'кубики кидок перевірка дії коли кидати напружені сцени кнопка шанси ціна провал серія світ втручається переписати без перевірки' },
+    title: { en: 'Dice that fit the scene', uk: 'Кубики, що пасують сцені' },
+    body: {
+      en: 'Code now rolls by itself only in tense scenes, a failure costs what the scene can carry, and bad runs are cut short. With "Action check" on, a dice button by the message box asks for a roll or forbids it. "The world breaks in" has moved to "What it adds to the story".',
+      uk: 'Код тепер сам кидає лише в напружених сценах, провал коштує стільки, скільки сцена витримає, а довгі серії провалів перериваються. Коли «Перевірка дії» увімкнена, кнопка з кубиком біля поля просить кидок або забороняє його. «Світ втручається» тепер у плитці «Що додає до історії».',
+    },
+  },
   {
     id: 'new.profile-summary',
     since: '4.205.0',

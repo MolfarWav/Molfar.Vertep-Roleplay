@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.206.0 (2026-12-24)
 
 - Changed: **the World DM's dice no longer spoil a scene.** A missed roll could burn the laptop on a quiet evening, or take back an escape the story had already given you. Now a failure costs what the scene can carry: an awkward moment at home, a complication in a quarrel, a wound only while a danger is still there. A calm genre and the pause after a big event hold it down too. What the story has settled stays settled, everyday actions are not checked, and a roll no longer decides what a character feels.
 - Changed: **code rolls by itself only in tense scenes.** The Action check has a new choice, "When to roll": when you ask, in tense scenes (now the default, also in chats that already use the dice) or in any scene. It never rolls by itself in rest, care, a heart-to-heart or slow closeness. In a fight or a chase it now works at every level that has dice; before, three levels were silent there.
