@@ -75,12 +75,12 @@ interface CrossQuests {
 }
 
 /** The open threads of the most recent chats, in one request (GET /dashboard/quests). A failed request reads as none. */
-export function useRecentQuests(): CrossQuests {
+export function useRecentQuests(enabled = true): CrossQuests {
   const chats = useApp((s) => s.chats)
   const characters = useApp((s) => s.characters)
   const recent = useMemo(
-    () => [...chats].filter((c) => c.archived !== true && !isNotStarted(c)).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, QUEST_CHATS),
-    [chats],
+    () => !enabled ? [] : [...chats].filter((c) => c.archived !== true && !isNotStarted(c)).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, QUEST_CHATS),
+    [chats, enabled],
   )
   const idsKey = recent.map((c) => c.id).join(',')
   const [got, setGot] = useState<{ key: string; chats: { chatId: string; threads: Thread[] }[] } | null>(null)

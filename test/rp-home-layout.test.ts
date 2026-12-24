@@ -2,9 +2,10 @@
 import { describe, expect, it } from "bun:test";
 import {
   DEFAULT_ORDER, DEFAULT_SIZE, HOME_BLOCKS, SPAN_COLS, cycleSize, defaultHomeLayout, hiddenBlocks, hideBlock, isShown,
-  moveBlock, resetHomeLayout, restoreBlock, sanitizeHomeLayout, setMarketSuggest, shownBlocks, sizeOf,
+  isFirstHome, moveBlock, resetHomeLayout, restoreBlock, sanitizeHomeLayout, seenLayout, setMarketSuggest, settleHomeLayout, shownBlocks, sizeOf, startHomeLayout,
   type HomeBlockId, type HomeLayout,
 } from "../src/lib/home-layout";
+import { firstCharacter } from "../src/lib/home-first";
 
 /** Greedy row packing on the 12-column grid, the way the dense grid places blocks. */
 function rows(blocks: HomeBlockId[], layout: HomeLayout): HomeBlockId[][] {
@@ -162,5 +163,45 @@ describe("reset", () => {
     expect(layout.hidden).toEqual([]);
     expect(layout.sizes).toBeUndefined();
     expect(layout.marketSuggest).toBe(false);
+  });
+});
+
+describe("a new account's page (#715)", () => {
+  it("is shown only with no chat, and never over a page the user arranged", () => {
+    expect(isFirstHome(0, undefined)).toBe(true);
+    expect(isFirstHome(0, startHomeLayout())).toBe(true);
+    expect(isFirstHome(1, undefined)).toBe(false);
+    expect(isFirstHome(0, defaultHomeLayout())).toBe(false);
+  });
+
+  it("starts with the last chat and the library, and keeps its mark when stored", () => {
+    const layout = sanitizeHomeLayout(JSON.parse(JSON.stringify(startHomeLayout())));
+    expect(layout.start).toBe(true);
+    expect(shownBlocks(layout)).toEqual(["continue", "library"]);
+    expect(sanitizeHomeLayout({ start: "yes" }).start).toBeUndefined();
+  });
+
+  it("shows a block that has something, without storing it", () => {
+    const layout = startHomeLayout();
+    expect(shownBlocks(seenLayout(layout, ["waiting"]))).toEqual(["continue", "library", "waiting"]);
+    expect(layout.hidden).toContain("waiting");
+    const own = hideBlock(defaultHomeLayout(), "waiting");
+    expect(seenLayout(own, ["waiting"])).toBe(own);
+  });
+
+  it("becomes the user's page when they customize or reset it", () => {
+    const mine = settleHomeLayout(restoreBlock(startHomeLayout(), "market"), ["quests"]);
+    expect(mine.start).toBeUndefined();
+    expect(shownBlocks(mine)).toEqual(["continue", "library", "market", "quests"]);
+    expect(resetHomeLayout(startHomeLayout())).toEqual(defaultHomeLayout());
+  });
+});
+
+describe("firstCharacter", () => {
+  const c = (id: string, createdAt: number, isGroup = false) => ({ id, createdAt, isGroup });
+  it("offers the newest own card, else the ready one, never a group", () => {
+    expect(firstCharacter([c("dzvinka", 9)])?.id).toBe("dzvinka");
+    expect(firstCharacter([c("dzvinka", 9), c("a", 1), c("b", 2), c("g", 5, true)])?.id).toBe("b");
+    expect(firstCharacter([c("g", 5, true)])).toBeNull();
   });
 });
