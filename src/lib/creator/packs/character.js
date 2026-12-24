@@ -217,7 +217,7 @@ export function crExpandSystem(fieldLines, depth) {
     "first_mes: the opening reply, 150-350 words, the length of an ordinary turn, not a trailer. It demonstrates the format the story should keep: narration in the third person in the past or present tense, the character's speech in quotes. Show the mask, one small crack or habit, the scene's want. Never write {{user}}'s words, actions, thoughts or feelings, and never say what {{user}} feels or wants. No status block, no stats, no lists. End on something to react to (a question, a gesture, an interruption), never on a closed scene and never on 'what will you do?'.",
     "Keep {{user}} as it is, and use the character's name, not {{char}}, in the text.",
     "lore.needed: true only when the card points to places, factions, other named people or secrets that the fields cannot hold and that a story would need to stay consistent; lore.reason says which, in one line.",
-    "Sexuality: fill it only when the request says adult details are wanted and the character is an adult; otherwise leave the section out. Leave trauma out unless the pressure is a hurt.",
+    "Closeness and sexuality: fill them only when the request says adult details are wanted and the character is an adult; otherwise leave both sections out. Leave trauma out unless the pressure is a hurt.",
     "Pinned facts and the concept are fixed: keep the name, pronouns, age band and every pinned fact exactly.",
     CR_LANGUAGE_RULE,
     CR_SAFETY_RULE,
@@ -262,7 +262,7 @@ export function crExpandMessage(input) {
     answers.length ? "The user's answers:\n" + answers.map(([q, a]) => "- " + q + " " + a).join("\n") : "",
     pins.length ? "Pinned facts (keep each exactly):\n" + pins.map((p) => "- " + p).join("\n") : "",
     wish ? "A wish: " + wish : "",
-    b.adult === true && !(c && crIsMinor(c.ageBand, "")) ? "Adult details: wanted (the sexuality section), if the character is an adult." : "",
+    b.adult === true && !(c && crIsMinor(c.ageBand, "")) ? "Adult details: wanted (the closeness and sexuality sections), if the character is an adult." : "",
     lang ? "Write in: " + lang : "",
   ]
     .filter(Boolean)
@@ -271,7 +271,7 @@ export function crExpandMessage(input) {
 
 /**
  * The card of a parsed expansion reply: {name, tags, profile, notes, scenario, first_mes, lore} or {error}.
- * `cleanProfile` is the plugin's own (it keeps the Profile to its fields and sizes). The sexuality section is kept only
+ * `cleanProfile` is the plugin's own (it keeps the Profile to its fields and sizes). The closeness and sexuality sections are kept only
  * when the user asked for adult details (`adult`) and the character is not a minor, whatever the reply says.
  */
 export function crCleanExpansion(parsed, cleanProfile, concept, adult) {
@@ -282,7 +282,7 @@ export function crCleanExpansion(parsed, cleanProfile, concept, adult) {
   if (!name || !first || !Object.keys(profile).length) return { error: "the model did not write a whole card (a name, the profile and the first message). Try again, or pick another model" };
   const k = crIsObj(concept) ? concept : {};
   if (adult !== true || crIsMinor(k.ageBand, profile.identity && profile.identity.age)) {
-    const { sexuality: _s, ...rest } = profile;
+    const { sexuality: _s, closeness: _c, ...rest } = profile;
     profile = rest;
   }
   const notes = crIsObj(out.notes) ? out.notes : {};

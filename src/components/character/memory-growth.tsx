@@ -48,7 +48,7 @@ type T = ReturnType<typeof useT>
 /** Runs one change on the server; true when it went through (a failure is already a toast). */
 type Act = (patch: GrowthPatch) => Promise<boolean>
 
-export const SECTION_ORDER: GrowthSection[] = ['background', 'relationships', 'personality', 'cognition', 'behaviors', 'goals', 'trauma', 'sexuality', 'other']
+export const SECTION_ORDER: GrowthSection[] = ['background', 'relationships', 'personality', 'cognition', 'behaviors', 'goals', 'trauma', 'closeness', 'sexuality', 'other']
 const KINDS: GrowthKind[] = ['changed', 'except', 'added']
 
 /** A block longer than this is folded behind "Show more" (about six lines at the width the tab has). */

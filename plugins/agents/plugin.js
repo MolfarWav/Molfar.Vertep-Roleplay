@@ -3989,7 +3989,8 @@ function cardTexts(card) {
   return GROWTH_FIELDS.map((f) => [f, str(o[f]) || str(d[f])]).filter(([, t]) => t);
 }
 /**
- * Where the Summaries a card SENDS stand in its personality (Molfar.Vertep#678; the character's own and each cast member's), as
+ * Where the Summaries a card SENDS stand in its personality (Molfar.Vertep#678; the character's own and each cast member's: the
+ * Personality one, then the Intimacy one, in the order they are compiled), as
  * { start, end }. Read from the text itself, so a Summary that is switched off, empty, or not written into the card is not there.
  */
 function summarySpans(card) {
@@ -4000,11 +4001,13 @@ function summarySpans(card) {
   const out = [];
   let from = 0;
   for (const one of [p, ...(Array.isArray(p.cast) ? p.cast.filter(isObj) : [])]) {
-    const t = isObj(one.summary) && one.summary.on === true ? str(one.summary.text) : "";
-    const at = t ? text.indexOf(t, from) : -1;
-    if (at < 0) continue;
-    out.push({ start: at, end: at + t.length });
-    from = at + t.length;
+    for (const bag of [one.summary, one.intimacy]) {
+      const t = isObj(bag) && bag.on === true ? str(bag.text) : "";
+      const at = t ? text.indexOf(t, from) : -1;
+      if (at < 0) continue;
+      out.push({ start: at, end: at + t.length });
+      from = at + t.length;
+    }
   }
   return out;
 }
@@ -4168,8 +4171,8 @@ export function cutFromPrompt(messages, cuts, hits) {
  * (the name, age, birthday) and appearance are left out on purpose: they hardly ever change, and the rare scar or new haircut
  * is an "other" block.
  */
-const GROWTH_SECTIONS = ["background", "relationships", "personality", "cognition", "behaviors", "goals", "trauma", "sexuality", "other"];
-const GROWTH_LABEL = { background: "Background", relationships: "Relationships", personality: "Personality", cognition: "Cognition", behaviors: "Behaviors", goals: "Goals", trauma: "Trauma", sexuality: "Sexuality", other: "Other" };
+const GROWTH_SECTIONS = ["background", "relationships", "personality", "cognition", "behaviors", "goals", "trauma", "closeness", "sexuality", "other"];
+const GROWTH_LABEL = { background: "Background", relationships: "Relationships", personality: "Personality", cognition: "Cognition", behaviors: "Behaviors", goals: "Goals", trauma: "Trauma", closeness: "Closeness", sexuality: "Sexuality", other: "Other" };
 const growthPath = (cardId) => "characters/" + cardId + "/growth.json";
 
 function cleanGrowthEntry(x) {

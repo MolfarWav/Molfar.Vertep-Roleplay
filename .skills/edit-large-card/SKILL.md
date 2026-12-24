@@ -55,6 +55,11 @@ texts themselves load `card-craft` (characters) or `lorebook-craft` (worlds).
   The outline of card-ops says which one is sent: `summary: "sent"` or `"kept"` on each subject. `covers` names the sections the
   prose holds (`cognition`, `behaviors`; Speech is always its own line): they are not sent on their own either. Do not switch `on`
   yourself: the user chooses in the tab.
+- **Closeness and the Intimacy Summary.** `/extensions/molfar_profile/closeness` (`touch`, `affection`, `lettingIn`, `treasures`,
+  `afterwards`) is how an adult character lives touch, tenderness and trust; `sexuality` is sex. Both are off until the user
+  switches them on in `sections`. `/extensions/molfar_profile/intimacy` is a second Summary with the same rules, sent INSTEAD of the
+  sections in its `covers` (`closeness`, `sexuality`): change the prose too (`profile.intimacy` in card-ops; the outline says
+  `intimacy: "sent"` or `"kept"`). It is held back while a section it covers is off. Leave both sections empty for a character under 18.
 - A narrator card may describe several characters in one profile: the profile's own fields are
   the first character, `/extensions/molfar_profile/cast` is a list of the others (same keys).
   To change or add a second character, edit `/extensions/molfar_profile/cast/<n>/...` or append

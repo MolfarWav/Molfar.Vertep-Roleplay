@@ -6,7 +6,7 @@
   "agent": {
     "formatVersion": 1,
     "id": "character-growth",
-    "version": "2.5.0",
+    "version": "2.6.0",
     "name": "Character growth",
     "description": "Now and then asks which line of the card the story has made untrue, or what is different with one person, and proposes one block of the character's living portrait (written like the card's own text) for the card's Memory tab. Nothing is used until you accept it.",
     "author": "Molfar",
@@ -53,7 +53,7 @@
           "as": "json",
           "shape": {
             "changed": "bool",
-            "section": "enum:background|relationships|personality|cognition|behaviors|goals|trauma|sexuality|other",
+            "section": "enum:background|relationships|personality|cognition|behaviors|goals|trauma|closeness|sexuality|other",
             "kind": "enum:changed|except|added",
             "toward": "text",
             "title": "text",
