@@ -63,16 +63,12 @@ export function useToolItems(state: ToolState, on: ToolHandlers, compact: boolea
       aria: state.noteWritten ? t('tools.noteOn', { name: t('carries.note.title') }) : t('carries.note.title'),
     },
     {
-      key: 'lore', short: t('tools.lore'), badge: state.loreFired ? String(state.loreFired) : null, dot: null, onSelect: on.lore,
-      aria: state.loreFired ? t('tools.loreFired', { name: t('fired.title'), n: state.loreFired }) : t('fired.title'),
-    },
-    {
       key: 'record', short: t('tools.record'), badge: state.chapters ? String(state.chapters) : null, dot: null, onSelect: on.record,
       aria: state.chapters ? t('tools.chapters', { name: t('lit.recordTitle'), n: state.chapters }) : t('lit.recordTitle'),
     },
     {
       key: 'world', short: t('tools.world'), badge: null, dot: state.world, onSelect: on.world,
-      aria: state.world === 'running' ? t('world.status.running') : state.world === 'failed' ? t('world.status.failed') : state.world === 'ok' ? t('world.status.on') : t('world.menu'),
+      aria: state.world === 'running' ? t('world.status.running') : state.world === 'failed' ? t('world.status.failed') : state.world === 'ok' ? t('world.status.on') : t('tools.world'),
     },
   ]
   if (state.meanwhile) {
@@ -81,6 +77,10 @@ export function useToolItems(state: ToolState, on: ToolHandlers, compact: boolea
       aria: `${t('world.mw.title')}, ${state.meanwhile.news ? t('mw.news.some') : t(state.meanwhile.on ? 'world.sum.on' : 'world.sum.off')}`,
     })
   }
+  items.push({
+    key: 'lore', short: t('tools.lore'), badge: state.loreFired ? String(state.loreFired) : null, dot: null, onSelect: on.lore,
+    aria: state.loreFired ? t('tools.loreFired', { name: t('fired.title'), n: state.loreFired }) : t('fired.title'),
+  })
   if (state.total != null) {
     items.push({
       key: 'carries', short: compact ? `~${state.total}` : t('tools.carries', { n: state.total }), badge: null, dot: null, onSelect: on.carries,
@@ -131,7 +131,7 @@ export function ChatToolTiles({ state, on, closeMenu, hideWorld = false }: { sta
               className={cn('flex min-h-12 items-center gap-2 rounded-lg border px-3 text-left text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/60', TINT[it.key].box)}
             >
               <Icon className={cn('size-4.5 shrink-0', TINT[it.key].icon)} aria-hidden="true" />
-              <span className="min-w-0 flex-1 truncate">{it.short}</span>
+              <span className="line-clamp-2 min-w-0 flex-1 leading-tight break-words">{it.short}</span>
               {it.badge && <Badge>{it.badge}</Badge>}
               {it.dot && <Dot kind={it.dot} />}
             </button>
@@ -147,7 +147,7 @@ export function ChatToolTiles({ state, on, closeMenu, hideWorld = false }: { sta
           className={cn('flex min-h-11 items-center gap-2 rounded-lg border px-3 text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/60', TINT.carries.box)}
         >
           <Stack className={cn('size-4.5 shrink-0', TINT.carries.icon)} aria-hidden="true" />
-          <span className="min-w-0 flex-1 truncate">{t('carries.title')}</span>
+          <span className="line-clamp-2 min-w-0 flex-1 leading-tight">{t('carries.title')}</span>
           <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t('carries.tok', { n: state.total })}</span>
           <CaretRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>

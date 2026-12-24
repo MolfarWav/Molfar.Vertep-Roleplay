@@ -13,6 +13,7 @@ import { EffectiveParams } from '@/components/chat/effective-params'
 import { PresetPanel } from '@/components/chat/preset-panel'
 import { AgentsSheet, AgentsTabContext, AgentsTabItems, useAgentsData } from '@/components/chat/agents-panel'
 import { useT } from '@/hooks/use-t'
+import { replyRef } from '@/lib/reply-model'
 import { ModelPaletteGroups, setUpModels, itemCls, activeItemCls, actionCls, GROUP_CAP, GroupCapHint } from '@/components/chat/model-palette'
 import {
   Check, Cpu, GearSix, ListChecks, PencilSimple, Robot, SlidersHorizontal, User,
@@ -83,7 +84,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
   const personas = useApp((s) => s.personas)
   const favorites = useApp((s) => s.favorites)
   const models = useApp((s) => s.models)
-  const lastModel = useApp((s) => s.model)
+  const picked = useApp((s) => s.modelFor(chatId))
   const setChatModel = useApp((s) => s.setChatModel)
   const updateChat = useApp((s) => s.updateChat)
   const setChatPreset = useApp((s) => s.setChatPreset)
@@ -100,15 +101,16 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
   const shownPresets = presets.slice(0, GROUP_CAP)
   const totalOf = usePresetTotals([...new Set([chat?.presetId, presets.find((p) => p.isDefault)?.id, ...shownPresets.map((p) => p.id)].filter((x): x is ID => !!x))], chatId, chat?.presetVars, open && tab === 'preset')
   if (!chat) return null
-  // 0.9.2: a chat runs on its own model, else the one chosen last
-  const model = chat.model || lastModel
+  // 0.9.2: a chat runs on its own model, else the one chosen last (else the engine's pick)
+  const model = replyRef(picked, models)
 
   const preset = presets.find((p) => p.id === chat.presetId) ?? presets.find((p) => p.isDefault)
   const persona = personas.find((p) => p.id === chat.personaId) ?? personas.find((p) => p.isDefault)
   // resolve through the catalog so qualified refs AND legacy bare names agree
   const current = model ? (models.find((m) => m.ref === model) ?? models.find((m) => m.id === model) ?? null) : null
   const starred = current ? favorites.find((f) => f.ref === current.ref) : undefined
-  const modelLabel = starred?.name ?? (current ? shortModel(current.id) : null) ?? 'no model'
+  const modelName = starred?.name ?? (current ? shortModel(current.id) : model ? shortModel(model) : null)
+  const modelLabel = !modelName ? t('model.connect') : chat.model ? modelName : t('model.auto', { name: modelName })
   // which models are offered and starred is chosen in the shell's Settings only
   const setUp = setUpModels
   const choose = (ref: string, label: string, provider: string) =>
@@ -223,7 +225,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold">{modelLabel}</span>
                 <span className="block truncate font-mono text-[10px] text-muted-foreground">
-                  {current ? `${current.provider} · ${current.id}` : 'engine picks'}
+                  {current ? `${current.provider} · ${current.id}` : model ?? '—'}
                 </span>
               </span>
               <button
@@ -350,7 +352,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
             <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-amber-500"><SlidersHorizontal className="size-3" aria-hidden="true" />Preset</span>
             <span className="w-full truncate text-sm">{preset?.name ?? '—'}</span>
           </button>
-          <button type="button" onClick={() => unfold('profile')} aria-expanded={open && tab === 'profile'}
+          <button type="button" onClick={() => { if (model) unfold('profile'); else go(() => setUp(null)) }} aria-expanded={open && tab === 'profile'}
             className={cn(rowCls, open && tab === 'profile' ? 'border-emerald-500/60 bg-accent' : 'border-border hover:bg-accent/50')}>
             <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-emerald-500"><Cpu className="size-3" aria-hidden="true" />Model</span>
             <span className="w-full truncate font-mono text-xs">{modelLabel}</span>
@@ -381,7 +383,8 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
         label: id === 'agents' ? t('ag.tab') : id === 'profile' ? t('details.model') : id === 'persona' ? t('chats.panel.persona') : t('chats.panel.preset'),
         value: id === 'agents' ? agentsLine : id === 'profile' ? modelLabel : id === 'persona' ? persona?.name : preset?.name,
         tint: id === 'agents' ? 'text-violet-500' : id === 'profile' ? 'text-emerald-500' : id === 'persona' ? 'text-sky-500' : 'text-amber-500',
-        onSelect: () => { setTab(id); setOpen(true) },
+        // with nothing to answer, "Model" goes straight to the place that connects one
+        onSelect: () => { if (id === 'profile' && !model) { setUp(null); return } setTab(id); setOpen(true) },
       })), modelLabel)}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="flex max-h-[92dvh] flex-col gap-0 p-0 sm:max-w-xl" aria-describedby={undefined}>

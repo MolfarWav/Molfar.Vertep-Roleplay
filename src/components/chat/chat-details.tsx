@@ -9,34 +9,10 @@ import { useT } from '@/hooks/use-t'
 import { formatCost, formatTokens } from '@/lib/tokens'
 import { shortModel } from '@/lib/utils'
 
-/** A ring that fills as the context does: the phone header's trigger. */
-function ContextRing({ pct, known }: { pct: number; known: boolean }) {
-  const r = 10.5
-  const c = 2 * Math.PI * r
-  // amber past three quarters, red when nearly full: the next reply may cut old messages
-  const tone = pct >= 90 ? 'text-destructive' : pct >= 75 ? 'text-amber-500' : 'text-cta'
-  // the number in the middle keeps a nearly empty ring from reading as a spinner
-  return (
-    <span className="relative flex size-8 items-center justify-center" aria-hidden="true">
-      <svg viewBox="0 0 28 28" className="absolute inset-0 size-8! -rotate-90">
-        <circle cx="14" cy="14" r={r} fill="none" strokeWidth="2.5" stroke="currentColor" className="text-muted-foreground/35" />
-        {known && (
-          <circle cx="14" cy="14" r={r} fill="none" strokeWidth="2.5" strokeLinecap="round" stroke="currentColor"
-            strokeDasharray={c} strokeDashoffset={c * (1 - pct / 100)} className={tone} />
-        )}
-      </svg>
-      <span className="font-mono text-caption leading-none font-semibold tracking-tighter tabular-nums text-foreground">
-        {known ? Math.round(pct) : 'i'}
-      </span>
-    </span>
-  )
-}
-
 /** The last reply's prompt and how much of it the provider read from its cache; `total` is the chat's sum. */
 export type ChatCache = { last: number; prompt: number; total: number }
 
-/** The header's "i": what used to be two badges (model, spend) plus the chat's numbers.
- *  `ring` shows how full the context is instead of the "i" (the phone header). */
+/** The header's "i": what used to be two badges (model, spend) plus the chat's numbers. */
 export interface ChatDetailsProps {
   title: string
   /** 0-based */
@@ -49,12 +25,11 @@ export interface ChatDetailsProps {
   tokensOut: number | null
   cache?: ChatCache | null
   context: { used: number; total: number } | null
-  ring?: boolean
   dialogOpen?: boolean
   onOpenChange?: (open: boolean) => void
 }
 
-export function ChatDetailsButton({ title, chatIndex, chatCount, model, cost, costMsgs, tokensIn, tokensOut, cache = null, context, ring = false, dialogOpen, onOpenChange }: ChatDetailsProps) {
+export function ChatDetailsButton({ title, chatIndex, chatCount, model, cost, costMsgs, tokensIn, tokensOut, cache = null, context, dialogOpen, onOpenChange }: ChatDetailsProps) {
   const t = useT()
   const none = <span className="text-muted-foreground">{t('details.none')}</span>
   const pct = context && context.total > 0 ? Math.min(100, (context.used / context.total) * 100) : 0
@@ -132,15 +107,9 @@ export function ChatDetailsButton({ title, chatIndex, chatCount, model, cost, co
           render={
             <PopoverTrigger
               render={
-                ring ? (
-                  <Button variant="ghost" size="icon" className="size-10" aria-label={context ? t('details.ring', { n: Math.round(pct) }) : t('details.open')}>
-                    <ContextRing pct={pct} known={!!context && context.total > 0} />
-                  </Button>
-                ) : (
-                  <Button variant="ghost" size="icon-sm" aria-label={t('details.open')} className={headerTint('sky')}>
-                    <Info aria-hidden="true" />
-                  </Button>
-                )
+                <Button variant="ghost" size="icon-sm" aria-label={t('details.open')} className={headerTint('sky')}>
+                  <Info aria-hidden="true" />
+                </Button>
               }
             />
           }

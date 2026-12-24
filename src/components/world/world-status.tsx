@@ -31,9 +31,9 @@ export function WorldStatusButton({ chatId, onClick, phone }: { chatId: string; 
   const label = running ? t('world.status.running') : failed ? t('world.status.failed') : t('world.status.on')
   return (
     <Button
-      variant="ghost"
-      size={phone ? 'icon' : 'icon-sm'}
-      className={cn('relative', phone && 'size-10 shrink-0')}
+      variant={phone ? 'outline' : 'ghost'}
+      size={phone ? 'default' : 'icon-sm'}
+      className={cn('relative', phone && 'h-10 min-w-10 shrink-0 gap-1.5 px-2.5')}
       onClick={onClick}
       aria-label={label}
       title={label}
@@ -41,6 +41,7 @@ export function WorldStatusButton({ chatId, onClick, phone }: { chatId: string; 
       data-state={running ? 'running' : failed ? 'failed' : 'ok'}
     >
       <CrownSimple aria-hidden="true" />
+      {phone && <span className="max-[359px]:hidden">{t('tools.world')}</span>}
       <span
         aria-hidden="true"
         className={cn(
