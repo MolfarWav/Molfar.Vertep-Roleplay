@@ -291,14 +291,15 @@ it("a chat that fits the window keeps every message, covered or not", async () =
   }
 });
 
-it("the cut takes only as many covered messages as the window needs", async () => {
+it("the cut goes to the end of the scene the window reached, and no further", async () => {
   const { id, m } = await chatWithThirty();
-  // a little room short: the oldest covered messages go, the newer covered ones stay
+  // room for about 17 of the 30: the second scene (pairs 5-9) goes whole, what no chapter holds stays (#690)
   const r = await previewOf(id, m, { contextWindow: 2160, maxOutput: 100 });
   const contents = messageContents(r.json);
   const has = (i: number) => contents.some((c) => hasNum(c, `user turn #${i}`));
   expect(has(0)).toBe(false);
-  expect(has(8)).toBe(true);
+  expect(has(9)).toBe(false);
+  expect(has(10)).toBe(true);
   expect(has(14)).toBe(true);
 });
 
@@ -439,7 +440,7 @@ it("GET reports where the last prompt started, null before any, count 0 when the
   const tight = await getCut();
   expect(tight && tight.count).toBeGreaterThanOrEqual(20);
   await drive(engineUrl, { method: "POST", path: `/chats/${id}/send`, body: { text: "two", contextWindow: 200000, maxOutput: 1024 } }, m);
-  expect(await getCut()).toEqual({ count: 0, upTo: null });
+  expect(await getCut()).toMatchObject({ count: 0, upTo: null, lost: { count: 0 } });
 });
 
 it("a chat that holds only a [[direction]] message has nothing forgotten (no false out-of-context divider)", async () => {
@@ -466,7 +467,7 @@ describe("prompt-cut guard (GET /chats/:id promptCut)", () => {
 
   it("the saved cut is reported while the message at its end is still the same one", async () => {
     const { id, m } = await cutAt(20, "c9");
-    expect(await promptCutOf(id, m)).toEqual({ count: 20, upTo: "c9" });
+    expect(await promptCutOf(id, m)).toMatchObject({ count: 20, upTo: "c9" });
   });
 
   it("deleting a message ABOVE the cut makes the guard return null", async () => {
@@ -487,7 +488,7 @@ describe("prompt-cut guard (GET /chats/:id promptCut)", () => {
     const { id, m } = await cutAt(20, "c9");
     const del = await drive(engineUrl, { method: "DELETE", path: `/chats/${id}/messages/u14` }, m);
     expect(del.status).toBe(200);
-    expect(await promptCutOf(id, m)).toEqual({ count: 20, upTo: "c9" });
+    expect(await promptCutOf(id, m)).toMatchObject({ count: 20, upTo: "c9" });
   });
 });
 
@@ -619,7 +620,7 @@ it("the removed compact, undo and memories routes do not answer 200", async () =
   }
 });
 
-it("Litopys llmRequest inserts the story above the history and the rest before the newest turn, and returns nothing for impersonate", async () => {
+it("Litopys llmRequest inserts the story above the history and the rest before the newest turn, and only the story for impersonate", async () => {
   const m = mockHost();
   const id = await newChat(m);
   seedNumberedPairs(id, 6);
@@ -699,5 +700,5 @@ it("Litopys llmRequest inserts the story above the history and the rest before t
     { key: "reply", request: replyReq, turn: { op: "impersonate", chatId: id, speakerName: "Kryll" } },
     m.host,
   );
-  expect(imp).toBeNull();
+  expect(imp.promptSources.parts.every((p: { label: string }) => /story so far|facts and earlier|backstory/.test(p.label))).toBe(true);
 });

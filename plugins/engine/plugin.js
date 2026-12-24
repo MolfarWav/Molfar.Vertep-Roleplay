@@ -3378,14 +3378,33 @@ function litRangeOf(ch, line) {
   if (toAt >= fromIdx) return { fromIdx, toIdx: toAt, orphan: false, partial: false };
   return { fromIdx, toIdx: Math.min(line.length - 1, fromIdx + Math.max(1, Number(ch.count) || 1) - 1), orphan: false, partial: true };
 }
+/** The scenes whose chapter the user deleted for good (`skipScenes`): they count as held, or the cut would stop there. */
+function litSkipRanges(st, line) {
+  return (Array.isArray(st && st.skipScenes) ? st.skipScenes : [])
+    .filter((s) => s && typeof s === "object")
+    .map((s) => ({ ...litRangeOf(s, line), partial: false }))
+    .filter((r) => !r.orphan);
+}
+/** How many of the first `count` line messages are in no chapter (nor in a scene the user keeps without one), and the last
+ *  of them: what the reply does not know at all (#690). */
+function litLost(st, line, count) {
+  const held = new Array(count).fill(false);
+  const chapters = st && Array.isArray(st.chapters) ? st.chapters.filter((ch) => ch && typeof ch === "object" && String(ch.text || "").trim()) : [];
+  for (const r of [...chapters.map((ch) => litRangeOf(ch, line)), ...litSkipRanges(st, line)]) {
+    if (!r.orphan) for (let i = r.fromIdx; i <= r.toIdx && i < count; i++) held[i] = true;
+  }
+  const last = held.lastIndexOf(false);
+  return { count: held.filter((h) => !h).length, upTo: last >= 0 ? line[last].id : null };
+}
 /** The ends (count of line messages up to and including a chapter) of the chapters that cover the line
  *  from its start without a gap, ascending: where a whole scene ends. */
 function litSceneEnds(st, line) {
   if (!st || !Array.isArray(st.chapters) || !Array.isArray(line) || !line.length) return [];
   const ranges = st.chapters
-    .filter((ch) => ch && typeof ch === "object" && ch.stale !== true)
-    .map((ch) => litRangeOf(ch, line))
-    .filter((r) => !r.orphan && !r.partial)
+    .filter((ch) => ch && typeof ch === "object" && (ch.stale !== true || ch.edited === true))
+    .map((ch) => ({ ...litRangeOf(ch, line), edited: ch.edited === true }))
+    .concat(litSkipRanges(st, line))
+    .filter((r) => !r.orphan && (!r.partial || r.edited))
     .sort((a, b) => a.fromIdx - b.fromIdx);
   let covered = 0;
   const ends = new Set();
@@ -3432,6 +3451,10 @@ function litopysCut(fsx, chatId, line) {
   }
   return Math.max(0, Math.min(litCoveredCount(st, line), line.length - litopysRecent(line, c)));
 }
+/** The ends of the scenes this chat's chapters hold. */
+function litopysEnds(fsx, chatId, line) {
+  try { return litSceneEnds(JSON.parse(fsx.read("litopys/chats/" + chatId + ".json")), line); } catch { return []; }
+}
 /** How many of the newest messages stay as the direct tail: `recent`, or the newest that fit `recentTokens` (at least 2, at most 200).
  *  A copy of plugins/litopys `recentCount`; change both. */
 function litopysRecent(line, c) {
@@ -3445,19 +3468,22 @@ function litopysRecent(line, c) {
   }
   return Math.max(2, n);
 }
-/** How many of the first `maxCut` line messages must leave the prompt for the rest to fit: the
- *  Litopys cut is a ceiling (what chapters cover, outside the recent stretch), the window decides
- *  how much of it is used. `over` = tokens the history is over its room (<= 0: it all fits). A line
- *  message that is not in the prompt costs nothing. A chat that fits the model's window keeps
- *  every message; the chapters then only add to it. */
-function litopysFitCut(line, maxCut, over, tokensOf) {
-  if (maxCut <= 0 || over <= 0) return 0;
-  let freed = 0;
-  for (let i = 0; i < maxCut; i++) {
-    freed += tokensOf(line[i]);
-    if (freed >= over) return i + 1;
-  }
-  return maxCut;
+/** How many of the line's first messages leave the prompt for the rest to fit. The window says how many must (`over` =
+ *  tokens the history is over its room; <= 0: it all fits, and a chat that fits keeps every message), and the cut then
+ *  goes on to the end of that scene (#690): a scene leaves whole, so its chapter stands for all of it, and the history
+ *  starts at the same message for many replies, which keeps the provider's prompt cache. It does not go on when that
+ *  would take more than half of the words that fit, nor into the recent stretch (`maxCut`) unless the window is already
+ *  there: the cut then falls inside the scene, and Litopys carries that scene's chapter as well. */
+export function litopysFitCut(line, ends, maxCut, over, tokensOf) {
+  const covered = ends.length ? ends[ends.length - 1] : 0;
+  if (covered <= 0 || over <= 0) return 0;
+  const kept = [0];
+  for (let i = line.length - 1; i >= 0; i--) kept.unshift(kept[0] + tokensOf(line[i]));
+  let need = 1;
+  while (need < line.length - 1 && kept[0] - kept[need] < over) need++;
+  const end = ends.find((e) => e >= need);
+  if (end !== undefined && (need > maxCut || end <= maxCut) && kept[end] * 2 >= kept[need]) return end;
+  return Math.min(need, covered);
 }
 /** Where the last real prompt of this chat started its word-for-word history, as {count, upTo} (the
  *  messages before it were cut by Litopys or by the window); null when none was built yet or the chat has
@@ -3467,8 +3493,12 @@ function lastPromptCut(fsx, chatId, line) {
   try { r = JSON.parse(fsx.read("litopys/prompt-cut/" + chatId + ".json")); } catch {}
   const n = r && Number(r.count);
   if (!Number.isInteger(n) || n < 0 || n > line.length) return null;
-  if (n === 0) return { count: 0, upTo: null };
-  return line[n - 1] && line[n - 1].id === r.upTo ? { count: n, upTo: r.upTo } : null;
+  if (n === 0) return { count: 0, upTo: null, lost: { count: 0, upTo: null } };
+  if (!line[n - 1] || line[n - 1].id !== r.upTo) return null;
+  // what of it no chapter holds as of now: a chapter written since takes its messages off this count (#690)
+  let st = null;
+  try { if (r.off !== true && !litopysCutConfig(fsx).off) st = JSON.parse(fsx.read("litopys/chats/" + chatId + ".json")); } catch {}
+  return { count: n, upTo: r.upTo, lost: litLost(st, line, n) };
 }
 /** Whether Litopys holds this chat (then the old Memory keys of its meta can go). */
 function litopysHolds(fsx, chatId) {
@@ -6157,10 +6187,10 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   const fixedTokens = () => before.concat(extras, after).reduce((a, m) => a + msgTokens(m), 0);
   // Litopys's cut is a ceiling: only as many covered messages leave as the window needs
   const litCeiling = isOff("plugin:litopys") ? 0 : litopysCut(fsx, meta.id, litLine);
-  const rawTokens = (m) => estimateTokens(m.text) + 4;
+  const rawTokens = (m) => estimateTokens((prefixNames && m.name ? m.name + ": " : "") + (m.text || "")) + 4;
   const litScenes = litCeiling > 0 && litopysCutConfig(fsx).scenes;
   const litCut = litScenes ? litCeiling : litCeiling > 0
-    ? litopysFitCut(litLine, litCeiling, fixedTokens() + litLine.reduce((a, m) => a + rawTokens(m), 0) - budget, rawTokens)
+    ? litopysFitCut(litLine, litopysEnds(fsx, meta.id, litLine), litCeiling, fixedTokens() + litLine.reduce((a, m) => a + rawTokens(m), 0) - budget, rawTokens)
     : 0;
   if (isOff("plugin:litopys")) {
     omit("memory", "Litopys", "off for this chat", undefined, "plugin:litopys");
@@ -6172,12 +6202,13 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   let visibleHist = histMsgs.filter((m) => (m.role === "user" || m.role === "char") && m.hidden !== true
     && !(m.role === "user" && !String(m.text || "").trim() && Array.isArray(m.directions) && m.directions.length));
   const boardHistory = (cleanPromptBoard(meta.promptBoard) || {}).history || null;
+  let lastNCut = false;
   if (boardHistory) {
     const rules = [];
     const beforeFilter = visibleHist.length;
     if (boardHistory.only === "user") { visibleHist = visibleHist.filter((m) => m.role === "user"); rules.push("only the player"); }
     else if (boardHistory.only === "char") { visibleHist = visibleHist.filter((m) => m.role === "char"); rules.push("only the character"); }
-    if (boardHistory.lastN > 0) { visibleHist = visibleHist.slice(-boardHistory.lastN); rules.push("last " + boardHistory.lastN); }
+    if (boardHistory.lastN > 0) { lastNCut = visibleHist.length > boardHistory.lastN; visibleHist = visibleHist.slice(-boardHistory.lastN); rules.push("last " + boardHistory.lastN); }
     if (boardHistory.thinking === false) {
       const tagPairs = [["<think>", "</think>"], ["<thinking>", "</thinking>"]];
       if (preset && preset.reasoningTags && preset.reasoningTags.open && preset.reasoningTags.close) {
@@ -6300,16 +6331,17 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   // is one message: nothing to say)
   if (!opts || opts.dryRun !== true) {
     try {
-      if (!compactOn && !isOff("plugin:litopys") && litLine.length) {
+      if (litLine.length) {
         const first = visibleHist[trimmed];
         // nothing trimmed by the window: the history starts where Litopys's own cut left it. Leading messages that are no turn of
         // the story (a [[direction]] alone, a hidden one) are not "forgotten", so the chat shows no out-of-context divider for them
-        const at = trimmed === 0 ? Math.min(litCut > 0 ? litCut : 0, litLine.length) : first ? litLine.findIndex((m) => m.id === first.id) : litLine.length;
+        // The chat's own "last N messages" filter drops the ones before them as the window would (#690)
+        const at = trimmed === 0 && !lastNCut ? Math.min(litCut > 0 ? litCut : 0, litLine.length) : first ? litLine.findIndex((m) => m.id === first.id) : litLine.length;
         const count = at < 0 ? 0 : at;
         // `hist`: the id and a hash of each history message as it stands in the prompt, so the Litopys hook can tell which
         // of the request's messages are which turns of the chat (the presence cut, #289); a message it cannot find stays
-        const hist = history.slice(0, 400).map((h, i) => ({ id: visibleHist[trimmed + i] ? visibleHist[trimmed + i].id : null, h: promptHash(h.role, h.content) }));
-        fsx.write("litopys/prompt-cut/" + meta.id + ".json", JSON.stringify({ count, upTo: count > 0 ? litLine[count - 1].id : null, hist }));
+        const hist = compactOn ? [] : history.slice(0, 400).map((h, i) => ({ id: visibleHist[trimmed + i] ? visibleHist[trimmed + i].id : null, h: promptHash(h.role, h.content) }));
+        fsx.write("litopys/prompt-cut/" + meta.id + ".json", JSON.stringify({ count, upTo: count > 0 ? litLine[count - 1].id : null, ...(isOff("plugin:litopys") ? { off: true } : {}), hist }));
       }
     } catch { /* the insert then uses the recent window alone */ }
   }

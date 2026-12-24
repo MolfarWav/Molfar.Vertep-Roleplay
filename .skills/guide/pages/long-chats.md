@@ -22,7 +22,7 @@ The record has its own size. In the same block, "Memory size" is Auto by default
 
 In the same block, "Older messages leave the prompt" has two choices:
 
-- **Only when the window is full** (default): every message is sent while it fits.
+- **Only when the window is full** (default): every message is sent while it fits. Then the oldest scenes leave whole, and their chapters take their place. A red line in the chat, "Messages above that are in neither the prompt nor a chapter", means the window is too small for a scene that has no chapter yet: wait for the chapter, or pick a model with a bigger window.
 - **By scenes**: as soon as a chapter holds a scene, the scene is replaced by the chapter. Only the last messages stay word for word ("Direct messages after the scenes", 2 or more). The newest scene has no chapter yet, so it is sent in full.
 
 "By scenes" costs some detail: a chapter is a retelling, so a weak model may lose a small thing. Pin a fact that must never be lost ([[litopys]]). Other cuts:
