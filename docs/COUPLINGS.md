@@ -361,6 +361,12 @@ Date: 2026-11-05.
 - **Enforced in:** the functions above; `test/rp-offscreen-effects.test.ts` (also holds the two copies of `offscreenEvents` equal).
 - **Trap:** `withPairChanges` returns the base snapshot's own list when there are no edits: copy it before changing it in place.
 
+## Agreements with a date live in three plugins (Molfar.Vertep#675)
+- **Touches:** `plugins/relations/plugin.js` (`agreementsOn`, `agreementRule`, `applyAgreements`, `agreementPhase`, `agreementsBlock`, `agreementsView`, `agreementRoute`, `applyOffscreenMoods`, `foldSnapshot`); `plugins/meanwhile/plugin.js` (the switch in `cleanConfig`, `agreed` in `gatherInput`, the open count in `stateRoute`; `standing`, `meetPairs`, `rollMeeting`, `meetTask`); `plugins/engine/plugin.js` (`hookInsertTable`); `src/components/dashboard/dash-agreements.tsx`, `src/components/world/world-meanwhile.tsx`.
+- **Must stay true:** the reserve row "dashboard agreements" is `AGREEMENT_BLOCK_TOKENS` (200) in `insertCeiling` and in the engine plugin's table, only while Meanwhile is on. The insert hook writes nothing: `applyAgreements` works out again what the reply was told, from the base clock moved by the player's words, so that clock must be the one `provisionalClock` gives. The view never sends the roll of an open agreement. The numbers of the rolls are also in the words of `dash.agree.roll`.
+- **Fails in:** `test/rp-agreements.test.ts`, `test/rp-dash-agreements-box.test.tsx`, `test/rp-insert-ceiling.test.ts` (the row), `test/rp-prompt-part-label.test.ts`.
+- **Trap:** the roll is made when the agreement is, not when the time comes: a hook cannot write, and a roll in the hook would differ between a reply and its swipe.
+
 ## A World DM secret hint waits for Direction (Molfar.Vertep#545)
 
 - `plugins/world` `directionQueued` reads `direction/state/<chatId>.json` (`on`, `next.after`) and repeats `dueAfter` of `plugins/direction`: World runs first and Direction does not yield to a hint, so the hint waits. Change the shape of `next` or the due rule and change both.

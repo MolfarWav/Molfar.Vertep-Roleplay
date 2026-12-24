@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.209.1 (2026-12-24)
 
 - Fixed: **memory no longer passes old facts off as the newest (Molfar.Vertep#689).** The reply model is told that facts are listed oldest first and the later one is true now, but three kinds stood in the wrong place: a Dashboard note or lie that became a fact was always last, a merged fact stood where its oldest part was told, and a reworded fact kept its old place. Each now stands where its words were last true. Facts already in your chats are put in order by themselves the next time Litopys looks at the chat; their texts do not change.
 - Fixed: a branch no longer gets facts the story learned after the branch point: a later Dashboard note stays behind, a merge that holds later events comes back as its earlier parts, and words a later chapter changed are the old ones again.
@@ -12,6 +12,12 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: **Impersonate knows the story.** It wrote your line from the cut history alone; now it gets the chapters and the facts your character knows.
 - Fixed: with a small memory size the last chapter keeps its room, shortened to its last sentences when the whole does not fit. A chapter that waits to be rewritten after an edit is still sent when its messages have left the prompt.
 - Changed: the red line in a chat counts the messages that are in neither the prompt nor a chapter, and shows only when there are such messages. The line where the prompt starts names their number too.
+
+## 4.209.0 (2026-12-24)
+
+- New: **people keep agreements (Molfar.Vertep#675).** "I will come tomorrow at eight" is written down by the Dashboard. When the story's clock gets there, the person comes, is late, sends word that it is off, or forgets; the app rolls it. The list is in the Dashboard, under Quests: call one off, or look at how the past ones went and their rolls. It works with the World DM off and costs no extra model call. Works while Meanwhile is on; switch: "People keep agreements".
+- New: **people meet off screen.** When events have left two absent people at the same place, a Meanwhile pass rolls whether they meet, the model writes the meeting, and news can pass between them. Switch: "People meet off screen".
+- New: **a person comes back in the mood life off screen left them in.** An event may leave somebody shaken or proud; when you go to them, the reply knows how they are and why. The cause of a secret event is not told.
 
 ## 4.208.0 (2026-12-24)
 
