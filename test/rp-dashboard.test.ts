@@ -1487,7 +1487,7 @@ describe("prompt insert", () => {
       expect(st.notebook.Bram.length).toBe(1);
       const text = insertOf(ask(mock, "g", defaultMessages(), { turn: { op: "next", speakerName: "Bram" } }));
       expect(text).toContain("[How Bram is right now:");
-      expect(text).toContain("What Bram knows about You: Saw: The user limps on the left leg.");
+      expect(text).toContain("What Bram learned about You lately (not all Bram knows): Saw: The user limps on the left leg.");
       expect(text).not.toContain("silver key");
       expect(text).not.toContain("[How Aria");
       expect(text).not.toContain("What Aria");
@@ -1507,13 +1507,13 @@ describe("prompt insert", () => {
       const text = insertOf(ask(mock, "g"));
       expect(text).toContain("[How Aria is right now:");
       expect(text).toContain("[How Bram is right now:");
-      expect(text).not.toMatch(/What \S+ knows/);
+      expect(text).not.toMatch(/What \S+ (knows|learned)/);
       expect(text).not.toContain("silver key");
       expect(text).not.toContain("limps");
       expect(text).not.toContain("Also present:");
       // a speaker who is not in the scene counts as no speaker
       const stranger = insertOf(ask(mock, "g", defaultMessages(), { turn: { op: "next", speakerName: "Nobody" } }));
-      expect(stranger).not.toMatch(/What \S+ knows/);
+      expect(stranger).not.toMatch(/What \S+ (knows|learned)/);
       expect(stranger).toContain("[How Bram is right now:");
     });
 
@@ -1525,9 +1525,9 @@ describe("prompt insert", () => {
       const text = insertOf(ask(mock, "g", defaultMessages(), { turn: { op: "next", speakerName: "Tavern" } }));
       const aria = text.split("[How ").find((p) => p.startsWith("Aria"))!;
       const bram = text.split("[How ").find((p) => p.startsWith("Bram"))!;
-      expect(aria).toContain("What Aria knows about You: Saw: The user hides a silver key.");
+      expect(aria).toContain("What Aria learned about You lately (not all Aria knows): Saw: The user hides a silver key.");
       expect(aria).not.toContain("limps");
-      expect(bram).toContain("What Bram knows about You: Saw: The user limps on the left leg.");
+      expect(bram).toContain("What Bram learned about You lately (not all Bram knows): Saw: The user limps on the left leg.");
       expect(bram).not.toContain("silver key");
     });
 
@@ -1547,7 +1547,7 @@ describe("prompt insert", () => {
       const toMedli = insertOf(ask(mock, "c1", userSays("I turn to Medli."), { turn: { op: "send" } }));
       expect(toMedli).not.toContain("[How Bram");
       expect(toMedli).toContain("[How Medli is right now:");
-      expect(toMedli).toContain("What Medli knows about You: Saw: The user fears the sea.");
+      expect(toMedli).toContain("What Medli learned about You lately (not all Medli knows): Saw: The user fears the sea.");
       expect(toMedli).not.toContain("[How Garrett");
       expect(toMedli).not.toContain("owes a debt");
       expect(toMedli).toContain("Also present: Garrett:");
@@ -1563,7 +1563,7 @@ describe("prompt insert", () => {
       // nobody named and nothing happened to anyone: one line each, no notebook at all
       const nobody = insertOf(ask(mock, "c1", userSays("I ride on in silence."), { turn: { op: "send" } }));
       expect(nobody).not.toContain("[How ");
-      expect(nobody).not.toMatch(/knows about/);
+      expect(nobody).not.toMatch(/(knows|learned) about/);
       expect(nobody).toContain("People here: Medli:");
     });
   });
@@ -1671,7 +1671,9 @@ describe("prompt insert", () => {
         expect(text).not.toContain(wary);
         expect(text).not.toContain(onEdge);
         expect(text).toContain("Toward You: no strong feelings yet.");
+        // a swipe writes the reply again; Continue goes on with it, so the state before it is one reply old (#697)
         expect(text).toContain("Mood: calm.");
+        expect(text).toContain(op === "swipe" ? "[How Aria is right now:" : "[How Aria was one reply ago");
         expect(text).not.toContain("tense");
       }
       // no label at all, or no target: the newest state

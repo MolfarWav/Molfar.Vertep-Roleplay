@@ -883,7 +883,7 @@ export const PHRASES = {
     neg: ["a little doubtful of {user}'s words", "wary, tests {user}'s words before believing them", "distrusts {user}, expects to be misled", "expects betrayal"],
   },
   comfort: {
-    pos: ["a little more at ease near {user}", "polite and steady near {user}", "at ease near {user}, lets silences stand", "wholly at ease, guard down"],
+    pos: ["a little more at ease near {user}", "mostly relaxed near {user}", "at ease near {user}, lets silences stand", "wholly at ease, guard down"],
     neg: ["slightly stiff near {user}", "on edge near {user}, keeps a step of distance", "tense near {user}, watches {user}'s hands and the exits", "flinches and watches the exits whenever {user} is near"],
   },
   attraction: {
@@ -895,7 +895,7 @@ export const PHRASES = {
     neg: ["a little dismissive of {user}'s opinions", "doubts {user}'s judgment, obeys only when pressed", "looks down on {user}, talks over {user}", "holds {user} in contempt, talks over and past {user}"],
   },
   affection: {
-    pos: ["friendly enough, warms to {user} a little", "courteous, warms only when given a reason", "fond of {user}, remembers small things", "cares openly, seeks {user} out and worries when {user} is hurt"],
+    pos: ["friendly enough, warms to {user} a little", "likes {user}, warmer than politeness asks for", "fond of {user}, remembers small things", "cares openly, seeks {user} out and worries when {user} is hurt"],
     neg: ["a touch cool toward {user}", "cool, polite but keeps all warmth back", "dislikes {user}, shows it in small ways", "wants nothing to do with {user}, withholds even courtesy"],
   },
 };
@@ -4162,7 +4162,7 @@ export function scenesOf(state, keys) {
   return out.slice(-SCENES_LIMIT);
 }
 
-/** Remove everything the snapshot of key K wrote (a re-sense starts clean). Counters stay. */
+/** Remove everything the snapshot of key K wrote (a re-sense starts clean): a vow edited out of a reply is not held against anyone. Counters stay. */
 function dropSnapshot(state, K) {
   delete state.snapshots[K];
   if (isObj(state.leaks)) delete state.leaks[K];
@@ -4174,7 +4174,11 @@ function dropSnapshot(state, K) {
     if (kept.length) state.notebook[name] = kept;
     else delete state.notebook[name];
   }
-  for (const bag of [state.names, state.history, state.journal || {}]) {
+  // the truth that came out in this message about an earlier lie is covered again
+  for (const list of Object.values(state.said || {})) {
+    for (const x of arr(list)) if (Array.isArray(x.exposed)) x.exposed = x.exposed.filter((e) => !(isObj(e) && e.by === K));
+  }
+  for (const bag of [state.names, state.history, state.journal || {}, state.said || {}]) {
     for (const [name, list] of Object.entries(bag)) {
       const kept = arr(list).filter((x) => x.src !== K);
       if (kept.length) bag[name] = kept;
@@ -7788,7 +7792,11 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
   const oldC = old ? old.constellation : null;
   entry.constellation = constellationOf(turn.stats, cls).id;
   entry.prevConstellation = old ? (oldC !== entry.constellation ? oldC : old.prevConstellation ?? null) : null;
-  entry.moodWas = old && old.mood && old.mood !== entry.mood ? old.mood : old ? old.moodWas ?? null : null;
+  // the mood before, only on the turn the mood changed: a shift told every turn never ends (#697)
+  entry.moodWas = old && old.mood && old.mood !== entry.mood ? old.mood : null;
+  // the turn the mood was last reported: with no news it stops being told as the mood now (moodNow)
+  const moodTurn = entry.fresh.includes("mood") ? (B ? B.turn || 0 : 0) + 1 : old ? old.moodTurn : undefined;
+  if (Number.isFinite(moodTurn)) entry.moodTurn = moodTurn;
   entry.blindSpot = str(blind) ? cut(str(blind), 300) : old ? old.blindSpot ?? null : null;
   // the journal's thought (#journal): written this turn only for a character present now; otherwise the last one stays
   // with its turn (not in TEXT_FIELDS: those count as fresh, and a thought is fresh only when it is written this turn)
@@ -9921,7 +9929,7 @@ export function onTick(ctx, host) {
 // The first live run read the insert as text to retell and walked through every
 // listed character each turn, so the story stood still: say what it is for.
 const CLOSING =
-  "This is background for the next reply, not text to retell: do not restate it, and do not walk through every character each turn. Others present may still act on their own when it fits. Move the story forward; the open threads are there to pull on. Show the state only through behavior, body language, and voice. Never mention numbers, scores, or these notes. The notes are in English for the app: write the reply in the language the story is written in.";
+  "This is background for the next reply, not text to retell; where the newest messages say otherwise, they are right. Do not restate it, and do not walk through every character each turn. Others present may still act on their own when it fits. Move the story forward; the open threads are there to pull on. Show the state only through behavior, body language, and voice. Never mention numbers, scores, or these notes. The notes are in English for the app: write the reply in the language the story is written in.";
 const PRONOUNS = {
   she: { their: "her", them: "her", self: "herself" },
   he: { their: "his", them: "him", self: "himself" },
@@ -10061,10 +10069,12 @@ export function snapshotFor(state, line, turn) {
 }
 
 /**
- * What a character knows about the user. `soft` = this chat continues another one and its Dashboard was not built on
- * that chat (linked late): what it says the character does NOT know is only what it saw in this chat's own turns, and
- * the story so far says otherwise, so the "never heard the name" and "nothing else is known" claims are left out (the
- * Dashboard sits next to the user's line and would outrank the backstory).
+ * What a character learned about the user. The notebook is a sample: old notes move to Litopys, the budget cuts some, and the card
+ * and the story record hold the rest, so the line never says what the character does NOT know (#697: it stood next to the user's line
+ * and denied what Litopys said above it). The guard against knowing too much is a rule that is always true: the rest comes only from
+ * the card, the character's own memories and the story.
+ * `soft` = this chat continues another one and its Dashboard was not built on that chat (linked late): "never heard the name" is
+ * only what it saw in this chat's own turns, so it is left out.
  */
 function knowsLine(name, user, notes, nameEntry, pr, soft) {
   const saw = notes.filter((n) => n.how === "saw").map((n) => n.text);
@@ -10077,8 +10087,9 @@ function knowsLine(name, user, notes, nameEntry, pr, soft) {
   if (nameEntry && !nameEntry.knowsUserName && !soft) {
     parts.push((nameEntry.calls ? "Knows " + user + " only as \"" + nameEntry.calls + "\" and" : "Has") + " never heard " + user + "'s name.");
   }
-  if (!parts.length) return soft ? "" : "What " + name + " knows about " + user + ": nothing yet beyond what happens in front of " + pr.them + ".";
-  return "What " + name + " knows about " + user + ": " + parts.join(" ") + (soft ? "" : " Anything else about " + user + ", " + name + " does not know.");
+  const only = "from " + pr.their + " own card, " + pr.their + " memories and what the story showed or told " + pr.them;
+  if (!parts.length) return "What " + name + " knows about " + user + ": only what comes " + only + ".";
+  return "What " + name + " learned about " + user + " lately (not all " + name + " knows): " + parts.join(" ") + " The rest " + name + " knows only " + only + ".";
 }
 
 // a feeling this close to neutral is not worth a phrase (the neutral band of bandOf)
@@ -10088,8 +10099,30 @@ function feelingsLine(c, user, who) {
   return felt.length ? felt.join("; ") : "no strong feelings yet";
 }
 
+/**
+ * How many replies the story has gone on since this state was read (#697): the sensor failed or is still reading, Manual mode, the
+ * second speaker of a group turn, or Continue, whose own text is newer than the state before it. 0 = the state is of the last reply.
+ */
+export function repliesBehind(line, at, turn) {
+  const target = (turn.op === "swipe" || turn.op === "continue") && turn.targetId ? line.findIndex((l) => l.msg.id === turn.targetId) : -1;
+  const end = target < 0 ? line.length : turn.op === "continue" ? target + 1 : target;
+  const from = at.key === INHERIT_KEY ? 0 : line.findIndex((l) => l.key === at.key) + 1;
+  return line.slice(from, end).filter((l) => l.msg.role === "char" && l.msg.hidden !== true && !(at.key === INHERIT_KEY && l.msg.greeting === true)).length;
+}
+
+/** The age in words (the insert has no digits of its own), or "" for a state of the last reply. */
+const ageWords = (n) => (!(n > 0) ? "" : n === 1 ? "one reply ago" : n < 5 ? "a few replies ago" : "many replies ago");
+
+/**
+ * A mood with no news for this many readings is no longer told as the mood now. A snapshot from before `moodTurn` keeps telling it.
+ * One reply behind (the second speaker of a group turn, Continue) the mood and the places are still worth telling, with their age;
+ * further back they say more about an old scene than about this one.
+ */
+const MOOD_TURNS = 3;
+const moodNow = (snap, c, behind) => (!c.mood || behind > 1 || (Number.isFinite(c.moodTurn) && (Number(snap.turn) || 0) - c.moodTurn + behind > MOOD_TURNS) ? "" : c.mood);
+
 /** Day, place and who is there: once, above the characters. */
-function sceneLine(snap, user, cal, prevClock) {
+function sceneLine(snap, user, cal, prevClock, behind) {
   const where = [snap.clock && snap.clock.place, snap.clock && snap.clock.weather].filter(Boolean).join("; ");
   const away = (n) => snap.chars && snap.chars[n] && CONTACT_WORDS[snap.chars[n].contact];
   const here = arr(snap.present).filter((n) => !away(n));
@@ -10114,7 +10147,8 @@ function sceneLine(snap, user, cal, prevClock) {
   const leftLine = gone
     ? " " + user + " is not in the scene (left " + gone + "). The people here go on with their own business; " + user + " comes back only when the player writes it."
     : "";
-  return "[Background, the scene: " + dayWords(snap.clock, cal, prevClock) + "." + (where ? " " + where + "." : "") + " Present: " + (who.length ? who.join(", ") : "nobody named") + "." + leftLine + remote + "]";
+  const age = ageWords(behind);
+  return "[Background, the scene: " + (age ? "as it was " + age + "; the messages after that are newer, and where they differ they are right. " : "") + dayWords(snap.clock, cal, age ? null : prevClock) + "." + (where ? " " + where + "." : "") + " Present: " + (who.length ? who.join(", ") : "nobody named") + "." + leftLine + remote + "]";
 }
 
 /** The most ties the insert names (#184 P8): a handful, so a big cast costs about 60 tokens, not a roll call. */
@@ -10202,7 +10236,9 @@ function characterBlock(ctx, name, withNotes, limit) {
   const soul = soulOf(ctx.souls, name);
   const pr = pronounsOf(soul);
   const who = { user, their: pr.their, self: pr.self };
-  const lines = ["[How " + name + " is right now:"];
+  // a state the story has left behind (#697): what holds for long stays, what passes in a turn is left out
+  const age = ageWords(ctx.behind);
+  const lines = [age ? "[How " + name + " was " + age + " (the newer messages come first):" : "[How " + name + " is right now:"];
   if (CONTACT_WORDS[c.contact]) lines.push("Not in the same place as " + user + ": they talk " + CONTACT_WORDS[c.contact] + ".");
   const hostile = hostilityWords(c.hostility);
   const bases = pulseBases(soul);
@@ -10211,16 +10247,16 @@ function characterBlock(ctx, name, withNotes, limit) {
   const bond = bondLine(c.stats, c.cls, user, trendTails(typeof ctx.trailOf === "function" ? ctx.trailOf(name) : [], { user }, closeBy), familiarityOf(c, soul));
   if (bond && ctx.bondOn !== false) lines.push(bond);
   lines.push("Toward " + user + ": " + feelingsLine(c, user, who) + (hostile ? "; " + hostile : "") + ".");
-  const pulse = PULSE.map((p) => PULSE_BANDS[p][pulseBand(c.pulse[p], bases[p])]).filter(Boolean);
+  const pulse = age ? [] : PULSE.map((p) => PULSE_BANDS[p][pulseBand(c.pulse[p], bases[p])]).filter(Boolean);
   // snapshots from before `fresh` existed count every field as fresh
-  const isFresh = (f) => !Array.isArray(c.fresh) || c.fresh.includes(f);
-  const mood = c.mood ? "Mood: " + c.mood + (c.moodWas && isFresh("mood") ? ", shifting from " + c.moodWas : "") + "." : "";
+  const isFresh = (f) => !age && (!Array.isArray(c.fresh) || c.fresh.includes(f));
+  const mood = moodNow(snap, c, ctx.behind) ? "Mood: " + c.mood + (c.moodWas && isFresh("mood") ? ", shifting from " + c.moodWas : "") + "." : "";
   if (mood || pulse.length) lines.push([mood, pulse.length ? cap1(pulse.join("; ")) + "." : ""].filter(Boolean).join(" "));
   // body, clothes and hands only when seen this turn: a stale detail gets retold forever
   const body = [
     c.condition && isFresh("condition") && "Body: " + c.condition + ".",
     // clothes stay in the insert after the turn they were seen: the story model drifted (colour, fabric) when they dropped out (#185)
-    c.outfit && (isFresh("outfit") ? "Wearing: " : "Still wearing: ") + c.outfit + ".",
+    c.outfit && (age ? "Last seen wearing: " : isFresh("outfit") ? "Wearing: " : "Still wearing: ") + c.outfit + ".",
     c.holding && isFresh("holding") && "Holding: " + c.holding + ".",
     // a goal carried from an old turn kept a character repeating it ("close ranks!")
     c.goal && isFresh("goal") && "Wants: " + c.goal + ".",
@@ -10238,7 +10274,7 @@ function characterBlock(ctx, name, withNotes, limit) {
   // the fixed temperament of the soul (traits and spectra), so the story model sees who this is, not only the numbers
   const temper = temperamentLine(soul);
   if (temper) lines.push(temper);
-  if (soul && str(soul.coping)) lines.push("Under strain: " + cut(str(soul.coping), 200) + ".");
+  if (soul && str(soul.coping)) lines.push("Under strain: " + cut(expandNames(str(soul.coping), user, name), 200).replace(/[.\s]+$/, "") + ".");
   lines.push("]");
   return lines.join("\n");
 }
@@ -10250,6 +10286,8 @@ function characterBlock(ctx, name, withNotes, limit) {
 // turns without the story showing a character's clothes before the writer is asked to (#236); layout.clothesEvery in the config changes it, 0 turns it off
 const CLOTHES_EVERY = 6;
 export function layoutBlock(ctx, present, focus) {
+  // positions and things speak of this moment: one reply old they carry their age, older they are left out (#697)
+  if (ctx.behind > 1) return "";
   const { snap, user } = ctx;
   const lay = isObj(snap.layout) ? snap.layout : {};
   const rows = [];
@@ -10277,21 +10315,23 @@ export function layoutBlock(ctx, present, focus) {
         .slice(0, 2)
     : [];
   const staleText = stale.length ? (stale.length === 1 ? stale[0] + "'s clothing" : stale[0] + "'s and " + stale[1] + "'s clothing") + " has not come up in the story for a while: mention " + (stale.length === 1 ? "it" : "it for one of them") + " briefly and naturally in this reply, only where it fits." : "";
-  const askText = staleText && !(bare.length) ? staleText : bare.length === 1 ? bare[0] + "'s clothing is not described yet: describe it briefly and naturally in this reply." : bare.length ? "The clothing of " + bare.slice(0, -1).join(", ") + " and " + bare[bare.length - 1] + " is not described yet: describe it briefly and naturally in this reply." : "";
+  // the reply after this state may have shown the clothes already
+  const askText = ctx.behind > 0 ? "" : staleText && !(bare.length) ? staleText : bare.length === 1 ? bare[0] + "'s clothing is not described yet: describe it briefly and naturally in this reply." : bare.length ? "The clothing of " + bare.slice(0, -1).join(", ") + " and " + bare[bare.length - 1] + " is not described yet: describe it briefly and naturally in this reply." : "";
   if (!rows.length && !askText) return "";
-  const head = rows.length ? "[Where things stand. This is background: keep to it unless the story moves things, and do not retell it." : "[";
+  const head = rows.length ? "[Where things stand" + (ctx.behind > 0 ? ", as of " + ageWords(ctx.behind) + " (the newer message comes first)" : "") + ". This is background: keep to it unless the story moves things, and do not retell it." : "[";
   return head + (rows.length ? "\n" + rows.join("\n") : "") + (askText ? "\n" + askText : "") + "]";
 }
 
 function compactLine(ctx, name) {
   const c = ctx.snap.chars[name];
-  return name + ": " + warmthWord(c.stats) + " toward " + ctx.user + (c.mood ? ", " + c.mood : "") + ".";
+  const mood = moodNow(ctx.snap, c, ctx.behind);
+  return name + ": " + warmthWord(c.stats) + " toward " + ctx.user + (mood ? ", " + mood : "") + ".";
 }
 
-/** A thought is fresh while it is written (with its turn) and fewer than thoughtTurns turns old. */
-export function thoughtFreshOf(snap, c, cfg) {
+/** A thought is fresh while it is written (with its turn) and fewer than thoughtTurns turns old; `behind` = replies after this state (#697). */
+export function thoughtFreshOf(snap, c, cfg, behind = 0) {
   if (!isObj(c) || !str(c.thought) || !Number.isFinite(c.thoughtTurn)) return false;
-  return (Number(snap && snap.turn) || 0) - c.thoughtTurn < thoughtTurnsOf(cfg);
+  return (Number(snap && snap.turn) || 0) - c.thoughtTurn + behind < thoughtTurnsOf(cfg);
 }
 
 /**
@@ -10306,7 +10346,7 @@ export function journalBlock(ctx, name, cfg) {
   const user = str(ctx.user);
   const me = user.toLowerCase();
   const c = isObj(snap.chars) ? snap.chars[name] : null;
-  const thought = thoughtFreshOf(snap, c, cfg) ? str(c.thought) : "";
+  const thought = thoughtFreshOf(snap, c, cfg, ctx.behind || 0) ? str(c.thought) : "";
   const eff = arr(effectiveJournal(ctx.state, ctx.keys)[name]);
   const lineAbout = (who) => eff.find((l) => l.about.toLowerCase() === who.toLowerCase());
   const people = [];
@@ -10320,7 +10360,7 @@ export function journalBlock(ctx, name, cfg) {
   const head = "[What " + name + " thinks and feels (journal): their own view, in their own words. Let it colour what they do; never quote it.";
   const build = (k) => {
     const rows = [head];
-    if (thought) rows.push("Right now: " + thought);
+    if (thought) rows.push((ctx.behind > 0 ? cap1(ageWords(ctx.behind)) : "Right now") + ": " + thought);
     for (const p of people.slice(0, k)) rows.push("About " + p.who + ": " + p.text);
     return rows.join("\n") + "]";
   };
@@ -10527,7 +10567,7 @@ function startInsert(fsx, chatId, chat, state, line, turn, cfg) {
   if (!rows.length && !edges) return null;
   const text = [rows.length ? "[Where things stand as the story begins, from the character cards; where the story itself already says otherwise, the story is right.\n" + rows.join("\n") + "]" : "", edges].filter(Boolean).join("\n");
   const tokens = estimateTokens(text);
-  return { text, start: true, tokens, wanted: tokens, budget: tokens, focus, notebookOf: [], trimmed: [], notesCut: 0, notesWanted: 0, overEvenBare: false, key: null, agendaText: "", agendaTokens: 0, layoutTokens: 0, saidText: "", saidTokens: 0, journalText: "", journalTokens: 0 };
+  return { text, start: true, tokens, wanted: tokens, budget: tokens, focus, notebookOf: [], trimmed: [], notesCut: 0, notesWanted: 0, overEvenBare: false, key: null, agendaText: "", agendaTokens: 0, layoutTokens: 0, saidText: "", saidTokens: 0, journalText: "", journalTokens: 0, behind: 0 };
 }
 
 export function buildInsert(fsx, chatId, turn, cfg) {
@@ -10549,6 +10589,7 @@ export function buildInsert(fsx, chatId, turn, cfg) {
     const j = nearestSnapshot(state, at.keys, at.keys.length - 1);
     return j >= 0 && isObj(state.snapshots[at.keys[j]]) ? state.snapshots[at.keys[j]].clock : null;
   })();
+  const behind = repliesBehind(line, at, turn);
   const overlay = loadOverlay(fsx, chatId);
   const present = arr(snap.present).filter((n) => snap.chars[n]);
   const group = !!chat.meta.groupId;
@@ -10567,6 +10608,7 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   const notesFor = speaker ? [speaker] : group ? (narratorGroup ? focus : []) : focus;
   const ctx = {
     snap,
+    behind,
     layoutCfg: cfg.layout,
     // the bond line is on unless the config says off (a config from before it, or none, is on)
     bondOn: !(cfg.bond && cfg.bond.inject === false),
@@ -10596,13 +10638,13 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   const layoutText = cfg.layout && cfg.layout.inject === false ? "" : layoutBlock(ctx, present, focus);
   // the ties between the people here, only where a notebook may show too: a group that cannot say who speaks gets none
   const edgesText = notesFor.length ? edgesLine(snap, present, speaker, focus) : "";
-  const shared = estimateTokens(sceneLine(clockSnap, ctx.user, ctx.calendar, before) + threads + layoutText + edgesText + CLOSING);
+  const shared = estimateTokens(sceneLine(clockSnap, ctx.user, ctx.calendar, before, behind) + threads + layoutText + edgesText + CLOSING);
   const budget = (Number(cfg.injection && cfg.injection.maxTokens) || 300) * Math.max(1, focus.length) + shared;
   // a character with no pinned note shows no notebook line once the limit is 0
   const hasPinned = (n) => arr(ctx.notebook[n]).some((x) => noteRank(x) === 0);
   const showsNotes = (n, notes, limit) => notes.includes(n) && (limit > 0 || hasPinned(n));
   const build = (withRest, notes, limit) => {
-    const blocks = [sceneLine(clockSnap, ctx.user, ctx.calendar, before), ...focus.map((n) => characterBlock(ctx, n, showsNotes(n, notes, limit), limit))];
+    const blocks = [sceneLine(clockSnap, ctx.user, ctx.calendar, before, behind), ...focus.map((n) => characterBlock(ctx, n, showsNotes(n, notes, limit), limit))];
     if (layoutText) blocks.push(layoutText);
     if (edgesText) blocks.push(edgesText);
     if (withRest && rest.length) blocks.push((focus.length ? "Also present: " : "People here: ") + rest.map((n) => compactLine(ctx, n)).join(" "));
@@ -10641,12 +10683,12 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   // the journal: only characters whose notebook may show (notesFor: nobody in a group that cannot say who speaks), so a
   // private thought never reaches another character's reply
   const journalText = journalOnOf(cfg) && journalInjectOf(cfg)
-    ? focus.filter((n) => notes.includes(n)).map((n) => journalBlock({ snap, user: ctx.user, state, keys: at.keys }, n, cfg)).filter(Boolean).join("\n")
+    ? focus.filter((n) => notes.includes(n)).map((n) => journalBlock({ snap, behind, user: ctx.user, state, keys: at.keys }, n, cfg)).filter(Boolean).join("\n")
     : "";
   // a person's own plans, where the notebook may show (the same rule as the journal): the speaker's; in a narrator chat the focus people's, or everyone present
   const whose = !agendaOnOf(cfg) ? [] : speaker ? [speaker] : notesFor.length ? (agendaScopeOf(cfg) === "present" ? present : notesFor.filter((n) => focus.includes(n))) : [];
   const agendaText = whose.length ? agendaBlock(snap, ctx.user, whose.filter((n) => n !== ctx.user).slice(0, agendaShownOf(cfg)), cfg) : "";
-  return { text, agendaText, agendaTokens: agendaText ? estimateTokens(agendaText) : 0, layoutTokens: layoutText ? estimateTokens(layoutText) : 0, saidText, saidTokens: saidText ? estimateTokens(saidText) : 0, journalText, journalTokens: journalText ? estimateTokensScript(journalText) : 0, tokens: estimateTokens(text), wanted, budget, trimmed, notesCut, notesWanted, overEvenBare, focus, notebookOf: notes.filter((n) => focus.includes(n) && (limit > 0 || hasPinned(n))), key: at.key };
+  return { text, agendaText, agendaTokens: agendaText ? estimateTokens(agendaText) : 0, layoutTokens: layoutText ? estimateTokens(layoutText) : 0, saidText, saidTokens: saidText ? estimateTokens(saidText) : 0, journalText, journalTokens: journalText ? estimateTokensScript(journalText) : 0, tokens: estimateTokens(text), wanted, budget, trimmed, notesCut, notesWanted, overEvenBare, behind, focus, notebookOf: notes.filter((n) => focus.includes(n) && (limit > 0 || hasPinned(n))), key: at.key };
 }
 
 /**

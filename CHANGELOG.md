@@ -2,6 +2,15 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Fixed: **the Dashboard no longer passes off an old scene as this moment (Molfar.Vertep#697).** When its reading failed, was still running or was switched off, the model still read "Aria is right now: ..." from replies ago. Now the note says how old it is and that the newer messages are right; the second member who answers in a group and Continue get the same. After two or more replies the mood, the hands and the places are left out, while the feelings and what the character learned stay.
+- Fixed: a mood no longer "shifts from calm" in every reply after it changed, and one nobody has mentioned for a few replies stops being told as the mood now.
+- Fixed: the notebook line told the model that a character does not know anything else about you, even when Litopys said they do. It now says what they learned lately and where the rest of their knowledge comes from.
+- Fixed: a vow or a lie you edited out of a reply no longer counts when that reply is read again.
+- Fixed: two steps of the feelings were colder than the step below them ("polite and steady", "courteous"), and `{{user}}` in a Soul's "under strain" line reached the model as it is.
+- Changed: Vertep Medium told the model that "Where things stand" is the story so far; it is where people and things are.
+
 ## 4.208.0 (2026-12-24)
 
 - New: **"Fill it" for the example dialogue (Molfar.Vertep#679).** Examples set a character's voice, and most cards leave the field empty. In the card editor, Core > Example dialogue, the button reads the whole card and proposes four short scenes: a calm moment, under pressure, caught off guard, and a talk with somebody else the card names. Untick a scene, edit it, or press "Another" for a different one. Text you already have stays until you choose: "Add below" and "Replace" both say how many tokens the field will hold, since examples go with every reply. A long card keeps its personality whole, and a person the card does not name is pointed out.

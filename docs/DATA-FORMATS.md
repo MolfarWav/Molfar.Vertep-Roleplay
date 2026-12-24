@@ -1264,6 +1264,13 @@ character saw, heard or guessed), `names` and `history`:
   something to say; otherwise the old one is carried unchanged, and the reply prompt shows it only while
   `turn - thoughtTurn < journal.thoughtTurns` (default 3). The sensor never sees the previous thought. Not carried into a
   chat that continues another.
+- The mood (#697). In a snapshot's `chars[<name>]`: `mood`, `moodWas` (the mood before, only in the snapshot where the mood
+  changed, else null) and `moodTurn` (the snapshot's `turn` the sensor last reported a mood on, also when it is the same word;
+  absent in older states). The reply prompt leaves the mood out once `moodTurn` is more than 3 turns old.
+- How old the state in the reply prompt is (#697) is not stored: `repliesBehind` counts the replies on the chat's line after
+  the snapshot. Above 0 the insert says its age ("one reply ago") in place of "right now"; above 1 it leaves out the mood and
+  the places. Reading a message again clears what its first reading wrote in `notebook`, `names`, `history`, `journal` and
+  `said`, and the `exposed` marks it put on earlier lies.
 - `journal`: `{ "<character>": [ { id: "j1", about, text, by: "sensor" | "user", turn, src } ] }`, how the character sees a
   person now (`about` is another character or the player; at most 200 characters, first person, in the story's language,
   one constant `JOURNAL_LANGUAGE` in the plugin). `src` is the message key that wrote it, as for `said`. The effective line
