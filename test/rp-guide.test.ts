@@ -1,7 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { readFileSync } from "node:fs";
 import {
-  canShowMe, compareVersions, GUIDE_BASELINE, HELP_GROUPS, markSeen, markTourDone, mergeArticles, resetTours, searchHelp, tipText, tourFor, tourSteps, whatsNew,
+  canShowMe, compareVersions, GUIDE_BASELINE, HELP_GROUPS, markSeen, markTourDone, mergeArticles, resetTours, searchHelp, tipText, tourFor, tourOf, tourSteps, whatsNew,
   type ArticleEntry, type Tip, type Tour,
 } from "../src/lib/guide";
 import { APP_VERSION, TIPS, TOURS } from "../src/lib/guide-tips";
@@ -37,7 +37,7 @@ describe("guide", () => {
   });
 
   it("starts a tour once, and never when tours are off", () => {
-    const tours: Tour[] = [{ id: "t", place: "chat", steps: ["x"] }];
+    const tours: Tour[] = [{ id: "t", place: "chat", steps: ["x"], auto: true }];
     expect(tourFor(tours, "chat", undefined)?.id).toBe("t");
     expect(tourFor(tours, "canvas.links", undefined)).toBeNull();
     expect(tourFor(tours, "chat", markTourDone(undefined, "t"))).toBeNull();
@@ -120,6 +120,12 @@ describe("guide registry", () => {
       if (t.target) expect(t.open, t.id).toBeTruthy();
     }
     for (const g of HELP_GROUPS) expect(help.some((t) => t.help === g), g).toBe(true);
+  });
+
+  it("only the message box's tour starts by itself; every other place has its steps behind the \"?\"", () => {
+    expect(TOURS.filter((tour) => tour.auto).map((tour) => tour.id)).toEqual(["composer"]);
+    expect(tourFor(TOURS, "chat.menu", undefined)).toBeNull();
+    expect(tourOf(TOURS, "chat.menu")?.steps.length).toBeGreaterThan(0);
   });
 
   it("every tour place is reported by a screen", () => {

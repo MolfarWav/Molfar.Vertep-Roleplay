@@ -71,7 +71,7 @@ function Row({ action, tone, onDone }: { action: ColorAction; tone: ToneName; on
   )
 }
 
-export function ColorMenu({ trigger, title, open, onOpenChange, testId, sections }: {
+export function ColorMenu({ trigger, title, open, onOpenChange, testId, sections, aside }: {
   /** the button that opens the menu */
   trigger: ReactElement
   title: string
@@ -79,12 +79,14 @@ export function ColorMenu({ trigger, title, open, onOpenChange, testId, sections
   onOpenChange: (open: boolean) => void
   testId: string
   sections: ColorSection[]
+  /** beside the title (the "?" of the place) */
+  aside?: ReactNode
 }) {
   return (
     <Dialog open={open} onOpenChange={(o, d) => { if (!o && guideTarget(d.event)) return; onOpenChange(o) }}>
       <DialogTrigger render={trigger} />
       <DialogContent data-testid={testId} className="flex max-h-[calc(var(--vvh,100dvh)-1rem)] flex-col gap-3 overflow-y-auto sm:max-w-2xl">
-        <DialogTitle className="pr-10">{title}</DialogTitle>
+        <div className="flex items-center gap-1 pr-10"><DialogTitle>{title}</DialogTitle>{aside}</div>
         {sections.map((section, i) => (
           <div key={section.guide ?? i} data-guide={section.guide} className="flex flex-col gap-2">
             {section.groups.filter((g) => g.actions.length > 0).map((g) => (

@@ -2259,6 +2259,7 @@ export const TOURS: Tour[] = [
   {
     id: 'composer',
     place: 'chat',
+    auto: true,
     steps: ['tour.composer.input', 'tour.composer.options', 'tour.composer.send'],
   },
   {

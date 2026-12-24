@@ -91,6 +91,9 @@ export interface Tour {
   place: Place
   /** Tip ids in order. A step whose target is not on screen is skipped. */
   steps: string[]
+  /** Starts by itself on the first visit. Only the message box of the first chat has it: a tour over a menu opened for
+   *  something else is in the way, so the other places explain themselves behind their "?". */
+  auto?: boolean
 }
 
 /** The `guide` app setting. Every field is optional: an absent one is the default. */
@@ -101,7 +104,7 @@ export interface GuideState {
   tours?: string[]
   /** The app version whose What's new the user has had. Absent = never ran a guided build. */
   lastVersion?: string
-  /** Tours start by themselves on a first visit. Default on. */
+  /** The first chat's tour starts by itself. Default on. */
   showTours?: boolean
 }
 
@@ -151,13 +154,16 @@ export function whatsNew(
   return { tips: out, lastVersion: appVersion }
 }
 
-/** The tour to start on arriving at `place`, or null: tours switched off, already
- *  done, or none for this place. */
+/** The tour to start by itself on arriving at `place`, or null: tours switched off, already
+ *  done, or none of its own accord for this place. */
 export function tourFor(tours: Tour[], place: Place, state: GuideState | undefined): Tour | null {
   if (state?.showTours === false) return null
   const done = new Set(state?.tours ?? [])
-  return tours.find((tour) => tour.place === place && !done.has(tour.id)) ?? null
+  return tours.find((tour) => tour.auto && tour.place === place && !done.has(tour.id)) ?? null
 }
+
+/** The tour of a place, for its "?" button. */
+export const tourOf = (tours: Tour[], place: Place): Tour | undefined => tours.find((tour) => tour.place === place)
 
 /** The tour's tips in order; ids that are not in the registry are dropped. */
 export function tourSteps(tour: Tour, tips: Tip[]): Tip[] {

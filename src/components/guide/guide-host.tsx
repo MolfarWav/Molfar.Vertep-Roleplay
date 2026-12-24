@@ -8,14 +8,14 @@ import { useT } from '@/hooks/use-t'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { resolveLanguage } from '@/lib/i18n'
 import {
-  canShowMe, markSeen, markTourDone, tipText, tourFor, tourSteps, whatsNew,
+  canShowMe, markSeen, markTourDone, tipText, tourFor, tourOf, tourSteps, whatsNew,
   type GuideOpen, type GuideState, type Place, type Tip,
 } from '@/lib/guide'
 import { APP_VERSION, TIPS, TOURS } from '@/lib/guide-tips'
 import { BOARD_KEY } from '@/components/canvas/canvas-view'
-import { GUIDE_DETAIL_EVENT, GUIDE_MENU_EVENT, GUIDE_MORE_CLOSE_EVENT, GUIDE_MORE_EVENT, GUIDE_SHOW_EVENT } from './events'
+import { GUIDE_DETAIL_EVENT, GUIDE_MENU_EVENT, GUIDE_MORE_CLOSE_EVENT, GUIDE_MORE_EVENT, GUIDE_SHOW_EVENT, GUIDE_TOUR_EVENT } from './events'
 import { HelpList } from './help-list'
-import { useCurrentPlace } from './place'
+import { useCurrentPlace, useOpenPlaces } from './place'
 import { findTarget } from './target'
 import { Spotlight } from './spotlight'
 import { WhatsNewCard } from './whats-new-card'
@@ -25,7 +25,8 @@ interface CardState { tips: Tip[]; index: number; lastVersion: string }
 type Spot =
   /** from: where "Show me" was pressed, so the button back goes there */
   | { kind: 'single'; tip: Tip; from: 'card' | 'help' | 'home' }
-  | { kind: 'tour'; tourId: string; place: Place; steps: Tip[]; index: number }
+  /** asked: started from the place's "?", not by itself */
+  | { kind: 'tour'; tourId: string; place: Place; steps: Tip[]; index: number; asked?: boolean }
 
 const TOUR_DELAY_MS = 600
 const TOUR_TRIES = 5
@@ -100,6 +101,7 @@ export function GuideHost() {
   const hasChats = useApp((s) => s.chats.length > 0)
   const lang = resolveLanguage(useApp((s) => s.settings.language))
   const place = useCurrentPlace()
+  const openPlaces = useOpenPlaces()
   const [card, setCard] = useState<CardState | null>(null)
   const [spot, setSpot] = useState<Spot | null>(null)
   const helpOpen = useApp((s) => s.guideHelpOpen)
@@ -149,8 +151,24 @@ export function GuideHost() {
 
   // leaving the place ends its tour, without counting it as done
   useEffect(() => {
-    if (spot?.kind === 'tour' && place !== spot.place) setSpot(null)
-  }, [place, spot])
+    if (spot?.kind === 'tour' && (spot.asked ? !openPlaces.includes(spot.place) : place !== spot.place)) setSpot(null)
+  }, [place, openPlaces, spot])
+
+  // the "?" of a place asks for its steps: with none of them on screen (a list with nothing in it) the help list opens instead
+  useEffect(() => {
+    const onTour = (e: Event) => {
+      const tour = tourOf(TOURS, (e as CustomEvent<Place>).detail)
+      if (!tour) return
+      // the popover that asked is still closing
+      setTimeout(() => {
+        const steps = tourSteps(tour, TIPS).filter((tip) => findTarget(tip.target))
+        if (steps.length > 0) setSpot({ kind: 'tour', tourId: tour.id, place: tour.place, steps, index: 0, asked: true })
+        else setHelpOpen(true)
+      }, 200)
+    }
+    window.addEventListener(GUIDE_TOUR_EVENT, onTour)
+    return () => window.removeEventListener(GUIDE_TOUR_EVENT, onTour)
+  }, [setHelpOpen])
 
   const showFromHelp = (tip: Tip) => {
     setHelpOpen(false)
@@ -215,7 +233,7 @@ export function GuideHost() {
     const tip = steps[index]
     if (!tip) return null
     const finish = () => {
-      save(markTourDone(guideNow(), spot.tourId))
+      if (!spot.asked) save(markTourDone(guideNow(), spot.tourId))
       setSpot(null)
     }
     // a step whose target went away meanwhile is passed over

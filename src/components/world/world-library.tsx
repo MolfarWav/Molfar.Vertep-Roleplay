@@ -2,6 +2,7 @@
 // current chat's world, rename or delete stored copies, and start a new chat
 // from any saved world.
 
+import { NEW_WORLD } from '@/lib/world-nav'
 import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { CircleNotch, Plus, WarningCircle, ArrowSquareIn } from '@phosphor-icons/react'
@@ -49,7 +50,6 @@ export const useSavedWorlds = create<SavedWorldsState>((set) => ({
 }))
 
 /** The id the Worlds tab selects for the "New world" form. */
-export const NEW_WORLD = '__new_world__'
 
 export async function refreshSavedWorlds(): Promise<void> {
   try {

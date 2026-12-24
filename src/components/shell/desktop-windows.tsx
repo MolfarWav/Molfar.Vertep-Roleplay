@@ -14,6 +14,7 @@ import { useWorldTop } from '@/lib/world-nav'
 import { RAIL_HUES } from '@/components/shell/rail-hues'
 import { cardUnsaved, personaUnsaved, watchUnsaved } from '@/lib/leave-guard'
 import { cn } from '@/lib/utils'
+import { SectionHelp } from '@/components/guide/place-help'
 
 /** Windows sit above the page (the dim layer is z-30) and below menus, tooltips and confirm dialogs (z-50). */
 const BASE_Z = 31
@@ -187,6 +188,7 @@ export function DesktopWindows({ render, surface }: {
                     <span role="img" aria-label={t('window.unsaved')} title={t('window.unsaved')} className="size-2 shrink-0 rounded-full bg-amber-500" />
                   )}
                 </DialogTitle>
+                <SectionHelp section={key} />
                 <WindowTools windowed name={key} index={shown.indexOf(key)} total={shown.length} menu={(reset) => <WindowMenu name={key} reset={reset} />} />
               </div>
               <div className="min-h-0 flex-1 overflow-hidden">

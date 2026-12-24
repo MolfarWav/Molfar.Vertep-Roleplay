@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Archive, PaintBrush, Stack, Question, ArrowLeft, MagnifyingGlass, Note, Lightning, GitBranch, GearSix, X, CaretUp, CaretDown, CaretRight, BookmarkSimple, Brain, UserPlus, DotsThree, DotsThreeVertical, DownloadSimple, Info, PencilSimple, ImageSquare, MapTrifold, UserSquare, Trash, ArrowRight, ChatCenteredText, FolderOpen, GlobeHemisphereWest, List, Palette, LinkSimple, Gauge, type Icon as PhosphorIcon } from '@phosphor-icons/react'
+import { Archive, PaintBrush, Stack, ArrowLeft, MagnifyingGlass, Note, Lightning, GitBranch, GearSix, X, CaretUp, CaretDown, CaretRight, BookmarkSimple, Brain, UserPlus, DotsThreeVertical, DownloadSimple, Info, PencilSimple, ImageSquare, MapTrifold, UserSquare, Trash, ArrowRight, ChatCenteredText, FolderOpen, GlobeHemisphereWest, List, Palette, LinkSimple, Gauge, type Icon as PhosphorIcon, House, SquaresFour } from '@phosphor-icons/react'
 import { ColorMenu, type ColorAction, type ColorSection } from '@/components/ui/color-menu'
 import { LayoutBar, useLayoutMode } from '@/components/ui/layout-grid'
 import { AddDivider } from '@/components/ui/sortable-row'
@@ -27,9 +27,8 @@ import { checkChatProposals } from '@/lib/proposal-toasts'
 import { speakText, voiceFor } from '@/lib/tts'
 import { ChatQuickSwitch } from '@/components/chat/chat-quick-bar'
 import { ChatsView } from '@/components/views/chats-view'
-import { CHAT_MENU_TILES, itemId, prepareItem } from '@/components/shell/sections'
-import { useCanvasBoard } from '@/lib/canvas-board'
-import { useWorldTop } from '@/lib/world-nav'
+import { useAllSections } from '@/components/shell/all-sections-sheet'
+import { PlaceHelp } from '@/components/guide/place-help'
 import { RAIL_HUES } from '@/components/shell/rail-hues'
 import { useStoryRead } from '@/hooks/use-story-read'
 import { useT } from '@/hooks/use-t'
@@ -189,8 +188,6 @@ export function ChatView() {
   const setView = useApp((s) => s.setView)
   const closeDrawer = useApp((s) => s.closeDrawer)
   // "Go to" opens DM and Agents on their tab and board, as the rail does
-  const canvasBoard = useCanvasBoard()
-  const worldTop = useWorldTop()
   const t = useT()
   const bgFileRef = useRef<HTMLInputElement>(null)
 
@@ -918,6 +915,7 @@ export function ChatView() {
                     open={kebabOpen}
                     onOpenChange={setKebabOpen}
                     sections={chatSections}
+                    aside={<PlaceHelp place="chat.menu" />}
                     trigger={
                       <Button data-guide="chat.menu" variant="outline" size="icon-sm" aria-label={t('chat.header.tools')}>
                         <DotsThreeVertical aria-hidden="true" />
@@ -1000,11 +998,12 @@ export function ChatView() {
 
       <Sheet open={menuOpen} onOpenChange={(o, d) => { if (!o && guideTarget(d?.event)) return; setMenuOpen(o) }}>
         <SheetContent data-guide="chat.menu" side="right" className="w-[min(320px,88vw)] gap-0 p-0">
-          <SheetHeader className="sr-only">
-            <SheetTitle>{t('chat.menu.title')}</SheetTitle>
+          <SheetHeader className="h-12 shrink-0 flex-row items-center gap-1 py-0 pr-12 pl-4">
+            <SheetTitle className="font-heading text-[17px]">{t('chat.menu.title')}</SheetTitle>
+            <PlaceHelp place="chat.menu" className="ml-auto" />
           </SheetHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-            <div data-guide="chat.switch" className="border-b border-border p-3 pr-12">
+            <div data-guide="chat.switch" className="border-y border-border p-3">
               <ChatQuickSwitch chatId={chat.id} variant="rows" onNavigate={() => setMenuOpen(false)} />
             </div>
             <div className="flex flex-col p-2">
@@ -1023,29 +1022,14 @@ export function ChatView() {
               </div>
             </div>
             <div className="mt-auto border-t border-border p-2">
-              <p className="px-1 pt-1 pb-1.5 text-caption uppercase tracking-wider text-muted-foreground">{t('chat.menu.goTo')}</p>
-              <div className="grid grid-cols-3 gap-1">
-                {CHAT_MENU_TILES.map((item) => (
-                  <button
-                    key={itemId(item)}
-                    type="button"
-                    data-guide={`menu.go.${itemId(item)}`}
-                    onClick={() => { setMenuOpen(false); prepareItem(item, canvasBoard, worldTop); setView(item.key) }}
-                    className="flex h-14 flex-col items-center justify-center gap-1 rounded-md text-caption text-muted-foreground hover:bg-accent hover:text-foreground"
-                  >
-                    <item.icon className={cn('size-4.5', RAIL_HUES[item.hue])} aria-hidden="true" />
-                    {t(item.labelKey)}
-                  </button>
-                ))}
-                {/* the help list is reachable from a chat too: the phone tab bar is hidden here */}
-                <button
-                  type="button"
-                  onClick={() => { setMenuOpen(false); useApp.getState().setGuideHelpOpen(true) }}
-                  className="flex h-14 flex-col items-center justify-center gap-1 rounded-md text-caption text-muted-foreground hover:bg-accent hover:text-foreground"
-                >
-                  <Question className={cn('size-4.5', RAIL_HUES.zinc)} aria-hidden="true" />
-                  {t('guide.help')}
-                </button>
+              {/* the tab bar is hidden in a chat: Home, and the same sheet of sections the bar's More opens */}
+              <div className="flex flex-col gap-1.5 px-1">
+                <Button variant="outline" className="h-11 justify-start gap-3 px-3" data-testid="menu-home" onClick={() => { setMenuOpen(false); setView('home') }}>
+                  <House className={cn('size-5', RAIL_HUES.sky)} aria-hidden="true" />{t('nav.home')}
+                </Button>
+                <Button variant="outline" className="h-11 justify-start gap-3 px-3" data-testid="menu-all-sections" onClick={() => { setMenuOpen(false); useAllSections.getState().setOpen(true) }}>
+                  <SquaresFour className={cn('size-5', RAIL_HUES.violet)} aria-hidden="true" />{t('nav.allSections')}
+                </Button>
               </div>
             </div>
           </div>

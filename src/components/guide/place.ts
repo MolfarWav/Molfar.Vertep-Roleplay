@@ -8,12 +8,15 @@ interface Entry { place: Place }
 
 let stack: Entry[] = []
 let current: Place | null = null
+/** every place on screen, bottom to top; a new array only when it changed */
+let open: readonly Place[] = []
 const listeners = new Set<() => void>()
 
 const publish = () => {
-  const next = stack[stack.length - 1]?.place ?? null
-  if (next === current) return
-  current = next
+  const places = stack.map((e) => e.place)
+  if (places.length === open.length && places.every((p, i) => p === open[i])) return
+  open = places
+  current = places[places.length - 1] ?? null
   for (const l of listeners) l()
 }
 
@@ -40,4 +43,11 @@ export function useGuidePlace(place: Place, ready = true): void {
 /** The place the user is on now, or null. */
 export function useCurrentPlace(): Place | null {
   return useSyncExternalStore(subscribe, () => current, () => null)
+}
+
+const NONE: readonly Place[] = []
+
+/** Every place on screen now, the newest last: a window behind another one still shows its place. */
+export function useOpenPlaces(): readonly Place[] {
+  return useSyncExternalStore(subscribe, () => open, () => NONE)
 }
