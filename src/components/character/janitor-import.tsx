@@ -2,7 +2,7 @@
 // proxy setting), so nothing here reads the site. The engine opens the address (GET/POST/DELETE /card-catch); this
 // window shows what to paste there, waits, and lets the user check the card before it is written.
 
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { ArrowLineUp, ArrowSquareOut, CircleNotch, Copy, ImageSquare, Plus, Trash, WarningCircle } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { KeyChips } from '@/components/lore/key-chips'
@@ -189,12 +189,19 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
     if (!file) return
     try { setAvatar(await fileToDataUrl(file, 512)) } catch { toast.error(t('janitor.badPicture')) }
   }
-  const onPaste = (e: ClipboardEvent) => {
-    const file = Array.from(e.clipboardData.files).find((f) => f.type.startsWith('image/'))
-    if (!draft || !file) return
-    e.preventDefault()
-    void usePicture(file)
-  }
+  // on the document, not the window: when a character arrives nothing in it has the focus yet
+  const wantsPicture = open && !!draft
+  useEffect(() => {
+    if (!wantsPicture) return
+    const onPaste = (e: ClipboardEvent) => {
+      const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'))
+      if (!file) return
+      e.preventDefault()
+      void usePicture(file)
+    }
+    document.addEventListener('paste', onPaste)
+    return () => document.removeEventListener('paste', onPaste)
+  }, [wantsPicture]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // a picture file or a picture out of a page; text dragged between the fields is left alone
   const carriesPicture = (e: DragEvent) => !!draft && ['Files', 'text/uri-list'].some((k) => e.dataTransfer.types.includes(k))
@@ -237,7 +244,7 @@ export function JanitorImportDialog({ open, onOpenChange, link = '' }: { open: b
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl" onPaste={onPaste} onDragOver={(e) => { if (carriesPicture(e)) e.preventDefault() }} onDrop={onDrop} data-testid="janitor-import">
+      <DialogContent className="sm:max-w-xl" onDragOver={(e) => { if (carriesPicture(e)) e.preventDefault() }} onDrop={onDrop} data-testid="janitor-import">
         <DialogHeader>
           <DialogTitle>{t('janitor.title')}</DialogTitle>
           <DialogDescription>{t(draft ? 'janitor.checkHint' : 'janitor.intro')}</DialogDescription>
