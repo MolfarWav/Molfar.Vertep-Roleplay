@@ -746,7 +746,7 @@ export function arr(v) {
  *
  * Plain JavaScript with no imports and no dependencies, because plugins load one file each and cannot import
  * from src/. `bun scripts/sync-registry.ts` copies this file (with `export ` removed) into plugins/relations,
- * plugins/world and plugins/litopys; a test fails when a copy differs. Edit only this file, then run the script.
+ * plugins/world, plugins/litopys and plugins/meanwhile; a test fails when a copy differs. Edit only this file, then run the script.
  *
  * Everything takes and returns plain objects. Nothing here runs at load time except constant definitions.
  * Names that plugins might already use are prefixed `reg`; `resolveName` is the one exception.
@@ -1411,6 +1411,94 @@ function regCardNames(card) {
   return { persons: out, cardIsPerson };
 }
 
+// ---------- the player's character ----------
+
+/** Name-shaped text: two to four capitalized words (an initial may end in a dot), no possessive ("Marko's Mother" is somebody else). */
+const REG_FULL_NAME = /^\p{Lu}[\p{L}'’ʼ-]*\.?(?: \p{Lu}[\p{L}'’ʼ-]*\.?){1,3}$/u;
+const regNameShaped = (s) => REG_FULL_NAME.test(regTidy(s)) && !/['’ʼ]s(?: |$)/u.test(regTidy(s));
+
+/**
+ * The other names a persona's own text gives the player's character: its `Full name:` and `Aliases:` lines, and a surname written
+ * beside the persona's one-word name ("Marko Zadorozhnyi grew up..."). At most six. A surname the persona never states is not guessed.
+ */
+function regPersonaNames(name, text) {
+  const own = regTokens(name);
+  const body = String(text == null ? "" : text).slice(0, 20000);
+  if (!own.length || !body.trim()) return [];
+  const out = [];
+  const put = (n) => {
+    const v = regOneLine(n).slice(0, 80);
+    if (regFold(v) && regFold(v) !== regFold(name) && regTokens(v).length <= 4 && !out.some((x) => regFold(x) === regFold(v))) out.push(v);
+  };
+  const me = regCardNames({ name, description: body }).persons.find((p) => [p.name, ...p.aliases].some((n) => regSame(n, name)));
+  if (me) for (const n of [me.name, ...me.aliases]) put(n);
+  if (own.length === 1) {
+    const key = regTranslit(own[0]);
+    for (const m of regTidy(body.replace(/\r?\n/g, " | ")).matchAll(/\p{Lu}[\p{L}'’ʼ-]+(?: \p{Lu}[\p{L}'’ʼ-]+){1,2}/gu)) {
+      const words = m[0].split(" ");
+      const at = words.findIndex((w) => regTranslit(w) === key);
+      // the name first, then the surname; a section word after it ("Marko Appearance") is no surname
+      if (at < 0 || at === words.length - 1) continue;
+      const full = words.slice(at, at + 2);
+      if (regNameShaped(full.join(" ")) && !REG_STOP.has(regFold(full[1])) && !REG_FUNC.has(regFold(full[1]))) put(full.join(" "));
+    }
+  }
+  return out.slice(0, 6);
+}
+
+/** One word is a short form of the other: the same beginning (across alphabets), 3+ letters, and 3 or more letters shorter (Vlad, Vladyslav). */
+function regShortOf(a, b) {
+  const [s, l] = regLen(a) <= regLen(b) ? [regTranslit(a), regTranslit(b)] : [regTranslit(b), regTranslit(a)];
+  return regLen(s) >= 3 && regLen(l) - regLen(s) >= 3 && l.startsWith(s);
+}
+
+/**
+ * Does this text look like another spelling of the player's character? "full": the persona's one-word name with a surname the persona
+ * does not state, or its surname with an initial. "short": a short form of the first name (alone or with a surname that does not
+ * contradict the known one). "" when it does not. A guess: nothing is merged on it; the caller only refuses to treat the text as
+ * somebody else. Text that resolveName finds is not a matter for this function.
+ */
+function regLikeUser(reg, text) {
+  const u = regGet(reg, "user");
+  const raw = regTidy(text);
+  const toks = regTokens(raw);
+  if (!u || !toks.length || toks.length > 4 || (toks.length > 1 && !regNameShaped(raw))) return "";
+  const keys = toks.map(regTranslit);
+  let best = "";
+  const spellings = [u.name, ...(u.aliases || []).map((a) => a.text)];
+  const fulls = spellings.map((s) => regTokens(s).map(regTranslit)).filter((k) => k.length > 1);
+  for (const s of spellings) {
+    const mine = regTokens(s);
+    if (!mine.length || mine.length > 4) continue;
+    const mk = mine.map(regTranslit);
+    // the first name alone says nothing against a surname, but the full name does when it is known
+    if (toks.length > 1 && mk.length === 1 && fulls.some((k) => k[0] === mk[0])) continue;
+    if (toks.length > 1) {
+      // the persona states no surname here: any surname beside the same first name is taken for theirs
+      if (mk.length === 1 && keys[0] === mk[0]) return "full";
+      // "Kovalenko V.": every whole word is one of theirs, every initial begins one of the others
+      if (mk.length > 1) {
+        const left = [...mk];
+        const whole = keys.filter((k) => k.length > 1);
+        const fits = whole.length > 0 && whole.every((k) => left.includes(k) && left.splice(left.indexOf(k), 1)) && keys.filter((k) => k.length === 1).every((k) => left.some((w) => w[0] === k));
+        if (fits) return "full";
+      }
+    }
+    const surnameFits = toks.length === 1 || mk.length === 1 || keys[keys.length - 1] === mk[mk.length - 1];
+    if (surnameFits && regShortOf(toks[0], mine[0])) best = "short";
+  }
+  return best;
+}
+
+/** The same question about a person of the registry: never about one from a card, a soul or a group, nor about one the user marked as another person. */
+function regIsUserLike(reg, id) {
+  const e = regGet(reg, id);
+  if (!e || e.kind !== "person") return "";
+  if (e.id === "user") return "full";
+  if (["card", "soul", "group", "user"].includes(e.src) || regIsApart(reg, e.id, "user")) return "";
+  return regLikeUser(reg, e.name);
+}
+
 // ---------- seeding ----------
 
 function regSeedOne(reg, p, src, cardId) {
@@ -1492,9 +1580,10 @@ function regPrune(reg, cards, keepIds) {
 /**
  * Make sure the people the chat starts with exist: the persona as `user`, every person of each card (`cards` are
  * card objects or { id, card }), and the card souls (`souls`: { [name]: { aliases? } }). Resolves first, so doing it
- * twice changes nothing. Returns the registry.
+ * twice changes nothing. Returns the registry. `personaText` is the persona's own description: the full name it states becomes an
+ * alias of `user`, and a story entity made from that name before is merged into it.
  */
-function regSeed(reg, { cards = [], personaName, souls = {} } = {}) {
+function regSeed(reg, { cards = [], personaName, personaText, souls = {} } = {}) {
   if (personaName) regUser(reg, personaName);
   for (const item of Array.isArray(cards) ? cards : []) {
     if (!item || typeof item !== "object") continue;
@@ -1510,6 +1599,19 @@ function regSeed(reg, { cards = [], personaName, souls = {} } = {}) {
     for (const p of named.persons) regSeedOne(reg, p, "card", id);
   }
   regReconcile(reg);
+  if (personaName && personaText) {
+    const others = reg.entities.filter((x) => x.kind !== "person" || x.merged || x.id === "user" || x.src === "seen").map((x) => x.id);
+    for (const n of regPersonaNames(personaName, personaText)) {
+      // a name that is also a card person's stays theirs
+      if (!regFind(reg, n, "person", null, others)) regAlias(reg, "user", n, "persona");
+    }
+    const notUser = reg.entities.filter((x) => x.id !== "user").map((x) => x.id);
+    for (const e of reg.entities.slice()) {
+      if (e.merged || e.id === "user" || e.kind !== "person" || e.src !== "seen") continue;
+      const r = regFind(reg, e.name, "person", e.id, notUser);
+      if (r && r.id === "user" && (r.step <= 2 || r.step === 3.5)) regMerge(reg, e.id, "user");
+    }
+  }
   const names = souls && typeof souls === "object" ? Object.keys(souls) : [];
   for (const name of names) {
     const s = souls[name];
@@ -2923,9 +3025,8 @@ export function litCanon(fsx, chatId, meta, dash, seed) {
     const reg = regLoad(fsx, chatId);
     if (seed || !reg.entities.length) {
       const before = JSON.stringify(reg);
-      let persona = str(meta && meta.userName);
-      if (!persona && meta && SAFE_ID.test(str(meta.personaId))) persona = str((readJson(fsx, "personas/" + str(meta.personaId) + ".json", null) || {}).name);
-      regSeed(reg, { cards: chatCards(fsx, meta), personaName: persona });
+      const doc = (meta && SAFE_ID.test(str(meta.personaId)) ? readJson(fsx, "personas/" + str(meta.personaId) + ".json", null) : null) || {};
+      regSeed(reg, { cards: chatCards(fsx, meta), personaName: str(meta && meta.userName) || str(doc.name), personaText: str(doc.description) });
       if (JSON.stringify(reg) !== before) regSave(fsx, reg);
     }
     const d = isObj(dash) ? dash : readDash(fsx, chatId);
@@ -3687,8 +3788,12 @@ const MEANWHILE_FACTS_MAX = 30;
  * `opts.keys` (the message keys `id#swipe` of the active line) drops an event whose message is no longer on it: a swipe or a delete
  * has not yet been settled by the Meanwhile state, which does that on its next read. `opts.replacing` is the key of the reply this turn
  * replaces (a regenerate): an event that follows that reply is not told to the reply that takes its place.
+ *
+ * With `opts.keys` an event that is not secret also reaches people of the scene who could have heard of it (`heardOf`). An event that
+ * happened to the player's character under another spelling of their name (an old chat's duplicate) is left out whole.
  */
 export function meanwhileFacts(fsx, chatId, canon, opts) {
+  // (sceneSince and heardOf below say who of the scene has heard of an open event)
   const cfg = readJson(fsx, "meanwhile/config.json", null);
   if (!isObj(cfg) || cfg.enabled !== true) return [];
   const raw = readJson(fsx, "meanwhile/state/" + chatId + ".json", null);
@@ -3707,8 +3812,10 @@ export function meanwhileFacts(fsx, chatId, canon, opts) {
     const u = regGet(reg, "user");
     return u && str(u.name) ? str(u.name) : "";
   })();
+  const scene = o.keys instanceof Set ? sceneSince(fsx, chatId, [...o.keys], canon) : null;
   const out = [];
   for (const e of events) {
+    if ([...arr(e.who), ...arr(e.witnesses)].some((id) => typeof id === "string" && id !== "user" && regIsUserLike(reg, id))) continue;
     const names = [];
     for (const id of [...arr(e.who), ...arr(e.witnesses)]) {
       const p = typeof id === "string" && id !== "user" ? regGet(reg, id) : null;
@@ -3717,6 +3824,7 @@ export function meanwhileFacts(fsx, chatId, canon, opts) {
       if (!names.some((x) => x.toLowerCase() === n.toLowerCase())) names.push(n);
     }
     if (!names.length) continue;
+    for (const n of heardOf(e, scene, reg)) if (n.toLowerCase() !== userName.toLowerCase() && !names.some((x) => x.toLowerCase() === n.toLowerCase())) names.push(n);
     if (str(e.toldUser) && userName && !names.some((x) => x.toLowerCase() === userName.toLowerCase())) names.push(userName);
     const at = Number(e.at) || 0;
     const to = str(e.afterKey).split("#")[0];
@@ -3739,6 +3847,38 @@ export function meanwhileFacts(fsx, chatId, canon, opts) {
   return out;
 }
 
+/** The scene as the Dashboard keeps it, along the active line: who stands in it now, where, and who stood in it at each earlier reply. */
+function sceneSince(fsx, chatId, keys, canon) {
+  const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
+  const snaps = isObj(dash) && isObj(dash.snapshots) ? dash.snapshots : {};
+  const nameOf = (n) => (typeof canon === "function" ? str(canon(str(n))) || str(n) : str(n));
+  const rows = keys.filter((k) => isObj(snaps[k]) && Array.isArray(snaps[k].present)).map((k) => ({ key: k, present: snaps[k].present.map(nameOf).filter(Boolean), place: isObj(snaps[k].clock) ? str(snaps[k].clock.place) : "" }));
+  return rows.length ? rows : null;
+}
+
+/**
+ * Who of the scene has heard of an event that nobody hides: people who are here now and were away from the player's scene at some
+ * moment since it happened (somebody who never left the player's side has heard nothing). A public event reaches all of them, a local
+ * one only in a scene at the event's own place. The event's reply must still have its Dashboard snapshot; without it nobody is added.
+ */
+function heardOf(e, rows, reg) {
+  if (!rows || (e.visibility !== "public" && e.visibility !== "local")) return [];
+  const from = rows.findIndex((r) => r.key === str(e.afterKey));
+  if (from < 0) return [];
+  const now = rows[rows.length - 1];
+  if (e.visibility === "local") {
+    const idOf = (t) => {
+      const hit = str(t) ? resolveName(reg, str(t), "place") : null;
+      return hit && hit.id ? hit.id : "";
+    };
+    const there = /^l\d+$/.test(str(e.where)) ? (regGet(reg, str(e.where)) || {}).id : idOf(e.whereName);
+    const same = there ? idOf(now.place) === there : !!str(e.whereName) && regFold(str(e.whereName)) === regFold(now.place);
+    if (!same) return [];
+  }
+  const since = rows.slice(from).map((r) => new Set(r.present.map((n) => n.toLowerCase())));
+  return now.present.filter((n) => since.some((s) => !s.has(n.toLowerCase())));
+}
+
 const RUMOUR_FACTS_MAX = 12;
 
 /**
@@ -3758,7 +3898,7 @@ export function meanwhileRumours(fsx, chatId, canon, opts) {
   const reg = regLoad(fsx, chatId);
   const nameOf = (id) => {
     const p = typeof id === "string" && id && id !== "user" ? regGet(reg, id) : null;
-    if (!p || p.kind !== "person" || !str(p.name)) return "";
+    if (!p || p.kind !== "person" || !str(p.name) || regIsUserLike(reg, p.id)) return "";
     return typeof canon === "function" ? str(canon(str(p.name))) || str(p.name) : str(p.name);
   };
   const facts = [];
@@ -3823,7 +3963,13 @@ export function withMeanwhile(st, fsx, chatId, meta, opts) {
   }
 }
 
-export function castKnowledgeFor({ st, line, dash, meta, speakerName, notCast = [], canon }) {
+/**
+ * Who knows what among the people of the scene. By default for a reply that voices several characters. With `voices` (the names of
+ * the one character a card speaks for) and `cards` (every person who has a card in this chat): only what the others in the scene know,
+ * people without a card of their own, whom that card's reply also moves; the card's own knowledge is in the story record already, and
+ * what is kept secret is left out.
+ */
+export function castKnowledgeFor({ st, line, dash, meta, speakerName, notCast = [], canon, voices, cards = [] }) {
   if (!st || !Array.isArray(line) || !line.length) return null;
   const kf = keyOf(canon);
   const { present } = presentNames({ line, dash, meta, speakerName });
@@ -3836,10 +3982,14 @@ export function castKnowledgeFor({ st, line, dash, meta, speakerName, notCast = 
     .map((n) => (typeof canon === "function" ? str(canon(n)) || n : n))
     .filter((n) => !seenPeople.has(n.toLowerCase()) && seenPeople.add(n.toLowerCase()));
   if (people.length < 2) return null;
+  const solo = voices instanceof Set && voices.size ? new Set([...voices].map(kf)) : null;
+  const own = solo ? new Set([...solo, userKey, kf(userKey), ...arr(cards).map(kf)]) : null;
+  const npcs = solo ? people.filter((n) => !own.has(kf(n))) : [];
+  if (solo && !npcs.length) return null;
   const groupsOf = canon && canon.groups ? canon.groups : null;
   const groups = new Map();
   for (const f of arr(st.facts)) {
-    if (!isObj(f) || f.status !== "active" || !str(f.text) || !Array.isArray(f.knownBy) || f.rumour === true) continue;
+    if (!isObj(f) || f.status !== "active" || !str(f.text) || !Array.isArray(f.knownBy) || (f.rumour === true && !solo)) continue;
     const by = new Set();
     for (const k of f.knownBy) {
       // a group token means each of its members (#184 P7)
@@ -3848,6 +3998,18 @@ export function castKnowledgeFor({ st, line, dash, meta, speakerName, notCast = 
     }
     const who = people.filter((n) => by.has(kf(n)));
     if (who.length === people.length) continue;
+    if (solo) {
+      // what the card's own character knows is in the record; what nobody without a card knows is not this note's matter; and what
+      // somebody hides stays out: a note to the very character it is hidden from is not worth the risk
+      if (f.secret === true) continue;
+      if ([...solo].some((v) => by.has(v))) continue;
+      const theirs = npcs.filter((n) => by.has(kf(n)));
+      if (!theirs.length) continue;
+      const key = theirs.join("\u0000");
+      if (!groups.has(key)) groups.set(key, { who: theirs, sus: [], proof: [], secret: false, texts: [] });
+      groups.get(key).texts.push((f.rumour === true ? "(a rumour they heard) " : "") + cut(str(f.text), 160));
+      continue;
+    }
     // an off-screen event nobody here knows stays out of the note: it would tell a narrator what the player must not read
     if (f.origin === "meanwhile" && !who.length) continue;
     // #416: who only suspects it, and whether its knowers keep it secret
@@ -3862,7 +4024,8 @@ export function castKnowledgeFor({ st, line, dash, meta, speakerName, notCast = 
     groups.get(key).texts.push(cut(str(f.text), 100));
   }
   if (!groups.size) return null;
-  const head = "[Who knows what (Litopys): a character acts only on what they know. Never let one use what only another knows; a suspect may hint or probe, never act as if certain.]";
+  const soloName = solo ? people.find((n) => solo.has(kf(n))) || str(speakerName) || "The character you play" : "";
+  const head = solo ? "[What others here know (Litopys): " + soloName + " does not know any of this. It may show only in the words and acts of the person it names, when they have a reason to bring it up.]" : "[Who knows what (Litopys): a character acts only on what they know. Never let one use what only another knows; a suspect may hint or probe, never act as if certain.]";
   const extra = (g) => {
     const bits = [...(g.sus.length ? [g.sus.join(" and ") + (g.sus.length > 1 ? " suspect" : " suspects")] : []), ...(g.proof && g.proof.length ? [g.proof.join(" and ") + " can prove it"] : []), ...(g.secret ? [(g.who.length > 1 ? "they keep" : "keeps") + " it secret"] : [])];
     return bits.length ? " (" + bits.join("; ") + ")" : "";
@@ -4724,10 +4887,12 @@ export function llmRequest(ctx, host) {
       }
     }
     // who knows what, for a reply that voices several characters (#184 P1d); a single character's reply is filtered already
+    // (a single character's reply also moves the people of the scene who have no card: what they know rides as theirs, never as the card's)
     let castKn = null;
-    if (stm && line.length && cfg.castKnowledge !== false && !soleVoice(fsx, rc.meta, speakerName)) {
+    const oneVoice = soleVoice(fsx, rc.meta, speakerName);
+    if (stm && line.length && cfg.castKnowledge !== false) {
       try {
-        castKn = castKnowledgeFor({ st: stm, line, dash: readDash(fsx, chatId), meta: rc.meta, speakerName, notCast: narratorNames(fsx, rc.meta), canon: litCanon(fsx, chatId, rc.meta) });
+        castKn = castKnowledgeFor({ st: stm, line, dash: readDash(fsx, chatId), meta: rc.meta, speakerName, notCast: narratorNames(fsx, rc.meta), canon: litCanon(fsx, chatId, rc.meta), ...(oneVoice ? { voices: oneVoice, cards: chatCards(fsx, rc.meta).flatMap((c) => [...cardNamesOf(c.card)]) } : {}) });
       } catch (e) {
         try {
           host.log("litopys who knows what: " + (e && e.message ? e.message : String(e)));
@@ -4767,7 +4932,7 @@ export function llmRequest(ctx, host) {
     }
     // the hidden plan: only beside the brief, only on a new reply
     let plan = null;
-    if (castKn && cfg.hiddenPlan === true && PLAN_OPS.includes(str(ctx.turn.op))) plan = hiddenPlanNote();
+    if (castKn && !oneVoice && cfg.hiddenPlan === true && PLAN_OPS.includes(str(ctx.turn.op))) plan = hiddenPlanNote();
     // #289: the recent messages this speaker was not present for leave the history (a group's replies by default)
     let presence = null;
     // #392: "Continue from someone's view" names the character the reply is written from; that name is the speaker here

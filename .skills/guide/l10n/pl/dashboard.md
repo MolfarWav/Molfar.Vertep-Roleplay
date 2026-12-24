@@ -1,4 +1,4 @@
-<!-- source: f752416486e9 -->
+<!-- source: 05666e8915c8 -->
 # Panel sceny
 
 Panel śledzi, kto jest obecny, co każda postać do ciebie czuje, co noszą i wiedzą, oraz otwarte wątki fabularne. Na komputerze kompaktowy pasek obok czatu pokazuje wybrane przez ciebie bloki; otwórz **Dashboard**, aby zobaczyć pełny widok. W telefonie otwórz go z portretu. Artykuł pomocy *Panel sceny* wymienia jego pola.
@@ -13,7 +13,7 @@ Otwórz podsumowanie po prawej stronie czatu. Przeciągnij pasek tytułu, aby pr
 
 ## Co śledzi
 
-Otwórz go, klikając portret na czacie i wybierając Panel. Pełny widok ma cztery karty: **Person** (nastawienie, nastrój i stan, strój i rzeczy), **Here** (miejsce, pogoda, kto jest obecny), **Quests** (otwarte wątki historii) i **Notes** (co postać wie i czy to zobaczyła, usłyszała czy zgadła). Na komputerze **Customize** wybiera, które bloki podsumowania zostają przypięte w pasku czatu; kliknij blok, aby otworzyć jego pełne szczegóły. "Constellation" nazywa, jak postać stoi wobec ciebie, na przykład Friendship lub Romance. Dziennik zawiera myśli i wspomnienia postaci, a gdy Meanwhile jest włączone ([[meanwhile]]), co ta postać robiła poza ekranem; otwórz go z pełnego widoku.
+Otwórz go, klikając portret na czacie i wybierając Dashboard. Pełny widok ma cztery karty: **Person** (nastawienie, nastrój i stan, strój i rzeczy), **Here** (miejsce, pogoda, kto jest obecny), **Quests** (otwarte wątki historii, własne plany, umowy i, wraz ze swoim pluginem, okno [[meanwhile]]) i **Notes** (co postać wie i czy to zobaczyła, usłyszała czy zgadła). Na komputerze **Customize** wybiera, które bloki podsumowania zostają przypięte w pasku czatu; kliknij blok, aby otworzyć jego pełne szczegóły. Constellation nazywa, jak postać stoi wobec ciebie, na przykład Friendship lub Romance. Dziennik zawiera myśli i wspomnienia postaci, a gdy Meanwhile jest włączone ([[meanwhile]]), co ta postać robiła poza ekranem; otwórz go z pełnego widoku.
 
 **Ktoś jest na portretach, ale nie w scenie.** W czacie grupowym z włączonym Direction ([[direction]]) osoba, o której reżyser mówi, że nie ma jej w scenie (na przykład zamknięta poza samochodem albo pozostawiona z tyłu), jest pokazana wyblakła, z małym znacznikiem drzwi, a linia pod portretami wymienia ją z nazwy. Panel prowadzi własną listę i nie usuwa ich; wyblaknięcie to tylko podpowiedź, że oboje się nie zgadzają. Sensor teraz także wykreśla kogoś, kogo scena wykluczyła lub pozostawiła z tyłu, więc powinno to być rzadkie. Bez Direction nic nie jest wyblakłe.
 

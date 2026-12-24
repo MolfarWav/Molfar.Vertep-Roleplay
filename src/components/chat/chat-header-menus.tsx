@@ -34,7 +34,7 @@ export interface HeaderAction {
   value?: string | null
   title?: string
   tint?: string
-  dot?: ToolState['world'] | 'note'
+  dot?: ToolState['world'] | 'note' | 'news'
 }
 
 interface ActionGroup {
@@ -45,7 +45,7 @@ interface ActionGroup {
   frame: string
   actions: HeaderAction[]
   value?: string
-  dot?: ToolState['world']
+  dot?: ToolState['world'] | 'news'
 }
 
 /** The header's own buttons that stand in the same row (find, the chat menu), and whether the row is being arranged. */
@@ -239,7 +239,7 @@ export function ChatHeaderMenus({ chatId, state, on, request, details, character
     <>
       <ChatQuickSwitch chatId={chatId} renderHeader={(generation, modelLabel) => (
         <ActionMenus row={row} groups={[
-          { id: 'chat.story-tools', title: t('chat.header.storyTools'), icon: Lightning, tint: 'text-cta', frame: 'border-cta/50', dot: state.world, actions: story.filter((a) => a.key !== 'carries') },
+          { id: 'chat.story-tools', title: t('chat.header.storyTools'), icon: Lightning, tint: 'text-cta', frame: 'border-cta/50', dot: state.meanwhile?.news && (!state.world || state.world === 'ok') ? 'news' : state.world, actions: story.filter((a) => a.key !== 'carries') },
           { id: 'chat.switch', title: t('chat.header.generation'), icon: SlidersHorizontal, tint: TINT.record.icon, frame: 'border-violet-500/50', value: modelLabel, actions: generation },
           { id: 'chat.usage', title: t('chat.header.costs'), icon: alert ? WarningCircle : Gauge, tint: alert ? 'text-destructive' : TINT.note.icon, frame: alert ? 'border-destructive text-destructive' : 'border-amber-500/50', value: size, actions: usage },
           { id: 'chat.backstage', title: t('chat.header.editors'), icon: MaskHappy, tint: TINT.lore.icon, frame: 'border-sky-500/50', actions: editors.map((r) => ({ ...r, key: 'edit:' + r.id, tint: TINT.lore.icon })) },

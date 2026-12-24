@@ -5,7 +5,8 @@
  * (`cleanEvent`, `buildEvents`), when a pass is due (`dueReason`), how a swipe or a delete takes events back (`reconcile`),
  * what the model is asked (`buildPrompt`), how its answer is read (`parseEvents`), what Litopys is told (`factDraft`) and what
  * the panel may show (`spoilerView`). M1b adds the routes at the end of the file: a pass reads the chat, asks the model once (a
- * retry for an empty or rate-limited answer), keeps what passes the rules and writes a log; nothing reaches Litopys yet (M2a).
+ * retry for an empty or rate-limited answer), keeps what passes the rules and writes a log. Litopys reads the events as facts (M2a),
+ * and the queue ("news into the scene" below) brings at most one piece of news into a reply.
  *
  * The rules (owner, 2026-11-11 and 2026-11-18; decisions in .fork/handoff/meanwhile-449/DESIGN.md of the engine repo):
  *  - an event is `{ id, who[], what, where, when, witnesses[], visibility, effects[] }`; who and witnesses are registry ids of
@@ -15,17 +16,20 @@
  *  - the player's character never knows an event: `factDraft` names only the people it happened to or who saw it.
  *
  * Routes (under /v1/apps/roleplay/):
- *  GET  /meanwhile/state?chatId=      {config, model, due, events (as the spoiler setting allows), log, usage}
- *  PUT  /meanwhile/config {enabled?, model?, k?, clockHours?, minReplies?, spoilers?, offCards?}
+ *  GET  /meanwhile/state?chatId=      {config, model, due, events and rumours (as the spoiler setting allows), coming, marks, newsLog, log, usage}
+ *  PUT  /meanwhile/config {enabled?, model?, k?, clockHours?, minReplies?, spoilers?, offCards?, rumours?, effects?, plans?, meetings?, agreements?, news?, newsAsk?}
  *  POST /meanwhile/run {chatId, force?}   one pass if due (force: now). {ok, kept, dropped, events} | {ok:false, reason}
  *       reason: off | combat | no-dashboard | few | quiet | cooldown | nobody | no-model | no-chat | busy | empty | bad-reply | error
+ *
+ *  POST /meanwhile/act {chatId, ref, do}   pull | fade | yes | back | drop | restore | without {key} | apart {id}
+ *  hook llmRequest                         at most one piece of news as a note before the player's words
  *
  * Files (fs root = the app's data/):
  *  meanwhile/config.json              what differs from DEFAULT_CONFIG
  *  meanwhile/state/<chatId>.json      { v: 1, chatId, cursor: "<message key of the last pass>", next: <number of the next event id>,
  *    passes: [{ key, at, reason, ids }], events: [{ id, who, what, where, whereName, when, witnesses, visibility, effects, afterKey, at,
  *    status: "active" | "undone" }], log: [{ at, reason, from, to, model, ms, offered, kept, dropped: [text], events: [{ id, who, visibility }], usage?, retried?, error? }],
- *    usage: { input, output, cost, runs }, lastFailAt }
+ *    usage: { input, output, cost, runs }, lastFailAt, rumours, offers, marks, skips, removed, newsLog } (all fields: docs/DATA-FORMATS.md)
  */
 
 // ==== BEGIN GENERATED: src/lib/chat-store.js (bun scripts/sync-chat-store.ts) ====
@@ -653,8 +657,987 @@ function chatRemove(fsx, id) {
   } catch {}
 }
 // ==== END GENERATED: chat-store ====
+// ==== BEGIN GENERATED: src/lib/entity-registry.js (bun scripts/sync-registry.ts) ====
+/**
+ * Entity registry: one id per person (later thing and place) in a chat. Design: docs/ENTITY-REGISTRY.md.
+ *
+ * Plain JavaScript with no imports and no dependencies, because plugins load one file each and cannot import
+ * from src/. `bun scripts/sync-registry.ts` copies this file (with `export ` removed) into plugins/relations,
+ * plugins/world, plugins/litopys and plugins/meanwhile; a test fails when a copy differs. Edit only this file, then run the script.
+ *
+ * Everything takes and returns plain objects. Nothing here runs at load time except constant definitions.
+ * Names that plugins might already use are prefixed `reg`; `resolveName` is the one exception.
+ */
 
-export const DEFAULT_CONFIG = { enabled: false, model: "", k: 3, clockHours: 6, minReplies: 2, spoilers: "hints", offCards: [], rumours: true, effects: true, plans: true, meetings: true, agreements: true };
+/** Title and honorific words (folded) that never count as a word of a name. */
+const REG_TITLES = new Set([
+  "queen", "king", "sir", "lady", "lord", "dr", "mr", "mrs", "ms", "miss", "prince", "princess", "captain", "master",
+  "mistress", "professor", "sensei", "san", "kun", "chan", "sama", "the", "of", "and",
+  "\u043a\u043e\u0440\u043e\u043b\u0435\u0432\u0430", "\u043a\u043e\u0440\u043e\u043b\u044c", "\u0441\u044d\u0440", "\u043b\u0435\u0434\u0438", "\u0433\u043e\u0441\u043f\u043e\u0436\u0430", "\u0433\u043e\u0441\u043f\u043e\u0434\u0438\u043d", "\u043f\u0440\u0438\u043d\u0446", "\u043f\u0440\u0438\u043d\u0446\u0435\u0441\u0441\u0430", "\u043f\u0430\u043d", "\u043f\u0430\u043d\u0456", "\u043f\u0430\u043d\u0438",
+  "\u043a\u0430\u043f\u0438\u0442\u0430\u043d", "\u043a\u0430\u043f\u0456\u0442\u0430\u043d", "\u043f\u0440\u043e\u0444\u0435\u0441\u0441\u043e\u0440", "\u043f\u0440\u043e\u0444\u0435\u0441\u043e\u0440", "\u043c\u0438\u0441\u0441", "\u043c\u0456\u0441",
+]);
+
+/** Headings of a card description that are sections of text, not names of people (folded first words). */
+const REG_STOP = new Set([
+  "personality", "appearance", "background", "backstory", "description", "scenario", "history", "abilities", "ability",
+  "skills", "skill", "relationships", "relationship", "setting", "world", "notes", "note", "traits", "trait", "likes",
+  "dislikes", "physical", "clothing", "outfit", "behavior", "behaviour", "speech", "example", "examples", "dialogue",
+  "greeting", "plot", "story", "rules", "rule", "instructions", "instruction", "characters", "character", "overview",
+  "info", "information", "details", "summary", "goals", "goal", "secrets", "hobbies", "family", "occupation", "age",
+  "gender", "body", "voice", "kinks", "quirks", "habits", "fears", "motivation", "role", "roles", "profile", "bio",
+  "biography", "guidelines", "guideline", "characterization", "characterisation", "introduction", "intro", "mannerisms", "speaking", "special", "other", "additional", "important", "ooc",
+  "system", "narrator", "tags", "genre", "tone", "style", "format", "stats", "stat", "inventory", "location", "locations",
+  "\u043b\u0438\u0447\u043d\u043e\u0441\u0442\u044c", "\u0432\u043d\u0435\u0448\u043d\u043e\u0441\u0442\u044c", "\u0445\u0430\u0440\u0430\u043a\u0442\u0435\u0440", "\u043f\u0440\u0435\u0434\u044b\u0441\u0442\u043e\u0440\u0438\u044f", "\u0438\u0441\u0442\u043e\u0440\u0438\u044f", "\u043e\u043f\u0438\u0441\u0430\u043d\u0438\u0435", "\u0441\u0446\u0435\u043d\u0430\u0440\u0438\u0439", "\u0441\u0446\u0435\u043d\u0430\u0440\u0456\u0439", "\u043d\u0430\u0432\u044b\u043a\u0438", "\u043d\u0430\u0432\u0438\u0447\u043a\u0438",
+  "\u0441\u043f\u043e\u0441\u043e\u0431\u043d\u043e\u0441\u0442\u0438", "\u0437\u0434\u0456\u0431\u043d\u043e\u0441\u0442\u0456", "\u043e\u0442\u043d\u043e\u0448\u0435\u043d\u0438\u044f", "\u0432\u0456\u0434\u043d\u043e\u0441\u0438\u043d\u0438", "\u043c\u0438\u0440", "\u0441\u0432\u0456\u0442", "\u0437\u0430\u043c\u0435\u0442\u043a\u0438", "\u043d\u043e\u0442\u0430\u0442\u043a\u0438", "\u043f\u0440\u0430\u0432\u0438\u043b\u0430", "\u043f\u0435\u0440\u0441\u043e\u043d\u0430\u0436\u0438",
+  "\u043f\u0435\u0440\u0441\u043e\u043d\u0430\u0436\u0456", "\u043f\u0440\u0438\u043c\u0435\u0447\u0430\u043d\u0438\u0435", "\u043f\u0440\u0438\u043c\u0456\u0442\u043a\u0430", "\u0438\u043d\u0442\u0435\u0440\u0435\u0441\u044b", "\u0456\u043d\u0442\u0435\u0440\u0435\u0441\u0438", "\u043f\u0440\u0438\u0432\u044b\u0447\u043a\u0438", "\u0437\u0432\u0438\u0447\u043a\u0438", "\u043e\u0441\u043e\u0431\u0438\u0441\u0442\u0456\u0441\u0442\u044c", "\u043f\u0435\u0440\u0435\u0434\u0456\u0441\u0442\u043e\u0440\u0456\u044f",
+  "\u043e\u043f\u0438\u0441", "\u0437\u043e\u0432\u043d\u0456\u0448\u043d\u0456\u0441\u0442\u044c", "\u0432\u043d\u0435\u0448\u043d\u0438\u0439", "\u0437\u043e\u0432\u043d\u0456\u0448\u043d\u0456\u0439", "\u0431\u0438\u043e\u0433\u0440\u0430\u0444\u0438\u044f", "\u0431\u0456\u043e\u0433\u0440\u0430\u0444\u0456\u044f", "\u0441\u044e\u0436\u0435\u0442", "\u0440\u0430\u0441\u0441\u043a\u0430\u0437\u0447\u0438\u043a", "\u043e\u043f\u043e\u0432\u0456\u0434\u0430\u0447",
+]);
+
+/** Words that make a long heading a phrase, not a name (folded). */
+const REG_FUNC = new Set(["he", "she", "her", "his", "hers", "him", "they", "them", "their", "it", "its", "how", "what", "why", "when", "where", "who", "with", "without", "to", "for", "from", "in", "on", "at", "by", "is", "are", "was", "were", "be", "not", "no", "you", "your", "my", "our", "about", "as"]);
+
+/** A card name or heading that is a narrator or a scenario, not a person. */
+const REG_NARR = /narrat|\u0440\u0430\u0441\u0441\u043a\u0430\u0437\u0447\u0438\u043a|\u043e\u043f\u043e\u0432\u0456\u0434\u0430\u0447|\u043d\u0430\u0440\u0440\u0430\u0442\u043e\u0440|\u043d\u0430\u0440\u0430\u0442\u043e\u0440|\u043d\u0430\u0440\u0430\u0446\u0456\u044f|\u043d\u0430\u0440\u0430\u0446\u0438\u044f|storyteller|game ?master/iu;
+
+/** Cyrillic (Russian and Ukrainian) to Latin, applied to folded text, so no \u0439 or \u0451 or \u0457. */
+const REG_CYR = {
+  "\u0430": "a", "\u0431": "b", "\u0432": "v", "\u0433": "g", "\u0491": "g", "\u0434": "d", "\u0435": "e", "\u0451": "e", "\u0436": "zh", "\u0437": "z", "\u0438": "i", "\u0439": "i",
+  "\u0456": "i", "\u0457": "i", "\u044b": "i", "\u043a": "k", "\u043b": "l", "\u043c": "m", "\u043d": "n", "\u043e": "o", "\u043f": "p", "\u0440": "r", "\u0441": "s", "\u0442": "t",
+  "\u0443": "u", "\u045e": "u", "\u0444": "f", "\u0445": "h", "\u0446": "ts", "\u0447": "ch", "\u0448": "sh", "\u0449": "shch", "\u044a": "", "\u044c": "", "\u044d": "e",
+  "\u044e": "iu", "\u044f": "ia", "\u0454": "ie",
+};
+
+/** Lowercase, accents stripped from Latin and Cyrillic letters, every other mark (letter or digit excepted) a space, spaces collapsed. */
+function regFold(s) {
+  const text = String(s == null ? "" : s);
+  if (text.length > 200) return regFoldRaw(text);
+  let r = regFoldMemo.get(text);
+  if (r === undefined) {
+    r = regFoldRaw(text);
+    if (regFoldMemo.size > 6000) regFoldMemo.clear();
+    regFoldMemo.set(text, r);
+  }
+  return r;
+}
+// the same names and words are folded again and again (a lookup compares a word with every name of the registry): once each
+const regFoldMemo = new Map();
+function regFoldRaw(text) {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/([\p{Script=Latin}\p{Script=Cyrillic}])\p{M}+/gu, "$1")
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, " ")
+    .trim();
+}
+
+/**
+ * A key for comparing a name across Cyrillic and Latin spelling. Fold, Cyrillic to Latin, then one phonetic key:
+ * ch->k, ph->f, ck->k, h after a consonant dropped (Rhea, Sh, Zh), c before e/i/y -> s else k, q->k, x->ks, y/j->i,
+ * z->s, w->v, an i between a vowel and a vowel dropped (Reia = Rea), doubled letters collapsed.
+ * Equal keys (Cyrillic and Latin spellings): Kaede, Isabella, Ember, Rhea, Geralt, Yor, Bayonetta, Denis, Sina, Mei,
+ * Saki. One letter apart: Alisa and Alice (alisa/alise, the a/e ending). Alice/Alex and Mark/Mary have different keys;
+ * Sina/Nina differ by one letter, which is why the near step needs different scripts and the same first letter.
+ */
+function regTranslit(s) {
+  const text = String(s == null ? "" : s);
+  if (text.length > 200) return regTranslitRaw(text);
+  let r = regTranslitMemo.get(text);
+  if (r === undefined) {
+    r = regTranslitRaw(text);
+    if (regTranslitMemo.size > 6000) regTranslitMemo.clear();
+    regTranslitMemo.set(text, r);
+  }
+  return r;
+}
+const regTranslitMemo = new Map();
+function regTranslitRaw(s) {
+  let t = regFold(s).replace(/[\u0400-\u04ff]/g, (ch) => (ch in REG_CYR ? REG_CYR[ch] : ch));
+  t = t
+    .replace(/ch/g, "k")
+    .replace(/kh/g, "h")
+    .replace(/ph/g, "f")
+    .replace(/ck/g, "k")
+    .replace(/([bcdfgjklmnpqrstvwxz])h/g, "$1")
+    .replace(/c(?=[eiy])/g, "s")
+    .replace(/[cq]/g, "k")
+    .replace(/x/g, "ks")
+    .replace(/[yj]/g, "i")
+    .replace(/z/g, "s")
+    .replace(/w/g, "v")
+    .replace(/([a-z0-9])\1+/g, "$1")
+    .replace(/([aeou])i(?=[aeiou])/g, "$1")
+    .replace(/([a-z0-9])\1+/g, "$1");
+  return t.trim();
+}
+
+/** The folded words of a name without titles. */
+function regTokens(name) {
+  return regFold(name).split(" ").filter((w) => w && !REG_TITLES.has(w));
+}
+
+/** An empty registry. */
+function regNew(chatId, from) {
+  return { v: 1, chatId, from: from || null, next: { p: 1, o: 1, l: 1 }, entities: [], apart: [], suggest: [] };
+}
+
+const regIdIndexes = new WeakMap();
+/** The entity with this id from an index of the list (id to position), kept per list and rebuilt when the list grows or shrinks,
+ *  or when the position it names no longer holds that id. A miss is looked for in the list itself, so the answer is always the list's. */
+function regById(ents, id) {
+  let ix = regIdIndexes.get(ents);
+  if (!ix || ix.n !== ents.length) {
+    ix = { n: ents.length, at: new Map() };
+    for (let i = ents.length - 1; i >= 0; i--) if (ents[i] && ents[i].id !== undefined) ix.at.set(ents[i].id, i);
+    regIdIndexes.set(ents, ix);
+  }
+  const i = ix.at.get(id);
+  if (i !== undefined && ents[i] && ents[i].id === id) return ents[i];
+  return ents.find((e) => e && e.id === id) || null;
+}
+
+/** The entity with this id, following `merged` to the final target; null when missing or in a cycle. */
+function regGet(reg, id) {
+  const ents = reg && Array.isArray(reg.entities) ? reg.entities : [];
+  let cur = regById(ents, id);
+  for (let i = 0; cur && cur.merged; i++) {
+    if (i > ents.length) return null;
+    cur = regById(ents, cur.merged);
+  }
+  return cur;
+}
+
+const regOneLine = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+const regKindLetter = { person: "p", thing: "o", place: "l" };
+
+function regAliasList(entity, list, src) {
+  for (const a of Array.isArray(list) ? list : []) {
+    const t0 = a && typeof a === "object" ? a.text : a;
+    if (typeof t0 !== "string") continue;
+    const text = regOneLine(t0).slice(0, 80);
+    const f = regFold(text);
+    if (!f || f === regFold(entity.name) || entity.aliases.some((x) => regFold(x.text) === f)) continue;
+    const s = a && typeof a === "object" && typeof a.src === "string" && a.src ? a.src : src;
+    entity.aliases.push({ text, src: s });
+  }
+}
+
+/** A new entity with the next id (p1, o1, l1). `aliases` are strings or { text, src }. Null when there is no name. */
+function regAdd(reg, { kind = "person", name, src, card, aliases } = {}) {
+  const nm = regOneLine(name).slice(0, 80);
+  if (!regFold(nm)) return null;
+  const k = regKindLetter[kind] ? kind : "person";
+  const letter = regKindLetter[k];
+  if (!reg.next || typeof reg.next !== "object") reg.next = { p: 1, o: 1, l: 1 };
+  let n = Number(reg.next[letter]) || 1;
+  while (reg.entities.some((e) => e.id === letter + n)) n++;
+  reg.next[letter] = n + 1;
+  const e = { id: letter + n, kind: k, name: nm, aliases: [], src: src || "seen" };
+  if (card) e.card = String(card);
+  regAliasList(e, aliases, e.src);
+  reg.entities.push(e);
+  return e;
+}
+
+/** Make or update the entity `user` (the persona). Old names stay as aliases. */
+function regUser(reg, name) {
+  const nm = regOneLine(name).slice(0, 80);
+  let e = reg.entities.find((x) => x.id === "user");
+  if (!regFold(nm)) return e || null;
+  if (!e) {
+    e = { id: "user", kind: "person", name: nm, aliases: [], src: "persona" };
+    reg.entities.push(e);
+    return e;
+  }
+  if (regFold(e.name) !== regFold(nm)) {
+    const old = e.name;
+    e.name = nm;
+    e.aliases = e.aliases.filter((a) => regFold(a.text) !== regFold(nm));
+    regAliasList(e, [old], "persona");
+  }
+  return e;
+}
+
+/** Add an alias (deduped by fold; empty and the entity's own name are ignored). On a merged id it goes to the target. True when added. */
+function regAlias(reg, id, text, src) {
+  const e = regGet(reg, id);
+  if (!e) return false;
+  // a place takes only a name of the same place: not its house or its street, not two rooms at once (another alphabet cannot be judged by words)
+  const from = src || "seen";
+  if (e.kind === "place" && (from === "seen" || from === "world") && regScript(String(text)) === regScript(e.name) && !regPlaceSame(text, e.name)) return false;
+  const before = e.aliases.length;
+  regAliasList(e, [text], src || "seen");
+  return e.aliases.length > before;
+}
+
+function regWithin1(a, b) {
+  if (a === b) return true;
+  const la = a.length;
+  const lb = b.length;
+  if (Math.abs(la - lb) > 1) return false;
+  let i = 0;
+  while (i < la && i < lb && a[i] === b[i]) i++;
+  if (la === lb) return a.slice(i + 1) === b.slice(i + 1);
+  return la > lb ? a.slice(i + 1) === b.slice(i) : b.slice(i + 1) === a.slice(i);
+}
+
+const regScript = (s) => (/[\u0400-\u04ff]/.test(s) ? "cyr" : "lat");
+const regLen = (s) => s.replace(/ /g, "").length;
+
+/** Words (folded) that join two names into one text: "hallway and kitchen" names two places, not one. */
+const REG_JOIN = new Set(["and", "und", "et", "y", "e", "och", "og", "en", "oraz", "\u0438", "\u0456", "\u0439", "\u0442\u0430"]);
+
+/** A place text as its levels, outer first: "Denis's house, kitchen" is [[denis, s, house], [kitchen]] (folded words, titles out). */
+function regPlaceSegs(s) {
+  return String(s == null ? "" : s)
+    .split(/[,;:()]|\s[\u2014\u2013-]\s/)
+    .map(regTokens)
+    .filter((t) => t.length);
+}
+
+/** True when the innermost level of a place text names two places ("hallway and kitchen", "kitchen / hall"). */
+function regJoined(s) {
+  const parts = String(s == null ? "" : s).split(/[,;:()]|\s[\u2014\u2013-]\s/).filter((x) => regFold(x));
+  const last = parts.length ? regFold(parts[parts.length - 1]).split(" ") : [];
+  return last.some((w) => REG_JOIN.has(w)) || /[&/+]/.test(String(s == null ? "" : s));
+}
+
+/**
+ * The places a text that names two of them means, each with the outer levels: "Denis's house, hallway and kitchen" is
+ * ["Denis's house, hallway", "Denis's house, kitchen"]. A text that names one place is itself.
+ */
+function regPlaceParts(s) {
+  const text = regOneLine(s);
+  if (!regJoined(text)) return text ? [text] : [];
+  const levels = text.split(/[,;:()]|\s[\u2014\u2013-]\s/).map((x) => x.trim()).filter((x) => regFold(x));
+  if (!levels.length) return [];
+  const outer = levels.slice(0, -1).join(", ");
+  const join = new RegExp("\\s*[&/+]\\s*|\\s+(?:" + [...REG_JOIN].join("|") + ")\\s+", "iu");
+  return levels[levels.length - 1]
+    .split(join)
+    .map((x) => x.trim())
+    .filter((x) => regFold(x))
+    .map((x) => (outer ? outer + ", " + x : x));
+}
+
+/** Every word of `small` inside `big`, in order (by fold or translit key). */
+const regWithin = (small, big) => regInOrder(small.map(regTranslit), big.map(regTranslit), small, big);
+
+/** Two levels of place texts hold one another (every word of one inside the other, in order). */
+const regLevelFits = (x, y) => regWithin(x, y) || regWithin(y, x);
+
+/**
+ * Could two place texts be one place? Texts name levels in either order ("Denis's house, kitchen", "Class 3-B, Sakura
+ * Academy"), so the order is not trusted. With as many levels each, every level pairs with the one in the same or the
+ * mirrored position: "Denis's house, hallway" and "Denis's house, kitchen" are two places. With fewer levels on one side,
+ * each of its levels holds a different level of the other: "hidden chamber" is "Underground dungeon, hidden chamber", and so
+ * is "Underground dungeon", since words cannot tell the room from the house; that is good enough to tell whether the scene
+ * moved, never enough to learn a name (regPlaceSame). A text that names two places is never one of them.
+ */
+function regPlaceFits(a, b) {
+  const x = regPlaceSegs(a);
+  const y = regPlaceSegs(b);
+  if (!x.length || !y.length || regJoined(a) || regJoined(b)) return false;
+  if (x.length === y.length) return regPlaceSame(a, b);
+  const [short, long] = x.length < y.length ? [x, y] : [y, x];
+  const used = new Set();
+  return short.every((lv) => {
+    const i = long.findIndex((l, k) => !used.has(k) && regLevelFits(lv, l));
+    if (i < 0) return false;
+    used.add(i);
+    return true;
+  });
+}
+
+/** One place for sure: as many levels each, every one paired in the same or the mirrored order. Only this teaches a place a name. */
+function regPlaceSame(a, b) {
+  const x = regPlaceSegs(a);
+  const y = regPlaceSegs(b);
+  if (!x.length || x.length !== y.length || regJoined(a) || regJoined(b)) return false;
+  const same = x.every((lv, i) => regLevelFits(lv, y[i]));
+  const mirrored = x.every((lv, i) => regLevelFits(lv, y[y.length - 1 - i]));
+  return same || mirrored;
+}
+
+/** True when the user said these two are different people (ids are followed through merges). */
+function regIsApart(reg, a, b) {
+  const ga = regGet(reg, a);
+  const gb = regGet(reg, b);
+  if (!ga || !gb) return false;
+  return (reg.apart || []).some((p) => {
+    const x = regGet(reg, p[0]);
+    const y = regGet(reg, p[1]);
+    return !!x && !!y && ((x.id === ga.id && y.id === gb.id) || (x.id === gb.id && y.id === ga.id));
+  });
+}
+
+/** True when every word of `small` appears in `big`, in the same order (a word matches by its fold or its translit key). */
+function regInOrder(sk, bk, sw, bw) {
+  let j = 0;
+  for (let i = 0; i < sk.length; i++) {
+    while (j < bk.length && bk[j] !== sk[i] && bw[j] !== sw[i]) j++;
+    if (j >= bk.length) return false;
+    j++;
+  }
+  return true;
+}
+
+function regFind(reg, text, kind, notWith, skip) {
+  const raw = String(text == null ? "" : text);
+  const f = regFold(raw);
+  if (!f) return null;
+  const want = kind || "person";
+  const cands = [];
+  const seen = new Map();
+  for (const e of reg && Array.isArray(reg.entities) ? reg.entities : []) {
+    const o = regGet(reg, e.id);
+    if (!o || o.kind !== want) continue;
+    if (skip && skip.indexOf(o.id) >= 0) continue;
+    if (notWith && regIsApart(reg, o.id, notWith)) continue;
+    let c = seen.get(o.id);
+    if (!c) {
+      c = { id: o.id, strs: [] };
+      seen.set(o.id, c);
+      cands.push(c);
+    }
+    c.strs.push(e.name);
+    for (const a of e.aliases || []) c.strs.push(a.text);
+  }
+  const hit = (pred) => cands.filter((c) => c.strs.some(pred)).map((c) => c.id);
+  const done = (ids, step) => (ids.length === 1 ? { id: ids[0], step } : ids.length > 1 ? { ambiguous: ids } : null);
+  let r = done(hit((s) => regFold(s) === f), 1);
+  if (r) return r;
+  const key = regTranslit(raw);
+  if (key) {
+    r = done(hit((s) => regTranslit(s) === key), 2);
+    if (r) return r;
+  }
+  const toks = regTokens(raw);
+  if (toks.length === 1) {
+    const w = toks[0];
+    const wk = regTranslit(w);
+    const ends = (s) => {
+      const t = regTokens(s);
+      return t.length ? [t[0], t[t.length - 1]] : [];
+    };
+    // the same word, or the same in another alphabet (Yuki written in Cyrillic is Yuki)
+    r = done(hit((s) => ends(s).some((x) => x === w || regTranslit(x) === wk)), 3);
+    if (r) return r;
+    // one letter off in another alphabet (Alisa and Alice), only when no name matches exactly: Yuki in Cyrillic is not Yumi
+    r = done(
+      hit((s) =>
+        ends(s).some((x) => {
+          const xk = regTranslit(x);
+          return regScript(x) !== regScript(w) && regLen(xk) >= 4 && regLen(wk) >= 4 && xk[0] === wk[0] && regWithin1(xk, wk);
+        }),
+      ),
+      3,
+    );
+    if (r) return r;
+  }
+  if (toks.length >= 2 && want === "place") {
+    // a place: the same innermost level (and outer level, when both have one); a part or a whole of it is another place
+    r = done(hit((s) => regPlaceFits(raw, s)), 3.5);
+    if (r) return r;
+  } else if (toks.length >= 2) {
+    // several words: all inside one candidate's name or alias in order ("Rhea Faeth" in "Queen of Elves Rhea Faeth"), or the reverse
+    const tk = toks.map(regTranslit);
+    r = done(
+      hit((s) => {
+        const t = regTokens(s);
+        if (t.length < 2) return false;
+        const k = t.map(regTranslit);
+        return regInOrder(tk, k, toks, t) || regInOrder(k, tk, t, toks);
+      }),
+      3.5,
+    );
+    if (r) return r;
+  }
+  const sc = regScript(raw);
+  r = done(
+    hit((s) => {
+      const fs = regFold(s);
+      if (regLen(fs) >= 6 && regLen(f) >= 6 && regWithin1(fs, f)) return true;
+      if (regScript(s) === sc) return false;
+      const ks = regTranslit(s);
+      return regLen(ks) >= 3 && regLen(key) >= 3 && ks[0] === key[0] && regWithin1(ks, key);
+    }),
+    4,
+  );
+  return r;
+}
+
+/**
+ * Which entity does this word mean? `{ id, step }`, `{ ambiguous: [ids] }` or null. Steps, first hit wins:
+ * 1 exact fold of a name or alias; 2 equal regTranslit key; 3 a single word (titles removed) equal to the first or
+ * last word of exactly one entity's name or alias; 3.5 (3b) a text of two or more words that all sit, in order, inside
+ * exactly one entity's name or alias, or the reverse (a name of two or more words inside the text); 4 near (fold keys one letter apart when both are 6+ letters, or
+ * translit keys one letter apart when the spellings are in different scripts, 3+ letters, same first letter).
+ * Merged entities are not candidates but their names point to the target. `notWith` (an id) skips candidates the
+ * user marked apart from it. `user` is a candidate like the others: the caller decides what to do with it.
+ */
+function resolveName(reg, text, kind = "person", notWith) {
+  return regFind(reg, text, kind, notWith, null);
+}
+
+/** Remember a story spelling found by steps 2-4 as an alias (src `seen`), so the next lookup is exact. True when added. */
+function regLearn(reg, id, text) {
+  if (!regTokens(text).length) return false;
+  const e = regGet(reg, id);
+  if (e && e.kind === "place" && (regJoined(text) || !regPlaceSame(text, e.name))) return false;
+  return regAlias(reg, id, text, "seen");
+}
+
+const regPairHas = (p, a, b) => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a);
+
+/** Merge `fromId` into `intoId`. False (nothing changed) for `user` as the source, the same entity, an apart pair, or a missing id. */
+function regMerge(reg, fromId, intoId) {
+  const from = reg.entities.find((e) => e.id === fromId);
+  const into = regGet(reg, intoId);
+  if (!from || !into || from.merged || from.id === "user" || from.id === into.id) return false;
+  if (from.kind !== into.kind || regIsApart(reg, from.id, into.id)) return false;
+  from.merged = into.id;
+  regAliasList(into, [from.name], "merged");
+  regAliasList(into, from.aliases, "merged");
+  const redirect = (x) => (x === from.id ? into.id : x);
+  const apart = [];
+  for (const p of reg.apart || []) {
+    const a = redirect(p[0]);
+    const b = redirect(p[1]);
+    if (a !== b && !apart.some((q) => regPairHas(q, a, b))) apart.push([a, b]);
+  }
+  reg.apart = apart;
+  const suggest = [];
+  for (const s of reg.suggest || []) {
+    const a = redirect(s.a);
+    const b = redirect(s.b);
+    if (a !== b && !suggest.some((q) => regPairHas([q.a, q.b], a, b))) suggest.push({ ...s, a, b });
+  }
+  reg.suggest = suggest;
+  return true;
+}
+
+/** Record that two entities are different people (unordered, once); drops the suggestion for the pair. False when an id is missing or equal. */
+function regApart(reg, a, b) {
+  const x = regGet(reg, a);
+  const y = regGet(reg, b);
+  if (!x || !y || x.id === y.id) return false;
+  if (!(reg.apart || []).some((p) => regPairHas(p, x.id, y.id))) {
+    if (!Array.isArray(reg.apart)) reg.apart = [];
+    reg.apart.push(x.id < y.id ? [x.id, y.id] : [y.id, x.id]);
+  }
+  reg.suggest = (reg.suggest || []).filter((s) => !regPairHas([s.a, s.b], x.id, y.id));
+  return true;
+}
+
+/** Suggest that two entities may be one. Not when they are apart, already suggested, equal, or one is merged. True when added. */
+function regSuggest(reg, a, b, why) {
+  const x = reg.entities.find((e) => e.id === a);
+  const y = reg.entities.find((e) => e.id === b);
+  if (!x || !y || x.merged || y.merged || x.id === y.id) return false;
+  if (regIsApart(reg, x.id, y.id)) return false;
+  if (!Array.isArray(reg.suggest)) reg.suggest = [];
+  if (reg.suggest.some((s) => regPairHas([s.a, s.b], x.id, y.id))) return false;
+  reg.suggest.push({ a: x.id, b: y.id, why: regOneLine(why).slice(0, 80) });
+  return true;
+}
+
+// ---------- names out of a character card ----------
+
+const REG_NAME_LINE = /^(?:name|full name|\u0438\u043c\u044f|\u043f\u043e\u043b\u043d\u043e\u0435 \u0438\u043c\u044f|\u0456\u043c['’ʼ]\u044f|\u043f\u043e\u0432\u043d\u0435 \u0456\u043c['’ʼ]\u044f)\s*[:：]\s*(.+)$/iu;
+const REG_ALIAS_LINE =
+  /^(?:also called|also known as|aka|a\.k\.a\.?|nicknames?|aliases|alias|\u043f\u0440\u043e\u0437\u0432\u0438\u0449\u0435|\u043f\u0440\u043e\u0437\u0432\u0438\u0449\u0430|\u043f\u0441\u0435\u0432\u0434\u043e\u043d\u0438\u043c|\u0442\u0430\u043a\u0436\u0435\s+\p{L}+\s+\u043a\u0430\u043a|\u043f\u0440\u0456\u0437\u0432\u0438\u0441\u044c\u043a\u043e|\u043f\u0440\u0456\u0437\u0432\u0438\u0441\u044c\u043a\u0430|\u0442\u0430\u043a\u043e\u0436\s+\p{L}+\s+\u044f\u043a)\s*[:：]\s*(.+)$/iu;
+
+/** Placeholders and markup out of a card text. */
+function regTidy(s) {
+  return String(s == null ? "" : s)
+    .replace(/\{\{[^}]*\}\}|<\/?(?:char|user|bot)>/gi, " ")
+    .replace(/[*`~#]+/g, "")
+    .replace(/(^|\s)_+|_+(?=\s|$)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** The part of a card name before a separator ( - , — , – , | , ": " , "(" ), or the whole name. */
+function regHead(n) {
+  const m = n.match(/^(.+?)(?:\s+[-–—|]\s+|:\s+|\s*[(（[])/u);
+  return m && m[1].trim() ? m[1].trim() : n;
+}
+
+/** Could this be a person's name: letters, at most three words that are not titles, short. */
+function regPlausible(n) {
+  return !!n && n.length <= 40 && /\p{L}/u.test(n) && regTokens(n).length >= 1 && regTokens(n).length <= 3;
+}
+
+/**
+ * Could this be the name of a section or a `Name:` line: like regPlausible, but a role may come before the name
+ * ("Maid and Familiar of Rhea Ember Feath"), so up to six words; a name of more than three words must be written as a
+ * name (every word but the connectors capitalized or caseless) and contain no section word.
+ */
+function regPlausibleLong(n) {
+  if (!n || n.length > 60 || !/\p{L}/u.test(n)) return false;
+  const t = regTokens(n);
+  if (t.length < 1 || t.length > 6) return false;
+  if (t.length <= 3) return true;
+  // a longer heading must read as a name: no pronoun, question or preposition (a sentence in title case is not one)
+  if (t.some((w) => REG_FUNC.has(w))) return false;
+  for (const w of regTidy(n).split(" ")) {
+    const f = regFold(w);
+    if (!f || REG_TITLES.has(f)) continue;
+    if (REG_STOP.has(f)) return false;
+    if (!/^\p{Lu}/u.test(w) && w.toLowerCase() !== w.toUpperCase()) return false;
+  }
+  return true;
+}
+
+/** The name a heading with a role in front ends with: the last two words when both are capitalized (or caseless) and not titles, else the last word. Null for under three words or when it is the whole name. */
+function regTrailName(name) {
+  const w = regTidy(name).split(" ").filter(Boolean);
+  if (w.length < 3) return null;
+  const cased = (x) => /\p{L}/u.test(x) && (/^\p{Lu}/u.test(x) || x.toLowerCase() === x.toUpperCase());
+  const ok = (x) => cased(x) && !REG_TITLES.has(regFold(x));
+  const last = w[w.length - 1];
+  if (!ok(last)) return null;
+  const prev = w[w.length - 2];
+  const out = ok(prev) ? prev + " " + last : last;
+  return regFold(out) === regFold(name) ? null : out;
+}
+
+function regCardPersonName(raw) {
+  const n = regTidy(raw);
+  if (!n || REG_NARR.test(n)) return null;
+  if (/^(?:the|a|an)\s/i.test(n) && /[(（]/.test(n)) return null;
+  const head = regHead(n);
+  return regPlausible(head) ? head : null;
+}
+
+function regHeadingName(raw) {
+  const n = regTidy(raw).replace(/:+$/, "").trim();
+  if (!n || REG_NARR.test(n)) return null;
+  const head = regHead(n);
+  const words = regFold(head).split(" ");
+  if (!regPlausibleLong(head)) return null;
+  if (REG_STOP.has(regFold(head)) || (words.length <= 3 && (REG_STOP.has(words[0]) || REG_STOP.has(words[words.length - 1])))) return null;
+  return head;
+}
+
+function regLineName(v) {
+  const n = regTidy(v).replace(/\([^)]*\)|（[^）]*）/gu, " ").split(/[,;，；]/)[0].replace(/^["'“”«»]+|["'“”«»]+$/g, "").replace(/\s+/g, " ").trim();
+  return regPlausible(n) ? n : null;
+}
+
+function regSplitAliases(v) {
+  const out = [];
+  for (let a of regTidy(v).replace(/\([^)]*\)|（[^）]*）/gu, " ").split(/\s*[,;，；]\s*|\s+(?:or|\u0438\u043b\u0438|\u0430\u0431\u043e)\s+/iu)) {
+    a = a.replace(/^["'“”«»]+|["'“”«»]+$/g, "").replace(/\s+/g, " ").trim();
+    if (a && a.length <= 40 && /\p{L}/u.test(a) && a.split(" ").length <= 5 && !REG_NARR.test(a)) out.push(a);
+  }
+  return out;
+}
+
+const regSame = (a, b) => {
+  if (regFold(a) === regFold(b)) return true;
+  const x = regTokens(a);
+  const y = regTokens(b);
+  if (!x.length || !y.length) return false;
+  const [s, l] = x.length <= y.length ? [x, y] : [y, x];
+  return s.every((w) => l.indexOf(w) >= 0);
+};
+
+function regPushAlias(p, a) {
+  const f = regFold(a);
+  if (f && f !== regFold(p.name) && !p.aliases.some((x) => regFold(x) === f)) p.aliases.push(a);
+}
+
+/**
+ * The people a character card names, for messy imported cards (nothing is required): the card name (or the part
+ * before a separator), `### Name` / `## Name` sections, and lines like `Name:`, `Aliases:`, `Nickname:` (English,
+ * Russian, Ukrainian). A card name that is a narrator, a scenario or a long title is not a person; two or more
+ * name sections also make the card name not a person. Returns `{ persons: [{ name, aliases: [] }], cardIsPerson }`.
+ */
+function regCardNames(card) {
+  const d = card && typeof card === "object" ? (card.data && typeof card.data === "object" ? card.data : card) : {};
+  const cardName = regCardPersonName(d.name != null ? d.name : card && card.name);
+  const desc = String(d.description != null ? d.description : card && card.description ? card.description : "");
+  const secs = [{ head: null, declared: null, aliases: [] }];
+  let cur = secs[0];
+  for (const line of desc.split(/\r?\n/)) {
+    const h = line.match(/^\s{0,3}#{2,3}\s+(.+?)\s*#*\s*$/);
+    if (h) {
+      const nm = regHeadingName(h[1]);
+      if (nm) {
+        cur = secs.find((s) => s.head && regFold(s.head) === regFold(nm)) || { head: nm, declared: null, aliases: [] };
+        if (secs.indexOf(cur) < 0) secs.push(cur);
+      }
+      continue;
+    }
+    const cl = line.replace(/^[\s>*\-+•·]+/u, "").replace(/[*_`]+/g, "").trim();
+    let m = cl.match(REG_NAME_LINE);
+    if (m) {
+      const v = regLineName(m[1]);
+      if (v) {
+        if (!cur.declared) cur.declared = v;
+        else cur.aliases.push(v);
+      }
+      continue;
+    }
+    m = cl.match(REG_ALIAS_LINE);
+    if (m) for (const a of regSplitAliases(m[1])) cur.aliases.push(a);
+  }
+  const heads = secs.slice(1);
+  const cardIsPerson = !!cardName && heads.length < 2;
+  const out = [];
+  const put = (nm, al) => {
+    let p = out.find((q) => regSame(q.name, nm));
+    if (p) {
+      if (regTokens(nm).length > regTokens(p.name).length) {
+        const old = p.name;
+        p.name = nm;
+        regPushAlias(p, old);
+      } else regPushAlias(p, nm);
+    } else {
+      p = { name: nm, aliases: [] };
+      out.push(p);
+    }
+    for (const a of al) regPushAlias(p, a);
+    return p;
+  };
+  let cp = null;
+  if (cardIsPerson) cp = put(cardName, []);
+  const sectionPersons = [];
+  for (const s of heads) sectionPersons.push(put(s.declared || s.head, [...(s.declared && s.declared !== s.head ? [s.head] : []), ...s.aliases]));
+  const s0 = secs[0];
+  const target = cp || out[0] || null;
+  if (target) {
+    if (s0.declared) {
+      if (regSame(target.name, s0.declared)) put(s0.declared, []);
+      else if (cp) {
+        const old = target.name;
+        target.name = s0.declared;
+        regPushAlias(target, old);
+      } else regPushAlias(target, s0.declared);
+    }
+    for (const a of s0.aliases) regPushAlias(target, a);
+  } else if (s0.declared) {
+    put(s0.declared, s0.aliases);
+  }
+  // a role before the name ("Queen of Elves Rhea Faeth"): the name alone is another spelling of the section's person
+  for (const p of sectionPersons) {
+    const t = regTrailName(p.name);
+    if (t) regPushAlias(p, t);
+  }
+  return { persons: out, cardIsPerson };
+}
+
+// ---------- the player's character ----------
+
+/** Name-shaped text: two to four capitalized words (an initial may end in a dot), no possessive ("Marko's Mother" is somebody else). */
+const REG_FULL_NAME = /^\p{Lu}[\p{L}'’ʼ-]*\.?(?: \p{Lu}[\p{L}'’ʼ-]*\.?){1,3}$/u;
+const regNameShaped = (s) => REG_FULL_NAME.test(regTidy(s)) && !/['’ʼ]s(?: |$)/u.test(regTidy(s));
+
+/**
+ * The other names a persona's own text gives the player's character: its `Full name:` and `Aliases:` lines, and a surname written
+ * beside the persona's one-word name ("Marko Zadorozhnyi grew up..."). At most six. A surname the persona never states is not guessed.
+ */
+function regPersonaNames(name, text) {
+  const own = regTokens(name);
+  const body = String(text == null ? "" : text).slice(0, 20000);
+  if (!own.length || !body.trim()) return [];
+  const out = [];
+  const put = (n) => {
+    const v = regOneLine(n).slice(0, 80);
+    if (regFold(v) && regFold(v) !== regFold(name) && regTokens(v).length <= 4 && !out.some((x) => regFold(x) === regFold(v))) out.push(v);
+  };
+  const me = regCardNames({ name, description: body }).persons.find((p) => [p.name, ...p.aliases].some((n) => regSame(n, name)));
+  if (me) for (const n of [me.name, ...me.aliases]) put(n);
+  if (own.length === 1) {
+    const key = regTranslit(own[0]);
+    for (const m of regTidy(body.replace(/\r?\n/g, " | ")).matchAll(/\p{Lu}[\p{L}'’ʼ-]+(?: \p{Lu}[\p{L}'’ʼ-]+){1,2}/gu)) {
+      const words = m[0].split(" ");
+      const at = words.findIndex((w) => regTranslit(w) === key);
+      // the name first, then the surname; a section word after it ("Marko Appearance") is no surname
+      if (at < 0 || at === words.length - 1) continue;
+      const full = words.slice(at, at + 2);
+      if (regNameShaped(full.join(" ")) && !REG_STOP.has(regFold(full[1])) && !REG_FUNC.has(regFold(full[1]))) put(full.join(" "));
+    }
+  }
+  return out.slice(0, 6);
+}
+
+/** One word is a short form of the other: the same beginning (across alphabets), 3+ letters, and 3 or more letters shorter (Vlad, Vladyslav). */
+function regShortOf(a, b) {
+  const [s, l] = regLen(a) <= regLen(b) ? [regTranslit(a), regTranslit(b)] : [regTranslit(b), regTranslit(a)];
+  return regLen(s) >= 3 && regLen(l) - regLen(s) >= 3 && l.startsWith(s);
+}
+
+/**
+ * Does this text look like another spelling of the player's character? "full": the persona's one-word name with a surname the persona
+ * does not state, or its surname with an initial. "short": a short form of the first name (alone or with a surname that does not
+ * contradict the known one). "" when it does not. A guess: nothing is merged on it; the caller only refuses to treat the text as
+ * somebody else. Text that resolveName finds is not a matter for this function.
+ */
+function regLikeUser(reg, text) {
+  const u = regGet(reg, "user");
+  const raw = regTidy(text);
+  const toks = regTokens(raw);
+  if (!u || !toks.length || toks.length > 4 || (toks.length > 1 && !regNameShaped(raw))) return "";
+  const keys = toks.map(regTranslit);
+  let best = "";
+  const spellings = [u.name, ...(u.aliases || []).map((a) => a.text)];
+  const fulls = spellings.map((s) => regTokens(s).map(regTranslit)).filter((k) => k.length > 1);
+  for (const s of spellings) {
+    const mine = regTokens(s);
+    if (!mine.length || mine.length > 4) continue;
+    const mk = mine.map(regTranslit);
+    // the first name alone says nothing against a surname, but the full name does when it is known
+    if (toks.length > 1 && mk.length === 1 && fulls.some((k) => k[0] === mk[0])) continue;
+    if (toks.length > 1) {
+      // the persona states no surname here: any surname beside the same first name is taken for theirs
+      if (mk.length === 1 && keys[0] === mk[0]) return "full";
+      // "Kovalenko V.": every whole word is one of theirs, every initial begins one of the others
+      if (mk.length > 1) {
+        const left = [...mk];
+        const whole = keys.filter((k) => k.length > 1);
+        const fits = whole.length > 0 && whole.every((k) => left.includes(k) && left.splice(left.indexOf(k), 1)) && keys.filter((k) => k.length === 1).every((k) => left.some((w) => w[0] === k));
+        if (fits) return "full";
+      }
+    }
+    const surnameFits = toks.length === 1 || mk.length === 1 || keys[keys.length - 1] === mk[mk.length - 1];
+    if (surnameFits && regShortOf(toks[0], mine[0])) best = "short";
+  }
+  return best;
+}
+
+/** The same question about a person of the registry: never about one from a card, a soul or a group, nor about one the user marked as another person. */
+function regIsUserLike(reg, id) {
+  const e = regGet(reg, id);
+  if (!e || e.kind !== "person") return "";
+  if (e.id === "user") return "full";
+  if (["card", "soul", "group", "user"].includes(e.src) || regIsApart(reg, e.id, "user")) return "";
+  return regLikeUser(reg, e.name);
+}
+
+// ---------- seeding ----------
+
+function regSeedOne(reg, p, src, cardId) {
+  const first = regFind(reg, p.name, "person", null, null);
+  if (first && first.id === "user" && src === "card") return null;
+  const r = regFind(reg, p.name, "person", null, ["user"]);
+  // a soul that fits two people is not a third one
+  if (r && r.ambiguous && src !== "card") return null;
+  let e = null;
+  if (r && r.id) {
+    e = regGet(reg, r.id);
+    if (src === "card" && e.id !== "user" && e.src !== "card" && regFold(e.name) !== regFold(p.name)) {
+      // a soul or story entity that is a shorter spelling of this card person: the card person is the entity, the other joins it
+      const made = regAdd(reg, { kind: "person", name: p.name, src, card: cardId });
+      if (made) regMerge(reg, e.id, made.id);
+      e = made || e;
+    } else {
+      regAlias(reg, e.id, p.name, src);
+      if (cardId && src === "card" && !e.card) e.card = String(cardId);
+    }
+  } else {
+    e = regAdd(reg, { kind: "person", name: p.name, src, card: src === "card" ? cardId : undefined });
+  }
+  if (!e) return null;
+  for (const a of p.aliases || []) regAlias(reg, e.id, a, src);
+  return e;
+}
+
+/**
+ * Merge a soul, group or story entity into the card person it now resolves to (an old registry made before the card
+ * reader learned to read role-prefixed headings has both). Only a clear match counts (steps 1 to 3b, one candidate, not
+ * apart; a story entity is not merged on step 3, a single shared word). Returns the number of merges.
+ */
+function regReconcile(reg) {
+  let n = 0;
+  for (const e of reg.entities.slice()) {
+    if (e.merged || e.id === "user" || e.kind !== "person" || !["soul", "seen", "group"].includes(e.src)) continue;
+    const skip = reg.entities.filter((x) => x.kind !== "person" || x.merged || x.src !== "card").map((x) => x.id);
+    const r = regFind(reg, e.name, "person", e.id, skip);
+    // a single word that is the first or last word of a name (step 3) is a guess a story entity leaves to the user (a suggestion)
+    if (r && r.id && r.step <= 3.5 && !(e.src === "seen" && r.step === 3) && regMerge(reg, e.id, r.id)) n++;
+  }
+  return n;
+}
+
+/**
+ * Drop the card entities the cards no longer produce (an old registry holds a card title as a person) when nothing
+ * refers to them: not merged, nothing merged into them, not in `keepIds` (the ids the caller still uses). Does nothing
+ * without cards. Returns the number dropped. `cards` as in regSeed.
+ */
+function regPrune(reg, cards, keepIds) {
+  const list = Array.isArray(cards) ? cards.filter((c) => c && typeof c === "object") : [];
+  if (!list.length) return 0;
+  const made = new Set();
+  const ids = new Set();
+  for (const item of list) {
+    const wrapped = item.card && typeof item.card === "object";
+    if (item.id != null && wrapped) ids.add(String(item.id));
+    for (const p of regCardNames(wrapped ? item.card : item).persons) {
+      made.add(regFold(p.name));
+      for (const a of p.aliases) made.add(regFold(a));
+    }
+  }
+  const keep = new Set(Array.isArray(keepIds) ? keepIds : keepIds ? [...keepIds] : []);
+  const target = new Set(reg.entities.filter((e) => e.merged).map((e) => e.merged));
+  const drop = new Set();
+  for (const e of reg.entities) {
+    if (e.src !== "card" || e.merged || e.id === "user" || e.kind !== "person" || keep.has(e.id) || target.has(e.id)) continue;
+    if (e.card && ids.size && !ids.has(e.card)) continue;
+    if (!made.has(regFold(e.name))) drop.add(e.id);
+  }
+  if (!drop.size) return 0;
+  reg.entities = reg.entities.filter((e) => !drop.has(e.id));
+  reg.apart = (reg.apart || []).filter((q) => !drop.has(q[0]) && !drop.has(q[1]));
+  reg.suggest = (reg.suggest || []).filter((q) => !drop.has(q.a) && !drop.has(q.b));
+  return drop.size;
+}
+
+/**
+ * Make sure the people the chat starts with exist: the persona as `user`, every person of each card (`cards` are
+ * card objects or { id, card }), and the card souls (`souls`: { [name]: { aliases? } }). Resolves first, so doing it
+ * twice changes nothing. Returns the registry. `personaText` is the persona's own description: the full name it states becomes an
+ * alias of `user`, and a story entity made from that name before is merged into it.
+ */
+function regSeed(reg, { cards = [], personaName, personaText, souls = {} } = {}) {
+  if (personaName) regUser(reg, personaName);
+  for (const item of Array.isArray(cards) ? cards : []) {
+    if (!item || typeof item !== "object") continue;
+    const wrapped = item.card && typeof item.card === "object";
+    const card = wrapped ? item.card : item;
+    const id = item.id;
+    const named = regCardNames(card);
+    // the card of one person was renamed: the person it was stays, and learns the new name (Molfar.Vertep#699)
+    if (id && named.cardIsPerson && named.persons.length === 1 && !resolveName(reg, named.persons[0].name, "person")) {
+      const mine = reg.entities.filter((e) => e.card === String(id) && !e.merged && e.id !== "user");
+      if (mine.length === 1) regAliasList(mine[0], [named.persons[0].name], "card");
+    }
+    for (const p of named.persons) regSeedOne(reg, p, "card", id);
+  }
+  regReconcile(reg);
+  if (personaName && personaText) {
+    const others = reg.entities.filter((x) => x.kind !== "person" || x.merged || x.id === "user" || x.src === "seen").map((x) => x.id);
+    for (const n of regPersonaNames(personaName, personaText)) {
+      // a name that is also a card person's stays theirs
+      if (!regFind(reg, n, "person", null, others)) regAlias(reg, "user", n, "persona");
+    }
+    const notUser = reg.entities.filter((x) => x.id !== "user").map((x) => x.id);
+    for (const e of reg.entities.slice()) {
+      if (e.merged || e.id === "user" || e.kind !== "person" || e.src !== "seen") continue;
+      const r = regFind(reg, e.name, "person", e.id, notUser);
+      if (r && r.id === "user" && (r.step <= 2 || r.step === 3.5)) regMerge(reg, e.id, "user");
+    }
+  }
+  const names = souls && typeof souls === "object" ? Object.keys(souls) : [];
+  for (const name of names) {
+    const s = souls[name];
+    regSeedOne(reg, { name, aliases: s && Array.isArray(s.aliases) ? s.aliases.filter((x) => typeof x === "string") : [] }, "soul");
+  }
+  return reg;
+}
+
+// ---------- files ----------
+
+/** Where a chat's registry lives under the app's data folder. */
+const regPath = (chatId) => "registry/" + String(chatId == null ? "" : chatId).replace(/[^\w-]/g, "_") + ".json";
+
+const REG_ID = /^(?:user|[pol]\d+)$/;
+
+/** A registry read from disk, made sound: malformed entities dropped, unique ids, `next` above every id, merges without cycles. */
+function regValidate(raw, chatId, from) {
+  const reg = regNew(chatId, from);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return reg;
+  const ids = new Set();
+  const kinds = { person: 1, thing: 1, place: 1 };
+  // an older registry numbered things t1, t2 ...; they are o1, o2 ... now (threads kept t#)
+  const oldThing = new Map();
+  for (const e of Array.isArray(raw.entities) ? raw.entities : []) {
+    if (e && typeof e === "object" && e.kind === "thing" && typeof e.id === "string" && /^t\d+$/.test(e.id)) oldThing.set(e.id, "o" + e.id.slice(1));
+  }
+  const upId = (x) => (oldThing.has(x) ? oldThing.get(x) : x);
+  if (oldThing.size) {
+    raw = {
+      ...raw,
+      entities: raw.entities.map((e) => (e && typeof e === "object" && (oldThing.has(e.id) || oldThing.has(e.merged)) ? { ...e, id: upId(e.id), ...(e.merged ? { merged: upId(e.merged) } : {}) } : e)),
+      apart: Array.isArray(raw.apart) ? raw.apart.map((p) => (Array.isArray(p) ? p.map(upId) : p)) : raw.apart,
+      suggest: Array.isArray(raw.suggest) ? raw.suggest.map((q) => (q && typeof q === "object" ? { ...q, a: upId(q.a), b: upId(q.b) } : q)) : raw.suggest,
+    };
+  }
+  for (const e of Array.isArray(raw.entities) ? raw.entities : []) {
+    if (!e || typeof e !== "object" || typeof e.id !== "string" || !REG_ID.test(e.id) || ids.has(e.id)) continue;
+    const name = regOneLine(e.name).slice(0, 80);
+    if (!regFold(name) || !kinds[e.kind]) continue;
+    if (e.id !== "user" && regKindLetter[e.kind] !== e.id[0]) continue;
+    const out = { id: e.id, kind: e.kind, name, aliases: [], src: typeof e.src === "string" && e.src ? e.src : "seen" };
+    regAliasList(out, e.aliases, "seen");
+    // a place alias learned by the looser rule of an older version (two rooms, or a room and its house) is dropped;
+    // one in another alphabet cannot be judged by words and stays
+    if (out.kind === "place") out.aliases = out.aliases.filter((a) => (a.src !== "seen" && a.src !== "world") || regScript(a.text) !== regScript(name) || regPlaceSame(a.text, name));
+    if (typeof e.card === "string" && e.card) out.card = e.card;
+    if (typeof e.merged === "string" && e.merged) out.merged = e.merged;
+    ids.add(e.id);
+    reg.entities.push(out);
+  }
+  for (const e of reg.entities) {
+    if (e.merged && (!ids.has(e.merged) || e.merged === e.id || e.id === "user")) delete e.merged;
+  }
+  for (const e of reg.entities) {
+    if (e.merged && !regGet(reg, e.id)) delete e.merged;
+  }
+  for (const e of reg.entities) {
+    if (e.id === "user") continue;
+    const n = Number(e.id.slice(1));
+    const k = e.id[0];
+    if (n >= reg.next[k]) reg.next[k] = n + 1;
+  }
+  for (const k of ["p", "o", "l"]) {
+    const stored = raw.next && Number(k === "o" && raw.next.o == null ? raw.next.t : raw.next[k]);
+    if (stored > reg.next[k] && stored < 1e9) reg.next[k] = Math.floor(stored);
+  }
+  for (const p of Array.isArray(raw.apart) ? raw.apart : []) {
+    if (Array.isArray(p) && p.length === 2 && p[0] !== p[1] && ids.has(p[0]) && ids.has(p[1]) && !reg.apart.some((q) => regPairHas(q, p[0], p[1]))) {
+      reg.apart.push([p[0], p[1]]);
+    }
+  }
+  for (const s of Array.isArray(raw.suggest) ? raw.suggest : []) {
+    if (s && typeof s === "object" && s.a !== s.b && ids.has(s.a) && ids.has(s.b) && !reg.suggest.some((q) => regPairHas([q.a, q.b], s.a, s.b))) {
+      reg.suggest.push({ a: s.a, b: s.b, why: regOneLine(s.why).slice(0, 80) });
+    }
+  }
+  return reg;
+}
+
+/**
+ * The chat's registry: its own file; else a copy of the registry of chat `from` (a chat that continues another);
+ * else an empty one. A malformed file gives an empty registry. `fsx` has read(rel) (throws when missing).
+ */
+function regLoad(fsx, chatId, from) {
+  const readJson = (rel) => {
+    try {
+      return { ok: true, value: JSON.parse(fsx.read(rel)) };
+    } catch (e) {
+      return { ok: false, missing: !(e instanceof SyntaxError) };
+    }
+  };
+  const own = readJson(regPath(chatId));
+  if (own.ok) return regValidate(own.value, chatId, from || (own.value && own.value.from) || null);
+  if (!own.missing) return regNew(chatId, from);
+  if (from) {
+    const base = readJson(regPath(from));
+    if (base.ok) return regValidate(base.value, chatId, from);
+  }
+  return regNew(chatId, from);
+}
+
+/** Write the registry to its file. */
+function regSave(fsx, reg) {
+  fsx.write(regPath(reg.chatId), JSON.stringify(reg));
+  return reg;
+}
+// ==== END GENERATED: entity-registry ====
+
+export const DEFAULT_CONFIG = { enabled: false, model: "", k: 3, clockHours: 6, minReplies: 2, spoilers: "hints", offCards: [], rumours: true, effects: true, plans: true, meetings: true, agreements: true, news: "usual", newsAsk: false };
 
 const VISIBILITY = ["secret", "local", "public"];
 const SPOILERS = ["none", "hints", "all"];
@@ -709,11 +1692,14 @@ export function cleanConfig(raw) {
     // two absent people at one place may meet; agreements with a date are noticed and told by the Dashboard, the switch lives here
     meetings: r.meetings !== false,
     agreements: r.agreements !== false,
+    // how often code brings an event or a rumour into the scene, and whether the player says yes first
+    news: Object.hasOwn(NEWS_RATES, r.news) ? r.news : DEFAULT_CONFIG.news,
+    newsAsk: r.newsAsk === true,
   };
 }
 
 export function emptyState(chatId) {
-  return { v: 1, chatId, cursor: "", next: 1, passes: [], events: [], log: [], usage: { input: 0, output: 0, cost: 0, runs: 0 }, lastFailAt: 0, rumours: [], nextRumour: 1 };
+  return { v: 1, chatId, cursor: "", next: 1, passes: [], events: [], log: [], usage: { input: 0, output: 0, cost: 0, runs: 0 }, lastFailAt: 0, rumours: [], nextRumour: 1, offers: [], marks: {}, skips: [], removed: [], newsLog: [], nextOffer: 1 };
 }
 
 /** A loaded file made safe: wrong shapes become empty, unknown statuses become active. */
@@ -736,6 +1722,7 @@ export function cleanState(raw, chatId) {
     lastFailAt: Number.isFinite(raw.lastFailAt) ? raw.lastFailAt : 0,
     rumours: arr(raw.rumours).map(cleanRumour).filter(Boolean),
     nextRumour: num(raw.nextRumour, 1, 1e9, arr(raw.rumours).length + 1),
+    ...cleanNews(raw),
   };
 }
 
@@ -746,8 +1733,11 @@ export function cleanState(raw, chatId) {
  * registry/<chatId>.json: [{ id, kind: person | thing | place, name, aliases: [{ text }], merged? }].
  * Names are matched by plain lower case and, in `presentIds`, through the Dashboard's `personIds` (name -> registry id), which has
  * already resolved a transliterated or one-letter-off spelling; a name the Dashboard never resolved is matched by plain lower case only.
+ * `player` holds the ids of story people whose name looks like another spelling of the player's character (regIsUserLike): the
+ * registry never merges them on a guess, but they do not act, see or pass on anything here. `apart` is the registry's list of pairs
+ * the user marked as two people.
  */
-export function registryIndex(entities) {
+export function registryIndex(entities, apart) {
   const byId = new Map();
   for (const e of arr(entities)) if (isObj(e) && str(e.id)) byId.set(str(e.id), e);
   const resolve = (id) => {
@@ -763,7 +1753,13 @@ export function registryIndex(entities) {
     for (const n of [str(e.name), ...arr(e.aliases).map((a) => str(isObj(a) ? a.text : a))].filter(Boolean)) if (!names.has(n.toLowerCase())) names.set(n.toLowerCase(), e);
   }
   const byName = (name) => names.get(str(name).toLowerCase()) || null;
-  return { byId, resolve, byName };
+  const reg = { entities: [...byId.values()], apart: arr(apart) };
+  const player = new Set(byId.has("user") ? [...byId.values()].filter((e) => e.kind === "person" && !str(e.merged) && str(e.id) !== "user" && regIsUserLike(reg, str(e.id))).map((e) => str(e.id)) : []);
+  const isPlayer = (id) => {
+    const e = resolve(id);
+    return id === "user" || (!!e && (str(e.id) === "user" || player.has(str(e.id))));
+  };
+  return { byId, resolve, byName, player, isPlayer, reg };
 }
 
 const namesOf = (e) => [str(e.name), ...arr(e.aliases).map((a) => str(isObj(a) ? a.text : a))].filter(Boolean);
@@ -787,6 +1783,9 @@ export function presentIds(index, presentNames, personIds) {
 
 // ---------- one event ----------
 
+/** So many witnesses make a secret an open one. */
+export const OPEN_WITNESSES = 3;
+
 const bad = (reason) => ({ ok: false, reason });
 
 /** `ctx`: { index (registryIndex), present (Set of ids from presentIds), fronts (array of front ids) }. */
@@ -797,6 +1796,7 @@ function personRef(ctx, v, what) {
   const e = ctx.index.resolve(id);
   if (!e) return bad(what + ": unknown id " + id);
   if (e.kind !== "person") return bad(what + ": " + id + " is not a person");
+  if (ctx.index.isPlayer(id)) return bad(what + ": " + id + " looks like the player's character");
   return { ok: true, id: str(e.id) };
 }
 
@@ -864,6 +1864,75 @@ function cleanEffect(ctx, raw, knowers) {
   return { ok: true, effect: { type, who: who.id, to: str(pl.id) } };
 }
 
+const lettersOf = (t, re) => (String(t).match(re) || []).length;
+/** The script a text is written in: "cyr", "lat", or "" when it has too few letters or no clear majority. */
+export function scriptOf(text) {
+  const c = lettersOf(text, /\p{Script=Cyrillic}/gu);
+  const l = lettersOf(text, /\p{Script=Latin}/gu);
+  if (c + l < 12) return "";
+  return c >= (c + l) * 0.7 ? "cyr" : l >= (c + l) * 0.7 ? "lat" : "";
+}
+
+/**
+ * The language a story is told in, as a word for the prompt: Cyrillic is told apart by its own letters, Latin by its commonest
+ * short words. "" when it cannot be told; the script alone is still checked.
+ */
+export function storyLanguage(text) {
+  const t = str(text).toLowerCase();
+  const script = scriptOf(t);
+  if (script === "cyr") {
+    const uk = lettersOf(t, /[іїєґ]/g);
+    const ru = lettersOf(t, /[ыэъё]/g);
+    return uk > ru ? "Ukrainian" : ru > uk ? "Russian" : "";
+  }
+  if (script !== "lat") return "";
+  const words = t.split(/[^\p{L}']+/u).filter(Boolean);
+  const share = (list) => words.filter((w) => list.includes(w)).length / (words.length || 1);
+  const best = [
+    ["English", ["the", "and", "of", "to", "was", "his", "her", "with", "that", "you", "she", "he"]],
+    ["German", ["der", "die", "das", "und", "nicht", "ein", "eine", "ist", "ich", "sie", "mit", "er"]],
+    ["French", ["le", "les", "des", "et", "une", "est", "pas", "dans", "elle", "il", "vous", "sur"]],
+    ["Spanish", ["el", "los", "las", "una", "que", "con", "por", "su", "ella", "él", "está", "pero"]],
+    ["Portuguese", ["o", "os", "uma", "que", "com", "não", "ela", "ele", "seu", "sua", "para", "mas"]],
+    ["Italian", ["il", "gli", "una", "che", "con", "non", "lei", "lui", "della", "sono", "per", "era"]],
+    ["Polish", ["się", "nie", "jest", "na", "że", "jak", "ale", "jego", "jej", "był", "była", "do"]],
+  ].map(([name, list]) => [name, share(list)]).sort((a, b) => b[1] - a[1])[0];
+  return best[1] >= 0.08 ? best[0] : "";
+}
+
+/**
+ * Does the text name this person? A name of four or more letters is found by its beginning, so a case ending does not hide it; a
+ * shorter one is matched whole or with one letter more. Alphabets are compared through regTranslit.
+ */
+export function namesPerson(text, e) {
+  const words = regTokens(text).map(regTranslit);
+  return namesOf(e).some((n) =>
+    regTokens(n).map(regTranslit).some((k) => {
+      const len = Array.from(k).length;
+      if (len < 3) return false;
+      const stem = len >= 4 ? k.slice(0, -1) : k;
+      return words.some((w) => w.startsWith(stem) && w.length - k.length <= (len >= 4 ? 3 : 1));
+    }),
+  );
+}
+
+/**
+ * Somebody the event may not move opens one of its sentences as the one who acts: the player's character, or a person who is in the
+ * scene ("Marko nodded and left"). Only the plain form of the name at the start of a sentence counts: "Marko's letter" or a name
+ * further on is only a mention. A first name the event's own people share is theirs. Returns the name, or "".
+ */
+export function movesOther(what, ctx, own) {
+  const first = String(what).split(/(?<=[.!?…])\s+/).map((s) => (/^["'«“„]*([\p{L}-]+)(?!['’ʼ]s)/u.exec(s.trim()) || [])[1]).filter(Boolean).map(regTranslit);
+  if (!first.length) return "";
+  const heads = (e) => namesOf(e).map((n) => regTokens(n)[0]).filter((t) => t && Array.from(t).length >= 3).map(regTranslit);
+  const mine = new Set(arr(own).map((id) => ctx.index.resolve(id)).filter(Boolean).flatMap(heads));
+  for (const id of ["user", ...ctx.index.player, ...ctx.present]) {
+    const e = ctx.index.resolve(id);
+    if (e && heads(e).some((h) => first.includes(h) && !mine.has(h))) return str(e.name) || id;
+  }
+  return "";
+}
+
 /**
  * One event from the model's object, or the reason it fails. Nothing is repaired: any broken part drops the whole event.
  * The result has no id yet (`buildEvents` numbers it).
@@ -879,6 +1948,11 @@ export function cleanEvent(raw, ctx) {
   if (what.length < WHAT_MIN) return bad("what is too short");
   if (what.length > WHAT_MAX) return bad("what is too long");
   if (!VISIBILITY.includes(raw.visibility)) return bad("visibility not in the list");
+  if (ctx.script && scriptOf(what) && scriptOf(what) !== ctx.script) return bad("not in the story's language");
+  const moved = movesOther(what, ctx, knowers);
+  if (moved) return bad("it moves " + moved + ", who is not off screen");
+  // three or more people saw it: that is not a secret, whatever the model called it
+  const visibility = raw.visibility === "secret" && witnesses.ids.length >= OPEN_WITNESSES ? "local" : raw.visibility;
   const whereRaw = str(raw.where);
   let where = cut(whereRaw, WHERE_MAX);
   let whereName = where;
@@ -896,7 +1970,7 @@ export function cleanEvent(raw, ctx) {
     if (!r.ok) return r;
     effects.push(r.effect);
   }
-  return { ok: true, event: { who: who.ids, what, where, whereName, when: cut(str(raw.when), WHEN_MAX), witnesses: witnesses.ids, visibility: raw.visibility, effects } };
+  return { ok: true, event: { who: who.ids, what, where, whereName, when: cut(str(raw.when), WHEN_MAX), witnesses: witnesses.ids, visibility, effects } };
 }
 
 const wordsOf = (t) => new Set(str(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3));
@@ -937,9 +2011,24 @@ export function buildEvents(list, ctx, { k = DEFAULT_CONFIG.k, afterKey, next = 
     // #675: the event that carries the rolled step of somebody's own plan (planTask); the first one that says so
     const p = ctx.plan && !events.some((e) => e.plan) && (raw.plan === true || str(raw.next)) && r.event.who.includes(ctx.plan.who) ? ctx.plan : null;
     const plan = p ? { plan: { who: p.who, id: p.id, outcome: p.outcome, got: p.got, next: cut(str(raw.next).split(" ").slice(0, 20).join(" "), 160) } } : {};
-    events.push({ id: "m" + n++, ...r.event, ...plan, ...(ctx.applies ? { applies: true } : {}), afterKey: str(afterKey), at: now, status: "active" });
+    // the next step of an earlier event (openEvents): one a pass, about one of the same people
+    const from = str(raw.continues) && !events.some((e) => e.continues) ? arr(ctx.open).find((o) => o.id === str(raw.continues) && o.who.some((w) => r.event.who.includes(w))) : null;
+    events.push({ id: "m" + n++, ...r.event, ...(from ? { continues: from.id } : {}), ...plan, ...(ctx.applies ? { applies: true } : {}), afterKey: str(afterKey), at: now, status: "active" });
   });
   return { events, dropped, next: n };
+}
+
+/** How many of the newest events a pass may carry on, and how old (in events) they may be. */
+const OPEN_MAX = 3;
+const OPEN_LOOK = 9;
+/**
+ * The events a pass may carry one step on: active, nothing follows them yet, fewer than STAGES steps, and somebody of theirs is
+ * off screen now (`free`). [{ id, who, what, step }], newest last.
+ */
+export function openEvents(events, free) {
+  const active = arr(events).filter((e) => e.status === "active");
+  const done = new Set(active.map((e) => str(e.continues)).filter(Boolean));
+  return active.slice(-OPEN_LOOK).filter((e) => !done.has(e.id) && e.who.some(free)).map((e) => ({ id: e.id, who: e.who, what: e.what, step: chainOf(active, e).length })).filter((e) => e.step < STAGES).slice(-OPEN_MAX);
 }
 
 // ---------- when a pass is due ----------
@@ -957,8 +2046,12 @@ export function clockMinutes(clock) {
  * Whether a pass should run now, and why. `snaps` is the Dashboard's `snapshots` (message key -> snapshot with `scene.new`,
  * `clock`), `msgs` the chat's messages on the active line. A pass needs the switch, at least `minReplies` replies since the
  * cursor, and no fight; then either a new scene began since the cursor (the one before it closed), or the story clock
- * moved by `clockHours`. Not due is `{ due: false, reason }`.
+ * moved by `clockHours`. A new scene a few story minutes later is "soon": nobody off screen has had time to do anything, so it
+ * waits until SCENE_MINUTES of story time have gathered since the last pass, or LONG_REPLIES replies when the clock hardly moves.
+ * A clock that says no time does not hold a scene back. Not due is `{ due: false, reason }`.
  */
+export const SCENE_MINUTES = 60;
+export const LONG_REPLIES = 24;
 export function dueReason({ state, cfg, msgs, snaps, inCombat = false }) {
   if (!cfg.enabled) return { due: false, reason: "off" };
   if (inCombat) return { due: false, reason: "combat" };
@@ -974,6 +2067,8 @@ export function dueReason({ state, cfg, msgs, snaps, inCombat = false }) {
   const now = clockMinutes(snapMap[to].clock);
   const span = from !== null && now !== null && now > from ? now - from : 0;
   const base = { from: at >= 0 ? line[at] : "", to, replies: newer.length, spanMinutes: span };
+  const timed = from !== null && now !== null;
+  if (sceneNew && timed && span < SCENE_MINUTES && newer.length < LONG_REPLIES) return { due: false, reason: "soon", ...base };
   if (sceneNew) return { due: true, reason: "scene", ...base };
   if (span >= cfg.clockHours * 60) return { due: true, reason: "clock", ...base };
   return { due: false, reason: "quiet", ...base };
@@ -1028,16 +2123,18 @@ const SYSTEM = [
   "You write what happens off screen in an ongoing story: what people who are NOT in the current scene do while time passes.",
   "You get the people (each with where they stand now, when known), the story's open threads, the fronts (factions with a goal and a clock), the places and the time that passed. Propose up to {K} small, concrete events that carry these people forward over that time. An event may be quiet: a visit, a purchase, a quarrel, a journey, a lie told, a secret kept, a message sent, a question asked.",
   "Rules:",
-  "- Use only the ids given. `who` are the people the event happens to (1 to 4), also the one it is done to (the patient being treated, the person taken somewhere); `witnesses` are other people who saw or heard it (0 to 4).",
-  "- Nobody who is in the scene may appear, and never the player's character.",
+  "- Use only the ids given; somebody without an id may be mentioned in `what`, never listed. `who` are the people the event happens to (1 to 4), also the one it is done to (the patient being treated, the person taken somewhere); `witnesses` are other people who saw or heard it (0 to 4).",
+  "- Nobody who is in the scene may act, and never the player's character: do not write what they do, say or feel, not even as part of somebody else's event.",
+  "- The scene's last lines are only there so you know the hour, the mood and the facts. Do not continue them.",
   "- Move people on. The time that passed is real: someone who was left in a bad moment has since been treated, moved, questioned, or has done something about it; show where they have got to and what it changed. Never replay the moment they were left in.",
   "- Prefer events that touch an open thread, a front or a person's `now` line, in a way the scene's people could learn of later. A person with nothing to do stays out: an empty list is a good answer.",
   "- Do not decide what the player's character does or feels. Do not resolve a front's goal; it may only move closer.",
-  "- `what` is one or two sentences (12 to 280 characters) in the language the story is told in; so are `where` (a place id from the list, or a few words) and `when` (a few words, or empty).",
-  "- `visibility`: secret (only who and witnesses ever learn it), local (people nearby will hear of it), public (the whole place will).",
+  "- `what` is one or two sentences (12 to 280 characters) in the language the story is told in; so are `where` (a place id from the list, or a few words) and `when` (a few words, or empty). Events fit the hour of the day and the time that passed: nobody crosses a country in an hour or shops at three in the morning.",
+  "- `witnesses`: think who would have been around. A street, an inn or a palace is seldom empty.",
+  "- `visibility`: local is the ordinary case (it is not hidden, so people of that place will hear of it), public (news the whole town or realm talks about), secret only when the people in it hide it on purpose.",
   "- `effects` (at most 3, usually none) are proposals from this list only: {\"type\":\"front_clock\",\"front\":\"f1\"}, {\"type\":\"relation\",\"a\":\"p1\",\"b\":\"p2\",\"change\":\"closer|cooler|break\"}, {\"type\":\"npc_moved\",\"who\":\"p1\",\"to\":\"l1\"}, {\"type\":\"injury_healed\",\"who\":\"p1\"}, {\"type\":\"mood\",\"who\":\"p1\",\"mood\":\"shaken, on edge\"} (how an event that touches a person leaves them, 1 to 5 words in English). A person in an effect must be in who or witnesses.",
   "- Do not repeat the recent events, not even reworded: an event is a step beyond them (a decision, a move, a meeting, a message), never the same moment again. If nothing fits, answer with an empty list.",
-  "Answer with one JSON object and nothing else: {\"events\":[{\"who\":[\"p1\"],\"what\":\"...\",\"where\":\"l1\",\"when\":\"...\",\"witnesses\":[],\"visibility\":\"secret\",\"effects\":[]}]}",
+  "Answer with one JSON object and nothing else: {\"events\":[{\"who\":[\"p1\"],\"what\":\"...\",\"where\":\"l1\",\"when\":\"...\",\"witnesses\":[\"p2\"],\"visibility\":\"local\",\"effects\":[]}]}",
 ].join("\n");
 
 const line = (id, name, extra, max = 160) => "- " + id + " " + cut(str(name), 60) + (extra ? ": " + cut(str(extra), max) : "");
@@ -1046,6 +2143,14 @@ const NOW_MAX = 200;
 const ABOUT_MAX = 140;
 const GOAL_MAX = 200;
 const TIES_MAX = 3;
+const BEFORE_MAX = 400;
+const SCENE_LINES = 2;
+const SCENE_LINE_MAX = 360;
+/** The end of a message as plain words: no code, no tags, no hidden thinking; cut at a word from the front. */
+const tailWords = (t, max) => {
+  const s = str(String(t || "").replace(/<(think|thinking|reasoning|vertep_plan)>[\s\S]*?<\/\1>/gi, " ").replace(/```[\s\S]*?```/g, " ").replace(/<(style|script)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]{1,300}>/g, " ").replace(/[*_#>|]+/g, " "));
+  return s.length > max ? "…" + s.slice(-max).replace(/^\S*\s/, "") : s;
+};
 const PERSON_MAX = 640;
 const whoWords = (p) => [p.about ? "is: " + cut(str(p.about), ABOUT_MAX) : "", p.goal ? "wants " + cut(str(p.goal), GOAL_MAX) : "", arr(p.ties).length ? "ties: " + p.ties.slice(0, TIES_MAX).join(", ") : "", p.where ? "at " + str(p.where) : "", p.agreed ? "has agreed to: " + cut(str(p.agreed), 160) : ""];
 
@@ -1059,7 +2164,12 @@ export function buildPrompt(input) {
   const out = [];
   const sc = isObj(input.scene) ? input.scene : {};
   out.push("Now: " + (str(sc.place) ? "the scene is at " + cut(str(sc.place), 80) + ". " : "") + (str(sc.label) ? "It was: " + cut(str(sc.label), 100) + ". " : "") + (arr(sc.present).length ? "In the scene: " + arr(sc.present).slice(0, 12).map((n) => cut(str(n), 40)).join(", ") + "." : "Nobody else is in the scene."));
-  out.push("Time that passed: " + spanWords(input.span || 0) + ".");
+  const hour = isObj(input.clock) ? [Number(input.clock.day) >= 1 ? "day " + Math.floor(Number(input.clock.day)) + " of the story" : "", str(input.clock.time), str(input.clock.band), str(input.clock.weather)].map((x) => cut(x, 40)).filter(Boolean).join(", ") : "";
+  if (hour) out.push("It is now: " + hour + ".");
+  out.push("Time that passed: " + (input.span ? spanWords(input.span) : "not said; take it as a short while") + ".");
+  if (str(input.before)) out.push("The story shortly before: " + cut(str(input.before), BEFORE_MAX));
+  const lines = arr(input.lines).filter(isObj).map((m) => (str(m.name) ? cut(str(m.name), 40) + ": " : "") + str(m.text)).filter(Boolean);
+  if (lines.length) out.push("The scene's last lines (do not continue them):\n" + lines.join("\n"));
   const fronts = arr(input.fronts).slice(0, 6);
   if (fronts.length) out.push("Fronts:\n" + fronts.map((f) => line(f.id, f.name, (f.goal ? "wants " + str(f.goal) : "") + (Number.isFinite(f.size) ? " (clock " + (Number(f.clock) || 0) + "/" + f.size + ")" : ""))).join("\n"));
   const threads = arr(input.threads).map((t) => cut(str(t), 160)).filter(Boolean).slice(0, 5);
@@ -1072,12 +2182,16 @@ export function buildPrompt(input) {
   if (places.length) out.push("Places:\n" + places.map((p) => line(p.id, p.name)).join("\n"));
   const recent = arr(input.recent).slice(-6);
   if (recent.length) out.push("Recent events (do not repeat):\n" + recent.map((t) => "- " + cut(str(t), 160)).join("\n"));
+  const open = arr(input.open);
+  if (open.length) out.push("Unfinished off screen. When it comes naturally, one of your events takes one of these a step on (what came of it, who found out, what they did next); add \"continues\":\"" + open[open.length - 1].id + "\" with its id and list one of the same people:\n" + open.map((o) => "- " + o.id + (o.step >= STAGES - 1 ? " (its next step ends it)" : "") + ": " + cut(str(o.what), 160)).join("\n"));
   // S3: the rumour texts the code's rolls asked for (rumourTasks), "" when none
   if (str(input.rumourTasks)) out.push(String(input.rumourTasks));
   // #675: the step of somebody's own plan the roll asked for (planTask), "" when none
   if (str(input.planTask)) out.push(String(input.planTask));
   // #675: two people the roll lets meet (meetTask), "" when none
   if (str(input.meetTask)) out.push(String(input.meetTask));
+  // last, where a small model still remembers it
+  if (str(input.language)) out.push("Write every `what`, `where`, `when`, `mood` and rumour in " + str(input.language) + ".");
   const system = SYSTEM.replace("{K}", String(k));
   const user = out.join("\n\n");
   return { system, user, tokens: Math.ceil((system.length + user.length) / 4) };
@@ -1176,7 +2290,8 @@ export function spoilerView(event, mode, index) {
   const base = { id: event.id, visibility: event.visibility, status: event.status };
   if (mode === "none") return base;
   const hint = { ...base, who: event.who.map(nameOf), where: event.whereName || event.where, when: event.when };
-  if (mode === "hints") return hint;
+  // what the player has learned in the story is no spoiler any more
+  if (mode === "hints") return event.toldUser ? { ...hint, what: event.what } : hint;
   return { ...hint, what: event.what, witnesses: event.witnesses.map(nameOf), effects: event.effects };
 }
 
@@ -1397,8 +2512,8 @@ export function cleanRumour(raw) {
     carriers,
     quiet: num(raw.quiet, 0, 1000, 0),
     status: raw.status === "faded" ? "faded" : "active",
-    // M3: a letter told the player; `by` is the carrier who wrote it
-    ...(isObj(raw.toldUser) && str(raw.toldUser.letter) ? { toldUser: { letter: str(raw.toldUser.letter), by: str(raw.toldUser.by) } } : {}),
+    // M3: a letter told the player; `by` is the carrier who wrote it. `news`: the offer that brought it into the scene
+    ...(isObj(raw.toldUser) && str(raw.toldUser.letter) ? { toldUser: { letter: str(raw.toldUser.letter), by: str(raw.toldUser.by) } } : isObj(raw.toldUser) && str(raw.toldUser.news) ? { toldUser: { news: str(raw.toldUser.news), by: str(raw.toldUser.by) } } : {}),
   };
 }
 
@@ -1439,25 +2554,30 @@ const pickOne = (list, random) => list[Math.min(list.length - 1, Math.floor((typ
  * What the code decides before the model is asked: which carriers pass a rumour on and whether a hop twists, whether a rumour is
  * born (about what, told by whom, how true), which rumours fade. Nothing is written; `rolls` is the log of every roll.
  * `rumours` the chat's active rumours, `events` its active events, `facts` from `factCandidates`, `ties` from `tiesOf`,
- * `present` a Set of ids in the scene. A carrier in the scene does not spread (they are busy in the story).
+ * `present` a Set of ids in the scene. A carrier in the scene does not spread (they are busy in the story), and one with nobody left
+ * to tell is not rolled for. A rumour is told by somebody other than the person it is about: a witness, or another who was there.
  */
 export function planRumours({ rumours, events, facts, ties, present, random, on = true }) {
   const plan = { hops: [], birth: null, fades: [], rolls: [] };
   if (!on) return plan;
   const here = present instanceof Set ? present : new Set();
   const live = arr(rumours).filter((r) => isObj(r) && r.status === "active");
+  // who was there, or knows the fact, hears no rumour about it
+  const knew = new Map([...arr(events).filter(isObj).map((e) => [e.id, [...arr(e.who), ...arr(e.witnesses)]]), ...arr(facts).map((f) => [f.id, arr(f.knowers)])]);
   for (const r of live) {
+    const first = knew.get(r.about) || [];
     const heard = new Set(r.carriers.map((c) => c.who));
     const need = SPREAD[r.visibility] ?? SPREAD.local;
     let hops = 0;
     for (const c of r.carriers) {
       if (hops >= HOPS_PER_PASS || heard.size >= CARRIERS_MAX) break;
       if (here.has(c.who)) continue;
+      const can = [...(ties.get(c.who) || [])].filter((p) => !heard.has(p) && !here.has(p) && p !== r.subject && !first.includes(p));
+      if (!can.length) continue;
       const got = roll(random);
       const hit = got < need;
-      const can = [...(ties.get(c.who) || [])].filter((p) => !heard.has(p) && !here.has(p));
-      plan.rolls.push({ kind: "spread", rumour: r.id, who: c.who, need, got, hit, ...(hit && !can.length ? { none: true } : {}) });
-      if (!hit || !can.length) continue;
+      plan.rolls.push({ kind: "spread", rumour: r.id, who: c.who, need, got, hit });
+      if (!hit) continue;
       const to = pickOne(can, random);
       const tg = roll(random);
       const twist = tg < TWIST;
@@ -1476,7 +2596,7 @@ export function planRumours({ rumours, events, facts, ties, present, random, on 
         .map((e) => ({ id: e.id, text: e.what, knowers: unique([...arr(e.who), ...arr(e.witnesses)]), visibility: e.visibility, subject: arr(e.who)[0] || "" })),
       ...arr(facts).filter((f) => !taken.has(f.id)),
     ]
-      .map((c) => ({ ...c, tellers: c.knowers.filter((k) => k !== "user" && !here.has(k)) }))
+      .map((c) => ({ ...c, tellers: c.knowers.filter((k) => k !== "user" && k !== c.subject && !here.has(k)) }))
       .filter((c) => c.tellers.length);
     if (cands.length) {
       const got = roll(random);
@@ -1506,45 +2626,73 @@ export function rumourTasks(plan, nameOf) {
       twisted: "It is GARBLED: keep the people but change one important detail (who did it, where, or what).",
       false: "It is FALSE: something that did not happen, about the same people, that sounds believable.",
     }[b.truth];
-    lines.push('- new: about ' + b.about + ' ("' + cut(b.aboutText, 160) + '"), told by ' + nameOf(b.source) + ". " + how);
+    lines.push('- new: about ' + b.about + ' ("' + cut(b.aboutText, 160) + '"), told by ' + nameOf(b.source) + ". " + (b.subject ? "Name " + nameOf(b.subject) + ". " : "") + how);
   }
-  for (const h of plan.hops.filter((x) => x.twist)) lines.push("- " + h.rumour + ": " + nameOf(h.from) + ' passes on "' + cut(h.text, 160) + '" to ' + nameOf(h.to) + "; write what " + nameOf(h.to) + " heard, with one detail changed.");
+  for (const h of plan.hops.filter((x) => x.twist)) lines.push("- " + h.rumour + ", to " + h.to + ": " + nameOf(h.from) + ' passes on "' + cut(h.text, 160) + '" to ' + nameOf(h.to) + "; write what " + nameOf(h.to) + " heard, with one detail changed.");
   if (!lines.length) return "";
   return [
-    "Rumours to write (one short sentence each, 12 to 200 characters, in the story's language, as people say it: \"they say...\", \"I heard...\"):",
+    "Rumours to write (one short sentence each, 12 to 200 characters, in the story's language, as people say it: \"they say...\", \"word is...\"; never say who told it, the next person repeats the same words):",
     ...lines,
-    'Add them to your answer as "rumours":[{"id":"new","text":"..."},{"id":"r1","text":"..."}] next to "events".',
+    'Add them to your answer as "rumours":[{"id":"new","text":"..."},{"id":"r1","to":"p2","text":"..."}] next to "events", one entry for each line above.',
   ].join("\n");
 }
 
-/** The `rumours` texts of the answer: Map(id -> text), only texts of a fair length. */
+/**
+ * The `rumours` texts of the answer, only those of a fair length. Two people may hear two versions of one rumour in a pass, so a text
+ * is kept as `id:hearer` when the answer says who heard it, else as `id#n` in the order given; `id` alone is the first one.
+ */
 export function rumourTexts(list) {
   const out = new Map();
   for (const x of arr(list)) {
     if (!isObj(x)) continue;
     const id = str(x.id);
     const text = str(x.text);
-    if ((id === "new" || RUMOUR_ID.test(id)) && text.length >= RUMOUR_TEXT_MIN && text.length <= RUMOUR_TEXT_MAX * 2 && !out.has(id)) out.set(id, cut(text, RUMOUR_TEXT_MAX));
+    if ((id !== "new" && !RUMOUR_ID.test(id)) || text.length < RUMOUR_TEXT_MIN || text.length > RUMOUR_TEXT_MAX * 2) continue;
+    const words = cut(text, RUMOUR_TEXT_MAX);
+    if (!out.has(id)) out.set(id, words);
+    if (id === "new") continue;
+    const to = str(x.to);
+    if (PERSON_ID.test(to)) {
+      if (!out.has(id + ":" + to)) out.set(id + ":" + to, words);
+    } else {
+      let n = 1;
+      while (out.has(id + "#" + n)) n++;
+      out.set(id + "#" + n, words);
+    }
   }
   return out;
 }
 
 /**
  * The plan and the model's texts put into the state. A hop that twists and a birth both need their text: without it they are
- * left out (and said in `notes`); a plain hop passes the teller's own version. Returns { rumours, nextRumour, notes, born, hops }.
+ * left out (and said in `notes`); a plain hop passes the teller's own version. `drifted(text, rumour)` says that a text talks about
+ * somebody else altogether: it is left out too. Returns { rumours, nextRumour, notes, born, hops }.
  */
-export function applyRumours(state, plan, texts, { key, at }) {
+export function applyRumours(state, plan, texts, { key, at, drifted = () => false }) {
   const notes = [];
   let next = num(state.nextRumour, 1, 1e9, 1);
   const byId = new Map(arr(state.rumours).map((r) => [r.id, { ...r, carriers: [...r.carriers] }]));
   const hopped = new Set();
   let hops = 0;
+  // the version written for this hearer; without a name on it, the texts of the rumour in the order its twisted hops were asked for
+  const asked = new Map();
+  const twistText = (h) => {
+    const n = (asked.get(h.rumour) || 0) + 1;
+    asked.set(h.rumour, n);
+    const many = plan.hops.filter((x) => x.twist && x.rumour === h.rumour).length > 1;
+    return texts.get(h.rumour + ":" + h.to) || texts.get(h.rumour + "#" + n) || (many ? "" : texts.get(h.rumour));
+  };
   for (const h of plan.hops) {
+    const written = h.twist ? twistText(h) : h.text;
     const r = byId.get(h.rumour);
     if (!r || r.status !== "active" || r.carriers.some((c) => c.who === h.to)) continue;
-    const text = h.twist ? texts.get(h.rumour) : h.text;
+    const text = written;
     if (!text) {
       notes.push(h.rumour + ": the changed version was not written, the hop to " + h.to + " is left out");
+      continue;
+    }
+    if (h.twist && drifted(text, r)) {
+      notes.push(h.rumour + ": the changed version is about somebody else, the hop to " + h.to + " is left out");
       continue;
     }
     r.carriers.push({ who: h.to, from: h.from, text, truth: h.twist && h.truth === "true" ? "twisted" : h.truth, key, at });
@@ -1561,6 +2709,7 @@ export function applyRumours(state, plan, texts, { key, at }) {
   if (plan.birth) {
     const text = texts.get("new");
     if (!text) notes.push("the new rumour about " + plan.birth.about + " was not written");
+    else if (drifted(text, plan.birth)) notes.push("the new rumour about " + plan.birth.about + " is about somebody else");
     else {
       const b = plan.birth;
       born = { id: "r" + next++, about: b.about, aboutText: b.aboutText, visibility: b.visibility, subject: b.subject, source: b.source, truth: b.truth, carriers: [{ who: b.source, from: "", text, truth: b.truth, key, at }], quiet: 0, status: "active" };
@@ -1568,6 +2717,20 @@ export function applyRumours(state, plan, texts, { key, at }) {
     }
   }
   return { rumours: [...byId.values()], nextRumour: next, notes, born, hops };
+}
+
+/**
+ * Whether a rumour's text left its subject: it names people the registry knows, and none of them is the subject, anybody its source
+ * names, or anybody who tells or hears it. A text that names nobody ("they say the well is poisoned") stays.
+ */
+export function rumourDrift(index) {
+  const people = [...index.byId.values()].filter((e) => e.kind === "person" && !str(e.merged));
+  return (text, r) => {
+    const named = people.filter((e) => namesPerson(text, e));
+    if (!named.length) return false;
+    const mine = new Set([str(r.subject), str(r.source), ...arr(r.carriers).map((c) => c.who)]);
+    return !named.some((e) => mine.has(str(e.id)) || namesPerson(str(r.aboutText), e));
+  };
 }
 
 /** A swipe or delete takes back the births and hops tied to a reply that is gone; a rumour whose source went is gone. */
@@ -1640,6 +2803,499 @@ export function markTold(state, ref, letterId, by) {
   }
   if (!arr(state.rumours).some(hit)) return null;
   return { ...state, rumours: state.rumours.map((r) => (hit(r) ? { ...r, toldUser: { letter: letterId, by: str(by) } } : r)) };
+}
+
+// ---------- news into the scene (the queue) ----------
+// An event nobody mentions is lost work. Code picks at most one piece of news for a reply, says how it gets there (somebody here saw it,
+// heard it, a trace is in this place, word is sent, people talk) and rolls whether now is the moment; the reply gets a short note.
+// The Dashboard's sensor then says whether the player learned it. An offer is tied to the reply before the one it was made to, so a
+// swipe is offered the same news and a deleted message takes the offer back. A secret event is never brought by the queue on its own.
+
+/** Replies between two pieces of news, and the chance (of 100) that a reply past the gap carries one. */
+export const NEWS_RATES = { never: null, rare: { gap: 8, need: 40 }, usual: { gap: 3, need: 60 } };
+/** How often one piece of news is offered before it is let go, and after how many replies nobody brings it up any more. */
+export const NEWS_TRIES = 2;
+export const NEWS_AGE = 40;
+const OFFERS_KEEP = 60;
+const NEWS_LOG_KEEP = 40;
+const REMOVED_KEEP = 30;
+const SKIPS_KEEP = 10;
+/** Only the newest messages are looked at: older ones may be in a closed part of the transcript. */
+const NEWS_LOOK = 120;
+const NEWS_TEXT_MAX = 300;
+/** The most tokens the note takes in the reply prompt (insertCeiling and the engine plugin's table say the same). */
+export const NEWS_BLOCK_TOKENS = 420;
+const NEWS_WAYS = ["witness", "hearsay", "trace", "word", "talk"];
+const NEWS_ACTS = ["pull", "fade", "yes"];
+const NEWS_REF = /^[mr]\d{1,6}$/;
+/** A chain of events that carry one another on: a start, a development, an end. */
+export const STAGES = 3;
+
+const spoken = (m) => m.role !== "user" && m.role !== "system" && !m.picture;
+const isReply = (m) => spoken(m) && !!str(m.text);
+/** The key of the reply before message `i`, "start" when there is none: what an offer to the reply at `i` is tied to. */
+export function replyBefore(msgs, i) {
+  for (let j = i - 1; j >= 0 && j >= i - NEWS_LOOK; j--) if (isReply(msgs[j])) return keyOf(msgs[j]);
+  return "start";
+}
+/** The replies of the newest messages by what an offer to them is tied to: Map(key of the reply before -> { key, text }). */
+export function replyRows(msgs) {
+  const out = new Map();
+  let prev = null;
+  for (let i = Math.max(0, msgs.length - NEWS_LOOK); i < msgs.length; i++) {
+    if (!isReply(msgs[i])) continue;
+    out.set(prev === null ? replyBefore(msgs, i) : prev, { key: keyOf(msgs[i]), text: String(msgs[i].text || "") });
+    prev = keyOf(msgs[i]);
+  }
+  return out;
+}
+
+/** 1 to 100 out of a text: the same reply and its swipes get the same roll. */
+export function rollFrom(text) {
+  let h = 2166136261;
+  for (const ch of String(text)) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822519) >>> 0;
+  h ^= h >>> 13;
+  return ((h >>> 0) % 100) + 1;
+}
+
+const stemsOf = (t) => new Set(str(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4).map((w) => w.slice(0, 5)));
+/** Without the sensor's word: a reply that uses a third of the news' own words (at least three) told it. */
+export function soundsIn(text, news) {
+  const want = stemsOf(news);
+  const has = stemsOf(text);
+  let hit = 0;
+  for (const w of want) if (has.has(w)) hit++;
+  return hit >= 3 && hit / want.size >= 0.34;
+}
+
+/** What the queue keeps of a loaded file, made safe. */
+function cleanNews(raw) {
+  const offers = arr(raw.offers)
+    .filter((o) => isObj(o) && NEWS_REF.test(str(o.ref)) && NEWS_WAYS.includes(o.way) && str(o.for))
+    .map((o) => ({ ...o, with: arr(o.with).map(str).filter((x) => NEWS_REF.test(x)), text: cut(str(o.text), NEWS_TEXT_MAX), result: o.result === "told" || o.result === "no" ? o.result : "" }))
+    .slice(-OFFERS_KEEP);
+  return {
+    offers,
+    marks: Object.fromEntries(Object.entries(isObj(raw.marks) ? raw.marks : {}).filter(([k, v]) => NEWS_REF.test(k) && NEWS_ACTS.includes(v))),
+    skips: arr(raw.skips).map(str).filter(Boolean).slice(-SKIPS_KEEP),
+    removed: arr(raw.removed).filter((x) => isObj(x) && isObj(x.event) && /^m\d{1,6}$/.test(str(x.event.id))).map((x) => ({ event: x.event, rumours: arr(x.rumours).map(cleanRumour).filter(Boolean) })).slice(-REMOVED_KEEP),
+    newsLog: arr(raw.newsLog).filter((l) => isObj(l) && str(l.kind)).slice(-NEWS_LOG_KEEP),
+    nextOffer: num(raw.nextOffer, 1, 1e9, offers.length + 1),
+  };
+}
+
+/** A line for the log, once: the same thing said again about the same reply changes nothing. */
+const newsNote = (state, entry) => {
+  const last = state.newsLog[state.newsLog.length - 1];
+  if (last && last.kind === entry.kind && last.why === entry.why && last.ref === entry.ref && (last.for === entry.for || entry.kind === "held")) return state;
+  return { ...state, newsLog: [...state.newsLog, entry].slice(-NEWS_LOG_KEEP) };
+};
+
+/**
+ * What became of each offer: the reply it was made to, and whether the player learned the news there. The Dashboard's snapshot of that
+ * reply says so (`news: { ref, told }`); a reply it has not read is judged by its words once `final` (the next reply is being built) or
+ * once a snapshot without a word on it exists. What was told is marked on the event or the rumour (`toldUser`), and a mark whose
+ * reply is gone is taken off. Returns the same object when nothing changed.
+ */
+export function settleOffers(state, msgs, snaps, { final = false, now = 0 } = {}) {
+  if (!state.offers.length) return state;
+  const rows = replyRows(msgs);
+  const line = new Map(msgs.map((m, i) => [keyOf(m), i]));
+  let next = state;
+  const offers = [];
+  for (const o of state.offers) {
+    if (o.for !== "start" && !line.has(o.for)) continue;
+    const r = rows.get(o.for);
+    if (!r) {
+      // no reply follows yet; far back in a long chat what was settled stays
+      const far = (o.for === "start" ? -1 : line.get(o.for)) < msgs.length - NEWS_LOOK;
+      offers.push(o.result && !far ? { ...o, reply: "", result: "" } : o);
+      continue;
+    }
+    if (o.only && o.only !== r.key) {
+      offers.push(o.result ? { ...o, reply: "", result: "" } : o);
+      continue;
+    }
+    const snap = isObj(snaps[r.key]) ? snaps[r.key] : null;
+    const said = snap && isObj(snap.news) && str(snap.news.ref) === o.ref ? snap.news : null;
+    const result = said ? (said.told === true ? "told" : "no") : snap || final ? (soundsIn(r.text, o.text) ? "told" : "no") : o.reply === r.key ? o.result : "";
+    if (result === o.result && o.reply === r.key) {
+      offers.push(o);
+      continue;
+    }
+    offers.push({ ...o, reply: r.key, result, judged: said ? "sensor" : "words" });
+    if (result) next = newsNote(next, { at: now, kind: result, ref: o.ref, way: o.way, by: o.by, try: o.try, for: o.for });
+  }
+  const same = offers.length === state.offers.length && offers.every((o, i) => o === state.offers[i]);
+  // which items the player knows by way of an offer: `news:<offer id>`; a letter's own mark is left alone
+  const told = new Map();
+  for (const o of offers) if (o.result === "told") for (const ref of [o.ref, ...o.with]) if (!told.has(ref)) told.set(ref, o);
+  let touched = false;
+  const events = next.events.map((e) => {
+    const mine = str(e.toldUser);
+    if (mine && !mine.startsWith("news:")) return e;
+    const o = told.get(e.id);
+    const want = o ? "news:" + o.id : "";
+    if (want === mine) return e;
+    touched = true;
+    const { toldUser: _was, ...rest } = e;
+    return want ? { ...rest, toldUser: want } : rest;
+  });
+  const rumours = next.rumours.map((r) => {
+    if (isObj(r.toldUser) && r.toldUser.letter) return r;
+    const o = told.get(r.id);
+    const mine = isObj(r.toldUser) ? r.toldUser.news : "";
+    if ((o ? o.id : "") === (mine || "")) return r;
+    touched = true;
+    const { toldUser: _was, ...rest } = r;
+    return o ? { ...rest, toldUser: { news: o.id, by: o.teller || o.by } } : rest;
+  });
+  if (same && !touched) return state;
+  return { ...next, offers, events, rumours };
+}
+
+/** The chain an event belongs to, oldest first: [event] when it carries nothing on. */
+export function chainOf(events, e) {
+  const byId = new Map(events.map((x) => [x.id, x]));
+  const out = [e];
+  for (let x = e; str(x.continues) && byId.has(x.continues) && out.length < STAGES; ) {
+    x = byId.get(x.continues);
+    if (out.includes(x)) break;
+    out.unshift(x);
+  }
+  return out;
+}
+
+const triesOf = (state, ref) => state.offers.filter((o) => o.ref === ref && o.result === "no").length;
+const replyCount = (msgs, key) => {
+  const at = key === "start" ? -1 : msgs.findIndex((m) => keyOf(m) === key);
+  if (at < 0 && key !== "start") return 0;
+  let n = 0;
+  for (let i = at + 1; i < msgs.length; i++) if (spoken(msgs[i])) n++;
+  return n;
+};
+
+/**
+ * Every piece of news that could still reach the player, best first: [{ ref, kind, text, with, way, by, teller, score, age, tries }].
+ * `sc`: { index, msgs (up to the reply that is written), present (Set of ids), place (the scene's place, as words), known (Set of ids who
+ * know the player: cards and people of the Dashboard), voice (the one person this reply may play, "" for all), userText }.
+ * An item without a way is listed with `way: ""`: it waits for somebody who can bring it.
+ */
+export function newsCandidates(state, sc) {
+  const { index } = sc;
+  const keys = new Set(sc.msgs.map(keyOf));
+  const active = state.events.filter((e) => e.status === "active" && keys.has(e.afterKey));
+  const carriedOn = new Set(active.map((e) => str(e.continues)).filter(Boolean));
+  const here = (id) => {
+    const e = index.resolve(id);
+    return !!e && sc.present.has(str(e.id)) && !index.isPlayer(id) && (!sc.voice || sc.voice === str(e.id));
+  };
+  const placeId = (words, id) => {
+    const e = id ? index.resolve(id) : null;
+    if (e) return str(e.id);
+    const hit = str(words) ? resolveName(index.reg, str(words), "place") : null;
+    return hit && hit.id ? str(hit.id) : "";
+  };
+  const scenePlace = placeId(sc.place, "");
+  const heard = " " + str(sc.userText).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ") + " ";
+  const askedAbout = (ids) => heard.trim() && ids.some((id) => {
+    const e = index.resolve(id);
+    // somebody who stands here is spoken to, not asked about
+    if (!e || sc.present.has(str(e.id)) || index.isPlayer(id)) return false;
+    return namesOf(e).some((n) => {
+      const w = n.toLowerCase().split(/\s+/)[0];
+      return w.length >= 3 && heard.includes(" " + (w.length > 5 ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w));
+    });
+  });
+  const out = [];
+  const put = (x, ways) => {
+    const mark = state.marks[x.ref] || "";
+    if (mark === "fade") return;
+    const pulled = mark === "pull";
+    // asked for by hand it is tried twice more
+    if (x.tries >= NEWS_TRIES * (pulled ? 2 : 1)) return;
+    const asked = !x.secret && askedAbout(x.about);
+    if (!pulled && !asked && x.age > NEWS_AGE) return;
+    if (x.secret && !pulled) return;
+    const way = ways.find((w) => w.ok) || (pulled || (asked && x.open) ? { way: x.secret ? "trace" : "talk", by: "", score: 1 } : null);
+    out.push({ ...x, asked, pulled, approved: mark === "yes", way: way ? way.way : "", by: way ? way.by || "" : "", teller: way ? way.teller || "" : "", text: way && way.text ? way.text : x.text, score: (pulled ? 1000 : 0) + (asked ? 100 : 0) + (way ? way.score : 0) + (x.open ? 10 : 0) + (x.front ? 10 : 0) + Math.max(0, 10 - x.age) });
+  };
+  for (const e of active) {
+    if (e.toldUser || carriedOn.has(e.id)) continue;
+    const chain = chainOf(active, e).slice(0, -1).filter((x) => !x.toldUser && x.visibility !== "secret");
+    const did = e.who.find(here) || "";
+    const saw = e.witnesses.find(here) || "";
+    const away = e.who.find((id) => {
+      const p = index.resolve(id);
+      return p && !index.isPlayer(id) && !sc.present.has(str(p.id)) && sc.known.has(str(p.id));
+    }) || "";
+    const there = placeId(e.whereName, PLACE_ID.test(e.where) ? e.where : "");
+    put(
+      { ref: e.id, kind: "event", text: e.what, before: chain.map((x) => x.what).join(" "), with: chain.map((x) => x.id), about: [...e.who, ...e.witnesses], secret: e.visibility === "secret", open: e.visibility === "public", front: arr(e.effects).some((f) => f.type === "front_clock"), age: replyCount(sc.msgs, e.afterKey), tries: triesOf(state, e.id), when: e.when, where: e.whereName || e.where, did: !!did },
+      [
+        { way: "witness", ok: !!(did || saw), by: did || saw, score: 30 },
+        { way: "trace", ok: !!there && there === scenePlace, by: "", score: 20 },
+        { way: "word", ok: !!away, by: away, score: 12 },
+        { way: "talk", ok: e.visibility === "public", by: "", score: 5 },
+      ],
+    );
+  }
+  for (const r of state.rumours) {
+    if (r.status !== "active" || r.toldUser) continue;
+    const c = r.carriers.find((x) => here(x.who) && (!x.key || keys.has(x.key)));
+    const about = active.find((e) => e.id === r.about);
+    // a true rumour of something the player knows already is no news
+    if (about && about.toldUser && (c || r.carriers[0]).truth === "true") continue;
+    put(
+      { ref: r.id, kind: "rumour", text: (c || r.carriers[0]).text, before: "", with: [], about: [r.subject], secret: r.visibility === "secret", open: false, front: false, age: r.carriers[0].key ? replyCount(sc.msgs, r.carriers[0].key) : 0, tries: triesOf(state, r.id), when: "", where: "", did: false },
+      [{ way: "hearsay", ok: !!c, by: c ? c.who : "", teller: c ? c.who : "", text: c ? c.text : "", score: 24 }],
+    );
+  }
+  const n = (ref) => Number(ref.slice(1));
+  return out.sort((a, b) => (b.way ? 1 : 0) - (a.way ? 1 : 0) || b.score - a.score || n(b.ref) - n(a.ref));
+}
+
+/**
+ * What the next reply carries: { item, why, got, need, try } or { hold, item?, left?, got?, need? }. `why`: pulled (the player asked for
+ * it), approved, retry (the first try did not sound), asked (the player speaks of somebody in it), roll. `hold`: off, skip, scene (a
+ * fight or an intimate scene), nothing, ask (waits for the player's yes), gap (the last news was `left` replies too near), roll.
+ */
+export function pickNews(state, sc, cfg) {
+  if (state.skips.includes(sc.after)) return { hold: "skip" };
+  const all = newsCandidates(state, sc);
+  const list = all.filter((x) => x.way);
+  const pulled = list.find((x) => x.pulled);
+  if (pulled) return { item: pulled, why: "pulled", try: pulled.tries + 1 };
+  const rate = NEWS_RATES[cfg.news];
+  if (!rate) return { hold: "off" };
+  const top = list[0] || null;
+  if (!top) return { hold: "nothing", waiting: all.length };
+  if (sc.direction === "combat" || sc.direction === "explicit") return { hold: "scene", item: top, scene: sc.direction };
+  const last = state.offers.filter((o) => o.reply).slice(-1)[0];
+  const again = last && last.result === "no" ? list.find((x) => x.ref === last.ref) : null;
+  const asked = list.find((x) => x.asked);
+  const pool = cfg.newsAsk ? list.filter((x) => x.approved) : list;
+  if (cfg.newsAsk && !pool.length) return { hold: "ask", item: again || asked || top };
+  if (again && pool.includes(again)) return { item: again, why: "retry", try: again.tries + 1 };
+  if (asked && pool.includes(asked)) return { item: asked, why: "asked", try: asked.tries + 1 };
+  if (cfg.newsAsk) return { item: pool[0], why: "approved", try: pool[0].tries + 1 };
+  const since = last ? replyCount(sc.msgs, last.reply) : rate.gap;
+  if (since < rate.gap) return { hold: "gap", item: top, left: rate.gap - since };
+  const got = rollFrom(state.chatId + "|" + sc.after + "|news");
+  if (got > rate.need) return { hold: "roll", item: top, got, need: rate.need };
+  return { item: top, why: "roll", got, need: rate.need, try: top.tries + 1 };
+}
+
+/** A text of a model or a card as it goes into the note: a bracket would close the note, a macro would be expanded. */
+const noteText = (v) => str(v).replace(/\{\{\s*user\s*\}\}/gi, "the player's character").replace(/\{\{|\}\}/g, "").replace(/\[/g, "(").replace(/\]/g, ")");
+
+/** The note for the reply. The news itself is in the story's language, the rest in English, like every other insert. */
+export function newsBlock(o, nameOf, user) {
+  const by = o.by ? noteText(nameOf(o.by)) : "";
+  const you = noteText(user) || "the player's character";
+  const facts = (str(o.before) ? cut(noteText(o.before), 160) + " Then: " : "") + noteText(o.text);
+  const at = [noteText(o.when), noteText(o.where)].filter(Boolean).join(", ");
+  const how = {
+    witness: by + (o.did ? " was part of this" : " saw or heard this") + " and brings it up now: in " + by + "'s own words and with " + by + "'s own feeling about it, or by a look or a slip if " + by + " would rather not say it straight.",
+    hearsay: by + " heard this talk and passes it on as hearsay, in " + by + "'s own words. Nobody here can vouch for it.",
+    trace: "It happened in this very place. Something it left behind is noticed now, clear enough that " + you + " can tell what happened.",
+    word: by + " is not here and lets " + you + " know now, the way people reach each other in this world: a call, a message, a letter, somebody sent with word.",
+    talk: "It is no secret. It reaches the scene by talk nearby, a passer-by, a notice or the day's news, whichever this place has.",
+  }[o.way];
+  return "[News from off screen: " + you + " does not know this yet, and learns it in this reply.\n" + facts + (at ? " (" + at + ")" : "") + "\n" + how + "\nGive it a line or two inside the scene and let people react; do not turn the reply into a report. Answer what " + you + " just said or did as well. If the story has already shown otherwise, the story is right: leave this out. Never mention this note.]";
+}
+
+/** The same words the Dashboard takes for sleep (plugins/relations `ASLEEP`). */
+const ASLEEP = /\b(?:asleep|sleeping|unconscious|passed out|knocked out|fainted|in a coma)\b/i;
+
+/** The scene the next reply is written in, as the queue needs it. `msgs` end with the message before that reply. */
+function newsScene(fsx, chatId, msgs, { speakerName = "", group = false, userText = "" } = {}) {
+  const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
+  const snaps = isObj(dash) && isObj(dash.snapshots) ? dash.snapshots : {};
+  let last = {};
+  for (let i = msgs.length - 1; i >= 0; i--) if (isObj(snaps[keyOf(msgs[i])])) {
+    last = snaps[keyOf(msgs[i])];
+    break;
+  }
+  const index = registryOf(fsx, chatId);
+  const personIds = isObj(dash) ? dash.personIds : null;
+  // who sleeps is in the scene and brings nothing
+  const asleep = (n) => isObj(last.chars) && isObj(last.chars[n]) && ASLEEP.test(str(last.chars[n].condition));
+  const present = presentIds(index, arr(last.present).map(str).filter((n) => !asleep(n)), personIds);
+  const known = new Set(byPerson(isObj(last.chars) ? last.chars : {}, index, personIds).keys());
+  for (const e of index.byId.values()) if (e.kind === "person" && e.src === "card") known.add(str((index.resolve(str(e.id)) || e).id));
+  const voice = group && speakerName && !REG_NARR.test(speakerName) ? [...presentIds(index, [speakerName], personIds)][0] || "" : "";
+  return { index, msgs, snaps, present, known, voice, place: isObj(last.clock) ? str(last.clock.place) : "", direction: isObj(last.scene) ? str(last.scene.direction) : "", after: replyBefore(msgs, msgs.length), userText };
+}
+
+/** The offer a pick becomes. */
+const offerOf = (state, pick, sc, now) => {
+  const x = pick.item;
+  return { id: "n" + state.nextOffer, ref: x.ref, kind: x.kind, with: x.with, way: x.way, by: x.by, ...(x.teller ? { teller: x.teller } : {}), did: x.did, text: cut(x.text, NEWS_TEXT_MAX), before: cut(x.before, 160), when: x.when, where: x.where, for: sc.after, at: now, try: pick.try || 1, why: pick.why, ...(pick.need ? { got: pick.got, need: pick.need } : {}), result: "" };
+};
+
+const NEWS_OPS = ["send", "next", "swipe"];
+/** The reply hook: at most one piece of news as a note before the player's words. It writes only this plugin's own state file. */
+export function llmRequest(ctx, host) {
+  if (!ctx || ctx.key !== "reply") return null;
+  const req = ctx.request || {};
+  const chatId = String(req.sessionId || "");
+  const fsx = host && host.fs ? host.fs : null;
+  if (!fsx || !ID.test(chatId) || !Array.isArray(req.messages)) return null;
+  const turn = isObj(ctx.turn) ? ctx.turn : isObj(req.turn) ? req.turn : {};
+  if (!NEWS_OPS.includes(str(turn.op))) return null;
+  try {
+    const cfg = readConfig(fsx);
+    if (!cfg.enabled) return null;
+    const chat = readChat(fsx, chatId);
+    if (!chat || boardOff(chat.meta)) return null;
+    const was = loadState(fsx, chatId);
+    if (!was.events.length && !was.rumours.length) return null;
+    let msgs = chat.msgs;
+    if (str(turn.op) === "swipe") {
+      // a swipe writes a reply again: the scene is what stood before it
+      let at = msgs.length - 1;
+      while (at >= 0 && (str(turn.targetId) ? msgs[at].id !== turn.targetId : !spoken(msgs[at]))) at--;
+      if (at < 0) return null;
+      msgs = msgs.slice(0, at);
+    }
+    // the player's words from the chat, not from the request: a preset may put its own text in the user role
+    const line = msgs.slice(-NEWS_LOOK).filter((m) => m.role === "user" && !m.hidden && str(m.text)).slice(-1)[0];
+    const userText = str(turn.userText) || (line ? str(line.text) : "");
+    const sc = newsScene(fsx, chatId, msgs, { speakerName: str(turn.speakerName), group: !!chat.meta.groupId, userText: userText.slice(-1200) });
+    const now = Date.now();
+    let state = settleOffers(was, msgs, sc.snaps, { final: true, now });
+    // a swipe of the reply gets the news its first version was offered
+    let offer = state.skips.includes(sc.after) ? null : state.offers.find((o) => o.for === sc.after && !o.only) || null;
+    if (!offer) {
+      const pick = pickNews(state, sc, cfg);
+      if (pick.item && !pick.hold) {
+        offer = offerOf(state, pick, sc, now);
+        state = newsNote({ ...state, offers: [...state.offers, offer].slice(-OFFERS_KEEP), nextOffer: state.nextOffer + 1 }, { at: now, kind: "offer", ref: offer.ref, way: offer.way, by: offer.by, why: offer.why, try: offer.try, ...(offer.need ? { got: offer.got, need: offer.need } : {}), for: sc.after });
+      } else if (pick.hold === "scene" || pick.hold === "roll") {
+        state = newsNote(state, { at: now, kind: "held", why: pick.hold === "scene" ? pick.scene : "roll", ref: pick.item.ref, ...(pick.need ? { got: pick.got, need: pick.need } : {}), for: sc.after });
+      }
+    }
+    if (state !== was) saveState(fsx, state);
+    if (!offer) return null;
+    const user = sc.index.byId.get("user");
+    const text = newsBlock(offer, nameIn(sc.index), user ? str(user.name) : "");
+    return { messages: beforeLast(req.messages, text), promptSources: { parts: [{ kind: "plugin", label: "Meanwhile · news", text }] } };
+  } catch (e) {
+    try {
+      host.log("meanwhile news: " + (e && e.message ? e.message : String(e)));
+    } catch {}
+    return null;
+  }
+}
+
+const boardOff = (meta) => isObj(meta) && isObj(meta.promptBoard) && arr(meta.promptBoard.off).includes("plugin:meanwhile");
+/** The note right before the newest message that is not a system one. */
+function beforeLast(messages, text) {
+  for (let i = messages.length - 1; i >= 0; i--) if (messages[i] && messages[i].role !== "system") return [...messages.slice(0, i), { role: "system", content: text }, ...messages.slice(i)];
+  return [...messages, { role: "system", content: text }];
+}
+
+/** The room the note may take, for the engine plugin's reserve; its own table (hookInsertTable) says the same. */
+export function insertCeiling(ctx, host) {
+  const fsx = host && host.fs ? host.fs : null;
+  const chatId = ctx && typeof ctx.chatId === "string" ? ctx.chatId : "";
+  if (!fsx || !ID.test(chatId)) return { ceilings: [] };
+  const cfg = readConfig(fsx);
+  const on = cfg.enabled && !boardOff(readJson(fsx, "chats/" + chatId + ".meta.json", null));
+  return { ceilings: [{ id: "meanwhile news", tokens: on ? NEWS_BLOCK_TOKENS : 0 }] };
+}
+
+/**
+ * Where a piece of news stands: told (the player knows), gone (let go by hand, tried enough, too old, or carried on by a later event),
+ * way (the next reply carries it), wait (it waits for the player's yes), secret, draft (nobody can bring it yet, or its turn is later).
+ */
+export function newsStatus(state, x, { coming, cfg, msgs }) {
+  if (x.toldUser) return "told";
+  const mark = state.marks[x.id] || "";
+  if (mark === "fade") return "gone";
+  if (coming && coming.item && coming.item.ref === x.id) {
+    if (!coming.hold) return "way";
+    if (coming.hold === "ask") return "wait";
+    if (coming.hold !== "off") return "way";
+  }
+  if (mark === "pull") return triesOf(state, x.id) >= NEWS_TRIES * 2 ? "gone" : "way";
+  if (x.visibility === "secret") return "secret";
+  if (cfg.news === "never") return "draft";
+  if (triesOf(state, x.id) >= NEWS_TRIES) return "gone";
+  const key = x.afterKey || (arr(x.carriers)[0] || {}).key || "";
+  if (key && replyCount(msgs, key) > NEWS_AGE) return "gone";
+  if (x.afterKey && state.events.some((e) => e.status === "active" && e.continues === x.id)) return "gone";
+  return "draft";
+}
+
+/**
+ * POST /meanwhile/act { chatId, ref, do }: the player's say. pull: the next reply brings it; fade: it stays off screen; yes: it may come
+ * (with "Ask me first"); back: takes any of these back; drop: the event leaves the story with its rumours (what was counted stays);
+ * restore: puts it back; without { key }: the reply `key` is written again without its news; apart { id }: that person is not the player.
+ */
+function actRoute(req, host) {
+  const fsx = host.fs;
+  const b = isObj(req.body) ? req.body : {};
+  const chatId = str(b.chatId);
+  const ref = str(b.ref);
+  const act = str(b.do);
+  if (!ID.test(chatId)) return ok({ error: "chatId required" }, 400);
+  const chat = readChat(fsx, chatId);
+  if (!chat) return ok({ error: "no such chat" }, 404);
+  if (act === "apart") {
+    const reg = regLoad(fsx, chatId);
+    if (!PERSON_ID.test(str(b.id)) || !regApart(reg, "user", str(b.id))) return ok({ ok: false, reason: "gone" });
+    regSave(fsx, reg);
+    return ok({ ok: true });
+  }
+  const now = Date.now();
+  let state = settle(fsx, loadState(fsx, chatId), chat.msgs);
+  const log = (kind) => (state = newsNote(state, { at: now, kind, ref, by: "", why: "hand", for: "" }));
+  if (act === "without") {
+    const o = state.offers.find((x) => x.reply && x.reply === str(b.key));
+    if (!o) return ok({ ok: false, reason: "gone" });
+    // the player has just turned it down: what they asked for by hand before does not bring it straight back
+    const { [o.ref]: _asked, ...marks } = state.marks;
+    state = { ...state, marks, offers: state.offers.map((x) => (x === o ? { ...x, only: o.reply } : x)), skips: [...state.skips.filter((k) => k !== o.for), o.for].slice(-SKIPS_KEEP) };
+    saveState(fsx, state);
+    return ok({ ok: true });
+  }
+  if (!NEWS_REF.test(ref)) return ok({ error: "ref required" }, 400);
+  if (act === "restore") {
+    const x = state.removed.find((r) => r.event.id === ref);
+    if (!x) return ok({ ok: false, reason: "gone" });
+    const n = (e) => Number(str(e.id).slice(1));
+    state = { ...state, removed: state.removed.filter((r) => r !== x), events: [...state.events, x.event].sort((p, q) => n(p) - n(q)), rumours: [...state.rumours, ...x.rumours].sort((p, q) => n(p) - n(q)) };
+    log("restore");
+  } else {
+    const event = state.events.find((e) => e.id === ref && e.status === "active");
+    const rumour = state.rumours.find((r) => r.id === ref);
+    if (!event && !rumour) return ok({ ok: false, reason: "gone" });
+    if (act === "drop") {
+      const marks = { ...state.marks };
+      delete marks[ref];
+      state = event
+        ? { ...state, marks, events: state.events.filter((e) => e !== event), rumours: state.rumours.filter((r) => r.about !== ref), removed: [...state.removed, { event, rumours: state.rumours.filter((r) => r.about === ref) }].slice(-REMOVED_KEEP) }
+        : { ...state, marks, rumours: state.rumours.map((r) => (r === rumour ? { ...r, status: "faded" } : r)) };
+      log("drop");
+    } else if (NEWS_ACTS.includes(act)) {
+      state = { ...state, marks: { ...state.marks, [ref]: act } };
+      log(act);
+    } else if (act === "back") {
+      const marks = { ...state.marks };
+      delete marks[ref];
+      state = { ...state, marks };
+      log("back");
+    } else return ok({ error: "unknown action" }, 400);
+  }
+  saveState(fsx, state);
+  try {
+    writeFeed(fsx);
+  } catch {}
+  return ok({ ok: true });
 }
 
 // ---------- the feed for Social (M4) ----------
@@ -1722,7 +3378,7 @@ const loadState = (fsx, chatId) => cleanState(readJson(fsx, stateFile(chatId), n
 const saveState = (fsx, st) => fsx.write(stateFile(st.chatId), JSON.stringify(st, null, 2));
 const registryOf = (fsx, chatId) => {
   const reg = readJson(fsx, "registry/" + chatId.replace(/[^\w-]/g, "_") + ".json", null);
-  return registryIndex(isObj(reg) ? reg.entities : []);
+  return registryIndex(isObj(reg) ? reg.entities : [], isObj(reg) ? reg.apart : []);
 };
 
 function readChat(fsx, chatId) {
@@ -1819,9 +3475,12 @@ export function gatherInput(fsx, chatId, state, cfg, due, msgs = []) {
   const fronts = arr(isObj(world) ? world.fronts : []).filter((x) => isObj(x) && x.status !== "past" && /^f\d{1,6}$/.test(str(x.id)));
   const regIds = isObj(world) && isObj(world.regIds) ? world.regIds : {};
   const seen = new Set();
+  // people of the world left out because they look like the player's character: the log names them
+  const doubles = [];
   const take = (id) => {
     const e = index.resolve(id);
-    if (!e || e.kind !== "person" || e.id === "user" || present.has(str(e.id)) || seen.has(str(e.id))) return null;
+    if (e && index.player.has(str(e.id)) && !doubles.includes(str(e.id))) doubles.push(str(e.id));
+    if (!e || e.kind !== "person" || index.isPlayer(id) || present.has(str(e.id)) || seen.has(str(e.id))) return null;
     seen.add(str(e.id));
     return e;
   };
@@ -1847,8 +3506,18 @@ export function gatherInput(fsx, chatId, state, cfg, due, msgs = []) {
     absent.push({ id: str(e.id), name: str(e.name), about, ...life, goal: life.goal || (main ? cardGoal(card) : "") });
   }
   const places = [...index.byId.values()].filter((e) => e.kind === "place" && !str(e.merged)).map((e) => ({ id: str(e.id), name: str(e.name) }));
+  // the hour, the language and the end of the scene: what the pass must fit
+  const at = msgs.findIndex((m) => keyOf(m) === due.to);
+  const told = msgs.slice(0, at < 0 ? msgs.length : at + 1).filter((m) => str(m.text) && (m.role === "char" || m.role === "user"));
+  const prose = told.filter((m) => m.role === "char").slice(-3).map((m) => tailWords(m.text, 1500)).join(" ");
+  const lit = readJson(fsx, "litopys/chats/" + chatId + ".json", null);
+  const chapter = arr(isObj(lit) ? lit.chapters : []).filter((c) => isObj(c) && str(c.text)).slice(-1)[0];
   const input = {
     k: cfg.k,
+    clock: isObj(last.clock) ? last.clock : null,
+    language: storyLanguage(prose),
+    before: chapter ? str(chapter.text) : "",
+    lines: told.slice(-SCENE_LINES).map((m) => ({ name: str(m.name), text: tailWords(m.text, SCENE_LINE_MAX) })),
     scene: { place: isObj(last.clock) ? str(last.clock.place) : "", label: isObj(last.scene) ? str(last.scene.label) : "", present: presentNames },
     threads: arr(last.threads).filter((t) => isObj(t) && t.status === "open" && str(t.text)).sort((a, b) => (a.kind === "main" ? 0 : 1) - (b.kind === "main" ? 0 : 1)).map((t) => str(t.text)),
     span: due.spanMinutes || 0,
@@ -1857,9 +3526,12 @@ export function gatherInput(fsx, chatId, state, cfg, due, msgs = []) {
     absent: absent.slice(0, 10),
     places: places.slice(0, 12),
     recent: state.events.filter((e) => e.status === "active").slice(-6).map((e) => e.what),
+    open: openEvents(state.events, (id) => {
+      const e = index.resolve(id);
+      return !!e && !present.has(str(e.id)) && !index.isPlayer(id);
+    }),
   };
   // S3: the Litopys facts a rumour may be about (read only) and who may pass one to whom
-  const lit = readJson(fsx, "litopys/chats/" + chatId + ".json", null);
   const facts = factCandidates(isObj(lit) ? lit.facts : [], index);
   const active = state.events.filter((e) => e.status === "active");
   // people seen at the same place (an event's place id, or its words) are tied too: on a real bench that doubled who could tell anyone
@@ -1868,8 +3540,14 @@ export function gatherInput(fsx, chatId, state, cfg, due, msgs = []) {
     const w = str(e.where).toLowerCase();
     if (w) byPlace.set(w, [...(byPlace.get(w) || []), ...e.who, ...e.witnesses]);
   }
-  const ties = tiesOf([...active.map((e) => [...e.who, ...e.witnesses]), ...byPlace.values(), ...facts.map((x) => x.knowers)]);
-  return { input, ctx: { index, present, fronts: fronts.map((x) => str(x.id)) }, people: npcs.length + absent.length, movers: [...input.npcs, ...input.absent].filter((p) => p.plan), pairs: meetPairs([...input.npcs, ...input.absent].map((p) => p.id), standing(state.events, index, snaps, msgs, personIds), state.events), facts, ties };
+  // people who stand at one place now, and those with a relation on the Dashboard, talk to each other too
+  const stands = standing(state.events, index, snaps, msgs, personIds);
+  const together = new Map();
+  for (const [id, w] of stands) together.set(w.id, [...(together.get(w.id) || []), id]);
+  const idOfName = (n) => [...byPerson({ [str(n)]: 1 }, index, personIds).keys()][0] || "";
+  const related = arr(last.edges).filter(isObj).map((e) => [idOfName(e.from), idOfName(e.to)]).filter(([a, b]) => a && b);
+  const ties = tiesOf([...active.map((e) => [...e.who, ...e.witnesses]), ...byPlace.values(), ...together.values(), ...related, ...facts.map((x) => x.knowers)].map((g) => g.filter((id) => !index.isPlayer(id))));
+  return { input, doubles: doubles.slice(0, 6), ctx: { index, present, script: scriptOf(prose), fronts: fronts.map((x) => str(x.id)), open: input.open }, people: npcs.length + absent.length, movers: [...input.npcs, ...input.absent].filter((p) => p.plan), pairs: meetPairs([...input.npcs, ...input.absent].map((p) => p.id), standing(state.events, index, snaps, msgs, personIds), state.events), facts, ties };
 }
 
 const nameIn = (index) => (id) => {
@@ -1891,10 +3569,13 @@ function settle(fsx, state, msgs) {
   const r = reconcile(state, msgs);
   // a log line of a pass whose reply is gone stays (it says what happened) but is marked, so it does not contradict the events
   const line = new Set(arr(msgs).map(keyOf));
+  const removed = r.state.removed.filter((x) => line.has(str(x.event.afterKey)));
+  const dash = r.state.offers.length ? readJson(fsx, "dashboard/state/" + state.chatId + ".json", null) : null;
+  const st = settleOffers(removed.length === r.state.removed.length ? r.state : { ...r.state, removed }, arr(msgs), isObj(dash) && isObj(dash.snapshots) ? dash.snapshots : {}, { now: Date.now() });
   const marked = r.state.log.map((l) => (l.to && !l.undone && !line.has(l.to) ? { ...l, undone: true } : l));
   const logChanged = marked.some((l, i) => l !== r.state.log[i]);
-  if (!r.undone.length && !logChanged && !rr.changed && r.state.cursor === state.cursor && r.state.passes.length === state.passes.length) return state;
-  const next = { ...dropUndone(r.state, r.undone.map((e) => e.id)), log: marked };
+  if (!r.undone.length && !logChanged && !rr.changed && st === r.state && r.state.cursor === state.cursor && r.state.passes.length === state.passes.length) return state;
+  const next = { ...dropUndone(st, r.undone.map((e) => e.id)), log: marked };
   saveState(fsx, next);
   // M4: an undone item leaves the feed too
   try {
@@ -1907,7 +3588,7 @@ const dueFor = (state, cfg, chat, fsx, chatId, force) => {
   const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
   const snaps = isObj(dash) && isObj(dash.snapshots) ? dash.snapshots : {};
   const d = dueReason({ state, cfg: force ? { ...cfg, minReplies: 1 } : cfg, msgs: chat.msgs, snaps });
-  return force && !d.due && d.reason === "quiet" ? { ...d, due: true, reason: "manual" } : d;
+  return force && !d.due && (d.reason === "quiet" || d.reason === "soon") ? { ...d, due: true, reason: "manual" } : d;
 };
 
 const thinkingOnly = (r) => !r.error && !str(r.text) && !!str(r.reasoning);
@@ -1979,14 +3660,14 @@ function runRoute(req, host) {
   const built = buildEvents(raw, { ...g.ctx, applies: cfg.effects, plan: own && own.outcome !== "wait" ? own : null }, { k: cfg.k, afterKey: due.to, next: state.next, now, earlier: state.events.filter((e) => e.status === "active") });
   let st = recordPass(state, { events: built.events, next: built.next, key: due.to, at: now, reason: due.reason });
   // S3: the rumours the rolls asked for, with the texts the model wrote (a missing text leaves that step out)
-  const rum = applyRumours(st, plan, rumourTexts(parseRumours(r.text)), { key: due.to, at: now });
+  const rum = applyRumours(st, plan, rumourTexts(parseRumours(r.text)), { key: due.to, at: now, drifted: rumourDrift(g.ctx.index) });
   st = { ...st, rumours: rum.rumours, nextRumour: rum.nextRumour };
   const rumLog = plan.rolls.length ? { rolls: plan.rolls.slice(0, 20), ...(rum.born ? { born: rum.born.id } : {}), ...(rum.hops ? { hops: rum.hops } : {}), ...(rum.notes.length ? { notes: rum.notes.slice(0, 6) } : {}) } : null;
   const carried = built.events.find((e) => e.plan);
   const ownLog = own ? { who: own.who, got: own.got, need: PLAN_DONE, outcome: own.outcome, text: own.text, ...(own.outcome === "wait" ? {} : { event: carried ? carried.id : "" }) } : null;
   const metIn = meet && meet.met ? built.events.find((e) => e.who.includes(meet.a) && e.who.includes(meet.b)) : null;
   const meetLog = meet ? { a: meet.a, b: meet.b, place: meet.place, got: meet.got, need: MEET, met: meet.met, ...(metIn ? { event: metIn.id } : {}) } : null;
-  st = count({ ...st, lastFailAt: 0, log: [...st.log, { ...base, offered: raw.length, kept: built.events.length, dropped: built.dropped.map((d) => d.reason).slice(0, 10), events: built.events.map((e) => ({ id: e.id, who: e.who, visibility: e.visibility })), ...(rumLog ? { rumours: rumLog } : {}), ...(ownLog ? { plan: ownLog } : {}), ...(meetLog ? { meet: meetLog } : {}) }].slice(-LOG_KEEP) });
+  st = count({ ...st, lastFailAt: 0, log: [...st.log, { ...base, offered: raw.length, kept: built.events.length, dropped: built.dropped.map((d) => d.reason).slice(0, 10), ...(g.doubles.length ? { doubles: g.doubles } : {}), events: built.events.map((e) => ({ id: e.id, who: e.who, visibility: e.visibility })), ...(rumLog ? { rumours: rumLog } : {}), ...(ownLog ? { plan: ownLog } : {}), ...(meetLog ? { meet: meetLog } : {}) }].slice(-LOG_KEEP) });
   saveState(fsx, st);
   // M4: the feed Social may read
   try {
@@ -2016,7 +3697,7 @@ function stateRoute(req, host) {
   // whose plan moved and how it went; under Nothing no name, the plan's words only under Everything
   const planOf = (p) => ({ got: p.got, need: p.need, outcome: p.outcome, written: p.outcome === "wait" || !!p.event, ...(cfg.spoilers === "none" ? {} : { who: nameOf(p.who) }), ...(cfg.spoilers === "all" ? { text: p.text } : {}) });
   const meetOf = (m) => ({ got: m.got, need: m.need, met: m.met === true, written: !m.met || !!m.event, ...(cfg.spoilers === "none" ? {} : { a: nameOf(m.a), b: nameOf(m.b), place: nameOf(m.place) }) });
-  const log = state.log.slice().reverse().map((l) => ({ ...l, dropped: arr(l.dropped).map(named), events: arr(l.events).map((e) => (cfg.spoilers === "none" ? { id: e.id, visibility: e.visibility } : { ...e, who: arr(e.who).map(nameOf) })), ...(l.rumours ? { rumours: rollsOf(l.rumours) } : {}), ...(isObj(l.plan) ? { plan: planOf(l.plan) } : {}), ...(isObj(l.meet) ? { meet: meetOf(l.meet) } : {}) }));
+  const log = state.log.slice().reverse().map((l) => ({ ...l, dropped: arr(l.dropped).map(named), ...(arr(l.doubles).length ? { doubles: l.doubles.map(nameOf), doubleIds: l.doubles } : {}), events: arr(l.events).map((e) => (cfg.spoilers === "none" ? { id: e.id, visibility: e.visibility } : { ...e, who: arr(e.who).map(nameOf) })), ...(l.rumours ? { rumours: rollsOf(l.rumours) } : {}), ...(isObj(l.plan) ? { plan: planOf(l.plan) } : {}), ...(isObj(l.meet) ? { meet: meetOf(l.meet) } : {}) }));
   // #675: what each event changed, and whether it was counted yet; only under Everything
   const world = readJson(fsx, "world/state/" + chatId + ".json", null);
   const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
@@ -2025,17 +3706,40 @@ function stateRoute(req, host) {
   const seen = { world: Number(isObj(world) && world.mwSeen) || 0, dash: Number(newest && snaps[newest].mwSeen) || 0 };
   const frontNames = new Map(arr(isObj(world) ? world.fronts : []).filter(isObj).map((f) => [str(f.id), str(f.name)]));
   const dashCfg = readJson(fsx, "dashboard/config.json", null);
+  // the queue: what the next reply would carry, and where every piece of news stands
+  const sc = newsScene(fsx, chatId, chat.msgs, { group: !!chat.meta.groupId });
+  const coming = boardOff(chat.meta) ? { hold: "part" } : cfg.enabled && (state.events.length || state.rumours.length) ? pickNews(state, sc, cfg) : { hold: "nothing" };
+  const about = (x) => unique(arr(x).filter((id) => !index.isPlayer(id)).map(nameOf));
+  const itemOf = (x) => ({ ref: x.ref, kind: x.kind, way: x.way, ...(cfg.spoilers === "none" ? {} : { by: x.by ? nameOf(x.by) : "", about: about(x.about).slice(0, 3) }), ...(cfg.spoilers === "all" ? { text: x.text } : {}) });
+  const comingView = { ...(coming.item ? { item: itemOf(coming.item) } : {}), ...Object.fromEntries(["hold", "why", "try", "got", "need", "left", "scene", "waiting"].filter((k) => coming[k] !== undefined).map((k) => [k, coming[k]])) };
+  const told = new Map(state.offers.filter((o) => o.result === "told").flatMap((o) => [o.ref, ...o.with].map((ref) => [ref, o])));
+  const newsOfItem = (x) => ({ news: newsStatus(state, x, { coming, cfg, msgs: chat.msgs }), ...(state.marks[x.id] ? { mark: state.marks[x.id] } : {}), ...(told.has(x.id) ? { told: { way: told.get(x.id).way, by: told.get(x.id).by ? nameOf(told.get(x.id).by) : "" } } : x.toldUser ? { told: { way: "letter", by: "" } } : {}) });
+  const activeEvents = state.events.filter((e) => e.status === "active");
+  const stepOf = (e) => (str(e.continues) || activeEvents.some((x) => x.continues === e.id) ? { step: chainOf(activeEvents, e).length, steps: STAGES } : {});
+  // who is where, as far as an event or an earlier scene left them; nobody of the scene, nothing under "Nothing"
+  const where = cfg.spoilers === "none" ? [] : [...standing(state.events, index, snaps, chat.msgs, isObj(dash) ? dash.personIds : null)].filter(([id]) => !sc.present.has(id) && !index.isPlayer(id)).slice(0, 8).map(([id, w]) => ({ who: nameOf(id), place: nameOf(w.id) }));
+  const newsLog = state.newsLog.slice().reverse().map((l) => {
+    const e = [...state.events, ...state.removed.map((x) => x.event)].find((x) => x.id === l.ref);
+    const r = e ? null : state.rumours.find((x) => x.id === l.ref);
+    return { at: l.at, kind: l.kind, ref: l.ref, ...(l.way ? { way: l.way } : {}), ...(l.why ? { why: l.why } : {}), ...(l.try ? { try: l.try } : {}), ...(l.need ? { got: l.got, need: l.need } : {}), ...(cfg.spoilers === "none" ? {} : { by: l.by ? nameOf(l.by) : "", about: about(e ? e.who : r ? [r.subject] : []) }) };
+  });
   return ok({
     config: cfg,
+    coming: comingView,
+    // the mark under a reply that told a piece of news; the player has read it, so the words are no spoiler
+    marks: cfg.enabled ? state.offers.filter((o) => o.result === "told" && o.reply).map((o) => ({ key: o.reply, ref: o.ref, kind: o.kind, way: o.way, by: o.by ? nameOf(o.by) : "", text: o.text, when: str(o.when), where: str(o.where) })) : [],
+    where,
+    newsLog,
+    removed: state.removed.map((x) => ({ id: x.event.id, ...(cfg.spoilers === "none" ? {} : { who: about(x.event.who) }) })),
     model: modelFor(fsx, cfg, chat.meta),
     due: { due: due.due, reason: due.reason, replies: due.replies || 0, spanMinutes: due.spanMinutes || 0 },
-    events: state.events.filter((e) => e.status === "active").reverse().map((e) => ({ ...spoilerView(e, cfg.spoilers, index), ...(cfg.spoilers === "all" ? { effects: effectsView(e, nameOf, seen, frontNames) } : {}) })),
+    events: state.events.filter((e) => e.status === "active").reverse().map((e) => ({ ...spoilerView(e, cfg.spoilers, index), ...newsOfItem(e), ...stepOf(e), ...(cfg.spoilers === "all" ? { effects: effectsView(e, nameOf, seen, frontNames) } : {}) })),
     // the Dashboard keeps the plans; with its Own plans off there is nothing to move
     ownPlans: isObj(dashCfg) && isObj(dashCfg.agenda) && dashCfg.agenda.on === true,
     // the Dashboard keeps the agreements: how many wait, for the line under the switch
     agreements: newest ? arr(snaps[newest].agreements).filter((a) => isObj(a) && a.status === "open").length : 0,
     // S3: what the spoiler setting allows (Nothing: none), active first, newest first
-    rumours: cfg.spoilers === "none" ? [] : state.rumours.slice().reverse().sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1)).map((x) => rumourView(x, cfg.spoilers, nameOf)),
+    rumours: cfg.spoilers === "none" ? [] : state.rumours.slice().reverse().sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1)).map((x) => ({ ...rumourView(x, cfg.spoilers, nameOf), ...newsOfItem(x) })),
     log,
     usage: state.usage,
   });
@@ -2104,5 +3808,6 @@ export function handleRoute(req, host) {
   if (path === "/meanwhile/run" && req.method === "POST") return runRoute(req, host);
   if (path === "/meanwhile/news" && req.method === "GET") return newsRoute(req, host);
   if (path === "/meanwhile/told" && req.method === "POST") return toldRoute(req, host);
+  if (path === "/meanwhile/act" && req.method === "POST") return actRoute(req, host);
   return ok({ error: "not found" }, 404);
 }

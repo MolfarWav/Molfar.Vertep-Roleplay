@@ -1,4 +1,4 @@
-<!-- source: f752416486e9 -->
+<!-- source: 05666e8915c8 -->
 # Le tableau de bord de scène
 
 Le tableau de bord suit qui est présent, ce que chaque personnage ressent pour vous, ce qu'ils portent et savent, ainsi que les intrigues ouvertes. Sur ordinateur, une bande compacte à côté du chat affiche les blocs que vous choisissez ; ouvrez **Dashboard** pour la vue complète. Sur téléphone, ouvrez-le depuis un portrait. L'article d'aide *Scene dashboard* énumère ses champs.
@@ -13,7 +13,7 @@ Ouvrez un résumé sur le côté droit du chat. Faites glisser la barre de titre
 
 ## Ce qu'il suit
 
-Ouvrez-le en cliquant sur un portrait dans le chat et en choisissant Dashboard. La vue complète a quatre onglets : **Person** (attitude, humeur et état, tenue et objets), **Here** (lieu, météo, qui est présent), **Quests** (les intrigues ouvertes) et **Notes** (ce qu'un personnage sait, et s'il l'a vu, entendu ou deviné). Sur ordinateur, **Customize** choisit quels blocs de résumé restent épinglés dans la bande du chat ; cliquez sur un bloc pour ouvrir tous ses détails. La Constellation nomme la façon dont un personnage se situe envers vous, par exemple Friendship ou Romance. Le Journal contient la pensée et les souvenirs d'un personnage, et, quand Meanwhile est activé ([[meanwhile]]), ce que ce personnage a fait hors écran ; ouvrez-le depuis la vue complète.
+Ouvrez-le en cliquant sur un portrait dans le chat et en choisissant Dashboard. La vue complète a quatre onglets : **Person** (attitude, humeur et état, tenue et objets), **Here** (lieu, météo, qui est présent), **Quests** (les intrigues ouvertes, les plans personnels, les accords et, avec son plugin, la boîte [[meanwhile]]) et **Notes** (ce qu'un personnage sait, et s'il l'a vu, entendu ou deviné). Sur ordinateur, **Customize** choisit quels blocs de résumé restent épinglés dans la bande du chat ; cliquez sur un bloc pour ouvrir tous ses détails. La Constellation nomme la façon dont un personnage se situe envers vous, par exemple Friendship ou Romance. Le Journal contient la pensée et les souvenirs d'un personnage, et, quand Meanwhile est activé ([[meanwhile]]), ce que ce personnage a fait hors écran ; ouvrez-le depuis la vue complète.
 
 **Quelqu'un est dans les portraits mais pas dans la scène.** Dans un chat de groupe avec Direction activé ([[direction]]), une personne dont le directeur dit qu'elle n'est pas dans la scène (par exemple exclue d'une voiture, ou laissée derrière) est affichée estompée, avec une petite marque de porte, et une ligne sous les portraits la nomme. Le tableau de bord garde sa propre liste et ne les retire pas ; l'estompage n'est qu'un indice que les deux ne sont pas d'accord. Le capteur signale désormais aussi quelqu'un que la scène a exclu ou laissé derrière, donc cela devrait être rare. Sans Direction, rien n'est estompé.
 

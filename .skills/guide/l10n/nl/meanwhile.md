@@ -1,27 +1,60 @@
-<!-- source: 40ede62ee9ca -->
+<!-- source: 18064e3efb60 -->
 # Meanwhile: leven buiten het scherm
 
 Meanwhile laat de mensen die niet in de scène zijn dingen doen terwijl het verhaal doorgaat: Bram verkoopt een paard in de haven, Ada verstopt het grootboek, een front komt een stap dichter bij zijn doel. Het is een testversie, standaard uit.
 
+## Waar het zit
+
+In de chat: **Tools** in de kop, dan **Meanwhile** (het sterretje ernaast zet het vast in de kop). Op een telefoon: **Menu**, dan de tegel **Meanwhile**. Een roze stip betekent dat nieuws het volgende antwoord in gaat of op je ja wacht.
+
+Het zit ook in het Dashboard: een **Meanwhile**-blok in het open Dashboard, en het laatste vak van het tabblad **Quests**. In het open Dashboard heeft **Side panel** een **Meanwhile**-chip: druk erop en het blok wordt naast de chat vastgezet, druk nog eens en het is weg (aanvankelijk staat het niet vast). Op een telefoon toont de balk van het Dashboard boven de chat een klein zandloper terwijl nieuws onderweg is. Het blad van de World DM en de World-pagina van de chat hebben een tegel die hetzelfde venster opent.
+
 ## Het aanzetten
 
-Open het **World**-blad van de chat en zoek de kaart **Meanwhile**. Zet "Let people off screen act" aan. De schakelaar geldt voor alle chats. Hij heeft het **Dashboard** nodig om aan te staan, omdat Meanwhile de scènes daaruit leest, en hij heeft iemand nodig om te handelen: een personagekaart die niet in de scène is, of een persoon in het boek van de World DM.
+Open het venster en zet "Let people off screen act" aan. De schakelaar geldt voor alle chats. Hij heeft het **Dashboard** nodig om aan te staan, omdat Meanwhile de scènes daaruit leest, en hij heeft iemand nodig om te handelen: een personagekaart die niet in de scène is, of een persoon in het boek van de World DM.
 
 ## Wanneer het draait
 
-Een pass draait na een antwoord wanneer er minstens twee nieuwe antwoorden zijn gekomen en er ofwel een nieuwe scène begon ofwel de verhaalstijd zes uur verschoof. Eén pass is één modelaanroep. Hij gebruikt zijn eigen model als je er een instelt (de rij **Meanwhile model** op de kaart), anders dat van de World DM, de Dashboard-sensor, de Library, de chat, de app. De kaart zegt welke. "Run a pass now" draait er meteen een.
+Een pass draait na een antwoord wanneer er minstens twee nieuwe antwoorden zijn gekomen en er ofwel een nieuwe scène begon ofwel de verhaal-tijd zes uur verschoof. Een nieuwe scène die maar enkele minuten later begint, wacht tot er ongeveer een uur verhaal is verstreken sinds de laatste pass: niemand buiten beeld heeft dan iets kunnen doen. Wanneer de klok geen tijd aangeeft, of nauwelijks beweegt gedurende 24 antwoorden, telt de scène toch. Eén pass is één modelaanroep. Hij gebruikt zijn eigen model als je er een instelt (**Settings** in het venster, **Meanwhile model**), anders dat van de World DM, de Dashboard-sensor, de Library, de chat, de app. Het venster zegt welke. "Run a pass now" draait er meteen een.
 
-Een pass vraagt om maximaal drie kleine gebeurtenissen. Hij leest de scène die net is afgesloten, de open draden van het Dashboard, de fronts en voor elke persoon waar de World DM die het laatst achterliet, wat die wil, zijn nauwste banden en waar een eerdere gebeurtenis die persoon bracht, zodat een gebeurtenis die persoon verder brengt in plaats van het moment waarin die achterbleef te herhalen. De app controleert elk ervan: de mensen moeten mensen zijn die de chat kent, nooit jouw personage en nooit iemand die in de scène is, en de effecten moeten uit een korte lijst komen. Een gebeurtenis die een controle niet doorstaat, wordt in zijn geheel geschrapt, en het log zegt waarom. Een gebeurtenis die opnieuw zegt wat een eerdere gebeurtenis over dezelfde persoon al zei, wordt ook geschrapt ("repeats an earlier event"). Als een model niets antwoordt, of midden in zijn antwoord stopt, probeert de pass het nog eens met meer ruimte; een pass die mislukt, wacht tien minuten.
+Een pass vraagt om maximaal drie kleine gebeurtenissen. Hij leest de dag en het uur van het verhaal, de laatste regels van de scène, het nieuwste hoofdstuk, de open draden van het Dashboard, de fronts en voor elke persoon waar de World DM die het laatst achterliet, wat die wil, zijn nauwste banden en waar een eerdere gebeurtenis die persoon bracht, zodat een gebeurtenis die persoon verder brengt in plaats van het moment waarin die achterbleef te herhalen. De app controleert elk ervan: de mensen moeten mensen zijn die de chat kent, nooit jouw personage en nooit iemand die in de scène is, en de effecten moeten uit een korte lijst komen. Iemand wiens naam eruitziet als een andere spelling van jouw personage (je voornaam met een achternaam, een verkorte vorm ervan) handelt ook niet, en het log noemt die. Een gebeurtenis moet ook geschreven zijn in het alfabet van het verhaal en mag niet zeggen wat jouw personage of iemand in de scène doet. Een gebeurtenis die een controle niet doorstaat, wordt in zijn geheel geschrapt, en het log zegt waarom. Een gebeurtenis die opnieuw zegt wat een eerdere gebeurtenis over dezelfde persoon al zei, wordt ook geschrapt ("repeats an earlier event"). Als een model niets antwoordt, of midden in zijn antwoord stopt, probeert de pass het nog eens met meer ruimte; een pass die mislukt, wacht tien minuten.
 
-## Wat de kaart toont
+## Wat het venster toont
 
-- **What this card shows**: Nothing (alleen dat er iets gebeurde), Hints (wie en waar) of Everything. De standaard is Hints, zodat het verhaal voor jou niet bedorven wordt.
-- **Off screen so far**: de gebeurtenissen, voor zover die instelling het toelaat.
-- **Log**: elke pass: waarom hij draaide (scène gesloten, tijd verstreken, met de hand), hoeveel gebeurtenissen het model aanbood en hoeveel er behouden bleven, waarom de rest werd geschrapt, en de fout toen hij mislukte.
+- **What this window shows**: Nothing (alleen dat er iets gebeurde), Hints (wie en waar) of Everything. De standaard is Hints, zodat het verhaal voor jou niet bedorven wordt.
+- **Now**: het nieuws onderweg, dan **Off screen so far**, de gebeurtenissen voor zover die instelling het toelaat. Druk op een gebeurtenis om te zien hoe die je kan bereiken en wat je ermee kunt doen. "2 of 3" betekent dat de gebeurtenis een eerdere met zich meedraagt.
+- **Rumours**, **Settings** en **Log**. Het log bevat elke pass (waarom hij draaide, hoeveel gebeurtenissen het model aanbood, hoeveel er behouden bleven en waarom de rest werd geschrapt) en elk nieuwtje: wie het bracht, waarom, de worpen en of het antwoord het vertelde.
+
+## Hoe nieuws je bereikt
+
+Vóór elk antwoord zoekt de app een nieuwtje dat de scène nu kan bereiken, en neemt er hoogstens één. Het kiest de weg zelf:
+
+- iemand in de scène nam eraan deel of zag het, en brengt het ter sprake;
+- iemand in de scène hoorde het gerucht en geeft het door;
+- het gebeurde op deze plek, en een spoor ervan wordt gevonden;
+- iemand die je kent is weg en laat je iets weten: een oproep, een bericht, een brief;
+- over een publieke gebeurtenis wordt vlakbij gepraat.
+
+Het antwoord krijgt een korte notitie met het nieuws en de manier, in het promptdeel "News from off screen". Na het antwoord zegt de sensor van het Dashboard of jouw personage het leerde (het is één regel extra in de lezing die hij toch al doet, geen extra call). Vertelde het antwoord het niet, dan krijgt het nieuwtje nog één kans, daarna blijft het buiten beeld. Nieuws dat niemand 40 antwoorden lang kon brengen, wordt losgelaten.
+
+**News in the scene** (Settings) stelt in hoe vaak: **Usual** laat minstens 3 antwoorden tussen twee nieuwtjes, en daarna heeft elk antwoord 60 op 100 kans; **Rare** is 8 antwoorden en 40 op 100; **Never** laat het aan de personages, die zich nog steeds kunnen herinneren wat ze weten. Noem of vraag je naar iemand over wie het nieuws gaat, dan komt het zonder dobbelstenen. Tijdens een gevecht of een intieme scène wacht het nieuws. Een geheime gebeurtenis komt nooit vanzelf.
+
+Wat je met een nieuwtje kunt doen, in het venster of in het blok van het Dashboard:
+
+- **Pull into the scene**: het gaat het volgende antwoord in, met of zonder worp. Dit is de enige manier waarop een geheime gebeurtenis komt.
+- **Leave off screen**: het wordt niet opnieuw gebracht. **Undo my choice** maakt beide ongedaan.
+- **Remove**: het verlaat het verhaal met zijn geruchten; de melding heeft Undo. Wat de World DM en het Dashboard al geteld hebben, blijft.
+- Met **Ask me first** aan wacht het nieuws tot je op **Yes, into the scene** drukt.
+
+Een antwoord dat nieuws vertelde heeft een klein **zandloper**-knopje aan het einde van zijn knoppen. Druk erop om het nieuws te zien, het venster te openen, of **Write it without the news**: het antwoord wordt opnieuw gegenereerd en het nieuws gaat terug naar wachten.
+
+Om de notitie alleen in één chat weg te laten, zet "News from off screen" uit op het Prompt-bord ([[canvas]]).
 
 ## Wat de gebeurtenissen met het verhaal doen
 
-Elke behouden gebeurtenis wordt een herinnering van de mensen die het overkwam en van wie het zag, en van niemand anders: nooit van jouw personage. Hij bereikt een antwoord volgens de gebruikelijke regels van het verhaalrecord ([[litopys]]): wanneer een van die mensen spreekt, of een van hen in de scène is voor een antwoord van een verteller of een groep. Iemand die het weet, kan het dan ter sprake brengen, erop zinspelen of ernaar handelen; de anderen niet. Een geheime gebeurtenis is ook gemarkeerd als "kept secret", zodat een groepsantwoord te horen krijgt wie het geheim houdt. De gebeurtenissen worden niet naar de Facts van de Library gekopieerd: ze worden voor elk antwoord uit het Meanwhile-bestand gelezen, dus ze kosten niets om te bewaren en verdwijnen met de swipe. Het paneel "What fired" van de prompt vermeldt ze als elk ander feit.
+Elke behouden gebeurtenis wordt een herinnering van de mensen die het overkwam en van wie het zag: nooit van jouw personage. Een gebeurtenis die niemand verbergt bereikt anderen ook vanzelf. Iemand die na de gebeurtenis de scène binnenkomt heeft ervan gehoord: een publieke gebeurtenis overal, een lokale wanneer de scène op de plek van de gebeurtenis zelf is. Iemand die de hele tijd bij je is geweest heeft dat niet.
+
+Hij bereikt een antwoord volgens de gebruikelijke regels van het verhaalrecord ([[litopys]]): wanneer een van die mensen spreekt, of een van hen in de scène is. In een antwoord van de kaart van één personage komt wat de andere mensen van de scène weten (zij zonder eigen kaart) als een aparte notitie die zegt dat het van hen is en niet van het personage; wat ze geheimhouden wordt weggelaten. Iemand die het weet, kan het dan ter sprake brengen, erop zinspelen of ernaar handelen; de anderen niet. Een geheime gebeurtenis is ook gemarkeerd als "kept secret", zodat een groepsantwoord te horen krijgt wie het geheim houdt. De gebeurtenissen worden niet naar de Facts van de Library gekopieerd: ze worden voor elk antwoord uit het Meanwhile-bestand gelezen, dus ze kosten niets om te bewaren en verdwijnen met de swipe. Het paneel "What fired" van de prompt vermeldt ze als elk ander feit.
 
 Als je Meanwhile uitzet, bereiken de gebeurtenissen de antwoorden meteen niet meer.
 
@@ -29,7 +62,7 @@ Als je Meanwhile uitzet, bereiken de gebeurtenissen de antwoorden meteen niet me
 
 Een gebeurtenis kan gevolgen hebben, en met **Events change the world** aan (die staat aan zolang Meanwhile aan staat) tellen ze mee. De klok van een front schuift één stap op. Twee mensen groeien naar elkaar toe, bekoelen of krijgen ruzie, en de relaties tussen personages in het Dashboard volgen; een kant die je met de hand hebt gezet blijft van jou. Iemand die verhuisd is staat bij de volgende doorgang op de nieuwe plek, totdat het verhaal hen weer laat zien. Iemand die door een gebeurtenis geraakt is, behoudt de stemming waarin die gebeurtenis hem of haar heeft achtergelaten: ga je naar hen toe, of noem je hun naam in je bericht, dan weet het antwoord hoe ze zich voelen en waardoor dat komt (bij een geheime gebeurtenis alleen dat ze iets voor zichzelf houden). De World DM leest wat off screen gebeurd is bij zijn volgende beurt: hij werkt de records bij van de mensen die hij geraakt heeft en kan het nieuws de scène laten bereiken via een oproep, een bericht of een gesprek. Een geheime gebeurtenis wordt hem nooit verteld.
 
-De World DM en het Dashboard tellen elke gebeurtenis één keer, in de lezing die ze toch al doen, dus er is geen extra model call. Onder Everything vermeldt de kaart de gevolgen onder elke gebeurtenis en zegt "counted at the next reading" zolang er een wacht. Gebeurtenissen van voordat je dit aanzette, worden niet geteld.
+De World DM en het Dashboard tellen elke gebeurtenis één keer, in de lezing die ze toch al doen, dus er is geen extra model call. Onder Everything vermeldt het venster de gevolgen onder elke gebeurtenis en zegt "counted at the next reading" zolang er een wacht. Gebeurtenissen van voordat je dit aanzette, worden niet geteld.
 
 ## Eigen plannen off screen
 
@@ -47,15 +80,15 @@ De lijst staat in het Dashboard, onder **Quests**, in het vak **Agreements**. **
 
 ## In het journaal van het Dashboard
 
-In het brede Dashboard heeft het **Journal** van een personage een sectie **Off screen (Meanwhile)** met de gebeurtenissen die dat personage overkwamen, nieuwste eerst, voor zover de instelling van de kaart ze laat zien: alleen waar en wanneer onder Hints, de tekst onder Everything, en niets onder Nothing. Het leest alleen het Meanwhile-bestand; het schrijft niets in het Dashboard, dus het verdwijnt met een swipe en heeft geen extra instelling nodig. Op een telefoon wordt het Journal niet getoond.
+In het brede Dashboard heeft het **Journal** van een personage een sectie **Off screen (Meanwhile)** met de gebeurtenissen die dat personage overkwamen, nieuwste eerst, voor zover de instelling van het venster ze laat zien: alleen waar en wanneer onder Hints, de tekst onder Everything, en niets onder Nothing. Het leest alleen het Meanwhile-bestand; het schrijft niets in het Dashboard, dus het verdwijnt met een swipe en heeft geen extra instelling nodig.
 
 ## Geruchten
 
-Terwijl Meanwhile aan staat, geven mensen ook door wat ze hebben gehoord. Een gerucht begint bij een gebeurtenis buiten beeld of bij een feit dat sommige mensen kennen (een geheim in het verhaalverslag), verteld door iemand die het weet en niet in de scène is. Het kan waar zijn, verhaspeld (één detail veranderd) of onwaar. Bij elke doorgifte kan iemand die een gerucht draagt het vertellen aan iemand met wie die verbonden is (ze waren samen in een gebeurtenis, of ze kennen hetzelfde feit), en onderweg kan het veranderen. Een gerucht dat een tijd door niemand wordt doorgegeven, vervaagt. De schakelaar **Rumours spread** onder de Meanwhile-schakelaar zet dit uit; hij staat aan terwijl Meanwhile aan staat.
+Terwijl Meanwhile aan staat, geven mensen ook door wat ze hebben gehoord. Een gerucht begint bij een gebeurtenis buiten beeld of bij een feit dat sommige mensen bewaren (een geheim in het verhaalverslag), verteld door een getuige of iemand anders die erbij was, niet door degene over wie het gaat, en alleen zolang die niet in de scène is. Het kan waar zijn, verhaspeld (één detail veranderd) of onwaar. Bij elke doorgang kan iemand die een gerucht draagt het vertellen aan iemand met wie die verbonden is (ze waren samen in een gebeurtenis, staan op dezelfde plek, hebben een relatie in het Dashboard, of kennen hetzelfde feit), en onderweg kan het veranderen. Elke luisteraar houdt de versie die die hoorde. Mensen die er zelf bij waren, wordt het niet verteld. Een gerucht dat een tijd door niemand wordt doorgegeven, vervaagt. De schakelaar **Rumours spread** in Settings zet dit uit; hij staat aan terwijl Meanwhile aan staat.
 
 Het kost geen extra call: de app gooit de dobbelstenen voor elke stap (de getallen staan in het log) en dezelfde model-call van de doorgifte schrijft de woorden. Als het model de woorden weglaat die een worp vroeg, wordt die stap overgeslagen en zegt het log dat.
 
-De **Rumours**-lijst van de kaart volgt dezelfde instelling als de gebeurtenissen: Hints toont over wie een gerucht gaat en hoeveel het hoorden; Everything toont de woorden, of het waar, verhaspeld of onwaar is, wie het aan wie vertelde en wat ieder hoorde. Een gerucht bereikt een antwoord als horen zeggen voor de mensen die het dragen ("gehoord als een gerucht, niet zeker of het waar is"); een antwoord van een verteller wordt ook verteld wanneer het verhaspeld of onwaar is. Iemand die een waar gerucht over een geheim heeft gehoord, vermoedt het nu (zie [[litopys]] "Suspicions and secrets").
+Het tabblad **Rumours** volgt dezelfde instelling als de gebeurtenissen: Hints toont over wie een gerucht gaat en hoeveel het hoorden; Everything toont de woorden, of het waar, verhaspeld of onwaar is, wie het aan wie vertelde en wat ieder hoorde. Een gerucht bereikt een antwoord als horen zeggen voor de mensen die het dragen ("heard as a rumour, not sure it is true"); een antwoord van een verteller wordt ook verteld wanneer het verhaspeld of onwaar is. Iemand die een waar gerucht over een geheim heeft gehoord, vermoedt het nu (zie [[litopys]] "Suspicions and secrets").
 
 ## Brieven met nieuws
 

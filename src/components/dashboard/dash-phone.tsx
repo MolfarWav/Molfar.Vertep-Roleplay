@@ -14,12 +14,14 @@ import { useT } from '@/hooks/use-t'
 import { CarriedBanner } from './dash-carried'
 import { BandMark, bandTextClass, Notices, useTx, GOLD_TEXT } from './dash-common'
 import { DashTabs, DashTop, HerePanel, PersonPanel, QuestsPanel, type DashTabId } from './dash-tabs'
+import { MeanwhileMark } from './dash-meanwhile'
 import { useGuidePlace } from '@/components/guide/place'
 import type { WorldHere } from '@/lib/world'
 
 const PHONE_TABS: DashTabId[] = ['person', 'here', 'quests', 'notes', 'history']
 
-export function DashPhoneBar({ view, focus, onOpen }: {
+export function DashPhoneBar({ chatId, view, focus, onOpen }: {
+  chatId: string
   view: DashView
   focus: string
   onOpen: () => void
@@ -48,6 +50,7 @@ export function DashPhoneBar({ view, focus, onOpen }: {
       <span className={cn('truncate font-heading', GOLD_TEXT, clock?.place ? 'max-w-[40%]' : 'ml-auto')}>
         {tx('dash.const', char.constellation)}
       </span>
+      <MeanwhileMark chatId={chatId} />
       {/* the whole bar opens the dashboard; this chip is what says so */}
       <span className="flex shrink-0 items-center gap-0.5 rounded-md border border-border bg-background/60 px-1.5 py-0.5 text-muted-foreground" aria-hidden="true">
         <Gauge className="size-3.5" />

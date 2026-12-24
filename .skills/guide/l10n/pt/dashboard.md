@@ -1,4 +1,4 @@
-<!-- source: f752416486e9 -->
+<!-- source: 05666e8915c8 -->
 # O Painel da cena
 
 O Painel acompanha quem está presente, como cada personagem se sente em relação a você, o que vestem e sabem, e os fios da história em aberto. No computador, uma faixa compacta ao lado do chat mostra os blocos que você escolher; abra **Dashboard** para a visualização completa. No celular, abra-o a partir de um retrato. O artigo de Ajuda *Scene dashboard* lista seus campos.
@@ -13,7 +13,7 @@ Abra um resumo no lado direito do chat. Arraste a barra de título para mover a 
 
 ## O que ele acompanha
 
-Abra-o clicando em um retrato no chat e escolhendo Dashboard. A visão completa tem quatro abas: **Person** (atitude, humor e estado, roupa e coisas), **Here** (lugar, clima, quem está presente), **Quests** (fios da história em aberto) e **Notes** (o que um personagem sabe, e se viu, ouviu ou deduziu). No desktop, **Customize** escolhe quais blocos de resumo ficam fixados na faixa do chat; clique em um bloco para abrir seus detalhes completos. A Constellation nomeia como um personagem se posiciona em relação a você, por exemplo Friendship ou Romance. O Journal guarda o pensamento e as lembranças de um personagem e, quando Meanwhile está ligado ([[meanwhile]]), o que aquele personagem fez fora da tela; abra-o a partir da visão completa.
+Abra-o clicando em um retrato no chat e escolhendo Dashboard. A visão completa tem quatro abas: **Person** (atitude, humor e estado, roupa e coisas), **Here** (lugar, clima, quem está presente), **Quests** (fios da história em aberto, planos próprios, acordos e, com seu plugin, a caixa [[meanwhile]]) e **Notes** (o que um personagem sabe, e se viu, ouviu ou deduziu). No desktop, **Customize** escolhe quais blocos de resumo ficam fixados na faixa do chat; clique em um bloco para abrir seus detalhes completos. A Constellation nomeia como um personagem se posiciona em relação a você, por exemplo Friendship ou Romance. O Journal guarda o pensamento e as lembranças de um personagem e, quando Meanwhile está ligado ([[meanwhile]]), o que aquele personagem fez fora da tela; abra-o a partir da visão completa.
 
 **Alguém está nos retratos mas não na cena.** Em um chat em grupo com Direction ligado ([[direction]]), uma pessoa que o diretor diz não estar na cena (por exemplo, trancada fora de um carro, ou deixada para trás) é mostrada esmaecida, com uma pequena marca de porta, e uma linha sob os retratos a nomeia. O Painel mantém sua própria lista e não as remove; o esmaecimento é apenas uma dica de que os dois discordam. O sensor agora também marca alguém que a cena trancou fora ou deixou para trás, então isso deve ser raro. Sem Direction, nada fica esmaecido.
 

@@ -973,6 +973,19 @@ describe("engine plugin: the chat's world book", () => {
     expect(board().map((b) => b.state)).toEqual(["off"]);
   });
 
+  it("the prompt board lists the news from off screen while Meanwhile may send any, and the chat can switch it off", () => {
+    const id = worldChat();
+    const board = () => (call("POST", "/prompt/preview", { chatId: id, userText: "Hi" }).sources.board as { key: string; state: string }[]).filter((b) => b.key === "plugin:meanwhile").map((b) => b.state);
+    const config = (c: object) => { fs.mkdirSync(path.join(root, "meanwhile"), { recursive: true }); fs.writeFileSync(path.join(root, "meanwhile", "config.json"), JSON.stringify(c)); };
+    expect(board()).toEqual([]);
+    config({ enabled: true, news: "never" });
+    expect(board()).toEqual([]);
+    config({ enabled: true });
+    expect(board()).toEqual(["on"]);
+    call("PATCH", "/chats/" + id, { promptBoard: { v: 1, off: ["plugin:meanwhile"] } });
+    expect(board()).toEqual(["off"]);
+  });
+
   it("goes with its chat when the chat is deleted", () => {
     const id = worldChat();
     call("DELETE", "/chats/" + id);

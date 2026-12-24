@@ -317,7 +317,7 @@ describe("off screen", () => {
 
   it("a mood effect needs words and a person of the event", () => {
     const people: Record<string, any> = { p1: { id: "p1", kind: "person", name: "Ada" }, p2: { id: "p2", kind: "person", name: "Bram" } };
-    const ctx = { index: { resolve: (id: string) => people[id] }, present: new Set(), fronts: [] };
+    const ctx = { index: mw.registryIndex(Object.values(people)), present: new Set(), fronts: [] };
     const make = (effect: object) => mw.cleanEvent({ who: ["p1"], what: "Ada finds her oven cracked.", where: "", when: "", witnesses: [], visibility: "local", effects: [effect] }, ctx);
     expect(make({ type: "mood", who: "p1", mood: "shaken." }).event.effects).toEqual([{ type: "mood", who: "p1", mood: "shaken" }]);
     expect(make({ type: "mood", who: "p1", mood: "" }).ok).toBe(false);

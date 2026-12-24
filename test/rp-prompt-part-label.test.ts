@@ -22,7 +22,7 @@ function pluginLabels(): { exact: string[]; starts: string[]; ends: string[] } {
     else if (lit.startsWith(" · ")) ends.add(lit);
     else exact.add(lit);
   };
-  for (const dir of ["agents", "direction", "engine", "litopys", "relations", "world"]) {
+  for (const dir of ["agents", "direction", "engine", "litopys", "meanwhile", "relations", "world"]) {
     const src = read(`../plugins/${dir}/plugin.js`);
     for (const line of src.split(/\r?\n/)) {
       // the label of a part: pushed into a parts list, or the kind says it is one (a board row has `key:` and is not a part)
