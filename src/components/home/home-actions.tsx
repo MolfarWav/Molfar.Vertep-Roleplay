@@ -26,14 +26,16 @@ async function draftToMolfar(text: string, failure: MsgKey, t: (key: MsgKey) => 
   }
 }
 
+/** A header action on a phone: an equal share of one row, the icon above its caption. */
+export const PHONE_ACTION = 'max-md:h-auto max-md:min-h-12 max-md:min-w-0 max-md:flex-1 max-md:flex-col max-md:gap-0.5 max-md:px-1 max-md:py-1 max-md:text-xs max-md:leading-tight max-md:whitespace-normal'
+
 /** The header's With Molfar: a slim ghost button, shown only when Molfar is there. */
 export function WithMolfarButton() {
   const t = useT()
   if (!canAskMolfar()) return null
   return (
-    // on a phone the header is short of room: an icon button (the name stays for screen readers and as a tooltip)
-    <Button variant="ghost" className="gap-1.5 max-md:h-10 max-md:w-10 max-md:px-0" data-guide="home.ask" aria-label={t('home.withMolfar')} title={t('home.withMolfar')} onClick={() => void draftToMolfar(DRAFT_CHARACTER, 'home.askError', t)}>
-      <Sparkle aria-hidden="true" /> <span className="max-md:sr-only">{t('home.withMolfar')}</span>
+    <Button variant="ghost" className={cn('gap-1.5', PHONE_ACTION)} data-guide="home.ask" title={t('home.withMolfar')} onClick={() => void draftToMolfar(DRAFT_CHARACTER, 'home.askError', t)}>
+      <Sparkle aria-hidden="true" /> <span>{t('home.withMolfar')}</span>
     </Button>
   )
 }

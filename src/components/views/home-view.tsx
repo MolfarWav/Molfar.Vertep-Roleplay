@@ -11,6 +11,7 @@ import { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
 import { cn, shortModel } from '@/lib/utils'
 import { canOpenModelSettings, openModelSettings } from '@/lib/shell-bridge'
+import { replyRef } from '@/lib/reply-model'
 import { SectionPage } from '@/components/shell/section-page'
 import {
   SPAN_CLASS, cycleSize, hideBlock, hiddenBlocks, moveBlock, resetHomeLayout, restoreBlock, setMarketSuggest,
@@ -27,7 +28,7 @@ import { FavouritesBlock } from '@/components/home/block-favourites'
 import { NewsBlock } from '@/components/home/block-news'
 import { HelpBlock } from '@/components/home/block-help'
 import { EditBar, CustomizePanel } from '@/components/home/home-edit'
-import { WithMolfarButton } from '@/components/home/home-actions'
+import { PHONE_ACTION, WithMolfarButton } from '@/components/home/home-actions'
 
 /** The name a block goes by in the tray and on its tools. */
 const BLOCK_NAME: Record<HomeBlockId, MsgKey> = {
@@ -46,6 +47,11 @@ const BLOCK_NAME: Record<HomeBlockId, MsgKey> = {
 export function HomeView() {
   const t = useT()
   const model = useApp((s) => s.model)
+  const models = useApp((s) => s.models)
+  const ref = replyRef(model, models)
+  const modelName = ref ? shortModel(ref) : null
+  // with no default chosen the engine takes the first model offered
+  const modelLabel = !modelName ? t('model.connect') : model ? modelName : t('model.auto', { name: modelName })
   const navigate = useApp((s) => s.navigate)
   const updateSettings = useApp((s) => s.updateSettings)
   const stored = useApp((s) => s.settings.homeLayout)
@@ -66,20 +72,23 @@ export function HomeView() {
           void openModelSettings(model).catch(hint)
         }}
         className="block max-w-[9rem] truncate rounded-lg border border-border bg-secondary px-2.5 py-1 font-mono text-caption text-muted-foreground transition-colors hover:text-foreground max-md:h-10 sm:max-w-[16rem]"
-        aria-label={`${t('nav.connections')}: ${shortModel(model ?? '') || t('home.noModel')}`}
+        aria-label={`${t('nav.connections')}: ${modelLabel}`}
       >
-        {shortModel(model ?? '') || t('home.noModel')}
+        {modelLabel}
       </button>
+      {/* phones: the three actions make one row of their own, each with its caption */}
+      <div className="contents max-md:flex max-md:basis-full max-md:gap-2">
       {/* the Roleplay settings page has no rail item (docs/UI-CATALOG.md 8.2): this is its door until the shell's Settings lists it */}
-      <Button variant="ghost" className="gap-1.5 max-md:h-10 max-md:w-10 max-md:px-0" data-guide="home.settings" aria-label={t('nav.settings')} title={t('nav.settings')} onClick={() => navigate('settings')}>
-        <Gear aria-hidden="true" /> <span className="max-md:sr-only">{t('nav.settings')}</span>
+      <Button variant="ghost" className={cn('gap-1.5', PHONE_ACTION)} data-guide="home.settings" title={t('nav.settings')} onClick={() => navigate('settings')}>
+        <Gear aria-hidden="true" /> <span>{t('nav.settings')}</span>
       </Button>
       <WithMolfarButton />
       {!editing && (
-        <Button variant="outline" className="gap-1.5 max-md:h-10" data-guide="home.customize" aria-expanded={editing} onClick={() => setEditing(true)}>
+        <Button variant="outline" className={cn('gap-1.5', PHONE_ACTION)} data-guide="home.customize" aria-expanded={editing} onClick={() => setEditing(true)}>
           <PencilSimple aria-hidden="true" /> {t('home.customize')}
         </Button>
       )}
+      </div>
     </>
   )
 

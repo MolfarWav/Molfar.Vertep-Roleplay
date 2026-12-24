@@ -10,13 +10,13 @@ const books = [
 ];
 
 describe("backstageTargets", () => {
-  it("lists the card, the preset, the lorebooks, then this chat's own tools", () => {
+  it("lists the card, the preset, the lorebooks, and nothing the Story group holds", () => {
     const t = backstageTargets({
       character: { id: "c1", name: "Ada", embeddedLorebookId: "b1", linkedLorebookIds: ["b2"] },
       preset: { id: "p1", name: "Default" },
       lorebooks: books,
     });
-    expect(t.map((x) => x.key)).toEqual(["card", "preset", "book", "book", "fired", "library", "world"]);
+    expect(t.map((x) => x.key)).toEqual(["card", "preset", "book", "book"]);
     expect(t[0]).toMatchObject({ objectId: "c1", objectName: "Ada" });
     expect(t[1]).toMatchObject({ objectId: "p1" });
     expect(t.filter((x) => x.key === "book").map((x) => x.objectId)).toEqual(["b1", "b2"]);
@@ -28,7 +28,7 @@ describe("backstageTargets", () => {
       preset: undefined,
       lorebooks: books,
     });
-    expect(t.map((x) => x.key)).toEqual(["card", "book", "fired", "library", "world"]);
+    expect(t.map((x) => x.key)).toEqual(["card", "book"]);
   });
 
   it("gives at most a few lorebooks a row of their own", () => {

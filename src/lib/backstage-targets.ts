@@ -1,6 +1,6 @@
 // Which Backstage places the curtain lists for one chat (#448, T3). Pure, no store: a test reads it without rendering.
 
-export type BackstageKey = 'card' | 'preset' | 'book' | 'library' | 'world' | 'fired' | 'dash'
+export type BackstageKey = 'card' | 'preset' | 'book' | 'dash'
 
 export interface BackstageTarget {
   /** Unique within the menu (a lorebook carries its id). */
@@ -22,8 +22,8 @@ export interface TargetInput {
   hasDashboard?: boolean
 }
 
-/** What the curtain lists for one chat, in the order a maker reaches for them. The card and the preset always show;
- *  a lorebook row only for a book that exists; Library, World and What fired are about this chat itself. */
+/** What "Set up" lists for one chat, in the order a maker reaches for them. The card and the preset always show;
+ *  a lorebook row only for a book that exists. What fired, Memory and World are about this chat: the "Story" group has them. */
 export function backstageTargets({ character, preset, lorebooks, hasDashboard }: TargetInput): BackstageTarget[] {
   const out: BackstageTarget[] = [{ id: 'card', key: 'card', objectId: character.id, objectName: character.name }]
   if (preset) out.push({ id: 'preset', key: 'preset', objectId: preset.id, objectName: preset.name })
@@ -36,7 +36,6 @@ export function backstageTargets({ character, preset, lorebooks, hasDashboard }:
     seen.add(id)
     out.push({ id: `book:${id}`, key: 'book', objectId: id, objectName: book.name })
   }
-  out.push({ id: 'fired', key: 'fired' }, { id: 'library', key: 'library' }, { id: 'world', key: 'world' })
   if (hasDashboard) out.push({ id: 'dash', key: 'dash' })
   return out
 }

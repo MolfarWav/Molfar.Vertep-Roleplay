@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Archive, PaintBrush, Stack, Question, ArrowLeft, MagnifyingGlass, Note, Lightning, GitBranch, GearSix, X, CaretUp, CaretDown, CaretRight, BookmarkSimple, Brain, UserPlus, DotsThree, DotsThreeVertical, ImageSquare, MapTrifold, UserSquare, Trash, ArrowRight, ChatCenteredText, FolderOpen, GlobeHemisphereWest, List, Palette, LinkSimple, Gauge, type Icon as PhosphorIcon, SquaresFour } from '@phosphor-icons/react'
+import { Archive, PaintBrush, Stack, Question, ArrowLeft, MagnifyingGlass, Note, Lightning, GitBranch, GearSix, X, CaretUp, CaretDown, CaretRight, BookmarkSimple, Brain, UserPlus, DotsThree, DotsThreeVertical, DownloadSimple, Info, PencilSimple, ImageSquare, MapTrifold, UserSquare, Trash, ArrowRight, ChatCenteredText, FolderOpen, GlobeHemisphereWest, List, Palette, LinkSimple, Gauge, type Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { ColorMenu, type ColorAction, type ColorSection } from '@/components/ui/color-menu'
 import { LayoutBar, useLayoutMode } from '@/components/ui/layout-grid'
 import { AddDivider } from '@/components/ui/sortable-row'
@@ -94,6 +94,8 @@ import { AvatarMenu } from './avatar-menu'
 import { ManageChatsDialog } from './manage-chats-dialog'
 import { MarqueeText } from '@/components/ui/marquee-text'
 import { ChatDetailsButton, type ChatCache } from './chat-details'
+import { ChatTitleLine, ChatTitlePhone, DeleteChatDialog, RenameChatDialog, exportWholeChat } from './chat-header-title'
+import { replyRef } from '@/lib/reply-model'
 import { SceneBefore } from './scene-heading'
 import { hasOlder, messageTotal } from '@/lib/chat-page'
 import { chatNameOf } from '@/lib/nickname'
@@ -244,6 +246,9 @@ export function ChatView() {
   const [meanwhileOpen, setMeanwhileOpen] = useState(false)
   const [convertOpen, setConvertOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [renameOpen, setRenameOpen] = useState(false)
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
   // the desktop kebab is controlled so the guide's "Show me" can open it
   const [kebabOpen, setKebabOpen] = useState(false)
   const headerLayout = useLayoutMode('chat.header')
@@ -766,6 +771,8 @@ export function ChatView() {
   const chatManage: ChatAction[] = [
     { key: 'new', icon: ChatCenteredText, label: t('chat.menu.newChat'), onSelect: () => void startChatAndOpen(chat.characterId), disabled: isStreaming },
     { key: 'continue', icon: LinkSimple, label: t('chat.continueNew'), onSelect: () => void continueInNewChat(chat.id), disabled: isStreaming },
+    { key: 'rename', icon: PencilSimple, label: t('chats.renameTitle'), onSelect: () => setRenameOpen(true) },
+    { key: 'export', icon: DownloadSimple, label: t('chat.menu.export'), onSelect: () => {} },
     ...(isArchived(chat)
       ? []
       : [
@@ -773,6 +780,7 @@ export function ChatView() {
           { key: 'delete', icon: Trash, label: t('chat.menu.deleteMessages'), onSelect: () => setDeleteMode(true), disabled: isStreaming },
         ]),
     { key: 'files', icon: FolderOpen, label: t('chat.menu.files'), onSelect: () => setManageOpen(true) },
+    { key: 'removeChat', icon: Trash, label: t('chat.menu.removeChat'), onSelect: () => setRemoveOpen(true), disabled: isStreaming },
   ]
   // the story tools sit in the header (desktop, when it is wide enough) or on top of the phone menu; the lists keep the rest
   const inHeader = (a: ChatAction) => a.key === 'carries' || TOOL_KEYS.some((k) => k === a.key)
@@ -788,10 +796,11 @@ export function ChatView() {
   const toolHandlers: ToolHandlers = { note: () => setNotesOpen(true), lore: () => { setFiredTab(null); setLoreOpen(true) }, record: () => setSummaryOpen(true), world: () => setWorldOpen(true), meanwhile: () => setMeanwhileOpen(true), carries: () => carries.setOpen(true) }
   // the desktop kebab: a popup with one colour per kind of action
   const colorAction = (a: ChatAction): ColorAction => ({
-    key: a.key, label: a.label, hint: t(('chat.more.' + a.key) as MsgKey), icon: <a.icon />, onSelect: a.onSelect, disabled: a.disabled,
+    key: a.key, label: a.label, hint: t(('chat.more.' + a.key) as MsgKey), icon: <a.icon className={a.key === 'removeChat' ? 'text-destructive' : undefined} />, onSelect: a.onSelect, disabled: a.disabled,
+    ...(a.key === 'export' ? { choices: (['JSONL', 'TXT'] as const).map((kind) => ({ key: kind, label: kind, onSelect: () => void exportWholeChat(chat.id, kind, t('chat.exported', { kind })) })) } : {}),
   })
   const looks = ['voices', 'css', 'backgrounds', 'display']
-  const removing = ['archive', 'delete']
+  const removing = ['archive', 'delete', 'removeChat']
   // what floats over the chat can be put away from here (the same switches as in Settings)
   const onScreen: ColorAction[] = ([['sprites', 'showExpressionSprites', <UserSquare key="i" />], ['map', 'showPlaceMap', <MapTrifold key="i" />]] as const).map(([key, setting, icon]) => {
     const on = settings[setting] !== false
@@ -806,7 +815,6 @@ export function ChatView() {
       { id: 'look', title: t('chat.menu.group.look'), tone: 'pink', actions: [
         ...remainingActions.filter((a) => looks.includes(a.key)).map(colorAction),
         ...onScreen,
-        { key: 'arrange', label: t('chat.menu.arrange'), hint: t('chat.menu.arrange.hint'), icon: <SquaresFour />, onSelect: headerLayout.toggle },
       ] },
     ] },
     { guide: 'menu.manage', groups: [
@@ -821,17 +829,22 @@ export function ChatView() {
     onSelect: () => { const next = charChats[(chatIndex + 1) % charChats.length]; if (next) openChat(next.id) },
   }] : []
   const groupsOf = (i: number) => chatSections[i]!.groups.map((g) => ({
-    ...g, actions: [...(g.id === 'manage' ? nextChat : []), ...g.actions.filter((a) => a.key !== 'arrange')].map(phoneAction),
+    ...g, actions: [...(g.id === 'manage' ? nextChat : []), ...g.actions].map(phoneAction),
   }))
   const [storyGroup, lookGroup] = groupsOf(0)
   const manage = groupsOf(1)
-  const hintOf = (actions: ColorAction[]) => actions.map((a) => a.label).join(', ')
   const phoneGroups = [
-    { id: 'story', tile: { testId: 'phone-story', tone: 'violet' as const, icon: <GitBranch />, title: storyGroup!.title, hint: hintOf(storyGroup!.actions), sections: [{ groups: [storyGroup!] }] } },
-    { id: 'look', tile: { testId: 'phone-look', tone: 'pink' as const, icon: <Palette />, title: lookGroup!.title, hint: hintOf(lookGroup!.actions), sections: [{ groups: [lookGroup!] }] } },
-    { id: 'manage', tile: { testId: 'phone-manage', tone: 'teal' as const, icon: <ChatCenteredText />, title: manage[0]!.title, hint: hintOf(manage.flatMap((g) => g.actions)), sections: [{ groups: manage }] } },
+    { id: 'story', tile: { testId: 'phone-story', tone: 'violet' as const, icon: <GitBranch />, title: storyGroup!.title, sections: [{ groups: [storyGroup!] }] } },
+    { id: 'look', tile: { testId: 'phone-look', tone: 'pink' as const, icon: <Palette />, title: lookGroup!.title, sections: [{ groups: [lookGroup!] }] } },
+    { id: 'manage', tile: { testId: 'phone-manage', tone: 'teal' as const, icon: <ChatCenteredText />, title: manage[0]!.title, sections: [{ groups: manage }] } },
   ]
   const chatContext = lastInput != null && windowKnown ? { used: lastInput, total: contextSize } : null
+
+  // what "Chat info" shows, here and in the header
+  const details = {
+    title: chat.title, chatIndex, chatCount: charChats.length, model: chatModel || replyRef(defaultModel, models),
+    cost: chatCost, costMsgs, tokensIn, tokensOut, cache, context: chatContext,
+  }
 
   return (
     <DashProvider chatId={chat.id}>
@@ -884,24 +897,11 @@ export function ChatView() {
                 {chatNameOf(character, settings.nicknameMacroOnly)}
               </p>
             )}
-            <p className="flex items-center gap-1 text-caption text-muted-foreground">
-              <span className="min-w-0 truncate">{chat.title}</span>
-              <span>·</span>
-              <button
-                type="button"
-                className="shrink-0 whitespace-nowrap hover:text-foreground"
-                onClick={() => {
-                  const next = charChats[(chatIndex + 1) % charChats.length]
-                  if (next) openChat(next.id)
-                }}
-              >
-                {t('chat.counter', { n: chatIndex + 1, m: charChats.length })}
-              </button>
-            </p>
+            <ChatTitleLine chats={charChats} chat={chat} onOpen={openChat} onRename={() => setRenameOpen(true)} />
           </div>
           </div>
           <ChatHeaderMenus
-            row={{ scope: headerLayout.id, editing: headerLayout.editing, extra: [
+            row={{ scope: headerLayout.id, editing: headerLayout.editing, arrange: headerLayout.toggle, extra: [
               { id: 'find', label: t('chat.menu.find'), node: (
                 <span className="max-md:hidden">
                   <HeaderIcon label={t('chat.find.button')} tone="teal" onClick={() => setFindOpen((o) => !o)}>
@@ -933,10 +933,7 @@ export function ChatView() {
             state={toolState}
             on={toolHandlers}
             request={requestSize}
-            details={{
-              title: chat.title, chatIndex, chatCount: charChats.length, model: chatModel || defaultModel || null,
-              cost: chatCost, costMsgs, tokensIn, tokensOut, cache, context: chatContext,
-            }}
+            details={details}
           />
       </header>
       {headerLayout.editing && <LayoutBar mode={headerLayout}><AddDivider id="chat.header" scope={headerLayout.id} /></LayoutBar>}
@@ -976,23 +973,8 @@ export function ChatView() {
               {chatNameOf(character, settings.nicknameMacroOnly)}
             </MarqueeText>
           )}
-          <p className="truncate text-[11px] leading-tight text-muted-foreground">
-            {chat.title} · {t('details.chat', { n: chatIndex + 1, m: charChats.length })}
-          </p>
+          <ChatTitlePhone chats={charChats} chat={chat} onOpen={openChat} onRename={() => setRenameOpen(true)} className={cn('min-h-5 after:-bottom-1', !character.isGroup && 'after:-top-5')} />
         </div>
-        <ChatDetailsButton
-          ring
-          title={chat.title}
-          chatIndex={chatIndex}
-          chatCount={charChats.length}
-          model={chatModel || defaultModel || null}
-          cost={chatCost}
-          costMsgs={costMsgs}
-          tokensIn={tokensIn}
-          tokensOut={tokensOut}
-          cache={cache}
-          context={chatContext}
-        />
         {requestSize.level === 'over' && <RequestSizeButton rs={requestSize} compact />}
         <WorldStatusButton phone chatId={chat.id} onClick={() => { closeDrawer(); setWorldOpen(true) }} />
         <Button variant="outline" className="h-10 shrink-0 gap-1.5 px-3" onClick={() => { closeDrawer(); setMenuOpen(true) }} aria-haspopup="dialog">
@@ -1001,6 +983,10 @@ export function ChatView() {
       </nav>
       </div>
 
+      {/* "Chat info" for the phone menu; the header's own window is opened by the header */}
+      <ChatDetailsButton {...details} dialogOpen={detailsOpen} onOpenChange={setDetailsOpen} />
+      <RenameChatDialog chat={chat} open={renameOpen} onOpenChange={setRenameOpen} />
+      <DeleteChatDialog chatId={chat.id} open={removeOpen} onOpenChange={setRemoveOpen} />
       {/* what the chat carries into the prompt besides the history (#107): the panel behind the header's "~N tok" button and the phone menu's row */}
       <RequestSizeDialog rs={requestSize} />
       {/* the World's backgrounds for this chat, drawing tools unfolded: the same panel as World > Backgrounds */}
@@ -1022,16 +1008,18 @@ export function ChatView() {
               <ChatQuickSwitch chatId={chat.id} variant="rows" onNavigate={() => setMenuOpen(false)} />
             </div>
             <div className="flex flex-col p-2">
-              <p className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">{t('chat.menu.thisChat')}</p>
-              {/* the header's globe already opens a World DM that is on: no second button for it here */}
+              <p className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">{t('chat.header.story')}</p>
+              {/* the header's "World" chip already opens a World DM that is on: no second button for it here */}
               <ChatToolTiles state={toolState} on={toolHandlers} closeMenu={() => setMenuOpen(false)} hideWorld={!!toolState.world} />
-              <div className="grid grid-cols-2 gap-1.5 px-1 pt-1">
+              <p className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">{t('chat.menu.thisChat')}</p>
+              <div className="grid grid-cols-2 gap-1.5 px-1">
+                <BackstagePhoneBlock character={character} preset={chatPreset} closeMenu={() => setMenuOpen(false)} />
                 {phoneGroups.map((g) => <MenuTile key={g.id} {...g.tile} guide={g.id === 'story' ? 'menu.tools' : g.id === 'manage' ? 'menu.manage' : undefined} />)}
-                <BackstagePhoneBlock character={character} preset={chatPreset} chatId={chat.id} onFired={toolHandlers.lore} closeMenu={() => setMenuOpen(false)} />
-                <MenuTile testId="phone-find" tone="slate" icon={<MagnifyingGlass />} title={t('chat.menu.find')} hint={t('chat.more.find' as MsgKey)} onSelect={() => { setMenuOpen(false); setFindOpen(true) }} />
+                <MenuTile testId="phone-find" tone="slate" icon={<MagnifyingGlass />} title={t('chat.menu.find')} onSelect={() => { setMenuOpen(false); setFindOpen(true) }} />
                 <MenuTile testId="phone-request" tone={requestSize.level === 'over' ? 'orange' : 'amber'} icon={<Gauge />} title={t('req.label')}
-                  hint={requestSize.tokens > 0 ? `${shortTokens(requestSize.tokens)}${requestSize.level === 'over' ? ` (${t('req.over')})` : ''}` : '—'}
+                  value={requestSize.tokens > 0 ? `${shortTokens(requestSize.tokens)}${requestSize.level === 'over' ? ` (${t('req.over')})` : ''}` : undefined}
                   onSelect={() => { setMenuOpen(false); requestSize.setOpen(true) }} />
+                <MenuTile testId="phone-details" tone="sky" icon={<Info />} title={t('details.open')} onSelect={() => { setMenuOpen(false); setDetailsOpen(true) }} />
               </div>
             </div>
             <div className="mt-auto border-t border-border p-2">

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, CaretDown, Gauge, Info, Lightning, MaskHappy, SlidersHorizontal, Star, WarningCircle, type Icon } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp, CaretDown, Gauge, Info, Lightning, MaskHappy, SlidersHorizontal, SquaresFour, Star, WarningCircle, type Icon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { SortableRow, type SortableItem } from '@/components/ui/sortable-row'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -7,6 +7,7 @@ import type { MsgKey } from '@/lib/i18n'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 import { formatCost } from '@/lib/tokens'
+import { migratePins } from '@/lib/header-pins'
 import { shortTokens } from '@/lib/long-chat'
 import type { TargetInput } from '@/lib/backstage-targets'
 import { useBackstageRows } from './backstage-menu'
@@ -21,7 +22,7 @@ const PIN_LIMIT = 3
 function readPins(): string[] {
   try {
     const raw = JSON.parse(localStorage.getItem(PIN_KEY) ?? '["lore"]')
-    if (Array.isArray(raw)) return [...new Set(raw.filter((s): s is string => typeof s === 'string'))].slice(0, PIN_LIMIT)
+    if (Array.isArray(raw)) return migratePins(raw, PIN_LIMIT)
   } catch { /* Storage may be blocked. */ }
   return ['lore']
 }
@@ -49,7 +50,7 @@ interface ActionGroup {
 }
 
 /** The header's own buttons that stand in the same row (find, the chat menu), and whether the row is being arranged. */
-export interface HeaderRow { scope: string; editing: boolean; extra: SortableItem[] }
+export interface HeaderRow { scope: string; editing: boolean; extra: SortableItem[]; arrange: () => void }
 
 function ActionMenus({ groups, row }: { groups: ActionGroup[]; row: HeaderRow }) {
   const t = useT()
@@ -193,7 +194,7 @@ function ActionMenus({ groups, row }: { groups: ActionGroup[]; row: HeaderRow })
       onClick={a.onSelect}
     >
       <a.icon className={cn('size-4', a.tint)} aria-hidden="true" />
-      <span className="hidden max-w-20 truncate @min-[1450px]/chatbar:inline">{a.label}</span>
+      <span className="hidden max-w-24 truncate lg:inline">{a.label}</span>
       {a.dot && <Dot kind={a.dot} />}
     </Button>
   )
@@ -221,7 +222,7 @@ export function ChatHeaderMenus({ chatId, state, on, request, details, character
 }) {
   const t = useT()
   const [showDetails, setShowDetails] = useState(false)
-  const editors = useBackstageRows(character, preset, chatId, on.lore)
+  const editors = useBackstageRows(character, preset)
   const story = useToolItems(state, on, true).map((item): HeaderAction => ({
     key: item.key, icon: ICON[item.key], tint: TINT[item.key].icon, dot: item.dot,
     label: item.key === 'carries' ? t('carries.title') : item.short,
@@ -232,17 +233,19 @@ export function ChatHeaderMenus({ chatId, state, on, request, details, character
   const size = request.level !== 'none' && details.context ? count + ' / ' + shortTokens(details.context.total) : count
   const usage: HeaderAction[] = [
     { key: 'size', icon: alert ? WarningCircle : Gauge, title: requestAria(t, request), label: t('req.label'), value: count, onSelect: () => request.setOpen(true) },
-    ...story.filter((a) => a.key === 'carries'),
     { key: 'details', icon: Info, label: t('details.open'), value: details.cost == null ? null : formatCost(details.cost), onSelect: () => setShowDetails(true) },
   ]
   return (
     <>
       <ChatQuickSwitch chatId={chatId} renderHeader={(generation, modelLabel) => (
         <ActionMenus row={row} groups={[
-          { id: 'chat.story-tools', title: t('chat.header.storyTools'), icon: Lightning, tint: 'text-cta', frame: 'border-cta/50', dot: state.meanwhile?.news && (!state.world || state.world === 'ok') ? 'news' : state.world, actions: story.filter((a) => a.key !== 'carries') },
+          { id: 'chat.story-tools', title: t('chat.header.story'), icon: Lightning, tint: 'text-cta', frame: 'border-cta/50', dot: state.meanwhile?.news && (!state.world || state.world === 'ok') ? 'news' : state.world, actions: story },
+          { id: 'chat.backstage', title: t('chat.header.setup'), icon: MaskHappy, tint: TINT.lore.icon, frame: 'border-sky-500/50', actions: [
+            ...editors.map((r) => ({ ...r, key: 'edit:' + r.id, tint: TINT.lore.icon })),
+            { key: 'arrange', icon: SquaresFour, label: t('chat.menu.arrange'), tint: TINT.lore.icon, onSelect: row.arrange },
+          ] },
           { id: 'chat.switch', title: t('chat.header.generation'), icon: SlidersHorizontal, tint: TINT.record.icon, frame: 'border-violet-500/50', value: modelLabel, actions: generation },
           { id: 'chat.usage', title: t('chat.header.costs'), icon: alert ? WarningCircle : Gauge, tint: alert ? 'text-destructive' : TINT.note.icon, frame: alert ? 'border-destructive text-destructive' : 'border-amber-500/50', value: size, actions: usage },
-          { id: 'chat.backstage', title: t('chat.header.editors'), icon: MaskHappy, tint: TINT.lore.icon, frame: 'border-sky-500/50', actions: editors.map((r) => ({ ...r, key: 'edit:' + r.id, tint: TINT.lore.icon })) },
         ]} />
       )} />
       <ChatDetailsButton {...details} dialogOpen={showDetails} onOpenChange={setShowDetails} />

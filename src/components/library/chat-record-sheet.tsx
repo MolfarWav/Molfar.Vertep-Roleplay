@@ -7,6 +7,7 @@ import { useT } from '@/hooks/use-t'
 import { rebuildLitChat } from './litopys-api'
 import { LedgerChat } from './ledger'
 import type { Chat } from '@/lib/types'
+import { useApp } from '@/lib/store'
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -41,6 +42,9 @@ export function ChatRecordSheet({ chat, open, onOpenChange }: { chat: Chat; open
       <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(56rem,94vw)]">
         <DialogHeader className="shrink-0 border-b border-border p-4 pr-12">
           <DialogTitle>{t('lit.recordTitle')}</DialogTitle>
+          <Button variant="outline" size="sm" className="self-start max-md:h-10" onClick={() => { onOpenChange(false); useApp.getState().focusLibraryChat(chat.id) }}>
+            {t('lit.openInLibrary')}
+          </Button>
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col">
           <LedgerChat chatId={chat.id} refreshKey={tick} onLoaded={(c) => setScenes(c.rebuildScenes ?? 0)} />
