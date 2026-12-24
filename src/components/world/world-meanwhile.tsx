@@ -93,7 +93,8 @@ export function logLine(t: T, l: MeanwhileLogEntry, spoilers?: MeanwhileSpoilers
   if (l.error) return t('world.mw.log.failed', { why, error: l.error })
   const base = t('world.mw.log.line', { why, kept: l.kept, offered: l.offered })
   const line = l.dropped.length ? `${base} ${t('world.mw.log.dropped', { reasons: l.dropped.join('; ') })}` : base
-  const undone = l.undone ? `${line} ${t('world.mw.log.undone')}` : line
+  const told = l.doubles?.length ? `${line} ${t('world.mw.log.doubles', { names: l.doubles.join(', ') })}` : line
+  const undone = l.undone ? `${told} ${t('world.mw.log.undone')}` : told
   const rum = spoilers && l.rumours ? rumourLogLine(t, l.rumours, spoilers) : ''
   const own = spoilers && l.plan ? planLogLine(t, l.plan) : ''
   const met = spoilers && l.meet ? meetLogLine(t, l.meet) : ''

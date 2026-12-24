@@ -824,7 +824,7 @@ const arr = (v) => (Array.isArray(v) ? v : []);
  *
  * Plain JavaScript with no imports and no dependencies, because plugins load one file each and cannot import
  * from src/. `bun scripts/sync-registry.ts` copies this file (with `export ` removed) into plugins/relations,
- * plugins/world and plugins/litopys; a test fails when a copy differs. Edit only this file, then run the script.
+ * plugins/world, plugins/litopys and plugins/meanwhile; a test fails when a copy differs. Edit only this file, then run the script.
  *
  * Everything takes and returns plain objects. Nothing here runs at load time except constant definitions.
  * Names that plugins might already use are prefixed `reg`; `resolveName` is the one exception.
@@ -1489,6 +1489,94 @@ function regCardNames(card) {
   return { persons: out, cardIsPerson };
 }
 
+// ---------- the player's character ----------
+
+/** Name-shaped text: two to four capitalized words (an initial may end in a dot), no possessive ("Marko's Mother" is somebody else). */
+const REG_FULL_NAME = /^\p{Lu}[\p{L}'’ʼ-]*\.?(?: \p{Lu}[\p{L}'’ʼ-]*\.?){1,3}$/u;
+const regNameShaped = (s) => REG_FULL_NAME.test(regTidy(s)) && !/['’ʼ]s(?: |$)/u.test(regTidy(s));
+
+/**
+ * The other names a persona's own text gives the player's character: its `Full name:` and `Aliases:` lines, and a surname written
+ * beside the persona's one-word name ("Marko Zadorozhnyi grew up..."). At most six. A surname the persona never states is not guessed.
+ */
+function regPersonaNames(name, text) {
+  const own = regTokens(name);
+  const body = String(text == null ? "" : text).slice(0, 20000);
+  if (!own.length || !body.trim()) return [];
+  const out = [];
+  const put = (n) => {
+    const v = regOneLine(n).slice(0, 80);
+    if (regFold(v) && regFold(v) !== regFold(name) && regTokens(v).length <= 4 && !out.some((x) => regFold(x) === regFold(v))) out.push(v);
+  };
+  const me = regCardNames({ name, description: body }).persons.find((p) => [p.name, ...p.aliases].some((n) => regSame(n, name)));
+  if (me) for (const n of [me.name, ...me.aliases]) put(n);
+  if (own.length === 1) {
+    const key = regTranslit(own[0]);
+    for (const m of regTidy(body.replace(/\r?\n/g, " | ")).matchAll(/\p{Lu}[\p{L}'’ʼ-]+(?: \p{Lu}[\p{L}'’ʼ-]+){1,2}/gu)) {
+      const words = m[0].split(" ");
+      const at = words.findIndex((w) => regTranslit(w) === key);
+      // the name first, then the surname; a section word after it ("Marko Appearance") is no surname
+      if (at < 0 || at === words.length - 1) continue;
+      const full = words.slice(at, at + 2);
+      if (regNameShaped(full.join(" ")) && !REG_STOP.has(regFold(full[1])) && !REG_FUNC.has(regFold(full[1]))) put(full.join(" "));
+    }
+  }
+  return out.slice(0, 6);
+}
+
+/** One word is a short form of the other: the same beginning (across alphabets), 3+ letters, and 3 or more letters shorter (Vlad, Vladyslav). */
+function regShortOf(a, b) {
+  const [s, l] = regLen(a) <= regLen(b) ? [regTranslit(a), regTranslit(b)] : [regTranslit(b), regTranslit(a)];
+  return regLen(s) >= 3 && regLen(l) - regLen(s) >= 3 && l.startsWith(s);
+}
+
+/**
+ * Does this text look like another spelling of the player's character? "full": the persona's one-word name with a surname the persona
+ * does not state, or its surname with an initial. "short": a short form of the first name (alone or with a surname that does not
+ * contradict the known one). "" when it does not. A guess: nothing is merged on it; the caller only refuses to treat the text as
+ * somebody else. Text that resolveName finds is not a matter for this function.
+ */
+function regLikeUser(reg, text) {
+  const u = regGet(reg, "user");
+  const raw = regTidy(text);
+  const toks = regTokens(raw);
+  if (!u || !toks.length || toks.length > 4 || (toks.length > 1 && !regNameShaped(raw))) return "";
+  const keys = toks.map(regTranslit);
+  let best = "";
+  const spellings = [u.name, ...(u.aliases || []).map((a) => a.text)];
+  const fulls = spellings.map((s) => regTokens(s).map(regTranslit)).filter((k) => k.length > 1);
+  for (const s of spellings) {
+    const mine = regTokens(s);
+    if (!mine.length || mine.length > 4) continue;
+    const mk = mine.map(regTranslit);
+    // the first name alone says nothing against a surname, but the full name does when it is known
+    if (toks.length > 1 && mk.length === 1 && fulls.some((k) => k[0] === mk[0])) continue;
+    if (toks.length > 1) {
+      // the persona states no surname here: any surname beside the same first name is taken for theirs
+      if (mk.length === 1 && keys[0] === mk[0]) return "full";
+      // "Kovalenko V.": every whole word is one of theirs, every initial begins one of the others
+      if (mk.length > 1) {
+        const left = [...mk];
+        const whole = keys.filter((k) => k.length > 1);
+        const fits = whole.length > 0 && whole.every((k) => left.includes(k) && left.splice(left.indexOf(k), 1)) && keys.filter((k) => k.length === 1).every((k) => left.some((w) => w[0] === k));
+        if (fits) return "full";
+      }
+    }
+    const surnameFits = toks.length === 1 || mk.length === 1 || keys[keys.length - 1] === mk[mk.length - 1];
+    if (surnameFits && regShortOf(toks[0], mine[0])) best = "short";
+  }
+  return best;
+}
+
+/** The same question about a person of the registry: never about one from a card, a soul or a group, nor about one the user marked as another person. */
+function regIsUserLike(reg, id) {
+  const e = regGet(reg, id);
+  if (!e || e.kind !== "person") return "";
+  if (e.id === "user") return "full";
+  if (["card", "soul", "group", "user"].includes(e.src) || regIsApart(reg, e.id, "user")) return "";
+  return regLikeUser(reg, e.name);
+}
+
 // ---------- seeding ----------
 
 function regSeedOne(reg, p, src, cardId) {
@@ -1570,9 +1658,10 @@ function regPrune(reg, cards, keepIds) {
 /**
  * Make sure the people the chat starts with exist: the persona as `user`, every person of each card (`cards` are
  * card objects or { id, card }), and the card souls (`souls`: { [name]: { aliases? } }). Resolves first, so doing it
- * twice changes nothing. Returns the registry.
+ * twice changes nothing. Returns the registry. `personaText` is the persona's own description: the full name it states becomes an
+ * alias of `user`, and a story entity made from that name before is merged into it.
  */
-function regSeed(reg, { cards = [], personaName, souls = {} } = {}) {
+function regSeed(reg, { cards = [], personaName, personaText, souls = {} } = {}) {
   if (personaName) regUser(reg, personaName);
   for (const item of Array.isArray(cards) ? cards : []) {
     if (!item || typeof item !== "object") continue;
@@ -1582,6 +1671,19 @@ function regSeed(reg, { cards = [], personaName, souls = {} } = {}) {
     for (const p of regCardNames(card).persons) regSeedOne(reg, p, "card", id);
   }
   regReconcile(reg);
+  if (personaName && personaText) {
+    const others = reg.entities.filter((x) => x.kind !== "person" || x.merged || x.id === "user" || x.src === "seen").map((x) => x.id);
+    for (const n of regPersonaNames(personaName, personaText)) {
+      // a name that is also a card person's stays theirs
+      if (!regFind(reg, n, "person", null, others)) regAlias(reg, "user", n, "persona");
+    }
+    const notUser = reg.entities.filter((x) => x.id !== "user").map((x) => x.id);
+    for (const e of reg.entities.slice()) {
+      if (e.merged || e.id === "user" || e.kind !== "person" || e.src !== "seen") continue;
+      const r = regFind(reg, e.name, "person", e.id, notUser);
+      if (r && r.id === "user" && (r.step <= 2 || r.step === 3.5)) regMerge(reg, e.id, "user");
+    }
+  }
   const names = souls && typeof souls === "object" ? Object.keys(souls) : [];
   for (const name of names) {
     const s = souls[name];
@@ -3029,6 +3131,12 @@ function userNameOf(fsx, meta) {
   return "";
 }
 
+/** The persona's own description, for the full name it states. */
+function personaTextOf(fsx, meta) {
+  const persona = isObj(meta) && meta.personaId && CHAT_ID.test(String(meta.personaId)) ? readJson(fsx, "personas/" + meta.personaId + ".json", null) : null;
+  return isObj(persona) ? str(persona.description) : "";
+}
+
 // ---------- the entity registry (#240): a person keeps one name across the World DM, Litopys and the Dashboard ----------
 // Persons whose own source is not the story: the DM never records them as NPCs.
 const REG_OWN_SRC = ["persona", "card", "soul", "group"];
@@ -3052,7 +3160,7 @@ export function openRegistry(fsx, chatId, meta) {
   try {
     reg = regLoad(fsx, chatId);
     const before = JSON.stringify(reg);
-    regSeed(reg, { cards: cardObjects(fsx, meta), personaName: userNameOf(fsx, meta) });
+    regSeed(reg, { cards: cardObjects(fsx, meta), personaName: userNameOf(fsx, meta), personaText: personaTextOf(fsx, meta) });
     if (JSON.stringify(reg) !== before) regSave(fsx, reg);
   } catch {
     reg = regNew(chatId);

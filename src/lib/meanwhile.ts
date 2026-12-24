@@ -129,6 +129,8 @@ export interface MeanwhileLogEntry {
   offered: number
   kept: number
   dropped: string[]
+  /** People left out because their names look like the player's character. */
+  doubles?: string[]
   events?: { id: string; who?: string[]; visibility: string }[]
   usage?: { input: number; output: number; cost: number }
   retried?: boolean

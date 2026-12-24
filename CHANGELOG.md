@@ -4,6 +4,12 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- Fixed: **life off screen no longer plays your character under another name.** A surname or a short form of your persona's name used to become a separate person, and Meanwhile gave them a life of their own. Now the full name in the persona's description is known to be yours, and a person who only looks like your character never acts, sees or passes on anything. Older events of such a double no longer reach replies.
+- Fixed: **Meanwhile writes in the story's language and for its hour.** The pass now gets the story's language, day and time, the scene's last lines and the newest chapter. An event in another alphabet, or one that says what your character or somebody in the scene does, is dropped and the log says why.
+- Changed: **off-screen news can be known.** Most events were marked secret, so nobody ever heard of them. Now secret means hidden on purpose, and somebody who comes into the scene later has heard of a public event, or of a local one at its own place.
+- Changed: **a character's card can play what the others in the scene know.** People without a card of their own bring their knowledge and rumours into a single character's reply, marked as theirs; what they keep secret stays out. Switch: "Who knows what in the scene".
+- Changed: a new scene only minutes of story later no longer starts a pass; it waits for about an hour.
+- Fixed: rumours. Each listener gets their own changed version (one of two was lost), a rumour starts with a witness and not with the person it is about, it can go to people at the same place or with a relation, and no roll is spent when nobody is left to tell. Words about somebody else are left out.
 - New: **a deleted message can be put back.** "Delete this", "Delete this and below" and "Delete messages" used to erase at once, with no question. Now the messages leave the screen and a notice offers Undo for ten seconds. If you write on, regenerate or change the chat sooner, the deletion is written first, so a reply never builds on what you deleted. The World DM keeps its records until then, so Undo brings back the whole moment.
 - Fixed: "Delete this and below" left the message it was pressed on. It now does what it says.
 - Fixed: **soul edits were lost when you left the card.** They were outside the editor's unsaved changes. Now they count there: the Save changes bar shows, leaving asks, and Save changes writes them with the rest.

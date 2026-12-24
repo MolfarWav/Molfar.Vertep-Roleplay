@@ -49,10 +49,13 @@ function exposure(text: string, speaker: string[]) {
 describe("omniscience: the insert filters by who speaks", () => {
   it("a 1:1 reply never carries what only the player knows", () => {
     seed("solo");
-    const text = textOf(L.llmRequest(ctx("Aria"), mockHost().host));
+    const whole = textOf(L.llmRequest(ctx("Aria"), mockHost().host));
+    // what somebody else in the scene knows comes apart from the character's own record, named as theirs
+    const [text = "", others = ""] = whole.split("[What others here know (Litopys): Aria does not know any of this.");
+    expect(others).toContain("Only Bram knows: Bram sold the old map");
+    expect(whole).not.toContain("hidden vault");
     expect(text).toContain("The harbour is closed");
     expect(text).toContain("thistle");
-    expect(text).not.toContain("hidden vault");
     expect(text).not.toContain("old map");
     expect(exposure(text, ["Aria"])).toBe(0);
   });
