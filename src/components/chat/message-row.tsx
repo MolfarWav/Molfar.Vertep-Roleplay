@@ -2,7 +2,7 @@
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { cleanPreview } from '@/lib/preview'
 import { EDIT_MESSAGE_EVENT } from '@/components/chat/opening-hint'
-import { CaretDown, PencilSimple, Copy, Trash, ArrowsClockwise, Translate, SpeakerHigh, Ghost, Eye, GitBranch, BookmarkSimple, CaretLeft, CaretRight, Info, Scan, Brain, DotsThree, CircleNotch, Square, Wrench, ArrowUp, ArrowDown, ArrowLineDown, Scroll } from '@phosphor-icons/react'
+import { CaretDown, PencilSimple, Copy, Trash, ArrowsClockwise, Translate, SpeakerHigh, Ghost, Eye, GitBranch, BookmarkSimple, CaretLeft, CaretRight, Info, Scan, Brain, CircleNotch, Square, Wrench, ArrowUp, ArrowDown, ArrowLineDown, Scroll } from '@phosphor-icons/react'
 import { Badge } from '@/components/ui/badge'
 import { ChangesButton } from '@/components/chat/changes-button'
 import { SentNotes } from '@/components/chat/sent-notes'
@@ -10,9 +10,9 @@ import { MeanwhileNote } from '@/components/chat/meanwhile-note'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { MessageMenu, type MessageMenuGroup } from '@/components/chat/message-menu'
+import { useConfirm } from '@/components/ui/confirm'
+import { useBackClose } from '@/hooks/use-back-close'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { RichText } from '@/components/rich-blocks'
@@ -50,7 +50,7 @@ import { messageTotal } from '@/lib/chat-page'
 import { chatNameOf, macroNameOf } from '@/lib/nickname'
 
 const ACTION_ICONS: Record<MessageActionId, typeof Copy> = {
-  copy: Copy, translate: Translate, speak: SpeakerHigh, bookmark: BookmarkSimple, fork: GitBranch, genData: Info, peek: Scan,
+  translate: Translate, speak: SpeakerHigh, bookmark: BookmarkSimple, fork: GitBranch, genData: Info, peek: Scan,
   scene: Scroll, hide: Ghost, moveUp: ArrowUp, moveDown: ArrowDown, delete: Trash, deleteBelow: ArrowLineDown,
 }
 
@@ -215,7 +215,7 @@ function ThinkBlock({ text, ms, live, open, onOpenChange, onEdit }: {
 /** stable fallback: a fresh {} would make every render a new value */
 const EMPTY_THINK_OPEN: Record<number, boolean> = {}
 /** The message actions an archived chat keeps (#263): the ones that do not change the transcript. */
-const READ_ONLY_ACTIONS: ReadonlySet<string> = new Set(['copy', 'speak', 'fork', 'genData', 'peek'])
+const READ_ONLY_ACTIONS: ReadonlySet<string> = new Set(['speak', 'fork', 'genData', 'peek'])
 
 const NO_VOICES: DialogueVoice[] = []
 
@@ -255,6 +255,9 @@ export const MessageRow = memo(function MessageRow({
 
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
+  const editOriginal = useRef('')
+  const editBoxRef = useRef<HTMLTextAreaElement>(null)
+  const [confirm, confirmDialog] = useConfirm()
   const [peekOpen, setPeekOpen] = useState(false)
   const [sceneOpen, setSceneOpen] = useState(false)
   const [genOpen, setGenOpen] = useState(false)
@@ -579,8 +582,39 @@ export const MessageRow = memo(function MessageRow({
   const readOnly = chat.archived === true
   const startEdit = () => {
     if (readOnly) return
-    setDraft(swipe?.content ?? '')
+    editOriginal.current = swipe?.content ?? ''
+    setDraft(editOriginal.current)
     setEditing(true)
+  }
+  const saveEdit = () => { editMessage(chat.id, message.id, draft); setEditing(false) }
+  const cancelEdit = async () => {
+    if (draft !== editOriginal.current && !(await confirm({ title: t('msg.discardTitle'), description: t('msg.discardBody'), actionLabel: t('msg.discard') }))) return
+    setEditing(false)
+  }
+  // a phone's back leaves the editor, not the chat; with changed text it stays and asks
+  useBackClose(editing, () => {
+    const changed = draft !== editOriginal.current
+    void cancelEdit()
+    return changed ? false : undefined
+  })
+  // with a keyboard around, the editor takes the focus, so Esc and Ctrl+Enter work at once
+  useEffect(() => {
+    const box = editBoxRef.current
+    if (!editing || coarsePointer || !box) return
+    box.focus({ preventScroll: true })
+    box.setSelectionRange(box.value.length, box.value.length)
+  }, [editing, coarsePointer])
+  const onEditKey = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return
+    if (e.key === 'Escape') {
+      // the chat may sit under an open window, which also listens for Esc
+      e.preventDefault()
+      e.stopPropagation()
+      void cancelEdit()
+    } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault()
+      saveEdit()
+    }
   }
   // the hint under a continued chat's greeting asks for the editor from outside (#113)
   const editRef = useRef(startEdit)
@@ -611,7 +645,7 @@ export const MessageRow = memo(function MessageRow({
   }
   if (settings.showGenTimer && !isUser && !isStreamingThis && swipe && swipe.genTimeMs > 0) meta.push({ k: "time", node: <span>{(swipe.genTimeMs / 1000).toFixed(1)}s</span> })
   // a player's message of directions alone has no words to count
-  if (settings.showTokens && !isStreamingThis && !(isUser && !rawContent && message.directions?.length)) meta.push({ k: "tokens", node: <span>{realUsage ? realUsage.output : tokens}t</span> })
+  if (settings.showTokens && !isStreamingThis && !(isUser && !rawContent && message.directions?.length)) meta.push({ k: "tokens", node: <span>{t('msg.tokensN', { n: realUsage ? realUsage.output : tokens })}</span> })
   if (settings.showCost && !isStreamingThis && msgCost != null) meta.push({ k: "cost", node: <span>{formatCost(msgCost)}</span> })
   // `index` is the place among the messages held; a long chat holds its newest only, so numbers count from `firstIndex`
   const place = (chat.firstIndex ?? 0) + index
@@ -619,11 +653,11 @@ export const MessageRow = memo(function MessageRow({
 
   const canAct = !editing && !isStreamingThis && !slidePhase
   const showSwipes = !readOnly && !isUser && (isLast || settings.swipeCountAllMessages) && message.swipes.length >= 1 && !isStreamingThis
-  const pinned = settings.expandMessageActions || coarsePointer
+  // the newest reply keeps its actions in sight; older ones show them on hover and keyboard focus
+  const pinned = settings.expandMessageActions || coarsePointer || isLast
 
   const runAction = (id: MessageActionId) => {
     switch (id) {
-      case 'copy': copyBody(); break
       case 'translate': if (message.translation) setMessageTranslation(chat.id, message.id, null); else void translate(); break
       case 'speak': speak(); break
       case 'bookmark': toggleBookmark(chat.id, message.id, t('msg.bookmarkAt', { n: place })); break
@@ -638,57 +672,24 @@ export const MessageRow = memo(function MessageRow({
       case 'deleteBelow': deleteMessages(chat.id, chat.messages.slice(index).map((m) => m.id)); break
     }
   }
-  const actionGroups = messageActions({
+  const actionGroups: MessageMenuGroup[] = messageActions({
     isUser, index: place, count: messageTotal(chat),
     hidden: !!message.hidden, bookmarked: !!message.bookmarked,
     translated: !!message.translation, translating: translateBusy, speaking: isSpeaking,
   })
-    // read only: what only looks, reads aloud, copies or branches into a new chat stays
+    // read only: what only looks, reads aloud or branches into a new chat stays
     .map((g) => (readOnly ? { ...g, items: g.items.filter((i) => READ_ONLY_ACTIONS.has(i.id)) } : g))
     .filter((g) => g.items.length > 0)
-
-  const moreMenu = (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button variant="ghost" size="sm" className="ls-act" aria-label={t('msg.more')}>
-            <DotsThree aria-hidden="true" />
-            <span className="ls-act-label">{t('msg.more')}</span>
-          </Button>
-        }
-      />
-      <DropdownMenuContent align="end" className="w-64">
-        {actionGroups.map((group, gi) => (
-          <Fragment key={group.id}>
-            {gi > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuGroup>
-              <DropdownMenuLabel>{t(group.labelKey)}</DropdownMenuLabel>
-              {group.items.map((item) => {
-                const Icon = item.id === 'hide' && message.hidden ? Eye : ACTION_ICONS[item.id]
-                return (
-                  <DropdownMenuItem
-                    key={item.id}
-                    variant={item.danger ? 'destructive' : 'default'}
-                    disabled={item.disabled}
-                    onClick={() => runAction(item.id)}
-                    aria-label={t(item.labelKey, { lang: settings.translation.targetLanguage })}
-                    aria-describedby={`message-action-hint-${chat.id}-${message.id}-${item.id}`}
-                    className="min-h-11 items-start gap-2 py-1"
-                  >
-                    <Icon className="mt-0.5 size-4" aria-hidden="true" />
-                    <span className="flex min-w-0 flex-col">
-                      <span>{t(item.labelKey, { lang: settings.translation.targetLanguage })}</span>
-                      <span id={`message-action-hint-${chat.id}-${message.id}-${item.id}`} className="text-[11px] font-normal leading-snug text-muted-foreground">{t(`actions.message.${item.id}` as never)}</span>
-                    </span>
-                  </DropdownMenuItem>
-                )
-              })}
-            </DropdownMenuGroup>
-          </Fragment>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
+    .map((g) => ({
+      id: g.id,
+      label: t(g.labelKey),
+      items: g.items.map((item) => ({
+        ...item,
+        label: t(item.labelKey, { lang: settings.translation.targetLanguage }),
+        description: t(`actions.message.${item.id}`),
+        icon: item.id === 'hide' && message.hidden ? Eye : ACTION_ICONS[item.id],
+      })),
+    }))
 
   // the group's own (narrator) reply: the card's avatar is the first member's, so show the members together unless the group has its own picture
   const narratorMembers = !isUser && speaker && 'isGroup' in speaker && speaker.isGroup && !speaker.group?.avatar
@@ -884,11 +885,11 @@ export const MessageRow = memo(function MessageRow({
 
           {/* Body */}
           {editing ? (
-            <div className="mt-1 flex flex-col gap-2">
-              <Textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={5} aria-label="Edit message" className="text-sm" />
+            <div className="mt-1 flex flex-col gap-2" onKeyDown={onEditKey}>
+              <Textarea ref={editBoxRef} value={draft} onChange={(e) => setDraft(e.target.value)} rows={5} aria-label={t('msg.editLabel')} className="text-sm" />
               <div className="flex gap-2">
-                <Button size="sm" onClick={() => { editMessage(chat.id, message.id, draft); setEditing(false) }}>Save</Button>
-                <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+                <Button size="sm" className="max-md:h-10" title={t('msg.saveTitle')} onClick={saveEdit}>{t('msg.save')}</Button>
+                <Button size="sm" variant="ghost" className="max-md:h-10" title={t('msg.cancelTitle')} onClick={() => void cancelEdit()}>{t('msg.cancel')}</Button>
               </div>
             </div>
           ) : (
@@ -1053,7 +1054,7 @@ export const MessageRow = memo(function MessageRow({
                       <span className="ls-act-label">{t('msg.regenerate')}</span>
                     </Button>
                   )}
-                  {moreMenu}
+                  <MessageMenu groups={actionGroups} onRun={runAction} />
                 </div>
               )}
               {canAct && !isUser && <ChangesButton chatId={chat.id} message={message} last={message.id === chat.messages[chat.messages.length - 1]?.id} />}
@@ -1090,6 +1091,7 @@ export const MessageRow = memo(function MessageRow({
         </DialogContent>
       </Dialog>
 
+      {editing && confirmDialog}
       {sceneOpen && <SceneMarkDialog chat={chat} messageId={message.id} onClose={() => setSceneOpen(false)} />}
       {/* Prompt peek — the real assembled prompt from the engine, scoped to
           this message: the prompt as it existed here, not the chat's tail */}
