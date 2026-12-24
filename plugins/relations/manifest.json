@@ -1,7 +1,7 @@
 {
   "name": "Relationship dashboard",
   "version": "1.3.1",
-  "description": "Tracks how each character stands toward the user. A sensor model reports what happened in the new messages; code turns that into trust, comfort, attraction, respect, affection, excitement and arousal, plus mood, clock, notebook and open threads. One snapshot per chat message, so a swipe or a deleted message never leaves stale numbers behind. State lives in data/dashboard/state/<chatId>.json.",
+  "description": "Tracks how each character feels about you (trust, comfort, attraction and more) and shows it on the Dashboard.",
   "origin": "local",
   "permissions": ["routes", "llm", "fs", "schedule", "hooks"],
   "schedule": { "intervalMs": 60000 },

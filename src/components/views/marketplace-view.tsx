@@ -325,6 +325,29 @@ const REQUIREMENTS: { key: keyof Filters; label: string }[] = [
 /** CharaVault takes only these from the panel (adult has its own switch). */
 const CV_FILTER_KEYS = ['minTokens', 'maxTokens'] as const
 
+/** One chip per active filter; a chip's `reset` puts back what it turns off. Same rules as countFilters. */
+const activeFilterChips = (f: Filters, src: FilterSource): { label: string; reset: Partial<Filters> }[] => {
+  const out: { label: string; reset: Partial<Filters> }[] = []
+  if (src !== 'chub') {
+    if (f.minTokens.trim()) out.push({ label: `Min ${f.minTokens.trim()} tokens`, reset: { minTokens: '' } })
+    if (f.maxTokens.trim()) out.push({ label: `Max ${f.maxTokens.trim()} tokens`, reset: { maxTokens: '' } })
+    if (f.excludeTags.length) out.push({ label: `Without ${f.excludeTags.join(', ')}`, reset: { excludeTags: [] } })
+    if (f.requireLore) out.push({ label: 'A lorebook', reset: { requireLore: false } })
+    return out
+  }
+  if (f.maturity !== 'safe') out.push({ label: f.maturity === 'only' ? 'Adult cards only' : 'Adult cards included', reset: { maturity: 'safe' } })
+  if (f.nsfl) out.push({ label: 'NSFL', reset: { nsfl: false } })
+  if (!f.includeForks) out.push({ label: 'No forks', reset: { includeForks: true } })
+  if (f.minTokens.trim()) out.push({ label: `Min ${f.minTokens.trim()} tokens`, reset: { minTokens: '' } })
+  if (f.maxTokens.trim()) out.push({ label: `Max ${f.maxTokens.trim()} tokens`, reset: { maxTokens: '' } })
+  if (f.maxDaysAgo.trim()) out.push({ label: `Updated in ${f.maxDaysAgo.trim()} days`, reset: { maxDaysAgo: '' } })
+  if (f.minAiRating.trim()) out.push({ label: `AI rating ${f.minAiRating.trim()}+`, reset: { minAiRating: '' } })
+  if (f.minTags.trim()) out.push({ label: `${f.minTags.trim()}+ tags`, reset: { minTags: '' } })
+  if (f.excludeTags.length) out.push({ label: `Without ${f.excludeTags.join(', ')}`, reset: { excludeTags: [] } })
+  for (const r of REQUIREMENTS) if (f[r.key] === true) out.push({ label: r.label, reset: { [r.key]: false } as Partial<Filters> })
+  return out
+}
+
 const countFilters = (f: Filters, src: FilterSource = 'chub'): number =>
   src !== 'chub'
     ? CV_FILTER_KEYS.filter((k) => f[k].trim()).length + (f.excludeTags.length ? 1 : 0) + (f.requireLore ? 1 : 0)
@@ -884,22 +907,19 @@ export function MarketplaceView() {
             )}
             {isChub && (
               <>
-                <Button
-                  variant={trending ? 'secondary' : 'outline'}
-                  size="sm"
-                  className="h-8 gap-1.5 text-xs"
-                  aria-pressed={trending}
-                  title="The catalog's hot list, a few thousand cards rather than all of them"
-                  onClick={() => patch({ trending: !trending, page: 1 })}
+                <Select
+                  value={trending ? 'trending' : sort}
+                  onValueChange={(v) => {
+                    const s = String(v)
+                    patch(s === 'trending' ? { trending: true, page: 1 } : { trending: false, sort: s, page: 1 })
+                  }}
                 >
-                  <Fire className="size-3.5" aria-hidden="true" />
-                  Trending
-                </Button>
-                <Select value={sort} onValueChange={(v) => patch({ sort: String(v), page: 1 })} disabled={trending}>
-                  <SelectTrigger className="h-8 w-40 text-xs" aria-label="Sort marketplace results">
+                  <SelectTrigger className="h-8 w-40 text-xs max-md:h-10" aria-label="Sort marketplace results">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    {/* the catalog's hot list: a few thousand cards rather than all of them */}
+                    <SelectItem value="trending"><Fire className="size-3.5" aria-hidden="true" /> Trending</SelectItem>
                     <SelectItem value="downloads">Most downloaded</SelectItem>
                     <SelectItem value="rating">Top rated</SelectItem>
                     <SelectItem value="newest">Newest</SelectItem>
@@ -923,20 +943,19 @@ export function MarketplaceView() {
         </div>
         <div className="flex items-center gap-2">
           <form onSubmit={submit} className="relative min-w-0 flex-1">
-            <MagnifyingGlass className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.form?.requestSubmit() }}
               placeholder="Search characters…"
-              className="h-9 pl-9 pr-9 text-sm"
+              className="h-9 pl-3 pr-9 text-sm max-md:h-10"
               aria-label="Search marketplace"
             />
             <Button
               type="submit"
               variant="ghost"
               size="sm"
-              className="absolute right-1 top-1/2 size-7 -translate-y-1/2 p-0 text-muted-foreground"
+              className="absolute right-1 top-1/2 size-7 -translate-y-1/2 p-0 text-muted-foreground max-md:size-9"
               aria-label="Search"
             >
               <MagnifyingGlass className="size-4" aria-hidden="true" />
@@ -967,6 +986,22 @@ export function MarketplaceView() {
             />
           )}
         </div>
+        {isFilterSource(source) && activeFilterChips(filters, filterSrc).length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Active filters">
+            {activeFilterChips(filters, filterSrc).map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={() => { setFilters({ ...filters, ...chip.reset }); setPage(1) }}
+                className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-[11px] font-medium text-accent-foreground transition-colors hover:border-primary"
+                aria-label={`Remove filter ${chip.label}`}
+              >
+                {chip.label}
+                <X className="size-3" aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        )}
         {hasTags(source) && (tags.length > 0 || creator) && (
           <div className="flex flex-wrap items-center gap-1.5">
             {creator && (

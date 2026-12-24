@@ -450,7 +450,11 @@ function STImportSection() {
         toast.success(`Preset imported: ${r.preset.name} (${r.preset.sections.length} prompts${r.scripts ? `, ${r.scripts} regex scripts` : ""})`)
         announceImportReport(r.preset.name, r.report)
         return true
-      } catch (e) { throw new Error((e as Error).message || "invalid JSON") }
+      } catch (e) {
+        // a plain sentence for the player; the parser's own text goes into the toast's description
+        toast.error(tNow("imp.err.presetDamaged"), { description: (e as Error).message || "invalid JSON" })
+        return false
+      }
     })
   }
 

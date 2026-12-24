@@ -1,7 +1,7 @@
 {
   "name": "Meanwhile",
   "version": "0.2.0",
-  "description": "Life off screen (#449): when a scene closes or the story clock jumps, people who are not in the scene act, and what they did becomes knowledge. The rules are in code (what an event may be, when a pass is due, how a swipe takes events back, the prompt and the reader of the answer); the routes run one pass and keep a log. A queue brings at most one piece of news into a reply (hook llmRequest) and checks whether the player learned it.",
+  "description": "Lets the characters who are off screen act between scenes, and sometimes brings one piece of that news into the next reply.",
   "origin": "local",
   "permissions": ["routes", "llm", "fs", "hooks"],
   "priority": 36
