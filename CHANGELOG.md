@@ -2,13 +2,17 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## 4.216.0 (2026-12-24)
+## 4.217.0 (2026-12-24)
 
 - New: **a fact can stay quiet (Molfar.Vertep#694).** "Only when asked", next to Pin, keeps a fact true but out of the prompt until the last two messages speak of it. A character stops bringing up the old wound in every scene and still answers when you ask. A filter in the Facts list shows them.
 - New: **one answer at a time.** Where somebody lives, who has the key, who leads the guild, whether the arm still hurts, what two people are to each other: a newer answer now takes the older one's place, and the prompt says what used to be. The old fact is retired by itself with an Undo, or waits for your yes, as the setting Suggestions says; one you pinned, wrote or edited always waits. Who has not learned the news still believes the old answer.
 - New: **a question about an old detail of this chat gets the original lines.** When your message shares several rare words with a scene that left the prompt, one short passage of it goes in word for word. It follows the switch "Word-for-word memories of earlier chats" and takes its room from the memory size.
 - Fixed: a character's recollection could tell what that character does not know. One that repeats a hidden fact is held back until they learn it.
 - Changed: facts older than the messages in the prompt now stand above them, so the provider's cache keeps them. On a long chat a reply sends about 60% fewer new tokens, on shorter ones about 8%.
+
+## 4.216.0 (2026-12-24)
+
+- New: **files of deleted chats can be removed.** Chats deleted before 4.214.0 left their Dashboard, world, Meanwhile and agent records on the disk, and their hidden world book. Settings > Data now says how many there are and how much they take, and "Delete files of deleted chats" removes them for good after you confirm. Nothing of a chat you still have is touched, and a file changed within the last hour waits.
 
 ## 4.215.0 (2026-12-24)
 

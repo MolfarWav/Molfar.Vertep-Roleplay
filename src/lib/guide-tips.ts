@@ -7,18 +7,29 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.216.0'
+export const APP_VERSION = '4.217.0'
 
 const HAND_TIPS: Tip[] = [
   {
     id: 'new.quiet-facts',
-    since: '4.216.0',
+    since: '4.217.0',
     help: 'story',
     keywords: { en: 'fact quiet only when asked keeps bringing up repeats pin replaces changed home owner relationship memory litopys library', uk: 'факт тихий лише коли питають постійно згадує повторює закріпити замінює змінилось дім власник стосунки пам\'ять літопис бібліотека' },
     title: { en: 'Facts can stay quiet, and change', uk: 'Факти вміють мовчати й мінятися' },
     body: {
       en: 'A character keeps bringing up the same old wound? Library > Facts, "Only when asked" next to Pin: the fact stays true, and the model gets it only when somebody speaks of it. And when a scene changes where somebody lives, who has a thing or what two people are to each other, the new fact takes the old one\'s place.',
       uk: 'Персонаж знову й знову згадує ту саму стару рану? «Бібліотека» > «Факти», «Лише коли питають» біля «Закріпити»: факт лишається правдою, а модель отримує його, лише коли про це заговорять. А коли сцена міняє, де хтось живе, у кого якась річ або ким двоє є одне одному, новий факт заступає старий.',
+    },
+  },
+  {
+    id: 'new.chat-leftovers',
+    since: '4.216.0',
+    help: 'setup',
+    keywords: { en: 'delete files deleted chats leftovers disk space clean up data settings', uk: 'видалити файли видалених чатів залишки місце на диску прибрати дані налаштування' },
+    title: { en: 'Clean up after deleted chats', uk: 'Приберіть за видаленими чатами' },
+    body: {
+      en: 'Chats deleted before 4.214.0 left their Dashboard, world and agent records on the disk. Settings > Data says how many files there are, and "Delete files of deleted chats" removes them after you confirm. The chats you have are not touched.',
+      uk: 'Чати, видалені до версії 4.214.0, лишили на диску записи панелі сцени, світу й агентів. Налаштування > Data показує, скільки їх, а «Видалити файли видалених чатів» прибирає їх після підтвердження. Чатів, які у вас є, це не зачіпає.',
     },
   },
   {

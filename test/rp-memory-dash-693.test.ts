@@ -53,6 +53,7 @@ function mockHost(replies: string[] = []) {
         fs.writeFileSync(full, content, "utf8");
       },
       list: (rel = ".") => fs.readdirSync(path.resolve(root, rel)).sort(),
+      stat: (rels: string[]) => rels.map((r) => { const st = fs.statSync(path.resolve(root, r)); return { size: st.isDirectory() ? 0 : st.size, mtimeMs: st.mtimeMs, dir: st.isDirectory() }; }),
       remove: (rel: string) => fs.rmSync(path.resolve(root, rel), { recursive: true, force: true }),
     },
     store: { get: () => null, put: () => {}, delete: () => {}, keys: () => [] },
@@ -400,6 +401,68 @@ describe("#693 item 7: a deleted chat", () => {
     ticks();
     expect(left("c1")).toEqual([]);
     for (const f of ["registry/c2.json", "dashboard/voices/c2.json", "agents/state/c2/tracker.json", "litopys/prompt-cut/c2.json"]) expect(exists(f)).toBe(true);
+  });
+
+  describe("files of chats deleted before (Settings > Data)", () => {
+    const old = (id: string) => { for (const f of [...files(id), `agents/state/${id}`, `lorebooks/world-${id}.json`]) if (exists(f)) fs.utimesSync(abs(f), new Date(0), new Date(0)); };
+    /** What the app did before 4.214.0: the transcript and the meta went, the rest stayed. */
+    const goneOldWay = (id: string) => { seed(id); writeJson(`lorebooks/world-${id}.json`, { id: `world-${id}`, name: "World", entries: [], ownerChatId: id }); for (const f of fs.readdirSync(abs("chats"))) if (f.startsWith(id)) fs.rmSync(abs("chats/" + f), { recursive: true }); old(id); };
+    const look = () => engine("GET", "/leftovers").json;
+    const mine = (id: string) => files(id).filter((f) => !/litopys/.test(f) || /prompt-cut/.test(f));
+
+    it("counts them, removes them for good and touches nothing of a living chat", () => {
+      goneOldWay("c1");
+      seed("c2");
+      writeJson("lorebooks/world-c2.json", { id: "world-c2", name: "World", entries: [], ownerChatId: "c2" });
+      writeJson("lorebooks/world-of-dragons.json", { id: "world-of-dragons", name: "Dragons", entries: [] });
+      old("c2");
+      const before = files("c2").map((f) => fs.readFileSync(abs(f), "utf8"));
+      expect(look()).toMatchObject({ chats: 1, files: mine("c1").length + 1 });
+      expect(look().bytes).toBeGreaterThan(0);
+      expect(exists("registry/c1.json")).toBe(true); // looking removes nothing
+      expect(engine("DELETE", "/leftovers").json).toEqual({ removed: mine("c1").length + 1, left: 0 });
+      expect(mine("c1").filter(exists)).toEqual([]);
+      expect(exists("agents/state/c1")).toBe(false);
+      expect(exists("lorebooks/world-c1.json")).toBe(false);
+      expect(files("c2").map((f) => fs.readFileSync(abs(f), "utf8"))).toEqual(before);
+      expect(exists("lorebooks/world-c2.json") && exists("lorebooks/world-of-dragons.json") && exists("dashboard/config.json")).toBe(true);
+      expect(look().files).toBe(0);
+    });
+
+    it("a chat with only its meta or only its messages is a living one, a fresh file waits, a world book in use stays", () => {
+      seed("c1");
+      seed("c2");
+      old("c1");
+      old("c2");
+      fs.rmSync(abs("chats/c1.jsonl"));
+      fs.rmSync(abs("chats/c2.meta.json"));
+      expect(look().files).toBe(0);
+      fs.rmSync(abs("chats/c2.jsonl"));
+      writeJson("chats/c2.parts/index.json", {}); // a long chat's older parts
+      expect(look().files).toBe(0);
+      goneOldWay("c3");
+      const n = look().files;
+      fs.utimesSync(abs("registry/c3.json"), new Date(), new Date());
+      expect(look().files).toBe(n - 1);
+      writeJson("chats/c1.meta.json", { ...readJson("chats/c1.meta.json"), worldBookId: "world-c3" });
+      expect(look().files).toBe(n - 2);
+    });
+
+    it("with no chats at all, or no chats folder, it offers nothing", () => {
+      goneOldWay("c1");
+      expect(look().files).toBe(0);
+      fs.rmSync(abs("chats"), { recursive: true });
+      expect(look().files).toBe(0);
+      expect(engine("DELETE", "/leftovers").json).toEqual({ removed: 0, left: 0 });
+      expect(exists("registry/c1.json")).toBe(true);
+    });
+
+    it("the page asks again until nothing is left, and stops when a call removes nothing", async () => {
+      const { deleteLeftovers } = await import("../src/lib/leftovers");
+      const answers = [{ removed: 1000, left: 500 }, { removed: 500, left: 0 }];
+      expect(await deleteLeftovers(async () => answers.shift()!)).toEqual({ removed: 1500, left: 0 });
+      expect(await deleteLeftovers(async () => ({ removed: 0, left: 3 }))).toEqual({ removed: 0, left: 3 });
+    });
   });
 
   it("item 7: a character deleted with its chats leaves no file of those chats behind", () => {
