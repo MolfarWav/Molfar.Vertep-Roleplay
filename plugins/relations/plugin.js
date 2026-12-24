@@ -5320,6 +5320,7 @@ function matcherOf(words) {
  * but the user's (a pronoun: "She leaned over, her short skirt riding up"), the last cast name the same paragraph gave before
  * it, the character the pronoun most likely means; a hint, the sensor reads the text. resolve(word) is an optional lookup of
  * a capitalised word that is no spelling in names (a name in another alphabet, Yuki in Cyrillic for "Yuki Tanaka"): a name or null.
+ * inOrder: the last `max` in the order of the text, instead of the most telling first.
  */
 export function wordScan(msgs, view, lexicon, max = 12, names = [], opts = {}) {
   if (!lexicon) return [];
@@ -5365,13 +5366,14 @@ export function wordScan(msgs, view, lexicon, max = 12, names = [], opts = {}) {
       }
     }
   }
+  if (opts.inOrder === true) return found.slice(-max);
   // clothing with an action first, then clothing, then the rest; the order of the text inside each group
   const rank = (f) => (f.kinds.includes("wear") && f.kinds.includes("dress") ? 0 : f.kinds.includes("wear") ? 1 : f.kinds.includes("touch") ? 2 : 3);
   return found.map((f, i) => ({ f, i })).sort((a, b) => rank(a.f) - rank(b.f) || (b.f.named.length > 0) - (a.f.named.length > 0) || a.i - b.i).slice(0, max).map((x) => x.f);
 }
 
 /** The "Word scan" block of the sensor input, or "" when nothing was found. */
-function wordScanHits(ctx) {
+function wordScanHits(ctx, msgs = ctx.newMsgs, max = 12, more = {}) {
   const names = unique([ctx.userName, ...arr(ctx.characters), ...Object.keys(isObj(ctx.souls) ? ctx.souls : {}), ...cardAttires(ctx.fsx, ctx.meta).map((x) => x.name), ...(ctx.base ? Object.keys(ctx.base.snap.chars || {}) : [])].map(str).filter(Boolean));
   // a capitalised word the cast names do not spell (a name in another alphabet, a short form) is looked up in the registry
   const reg = ctx.reg || (ctx.state ? ensureRegistry(ctx) : null);
@@ -5382,7 +5384,7 @@ function wordScanHits(ctx) {
         return e && e.id !== "user" ? personName(ctx, e.name) : null;
       }
     : null;
-  return wordScan(arr(ctx.newMsgs), storyView(ctx.fsx, ctx.meta), lexiconOf(ctx.fsx), 12, names, { resolve, user: [ctx.userName, ...userAll(ctx)] });
+  return wordScan(arr(msgs), storyView(ctx.fsx, ctx.meta), lexiconOf(ctx.fsx), max, names, { resolve, user: [ctx.userName, ...userAll(ctx)], ...more });
 }
 
 function wordScanText(hits) {
@@ -5519,6 +5521,71 @@ function threadCheckText(ctx) {
     "Thread check\nOpen for " + threadCheckOf(ctx.cfg) + " turns or more: " + old.map(({ t, age }) => t.id + " \"" + questText(t) + "\" (" + age + " turns)").join("; ") + ".\n" +
     "Has the story settled this, dropped it, or is it still open? Resolve settled or dropped ones."
   );
+}
+
+// ---------- the scene check (#706) ----------
+// The sensor reads one turn at a time and reports what it shows, so a coat taken off in a turn it misread stays on, and somebody who
+// walked out in half a sentence stays in the room. On the turns of the Thread check it looks at the scene as a whole: code finds who is
+// listed as present and has not been named since the last check, and the clothing sentences of those turns, and quotes them. With nothing
+// to ask there is no block. The answer comes in the usual keys (struck, outfit). Not in fast mode, where the story model reports.
+const CHECK_CLOTHES_MAX = 10;
+const CHECK_SILENT_MAX = 6;
+const CHECK_LOOK_BACK = 80;
+
+/** What a scene check would ask this turn: { silent: [{ name, last }], clothes: [scan hit] }, or null on another turn or with nothing to ask. */
+export function sceneCheckOf(ctx) {
+  const every = threadCheckOf(ctx.cfg);
+  const B = ctx.base && ctx.base.snap;
+  if (!every || !B || ((B.turn || 0) + 1) % every !== 0) return null;
+  const at = arr(ctx.line).findIndex((l) => l.key === ctx.base.key);
+  const told = arr(ctx.line).slice(0, at + 1).map((l) => l.msg).filter((m) => isObj(m) && str(m.text) && m.hidden !== true);
+  const since = told.slice(-2 * every);
+  // a chat this young has nothing the sensor has not just read
+  if (since.length < 2) return null;
+  const view = storyView(ctx.fsx, ctx.meta);
+  // by every spelling the registry has, and in another alphabet: asking whether somebody left is a hint to a cheap model that they did
+  const names = (text, n) => {
+    const e = entityOf(ctx, n);
+    return unique([n, ...(e ? [e.name, ...arr(e.aliases)] : [])].map(str).filter(Boolean)).some((x) => mentionsName(ctx, text, x)) || mentionsName(ctx, regTranslit(text), regTranslit(n));
+  };
+  const textOf = (m) => String(view ? view(String(m.text), m.role) : m.text);
+  const said = (m) => textOf(m) + (m.role === "user" ? "" : " " + str(m.name));
+  const recent = [...since, ...arr(ctx.newMsgs)].map(said).join("\n");
+  const silent = told.length < 2 * every ? [] : arr(B.present)
+    .filter((n) => !names(recent, n))
+    .slice(0, CHECK_SILENT_MAX)
+    .map((name) => {
+      const m = told.slice(-CHECK_LOOK_BACK, -2 * every).reverse().find((x) => names(textOf(x), name));
+      const line = m ? (textOf(m).match(SCAN_SEGMENT) || []).filter((s) => names(s, name)).at(-1) : "";
+      return { name, last: line ? cutMiddle(line.replace(/[*_]+/g, "").trim(), 200) : "" };
+    });
+  const clothes = wordScanHits(ctx, since, 200, { inOrder: true })
+    .filter((h) => h.kinds.includes("wear") && (h.before || h.named.some((n) => arr(B.present).includes(n))))
+    .slice(-CHECK_CLOTHES_MAX);
+  return silent.length || clothes.length ? { silent, clothes } : null;
+}
+
+function sceneCheckText(ctx) {
+  const check = sceneCheckOf(ctx);
+  if (!check) return null;
+  const every = threadCheckOf(ctx.cfg);
+  const out = [
+    "Scene check",
+    "Every " + every + " turns the Previous state is checked against the story. For present, struck and outfit only, the older sentences quoted here count beside the new messages; a later one wins over an earlier one, and the new messages win over all. Take no event, fact, mood or thought from them.",
+  ];
+  if (check.silent.length) {
+    out.push(
+      "Listed as present, but not named for " + every + " turns or more: " + check.silent.map((x) => x.name + (x.last ? " (last: \"" + x.last + "\")" : "")).join("; ") + ". Put in struck whoever left, was left behind or was only passing; when nothing shows that, they stay.",
+    );
+  }
+  if (check.clothes.length) {
+    out.push(
+      "Sentences about clothes since the last check, oldest first:",
+      ...check.clothes.map((h) => "- " + h.text + "  [" + (h.named.length ? "names in it: " + h.named.join(", ") : "the paragraph named " + h.before + " just before it") + "]"),
+      "Compare them with Wearing in the Previous state. Report in outfit a garment that came off and is still listed, and one that was put on and is missing. What already agrees needs no report.",
+    );
+  }
+  return out.join("\n");
 }
 
 /** The "Characters" block: the user, and every character with what the card says they are. */
@@ -5777,7 +5844,7 @@ function sensorUser(ctx) {
     castText(ctx),
     previousStateText(ctx),
     ...notebookTexts(ctx),
-    ...[threadCheckText(ctx), planCheckText(ctx)].filter(Boolean),
+    ...[threadCheckText(ctx), planCheckText(ctx), sceneCheckText(ctx)].filter(Boolean),
     ...[backdropText(ctx)].filter(Boolean),
     ...[leakCheckText(ctx)].filter(Boolean),
     ...scanBlocks(ctx),
