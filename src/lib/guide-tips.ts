@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.221.0'
+export const APP_VERSION = '4.222.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.first-home',
+    since: '4.222.0',
+    help: 'setup',
+    keywords: { en: 'home start page new account first chat connect model dzvinka add blocks', uk: 'головна стартова сторінка новий користувач перший чат підключити модель дзвінка додати блоки' },
+    title: { en: 'Home for a new account', uk: 'Головна для нового користувача' },
+    body: {
+      en: 'Until the first chat Home shows one ready character with Start chat, and asks to connect a model when there is none. After it the other blocks wait in the row Add to Home. If you already have chats, your Home is as it was.',
+      uk: 'До першого чату Головна показує одного готового персонажа й кнопку «Почати чат», а без моделі просить її підключити. Потім решта блоків чекає в рядку «Додати на Головну». Якщо чати у вас уже є, ваша Головна така сама, як була.',
+    },
+  },
   {
     id: 'new.clothes-figure',
     since: '4.221.0',

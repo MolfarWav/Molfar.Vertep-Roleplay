@@ -1,4 +1,4 @@
-<!-- source: cd9d57d18ba8 -->
+<!-- source: 4a0160c2e57b -->
 # Roleplay: il quadro generale
 
 Roleplay è l'app di narrazione di Molfar Vertep: tieni le schede dei personaggi, giochi le chat con loro e lasci che l'app segua la scena, ricordi la storia e faccia girare il mondo intorno a te. Questa pagina è una mappa. L'**Help** dell'app stessa (nella barra laterale) ha un breve articolo per quasi ogni schermata; questa guida spiega come le parti stanno insieme. Collega i provider nelle impostazioni principali ([[vertep:models]]). Apri **Game setup → Models** per scegliere quali modelli disponibili gestiscono ciascun compito.
@@ -32,7 +32,7 @@ Sul desktop scegli Home o apri uno dei quattro menu. Su un telefono usa le sched
 
 Le sezioni si aprono in finestre di dialogo centrate. Aprire una sezione collegata scende di un livello; **Back** torna indietro di un livello, e **Escape** chiude la finestra di dialogo corrente. Riaprire una sezione già presente nel percorso riporta alla sua finestra di dialogo esistente. Sui telefoni, le pagine delle sezioni e la navigazione fuori da una chat mantengono il loro layout di pagina.
 
-Le impostazioni di Roleplay non hanno una voce nella barra laterale. Aprirle con il pulsante "Roleplay settings" nell'intestazione di Home (sul telefono, nel menu).
+Le impostazioni di Roleplay non hanno una voce nella barra laterale. Aprirle in **Game setup** oppure con il pulsante "Roleplay settings" nell'intestazione di Home, che compare dopo la prima chat (sul telefono, nel menu).
 
 La sezione World ha tre destinazioni nel suo elenco: **Chats**, **Worlds** e **DM**. Scegli una chat o un mondo salvato per aprirne la panoramica. I pulsanti sopra di essa (**Places**, **World book**, **Backgrounds** e **Details** per un mondo salvato) aprono ogni parte in un popup. Un nuovo mondo si crea da **Create → New world**. **DM** contiene i profili condivisi e la Memory del DM; l'ingranaggio apre World settings. In una chat, **Build world** e **Run history** si trovano sopra quei pulsanti.
 

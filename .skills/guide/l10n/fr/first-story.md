@@ -1,11 +1,11 @@
-<!-- source: 7355c8a524a7 -->
+<!-- source: 48625789cc04 -->
 # Votre première histoire
 
 Voici le chemin le plus court d'un Roleplay vide à une histoire qui tourne, et une liste de ce qui se passe tout seul pour que rien ne vous surprenne. Il vous faut d'abord une connexion à un modèle : voir [[vertep:models]].
 
 ## Étapes
 
-1. **Obtenez une carte.** Sur Home, appuyez sur « New character » et écrivez-en une, ou « Import card » pour importer une carte PNG ou JSON depuis un fichier. Vous pouvez aussi chercher dans la section Marché, ou appuyer sur « With Molfar » pour que Molfar rédige une carte à partir de votre idée. Voir [[characters]].
+1. **Choisissez un personnage.** Jusqu'à votre première discussion, Home affiche un personnage prêt à l'emploi, Dzvinka, avec un bouton **Start chat**. Si aucun modèle n'est encore connecté, appuyez d'abord sur **Connect a model** en haut ; la demande disparaît d'elle-même une fois qu'un modèle est là. Pour incarner quelqu'un d'autre, utilisez l'une des trois façons ci-dessous : **Import card** (un fichier PNG ou JSON), **Find one in the Marketplace** ou **Create your own**. Une carte que vous importez ou créez prend la place de Dzvinka sur Home. Après la première discussion, Home affiche cette discussion et votre bibliothèque, et la rangée **Add to Home** contient les autres blocs ; ceux qui ont quelque chose à montrer apparaissent tout seuls. Voir [[characters]].
 2. **Enregistrez-la.** L'éditeur de carte garde les modifications dans un brouillon jusqu'à ce que vous appuyiez sur « Save changes ».
 3. **Choisissez un persona** (celui que vous incarnez) dans la section Personas, ou gardez celui par défaut. « Use this persona » en fait votre persona par défaut.
 4. **Commencez une discussion.** Appuyez sur « New chat » sur la carte. Tant que votre persona est encore « You », l'étape demande d'abord « What is your name in the story? » (vous pouvez laisser vide). Appuyez sur **Start** : la discussion s'ouvre avec le premier message de la carte. Les presets et les agents se trouvent sous **Style of replies**.

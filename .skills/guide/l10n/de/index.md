@@ -1,4 +1,4 @@
-<!-- source: cd9d57d18ba8 -->
+<!-- source: 4a0160c2e57b -->
 # Rollenspiel: die Übersicht
 
 Rollenspiel ist die Story-App von Molfar Vertep: Du verwaltest Charakterkarten, spielst Chats mit ihnen und lässt die App die Szene verfolgen, die Geschichte erinnern und die Welt um dich herum laufen. Diese Seite ist eine Landkarte. Die **Help** der App (in der Leiste) hat einen kurzen Artikel für fast jeden Bildschirm; dieser Leitfaden erklärt, wie die Teile zusammenpassen. Verbinde Anbieter in den Haupt-Settings ([[vertep:models]]). Öffne **Game setup → Models**, um auszuwählen, welche verfügbaren Modelle die einzelnen Aufgaben übernehmen.
@@ -33,7 +33,7 @@ Am Desktop wählst du Home oder öffnest eines von vier Menüs. Auf dem Handy ve
 
 Bereiche öffnen sich in zentrierten Dialogen. Das Öffnen eines verlinkten Bereichs geht eine Ebene tiefer; **Back** kehrt eine Ebene zurück, und **Escape** schließt den aktuellen Dialog. Wird ein Bereich erneut geöffnet, der bereits im Pfad liegt, kehrst du zu seinem vorhandenen Dialog zurück. Auf dem Handy behalten Bereichsseiten und die Navigation außerhalb eines Chats ihr Seitenlayout.
 
-Die eigenen Einstellungen von Rollenspiel haben keinen Eintrag in der Leiste. Öffne sie mit dem Button "Roleplay settings" in der Kopfzeile von Home (auf dem Handy im Menü).
+Die eigenen Einstellungen von Rollenspiel haben keinen Eintrag in der Leiste. Öffne sie in **Game setup** oder mit dem Button "Roleplay settings" in der Kopfzeile von Home, der nach deinem ersten Chat dort erscheint (auf dem Handy im Menü).
 
 Der World-Bereich hat drei Ziele in seiner Liste: **Chats**, **Worlds** und **DM**. Wähle einen Chat oder eine gespeicherte Welt, um ihre Übersicht zu öffnen. Die Buttons darüber (**Places**, **World book**, **Backgrounds** und **Details** für eine gespeicherte Welt) öffnen jeden Teil in einem Popup. Eine neue Welt beginnst du mit **Create → New world**. **DM** enthält gemeinsame Profile und DM-Memory; das Zahnrad öffnet die World settings. In einem Chat stehen **Build world** und **Run history** über diesen Buttons.
 

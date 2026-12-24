@@ -1,4 +1,4 @@
-<!-- source: cd9d57d18ba8 -->
+<!-- source: 4a0160c2e57b -->
 # Roleplay : la vue d'ensemble
 
 Roleplay est l'application de récit de Molfar Vertep : vous gardez des fiches de personnages, jouez des conversations avec eux, et laissez l'application suivre la scène, se souvenir de l'histoire et faire tourner le monde autour de vous. Cette page est une carte. Le **Help** de l'application (dans la barre latérale) contient un court article pour presque chaque écran ; ce guide explique comment les parties s'assemblent. Connectez les fournisseurs dans les Settings principaux ([[vertep:models]]). Ouvrez **Game setup → Models** pour choisir quels modèles disponibles prennent en charge chaque tâche.
@@ -33,7 +33,7 @@ Sur ordinateur, choisissez Home ou ouvrez l'un des quatre menus. Sur un téléph
 
 Les sections s'ouvrent dans des fenêtres centrées. Ouvrir une section liée descend d'un niveau ; **Back** remonte d'un niveau, et **Escape** ferme la fenêtre courante. Rouvrir une section déjà présente dans le chemin revient à sa fenêtre existante. Sur téléphone, les pages de section et la navigation en dehors d'une discussion conservent leur disposition en page.
 
-Les réglages propres à Roleplay n'ont pas d'élément dans la barre latérale. Ouvrez-les avec le bouton "Roleplay settings" dans l'en-tête de Home (sur un téléphone, dans le menu).
+Les réglages propres à Roleplay n'ont pas d'élément dans la barre latérale. Ouvrez-les dans **Game setup**, ou avec le bouton "Roleplay settings" dans l'en-tête de Home, qui apparaît après votre première conversation (sur un téléphone, dans le menu).
 
 La section World a trois destinations dans sa liste : **Chats**, **Worlds** et **DM**. Choisissez une discussion ou un monde enregistré pour ouvrir son aperçu. Les boutons au-dessus (**Places**, **World book**, **Backgrounds**, et **Details** pour un monde enregistré) ouvrent chaque partie dans une fenêtre contextuelle. Un nouveau monde se crée à partir de **Create → New world**. **DM** contient les profils partagés et la mémoire du DM ; l'engrenage ouvre les réglages de World. Dans une discussion, **Build world** et **Run history** se trouvent au-dessus de ces boutons.
 

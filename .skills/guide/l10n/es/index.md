@@ -1,4 +1,4 @@
-<!-- source: cd9d57d18ba8 -->
+<!-- source: 4a0160c2e57b -->
 # Juego de rol: la visión general
 
 El juego de rol es la app de historias de Molfar Vertep: guardas cartas de personajes, juegas chats con ellos y dejas que la app siga la escena, recuerde la historia y haga funcionar el mundo a tu alrededor. Esta página es un mapa. El propio **Help** de la app (en la barra lateral) tiene un artículo breve para casi cada pantalla; esta guía explica cómo encajan las partes. Conecta los proveedores en los Ajustes principales ([[vertep:models]]). Abre **Game setup → Models** para elegir qué modelos disponibles se encargan de cada tarea.
@@ -33,7 +33,7 @@ En el escritorio, elige Home o abre uno de los cuatro menús. En un teléfono, u
 
 Las secciones se abren en diálogos centrados. Abrir una sección enlazada va un nivel más adentro; **Back** vuelve un nivel y **Escape** cierra el diálogo actual. Volver a abrir una sección que ya está en la ruta devuelve a su diálogo existente. En teléfonos, las páginas de sección y la navegación fuera de un chat mantienen su diseño de página.
 
-Los ajustes propios del juego de rol no tienen elemento en la barra. Ábrelos con el botón "Roleplay settings" en la cabecera de Home (en un teléfono, en el menú).
+Los ajustes propios del juego de rol no tienen elemento en la barra. Ábrelos en **Game setup**, o con el botón "Roleplay settings" en la cabecera de Home, que aparece después de tu primer chat (en un teléfono, en el menú).
 
 La sección World tiene tres destinos en su lista: **Chats**, **Worlds** y **DM**. Elige un chat o un mundo guardado para abrir su resumen. Los botones de encima (**Places**, **World book**, **Backgrounds** y **Details** para un mundo guardado) abren cada parte en una ventana emergente. Un mundo nuevo se empieza desde **Create → New world**. **DM** contiene perfiles compartidos y la memoria del DM; el engranaje abre los ajustes de World. En un chat, **Build world** y **Run history** están encima de esos botones.
 

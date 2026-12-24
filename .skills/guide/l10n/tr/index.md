@@ -1,4 +1,4 @@
-<!-- source: cd9d57d18ba8 -->
+<!-- source: 4a0160c2e57b -->
 # Rol yapma: genel bakış
 
 Rol yapma, Molfar Vertep'in hikâye uygulamasıdır: karakter kartları tutarsınız, onlarla sohbetler oynatırsınız ve uygulamanın sahneyi izlemesine, hikâyeyi hatırlamasına ve etrafınızdaki dünyayı yürütmesine izin verirsiniz. Bu sayfa bir haritadır. Uygulamanın kendi **Help** bölümünde (kenar çubuğunda) neredeyse her ekran için kısa bir makale vardır; bu kılavuz parçaların nasıl bir araya geldiğini açıklar. Sağlayıcıları ana Ayarlar'da bağlayın ([[vertep:models]]). Her görevi hangi mevcut modellerin üstleneceğini seçmek için **Game setup → Models** bölümünü açın.
@@ -33,7 +33,7 @@ Masaüstünde Home'u seçin veya dört menüden birini açın. Telefonda bir soh
 
 Bölümler ortalanmış pencerelerde açılır. Bağlantılı bir bölümü açmak bir seviye derine iner; **Back** bir seviye geri döner ve **Escape** açık olan pencereyi kapatır. Yolda zaten bulunan bir bölümü yeniden açmak, var olan penceresine döner. Telefonlarda bölüm sayfaları ve bir sohbetin dışındaki gezinme, sayfa düzenlerini korur.
 
-Rol yapmanın kendi ayarlarının kenar çubuğunda bir öğesi yoktur. Bunları Home başlığındaki "Roleplay settings" düğmesiyle açın (telefonda menüde).
+Rol yapmanın kendi ayarlarının kenar çubuğunda bir öğesi yoktur. Bunları **Game setup**’dan veya Home başlığındaki "Roleplay settings" düğmesiyle açın; bu düğme ilk sohbetinizden sonra orada olur (telefonda menüde).
 
 World bölümünün listesinde üç hedef vardır: **Chats**, **Worlds** ve **DM**. Genel görünümünü açmak için bir sohbet veya kayıtlı bir dünya seçin. Üstündeki düğmeler (**Places**, **World book**, **Backgrounds** ve kayıtlı bir dünya için **Details**) her bir bölümü bir açılır pencerede açar. Yeni bir dünya **Create → New world** ile başlar. **DM** ortak profilleri ve DM hafızasını içerir; dişli simgesi World ayarlarını açar. Bir sohbette **Build world** ve **Run history**, bu düğmelerin üstünde yer alır.
 
