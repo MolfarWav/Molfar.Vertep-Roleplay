@@ -301,6 +301,16 @@ A merged fact, and a new version of a `change` fact, keep `secret`, `suspectedBy
 a merge that would let someone suspect more than before waits for the user (`widensKnowledge`). `mended: true` on the record: merges made
 before got these and their search words back from their parts, once (`mendMerges`; who knows a fact the user edited is left alone).
 
+**Facts follow their scene (#691).** When a stale chapter is written again, or its first message is deleted from the chat (hidden is not deleted),
+the facts told there (`origin: "chapter"`, `src.chapter`) become `status: "retired"` with `goneWith: "<chapter id>"`, except the ones the user wrote,
+edited or pinned; a merge that holds one of them comes apart, and what that chapter changed by itself in other facts is taken back (`leaveWith`,
+`dropGone`). A fact the new text tells again keeps its id. `inFlight.sig` is the signature of the text a chapter was asked for: an answer for a
+text that changed meanwhile is dropped and asked for again.
+
+**Scenes the model refuses (#691).** `refused: [{ from, to, sig, n, at, model, error }]` on the record: closed scenes whose request brought no chapter
+`n` times (a failed connection is not counted). From `n` = 3 the worker passes over the scene while its text (`sig`) and the model are the same.
+`worker.refused` in `GET /litopys/chat` and `/litopys/chats` lists them; `POST /litopys/scenes { chatId, op: "retry" | "leave", from, to }` settles one.
+
 **When a new fact is a duplicate (#692).** A fact the record already holds in nearly the same letters (trigram likeness 0.85) is left out, unless
 one of the two denies the other, gives another number, or puts one other word in the place of one of its own (`saysOtherwise`, `sameFact`): then
 both stay and the later one wins by its place. The model's `knownBy`, `suspectedBy` and `provenBy` may be a list or one string ("Aria and Bram").

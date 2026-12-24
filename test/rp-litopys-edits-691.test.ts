@@ -1,0 +1,305 @@
+/**
+ * #691: the record follows the chat. Facts leave with the text they were read from (an edited scene, deleted messages), an answer
+ * written for a text that changed meanwhile is not kept, a scene the model refuses does not stop the others, a stale chapter is
+ * always picked again, an answer is not lost to a chat that became newer, and a long scene is cut into whole parts.
+ */
+import { beforeEach, describe, expect, it } from "bun:test";
+import { A, L, type Msg, type Reply, U, chapterReply, mockHost, readJson, story, tick, useRoot, writeChat, writeDash, writeJson } from "./rp-memory-m2-kit";
+
+useRoot();
+beforeEach(() => writeJson("litopys/config.json", { arcMode: "off", proposals: "risky", habits: false }));
+
+const saved = (id = "c1") => readJson(`litopys/chats/${id}.json`);
+const active = (st: any) => st.facts.filter((f: any) => f.status === "active").map((f: any) => f.text);
+const add = (text: string, over: Record<string, unknown> = {}) => ({ op: "add", text, subject: "Aria", knownBy: "all", ...over });
+/** A scene of ten messages each: a new scene flag on the first message of the next. */
+const TEN = (n: number) => Object.fromEntries(Array.from({ length: Math.floor((n - 1) / 10) }, (_, i) => [`m${(i + 1) * 10 + 1}`, { scene: { new: true } }]));
+const with_ = (msgs: Msg[], at: number, text: string) => msgs.map((m, i) => (i === at - 1 ? { ...m, text } : m));
+/** Ticks until nothing is asked any more; returns every request sent. */
+function run(replies: Reply[], times = replies.length + 2, m = mockHost({ embed: false })) {
+  const sent: any[] = [];
+  m.replies.push(...replies);
+  for (let i = 0; i < times; i++) sent.push(...tick(m).requests);
+  return sent;
+}
+/** The failure wait is over. */
+const waited = (id = "c1") => {
+  const st = saved(id);
+  if (st.worker?.retryAt) st.worker.retryAt = 1;
+  writeJson(`litopys/chats/${id}.json`, st);
+};
+const seed = (msgs: Msg[], over: Record<string, unknown> = {}) => {
+  writeChat("c1", msgs);
+  writeDash("c1", TEN(msgs.length));
+  if (Object.keys(over).length) writeJson("litopys/chats/c1.json", { ...L.emptyChat("c1"), migrated: true, v2fix: true, placed: true, mended: true, ...over });
+};
+const route = (body: Record<string, unknown>) => L.handleRoute({ method: "POST", path: "/litopys/scenes", body: { chatId: "c1", ...body } }, mockHost().host);
+
+describe("an edited scene", () => {
+  it("takes its old facts along; one told again keeps its id, and another scene's facts stay", () => {
+    const msgs = story(26);
+    seed(msgs);
+    run([
+      chapterReply("One", "Aria sold the mill.", [add("Aria sold the mill to Bram."), add("Aria limps on the left leg.")]),
+      chapterReply("Two", "Aria bought a horse.", [add("Aria bought a grey horse.")]),
+    ]);
+    expect(active(saved())).toEqual(["Aria sold the mill to Bram.", "Aria limps on the left leg.", "Aria bought a grey horse."]);
+
+    writeChat("c1", with_(msgs, 3, "You buy the mill instead of Bram."));
+    const sent = run([chapterReply("One", "Aria kept the mill.", [add("Aria kept the old mill by the river."), add("Aria limps on the left leg.")])]);
+    // the worker does not read the facts of the old text as known
+    expect(sent).toHaveLength(1);
+    expect(sent[0].req.messages[0].content).not.toContain("sold the mill");
+    expect(sent[0].req.messages[0].content).toContain("grey horse");
+    const st = saved();
+    expect(active(st).sort()).toEqual(["Aria bought a grey horse.", "Aria kept the old mill by the river.", "Aria limps on the left leg."]);
+    expect(st.facts.find((f: any) => f.text.includes("limps"))).toMatchObject({ id: "f2", status: "active" });
+    expect(st.facts.find((f: any) => f.text.includes("sold"))).toMatchObject({ status: "retired", goneWith: "c1" });
+  });
+
+  it("leaves what the user wrote, edited or pinned; a pin the worker put by itself is not the user's", () => {
+    const msgs = story(16);
+    const base = { subject: "Aria", knownBy: "all", type: "event", weight: "key", status: "active", src: { from: "m1", to: "m10", chapter: "c1" }, at: 1, updatedAt: 1 };
+    const facts = [
+      { id: "f1", text: "by hand", origin: "user", ...base },
+      { id: "f2", text: "edited", origin: "chapter", edited: true, ...base },
+      { id: "f3", text: "pinned by the user", origin: "chapter", pinned: true, ...base },
+      { id: "f4", text: "pinned by the worker", origin: "chapter", pinned: true, ...base },
+    ];
+    const ch = { id: "c1", from: "m1", to: "m10", count: 10, kind: "scene", text: "Old.", label: "", sig: "other", at: 1 };
+    seed(msgs, { chapters: [ch], facts, proposals: [{ id: "p1", op: "pin", targets: ["f4"], status: "accepted", auto: true, chapter: "c1", at: 1 }], counters: { chapter: 1, fact: 4, proposal: 1, arc: 0, habit: 0, turn: 0 } });
+    run([chapterReply("One", "New.")]);
+    expect(active(saved())).toEqual(["by hand", "edited", "pinned by the user"]);
+  });
+
+  it("takes back what it did to facts of other scenes: a rewording, a retire, a replaced change, a merge", () => {
+    const src = (n: number) => ({ from: `m${n * 10 - 9}`, to: `m${n * 10}`, chapter: "c" + n });
+    const f = (id: string, text: string, n: number, over: Record<string, unknown> = {}) => ({ id, text, subject: "Aria", knownBy: "all", type: "event", weight: "everyday", pinned: false, status: "active", origin: "chapter", src: src(n), at: 1, updatedAt: 1, ...over });
+    const st: any = {
+      ...L.emptyChat("c1"),
+      chapters: [1, 2].map((n) => ({ id: "c" + n, ...src(n), count: 10 })),
+      facts: [
+        f("f1", "Oren forgave Vesna.", 1),
+        f("f2", "Aria owns the mill.", 1, { status: "retired" }),
+        f("f3", "Aria has two hands.", 1, { type: "change", status: "superseded" }),
+        f("f4", "Aria lost a hand.", 2, { type: "change", supersedes: "f3" }),
+        f("f5", "Bram waits.", 1, { status: "retired", mergedInto: "f7" }),
+        f("f6", "Bram left.", 2, { status: "retired", mergedInto: "f7" }),
+        f("f7", "Bram waited and left.", 1, { origin: "merge", merges: ["f5", "f6"] }),
+      ],
+      proposals: [
+        { id: "p1", op: "rewrite", targets: ["f1"], text: "Oren forgave Vesna.", status: "accepted", auto: true, chapter: "c2", undo: { text: "Oren is furious with Vesna.", asOf: [] } },
+        { id: "p2", op: "retire", targets: ["f2"], status: "accepted", auto: true, chapter: "c2", undo: { retired: ["f2"] } },
+        { id: "p3", op: "rewrite", targets: ["f5"], text: "x", status: "pending", chapter: "c2" },
+      ],
+    };
+    const out = L.leaveWith(st, ["c2"], 9);
+    expect(out.map((x: any) => x.id)).toEqual(["f4"]);
+    expect(active(st)).toEqual(["Oren is furious with Vesna.", "Aria owns the mill.", "Aria has two hands.", "Bram waits."]);
+    expect(st.facts.find((x: any) => x.id === "f6").status).toBe("retired");
+    expect(st.proposals.map((p: any) => p.status)).toEqual(["rejected", "rejected", "expired"]);
+  });
+
+  it("finds the facts of a chapter the user deleted by hand once its scene is written anew", () => {
+    const msgs = story(16);
+    seed(msgs);
+    run([chapterReply("One", "Old.", [add("Aria sold the mill to Bram.")])]);
+    expect(L.handleRoute({ method: "POST", path: "/litopys/chapters", body: { chatId: "c1", op: "delete", id: "c1" } }, mockHost().host).status).toBe(200);
+    // the delete dialog promises that the facts stay
+    expect(active(saved())).toHaveLength(1);
+    run([chapterReply("One", "Again.")]);
+    expect(active(saved())).toHaveLength(1);
+    writeChat("c1", with_(msgs, 3, "Nobody sells anything."));
+    run([chapterReply("One", "Changed.")]);
+    expect(active(saved())).toEqual([]);
+  });
+});
+
+describe("deleted messages", () => {
+  const written = () => {
+    const msgs = story(36);
+    seed(msgs);
+    run([1, 2, 3].map((n) => chapterReply("S" + n, `Scene ${n}.`, [add(`Aria learned secret number ${n} of the abbey.`)])));
+    expect(saved().chapters).toHaveLength(3);
+    return msgs;
+  };
+  it("a scene that is gone takes its chapter and its facts, with no model call", () => {
+    const msgs = written();
+    writeChat("c1", msgs.filter((_, i) => i < 10 || i >= 20));
+    expect(run([])).toHaveLength(0);
+    const st = saved();
+    expect(st.chapters.map((c: any) => c.id)).toEqual(["c1", "c3"]);
+    expect(active(st)).toEqual(["Aria learned secret number 1 of the abbey.", "Aria learned secret number 3 of the abbey."]);
+    expect(st.activity.at(-1)).toMatchObject({ kind: "chapter.gone", data: { chapters: 1, facts: 1 } });
+    // nothing holds the cut
+    expect(L.coveredCount(st, L.activeLine(msgs.filter((_, i) => i < 10 || i >= 20)))).toBe(20);
+  });
+  it("hidden messages are not deleted ones", () => {
+    const msgs = written();
+    writeChat("c1", msgs.map((m, i) => (i >= 10 && i < 20 ? { ...m, hidden: true } : m)));
+    run([]);
+    expect(active(saved())).toHaveLength(3);
+    expect(saved().chapters).toHaveLength(3);
+  });
+  it("a chat whose files are not all here yet loses nothing", () => {
+    const msgs = written();
+    // the meta names a closed part that has not arrived
+    writeChat("c1", msgs.slice(20), { transcript: { parts: [{ n: 1, rev: 1, count: 20 }] } });
+    try {
+      run([]);
+    } catch {}
+    expect(active(saved())).toHaveLength(3);
+  });
+});
+
+describe("every stale chapter is picked again", () => {
+  const chapter = (line: any[], id: string, from: number, to: number, stale = false) => ({ id, from: line[from - 1].id, to: line[to - 1].id, count: to - from + 1, kind: "scene", text: id, label: id, sig: stale ? "old" : L.chapterSig(line.slice(from - 1, to)), ...(stale ? { stale: true } : {}), at: 1 });
+  const cfg = { ...L.DEFAULT_CONFIG, scene: { minMessages: 6, maxMessages: 40 } };
+  const line = L.activeLine(story(30));
+  const dash = { snapshots: { "m21#0": { scene: { new: true }, present: [] } } };
+
+  it("the second of two chapters in one scene is written over its own messages", () => {
+    const st = { ...L.emptyChat("c1"), chapters: [chapter(line, "c1", 1, 10), chapter(line, "c2", 11, 20, true)] };
+    expect(L.pickWork(st, line, dash, cfg)).toMatchObject({ replaces: "c2", scene: { from: "m11", to: "m20", count: 10 } });
+  });
+  it("two stale ones that became one scene are written as one, and the other goes with its facts", () => {
+    const st: any = { ...L.emptyChat("c1"), chapters: [chapter(line, "c1", 1, 10, true), chapter(line, "c2", 11, 20, true)] };
+    const work = L.pickWork(st, line, dash, cfg);
+    expect(work).toMatchObject({ replaces: "c1", absorbs: ["c2"], scene: { from: "m1", to: "m20" } });
+    st.facts.push({ id: "f1", text: "Old.", subject: "Aria", knownBy: "all", status: "active", origin: "chapter", src: { from: "m11", to: "m20", chapter: "c2" } });
+    L.applyWorkerResult(st, work, L.parseWorkerReply(chapterReply("Both", "New.")), { now: 5, line });
+    expect(st.chapters.map((c: any) => [c.id, c.from, c.to])).toEqual([["c1", "m1", "m20"]]);
+    expect(active(st)).toEqual([]);
+    expect(L.pickWork(st, line, dash, cfg)).toBeNull();
+    expect(L.coveredCount(st, line)).toBe(20);
+  });
+  it("a stale one whose messages another chapter tells goes", () => {
+    const st: any = { ...L.emptyChat("c1"), chapters: [chapter(line, "c1", 1, 20), chapter(line, "c2", 11, 15, true)] };
+    expect(L.dropGone(st, line, line, 5)).toBe(true);
+    expect(st.chapters.map((c: any) => c.id)).toEqual(["c1"]);
+  });
+  it("three messages left at the end of a closed scene do not stop the cut", () => {
+    const st: any = { ...L.emptyChat("c1"), chapters: [chapter(line, "c1", 1, 17)] };
+    expect(L.pickWork(st, line, dash, cfg)).toMatchObject({ replaces: null, scene: { from: "m18", to: "m20", count: 3 } });
+  });
+});
+
+describe("an edit while the model writes", () => {
+  it("the answer for the old text is dropped and the scene is asked for again", () => {
+    const msgs = story(16);
+    seed(msgs);
+    const m = mockHost({ embed: false });
+    L.onTick({ pluginId: "litopys" }, m.host);
+    expect(m.requests).toHaveLength(1);
+    writeChat("c1", with_(msgs, 4, "Aria burns the mill down."));
+    m.results[m.requests[0].key] = { text: chapterReply("Old", "The mill stands.", [add("The mill stands.")]), model: "x", usage: {} };
+    L.onTick({ pluginId: "litopys" }, m.host);
+    expect(saved().chapters).toHaveLength(0);
+    expect(m.requests).toHaveLength(2);
+    expect(m.requests[1].req.messages[0].content).toContain("burns the mill down");
+    delete m.results[m.requests[0].key];
+    m.results[m.requests[1].key] = { text: chapterReply("New", "The mill burned."), model: "x", usage: {} };
+    L.onTick({ pluginId: "litopys" }, m.host);
+    const st = saved();
+    expect(st.chapters.map((c: any) => c.text)).toEqual(["The mill burned."]);
+    expect(L.markStale(st, L.activeLine(with_(msgs, 4, "Aria burns the mill down.")))).toBe(false);
+  });
+});
+
+describe("a scene the model refuses", () => {
+  const NO = "I can't help with that.";
+  /** Three tries of the first scene, the wait skipped each time. */
+  const refuse = (reply: Reply = NO) => {
+    let calls = 0;
+    for (let i = 0; i < 3; i++) {
+      calls += run([reply], 1).length;
+      waited();
+    }
+    return calls;
+  };
+  it("is given up on after three tries, the next scenes go on, and the view shows it", () => {
+    seed(story(26));
+    expect(refuse()).toBe(3);
+    const sent = run([chapterReply("Two", "Second.")], 4);
+    expect(sent.map((s) => s.key)).toEqual(["lit_c1_m11_m20"]);
+    const st = saved();
+    expect(st.chapters.map((c: any) => c.from)).toEqual(["m11"]);
+    const view = L.chatView(mockHost().host.fs, "c1");
+    expect(view.worker).toMatchObject({ next: 0, refused: [{ from: "m1", to: "m10", fromNo: 1, toNo: 10, tries: 3, error: "empty or invalid reply" }] });
+    expect(L.handleRoute({ method: "GET", path: "/litopys/chats" }, mockHost().host).json.items[0].worker.refused).toHaveLength(1);
+  });
+  it("Retry asks for it again; a chapter clears it", () => {
+    seed(story(26));
+    refuse();
+    expect(route({ op: "retry", from: "m1", to: "m10" }).status).toBe(200);
+    expect(run([chapterReply("One", "First."), chapterReply("Two", "Second.")]).map((s) => s.key)).toEqual(["lit_c1_m1_m10", "lit_c1_m11_m20"]);
+    expect(saved().refused).toEqual([]);
+    expect(route({ op: "retry", from: "m1", to: "m10" }).status).toBe(404);
+  });
+  it("Leave it out keeps the messages out of the record and the cut goes on", () => {
+    seed(story(26));
+    refuse();
+    expect(route({ op: "leave", from: "m1", to: "m10" }).status).toBe(200);
+    run([chapterReply("Two", "Second.")]);
+    expect(L.coveredCount(saved(), L.activeLine(story(26)))).toBe(20);
+  });
+  it("an edit of its messages or another model tries again", () => {
+    seed(story(26));
+    refuse();
+    const st = saved();
+    const dash = readJson("dashboard/state/c1.json");
+    const pick = (msgs: Msg[], model: string) => L.pickWork(st, L.activeLine(msgs), dash, L.DEFAULT_CONFIG, model).scene.from;
+    expect(pick(story(26), "chat/model")).toBe("m11");
+    expect(pick(with_(story(26), 2, "Aria smiles."), "chat/model")).toBe("m1");
+    expect(pick(story(26), "other/model")).toBe("m1");
+  });
+  it("a connection that is down is not the scene's fault: it waits, as before", () => {
+    seed(story(26));
+    for (const error of ["429 rate limited", "fetch failed", "The request timed out", "503 Service Unavailable"]) {
+      run([{ error }], 1);
+      waited();
+    }
+    expect(saved().refused).toBeUndefined();
+    expect(run([chapterReply("One", "First."), chapterReply("Two", "Second.")])[0].key).toBe("lit_c1_m1_m10");
+  });
+  it("a rebuild that cannot write a scene keeps the chapter and the facts it had", () => {
+    seed(story(16));
+    run([chapterReply("One", "First.", [add("Aria sold the mill to Bram.")])]);
+    expect(L.rebuildChat(mockHost().host.fs, "c1", L.loadConfig(mockHost().host.fs)).scenes).toBe(1);
+    for (let i = 0; i < 3; i++) {
+      run([NO], 1);
+      const st = saved();
+      if (st.rebuild?.worker) st.rebuild.worker.retryAt = 1;
+      writeJson("litopys/chats/c1.json", st);
+    }
+    run([]);
+    const st = saved();
+    expect(st.chapters.map((c: any) => c.text)).toEqual(["First."]);
+    expect(active(st)).toEqual(["Aria sold the mill to Bram."]);
+  });
+});
+
+it("an answer is kept when another chat became the newer one", () => {
+  const older = story(16);
+  writeChat("c1", older, { updatedAt: Date.now() - 5000 });
+  writeDash("c1", TEN(16));
+  const m = mockHost({ embed: false });
+  L.onTick({ pluginId: "litopys" }, m.host);
+  expect(m.requests[0].key).toBe("lit_c1_m1_m10");
+  writeChat("c2", story(16), { updatedAt: Date.now() + 5000 });
+  writeDash("c2", TEN(16));
+  m.results[m.requests[0].key] = { text: chapterReply("One", "First."), model: "x", usage: {} };
+  L.onTick({ pluginId: "litopys" }, m.host);
+  expect(saved("c1").chapters).toHaveLength(1);
+});
+
+it("a chat in one place, told as it grows, gets one chapter for every 40 messages", () => {
+  const msgs = Array.from({ length: 600 }, (_, i) => (i % 2 ? A("m" + (i + 1), "Aria line " + i) : U("m" + (i + 1), "You line " + i)));
+  const dash = { snapshots: { "m2#0": { clock: { day: 1, time: "10:00", place: "Hall" }, present: ["Aria"] } } };
+  const st: any = L.emptyChat("c1");
+  for (let n = 10; n <= 600; n += 2) {
+    const line = L.activeLine(msgs.slice(0, n));
+    for (let work = L.pickWork(st, line, dash, L.DEFAULT_CONFIG); work; work = L.pickWork(st, line, dash, L.DEFAULT_CONFIG)) L.applyWorkerResult(st, work, L.parseWorkerReply(chapterReply("P", "Text.")), { now: n, line });
+  }
+  expect(st.chapters.map((c: any) => c.count)).toEqual(Array(14).fill(40));
+});

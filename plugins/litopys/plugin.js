@@ -2495,15 +2495,10 @@ export function findScenes(line, dash, cfg, marks) {
   for (const r of merged) {
     const len = r.toIdx - r.fromIdx + 1;
     if (len > maxMessages) {
-      // n parts of nearly equal size, none over the maximum
-      const n = Math.ceil(len / maxMessages);
-      const base = Math.floor(len / n);
-      const extra = len % n;
-      let fromIdx = r.fromIdx;
-      for (let i = 0; i < n; i++) {
-        const toIdx = fromIdx + base + (i < extra ? 1 : 0) - 1;
-        scenes.push({ fromIdx, toIdx, kind: "part", marked: r.marked === true });
-        fromIdx = toIdx + 1;
+      // whole parts from the scene's start, the rest in the last one. Parts of equal size moved their borders with every
+      // message a growing scene got, so each border left a small chapter: 54 to 82 of them for 600 messages (#691)
+      for (let fromIdx = r.fromIdx; fromIdx <= r.toIdx; fromIdx += maxMessages) {
+        scenes.push({ fromIdx, toIdx: Math.min(r.toIdx, fromIdx + maxMessages - 1), kind: "part", marked: r.marked === true });
       }
     } else {
       scenes.push({ fromIdx: r.fromIdx, toIdx: r.toIdx, kind: "scene", marked: r.marked === true });
@@ -2720,18 +2715,20 @@ export function cutCount(st, line, cfg) {
 
 
 /**
- * The oldest closed scene that needs a chapter: { scene, replaces } or null.
+ * The oldest closed scene that needs a chapter: { scene, replaces, absorbs? } or null.
  * A scene has a chapter when one overlaps it. A stale chapter of kind scene or part (not
- * merged, not edited) is rebuilt in place. A merged chapter (the old summary) ends
+ * merged, not edited) is rebuilt in place, over the messages no other chapter tells; `absorbs` are the other stale
+ * chapters inside that stretch, which the new one replaces too (#691). A merged chapter (the old summary) ends
  * mid-scene: the part of the scene after it still gets its own chapter.
+ * `model`: the model that would write it; a scene that model refused (`st.refused`) is passed over.
  */
-export function pickWork(st, line, dash, cfg) {
-  return workList(st, line, dash, cfg, 1)[0] || null;
+export function pickWork(st, line, dash, cfg, model) {
+  return workList(st, line, dash, cfg, 1, model)[0] || null;
 }
 
 /** M4a: how many closed scenes still wait for a chapter (the "next" of the worker line). */
-export function countWork(st, line, dash, cfg) {
-  return workList(st, line, dash, cfg, Infinity).length;
+export function countWork(st, line, dash, cfg, model) {
+  return workList(st, line, dash, cfg, Infinity, model).length;
 }
 
 /**
@@ -2752,33 +2749,83 @@ export function skipRanges(st, line) {
   return out;
 }
 
-function workList(st, line, dash, cfg, limit) {
-  const minMessages = (cfg.scene && cfg.scene.minMessages) || DEFAULT_CONFIG.scene.minMessages;
+function workList(st, line, dash, cfg, limit, model) {
   const ranges = st.chapters.map((ch) => ({ ch, r: rangeOf(ch, line) })).filter((x) => !x.r.orphan);
   const skips = skipRanges(st, line);
   const out = [];
+  const add = (work) => {
+    if (!isRefused(st, work.scene, line, model)) out.push(work);
+  };
+  const part = (scene, fromIdx, toIdx) => ({ ...scene, from: line[fromIdx].id, to: line[toIdx].id, fromIdx, toIdx, count: toIdx - fromIdx + 1 });
   for (const scene of findScenes(line, dash, cfg, st.marks).filter((x) => x.closed)) {
     if (out.length >= limit) break;
     if (skips.some((r) => r.fromIdx <= scene.toIdx && r.toIdx >= scene.fromIdx)) continue;
     const hit = ranges.filter((x) => x.r.fromIdx <= scene.toIdx && x.r.toIdx >= scene.fromIdx);
     if (!hit.length) {
-      out.push({ scene, replaces: null });
+      add({ scene, replaces: null });
       continue;
     }
-    const own = hit.filter((x) => x.ch.kind !== "merged");
-    if (own.length) {
-      const target = own.find((x) => x.ch.from === scene.from && x.ch.to === scene.to) || own[0];
-      if (target.ch.stale && !target.ch.edited) {
-        out.push({ scene, replaces: target.ch.id });
+    const old = hit.filter((x) => x.ch.kind !== "merged" && x.ch.stale && !x.ch.edited);
+    if (old.length) {
+      const exact = old.find((x) => x.ch.from === scene.from && x.ch.to === scene.to);
+      const run = exact ? scene : freeStretch(scene, hit.filter((x) => !old.includes(x)), (exact || old[0]).r.fromIdx);
+      if (run) {
+        const over = old.filter((x) => x !== exact && x.r.fromIdx <= run.toIdx && x.r.toIdx >= run.fromIdx);
+        const target = exact || over[0] || old[0];
+        const absorbs = over.filter((x) => x !== target && x.r.fromIdx >= run.fromIdx && x.r.toIdx <= run.toIdx).map((x) => x.ch.id);
+        add({ scene: run === scene ? scene : part(scene, run.fromIdx, run.toIdx), replaces: target.ch.id, ...(absorbs.length ? { absorbs } : {}) });
         continue;
       }
     }
     // the old summary, or a chapter written before the scene grew (a greeting that later
-    // joined it), ends mid-scene: cover what comes after it
+    // joined it), ends mid-scene: cover what comes after it, however short, or the cut would stop there for good
     const after = Math.max(...hit.map((x) => x.r.toIdx)) + 1;
-    if (after <= scene.toIdx && scene.toIdx - after + 1 >= minMessages) {
-      out.push({ scene: { ...scene, from: line[after].id, fromIdx: after, count: scene.toIdx - after + 1, label: scene.label }, replaces: null });
-    }
+    if (after <= scene.toIdx) add({ scene: part(scene, after, scene.toIdx), replaces: null });
+  }
+  return out;
+}
+
+/** The messages of a scene that none of these chapters tells: the scene itself when they tell none, else the first free run at or after `at` (else the first), null when there is none. */
+function freeStretch(scene, chapters, at) {
+  if (!chapters.length) return scene;
+  const runs = [];
+  for (let i = scene.fromIdx; i <= scene.toIdx; i++) {
+    if (chapters.some((x) => x.r.fromIdx <= i && x.r.toIdx >= i)) continue;
+    const last = runs[runs.length - 1];
+    if (last && last.toIdx === i - 1) last.toIdx = i;
+    else runs.push({ fromIdx: i, toIdx: i });
+  }
+  return runs.find((r) => r.toIdx >= at) || runs[0] || null;
+}
+
+// ---------- a scene the model will not write (#691) ----------
+// st.refused = [{ from, to, sig, n, at, model, error }]: the closed scenes whose request brought no chapter, with how many
+// times. After SCENE_TRIES the worker goes on to the next scene and this one waits for the reader's Retry, for an edit of its
+// messages (`sig`) or for another model. A failure of the connection is no refusal: it is not counted, and the worker waits.
+export const SCENE_TRIES = 3;
+const OUTAGE = /rate.?limit|too many requests|\b(?:401|402|403|408|429|5\d\d)\b|time(?:d)?[ -]?out|abort|network|fetch failed|socket|econn|enotfound|resolve host|overloaded|unavailable|unauthorized|api key|credit|quota|billing|no model|not configured/i;
+const refusedOf = (st, scene) => arr(st && st.refused).find((x) => isObj(x) && x.from === scene.from && x.to === scene.to);
+const sceneSig = (scene, line) => chapterSig(line.slice(scene.fromIdx, scene.toIdx + 1));
+function isRefused(st, scene, line, model) {
+  const x = refusedOf(st, scene);
+  return !!x && Number(x.n) >= SCENE_TRIES && x.sig === sceneSig(scene, line) && (!model || !x.model || x.model === model);
+}
+/** One more answer for this scene that was no chapter. */
+function noteRefused(st, scene, line, message, model, now) {
+  const was = refusedOf(st, scene);
+  const sig = sceneSig(scene, line);
+  const n = was && was.sig === sig && was.model === str(model) ? Number(was.n) || 0 : 0;
+  st.refused = [...arr(st.refused).filter((x) => x !== was), { from: scene.from, to: scene.to, sig, n: n + 1, at: now, model: str(model), error: cut(str(message), 200) }].slice(-20);
+}
+/** The scenes given up on as they stand now, with message numbers, for the view. */
+function refusedView(st, line, model) {
+  const out = [];
+  for (const x of arr(st && st.refused)) {
+    if (!isObj(x)) continue;
+    const fromIdx = line ? line.findIndex((m) => m.id === x.from) : -1;
+    const toIdx = line ? line.findIndex((m) => m.id === x.to) : -1;
+    if (line ? fromIdx < 0 || toIdx < fromIdx || !isRefused(st, { from: x.from, to: x.to, fromIdx, toIdx }, line, model) : !(Number(x.n) >= SCENE_TRIES)) continue;
+    out.push({ from: str(x.from), to: str(x.to), fromNo: fromIdx + 1, toNo: toIdx + 1, tries: Number(x.n) || 0, at: Number(x.at) || 0, error: str(x.error) });
   }
   return out;
 }
@@ -3198,8 +3245,12 @@ export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   // a fact told to a group reaches the worker when a member is in the scene (#184 P7)
   const groups = opts.canon && opts.canon.groups ? opts.canon.groups : null;
   const nameSetG = groups ? new Set([...nameSet, ...groups.tokensFor(nameSet)]) : nameSet;
+  // #691: the facts of the chapter this one replaces were read from the old text: the worker writes them anew
+  const own = new Set(work.replaces ? [work.replaces, ...arr(work.absorbs)] : []);
+  const inside = own.size ? toldInside(st, scene, line) : () => false;
   const activeFacts = st.facts.filter((f) => {
     if (f.status !== "active") return false;
+    if (own.size && f.origin === "chapter" && isObj(f.src) && (own.has(str(f.src.chapter)) || inside(f)) && !userKeeps(st, f)) return false;
     const subj = str(f.subject).toLowerCase();
     if (subj === "world") return true;
     if (nameSet.has(key(f.subject))) return true;
@@ -5061,6 +5112,120 @@ export function applyQuiet(st, cfg, now) {
 // ---------- review by risk (#184 P5) ----------
 const knownSet = (f) => (f.knownBy === "all" ? null : new Set(arr(f.knownBy).map((k) => str(k).toLowerCase())));
 
+// ---------- facts leave with the text they were read from (#691) ----------
+/** A fact that stays whatever happens to its scene: written, edited or pinned by the user, or a note of the Dashboard. A pin the worker applied by itself is not the user's. */
+function userKeeps(st, f) {
+  if (f.origin === "user" || f.origin === "dashboard" || f.edited === true) return true;
+  return f.pinned === true && !arr(st.proposals).some((p) => isObj(p) && p.op === "pin" && p.auto === true && p.status === "accepted" && arr(p.targets).includes(f.id));
+}
+
+/**
+ * These chapters are rewritten or their messages are gone: what they alone stand behind leaves the record. Their facts retire
+ * (`goneWith` names the chapter), except the ones `userKeeps`; a merge that holds one of them is taken apart and its other parts come
+ * back; what these chapters reworded, retired or replaced in facts of other scenes by themselves is as it was before; their
+ * waiting proposals expire. `also(f)`: more facts to treat as told there. Returns the retired facts.
+ */
+export function leaveWith(st, ids, now, also) {
+  const gone = new Set(ids);
+  const told = (f) => isObj(f) && f.origin === "chapter" && isObj(f.src) && (gone.has(str(f.src.chapter)) || (typeof also === "function" && also(f)));
+  const byId = new Map(st.facts.filter(isObj).map((f) => [f.id, f]));
+  for (const p of st.proposals.slice().reverse()) {
+    if (!isObj(p) || !gone.has(str(p.chapter))) continue;
+    if (p.status === "pending") {
+      settle(p, "expired", now);
+      continue;
+    }
+    if (p.auto !== true || p.status !== "accepted" || !isObj(p.undo)) continue;
+    const target = byId.get(arr(p.targets)[0]);
+    let back = false;
+    if (p.op === "rewrite" && target && target.status === "active" && target.edited !== true && str(target.text) === cut(str(p.text), 300)) {
+      unrewriteFact(st, p, target);
+      target.updatedAt = now;
+      back = true;
+    } else if (p.op === "retire") back = Array.isArray(undoRetireOrMerge(st, p, now));
+    if (!back) continue;
+    p.status = "rejected";
+    p.undone = true;
+    p.settledAt = now;
+  }
+  const retire = (f) => {
+    f.status = "retired";
+    f.pinned = false;
+    f.goneWith = isObj(f.src) ? str(f.src.chapter) : "";
+    f.updatedAt = now;
+    expireProposals(st, f.id, now);
+  };
+  // merges, the newest first: a merge of merges comes apart level by level
+  const holds = (f, seen = new Set()) => !!f && !seen.has(f.id) && (told(f) || (f.origin === "merge" && arr(f.merges).some((id) => holds(byId.get(id), seen.add(f.id)))));
+  for (const m of st.facts.slice().reverse()) {
+    if (!isObj(m) || m.origin !== "merge" || m.status !== "active" || userKeeps(st, m) || !holds(m)) continue;
+    retire(m);
+    for (const id of arr(m.merges)) {
+      const f = byId.get(id);
+      if (!f || f.status !== "retired" || f.mergedInto !== m.id) continue;
+      delete f.mergedInto;
+      if (told(f)) continue;
+      f.status = "active";
+      f.updatedAt = now;
+    }
+  }
+  const out = [];
+  for (const f of st.facts) {
+    if (!told(f) || f.status !== "active" || userKeeps(st, f)) continue;
+    retire(f);
+    out.push(f);
+  }
+  // what one of them had replaced holds again
+  for (const f of out) {
+    const old = f.supersedes ? byId.get(f.supersedes) : null;
+    if (!old || old.status !== "superseded" || told(old) || st.facts.some((x) => isObj(x) && x.status === "active" && x.supersedes === old.id)) continue;
+    old.status = "active";
+    old.updatedAt = now;
+  }
+  return out;
+}
+
+/** Told by this chapter, or by one the user deleted whose messages lie inside the scene (its facts stayed, and no record names them any more). */
+function toldInside(st, scene, line) {
+  const have = new Set(st.chapters.map((c) => c.id));
+  const at = new Map(line.map((m, i) => [m.id, i]));
+  const inside = (id) => at.has(id) && at.get(id) >= scene.fromIdx && at.get(id) <= scene.toIdx;
+  return (f) => !!str(f.src.chapter) && !have.has(f.src.chapter) && inside(f.src.from) && inside(f.src.to);
+}
+
+/**
+ * Chapters whose first message was deleted, and facts whose chapter and messages are both gone, leave the record: the facts as
+ * in `leaveWith`, the turning points with them. A hidden message is not a deleted one. What is left of such a scene gets a
+ * chapter of its own. A stale chapter whose messages other chapters tell goes too. `msgs`: every message of the chat. Returns whether the record changed.
+ */
+export function dropGone(st, line, msgs, now) {
+  const all = new Set(msgs.map((m) => m && m.id));
+  const plain = (ch) => isObj(ch) && ch.kind !== "merged" && ch.edited !== true;
+  const gone = st.chapters.filter((ch) => plain(ch) && !!str(ch.from) && !all.has(ch.from));
+  const fresh = st.chapters.filter((ch) => isObj(ch) && (ch.stale !== true || ch.edited === true)).map((ch) => ({ ch, r: rangeOf(ch, line) })).filter((x) => !x.r.orphan);
+  for (const ch of st.chapters) {
+    if (!plain(ch) || ch.stale !== true || gone.includes(ch)) continue;
+    const r = rangeOf(ch, line);
+    if (!r.orphan && !freeStretch(r, fresh, 0)) gone.push(ch);
+  }
+  const have = new Set(st.chapters.filter((ch) => !gone.includes(ch)).map((ch) => ch.id));
+  const lost = (f) => !!str(f.src.chapter) && !have.has(f.src.chapter) && !!f.src.from && !!f.src.to && !all.has(f.src.from) && !all.has(f.src.to);
+  if (!gone.length && !st.facts.some((f) => isObj(f) && f.status === "active" && f.origin === "chapter" && isObj(f.src) && lost(f) && !userKeeps(st, f))) return false;
+  const ids = gone.map((ch) => ch.id);
+  const left = leaveWith(st, ids, now, lost);
+  for (const t of arr(st.turns).filter((x) => ids.includes(x.chapterId) && x.origin !== "user" && x.edited !== true)) dropTurn(st, t.id);
+  st.chapters = st.chapters.filter((ch) => !gone.includes(ch));
+  if (!gone.length && !left.length) return false;
+  addActivity(st, "worker", "chapter.gone", gone.length + " chapters and " + left.length + " facts left the record: their messages were deleted", [...ids, ...left.map((f) => f.id)], now, { chapters: gone.length, facts: left.length });
+  return true;
+}
+
+/** Is every part of the chat here? While a sync brings the files a part may be missing, and its messages only look deleted. */
+function wholeChat(rc) {
+  const read = new Set(rc.msgs.map((m) => (chatOrigin(m) || {}).n));
+  return chatPartsOf(rc.meta).every((p) => read.has(p.n));
+}
+
 /** Would merging these facts tell someone what only others knew? A restricted fact next to a public one, or restricted sets that differ. */
 export function widensKnowledge(parts) {
   if (!Array.isArray(parts) || parts.length < 2) return false;
@@ -5433,6 +5598,7 @@ const SKIPS_MAX = 12;
 /** item 8: mutate st including st.worker; returns the chapter object made. */
 export function applyWorkerResult(st, work, parsed, ctx) {
   const { scene, replaces } = work;
+  const absorbs = arr(work.absorbs);
   const { now, model, usage, ms, line } = ctx;
   // the entity registry (ctx.canon): a person keeps one name; "world" and "all" and unknown names stay as written
   const canon = typeof ctx.canon === "function" ? (n) => str(ctx.canon(str(n))) || str(n) : (n) => str(n);
@@ -5446,6 +5612,11 @@ export function applyWorkerResult(st, work, parsed, ctx) {
   const skip = (why, op, id) => {
     if (skips.length < SKIPS_MAX) skips.push({ why, text: cut(str(op && (op.text || op.reason)), 140), ...(id ? { id } : {}) });
   };
+
+  // #691: the facts of the text that was here before leave first; one the new text tells again comes back as itself
+  const before = replaces ? leaveWith(st, [replaces, ...absorbs], now, toldInside(st, scene, line)) : [];
+  for (const t of arr(st.turns).filter((x) => absorbs.includes(x.chapterId) && x.origin !== "user" && x.edited !== true)) dropTurn(st, t.id);
+  if (absorbs.length) st.chapters = st.chapters.filter((c) => !absorbs.includes(c.id));
 
   const newChapter = {
     id: chapterId,
@@ -5549,8 +5720,9 @@ export function applyWorkerResult(st, work, parsed, ctx) {
           continue;
         }
       }
+      const again = before.find((f) => f.status === "retired" && sameName(f.subject, subject) && sameFact(text, f.text));
       const fact = {
-        id: "f" + ++st.counters.fact,
+        id: again ? again.id : "f" + ++st.counters.fact,
         text,
         subject,
         knownBy,
@@ -5568,7 +5740,8 @@ export function applyWorkerResult(st, work, parsed, ctx) {
         at: now,
         updatedAt: now,
       };
-      st.facts.push(fact);
+      if (again) st.facts[st.facts.indexOf(again)] = fact;
+      else st.facts.push(fact);
       factAdds.push(fact);
       // only the user pins; the worker proposes a pin for a key fact (M4a)
       if (weight === "key") {
@@ -5755,6 +5928,8 @@ export function applyWorkerResult(st, work, parsed, ctx) {
   if (ctx.reply) st.worker.reply = cut(ctx.reply, 4000);
   delete st.worker.error;
   delete st.worker.retryAt;
+  // this scene is written: whatever was counted against it is over
+  if (arr(st.refused).length) st.refused = st.refused.filter((x) => isObj(x) && !(x.from === scene.from && x.to === scene.to) && line.some((m) => m.id === x.from));
   return newChapter;
 }
 
@@ -7113,6 +7288,7 @@ export function finishRebuild(st, now) {
   if (!isObj(g)) return false;
   const carried = new Set(arr(g.carried));
   const inUse = new Map(arr(st.facts).map((f) => [f.id, f]));
+  const was = arr(st.chapters).filter(isObj);
   // a carried fact the user edited, retired or deleted during the rebuild stays that way
   const facts = arr(g.facts)
     .map((f) => (carried.has(f.id) ? (inUse.has(f.id) ? { ...inUse.get(f.id) } : null) : f))
@@ -7130,6 +7306,14 @@ export function finishRebuild(st, now) {
     facts.push(copy);
   }
   st.chapters = arr(g.chapters);
+  // #691: a scene the model refused this time keeps the chapter and the facts the record had for it
+  const refused = arr(g.refused).filter((x) => isObj(x) && Number(x.n) >= SCENE_TRIES);
+  for (const ch of was.filter((c) => refused.some((x) => c.from === x.from || c.to === x.to) && !st.chapters.some((k) => k.id === c.id || k.from === c.from || k.to === c.to))) {
+    st.chapters.push(ch);
+    for (const f of inUse.values()) if (f.status === "active" && isObj(f.src) && f.src.chapter === ch.id && !ids.has(f.id)) facts.push({ ...f });
+  }
+  if (refused.length) st.refused = refused;
+  else delete st.refused;
   dropLostCauses(facts);
   st.facts = facts;
   st.proposals = arr(g.proposals);
@@ -7326,6 +7510,11 @@ export function onTick(_ctx, host) {
       return;
     }
 
+    // a finished answer is there for this pass only: its chat goes first, or a chat that became newer meanwhile would lose it (#691)
+    const answered = Object.keys((host.llm && host.llm.results) || {});
+    const hasAnswer = (x) => (answered.some((k) => k.includes("_" + x.chatId + "_")) ? 1 : 0);
+    if (answered.length) chats.sort((a, b) => hasAnswer(b) - hasAnswer(a));
+
     for (const item of chats) {
       try {
         const { chatId, meta } = item;
@@ -7356,6 +7545,10 @@ export function onTick(_ctx, host) {
         if (markStale(st, line, checked)) changed = true;
         if (gen !== st && markStale(gen, line, checked)) changed = true;
         checked.save();
+        if (wholeChat(rc)) {
+          if (dropGone(st, line, rc.msgs, now)) changed = true;
+          if (gen !== st && dropGone(gen, line, rc.msgs, now)) changed = true;
+        }
         if (tidyArcs(st, now)) changed = true;
         const scenes = findScenes(line, dash, chatCfg, st.marks);
         const lastScene = scenes[scenes.length - 1];
@@ -7374,7 +7567,8 @@ export function onTick(_ctx, host) {
           st.cut = { upTo, count: cut, at: now };
           changed = true;
         }
-        const works = workList(gen, line, dash, chatCfg, Infinity);
+        const model = str(chatCfg.model) || str(meta.model);
+        const works = workList(gen, line, dash, chatCfg, Infinity, model);
         const work = works[0] || null;
         // M4a+: closed scenes left, for the worker line and the chat list
         if (!isObj(gen.queue) || gen.queue.next !== works.length) {
@@ -7424,7 +7618,11 @@ export function onTick(_ctx, host) {
         const key = keyOf(st, gen, work);
         const shortKey = key + "_short";
         const results = host.llm && host.llm.results ? host.llm.results : {};
-        const replyKey = results[shortKey] ? shortKey : results[key] ? key : null;
+        // the messages changed while the model wrote: that answer tells the old text, so the scene is asked for again (#691)
+        const sig = sceneSig(work.scene, line);
+        const outdated = isObj(gen.inFlight) && str(gen.inFlight.sig) && gen.inFlight.sig !== sig;
+        const replyKey = outdated ? null : results[shortKey] ? shortKey : results[key] ? key : null;
+        if (outdated) delete gen.sizeRetry;
         if (replyKey) {
           const reply = results[replyKey];
           const parsed = reply && !reply.error && reply.text ? parseWorkerReply(reply.text) : null;
@@ -7432,7 +7630,7 @@ export function onTick(_ctx, host) {
           if (parsed && replyKey === key && wordCount(parsed.chapter.text) > sceneWords(line, work.scene)) {
             const maxWords = sizeLimit(line, work.scene);
             gen.sizeRetry = { key, maxWords, words: wordCount(parsed.chapter.text) };
-            gen.inFlight = { key: shortKey, from: work.scene.from, to: work.scene.to, fromNo: work.scene.fromIdx + 1, toNo: work.scene.toIdx + 1, since: now };
+            gen.inFlight = { key: shortKey, from: work.scene.from, to: work.scene.to, fromNo: work.scene.fromIdx + 1, toNo: work.scene.toIdx + 1, sig, since: now };
             if (!saveChatFile(fsx, st)) return;
             beat(fsx, chatId, now);
             if (typeof host.llm.request === "function") host.llm.request(shortKey, buildWorkerRequest(gen, work, line, dash, chatCfg, meta, { maxWords, names: helperNames(fsx, meta), view: storyView(fsx, meta), notCast: narratorNames(fsx, meta), canon: litCanon(fsx, chatId, meta, dash), cardRules: chatCfg.habits !== false ? cardHabitRules(fsx, meta) : [] }));
@@ -7449,7 +7647,7 @@ export function onTick(_ctx, host) {
               cur = loadChatFile(fsx, chatId);
               if (!cur) break;
               g = isObj(cur.rebuild) ? cur.rebuild : cur;
-              w = pickWork(g, line, dash, chatCfg);
+              w = pickWork(g, line, dash, chatCfg, model);
               if (!w || keyOf(cur, g, w) !== key) break;
             }
             delete g.inFlight;
@@ -7512,6 +7710,8 @@ export function onTick(_ctx, host) {
               const wasOk = !isObj(g.worker) || g.worker.ok !== false;
               const message = badReply(reply, WORKER_MAX_TOKENS);
               failWorker(g, w, message, { now, model: reply && reply.model, usage: reply && reply.usage, ms: reply && reply.genTimeMs, reply: reply && reply.text });
+              // a connection that is down says nothing about the scene; any other failure counts against it
+              if (!(reply && reply.error && OUTAGE.test(str(reply.error)))) noteRefused(g, w.scene, line, message, model, now);
               if (wasOk) addActivity(cur, by, "worker.fail", "The worker failed: " + str(message), [], now, { error: str(message) });
               if (!saveChatFile(fsx, cur)) continue;
             }
@@ -7524,7 +7724,7 @@ export function onTick(_ctx, host) {
         const retry = isObj(gen.sizeRetry) && gen.sizeRetry.key === key ? gen.sizeRetry : null;
         const sendKey = retry ? shortKey : key;
         // M4a+: the request in flight, so the view can show the worker alive
-        gen.inFlight = { key: sendKey, from: work.scene.from, to: work.scene.to, fromNo: work.scene.fromIdx + 1, toNo: work.scene.toIdx + 1, since: now };
+        gen.inFlight = { key: sendKey, from: work.scene.from, to: work.scene.to, fromNo: work.scene.fromIdx + 1, toNo: work.scene.toIdx + 1, sig, since: now };
         if (!saveChatFile(fsx, st)) return;
         beat(fsx, chatId, now);
         const req = buildWorkerRequest(gen, work, line, dash, chatCfg, meta, { ...(retry ? { maxWords: retry.maxWords } : {}), names: helperNames(fsx, meta), view: storyView(fsx, meta), notCast: narratorNames(fsx, meta), canon: litCanon(fsx, chatId, meta, dash), cardRules: chatCfg.habits !== false ? cardHabitRules(fsx, meta) : [] });
@@ -10174,17 +10374,36 @@ export function chapterRoute(fsx, body) {
  * The reader sets a run of messages apart as a scene of its own (a short turning point the sensor
  * folded into a longer scene). It is never merged, gets its own chapter, and the worker is told it
  * matters. Chapters written over the same messages before are rewritten to the new scene layout.
+ * POST /litopys/scenes { chatId, op: "retry" | "leave", from, to } (#691): a scene the model would not write is asked for
+ * again, or stays out of the record like a chapter deleted with "keep these messages out".
  */
 export function sceneRoute(fsx, body) {
   const b = isObj(body) ? body : {};
   const op = str(b.op);
   if (op === "mark-many") return markManyRoute(fsx, b);
   if (op === "suggest" || op === "suggest-cancel" || op === "suggest-clear") return suggestRoute(fsx, b, op);
-  if (op !== "mark" && op !== "unmark") return bad("unknown op");
+  if (!["mark", "unmark", "retry", "leave"].includes(op)) return bad("unknown op");
   const chatId = str(b.chatId);
   let woke = false;
   const res = mutateChat(fsx, chatId, (st, line) => {
     const now = Date.now();
+    if (op === "retry" || op === "leave") {
+      const gen = isObj(st.rebuild) ? st.rebuild : st;
+      const x = refusedOf(gen, { from: str(b.from), to: str(b.to) });
+      if (!x) return { status: 404, json: { error: "no such scene" } };
+      gen.refused = gen.refused.filter((y) => y !== x);
+      const fromIdx = line.findIndex((m) => m.id === x.from);
+      const toIdx = line.findIndex((m) => m.id === x.to);
+      if (op === "leave" && fromIdx >= 0 && toIdx >= fromIdx) {
+        const out = { from: x.from, to: x.to, count: toIdx - fromIdx + 1, at: now };
+        st.skipScenes.push(out);
+        if (gen !== st) gen.skipScenes = [...arr(gen.skipScenes), { ...out }];
+      }
+      if (op === "retry" && isObj(gen.worker)) delete gen.worker.retryAt;
+      addActivity(st, "user", "scene." + op, (op === "retry" ? "Asked again for a chapter of messages " : "Left out of the record: messages ") + (fromIdx + 1) + "-" + (toIdx + 1), [], now, { fromNo: fromIdx + 1, toNo: toIdx + 1 });
+      woke = true;
+      return;
+    }
     if (isObj(st.rebuild)) return { status: 409, json: { error: "rebuilding" } };
     st.marks = arr(st.marks).filter(isObj);
     let range;
@@ -10632,7 +10851,7 @@ function chatSubject(fsx, meta) {
  * rebuilding), the request in flight, the last chapter written, the scenes left and a state.
  * next: closed scenes left (counted fresh by the chat view, as of the last tick in the list).
  */
-function workerView(st, line, next, beatAt, now) {
+function workerView(st, line, next, beatAt, now, model) {
   if (!st) return null;
   const gen = isObj(st.rebuild) ? st.rebuild : st;
   const w = isObj(gen.worker) ? gen.worker : {};
@@ -10662,6 +10881,9 @@ function workerView(st, line, next, beatAt, now) {
   if (Number.isFinite(w.ms)) out.ms = w.ms;
   if (isObj(w.facts)) out.facts = { got: Number(w.facts.got) || 0, added: Number(w.facts.added) || 0, skipped: Number(w.facts.skipped) || 0 };
   if (w.retryAt) out.retryAt = Number(w.retryAt) || 0;
+  // #691: scenes the model would not write, waiting for a Retry
+  const refused = refusedView(gen, line, model);
+  if (refused.length) out.refused = refused;
   return out;
 }
 
@@ -10726,7 +10948,8 @@ export function chatView(fsx, chatId) {
   const globalCfg = loadConfig(fsx);
   const cfg = withChatConfig(globalCfg, st);
   const gen = st ? (isObj(st.rebuild) ? st.rebuild : st) : null;
-  const next = gen ? countWork(gen, line, readDash(fsx, chatId), cfg) : 0;
+  const model = str(cfg.model) || str(rc.meta.model);
+  const next = gen ? countWork(gen, line, readDash(fsx, chatId), cfg, model) : 0;
   const chapters = [];
   for (const ch of st ? st.chapters : []) {
     const r = rangeOf(ch, line);
@@ -10764,7 +10987,7 @@ export function chatView(fsx, chatId) {
     habits: st ? st.habits.filter((k) => k.status !== "rejected") : [],
     scene: st ? st.scene : { openFrom: null },
     sceneFromNo: st && st.scene && st.scene.openFrom ? line.findIndex((m) => m.id === st.scene.openFrom) + 1 : 0,
-    worker: workerView(st, line, next, beatAt(fsx), Date.now()),
+    worker: workerView(st, line, next, beatAt(fsx), Date.now(), model),
     activity: st ? st.activity : [],
     // M4a: scenes the user deleted and kept out of the record, as message numbers
     marks: st ? markRanges(line, st.marks).map((x) => ({ id: x.id, fromNo: x.fromIdx + 1, toNo: x.toIdx + 1, ...(x.title ? { title: x.title } : {}) })) : [],
