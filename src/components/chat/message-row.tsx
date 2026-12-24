@@ -5,6 +5,7 @@ import { EDIT_MESSAGE_EVENT } from '@/components/chat/opening-hint'
 import { CaretDown, PencilSimple, Copy, Trash, ArrowsClockwise, Translate, SpeakerHigh, Ghost, Eye, GitBranch, BookmarkSimple, CaretLeft, CaretRight, Info, Scan, Brain, DotsThree, CircleNotch, Square, Wrench, ArrowUp, ArrowDown, ArrowLineDown, Scroll } from '@phosphor-icons/react'
 import { Badge } from '@/components/ui/badge'
 import { ChangesButton } from '@/components/chat/changes-button'
+import { SentNotes } from '@/components/chat/sent-notes'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -1100,7 +1101,7 @@ export const MessageRow = memo(function MessageRow({
 
       {/* Generation data */}
       <Dialog open={genOpen} onOpenChange={setGenOpen}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Generation data</DialogTitle>
           </DialogHeader>
@@ -1162,6 +1163,7 @@ export const MessageRow = memo(function MessageRow({
               )
             })()}
           </dl>
+          {!isUser && <SentNotes chatId={chat.id} messageId={message.id} swipe={message.activeSwipe} />}
         </DialogContent>
       </Dialog>
     </div>

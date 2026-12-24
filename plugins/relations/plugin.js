@@ -689,6 +689,10 @@ const DEBUG_RUN_TEXT_MAX = 20000;
 // the last time an insert did not fit the user's limit, per chat (the app shows it once)
 const NOTICE_DIR = "dashboard/notice/";
 const NOTES_DIR = "dashboard/notes/";
+// what the Dashboard told the model for the newest replies of a chat, as sent (#706)
+const SENT_DIR = "dashboard/sent/";
+const SENT_KEPT = 30;
+const SENT_PART_MAX = 20000;
 // the state a rebuild on top of an earlier chat replaced (one copy per chat, gone with the chat)
 const REBASE_DIR = "dashboard/rebase/";
 // the user's one-time "Story, move" nudge per chat: rides the next reply request only, never the chat file
@@ -10593,7 +10597,7 @@ function pickChat(fsx) {
 /** State and notice files of chats that no longer exist (at most 20 per tick). */
 function removeOrphans(fsx) {
   let removed = 0;
-  for (const dir of [STATE_DIR, NOTICE_DIR, NOTES_DIR, NUDGE_DIR, FAST_DIR, REBASE_DIR]) {
+  for (const dir of [STATE_DIR, NOTICE_DIR, SENT_DIR, NOTES_DIR, NUDGE_DIR, FAST_DIR, REBASE_DIR]) {
     let files = [];
     try {
       files = fsx.list(dir.slice(0, -1)).filter((f) => f.endsWith(".json"));
@@ -11673,6 +11677,82 @@ export function insertCeiling(ctx, host) {
 /** An answer with no row would read as no answer at all (the engine drops empty ones and its plugin falls back to its table): a zero row says "asked, nothing to reserve". */
 const ceilingAnswer = (rows) => ({ ceilings: rows.length ? rows : [{ id: "dashboard", tokens: 0 }] });
 
+// ---------- the insert kept beside the reply it made (#706) ----------
+// The prompt peek builds the insert anew, from today's state: it cannot show what a reply was really told, and that is the question when a
+// reply goes wrong. The hook does not know the id the reply will get, so it leaves the texts as `pending` with the place in the chat they
+// were made for; the first look at the chat after the reply (the reading of the reply, the next request, the panel) gives them its key.
+// `dashboard/sent/<chatId>.json`: { v: 1, pending?, items: [{ key, head, at, op, cont?, parts: [{ label, text }] }] }, the newest SENT_KEPT.
+function readSent(fsx, chatId) {
+  const f = readJson(fsx, SENT_DIR + chatId + ".json", null);
+  return { v: 1, ...(isObj(f) && isObj(f.pending) ? { pending: f.pending } : {}), items: isObj(f) ? arr(f.items).filter((i) => isObj(i) && str(i.key) && Array.isArray(i.parts)) : [] };
+}
+
+/** The reply a pending insert made, as a line entry, or null while there is none (the request failed, or the reply is not saved yet). */
+function sentReply(line, p) {
+  if (p.target) {
+    const l = line.find((x) => String(x.msg.id) === p.target);
+    if (!l) return null;
+    // a continued reply is the same swipe, longer; another version is a new one at the end
+    return (p.op === "continue" ? str(l.msg.text).length > (Number(p.len) || 0) : arr(l.msg.swipes).length > (Number(p.swipes) || 0) && (Number(l.msg.swipe) || 0) >= (Number(p.swipes) || 0)) ? l : null;
+  }
+  const after = p.after ? line.findIndex((x) => String(x.msg.id) === p.after) : -1;
+  if (p.after && after < 0) return null;
+  return line.slice(after + 1).find((x) => x.msg.role !== "user") || null;
+}
+
+/** Gives the pending insert its reply, when it is there. True when `sent` changed. */
+function claimSent(sent, line) {
+  const p = sent.pending;
+  const l = p ? sentReply(line, p) : null;
+  if (!l) return false;
+  sent.items = [...sent.items, { key: l.key, head: headSig(l.msg), at: Number(p.at) || 0, op: str(p.op), ...(p.op === "continue" ? { cont: true } : {}), parts: p.parts }].slice(-SENT_KEPT);
+  delete sent.pending;
+  return true;
+}
+
+function rememberSent(fsx, chatId, turn, parts) {
+  if (turn.op === "impersonate") return;
+  const chat = readChat(fsx, chatId);
+  if (!chat) return;
+  const line = activeLine(chat.msgs);
+  const sent = readSent(fsx, chatId);
+  claimSent(sent, line);
+  const target = (turn.op === "swipe" || turn.op === "continue") && turn.targetId ? line.find((l) => String(l.msg.id) === String(turn.targetId)) : null;
+  const newest = line[line.length - 1];
+  sent.pending = {
+    at: Date.now(),
+    op: turn.op || "send",
+    ...(target ? { target: String(target.msg.id), swipes: arr(target.msg.swipes).length || 1, len: str(target.msg.text).length } : { after: newest ? String(newest.msg.id) : "" }),
+    parts: parts.map((p) => ({ label: p.label, text: cutMiddle(p.text, SENT_PART_MAX) })),
+  };
+  fsx.write(SENT_DIR + chatId + ".json", JSON.stringify(sent));
+}
+
+/** Called when a reply is read: its insert stops being pending. Best effort. */
+function settleSent(fsx, chatId) {
+  try {
+    const sent = readSent(fsx, chatId);
+    const chat = sent.pending ? readChat(fsx, chatId) : null;
+    if (chat && claimSent(sent, activeLine(chat.msgs))) fsx.write(SENT_DIR + chatId + ".json", JSON.stringify(sent));
+  } catch {}
+}
+
+/** GET /dashboard/sent?chatId&message: what the Dashboard told the model for this reply (the swipe on show), oldest first; [] when nothing is kept. */
+function sentRoute(req, fsx) {
+  const q = isObj(req.query) ? req.query : {};
+  const chatId = str(q.chatId);
+  if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
+  settleSent(fsx, chatId);
+  const chat = readChat(fsx, chatId);
+  const l = chat ? activeLine(chat.msgs).find((x) => String(x.msg.id) === str(q.message)) : null;
+  if (!l) return ok({ items: [] });
+  // swipes are numbered: with one deleted, another takes its number, so the words the reply begins with decide; an edited reply with one version is still that reply
+  const mine = readSent(fsx, chatId).items.filter((i) => i.key.slice(0, i.key.lastIndexOf("#")) === String(l.msg.id));
+  const same = mine.filter((i) => str(i.head) && sameHead(i.head, l.msg));
+  const items = same.length ? same : arr(l.msg.swipes).length <= 1 ? mine.filter((i) => i.key === l.key) : [];
+  return ok({ items: items.map(({ at, cont, parts }) => ({ at, ...(cont ? { cont: true } : {}), parts })) });
+}
+
 export function llmRequest(ctx, host) {
   if (!ctx || ctx.key !== "reply") return null;
   const req = ctx.request || {};
@@ -11735,6 +11815,12 @@ export function llmRequest(ctx, host) {
     }
   } catch (e) {
     fail("insert", e);
+  }
+  // the reply this request makes keeps the texts as they went (the fast mode's own instructions are the same for every reply)
+  try {
+    if (promptSources.parts.length) rememberSent(fsx, chatId, turn, promptSources.parts);
+  } catch (e) {
+    fail("sent", e);
   }
   // fast mode: right after the insert, the note that asks for the state report at the end of the reply
   let fast = false;
@@ -12022,6 +12108,7 @@ function readUpdate(req, host) {
   if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
   const op = cut(str(b.op) || "send", 20);
   if (op === "impersonate") return ok({ ok: true, skipped: "impersonate" });
+  settleSent(host.fs, chatId);
   if (parseBool(b.auto) === true && loadConfig(host.fs).mode === "manual") return ok({ ok: true, skipped: "manual" });
   const stash = isObj(req.stash) ? req.stash : {};
   const step = runUpdate(host, { chatId, op, retry: !!stash.retry, rating: stash.rating, rated: !!stash.rated, ...(Array.isArray(stash.wear) ? { wear: stash.wear } : {}), ...(typeof stash.sensorInput === "string" ? { sensorInput: stash.sensorInput } : {}), ...(isObj(stash.leakCheck) ? { leakCheck: stash.leakCheck } : {}) });
@@ -13612,6 +13699,7 @@ export function handleRoute(req, host) {
   if (path === "/dashboard/agreement" && method === "POST") return agreementRoute(req, fsx);
   if (path === "/dashboard/leak" && method === "POST") return leakRoute(req, fsx);
   if (path === "/dashboard/preview" && method === "GET") return previewInsert(req, fsx);
+  if (path === "/dashboard/sent" && method === "GET") return sentRoute(req, fsx);
   if (path === "/dashboard/notice" && method === "GET") {
     const chatId = String((req.query && req.query.chatId) || "");
     if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
