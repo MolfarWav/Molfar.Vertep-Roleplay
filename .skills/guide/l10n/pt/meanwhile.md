@@ -1,4 +1,4 @@
-<!-- source: 18064e3efb60 -->
+<!-- source: c09bca66bc64 -->
 # Enquanto isso: a vida fora da tela
 
 O Enquanto isso deixa as pessoas que não estão na cena fazerem coisas enquanto a história continua: Bram vende um cavalo no porto, Ada esconde o livro-caixa, uma frente avança um passo rumo ao seu objetivo. É uma versão de teste, desligada por padrão.
@@ -31,6 +31,7 @@ Antes de cada resposta, o app procura uma notícia que pode chegar à cena agora
 
 - alguém na cena participou dela ou a viu, e a traz à tona;
 - alguém na cena ouviu o rumor e o repassa;
+- um rumor circula neste mesmo lugar, ou num grupo que mora aqui, e você o ouve;
 - aconteceu neste mesmo lugar, e um vestígio dele é encontrado;
 - alguém que conhece você está ausente e avisa você: uma ligação, uma mensagem, uma carta;
 - um evento público é comentado por perto.
@@ -86,9 +87,13 @@ No Dashboard amplo, o **Journal** de um personagem tem uma seção **Off screen 
 
 Enquanto o Meanwhile está ligado, as pessoas também repassam o que ouviram. Um rumor começa a partir de um evento fora da tela ou de um fato que algumas pessoas guardam (um segredo no registro da história), contado por uma testemunha ou outra pessoa que estava lá, não pela pessoa sobre quem é, e apenas enquanto não estão na cena. Ele pode ser verdadeiro, deturpado (um detalhe alterado) ou falso. A cada repasse, uma pessoa que carrega um rumor pode contá-lo a alguém com quem tem vínculo (estiveram juntos em um evento, estão no mesmo lugar, têm uma relação no Dashboard ou conhecem o mesmo fato), e no caminho ele pode mudar. Cada ouvinte guarda a versão que ouviu. As pessoas que estavam lá pessoalmente não são informadas. Um rumor que ninguém repassa por um tempo se desvanece. O interruptor **Rumours spread** em Settings desliga isso; ele fica ligado enquanto o Meanwhile está ligado.
 
+Um rumor também pode circular por um grupo inteiro ou por um lugar. A cada passagem, alguém que o carrega pode contá-lo a todos ali: a chance é de 55 em 100 para algo público e de 35 para algo local. A partir daí, as pessoas daquele grupo ou lugar sabem dele. Quem chega depois também o ouve, e um deles pode repassá-lo, inclusive para outro grupo a que pertence. Quando você vai a esse lugar, pode ouvi-lo por acaso, mesmo que não haja ninguém que você conheça. Um segredo nunca circula desse jeito, e a pessoa sobre quem é o rumor não o ouve.
+
+Grupos e lugares vêm dos registros do World DM. Alguém pertence a um quando o registro dele o nomeia, quando nomeia a pessoa, ou quando um evento a deixou naquele lugar. A tag "group: Nome" de um cartão também funciona. O interruptor **Rumours go round groups and places** em Settings desliga isso; a linha abaixo dele diz quantos este chat tem.
+
 Não custa nenhuma chamada extra: o app rola os dados para cada passo (os números estão no log) e a mesma chamada de modelo do repasse escreve as palavras. Se o modelo omitir as palavras que uma rolagem pediu, esse passo é deixado de fora e o log diz isso.
 
-A aba **Rumours** segue a mesma configuração dos eventos: Hints mostra sobre quem é um rumor e quantos o ouviram; Everything mostra as palavras, se é verdadeiro, deturpado ou falso, quem contou a quem e o que cada um ouviu. Um rumor chega a uma resposta como boato para as pessoas que o carregam ("ouvido como um rumor, não sei se é verdade"); a resposta de um narrador também é contada quando ele é deturpado ou falso. Alguém que ouviu um rumor verdadeiro sobre um segredo agora suspeita dele (veja [[litopys]] "Suspicions and secrets").
+A aba **Rumours** segue a mesma configuração dos eventos: Hints mostra sobre quem é um rumor, quantos o ouviram e quais grupos e lugares falam dele; Everything mostra as palavras, se é verdadeiro, deturpado ou falso, quem contou a quem e o que cada um ouviu. Um rumor chega a uma resposta como boato para as pessoas que o carregam ("ouvido como um rumor, não sei se é verdade"); a resposta de um narrador também é contada quando ele é deturpado ou falso. Alguém que ouviu um rumor verdadeiro sobre um segredo agora suspeita dele (veja [[litopys]] "Suspicions and secrets").
 
 ## Letters with news
 

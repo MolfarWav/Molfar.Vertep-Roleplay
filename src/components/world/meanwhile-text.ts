@@ -4,7 +4,7 @@
 // "Hints" the text stays hidden.
 import type { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
-import type { MeanwhileComing, MeanwhileEffect, MeanwhileEvent, MeanwhileLogEntry, MeanwhileMeetLog, MeanwhileNewsItem, MeanwhileNewsLog, MeanwhilePlanLog, MeanwhileRumour, MeanwhileRumourLog, MeanwhileSpoilers, MeanwhileState, NewsWay } from '@/lib/meanwhile'
+import type { MeanwhileComing, MeanwhileEffect, MeanwhileEvent, MeanwhileLogEntry, MeanwhileMeetLog, MeanwhileNewsItem, MeanwhileNewsLog, MeanwhilePlanLog, MeanwhileRumour, MeanwhileRumourLog, MeanwhileSpoilers, MeanwhileState, NewsWay, RumourTalk } from '@/lib/meanwhile'
 
 type T = ReturnType<typeof useT>
 
@@ -51,7 +51,7 @@ export function rumourLogLine(t: T, r: MeanwhileRumourLog, spoilers: MeanwhileSp
   const parts = shown.map((o) => {
     const kind = t(`world.mw.rl.${o.kind}` as MsgKey)
     if (o.kind === 'truth') return t('world.mw.rl.truth', { word: t(`world.mw.rumour.truth.${o.truth}` as MsgKey), got: o.got })
-    const base = `${kind}${o.who ? ` ${o.who}` : ''} ${o.got}/${o.need} ${t(o.hit ? 'world.mw.rl.hit' : 'world.mw.rl.miss')}`
+    const base = `${kind}${o.who ? ` ${o.who}` : ''}${o.circle ? `${o.who ? ' →' : ''} ${o.circle}` : ''} ${o.got}/${o.need} ${t(o.hit ? 'world.mw.rl.hit' : 'world.mw.rl.miss')}`
     return o.none ? `${base} (${t('world.mw.rl.nobody')})` : base
   })
   if (shown.length < rolls.length) parts.push(t('world.mw.rl.more', { n: rolls.length - shown.length }))
@@ -93,6 +93,12 @@ export function rumourLine(t: T, r: MeanwhileRumour): string {
 export function carrierLine(t: T, c: { who: string; from: string; text: string }, said?: string): string {
   if (c.text === said) return c.from ? t('world.mw.rumour.carrierSame', { from: c.from, who: c.who }) : c.who
   return c.from ? t('world.mw.rumour.carrier', { from: c.from, who: c.who, text: c.text }) : t('world.mw.rumour.carrier0', { who: c.who, text: c.text })
+}
+
+/** A group or a place that talks of it: who told it there, its version when it is another one, and who has heard it there. */
+export function talkLine(t: T, x: RumourTalk, said?: string): string {
+  const head = t('mw.talk.line', { from: x.from, name: x.name }) + (x.text === said ? '' : `: ${x.text}`)
+  return x.who.length ? `${head} ${t('mw.talk.who', { who: x.who.join(', ') })}` : head
 }
 
 /** What the next pass waits for, in words. */

@@ -10,7 +10,7 @@ import { SEM_MIN, semVerdict, type SemTrace } from '@/lib/vectors'
 export interface TracePerson { name: string; id: string }
 
 /** Why a fact or chapter is in or out. "speaker" = not known to whoever speaks (or, with several voices, to anyone present). */
-export type TraceWhy = 'pin' | 'change' | 'trait' | 'rank' | 'cause' | 'budget' | 'speaker' | 'bridge' | 'arc' | 'unseen'
+export type TraceWhy = 'pin' | 'change' | 'trait' | 'rank' | 'cause' | 'budget' | 'speaker' | 'quiet' | 'bridge' | 'arc' | 'unseen'
 
 export interface TraceFact {
   id: string
@@ -133,7 +133,7 @@ export function bankFor(file: BankFile, replyAt: number | null, back: number): D
 export function factsIn(tr: LitopysTrace): TraceFact[] {
   return tr.facts.filter((f) => f.state === 'in')
 }
-export function factsOut(tr: LitopysTrace, why: 'speaker' | 'budget'): TraceFact[] {
+export function factsOut(tr: LitopysTrace, why: 'speaker' | 'budget' | 'quiet'): TraceFact[] {
   return tr.facts.filter((f) => f.state === 'out' && f.why === why)
 }
 export function chaptersIn(tr: LitopysTrace): TraceChapter[] {
@@ -164,6 +164,7 @@ const WHY_EN: Record<string, string> = {
   cause: 'pulled in as the cause of the fact before it',
   budget: 'no room',
   speaker: 'not known to the speaker',
+  quiet: 'told only when asked',
   bridge: 'the chapter just before the history',
   arc: 'an arc',
   unseen: 'the speaker did not witness it',

@@ -38,7 +38,7 @@ import {
 } from '@/lib/meanwhile'
 import { cn } from '@/lib/utils'
 import { WorldTask } from './world-task'
-import { carrierLine, comingText, dueText, effectLine, logLine, newsLogLine, newsTitle, rumourLine, wayText } from './meanwhile-text'
+import { carrierLine, comingText, dueText, effectLine, logLine, newsLogLine, newsTitle, rumourLine, talkLine, wayText } from './meanwhile-text'
 
 export type MeanwhileTab = 'now' | 'rumours' | 'settings' | 'log'
 
@@ -165,6 +165,8 @@ export function EventRow({ chatId, e }: { chatId: string; e: MeanwhileEvent }) {
 function RumourRow({ chatId, r }: { chatId: string; r: MeanwhileRumour }) {
   const t = useT()
   const faded = r.status === 'faded'
+  // those who heard it in a group or at a place stand on that line
+  const hops = r.carriers?.slice(1).filter((c) => !c.via)
   return (
     <Row title={rumourLine(t, r)} testid="mw-rumour" faded={faded} chips={(
       <>
@@ -174,10 +176,16 @@ function RumourRow({ chatId, r }: { chatId: string; r: MeanwhileRumour }) {
       </>
     )}>
       {r.source && <p>{t('world.mw.rumour.from', { who: r.source })}</p>}
-      {r.carriers && r.carriers.length > 1 && (
+      {!!r.circles?.length && !r.talk && <p data-testid="mw-talk">{t('mw.talk.in', { names: r.circles.join(', ') })}</p>}
+      {!!r.talk?.length && (
+        <ul className="flex flex-col gap-1.5" data-testid="mw-talk">
+          {r.talk.map((x) => <li key={x.name} className="border-l-2 border-violet-500/50 pl-2 break-words">{talkLine(t, x, r.text)}</li>)}
+        </ul>
+      )}
+      {!!hops?.length && (
         <ul className="flex flex-col gap-1.5" data-testid="mw-carriers">
           {/* the teller is the "from" line above: the chain starts at the first hop */}
-          {r.carriers.slice(1).map((c, i) => <li key={i} className="border-l-2 border-pink-500/40 pl-2 break-words">{carrierLine(t, c, r.text)}</li>)}
+          {hops.map((c, i) => <li key={i} className="border-l-2 border-pink-500/40 pl-2 break-words">{carrierLine(t, c, r.text)}</li>)}
         </ul>
       )}
       {r.told && <p>{t('mw.told', { way: wayText(t, r.told) })}</p>}
@@ -261,7 +269,7 @@ function SettingsTab({ chatId, state, save }: { chatId: string; state: Meanwhile
     }
   }
   // an older plugin has no such field: no row
-  const flag = (key: 'effects' | 'plans' | 'meetings' | 'agreements' | 'rumours' | 'newsAsk', label: MsgKey, info: MsgKey, more: { status?: string; off?: boolean } = {}) => cfg[key] !== undefined && (
+  const flag = (key: 'effects' | 'plans' | 'meetings' | 'agreements' | 'rumours' | 'rumourCircles' | 'newsAsk', label: MsgKey, info: MsgKey, more: { status?: string; off?: boolean } = {}) => cfg[key] !== undefined && (
     <SettingRow label={t(label)} info={t(info)} {...more}>
       <Switch checked={cfg[key]} disabled={more.off} onCheckedChange={(v) => save({ [key]: v })} aria-label={t(label)} data-testid={`mw-${key}-switch`} />
     </SettingRow>
@@ -286,6 +294,10 @@ function SettingsTab({ chatId, state, save }: { chatId: string; state: Meanwhile
           )}
           {flag('newsAsk', 'mw.ask', 'mw.ask.hint', { off: cfg.news === 'never' })}
           {flag('rumours', 'world.mw.rumours.switch', 'world.mw.rumours.switch.hint')}
+          {flag('rumourCircles', 'mw.circles', 'mw.circles.hint', {
+            off: cfg.rumours === false,
+            status: cfg.rumours !== false && state.circles ? (state.circles.groups + state.circles.places ? t('mw.circles.known', { g: state.circles.groups, p: state.circles.places }) : t('mw.circles.none')) : undefined,
+          })}
         </Card>
       </Section>
       <Section title={t('mw.set.model')}>

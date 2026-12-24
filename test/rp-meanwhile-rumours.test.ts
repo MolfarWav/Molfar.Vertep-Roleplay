@@ -98,7 +98,7 @@ describe("the rolls of a pass", () => {
   });
 
   it("does nothing with the switch off", () => {
-    expect(mw.planRumours({ rumours: [rumour()], events: [], facts: [], ties, present: new Set(), random: dice(0), on: false })).toEqual({ hops: [], birth: null, fades: [], rolls: [] });
+    expect(mw.planRumours({ rumours: [rumour()], events: [], facts: [], ties, present: new Set(), random: dice(0), on: false })).toEqual({ hops: [], tells: [], joins: [], birth: null, fades: [], rolls: [] });
   });
 });
 

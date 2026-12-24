@@ -1,4 +1,4 @@
-<!-- source: 18064e3efb60 -->
+<!-- source: c09bca66bc64 -->
 # Nel frattempo: la vita fuori scena
 
 Nel frattempo permette a chi non è nella scena di fare cose mentre la storia va avanti: Bram vende un cavallo al porto, Ada nasconde il registro, un fronte si avvicina di un passo al suo obiettivo. È una versione di prova, disattivata per impostazione predefinita.
@@ -31,6 +31,7 @@ Prima di ogni risposta l'app cerca una notizia che può raggiungere la scena ade
 
 - qualcuno nella scena vi ha preso parte o l'ha vista, e ne parla;
 - qualcuno nella scena ha sentito la voce e la riferisce;
+- una voce gira proprio in questo luogo, o in un gruppo che è di casa qui, e la senti per caso;
 - è successo proprio in questo luogo, e se ne trova una traccia;
 - qualcuno che ti conosce è via e te lo fa sapere: una chiamata, un messaggio, una lettera;
 - un evento pubblico viene commentato nelle vicinanze.
@@ -86,9 +87,13 @@ Nel Dashboard largo, il **Journal** di un personaggio ha una sezione **Off scree
 
 Mentre Meanwhile è attivo, le persone passano anche ciò che hanno sentito. Una voce nasce da un evento fuori scena o da un fatto che alcuni custodiscono (un segreto nel registro della storia), raccontata da un testimone o da qualcun altro che era lì, non dalla persona a cui si riferisce, e solo mentre non è nella scena. Può essere vera, distorta (un dettaglio cambiato) o falsa. A ogni passaggio una persona che porta una voce può raccontarla a qualcuno a cui è legata (sono stati insieme in un evento, si trovano nello stesso posto, hanno una relazione nel Dashboard, oppure conoscono lo stesso fatto), e lungo il cammino può cambiare. Ogni ascoltatore conserva la versione che ha sentito. Le persone che erano lì di persona non vengono informate. Una voce che nessuno passa per un po' svanisce. L'interruttore **Rumours spread** in Settings disattiva tutto questo; è attivo mentre Meanwhile è attivo.
 
+Una voce può anche girare per un intero gruppo o un luogo. A ogni passaggio qualcuno che la porta può raccontarla a tutti lì: la probabilità è 55 su 100 per qualcosa di pubblico e 35 per qualcosa di locale. Da allora le persone di quel gruppo o luogo la conoscono. Chi arriva più tardi la sente a sua volta, e uno di loro può portarla avanti, anche in un altro gruppo a cui appartiene. Quando arrivi in quel luogo, puoi sentirla per caso, anche se non c'è nessuno che conosci. Un segreto non si diffonde mai in questo modo, e la persona a cui si riferisce la voce non la sente.
+
+I gruppi e i luoghi vengono dai registri del World DM. Qualcuno appartiene a un gruppo o a un luogo quando il suo registro lo nomina, quando il registro del gruppo o del luogo nomina lui, o quando un evento l'ha lasciato in quel luogo. Anche il tag "group: Name" di una scheda funziona. L'interruttore **Rumours go round groups and places** in Settings disattiva tutto questo; la riga sotto dice quanti ne ha questa chat.
+
 Non costa nessuna chiamata extra: l'app tira i dadi per ogni passo (i numeri sono nel log) e la stessa chiamata al modello del passaggio scrive le parole. Se il modello omette le parole richieste da un tiro, quel passo viene lasciato fuori e il log lo dice.
 
-La scheda **Rumours** segue la stessa impostazione degli eventi: Hints mostra di chi è una voce e quante persone l'hanno sentita; Everything mostra le parole, se è vera, distorta o falsa, chi l'ha raccontata a chi e cosa ciascuno ha sentito. Una voce arriva a una risposta come sentito dire per le persone che la portano ("heard as a rumour, not sure it is true"); la risposta di un narratore viene raccontata anche quando è distorta o falsa. Chi ha sentito una voce vera su un segreto ora lo sospetta (vedi [[litopys]] "Sospetti e segreti").
+La scheda **Rumours** segue la stessa impostazione degli eventi: Hints mostra di chi parla una voce, quante persone l'hanno sentita e quali gruppi e luoghi ne parlano; Everything mostra le parole, se è vera, distorta o falsa, chi l'ha raccontata a chi e cosa ciascuno ha sentito. Una voce arriva a una risposta come sentito dire per le persone che la portano ("heard as a rumour, not sure it is true"); la risposta di un narratore viene raccontata anche quando è distorta o falsa. Chi ha sentito una voce vera su un segreto ora lo sospetta (vedi [[litopys]] "Sospetti e segreti").
 
 ## Lettere con notizie
 

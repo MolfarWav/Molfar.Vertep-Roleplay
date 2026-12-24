@@ -18,6 +18,8 @@ export interface MeanwhileConfig {
   offCards: string[]
   /** S3: people pass on what they heard (default on; missing from an older plugin) */
   rumours?: boolean
+  /** a rumour may be told to a whole group or everybody at a place; missing from an older plugin */
+  rumourCircles?: boolean
   /** #675: what an event changes is counted by the World DM and the Dashboard (default on; missing from an older plugin) */
   effects?: boolean
   /** #675: a pass may move one step of one absent person's own plan (default on; missing from an older plugin) */
@@ -34,7 +36,7 @@ export interface MeanwhileConfig {
 
 export type MeanwhilePace = 'never' | 'rare' | 'usual'
 /** How a piece of news reaches the player: a witness here, somebody here who heard, a mark at the place, a message, talk around; `letter` is the World DM's. */
-export type NewsWay = 'witness' | 'hearsay' | 'trace' | 'word' | 'talk' | 'letter'
+export type NewsWay = 'witness' | 'hearsay' | 'murmur' | 'trace' | 'word' | 'talk' | 'letter'
 /** Where a piece of news stands: on its way, waits for a yes, told, a secret, not picked yet, or past its time. */
 export type NewsStatus = 'way' | 'wait' | 'told' | 'secret' | 'draft' | 'gone'
 export type NewsMark = 'pull' | 'fade' | 'yes'
@@ -153,9 +155,11 @@ export type RumourTruth = 'true' | 'twisted' | 'false'
 
 /** One roll of a pass (S3): the dice and what they decided. `who` is a name and is absent under "Nothing". */
 export interface RumourRoll {
-  kind: 'spread' | 'twist' | 'birth' | 'truth' | string
+  kind: 'spread' | 'circle' | 'twist' | 'birth' | 'truth' | string
   rumour?: string
   who?: string
+  /** the group or place that is told; absent under "Nothing" */
+  circle?: string
   need: number
   got: number
   hit: boolean
@@ -176,6 +180,17 @@ export interface RumourCarrier {
   from: string
   text: string
   truth: RumourTruth
+  /** the group or place whose talk they heard it in */
+  via?: string
+}
+
+/** A group or a place that talks of a rumour, under "Everything": who told it there, its version, who has heard it there. */
+export interface RumourTalk {
+  name: string
+  from: string
+  text: string
+  truth: RumourTruth
+  who: string[]
 }
 
 /** A rumour as the panel may see it: hints give who it is about and how many heard it, `all` also the words, the truth and the carriers. */
@@ -189,6 +204,9 @@ export interface MeanwhileRumour extends MeanwhileNews {
   truth?: RumourTruth
   source?: string
   carriers?: RumourCarrier[]
+  /** the groups and places that talk of it, by name */
+  circles?: string[]
+  talk?: RumourTalk[]
 }
 
 export interface MeanwhileLogEntry {
@@ -219,6 +237,8 @@ export interface MeanwhileState {
   model: { model: string; from: MeanwhileModelFrom }
   due: { due: boolean; reason: string; replies: number; spanMinutes: number }
   events: MeanwhileEvent[]
+  /** how many groups and places a rumour can go round in this chat; missing while that is off */
+  circles?: { groups: number; places: number }
   /** S3: [] under "Nothing"; missing from an older plugin */
   rumours?: MeanwhileRumour[]
   /** the Dashboard's Own plans are on: without them there is no plan to move */
