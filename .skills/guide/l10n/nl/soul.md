@@ -1,4 +1,4 @@
-<!-- source: c6101176bdb6 -->
+<!-- source: 8d260525e8a0 -->
 # Ziel van een personage
 
 Een ziel is het temperament van een personage tegenover jou: hoe ze je behandelen wanneer het verhaal begint, hoe snel elk gevoel groeit, en wat hen meer kwetst of pleziert. Het is de invoer van de relatienummers van het Dashboard ([[dashboard]]). Je hebt deze pagina nodig als je wilt dat een personage op zijn eigen manier reageert, of als je je afvraagt waarom een voorstel verscheen.
@@ -11,7 +11,7 @@ De ziel bewaart niet wat er in een verhaal gebeurt. Hij verandert nooit tijdens 
 
 ## Waar hij wordt bewerkt
 
-Open een kaart, dan het tabblad **Ziel**. Elk personage is een chip bovenaan: een kaart met één personage heeft één chip, een vertellerkaart heeft er een per terugkerend personage. Kies een chip en bewerk de velden, en druk dan op "Ziel opslaan". Opgeslagen eigenschappen en spectra liggen vast; "Bewerken" ontgrendelt ze, en het tabblad waarschuwt dat een wijziging de volgende beurten van elke chat met deze kaart raakt. "Ziel verwijderen" staat in het menu "Meer acties". "Toevoegen" of "Met de hand toevoegen" maakt zelf een ziel voor een naam.
+Open een kaart, dan het tabblad **Ziel**. Elk personage is een chip bovenaan: een kaart met één personage heeft één chip, een vertellerkaart heeft er een per terugkerend personage. Kies een chip en bewerk de velden, en druk dan op "Ziel opslaan". De eigen "Save changes" van de kaart onderaan schrijft niet-opgeslagen zielbewerkingen ook weg, en weggaan van de kaart met enkele ervan vraagt eerst om bevestiging. Opgeslagen eigenschappen en spectra liggen vast; "Bewerken" ontgrendelt ze, en het tabblad waarschuwt dat een wijziging de volgende beurten van elke chat met deze kaart raakt. "Ziel verwijderen" staat in het menu "Meer acties". "Toevoegen" of "Met de hand toevoegen" maakt zelf een ziel voor een naam.
 
 Alleen hoofdpersonages krijgen een ziel. Voorbijgangers die het verhaal verzint, worden bewust zonder gelaten.
 

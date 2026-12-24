@@ -1,4 +1,4 @@
-<!-- source: 897800d54ad0 -->
+<!-- source: 85725573dc2e -->
 # Het scènepaneel
 
 Het Dashboard houdt bij wie aanwezig is, hoe elk personage zich tegenover jou voelt, wat ze dragen en weten, en de open verhaallijnen. Op desktop toont een compacte strook naast de chat de blokken die je kiest; open **Dashboard** voor het volledige overzicht. Op een telefoon open je het vanuit een portret. Het Help-artikel *Scene dashboard* somt de velden op.
@@ -43,7 +43,7 @@ De knop "Story, move" naast Send zet een eenmalige zetje klaar voor het volgende
 
 ## Wat veranderde, in de chat
 
-Onder het nieuwste antwoord zegt een gedempte regel wat het Dashboard daarvoor vastlegde: "Changed: Ada · trust fell, mood calm → tense, +2". Tik erop om dezelfde chips uit te klappen als de rij "Since your last reply" van het Dashboard; een chip opent het bijbehorende Dashboard-tabblad (op een telefoon de bijbehorende bottom sheet). In het Dashboard klapt de rij zelf in met het pijltje in de titel, en **×** legt deze wijzigingen weg tot er nieuwe zijn. Oudere antwoorden tonen niets, en de regel wacht terwijl een antwoord wordt geschreven of het Dashboard nog bijwerkt. Om hem te verbergen, schakel "Show what changed under the newest reply" uit in Settings > Chat Behavior.
+Onder het nieuwste antwoord, aan het einde van zijn knoppen, zegt een klein knopje met een vonk en een getal hoeveel dingen het Dashboard daarvoor vastlegde; een rode stip betekent dat er iets is gedaald. Tik erop voor een popup met dezelfde chips als de rij "Since your last reply" van het Dashboard en wat de personages opmerkten; een chip opent het bijbehorende Dashboard-tabblad (op een telefoon de bijbehorende bottom sheet). In het Dashboard klapt de rij zelf in met het pijltje in de titel, en **×** legt deze wijzigingen weg tot er nieuwe zijn. Oudere antwoorden hebben geen knop, en hij wacht terwijl een antwoord wordt geschreven of het Dashboard nog bijwerkt. Om hem te verbergen, schakel "Show what changed under the newest reply" uit in Settings > Chat Behavior.
 
 ## Hoeveel quests
 

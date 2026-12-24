@@ -54,12 +54,12 @@ A condensed part drops small details (a cloak's colour); the word-for-word memor
 
 A story you are done with can go to the **Archive**. It is a status on the chat, not a move: the chat stays where it is, so its memory, its links on the Canvas and any book made from it keep working.
 
-- In Chats, pick a chat and press **Archive** (the amber button in its panel), or tick several with Select. In a chat it is in the menu under "Manage chat".
-- An archived chat leaves the list and Home. The amber **Archive** row under the filters opens them; **Back to chats** returns.
-- It opens read only: you can read, copy, branch from a message, export and look at its Dashboard and Library, but not send, swipe, edit or delete. Its place at the bottom offers **Continue in a new chat**. **Unarchive** (in its panel or the banner) makes it normal again.
+- In Chats, open a character's cover, pick a chat and press the amber **Archive** button, or tick several with Select. In a chat it is in the menu under "Manage chat".
+- An archived chat leaves the shelf and Home. The amber **Archive** button at the top of Chats opens them; **Back to chats** returns.
+- It opens read only: you can read, copy, branch from a message, export and look at its Dashboard and Library, but not send, swipe, edit or delete. Its place at the bottom offers **Continue in a new chat**. **Unarchive** (in its popup in Chats or the banner) makes it normal again.
 - The confirmation offers **Archive and continue** when no chat continues this one yet.
 - **It happens by itself** when a chat becomes the earlier chat of another: a link on the Canvas, Continue in a new chat, the popup above, or a pick in "Continues". A toast with Undo says so. Branches are not continuations and stay as they are. Switch it off in the Library, gear "Litopys settings", "Archive the earlier chat when it is continued".
-- A chat of 100 messages or more that has been quiet for a week gets a small "Long chat · archive?" tag in the list and a hint in its panel. Nothing is archived for you.
+- A chat of 100 messages or more that has been quiet for a week gets a small amber mark: on the cover, and as "Long chat · archive?" in the Select list, with a hint in its popup. Nothing is archived for you.
 
 Why bother: the earlier chat no longer changes, so the memory of it stays stable and a new chat that continues it reads it as a finished story ([[litopys]]).
 

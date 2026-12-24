@@ -1,13 +1,12 @@
-// One muted line under the newest message: the dashboard is updating, how long ago it was,
-// what a character learned this turn, or why it failed. Nothing while the app has no
-// dashboard, while the first load runs, or in manual mode without an error.
+// One muted line under the newest message, only while there is something to know or do: the dashboard is updating, it
+// failed, it is behind, or a re-read was cut short. A state that is up to date shows nothing: what changed is behind the
+// button in the reply's actions (chat/changes-button.tsx).
 
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useT } from '@/hooks/use-t'
 import { useDashLive } from '@/lib/dash-live'
 import { useApp } from '@/lib/store'
 import { cn } from '@/lib/utils'
-import { withKeys } from '@/lib/unique-keys'
 import { ageLabel, DashError, liveError } from './dash-common'
 import { useDashMaybe } from './dash-mount'
 
@@ -30,7 +29,30 @@ function Follow({ className, children }: { className?: string; children: ReactNo
   return <div ref={ref} className={className} aria-live="polite">{children}</div>
 }
 
+/** Keeps a log that is pinned to its bottom there when a new state lands: the state can add a scene heading above the reply
+ *  (and a button under it), and nothing else would scroll. */
+function useFollowState(at: number | undefined, running: boolean) {
+  const anchor = useRef<HTMLSpanElement>(null)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the two values are the moments to follow, not inputs
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const log = anchor.current?.closest<HTMLElement>('[data-chat-log]')
+      if (log && log.dataset.pinned === 'true' && useApp.getState().settings.autoScroll) log.scrollTop = log.scrollHeight
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [at, running])
+  return anchor
+}
+
+/** The line and the unseen mark the log is followed by. */
 export function DashLiveLine({ chatId }: { chatId: string }) {
+  const dash = useDashMaybe()
+  const running = useDashLive((s) => !!s.running[chatId])
+  const anchor = useFollowState(dash?.view?.at, running)
+  return <><span ref={anchor} hidden /><LiveLine chatId={chatId} /></>
+}
+
+function LiveLine({ chatId }: { chatId: string }) {
   const t = useT()
   const dash = useDashMaybe()
   const running = useDashLive((s) => !!s.running[chatId])
@@ -71,23 +93,10 @@ export function DashLiveLine({ chatId }: { chatId: string }) {
     )
   }
 
-  const age = ageLabel(t, view.at, now)
-  const ms = last?.ms ?? view.usage.lastMs
-  const reread = last?.reread
-  const notes = view.order
-    .flatMap((name) => (view.chars[name]?.notebook ?? []).filter((n) => n.turn === view.turn).map((n) => ({ name, n })))
-    .slice(0, 2)
-
-  return (
-    <Follow className="ls-live flex min-w-0 flex-col gap-0.5 px-1 text-caption leading-snug text-muted-foreground">
-      <span>{reread
-        ? t(reread.trimmed ? 'dash.live.rereadTrimmed' : 'dash.live.reread', { n: reread.from, age })
-        : view.fast ? t('dash.live.fast', { age }) : ms > 0 ? t('dash.live.updatedIn', { age, s: (ms / 1000).toFixed(1) }) : t('dash.live.updated', { age })}</span>
-      {withKeys(notes, ({ name, n }) => `${name}:${n.id}`).map(({ item: { name, n }, key: k }) => {
-        const text = n.text.length > 60 ? `${n.text.slice(0, 60)}…` : n.text
-        const key = n.how === 'heard' ? 'dash.live.heard' : n.how === 'saw' ? 'dash.live.saw' : 'dash.live.remembered'
-        return <span key={k} className="min-w-0 break-words">{t(key, { name, text })}</span>
-      })}
-    </Follow>
-  )
+  // a re-read that could not take the whole stretch: worth knowing, and said nowhere else
+  if (last?.reread?.trimmed) {
+    return <Follow className={LINE}><span>{t('dash.live.rereadTrimmed', { n: last.reread.from, age: ageLabel(t, view.at, now) })}</span></Follow>
+  }
+  // a state that is up to date says nothing here: what changed is behind the button in the reply's actions (Molfar.Vertep#703)
+  return null
 }

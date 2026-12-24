@@ -56,7 +56,7 @@ That is **about 11 looks for one job.** Pattern 2 is the template for the shared
 - Setting row: `world-setting-row.tsx:37` `SettingRow` (good, 40 px on a phone), `dice-fields.tsx:42` `Row`
   (wraps it again), `NumControl` (`world-setting-row.tsx:53`) and `NumField` (`dice-fields.tsx:12`) are the same control
   twice; the dice card also adds `border-l-4` and `bg-muted/30` inside a fold inside a card (three levels of box).
-- Section / block: `chats/chat-panel.tsx:49` `Section`, `character/memory-import-dialog.tsx:368` `Section`,
+- Section / block: `character/memory-import-dialog.tsx:368` `Section`,
   `character/memory-block.tsx:13` `Block`, `character/memory-story-lines.tsx:148` `Block`, `home/home-ui.tsx:38` `Block`,
   `persona/persona-tabs.tsx:110` `Block`, `settings/memory-summary-section.tsx:330` `Block`, `lore/book-settings.tsx:14`
   `Group`. Eight local copies.

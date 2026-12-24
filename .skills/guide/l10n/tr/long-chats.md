@@ -1,4 +1,4 @@
-<!-- source: fea0273c4392 -->
+<!-- source: dd5897a37be1 -->
 # Uzun sohbetler ve token maliyeti
 
 Haftalarca süren bir sohbet büyür ve her yanıt, onun daha fazlasını modele gönderir. Bu sayfa, yanıtları yavaşlayan ya da pahalılaşan veya modeli hikâyenin başını unutan kişiler içindir.
@@ -55,12 +55,12 @@ Yoğunlaştırılmış bir parça küçük ayrıntıları düşürür (bir peler
 
 Bitirdiğiniz bir hikâye **Archive**'e gidebilir. Bu, sohbetin bir durumudur, bir taşıma değil: sohbet olduğu yerde kalır, böylece hafızası, Canvas'taki bağlantıları ve ondan yapılmış herhangi bir kitap çalışmaya devam eder.
 
-- Chats'te bir sohbet seçin ve **Archive**'e basın (panelindeki amber düğme) ya da Select ile birkaçını işaretleyin. Bir sohbette, "Manage chat" altındaki menüdedir.
-- Arşivlenmiş bir sohbet listeden ve Home'dan çıkar. Filtrelerin altındaki amber **Archive** satırı onları açar; **Back to chats** geri döner.
-- Salt okunur açılır: okuyabilir, kopyalayabilir, bir mesajdan dal oluşturabilir, dışa aktarabilir ve Dashboard ile Library'sine bakabilirsiniz, ama gönderemez, kaydıramaz, düzenleyemez veya silemezsiniz. Alt kısmındaki yer **Continue in a new chat** sunar. **Unarchive** (panelinde veya banner'da) onu yeniden normal yapar.
+- Chats'te bir karakterin kapağını açın, bir sohbet seçin ve amber **Archive** düğmesine basın ya da Select ile birkaçını işaretleyin. Bir sohbette, "Manage chat" altındaki menüdedir.
+- Arşivlenmiş bir sohbet raftan ve Home'dan çıkar. Chats'in üst kısmındaki amber **Archive** düğmesi onları açar; **Back to chats** geri döner.
+- Salt okunur açılır: okuyabilir, kopyalayabilir, bir mesajdan dal oluşturabilir, dışa aktarabilir ve Dashboard ile Library'sine bakabilirsiniz, ama gönderemez, kaydıramaz, düzenleyemez veya silemezsiniz. Alt kısmındaki yer **Continue in a new chat** sunar. **Unarchive** (Chats'teki açılır penceresinde veya banner'da) onu yeniden normal yapar.
 - Onay, bu sohbeti henüz sürdüren bir sohbet yoksa **Archive and continue** sunar.
 - **Kendiliğinden olur** bir sohbet başka birinin önceki sohbeti olduğunda: Canvas'taki bir bağlantı, Continue in a new chat, yukarıdaki açılır pencere veya "Continues" içinde bir seçim. Undo'lu bir toast bunu bildirir. Dallar devamlar değildir ve oldukları gibi kalır. Library'de, dişli "Litopys settings", "Archive the earlier chat when it is continued" içinde kapatın.
-- Bir hafta boyunca sessiz kalmış 100 veya daha fazla mesajlı bir sohbet, listede küçük bir "Long chat · archive?" etiketi ve panelinde bir ipucu alır. Sizin için hiçbir şey arşivlenmez.
+- Bir hafta boyunca sessiz kalmış 100 veya daha fazla mesajlı bir sohbet küçük bir amber işaret alır: kapakta ve Select listesinde "Long chat · archive?" olarak, açılır penceresinde bir ipucuyla. Sizin için hiçbir şey arşivlenmez.
 
 Neden zahmet edesiniz: önceki sohbet artık değişmez, böylece onun hafızası sabit kalır ve onu sürdüren yeni bir sohbet onu bitmiş bir hikâye olarak okur ([[litopys]]).
 

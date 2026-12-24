@@ -1,5 +1,5 @@
 // The wording and the chip of one change since the last reply. "Since your last reply" in the Dashboard (dash-tabs.tsx)
-// and the line under the newest reply in the chat (chat/changes-note.tsx) both draw changes through these, so a
+// and the button under the newest reply in the chat (chat/changes-button.tsx) both draw changes through these, so a
 // change reads the same in both places.
 
 import { useT } from '@/hooks/use-t'
@@ -72,6 +72,22 @@ export function ChangeChip({ change, text, onPick }: { change: DashChange; text:
     >
       <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
       {text}
+    </button>
+  )
+}
+
+/** What a character heard, saw or will remember from this reply, as a chip; a press opens that character in the Dashboard. */
+export function NoticedChip({ name, how, text, onPick }: { name: string; how?: string; text: string; onPick: () => void }) {
+  const t = useT()
+  const short = text.length > 90 ? `${text.slice(0, 90)}…` : text
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      className="inline-flex min-h-7 max-w-full items-center gap-1.5 border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-left text-[12px] leading-snug break-words text-emerald-700 max-md:min-h-10 dark:text-emerald-300"
+    >
+      <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
+      {t(how === 'heard' ? 'dash.live.heard' : how === 'saw' ? 'dash.live.saw' : 'dash.live.remembered', { name, text: short })}
     </button>
   )
 }
