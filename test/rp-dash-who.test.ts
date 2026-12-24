@@ -258,3 +258,16 @@ it("an enemy who has come to trust and love is no longer told as an enemy (#701)
   expect(P.constellationOf(stats, "hostile").id).toBe("grudging_respect");
   expect(P.constellationOf({ ...stats, trust: 60, comfort: 50, attraction: 65, affection: 70 }, "hostile").id).toBe("passion");
 });
+
+it("with the roles merged, a part of the preset joined to the player's line does not move the clock (#702)", () => {
+  writeChat("c1", [U("m1", "Hello."), A("m2", "We sit.")]);
+  const mock = mockHost([reply({ present: ["Aria"], time: "18:00", minutes: 5 })]);
+  update(mock, "c1");
+  const ask = (shape: object | undefined, content: string) => {
+    const out = P.llmRequest({ key: "reply", turn: { op: "send", chatId: "c1" }, request: { sessionId: "c1", messages: [{ role: "assistant", content: "We sit." }, { role: "user", content }], ...(shape ? { shape } : {}) } }, mock.host);
+    return (out.messages as { content: string }[]).find((m) => m.content.includes("the scene"))!.content;
+  };
+  const both = "I nod.\n\nThree days later is a cliche.";
+  expect(ask({ mode: "strict", user: "I nod." }, both)).toBe(ask(undefined, "I nod."));
+  expect(ask({ mode: "strict", user: "Three days later I nod." }, both)).not.toBe(ask(undefined, "I nod."));
+});

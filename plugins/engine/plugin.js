@@ -6293,6 +6293,8 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   const compactOn = !!(chCfg && chCfg.enabled === true && history.length > 0);
   // the newest turn as it stands in the request, for the shape the hooks' notes are put into (Molfar.Vertep#702)
   let lastTurnText = history.length ? String(history[history.length - 1].content || "") : "";
+  // the player's own words when they are the newest turn, "" when a reply is: merged with a section of the preset nobody can tell them apart
+  const newestIsUser = history.length > 0 && history[history.length - 1].role === "user" ? lastTurnText : "";
   if (compactOn && history.length > 0) {
     const sep = chCfg.separator === "space" ? " " : chCfg.separator === "newline" ? "\n" : "\n\n";
     const unesc = (s) => String(s == null ? "" : s).replace(/\\n/g, "\n");
@@ -6564,7 +6566,7 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   // the mode, and how the newest turn begins where the history is one message, so a note goes before that turn, not above the chat
   const ppMode = pp && pp.enabled === true && pp.mode && pp.mode !== "none" ? pp.mode : null;
   const newestTurn = lastTurnText && messages.some((m) => m.role !== "system" && String(m.content).lastIndexOf(lastTurnText) > 0) ? lastTurnText : null;
-  const shape = ppMode || (compactOn && newestTurn) ? { ...(ppMode ? { mode: ppMode } : {}), ...((ppMode === "single" || compactOn) && newestTurn ? { last: newestTurn } : {}) } : null;
+  const shape = ppMode || (compactOn && newestTurn) ? { user: newestIsUser, ...(ppMode ? { mode: ppMode } : {}), ...((ppMode === "single" || compactOn) && newestTurn ? { last: newestTurn } : {}) } : null;
   // the prefill rides as the FINAL turn — after squash, so it stays separate
   if (assistantPrefill) {
     addPart("prefill", "Assistant prefill", assistantPrefill);

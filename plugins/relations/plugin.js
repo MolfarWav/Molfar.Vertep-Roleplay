@@ -10628,6 +10628,10 @@ function turnOf(ctx) {
     .join("\n");
   // the engine says the player's new line itself; the last user message of a request may be a part of the preset (#699)
   if (typeof t.userText === "string") return { op: str(t.op), speakerName: str(t.speakerName), targetId: str(t.targetId), userText: t.userText.trim().slice(-2000), fresh: !!t.userText.trim(), recent };
+  // an engine that does not pass that label: with the roles merged, the line and a part of the preset are one message, and the request's
+  // shape (plugins/engine) still holds the line (#702)
+  const shape = ctx.request && isObj(ctx.request.shape) ? ctx.request.shape : {};
+  if (typeof shape.user === "string") return { op: str(t.op), speakerName: str(t.speakerName), targetId: str(t.targetId), userText: shape.user.trim().slice(-2000), fresh: !!shape.user.trim(), recent };
   return { op: str(t.op), speakerName: str(t.speakerName), targetId: str(t.targetId), userText: lastUser ? lastUser.content.slice(-2000) : "", fresh, recent,
     // a reply that ends the request is a prefill, or, on an empty send, the last reply of the chat: buildInsert, which has the chat, tells them apart
     tail: msgs.length && msgs[msgs.length - 1] && msgs[msgs.length - 1].role === "assistant" ? str(msgs[msgs.length - 1].content).slice(0, 400) : "" };

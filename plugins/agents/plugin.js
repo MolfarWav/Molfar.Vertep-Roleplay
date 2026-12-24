@@ -5303,7 +5303,7 @@ const ceilingAnswer = (total) => ({ ceilings: [{ id: "agents", tokens: Math.max(
  * roles while it builds the prompt; the Dashboard, Litopys and the World DM then put system notes beside the newest turn, so a strict
  * endpoint got two turns of one role again, and with the history in one message the notes stood above the whole chat.
  * `shape` comes with the request: { mode?: "merge" | "semi" | "strict" | "single", last?: how the newest turn reads inside the one
- * message }. Returns the new list, or null when nothing changes. The assistant prefill stays the last message, on its own.
+ * message, user: the player's new line (the Dashboard reads it) }. Returns the new list, or null when nothing changes. The assistant prefill stays the last message, on its own.
  */
 export function shapeRoles(messages, shape, prefill) {
   if (!Array.isArray(messages) || !isObj(shape)) return null;
