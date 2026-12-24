@@ -21,7 +21,7 @@ const E = (await load("engine")) as {
   hookInsertBreakdown: (fsx: any, chatId: string, meta?: any, windowTokens?: number, ceilings?: { window: number; rows: Answer[] } | null) => Row[];
   ceilingsOf: (host: any, req: any) => { window: number; rows: Answer[] } | null;
 };
-const PLUGINS = ["litopys", "relations", "world", "agents"] as const;
+const PLUGINS = ["litopys", "relations", "world", "agents", "meanwhile"] as const;
 const mods = Object.fromEntries(await Promise.all(PLUGINS.map(async (p) => [p, await load(p)]))) as Record<(typeof PLUGINS)[number], Record<string, any>>;
 
 /** What the engine's dispatch would collect: every plugin's answer, sanitised the way the engine does (`sanitizeInsertCeilings`). */

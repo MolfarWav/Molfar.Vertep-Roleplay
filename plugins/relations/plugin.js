@@ -8841,6 +8841,42 @@ export function agreementRule(on) {
   );
 }
 
+// ---------- news from off screen (plugins/meanwhile, the queue) ----------
+
+/**
+ * The piece of news Meanwhile asked the newest reply of `line` to bring: { ref, text }, or null. An offer is tied to the reply before the
+ * one it was made to (`for`, "start" at the chat's start); plugins/meanwhile `replyBefore` says the same.
+ */
+export function newsOffered(fsx, chatId, line) {
+  const cfg = fsx ? readJson(fsx, "meanwhile/config.json", null) : null;
+  if (!isObj(cfg) || cfg.enabled !== true) return null;
+  const raw = readJson(fsx, "meanwhile/state/" + chatId + ".json", null);
+  const offers = arr(isObj(raw) ? raw.offers : []).filter((o) => isObj(o) && str(o.ref) && str(o.text));
+  if (!offers.length) return null;
+  const isReply = (m) => m.role !== "user" && m.role !== "system" && !m.picture && !!str(m.text);
+  let i = line.length - 1;
+  while (i >= 0 && !isReply(line[i].msg)) i--;
+  if (i < 0) return null;
+  let after = "start";
+  for (let j = i - 1; j >= 0 && j >= i - 120; j--) if (isReply(line[j].msg)) {
+    after = line[j].key;
+    break;
+  }
+  const o = offers.find((x) => x.for === after && (!x.only || x.only === line[i].key));
+  return o ? { ref: str(o.ref), text: cut(str(o.text), 300) } : null;
+}
+
+/** What the sensor is asked about it, after everything else in its prompt; "" when the reply was asked to bring nothing. */
+export function newsRule(news, user) {
+  if (!news) return "";
+  return (
+    "\n\nNews\nThis happened away from the scene: \"" + news.text + "\"\n" +
+    "Add one more key to the JSON, \"news\": \"told\" when the new messages let " + (user || "the user's character") + " learn of it (somebody says it or passes it on, a message or a call brings it, or they see what came of it), also when only a part of it or a changed version came out; \"no\" when nothing in the new messages is about it."
+  );
+}
+/** The sensor's answer as the snapshot keeps it, or null. */
+export const newsTold = (news, v) => (news && ["told", "no"].includes(str(v).toLowerCase()) ? { ref: news.ref, told: str(v).toLowerCase() === "told" } : null);
+
 /** Minutes of the story clock from the start of day 1, or null when it shows no hour. */
 const clockTotal = (c) => (isObj(c) && /^\d{1,2}:\d{2}$/.test(str(c.time)) ? ((Number(c.day) || 1) - 1) * 1440 + minutesOfClock(c) : null);
 const agreementDue = (a) => (a.day - 1) * 1440 + minutesOfClock(a);
@@ -9637,6 +9673,8 @@ function applySensor(ctx, out, op, model, unknownIds) {
   // the clock the reply was written against: the base's, moved by the player's own words (provisionalClock)
   const agreements = applyAgreements(ctx, out, present, clock, turn, timeHint.hits.length ? advanceClock(B && B.clock, withTimeHints({}, B && B.clock, timeHint), "send", timeHint) : B && B.clock);
   if (agreements.length) snapshot.agreements = agreements;
+  const heardNews = newsTold(ctx.news, out.news);
+  if (heardNews) snapshot.news = heardNews;
   // the watched happenings the sensor says took place: only ids it was asked about (a lorebook secret opens on them)
   const asked = new Set(arr(ctx.watch || watchedHappenings(ctx.fsx, ctx.meta, state)).map((w) => w.id));
   const happened = unique(arr(out.happened).map(str).filter((id) => asked.has(id)));
@@ -10028,6 +10066,8 @@ function planUpdate(fsx, chatId, op) {
     overlay,
     // #675: agreements with a date are asked for and settled only while Meanwhile keeps them
     agreementsOn: agreementsOn(fsx),
+    // what Meanwhile asked the newest reply to bring: the sensor says whether it did
+    news: newsOffered(fsx, chatId, line),
     // the base snapshot's threads with the user's edits and additions: what the sensor sees and carries
     threads: effectiveThreads(overlay, base && base.snap.threads, base ? base.snap.turn : 0),
     op: existing ? "resense" : op,
@@ -10064,7 +10104,7 @@ function askSensor(host, ctx, key) {
   ctx.watch = watchedHappenings(ctx.fsx, ctx.meta, ctx.state);
   host.llm.request(key, {
     ...(model ? { model } : {}),
-    systemPrompt: sensorSystem(ctx.cfg, ctx.vocab, agreementRule(ctx.agreementsOn)) + watchText(ctx.watch),
+    systemPrompt: sensorSystem(ctx.cfg, ctx.vocab, agreementRule(ctx.agreementsOn) + newsRule(ctx.news, ctx.userName)) + watchText(ctx.watch),
     messages: [{ role: "user", content: ctx.sensorText }],
     ...callParams(ctx.fsx, ctx.cfg, ctx.meta, 0.2),
   });

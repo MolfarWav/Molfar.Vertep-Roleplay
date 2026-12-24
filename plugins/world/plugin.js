@@ -4964,12 +4964,14 @@ export function offscreenEvents(fsx, chatId, seen, keys) {
 
 const OFFSCREEN_MAX = 6;
 /** What the DM is told of them. A secret one is left out: a record's text reaches the story, and only its people know it. */
-export function offscreenInput(list, nameOf) {
+export function offscreenInput(list, nameOf, queued = true) {
   const told = arr(list).filter((e) => e.visibility !== "secret" && str(e.what)).slice(-OFFSCREEN_MAX);
   if (!told.length) return "";
   return "What happened off screen since the last look (true, though the story has not shown it; the people of the scene do not know it yet)\n" +
     told.map((e) => "- " + arr(e.who).map(nameOf).filter(Boolean).join(", ") + (str(e.whereName) ? " (" + str(e.whereName) + ")" : "") + ": " + str(e.what)).join("\n") +
-    "\nWhen one of these moved, healed or changed somebody who has a record, update that record to where they are and how they are now. It reaches the scene only the way people learn things: a call, a message, talk, a changed place, and only when it fits.";
+    "\nWhen one of these moved, healed or changed somebody who has a record, update that record to where they are and how they are now. " +
+    // plugins/meanwhile brings them into replies one at a time (its queue); with "News in the scene: Never" nothing does
+    (queued ? "The app itself brings these into the scene, one at a time: do not make one of them your event, hook or secret." : "It reaches the scene only the way people learn things: a call, a message, talk, a changed place, and only when it fits.");
 }
 
 /** Counts what they changed: each front they moved goes one segment, never past full, and is stirred. Returns how many moved. */
@@ -10641,7 +10643,7 @@ function updateRoute(req, host) {
         recent: state.recent,
         fit,
         offstage,
-        offscreen: offscreenInput(news, (id) => { const e = runReg ? regGet(runReg.reg, id) : null; return e ? str(e.name) : ""; }),
+        offscreen: offscreenInput(news, (id) => { const e = runReg ? regGet(runReg.reg, id) : null; return e ? str(e.name) : ""; }, (readJson(fsx, "meanwhile/config.json", null) || {}).news !== "never"),
         secrets: runSecrets ? { list: activeSecrets(state), canEvent: secretEventAllowed(state) } : null,
         // the next reply follows the newest message; the pause counts from there
         pause: runPause,

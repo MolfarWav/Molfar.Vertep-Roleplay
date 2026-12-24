@@ -3193,6 +3193,8 @@ function hookInsertTable(fsx, chatId, meta, windowTokens) {
     // agreements with a date and the mood of a person who comes back (#675): 200 tokens, only while Meanwhile is on
     if ((jsonAt(fsx, "meanwhile/config.json") || {}).enabled === true) add("dashboard agreements", 200);
   }
+  // one piece of off-screen news for the reply (NEWS_BLOCK_TOKENS in the Meanwhile plugin)
+  if ((jsonAt(fsx, "meanwhile/config.json") || {}).enabled === true && !off("plugin:meanwhile")) add("meanwhile news", 420);
 
   // Litopys: the story insert, the backstory link, and the long memories its hook adds beside them
   const lit = jsonAt(fsx, "litopys/config.json") || {};

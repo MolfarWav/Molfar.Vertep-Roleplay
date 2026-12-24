@@ -272,7 +272,7 @@ describe("the state view and the config", () => {
     expect(v.events[0].who).toEqual(["Ada"]);
     mw.handleRoute({ method: "PUT", path: "/meanwhile/config", body: { spoilers: "none" } }, h);
     v = state(h);
-    expect(v.events[0]).toEqual({ id: "m1", visibility: "secret", status: "active" });
+    expect(v.events[0]).toEqual({ id: "m1", visibility: "secret", status: "active", news: "secret" });
     expect(v.log[0].events[0]).toEqual({ id: "m1", visibility: "secret" });
     expect(v.usage.runs).toBe(1);
   });

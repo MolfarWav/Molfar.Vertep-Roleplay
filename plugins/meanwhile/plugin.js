@@ -20,6 +20,10 @@
  *  POST /meanwhile/run {chatId, force?}   one pass if due (force: now). {ok, kept, dropped, events} | {ok:false, reason}
  *       reason: off | combat | no-dashboard | few | quiet | cooldown | nobody | no-model | no-chat | busy | empty | bad-reply | error
  *
+ *  GET  /meanwhile/marks?chatId=           the replies that brought news to the player
+ *  POST /meanwhile/act {chatId, ref, do}   pull | fade | yes | back | drop | restore | without {key} | apart {id}
+ *  hook llmRequest                         at most one piece of news as a note before the player's words
+ *
  * Files (fs root = the app's data/):
  *  meanwhile/config.json              what differs from DEFAULT_CONFIG
  *  meanwhile/state/<chatId>.json      { v: 1, chatId, cursor: "<message key of the last pass>", next: <number of the next event id>,
@@ -1627,7 +1631,7 @@ function regSave(fsx, reg) {
 }
 // ==== END GENERATED: entity-registry ====
 
-export const DEFAULT_CONFIG = { enabled: false, model: "", k: 3, clockHours: 6, minReplies: 2, spoilers: "hints", offCards: [], rumours: true, effects: true, plans: true, meetings: true, agreements: true };
+export const DEFAULT_CONFIG = { enabled: false, model: "", k: 3, clockHours: 6, minReplies: 2, spoilers: "hints", offCards: [], rumours: true, effects: true, plans: true, meetings: true, agreements: true, news: "usual", newsAsk: false };
 
 const VISIBILITY = ["secret", "local", "public"];
 const SPOILERS = ["none", "hints", "all"];
@@ -1682,11 +1686,14 @@ export function cleanConfig(raw) {
     // two absent people at one place may meet; agreements with a date are noticed and told by the Dashboard, the switch lives here
     meetings: r.meetings !== false,
     agreements: r.agreements !== false,
+    // how often code brings an event or a rumour into the scene, and whether the player says yes first
+    news: Object.hasOwn(NEWS_RATES, r.news) ? r.news : DEFAULT_CONFIG.news,
+    newsAsk: r.newsAsk === true,
   };
 }
 
 export function emptyState(chatId) {
-  return { v: 1, chatId, cursor: "", next: 1, passes: [], events: [], log: [], usage: { input: 0, output: 0, cost: 0, runs: 0 }, lastFailAt: 0, rumours: [], nextRumour: 1 };
+  return { v: 1, chatId, cursor: "", next: 1, passes: [], events: [], log: [], usage: { input: 0, output: 0, cost: 0, runs: 0 }, lastFailAt: 0, rumours: [], nextRumour: 1, offers: [], marks: {}, skips: [], removed: [], newsLog: [], nextOffer: 1 };
 }
 
 /** A loaded file made safe: wrong shapes become empty, unknown statuses become active. */
@@ -1709,6 +1716,7 @@ export function cleanState(raw, chatId) {
     lastFailAt: Number.isFinite(raw.lastFailAt) ? raw.lastFailAt : 0,
     rumours: arr(raw.rumours).map(cleanRumour).filter(Boolean),
     nextRumour: num(raw.nextRumour, 1, 1e9, arr(raw.rumours).length + 1),
+    ...cleanNews(raw),
   };
 }
 
@@ -1745,7 +1753,7 @@ export function registryIndex(entities, apart) {
     const e = resolve(id);
     return id === "user" || (!!e && (str(e.id) === "user" || player.has(str(e.id))));
   };
-  return { byId, resolve, byName, player, isPlayer };
+  return { byId, resolve, byName, player, isPlayer, reg };
 }
 
 const namesOf = (e) => [str(e.name), ...arr(e.aliases).map((a) => str(isObj(a) ? a.text : a))].filter(Boolean);
@@ -1997,9 +2005,24 @@ export function buildEvents(list, ctx, { k = DEFAULT_CONFIG.k, afterKey, next = 
     // #675: the event that carries the rolled step of somebody's own plan (planTask); the first one that says so
     const p = ctx.plan && !events.some((e) => e.plan) && (raw.plan === true || str(raw.next)) && r.event.who.includes(ctx.plan.who) ? ctx.plan : null;
     const plan = p ? { plan: { who: p.who, id: p.id, outcome: p.outcome, got: p.got, next: cut(str(raw.next).split(" ").slice(0, 20).join(" "), 160) } } : {};
-    events.push({ id: "m" + n++, ...r.event, ...plan, ...(ctx.applies ? { applies: true } : {}), afterKey: str(afterKey), at: now, status: "active" });
+    // the next step of an earlier event (openEvents): one a pass, about one of the same people
+    const from = str(raw.continues) && !events.some((e) => e.continues) ? arr(ctx.open).find((o) => o.id === str(raw.continues) && o.who.some((w) => r.event.who.includes(w))) : null;
+    events.push({ id: "m" + n++, ...r.event, ...(from ? { continues: from.id } : {}), ...plan, ...(ctx.applies ? { applies: true } : {}), afterKey: str(afterKey), at: now, status: "active" });
   });
   return { events, dropped, next: n };
+}
+
+/** How many of the newest events a pass may carry on, and how old (in events) they may be. */
+const OPEN_MAX = 3;
+const OPEN_LOOK = 9;
+/**
+ * The events a pass may carry one step on: active, nothing follows them yet, fewer than STAGES steps, and somebody of theirs is
+ * off screen now (`free`). [{ id, who, what, step }], newest last.
+ */
+export function openEvents(events, free) {
+  const active = arr(events).filter((e) => e.status === "active");
+  const done = new Set(active.map((e) => str(e.continues)).filter(Boolean));
+  return active.slice(-OPEN_LOOK).filter((e) => !done.has(e.id) && e.who.some(free)).map((e) => ({ id: e.id, who: e.who, what: e.what, step: chainOf(active, e).length })).filter((e) => e.step < STAGES).slice(-OPEN_MAX);
 }
 
 // ---------- when a pass is due ----------
@@ -2153,6 +2176,8 @@ export function buildPrompt(input) {
   if (places.length) out.push("Places:\n" + places.map((p) => line(p.id, p.name)).join("\n"));
   const recent = arr(input.recent).slice(-6);
   if (recent.length) out.push("Recent events (do not repeat):\n" + recent.map((t) => "- " + cut(str(t), 160)).join("\n"));
+  const open = arr(input.open);
+  if (open.length) out.push("Unfinished off screen. When it comes naturally, one of your events takes one of these a step on (what came of it, who found out, what they did next); add \"continues\":\"" + open[open.length - 1].id + "\" with its id and list one of the same people:\n" + open.map((o) => "- " + o.id + (o.step >= STAGES - 1 ? " (its next step ends it)" : "") + ": " + cut(str(o.what), 160)).join("\n"));
   // S3: the rumour texts the code's rolls asked for (rumourTasks), "" when none
   if (str(input.rumourTasks)) out.push(String(input.rumourTasks));
   // #675: the step of somebody's own plan the roll asked for (planTask), "" when none
@@ -2259,7 +2284,8 @@ export function spoilerView(event, mode, index) {
   const base = { id: event.id, visibility: event.visibility, status: event.status };
   if (mode === "none") return base;
   const hint = { ...base, who: event.who.map(nameOf), where: event.whereName || event.where, when: event.when };
-  if (mode === "hints") return hint;
+  // what the player has learned in the story is no spoiler any more
+  if (mode === "hints") return event.toldUser ? { ...hint, what: event.what } : hint;
   return { ...hint, what: event.what, witnesses: event.witnesses.map(nameOf), effects: event.effects };
 }
 
@@ -2480,8 +2506,8 @@ export function cleanRumour(raw) {
     carriers,
     quiet: num(raw.quiet, 0, 1000, 0),
     status: raw.status === "faded" ? "faded" : "active",
-    // M3: a letter told the player; `by` is the carrier who wrote it
-    ...(isObj(raw.toldUser) && str(raw.toldUser.letter) ? { toldUser: { letter: str(raw.toldUser.letter), by: str(raw.toldUser.by) } } : {}),
+    // M3: a letter told the player; `by` is the carrier who wrote it. `news`: the offer that brought it into the scene
+    ...(isObj(raw.toldUser) && str(raw.toldUser.letter) ? { toldUser: { letter: str(raw.toldUser.letter), by: str(raw.toldUser.by) } } : isObj(raw.toldUser) && str(raw.toldUser.news) ? { toldUser: { news: str(raw.toldUser.news), by: str(raw.toldUser.by) } } : {}),
   };
 }
 
@@ -2773,6 +2799,501 @@ export function markTold(state, ref, letterId, by) {
   return { ...state, rumours: state.rumours.map((r) => (hit(r) ? { ...r, toldUser: { letter: letterId, by: str(by) } } : r)) };
 }
 
+// ---------- news into the scene (the queue) ----------
+// An event nobody mentions is lost work. Code picks at most one piece of news for a reply, says how it gets there (somebody here saw it,
+// heard it, a trace is in this place, word is sent, people talk) and rolls whether now is the moment; the reply gets a short note.
+// The Dashboard's sensor then says whether the player learned it. An offer is tied to the reply before the one it was made to, so a
+// swipe is offered the same news and a deleted message takes the offer back. A secret event is never brought by the queue on its own.
+
+/** Replies between two pieces of news, and the chance (of 100) that a reply past the gap carries one. */
+export const NEWS_RATES = { never: null, rare: { gap: 8, need: 40 }, usual: { gap: 3, need: 60 } };
+/** How often one piece of news is offered before it is let go, and after how many replies nobody brings it up any more. */
+export const NEWS_TRIES = 2;
+export const NEWS_AGE = 40;
+const OFFERS_KEEP = 60;
+const NEWS_LOG_KEEP = 40;
+const REMOVED_KEEP = 30;
+const SKIPS_KEEP = 10;
+/** Only the newest messages are looked at: older ones may be in a closed part of the transcript. */
+const NEWS_LOOK = 120;
+const NEWS_TEXT_MAX = 300;
+/** The most tokens the note takes in the reply prompt (insertCeiling and the engine plugin's table say the same). */
+export const NEWS_BLOCK_TOKENS = 420;
+const NEWS_WAYS = ["witness", "hearsay", "trace", "word", "talk"];
+const NEWS_ACTS = ["pull", "fade", "yes"];
+const NEWS_REF = /^[mr]\d{1,6}$/;
+/** A chain of events that carry one another on: a start, a development, an end. */
+export const STAGES = 3;
+
+const spoken = (m) => m.role !== "user" && m.role !== "system" && !m.picture;
+const isReply = (m) => spoken(m) && !!str(m.text);
+/** The key of the reply before message `i`, "start" when there is none: what an offer to the reply at `i` is tied to. */
+export function replyBefore(msgs, i) {
+  for (let j = i - 1; j >= 0 && j >= i - NEWS_LOOK; j--) if (isReply(msgs[j])) return keyOf(msgs[j]);
+  return "start";
+}
+/** The replies of the newest messages by what an offer to them is tied to: Map(key of the reply before -> { key, text }). */
+export function replyRows(msgs) {
+  const out = new Map();
+  let prev = null;
+  for (let i = Math.max(0, msgs.length - NEWS_LOOK); i < msgs.length; i++) {
+    if (!isReply(msgs[i])) continue;
+    out.set(prev === null ? replyBefore(msgs, i) : prev, { key: keyOf(msgs[i]), text: String(msgs[i].text || "") });
+    prev = keyOf(msgs[i]);
+  }
+  return out;
+}
+
+/** 1 to 100 out of a text: the same reply and its swipes get the same roll. */
+export function rollFrom(text) {
+  let h = 2166136261;
+  for (const ch of String(text)) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+  h ^= h >>> 15;
+  h = Math.imul(h, 2246822519) >>> 0;
+  h ^= h >>> 13;
+  return ((h >>> 0) % 100) + 1;
+}
+
+const stemsOf = (t) => new Set(str(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 4).map((w) => w.slice(0, 5)));
+/** Without the sensor's word: a reply that uses a third of the news' own words (at least three) told it. */
+export function soundsIn(text, news) {
+  const want = stemsOf(news);
+  const has = stemsOf(text);
+  let hit = 0;
+  for (const w of want) if (has.has(w)) hit++;
+  return hit >= 3 && hit / want.size >= 0.34;
+}
+
+/** What the queue keeps of a loaded file, made safe. */
+function cleanNews(raw) {
+  const offers = arr(raw.offers)
+    .filter((o) => isObj(o) && NEWS_REF.test(str(o.ref)) && NEWS_WAYS.includes(o.way) && str(o.for))
+    .map((o) => ({ ...o, with: arr(o.with).map(str).filter((x) => NEWS_REF.test(x)), text: cut(str(o.text), NEWS_TEXT_MAX), result: o.result === "told" || o.result === "no" ? o.result : "" }))
+    .slice(-OFFERS_KEEP);
+  return {
+    offers,
+    marks: Object.fromEntries(Object.entries(isObj(raw.marks) ? raw.marks : {}).filter(([k, v]) => NEWS_REF.test(k) && NEWS_ACTS.includes(v))),
+    skips: arr(raw.skips).map(str).filter(Boolean).slice(-SKIPS_KEEP),
+    removed: arr(raw.removed).filter((x) => isObj(x) && isObj(x.event) && /^m\d{1,6}$/.test(str(x.event.id))).map((x) => ({ event: x.event, rumours: arr(x.rumours).map(cleanRumour).filter(Boolean) })).slice(-REMOVED_KEEP),
+    newsLog: arr(raw.newsLog).filter((l) => isObj(l) && str(l.kind)).slice(-NEWS_LOG_KEEP),
+    nextOffer: num(raw.nextOffer, 1, 1e9, offers.length + 1),
+  };
+}
+
+/** A line for the log, once: the same thing said again about the same reply changes nothing. */
+const newsNote = (state, entry) => {
+  const last = state.newsLog[state.newsLog.length - 1];
+  if (last && last.kind === entry.kind && last.why === entry.why && last.ref === entry.ref && (last.for === entry.for || entry.kind === "held")) return state;
+  return { ...state, newsLog: [...state.newsLog, entry].slice(-NEWS_LOG_KEEP) };
+};
+
+/**
+ * What became of each offer: the reply it was made to, and whether the player learned the news there. The Dashboard's snapshot of that
+ * reply says so (`news: { ref, told }`); a reply it has not read is judged by its words once `final` (the next reply is being built) or
+ * once a snapshot without a word on it exists. What was told is marked on the event or the rumour (`toldUser`), and a mark whose
+ * reply is gone is taken off. Returns the same object when nothing changed.
+ */
+export function settleOffers(state, msgs, snaps, { final = false, now = 0 } = {}) {
+  if (!state.offers.length) return state;
+  const rows = replyRows(msgs);
+  const line = new Map(msgs.map((m, i) => [keyOf(m), i]));
+  let next = state;
+  const offers = [];
+  for (const o of state.offers) {
+    if (o.for !== "start" && !line.has(o.for)) continue;
+    const r = rows.get(o.for);
+    if (!r) {
+      // no reply follows yet; far back in a long chat what was settled stays
+      const far = (o.for === "start" ? -1 : line.get(o.for)) < msgs.length - NEWS_LOOK;
+      offers.push(o.result && !far ? { ...o, reply: "", result: "" } : o);
+      continue;
+    }
+    if (o.only && o.only !== r.key) {
+      offers.push(o.result ? { ...o, reply: "", result: "" } : o);
+      continue;
+    }
+    const snap = isObj(snaps[r.key]) ? snaps[r.key] : null;
+    const said = snap && isObj(snap.news) && str(snap.news.ref) === o.ref ? snap.news : null;
+    const result = said ? (said.told === true ? "told" : "no") : snap || final ? (soundsIn(r.text, o.text) ? "told" : "no") : o.reply === r.key ? o.result : "";
+    if (result === o.result && o.reply === r.key) {
+      offers.push(o);
+      continue;
+    }
+    offers.push({ ...o, reply: r.key, result, judged: said ? "sensor" : "words" });
+    if (result) next = newsNote(next, { at: now, kind: result, ref: o.ref, way: o.way, by: o.by, try: o.try, for: o.for });
+  }
+  const same = offers.length === state.offers.length && offers.every((o, i) => o === state.offers[i]);
+  // which items the player knows by way of an offer: `news:<offer id>`; a letter's own mark is left alone
+  const told = new Map();
+  for (const o of offers) if (o.result === "told") for (const ref of [o.ref, ...o.with]) if (!told.has(ref)) told.set(ref, o);
+  let touched = false;
+  const events = next.events.map((e) => {
+    const mine = str(e.toldUser);
+    if (mine && !mine.startsWith("news:")) return e;
+    const o = told.get(e.id);
+    const want = o ? "news:" + o.id : "";
+    if (want === mine) return e;
+    touched = true;
+    const { toldUser: _was, ...rest } = e;
+    return want ? { ...rest, toldUser: want } : rest;
+  });
+  const rumours = next.rumours.map((r) => {
+    if (isObj(r.toldUser) && r.toldUser.letter) return r;
+    const o = told.get(r.id);
+    const mine = isObj(r.toldUser) ? r.toldUser.news : "";
+    if ((o ? o.id : "") === (mine || "")) return r;
+    touched = true;
+    const { toldUser: _was, ...rest } = r;
+    return o ? { ...rest, toldUser: { news: o.id, by: o.teller || o.by } } : rest;
+  });
+  if (same && !touched) return state;
+  return { ...next, offers, events, rumours };
+}
+
+/** The chain an event belongs to, oldest first: [event] when it carries nothing on. */
+export function chainOf(events, e) {
+  const byId = new Map(events.map((x) => [x.id, x]));
+  const out = [e];
+  for (let x = e; str(x.continues) && byId.has(x.continues) && out.length < STAGES; ) {
+    x = byId.get(x.continues);
+    if (out.includes(x)) break;
+    out.unshift(x);
+  }
+  return out;
+}
+
+const triesOf = (state, ref) => state.offers.filter((o) => o.ref === ref && o.result === "no").length;
+const replyCount = (msgs, key) => {
+  const at = key === "start" ? -1 : msgs.findIndex((m) => keyOf(m) === key);
+  if (at < 0 && key !== "start") return 0;
+  let n = 0;
+  for (let i = at + 1; i < msgs.length; i++) if (spoken(msgs[i])) n++;
+  return n;
+};
+
+/**
+ * Every piece of news that could still reach the player, best first: [{ ref, kind, text, with, way, by, teller, score, age, tries }].
+ * `sc`: { index, msgs (up to the reply that is written), present (Set of ids), place (the scene's place, as words), known (Set of ids who
+ * know the player: cards and people of the Dashboard), voice (the one person this reply may play, "" for all), userText }.
+ * An item without a way is listed with `way: ""`: it waits for somebody who can bring it.
+ */
+export function newsCandidates(state, sc) {
+  const { index } = sc;
+  const keys = new Set(sc.msgs.map(keyOf));
+  const active = state.events.filter((e) => e.status === "active" && keys.has(e.afterKey));
+  const carriedOn = new Set(active.map((e) => str(e.continues)).filter(Boolean));
+  const here = (id) => {
+    const e = index.resolve(id);
+    return !!e && sc.present.has(str(e.id)) && !index.isPlayer(id) && (!sc.voice || sc.voice === str(e.id));
+  };
+  const placeId = (words, id) => {
+    const e = id ? index.resolve(id) : null;
+    if (e) return str(e.id);
+    const hit = str(words) ? resolveName(index.reg, str(words), "place") : null;
+    return hit && hit.id ? str(hit.id) : "";
+  };
+  const scenePlace = placeId(sc.place, "");
+  const heard = " " + str(sc.userText).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ") + " ";
+  const askedAbout = (ids) => heard.trim() && ids.some((id) => {
+    const e = index.resolve(id);
+    // somebody who stands here is spoken to, not asked about
+    if (!e || sc.present.has(str(e.id)) || index.isPlayer(id)) return false;
+    return namesOf(e).some((n) => {
+      const w = n.toLowerCase().split(/\s+/)[0];
+      return w.length >= 3 && heard.includes(" " + (w.length > 5 ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w));
+    });
+  });
+  const out = [];
+  const put = (x, ways) => {
+    const mark = state.marks[x.ref] || "";
+    if (mark === "fade") return;
+    const pulled = mark === "pull";
+    // asked for by hand it is tried twice more
+    if (x.tries >= NEWS_TRIES * (pulled ? 2 : 1)) return;
+    const asked = !x.secret && askedAbout(x.about);
+    if (!pulled && !asked && x.age > NEWS_AGE) return;
+    if (x.secret && !pulled) return;
+    const way = ways.find((w) => w.ok) || (pulled || (asked && x.open) ? { way: x.secret ? "trace" : "talk", by: "", score: 1 } : null);
+    out.push({ ...x, asked, pulled, approved: mark === "yes", way: way ? way.way : "", by: way ? way.by || "" : "", teller: way ? way.teller || "" : "", text: way && way.text ? way.text : x.text, score: (pulled ? 1000 : 0) + (asked ? 100 : 0) + (way ? way.score : 0) + (x.open ? 10 : 0) + (x.front ? 10 : 0) + Math.max(0, 10 - x.age) });
+  };
+  for (const e of active) {
+    if (e.toldUser || carriedOn.has(e.id)) continue;
+    const chain = chainOf(active, e).slice(0, -1).filter((x) => !x.toldUser && x.visibility !== "secret");
+    const did = e.who.find(here) || "";
+    const saw = e.witnesses.find(here) || "";
+    const away = e.who.find((id) => {
+      const p = index.resolve(id);
+      return p && !index.isPlayer(id) && !sc.present.has(str(p.id)) && sc.known.has(str(p.id));
+    }) || "";
+    const there = placeId(e.whereName, PLACE_ID.test(e.where) ? e.where : "");
+    put(
+      { ref: e.id, kind: "event", text: e.what, before: chain.map((x) => x.what).join(" "), with: chain.map((x) => x.id), about: [...e.who, ...e.witnesses], secret: e.visibility === "secret", open: e.visibility === "public", front: arr(e.effects).some((f) => f.type === "front_clock"), age: replyCount(sc.msgs, e.afterKey), tries: triesOf(state, e.id), when: e.when, where: e.whereName || e.where, did: !!did },
+      [
+        { way: "witness", ok: !!(did || saw), by: did || saw, score: 30 },
+        { way: "trace", ok: !!there && there === scenePlace, by: "", score: 20 },
+        { way: "word", ok: !!away, by: away, score: 12 },
+        { way: "talk", ok: e.visibility === "public", by: "", score: 5 },
+      ],
+    );
+  }
+  for (const r of state.rumours) {
+    if (r.status !== "active" || r.toldUser) continue;
+    const c = r.carriers.find((x) => here(x.who) && (!x.key || keys.has(x.key)));
+    const about = active.find((e) => e.id === r.about);
+    // a true rumour of something the player knows already is no news
+    if (about && about.toldUser && (c || r.carriers[0]).truth === "true") continue;
+    put(
+      { ref: r.id, kind: "rumour", text: (c || r.carriers[0]).text, before: "", with: [], about: [r.subject], secret: r.visibility === "secret", open: false, front: false, age: r.carriers[0].key ? replyCount(sc.msgs, r.carriers[0].key) : 0, tries: triesOf(state, r.id), when: "", where: "", did: false },
+      [{ way: "hearsay", ok: !!c, by: c ? c.who : "", teller: c ? c.who : "", text: c ? c.text : "", score: 24 }],
+    );
+  }
+  const n = (ref) => Number(ref.slice(1));
+  return out.sort((a, b) => (b.way ? 1 : 0) - (a.way ? 1 : 0) || b.score - a.score || n(b.ref) - n(a.ref));
+}
+
+/**
+ * What the next reply carries: { item, why, got, need, try } or { hold, item?, left?, got?, need? }. `why`: pulled (the player asked for
+ * it), approved, retry (the first try did not sound), asked (the player speaks of somebody in it), roll. `hold`: off, skip, scene (a
+ * fight or an intimate scene), nothing, ask (waits for the player's yes), gap (the last news was `left` replies too near), roll.
+ */
+export function pickNews(state, sc, cfg) {
+  if (state.skips.includes(sc.after)) return { hold: "skip" };
+  const all = newsCandidates(state, sc);
+  const list = all.filter((x) => x.way);
+  const pulled = list.find((x) => x.pulled);
+  if (pulled) return { item: pulled, why: "pulled", try: pulled.tries + 1 };
+  const rate = NEWS_RATES[cfg.news];
+  if (!rate) return { hold: "off" };
+  const top = list[0] || null;
+  if (!top) return { hold: "nothing", waiting: all.length };
+  if (sc.direction === "combat" || sc.direction === "explicit") return { hold: "scene", item: top, scene: sc.direction };
+  const last = state.offers.filter((o) => o.reply).slice(-1)[0];
+  const again = last && last.result === "no" ? list.find((x) => x.ref === last.ref) : null;
+  const asked = list.find((x) => x.asked);
+  const pool = cfg.newsAsk ? list.filter((x) => x.approved) : list;
+  if (cfg.newsAsk && !pool.length) return { hold: "ask", item: again || asked || top };
+  if (again && pool.includes(again)) return { item: again, why: "retry", try: again.tries + 1 };
+  if (asked && pool.includes(asked)) return { item: asked, why: "asked", try: asked.tries + 1 };
+  if (cfg.newsAsk) return { item: pool[0], why: "approved", try: pool[0].tries + 1 };
+  const since = last ? replyCount(sc.msgs, last.reply) : rate.gap;
+  if (since < rate.gap) return { hold: "gap", item: top, left: rate.gap - since };
+  const got = rollFrom(state.chatId + "|" + sc.after + "|news");
+  if (got > rate.need) return { hold: "roll", item: top, got, need: rate.need };
+  return { item: top, why: "roll", got, need: rate.need, try: top.tries + 1 };
+}
+
+/** The note for the reply. The news itself is in the story's language, the rest in English, like every other insert. */
+export function newsBlock(o, nameOf, user) {
+  const by = o.by ? nameOf(o.by) : "";
+  const you = user || "the player's character";
+  const facts = (str(o.before) ? cut(str(o.before), 160) + " Then: " : "") + str(o.text);
+  const at = [str(o.when), str(o.where)].filter(Boolean).join(", ");
+  const how = {
+    witness: by + (o.did ? " was part of this" : " saw or heard this") + " and brings it up now: in " + by + "'s own words and with " + by + "'s own feeling about it, or by a look or a slip if " + by + " would rather not say it straight.",
+    hearsay: by + " heard this talk and passes it on as hearsay, in " + by + "'s own words. Nobody here can vouch for it.",
+    trace: "It happened in this very place. Something it left behind is noticed now, clear enough that " + you + " can tell what happened.",
+    word: by + " is not here and lets " + you + " know now, the way people reach each other in this world: a call, a message, a letter, somebody sent with word.",
+    talk: "It is no secret. It reaches the scene by talk nearby, a passer-by, a notice or the day's news, whichever this place has.",
+  }[o.way];
+  return "[News from off screen: " + you + " does not know this yet, and learns it in this reply.\n" + facts + (at ? " (" + at + ")" : "") + "\n" + how + "\nGive it a line or two inside the scene and let people react; do not turn the reply into a report. Answer what " + you + " just said or did as well. If the story has already shown otherwise, the story is right: leave this out. Never mention this note.]";
+}
+
+/** The scene the next reply is written in, as the queue needs it. `msgs` end with the message before that reply. */
+function newsScene(fsx, chatId, msgs, { speakerName = "", group = false, userText = "" } = {}) {
+  const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
+  const snaps = isObj(dash) && isObj(dash.snapshots) ? dash.snapshots : {};
+  let last = {};
+  for (let i = msgs.length - 1; i >= 0; i--) if (isObj(snaps[keyOf(msgs[i])])) {
+    last = snaps[keyOf(msgs[i])];
+    break;
+  }
+  const index = registryOf(fsx, chatId);
+  const personIds = isObj(dash) ? dash.personIds : null;
+  const present = presentIds(index, arr(last.present).map(str), personIds);
+  const known = new Set(byPerson(isObj(last.chars) ? last.chars : {}, index, personIds).keys());
+  for (const e of index.byId.values()) if (e.kind === "person" && e.src === "card") known.add(str((index.resolve(str(e.id)) || e).id));
+  const voice = group && speakerName && !REG_NARR.test(speakerName) ? [...presentIds(index, [speakerName], personIds)][0] || "" : "";
+  return { index, msgs, snaps, present, known, voice, place: isObj(last.clock) ? str(last.clock.place) : "", direction: isObj(last.scene) ? str(last.scene.direction) : "", after: replyBefore(msgs, msgs.length), userText };
+}
+
+/** The offer a pick becomes. */
+const offerOf = (state, pick, sc, now) => {
+  const x = pick.item;
+  return { id: "n" + state.nextOffer, ref: x.ref, kind: x.kind, with: x.with, way: x.way, by: x.by, ...(x.teller ? { teller: x.teller } : {}), did: x.did, text: cut(x.text, NEWS_TEXT_MAX), before: cut(x.before, 160), when: x.when, where: x.where, for: sc.after, at: now, try: pick.try || 1, why: pick.why, ...(pick.need ? { got: pick.got, need: pick.need } : {}), result: "" };
+};
+
+const NEWS_OPS = ["send", "next", "swipe"];
+/** The reply hook: at most one piece of news as a note before the player's words. It writes only this plugin's own state file. */
+export function llmRequest(ctx, host) {
+  if (!ctx || ctx.key !== "reply") return null;
+  const req = ctx.request || {};
+  const chatId = String(req.sessionId || "");
+  const fsx = host && host.fs ? host.fs : null;
+  if (!fsx || !ID.test(chatId) || !Array.isArray(req.messages)) return null;
+  const turn = isObj(ctx.turn) ? ctx.turn : isObj(req.turn) ? req.turn : {};
+  if (!NEWS_OPS.includes(str(turn.op))) return null;
+  try {
+    const cfg = readConfig(fsx);
+    if (!cfg.enabled) return null;
+    const chat = readChat(fsx, chatId);
+    if (!chat || boardOff(chat.meta)) return null;
+    const was = loadState(fsx, chatId);
+    if (!was.events.length && !was.rumours.length) return null;
+    let msgs = chat.msgs;
+    if (str(turn.op) === "swipe") {
+      // a swipe writes a reply again: the scene is what stood before it
+      let at = msgs.length - 1;
+      while (at >= 0 && (str(turn.targetId) ? msgs[at].id !== turn.targetId : !spoken(msgs[at]))) at--;
+      if (at < 0) return null;
+      msgs = msgs.slice(0, at);
+    }
+    const lastUser = req.messages.filter((m) => m && m.role === "user" && typeof m.content === "string").slice(-1)[0];
+    const sc = newsScene(fsx, chatId, msgs, { speakerName: str(turn.speakerName), group: !!chat.meta.groupId, userText: lastUser ? lastUser.content.slice(-1200) : "" });
+    const now = Date.now();
+    let state = settleOffers(was, msgs, sc.snaps, { final: true, now });
+    // a swipe of the reply gets the news its first version was offered
+    let offer = state.skips.includes(sc.after) ? null : state.offers.find((o) => o.for === sc.after && !o.only) || null;
+    if (!offer) {
+      const pick = pickNews(state, sc, cfg);
+      if (pick.item && !pick.hold) {
+        offer = offerOf(state, pick, sc, now);
+        state = newsNote({ ...state, offers: [...state.offers, offer].slice(-OFFERS_KEEP), nextOffer: state.nextOffer + 1 }, { at: now, kind: "offer", ref: offer.ref, way: offer.way, by: offer.by, why: offer.why, try: offer.try, ...(offer.need ? { got: offer.got, need: offer.need } : {}), for: sc.after });
+      } else if (pick.hold === "scene" || pick.hold === "roll") {
+        state = newsNote(state, { at: now, kind: "held", why: pick.hold === "scene" ? pick.scene : "roll", ref: pick.item.ref, ...(pick.need ? { got: pick.got, need: pick.need } : {}), for: sc.after });
+      }
+    }
+    if (state !== was) saveState(fsx, state);
+    if (!offer) return null;
+    const user = sc.index.byId.get("user");
+    const text = newsBlock(offer, nameIn(sc.index), user ? str(user.name) : "");
+    return { messages: beforeLast(req.messages, text), promptSources: { parts: [{ kind: "plugin", label: "Meanwhile · news", text }] } };
+  } catch (e) {
+    try {
+      host.log("meanwhile news: " + (e && e.message ? e.message : String(e)));
+    } catch {}
+    return null;
+  }
+}
+
+const boardOff = (meta) => isObj(meta) && isObj(meta.promptBoard) && arr(meta.promptBoard.off).includes("plugin:meanwhile");
+/** The note right before the newest message that is not a system one. */
+function beforeLast(messages, text) {
+  for (let i = messages.length - 1; i >= 0; i--) if (messages[i] && messages[i].role !== "system") return [...messages.slice(0, i), { role: "system", content: text }, ...messages.slice(i)];
+  return [...messages, { role: "system", content: text }];
+}
+
+/** The room the note may take, for the engine plugin's reserve; its own table (hookInsertTable) says the same. */
+export function insertCeiling(ctx, host) {
+  const fsx = host && host.fs ? host.fs : null;
+  const chatId = ctx && typeof ctx.chatId === "string" ? ctx.chatId : "";
+  if (!fsx || !ID.test(chatId)) return { ceilings: [] };
+  const cfg = readConfig(fsx);
+  const on = cfg.enabled && !boardOff(readJson(fsx, "chats/" + chatId + ".meta.json", null));
+  return { ceilings: [{ id: "meanwhile news", tokens: on ? NEWS_BLOCK_TOKENS : 0 }] };
+}
+
+/**
+ * Where a piece of news stands: told (the player knows), gone (let go by hand, tried enough, too old, or carried on by a later event),
+ * way (the next reply carries it), wait (it waits for the player's yes), secret, draft (nobody can bring it yet, or its turn is later).
+ */
+export function newsStatus(state, x, { coming, cfg, msgs }) {
+  if (x.toldUser) return "told";
+  const mark = state.marks[x.id] || "";
+  if (mark === "fade") return "gone";
+  if (coming && coming.item && coming.item.ref === x.id) {
+    if (!coming.hold) return "way";
+    if (coming.hold === "ask") return "wait";
+    if (coming.hold !== "off") return "way";
+  }
+  if (mark === "pull") return triesOf(state, x.id) >= NEWS_TRIES * 2 ? "gone" : "way";
+  if (x.visibility === "secret") return "secret";
+  if (cfg.news === "never") return "draft";
+  if (triesOf(state, x.id) >= NEWS_TRIES) return "gone";
+  const key = x.afterKey || (arr(x.carriers)[0] || {}).key || "";
+  if (key && replyCount(msgs, key) > NEWS_AGE) return "gone";
+  if (x.afterKey && state.events.some((e) => e.status === "active" && e.continues === x.id)) return "gone";
+  return "draft";
+}
+
+/** GET /meanwhile/marks?chatId: under which replies news reached the player: [{ key, ref, way, by, text, when, where }]. */
+function marksRoute(req, host) {
+  const fsx = host.fs;
+  const chatId = String((req.query && req.query.chatId) || "");
+  if (!ID.test(chatId)) return ok({ error: "chatId required" }, 400);
+  const cfg = readConfig(fsx);
+  if (!cfg.enabled) return ok({ on: false, marks: [] });
+  const chat = readChat(fsx, chatId);
+  if (!chat) return ok({ error: "no such chat" }, 404);
+  const state = settle(fsx, loadState(fsx, chatId), chat.msgs);
+  const name = nameIn(registryOf(fsx, chatId));
+  return ok({ on: true, marks: state.offers.filter((o) => o.result === "told" && o.reply).map((o) => ({ key: o.reply, ref: o.ref, kind: o.kind, way: o.way, by: o.by ? name(o.by) : "", text: o.text, when: str(o.when), where: str(o.where) })) });
+}
+
+/**
+ * POST /meanwhile/act { chatId, ref, do }: the player's say. pull: the next reply brings it; fade: it stays off screen; yes: it may come
+ * (with "Ask me first"); back: takes any of these back; drop: the event leaves the story with its rumours (what was counted stays);
+ * restore: puts it back; without { key }: the reply `key` is written again without its news; apart { id }: that person is not the player.
+ */
+function actRoute(req, host) {
+  const fsx = host.fs;
+  const b = isObj(req.body) ? req.body : {};
+  const chatId = str(b.chatId);
+  const ref = str(b.ref);
+  const act = str(b.do);
+  if (!ID.test(chatId)) return ok({ error: "chatId required" }, 400);
+  const chat = readChat(fsx, chatId);
+  if (!chat) return ok({ error: "no such chat" }, 404);
+  if (act === "apart") {
+    const reg = regLoad(fsx, chatId);
+    if (!PERSON_ID.test(str(b.id)) || !regApart(reg, "user", str(b.id))) return ok({ ok: false, reason: "gone" });
+    regSave(fsx, reg);
+    return ok({ ok: true });
+  }
+  const now = Date.now();
+  let state = settle(fsx, loadState(fsx, chatId), chat.msgs);
+  const log = (kind) => (state = newsNote(state, { at: now, kind, ref, by: "", why: "hand", for: "" }));
+  if (act === "without") {
+    const o = state.offers.find((x) => x.reply && x.reply === str(b.key));
+    if (!o) return ok({ ok: false, reason: "gone" });
+    state = { ...state, offers: state.offers.map((x) => (x === o ? { ...x, only: o.reply } : x)), skips: [...state.skips.filter((k) => k !== o.for), o.for].slice(-SKIPS_KEEP) };
+    saveState(fsx, state);
+    return ok({ ok: true });
+  }
+  if (!NEWS_REF.test(ref)) return ok({ error: "ref required" }, 400);
+  if (act === "restore") {
+    const x = state.removed.find((r) => r.event.id === ref);
+    if (!x) return ok({ ok: false, reason: "gone" });
+    const n = (e) => Number(str(e.id).slice(1));
+    state = { ...state, removed: state.removed.filter((r) => r !== x), events: [...state.events, x.event].sort((p, q) => n(p) - n(q)), rumours: [...state.rumours, ...x.rumours].sort((p, q) => n(p) - n(q)) };
+    log("restore");
+  } else {
+    const event = state.events.find((e) => e.id === ref && e.status === "active");
+    const rumour = state.rumours.find((r) => r.id === ref);
+    if (!event && !rumour) return ok({ ok: false, reason: "gone" });
+    if (act === "drop") {
+      const marks = { ...state.marks };
+      delete marks[ref];
+      state = event
+        ? { ...state, marks, events: state.events.filter((e) => e !== event), rumours: state.rumours.filter((r) => r.about !== ref), removed: [...state.removed, { event, rumours: state.rumours.filter((r) => r.about === ref) }].slice(-REMOVED_KEEP) }
+        : { ...state, marks, rumours: state.rumours.map((r) => (r === rumour ? { ...r, status: "faded" } : r)) };
+      log("drop");
+    } else if (NEWS_ACTS.includes(act)) {
+      state = { ...state, marks: { ...state.marks, [ref]: act } };
+      log(act);
+    } else if (act === "back") {
+      const marks = { ...state.marks };
+      delete marks[ref];
+      state = { ...state, marks };
+      log("back");
+    } else return ok({ error: "unknown action" }, 400);
+  }
+  saveState(fsx, state);
+  try {
+    writeFeed(fsx);
+  } catch {}
+  return ok({ ok: true });
+}
+
 // ---------- the feed for Social (M4) ----------
 // `meanwhile/feed.json`: the newest local and public events and rumours of every chat with Meanwhile on, for the Social app to read
 // (through its manifest's `reads`, after the user allowed it). Never a secret event, never a rumour about one, never an undone item.
@@ -3001,6 +3522,10 @@ export function gatherInput(fsx, chatId, state, cfg, due, msgs = []) {
     absent: absent.slice(0, 10),
     places: places.slice(0, 12),
     recent: state.events.filter((e) => e.status === "active").slice(-6).map((e) => e.what),
+    open: openEvents(state.events, (id) => {
+      const e = index.resolve(id);
+      return !!e && !present.has(str(e.id)) && !index.isPlayer(id);
+    }),
   };
   // S3: the Litopys facts a rumour may be about (read only) and who may pass one to whom
   const facts = factCandidates(isObj(lit) ? lit.facts : [], index);
@@ -3018,7 +3543,7 @@ export function gatherInput(fsx, chatId, state, cfg, due, msgs = []) {
   const idOfName = (n) => [...byPerson({ [str(n)]: 1 }, index, personIds).keys()][0] || "";
   const related = arr(last.edges).filter(isObj).map((e) => [idOfName(e.from), idOfName(e.to)]).filter(([a, b]) => a && b);
   const ties = tiesOf([...active.map((e) => [...e.who, ...e.witnesses]), ...byPlace.values(), ...together.values(), ...related, ...facts.map((x) => x.knowers)].map((g) => g.filter((id) => !index.isPlayer(id))));
-  return { input, doubles: doubles.slice(0, 6), ctx: { index, present, script: scriptOf(prose), fronts: fronts.map((x) => str(x.id)) }, people: npcs.length + absent.length, movers: [...input.npcs, ...input.absent].filter((p) => p.plan), pairs: meetPairs([...input.npcs, ...input.absent].map((p) => p.id), standing(state.events, index, snaps, msgs, personIds), state.events), facts, ties };
+  return { input, doubles: doubles.slice(0, 6), ctx: { index, present, script: scriptOf(prose), fronts: fronts.map((x) => str(x.id)), open: input.open }, people: npcs.length + absent.length, movers: [...input.npcs, ...input.absent].filter((p) => p.plan), pairs: meetPairs([...input.npcs, ...input.absent].map((p) => p.id), standing(state.events, index, snaps, msgs, personIds), state.events), facts, ties };
 }
 
 const nameIn = (index) => (id) => {
@@ -3040,10 +3565,13 @@ function settle(fsx, state, msgs) {
   const r = reconcile(state, msgs);
   // a log line of a pass whose reply is gone stays (it says what happened) but is marked, so it does not contradict the events
   const line = new Set(arr(msgs).map(keyOf));
+  const removed = r.state.removed.filter((x) => line.has(str(x.event.afterKey)));
+  const dash = r.state.offers.length ? readJson(fsx, "dashboard/state/" + state.chatId + ".json", null) : null;
+  const st = settleOffers(removed.length === r.state.removed.length ? r.state : { ...r.state, removed }, arr(msgs), isObj(dash) && isObj(dash.snapshots) ? dash.snapshots : {}, { now: Date.now() });
   const marked = r.state.log.map((l) => (l.to && !l.undone && !line.has(l.to) ? { ...l, undone: true } : l));
   const logChanged = marked.some((l, i) => l !== r.state.log[i]);
-  if (!r.undone.length && !logChanged && !rr.changed && r.state.cursor === state.cursor && r.state.passes.length === state.passes.length) return state;
-  const next = { ...dropUndone(r.state, r.undone.map((e) => e.id)), log: marked };
+  if (!r.undone.length && !logChanged && !rr.changed && st === r.state && r.state.cursor === state.cursor && r.state.passes.length === state.passes.length) return state;
+  const next = { ...dropUndone(st, r.undone.map((e) => e.id)), log: marked };
   saveState(fsx, next);
   // M4: an undone item leaves the feed too
   try {
@@ -3165,7 +3693,7 @@ function stateRoute(req, host) {
   // whose plan moved and how it went; under Nothing no name, the plan's words only under Everything
   const planOf = (p) => ({ got: p.got, need: p.need, outcome: p.outcome, written: p.outcome === "wait" || !!p.event, ...(cfg.spoilers === "none" ? {} : { who: nameOf(p.who) }), ...(cfg.spoilers === "all" ? { text: p.text } : {}) });
   const meetOf = (m) => ({ got: m.got, need: m.need, met: m.met === true, written: !m.met || !!m.event, ...(cfg.spoilers === "none" ? {} : { a: nameOf(m.a), b: nameOf(m.b), place: nameOf(m.place) }) });
-  const log = state.log.slice().reverse().map((l) => ({ ...l, dropped: arr(l.dropped).map(named), ...(arr(l.doubles).length ? { doubles: l.doubles.map(nameOf) } : {}), events: arr(l.events).map((e) => (cfg.spoilers === "none" ? { id: e.id, visibility: e.visibility } : { ...e, who: arr(e.who).map(nameOf) })), ...(l.rumours ? { rumours: rollsOf(l.rumours) } : {}), ...(isObj(l.plan) ? { plan: planOf(l.plan) } : {}), ...(isObj(l.meet) ? { meet: meetOf(l.meet) } : {}) }));
+  const log = state.log.slice().reverse().map((l) => ({ ...l, dropped: arr(l.dropped).map(named), ...(arr(l.doubles).length ? { doubles: l.doubles.map(nameOf), doubleIds: l.doubles } : {}), events: arr(l.events).map((e) => (cfg.spoilers === "none" ? { id: e.id, visibility: e.visibility } : { ...e, who: arr(e.who).map(nameOf) })), ...(l.rumours ? { rumours: rollsOf(l.rumours) } : {}), ...(isObj(l.plan) ? { plan: planOf(l.plan) } : {}), ...(isObj(l.meet) ? { meet: meetOf(l.meet) } : {}) }));
   // #675: what each event changed, and whether it was counted yet; only under Everything
   const world = readJson(fsx, "world/state/" + chatId + ".json", null);
   const dash = readJson(fsx, "dashboard/state/" + chatId + ".json", null);
@@ -3174,17 +3702,38 @@ function stateRoute(req, host) {
   const seen = { world: Number(isObj(world) && world.mwSeen) || 0, dash: Number(newest && snaps[newest].mwSeen) || 0 };
   const frontNames = new Map(arr(isObj(world) ? world.fronts : []).filter(isObj).map((f) => [str(f.id), str(f.name)]));
   const dashCfg = readJson(fsx, "dashboard/config.json", null);
+  // the queue: what the next reply would carry, and where every piece of news stands
+  const sc = newsScene(fsx, chatId, chat.msgs, { group: !!chat.meta.groupId });
+  const coming = cfg.enabled && (state.events.length || state.rumours.length) ? pickNews(state, sc, cfg) : { hold: "nothing" };
+  const about = (x) => unique(arr(x).filter((id) => !index.isPlayer(id)).map(nameOf));
+  const itemOf = (x) => ({ ref: x.ref, kind: x.kind, way: x.way, ...(cfg.spoilers === "none" ? {} : { by: x.by ? nameOf(x.by) : "", about: about(x.about).slice(0, 3) }), ...(cfg.spoilers === "all" ? { text: x.text } : {}) });
+  const comingView = { ...(coming.item ? { item: itemOf(coming.item) } : {}), ...Object.fromEntries(["hold", "why", "try", "got", "need", "left", "scene", "waiting"].filter((k) => coming[k] !== undefined).map((k) => [k, coming[k]])) };
+  const told = new Map(state.offers.filter((o) => o.result === "told").flatMap((o) => [o.ref, ...o.with].map((ref) => [ref, o])));
+  const newsOfItem = (x) => ({ news: newsStatus(state, x, { coming, cfg, msgs: chat.msgs }), ...(state.marks[x.id] ? { mark: state.marks[x.id] } : {}), ...(told.has(x.id) ? { told: { way: told.get(x.id).way, by: told.get(x.id).by ? nameOf(told.get(x.id).by) : "" } } : x.toldUser ? { told: { way: "letter", by: "" } } : {}) });
+  const activeEvents = state.events.filter((e) => e.status === "active");
+  const stepOf = (e) => (str(e.continues) || activeEvents.some((x) => x.continues === e.id) ? { step: chainOf(activeEvents, e).length, steps: STAGES } : {});
+  // who is where, as far as an event or an earlier scene left them; nobody of the scene, nothing under "Nothing"
+  const where = cfg.spoilers === "none" ? [] : [...standing(state.events, index, snaps, chat.msgs, isObj(dash) ? dash.personIds : null)].filter(([id]) => !sc.present.has(id) && !index.isPlayer(id)).slice(0, 8).map(([id, w]) => ({ who: nameOf(id), place: nameOf(w.id) }));
+  const newsLog = state.newsLog.slice().reverse().map((l) => {
+    const e = [...state.events, ...state.removed.map((x) => x.event)].find((x) => x.id === l.ref);
+    const r = e ? null : state.rumours.find((x) => x.id === l.ref);
+    return { at: l.at, kind: l.kind, ref: l.ref, ...(l.way ? { way: l.way } : {}), ...(l.why ? { why: l.why } : {}), ...(l.try ? { try: l.try } : {}), ...(l.need ? { got: l.got, need: l.need } : {}), ...(cfg.spoilers === "none" ? {} : { by: l.by ? nameOf(l.by) : "", about: about(e ? e.who : r ? [r.subject] : []) }) };
+  });
   return ok({
     config: cfg,
+    coming: comingView,
+    where,
+    newsLog,
+    removed: state.removed.map((x) => ({ id: x.event.id, ...(cfg.spoilers === "none" ? {} : { who: about(x.event.who) }) })),
     model: modelFor(fsx, cfg, chat.meta),
     due: { due: due.due, reason: due.reason, replies: due.replies || 0, spanMinutes: due.spanMinutes || 0 },
-    events: state.events.filter((e) => e.status === "active").reverse().map((e) => ({ ...spoilerView(e, cfg.spoilers, index), ...(cfg.spoilers === "all" ? { effects: effectsView(e, nameOf, seen, frontNames) } : {}) })),
+    events: state.events.filter((e) => e.status === "active").reverse().map((e) => ({ ...spoilerView(e, cfg.spoilers, index), ...newsOfItem(e), ...stepOf(e), ...(cfg.spoilers === "all" ? { effects: effectsView(e, nameOf, seen, frontNames) } : {}) })),
     // the Dashboard keeps the plans; with its Own plans off there is nothing to move
     ownPlans: isObj(dashCfg) && isObj(dashCfg.agenda) && dashCfg.agenda.on === true,
     // the Dashboard keeps the agreements: how many wait, for the line under the switch
     agreements: newest ? arr(snaps[newest].agreements).filter((a) => isObj(a) && a.status === "open").length : 0,
     // S3: what the spoiler setting allows (Nothing: none), active first, newest first
-    rumours: cfg.spoilers === "none" ? [] : state.rumours.slice().reverse().sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1)).map((x) => rumourView(x, cfg.spoilers, nameOf)),
+    rumours: cfg.spoilers === "none" ? [] : state.rumours.slice().reverse().sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1)).map((x) => ({ ...rumourView(x, cfg.spoilers, nameOf), ...newsOfItem(x) })),
     log,
     usage: state.usage,
   });
@@ -3253,5 +3802,7 @@ export function handleRoute(req, host) {
   if (path === "/meanwhile/run" && req.method === "POST") return runRoute(req, host);
   if (path === "/meanwhile/news" && req.method === "GET") return newsRoute(req, host);
   if (path === "/meanwhile/told" && req.method === "POST") return toldRoute(req, host);
+  if (path === "/meanwhile/marks" && req.method === "GET") return marksRoute(req, host);
+  if (path === "/meanwhile/act" && req.method === "POST") return actRoute(req, host);
   return ok({ error: "not found" }, 404);
 }
