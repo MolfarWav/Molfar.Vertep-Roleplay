@@ -1,4 +1,4 @@
-<!-- source: 45efabb467af -->
+<!-- source: 7355c8a524a7 -->
 # La tua prima storia
 
 Questo è il percorso più breve da un Roleplay vuoto a una storia in corso, e un elenco di ciò che avviene da solo affinché nulla ti sorprenda. Prima ti serve una connessione a un modello: vedi [[vertep:models]].
@@ -8,7 +8,7 @@ Questo è il percorso più breve da un Roleplay vuoto a una storia in corso, e u
 1. **Ottieni una scheda.** Nella Home premi "New character" e scrivine una, oppure "Import card" per portare una scheda PNG o JSON da un file. Puoi anche cercare nella sezione Marketplace, o premere "With Molfar" per far preparare a Molfar una scheda dalla tua idea. Vedi [[characters]].
 2. **Salvala.** L'editor della scheda conserva le modifiche in una bozza finché non premi "Save changes".
 3. **Scegli una persona** (chi interpreti) nella sezione Persone, oppure mantieni quella predefinita. "Use this persona" la rende predefinita.
-4. **Avvia una chat.** Premi "New chat" sulla scheda. La chat si apre con il primo messaggio della scheda.
+4. **Avvia una chat.** Premi "New chat" sulla scheda. Finché la tua persona è ancora "You", il passo chiede prima "What is your name in the story?" (puoi lasciarlo vuoto). Premi **Start**: la chat si apre con il primo messaggio della scheda. Preset e agenti sono sotto **Style of replies**.
 5. **Controlla il modello.** La pillola nell'intestazione della chat ha una scheda Model; scegliere lì un modello cambia solo questa chat.
 6. **Scrivi.** Sotto ogni risposta puoi scorrere altre versioni (swipe); la freccia destra sull'ultima versione ne chiede una nuova. Per rifare una risposta con una direzione, usa "Regenerate with a hint" nel menu "+". Per indirizzare la risposta verso il messaggio che stai scrivendo, metti l'istruzione tra doppie parentesi al suo interno, per esempio `I walk in. [[Aria is hiding a secret.]]`: il modello la legge come indicazione di scena, non come qualcosa che hai detto (il menu "+" ha "Stage direction" per scrivere le parentesi al posto tuo). Il pulsante "More" su un messaggio offre modifica, diramazione, anteprima del prompt e altro.
 

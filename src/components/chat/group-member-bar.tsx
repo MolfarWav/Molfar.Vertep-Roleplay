@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, IdentificationCard, SlidersHorizontal, ChatCenteredText, MicrophoneSlash, ArrowsLeftRight, Users, ArrowCounterClockwise, CaretDown, CaretRight, CaretUp, DoorOpen, Lock, LockOpen, Target } from '@phosphor-icons/react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -21,7 +21,7 @@ import { toast } from 'sonner'
 type GroupSettings = NonNullable<Chat['groupSettings']>
 
 /** The chat's settings, or the group's defaults while the chat has none worked out yet. */
-function settingsOf(chat: Chat, group: Character): GroupSettings {
+export function settingsOf(chat: Chat, group: Character): GroupSettings {
   return chat.groupSettings ?? {
     activation: group.group?.mode ?? 'natural', generationMode: group.group?.generationMode ?? 'swap',
     autoMode: group.group?.autoMode ?? false, autoDelaySec: group.group?.autoDelaySec ?? 5,
@@ -211,7 +211,11 @@ function PresentButton({ chat, group, scene }: { chat: Chat; group: Character; s
   )
 }
 
-export function GroupMemberBar({ chat, group, scene = null }: { chat: Chat; group: Character; scene?: DirectionScene | null }) {
+export function GroupMemberBar({ chat, group, scene = null, direction }: {
+  chat: Chat; group: Character; scene?: DirectionScene | null
+  /** the small Direction chip, while Direction is off in this chat */
+  direction?: ReactNode
+}) {
   const setChatTurns = useApp((s) => s.setChatTurns)
   const openCard = useApp((s) => s.openCard)
   const phone = useIsMobile()
@@ -228,6 +232,7 @@ export function GroupMemberBar({ chat, group, scene = null }: { chat: Chat; grou
           </>
         )}
       </div>
+      {direction}
       <TurnsButton chat={chat} gs={gs} onChange={(patch) => setChatTurns(chat.id, patch)} onOpenGroup={() => openCard(group.id)} />
     </div>
   )

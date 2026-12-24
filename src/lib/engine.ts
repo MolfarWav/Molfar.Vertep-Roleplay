@@ -127,10 +127,7 @@ export interface EngineChatMeta {
   tainted?: boolean
   messageCount?: number
   preview?: string
-  /** does the transcript contain a user turn? The boot sweep deletes chats
-   *  that were created and never went anywhere, and it cannot read a
-   *  transcript it did not load — without this a chat holding one USER
-   *  message would look abandoned. */
+  /** does the transcript contain a user turn? A chat without one is listed as "not started" (lib/chat-list.ts) */
   hasUser?: boolean
 }
 

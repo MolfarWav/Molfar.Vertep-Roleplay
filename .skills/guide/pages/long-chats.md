@@ -6,7 +6,7 @@ A chat that runs for weeks grows, and every reply sends more of it to the model.
 
 By default the whole chat is sent while the window has room. On a big window the cost keeps growing, so the chat header has a **Request size** button next to the story tools (on a phone: in the Menu). It shows how many tokens the last request sent, the whole prompt as the provider counted it, and which model got it. Press it for the model, its window and your limit. It is teal below three quarters of the limit, amber from there, and red with a warning sign past it. The Canvas Prompt board lists every part of a request ([[canvas]]).
 
-The popup also has a **Prompt cache** section. Providers keep the start of a request in a cache and charge much less for what they read from it, so it shows how much of the last request came from the cache (a bar and token counts), how much was written to it and how much went at full price, and the cache setting of this model (set in the main Settings, Connections and models, the model, Cache lifetime: see [[vertep:models]]). With Keep alive on, it also shows how many keep-alive requests were sent and why it is not running when it is not. **Show where the cache ends** opens the prompt peek with the cut marked: blocks served from the cache are green, the block where it ends is amber, the rest is full price, and each source (card, lorebook, history...) says whether it was cached. The cut is an estimate, counted with our own tokenizer. If nothing is cached after the second reply of a chat, the model or its connection does not cache.
+If the size of the model's window is unknown, the popup says so and offers to set it. The popup also has a **Prompt cache** section. Providers keep the start of a request in a cache and charge much less for what they read from it, so it shows how much of the last request came from the cache (a bar and token counts), how much was written to it and how much went at full price, and the cache setting of this model (set in the main Settings, Connections and models, the model, Cache lifetime: see [[vertep:models]]). With Keep alive on, it also shows how many keep-alive requests were sent and why it is not running when it is not. **Show where the cache ends** opens the prompt peek with the cut marked: blocks served from the cache are green, the block where it ends is amber, the rest is full price, and each source (card, lorebook, history...) says whether it was cached. The cut is an estimate, counted with our own tokenizer. If nothing is cached after the second reply of a chat, the model or its connection does not cache.
 
 When a reply pushes the request past the limit, a popup opens:
 
@@ -36,7 +36,7 @@ In the same block, "Older messages leave the prompt" has two choices:
 
 At a natural break, a new chat that continues the old one starts with a small prompt and still knows what happened.
 
-1. In the chat, open "More" and pick **Continue in a new chat**, or press Yes in the popup.
+1. In the chat, open the **⋮** menu (on a phone: **Menu**, then **Manage chat**) and pick **Continue in a new chat**, or press Yes in the popup.
 2. The new chat is created at once and opens. It keeps the preset and its picks, persona, model, agent set, a group's turn order and the World DM world.
 3. It gets the old story as backstory, within the "Backstory budget". The nearest three earlier chats are read in full: chapters, facts and turning points. Older chats of a long chain are not dropped: they ride in one condensed part (see below). The old messages are not sent.
 
@@ -73,4 +73,4 @@ In the Library, Litopys, "Save as a book" copies a chat's chapters, arcs and fac
 
 ## Check what the model got
 
-If a character forgets something, open Canvas > Prompt and switch from "Parts" to "Memory": it shows which facts went in and which were left out, and why. The **Fired** button in the chat header shows it for the last reply and the whole chat.
+If a character forgets something, open Canvas > Prompt and switch from "Parts" to "Memory": it shows which facts went in and which were left out, and why. **What fired** in the chat header's **Story** menu shows it for the last reply and the whole chat.

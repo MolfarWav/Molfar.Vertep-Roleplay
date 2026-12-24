@@ -1,7 +1,7 @@
 {
   "name": "Studio Import",
   "version": "1.14.0",
-  "description": "Clean-room import: character cards (PNG v2/v3 + JSON + chub/CharacterHub URL), world info, presets, regex, personas, themes, chats; full backup zips (text entries plugin-side, PNG cards via the browser path); chub, RisuRealm, CharaVault, Wyvern, Pygmalion, JannyAI and Botbooru search; card downloads from RisuRealm, CharaVault, Wyvern, Pygmalion, Botbooru and direct links (GitHub raw, Hugging Face, Catbox, Discord). Zero external code — public data formats only.",
+  "description": "Imports character cards, lorebooks, presets, regex, personas, themes and chats from files, backups and online character sites.",
   "origin": "local",
   "permissions": [
     "routes",

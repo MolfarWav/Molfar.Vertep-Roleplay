@@ -409,7 +409,7 @@ export function PluginPanelView({ panel, reload }: { panel: PluginPanelDescripto
           <div className="flex items-center gap-3 px-3 py-2">
             <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpenId(openId === item.id ? null : item.id)}>
               <span className="block truncate text-sm font-medium">{item.title}</span>
-              {item.subtitle && <span className="block truncate text-xs text-muted-foreground">{item.subtitle}</span>}
+              {item.subtitle && <span className="block break-words text-xs text-muted-foreground">{item.subtitle}</span>}
             </button>
             {item.badge && <span className="rounded border border-border px-1 text-[9px] uppercase text-muted-foreground">{item.badge}</span>}
             <Switch checked={item.enabled} onCheckedChange={(v) => { if (item !== draft) void toggle(item, v) }} aria-label={`Enable ${item.title}`} />

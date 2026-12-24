@@ -1,11 +1,11 @@
-<!-- source: c09bca66bc64 -->
+<!-- source: 1cb7ab60f41d -->
 # Nel frattempo: la vita fuori scena
 
 Nel frattempo permette a chi non è nella scena di fare cose mentre la storia va avanti: Bram vende un cavallo al porto, Ada nasconde il registro, un fronte si avvicina di un passo al suo obiettivo. È una versione di prova, disattivata per impostazione predefinita.
 
 ## Dove si trova
 
-Nella chat: **Tools** nell'intestazione, poi **Meanwhile** (la stella accanto lo fissa all'intestazione). Sul telefono: **Menu**, poi il riquadro **Meanwhile**. Un punto rosa significa che le notizie entrano nella prossima risposta o aspettano il tuo sì.
+Nella chat: **Story** nell'intestazione, poi **Meanwhile** (la stella accanto lo fissa all'intestazione). Sul telefono: **Menu**, poi il riquadro **Meanwhile**. Un punto rosa significa che le notizie entrano nella prossima risposta o aspettano il tuo sì.
 
 È anche nel Dashboard: un blocco **Meanwhile** nel Dashboard aperto, e l'ultima casella della scheda **Quests**. Nel Dashboard aperto, **Side panel** ha un chip **Meanwhile**: premilo e il blocco resta fissato accanto alla chat, premilo di nuovo e sparisce (all'inizio non è fissato). Sul telefono la barra del Dashboard sopra la chat mostra una piccola clessidra mentre le notizie stanno arrivando. La scheda del World DM e la pagina World della chat hanno un riquadro che apre la stessa finestra.
 

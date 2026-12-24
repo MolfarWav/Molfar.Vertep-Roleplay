@@ -22,7 +22,7 @@ Litopys (the chronicle) is the long memory of one chat. It reads the story in th
 
 ## Where to look
 
-Press **Record** in the chat header (on a phone, in the Menu) for this chat's record in a side panel. The **Library** section of the rail shows every chat's record. It has two views: Overview (a timeline, a card per character, waiting proposals) and Details with the tabs Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity and Settings. The Activity tab logs what Litopys did, with Undo where possible. The gear ("Litopys settings") sets how the record is written.
+Open **Memory** in the chat header's **Story** menu (on a phone, in the Menu) for this chat's record in a side panel. The **Library** section of the rail shows every chat's record. It has two views: Overview (a timeline, a card per character, waiting proposals) and Details with the tabs Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity and Settings. The Activity tab logs what Litopys did, with Undo where possible. The gear ("Litopys settings") sets how the record is written.
 
 ## Word-for-word memories of earlier chats
 

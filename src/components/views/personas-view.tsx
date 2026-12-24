@@ -2,7 +2,7 @@
 import { forEachImport } from '@/lib/import-progress'
 import { t as tNow } from '@/lib/i18n'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Plus, UploadSimple, DownloadSimple, CheckSquare, Check, SortAscending, MagnifyingGlass, DotsThree, Folder as FolderIcon, Tag as TagIcon, UserCircle } from '@phosphor-icons/react'
+import { Plus, CheckSquare, Check, SortAscending, MagnifyingGlass, DotsThree, Folder as FolderIcon, Tag as TagIcon, UserCircle, ArrowSquareIn, Export } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -312,8 +312,8 @@ export function PersonasView() {
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => importInput.current?.click()}><UploadSimple className="size-4" aria-hidden="true" />{t('personas.import')}</DropdownMenuItem>
-          <DropdownMenuItem onClick={downloadBackup}><DownloadSimple className="size-4" aria-hidden="true" />{t('personas.backup')}</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => importInput.current?.click()}><ArrowSquareIn className="size-4" aria-hidden="true" />{t('personas.import')}</DropdownMenuItem>
+          <DropdownMenuItem onClick={downloadBackup}><Export className="size-4" aria-hidden="true" />{t('personas.backup')}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>
@@ -326,8 +326,8 @@ export function PersonasView() {
         <CheckSquare className="size-4" weight={selectMode ? 'fill' : 'regular'} aria-hidden="true" />{t('personas.selectMode')}
       </Button>
       <div className="ml-auto flex items-center gap-1.5">
-        <Button variant="outline" size="sm" className="h-8" onClick={() => importInput.current?.click()}><UploadSimple className="size-4" aria-hidden="true" />{t('personas.import')}</Button>
-        <Button variant="outline" size="sm" className="h-8" onClick={downloadBackup}><DownloadSimple className="size-4" aria-hidden="true" />{t('personas.backup')}</Button>
+        <Button variant="outline" size="sm" className="h-8" onClick={() => importInput.current?.click()}><ArrowSquareIn className="size-4" aria-hidden="true" />{t('personas.import')}</Button>
+        <Button variant="outline" size="sm" className="h-8" onClick={downloadBackup}><Export className="size-4" aria-hidden="true" />{t('personas.backup')}</Button>
         <Button className="h-8" onClick={newPersona} data-testid="new-persona"><Plus className="size-4" aria-hidden="true" />{t('personas.new')}</Button>
       </div>
     </header>

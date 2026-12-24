@@ -6,7 +6,7 @@ Sprites are small pictures of a character, one per emotion, that appear over the
 
 A sprite window floats over the chat and shows **one character**. It picks the picture from that character's own last lines (see "How the emotion is chosen"; no model is called), and the picture stays until the character speaks again. A narrator card that writes its characters as lines ("Aria: ...") gives each one their own lines; one that writes prose ("Aria laughs with joy") gives each one the sentences that name them, and when those show no emotion, the whole message decides. Drag a window anywhere, drag its lower corner to resize it (double-click the corner to go back to the default size), and press **×** to fold it into a small round chip; press the chip to bring it back.
 
-Sprites are added to a card in the editor, **Look & voice** tab, **Sprites**. Settings > Chat Behavior has a switch, "Expression Sprites", that turns every window off, and two choices of which picture goes where.
+Sprites are added to a card in the editor, **Look & voice** tab, **Sprites**. Roleplay settings > Chat behaviour has a switch, "Character sprites", that turns every window off, and two choices of which picture goes where.
 
 ## Which picture goes where
 
@@ -15,7 +15,7 @@ A character may have up to three sets of pictures: **Portrait** (head and should
 - **Beside the text** (the avatar left of a reply, and the small round pictures above the message box on a phone): Portrait, unless you choose another.
 - **In the windows**: Waist up, unless you choose another.
 
-Choose for every chat in Settings > Chat Behavior: "Sprite beside the text" and "Sprite in the windows". Choose for one chat in the gear of a sprite window, under "Which picture goes where, in this chat"; "As in Settings" goes back. A character that lacks the chosen set shows the closest one it has. If the gear says that the sprites do not say their view yet, open the card's Sprites and set the view of its pictures.
+Choose for every chat in Roleplay settings > Chat behaviour: "Sprite beside the text" and "Sprite in the windows". Choose for one chat in the gear of a sprite window, under "Which picture goes where, in this chat"; "As in Settings" goes back. A character that lacks the chosen set shows the closest one it has. If the gear says that the sprites do not say their view yet, open the card's Sprites and set the view of its pictures.
 
 ## How the emotion is chosen
 

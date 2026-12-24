@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Archive, PaintBrush, Stack, Question, ArrowLeft, MagnifyingGlass, Note, Lightning, GitBranch, GearSix, X, CaretUp, CaretDown, CaretRight, BookmarkSimple, Brain, UserPlus, DotsThree, DotsThreeVertical, ImageSquare, MapTrifold, UserSquare, Trash, ArrowRight, ChatCenteredText, FolderOpen, GlobeHemisphereWest, List, Palette, LinkSimple, Gauge, type Icon as PhosphorIcon, SquaresFour } from '@phosphor-icons/react'
+import { Archive, PaintBrush, Stack, Question, ArrowLeft, MagnifyingGlass, Note, Lightning, GitBranch, GearSix, X, CaretUp, CaretDown, CaretRight, BookmarkSimple, Brain, UserPlus, DotsThree, DotsThreeVertical, DownloadSimple, Info, PencilSimple, ImageSquare, MapTrifold, UserSquare, Trash, ArrowRight, ChatCenteredText, FolderOpen, GlobeHemisphereWest, List, Palette, LinkSimple, Gauge, type Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { ColorMenu, type ColorAction, type ColorSection } from '@/components/ui/color-menu'
 import { LayoutBar, useLayoutMode } from '@/components/ui/layout-grid'
 import { AddDivider } from '@/components/ui/sortable-row'
@@ -8,14 +8,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Slider } from '@/components/ui/slider'
-import { Switch } from '@/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { estimateTokens, formatCost, knownCost } from '@/lib/tokens'
 import { modelLimits, UNKNOWN_WINDOW } from '@/lib/model-params'
@@ -61,7 +59,8 @@ import { GUIDE_MENU_EVENT, guideTarget } from '@/components/guide/events'
 import { ExpressionPanel } from './expression-panel'
 import { PlaceMap } from './place-map'
 import { ConvertToGroupDialog } from './convert-to-group-dialog'
-import { FieldVariantPicker } from './field-variant-picker'
+import { AuthorNoteDialog } from './author-note'
+import { GroupEmptyState } from './group-empty'
 import { PresetNoteLine } from './preset-note'
 import { AgentNotes } from './agent-notes'
 import { DiceNote } from './dice-note'
@@ -95,6 +94,8 @@ import { AvatarMenu } from './avatar-menu'
 import { ManageChatsDialog } from './manage-chats-dialog'
 import { MarqueeText } from '@/components/ui/marquee-text'
 import { ChatDetailsButton, type ChatCache } from './chat-details'
+import { ChatTitleLine, ChatTitlePhone, DeleteChatDialog, RenameChatDialog, exportWholeChat } from './chat-header-title'
+import { replyRef } from '@/lib/reply-model'
 import { SceneBefore } from './scene-heading'
 import { hasOlder, messageTotal } from '@/lib/chat-page'
 import { chatNameOf } from '@/lib/nickname'
@@ -182,7 +183,6 @@ export function ChatView() {
   const updateChat = useApp((s) => s.updateChat)
   const openChat = useApp((s) => s.openChat)
   const backgrounds = useApp((s) => s.backgrounds)
-  const updateCharacter = useApp((s) => s.updateCharacter)
   const addBackground = useApp((s) => s.addBackground)
   const updateBackground = useApp((s) => s.updateBackground)
   const drawer = useApp((s) => s.drawer)
@@ -246,6 +246,9 @@ export function ChatView() {
   const [meanwhileOpen, setMeanwhileOpen] = useState(false)
   const [convertOpen, setConvertOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [renameOpen, setRenameOpen] = useState(false)
+  const [removeOpen, setRemoveOpen] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(false)
   // the desktop kebab is controlled so the guide's "Show me" can open it
   const [kebabOpen, setKebabOpen] = useState(false)
   const headerLayout = useLayoutMode('chat.header')
@@ -768,6 +771,8 @@ export function ChatView() {
   const chatManage: ChatAction[] = [
     { key: 'new', icon: ChatCenteredText, label: t('chat.menu.newChat'), onSelect: () => void startChatAndOpen(chat.characterId), disabled: isStreaming },
     { key: 'continue', icon: LinkSimple, label: t('chat.continueNew'), onSelect: () => void continueInNewChat(chat.id), disabled: isStreaming },
+    { key: 'rename', icon: PencilSimple, label: t('chats.renameTitle'), onSelect: () => setRenameOpen(true) },
+    { key: 'export', icon: DownloadSimple, label: t('chat.menu.export'), onSelect: () => {} },
     ...(isArchived(chat)
       ? []
       : [
@@ -775,6 +780,7 @@ export function ChatView() {
           { key: 'delete', icon: Trash, label: t('chat.menu.deleteMessages'), onSelect: () => setDeleteMode(true), disabled: isStreaming },
         ]),
     { key: 'files', icon: FolderOpen, label: t('chat.menu.files'), onSelect: () => setManageOpen(true) },
+    { key: 'removeChat', icon: Trash, label: t('chat.menu.removeChat'), onSelect: () => setRemoveOpen(true), disabled: isStreaming },
   ]
   // the story tools sit in the header (desktop, when it is wide enough) or on top of the phone menu; the lists keep the rest
   const inHeader = (a: ChatAction) => a.key === 'carries' || TOOL_KEYS.some((k) => k === a.key)
@@ -790,10 +796,11 @@ export function ChatView() {
   const toolHandlers: ToolHandlers = { note: () => setNotesOpen(true), lore: () => { setFiredTab(null); setLoreOpen(true) }, record: () => setSummaryOpen(true), world: () => setWorldOpen(true), meanwhile: () => setMeanwhileOpen(true), carries: () => carries.setOpen(true) }
   // the desktop kebab: a popup with one colour per kind of action
   const colorAction = (a: ChatAction): ColorAction => ({
-    key: a.key, label: a.label, hint: t(('chat.more.' + a.key) as MsgKey), icon: <a.icon />, onSelect: a.onSelect, disabled: a.disabled,
+    key: a.key, label: a.label, hint: t(('chat.more.' + a.key) as MsgKey), icon: <a.icon className={a.key === 'removeChat' ? 'text-destructive' : undefined} />, onSelect: a.onSelect, disabled: a.disabled,
+    ...(a.key === 'export' ? { choices: (['JSONL', 'TXT'] as const).map((kind) => ({ key: kind, label: kind, onSelect: () => void exportWholeChat(chat.id, kind, t('chat.exported', { kind })) })) } : {}),
   })
   const looks = ['voices', 'css', 'backgrounds', 'display']
-  const removing = ['archive', 'delete']
+  const removing = ['archive', 'delete', 'removeChat']
   // what floats over the chat can be put away from here (the same switches as in Settings)
   const onScreen: ColorAction[] = ([['sprites', 'showExpressionSprites', <UserSquare key="i" />], ['map', 'showPlaceMap', <MapTrifold key="i" />]] as const).map(([key, setting, icon]) => {
     const on = settings[setting] !== false
@@ -808,7 +815,6 @@ export function ChatView() {
       { id: 'look', title: t('chat.menu.group.look'), tone: 'pink', actions: [
         ...remainingActions.filter((a) => looks.includes(a.key)).map(colorAction),
         ...onScreen,
-        { key: 'arrange', label: t('chat.menu.arrange'), hint: t('chat.menu.arrange.hint'), icon: <SquaresFour />, onSelect: headerLayout.toggle },
       ] },
     ] },
     { guide: 'menu.manage', groups: [
@@ -823,17 +829,22 @@ export function ChatView() {
     onSelect: () => { const next = charChats[(chatIndex + 1) % charChats.length]; if (next) openChat(next.id) },
   }] : []
   const groupsOf = (i: number) => chatSections[i]!.groups.map((g) => ({
-    ...g, actions: [...(g.id === 'manage' ? nextChat : []), ...g.actions.filter((a) => a.key !== 'arrange')].map(phoneAction),
+    ...g, actions: [...(g.id === 'manage' ? nextChat : []), ...g.actions].map(phoneAction),
   }))
   const [storyGroup, lookGroup] = groupsOf(0)
   const manage = groupsOf(1)
-  const hintOf = (actions: ColorAction[]) => actions.map((a) => a.label).join(', ')
   const phoneGroups = [
-    { id: 'story', tile: { testId: 'phone-story', tone: 'violet' as const, icon: <GitBranch />, title: storyGroup!.title, hint: hintOf(storyGroup!.actions), sections: [{ groups: [storyGroup!] }] } },
-    { id: 'look', tile: { testId: 'phone-look', tone: 'pink' as const, icon: <Palette />, title: lookGroup!.title, hint: hintOf(lookGroup!.actions), sections: [{ groups: [lookGroup!] }] } },
-    { id: 'manage', tile: { testId: 'phone-manage', tone: 'teal' as const, icon: <ChatCenteredText />, title: manage[0]!.title, hint: hintOf(manage.flatMap((g) => g.actions)), sections: [{ groups: manage }] } },
+    { id: 'story', tile: { testId: 'phone-story', tone: 'violet' as const, icon: <GitBranch />, title: storyGroup!.title, sections: [{ groups: [storyGroup!] }] } },
+    { id: 'look', tile: { testId: 'phone-look', tone: 'pink' as const, icon: <Palette />, title: lookGroup!.title, sections: [{ groups: [lookGroup!] }] } },
+    { id: 'manage', tile: { testId: 'phone-manage', tone: 'teal' as const, icon: <ChatCenteredText />, title: manage[0]!.title, sections: [{ groups: manage }] } },
   ]
   const chatContext = lastInput != null && windowKnown ? { used: lastInput, total: contextSize } : null
+
+  // what "Chat info" shows, here and in the header
+  const details = {
+    title: chat.title, chatIndex, chatCount: charChats.length, model: chatModel || replyRef(defaultModel, models),
+    cost: chatCost, costMsgs, tokensIn, tokensOut, cache, context: chatContext,
+  }
 
   return (
     <DashProvider chatId={chat.id}>
@@ -876,7 +887,7 @@ export function ChatView() {
                 aria-label={t('dir.title.open', { name: character.name })}
                 title={t('dir.title.open', { name: character.name })}
                 data-testid="chat-title-group"
-                className="-mx-1 flex max-w-full items-center gap-0.5 rounded-md px-1 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="-mx-1 flex max-w-[calc(100%+0.5rem)] items-center gap-0.5 rounded-md px-1 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="truncate font-heading text-title" style={{ color: readableNameColor(character.colors.name) }}>{character.name}</span>
                 <CaretRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -886,27 +897,14 @@ export function ChatView() {
                 {chatNameOf(character, settings.nicknameMacroOnly)}
               </p>
             )}
-            <p className="flex items-center gap-1 text-caption text-muted-foreground">
-              <span className="min-w-0 truncate">{chat.title}</span>
-              <span>·</span>
-              <button
-                type="button"
-                className="shrink-0 whitespace-nowrap hover:text-foreground"
-                onClick={() => {
-                  const next = charChats[(chatIndex + 1) % charChats.length]
-                  if (next) openChat(next.id)
-                }}
-              >
-                chat {chatIndex + 1} of {charChats.length}
-              </button>
-            </p>
+            <ChatTitleLine chats={charChats} chat={chat} onOpen={openChat} onRename={() => setRenameOpen(true)} />
           </div>
           </div>
           <ChatHeaderMenus
-            row={{ scope: headerLayout.id, editing: headerLayout.editing, extra: [
+            row={{ scope: headerLayout.id, editing: headerLayout.editing, arrange: headerLayout.toggle, extra: [
               { id: 'find', label: t('chat.menu.find'), node: (
                 <span className="max-md:hidden">
-                  <HeaderIcon label="Find in chat (Ctrl+F)" tone="teal" onClick={() => setFindOpen((o) => !o)}>
+                  <HeaderIcon label={t('chat.find.button')} tone="teal" onClick={() => setFindOpen((o) => !o)}>
                     <MagnifyingGlass aria-hidden="true" />
                   </HeaderIcon>
                 </span>
@@ -935,10 +933,7 @@ export function ChatView() {
             state={toolState}
             on={toolHandlers}
             request={requestSize}
-            details={{
-              title: chat.title, chatIndex, chatCount: charChats.length, model: chatModel || defaultModel || null,
-              cost: chatCost, costMsgs, tokensIn, tokensOut, cache, context: chatContext,
-            }}
+            details={details}
           />
       </header>
       {headerLayout.editing && <LayoutBar mode={headerLayout}><AddDivider id="chat.header" scope={headerLayout.id} /></LayoutBar>}
@@ -978,23 +973,8 @@ export function ChatView() {
               {chatNameOf(character, settings.nicknameMacroOnly)}
             </MarqueeText>
           )}
-          <p className="truncate text-[11px] leading-tight text-muted-foreground">
-            {chat.title} · {t('details.chat', { n: chatIndex + 1, m: charChats.length })}
-          </p>
+          <ChatTitlePhone chats={charChats} chat={chat} onOpen={openChat} onRename={() => setRenameOpen(true)} className={cn('min-h-5 after:-bottom-1', !character.isGroup && 'after:-top-5')} />
         </div>
-        <ChatDetailsButton
-          ring
-          title={chat.title}
-          chatIndex={chatIndex}
-          chatCount={charChats.length}
-          model={chatModel || defaultModel || null}
-          cost={chatCost}
-          costMsgs={costMsgs}
-          tokensIn={tokensIn}
-          tokensOut={tokensOut}
-          cache={cache}
-          context={chatContext}
-        />
         {requestSize.level === 'over' && <RequestSizeButton rs={requestSize} compact />}
         <WorldStatusButton phone chatId={chat.id} onClick={() => { closeDrawer(); setWorldOpen(true) }} />
         <Button variant="outline" className="h-10 shrink-0 gap-1.5 px-3" onClick={() => { closeDrawer(); setMenuOpen(true) }} aria-haspopup="dialog">
@@ -1003,6 +983,10 @@ export function ChatView() {
       </nav>
       </div>
 
+      {/* "Chat info" for the phone menu; the header's own window is opened by the header */}
+      <ChatDetailsButton {...details} dialogOpen={detailsOpen} onOpenChange={setDetailsOpen} />
+      <RenameChatDialog chat={chat} open={renameOpen} onOpenChange={setRenameOpen} />
+      <DeleteChatDialog chatId={chat.id} open={removeOpen} onOpenChange={setRemoveOpen} />
       {/* what the chat carries into the prompt besides the history (#107): the panel behind the header's "~N tok" button and the phone menu's row */}
       <RequestSizeDialog rs={requestSize} />
       {/* the World's backgrounds for this chat, drawing tools unfolded: the same panel as World > Backgrounds */}
@@ -1024,16 +1008,18 @@ export function ChatView() {
               <ChatQuickSwitch chatId={chat.id} variant="rows" onNavigate={() => setMenuOpen(false)} />
             </div>
             <div className="flex flex-col p-2">
-              <p className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">{t('chat.menu.thisChat')}</p>
-              {/* the header's globe already opens a World DM that is on: no second button for it here */}
+              <p className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">{t('chat.header.story')}</p>
+              {/* the header's "World" chip already opens a World DM that is on: no second button for it here */}
               <ChatToolTiles state={toolState} on={toolHandlers} closeMenu={() => setMenuOpen(false)} hideWorld={!!toolState.world} />
-              <div className="grid grid-cols-2 gap-1.5 px-1 pt-1">
+              <p className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">{t('chat.menu.thisChat')}</p>
+              <div className="grid grid-cols-2 gap-1.5 px-1">
+                <BackstagePhoneBlock character={character} preset={chatPreset} closeMenu={() => setMenuOpen(false)} />
                 {phoneGroups.map((g) => <MenuTile key={g.id} {...g.tile} guide={g.id === 'story' ? 'menu.tools' : g.id === 'manage' ? 'menu.manage' : undefined} />)}
-                <BackstagePhoneBlock character={character} preset={chatPreset} chatId={chat.id} onFired={toolHandlers.lore} closeMenu={() => setMenuOpen(false)} />
-                <MenuTile testId="phone-find" tone="slate" icon={<MagnifyingGlass />} title={t('chat.menu.find')} hint={t('chat.more.find' as MsgKey)} onSelect={() => { setMenuOpen(false); setFindOpen(true) }} />
+                <MenuTile testId="phone-find" tone="slate" icon={<MagnifyingGlass />} title={t('chat.menu.find')} onSelect={() => { setMenuOpen(false); setFindOpen(true) }} />
                 <MenuTile testId="phone-request" tone={requestSize.level === 'over' ? 'orange' : 'amber'} icon={<Gauge />} title={t('req.label')}
-                  hint={requestSize.tokens > 0 ? `${shortTokens(requestSize.tokens)}${requestSize.level === 'over' ? ` (${t('req.over')})` : ''}` : '—'}
+                  value={requestSize.tokens > 0 ? `${shortTokens(requestSize.tokens)}${requestSize.level === 'over' ? ` (${t('req.over')})` : ''}` : undefined}
                   onSelect={() => { setMenuOpen(false); requestSize.setOpen(true) }} />
+                <MenuTile testId="phone-details" tone="sky" icon={<Info />} title={t('details.open')} onSelect={() => { setMenuOpen(false); setDetailsOpen(true) }} />
               </div>
             </div>
             <div className="mt-auto border-t border-border p-2">
@@ -1080,24 +1066,24 @@ export function ChatView() {
             autoFocus
             value={findQuery}
             onChange={(e) => { setFindQuery(e.target.value); setFindIndex(0) }}
-            placeholder="Find in chat…"
+            placeholder={t('chat.find.placeholder')}
             className="h-7 max-w-xs text-sm"
-            aria-label="Find in chat"
+            aria-label={t('chat.menu.find')}
             onKeyDown={(e) => {
               if (e.key === 'Enter') setFindIndex((i) => (i + (e.shiftKey ? -1 : 1) + matches.length) % Math.max(1, matches.length))
               if (e.key === 'Escape') setFindOpen(false)
             }}
           />
           <span className="text-xs text-muted-foreground">
-            {matches.length > 0 ? `${findIndex + 1}/${matches.length}` : findQuery ? '0 matches' : ''}
+            {matches.length > 0 ? `${findIndex + 1}/${matches.length}` : findQuery ? t('chat.find.none') : ''}
           </span>
-          <Button variant="ghost" size="icon-sm" aria-label="Previous match" onClick={() => setFindIndex((i) => (i - 1 + matches.length) % Math.max(1, matches.length))}>
+          <Button variant="ghost" size="icon-sm" aria-label={t('chat.find.prev')} onClick={() => setFindIndex((i) => (i - 1 + matches.length) % Math.max(1, matches.length))}>
             <CaretUp aria-hidden="true" />
           </Button>
-          <Button variant="ghost" size="icon-sm" aria-label="Next match" onClick={() => setFindIndex((i) => (i + 1) % Math.max(1, matches.length))}>
+          <Button variant="ghost" size="icon-sm" aria-label={t('chat.find.next')} onClick={() => setFindIndex((i) => (i + 1) % Math.max(1, matches.length))}>
             <CaretDown aria-hidden="true" />
           </Button>
-          <Button variant="ghost" size="icon-sm" aria-label="Close find" onClick={() => setFindOpen(false)}>
+          <Button variant="ghost" size="icon-sm" aria-label={t('chat.find.close')} onClick={() => setFindOpen(false)}>
             <X aria-hidden="true" />
           </Button>
         </div>
@@ -1147,9 +1133,10 @@ export function ChatView() {
               }}
               className="mx-auto mb-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
             >
-              Load earlier messages ({base + startIdx} earlier)
+              {t('chat.earlier', { n: base + startIdx })}
             </button>
           )}
+          {character.isGroup && chat.messages.length === 0 && !hasOlder(chat) && !isStreaming && !isArchived(chat) && <GroupEmptyState chat={chat} group={character} />}
           {chat.messages.slice(startIdx).map((msg, sliceIdx) => {
             const i = startIdx + sliceIdx
             const prev = i > 0 ? chat.messages[i - 1] : null
@@ -1160,7 +1147,7 @@ export function ChatView() {
                   <div className="my-3 flex items-center gap-3" aria-hidden="true">
                     <div className="h-px flex-1 bg-border" />
                     <span className="text-caption font-medium uppercase tracking-wider text-muted-foreground">
-                      {formatDay(msg.timestamp)}
+                      {formatDay(msg.timestamp, t, resolveLanguage(settings.language))}
                     </span>
                     <div className="h-px flex-1 bg-border" />
                   </div>
@@ -1216,8 +1203,8 @@ export function ChatView() {
                           className="mt-3 size-4 shrink-0 accent-[var(--destructive)]"
                           aria-label={
                             isCutoff
-                              ? `Message ${base + i + 1} is the delete cutoff, clear selection`
-                              : `Delete message ${base + i + 1} and everything below it`
+                              ? t('chat.cut.isCutoff', { n: base + i + 1 })
+                              : t('chat.cut.from', { n: base + i + 1 })
                           }
                         />
                         <div className="pointer-events-none min-w-0 flex-1 opacity-95">
@@ -1266,8 +1253,8 @@ export function ChatView() {
           <div className="chat-column mb-2 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 shadow-sm">
             <span className="text-sm font-medium">
               {selectedIds.length === 0
-                ? 'Pick where to cut'
-                : `${selectedIds.length} message${selectedIds.length === 1 ? '' : 's'} from here down`}
+                ? t('chat.cut.pick')
+                : t('chat.cut.count', { n: selectedIds.length })}
             </span>
             <Button
               variant="ghost"
@@ -1280,10 +1267,10 @@ export function ChatView() {
               }}
               disabled={chat.messages.length === 0}
             >
-              {cutoffIdx === 0 ? 'Clear' : 'Select all'}
+              {cutoffIdx === 0 ? t('chat.cut.clear') : t('chat.cut.all')}
             </Button>
             <div className="ml-auto flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setDeleteMode(false)}>Cancel</Button>
+              <Button variant="ghost" size="sm" onClick={() => setDeleteMode(false)}>{t('chat.cut.cancel')}</Button>
               <Button
                 size="sm"
                 disabled={selectedIds.length === 0}
@@ -1295,7 +1282,7 @@ export function ChatView() {
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
                 <Trash className="size-4" aria-hidden="true" />
-                Delete{selectedIds.length > 0 ? ` ${selectedIds.length}` : ''}
+                {selectedIds.length > 0 ? t('chat.cut.deleteN', { n: selectedIds.length }) : t('chat.cut.delete')}
               </Button>
             </div>
           </div>
@@ -1325,137 +1312,7 @@ export function ChatView() {
       </Dialog>
 
       {/* Author's note sheet */}
-      <Dialog open={notesOpen} onOpenChange={setNotesOpen}>
-        <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-          <DialogHeader className="p-4 pr-12">
-            <DialogTitle>{"Author's note"}</DialogTitle>
-          </DialogHeader>
-          <div className="flex flex-col gap-4 overflow-y-auto px-4 pb-4">
-            <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="an-text">Note ({estimateTokens(chat.authorNote.text)} tokens)</FieldLabel>
-                <Textarea
-                  id="an-text"
-                  rows={5}
-                  value={chat.authorNote.text}
-                  onChange={(e) => updateChat(chat.id, { authorNote: { ...chat.authorNote, text: e.target.value } })}
-                  placeholder="Steer the narrative from behind the curtain…"
-                />
-              </Field>
-              <Field>
-                <FieldLabel>Position</FieldLabel>
-                <Select
-                  value={chat.authorNote.position}
-                  onValueChange={(v) => v && updateChat(chat.id, { authorNote: { ...chat.authorNote, position: v as never } })}
-                >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="before-system">Before system prompt</SelectItem>
-                      <SelectItem value="after-system">After system prompt</SelectItem>
-                      <SelectItem value="in-chat">In-chat @ depth</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Field>
-              {chat.authorNote.position === 'in-chat' && (
-                <>
-                  <Field>
-                    <FieldLabel>Depth: {chat.authorNote.depth}</FieldLabel>
-                    <Slider
-                      value={[chat.authorNote.depth]}
-                      min={0}
-                      max={20}
-                      step={1}
-                      onValueChange={(v) => updateChat(chat.id, { authorNote: { ...chat.authorNote, depth: (Array.isArray(v) ? v[0] : (v as number)) } })}
-                    />
-                    <p className="text-[11px] text-muted-foreground">
-                      Injected {chat.authorNote.depth} message{chat.authorNote.depth === 1 ? '' : 's'} from the end of the chat.
-                    </p>
-                  </Field>
-                  <Field>
-                    <FieldLabel>Role</FieldLabel>
-                    <Select
-                      value={chat.authorNote.role}
-                      onValueChange={(v) => v && updateChat(chat.id, { authorNote: { ...chat.authorNote, role: v as never } })}
-                    >
-                      <SelectTrigger aria-label="Author's note role"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectItem value="system">System</SelectItem>
-                          <SelectItem value="user">User</SelectItem>
-                          <SelectItem value="assistant">Assistant</SelectItem>
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                </>
-              )}
-              <Field>
-                <FieldLabel>Insertion frequency (every N messages): {chat.authorNote.frequency}</FieldLabel>
-                <Slider
-                  value={[chat.authorNote.frequency]}
-                  min={1}
-                  max={10}
-                  step={1}
-                  onValueChange={(v) => updateChat(chat.id, { authorNote: { ...chat.authorNote, frequency: (Array.isArray(v) ? v[0] : (v as number)) } })}
-                />
-              </Field>
-              <label className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  Include in World Info scan
-                  <span className="block text-[11px] text-muted-foreground">Let the note text trigger lorebook entries.</span>
-                </span>
-                <Switch
-                  checked={chat.authorNote.includeInWIScan}
-                  onCheckedChange={(v) => updateChat(chat.id, { authorNote: { ...chat.authorNote, includeInWIScan: v } })}
-                  aria-label="Include author's note in World Info scan"
-                />
-              </label>
-              <div className="flex flex-col gap-2 border-t border-border pt-3">
-                <p className="text-sm font-medium">Card variants for this chat</p>
-                <FieldVariantPicker chat={chat} character={character} />
-              </div>
-              <Field>
-                <FieldLabel htmlFor="an-char">Depth prompt of the card: {character.name}</FieldLabel>
-                <Textarea
-                  id="an-char"
-                  rows={3}
-                  value={character.depthPrompt.text}
-                  onChange={(e) => updateCharacter(character.id, { depthPrompt: { ...character.depthPrompt, text: e.target.value } })}
-                  placeholder="A standing note placed inside the history, e.g. a speech habit to keep…"
-                />
-                <p className="text-[11px] text-muted-foreground">Saved in the card and exported with it (the same field as Advanced &gt; Depth prompt in the card editor), so it applies to every chat of this card. For this chat only, use the note above.</p>
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-muted-foreground">@ depth</span>
-                  <Input
-                    type="number"
-                    min={0}
-                    max={20}
-                    value={character.depthPrompt.depth}
-                    onChange={(e) => updateCharacter(character.id, { depthPrompt: { ...character.depthPrompt, depth: Number(e.target.value) || 0 } })}
-                    className="h-7 w-16"
-                    aria-label="Character note depth"
-                  />
-                  <Select
-                    value={character.depthPrompt.role}
-                    onValueChange={(v) => v && updateCharacter(character.id, { depthPrompt: { ...character.depthPrompt, role: v as never } })}
-                  >
-                    <SelectTrigger className="h-7 w-32" aria-label="Character note role"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="system">System</SelectItem>
-                        <SelectItem value="user">User</SelectItem>
-                        <SelectItem value="assistant">Assistant</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </Field>
-            </FieldGroup>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <AuthorNoteDialog chat={chat} character={character} open={notesOpen} onOpenChange={setNotesOpen} />
 
       {/* What fired (#253): the last reply's prompt and the whole chat, by source */}
       <FiredPanel
@@ -1471,13 +1328,13 @@ export function ChatView() {
       <Sheet open={branchesOpen} onOpenChange={setBranchesOpen}>
         <SheetContent side="right" className="w-full sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>Branch tree</SheetTitle>
+            <SheetTitle>{t('chat.tree.title')}</SheetTitle>
           </SheetHeader>
           <div className="flex flex-col gap-1 px-4 pb-4">
             <div className="rounded-md border border-primary/60 bg-accent p-2.5 text-sm">
               <span className="font-medium">{chat.title}</span>
-              <Badge variant="secondary" className="ml-2">current</Badge>
-              <p className="text-xs text-muted-foreground">{messageTotal(chat)} messages</p>
+              <Badge variant="secondary" className="ml-2">{t('chat.tree.current')}</Badge>
+              <p className="text-xs text-muted-foreground">{t('chat.tree.messages', { n: messageTotal(chat) })}</p>
             </div>
             {/* the current chat's branch neighborhood: its forks, its sibling
                 branches (same fork point), and the chat it forked from */}
@@ -1499,7 +1356,7 @@ export function ChatView() {
               >
                 {c.parentChatId && <GitBranch className="size-3.5 text-muted-foreground" aria-hidden="true" />}
                 <span className="min-w-0 flex-1 truncate">{c.title}</span>
-                <span className="text-xs text-muted-foreground">{messageTotal(c)} msgs</span>
+                <span className="text-xs text-muted-foreground">{t('chat.tree.messages', { n: messageTotal(c) })}</span>
               </button>
             ))}
           </div>
@@ -1510,15 +1367,15 @@ export function ChatView() {
       <Dialog open={bookmarksOpen} onOpenChange={setBookmarksOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Bookmarks</DialogTitle>
+            <DialogTitle>{t('chat.menu.bookmarks')}</DialogTitle>
           </DialogHeader>
           {chat.messages.filter((m) => m.bookmarked).length === 0 ? (
-            <p className="text-sm text-muted-foreground">No bookmarks yet. Use the bookmark action on any message.</p>
+            <p className="text-sm text-muted-foreground">{t('chat.marks.empty')}</p>
           ) : (
             <ul className="flex flex-col gap-2">
               {chat.messages.filter((m) => m.bookmarked).map((m) => (
                 <li key={m.id} className="rounded-md border border-border p-2.5">
-                  <p className="text-sm font-medium">{m.bookmarkLabel ?? 'Bookmark'}</p>
+                  <p className="text-sm font-medium">{m.bookmarkLabel ?? t('chat.marks.one')}</p>
                   <p className="line-clamp-2 text-xs text-muted-foreground">{cleanPreview(m.swipes[m.activeSwipe]?.content ?? '')}</p>
                 </li>
               ))}
@@ -1534,11 +1391,11 @@ export function ChatView() {
       <Sheet open={displayOpen} onOpenChange={setDisplayOpen}>
         <SheetContent side="right" className="w-full sm:max-w-sm">
           <SheetHeader>
-            <SheetTitle>Chat display</SheetTitle>
+            <SheetTitle>{t('chat.look.title')}</SheetTitle>
           </SheetHeader>
           <div className="flex flex-col gap-2 px-4">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-medium">Chat background</p>
+              <p className="text-sm font-medium">{t('chat.look.background')}</p>
               <Button
                 variant="outline"
                 size="sm"
@@ -1546,7 +1403,7 @@ export function ChatView() {
                 onClick={() => bgFileRef.current?.click()}
               >
                 <ImageSquare className="size-3.5" aria-hidden="true" />
-                Upload
+                {t('chat.look.upload')}
               </Button>
             </div>
             <input
@@ -1564,7 +1421,7 @@ export function ChatView() {
                   const r = await storeBackground(file, base)
                   const id = addBackground(uniqueName(base, backgrounds.map((b) => b.name)), r.url)
                   updateChat(chat.id, { backgroundId: id })
-                  toast.success(r.converted ? t('bg.tab.saved', { before: formatBytes(r.before), after: formatBytes(r.size) }) : 'Background added to your library')
+                  toast.success(r.converted ? t('bg.tab.saved', { before: formatBytes(r.before), after: formatBytes(r.size) }) : t('chat.look.added'))
                 } catch (err) {
                   toast.error(err instanceof Error ? err.message : String(err))
                 }
@@ -1593,7 +1450,7 @@ export function ChatView() {
                   chat.backgroundId === 'none' ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground',
                 )}
               >
-                None
+                {t('chat.look.none')}
               </button>
               {backgrounds.map((b) => (
                 <button
@@ -1605,7 +1462,7 @@ export function ChatView() {
                     chat.backgroundId === b.id ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground',
                   )}
                   style={{ backgroundImage: `url(${b.url})` }}
-                  aria-label={`Use background ${b.name}`}
+                  aria-label={t('chat.look.use', { name: b.name })}
                   title={b.name}
                 />
               ))}
@@ -1613,14 +1470,14 @@ export function ChatView() {
             <div className="border-t pt-3"><AutoBackground chatId={chat.id} compact /></div>
             {bg && (
               <div className="flex items-center gap-2 pt-1">
-                <span className="text-xs text-muted-foreground">Fit</span>
+                <span className="text-xs text-muted-foreground">{t('chat.look.fit')}</span>
                 <Select value={bg.fitting} onValueChange={(v) => v && updateBackground(bg.id, { fitting: v as never })}>
-                  <SelectTrigger className="h-7 flex-1" aria-label="Background fitting"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-7 flex-1" aria-label={t('chat.look.fitAria')}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="cover">Cover</SelectItem>
-                      <SelectItem value="contain">Contain</SelectItem>
-                      <SelectItem value="stretch">Stretch</SelectItem>
+                      <SelectItem value="cover">{t('chat.look.cover')}</SelectItem>
+                      <SelectItem value="contain">{t('chat.look.contain')}</SelectItem>
+                      <SelectItem value="stretch">{t('chat.look.stretch')}</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -1651,14 +1508,14 @@ export function ChatView() {
   )
 }
 
-function formatDay(ts: number) {
+function formatDay(ts: number, t: (key: MsgKey) => string, lang: string) {
   const d = new Date(ts)
   const today = new Date()
   const yesterday = new Date(today)
   yesterday.setDate(today.getDate() - 1)
-  if (d.toDateString() === today.toDateString()) return 'Today'
-  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday'
-  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: d.getFullYear() !== today.getFullYear() ? 'numeric' : undefined })
+  if (d.toDateString() === today.toDateString()) return t('chat.day.today')
+  if (d.toDateString() === yesterday.toDateString()) return t('chat.day.yesterday')
+  return d.toLocaleDateString(lang, { weekday: 'short', month: 'short', day: 'numeric', year: d.getFullYear() !== today.getFullYear() ? 'numeric' : undefined })
 }
 
 function HeaderIcon({ label, onClick, tone, children }: { label: string; onClick: () => void; tone?: ToneName; children: React.ReactNode }) {
@@ -1677,6 +1534,7 @@ function HeaderIcon({ label, onClick, tone, children }: { label: string; onClick
 }
 
 function DisplaySettings() {
+  const t = useT()
   const settings = useApp((s) => s.settings)
   const updateSettings = useApp((s) => s.updateSettings)
   const setSettingsSection = useApp((s) => s.setSettingsSection)
@@ -1684,45 +1542,45 @@ function DisplaySettings() {
     <div className="flex flex-col gap-4 overflow-y-auto px-4 pb-4">
       <FieldGroup>
         <Field>
-          <FieldLabel>Chat width</FieldLabel>
+          <FieldLabel>{t('chat.look.width')}</FieldLabel>
           <Select value={settings.chatWidth} onValueChange={(v) => v && updateSettings({ chatWidth: v as never })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="full">Full</SelectItem>
-                <SelectItem value="comfortable">Comfortable</SelectItem>
-                <SelectItem value="compact">Compact</SelectItem>
+                <SelectItem value="full">{t('chat.look.widthFull')}</SelectItem>
+                <SelectItem value="comfortable">{t('chat.look.widthComfortable')}</SelectItem>
+                <SelectItem value="compact">{t('chat.look.widthCompact')}</SelectItem>
               </SelectGroup>
             </SelectContent>
           </Select>
         </Field>
         <Field>
-          <FieldLabel>Font scale: {settings.fontScale}%</FieldLabel>
+          <FieldLabel>{t('chat.look.fontScale', { n: settings.fontScale })}</FieldLabel>
           <Slider value={[settings.fontScale]} min={75} max={150} step={5} onValueChange={(v) => updateSettings({ fontScale: (Array.isArray(v) ? v[0] : (v as number)) })} />
         </Field>
         <Field>
-          <FieldLabel>Background opacity: {settings.backgroundOpacity}%</FieldLabel>
+          <FieldLabel>{t('chat.look.opacity', { n: settings.backgroundOpacity })}</FieldLabel>
           <Slider value={[settings.backgroundOpacity]} min={0} max={100} step={2} onValueChange={(v) => updateSettings({ backgroundOpacity: (Array.isArray(v) ? v[0] : (v as number)) })} />
         </Field>
         <Field>
-          <FieldLabel>Show replies</FieldLabel>
+          <FieldLabel>{t('chat.look.replies')}</FieldLabel>
           <Select value={settings.replyDisplay ?? 'live'} onValueChange={(v) => v && updateSettings({ replyDisplay: v as 'live' | 'whole' })}>
-            <SelectTrigger className="w-full" aria-label="Show replies">
+            <SelectTrigger className="w-full" aria-label={t('chat.look.replies')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="live">As the model writes them</SelectItem>
-              <SelectItem value="whole">When they are finished</SelectItem>
+              <SelectItem value="live">{t('chat.look.repliesLive')}</SelectItem>
+              <SelectItem value="whole">{t('chat.look.repliesWhole')}</SelectItem>
             </SelectContent>
           </Select>
         </Field>
         <Field>
-          <FieldLabel>Streaming FPS: {settings.streamingFps}</FieldLabel>
+          <FieldLabel>{t('chat.look.fps', { n: settings.streamingFps })}</FieldLabel>
           <Slider value={[settings.streamingFps]} min={5} max={60} step={5} onValueChange={(v) => updateSettings({ streamingFps: (Array.isArray(v) ? v[0] : (v as number)) })} />
         </Field>
       </FieldGroup>
       <Button variant="outline" size="sm" onClick={() => setSettingsSection('appearance')}>
-        Open full appearance settings
+        {t('chat.look.more')}
       </Button>
     </div>
   )

@@ -1,11 +1,11 @@
-<!-- source: c09bca66bc64 -->
+<!-- source: 1cb7ab60f41d -->
 # Tymczasem: życie poza ekranem
 
 Tymczasem pozwala osobom, które nie są w scenie, robić rzeczy, gdy historia toczy się dalej: Bram sprzedaje konia w porcie, Ada ukrywa księgę, front zbliża się o krok do celu. To wersja testowa, domyślnie wyłączona.
 
 ## Gdzie tego szukać
 
-W czacie: **Tools** w nagłówku, potem **Meanwhile** (gwiazdka obok przypina go do nagłówka). Na telefonie: **Menu**, a potem kafelek **Meanwhile**. Różowa kropka znaczy, że nowiny wejdą do następnej odpowiedzi albo czekają na twoje „tak”.
+W czacie: **Story** w nagłówku, potem **Meanwhile** (gwiazdka obok przypina go do nagłówka). Na telefonie: **Menu**, a potem kafelek **Meanwhile**. Różowa kropka znaczy, że nowiny wejdą do następnej odpowiedzi albo czekają na twoje „tak”.
 
 Jest też w Dashboard: blok **Meanwhile** w otwartym Dashboard i ostatnie pole karty **Quests**. W otwartym Dashboard **Side panel** ma chip **Meanwhile**: naciśnij go, a blok zostanie przypięty obok czatu, naciśnij ponownie, a zniknie (na początku nie jest przypięty). Na telefonie pasek Dashboard nad czatem pokazuje małą klepsydrę, gdy nowiny są w drodze. Arkusz World DM i strona World czatu mają kafelek, który otwiera to samo okno.
 

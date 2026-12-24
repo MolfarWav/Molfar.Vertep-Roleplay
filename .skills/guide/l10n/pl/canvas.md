@@ -1,4 +1,4 @@
-<!-- source: 045cbad8d708 -->
+<!-- source: b3230689c3cc -->
 # Canvas: połączenia czatów, prompt i agenci
 
 Canvas to techniczny warsztat Roleplay: jeden ekran z planszami, na którym widzisz i zmieniasz, jak połączone są czaty i co każdy czat wysyła do modelu. Do grania nie jest potrzebny. Otwórz go, gdy historia potrzebuje kontynuacji, gdy odpowiedź cię zaskoczyła albo gdy budujesz agentów.
@@ -22,7 +22,7 @@ Wybierz czat, aby zobaczyć zapytanie, które wysyła do modelu. Plansza ma dwa 
 - **Parts** wypisuje każdą część zapytania: główny prompt, kartę postaci, personę, wpisy księgi wiedzy, przykładowy dialog, sekcje presetu i historię, każdą z liczbą tokenów i stanem. Część może być wyłączona w presecie, wyłączona dla tego czatu, pusta albo niepotrzebna w tym rodzaju odpowiedzi. Część możesz wyłączyć dla tego jednego czatu, nie dotykając presetu. **Only what is sent** ukrywa resztę, a suma pokazuje, co dostaje model.
 - **Memory** wyjaśnia, dlaczego pamięć wniosła to, co wniosła do ostatniej odpowiedzi: pełny opis jest w [[memory]].
 
-Żeby szybciej zobaczyć tylko to, co zadziałało w ostatniej odpowiedzi, użyj przycisku **Fired** w nagłówku czatu. Widok Memory i **Fired** czytają ten sam zapis; Fired liczy też dla całego czatu.
+Żeby szybciej zobaczyć tylko to, co zadziałało w ostatniej odpowiedzi, użyj **What fired** w menu **Story** w nagłówku czatu. Widok Memory i **What fired** czytają ten sam zapis; What fired liczy też dla całego czatu.
 
 ## Agents and Agent sets
 

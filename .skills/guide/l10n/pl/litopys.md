@@ -1,4 +1,4 @@
-<!-- source: 880a416c3fe3 -->
+<!-- source: 5d63e3d0b40d -->
 # Litopys: kronika opowieści
 
 Litopys (kronika) to długa pamięć jednego czatu. Czyta opowieść w tle i pisze rozdział dla każdej zakończonej sceny oraz fakty, które opowieść ustanowiła. Gdy czat staje się zbyt długi dla okna modelu, kronika niesie opowieść dalej. Używaj jej do długich opowieści; nie musisz jej uruchamiać.
@@ -23,7 +23,7 @@ Litopys (kronika) to długa pamięć jednego czatu. Czyta opowieść w tle i pis
 
 ## Gdzie patrzeć
 
-Naciśnij **Record** w nagłówku czatu (na telefonie w Menu), aby zobaczyć kronikę tego czatu w panelu bocznym. Sekcja **Library** na pasku pokazuje kronikę każdego czatu. Ma dwa widoki: Overview (os czasu, karta dla każdej postaci, czekające propozycje) i Details z zakładkami Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity i Settings. Zakładka Activity rejestruje, co zrobił Litopys, z Undo tam, gdzie to możliwe. Zębatka ("Litopys settings") ustawia, jak pisana jest kronika.
+Otwórz **Memory** w menu **Story** nagłówka czatu (na telefonie w Menu), aby zobaczyć kronikę tego czatu w panelu bocznym. Sekcja **Library** na pasku pokazuje kronikę każdego czatu. Ma dwa widoki: Overview (os czasu, karta dla każdej postaci, czekające propozycje) i Details z zakładkami Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity i Settings. Zakładka Activity rejestruje, co zrobił Litopys, z Undo tam, gdzie to możliwe. Zębatka ("Litopys settings") ustawia, jak pisana jest kronika.
 
 ## Pamięci wcześniejszych czatów słowo w słowo
 

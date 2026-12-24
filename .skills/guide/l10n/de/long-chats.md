@@ -1,4 +1,4 @@
-<!-- source: dd5897a37be1 -->
+<!-- source: f1ab85becbe1 -->
 # Lange Chats und Token-Kosten
 
 Ein Chat, der über Wochen läuft, wächst, und jede Antwort schickt mehr davon an das Modell. Diese Seite ist für alle, deren Antworten langsam oder teuer werden, oder deren Modell den Anfang der Geschichte vergisst.
@@ -7,7 +7,7 @@ Ein Chat, der über Wochen läuft, wächst, und jede Antwort schickt mehr davon 
 
 Standardmäßig wird der ganze Chat gesendet, solange das Fenster Platz hat. Bei einem großen Fenster wachsen die Kosten immer weiter, deshalb hat der Chat-Kopf neben den Story-Werkzeugen eine Schaltfläche **Request size** (auf dem Handy: im Menü). Sie zeigt, wie viele Tokens die letzte Anfrage gesendet hat, den ganzen Prompt so, wie der Anbieter ihn gezählt hat, und welches Modell ihn bekommen hat. Tippe darauf für das Modell, sein Fenster und dein Limit. Sie ist türkis unter drei Vierteln des Limits, ab dort bernsteinfarben und rot mit einem Warnzeichen darüber. Das Canvas Prompt-Board listet jeden Teil einer Anfrage auf ([[canvas]]).
 
-Das Popup hat auch einen Abschnitt **Prompt cache**. Anbieter behalten den Anfang einer Anfrage in einem Cache und berechnen viel weniger für das, was sie daraus lesen, deshalb zeigt er, wie viel der letzten Anfrage aus dem Cache kam (ein Balken und Token-Zahlen), wie viel hineingeschrieben wurde und wie viel zum vollen Preis ging, und die Cache-Einstellung dieses Modells (eingestellt in den Haupt-Settings, Connections and models, das Modell, Cache lifetime: siehe [[vertep:models]]). Mit Keep alive an zeigt er auch, wie viele Keep-alive-Anfragen gesendet wurden und warum er nicht läuft, wenn er nicht läuft. **Show where the cache ends** öffnet den Prompt-Peek mit der Markierung des Schnitts: Blöcke, die aus dem Cache bedient werden, sind grün, der Block, an dem er endet, ist bernsteinfarben, der Rest ist voller Preis, und jede Quelle (Karte, Lorebook, Verlauf...) sagt, ob sie gecacht wurde. Der Schnitt ist eine Schätzung, gezählt mit unserem eigenen Tokenizer. Wenn nach der zweiten Antwort eines Chats nichts gecacht ist, cacht das Modell oder seine Verbindung nicht.
+Wenn die Größe des Fensters des Modells unbekannt ist, sagt das Popup das und bietet an, sie festzulegen. Das Popup hat auch einen Abschnitt **Prompt cache**. Anbieter behalten den Anfang einer Anfrage in einem Cache und berechnen viel weniger für das, was sie daraus lesen, deshalb zeigt er, wie viel der letzten Anfrage aus dem Cache kam (ein Balken und Token-Zahlen), wie viel hineingeschrieben wurde und wie viel zum vollen Preis ging, und die Cache-Einstellung dieses Modells (eingestellt in den Haupt-Settings, Connections and models, das Modell, Cache lifetime: siehe [[vertep:models]]). Mit Keep alive an zeigt er auch, wie viele Keep-alive-Anfragen gesendet wurden und warum er nicht läuft, wenn er nicht läuft. **Show where the cache ends** öffnet den Prompt-Peek mit der Markierung des Schnitts: Blöcke, die aus dem Cache bedient werden, sind grün, der Block, an dem er endet, ist bernsteinfarben, der Rest ist voller Preis, und jede Quelle (Karte, Lorebook, Verlauf...) sagt, ob sie gecacht wurde. Der Schnitt ist eine Schätzung, gezählt mit unserem eigenen Tokenizer. Wenn nach der zweiten Antwort eines Chats nichts gecacht ist, cacht das Modell oder seine Verbindung nicht.
 
 Wenn eine Antwort die Anfrage über das Limit treibt, öffnet sich ein Popup:
 
@@ -37,7 +37,7 @@ Im selben Block hat "Older messages leave the prompt" zwei Möglichkeiten:
 
 An einem natürlichen Bruch startet ein neuer Chat, der den alten fortsetzt, mit einem kleinen Prompt und weiß trotzdem, was passiert ist.
 
-1. Öffne im Chat "More" und wähle **Continue in a new chat**, oder drücke Yes im Popup.
+1. Öffne im Chat das **⋮**-Menü (auf einem Handy: **Menu**, dann **Manage chat**) und wähle **Continue in a new chat**, oder drücke Yes im Popup.
 2. Der neue Chat wird sofort erstellt und öffnet sich. Er behält das Preset und seine Auswahlen, die Persona, das Modell, das Agenten-Set, die Zugreihenfolge einer Gruppe und die World-DM-Welt.
 3. Er bekommt die alte Geschichte als Vorgeschichte, innerhalb des "Backstory budget". Die drei nächstgelegenen früheren Chats werden vollständig gelesen: Kapitel, Fakten und Wendepunkte. Ältere Chats einer langen Kette werden nicht fallen gelassen: Sie reiten in einem verdichteten Teil mit (siehe unten). Die alten Nachrichten werden nicht gesendet.
 
@@ -74,4 +74,4 @@ In der Library, Litopys, kopiert "Save as a book" die Kapitel, Bögen und Fakten
 
 ## Prüfe, was das Modell bekommen hat
 
-Wenn eine Figur etwas vergisst, öffne Canvas > Prompt und wechsle von "Parts" zu "Memory": Es zeigt, welche Fakten hineingegangen sind und welche ausgelassen wurden, und warum. Die Schaltfläche **Fired** im Chat-Kopf zeigt es für die letzte Antwort und den ganzen Chat.
+Wenn eine Figur etwas vergisst, öffne Canvas > Prompt und wechsle von "Parts" zu "Memory": Es zeigt, welche Fakten hineingegangen sind und welche ausgelassen wurden, und warum. **What fired** im **Story**-Menü der Chat-Kopfzeile zeigt es für die letzte Antwort und den ganzen Chat.

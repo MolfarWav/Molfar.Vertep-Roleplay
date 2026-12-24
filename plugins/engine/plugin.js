@@ -8915,8 +8915,8 @@ export function handleRoute(req, host) {
       // fetching every transcript (the studio UI shows both per chat). The meta
       // keeps them (chat-store.js), good while the tail on disk is the one it was
       // written with: one stat call for all tails, a transcript read only for a
-      // chat changed behind the meta's back. The boot sweep deletes chats that
-      // were created and never went anywhere, so it needs hasUser here.
+      // chat changed behind the meta's back. The Chats page lists chats without
+      // a line of the player's apart ("Not started"), so it needs hasUser here.
       let sizes = [];
       try {
         const st = typeof fsx.stat === "function" ? fsx.stat(metas.map((m) => chatTailPath(m.id))) : null;
@@ -8928,7 +8928,7 @@ export function handleRoute(req, host) {
           m.messageCount = s.count;
           m.preview = s.preview;
           m.hasUser = s.hasUser;
-        } catch { m.messageCount = 0; m.preview = ""; m.hasUser = false; }
+        } catch { m.messageCount = 0; m.preview = ""; m.hasUser = true; } // unreadable is not empty: never offered for deletion as "not started"
         // the store's record is the engine's own business, not the list's
         delete m.transcript;
       });

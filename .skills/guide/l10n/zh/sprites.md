@@ -1,4 +1,4 @@
-<!-- source: 752ef529abeb -->
+<!-- source: 11dc6a183199 -->
 # 立绘与立绘窗口
 
 立绘是角色的小图片，每种情绪一张，会显示在聊天上方，并随着故事推进而变化。本页适合想同时看到多个角色（在群组中或使用旁白卡片时）的人，也适合想打造视觉小说效果的人。
@@ -7,7 +7,7 @@
 
 立绘窗口悬浮在聊天上方，显示**一个角色**。它根据该角色自己最近的台词来选图（参见“情绪如何被选择”；不会调用模型），在角色再次说话之前图片会一直保持。把角色写成台词的旁白卡片（“Aria: ……”）会让每个角色各自拥有自己的台词；写成散文的旁白卡片（“Aria laughs with joy”）则让每个角色拥有提到他们的那些句子，当这些句子看不出情绪时，由整条消息来决定。你可以把窗口拖到任意位置，拖动它的下角来调整大小（双击该角可恢复默认大小），按 **×** 可把它折叠成一个小圆片；点圆片即可恢复。
 
-立绘在卡片编辑器的 **Look & voice** 标签页的 **Sprites** 中添加到卡片上。Settings > Chat Behavior 有一个开关，“Expression Sprites”，可以关闭所有窗口，还有两个选择决定哪张图片放在哪里。
+立绘在卡片编辑器的 **Look & voice** 标签页的 **Sprites** 中添加到卡片上。Roleplay settings > Chat behaviour 有一个开关，“Character sprites”，可以关闭所有窗口，还有两个选择决定哪张图片放在哪里。
 
 ## 哪张图片放在哪里
 
@@ -16,7 +16,7 @@
 - **Beside the text**（回复左侧的头像，以及手机上消息框上方的小圆形图片）：Portrait，除非你选择其他。
 - **In the windows**：Waist up，除非你选择其他。
 
-在每个聊天的 Settings > Chat Behavior 中选择：“Sprite beside the text”和“Sprite in the windows”。为一个聊天选择时，在立绘窗口的齿轮中，位于“Which picture goes where, in this chat”下方；“As in Settings”会返回全局设置。缺少所选组的角色会显示其最接近的一组。如果齿轮提示立绘尚未标明它们的视图，请打开卡片的 Sprites 并设置其图片的视图。
+在每个聊天的 Roleplay settings > Chat behaviour 中选择：“Sprite beside the text”和“Sprite in the windows”。为一个聊天选择时，在立绘窗口的齿轮中，位于“Which picture goes where, in this chat”下方；“As in Settings”会返回全局设置。缺少所选组的角色会显示其最接近的一组。如果齿轮提示立绘尚未标明它们的视图，请打开卡片的 Sprites 并设置其图片的视图。
 
 ## 情绪如何被选择
 

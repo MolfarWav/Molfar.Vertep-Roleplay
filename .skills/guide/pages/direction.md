@@ -4,15 +4,15 @@ Direction is for group chats. After each reply a small, cheap "director" model r
 
 ## The bar
 
-In a group chat there is a thin bar under the member bar, marked "Direction" (on a narrow phone only the clapper icon while it is on). Every chip on both bars opens a popup window: a member's portrait (mute, answer now, the card, move; on a phone one **Present** button stands in for the portraits, lists everyone with who is in the scene, and a tap on a name opens the same window), the turn button at the end of the member bar (turn style, group behaviour, auto mode), and the chips below. The "Direction" label opens the same window as **Rules**. From left to right:
+In a group chat with Direction on there is a thin bar under the member bar, marked "Direction" (on a narrow phone only the clapper icon). Every chip on both bars opens a popup window: a member's portrait (mute, answer now, the card, move; on a phone one **Present** button stands in for the portraits, lists everyone with who is in the scene, and a tap on a name opens the same window), the turn button at the end of the member bar (turn style, group behaviour, auto mode), and the chips below. The "Direction" label opens the same window as **Rules**. From left to right:
 
 - **The scene chip**: the kind of scene and who is here ("Alone moment, with Yuzu" or "Lesson, 4 here"). The Dashboard's portraits fade for the members it says are not in the scene. Tap it to see who is here and who is not in the scene, when the last report was made, and a **Report now** button that asks the director again. While the director reads, the chip says "Reading the scene…".
-- **The model chip**: the director's model. If none is picked it shows **Pick a model**. Tap it for the same model list the chat's top bar has: starred models, then every model by connection, with a search box.
-- **The switch**: Direction on or off for this chat. Until a model is picked it is greyed out and says "Pick a model first".
+- **The model chip**: the director's model. Tap it for the same model list the chat's top bar has: starred models, then every model by connection, with a search box.
+- **The switch**: Direction on or off for this chat.
 - **Next**: a chip that appears while a genre rule or a beat of your plan has a note waiting for the next reply ("Next: Yuzu"). The x skips it.
 - **Rules**: opens the Direction window with three tabs, **Rules**, **Plan** and **Log**. Beside the switch, so it stays in view on a phone, with a dot while the rules are on.
 
-With the switch off, the bar folds to "Direction: off" and the chat works as it did before.
+While Direction is off there is no bar, only a **Direction: off** chip in the members strip, and the chat works as it did before. Tap the chip to switch it on; if no director's model is picked yet, it asks for one first.
 
 ## Genre rules
 
@@ -59,7 +59,7 @@ A beat uses the same machinery as a genre rule: after each reply the code checks
 
 ## Picking the model
 
-There is one director model for all chats and all groups. Pick it from any bar, or on the group's **Direction** tab. There is no default: you choose. A small fast model is enough: it costs one short call after each reply.
+There is one director model for all chats and all groups. Pick it from the **Direction: off** chip or from the bar, or on the group's **Direction** tab. There is no default: you choose. A small fast model is enough: it costs one short call after each reply.
 
 A new group chat starts with Direction on as soon as a model is picked. Chats you already had are not touched. Each chat has its own switch.
 
@@ -81,7 +81,7 @@ If the director's answer cannot be read, or the call fails, the scene chip says 
 
 **New group** opens a wide window (full screen on a phone). Name the group, or leave the name blank to use the first three members. Search, narrow with **All**, **Favourites** and **Recent**, tag chips and a sort (Name, Recently used, Most chats), and tap portraits to choose. The chosen members sit in a row on top in speaking order; the arrows move one earlier or later, the x removes. **Next** needs two characters.
 
-After **Next** the group is made and its editor opens with a note: check how it plays, then start the first chat. **Start chat** is the main button. The **Direction** tab sets whether new chats of this group start with Direction on, and shows the director's model. A group on the Groups page opens the same editor, and so does the group's name at the top of its chat. **Convert to group** on a solo chat also opens it, over the chat.
+After **Next** the group is made and its editor opens with a note: check how it plays, then start the first chat. **Start chat** is the main button. The **Direction** tab sets whether new chats of this group start with Direction on, and shows the director's model. A group on the Groups page opens the same editor, and so does the group's name at the top of its chat. **Convert to group** on a solo chat also opens it, over the chat; with only one character it says one more is needed and offers Create or Import. An empty group chat shows "Write the first line" with **Start the scene** and says who will answer.
 
 In the editor, **Customize** arranges the blocks of the open tab: drag a block or pull its side. On **Members**, drag a card (on a phone by the dots) to change the speaking order, and press it to open that member's settings in a popup.
 

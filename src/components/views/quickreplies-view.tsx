@@ -15,6 +15,10 @@ import { useApp } from '@/lib/store'
 import { SectionPage, PaneTitle } from '@/components/shell/section-page'
 import { uid } from '@/lib/tokens'
 import { useConfirm } from '@/components/ui/confirm'
+import { useT } from '@/hooks/use-t'
+import type { QuickReply, QuickReplySet } from '@/lib/types'
+
+const EVENTS = ['onStartup', 'onUser', 'onAi', 'onChatChange'] as const
 
 export function QuickRepliesView() {
   const qrSets = useApp((s) => s.qrSets)
@@ -22,6 +26,29 @@ export function QuickRepliesView() {
   const updateQRSet = useApp((s) => s.updateQRSet)
   const addQRSet = useApp((s) => s.addQRSet)
   const deleteQRSet = useApp((s) => s.deleteQRSet)
+  const t = useT()
+
+  const undo = (message: string, run: () => void) => toast.success(message, { action: { label: t('sc.undo'), onClick: run } })
+  const newSet = () => { addQRSet(); toast.success(t('sc.setCreated')) }
+  const removeReply = (set: QuickReplySet, reply: QuickReply) => {
+    const at = set.replies.findIndex((x) => x.id === reply.id)
+    updateQRSet(set.id, { replies: set.replies.filter((x) => x.id !== reply.id) })
+    undo(t('sc.deleted', { name: reply.label }), () => {
+      const now = useApp.getState().qrSets.find((q) => q.id === set.id)
+      if (!now || now.replies.some((x) => x.id === reply.id)) return
+      updateQRSet(set.id, { replies: [...now.replies.slice(0, at), reply, ...now.replies.slice(at)] })
+    })
+  }
+  const removeSet = (set: QuickReplySet) => {
+    const at = useApp.getState().qrSets.findIndex((q) => q.id === set.id)
+    deleteQRSet(set.id)
+    undo(t('sc.deleted', { name: set.name }), () => {
+      const now = useApp.getState().qrSets
+      if (now.some((q) => q.id === set.id)) return
+      useApp.setState({ qrSets: [...now.slice(0, at), set, ...now.slice(at)] })
+      updateQRSet(set.id, {}) // marks the library as edited, so it is saved and not overwritten by a reload
+    })
+  }
 
   // shortcut sets accumulate; page the editor list (each set is a big card)
   const QR_PAGE = 10
@@ -34,9 +61,9 @@ export function QuickRepliesView() {
       {/* header scrolls WITH the sets (mobile keyboard room) */}
       <ScrollArea className="min-h-0 flex-1">
       <header className="flex items-center gap-2 border-b border-border px-4 py-2.5">
-        <PaneTitle section="quickreplies" count={`${qrSets.length} sets`} icon={<Lightning className="size-4 text-primary" aria-hidden="true" />} />
-        <Button data-guide="shortcuts.new" size="sm" className="ml-auto" onClick={() => { addQRSet(); toast.success('New shortcut set created') }}>
-          <Plus className="size-4" aria-hidden="true" />New set
+        <PaneTitle section="quickreplies" count={t('sc.count', { n: qrSets.length })} icon={<Lightning className="size-4 text-primary" aria-hidden="true" />} />
+        <Button data-guide="shortcuts.new" size="sm" className="ml-auto" onClick={newSet}>
+          <Plus className="size-4" aria-hidden="true" />{t('sc.newSet')}
         </Button>
       </header>
         <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4">
@@ -44,32 +71,29 @@ export function QuickRepliesView() {
             <Empty className="border" data-testid="qr-empty">
               <EmptyHeader>
                 <EmptyMedia variant="icon"><Lightning aria-hidden="true" /></EmptyMedia>
-                <EmptyTitle>Create your first set</EmptyTitle>
-                <EmptyDescription>A set is a group of quick-reply buttons: tap one in a chat to send or insert a ready-made message.</EmptyDescription>
+                <EmptyTitle>{t('sc.emptyTitle')}</EmptyTitle>
+                <EmptyDescription>{t('sc.emptyDesc')}</EmptyDescription>
               </EmptyHeader>
-              <Button size="sm" onClick={() => { addQRSet(); toast.success('New shortcut set created') }}>
-                <Plus className="size-4" aria-hidden="true" />New set
+              <Button size="sm" onClick={newSet}>
+                <Plus className="size-4" aria-hidden="true" />{t('sc.newSet')}
               </Button>
             </Empty>
           )}
           {pagedSets.map((set) => (
             <section key={set.id} className="flex flex-col gap-2 rounded-lg border border-border p-3">
               <div className="flex items-center gap-2">
-                <Input value={set.name} onChange={(e) => updateQRSet(set.id, { name: e.target.value })} className="h-8 w-48 text-sm font-medium" aria-label="Set name" />
+                <Input value={set.name} onChange={(e) => updateQRSet(set.id, { name: e.target.value })} className="h-8 w-48 text-sm font-medium" aria-label={t('sc.setName')} />
                 <label className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
-                  <Switch checked={set.enabled} onCheckedChange={(v) => updateQRSet(set.id, { enabled: v })} aria-label={`Enable ${set.name}`} />
-                  Show in composer
+                  <Switch checked={set.enabled} onCheckedChange={(v) => updateQRSet(set.id, { enabled: v })} aria-label={t('sc.showIn') + ': ' + set.name} />
+                  {t('sc.showIn')}
                 </label>
                 <Button
-                  variant="ghost" size="sm" className="size-7 p-0"
+                  variant="ghost" size="sm" className="size-7 p-0 text-destructive max-md:size-10"
                   onClick={() => void confirm({
-                    title: `Delete ${set.name}?`,
-                    description: 'Every quick reply in the set goes with it.',
-                  }).then((yes) => {
-                    if (!yes) return
-                    deleteQRSet(set.id); toast.success(`Deleted "${set.name}"`)
-                  })}
-                  aria-label={`Delete set ${set.name}`}
+                    title: t('sc.deleteSetQ', { name: set.name }),
+                    description: t('sc.deleteSetHint'),
+                  }).then((yes) => { if (yes) removeSet(set) })}
+                  aria-label={t('sc.delete', { name: set.name })}
                 >
                   <Trash className="size-3.5" aria-hidden="true" />
                 </Button>
@@ -81,45 +105,51 @@ export function QuickRepliesView() {
                       type="color"
                       value={r.color}
                       onChange={(e) => updateQRSet(set.id, { replies: set.replies.map((x) => x.id === r.id ? { ...x, color: e.target.value } : x) })}
-                      aria-label="Button color"
-                      className="size-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                      aria-label={t('sc.color')}
+                      className="size-6 cursor-pointer self-end rounded border-0 bg-transparent p-0 max-md:size-10"
                     />
+                    <label className="flex flex-col gap-0.5 text-caption text-muted-foreground">
+                      {t('sc.label')}
                     <Input
                       value={r.label}
+                      placeholder={t('sc.labelExample')}
                       onChange={(e) => updateQRSet(set.id, { replies: set.replies.map((x) => x.id === r.id ? { ...x, label: e.target.value } : x) })}
-                      className="h-7 w-32 text-xs"
-                      aria-label="Reply label"
+                      className="h-7 w-36 text-xs text-foreground max-md:h-10"
                     />
+                    </label>
+                    <label className="flex min-w-40 flex-1 flex-col gap-0.5 text-caption text-muted-foreground">
+                      {t('sc.message')}
                     <Input
                       value={r.message}
+                      placeholder={t('sc.messageExample')}
                       onChange={(e) => updateQRSet(set.id, { replies: set.replies.map((x) => x.id === r.id ? { ...x, message: e.target.value } : x) })}
-                      className="h-7 min-w-40 flex-1 text-xs"
-                      aria-label="Reply message"
+                      className="h-7 text-xs text-foreground max-md:h-10"
                     />
+                    </label>
                     <Select value={r.mode} onValueChange={(v) => updateQRSet(set.id, { replies: set.replies.map((x) => x.id === r.id ? { ...x, mode: v as never } : x) })}>
-                      <SelectTrigger className="h-7 w-24 text-xs" aria-label="Mode"><SelectValue /></SelectTrigger>
+                      <SelectTrigger className="h-7 w-44 self-end text-xs max-md:h-10" aria-label={t('sc.mode')}><SelectValue>{r.mode === 'send' ? t('sc.send') : t('sc.insert')}</SelectValue></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="send">Send</SelectItem>
-                        <SelectItem value="insert">Insert</SelectItem>
+                        <SelectItem value="send">{t('sc.send')}</SelectItem>
+                        <SelectItem value="insert">{t('sc.insert')}</SelectItem>
                       </SelectContent>
                     </Select>
                     <Button
-                      variant="ghost" size="sm" className="size-7 p-0"
-                      onClick={() => updateQRSet(set.id, { replies: set.replies.filter((x) => x.id !== r.id) })}
-                      aria-label={`Delete ${r.label}`}
+                      variant="ghost" size="sm" className="size-7 self-end p-0 text-destructive max-md:size-10"
+                      onClick={() => removeReply(set, r)}
+                      aria-label={t('sc.delete', { name: r.label })}
                     >
                       <Trash className="size-3.5" aria-hidden="true" />
                     </Button>
                     <div className="flex w-full flex-wrap items-center gap-3 pl-8 text-[11px] text-muted-foreground">
-                      <span>Auto-execute:</span>
-                      {(['onStartup', 'onUser', 'onAi', 'onChatChange'] as const).map((k) => (
-                        <label key={k} className="flex items-center gap-1">
+                      <span>{t('sc.auto')}</span>
+                      {EVENTS.map((k) => (
+                        <label key={k} className="flex items-center gap-1 max-md:min-h-10">
                           <Checkbox
                             checked={r.autoExecute[k]}
                             onCheckedChange={(v) => updateQRSet(set.id, { replies: set.replies.map((x) => x.id === r.id ? { ...x, autoExecute: { ...x.autoExecute, [k]: !!v } } : x) })}
-                            aria-label={`${r.label} ${k}`}
+                            aria-label={`${r.label}: ${t(`sc.ev.${k}`)}`}
                           />
-                          {k.replace('on', 'on ')}
+                          {t(`sc.ev.${k}`)}
                         </label>
                       ))}
                     </div>
@@ -128,19 +158,18 @@ export function QuickRepliesView() {
               </ul>
               <Button
                 variant="outline" size="sm" className="w-fit text-xs"
-                onClick={() => updateQRSet(set.id, { replies: [...set.replies, { id: uid('qr'), label: 'New reply', message: '', color: '#7fb8d9', mode: 'send', autoExecute: { onStartup: false, onUser: false, onAi: false, onChatChange: false } }] })}
+                onClick={() => updateQRSet(set.id, { replies: [...set.replies, { id: uid('qr'), label: t('sc.newReply'), message: '', color: '#7fb8d9', mode: 'send', autoExecute: { onStartup: false, onUser: false, onAi: false, onChatChange: false } }] })}
               >
-                <Plus className="size-3.5" aria-hidden="true" />Add reply
+                <Plus className="size-3.5" aria-hidden="true" />{t('sc.addReply')}
               </Button>
             </section>
           ))}
           <Pager total={qrSets.length} page={clampPage(qrPage, qrSets.length, QR_PAGE)} pageSize={QR_PAGE} onPage={setQrPage} />
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <p>A reply can also run by itself on an event, such as when a chat opens.</p>
-            <InfoTip label="About automation hooks">
-              <p className="font-medium text-foreground">Automation hooks</p>
-              <p>Replies with auto-execute run when the matching event fires: on app startup, after you send a message, after an AI reply commits, and when a chat opens.</p>
-              <p>Slash forms (/continue, /impersonate, /regenerate, /swipe) run the real actions; plain text is sent as your message.</p>
+            <p>{t('sc.autoHint')}</p>
+            <InfoTip label={t('sc.autoMore')}>
+              <p>{t('sc.autoEvents')}</p>
+              <p>{t('sc.autoSlash')}</p>
             </InfoTip>
           </div>
         </div>

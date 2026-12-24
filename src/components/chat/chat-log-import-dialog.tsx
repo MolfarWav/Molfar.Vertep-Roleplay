@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { UploadSimple } from '@phosphor-icons/react'
+import { ArrowSquareIn } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -119,7 +119,7 @@ export function ChatLogImportDialog({
             <label htmlFor="chatlog-text" className="text-sm font-medium">{t('chatlog.paste')}</label>
             <input ref={fileRef} type="file" accept=".txt,.md,.log,text/plain" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => { void pickFile(e.target.files); e.target.value = '' }} />
             <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => fileRef.current?.click()}>
-              <UploadSimple className="size-4" /> {t('chatlog.pickFile')}
+              <ArrowSquareIn className="size-4" /> {t('chatlog.pickFile')}
             </Button>
           </div>
           <Textarea id="chatlog-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('chatlog.placeholder')} className="max-h-56 min-h-32 font-mono text-xs" spellCheck={false} />

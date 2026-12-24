@@ -1,4 +1,4 @@
-<!-- source: dd5897a37be1 -->
+<!-- source: f1ab85becbe1 -->
 # Chat lunghe e costo in token
 
 Una chat che va avanti per settimane cresce, e ogni risposta ne manda sempre di più al modello. Questa pagina è per chi ha risposte che diventano lente o costose, o per chi ha un modello che dimentica l'inizio della storia.
@@ -7,7 +7,7 @@ Una chat che va avanti per settimane cresce, e ogni risposta ne manda sempre di 
 
 Per impostazione predefinita viene inviata tutta la chat finché la finestra ha spazio. Su una finestra grande il costo continua a crescere, quindi l'intestazione della chat ha un pulsante **Request size** accanto agli strumenti della storia (sul telefono: nel Menu). Mostra quanti token ha inviato l'ultima richiesta, l'intero prompt come lo ha contato il provider, e quale modello lo ha ricevuto. Premilo per vedere il modello, la sua finestra e il tuo limite. È color ottanio sotto i tre quarti del limite, ambra da lì in poi, e rosso con un segno di avvertimento oltre. La board Canvas Prompt elenca ogni parte di una richiesta ([[canvas]]).
 
-Il popup ha anche una sezione **Prompt cache**. I provider tengono l'inizio di una richiesta in una cache e fanno pagare molto meno ciò che ne leggono, quindi mostra quanto dell'ultima richiesta è venuto dalla cache (una barra e i conteggi dei token), quanto è stato scritto nella cache e quanto è andato a prezzo pieno, e l'impostazione della cache di questo modello (si imposta nelle impostazioni principali, Connections and models, il modello, Cache lifetime: vedi [[vertep:models]]). Con Keep alive attivo, mostra anche quante richieste keep-alive sono state inviate e perché non è in funzione quando non lo è. **Show where the cache ends** apre il prompt peek con il taglio segnato: i blocchi serviti dalla cache sono verdi, il blocco in cui finisce è ambra, il resto è a prezzo pieno, e ogni fonte (scheda, lorebook, cronologia...) dice se è stata messa in cache. Il taglio è una stima, contata con il nostro tokenizer. Se non c'è nulla in cache dopo la seconda risposta di una chat, il modello o la sua connessione non fa caching.
+Se la dimensione della finestra del modello è sconosciuta, il popup lo dice e offre di impostarla. Il popup ha anche una sezione **Prompt cache**. I provider tengono l'inizio di una richiesta in una cache e fanno pagare molto meno ciò che ne leggono, quindi mostra quanto dell'ultima richiesta è venuto dalla cache (una barra e i conteggi dei token), quanto è stato scritto nella cache e quanto è andato a prezzo pieno, e l'impostazione della cache di questo modello (si imposta nelle impostazioni principali, Connections and models, il modello, Cache lifetime: vedi [[vertep:models]]). Con Keep alive attivo, mostra anche quante richieste keep-alive sono state inviate e perché non è in funzione quando non lo è. **Show where the cache ends** apre il prompt peek con il taglio segnato: i blocchi serviti dalla cache sono verdi, il blocco in cui finisce è ambra, il resto è a prezzo pieno, e ogni fonte (scheda, lorebook, cronologia...) dice se è stata messa in cache. Il taglio è una stima, contata con il nostro tokenizer. Se non c'è nulla in cache dopo la seconda risposta di una chat, il modello o la sua connessione non fa caching.
 
 Quando una risposta porta la richiesta oltre il limite, si apre un popup:
 
@@ -37,7 +37,7 @@ Nello stesso blocco, "Older messages leave the prompt" ha due scelte:
 
 A una pausa naturale, una nuova chat che continua quella vecchia parte con un piccolo prompt e sa comunque cosa è successo.
 
-1. Nella chat, apri "More" e scegli **Continue in a new chat**, oppure premi Yes nel popup.
+1. Nella chat, apri il menu **⋮** (sul telefono: **Menu**, poi **Manage chat**) e scegli **Continue in a new chat**, oppure premi Yes nel popup.
 2. La nuova chat viene creata subito e si apre. Mantiene il preset e le sue scelte, la persona, il modello, l'insieme di agent, l'ordine di turno di un gruppo e il mondo del World DM.
 3. Riceve la vecchia storia come backstory, entro il "Backstory budget". Le tre chat precedenti più vicine vengono lette per intero: capitoli, fatti e punti di svolta. Le chat più vecchie di una lunga catena non vengono scartate: viaggiano in un'unica parte condensata (vedi sotto). I vecchi messaggi non vengono inviati.
 
@@ -74,4 +74,4 @@ Nella Library, Litopys, "Save as a book" copia i capitoli, gli archi e i fatti d
 
 ## Controlla cosa ha ricevuto il modello
 
-Se un personaggio dimentica qualcosa, apri Canvas > Prompt e passa da "Parts" a "Memory": mostra quali fatti sono entrati e quali sono stati lasciati fuori, e perché. Il pulsante **Fired** nell'intestazione della chat lo mostra per l'ultima risposta e per l'intera chat.
+Se un personaggio dimentica qualcosa, apri Canvas > Prompt e passa da "Parts" a "Memory": mostra quali fatti sono entrati e quali sono stati lasciati fuori, e perché. **What fired** nel menu **Story** dell'intestazione della chat lo mostra per l'ultima risposta e per l'intera chat.

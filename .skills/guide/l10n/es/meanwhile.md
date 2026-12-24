@@ -1,11 +1,11 @@
-<!-- source: c09bca66bc64 -->
+<!-- source: 1cb7ab60f41d -->
 # Mientras tanto: la vida fuera de pantalla
 
 Mientras tanto permite que las personas que no están en la escena hagan cosas mientras la historia continúa: Bram vende un caballo en el puerto, Ada esconde el libro de cuentas, un frente se acerca un paso más a su objetivo. Es una versión de prueba, desactivada por defecto.
 
 ## Dónde está
 
-En el chat: **Tools** en el encabezado y luego **Meanwhile** (la estrella a su lado lo fija al encabezado). En un teléfono: **Menu** y luego la casilla **Meanwhile**. Un punto rosa significa que una noticia entra en la siguiente respuesta o espera tu sí.
+En el chat: **Story** en el encabezado y luego **Meanwhile** (la estrella a su lado lo fija al encabezado). En un teléfono: **Menu** y luego la casilla **Meanwhile**. Un punto rosa significa que una noticia entra en la siguiente respuesta o espera tu sí.
 
 También está en el Dashboard: un bloque **Meanwhile** en el Dashboard abierto y la última caja de la pestaña **Quests**. En el Dashboard abierto, el **Side panel** tiene una píldora **Meanwhile**: púlsala y el bloque se fija junto al chat, púlsala otra vez y desaparece (al principio no está fijado). En un teléfono, la barra del Dashboard sobre el chat muestra un pequeño reloj de arena mientras una noticia está en camino. La hoja del World DM y la página World del chat tienen una casilla que abre la misma ventana.
 

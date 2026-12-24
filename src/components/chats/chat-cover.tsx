@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { ChatAvatar } from '@/components/chats/chat-avatar'
 import { NeedsYouBadge } from '@/components/shell/needs-you-badge'
 import { useT } from '@/hooks/use-t'
-import { suggestArchive } from '@/lib/chat-list'
+import { chatToResume, suggestArchive } from '@/lib/chat-list'
 import { timeAgo } from '@/lib/tokens'
 import type { Character, Chat } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -18,13 +18,13 @@ export function ChatCover({ owner, members, chats, waiting, onOpen, onContinue }
   chats: Chat[]
   /** Library proposals waiting in these chats */
   waiting: number
-  /** both get the newest chat, the one played last */
+  /** both get the newest started chat, else the newest */
   onOpen: (chatId: string) => void
   onContinue: (chatId: string) => void
 }) {
   const t = useT()
   const name = owner?.name ?? t('chats.panel.unknown')
-  const newest = chats.reduce((a, b) => (b.updatedAt > a.updatedAt ? b : a))
+  const newest = chatToResume(chats, () => !!owner?.isGroup)!
   const many = chats.length > 1
   const quiet = chats.some((c) => suggestArchive(c))
   return (

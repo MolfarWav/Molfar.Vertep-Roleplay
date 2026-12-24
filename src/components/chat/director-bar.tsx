@@ -26,11 +26,58 @@ export function GroupBars({ chat, group }: { chat: Chat; group: Character }) {
   const last = chat.messages[chat.messages.length - 1]
   const sig = `${chat.messages.length}:${last?.id ?? ''}:${last?.activeSwipe ?? 0}`
   const { state } = useDirectionState(chat.id, sig)
+  const directing = !!state && state.chat.on && !!state.config.model
   return (
     <>
-      <GroupMemberBar chat={chat} group={group} scene={state?.scene ?? null} />
-      {state && <DirectorBar chat={chat} state={state} />}
+      <GroupMemberBar chat={chat} group={group} scene={state?.scene ?? null} direction={state && !directing ? <DirectionOffChip chat={chat} state={state} /> : undefined} />
+      {state && directing && <DirectorBar chat={chat} state={state} />}
     </>
+  )
+}
+
+const saidError = (e: unknown) => toast.error(String((e as Error).message ?? e))
+
+/** Direction while it is off: one chip in the members strip. The director's model is asked for only here, on switching on. */
+export function DirectionOffChip({ chat, state }: { chat: Chat; state: DirectionState }) {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  const model = state.config.model
+  const { label } = useModelEntry(model)
+  const turnOn = () => setDirectionChat(chat.id, { on: true }).then(() => runDirection(chat.id))
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
+        render={
+          <button type="button" className={cn(chipCls, 'border-dashed text-muted-foreground')} aria-label={t('dir.offLabel')} data-testid="director-off">
+            <FilmSlate className="size-4" aria-hidden="true" />
+            <span className="max-[479px]:hidden">{t('dir.offLabel')}</span>
+            <span className="min-[480px]:hidden">{t('dir.title')}</span>
+          </button>
+        }
+      />
+      <DialogContent data-testid="director-off-popup" className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-md" aria-describedby={undefined}>
+        <div className="px-4 py-3 pr-24">
+          <DialogTitle>{model ? t('dir.title') : t('dir.model.title')}</DialogTitle>
+          <p className="mt-0.5 text-xs text-muted-foreground">{t('dir.offHint')}</p>
+          {!model && <p className="mt-0.5 text-xs text-muted-foreground">{t('dir.model.hint')}</p>}
+        </div>
+        {model ? (
+          <div className="flex flex-col gap-2 border-t border-border p-4">
+            <p className="text-xs text-muted-foreground">{t('dir.model.aria', { name: label ?? model })}</p>
+            <Button className="max-md:h-11" data-testid="director-turn-on" onClick={() => { setOpen(false); void turnOn().catch(saidError) }}>{t('dir.turnOn')}</Button>
+          </div>
+        ) : (
+          <ModelPalette
+            value=""
+            onPick={(ref, name, provider) => {
+              setOpen(false)
+              void saveDirectionModel(ref).then(() => { toast.success(t('dir.model.set', { name }), { description: provider }); return turnOn() }).catch(saidError)
+            }}
+            onSettings={() => { setOpen(false); setUpModels(null) }}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
   )
 }
 
@@ -47,7 +94,7 @@ export function DirectorBar({ chat, state }: { chat: Chat; state: DirectionState
         void saveDirectionModel(ref).then(() => toast.success(t('dir.model.set', { name: label }), { description: provider })).catch((e: unknown) => toast.error(String((e as Error).message ?? e)))
       }}
       onToggle={(on) => {
-        void setDirectionChat(chat.id, { on }).then(() => { if (on) void runDirection(chat.id) }).catch((e: unknown) => toast.error(String((e as Error).message ?? e)))
+        void setDirectionChat(chat.id, { on }).then(() => { if (on) void runDirection(chat.id) }).catch(saidError)
       }}
       onReport={() => {
         void runDirection(chat.id, true).then((r) => { if (!r.ok) toast.error(r.message || t(errorKey(r.reason))) })
@@ -74,9 +121,10 @@ export function DirectorBarView({ chatId, state, running, onPickModel, onToggle,
   const lang = resolveLanguage(useApp((s) => s.settings.language))
   const [sheet, setSheet] = useState<{ open: boolean; tab: DirectionTab }>({ open: false, tab: 'rules' })
   const mode = barMode(state)
-  const noModel = mode === 'no-model'
   const lock = state.chat.lock
-  const next = mode !== 'off' && !noModel && state.next?.due ? state.next : null
+  const next = state.next?.due ? state.next : null
+  // off, or no director's model: the chip in the members strip stands for the whole bar
+  if (mode === 'off' || mode === 'no-model') return null
   return (
     <div
       role="group"
@@ -87,7 +135,7 @@ export function DirectorBarView({ chatId, state, running, onPickModel, onToggle,
     >
       {/* the chips scroll inside this strip; the switch stays in view beside it */}
       <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">
-      {chatId && mode !== 'off' && !noModel ? (
+      {chatId ? (
         <button type="button" className={cn(chipCls, 'font-medium')} aria-label={t('dir.title')} aria-haspopup="dialog" data-testid="director-title" onClick={() => setSheet({ open: true, tab: 'rules' })}>
           <FilmSlate className="size-4" aria-hidden="true" />
           <span className="max-[479px]:hidden">{t('dir.title')}</span>
@@ -95,11 +143,11 @@ export function DirectorBarView({ chatId, state, running, onPickModel, onToggle,
       ) : (
         <span className="flex shrink-0 items-center gap-1.5 pl-1 pr-0.5 text-xs font-medium text-muted-foreground" aria-label={t('dir.title')}>
           <FilmSlate className="size-4" aria-hidden="true" />
-          <span className={cn(mode !== 'off' && 'max-[479px]:hidden')}>{mode === 'off' ? t('dir.offLabel') : t('dir.title')}</span>
+          <span className="max-[479px]:hidden">{t('dir.title')}</span>
         </span>
       )}
 
-      {mode !== 'off' && lock && (
+      {lock && (
         <span className="inline-flex min-h-8 shrink-0 items-center rounded-full border border-cta/40 bg-cta/15 text-xs font-medium max-md:min-h-10" data-testid="director-lock">
           <Lock className="ml-2.5 size-3.5 shrink-0" aria-hidden="true" />
           <span className="px-1.5">{t('dir.lock.chip', { names: namesOf(state, lock.ids) })}</span>
@@ -136,29 +184,26 @@ export function DirectorBarView({ chatId, state, running, onPickModel, onToggle,
 
       {(mode === 'report' || mode === 'empty' || mode === 'error') && <SceneChip state={state} mode={mode} running={running} onReport={onReport} />}
 
-      {mode !== 'off' && <ModelChip model={state.config.model} onPick={onPickModel} />}
+      <ModelChip model={state.config.model} onPick={onPickModel} />
       </div>
-      {mode !== 'off' && !noModel && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="relative h-8 shrink-0 gap-1.5 px-2.5 text-xs max-md:h-10 max-[479px]:px-2"
-          data-testid="director-rules"
-          aria-label={state.rules?.on ? `${t('dir.rules.aria')}: ${t('dir.rules.on')}` : t('dir.rules.aria')}
-          onClick={() => setSheet({ open: true, tab: 'rules' })}
-        >
-          <SlidersHorizontal className="size-3.5" aria-hidden="true" /><span>{t('dir.rules')}</span>
-          {state.rules?.on && <span className="size-1.5 rounded-full bg-cta" aria-hidden="true" />}
-        </Button>
-      )}
-      {chatId && mode !== 'off' && !noModel && (
+      <Button
+        variant="ghost"
+        size="sm"
+        className="relative h-8 shrink-0 gap-1.5 px-2.5 text-xs max-md:h-10 max-[479px]:px-2"
+        data-testid="director-rules"
+        aria-label={state.rules?.on ? `${t('dir.rules.aria')}: ${t('dir.rules.on')}` : t('dir.rules.aria')}
+        onClick={() => setSheet({ open: true, tab: 'rules' })}
+      >
+        <SlidersHorizontal className="size-3.5" aria-hidden="true" /><span>{t('dir.rules')}</span>
+        {state.rules?.on && <span className="size-1.5 rounded-full bg-cta" aria-hidden="true" />}
+      </Button>
+      {chatId && (
         <DirectionSheet chatId={chatId} state={state} open={sheet.open} onOpenChange={(open) => setSheet((s) => ({ ...s, open }))} tab={sheet.tab} onTab={(tab) => setSheet((s) => ({ ...s, tab }))} />
       )}
 
       <label className="flex shrink-0 items-center gap-2 pl-1 text-xs">
-        {noModel && <span className="text-muted-foreground" data-testid="director-need-model">{t('dir.pickModelFirst')}</span>}
-        {!noModel && <span className="font-medium max-[479px]:sr-only">{t('dir.on')}</span>}
-        <Switch size="default" checked={state.chat.on && !noModel} disabled={noModel} onCheckedChange={onToggle} aria-label={t('dir.switchAria')} data-testid="director-switch" />
+        <span className="font-medium max-[479px]:sr-only">{t('dir.on')}</span>
+        <Switch size="default" checked={state.chat.on} onCheckedChange={onToggle} aria-label={t('dir.switchAria')} data-testid="director-switch" />
       </label>
     </div>
   )
@@ -240,16 +285,10 @@ function ModelChip({ model, onPick }: { model: string; onPick: (ref: string, lab
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          model ? (
-            <button type="button" className={cn(chipCls, 'max-w-48 max-[479px]:min-w-12 max-[479px]:shrink')} data-testid="director-model" aria-label={t('dir.model.aria', { name: label ?? model })}>
-              <ModelMark model={current?.ref ?? model} className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 truncate">{label}</span>
-            </button>
-          ) : (
-            <Button variant="tonal" size="sm" className="h-8 shrink-0 rounded-full px-3 text-xs max-md:h-10" data-testid="director-model">
-              <ModelMark model="" className="size-3.5" />{t('dir.pickModel')}
-            </Button>
-          )
+          <button type="button" className={cn(chipCls, 'max-w-48 max-[479px]:min-w-12 max-[479px]:shrink')} data-testid="director-model" aria-label={t('dir.model.aria', { name: label ?? model })}>
+            <ModelMark model={current?.ref ?? model} className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 truncate">{label}</span>
+          </button>
         }
       />
       <DialogContent data-testid="director-model-popup" className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-md" aria-describedby={undefined}>

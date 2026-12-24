@@ -1,4 +1,4 @@
-<!-- source: 880a416c3fe3 -->
+<!-- source: 5d63e3d0b40d -->
 # Litopys: 이야기 기록
 
 Litopys(연대기)는 한 채팅의 긴 기억입니다. 배경에서 이야기를 읽고 완성된 장면마다 한 챕터를 쓰며, 이야기가 확립한 사실들도 기록합니다. 채팅이 모델의 창에 비해 너무 길어지면, 이 기록이 이야기를 앞으로 이어 갑니다. 긴 이야기에 사용하세요. 직접 시작할 필요는 없습니다.
@@ -23,7 +23,7 @@ Litopys(연대기)는 한 채팅의 긴 기억입니다. 배경에서 이야기�
 
 ## 어디를 볼까
 
-채팅 헤더의 **Record**(휴대폰에서는 Menu)를 눌러 이 채팅의 기록을 옆 패널에서 보세요. 레일의 **Library** 섹션은 모든 채팅의 기록을 보여줍니다. 두 가지 보기가 있습니다. Overview(타임라인, 등장인물별 카드, 대기 중인 제안)와 Details(Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity, Settings 탭). Activity 탭은 Litopys가 한 일을 기록하며, 가능하면 Undo가 있습니다. 톱니바퀴("Litopys settings")는 기록이 어떻게 쓰이는지 설정합니다.
+채팅 헤더의 **Story** 메뉴에 있는 **Memory**(휴대폰에서는 Menu)를 열어 이 채팅의 기록을 옆 패널에서 보세요. 레일의 **Library** 섹션은 모든 채팅의 기록을 보여줍니다. 두 가지 보기가 있습니다. Overview(타임라인, 등장인물별 카드, 대기 중인 제안)와 Details(Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity, Settings 탭). Activity 탭은 Litopys가 한 일을 기록하며, 가능하면 Undo가 있습니다. 톱니바퀴("Litopys settings")는 기록이 어떻게 쓰이는지 설정합니다.
 
 ## 이전 채팅의 단어 그대로의 기억
 

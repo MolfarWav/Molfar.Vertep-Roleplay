@@ -1,4 +1,4 @@
-<!-- source: edf9107d8c50 -->
+<!-- source: 7fd14b1e2f7e -->
 # Instellingen van lorebook-items
 
 Elke instelling van een lorebook-item en van zijn boek, in de volgorde van de editor, met de standaardwaarde. Gebruik dit wanneer een item te vaak, te zelden of op de verkeerde plek vuurt; [[lorebooks]] legt het geheel uit.
@@ -81,7 +81,7 @@ De eerste drie: "Book default", "On" of "Off".
 
 - **Context %** (25): de ruimte begint bij een kwart van de context van het model, min de antwoordlengte ervan. Een hoger getal maakt haar groter; een lager getal maakt haar niet kleiner.
 - **Budget cap** (0 = geen): een harde grens, in tekens (ongeveer vier per token).
-- **Overflow alert**: bewaard, maar toont nog geen waarschuwing; Fired toont wat het budget wegsneed.
+- **Overflow alert**: bewaard, maar toont nog geen waarschuwing; What fired toont wat het budget wegsneed.
 
 ### Order and chains
 

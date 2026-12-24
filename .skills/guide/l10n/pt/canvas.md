@@ -1,4 +1,4 @@
-<!-- source: 045cbad8d708 -->
+<!-- source: b3230689c3cc -->
 # Canvas: links de chats, o prompt e os agentes
 
 O Canvas é a bancada técnica do Roleplay: uma tela com quadros, onde você vê e muda como os chats se conectam e o que cada chat envia ao modelo. Você não precisa dele para jogar. Abra-o quando uma história precisar de uma sequência, quando uma resposta tiver surpreendido você ou quando você for montar agentes.
@@ -22,7 +22,7 @@ Escolha um chat para ver a solicitação que ele envia ao modelo. O quadro tem d
 - **Parts** lista cada parte da solicitação: o prompt principal, o cartão do personagem, a persona, as entradas de lorebook, o diálogo de exemplo, as seções da predefinição e o histórico, cada uma com a sua contagem de tokens e o seu estado. Uma parte pode estar desligada na predefinição, desligada neste chat, vazia, ou não se aplicar a este tipo de resposta. Você pode desligar uma parte só para este chat, sem mexer na predefinição. **Only what is sent** oculta o resto, e o total mostra o que o modelo recebe.
 - **Memory** explica por que a memória colocou o que colocou na última resposta: [[memory]] tem a descrição completa.
 
-Para uma visão mais rápida apenas do que disparou na última resposta, use o botão **Fired** no cabeçalho do chat. A visão Memory e o **Fired** leem o mesmo registro; o Fired também conta sobre o chat inteiro.
+Para uma visão mais rápida apenas do que disparou na última resposta, use **What fired** no menu **Story** do cabeçalho do chat. A visão Memory e o **What fired** leem o mesmo registro; o What fired também conta sobre o chat inteiro.
 
 ## Agents e Agent sets
 

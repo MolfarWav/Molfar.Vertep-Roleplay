@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useApp } from '@/lib/store'
+import { translationTarget } from '@/lib/translation-target'
 import { j } from '@/lib/engine'
 import type { AppSettings } from '@/lib/types'
 // the engine plugin's language-code table: a name without a code 400s on the http providers
@@ -28,6 +29,7 @@ const AUTO_LABELS: Record<AppSettings['translation']['autoMode'], string> = {
 
 export function TranslationTab() {
   const translation = useApp((s) => s.settings.translation)
+  const target = useApp((s) => translationTarget(s.settings))
   const updateSettings = useApp((s) => s.updateSettings)
   const up = (patch: Partial<typeof translation>) => updateSettings({ translation: { ...translation, ...patch } })
   const [testing, setTesting] = useState(false)
@@ -42,7 +44,7 @@ export function TranslationTab() {
         method: 'POST',
         body: JSON.stringify({
           text: 'The rain kept falling, soft as a whisper.',
-          target: translation.targetLanguage,
+          target,
           provider: translation.provider,
           deeplKey: translation.deeplKey,
         }),
@@ -76,7 +78,7 @@ export function TranslationTab() {
             method: 'POST',
             body: JSON.stringify({
               text: m.swipes[m.activeSwipe]?.content ?? '',
-              target: translation.targetLanguage,
+              target,
               provider: translation.provider,
               deeplKey: translation.deeplKey,
             }),
@@ -144,7 +146,7 @@ export function TranslationTab() {
         )}
         <Field>
           <FieldLabel>Target language</FieldLabel>
-          <Select value={translation.targetLanguage || 'English'} onValueChange={(v) => v && up({ targetLanguage: v })}>
+          <Select value={target} onValueChange={(v) => v && up({ targetLanguage: v })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectGroup>

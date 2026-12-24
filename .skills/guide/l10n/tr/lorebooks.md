@@ -1,4 +1,4 @@
-<!-- source: 7c4e616b6a89 -->
+<!-- source: 00e49e99ff4a -->
 # Lorebook'lar
 
 Bir lorebook bir dünya hakkında kısa notlar tutar: yerler, insanlar, kurallar, nesneler. Her not bir **girdidir** ve modele giden isteğe yalnızca sohbetin ona ihtiyacı olduğunda katılır. Bir dünya kurmak ya da bir karakterin bir şeyi neden bildiğini görmek için bu sayfayı okuyun.
@@ -33,7 +33,7 @@ Prompt panosu bir kitabı tek bir sohbet için kapatabilir ([[canvas]]). Birkaç
 
 ## Neyin tetiklendiğini görmek
 
-**Fired** (sohbet başlığındaki şimşek) son yanıta neyin girdiğini, neyin geride tutulduğunu ve nedenini gösterir ([[memory]]). Bir kitapta **Test triggers** yapıştırılmış bir mesajı kontrol eder ("Use chat" bir sohbetin zamanlayıcılarını ve kartını ödünç verir); kitap listesinin "More" menüsündeki **Active in the open chat** açık sohbeti kontrol eder. İkisi de yalnızca anahtarları okur ve şans zarını asla atmaz.
+**What fired** (sohbet başlığının **Story** menüsü) son yanıta neyin girdiğini, neyin geride tutulduğunu ve nedenini gösterir ([[memory]]). Bir kitapta **Test triggers** yapıştırılmış bir mesajı kontrol eder ("Use chat" bir sohbetin zamanlayıcılarını ve kartını ödünç verir); kitap listesinin "More" menüsündeki **Active in the open chat** açık sohbeti kontrol eder. İkisi de yalnızca anahtarları okur ve şans zarını asla atmaz.
 
 ## İçe aktarma, dışa aktarma, çeviri
 

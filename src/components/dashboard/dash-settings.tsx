@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { useApp } from '@/lib/store'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { useConfirm } from '@/components/ui/confirm'
 import { Input } from '@/components/ui/input'
@@ -245,6 +246,18 @@ function eventsPayload(rows: VocabRow[]) {
     .map(({ id, family, meaning, deltas, level, off }) => (off
       ? { id, off: true }
       : { id, family, meaning, deltas: Object.fromEntries(Object.entries(deltas).sort(([a], [b]) => a.localeCompare(b))), ...(level !== undefined ? { level } : {}) }))
+}
+
+/** An app setting, not part of the form above: it is kept at once, for all cards. */
+function SoulNoticeRow() {
+  const t = useT()
+  const attention = useApp((s) => s.settings.attention)
+  const updateSettings = useApp((s) => s.updateSettings)
+  return (
+    <SettingRow label={t('attn.set.soul')} info={t('attn.set.soulHint')}>
+      <Switch checked={attention?.soul !== false} onCheckedChange={(v) => updateSettings({ attention: { ...attention, soul: v } })} aria-label={t('attn.set.soul')} />
+    </SettingRow>
+  )
 }
 
 export function DashSettings({ chatId, view, onBack, onSaved, onDirty }: {
@@ -634,6 +647,7 @@ function SensorSection({ meta, form, setForm, view, planLog, saving, dirty, onSa
           <SettingRow label={t('dash.set.autoSoul')} info={t('dash.set.autoSoul.hint')}>
             <Switch checked={form.autoSoul} onCheckedChange={(v) => patch({ autoSoul: v })} aria-label={t('dash.set.autoSoul')} />
           </SettingRow>
+          <SoulNoticeRow />
         </Group>
 
         <Group id="reminded" tone="violet" icon={Sparkle} title={t('dash.set.card.reminded')} chips={remindedChips(t, sum)} summary={remindedChips(t, sum).join(' · ')} save={save}>

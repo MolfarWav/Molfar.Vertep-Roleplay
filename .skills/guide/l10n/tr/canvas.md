@@ -1,4 +1,4 @@
-<!-- source: 045cbad8d708 -->
+<!-- source: b3230689c3cc -->
 # Canvas: sohbet bağlantıları, istem ve ajanlar
 
 Canvas, Roleplay'in teknik çalışma tezgâhıdır: sohbetlerin nasıl bağlandığını ve her sohbetin modele ne gönderdiğini gördüğünüz ve değiştirdiğiniz, panolardan oluşan tek bir ekran. Oynamak için buna ihtiyacınız yoktur. Bir hikâyenin devamına ihtiyaç duyduğunuzda, bir yanıt sizi şaşırttığında ya da ajan kurduğunuzda açın.
@@ -22,7 +22,7 @@ Modele gönderdiği isteği görmek için bir sohbet seçin. Panonun iki görün
 - **Parts** isteğin her parçasını listeler: ana istem, karakter kartı, persona, lorebook girdileri, örnek diyalog, preset bölümleri ve geçmiş; her birinin token sayısı ve durumu ile. Bir parça preset'te kapalı, bu sohbet için kapalı, boş ya da bu tür yanıt için geçerli olmayan olabilir. Preset'e dokunmadan bir parçayı yalnızca bu sohbet için kapatabilirsiniz. **Only what is sent** gerisini gizler ve toplam modelin aldığını gösterir.
 - **Memory**, bellek son yanıt için neyi neden koyduğunu açıklar: tam açıklama [[memory]] sayfasındadır.
 
-Yalnızca son yanıtta neyin tetiklendiğine daha hızlı bakmak için sohbet başlığındaki **Fired** düğmesini kullanın. Memory görünümü ve **Fired** aynı kaydı okur; Fired ayrıca tüm sohbet boyunca sayar.
+Yalnızca son yanıtta neyin tetiklendiğine daha hızlı bakmak için sohbet başlığındaki **Story** menüsündeki **What fired** ögesini kullanın. Memory görünümü ve **What fired** aynı kaydı okur; What fired ayrıca tüm sohbet boyunca sayar.
 
 ## Agents ve Agent sets
 

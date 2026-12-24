@@ -2,15 +2,16 @@
 import { Stack } from '@phosphor-icons/react'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useT } from '@/hooks/use-t'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { useApp } from '@/lib/store'
 import type { AltVariant, Character, Chat } from '@/lib/types'
 
 /** The three fields that support alternates. Greetings use swipes instead. */
 const VARIANT_FIELDS = [
-  { key: 'desc', label: 'Description', base: 'description', list: 'descVariants' },
-  { key: 'personality', label: 'Personality', base: 'personality', list: 'personalityVariants' },
-  { key: 'scenario', label: 'Scenario', base: 'scenario', list: 'scenarioVariants' },
+  { key: 'desc', label: 'an.alt.description', base: 'description', list: 'descVariants' },
+  { key: 'personality', label: 'an.alt.personality', base: 'personality', list: 'personalityVariants' },
+  { key: 'scenario', label: 'an.alt.scenario', base: 'scenario', list: 'scenarioVariants' },
 ] as const
 
 /**
@@ -21,6 +22,7 @@ const VARIANT_FIELDS = [
  */
 export function FieldVariantPicker({ chat, character }: { chat: Chat; character: Character }) {
   const updateChat = useApp((s) => s.updateChat)
+  const t = useT()
 
   const available = VARIANT_FIELDS.filter(
     (f) => (character[f.list] as AltVariant[]).length > 0,
@@ -30,7 +32,7 @@ export function FieldVariantPicker({ chat, character }: { chat: Chat; character:
     return (
       <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
         <Stack className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
-        {character.name} has no alternate description, personality or scenario yet. Add them in the character editor to switch framing per chat.
+        {t('an.alt.none', { name: character.name })}
       </p>
     )
   }
@@ -45,9 +47,9 @@ export function FieldVariantPicker({ chat, character }: { chat: Chat; character:
         return (
           <div key={f.key} className="flex flex-col gap-1">
             <Label className="flex items-center gap-2 text-xs">
-              {f.label}
+              {t(f.label)}
               <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground">
-                {formatTokens(estimateTokens(activeText))} tok
+                {formatTokens(estimateTokens(activeText))} {t('lit.unit.tokens')}
               </span>
             </Label>
             <Select
@@ -62,11 +64,11 @@ export function FieldVariantPicker({ chat, character }: { chat: Chat; character:
                 })
               }
             >
-              <SelectTrigger className="h-8 text-xs" aria-label={`${f.label} variant for this chat`}>
+              <SelectTrigger className="h-8 text-xs" aria-label={t(f.label)}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="__base__">Primary (card default)</SelectItem>
+                <SelectItem value="__base__">{t('an.alt.primary')}</SelectItem>
                 {variants.map((v) => (
                   <SelectItem key={v.id} value={v.id}>{v.label}</SelectItem>
                 ))}

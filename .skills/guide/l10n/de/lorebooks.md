@@ -1,4 +1,4 @@
-<!-- source: 7c4e616b6a89 -->
+<!-- source: 00e49e99ff4a -->
 # Lorebooks
 
 Ein Lorebook enthält kurze Notizen über eine Welt: Orte, Personen, Regeln, Dinge. Jede Notiz ist ein **Eintrag**, und sie kommt nur dann in die Anfrage an das Modell, wenn der Chat sie braucht. Lies das, um eine Welt aufzubauen oder um zu sehen, warum eine Figur etwas wusste.
@@ -33,7 +33,7 @@ Das Prompt-Board kann ein Buch für einen Chat abschalten ([[canvas]]). Mehrere 
 
 ## Sehen, was ausgelöst hat
 
-**Fired** (der Blitz in der Chat-Kopfzeile) zeigt, was in die letzte Antwort ging, was zurückgehalten wurde und warum ([[memory]]). In einem Buch prüft **Test triggers** eine eingefügte Nachricht ("Use chat" leiht die Timer und die Karte eines Chats); **Active in the open chat** im "More"-Menü der Bücherliste prüft den offenen Chat. Beide lesen nur Schlüssel und würfeln nie die Chance aus.
+**What fired** (das **Story**-Menü der Chat-Kopfzeile) zeigt, was in die letzte Antwort ging, was zurückgehalten wurde und warum ([[memory]]). In einem Buch prüft **Test triggers** eine eingefügte Nachricht ("Use chat" leiht die Timer und die Karte eines Chats); **Active in the open chat** im "More"-Menü der Bücherliste prüft den offenen Chat. Beide lesen nur Schlüssel und würfeln nie die Chance aus.
 
 ## Importieren, exportieren, übersetzen
 

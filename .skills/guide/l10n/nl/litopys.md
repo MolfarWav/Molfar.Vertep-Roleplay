@@ -1,4 +1,4 @@
-<!-- source: 880a416c3fe3 -->
+<!-- source: 5d63e3d0b40d -->
 # Litopys: het verhaalverslag
 
 Litopys (de kroniek) is het langetermijngeheugen van één chat. Het leest het verhaal op de achtergrond en schrijft een hoofdstuk voor elke afgeronde scène, plus de feiten die het verhaal heeft vastgesteld. Wanneer een chat te lang wordt voor het venster van het model, draagt het verslag het verhaal verder. Gebruik het voor lange verhalen; je hoeft het niet te starten.
@@ -23,7 +23,7 @@ Litopys (de kroniek) is het langetermijngeheugen van één chat. Het leest het v
 
 ## Waar je moet kijken
 
-Druk op **Record** in de chatkop (op een telefoon in het Menu) voor het verslag van deze chat in een zijpaneel. De sectie **Library** van de rail toont het verslag van elke chat. Die heeft twee weergaven: Overview (een tijdlijn, een kaart per personage, wachtende voorstellen) en Details met de tabbladen Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity en Settings. Het tabblad Activity logt wat Litopys deed, met Undo waar mogelijk. Het tandwiel ("Litopys settings") stelt in hoe het verslag wordt geschreven.
+Open **Memory** in het **Story**-menu van de chatkop (op een telefoon in het Menu) voor het verslag van deze chat in een zijpaneel. De sectie **Library** van de rail toont het verslag van elke chat. Die heeft twee weergaven: Overview (een tijdlijn, een kaart per personage, wachtende voorstellen) en Details met de tabbladen Chapters, Facts, Who knows, Turning points, Proposals, Habits, Activity en Settings. Het tabblad Activity logt wat Litopys deed, met Undo waar mogelijk. Het tandwiel ("Litopys settings") stelt in hoe het verslag wordt geschreven.
 
 ## Woord-voor-woord herinneringen aan eerdere chats
 

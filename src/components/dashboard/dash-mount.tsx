@@ -77,9 +77,12 @@ function useDashOpenRequest(wide: boolean, onOpen: (target: DashTarget) => void,
 
 const STRIP_KEY = 'rp.dashStrip'
 
-/** '1' = expanded (the default), '0' = collapsed. Storage may be blocked: never throw. */
-function readExpanded(): boolean {
-  try { return localStorage.getItem(STRIP_KEY) !== '0' } catch { return true }
+/** '1' = expanded, '0' = collapsed, null = never chosen (then an empty panel stays folded). Storage may be blocked: never throw. */
+function readExpanded(): boolean | null {
+  try {
+    const v = localStorage.getItem(STRIP_KEY)
+    return v === null ? null : v !== '0'
+  } catch { return null }
 }
 function writeExpanded(v: boolean) {
   try { localStorage.setItem(STRIP_KEY, v ? '1' : '0') } catch { /* private mode */ }
@@ -172,7 +175,7 @@ export function DashStripMount({ chatId }: { chatId: string }) {
   const avatars = useAvatars(chatId, dash?.view?.order)
   const portrait = usePortraitEdit(avatars)
   const userName = useUserName(chatId)
-  const [expanded, setExpanded] = useState(readExpanded)
+  const [chosen, setExpanded] = useState(readExpanded)
   const pinState = useStripPins()
   const [wideOpen, setWideOpen] = useState(false)
   const [settings, setSettings] = useState(false)
@@ -206,14 +209,17 @@ export function DashStripMount({ chatId }: { chatId: string }) {
     setSettings(true)
   }, 'dashSettingsOpen')
   if (!dash || dash.status === 'absent' || dash.status === 'loading' || (archived && dash.status === 'empty')) return null
-  const toggle = () => setExpanded((v) => { writeExpanded(!v); return !v })
+  // until there is something to show the panel stays folded; it opens by itself with the data, unless folded by hand
+  const expanded = chosen ?? dash.status !== 'empty'
+  const toggle = () => { writeExpanded(!expanded); setExpanded(!expanded) }
 
   if (dash.status === 'empty') {
     if (!expanded) {
       return (
-        <div className="hidden h-full w-7 shrink-0 flex-col items-center border-l border-border bg-card py-2 lg:flex">
-          <button type="button" onClick={toggle} aria-label={t('dash.expand')} title={t('dash.expand')} className="rounded-none p-1 text-muted-foreground hover:text-foreground">
-            <CaretLeft className="size-4" />
+        <div className="hidden h-full w-8 shrink-0 flex-col border-l border-border bg-card lg:flex">
+          <button type="button" onClick={toggle} aria-label={`${t('dash.expand')}: ${t('dash.title')}`} title={t('dash.expand')} className="flex flex-1 flex-col items-center gap-3 py-2 text-muted-foreground hover:bg-accent hover:text-foreground">
+            <CaretLeft className="size-4" aria-hidden="true" />
+            <span className="whitespace-nowrap font-heading text-[13px]" style={{ writingMode: 'vertical-rl' }}>{t('dash.title')}</span>
           </button>
         </div>
       )
@@ -360,21 +366,21 @@ export function DashPhoneMount({ chatId }: { chatId: string }) {
   if (dash.status === 'empty') {
     const hasMessages = (dash.data?.messages ?? 0) > 0
     const carriedBack = !!(dash.data?.inherit?.off && dash.data.inherit.canSwitch)
+    // one short chip at most (the settings are in the menu's "Set up"); a chat with no messages has no bar at all
     return (
-      <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border bg-card px-3 py-1 text-sm lg:hidden">
-        {/* with the "carry it over again" button the bar holds three things: the title takes its own line instead of a cut "T…" */}
-        <span className={cn('min-w-0 flex-1 text-muted-foreground', carriedBack ? 'basis-full' : 'truncate')}>{t('dash.empty.title')}</span>
-        {carriedBack && <CarriedBack chatId={chatId} />}
-        {hasMessages && (
-          <Button size="sm" variant="outline" className="h-10 rounded-none" disabled={dash.refreshing} onClick={() => { void dash.refresh() }}>
-            {dash.refreshing ? t('dash.refreshing') : t('dash.empty.build')}
-          </Button>
+      <>
+        {(hasMessages || carriedBack) && (
+          <div className="flex shrink-0 flex-wrap justify-end gap-2 border-b border-border bg-card px-2 py-1 lg:hidden">
+            {carriedBack && <CarriedBack chatId={chatId} />}
+            {hasMessages && (
+              <Button size="sm" variant="outline" className="h-10 rounded-full" disabled={dash.refreshing} onClick={() => { void dash.refresh() }}>
+                {dash.refreshing ? t('dash.refreshing') : t('dash.empty.build')}
+              </Button>
+            )}
+          </div>
         )}
-        <Button variant="ghost" size="icon-xs" onClick={() => setSettings(true)} aria-label={t('dash.set.title')} title={t('dash.set.title')} className="size-10 rounded-none">
-          <GearSix />
-        </Button>
         <EmptySettingsSheet chatId={chatId} open={settings} onClose={() => setSettings(false)} side="bottom" />
-      </div>
+      </>
     )
   }
 

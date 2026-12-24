@@ -1,7 +1,7 @@
 {
   "name": "World DM",
   "version": "0.1.0",
-  "description": "A game master for the world around the characters (GitHub #52). After a reply, on the player's schedule (every N replies, a scene that stands still, a time skip, or World turn), a DM model reads the new part of the story and keeps the chat's own world lorebook, fronts with clocks and, from the Living world level up, one event for the next reply, added after the chat history. Prose stays canon; an explicit scene freezes the DM. The world book belongs to one chat and stays out of the Lorebooks library. State lives in data/world/state/<chatId>.json.",
+  "description": "A game master for the world around the characters: keeps the chat's own world book (places, fronts and events) up to date between replies.",
   "origin": "local",
   "permissions": [
     "routes",

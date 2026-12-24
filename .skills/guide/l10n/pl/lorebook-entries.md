@@ -1,4 +1,4 @@
-<!-- source: edf9107d8c50 -->
+<!-- source: 7fd14b1e2f7e -->
 # Ustawienia wpisów lorebooka
 
 Każde ustawienie wpisu lorebooka i jego księgi, w kolejności edytora, z wartością domyślną. Użyj tej strony, gdy wpis działa za często, za rzadko albo w złym miejscu; [[lorebooks]] wyjaśnia całość.
@@ -81,7 +81,7 @@ Pierwsze trzy: "Book default", "On" albo "Off".
 
 - **Context %** (25): miejsce zaczyna się od jednej czwartej kontekstu modelu, minus długość jego odpowiedzi. Wyższa liczba je powiększa; niższa go nie zmniejsza.
 - **Budget cap** (0 = brak): twardy limit, w znakach (około czterech na token).
-- **Overflow alert**: zachowany, ale na razie nie pokazuje ostrzeżenia; Fired wymienia, co obciął budżet.
+- **Overflow alert**: zachowany, ale na razie nie pokazuje ostrzeżenia; What fired wymienia, co obciął budżet.
 
 ### Order and chains
 

@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import { X } from '@phosphor-icons/react'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useT } from '@/hooks/use-t'
 import type { Character } from '@/lib/types'
@@ -58,12 +59,23 @@ function SlotRow({ slot, w, onChange }: { slot: SlotKey; w: Wardrobe; onChange: 
 
 export function WardrobeEditor({ c, up }: { c: Character; up: (patch: Partial<Character>) => void }) {
   const t = useT()
+  const [open, setOpen] = useState(false)
   // no base yet: the card's Attire line is what chats start from, so it is shown (and saved on the first edit)
   const fromAttire = !c.wardrobe
   const w = cardWardrobe(c) ?? emptyWardrobe()
   const onChange = (next: Wardrobe) => up({ wardrobe: next })
+  // a card without any clothes gets one button, not 17 empty fields; it opens the same editor
+  const filled = [...BODY_SLOTS, ...WORN_SLOTS].some((s) => itemsIn(w, s).length > 0)
+  if (!filled && !open) {
+    return (
+      <Button variant="outline" size="sm" className="w-fit" onClick={() => setOpen(true)} data-testid="wardrobe-open">
+        {t('ce.wardrobe.start')}
+      </Button>
+    )
+  }
   return (
     <div className="flex flex-col gap-3" data-testid="wardrobe-editor">
+      <h3 className="text-sm font-semibold">{t('ce.wardrobe.start')}</h3>
       <p className="text-xs text-muted-foreground">{t(fromAttire && cardWardrobe(c) ? 'ce.wardrobe.fromAttire' : 'ce.wardrobe.hint')}</p>
       <div className="flex flex-col gap-1.5">
         <span className="text-xs font-medium">{t('ce.wardrobe.body')}</span>

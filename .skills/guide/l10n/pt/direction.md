@@ -1,19 +1,19 @@
-<!-- source: 229d0efb6159 -->
+<!-- source: a7fbce4ebba4 -->
 # Direção: quem está na cena
 
 Direção é para conversas em grupo. Após cada resposta, um modelo "diretor" pequeno e barato lê a cena e diz que tipo de cena é (uma aula, um intervalo, um momento a sós, um encontro) e quais membros estão nela. Membros que não estão lá param de responder e ficam fora do prompt até que a história os traga de volta.
 
 ## A barra
 
-Em uma conversa em grupo, há uma barra fina abaixo da barra de membros, marcada como "Direction" (em um celular estreito, apenas o ícone de claquete enquanto estiver ligada). Todo chip nas duas barras abre uma janela popup: o retrato de um membro (silenciar, responder agora, a ficha, mover; no celular um botão **Present** substitui os retratos, lista todos com quem está na cena, e um toque em um nome abre a mesma janela), o botão de turno no fim da barra de membros (estilo de turno, comportamento do grupo, modo automático), e os chips abaixo. O rótulo "Direction" abre a mesma janela que **Rules**. Da esquerda para a direita:
+Em uma conversa em grupo com a Direção ligada, há uma barra fina abaixo da barra de membros, marcada como "Direction" (em um celular estreito, apenas o ícone de claquete). Todo chip nas duas barras abre uma janela popup: o retrato de um membro (silenciar, responder agora, a ficha, mover; no celular um botão **Present** substitui os retratos, lista todos com quem está na cena, e um toque em um nome abre a mesma janela), o botão de turno no fim da barra de membros (estilo de turno, comportamento do grupo, modo automático), e os chips abaixo. O rótulo "Direction" abre a mesma janela que **Rules**. Da esquerda para a direita:
 
 - **O chip da cena**: o tipo de cena e quem está aqui ("Momento a sós, com Yuzu" ou "Aula, 4 aqui"). Os retratos do Dashboard ficam esmaecidos para os membros que ele diz que não estão na cena. Toque para ver quem está na cena e quem não está, quando foi o último relatório, e um botão **Report now** que pede ao diretor para ler de novo. Enquanto o diretor lê, o chip diz "Reading the scene…".
-- **O chip do modelo**: o modelo do diretor. Se nenhum for escolhido, mostra **Pick a model**. Toque para ver a mesma lista de modelos que a barra superior da conversa: modelos favoritos, depois todos os modelos por conexão, com uma caixa de busca.
-- **O interruptor**: Direção ligada ou desligada nesta conversa. Até que um modelo seja escolhido, ele fica apagado e diz "Pick a model first".
+- **O chip do modelo**: o modelo do diretor. Toque para ver a mesma lista de modelos que a barra superior da conversa: modelos favoritos, depois todos os modelos por conexão, com uma caixa de busca.
+- **O interruptor**: Direção ligada ou desligada nesta conversa.
 - **Next**: um chip que aparece enquanto uma regra de gênero ou um beat do seu plano tem uma nota esperando pela próxima resposta ("Next: Yuzu"). O x o pula.
 - **Rules**: abre a janela de Direção com três abas, **Rules**, **Plan** e **Log**. Fica ao lado do interruptor, então continua visível no celular, com um ponto enquanto as regras estiverem ligadas.
 
-Com o interruptor desligado, a barra se recolhe para "Direction: off" e a conversa funciona como antes.
+Enquanto a Direção está desligada não há barra, apenas um chip **Direction: off** na faixa de membros, e a conversa funciona como antes. Toque no chip para ativá-la; se nenhum modelo de diretor foi escolhido ainda, ele pede um primeiro.
 
 ## Regras de gênero
 
@@ -60,7 +60,7 @@ Um beat usa a mesma engrenagem de uma regra de gênero: após cada resposta, o c
 
 ## Escolhendo o modelo
 
-Há um modelo diretor para todas as conversas e todos os grupos. Escolha-o em qualquer barra, ou na aba **Direction** do grupo. Não há padrão: você escolhe. Um modelo pequeno e rápido basta, pois ele custa uma chamada curta após cada resposta.
+Há um modelo diretor para todas as conversas e todos os grupos. Escolha-o no chip **Direction: off** ou na barra, ou na aba **Direction** do grupo. Não há padrão: você escolhe. Um modelo pequeno e rápido basta, pois ele custa uma chamada curta após cada resposta.
 
 Uma nova conversa de grupo começa com a Direção ligada assim que um modelo é escolhido. Conversas que você já tinha não são alteradas. Cada conversa tem seu próprio interruptor.
 
@@ -82,7 +82,7 @@ Se a resposta do diretor não puder ser lida, ou a chamada falhar, o chip da cen
 
 **New group** abre uma janela ampla (em tela cheia no celular). Dê um nome ao grupo, ou deixe em branco para usar os três primeiros membros. Pesquise, restrinja com **All**, **Favourites** e **Recent**, use chips de etiqueta e uma ordenação (Name, Recently used, Most chats), e toque nos retratos para escolher. Os membros escolhidos ficam em uma fileira no topo, na ordem de fala. As setas movem um lugar antes ou depois, e o x remove. **Next** precisa de dois personagens.
 
-Depois de **Next**, o grupo é criado e o editor abre com uma nota: verifique como ele funciona e depois inicie a primeira conversa. **Start chat** é o botão principal. A aba **Direction** define se as novas conversas deste grupo começam com a Direção ligada, e mostra o modelo do diretor. Um grupo na página de Grupos abre o mesmo editor, e o nome do grupo no topo de sua conversa também. **Convert to group** em uma conversa individual também o abre, sobre a conversa.
+Depois de **Next**, o grupo é criado e o editor abre com uma nota: verifique como ele funciona e depois inicie a primeira conversa. **Start chat** é o botão principal. A aba **Direction** define se as novas conversas deste grupo começam com a Direção ligada, e mostra o modelo do diretor. Um grupo na página de Grupos abre o mesmo editor, e o nome do grupo no topo de sua conversa também. **Convert to group** em uma conversa individual também o abre, sobre a conversa; com apenas um personagem, ele diz que é preciso mais um e oferece Create ou Import. Uma conversa de grupo vazia mostra "Write the first line" com **Start the scene** e diz quem vai responder.
 
 No editor, **Customize** organiza os blocos da aba aberta: arraste um bloco ou puxe sua lateral. Em **Members**, arraste um cartão (no celular, pelos pontos) para mudar a ordem de fala, e pressione-o para abrir as configurações desse membro em uma janela pop-up.
 

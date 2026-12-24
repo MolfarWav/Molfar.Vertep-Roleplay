@@ -1,4 +1,4 @@
-<!-- source: 045cbad8d708 -->
+<!-- source: b3230689c3cc -->
 # Canvas: collegamenti tra chat, prompt e agenti
 
 Canvas è il banco di lavoro tecnico di Roleplay: una sola schermata con delle bacheche, dove vedi e modifichi come sono collegate le chat e cosa ogni chat invia al modello. Per giocare non ne hai bisogno. Aprilo quando una storia ha bisogno di un seguito, quando una risposta ti ha sorpreso, o quando costruisci agenti.
@@ -22,7 +22,7 @@ Scegli una chat per vedere la richiesta che invia al modello. La bacheca ha due 
 - **Parts** elenca ogni parte della richiesta: il prompt principale, la scheda del personaggio, la persona, le voci del lorebook, il dialogo di esempio, le sezioni del preset e la cronologia, ciascuna con il suo conteggio di token e il suo stato. Una parte può essere disattivata nel preset, disattivata per questa chat, vuota, oppure non prevista per questo tipo di risposta. Puoi disattivare una parte per la sola chat, senza toccare il preset. **Only what is sent** nasconde il resto, e il totale mostra ciò che riceve il modello.
 - **Memory** spiega perché la memoria ha inserito ciò che ha inserito nell'ultima risposta: [[memory]] contiene la descrizione completa.
 
-Per un'occhiata più rapida a ciò che si è attivato solo nell'ultima risposta, usa il pulsante **Fired** nell'intestazione della chat. La vista Memory e **Fired** leggono lo stesso registro; Fired conta anche su tutta la chat.
+Per un'occhiata più rapida a ciò che si è attivato solo nell'ultima risposta, usa **What fired** nel menu **Story** dell'intestazione della chat. La vista Memory e **What fired** leggono lo stesso registro; What fired conta anche su tutta la chat.
 
 ## Agenti e set di agenti
 

@@ -1,4 +1,4 @@
-<!-- source: 880a416c3fe3 -->
+<!-- source: 5d63e3d0b40d -->
 # Litopys: 物語の記録
 
 Litopys(年代記)は、ひとつのチャットの長い記憶です。バックグラウンドで物語を読み、終わったシーンごとに一章を書き、物語が確立した事実も書き留めます。チャットがモデルのウィンドウに対して長くなりすぎると、記録が物語を先へ運びます。長い物語に使ってください。自分で始める必要はありません。
@@ -23,7 +23,7 @@ Litopys(年代記)は、ひとつのチャットの長い記憶です。バッ�
 
 ## どこを見るか
 
-チャットヘッダーの **Record**(スマートフォンではメニュー内)を押すと、このチャットの記録がサイドパネルに表示されます。レールの **Library** セクションは、すべてのチャットの記録を表示します。2つのビューがあります。Overview(タイムライン、登場人物ごとのカード、待機中の提案)と、Chapters、Facts、Who knows、Turning points、Proposals、Habits、Activity、Settings のタブがある Details です。Activity タブは Litopys がしたことを記録し、可能なところでは Undo が付きます。歯車(「Litopys settings」)は記録がどう書かれるかを設定します。
+チャットヘッダーの**Story**メニューの**Memory**(スマートフォンではメニュー内)を開くと、このチャットの記録がサイドパネルに表示されます。レールの **Library** セクションは、すべてのチャットの記録を表示します。2つのビューがあります。Overview(タイムライン、登場人物ごとのカード、待機中の提案)と、Chapters、Facts、Who knows、Turning points、Proposals、Habits、Activity、Settings のタブがある Details です。Activity タブは Litopys がしたことを記録し、可能なところでは Undo が付きます。歯車(「Litopys settings」)は記録がどう書かれるかを設定します。
 
 ## 以前のチャットの一言一句そのままの記憶
 

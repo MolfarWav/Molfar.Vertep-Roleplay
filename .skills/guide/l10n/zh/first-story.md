@@ -1,4 +1,4 @@
-<!-- source: 45efabb467af -->
+<!-- source: 7355c8a524a7 -->
 # 你的第一个故事
 
 这是从一个空的Roleplay到运行中故事的最短路径，也是一份关于哪些内容会自动运行、以免你感到意外的清单。你首先需要一个模型连接：参见[[vertep:models]]。
@@ -8,7 +8,7 @@
 1. **获取一张卡片。** 在Home上按“New character”并编写一个，或按“Import card”从文件导入PNG或JSON卡片。你也可以搜索Marketplace部分，或按“With Molfar”让Molfar根据你的想法起草一张卡片。参见[[characters]]。
 2. **保存它。** 卡片编辑器会将编辑内容保存在草稿中，直到你按“Save changes”。
 3. **选择一个人格**（你所扮演的人），在Personas部分中操作，或保留默认设置。“Use this persona”会将其设为你的默认人格。
-4. **开始一个聊天。** 在卡片上按“New chat”。聊天会以卡片的第一条消息打开。
+4. **开始一个聊天。** 在卡片上按“New chat”。当你的角色仍是"You"时，该步骤会先询问"What is your name in the story?"（可以留空）。按**Start**：聊天会以卡片的第一条消息打开。预设和代理在**Style of replies**下。
 5. **检查模型。** 聊天顶部的胶囊菜单有一个Model标签页；在那里选择模型只会更改此聊天。
 6. **书写。** 在每条回复下方，你可以翻阅其他版本（滑动）；最后一个版本上的右箭头会请求一个新版本。若要按方向重做回复，请使用“+”菜单中的“Regenerate with a hint”。若要让回复朝你正在写的消息的方向发展，请在消息中用双方括号写入指示，例如 `I walk in. [[Aria is hiding a secret.]]`：模型会将其理解为舞台指示，而不是你说的话（“+”菜单中的“Stage direction”会为你输入方括号）。消息上的“More”按钮提供编辑、分叉、提示预览等功能。
 

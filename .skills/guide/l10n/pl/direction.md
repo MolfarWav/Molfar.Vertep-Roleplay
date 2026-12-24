@@ -1,19 +1,19 @@
-<!-- source: 229d0efb6159 -->
+<!-- source: a7fbce4ebba4 -->
 # Kierunek: kto jest w scenie
 
 Kierunek działa w czatach grupowych. Po każdej odpowiedzi mały, tani model "reżysera" odczytuje scenę i określa, co to za scena (lekcja, przerwa, chwila sam na sam, randka) oraz którzy członkowie w niej uczestniczą. Członkowie, których nie ma w scenie, przestają odpowiadać i są pomijani w prompcie, dopóki historia ich nie sprowadzi z powrotem.
 
 ## Pasek
 
-W czacie grupowym, pod paskiem członków, jest cienki pasek oznaczony "Direction" (na wąskim telefonie tylko ikona klapera, gdy jest włączona). Każdy chip na obu paskach otwiera okno popup: portret członka (wycisz, odpowiedz teraz, karta, przenieś; na telefonie jeden przycisk **Present** zastępuje portrety, wyświetla listę wszystkich ze wskazaniem, kto jest w scenie, a kliknięcie imienia otwiera to samo okno), przycisk tury na końcu paska członków (styl tury, zachowanie grupy, tryb automatyczny) oraz chipy poniżej. Etykieta "Direction" otwiera to samo okno co **Rules**. Od lewej do prawej:
+W czacie grupowym z włączonym Kierunkiem, pod paskiem członków, jest cienki pasek oznaczony "Direction" (na wąskim telefonie tylko ikona klapera). Każdy chip na obu paskach otwiera okno popup: portret członka (wycisz, odpowiedz teraz, karta, przenieś; na telefonie jeden przycisk **Present** zastępuje portrety, wyświetla listę wszystkich ze wskazaniem, kto jest w scenie, a kliknięcie imienia otwiera to samo okno), przycisk tury na końcu paska członków (styl tury, zachowanie grupy, tryb automatyczny) oraz chipy poniżej. Etykieta "Direction" otwiera to samo okno co **Rules**. Od lewej do prawej:
 
 - **Chip sceny**: rodzaj sceny i kto jest obecny ("Alone moment, with Yuzu" lub "Lesson, 4 here"). Portrety na Dashboardzie bledną dla członków, o których mówi, że nie są w scenie. Kliknij, aby zobaczyć, kto jest w scenie, a kto nie, kiedy powstał ostatni raport oraz przycisk **Report now**, który ponownie pyta reżysera. Gdy reżyser czyta scenę, chip pokazuje "Reading the scene…".
-- **Chip modelu**: model reżysera. Jeśli żaden nie został wybrany, pokazuje **Pick a model**. Kliknij, aby zobaczyć tę samą listę modeli, co na górnym pasku czatu: modele oznaczone gwiazdką, a potem wszystkie modele według połączeń, z polem wyszukiwania.
-- **Przełącznik**: Kierunek włączony lub wyłączony dla tego czatu. Dopóki nie wybierzesz modelu, jest wyszarzony i pokazuje "Pick a model first".
+- **Chip modelu**: model reżysera. Kliknij, aby zobaczyć tę samą listę modeli, co na górnym pasku czatu: modele oznaczone gwiazdką, a potem wszystkie modele według połączeń, z polem wyszukiwania.
+- **Przełącznik**: Kierunek włączony lub wyłączony dla tego czatu.
 - **Next**: chip, który pojawia się, gdy reguła gatunku albo beat z twojego planu ma notatkę czekającą na następną odpowiedź ("Next: Yuzu"). Znak x ją pomija.
 - **Rules**: otwiera okno Kierunku z trzema zakładkami: **Rules**, **Plan** i **Log**. Stoi obok przełącznika, więc na telefonie pozostaje widoczny, z kropką, gdy reguły są włączone.
 
-Gdy przełącznik jest wyłączony, pasek zwija się do "Direction: off" i czat działa jak wcześniej.
+Gdy Kierunek jest wyłączony, nie ma paska, tylko chip **Direction: off** na pasku członków, a czat działa jak wcześniej. Kliknij chip, aby go włączyć; jeśli nie wybrano jeszcze modelu reżysera, najpierw o niego zapyta.
 
 ## Reguły gatunku
 
@@ -60,7 +60,7 @@ Beat korzysta z tego samego mechanizmu co reguła gatunku. Po każdej odpowiedzi
 
 ## Wybór modelu
 
-Jest jeden model reżysera dla wszystkich czatów i wszystkich grup. Wybierz go z dowolnego paska albo z zakładki **Direction** grupy. Nie ma wartości domyślnej: wybierasz sam. Wystarczy mały, szybki model, bo po każdej odpowiedzi wykonuje jedno krótkie wywołanie.
+Jest jeden model reżysera dla wszystkich czatów i wszystkich grup. Wybierz go z chipa **Direction: off** lub z paska albo z zakładki **Direction** grupy. Nie ma wartości domyślnej: wybierasz sam. Wystarczy mały, szybki model, bo po każdej odpowiedzi wykonuje jedno krótkie wywołanie.
 
 Nowy czat grupowy zaczyna się z włączonym Kierunkiem, gdy tylko wybierzesz model. Czaty, które już masz, nie są zmieniane. Każdy czat ma własny przełącznik.
 
@@ -82,7 +82,7 @@ Jeśli odpowiedzi reżysera nie da się odczytać albo wywołanie się nie uda, 
 
 **New group** otwiera szerokie okno (na telefonie pełny ekran). Nazwij grupę albo zostaw nazwę pustą, aby użyć pierwszych trzech członków. Szukaj, zawężaj za pomocą **All**, **Favourites** i **Recent**, używaj chipów tagów i sortowania (Name, Recently used, Most chats), a wybieraj, klikając portrety. Wybrani członkowie stoją w rzędzie na górze, w kolejności wypowiedzi. Strzałki przesuwają o jedno miejsce wcześniej lub później, x usuwa. **Next** wymaga dwóch postaci.
 
-Po **Next** grupa zostaje utworzona, a jej edytor otwiera się z notatką: sprawdź, jak się gra, i rozpocznij pierwszy czat. **Start chat** to główny przycisk. Zakładka **Direction** ustala, czy nowe czaty tej grupy zaczynają się z włączonym Kierunkiem, i pokazuje model reżysera. Grupa na stronie Groups otwiera ten sam edytor, tak samo jak nazwa grupy na górze jej czatu. **Convert to group** na czacie indywidualnym również go otwiera, na wierzchu czatu.
+Po **Next** grupa zostaje utworzona, a jej edytor otwiera się z notatką: sprawdź, jak się gra, i rozpocznij pierwszy czat. **Start chat** to główny przycisk. Zakładka **Direction** ustala, czy nowe czaty tej grupy zaczynają się z włączonym Kierunkiem, i pokazuje model reżysera. Grupa na stronie Groups otwiera ten sam edytor, tak samo jak nazwa grupy na górze jej czatu. **Convert to group** na czacie indywidualnym również go otwiera, na wierzchu czatu; przy tylko jednej postaci mówi, że potrzebna jest jeszcze jedna, i oferuje Create lub Import. Pusty czat grupowy pokazuje "Write the first line" z **Start the scene** i mówi, kto odpowie.
 
 W edytorze **Customize** porządkuje bloki otwartej zakładki: przeciągnij blok albo pociągnij jego bok. Na **Members** przeciągnij kartę (na telefonie za kropki), aby zmienić kolejność wypowiedzi, i naciśnij ją, aby otworzyć ustawienia tego członka w okienku.
 

@@ -13,6 +13,8 @@ import { EffectiveParams } from '@/components/chat/effective-params'
 import { PresetPanel } from '@/components/chat/preset-panel'
 import { AgentsSheet, AgentsTabContext, AgentsTabItems, useAgentsData } from '@/components/chat/agents-panel'
 import { useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
+import { replyRef } from '@/lib/reply-model'
 import { ModelPaletteGroups, setUpModels, itemCls, activeItemCls, actionCls, GROUP_CAP, GroupCapHint } from '@/components/chat/model-palette'
 import {
   Check, Cpu, GearSix, ListChecks, PencilSimple, Robot, SlidersHorizontal, User,
@@ -21,11 +23,11 @@ import {
 // Header menus and the phone quick switcher share the same picker and actions.
 type Tab = 'preset' | 'persona' | 'profile' | 'agents'
 
-const TABS: { id: Tab; label: string; icon: typeof SlidersHorizontal }[] = [
-  { id: 'preset', label: 'Preset', icon: SlidersHorizontal },
-  { id: 'persona', label: 'Persona', icon: User },
-  { id: 'profile', label: 'Model', icon: Cpu },
-  { id: 'agents', label: 'Agents', icon: Robot },
+const TABS: { id: Tab; labelKey: MsgKey; icon: typeof SlidersHorizontal }[] = [
+  { id: 'preset', labelKey: 'quick.preset' as const, icon: SlidersHorizontal },
+  { id: 'persona', labelKey: 'quick.persona' as const, icon: User },
+  { id: 'profile', labelKey: 'quick.model' as const, icon: Cpu },
+  { id: 'agents', labelKey: 'quick.agents' as const, icon: Robot },
 ]
 
 /** 950 -> "950", 13640 -> "13.6k" */
@@ -83,7 +85,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
   const personas = useApp((s) => s.personas)
   const favorites = useApp((s) => s.favorites)
   const models = useApp((s) => s.models)
-  const lastModel = useApp((s) => s.model)
+  const picked = useApp((s) => s.modelFor(chatId))
   const setChatModel = useApp((s) => s.setChatModel)
   const updateChat = useApp((s) => s.updateChat)
   const setChatPreset = useApp((s) => s.setChatPreset)
@@ -100,21 +102,22 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
   const shownPresets = presets.slice(0, GROUP_CAP)
   const totalOf = usePresetTotals([...new Set([chat?.presetId, presets.find((p) => p.isDefault)?.id, ...shownPresets.map((p) => p.id)].filter((x): x is ID => !!x))], chatId, chat?.presetVars, open && tab === 'preset')
   if (!chat) return null
-  // 0.9.2: a chat runs on its own model, else the one chosen last
-  const model = chat.model || lastModel
+  // 0.9.2: a chat runs on its own model, else the one chosen last (else the engine's pick)
+  const model = replyRef(picked, models)
 
   const preset = presets.find((p) => p.id === chat.presetId) ?? presets.find((p) => p.isDefault)
   const persona = personas.find((p) => p.id === chat.personaId) ?? personas.find((p) => p.isDefault)
   // resolve through the catalog so qualified refs AND legacy bare names agree
   const current = model ? (models.find((m) => m.ref === model) ?? models.find((m) => m.id === model) ?? null) : null
   const starred = current ? favorites.find((f) => f.ref === current.ref) : undefined
-  const modelLabel = starred?.name ?? (current ? shortModel(current.id) : null) ?? 'no model'
+  const modelName = starred?.name ?? (current ? shortModel(current.id) : model ? shortModel(model) : null)
+  const modelLabel = !modelName ? t('model.connect') : chat.model ? modelName : t('model.auto', { name: modelName })
   // which models are offered and starred is chosen in the shell's Settings only
   const setUp = setUpModels
   const choose = (ref: string, label: string, provider: string) =>
     pick(() => {
       void setChatModel(chatId, ref)
-      toast.success(`Model: ${label}`, { description: provider })
+      toast.success(t('quick.modelIs', { name: label }), { description: provider })
     })
 
   const pick = (fn: () => void) => {
@@ -127,12 +130,12 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
   const agentsLine = agents.list ? t('ag.onCount', { n: agents.list.items.filter((it) => it.on).length }) : '—'
 
   const searchPlaceholder =
-    tab === 'preset' ? 'Search presets…' : tab === 'persona' ? 'Search personas…' : tab === 'agents' ? t('ag.search') : 'Search models…'
+    tab === 'preset' ? t('quick.searchPreset') : tab === 'persona' ? t('quick.searchPersona') : tab === 'agents' ? t('ag.search') : t('quick.searchModel')
 
   const body = (
     <>
           {/* tab bar */}
-          <div className="flex items-center gap-1 border-b border-border bg-muted/40 p-1.5" role="tablist" aria-label="Switch what to change">
+          <div className="flex items-center gap-1 border-b border-border bg-muted/40 p-1.5" role="tablist" aria-label={t('quick.tabs')}>
             {TABS.map((tb) => (
               <button
                 key={tb.id}
@@ -147,7 +150,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                 )}
               >
                 <tb.icon className="size-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{tb.id === 'agents' ? t('ag.tab') : tb.label}</span>
+                <span className="truncate">{tb.id === 'agents' ? t('ag.tab') : t(tb.labelKey)}</span>
               </button>
             ))}
           </div>
@@ -164,7 +167,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
               >
                 <SlidersHorizontal className="size-4 shrink-0 text-amber-500" aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-semibold">{preset?.name ?? 'No preset'}</span>
+                  <span className="block truncate text-xs font-semibold">{preset?.name ?? t('quick.noPreset')}</span>
                   <span className="block truncate font-mono text-[10px] text-muted-foreground">{presetMeta(preset, preset ? totalOf(preset.id) : undefined, t)}</span>
                 </span>
               </button>
@@ -184,9 +187,9 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                 type="button"
                 onClick={() => { if (preset) go(() => focusPreset(preset.id)) }}
                 className="flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-[11px] font-medium text-foreground hover:border-primary/60 hover:bg-accent"
-                title="Open preset editor"
+                title={t('quick.openPreset')}
               >
-                <PencilSimple className="size-3.5" aria-hidden="true" /> Edit
+                <PencilSimple className="size-3.5" aria-hidden="true" /> {t('quick.edit')}
               </button>
             </div>
           )}
@@ -195,7 +198,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
               type="button"
               onClick={() => { if (persona) go(() => focusPersona(persona.id)) }}
               className="flex w-full items-center gap-2 border-b border-border bg-card px-3 py-2 text-left hover:bg-accent/50"
-              title="Open persona editor"
+              title={t('quick.openPersona')}
             >
               <img
                 src={(persona?.avatar && storedMediaUrl(persona.avatar)) || DEFAULT_AVATAR}
@@ -205,7 +208,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
               />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold">
-                  {persona?.name ?? 'No persona'}
+                  {persona?.name ?? t('quick.noPersona')}
                   {persona?.pronouns ? <span className="ml-1 font-normal text-muted-foreground">· {persona.pronouns}</span> : null}
                 </span>
                 <span className="block truncate text-[10px] text-muted-foreground">
@@ -213,7 +216,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                 </span>
               </span>
               <span className="flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground">
-                <PencilSimple className="size-3" aria-hidden="true" /> Edit
+                <PencilSimple className="size-3" aria-hidden="true" /> {t('quick.edit')}
               </span>
             </button>
           )}
@@ -223,16 +226,16 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-xs font-semibold">{modelLabel}</span>
                 <span className="block truncate font-mono text-[10px] text-muted-foreground">
-                  {current ? `${current.provider} · ${current.id}` : 'engine picks'}
+                  {current ? `${current.provider} · ${current.id}` : model ?? '—'}
                 </span>
               </span>
               <button
                 type="button"
                 onClick={() => go(() => setUp(current?.ref ?? model))}
                 className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[10px] text-muted-foreground hover:bg-accent hover:text-foreground"
-                title="Context, prices and parameters of this model, in Settings"
+                title={t('quick.modelHint')}
               >
-                <GearSix className="size-3" aria-hidden="true" /> Set up
+                <GearSix className="size-3" aria-hidden="true" /> {t('quick.setup')}
               </button>
             </div>
           )}
@@ -242,10 +245,10 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
           <Command>
             <CommandInput placeholder={searchPlaceholder} />
             <CommandList>
-              <CommandEmpty>Nothing matches.</CommandEmpty>
+              <CommandEmpty>{t('quick.none')}</CommandEmpty>
 
               {tab === 'preset' && (
-                <CommandGroup heading={chat.archived ? `Presets · ${t('chats.archive.readOnly')}` : `Presets · ${presets.length}`} className="flex flex-col gap-0.5">
+                <CommandGroup heading={chat.archived ? `${t('quick.presets')} · ${t('chats.archive.readOnly')}` : `${t('quick.presets')} · ${presets.length}`} className="flex flex-col gap-0.5">
                   {shownPresets.map((p) => {
                     const active = p.id === preset?.id
                     return (
@@ -262,7 +265,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                           <span className="block truncate font-mono text-[10px] text-muted-foreground">{presetMeta(p, totalOf(p.id), t)}</span>
                         </span>
                         {p.isDefault && (
-                          <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[9px] text-muted-foreground">default</span>
+                          <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[9px] text-muted-foreground">{t('quick.default')}</span>
                         )}
                       </CommandItem>
                     )
@@ -272,7 +275,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
               )}
 
               {tab === 'persona' && (
-                <CommandGroup heading={`Personas · ${personas.length}`} className="flex flex-col gap-0.5">
+                <CommandGroup heading={`${t('quick.personas')} · ${personas.length}`} className="flex flex-col gap-0.5">
                   {personas.slice(0, GROUP_CAP).map((p) => {
                     const active = p.id === persona?.id
                     return (
@@ -301,7 +304,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
                   <CommandItem value="edit personas" onSelect={() => { if (persona) go(() => focusPersona(persona.id)) }}
                     className={actionCls}>
                     <PencilSimple className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    <span className="flex-1 text-xs">Edit personas…</span>
+                    <span className="flex-1 text-xs">{t('quick.editPersonas')}</span>
                   </CommandItem>
                 </CommandGroup>
               )}
@@ -330,7 +333,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
           type="button"
           onClick={() => { if (persona) { focusPersona(persona.id); onNavigate?.() } }}
           className="flex min-h-12 w-full items-center gap-3 rounded-lg px-1 text-left hover:bg-accent/50"
-          title="Open your persona"
+          title={t('quick.openPersona')}
         >
           <img
             src={(persona?.avatar && storedMediaUrl(persona.avatar)) || DEFAULT_AVATAR}
@@ -339,26 +342,26 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
             onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_AVATAR }}
           />
           <span className="min-w-0 flex-1">
-            <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">You play as</span>
-            <span className="block truncate font-heading text-base">{persona?.name ?? 'No persona'}</span>
+            <span className="block text-[10px] uppercase tracking-wider text-muted-foreground">{t('quick.playAs')}</span>
+            <span className="block truncate font-heading text-base">{persona?.name ?? t('quick.noPersona')}</span>
           </span>
           <PencilSimple className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => unfold('preset')} aria-expanded={open && tab === 'preset'}
             className={cn(rowCls, open && tab === 'preset' ? 'border-amber-500/60 bg-accent' : 'border-border hover:bg-accent/50')}>
-            <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-amber-500"><SlidersHorizontal className="size-3" aria-hidden="true" />Preset</span>
+            <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-amber-500"><SlidersHorizontal className="size-3" aria-hidden="true" />{t('quick.preset')}</span>
             <span className="w-full truncate text-sm">{preset?.name ?? '—'}</span>
           </button>
-          <button type="button" onClick={() => unfold('profile')} aria-expanded={open && tab === 'profile'}
+          <button type="button" onClick={() => { if (model) unfold('profile'); else go(() => setUp(null)) }} aria-expanded={open && tab === 'profile'}
             className={cn(rowCls, open && tab === 'profile' ? 'border-emerald-500/60 bg-accent' : 'border-border hover:bg-accent/50')}>
-            <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-emerald-500"><Cpu className="size-3" aria-hidden="true" />Model</span>
+            <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-emerald-500"><Cpu className="size-3" aria-hidden="true" />{t('quick.model')}</span>
             <span className="w-full truncate font-mono text-xs">{modelLabel}</span>
           </button>
         </div>
         <button type="button" onClick={() => unfold('agents')} aria-expanded={open && tab === 'agents'}
           className={cn(rowCls, 'w-full', open && tab === 'agents' ? 'border-violet-500/60 bg-accent' : 'border-border hover:bg-accent/50')}>
-          <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-violet-500"><Robot className="size-3" aria-hidden="true" />Agents</span>
+          <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-violet-500"><Robot className="size-3" aria-hidden="true" />{t('quick.agents')}</span>
           <span className="w-full truncate text-sm">{agentsLine}</span>
         </button>
         {/* the tiles open their list over the menu, as the header buttons do on a wide screen */}
@@ -381,7 +384,8 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
         label: id === 'agents' ? t('ag.tab') : id === 'profile' ? t('details.model') : id === 'persona' ? t('chats.panel.persona') : t('chats.panel.preset'),
         value: id === 'agents' ? agentsLine : id === 'profile' ? modelLabel : id === 'persona' ? persona?.name : preset?.name,
         tint: id === 'agents' ? 'text-violet-500' : id === 'profile' ? 'text-emerald-500' : id === 'persona' ? 'text-sky-500' : 'text-amber-500',
-        onSelect: () => { setTab(id); setOpen(true) },
+        // with nothing to answer, "Model" goes straight to the place that connects one
+        onSelect: () => { if (id === 'profile' && !model) { setUp(null); return } setTab(id); setOpen(true) },
       })), modelLabel)}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="flex max-h-[92dvh] flex-col gap-0 p-0 sm:max-w-xl" aria-describedby={undefined}>

@@ -7,9 +7,53 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.218.0'
+export const APP_VERSION = '4.219.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.header-story-setup',
+    since: '4.219.0',
+    help: 'chat',
+    keywords: { en: 'header story set up tools editors note fired record memory rename title pinned', uk: 'шапка історія налаштувати інструменти редактори нотатка спрацювало запис пам’ять перейменувати назва закріпити' },
+    title: { en: 'Chat header: Story and Set up', uk: 'Шапка чату: «Історія» й «Налаштувати»' },
+    body: {
+      en: 'Tools is now Story: Author\'s note, Memory, World, Meanwhile and What fired. Editors is now Set up: the card, the preset, the lorebooks. Tap the chat\'s title to rename it.',
+      uk: '«Інструменти» тепер «Історія»: нотатка автора, пам’ять, світ, «Тим часом» і «Що спрацювало». «Редактори» тепер «Налаштувати»: картка, пресет, лорбуки. Натисніть на назву чату, щоб її змінити.',
+    },
+  },
+  {
+    id: 'new.not-started',
+    since: '4.219.0',
+    help: 'chat',
+    keywords: { en: 'not started greeting only empty chats deleted automatically clean up new chat picker', uk: 'не розпочаті лише привітання порожні чати видаляються самі прибрати новий чат вибір' },
+    title: { en: 'Chats with only a greeting stay', uk: 'Чати з самим привітанням лишаються' },
+    body: {
+      en: 'They used to be deleted by themselves at start-up. Now they are folded under Not started in the character\'s window, and only you delete them.',
+      uk: 'Раніше вони видалялися самі під час запуску. Тепер вони згорнуті в «Не розпочаті» у вікні персонажа, і видаляєте їх лише ви.',
+    },
+  },
+  {
+    id: 'new.models-one-place',
+    since: '4.219.0',
+    help: 'setup',
+    keywords: { en: 'models card tasks helper models character writing one page now automatic', uk: 'моделі завдання картки моделі помічників робота з персонажами одна сторінка зараз автоматично' },
+    title: { en: 'Every model on one page', uk: 'Усі моделі на одній сторінці' },
+    body: {
+      en: 'Card tasks and Helper models are gone from the settings: everything is in Models now. Each card says which model works at the moment.',
+      uk: 'Розділів «Завдання картки» й «Моделі помічників» у налаштуваннях більше немає: усе тепер у «Моделях». Кожна картка каже, яка модель працює зараз.',
+    },
+  },
+  {
+    id: 'new.settings-search',
+    since: '4.219.0',
+    help: 'setup',
+    keywords: { en: 'settings search find backup copy restore my data groups', uk: 'налаштування пошук знайти резервна копія відновити мої дані групи' },
+    title: { en: 'Settings: search and a safer restore', uk: 'Налаштування: пошук і безпечніше відновлення' },
+    body: {
+      en: 'Search finds every setting, also by other words for it, and leads to its row. In My data, Restore first shows what the copy holds and asks.',
+      uk: 'Пошук знаходить кожне налаштування, навіть за іншим словом, і веде до його рядка. У «Моїх даних» відновлення спершу показує, що є в копії, і перепитує.',
+    },
+  },
   {
     id: 'new.rumour-circles',
     since: '4.218.0',
@@ -17,8 +61,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'rumour rumours group place guild crew talk overhear gossip meanwhile switch goes round', uk: 'чутка чутки гурт група місце гільдія балачки підслухати плітки тим часом перемикач ходять' },
     title: { en: 'Rumours go round groups and places', uk: 'Чутки ходять гуртами й місцями' },
     body: {
-      en: 'Somebody who carries a rumour may tell a whole group or everybody at a place. When you come there, you may overhear it. A secret never spreads this way. Tools > Meanwhile: the Rumours tab says who talks of it, Settings has the switch.',
-      uk: 'Хто несе чутку, може розповісти її цілому гурту або всім у певному місці. Коли ви туди прийдете, можете її підслухати. Таємниця так не поширюється ніколи. «Інструменти» > «Тим часом»: вкладка «Чутки» каже, хто про це говорить, а перемикач є в «Налаштуваннях».',
+      en: 'Somebody who carries a rumour may tell a whole group or everybody at a place. When you come there, you may overhear it. A secret never spreads this way. Story > Meanwhile: the Rumours tab says who talks of it, Settings has the switch.',
+      uk: 'Хто несе чутку, може розповісти її цілому гурту або всім у певному місці. Коли ви туди прийдете, можете її підслухати. Таємниця так не поширюється ніколи. «Історія» > «Тим часом»: вкладка «Чутки» каже, хто про це говорить, а перемикач є в «Налаштуваннях».',
     },
   },
   {
@@ -39,8 +83,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'delete files deleted chats leftovers disk space clean up data settings', uk: 'видалити файли видалених чатів залишки місце на диску прибрати дані налаштування' },
     title: { en: 'Clean up after deleted chats', uk: 'Приберіть за видаленими чатами' },
     body: {
-      en: 'Chats deleted before 4.214.0 left their Dashboard, world and agent records on the disk. Settings > Data says how many files there are, and "Delete files of deleted chats" removes them after you confirm. The chats you have are not touched.',
-      uk: 'Чати, видалені до версії 4.214.0, лишили на диску записи панелі сцени, світу й агентів. Налаштування > Data показує, скільки їх, а «Видалити файли видалених чатів» прибирає їх після підтвердження. Чатів, які у вас є, це не зачіпає.',
+      en: 'Chats deleted before 4.214.0 left their Dashboard, world and agent records on the disk. Roleplay settings > My data says how many files there are, and "Delete files of deleted chats" removes them after you confirm. The chats you have are not touched.',
+      uk: 'Чати, видалені до версії 4.214.0, лишили на диску записи панелі сцени, світу й агентів. «Налаштування Roleplay» > «Мої дані» показує, скільки їх, а «Видалити файли видалених чатів» прибирає їх після підтвердження. Чатів, які у вас є, це не зачіпає.',
     },
   },
   {
@@ -123,8 +167,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'meanwhile news off screen reaches scene pull in leave rumour tools dashboard block side panel pin', uk: 'тим часом новина за кадром доходить до сцени втягнути лишити чутка інструменти панель блок закріпити' },
     title: { en: 'News from off screen reaches you', uk: 'Новини з-за кадру доходять до вас' },
     body: {
-      en: 'What people do off screen now comes into the story by itself, one piece of news at a time: somebody tells it, sends word, or a trace of it is found. Tools > Meanwhile shows what is on its way; you can pull it in, leave it off screen or remove it. The Dashboard has a Meanwhile block too, and Side panel can pin it.',
-      uk: 'Те, що люди роблять за кадром, тепер саме приходить в історію, по одній новині: її хтось розповідає, передає звісткою або лишається слід. «Інструменти» > «Тим часом» показує, що в дорозі: новину можна втягнути в сцену, лишити за кадром або прибрати. У панелі теж є блок «Тим часом», а «Бічна панель» може його закріпити.',
+      en: 'What people do off screen now comes into the story by itself, one piece of news at a time: somebody tells it, sends word, or a trace of it is found. Story > Meanwhile shows what is on its way; you can pull it in, leave it off screen or remove it. The Dashboard has a Meanwhile block too, and Side panel can pin it.',
+      uk: 'Те, що люди роблять за кадром, тепер саме приходить в історію, по одній новині: її хтось розповідає, передає звісткою або лишається слід. «Історія» > «Тим часом» показує, що в дорозі: новину можна втягнути в сцену, лишити за кадром або прибрати. У панелі теж є блок «Тим часом», а «Бічна панель» може його закріпити.',
     },
   },
   // What's new
@@ -168,8 +212,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'sprite sprites portrait waist up full body beside the text windows which picture goes where emotion mood face add a folder', uk: 'спрайт спрайти портрет по пояс повний зріст біля тексту у вікнах яка картинка де емоція настрій обличчя додати папку' },
     title: { en: 'Choose which sprite goes where', uk: 'Вибирайте, який спрайт де' },
     body: {
-      en: 'If a character has portrait, waist-up and full-body sprites, the portrait now stands beside the text and waist up in the windows. Change it in Settings > Chat Behavior, or for one chat in the gear of a sprite window. The right emotion also comes up more often, and the card takes a whole folder of sprites.',
-      uk: 'Якщо персонаж має портрет, спрайти по пояс і на повний зріст, то тепер портрет стоїть біля тексту, а у вікнах картинка по пояс. Змінити це можна в «Налаштування > Chat Behavior», а для одного чату в шестірні вікна спрайта. Правильна емоція трапляється частіше, а картка приймає цілу папку спрайтів.',
+      en: 'If a character has portrait, waist-up and full-body sprites, the portrait now stands beside the text and waist up in the windows. Change it in Roleplay settings > Chat behaviour, or for one chat in the gear of a sprite window. The right emotion also comes up more often, and the card takes a whole folder of sprites.',
+      uk: 'Якщо персонаж має портрет, спрайти по пояс і на повний зріст, то тепер портрет стоїть біля тексту, а у вікнах картинка по пояс. Змінити це можна в «Налаштування > Поведінка чату», а для одного чату в шестірні вікна спрайта. Правильна емоція трапляється частіше, а картка приймає цілу папку спрайтів.',
     },
   },
   {
@@ -288,8 +332,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'creator notes author nickname source char macro card v3 import link css markdown', uk: 'нотатки творця автор прізвисько джерело char макрос картка v3 імпорт посилання css markdown' },
     title: { en: 'Creator notes first, nickname and source', uk: 'Нотатки автора першими, прізвисько й джерело' },
     body: {
-      en: 'Opening a card now shows its creator notes first, with the author\'s Markdown and CSS, and the author\'s name beside them; fold them away if they spoil the story. A card can have a Nickname (under the name in Core): the chat calls the character by it and {{char}} reads it, so the name can describe the idea of the card. In Settings, Chat Behavior, "Nickname only in {{char}}" keeps the card name in the chat. Source (More, Advanced) lists where the card came from; an import from a link fills it.',
-      uk: 'Картка тепер відкривається з нотаток автора, з його Markdown і CSS та ім’ям поруч; згорніть їх, якщо вони спойлерять сюжет. Картка може мати прізвисько (під ім’ям у вкладці Core): чат називає ним персонажа, і {{char}} бере його, тож ім’я може описувати ідею картки. У Settings, Chat Behavior перемикач «Прізвисько лише в {{char}}» лишає в чаті ім’я картки. Джерело (More, Advanced) показує, звідки картка; імпорт за посиланням заповнює його сам.',
+      en: 'Opening a card now shows its creator notes first, with the author\'s Markdown and CSS, and the author\'s name beside them; fold them away if they spoil the story. A card can have a Nickname (under the name in Core): the chat calls the character by it and {{char}} reads it, so the name can describe the idea of the card. In Roleplay settings, Chat behaviour (under More), "Nickname only in {{char}}" keeps the card name in the chat. Source (More, Advanced) lists where the card came from; an import from a link fills it.',
+      uk: 'Картка тепер відкривається з нотаток автора, з його Markdown і CSS та ім’ям поруч; згорніть їх, якщо вони спойлерять сюжет. Картка може мати прізвисько (під ім’ям у вкладці Core): чат називає ним персонажа, і {{char}} бере його, тож ім’я може описувати ідею картки. У «Налаштуваннях», «Поведінка чату» (блок «Ще»), перемикач «Прізвисько лише в {{char}}» лишає в чаті ім’я картки. Джерело (More, Advanced) показує, звідки картка; імпорт за посиланням заповнює його сам.',
     },
   },
   {
@@ -519,8 +563,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'direction director group chat scene who is here present away lock only her return model bar log', uk: 'режисура режисер груповий чат сцена хто тут присутні відсутні фіксація тільки вона повернення модель плашка лог' },
     title: { en: 'Direction: who is in a group chat’s scene', uk: 'Режисура: хто в сцені групового чату' },
     body: {
-      en: 'A group chat has a new bar under the members: Direction. After each reply a small director model reads the kind of scene and who is in it; members who are not there stop answering and stay out of the prompt as one line until the story brings them back. Pick the director’s model on the bar (one for all chats, no default), and switch it on or off per chat. A member’s popover can hold the scene to her (Only her in the scene); Release the lock brings the others back on the next reply. New group chats start with it on once a model is picked.',
-      uk: 'У груповому чаті з’явилася нова плашка під учасниками: Direction. Після кожної відповіді маленька модель-режисер визначає, що це за сцена і хто в ній; учасниці, яких там немає, перестають відповідати й лишаються в промпті одним рядком, доки історія їх не поверне. Оберіть модель режисера на плашці (одна на всі чати, без типової) і вмикайте чи вимикайте її для кожного чату. У поповері учасниці можна залишити в сцені тільки її (Only her in the scene); Release the lock повертає інших у наступній відповіді. Нові групові чати починають з увімкненою режисурою, якщо модель обрано.',
+      en: 'A group chat has a new bar under the members: Direction. After each reply a small director model reads the kind of scene and who is in it; members who are not there stop answering and stay out of the prompt as one line until the story brings them back. While it is off, a Direction: off chip stands in the members strip; switching it on there asks for the director’s model (one for all chats, no default). Each chat has its own switch. A member’s popover can hold the scene to her (Only her in the scene); Release the lock brings the others back on the next reply. New group chats start with it on once a model is picked.',
+      uk: 'У груповому чаті з’явилася нова плашка під учасниками: Direction. Після кожної відповіді маленька модель-режисер визначає, що це за сцена і хто в ній; учасниці, яких там немає, перестають відповідати й лишаються в промпті одним рядком, доки історія їх не поверне. Поки її вимкнено, у смузі учасників стоїть чип «Режисура: вимкнено»; увімкнення там просить обрати модель режисера (одна на всі чати, без типової). Перемикач у кожного чату свій. У поповері учасниці можна залишити в сцені тільки її (Only her in the scene); Release the lock повертає інших у наступній відповіді. Нові групові чати починають з увімкненою режисурою, якщо модель обрано.',
     },
   },
   {
@@ -601,10 +645,10 @@ const HAND_TIPS: Tip[] = [
     target: 'chat.backstage',
     open: { view: 'chat', narrowPanel: 'chat-menu' },
     keywords: { en: 'backstage curtain card preset lorebook library world dashboard settings maker tone', uk: 'за лаштунками завіса картка пресет лорбук бібліотека світ дашборд налаштування тон' },
-    title: { en: 'Backstage: what makes the story', uk: 'За лаштунками: з чого зроблена історія' },
+    title: { en: 'Set up: what makes the story', uk: 'Налаштувати: з чого зроблена історія' },
     body: {
-      en: 'Chat header → Backstage (on a phone: Menu → Backstage) opens, over the chat, the places that make this story: the card, the preset, its lorebooks, What fired, the Library, the World and the Dashboard settings. Close the drawer and you are on the same message. Drawers of the maker’s side now wear a small Backstage chip and a slightly different tone.',
-      uk: 'Шапка чату → «За лаштунками» (на телефоні: Меню → «За лаштунками») відкриває поверх чату місця, з яких зроблена ця історія: картку, пресет, його лорбуки, «Що спрацювало», Library, World і налаштування Dashboard. Закрийте шухляду — і ви на тому самому повідомленні. Шухляди з боку творця тепер мають маленький значок Backstage і трохи інший тон.',
+      en: 'Chat header → Set up (on a phone: Menu → Set up) opens, over the chat, the places that make this story: the card, the preset, its lorebooks and the Dashboard settings, plus Customize layout. What fired, Memory and World are under Story. Close the drawer and you are on the same message. Drawers of the maker’s side now wear a small Backstage chip and a slightly different tone.',
+      uk: 'Шапка чату → «Налаштувати» (на телефоні: Меню → «Налаштувати») відкриває поверх чату місця, з яких зроблена ця історія: картку, пресет, його лорбуки й налаштування панелі, а також «Налаштувати макет». «Що спрацювало», «Пам’ять» і «Світ» — у меню «Історія». Закрийте шухляду — і ви на тому самому повідомленні. Шухляди з боку творця тепер мають маленький значок Backstage і трохи інший тон.',
     },
   },
   {
@@ -614,8 +658,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'meanwhile life off screen people away events secrets who knows rumours journal tools test version', uk: 'тим часом життя за кадром люди поза сценою події таємниці хто знає журнал вікно світу тестова версія' },
     title: { en: 'Meanwhile: life off screen, and who knows what', uk: 'Тим часом: життя за кадром і хто що знає' },
     body: {
-      en: 'A test version, off by default: open Tools > Meanwhile in the chat and switch it on. When a scene ends or hours of story pass, people who are not in the scene act, and only they and their witnesses know it; the events reach replies as memory and show in the Dashboard journal as its window allows. The Library has a new Who knows tab: a map of secrets and who knows them.',
-      uk: 'Тестова версія, типово вимкнена: у чаті відкрийте «Інструменти» > «Тим часом» і ввімкніть. Коли сцена закінчується або минають години історії, люди поза сценою діють, і знають про це лише вони та свідки; події потрапляють у відповіді як пам’ять і показуються в журналі Dashboard так, як дозволяє вікно. У Library є нова вкладка «Хто знає»: мапа таємниць і того, хто їх знає.',
+      en: 'A test version, off by default: open Story > Meanwhile in the chat and switch it on. When a scene ends or hours of story pass, people who are not in the scene act, and only they and their witnesses know it; the events reach replies as memory and show in the Dashboard journal as its window allows. The Library has a new Who knows tab: a map of secrets and who knows them.',
+      uk: 'Тестова версія, типово вимкнена: у чаті відкрийте «Історія» > «Тим часом» і ввімкніть. Коли сцена закінчується або минають години історії, люди поза сценою діють, і знають про це лише вони та свідки; події потрапляють у відповіді як пам’ять і показуються в журналі Dashboard так, як дозволяє вікно. У Library є нова вкладка «Хто знає»: мапа таємниць і того, хто їх знає.',
     },
   },
   {
@@ -768,8 +812,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'agents offer new chat step ready agents suggested cost batch reminder portrait update from the story', uk: 'агенти пропозиція новий чат крок готові агенти рекомендовані вартість пакет нагадування портрет оновити з історії' },
     title: { en: 'Ready agents when a chat starts', uk: 'Готові агенти під час старту чату' },
     body: {
-      en: 'The step before a new chat has a fold, Agents (optional). Each ready agent shows what it reads, what it can change or show and what it costs per reply; nothing is on until you turn it on, and Start installs and allows only what you chose. In a character card, Memory tab, the portrait has an Update from the story button that proposes up to four blocks, and an option to remind near the newest message.',
-      uk: 'У кроці перед новим чатом є блок «Агенти (за бажанням)». Кожен готовий агент показує, що читає, що може змінити чи показати і скільки коштує на відповідь; нічого не ввімкнено, доки ви не ввімкнете, а «Почати» встановлює й дозволяє лише обране. У картці персонажа, вкладка Memory, портрет має кнопку «Оновити з історії», яка пропонує до чотирьох блоків, і опцію нагадування біля найновішого повідомлення.',
+      en: 'The step before a new chat has, under Style of replies, a fold Agents (optional). Each ready agent shows what it reads, what it can change or show and what it costs per reply; nothing is on until you turn it on, and Start installs and allows only what you chose. In a character card, Memory tab, the portrait has an Update from the story button that proposes up to four blocks, and an option to remind near the newest message.',
+      uk: 'У кроці перед новим чатом, у «Стиль відповідей», є блок «Агенти (за бажанням)». Кожен готовий агент показує, що читає, що може змінити чи показати і скільки коштує на відповідь; нічого не ввімкнено, доки ви не ввімкнете, а «Почати» встановлює й дозволяє лише обране. У картці персонажа, вкладка Memory, портрет має кнопку «Оновити з історії», яка пропонує до чотирьох блоків, і опцію нагадування біля найновішого повідомлення.',
     },
   },
   {
@@ -836,8 +880,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'deep memory archive archived chats word for word verbatim earlier chats detail forgot fired quote', uk: 'глибока пам’ять архів архівні чати дослівно слово в слово попередні чати деталь забула спрацювало цитата' },
     title: { en: 'Details from old chats come back', uk: 'Деталі зі старих чатів повертаються' },
     body: {
-      en: 'When a new chat continues an earlier one, the earlier chat goes to the Archive and is indexed at once. Now, when what is being said shares rare words with an old passage, one or two original passages (a cloak\'s colour, an exact promise) are added to the prompt. It is on by default and costs no model call; switch it off in the Library, Litopys settings, In the prompt. The Fired panel, Whole chat, counts in how many replies it helped.',
-      uk: 'Коли новий чат продовжує попередній, той іде в Архів і одразу індексується. Тепер, коли сказане ділить рідкісні слова зі старим уривком, до промпту додаються один-два оригінальні уривки (колір плаща, точна обіцянка). Увімкнено за замовчуванням, без виклику моделі; вимкнути можна в Library, налаштуваннях Litopys, блок In the prompt. Панель Fired, Whole chat, рахує, у скількох відповідях це допомогло.',
+      en: 'When a new chat continues an earlier one, the earlier chat goes to the Archive and is indexed at once. Now, when what is being said shares rare words with an old passage, one or two original passages (a cloak\'s colour, an exact promise) are added to the prompt. It is on by default and costs no model call; switch it off in the Library, Litopys settings, In the prompt. What fired, Whole chat, counts in how many replies it helped.',
+      uk: 'Коли новий чат продовжує попередній, той іде в Архів і одразу індексується. Тепер, коли сказане ділить рідкісні слова зі старим уривком, до промпту додаються один-два оригінальні уривки (колір плаща, точна обіцянка). Увімкнено за замовчуванням, без виклику моделі; вимкнути можна в Library, налаштуваннях Litopys, блок In the prompt. «Що спрацювало», Whole chat, рахує, у скількох відповідях це допомогло.',
     },
   },
   {
@@ -880,8 +924,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'changes since your last reply dashboard line under reply mood trust place quest', uk: 'зміни відповідь рядок панель під відповіддю настрій довіра місце квест' },
     title: { en: 'What changed, under the newest reply', uk: 'Що змінилось, під найновішою відповіддю' },
     body: {
-      en: 'Under the newest reply a muted line says what the Dashboard recorded for it, for example Changed: Ada, trust fell, mood calm to tense. Tap it to see the changes, and tap a change to open it in the Dashboard. You can hide it in Settings, Chat Behavior.',
-      uk: 'Під найновішою відповіддю є приглушений рядок, що саме записала панель: наприклад Змінилося: Ada, довіра впала, настрій calm → tense. Натисніть його, щоб побачити зміни, а зміну, щоб відкрити її в Dashboard. Вимкнути можна в Settings, Chat Behavior.',
+      en: 'Under the newest reply a muted line says what the Dashboard recorded for it, for example Changed: Ada, trust fell, mood calm to tense. Tap it to see the changes, and tap a change to open it in the Dashboard. You can hide it in Roleplay settings, Chat behaviour.',
+      uk: 'Під найновішою відповіддю є приглушений рядок, що саме записала панель: наприклад Змінилося: Ada, довіра впала, настрій calm → tense. Натисніть його, щоб побачити зміни, а зміну, щоб відкрити її в Dashboard. Вимкнути можна в «Налаштуваннях», «Поведінка чату».',
     },
   },
   {
@@ -913,8 +957,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'lorebook folder folders nested group tidy entries drag drop colour color drawer chat css style stylesheet scroll phone', uk: 'лорбук папка папки вкладені групи впорядкувати записи перетягнути колір дровер css чату стиль прокрутка телефон' },
     title: { en: 'Folders in lorebooks, and Chat CSS', uk: 'Папки в лорбуках і CSS чату' },
     body: {
-      en: 'A lorebook can have folders, up to three levels deep (New folder, or type Places/Taverns). Drag an entry onto a folder, give a folder a colour, or use Select several > Move to folder. An entry opens in a drawer on the right, and a long entry no longer traps scrolling on a phone. In a chat, More > Chat CSS styles that one chat.',
-      uk: 'У лорбуку можуть бути папки до трьох рівнів (New folder, або впишіть Місця/Таверни). Перетягніть запис на папку, дайте папці колір або скористайтеся Select several > Move to folder. Запис відкривається в дровері справа, а довгий запис більше не блокує прокрутку на телефоні. У чаті меню More > Chat CSS стилізує саме цей чат.',
+      en: 'A lorebook can have folders, up to three levels deep (New folder, or type Places/Taverns). Drag an entry onto a folder, give a folder a colour, or use Select several > Move to folder. An entry opens in a drawer on the right, and a long entry no longer traps scrolling on a phone. In a chat, the ⋮ menu > Chat CSS styles that one chat.',
+      uk: 'У лорбуку можуть бути папки до трьох рівнів (New folder, або впишіть Місця/Таверни). Перетягніть запис на папку, дайте папці колір або скористайтеся Select several > Move to folder. Запис відкривається в дровері справа, а довгий запис більше не блокує прокрутку на телефоні. У чаті меню ⋮ > «CSS чату» стилізує саме цей чат.',
     },
   },
   {
@@ -935,8 +979,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'portrait avatar draw generate missing image comfyui model background place scene world botbooru marketplace letters', uk: 'портрет аватар намалювати згенерувати відсутні зображення comfyui модель тло місце сцена світ botbooru маркет листи' },
     title: { en: 'Draw portraits for cards, places on the spot, and letters from cards', uk: 'Портрети для карток, місця наліту і листи від карток' },
     body: {
-      en: 'A card with no picture can be drawn: Draw under its portrait in the editor, or Characters, More, Draw missing portraits, with the image model of your choice (a local ComfyUI or an API model). In World > Backgrounds, Draw places that have no picture makes a new place the story reaches. Letters from cards now have a one-tap Turn on card at the top of Characters. Botbooru is a new Marketplace source.',
-      uk: 'Картку без картинки можна намалювати: «Draw» під портретом у редакторі або Characters, More, «Draw missing portraits», обраною моделлю зображень (локальний ComfyUI чи API-модель). У World > Backgrounds перемикач «Draw places that have no picture» малює нове місце, до якого дійшла історія. Листи від карток тепер мають картку «Turn on» угорі Characters. Botbooru — нове джерело в Marketplace.',
+      en: 'A card with no picture can be drawn: Draw under its portrait in the editor, or Characters, More, Draw missing portraits, with the image model of your choice (a local ComfyUI or an API model). In World > Backgrounds, Draw places that have no picture makes a new place the story reaches. Letters from cards have a one-tap Turn on card on Home and in the Inbox. Botbooru is a new Marketplace source.',
+      uk: 'Картку без картинки можна намалювати: «Draw» під портретом у редакторі або Characters, More, «Draw missing portraits», обраною моделлю зображень (локальний ComfyUI чи API-модель). У World > Backgrounds перемикач «Draw places that have no picture» малює нове місце, до якого дійшла історія. Листи від карток мають картку «Turn on» на Головній і у Вхідних. Botbooru — нове джерело в Marketplace.',
     },
   },
   {
@@ -946,8 +990,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'request size tokens button header alarm limit popup continue new chat long chat cost fired what fired model', uk: 'розмір запиту токени кнопка шапка сигнал ліміт вікно продовжити новий чат довгий чат вартість що спрацювало модель' },
     title: { en: 'See how big a request is, and carry on in a new chat', uk: 'Розмір запиту на виду і продовження в новому чаті' },
     body: {
-      en: 'The chat header has a Request size button: the tokens the last request sent and the model that got it, teal, amber or red against your limit. Past the limit a popup offers Yes, continue in a new chat: one click, and the preset, persona, model, agents and the story come along. Set the limit in the popup (60% of the window, a size like 100k, or never). The Lore button is now Fired and shows what went into the last reply.',
-      uk: 'У шапці чату є кнопка «Request size»: скільки токенів пішло в останньому запиті й якій моделі, бірюзова, бурштинова або червона відносно вашого ліміту. Після ліміту вікно пропонує «Так, продовжити в новому чаті»: один клік, і пресет, персона, модель, агенти та історія йдуть з собою. Ліміт ставиться у вікні (60% вікна, розмір на кшталт 100k або ніколи). Кнопка Lore тепер Fired і показує, що потрапило в останню відповідь.',
+      en: 'The chat header has Request size: the tokens the last request sent and the model that got it, teal, amber or red against your limit. Past the limit a popup offers Yes, continue in a new chat: one click, and the preset, persona, model, agents and the story come along. Set the limit in the popup (60% of the window, a size like 100k, or never). Request size is in the header’s Usage menu; What fired, in the Story menu, shows what went into the last reply.',
+      uk: 'У шапці чату є «Розмір запиту»: скільки токенів пішло в останньому запиті й якій моделі, бірюзова, бурштинова або червона відносно вашого ліміту. Після ліміту вікно пропонує «Так, продовжити в новому чаті»: один клік, і пресет, персона, модель, агенти та історія йдуть з собою. Ліміт ставиться у вікні (60% вікна, розмір на кшталт 100k або ніколи). «Розмір запиту» — у меню «Витрати» в шапці; «Що спрацювало» в меню «Історія» показує, що потрапило в останню відповідь.',
     },
   },
   {
@@ -968,7 +1012,7 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'voice colors colours dialogue characters narrator group speakers', uk: 'кольори голосів діалог персонажі оповідач група мовці' },
     title: { en: 'Colors for every voice', uk: 'Кольори для кожного голосу' },
     body: {
-      en: 'In a chat with several characters, each one’s lines get their own color, all different, kept with the chat. A card that holds several characters does it by itself. In any other chat: chat menu → Voice colors → turn it on. You can pick a color for one character or spread the colors again. A card with its own dialogue color is left alone until you turn it on.',
+      en: 'In a chat with several characters, each one’s lines get their own color, all different, kept with the chat. A card that holds several characters does it by itself. In any other chat: chat menu → Voice colours → turn it on. You can pick a color for one character or spread the colors again. A card with its own dialogue color is left alone until you turn it on.',
       uk: 'У чаті з кількома персонажами репліки кожного мають свій колір, усі різні, і він зберігається разом із чатом. Картка з кількома персонажами робить це сама. В іншому чаті: меню чату → «Кольори голосів» → увімкніть. Можна обрати колір для одного персонажа або розподілити кольори знову. Картку з власним кольором діалогу не чіпаємо, доки ви не ввімкнете.',
     },
   },
@@ -1178,8 +1222,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'chat', narrowPanel: 'chat-menu' },
     title: { en: 'A game master for the world', uk: 'Майстер гри для світу' },
     body: {
-      en: 'Chat header → Tools → DM (on a phone: Menu → DM): pick a level. Chronicler keeps the story’s people and places in the chat’s own lorebook; from Living world up the world moves and events reach the next reply. Off by default.',
-      uk: 'Шапка чату → «Інструменти» → «ДМ» (на телефоні: Меню → «ДМ»): оберіть рівень. «Літописець» записує людей і місця історії у власний лорбук чату; від «Живого світу» світ рухається, а події потрапляють у наступну відповідь. Типово вимкнений.',
+      en: 'Chat header → Story → World (on a phone: Menu → World): pick a level. Chronicler keeps the story’s people and places in the chat’s own lorebook; from Living world up the world moves and events reach the next reply. Off by default.',
+      uk: 'Шапка чату → «Історія» → «Світ» (на телефоні: Меню → «Світ»): оберіть рівень. «Літописець» записує людей і місця історії у власний лорбук чату; від «Живого світу» світ рухається, а події потрапляють у наступну відповідь. Типово вимкнений.',
     },
   },
   // ── What's new: the dice for the World DM (#155)
@@ -1489,8 +1533,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'chat', narrowPanel: 'chat-menu' },
     title: { en: 'Litopys follows the scenes you see', uk: 'Літопис іде за сценами, які ви бачите' },
     body: {
-      en: 'A new place or a jump in time now closes a scene for the Record at once, however short the next scene is, so a rescue is no longer folded into the morning after. You can also set a run of messages apart by hand: in the message menu, Story, Save as a scene.',
-      uk: 'Нове місце або стрибок у часі тепер одразу закриває сцену для Запису, якою б короткою не була наступна, тож порятунок більше не тоне в наступному ранку. Ще можна виділити відрізок повідомлень вручну: у меню повідомлення, «Історія», «Зберегти як сцену».',
+      en: 'A new place or a jump in time now closes a scene for Memory at once, however short the next scene is, so a rescue is no longer folded into the morning after. You can also set a run of messages apart by hand: in the message menu, Story, Save as a scene.',
+      uk: 'Нове місце або стрибок у часі тепер одразу закриває сцену для Пам’яті, якою б короткою не була наступна, тож порятунок більше не тоне в наступному ранку. Ще можна виділити відрізок повідомлень вручну: у меню повідомлення, «Історія», «Зберегти як сцену».',
     },
   },
   // ── What's new: the chat header's story tools
@@ -1501,8 +1545,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'chat', narrowPanel: 'chat-menu' },
     title: { en: 'The story tools are in the chat header', uk: 'Інструменти історії — у шапці чату' },
     body: {
-      en: 'Note, Fired, Record and World moved out of the three-dots menu into the header, each with its state: a dot when the note has text, how many lorebook entries went into the last reply, how many chapters the record has, the World DM’s status. The dashed button shows what the chat carries into the prompt. On a phone they are tiles at the top of the Menu.',
-      uk: '«Нотатка», «Спрацювало», «Запис» і «Світ» вийшли з меню з трьома крапками в шапку, кожна зі своїм станом: крапка, коли в нотатці є текст, скільки записів лорбука увійшло в останню відповідь, скільки розділів у записі, стан майстра світу. Пунктирна кнопка показує, що чат несе в запит. На телефоні це плитки вгорі меню.',
+      en: 'Author’s note, Memory, World, Meanwhile and What fired are in the Story menu of the chat header, each with its state: a dot when the note has text, how many lorebook entries went into the last reply, how many chapters Memory has, the World DM’s status. What this chat carries, with its size, is there too. On a phone they are tiles at the top of the Menu.',
+      uk: '«Нотатка автора», «Пам’ять», «Світ», «Тим часом» і «Що спрацювало» — у меню «Історія» в шапці чату, кожне зі своїм станом: крапка, коли в нотатці є текст, скільки записів лорбука увійшло в останню відповідь, скільки розділів у пам’яті, стан майстра світу. Там же «Що несе цей чат» із його розміром. На телефоні це плитки вгорі меню.',
     },
   },
   // ── What's new: the help list itself
@@ -1562,8 +1606,8 @@ const HAND_TIPS: Tip[] = [
     help: 'chat',
     title: { en: 'More on every message', uk: 'Ще дії для кожного повідомлення' },
     body: {
-      en: 'The More button under a message holds Copy text, Translate, Speak, Bookmark, Fork here, Generation data, Prompt peek, Hide from AI, Move up and down, and Delete.',
-      uk: 'Кнопка «Ще» під повідомленням: копіювати текст, перекласти, озвучити, додати закладку, розгалужити тут, дані генерації, підглянути промпт, сховати від ШІ, посунути вгору чи вниз, видалити.',
+      en: 'More under a message holds Translate and Speak; Fork here, Bookmark, Save as a scene, Hide from AI, Move up and Move down; under Technical, Generation data and Prompt peek; then Delete this and below and Delete this. Copy stands under the message itself. On a phone the menu is a sheet from the bottom.',
+      uk: 'Кнопка «Ще» під повідомленням: перекласти й озвучити; розгалужити тут, додати закладку, зберегти як сцену, сховати від ШІ, посунути вгору чи вниз; у «Технічне» — дані генерації та підглянути промпт; далі «Видалити це й нижче» і «Видалити це». «Копіювати» стоїть під самим повідомленням. На телефоні меню виїжджає знизу.',
     },
     keywords: { en: 'copy translate speak tts bookmark hide delete move exclude', uk: 'копіювати переклад озвучення закладка сховати видалити перемістити' },
   },
@@ -1586,8 +1630,8 @@ const HAND_TIPS: Tip[] = [
     help: 'chat',
     title: { en: 'See what the model received', uk: 'Побачити, що отримала модель' },
     body: {
-      en: 'Prompt peek in a message’s More menu shows the request behind that reply, and Generation data shows its model, tokens, cost and time. Presets and the Canvas show the same for the next reply.',
-      uk: 'Пункт «Підглянути промпт» у меню «Ще» показує запит, з якого з’явилась відповідь, а «Дані генерації» — модель, токени, вартість і час. У Пресетах і на Canvas те саме видно для наступної відповіді.',
+      en: 'Prompt peek, under More > Technical on a message, shows the request behind that reply, and Generation data shows its model, tokens, cost and time. Presets and the Canvas show the same for the next reply.',
+      uk: 'Пункт «Підглянути промпт» (меню «Ще» > «Технічне») показує запит, з якого з’явилась відповідь, а «Дані генерації» — модель, токени, вартість і час. «Пресети» й «Полотно» показують те саме для наступної відповіді.',
     },
     keywords: { en: 'prompt context tokens debug request cost', uk: 'промпт контекст токени налагодження запит вартість' },
   },
@@ -1609,8 +1653,8 @@ const HAND_TIPS: Tip[] = [
     help: 'chat',
     title: { en: 'The chat menu', uk: 'Меню чату' },
     body: {
-      en: 'The More button at the top of a chat (the Menu button on a phone) holds Convert to group, Branches, Bookmarks and Display settings, then Start new chat, Delete messages and Manage chat files. Author’s note, Fired, Record and World sit in the header next to it (on a phone, on top of the menu).',
-      uk: 'Кнопка «Ще» вгорі чату (кнопка «Меню» на телефоні): Convert to group, Branches, Bookmarks, Display settings, а нижче Start new chat, Delete messages і Manage chat files. «Нотатка», «Спрацювало», «Запис» і «Світ» — у шапці поруч (на телефоні — угорі меню).',
+      en: 'The ⋮ button at the top of a chat (Menu on a phone) holds Branches and bookmarks, Looks, Manage chat (Start new chat, Continue in a new chat, Rename chat, Export chat, Manage chat files) and Put away (archive, Delete messages…, Delete chat…). Story and Set up are in the header next to it.',
+      uk: 'Кнопка ⋮ вгорі чату («Меню» на телефоні): «Гілки й закладки», «Вигляд», «Керування чатом» (почати новий чат, продовжити в новому, перейменувати, експортувати, файли чату) і «Прибрати» (архів, видалити повідомлення, видалити чат). «Історія» й «Налаштувати» — у шапці поруч.',
     },
     keywords: { en: 'author note bookmarks branches background display convert group delete export import chat files', uk: 'нотатка автора закладки гілки фон відображення група видалити експорт імпорт файли чату' },
   },
@@ -1683,8 +1727,8 @@ const HAND_TIPS: Tip[] = [
     help: 'story',
     title: { en: 'Push the story on', uk: 'Підштовхнути історію' },
     body: {
-      en: 'The Story, move button next to Send (with the dashboard plugin) arms a one-time nudge: press it, then Send (an empty box works), and the next reply moves the story on. The arrow beside it picks one open quest to pull on. On a phone it is an icon. The nudge is not saved in the chat.',
-      uk: 'Кнопка «Історія, рухайся» біля «Надіслати» (з плагіном дашборду) готує одноразовий поштовх: натисніть її, потім «Надіслати» (порожнє поле теж підходить), і наступна відповідь зрушить історію. Стрілка поруч дає вибрати одну відкриту сюжетну лінію. На телефоні це лише значок. У чаті поштовх не зберігається.',
+      en: 'The Story, move button next to Send (with the dashboard plugin) arms a one-time nudge: press it, then Send (an empty box works), and the next reply moves the story on. The arrow beside it picks one open quest to pull on. It appears after your second message. On a phone it is an icon and the quest choices are in the + menu. The nudge is not saved in the chat.',
+      uk: 'Кнопка «Історія, рухайся» біля «Надіслати» (з плагіном дашборду) готує одноразовий поштовх: натисніть її, потім «Надіслати» (порожнє поле теж підходить), і наступна відповідь зрушить історію. Стрілка поруч дає вибрати одну відкриту сюжетну лінію. Кнопка з’являється після вашого другого повідомлення. На телефоні це значок, а вибір квесту — у меню +. У чаті поштовх не зберігається.',
     },
     keywords: { en: 'nudge advance plot continue without message', uk: 'поштовх рухати сюжет без повідомлення' },
   },
@@ -1763,10 +1807,10 @@ const HAND_TIPS: Tip[] = [
     target: 'chat.story-tools',
     open: { view: 'chat', narrowPanel: 'chat-menu' },
     help: 'story',
-    title: { en: 'Story record of this chat', uk: 'Запис історії цього чату' },
+    title: { en: 'Memory of this chat', uk: 'Пам’ять цього чату' },
     body: {
-      en: 'Record in the chat header (on a phone: Menu) opens the Library record of this chat in a side panel: chapters, facts and proposals, with an option to rebuild it from scratch.',
-      uk: '«Запис» у шапці чату (на телефоні: Меню) відкриває запис цього чату з Бібліотеки в бічній панелі: розділи, факти й пропозиції, а також перебудову з нуля.',
+      en: 'Memory in the chat header’s Story menu (on a phone: Menu) opens the Library record of this chat in a side panel: chapters, facts and proposals, with an option to rebuild it from scratch.',
+      uk: '«Пам’ять» у меню «Історія» в шапці чату (на телефоні: Меню) відкриває запис цього чату з Бібліотеки в бічній панелі: розділи, факти й пропозиції, а також перебудову з нуля.',
     },
     keywords: { en: 'memory summary litopys rebuild', uk: 'памʼять підсумок літопис перебудувати' },
   },
@@ -1924,8 +1968,8 @@ const HAND_TIPS: Tip[] = [
     help: 'world',
     title: { en: 'Test triggers', uk: 'Перевірити тригери' },
     body: {
-      en: 'Paste a message to see which entries of a book would fire and why, or what was held back. Fired in the chat header (on a phone: Menu) shows what really went into the last reply of the chat you have open, and in how many replies.',
-      uk: 'Вставте повідомлення, щоб побачити, які записи книги спрацюють і чому, а що буде стримано. «Спрацювало» у шапці чату (на телефоні: Меню) показує, що справді потрапило в останню відповідь відкритого чату і в скількох відповідях.',
+      en: 'Paste a message to see which entries of a book would fire and why, or what was held back. What fired, in the chat header’s Story menu (on a phone: Menu), shows what really went into the last reply of the chat you have open, and in how many replies.',
+      uk: 'Вставте повідомлення, щоб побачити, які записи книги спрацюють і чому, а що буде стримано. «Що спрацювало» в меню «Історія» шапки чату (на телефоні: Меню) показує, що справді потрапило в останню відповідь відкритого чату і в скількох відповідях.',
     },
     keywords: { en: 'keywords not firing debug why activation scan', uk: 'ключові слова не спрацьовує налагодження чому активація' },
   },
@@ -1984,8 +2028,8 @@ const HAND_TIPS: Tip[] = [
     help: 'setup',
     title: { en: 'Shortcuts', uk: 'Швидкі відповіді' },
     body: {
-      en: 'A shortcut is a ready-made message on a button above the message box. Make sets of them here; each can send at once or insert into the box, and can run by itself on an event. The bar stays hidden until you switch on Shortcuts in the composer’s + menu (and the set’s Show in composer). Enabled sets also work as / commands.',
-      uk: 'Швидка відповідь — готове повідомлення на кнопці над полем введення. Тут ви складаєте набори; кожна може надсилатись одразу або вставлятись у поле й може запускатись сама за подією. Смуга прихована, доки ви не ввімкнете «Shortcuts» у меню + біля поля введення (і «Show in composer» у наборі). Увімкнені набори також працюють як команди з /.',
+      en: 'A shortcut is a ready-made message on a button above the message box. Make sets of them here; each can send at once or insert into the box, and can run by itself on an event. The bar stays hidden until you switch on Shortcuts in the composer’s + menu (and the set’s Show by the message box). Enabled sets also work as / commands.',
+      uk: 'Швидка відповідь — готове повідомлення на кнопці над полем введення. Тут ви складаєте набори; кожна може надсилатись одразу або вставлятись у поле й може запускатись сама за подією. Смуга прихована, доки ви не ввімкнете «Швидкі відповіді» в меню + біля поля введення (і «Показувати біля поля повідомлення» в наборі). Увімкнені набори також працюють як команди з /.',
     },
     keywords: { en: 'quick replies qr buttons canned messages', uk: 'швидкі відповіді кнопки готові повідомлення' },
   },
@@ -1996,8 +2040,8 @@ const HAND_TIPS: Tip[] = [
     help: 'setup',
     title: { en: 'Tools', uk: 'Інструменти' },
     body: {
-      en: 'Tools collects regex scripts, translation, image generation, voice (TTS), the Data Bank for files, backgrounds, MCP and plugins.',
-      uk: '«Інструменти» збирають regex-скрипти, переклад, генерацію зображень, озвучення (TTS), Data Bank для файлів, фони, MCP і плагіни.',
+      en: 'Tools collects regex scripts, translation, image generation, voice (TTS), the Data Bank for files, backgrounds, MCP and plugins, in three groups: Tools for the model, Text and voice, System.',
+      uk: '«Інструменти» збирають regex-скрипти, переклад, генерацію зображень, озвучення (TTS), Data Bank для файлів, фони, MCP і плагіни, у трьох групах: «Інструменти для моделі», «Текст і голос», «Система».',
     },
     keywords: { en: 'regex translation tts image generation data bank mcp plugins extensions', uk: 'регекс переклад озвучення зображення банк даних плагіни розширення' },
   },
@@ -2007,8 +2051,8 @@ const HAND_TIPS: Tip[] = [
     help: 'setup',
     title: { en: 'Settings', uk: 'Налаштування' },
     body: {
-      en: 'Settings hold appearance (language, font, width, scale), chat behavior, streaming, themes, custom CSS, Import and your data. Import takes presets, characters, regex, lorebooks, chat JSONL and a backup zip. Models and connections are set up in the Settings of the shell around this app. The shell\'s Settings also list this app under App settings and open these settings.',
-      uk: 'У налаштуваннях: вигляд (мова, шрифт, ширина, масштаб), поведінка чату, стрімінг, теми, власний CSS, Import і ваші дані. Import приймає пресети, персонажів, regex, лорбуки, чати у JSONL і zip-резервну копію. Моделі та підключення налаштовуються в «Налаштуваннях» оболонки навколо цього застосунку. Налаштування оболонки також показують цей застосунок у групі «Налаштування застосунків» і відкривають ці налаштування.',
+      en: 'Settings hold appearance (language, font, width, text size), chat behaviour, streaming, themes, custom CSS, Import and My data. Import takes presets, characters, regex, lorebooks and chat JSONL; a backup zip is restored in My data. The search finds settings and jumps to them. Models are in Game setup → Models; connections are set up in the Settings of the shell around this app. The shell’s Settings also list this app under App settings and open these settings.',
+      uk: 'У налаштуваннях: вигляд (мова, шрифт, ширина, розмір тексту), поведінка чату, показ відповідей, теми, власний CSS, «Імпорт» і «Мої дані». «Імпорт» приймає пресети, персонажів, regex, лорбуки й чати у JSONL; zip-копію відновлюють у «Моїх даних». Пошук знаходить налаштування й переходить до них. Моделі — у «Налаштувати гру» → «Моделі»; підключення налаштовуються в «Налаштуваннях» оболонки навколо цього застосунку. Оболонка також показує цей застосунок у групі «Налаштування застосунків» і відкриває ці налаштування.',
     },
     keywords: { en: 'theme font language dark light css import sillytavern api key model connection', uk: 'тема шрифт мова темна світла css імпорт api ключ модель підключення' },
   },
@@ -2047,8 +2091,8 @@ const HAND_TIPS: Tip[] = [
     target: 'menu.tools',
     title: { en: 'Tools for this chat', uk: 'Інструменти чату' },
     body: {
-      en: 'Convert to group, Branches, Bookmarks and Display settings for this chat. Note, Fired, Record and World sit in the chat header (on a phone, on top of this menu).',
-      uk: 'Convert to group, Branches, Bookmarks і Display settings для цього чату. «Нотатка», «Спрацювало», «Запис» і «Світ» — у шапці чату (на телефоні — угорі цього меню).',
+      en: 'Convert to group, Branches, Bookmarks and the looks of this chat. Author’s note, Memory, World and What fired are in the Story menu of the chat header (on a phone, on top of this menu).',
+      uk: 'Перетворення на групу, гілки, закладки й вигляд цього чату. «Нотатка автора», «Пам’ять», «Світ» і «Що спрацювало» — у меню «Історія» в шапці (на телефоні — угорі цього меню).',
     },
   },
   {
@@ -2056,8 +2100,8 @@ const HAND_TIPS: Tip[] = [
     target: 'menu.manage',
     title: { en: 'The chat as a whole', uk: 'Чат загалом' },
     body: {
-      en: 'Start a new chat with this character, delete many messages at once, or manage the chat files: rename, export and import.',
-      uk: 'Почати новий чат із цим персонажем, видалити багато повідомлень одразу або керувати файлами чату: перейменувати, експортувати й імпортувати.',
+      en: 'Start a new chat or continue in a new one, rename or export this chat, manage its files; below that, archive it, delete messages or delete the chat.',
+      uk: 'Почати новий чат або продовжити в новому, перейменувати чи експортувати цей, керувати його файлами; нижче — архів, видалення повідомлень чи чату.',
     },
   },
   {

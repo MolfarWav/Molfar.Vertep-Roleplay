@@ -17,6 +17,7 @@ import { McpTab } from '@/components/extensions/mcp-tab'
 import { PluginPanelView, type PluginPanelDescriptor } from '@/components/extensions/plugin-panel'
 import { SectionPage, PaneTitle, useSectionHost } from '@/components/shell/section-page'
 import { onExtensionsTab, takeExtensionsTab } from '@/lib/extensions-tab'
+import { useT } from '@/hooks/use-t'
 
 // plugin-chosen icons resolve through this map; unknown names fall back
 const PANEL_ICONS: Record<string, typeof DiceFive> = {
@@ -39,6 +40,7 @@ const TRIGGER_CLS = "flex-none gap-1.5"
 const LIST_CLS = "h-auto min-w-0 flex-wrap justify-start group-data-horizontal/tabs:h-auto"
 
 export function ExtensionsView() {
+  const t = useT()
   // a "set it up" button elsewhere may ask for a tab (openExtensionsAt)
   const [asked] = useState(takeExtensionsTab)
   const [tab, setTab] = useState(asked ?? 'regex')
@@ -84,7 +86,7 @@ export function ExtensionsView() {
         <div className="border-b border-border bg-muted/20 px-3 py-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             {panels.length > 0 && (
-              <ToolGroup label="Panels">
+              <ToolGroup label={t('ext.group.tools')}>
                 <TabsList className={LIST_CLS}>
                   {panels.map((p) => {
                     const Icon = PANEL_ICONS[p.icon ?? ''] ?? PuzzlePiece
@@ -98,7 +100,7 @@ export function ExtensionsView() {
                 </TabsList>
               </ToolGroup>
             )}
-            <ToolGroup label="Text & voice">
+            <ToolGroup label={t('ext.group.text')}>
               <TabsList className={LIST_CLS}>
                 <TabsTrigger value="regex" className={TRIGGER_CLS}><Asterisk className="size-3.5" aria-hidden="true" /> Regex</TabsTrigger>
                 <TabsTrigger value="translation" className={TRIGGER_CLS}><Translate className="size-3.5" aria-hidden="true" /> Translation</TabsTrigger>
@@ -107,7 +109,7 @@ export function ExtensionsView() {
                 <TabsTrigger value="data-bank" className={TRIGGER_CLS}><Database className="size-3.5" aria-hidden="true" /> Data Bank</TabsTrigger>
               </TabsList>
             </ToolGroup>
-            <ToolGroup label="System">
+            <ToolGroup label={t('ext.group.system')}>
               <TabsList className={LIST_CLS}>
                 <TabsTrigger value="backgrounds" className={TRIGGER_CLS}><Image className="size-3.5" aria-hidden="true" /> Backgrounds</TabsTrigger>
                 <TabsTrigger value="mcp" className={TRIGGER_CLS}><Plug className="size-3.5" aria-hidden="true" /> MCP</TabsTrigger>

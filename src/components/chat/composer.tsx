@@ -1,10 +1,10 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { PaperPlaneRight, Square, ArrowsClockwise, CaretDoubleRight, User, Paperclip, X, FileText, Plus, Image as ImageIcon, Lightning, ArrowsOut, MagicWand, CircleNotch, ChatTeardropText, Sparkle, Translate, FilmSlate, Clock, DiceFive, Eye } from '@phosphor-icons/react'
+import { PaperPlaneRight, Square, ArrowsClockwise, CaretDoubleRight, User, Paperclip, X, FileText, Plus, Image as ImageIcon, Lightning, ArrowsOut, MagicWand, CircleNotch, ChatTeardropText, Sparkle, Translate, FilmSlate, Clock, DiceFive, Eye, Wind } from '@phosphor-icons/react'
 import { Button } from "@/components/ui/button"
 import { ColorMenu, type ColorAction, type ColorSection } from "@/components/ui/color-menu"
 import { QuickReplyBar } from "@/components/chat/qr-bar"
-import { StoryNudgeButton, StoryNudgeChip } from "@/components/chat/story-nudge"
+import { StoryNudgeButton, StoryNudgeChip, useStoryNudgeAction } from "@/components/chat/story-nudge"
 import { DicePickButton, DicePickChip, useDicePickAction } from "@/components/chat/dice-pick"
 import { usePovChoices } from "@/components/chat/pov-menu"
 import { useDashMaybe } from "@/components/dashboard/dash-context"
@@ -22,6 +22,7 @@ import { RegenerateHintDialog } from '@/components/chat/regenerate-hint-dialog'
 import { TimeSkipDialog } from '@/components/chat/time-skip-dialog'
 import { useApp } from "@/lib/store"
 import { useFinePointer, useLastPointer, useTouchUi } from "@/hooks/use-touch-ui"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { uid } from "@/lib/tokens"
 import { splitDirections } from "@/lib/stage-directions"
 import { fileToRawDataUrl, j, storeAttachmentAsset } from "@/lib/engine"
@@ -296,7 +297,7 @@ export function Composer({ chatId }: { chatId: ID }) {
     else if (trigger.type === "mention" && character?.members) pool = character.members
       .map((id) => characters.find((c) => c.id === id))
       .filter((c): c is NonNullable<typeof c> => !!c)
-      .map((c) => ({ key: c.id, label: `@${c.name}`, insert: `@${c.name} `, hint: "Address this member", kind: "slash" as const }))
+      .map((c) => ({ key: c.id, label: `@${c.name}`, insert: `@${c.name} `, hint: t('composer.ac.mention'), kind: "slash" as const }))
     return pool
       .map((item) => ({ item, score: fuzzy(trigger.query, item.label) }))
       .filter((x): x is { item: AcItem; score: number } => x.score !== null)
@@ -324,7 +325,7 @@ export function Composer({ chatId }: { chatId: ID }) {
    */
   const startImageGen = async (arg = "") => {
     if (!imageGen?.enabled) {
-      toast.error("Image generation is off", { description: "Turn it on in Tools → Image Generation." })
+      toast.error(t('composer.imageOff'), { description: t('composer.imageOffHint') })
       return
     }
     const start = parseImagineArg(arg)
@@ -458,7 +459,7 @@ export function Composer({ chatId }: { chatId: ID }) {
     const next: Attachment[] = []
     for (const f of Array.from(files)) {
       if (f.size > 2 * 1024 * 1024) {
-        toast.error(`${f.name} is too large`, { description: 'Attachments are capped at 2 MB.' })
+        toast.error(t('composer.fileTooLarge', { name: f.name }), { description: t('composer.fileCap') })
         continue
       }
       if (attachments.length + next.length >= MAX_DRAFT_ATTACHMENTS) {
@@ -469,7 +470,7 @@ export function Composer({ chatId }: { chatId: ID }) {
         const url = await storeAttachmentAsset(f).catch(() => fileToRawDataUrl(f))
         next.push({ id: uid('att'), name: f.name, type: f.type || 'application/octet-stream', url })
       } catch {
-        toast.error(`Could not read ${f.name}`)
+        toast.error(t('composer.fileFailed', { name: f.name }))
       }
     }
     if (next.length) setAttachments((prev) => [...prev, ...next])
@@ -540,6 +541,9 @@ export function Composer({ chatId }: { chatId: ID }) {
 
   const povChoices = usePovChoices(chatId, insertPovDirection)
   const diceAction = useDicePickAction(chatId)
+  // a phone has no room for the quest caret beside "Story, move": its choices are a row of the "+" menu there
+  const phone = useIsMobile()
+  const nudgeAction = useStoryNudgeAction(chatId, isStreaming)
   // the + menu: one colour per kind of move. Start a new chat, delete messages, manage chat files and the persona
   // live in the chat menu: this one keeps the quick actions on the message being written or the next reply.
   // Dictate (STT) and draft translation need engine-side services that don't exist yet, so they are not offered.
@@ -554,6 +558,7 @@ export function Composer({ chatId }: { chatId: ID }) {
         act('impersonate', t('composer.impersonate'), 'actions.composer.impersonate', <User />, () => impersonate(chatId), { disabled: isStreaming }),
         { key: 'pov', label: t('composer.pov'), hint: t('actions.composer.pov'), icon: <Eye />, disabled: isStreaming, testId: 'pov-menu', choices: povChoices },
         act('timeskip', t('timeskip.menu'), 'actions.composer.timeSkip', <Clock />, () => setTimeSkipOpen(true), { disabled: isStreaming, testId: 'time-skip-menu' }),
+        ...(phone && nudgeAction ? [{ ...nudgeAction, icon: <Wind /> }] : []),
       ] },
       { id: 'write', title: t('composer.group.compose'), tone: 'sky', actions: [
         act('polish', t('composer.polish'), 'actions.composer.polish', <Sparkle />, polish, { disabled: isStreaming || !canPolish }),
@@ -564,7 +569,7 @@ export function Composer({ chatId }: { chatId: ID }) {
         ...(imageGen?.enabled ? [{
           key: 'image', label: t('composer.generateImage'), hint: t('actions.composer.generateImage'), disabled: imgBusy,
           icon: imgBusy ? <CircleNotch className="animate-spin" /> : <MagicWand />,
-          choices: IMAGE_MODES.map((m) => ({ key: m.mode, label: m.label, note: `/imagine ${m.words[0]}`, onSelect: () => void startImageGen(m.words[0]) })),
+          choices: IMAGE_MODES.map((m) => ({ key: m.mode, label: t(`composer.img.${m.mode}`), note: `/imagine ${m.words[0]}`, onSelect: () => void startImageGen(m.words[0]) })),
         }] : []),
       ] },
       { id: 'add', title: t('composer.group.add'), tone: 'emerald', actions: [
@@ -610,7 +615,7 @@ export function Composer({ chatId }: { chatId: ID }) {
                 type="button"
                 onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}
                 aria-label={t('composer.removeAttachment', { name: a.name })}
-                className="text-muted-foreground hover:text-foreground"
+                className="flex items-center justify-center text-muted-foreground hover:text-foreground max-md:size-11"
               >
                 <X className="size-3" />
               </button>
@@ -622,7 +627,7 @@ export function Composer({ chatId }: { chatId: ID }) {
       {draftUnsaved && (
         <div role="status" className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs text-foreground">
           <span className="min-w-0 flex-1">{t('composer.unsaved')}</span>
-          <Button type="button" variant="outline" size="sm" className="h-7 shrink-0" onClick={copyDraft}>
+          <Button type="button" variant="outline" size="sm" className="h-7 shrink-0 max-md:h-11" onClick={copyDraft}>
             {t('composer.copyDraft')}
           </Button>
         </div>
@@ -647,7 +652,7 @@ export function Composer({ chatId }: { chatId: ID }) {
           onOpenChange={setMenuOpen}
           sections={menuSections}
           trigger={
-            <Button data-guide="composer.options" variant="ghost" size="icon" className="size-9 shrink-0" aria-label={t('composer.options')}>
+            <Button data-guide="composer.options" variant="ghost" size="icon" className="size-9 shrink-0 max-md:size-11" aria-label={t('composer.options')}>
               <Plus className="size-4.5" />
             </Button>
           }
@@ -698,7 +703,7 @@ export function Composer({ chatId }: { chatId: ID }) {
             // `h-9` matches the 36px buttons so the row lines up at rest;
             // `autoFit` overwrites the inline height as content grows, capped
             // at half the viewport. `leading-5`/`py-2` keep one line at 36px.
-            className="block h-9 max-h-[50dvh] w-full resize-none overflow-y-auto rounded-md border border-border bg-background px-3 py-2 text-base leading-5 outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-ring sm:text-sm"
+            className="block h-9 max-md:h-11 max-md:py-3 max-h-[50dvh] w-full resize-none overflow-y-auto rounded-md border border-border bg-background px-3 py-2 text-base leading-5 outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-ring sm:text-sm"
           />
         </div>
 
@@ -725,21 +730,21 @@ export function Composer({ chatId }: { chatId: ID }) {
             Continue and Another stay in the "+" menu, so the composer keeps to two rows */}
         {wide && !isStreaming && (
           <div className="flex min-w-0 items-center gap-1" role="group" aria-label={t('composer.quickMoves')}>
-            <Button variant="outline" size="sm" className="h-9 gap-1 max-sm:hidden border-primary/50 bg-primary/15 px-2.5 text-xs font-semibold text-primary hover:bg-primary/25 hover:text-primary" onClick={() => continueReply(chatId)} title={t('composer.continueTitle')}>
+            <Button variant="outline" size="sm" className="h-9 gap-1 max-md:h-11 max-sm:hidden border-primary/50 bg-primary/15 px-2.5 text-xs font-semibold text-primary hover:bg-primary/25 hover:text-primary" onClick={() => continueReply(chatId)} title={t('composer.continueTitle')}>
               <CaretDoubleRight className="size-4" aria-hidden="true" /><span className="max-[380px]:sr-only">{t('composer.continue')}</span>
             </Button>
-            <Button variant="outline" size="sm" className="h-9 gap-1 border-group/50 bg-group/15 px-2.5 text-xs font-semibold text-group hover:bg-group/25 hover:text-group" onClick={writeForMe} title={t('composer.writeForMeTitle')}>
+            <Button variant="outline" size="sm" className="h-9 gap-1 max-md:h-11 border-group/50 bg-group/15 px-2.5 text-xs font-semibold text-group hover:bg-group/25 hover:text-group" onClick={writeForMe} title={t('composer.writeForMeTitle')}>
               <User className="hidden size-4 max-[380px]:block" aria-hidden="true" /><span className="max-[380px]:sr-only">{t('composer.writeForMe')}</span>
             </Button>
-            <Button variant="outline" size="sm" className="h-9 gap-1 border-teal-500/50 bg-teal-500/15 px-2.5 text-xs font-semibold text-teal-700 hover:bg-teal-500/25 hover:text-teal-700 dark:text-teal-300 dark:hover:text-teal-300" onClick={polish} disabled={!canPolish} title={t('composer.polishTitle')} aria-label={t('composer.polish')}>
+            <Button variant="outline" size="sm" className="h-9 gap-1 max-md:h-11 border-teal-500/50 bg-teal-500/15 px-2.5 text-xs font-semibold text-teal-700 hover:bg-teal-500/25 hover:text-teal-700 dark:text-teal-300 dark:hover:text-teal-300" onClick={polish} disabled={!canPolish} title={t('composer.polishTitle')} aria-label={t('composer.polish')}>
               <Sparkle className="size-4" aria-hidden="true" /><span className="max-sm:sr-only">{t('composer.polish')}</span>
             </Button>
             {hasReply && (
-              <Button variant="outline" size="sm" className="h-9 gap-1 max-sm:hidden border-amber-500/50 bg-amber-500/15 px-2.5 text-xs font-semibold text-amber-700 hover:bg-amber-500/25 hover:text-amber-700 dark:text-amber-300 dark:hover:text-amber-300" onClick={() => regenerate(chatId)} title={t('composer.anotherTitle')}>
+              <Button variant="outline" size="sm" className="h-9 gap-1 max-md:h-11 max-sm:hidden border-amber-500/50 bg-amber-500/15 px-2.5 text-xs font-semibold text-amber-700 hover:bg-amber-500/25 hover:text-amber-700 dark:text-amber-300 dark:hover:text-amber-300" onClick={() => regenerate(chatId)} title={t('composer.anotherTitle')}>
                 <ArrowsClockwise className="size-4" aria-hidden="true" /><span className="max-[380px]:sr-only">{t('composer.another')}</span>
               </Button>
             )}
-            <Button variant="outline" size="icon" className="size-9 shrink-0 max-sm:hidden" onClick={() => setExpandOpen(true)} aria-label={t('composer.biggerEditor')} title={t('composer.biggerEditor')}>
+            <Button variant="outline" size="icon" className="size-9 shrink-0 max-sm:hidden max-md:size-11" onClick={() => setExpandOpen(true)} aria-label={t('composer.biggerEditor')} title={t('composer.biggerEditor')}>
               <ArrowsOut className="size-4" aria-hidden="true" />
             </Button>
           </div>
@@ -748,7 +753,7 @@ export function Composer({ chatId }: { chatId: ID }) {
         <Button
           variant="outline"
           size="icon"
-          className={cn("size-9 shrink-0", !canPolish && !translating && "max-sm:hidden")}
+          className={cn("size-9 shrink-0 max-md:size-11", !canPolish && !translating && "max-sm:hidden")}
           onClick={() => void translateDraft()}
           disabled={!canPolish || translating || isStreaming}
           aria-label={t('composer.translate', { lang: translation.internalLanguage })}
@@ -760,13 +765,13 @@ export function Composer({ chatId }: { chatId: ID }) {
         <StoryNudgeButton chatId={chatId} isStreaming={isStreaming} />
 
         {isStreaming ? (
-          <Button variant="destructive" size="icon" className="size-9 shrink-0" onClick={stopStreaming} aria-label={t('composer.stop')}>
+          <Button variant="destructive" size="icon" className="size-9 shrink-0 max-md:size-11" onClick={stopStreaming} aria-label={t('composer.stop')}>
             <Square className="size-4" />
           </Button>
         ) : (
           <Button
             size="icon"
-            className="size-9 shrink-0"
+            className="size-9 shrink-0 max-md:size-11"
             onClick={handleSend}
             disabled={!canSend}
             aria-label={t('composer.send')}

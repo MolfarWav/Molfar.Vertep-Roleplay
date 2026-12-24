@@ -1,4 +1,4 @@
-<!-- source: 7c4e616b6a89 -->
+<!-- source: 00e49e99ff4a -->
 # Lorebooki
 
 Lorebook przechowuje krótkie notatki o świecie: miejsca, ludzi, zasady, rzeczy. Każda notatka to **wpis**, który dołącza do zapytania do modelu tylko wtedy, gdy czat go potrzebuje. Przeczytaj tę stronę, by zbudować świat albo zobaczyć, skąd postać coś wiedziała.
@@ -33,7 +33,7 @@ Tablica promptu może wyłączyć księgę dla jednego czatu ([[canvas]]). Kilka
 
 ## Co zadziałało
 
-**Fired** (błyskawica w nagłówku czatu) pokazuje, co weszło do ostatniej odpowiedzi, co wstrzymano i dlaczego ([[memory]]). W księdze **Test triggers** sprawdza wklejoną wiadomość ("Use chat" pożycza liczniki i kartę czatu); **Active in the open chat**, w menu "More" listy ksiąg, sprawdza otwarty czat. Oba czytają tylko klucze i nigdy nie losują szansy.
+**What fired** (menu **Story** nagłówka czatu) pokazuje, co weszło do ostatniej odpowiedzi, co wstrzymano i dlaczego ([[memory]]). W księdze **Test triggers** sprawdza wklejoną wiadomość ("Use chat" pożycza liczniki i kartę czatu); **Active in the open chat**, w menu "More" listy ksiąg, sprawdza otwarty czat. Oba czytają tylko klucze i nigdy nie losują szansy.
 
 ## Import, eksport, tłumaczenie
 

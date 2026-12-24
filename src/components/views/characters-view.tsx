@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MagnifyingGlass, Star, SquaresFour, List, Plus, Chats, Copy, Trash, Tag, DotsThree, CheckSquare, DownloadSimple, EnvelopeSimple, Users, FileCode, LinkSimple, UserCircle, CircleNotch, Check, ChatCircleText, Folder as FolderIcon, MagicWand } from '@phosphor-icons/react'
+import { MagnifyingGlass, Star, SquaresFour, List, Plus, Chats, Copy, Trash, Tag, DotsThree, CheckSquare, EnvelopeSimple, Users, FileCode, LinkSimple, UserCircle, CircleNotch, Check, ChatCircleText, Folder as FolderIcon, MagicWand, Export } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -37,7 +37,6 @@ import { cardTypeOf } from '@/lib/soul'
 import { useT } from '@/hooks/use-t'
 import { LettersDialog } from '@/components/letters/letters-dialog'
 import { useLettersDialog } from '@/lib/letters-dialog'
-import { LettersOffer } from '@/components/letters/letters-offer'
 import { folderCounts, folderTags, inFolder, moveToFolder, noFolder, removeFromFolder, resolveFolder } from '@/lib/character-folders'
 import { ownBookOnlyFor } from '@/lib/lore-usage'
 import { TagManager } from '@/components/tags/tag-manager'
@@ -424,7 +423,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
           toast.error(String((e as Error).message ?? e))
         }
       })()}>
-        <DownloadSimple className="size-3.5" aria-hidden="true" />Export
+        <Export className="size-3.5" aria-hidden="true" />Export
       </Button>
       <Button variant="outline" size="sm" className="h-8 text-caption max-md:h-10" onClick={() => setConfirmBatch(true)}>
         <Trash className="size-3.5" aria-hidden="true" />Delete
@@ -496,8 +495,6 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
           <div className="flex items-center gap-2 overflow-x-auto">{batchActions}</div>
         )}
       </header>
-      <LettersOffer className="mx-4 mt-3 md:mx-8" />
-
       <CreateGroupDialog open={groupOpen} onOpenChange={setGroupOpen} />
       <NewFolderDialog open={newFolderFor !== null} onOpenChange={(o) => { if (!o) setNewFolderFor(null) }} onCreate={onNewFolder} />
 
@@ -594,7 +591,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                               <UserCircle className="size-4" aria-hidden="true" />Convert to persona
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => void exportPng(c)}>
-                              <DownloadSimple className="size-4" aria-hidden="true" />Export PNG
+                              <Export className="size-4" aria-hidden="true" />Export PNG
                             </DropdownMenuItem>
                           </>
                         )}
@@ -773,7 +770,7 @@ function GroupTiles({ groups, chats, onCreate, onDelete, hasAny }: {
           <EmptyTitle>{hasAny ? t('groups.noMatch') : t('groups.empty')}</EmptyTitle>
           {!hasAny && <EmptyDescription>{t('groups.emptyHint')}</EmptyDescription>}
         </EmptyHeader>
-        {!hasAny && <Button size="sm" onClick={onCreate}><Users className="size-4" aria-hidden="true" />{t('groups.create')}</Button>}
+        {!hasAny && <Button variant="outline" className="max-md:h-10" onClick={onCreate}><Users className="size-4" aria-hidden="true" />{t('groups.create')}</Button>}
       </Empty>
     )
   }

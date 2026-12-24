@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from "react"
-import { Plus, Trash, Asterisk, UploadSimple, DownloadSimple, Flask, X, CaretDown, CaretRight, SlidersHorizontal, Globe, UserCircle, Chats } from '@phosphor-icons/react'
+import { Plus, Trash, Asterisk, Flask, X, CaretDown, CaretRight, SlidersHorizontal, Globe, UserCircle, Chats, ArrowSquareIn, Export } from '@phosphor-icons/react'
 import { toast } from "sonner"
 import { forEachImport } from "@/lib/import-progress"
 import { t as tNow } from "@/lib/i18n"
@@ -286,7 +286,7 @@ export function RegexView() {
               aria-label="Import regex scripts"
               title="Import regex scripts"
             >
-              <UploadSimple className="size-3.5" />
+              <ArrowSquareIn className="size-3.5" />
             </Button>
             <Button
               variant="ghost"
@@ -375,7 +375,7 @@ export function RegexView() {
                 aria-label="Export script"
                 title="Export regex script"
               >
-                <DownloadSimple className="size-4" />
+                <Export className="size-4" />
               </Button>
               <Button
                 variant="ghost"

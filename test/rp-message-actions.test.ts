@@ -34,9 +34,9 @@ function findItem(ctx: MessageActionCtx, id: string) {
 }
 
 describe('messageActions', () => {
-  test('group order is message, story, delete', () => {
+  test('group order is message, story, tech, delete', () => {
     const groups = messageActions(baseCtx())
-    expect(groups.map((g) => g.id)).toEqual(['message', 'story', 'delete'])
+    expect(groups.map((g) => g.id)).toEqual(['message', 'story', 'tech', 'delete'])
   })
 
   test('the story group offers Save as a scene (#118)', () => {
@@ -88,6 +88,24 @@ describe('messageActions', () => {
     expect(findItem(baseCtx({ speaking: true }), 'speak')?.labelKey).toBe(
       'msg.act.stopSpeak',
     )
+  })
+
+  test('Copy is not repeated in the menu, which sits beside the Copy button', () => {
+    expect(findItem(baseCtx(), 'copy')).toBeUndefined()
+  })
+
+  test('the technical actions have their own group', () => {
+    expect(itemIds('tech', baseCtx())).toEqual(['genData', 'peek'])
+  })
+
+  test('Delete this is the last action', () => {
+    expect(itemIds('delete', baseCtx())).toEqual(['deleteBelow', 'delete'])
+    expect(itemIds('delete', baseCtx({ index: 2 }))).toEqual(['delete'])
+  })
+
+  test('only two actions carry a second line', () => {
+    const hinted = messageActions(baseCtx()).flatMap((g) => g.items).filter((i) => i.hint).map((i) => i.id)
+    expect(hinted).toEqual(['fork', 'scene'])
   })
 
   test('delete items are danger', () => {

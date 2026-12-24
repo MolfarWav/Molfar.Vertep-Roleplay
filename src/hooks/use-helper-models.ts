@@ -31,7 +31,7 @@ const PLUGIN_OF: Partial<Record<HelperId, keyof Missing>> = {
 }
 type Missing = { dashboard: boolean; profile: boolean; world: boolean; meanwhile: boolean; direction: boolean; litopys: boolean; letters: boolean; agents: boolean }
 
-/** `chatModel`: the model of the chat the helpers are shown for, when there is one (the Settings page has none).
+/** `chatModel`: the model of the chat the helpers are shown for, when there is one (the Models page has none).
  *  `override`: a field the screen is editing and has not saved yet, so its line shows what Save will do. */
 export function useHelperModels(chatModel = '', refreshKey = 0, override?: Partial<HelperModelInputs>): HelperModelsState {
   const appDefault = useApp((s) => str(s.model))

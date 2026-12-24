@@ -1,4 +1,4 @@
-<!-- source: 752ef529abeb -->
+<!-- source: 11dc6a183199 -->
 # Sprite'y i okna sprite'ów
 
 Sprite'y to małe obrazki postaci, po jednym na każdą emocję, które pojawiają się nad czatem i zmieniają się wraz z biegiem historii. Ta strona jest dla tych, którzy chcą widzieć kilka postaci naraz, w grupie lub z kartą narratora, albo zbudować wygląd jak z visual novel.
@@ -7,7 +7,7 @@ Sprite'y to małe obrazki postaci, po jednym na każdą emocję, które pojawiaj
 
 Okno sprite'a unosi się nad czatem i pokazuje **jedną postać**. Wybiera obrazek na podstawie ostatnich kwestii tej postaci (patrz „Jak wybierana jest emocja”; żaden model nie jest wywoływany), a obrazek zostaje, dopóki postać znów się nie odezwie. Karta narratora, która zapisuje swoje postacie jako kwestie ("Aria: ..."), daje każdej z nich własne kwestie; ta, która pisze prozą ("Aria śmieje się z radości"), daje każdej z nich zdania, które je nazywają, a gdy nie pokazują one emocji, decyduje cała wiadomość. Przeciągnij okno, gdzie chcesz, przeciągnij jego dolny róg, aby zmienić rozmiar (dwukrotne kliknięcie rogu przywraca rozmiar domyślny), i naciśnij **×**, aby zwinąć je do małej okrągłej pastylki; naciśnij pastylkę, aby je przywrócić.
 
-Sprite'y dodajesz do karty w edytorze, w zakładce **Look & voice**, **Sprites**. Settings > Chat Behavior ma przełącznik „Expression Sprites”, który wyłącza wszystkie okna, oraz dwa wybory, który obrazek gdzie trafia.
+Sprite'y dodajesz do karty w edytorze, w zakładce **Look & voice**, **Sprites**. Roleplay settings > Chat behaviour ma przełącznik „Character sprites”, który wyłącza wszystkie okna, oraz dwa wybory, który obrazek gdzie trafia.
 
 ## Który obrazek gdzie trafia
 
@@ -16,7 +16,7 @@ Postać może mieć do trzech zestawów obrazków: **Portrait** (głowa i ramion
 - **Beside the text** (awatara po lewej stronie odpowiedzi i małe okrągłe obrazki nad polem wiadomości na telefonie): Portrait, chyba że wybierzesz inny.
 - **In the windows**: Waist up, chyba że wybierzesz inny.
 
-Wybierz dla każdego czatu w Settings > Chat Behavior: „Sprite beside the text” i „Sprite in the windows”. Wybierz dla jednego czatu w zębatce okna sprite'a, pod „Which picture goes where, in this chat”; „As in Settings” wraca. Postać, która nie ma wybranego zestawu, pokazuje najbliższy, jaki ma. Jeśli zębatka mówi, że sprite'y nie podają jeszcze swojego widoku, otwórz Sprites karty i ustaw widok jej obrazków.
+Wybierz dla każdego czatu w Roleplay settings > Chat behaviour: „Sprite beside the text” i „Sprite in the windows”. Wybierz dla jednego czatu w zębatce okna sprite'a, pod „Which picture goes where, in this chat”; „As in Settings” wraca. Postać, która nie ma wybranego zestawu, pokazuje najbliższy, jaki ma. Jeśli zębatka mówi, że sprite'y nie podają jeszcze swojego widoku, otwórz Sprites karty i ustaw widok jej obrazków.
 
 ## Jak wybierana jest emocja
 

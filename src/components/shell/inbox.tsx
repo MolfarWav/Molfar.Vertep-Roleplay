@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { NeedsYouBadge } from '@/components/shell/needs-you-badge'
+import { LettersOffer } from '@/components/letters/letters-offer'
 import { whyKey } from '@/components/library/ledger-proposals'
 
 export { useInbox }
@@ -352,6 +353,7 @@ function InboxBody({ phone }: { phone?: boolean }) {
       <div className="px-4">
         <FilterChips counts={counts} hasNew={hasNew} value={active} onChange={(f) => { setSure(false); setFilter(f) }} phone={phone} />
       </div>
+      {active === 'all' && <LettersOffer className="mx-4" />}
       {active !== 'new' && shown.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 px-4" data-testid="inbox-tools">
           {!selecting ? (

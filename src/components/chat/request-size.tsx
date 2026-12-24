@@ -18,6 +18,7 @@ import { continueInNewChat } from '@/lib/continue-chat'
 import { lastReplyUsage, type ReplyUsage } from '@/lib/cache-boundary'
 import { alertLimit, lastPromptTokens, parseTokens, requestLevel, shortTokens, shouldOfferTrim, type RequestLevel } from '@/lib/long-chat'
 import { formatTokens } from '@/lib/tokens'
+import { canOpenModelSettings, openModelSettings } from '@/lib/shell-bridge'
 import { cn, shortModel } from '@/lib/utils'
 import type { Chat } from '@/lib/types'
 
@@ -142,6 +143,10 @@ export function RequestSizeButton({ rs, labelled, compact }: { rs: RequestSize; 
   )
 }
 
+/** The warning is "60% of the window" and the model's window is not known, so there is no number to warn at. */
+export const windowUnsized = (rs: Pick<RequestSize, 'cfg' | 'windowTokens'>): boolean =>
+  !!rs.cfg && (rs.cfg.promptAlert ?? 'auto') === 'auto' && !rs.windowTokens
+
 /** The limit control inside the popup: 60% of the window, a size the person types, or never. */
 function LimitControl({ rs }: { rs: RequestSize }) {
   const t = useT()
@@ -216,6 +221,8 @@ export function RequestSizeDialog({ rs }: { rs: RequestSize }) {
   const litopysOn = !!rs.cfg && rs.cfg.enabled !== false && rs.cfg.insert !== false
   const canSwitch = litopysOn && rs.cfg?.cutMode !== 'scenes'
   const pct = rs.limit ? Math.min(100, (rs.tokens / rs.limit) * 100) : 0
+  // "60% of the window" with a window nobody knows: not the same as switched off
+  const unsized = windowUnsized(rs)
 
   const close = (o: boolean) => {
     // closing a popup that asked for an answer counts as "Not now", so it does not come back with every reply
@@ -279,8 +286,15 @@ export function RequestSizeDialog({ rs }: { rs: RequestSize }) {
           ) : null}
           <div className={row}>
             <dt className="shrink-0 text-muted-foreground">{t('req.limit')}</dt>
-            <dd className="font-mono text-right">{rs.limit !== null ? formatTokens(rs.limit) : <span className="text-muted-foreground">{t('req.noLimit')}</span>}</dd>
+            <dd className="font-mono text-right" data-testid="request-warn-at">{rs.limit !== null ? formatTokens(rs.limit) : <span className="text-muted-foreground">{t(unsized ? 'req.windowUnknown' : 'req.noLimit')}</span>}</dd>
           </div>
+          {unsized && (canOpenModelSettings() && rs.model ? (
+            <Button variant="outline" size="sm" className="self-end max-md:h-10" data-testid="request-set-window" onClick={() => void openModelSettings(rs.model).catch((e: unknown) => toast.error(String((e as Error).message ?? e)))}>
+              {t('req.windowSet')}
+            </Button>
+          ) : (
+            <p className="text-right text-muted-foreground">{t('req.windowSetHere')}</p>
+          ))}
           {rs.limit !== null && rs.tokens > 0 && (
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" role="presentation">
               <div className={cn('h-full rounded-full', over ? 'bg-destructive' : rs.level === 'near' ? 'bg-amber-500' : 'bg-teal-500')} style={{ width: `${pct}%` }} />

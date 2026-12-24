@@ -1,4 +1,4 @@
-<!-- source: dd5897a37be1 -->
+<!-- source: f1ab85becbe1 -->
 # Uzun sohbetler ve token maliyeti
 
 Haftalarca süren bir sohbet büyür ve her yanıt, onun daha fazlasını modele gönderir. Bu sayfa, yanıtları yavaşlayan ya da pahalılaşan veya modeli hikâyenin başını unutan kişiler içindir.
@@ -7,7 +7,7 @@ Haftalarca süren bir sohbet büyür ve her yanıt, onun daha fazlasını modele
 
 Varsayılan olarak, pencere yeterli olduğu sürece tüm sohbet gönderilir. Büyük bir pencerede maliyet artmaya devam eder, bu yüzden sohbet başlığında, hikâye araçlarının yanında (telefonda: Menü'de) bir **Request size** düğmesi vardır. Son isteğin kaç token gönderdiğini, sağlayıcının saydığı şekliyle tüm istemi ve hangi modelin aldığını gösterir. Modeli, penceresini ve sınırınızı görmek için ona basın. Sınırın dörtte üçünün altında turkuaz, oradan itibaren amber renginde ve ötesinde uyarı işaretiyle kırmızıdır. Canvas Prompt panosu bir isteğin her parçasını listeler ([[canvas]]).
 
-Açılır pencerede ayrıca bir **Prompt cache** bölümü vardır. Sağlayıcılar bir isteğin başını önbellekte tutar ve oradan okudukları için çok daha az ücret alır, bu yüzden son isteğin ne kadarının önbellekten geldiğini (bir çubuk ve token sayıları), ne kadarının önbelleğe yazıldığını ve ne kadarının tam fiyattan gittiğini ve bu modelin önbellek ayarını (ana Settings, Connections and models, model, Cache lifetime içinde ayarlanır: bkz. [[vertep:models]]) gösterir. Keep alive açıkken, kaç keep-alive isteği gönderildiğini ve çalışmadığında neden çalışmadığını da gösterir. **Show where the cache ends**, istem göz atmayı kesik işaretlenmiş olarak açar: önbellekten sunulan bloklar yeşil, bittiği blok amber, geri kalanı tam fiyat ve her kaynak (kart, lorebook, geçmiş...) önbelleğe alınıp alınmadığını söyler. Kesik bir tahmindir, kendi tokenizer'ımızla sayılır. Bir sohbetin ikinci yanıtından sonra hiçbir şey önbelleğe alınmıyorsa, model veya bağlantısı önbellekleme yapmıyor demektir.
+Modelin penceresinin boyutu bilinmiyorsa, açılır pencere bunu söyler ve ayarlamayı önerir. Açılır pencerede ayrıca bir **Prompt cache** bölümü vardır. Sağlayıcılar bir isteğin başını önbellekte tutar ve oradan okudukları için çok daha az ücret alır, bu yüzden son isteğin ne kadarının önbellekten geldiğini (bir çubuk ve token sayıları), ne kadarının önbelleğe yazıldığını ve ne kadarının tam fiyattan gittiğini ve bu modelin önbellek ayarını (ana Settings, Connections and models, model, Cache lifetime içinde ayarlanır: bkz. [[vertep:models]]) gösterir. Keep alive açıkken, kaç keep-alive isteği gönderildiğini ve çalışmadığında neden çalışmadığını da gösterir. **Show where the cache ends**, istem göz atmayı kesik işaretlenmiş olarak açar: önbellekten sunulan bloklar yeşil, bittiği blok amber, geri kalanı tam fiyat ve her kaynak (kart, lorebook, geçmiş...) önbelleğe alınıp alınmadığını söyler. Kesik bir tahmindir, kendi tokenizer'ımızla sayılır. Bir sohbetin ikinci yanıtından sonra hiçbir şey önbelleğe alınmıyorsa, model veya bağlantısı önbellekleme yapmıyor demektir.
 
 Bir yanıt isteği sınırın ötesine taşıdığında bir açılır pencere açılır:
 
@@ -37,7 +37,7 @@ Aynı blokta, "Older messages leave the prompt" iki seçenek sunar:
 
 Doğal bir arada, eski sohbeti sürdüren yeni bir sohbet küçük bir istemle başlar ve yine de ne olduğunu bilir.
 
-1. Sohbette "More" seçeneğini açın ve **Continue in a new chat** seçin ya da açılır pencerede Yes'e basın.
+1. Sohbette **⋮** menüsünü açın (telefonda: **Menu**, ardından **Manage chat**) ve **Continue in a new chat** seçin ya da açılır pencerede Yes'e basın.
 2. Yeni sohbet hemen oluşturulur ve açılır. Ön ayarı ve seçimlerini, persona'yı, modeli, ajan setini, bir grubun sıra düzenini ve World DM dünyasını korur.
 3. Eski hikâyeyi, "Backstory budget" dahilinde arka plan hikâyesi olarak alır. En yakın üç önceki sohbet tam olarak okunur: bölümler, olgular ve dönüm noktaları. Uzun bir zincirin daha eski sohbetleri atılmaz: tek bir yoğunlaştırılmış parça içinde taşınırlar (aşağıya bakın). Eski mesajlar gönderilmez.
 
@@ -74,4 +74,4 @@ Library, Litopys, "Save as a book", seçtiğiniz sohbetler için bir sohbetin b�
 
 ## Modelin ne aldığını kontrol edin
 
-Bir karakter bir şeyi unutursa, Canvas > Prompt'u açın ve "Parts" yerine "Memory"ye geçin: hangi olguların girdiğini ve hangilerinin dışarıda bırakıldığını ve nedenini gösterir. Sohbet başlığındaki **Fired** düğmesi bunu son yanıt ve tüm sohbet için gösterir.
+Bir karakter bir şeyi unutursa, Canvas > Prompt'u açın ve "Parts" yerine "Memory"ye geçin: hangi olguların girdiğini ve hangilerinin dışarıda bırakıldığını ve nedenini gösterir. Sohbet başlığının **Story** menüsündeki **What fired** bunu son yanıt ve tüm sohbet için gösterir.

@@ -1,4 +1,4 @@
-<!-- source: edf9107d8c50 -->
+<!-- source: 7fd14b1e2f7e -->
 # Lorebook girdisi ayarları
 
 Bir lorebook girdisinin ve kitabının her ayarı, düzenleyicideki sırayla ve varsayılan değeriyle. Bir girdi çok sık, çok seyrek ya da yanlış yerde tetiklendiğinde kullanın; [[lorebooks]] bütünü açıklar.
@@ -81,7 +81,7 @@ Sohbetin mesajlarıyla sayılır.
 
 - **Context %** (25): alan, modelin bağlamının dörtte birinden, yanıt uzunluğu çıkarılarak başlar. Daha yüksek bir sayı onu büyütür; daha düşük bir sayı küçültmez.
 - **Budget cap** (0 = yok): karakter cinsinden kesin bir sınır (token başına yaklaşık dört).
-- **Overflow alert**: korunur ama henüz uyarı göstermez; Fired bütçenin neyi kestiğini listeler.
+- **Overflow alert**: korunur ama henüz uyarı göstermez; What fired bütçenin neyi kestiğini listeler.
 
 ### Sıra ve zincirler
 
