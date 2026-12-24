@@ -1,9 +1,10 @@
 // Letters from cards (#72): the offer. The feature is off by default and its switch sat three clicks deep
 // (Characters, More, Letters from cards), so nobody found it. While it is off, this card says what it is and
-// turns it on in one tap, on the two screens where letters would arrive or where cards live: the Characters
-// page and Home's "Waiting on you". "Not now" hides it for good; the menu item stays.
+// turns it on in one tap, on the two screens where letters would arrive: Home's "Waiting on you" and the Inbox.
+// "Not now" hides it for good, on both at once; the menu item stays.
 
 import { useEffect, useState } from 'react'
+import { create } from 'zustand'
 import { toast } from 'sonner'
 import { EnvelopeSimple } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
@@ -17,17 +18,20 @@ function dismissed(): boolean {
   try { return localStorage.getItem(LETTERS_OFFER_KEY) === 'no' } catch { return false }
 }
 
+// shared: Home and the Inbox can be on screen together
+const useOffer = create(() => ({ hidden: dismissed() }))
+
 export function LettersOffer({ className }: { className?: string }) {
   const t = useT()
   const { config, available } = useLetters()
-  const [hidden, setHidden] = useState(dismissed)
+  const hidden = useOffer((s) => s.hidden)
   const [details, setDetails] = useState(false)
   useEffect(() => { if (!available) void loadLetters() }, [available])
   if (!showLettersOffer({ available, enabled: config.enabled, dismissed: hidden })) return details ? <LettersDialog open onOpenChange={setDetails} /> : null
 
   const hide = () => {
     try { localStorage.setItem(LETTERS_OFFER_KEY, 'no') } catch { /* memory only */ }
-    setHidden(true)
+    useOffer.setState({ hidden: true })
   }
   const turnOn = async () => {
     await saveLettersConfig({ enabled: true })

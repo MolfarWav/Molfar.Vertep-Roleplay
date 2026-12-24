@@ -5,7 +5,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { PHONE_FULL, WorldTask } from './world-task'
 import { MeanwhileTask } from './meanwhile-window'
 import { MasterDetail } from '@/components/shell/master-detail'
-import { SectionPage } from '@/components/shell/section-page'
+import { SectionPage, PaneTitle } from '@/components/shell/section-page'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 import type { MsgKey } from '@/lib/i18n'
@@ -74,7 +74,7 @@ function PaneHeader({ top, onTop, onOpenSettings, waiting }: { top: Top; onTop: 
     <div className="flex flex-col gap-2 border-b border-border px-3 py-2">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <h1 className="font-heading text-lg leading-tight">{t(titles[top])}</h1>
+          <PaneTitle section="world" title={t(titles[top])} />
           <p className="text-xs leading-4 text-muted-foreground">{t(descriptions[top])}</p>
         </div>
         <Button
@@ -99,6 +99,18 @@ function PaneHeader({ top, onTop, onOpenSettings, waiting }: { top: Top; onTop: 
   )
 }
 
+function NoWorldChats({ className }: { className?: string }) {
+  const t = useT()
+  return (
+    <div className={cn('flex flex-col items-center justify-center gap-3 p-6 text-center', className)}>
+      <p className="max-w-sm text-sm text-muted-foreground">{t('world.list.empty')}</p>
+      <Button className="max-md:h-10" onClick={() => useApp.getState().setView('chats')}>
+        {t('world.list.toChats')}
+      </Button>
+    </div>
+  )
+}
+
 function ChatList({ items, listError, selectedId, onSelect }: ChatListProps) {
   const t = useT()
   const rel = useRelativeTime()
@@ -107,14 +119,8 @@ function ChatList({ items, listError, selectedId, onSelect }: ChatListProps) {
       <ScrollArea className="min-h-0 flex-1">
         {listError && <p className="p-3 text-xs text-destructive">{t('world.list.loadError', { error: listError })}</p>}
         {items === 'missing' && <p className="p-3 text-xs text-muted-foreground">{t('world.missing')}</p>}
-        {Array.isArray(items) && items.length === 0 && !listError && (
-          <div className="flex flex-col items-center justify-center gap-3 p-6 text-center">
-            <p className="text-sm text-muted-foreground">{t('world.list.empty')}</p>
-            <Button variant="outline" onClick={() => useApp.getState().setView('chats')}>
-              {t('world.list.toChats')}
-            </Button>
-          </div>
-        )}
+        {/* on a phone the list is the whole screen; on desktop the pane beside it says it */}
+        {Array.isArray(items) && items.length === 0 && !listError && <NoWorldChats className="md:hidden" />}
         <ul className="flex flex-col p-1.5">
           {Array.isArray(items) &&
             items.map((c) => {
@@ -379,6 +385,12 @@ export function WorldView() {
   const changeTop = (v: Top) => void guard(() => { setTop(v); setDetailOpen(false) })
   const selectProfile = (id: string) => void guard(() => { setProfileId(id); setDetailOpen(true) })
   const profile = profiles?.find((p) => p.id === profileId)
+  // the Game Master tab opens on the default profile, not on an empty pane (a phone still starts on the list)
+  const defaultProfile = (profiles?.find((p) => p.default) ?? profiles?.[0])?.id
+  useEffect(() => {
+    if (top === 'dm' && !profileId && defaultProfile) setProfileId(defaultProfile)
+  }, [top, profileId, defaultProfile])
+  const noChats = Array.isArray(items) && items.length === 0 && !listError
   const world = Array.isArray(saved) ? saved.find((w) => w.id === worldId) : undefined
   const buildingWorld = world ? undefined : building.find((w) => w.id === worldId)
   const selectWorld = (id: string) => void guard(() => { setWorldId(id); setDetailOpen(true) })
@@ -459,6 +471,8 @@ export function WorldView() {
             ) : (
               <div className="flex flex-1 items-center justify-center p-4 text-sm text-muted-foreground">{t('world.prof.pick')}</div>
             )
+          ) : noChats ? (
+            <NoWorldChats className="flex-1" />
           ) : selectedId ? (
             <ChatDetail chatId={selectedId} items={items} tab={tab} onTabChange={handleTabChange} onOpenSettings={openSettings} />
           ) : (

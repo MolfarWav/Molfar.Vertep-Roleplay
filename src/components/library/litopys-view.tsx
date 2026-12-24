@@ -1,5 +1,7 @@
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { NewChatPicker } from '@/components/chats/new-chat-picker'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowsClockwise, CaretRight, GearSix, Graph, Scroll } from '@phosphor-icons/react'
+import { ArrowsClockwise, CaretRight, GearSix, Graph, Scroll, Plus } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { MemorySummarySection } from '@/components/settings/memory-summary-section'
@@ -144,11 +146,13 @@ export function LitopysView() {
             <div className="min-h-0 flex-1 overflow-y-auto p-3 md:p-5">
               <ChatsMap items={items ?? []} chatId={selectedId} onFocus={setSelectedId} onOpen={select} onLinked={refresh} />
             </div>
+          ) : items && items.length === 0 ? (
+            <NoChats />
           ) : selectedId ? (
             <LedgerChat chatId={selectedId} refreshKey={tick} onLoaded={syncItem} mode={mode} />
           ) : (
             <div className="flex flex-1 items-center justify-center p-4 text-sm text-muted-foreground">
-              {items === null ? '…' : items.length ? t('lit.pick') : t('lit.noChats')}
+              {items === null ? '…' : t('lit.pick')}
             </div>
           )
         }
@@ -162,6 +166,22 @@ export function LitopysView() {
         </DialogContent>
       </Dialog>
     </SectionPage>
+  )
+}
+
+/** Nothing to keep a record of yet: say it once, with the way to the first chat. */
+function NoChats() {
+  const t = useT()
+  const [picking, setPicking] = useState(false)
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon"><Scroll aria-hidden="true" /></EmptyMedia>
+        <EmptyTitle>{t('lit.noChats')}</EmptyTitle>
+      </EmptyHeader>
+      <Button className="h-10" onClick={() => setPicking(true)}><Plus weight="bold" aria-hidden="true" />{t('home.newChat')}</Button>
+      <NewChatPicker open={picking} onOpenChange={setPicking} />
+    </Empty>
   )
 }
 
@@ -243,7 +263,8 @@ function ChatPicker({
       </div>
       <ScrollArea className="min-h-0 flex-1">
         {error && <p className="p-3 text-xs text-destructive">{t('lit.loadError', { error })}</p>}
-        {items && items.length === 0 && !error && <p className="p-3 text-xs text-muted-foreground">{t('lit.noChats')}</p>}
+        {/* on a phone the list is the whole screen; on desktop the pane beside it says it */}
+        {items && items.length === 0 && !error && <div className="md:hidden"><NoChats /></div>}
         <ul className="flex flex-col p-1.5">
           {(items ?? []).map((c) => (
             <li key={c.id}>

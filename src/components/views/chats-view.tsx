@@ -25,6 +25,7 @@ import { SectionPage } from '@/components/shell/section-page'
 import { ChatAvatar } from '@/components/chats/chat-avatar'
 import { ChatCover } from '@/components/chats/chat-cover'
 import { ChatStackDialog } from '@/components/chats/chat-stack-dialog'
+import { NewChatPicker } from '@/components/chats/new-chat-picker'
 import { ChatsFilter } from '@/components/chats/chats-filter'
 import { timeAgo } from '@/lib/tokens'
 import { toast } from 'sonner'
@@ -57,7 +58,6 @@ export function ChatsView() {
   const chats = useApp((s) => s.chats)
   const characters = useApp((s) => s.characters)
   const deleteChat = useApp((s) => s.deleteChat)
-  const setView = useApp((s) => s.setView)
   const updateChat = useApp((s) => s.updateChat)
   const folders = useApp((s) => s.folders)
   const addFolder = useApp((s) => s.addFolder)
@@ -158,7 +158,12 @@ export function ChatsView() {
   const membersOf = (owner: Character | undefined): Character[] => owner?.isGroup
     ? (owner.group?.memberIds ?? owner.members ?? []).map((id) => byId.get(id)).filter((c): c is Character => !!c)
     : []
+  const [picking, setPicking] = useState(false)
   const narrowed = !!query.trim() || kind !== 'all' || !!activeFolderId || !!personaOnly || filter.characterId !== ALL || filter.personaId !== ALL
+
+  // one chat or none: nothing to search, sort or filter yet (a folder or a set filter keeps its controls)
+  const few = live.length < 2 && !narrowed && !showArchive && chatFolders.length === 0 && !selecting
+  const none = live.length === 0 && !showArchive && !narrowed
 
   const row = (chat: Chat) => {
     const owner = ownerOf(chat)
@@ -224,19 +229,21 @@ export function ChatsView() {
   const toolbar = (
     <div className="shrink-0 space-y-3 border-b border-border px-4 py-3 md:px-8">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 basis-40 md:max-w-sm">
+        {!few && <div className="relative min-w-0 flex-1 basis-40 md:max-w-sm">
           <MagnifyingGlass className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('chats.search')} className="h-10 pl-9 text-sm" aria-label={t('chats.search')} />
-        </div>
-        {/* the one loud primary action of the screen (docs/UI-CATALOG.md button ladder) */}
-        <Button size="lg" className="h-10 font-semibold md:order-last" onClick={() => setView('characters')}>
+        </div>}
+        {/* the one loud primary action of the screen (docs/UI-CATALOG.md button ladder); with no chats it stands in the empty state */}
+        {!none && <Button size="lg" className={cn('h-10 font-semibold md:order-last', few && 'ml-auto')} onClick={() => setPicking(true)}>
           <Plus weight="bold" aria-hidden="true" />{t('home.newChat')}
-        </Button>
-        <span className="flex flex-wrap items-center gap-2 max-md:w-full md:ml-auto">
+        </Button>}
+        {(!few || archivedCount > 0) && <span className="flex flex-wrap items-center gap-2 max-md:w-full md:ml-auto">
+          {!few && <>
           <ChatsFilter sort={sort} onSort={setSort} filter={filter} onFilter={setFilter} onNewFolder={newFolder} />
           <Button variant={selecting ? 'tonal' : 'outline'} className="h-10 gap-1.5" aria-pressed={selecting} onClick={() => (selecting ? stopSelecting() : setSelecting(true))}>
             <CheckSquare aria-hidden="true" weight={selecting ? 'fill' : 'regular'} />{selecting ? t('chats.done') : t('chats.select')}
           </Button>
+          </>}
           {(archivedCount > 0 || showArchive) && (
             <button
               type="button"
@@ -249,10 +256,10 @@ export function ChatsView() {
               {showArchive ? t('chats.archive.back') : <>{t('chats.kind.archive')} <span className="tabular-nums">{archivedCount}</span></>}
             </button>
           )}
-        </span>
+        </span>}
       </div>
       {/* what kind, then the folders: one row that scrolls sideways on a phone */}
-      <div role="group" aria-label={t('home.filterBy')} data-testid="chats-filter-row" className="-mx-4 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] md:-mx-8 md:px-8 [&::-webkit-scrollbar]:hidden">
+      {!few && <div role="group" aria-label={t('home.filterBy')} data-testid="chats-filter-row" className="-mx-4 flex items-center gap-1.5 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] md:-mx-8 md:px-8 [&::-webkit-scrollbar]:hidden">
         {KINDS.map(([k, Icon]) => (
           <button
             key={k}
@@ -322,11 +329,22 @@ export function ChatsView() {
             <span className="truncate">{name ?? '?'}</span><X className="size-3 shrink-0" aria-hidden="true" />
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   )
 
-  const body = filtered.length === 0 ? (
+  const body = none ? (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon"><Chats aria-hidden="true" /></EmptyMedia>
+        <EmptyTitle>{t('chats.noneTitle')}</EmptyTitle>
+        <EmptyDescription>{t('chats.noneHint')}</EmptyDescription>
+      </EmptyHeader>
+      <Button size="lg" className="h-11 font-semibold" onClick={() => setPicking(true)} data-testid="chats-first">
+        <Plus weight="bold" aria-hidden="true" />{t('home.newChat')}
+      </Button>
+    </Empty>
+  ) : filtered.length === 0 ? (
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon"><Chats aria-hidden="true" /></EmptyMedia>
@@ -371,7 +389,7 @@ export function ChatsView() {
   return (
     <SectionPage section="chats" count={live.length} hideOnPhone>
       <div className="flex h-full min-h-0 flex-col">
-        {toolbar}
+        {!(none && archivedCount === 0) && toolbar}
         <ScrollArea className="min-h-0 flex-1">{body}</ScrollArea>
         {selecting && (
           <div className="flex flex-wrap items-center gap-2 border-t border-border bg-card px-4 py-2.5">
@@ -412,12 +430,15 @@ export function ChatsView() {
         )}
       </div>
 
+      <NewChatPicker open={picking} onOpenChange={setPicking} />
+
       <ChatStackDialog
         chats={openChats}
         selectedId={selectedId}
         onSelect={setSelectedId}
         onClose={() => setOpenOwner(null)}
         onDelete={(id) => setConfirmIds([id])}
+        onDeleteMany={setConfirmIds}
         onRename={(chat) => { setRenameId(chat.id); setRenameValue(chat.title) }}
         onArchive={(id) => setArchiveIds([id])}
       >

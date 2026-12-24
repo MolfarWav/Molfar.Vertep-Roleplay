@@ -37,7 +37,6 @@ import { cardTypeOf } from '@/lib/soul'
 import { useT } from '@/hooks/use-t'
 import { LettersDialog } from '@/components/letters/letters-dialog'
 import { useLettersDialog } from '@/lib/letters-dialog'
-import { LettersOffer } from '@/components/letters/letters-offer'
 import { folderCounts, folderTags, inFolder, moveToFolder, noFolder, removeFromFolder, resolveFolder } from '@/lib/character-folders'
 import { ownBookOnlyFor } from '@/lib/lore-usage'
 import { TagManager } from '@/components/tags/tag-manager'
@@ -496,8 +495,6 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
           <div className="flex items-center gap-2 overflow-x-auto">{batchActions}</div>
         )}
       </header>
-      <LettersOffer className="mx-4 mt-3 md:mx-8" />
-
       <CreateGroupDialog open={groupOpen} onOpenChange={setGroupOpen} />
       <NewFolderDialog open={newFolderFor !== null} onOpenChange={(o) => { if (!o) setNewFolderFor(null) }} onCreate={onNewFolder} />
 
@@ -773,7 +770,7 @@ function GroupTiles({ groups, chats, onCreate, onDelete, hasAny }: {
           <EmptyTitle>{hasAny ? t('groups.noMatch') : t('groups.empty')}</EmptyTitle>
           {!hasAny && <EmptyDescription>{t('groups.emptyHint')}</EmptyDescription>}
         </EmptyHeader>
-        {!hasAny && <Button size="sm" onClick={onCreate}><Users className="size-4" aria-hidden="true" />{t('groups.create')}</Button>}
+        {!hasAny && <Button variant="outline" className="max-md:h-10" onClick={onCreate}><Users className="size-4" aria-hidden="true" />{t('groups.create')}</Button>}
       </Empty>
     )
   }

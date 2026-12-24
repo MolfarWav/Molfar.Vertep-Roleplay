@@ -1,4 +1,5 @@
 import { messageTotal } from './chat-page'
+import type { Chat } from './types'
 // The Chats page list: sorting and the time groups (pinned, today, this week,
 // earlier). Pure, so the page and the tests share one definition.
 
@@ -75,4 +76,21 @@ export function stackChats<T extends ListChat>(sorted: T[], ownerOf: (c: T) => s
   const pinsFirst = <X,>(list: X[], pinned: (x: X) => boolean): X[] => [...list.filter(pinned), ...list.filter((x) => !pinned(x))]
   const stacks = [...byOwner].map(([ownerId, chats]) => ({ ownerId, chats: pinsFirst(chats, (c) => !!c.pinned) }))
   return pinsFirst(stacks, (s) => !!s.chats[0]?.pinned)
+}
+
+type StartedFields = Partial<Pick<Chat, 'hasUser' | 'messages' | 'messageCount' | 'firstIndex' | 'total' | 'parentChatId' | 'branches' | 'folderId' | 'pinned' | 'archived' | 'chatTags' | 'authorNote'>>
+
+/** A chat with no line from the player, only its greeting at most: listed apart, deleted only when the user says so.
+ *  A group chat, a branch or a branched chat, and a chat the user filed, pinned, tagged, archived or noted never count. */
+export function isNotStarted(c: StartedFields, isGroup = false): boolean {
+  if (isGroup || c.hasUser || c.messages?.some((m) => m.role === 'user')) return false
+  // replies played on without a line of the player's are still a story
+  if (messageTotal(c) > 1) return false
+  return !(c.parentChatId || c.branches?.length || c.folderId || c.pinned || c.archived || c.chatTags?.length || c.authorNote?.text.trim())
+}
+
+/** The chat a "Continue" button opens: the newest started one, else the newest of all. */
+export function chatToResume<T extends StartedFields & { updatedAt: number }>(chats: readonly T[], isGroup: (c: T) => boolean = () => false): T | null {
+  const newest = (list: readonly T[]) => list.reduce<T | null>((a, b) => (!a || b.updatedAt > a.updatedAt ? b : a), null)
+  return newest(chats.filter((c) => !isNotStarted(c, isGroup(c)))) ?? newest(chats)
 }

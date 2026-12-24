@@ -1,6 +1,7 @@
 // From your library: one character card, drawn once per visit. "Another" draws again. The button starts a chat, or
 // continues the card's latest one.
 
+import { chatToResume } from '@/lib/chat-list'
 import { useMemo, type ReactNode } from 'react'
 import { ArrowsClockwise, ChatCircle, UserCircle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
@@ -23,10 +24,8 @@ export function taglineOf(c: Pick<Character, 'description' | 'creatorNotes'> & {
 
 /** The card's most recent chat, if it has one. */
 export function latestChatOf(chats: readonly Chat[], characterId: string): Chat | null {
-  let best: Chat | null = null
   // an archived chat (#263) is a finished story: Home does not offer to continue it
-  for (const c of chats) if (c.characterId === characterId && c.archived !== true && (!best || c.updatedAt > best.updatedAt)) best = c
-  return best
+  return chatToResume(chats.filter((c) => c.characterId === characterId && c.archived !== true))
 }
 
 export interface LibraryViewProps {
