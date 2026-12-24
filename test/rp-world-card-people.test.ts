@@ -127,13 +127,13 @@ describe("the DM's run", () => {
 });
 
 describe("Meanwhile", () => {
-  it("knows who an absent person of the card is; the main character is named only", () => {
+  it("knows who an absent person of the card is; of the main character one sentence", () => {
     const m = memHost({ ...files(talk(12)), "dashboard/state/c1.json": JSON.stringify({ v: 2, chatId: "c1", snapshots: { "m22#0": { scene: { new: false }, clock: { place: "Path" }, present: [] } } }) });
     const W = M as any;
     const { input } = W.gatherInput(m.host.fs, "c1", W.emptyState ? W.emptyState("c1") : { events: [], rumours: [] }, W.cleanConfig({ on: true }), { to: "m22#0", spanMinutes: 60 });
     const by = Object.fromEntries(input.absent.map((p: any) => [p.name, p.about]));
     expect(by.Maksym).toContain("boyfriend");
-    expect(by.Odarka).toBe("");
+    expect(by.Odarka).toBe("Odarka is a student of the pass school.");
     expect(W.buildPrompt(input).user).toContain("Maksym: is: Maksym (24), Odarka's boyfriend");
   });
 });

@@ -21,8 +21,10 @@ import {
   runMeanwhile,
   saveMeanwhileConfig,
   useMeanwhileLive,
+  type MeanwhileEffect,
   type MeanwhileEvent,
   type MeanwhileLogEntry,
+  type MeanwhilePlanLog,
   type MeanwhileRumour,
   type MeanwhileRumourLog,
   type MeanwhileSpoilers,
@@ -37,6 +39,25 @@ export function eventLine(t: T, e: MeanwhileEvent): string {
   if (e.what) return `${e.what} (${[...(e.who ?? []), e.where, e.when].filter(Boolean).join(', ')}) · ${vis}`
   if (!e.who) return t('world.mw.event.none', { vis })
   return t('world.mw.event.hint', { who: e.who.join(', '), where: [e.where, e.when].filter(Boolean).join(', ') || '…', vis })
+}
+
+/** One thing an event changed, in words, and whether it was counted already. "" for a kind this app does not know. */
+export function effectLine(t: T, f: MeanwhileEffect): string {
+  const said = f.type === 'front_clock' ? t('world.mw.fx.front', { front: f.front ?? '' })
+    : f.type === 'relation' && f.change ? t(`world.mw.fx.${f.change}` as MsgKey, { a: f.a ?? '', b: f.b ?? '' })
+    : f.type === 'npc_moved' ? t('world.mw.fx.moved', { who: f.who ?? '', to: f.to ?? '' })
+    : f.type === 'injury_healed' ? t('world.mw.fx.healed', { who: f.who ?? '' })
+    : f.type === 'item_moved' ? t('world.mw.fx.item', { item: f.item ?? '', to: f.to ?? '' })
+    : f.type === 'plan' ? t(f.outcome === 'snag' ? 'world.mw.fx.planSnag' : 'world.mw.fx.plan', { who: f.who ?? '' }) + (f.next ? ` ${t('world.mw.fx.next', { next: f.next })}` : '')
+    : ''
+  return said && f.done === false ? `${said} · ${t('world.mw.fx.waiting')}` : said
+}
+
+/** The own plan a pass picked: who, the roll and how it went. */
+export function planLogLine(t: T, p: MeanwhilePlanLog): string {
+  const how = t(`world.mw.pl.${p.outcome}` as MsgKey)
+  const line = p.who ? t('world.mw.pl.line', { who: p.who, got: p.got, how }) : t('world.mw.pl.lineNoName', { got: p.got, how })
+  return [line, p.text ? `(${p.text})` : '', p.written ? '' : t('world.mw.pl.missing')].filter(Boolean).join(' ')
 }
 
 /** The rolls of one pass as a short sentence: "Rumours: spread Ada 12/45 hit, twist 50/30 miss, born r1". Under "Everything" every roll and what was left out; else the first four. */
@@ -65,7 +86,8 @@ export function logLine(t: T, l: MeanwhileLogEntry, spoilers?: MeanwhileSpoilers
   const line = l.dropped.length ? `${base} ${t('world.mw.log.dropped', { reasons: l.dropped.join('; ') })}` : base
   const undone = l.undone ? `${line} ${t('world.mw.log.undone')}` : line
   const rum = spoilers && l.rumours ? rumourLogLine(t, l.rumours, spoilers) : ''
-  return rum ? `${undone} ${rum}` : undone
+  const own = spoilers && l.plan ? planLogLine(t, l.plan) : ''
+  return [undone, own, rum].filter(Boolean).join(' ')
 }
 
 /** The closed fold's summary: how many go round and how many heard, "None yet", or "Off" when the switch is off. */
@@ -185,6 +207,16 @@ export function MeanwhileCard({ chatId, asTask }: { chatId: string; asTask?: boo
               <Switch checked={rumoursOn} onCheckedChange={(v) => void save({ rumours: v })} aria-label={t('world.mw.rumours.switch')} data-testid="mw-rumours-switch" />
             </SettingRow>
           )}
+          {cfg.effects !== undefined && (
+            <SettingRow label={t('world.mw.effects.switch')} info={t('world.mw.effects.switch.hint')}>
+              <Switch checked={cfg.effects} onCheckedChange={(v) => void save({ effects: v })} aria-label={t('world.mw.effects.switch')} data-testid="mw-effects-switch" />
+            </SettingRow>
+          )}
+          {cfg.plans !== undefined && (
+            <SettingRow label={t('world.mw.plans.switch')} info={t('world.mw.plans.switch.hint')} status={cfg.plans && state.ownPlans === false ? t('world.mw.plans.needs') : undefined}>
+              <Switch checked={cfg.plans} onCheckedChange={(v) => void save({ plans: v })} aria-label={t('world.mw.plans.switch')} data-testid="mw-plans-switch" />
+            </SettingRow>
+          )}
           <SettingRow label={t('world.mw.modelRow')} info={t('world.mw.modelRow.hint')}>
             <div className="flex min-w-0 flex-wrap items-center justify-end gap-2" data-testid="mw-model-field">
               <span className="min-w-0 break-all font-mono text-caption">{cfg.model || t('world.mw.modelFollow')}</span>
@@ -206,7 +238,12 @@ export function MeanwhileCard({ chatId, asTask }: { chatId: string; asTask?: boo
                 {events.length > 0 && (
                   <ul className="flex flex-col gap-1.5 text-caption">
                     {events.slice(0, 30).map((e) => (
-                      <li key={e.id} className="break-words text-foreground">{eventLine(t, e)}</li>
+                      <li key={e.id} className="break-words text-foreground">
+                        {eventLine(t, e)}
+                        {(e.effects ?? []).map((f) => effectLine(t, f)).filter(Boolean).map((line, i) => (
+                          <span key={i} className="block pl-3 text-muted-foreground" data-testid="mw-effect">→ {line}</span>
+                        ))}
+                      </li>
                     ))}
                   </ul>
                 )}

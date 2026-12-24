@@ -101,8 +101,8 @@ describe("the pack", () => {
   });
 
   it("gives example dialogue a leading <START> and needs {{char}} lines", () => {
-    expect(crCleanDialogue({ mes_example: "{{user}}: hi\n{{char}}: \"Hi.\"" })).toEqual({ mes_example: "<START>\n{{user}}: hi\n{{char}}: \"Hi.\"" });
-    expect((crCleanDialogue({ mes_example: "just prose" }) as any).error).toBeTruthy();
+    expect(crCleanDialogue("=== calm ===\n{{user}}: hi\n{{char}}: \"Hi.\"")).toEqual({ mes_example: "<START>\n{{user}}: hi\n{{char}}: \"Hi.\"" });
+    expect((crCleanDialogue("just prose") as any).error).toBeTruthy();
   });
 
   it("keeps a lorebook small: titles unique, the title among the keys, one constant entry, secrets kept", () => {
@@ -184,10 +184,10 @@ describe("POST /profile/create/*", () => {
 
   it("dialogue and lorebook read the card on screen", () => {
     const card = { name: "Ira", description: "A captain.", personality: "Dry.", scenario: "Dawn.", first_mes: "Hi." };
-    const d = run("dialogue", { kind: "character", card }, reply({ mes_example: "<START>\n{{user}}: hi\n{{char}}: \"Hm.\"" }));
+    const d = run("dialogue", { kind: "character", card }, { text: "=== calm ===\n{{user}}: hi\nIra: \"Hm.\"", model: "c/m" });
     expect(d.key).toBe("create-dialogue");
     expect(d.spec.messages[0].content).toContain("A captain.");
-    expect(d.out.json.mes_example).toContain("<START>");
+    expect(d.out.json.mes_example).toBe("<START>\n{{user}}: hi\n{{char}}: \"Hm.\"");
     const l = run("lorebook", { kind: "character", card, reason: "the guild" }, reply({ name: "Harbour", entries: [{ kind: "faction", title: "The Guild", keys: ["guild"], content: "Wants the pier." }] }));
     expect(l.key).toBe("create-lorebook");
     expect(l.spec.messages[0].content).toContain("the guild");

@@ -1,4 +1,4 @@
-<!-- source: 7bee531749ee -->
+<!-- source: 49c4d6f065b8 -->
 # Meanwhile : la vie hors écran
 
 Meanwhile permet aux personnes qui ne sont pas dans la scène de faire des choses pendant que l'histoire continue : Bram vend un cheval au port, Ada cache le grand livre, un front se rapproche d'un pas de son objectif. C'est une version de test, désactivée par défaut.
@@ -11,7 +11,7 @@ Ouvrez la fiche **World** du chat et trouvez la carte **Meanwhile**. Activez "Le
 
 Une passe se lance après une réponse quand au moins deux nouvelles réponses sont arrivées et qu'une nouvelle scène a commencé ou que l'horloge de l'histoire a avancé de six heures. Une passe, c'est un appel au modèle. Elle utilise son propre modèle si vous en avez défini un (la ligne **Meanwhile model** de la carte), sinon celui du World DM, du capteur du Dashboard, de la Library, du chat, de l'application. La carte indique lequel. "Run a pass now" en lance une immédiatement.
 
-Une passe demande jusqu'à trois petits événements. Elle lit la scène qui vient de se clore, les fils ouverts du Dashboard, les fronts et, pour chaque personne, l'endroit où le World DM l'a laissée, pour qu'un événement la fasse avancer au lieu de rejouer le moment où elle est restée. L'application vérifie chacun d'eux : les personnes doivent être connues du chat, jamais votre personnage et jamais quelqu'un qui est dans la scène, et les effets doivent venir d'une liste courte. Un événement qui échoue à une vérification est écarté en entier, et le journal explique pourquoi. Un événement qui redit ce qu'un événement antérieur sur la même personne a déjà dit est lui aussi écarté (« repeats an earlier event »). Si un modèle ne répond rien, ou s'arrête au milieu de sa réponse, la passe réessaie une fois avec plus de marge ; une passe qui échoue attend dix minutes.
+Une passe demande jusqu'à trois petits événements. Elle lit la scène qui vient de se clore, les fils ouverts du Dashboard, les fronts et, pour chaque personne, l'endroit où le World DM l'a laissée, ce qu'elle veut, ses liens les plus proches et l'endroit où un événement antérieur l'a menée, pour qu'un événement la fasse avancer au lieu de rejouer le moment où elle est restée. L'application vérifie chacun d'eux : les personnes doivent être connues du chat, jamais votre personnage et jamais quelqu'un qui est dans la scène, et les effets doivent venir d'une liste courte. Un événement qui échoue à une vérification est écarté en entier, et le journal explique pourquoi. Un événement qui redit ce qu'un événement antérieur sur la même personne a déjà dit est lui aussi écarté (« repeats an earlier event »). Si un modèle ne répond rien, ou s'arrête au milieu de sa réponse, la passe réessaie une fois avec plus de marge ; une passe qui échoue attend dix minutes.
 
 ## Ce que montre la carte
 
@@ -24,6 +24,16 @@ Une passe demande jusqu'à trois petits événements. Elle lit la scène qui vie
 Chaque événement gardé devient un souvenir pour les personnes à qui il est arrivé et pour celles qui l'ont vu, et pour personne d'autre : jamais votre personnage. Il atteint une réponse selon les règles habituelles du registre de l'histoire ([[litopys]]) : quand l'une de ces personnes parle, ou que l'une d'elles est dans la scène pour une réponse du narrateur ou d'un groupe. Quelqu'un qui sait peut alors l'évoquer, y faire allusion ou agir en conséquence ; les autres non. Un événement secret est aussi marqué "kept secret", afin qu'une réponse de groupe sache qui le garde. Les événements ne sont pas copiés dans les Facts de la Library : ils sont lus depuis le fichier Meanwhile à chaque réponse, donc ils ne coûtent rien à conserver et disparaissent avec le swipe. Le panneau "What fired" du prompt les liste comme n'importe quel fait.
 
 Si vous désactivez Meanwhile, les événements cessent immédiatement d'atteindre les réponses.
+
+## Ce que les événements changent
+
+Un événement peut avoir des effets, et avec **Events change the world** activé (il l'est tant que Meanwhile l'est), ils comptent. L'horloge d'un front avance d'un cran. Deux personnes se rapprochent, se refroidissent ou se brouillent, et les relations entre personnages du Dashboard suivent ; un côté que vous réglez à la main reste le vôtre. Quelqu'un qui a déménagé se tient dans le nouveau lieu au passage suivant, jusqu'à ce que l'histoire le montre à nouveau. Le World DM lit ce qui s'est passé hors écran à son prochain tour : il met à jour les fiches des personnes qu'il a touchées et peut laisser la nouvelle atteindre la scène par un appel, un message ou une discussion. On ne lui confie jamais un événement secret.
+
+Le World DM et le Dashboard comptent chaque événement une fois, dans la lecture qu'ils font de toute façon, donc il n'y a pas d'appel de modèle supplémentaire. Sous Everything, la carte liste les effets sous chaque événement et indique "counted at the next reading" pendant qu'un effet attend. Les événements antérieurs à l'activation de cette option ne sont pas comptés.
+
+## Plans personnels hors écran
+
+Avec **Own plans** activé dans les réglages du Dashboard ([[dashboard]]), un passage peut faire avancer le plan de quelqu'un qui est absent. L'application choisit une personne ayant un plan ouvert qui lui est propre et lance un dé de 1 à 100 : jusqu'à 50 la prochaine étape aboutit, jusqu'à 75 elle rencontre un obstacle, au-delà rien n'en sort cette fois-ci. Le modèle écrit l'étape comme l'un des événements et dit ce que la personne compte faire ensuite ; le plan dans le Dashboard prend cela comme nouvelle prochaine étape, et l'horloge d'un plan à long terme avance quand l'étape a abouti. Un plan concernant votre personnage ne bouge jamais de cette façon. Le journal montre de qui était le plan, le lancer et le résultat. L'interrupteur **People follow their own plans** le désactive.
 
 ## Dans le journal du Dashboard
 

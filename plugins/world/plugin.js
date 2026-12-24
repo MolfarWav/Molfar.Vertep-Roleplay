@@ -2197,6 +2197,8 @@ export function normalizeState(raw, chatId) {
   // the message the last big event's reply followed: the pause after it counts the replies since (see pauseLeft)
   if (isObj(s.breath) && typeof s.breath.after === "string" && s.breath.after) out.breath = { after: cut(s.breath.after, 80) };
   normalizeSecrets(s, out);
+  // the number of the last off-screen event counted (offscreenEvents, #675)
+  if (Number.isInteger(s.mwSeen) && s.mwSeen > 0) out.mwSeen = s.mwSeen;
   if (DIRECTIONS.includes(s.direction)) out.direction = s.direction;
   if (typeof s.transitionKey === "string") out.transitionKey = s.transitionKey;
   out.carry = cleanCarry(s.carry);
@@ -2398,7 +2400,7 @@ export function unreadMessages(msgs, lastKey) {
 const SNAP_DIR = "world/snaps/";
 const SNAP_MAX = 8;
 const SNAP_BYTES = 1500000;
-const CORE_KEYS = ["lastKey", "levelKey", "nextId", "nextFront", "entities", "fronts", "event", "later", "quietRuns", "recent", "direction", "transitionKey", "carry", "regIds", "lastChange", "lastPlace", "lastPlaceId", "sweepAsked", "clockReplies", "deck", "cast", "castBuild", "castLog", "entrance", "lastEntrance", "castWait", "tidy", "tidyLog", "secrets", "nextSecret", "secretOrigins", "secretLog"];
+const CORE_KEYS = ["lastKey", "levelKey", "nextId", "nextFront", "entities", "fronts", "event", "later", "quietRuns", "recent", "direction", "transitionKey", "carry", "regIds", "lastChange", "lastPlace", "lastPlaceId", "sweepAsked", "clockReplies", "deck", "cast", "castBuild", "castLog", "entrance", "lastEntrance", "castWait", "tidy", "tidyLog", "secrets", "nextSecret", "secretOrigins", "secretLog", "mwSeen"];
 const snapPath = (chatId) => SNAP_DIR + chatId + ".json";
 const cloneJson = (v) => JSON.parse(JSON.stringify(v));
 
@@ -3683,7 +3685,7 @@ const cutMiddle = (s, max) => (s.length <= max ? s : s.slice(0, Math.floor((max 
 const frontLine = (f) => f.id + " · " + f.name + " · clock " + f.clock + "/" + f.size + (f.goal ? ": " + f.goal : "");
 
 /** The user message of a DM run. extra (levels above the chronicler): fronts, the pending event, the scene, the Dashboard's threads. */
-export function dmInput({ cards, userName, entities, msgs, level, fronts, event, direction, threads, cap, catchingUp, options, deck, place, placeId, carry, sweep, tracked, since, full, removed, soon, learned, pause, recent, secrets, lore, fit, offstage }) {
+export function dmInput({ cards, userName, entities, msgs, level, fronts, event, direction, threads, cap, catchingUp, options, deck, place, placeId, carry, sweep, tracked, since, full, removed, soon, learned, pause, recent, secrets, lore, fit, offstage, offscreen }) {
   const active = entities.filter((e) => e.status === "active");
   const past = entities.filter((e) => e.status === "past");
   const lines = msgs
@@ -3705,6 +3707,7 @@ export function dmInput({ cards, userName, entities, msgs, level, fronts, event,
     ...(str(learned) ? [str(learned)] : []),
     ...(arr(soon).length ? [returnsInput(soon)] : []),
     ...(arr(offstage).length ? [cardPeopleInput(offstage)] : []),
+    ...(str(offscreen) ? [offscreen] : []),
     ...(past.length ? ["Retired (finished; do not change): " + past.map((e) => e.id + " " + e.name).join(", ") + "."] : []),
     ...(str(place) ? ["Where the scene is now (from the scene tracker): " + (REF_ID.test(str(placeId)) ? str(placeId) + " " : "") + str(place) + "."] : []),
     ...(carry === undefined ? [] : ["What the characters wear and carry now" + (isObj(carry) && Object.keys(carry).length ? "\n" + Object.entries(carry).map(([w, c]) => carryLine(w === "user" && userName ? userName : w, c)).join("\n") : ": nothing recorded yet.")]),
@@ -4832,6 +4835,50 @@ export function applyCarry(state, list, { cards, userName, now, rc }) {
     changed.push(who);
   }
   return changed;
+}
+
+/**
+ * The off-screen events (Meanwhile, #675) this chat's World DM has not counted yet: active, made while "Events change the world" was
+ * on (`applies`), and following a message of `keys`. `seen` is the number of the last one counted; ids only grow, so one number is
+ * enough. Read only. The same function stands in plugins/world and plugins/relations.
+ */
+export function offscreenEvents(fsx, chatId, seen, keys) {
+  const cfg = readJson(fsx, "meanwhile/config.json", null);
+  if (!isObj(cfg) || cfg.enabled !== true || cfg.effects === false) return [];
+  const raw = readJson(fsx, "meanwhile/state/" + chatId + ".json", null);
+  const line = new Set(keys);
+  return arr(isObj(raw) ? raw.events : [])
+    .filter((e) => isObj(e) && e.status !== "undone" && e.applies === true && /^m\d+$/.test(str(e.id)) && line.has(str(e.afterKey)))
+    .map((e) => ({ ...e, n: Number(str(e.id).slice(1)) }))
+    .filter((e) => e.n > (Number(seen) || 0))
+    .sort((a, b) => a.n - b.n);
+}
+
+const OFFSCREEN_MAX = 6;
+/** What the DM is told of them. A secret one is left out: a record's text reaches the story, and only its people know it. */
+export function offscreenInput(list, nameOf) {
+  const told = arr(list).filter((e) => e.visibility !== "secret" && str(e.what)).slice(-OFFSCREEN_MAX);
+  if (!told.length) return "";
+  return "What happened off screen since the last look (true, though the story has not shown it; the people of the scene do not know it yet)\n" +
+    told.map((e) => "- " + arr(e.who).map(nameOf).filter(Boolean).join(", ") + (str(e.whereName) ? " (" + str(e.whereName) + ")" : "") + ": " + str(e.what)).join("\n") +
+    "\nWhen one of these moved, healed or changed somebody who has a record, update that record to where they are and how they are now. It reaches the scene only the way people learn things: a call, a message, talk, a changed place, and only when it fits.";
+}
+
+/** Counts what they changed: each front they moved goes one segment, never past full, and is stirred. Returns how many moved. */
+export function applyOffscreen(state, list, now) {
+  let moved = 0;
+  for (const e of arr(list)) {
+    for (const id of new Set(arr(e.effects).filter((f) => isObj(f) && f.type === "front_clock").map((f) => str(f.front)))) {
+      const f = arr(state.fronts).find((x) => x.id === id && x.status === "active");
+      if (!f || f.clock >= f.size) continue;
+      f.clock += 1;
+      f.stirred = true;
+      f.at = now;
+      moved++;
+    }
+    state.mwSeen = Math.max(Number(state.mwSeen) || 0, e.n);
+  }
+  return moved;
 }
 
 /** How one d6 moves a clock (#155): 1-2 nothing, 3-4 one segment, 5-6 one segment and the front is stirred (news of it may reach the story). */
@@ -10467,6 +10514,9 @@ function updateRoute(req, host) {
   const began = chat.msgs[0] && isReply(chat.msgs[0]) && !take.msgs.some((m) => keyOf(m) === keyOf(chat.msgs[0])) ? str((storyMsgs(view, [chat.msgs[0]])[0] || {}).text) : "";
   const askStory = fitRunOn && !storyNow && level !== "chaos" ? storyHints(fsx, chat.meta, began, userName) : null;
   const offstage = fitRunOn ? cardPeople(fsx, chat.meta, runReg, cards, scene, chat.msgs, userName) : [];
+  // #675: what Meanwhile's people did since the last full run, up to the one the question was asked with
+  const news = recordsOnly || catchingUp ? [] : offscreenEvents(fsx, chatId, state.mwSeen, chat.msgs.map(keyOf)).filter((e) => !Number.isFinite(stash.mw) || e.n <= stash.mw);
+  const mw = news.length ? news[news.length - 1].n : 0;
   const frame = fitRunOn ? frameOf({ people: offstage, state, scene, level, replies, pause: runPause, reason, seed: chatId + "|" + (str(stash.upTo) || keyOf(take.msgs[take.msgs.length - 1])), story: storyNow }) : null;
   if (frame) frame.reason = reason;
   const fit = fitRunOn ? frameInput(frame, { story: level === "chaos" && storyNow && storyNow.by !== "player" ? null : storyNow, later: state.later, now: replies, ask: askStory, read: level === "chaos" ? null : readInForce(state) }) : null;
@@ -10483,6 +10533,7 @@ function updateRoute(req, host) {
         recent: state.recent,
         fit,
         offstage,
+        offscreen: offscreenInput(news, (id) => { const e = runReg ? regGet(runReg.reg, id) : null; return e ? str(e.name) : ""; }),
         secrets: runSecrets ? { list: activeSecrets(state), canEvent: secretEventAllowed(state) } : null,
         // the next reply follows the newest message; the pause counts from there
         pause: runPause,
@@ -10495,19 +10546,19 @@ function updateRoute(req, host) {
   const started = Number(stash.started) || Date.now();
   if (!r) {
     ask(key);
-    return { __llmPending: true, stash: { retry, upTo, started } };
+    return { __llmPending: true, stash: { retry, upTo, started, mw } };
   }
   const limit = limitOf(r);
   if (!retry && r.error && isRateLimit(r)) {
     ask("world_retry");
-    return { __llmPending: true, stash: { retry: true, upTo: stash.upTo || upTo, started } };
+    return { __llmPending: true, stash: { retry: true, upTo: stash.upTo || upTo, started, mw } };
   }
   // all thinking, no answer: once more with room for both, unless the model's own block sets the
   // limit (it wins over the request, so more room asked here would change nothing)
   if (!retry && thinkingOnly(r) && !(limit && limit.fromModel)) {
     const room = Math.min(RETRY_MAX, Math.max((limit ? limit.max : cfg.maxTokens) * RETRY_FACTOR, cfg.maxTokens + 2000));
     ask("world_retry", room);
-    return { __llmPending: true, stash: { retry: true, upTo: stash.upTo || upTo, started, roomy: true } };
+    return { __llmPending: true, stash: { retry: true, upTo: stash.upTo || upTo, started, roomy: true, mw } };
   }
   const usage = isObj(r.usage) ? { input: num(r.usage.input), output: num(r.usage.output), cost: r.usage.priced === false ? 0 : num(r.usage.costTotal) } : null;
   const run = { at: Date.now(), reason, model: str(r.model) && r.model !== "error" ? str(r.model) : play.model, ms: Math.round(num(r.genTimeMs) || Date.now() - started), ...(usage ? { usage } : {}), ...(limit ? { limit } : {}), ...(retry ? { retried: true } : {}) };
@@ -10550,6 +10601,8 @@ function updateRoute(req, host) {
     if (said) state.story = said;
   }
   if (level !== "chronicler" && codeClocks) moved += tickClocks(state, take.msgs.filter(isReply).length, options.clockEvery, Date.now(), chatId + "|clock|" + (str(stash.upTo) || upTo));
+  // #675: after the DM's own changes, so a front it was shown is not ticked twice under its hand
+  moved += applyOffscreen(state, news, Date.now());
   if (scene && scene.direction === "transition") state.transitionKey = scene.key;
   state.lastKey = str(stash.upTo) || upTo;
   markSwept(state, sweep);

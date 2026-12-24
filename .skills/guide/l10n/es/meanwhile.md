@@ -1,4 +1,4 @@
-<!-- source: 7bee531749ee -->
+<!-- source: 49c4d6f065b8 -->
 # Mientras tanto: la vida fuera de pantalla
 
 Mientras tanto permite que las personas que no están en la escena hagan cosas mientras la historia continúa: Bram vende un caballo en el puerto, Ada esconde el libro de cuentas, un frente se acerca un paso más a su objetivo. Es una versión de prueba, desactivada por defecto.
@@ -11,7 +11,7 @@ Abre la hoja **World** del chat y busca la tarjeta **Meanwhile**. Activa "Let pe
 
 Una pasada se ejecuta después de una respuesta cuando han llegado al menos dos respuestas nuevas y o bien comenzó una escena nueva o el reloj de la historia avanzó seis horas. Una pasada es una llamada al modelo. Usa su propio modelo si le configuras uno (la fila **Meanwhile model** de la tarjeta); si no, el del DM del World, el del sensor del Dashboard, el de la Library, el del chat, el de la app. La tarjeta dice cuál. "Run a pass now" ejecuta una de inmediato.
 
-Una pasada pide hasta tres eventos pequeños. Lee la escena que acaba de cerrarse, los hilos abiertos del Dashboard, los frentes y, de cada persona, dónde la dejó el World DM por última vez, para que un evento la haga avanzar en lugar de repetir el momento en que se quedó. La app comprueba cada uno: las personas deben ser personas que el chat conoce, nunca tu personaje y nunca alguien que esté en la escena, y los efectos deben venir de una lista corta. Un evento que falla una comprobación se descarta por completo, y el registro dice por qué. Un evento que vuelve a decir lo que un evento anterior sobre la misma persona ya dijo también se descarta («repeats an earlier event»). Si un modelo no responde nada, o se detiene a mitad de su respuesta, la pasada lo intenta una vez más con más margen; una pasada que falla espera diez minutos.
+Una pasada pide hasta tres eventos pequeños. Lee la escena que acaba de cerrarse, los hilos abiertos del Dashboard, los frentes y, de cada persona, dónde la dejó el World DM por última vez, qué quiere, sus vínculos más cercanos y adónde la llevó un evento anterior, para que un evento la haga avanzar en lugar de repetir el momento en que se quedó. La app comprueba cada uno: las personas deben ser personas que el chat conoce, nunca tu personaje y nunca alguien que esté en la escena, y los efectos deben venir de una lista corta. Un evento que falla una comprobación se descarta por completo, y el registro dice por qué. Un evento que vuelve a decir lo que un evento anterior sobre la misma persona ya dijo también se descarta («repeats an earlier event»). Si un modelo no responde nada, o se detiene a mitad de su respuesta, la pasada lo intenta una vez más con más margen; una pasada que falla espera diez minutos.
 
 ## Qué muestra la tarjeta
 
@@ -24,6 +24,16 @@ Una pasada pide hasta tres eventos pequeños. Lee la escena que acaba de cerrars
 Cada evento conservado se convierte en un recuerdo de las personas a las que les ocurrió y de quienes lo vieron, y de nadie más: nunca tu personaje. Llega a una respuesta por las reglas habituales del registro de la historia ([[litopys]]): cuando habla una de esas personas, o una de ellas está en la escena para una respuesta del narrador o de un grupo. Alguien que lo sabe puede entonces sacarlo a colación, insinuarlo o actuar en consecuencia; los demás no. Un evento secreto también se marca como "kept secret", así que a una respuesta de grupo se le dice quién lo guarda. Los eventos no se copian en los Facts de la Library: se leen del archivo de Meanwhile para cada respuesta, así que no cuesta nada conservarlos y se van con el swipe. El panel "What fired" del prompt los lista como cualquier hecho.
 
 Si desactivas Mientras tanto, los eventos dejan de llegar a las respuestas de inmediato.
+
+## Qué cambian los eventos
+
+Un evento puede tener efectos, y con **Events change the world** activado (lo está mientras Mientras tanto está activo) cuentan. El reloj de un front avanza un paso. Dos personas se acercan, se enfrían o se distancian, y las relaciones entre personajes del Dashboard lo reflejan; un lado que fijas a mano sigue siendo tuyo. Alguien que se mudó aparece en el nuevo lugar en la siguiente pasada, hasta que la historia lo muestre de nuevo. El World DM lee lo que ocurrió fuera de escena en su siguiente turno: actualiza los registros de las personas a las que tocó y puede dejar que la noticia llegue a la escena por una llamada, un mensaje o una conversación. Nunca se le cuenta un evento secreto.
+
+El World DM y el Dashboard cuentan cada evento una vez, en la lectura que hacen de todos modos, así que no hay una llamada extra al modelo. Bajo Everything la tarjeta lista los efectos debajo de cada evento y dice "counted at the next reading" mientras uno espera. Los eventos de antes de que activaras esto no se cuentan.
+
+## Planes propios fuera de escena
+
+Con **Own plans** activado en los ajustes del Dashboard ([[dashboard]]), una pasada puede mover el plan de alguien que está lejos. La app elige a una persona con un plan propio abierto y tira de 1 a 100: hasta 50 el siguiente paso sale bien, hasta 75 encuentra problemas, por encima de eso no sale nada esta vez. El modelo escribe el paso como uno de los eventos y dice qué pretende hacer la persona a continuación; el plan en el Dashboard toma eso como su nuevo siguiente paso, y el reloj de un plan a largo plazo avanza cuando el paso salió bien. Un plan sobre tu personaje nunca se mueve de esta manera. El registro muestra de quién era el plan, la tirada y el resultado. El interruptor **People follow their own plans** lo desactiva.
 
 ## En el diario del Dashboard
 

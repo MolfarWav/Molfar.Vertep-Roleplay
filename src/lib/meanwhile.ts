@@ -17,6 +17,36 @@ export interface MeanwhileConfig {
   offCards: string[]
   /** S3: people pass on what they heard (default on; missing from an older plugin) */
   rumours?: boolean
+  /** #675: what an event changes is counted by the World DM and the Dashboard (default on; missing from an older plugin) */
+  effects?: boolean
+  /** #675: a pass may move one step of one absent person's own plan (default on; missing from an older plugin) */
+  plans?: boolean
+}
+
+/** What an event changed, with names. `done`: counted yet or not (absent when nothing counts it). */
+export interface MeanwhileEffect {
+  type: 'front_clock' | 'relation' | 'item_moved' | 'npc_moved' | 'injury_healed' | 'plan' | string
+  who?: string
+  a?: string
+  b?: string
+  change?: 'closer' | 'cooler' | 'break'
+  to?: string
+  item?: string
+  front?: string
+  outcome?: 'done' | 'snag'
+  next?: string
+  done?: boolean
+}
+
+/** Whose own plan a pass moved and what the roll said. No name under "Nothing", the plan's words only under "Everything". */
+export interface MeanwhilePlanLog {
+  who?: string
+  got: number
+  need: number
+  outcome: 'done' | 'snag' | 'wait'
+  /** the model wrote the step (always true for "wait": there is nothing to write) */
+  written: boolean
+  text?: string
 }
 
 /** An event as the panel may see it: `none` has no names, `hints` no text, `all` everything. */
@@ -29,6 +59,7 @@ export interface MeanwhileEvent {
   when?: string
   what?: string
   witnesses?: string[]
+  effects?: MeanwhileEffect[]
 }
 
 export type RumourTruth = 'true' | 'twisted' | 'false'
@@ -88,6 +119,7 @@ export interface MeanwhileLogEntry {
   /** the reply the pass read was swiped or deleted: its events went, the line stays */
   undone?: boolean
   rumours?: MeanwhileRumourLog
+  plan?: MeanwhilePlanLog
 }
 
 export interface MeanwhileState {
@@ -97,6 +129,8 @@ export interface MeanwhileState {
   events: MeanwhileEvent[]
   /** S3: [] under "Nothing"; missing from an older plugin */
   rumours?: MeanwhileRumour[]
+  /** the Dashboard's Own plans are on: without them there is no plan to move */
+  ownPlans?: boolean
   log: MeanwhileLogEntry[]
   usage: { input: number; output: number; cost: number; runs: number }
 }

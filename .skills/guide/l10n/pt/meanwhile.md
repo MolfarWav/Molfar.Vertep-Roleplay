@@ -1,4 +1,4 @@
-<!-- source: 7bee531749ee -->
+<!-- source: 49c4d6f065b8 -->
 # Enquanto isso: a vida fora da tela
 
 O Enquanto isso deixa as pessoas que não estão na cena fazerem coisas enquanto a história continua: Bram vende um cavalo no porto, Ada esconde o livro-caixa, uma frente avança um passo rumo ao seu objetivo. É uma versão de teste, desligada por padrão.
@@ -11,7 +11,7 @@ Abra a ficha **World** do chat e encontre o cartão **Meanwhile**. Ligue "Let pe
 
 Uma passagem roda depois de uma resposta quando chegaram pelo menos duas respostas novas e ou uma nova cena começou ou o relógio da história andou seis horas. Uma passagem é uma chamada de modelo. Ela usa o próprio modelo, se você definir um (a linha **Meanwhile model** no cartão); senão, o do World DM, o do sensor do Dashboard, o da Library, o do chat, o do app. O cartão diz qual. "Run a pass now" roda uma na hora.
 
-Uma passagem pede até três eventos pequenos. Ela lê a cena que acabou de se encerrar, os fios abertos do Dashboard, as frentes e, para cada pessoa, onde o World DM a deixou por último, para que um evento a leve adiante em vez de repetir o momento em que ficou. O app verifica cada um: as pessoas devem ser conhecidas do chat, nunca o seu personagem e nunca alguém que está na cena, e os efeitos devem vir de uma lista curta. Um evento que falha numa verificação é descartado por inteiro, e o log diz por quê. Um evento que repete o que um evento anterior sobre a mesma pessoa já disse também é descartado ("repeats an earlier event"). Se um modelo não responder nada, ou parar no meio da resposta, a passagem tenta mais uma vez com mais espaço; uma passagem que falha espera dez minutos.
+Uma passagem pede até três eventos pequenos. Ela lê a cena que acabou de se encerrar, os fios abertos do Dashboard, as frentes e, para cada pessoa, onde o World DM a deixou por último, o que ela quer, seus vínculos mais próximos e onde um evento anterior a levou, para que um evento a leve adiante em vez de repetir o momento em que ficou. O app verifica cada um: as pessoas devem ser conhecidas do chat, nunca o seu personagem e nunca alguém que está na cena, e os efeitos devem vir de uma lista curta. Um evento que falha numa verificação é descartado por inteiro, e o log diz por quê. Um evento que repete o que um evento anterior sobre a mesma pessoa já disse também é descartado ("repeats an earlier event"). Se um modelo não responder nada, ou parar no meio da resposta, a passagem tenta mais uma vez com mais espaço; uma passagem que falha espera dez minutos.
 
 ## O que o cartão mostra
 
@@ -24,6 +24,16 @@ Uma passagem pede até três eventos pequenos. Ela lê a cena que acabou de se e
 Cada evento mantido vira uma memória das pessoas a quem aconteceu e de quem o viu, e de mais ninguém: nunca o seu personagem. Ele chega a uma resposta pelas regras usuais do registro da história ([[litopys]]): quando uma dessas pessoas fala, ou uma delas está na cena numa resposta do narrador ou de um grupo. Quem sabe pode então trazer o assunto à tona, insinuá-lo ou agir com base nele; os outros não podem. Um evento secreto também é marcado como "kept secret", então uma resposta de grupo é informada de quem o guarda. Os eventos não são copiados para os Facts da Library: eles são lidos do arquivo do Meanwhile a cada resposta, então não custam nada para manter e vão embora com o swipe. O painel "What fired" do prompt os lista como qualquer fato.
 
 Se você desligar o Meanwhile, os eventos param de chegar às respostas na hora.
+
+## O que os eventos mudam
+
+Um evento pode ter efeitos, e com **Events change the world** ligado (está ligado enquanto o Meanwhile está ligado) eles contam. O relógio de uma front anda uma casa. Duas pessoas se aproximam, esfriam ou brigam, e as relações entre personagens do Dashboard acompanham; um lado que você definiu à mão continua seu. Alguém que se mudou fica no lugar novo na próxima passada, até que a história o mostre de novo. O World DM lê o que aconteceu fora de cena na sua próxima vez: ele atualiza os registros das pessoas que tocou e pode deixar a notícia chegar à cena por uma ligação, uma mensagem ou conversa. Nunca lhe contam um evento secreto.
+
+O World DM e o Dashboard contam cada evento uma vez, na leitura que já fazem de todo modo, então não há chamada extra de modelo. Sob Everything o cartão lista os efeitos abaixo de cada evento e diz "counted at the next reading" enquanto um espera. Eventos anteriores a você ligar isto não são contados.
+
+## Planos próprios fora de cena
+
+Com **Own plans** ligado nas configurações do Dashboard ([[dashboard]]), uma passada pode mover o plano de alguém que está ausente. O app escolhe uma pessoa com um plano próprio em aberto e rola de 1 a 100: até 50 o próximo passo dá certo, até 75 encontra problema, acima disso nada resulta desta vez. O modelo escreve o passo como um dos eventos e diz o que a pessoa pretende fazer em seguida; o plano no Dashboard toma isso como seu novo próximo passo, e o relógio de um plano de longo prazo anda quando o passo deu certo. Um plano sobre o seu personagem nunca se move desse jeito. O registro mostra de quem era o plano, a rolagem e o resultado. O interruptor **People follow their own plans** desliga isso.
 
 ## No diário do Dashboard
 

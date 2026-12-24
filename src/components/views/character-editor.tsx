@@ -51,6 +51,7 @@ import { usePendingTranslations, savePendingTranslation, discardPendingTranslati
 import { TranslateMenu } from '@/components/character/translate-menu'
 import { useCardDraft } from '@/components/character/use-card-draft'
 import { useCardTasks } from '@/components/character/use-card-tasks'
+import { ExamplesFill } from '@/components/character/examples-fill'
 import { DraftDialogs } from '@/components/character/draft-dialogs'
 import { estimateTokens, formatTokens, uid } from '@/lib/tokens'
 import { CardChatsPopover, useCardChats } from '@/components/character/card-chats'
@@ -701,7 +702,12 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             )}
 
             <TabsContent value="dialogue">
-              <TabBlocks mode={layoutMode} items={[{ id: 'example', label: t('ce.exampleDialogue'), content: <Field label={t('ce.exampleDialogue')} hint={t('ce.exampleDialogueHint')} value={c.exampleDialogue} onChange={(v) => up({ exampleDialogue: v })} rows={12} mono translate /> }]} />
+              <TabBlocks mode={layoutMode} items={[{ id: 'example', label: t('ce.exampleDialogue'), content: (
+                <div className="flex flex-col gap-3">
+                  <Field label={t('ce.exampleDialogue')} hint={t('ce.exampleDialogueHint')} value={c.exampleDialogue} onChange={(v) => up({ exampleDialogue: v })} rows={12} mono translate />
+                  {!c.isGroup && !preview && <ExamplesFill key={c.id} c={c} up={up} latest={() => cRef.current.exampleDialogue} tasks={tasks} />}
+                </div>
+              ) }]} />
             </TabsContent>
 
             <TabsContent value="advanced" className="flex flex-col gap-4">
