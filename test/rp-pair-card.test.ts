@@ -223,6 +223,25 @@ describe("pairs from the card", () => {
     expect(kin(side(lastEdges("c1"), "Aria", "Bram"))).toEqual(["boss", "sibling"]);
   });
 
+  it("a pair from before the mark is the story's: the sensor's words stood there under the card's name", () => {
+    const old = { from: "Aria", to: "Dov", role: "waiting for his answer", warmth: "warm", origin: "card", ties: [{ type: "dating" }] };
+    expect(P.mergeEdge(old, { from: "Aria", to: "Dov", role: "fiancee", warmth: "warm", ties: [{ type: "partner" }] })).toMatchObject({ role: "fiancee", ties: [{ type: "partner" }] });
+  });
+
+  it("a pair the player changed and gave back to automatic follows the story, not the card", () => {
+    const mock = mockHost();
+    writeChat("c1", [U("m1", "Hello."), A("m2", "Aria and Dov."), U("m3", "Go on.")]);
+    mock.push(sensor(["Aria", "Dov"]));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    const pair = (body: object) => drive(mock, { method: "POST", path: "/dashboard/pair", body: { chatId: "c1", from: "Aria", to: "Dov", ...body } }).json;
+    expect(pair({ rung: 3, ties: [{ type: "dating" }] }).ok).toBe(true);
+    expect(pair({ auto: true }).ok).toBe(true);
+    fs.appendFileSync(path.join(root, "chats", "c1.jsonl"), JSON.stringify(A("m4", "They marry.")) + "\n" + JSON.stringify(U("m5", "Go on.")) + "\n");
+    mock.push(sensor(["Aria", "Dov"], { edges: [{ from: "Aria", to: "Dov", role: "wife", warmth: "loving", ties: ["spouse"] }] }));
+    expect(update(mock, "c1").json.ok).toBe(true);
+    expect(side(lastEdges("c1"), "Aria", "Dov")).toMatchObject({ role: "wife", ties: [{ type: "spouse" }] });
+  });
+
   it("a pair the sensor described before the card said anything stays the sensor's", () => {
     const edges = [{ from: "Aria", to: "Bram", role: "rival", warmth: "cold" }];
     expect(P.mergeEdge(edges[0], { from: "Aria", to: "Bram", role: "friend", warmth: "warm", ties: [{ type: "colleague" }] })).toMatchObject({ role: "friend", ties: [{ type: "colleague" }] });
@@ -346,7 +365,7 @@ describe("the card's closeness and feeling, and the cast's pairs", () => {
     writeChat("c1", [U("m1", "Hello."), A("m2", "Aria and Bram."), U("m3", "Go on.")]);
     mock.push(sensor(["Aria", "Bram"]));
     expect(update(mock, "c1").json.ok).toBe(true);
-    expect(side(lastEdges("c1"), "Aria", "Bram")).toEqual({ from: "Aria", to: "Bram", role: "older brother", warmth: "", ties: [{ type: "sibling" }], origin: "card" });
+    expect(side(lastEdges("c1"), "Aria", "Bram")).toEqual({ from: "Aria", to: "Bram", role: "older brother", warmth: "", ties: [{ type: "sibling" }], origin: "card", stated: true });
   });
 
   it("takes the row's own ties over the ones its words stand for, and starts a pair with no relation word at all", () => {
@@ -499,7 +518,7 @@ describe("pairs from the card's Relations tab", () => {
       { from: "Aria", to: "Cora", rung: 2, feel: -40, ties: [{ type: "rival" }] },
     ] } });
     const { edges } = run(["Aria", "Bram", "Cora"]);
-    expect(side(edges, "Aria", "Bram")).toEqual({ from: "Aria", to: "Bram", role: "older brother", warmth: "", origin: "card", ties: [{ type: "sibling" }], rung: 4, feel: 40 });
+    expect(side(edges, "Aria", "Bram")).toEqual({ from: "Aria", to: "Bram", role: "older brother", warmth: "", origin: "card", stated: true, ties: [{ type: "sibling" }], rung: 4, feel: 40 });
     // the other direction has its own closeness and feeling, and the mirrored tie
     expect(side(edges, "Bram", "Aria")).toMatchObject({ rung: 2, feel: -15, origin: "card", ties: [{ type: "sibling" }] });
     expect(side(edges, "Aria", "Cora")).toMatchObject({ rung: 2, feel: -40, ties: [{ type: "rival" }] });

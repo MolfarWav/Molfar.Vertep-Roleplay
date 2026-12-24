@@ -230,6 +230,38 @@ describe("locks in a chat", () => {
     expect(last("c1").clock.place).toBe("the garden");
   });
 
+  it("a swipe keeps a garment and a place locked on the very reply it replaces, in the prompt too", () => {
+    const first = () => [U("m1", "Hello."), A("m2", "Welcome.")];
+    writeChat("c1", first());
+    const mock = mockHost();
+    run(mock, "c1", { place: "the kitchen", chars: { Aria: { mood: "calm", outfit: { see: [{ text: "grey apron", slot: "outer" }, { text: "linen trousers", slot: "bottom" }] } } } });
+    const reply4 = (text: string, swipes: string[]) => writeChat("c1", [...first(), U("m3", "Later."), { ...A("m4", text), swipes, swipe: swipes.length - 1 } as Msg]);
+    reply4("She comes down in a red dress.", ["She comes down in a red dress."]);
+    run(mock, "c1", { chars: { Aria: { mood: "calm", outfit: { see: [{ text: "red dress", slot: "full" }] } } } });
+    const it = last("c1").chars.Aria.items.find((i: any) => i.text === "red dress");
+    act(mock, { op: "item-lock", name: "Aria", id: it.id, lock: true });
+    drive(mock, { method: "POST", path: "/dashboard/clock", body: { chatId: "c1", place: "the harbour", placeLock: true } });
+    const state = readStateFile("c1");
+    expect(state.places["m4#0"].place).toBe("the harbour");
+    // the request of the swipe stands on the reading before, which knows neither
+    const text = P.buildInsert(mock.host.fs, "c1", { op: "swipe", speakerName: "Aria", targetId: "m4", userText: "Later." }, { injection: {} }).text as string;
+    expect(text).toContain("the harbour");
+    expect(text).not.toContain("the kitchen");
+    reply4("She comes down.", ["She comes down in a red dress.", "She comes down."]);
+    run(mock, "c1", { place: "the kitchen", chars: { Aria: { mood: "calm", outfit: { see: [{ text: "blue jeans", slot: "bottom" }, { text: "red dress" }] } } } });
+    const now = readStateFile("c1").snapshots["m4#1"];
+    expect(now.clock.place).toBe("the harbour");
+    expect(now.chars.Aria.items.map((i: any) => [i.id, i.text, !!i.lock])).toEqual([[expect.any(String), "grey apron", false], [it.id, "red dress", true]]);
+    // unlocked, it is gone from the other versions as well
+    act(mock, { op: "item-lock", name: "Aria", id: it.id, lock: false });
+    expect(P.lockedItemsIn(readStateFile("c1")).size).toBe(0);
+  });
+
+  it("a locked coat reported in the hands stays worn, and there is no second one", () => {
+    const coat = wear("o1", "grey coat", { slot: "outer", lock: true });
+    for (const see of [{ id: "o1", text: "grey coat" }, { text: "grey coat" }]) expect(P.applyLedger([coat], 0, "hold", { see: [see] }, [], { newId: () => "o9" }).items).toEqual([coat]);
+  });
+
   it("refuses a bad place or lock", () => {
     const mock = start();
     for (const body of [{ place: "  " }, { place: 5 }, { placeLock: "yes" }]) expect(drive(mock, { method: "POST", path: "/dashboard/clock", body: { chatId: "c1", ...body } }).status).toBe(400);

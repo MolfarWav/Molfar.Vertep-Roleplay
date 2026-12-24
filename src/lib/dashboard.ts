@@ -81,6 +81,8 @@ export interface Edge {
   ev?: { k: string; turn: number }
   by?: 'player'
   origin?: 'card'
+  /** the pair still stands as the card states it: the sensor's words do not change it (#706) */
+  stated?: boolean
   /** a story event changed the pair, and only the card's family tie still stands (#706) */
   turned?: boolean
 }

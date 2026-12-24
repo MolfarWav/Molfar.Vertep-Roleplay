@@ -174,6 +174,30 @@ describe("the insert kept beside its reply", () => {
     expect(kept(mock, "m4").map((i) => !!i.cont)).toEqual([false, true]);
   });
 
+  it("versions that begin alike keep their own; a failed request's texts and a picture change nothing", () => {
+    const mock = start();
+    const head = "Day 3, evening, the inn. ".repeat(20);
+    ask(mock, { op: "send", userText: "Good evening." });
+    writeChat("c1", [...line(), { ...A("m4", head + "One."), swipes: [head + "One."] }]);
+    run(mock, "c1", mood("cheerful"));
+    ask(mock, { op: "swipe", targetId: "m4", userText: "Good evening." });
+    writeChat("c1", [...line(), { ...A("m4", head + "Two."), swipes: [head + "One.", head + "Two."], swipe: 1 }]);
+    const second = kept(mock, "m4");
+    writeChat("c1", [...line(), { ...A("m4", head + "One."), swipes: [head + "One.", head + "Two."], swipe: 0 }]);
+    const first = kept(mock, "m4");
+    expect([first.length, second.length]).toEqual([1, 1]);
+    expect(first[0].at).not.toBe(second[0].at);
+    // a request that failed, then a picture, then a reply made with the insert off
+    const after = [...line(), { ...A("m4", head + "One."), swipes: [head + "One."] }, U("m5", "Next.")];
+    ask(mock, { op: "send", userText: "Next." });
+    writeChat("c1", [...after, { ...A("p1", "A picture."), picture: true } as Msg]);
+    expect(kept(mock, "p1")).toEqual([]);
+    fs.writeFileSync(path.join(root, "dashboard/config.json"), JSON.stringify({ autoSoul: false, injection: { enabled: false } }));
+    ask(mock, { op: "send", userText: "Next." });
+    writeChat("c1", [...after, A("m6", "She nods.")]);
+    expect(kept(mock, "m6")).toEqual([]);
+  });
+
   it("an edited reply keeps its own, and only the newest thirty are kept", () => {
     const mock = start();
     let msgs: Msg[] = line();
