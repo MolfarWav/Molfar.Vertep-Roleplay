@@ -418,7 +418,8 @@ interface AppState {
    *  persona ({{char}}/{{user}} trade places). Null when a same-name persona
    *  exists and the caller has not confirmed with { overwrite: true }. */
   convertCharacterToPersona: (id: ID, opts?: { overwrite?: boolean }) => ID | null
-  updatePersona: (id: ID, patch: Partial<Persona>) => void
+  /** resolves when the server has the change (also when saving failed: a toast says so) */
+  updatePersona: (id: ID, patch: Partial<Persona>) => Promise<void>
   usePersona: (id: ID) => void
   addPersona: (init?: Partial<Persona> & { id?: ID }) => ID
   duplicatePersona: (id: ID) => ID
@@ -2477,9 +2478,11 @@ export const useApp = create<AppState>()(
           }),
         }))
         const p = get().personas.find((x) => x.id === id)
-        if (!p) return
-        writeThrough('persona', j(`/personas/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...p, id }) }))
+        if (!p) return Promise.resolve()
+        const saved = j(`/personas/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...p, id }) })
+        writeThrough('persona', saved)
         if (patch.isDefault) writeThrough('the default persona', j('/settings', { method: 'PUT', body: JSON.stringify({ personaId: id }) }))
+        return saved.then(() => undefined, () => undefined)
       },
       usePersona: (id) => {
         const { personas, chats, activeChatId } = get()

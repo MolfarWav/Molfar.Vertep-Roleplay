@@ -164,7 +164,12 @@ function StepDialog({ charId, greetingIndex }: { charId: ID; greetingIndex?: num
   const start = async () => {
     if (!preset || !ready || !setsReady || starting) return
     const name = playerName.trim()
-    if (askName && name && persona && needsPlayerName(persona)) updatePersona(persona.id, { name })
+    if (askName && name && persona && needsPlayerName(persona)) {
+      // the server writes the greeting with the persona it has, so the name must be there first
+      setStarting(true)
+      await updatePersona(persona.id, { name })
+      setStarting(false)
+    }
     // the ready agents come first: if one cannot be installed the chat is not started and nothing is bound half way
     let withOffer: { agents: { own: ReturnType<typeof chatAgentsWith> } } | null = null
     if (picked.length > 0 && offer.state === 'ready') {
