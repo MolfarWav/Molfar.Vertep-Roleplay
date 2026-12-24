@@ -149,7 +149,7 @@ export function AuthorNoteBody({ chat, character, onClose }: { chat: Chat; chara
 
       {hasVariants && variants}
 
-      {!character.isGroup && (
+      {!character.isGroup && !!character.depthPrompt?.text.trim() && (
         <p className="text-caption text-muted-foreground" data-testid="an-card">
           {t('an.card.line', { name: character.name })}{' '}
           <Button

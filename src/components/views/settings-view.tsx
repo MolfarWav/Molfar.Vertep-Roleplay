@@ -28,6 +28,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { MasterDetail } from "@/components/shell/master-detail"
 import { SectionPage } from "@/components/shell/section-page"
 import { resolveLanguage, type MsgKey } from "@/lib/i18n"
+import { openExtensionsAt } from '@/lib/extensions-tab'
 import { CONTROL_SECTIONS, SETTINGS_SECTIONS, searchSettings, type ControlDef, type SearchItem, type SectionDef } from "@/lib/settings-index"
 import { backupSummary, type BackupSummary } from "@/lib/backup-summary"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -96,7 +97,12 @@ export function SettingsView() {
     setMarked(row || null)
   }
   const openHit = (hit: SearchItem) => {
-    if (hit.view) { setQuery(""); useApp.getState().setView(hit.view) }
+    if (hit.view) {
+      setQuery("")
+      const { setView } = useApp.getState()
+      if (hit.tab) openExtensionsAt(hit.tab, setView)
+      else setView(hit.view)
+    }
     else open(hit.section, hit.row)
   }
 
@@ -682,6 +688,7 @@ function DataSection() {
         </Button>
         <input
           ref={importInput}
+          tabIndex={-1}
           type="file"
           accept=".zip"
           className="sr-only"

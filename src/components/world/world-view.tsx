@@ -466,7 +466,7 @@ export function WorldView() {
                 />
               </div>
             ) : worldId === NEW_WORLD ? (
-              <div className="min-h-0 flex-1 overflow-y-auto">
+              <div className="min-h-0 flex-1 md:overflow-y-auto">
                 <NewWorldSetup onBegun={(id) => setWorldId(id)} onOpenSettings={openSettings} />
               </div>
             ) : buildingWorld ? (

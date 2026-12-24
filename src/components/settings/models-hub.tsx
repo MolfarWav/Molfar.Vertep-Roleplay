@@ -16,6 +16,7 @@ import { saveMeanwhileConfig, type MeanwhileConfig } from '@/lib/meanwhile'
 import { saveDirectionModel } from '@/lib/direction'
 import { saveLettersConfig, useLetters } from '@/lib/letters'
 import { loadAgentsModel, saveAgentsModel } from '@/lib/agents'
+import { replyRef } from '@/lib/reply-model'
 import { SearchSelect } from '@/components/ui/search-select'
 import { cn, shortModel } from '@/lib/utils'
 import { VisionChoice } from './vision-choice'
@@ -36,7 +37,7 @@ function NowLine({ now }: { now: Now }) {
   const t = useT()
   return (
     <p className={cn('mt-1 flex flex-wrap items-center gap-x-2 break-words text-xs', now.bad ? 'text-destructive' : 'text-muted-foreground')}>
-      <span className="min-w-0 break-all">{t('mh.now', { model: now.text })}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{t('mh.now', { model: now.text })}</span>
       {now.from && <button type="button" className={LINK} onClick={() => goToCard(now.from!.card)}>{t('hm.from', { source: now.from.label })}</button>}
     </p>
   )
@@ -79,6 +80,8 @@ export function ModelsHub() {
   const setView = useApp((s) => s.setView)
   const model = useApp((s) => s.model)
   const setModel = useApp((s) => s.setModel)
+  // without a choice the engine takes the first model it offers; the helpers do not
+  const auto = replyRef(model, useApp((s) => s.models))
   const updateSettings = useApp((s) => s.updateSettings)
   const [world, setWorld] = useState<WorldConfig | null>(null)
   const [lit, setLit] = useState<LitConfig | null>(null)
@@ -172,7 +175,7 @@ export function ModelsHub() {
       {failed && <button className="text-left text-sm text-destructive underline" onClick={() => void refresh()}>{t('mh.retry')}</button>}
       <fieldset disabled={loading || !!saving} className="min-w-0">
         <LayoutGrid mode={layout} columns={3} items={[
-          { id: 'default', span: 1, label: t('mh.default'), content: <ModelRow id="default" title={t('mh.default')} description={t('mh.defaultDesc')} icon={Cpu} tone="text-sky-600 dark:text-sky-400" value={model ?? ''} onChange={(v) => void save('default', () => setModel(v || null))} allowDefault={false} required={!model} busy={saving === 'default'} /> },
+          { id: 'default', span: 1, label: t('mh.default'), content: <ModelRow id="default" title={t('mh.default')} description={t('mh.defaultDesc')} icon={Cpu} tone="text-sky-600 dark:text-sky-400" value={model ?? ''} onChange={(v) => void save('default', () => setModel(v || null))} allowDefault={false} required={!auto} now={auto ? { text: t('mh.nowFirst', { model: shortModel(auto) }) } : { text: t('mh.nothing'), bad: true }} busy={saving === 'default'} /> },
           { id: 'card-tasks', span: 1, label: t('mh.card'), content: <ModelRow id="card-tasks" title={t('mh.card')} description={t('mh.cardDesc')} icon={Brain} tone="text-violet-600 dark:text-violet-400" value={settings.cardTasks?.model ?? ''} onChange={(v) => void save('card-tasks', async () => { updateSettings({ cardTasks: { model: v } }) })} now={nowOf('cardTasks')} extra={<>
             {soulDiffers && <p className="mt-1 text-xs text-muted-foreground">{t('mh.soulNow', { model: nowOf('soul').text })}</p>}
             {link(t('mh.openCharacters'), () => setView('characters'))}

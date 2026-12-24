@@ -32,7 +32,7 @@ The Prompt board can switch a book off for one chat ([[canvas]]). Several books 
 
 ## Seeing what fired
 
-**Fired** (the lightning in the chat header) shows what went into the last reply, what was held back and why ([[memory]]). In a book, **Test triggers** checks a pasted message ("Use chat" lends a chat's timers and card); **Active in the open chat**, in the book list's "More" menu, checks the open chat. Both read keys only and never roll the chance.
+**What fired** (the chat header's **Story** menu) shows what went into the last reply, what was held back and why ([[memory]]). In a book, **Test triggers** checks a pasted message ("Use chat" lends a chat's timers and card); **Active in the open chat**, in the book list's "More" menu, checks the open chat. Both read keys only and never roll the chance.
 
 ## Import, export, translate
 

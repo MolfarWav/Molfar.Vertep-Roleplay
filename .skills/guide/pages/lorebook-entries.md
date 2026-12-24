@@ -80,7 +80,7 @@ The first three: "Book default", "On" or "Off".
 
 - **Context %** (25): the room starts at a quarter of the model's context, minus its reply length. A higher number makes it larger; a lower one does not make it smaller.
 - **Budget cap** (0 = none): a hard limit, in characters (about four to a token).
-- **Overflow alert**: kept, but shows no warning yet; Fired lists what the budget cut.
+- **Overflow alert**: kept, but shows no warning yet; What fired lists what the budget cut.
 
 ### Order and chains
 

@@ -4,7 +4,7 @@ Meanwhile lets the people who are not in the scene do things while the story goe
 
 ## Where it is
 
-In the chat: **Tools** in the header, then **Meanwhile** (the star beside it pins it to the header). On a phone: **Menu**, then the **Meanwhile** tile. A pink dot means news goes into the next reply or waits for your yes.
+In the chat: **Story** in the header, then **Meanwhile** (the star beside it pins it to the header). On a phone: **Menu**, then the **Meanwhile** tile. A pink dot means news goes into the next reply or waits for your yes.
 
 It is also in the Dashboard: a **Meanwhile** block in the open Dashboard, and the last box of the **Quests** tab. In the open Dashboard, **Side panel** has a **Meanwhile** chip: press it and the block is pinned beside the chat, press again and it is gone (it is not pinned at first). On a phone the Dashboard's bar over the chat shows a small hourglass while news is on its way. The World DM's sheet and the chat's World page have a tile that opens the same window.
 

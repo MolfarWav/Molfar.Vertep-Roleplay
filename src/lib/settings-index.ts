@@ -120,6 +120,8 @@ export interface SearchItem {
   words: string
   /** the setting lives outside Settings: a hit goes to this view */
   view?: 'extensions' | 'models'
+  /** with view 'extensions': the Tools tab the hit lands on */
+  tab?: 'tts' | 'translation'
 }
 
 const WORDS: Record<string, string> = {
@@ -189,8 +191,8 @@ const EXTRAS: SearchItem[] = [
   extra('guide', 'guide-reset-tours', 'guide.settings.resetTours', 'reset again скинути знову'),
   extra('guide', 'guide-reset-new', 'guide.settings.resetNew', "what's new news новини що нового reset скинути"),
   { section: 'models', row: '', labelKey: 'nav.models', words: 'model card tasks helper models sensor soul agents модель моделі картка помічники сенсор душа агенти', view: 'models' },
-  { section: 'extensions', row: '', labelKey: 'stg.elsewhere.voice', words: 'voice tts speech read aloud голос озвучка озвучення читати вголос', view: 'extensions' },
-  { section: 'extensions', row: '', labelKey: 'stg.elsewhere.translation', words: 'translate translation language переклад мова', view: 'extensions' },
+  { section: 'extensions', row: '', labelKey: 'stg.elsewhere.voice', words: 'voice tts speech read aloud голос озвучка озвучення читати вголос', view: 'extensions', tab: 'tts' },
+  { section: 'extensions', row: '', labelKey: 'stg.elsewhere.translation', words: 'translate translation language переклад мова', view: 'extensions', tab: 'translation' },
 ]
 
 export const SEARCH_ITEMS: SearchItem[] = [

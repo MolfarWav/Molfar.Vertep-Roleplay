@@ -24,14 +24,14 @@ export function MenuTile({ title, value, icon, tone, sections, onSelect, guide, 
       data-guide={guide}
       data-testid={testId}
       onClick={sections ? undefined : onSelect}
-      className={cn('flex min-h-14 min-w-0 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60', TONES[tone].fill)}
+      className={cn('flex min-h-14 min-w-0 items-center gap-1.5 rounded-lg border px-2 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60', TONES[tone].fill)}
     >
       <span className={cn('shrink-0 [&_svg]:size-4.5', TONES[tone].ink)} aria-hidden="true">{icon}</span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="line-clamp-2 text-sm font-medium leading-tight break-words">{title}</span>
+        <span className="line-clamp-3 text-[13px] font-medium leading-tight break-words">{title}</span>
         {value && <span className="truncate text-caption text-muted-foreground">{value}</span>}
       </span>
-      {sections && <CaretRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+      {sections && <CaretRight className="-mr-1 size-3 shrink-0 text-muted-foreground" aria-hidden="true" />}
     </button>
   )
   if (!sections) return tile

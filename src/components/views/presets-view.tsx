@@ -176,10 +176,10 @@ export function PresetsView() {
             onChange={(e) => { handleImport(e.target.files); e.target.value = '' }}
             aria-label="Import preset file"
           />
-          <Button variant="ghost" size="sm" className="ml-auto size-7 p-0" onClick={() => importRef.current?.click()} aria-label="Import preset">
+          <Button variant="ghost" size="sm" className="ml-auto size-7 p-0 max-md:size-10" onClick={() => importRef.current?.click()} aria-label="Import preset">
             <ArrowSquareIn className="size-4" aria-hidden="true" />
           </Button>
-          <Button variant="ghost" size="sm" className="size-7 p-0" onClick={() => { const src = preset ?? presets[0]; if (src) { const id = duplicatePreset(src.id); select(id) } }} aria-label="New preset (copy of the open one)">
+          <Button variant="ghost" size="sm" className="size-7 p-0 max-md:size-10" onClick={() => { const src = preset ?? presets[0]; if (src) { const id = duplicatePreset(src.id); select(id) } }} aria-label="New preset (copy of the open one)">
             <Plus className="size-4" aria-hidden="true" />
           </Button>
         </div>
@@ -205,7 +205,7 @@ export function PresetsView() {
                 </button>
                 <DropdownMenu>
                   <DropdownMenuTrigger render={
-                    <Button variant="ghost" size="icon-sm" className="size-7 shrink-0 text-muted-foreground" aria-label={`Actions for ${p.name}`}>
+                    <Button variant="ghost" size="icon-sm" className="size-7 shrink-0 text-muted-foreground max-md:size-10" aria-label={`Actions for ${p.name}`}>
                       <DotsThreeVertical className="size-4" aria-hidden="true" />
                     </Button>
                   } />

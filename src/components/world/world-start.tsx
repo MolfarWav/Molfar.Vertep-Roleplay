@@ -262,7 +262,7 @@ function Setup({ cards, allTicked, profileDeck, profileCast, chronicler, configC
   const langLabel = (c: string) => t(`world.lang.${c}` as MsgKey)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={cn('flex flex-col gap-4', stickyBar && 'contents')}>
       {head}
       <div role="radiogroup" aria-label={t('world.start.recipe')} className="flex flex-col gap-2">
         <h3 className="text-sm font-medium">{t('world.start.recipe')}</h3>

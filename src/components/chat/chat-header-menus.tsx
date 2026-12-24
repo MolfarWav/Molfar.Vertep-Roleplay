@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, CaretDown, Gauge, Info, Lightning, MaskHappy, SlidersHorizontal, SquaresFour, Star, WarningCircle, type Icon } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp, BookOpenText, CaretDown, Gauge, Info, MaskHappy, SlidersHorizontal, SquaresFour, Star, WarningCircle, type Icon } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { SortableRow, type SortableItem } from '@/components/ui/sortable-row'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -99,7 +99,7 @@ function ActionMenus({ groups, row }: { groups: ActionGroup[]; row: HeaderRow })
               className={cn('h-8 min-w-0 gap-1 bg-transparent px-2 max-md:h-10 max-md:flex-1 max-md:px-1', group.frame)}
             >
               <group.icon aria-hidden="true" className={cn('size-4 shrink-0 max-md:hidden', group.tint)} />
-              <span className="max-w-28 truncate text-xs md:hidden @min-[980px]/chatbar:inline">{group.title}</span>
+              <span className="max-w-28 truncate text-xs md:hidden @min-[900px]/chatbar:inline">{group.title}</span>
               {group.value && <span className="hidden max-w-24 truncate text-xs tabular-nums @min-[1220px]/chatbar:inline">{group.value}</span>}
               {group.dot && <Dot kind={group.dot} />}
               <CaretDown aria-hidden="true" className="size-3 shrink-0 text-muted-foreground max-md:hidden" />
@@ -239,7 +239,7 @@ export function ChatHeaderMenus({ chatId, state, on, request, details, character
     <>
       <ChatQuickSwitch chatId={chatId} renderHeader={(generation, modelLabel) => (
         <ActionMenus row={row} groups={[
-          { id: 'chat.story-tools', title: t('chat.header.story'), icon: Lightning, tint: 'text-cta', frame: 'border-cta/50', dot: state.meanwhile?.news && (!state.world || state.world === 'ok') ? 'news' : state.world, actions: story },
+          { id: 'chat.story-tools', title: t('chat.header.story'), icon: BookOpenText, tint: 'text-cta', frame: 'border-cta/50', dot: state.meanwhile?.news && (!state.world || state.world === 'ok') ? 'news' : state.world, actions: story },
           { id: 'chat.backstage', title: t('chat.header.setup'), icon: MaskHappy, tint: TINT.lore.icon, frame: 'border-sky-500/50', actions: [
             ...editors.map((r) => ({ ...r, key: 'edit:' + r.id, tint: TINT.lore.icon })),
             { key: 'arrange', icon: SquaresFour, label: t('chat.menu.arrange'), tint: TINT.lore.icon, onSelect: row.arrange },

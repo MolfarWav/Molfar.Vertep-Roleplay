@@ -48,11 +48,11 @@ Whose feeling is it: each number is how that character feels about *your* charac
 
 **How the clock follows the story.** Write time the way you would tell it: "half an hour later", "через годину", "the next day, 9:30", "three days later". The clock reads these phrases in your lines and in the story (outside speech: a promise in quotes, "come in an hour", is not time that passed; in a line with *actions* and no quotes only the actions count, and a question or a plan such as "tomorrow at 9" never does), and the next reply already sees the new time. A time the story names is where the clock stands. When a part of the day is all it says ("the next morning"), the clock shows about 09:00. The small grey time above the big one is the clock before it ("12:51 →" over "12:56"), and the model is told the same, with how far it moved ("5 min after 12:51"). A day does not turn over until the story crosses midnight or says it did. For a jump you would rather not write out, **Skip time...** in the "+" menu sends it for you.
 
-The "Story, move" button next to Send arms a one-time nudge for the next reply; its arrow picks an open quest or a twist.
+The "Story, move" button next to Send arms a one-time nudge for the next reply; its arrow picks an open quest or a twist. It appears after your second message; on a phone the quest choices are in the **+** menu.
 
 ## What changed, in the chat
 
-Under the newest reply, at the end of its buttons, a small button with a spark and a number says how many things the Dashboard recorded for it; a red dot means that something fell. Tap it for a popup with the same chips as the Dashboard's "Since your last reply" row and what the characters noticed; a chip opens the matching Dashboard tab (on a phone, its bottom sheet). In the Dashboard the row itself folds with the arrow in its title, and **×** puts these changes away until there are new ones. Older replies have no button, and it waits while a reply is being written or the Dashboard is still updating. To hide it, switch off "Show what changed under the newest reply" in Settings > Chat Behavior.
+Under the newest reply, at the end of its buttons, a small button with a spark and a number says how many things the Dashboard recorded for it; a red dot means that something fell. Tap it for a popup with the same chips as the Dashboard's "Since your last reply" row and what the characters noticed; a chip opens the matching Dashboard tab (on a phone, its bottom sheet). In the Dashboard the row itself folds with the arrow in its title, and **×** puts these changes away until there are new ones. Older replies have no button, and it waits while a reply is being written or the Dashboard is still updating. To hide it, switch off "Show what changed under the newest reply" in Roleplay settings > Chat behaviour.
 
 ## How many quests
 
@@ -96,7 +96,7 @@ It adds about 430 tokens to the sensor call, 60 to 120 to its answer, and about 
 
 ## When it updates
 
-The "Settings" button inside the Dashboard opens its settings, and so does **Backstage > Dashboard settings** in the chat header (on a phone: Menu > Backstage), which goes straight there; the Sensor tab has the mode. Its other parts (how it reads, reminders, quests, journal, own plans, prompts) open as windows from the coloured buttons on that tab:
+The "Settings" button inside the Dashboard opens its settings, and so does **Set up > Dashboard settings** in the chat header (on a phone: Menu > Set up), which goes straight there; the Sensor tab has the mode and the switch **Tell me about proposed souls**. Its other parts (how it reads, reminders, quests, journal, own plans, prompts) open as windows from the coloured buttons on that tab:
 
 - **Sensor** (default): after each reply a model reads the new messages and reports what happened.
 - **Fast: inside the story reply**: for strong models. The story model writes the report itself at the end of its reply, with no separate call, adding some tokens to every reply. If it leaves the report out, the usual sensor runs.

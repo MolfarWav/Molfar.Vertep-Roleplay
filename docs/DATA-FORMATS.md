@@ -128,8 +128,8 @@ before the first heading or a cast stops it, and the card is left as it came). C
 (`{ "model": "<ref>", "visionModel": "<ref>" | "none" | "settings", "maxInput": <tokens>, "maxOutput": <tokens> }`, every key optional; the file is absent when
 the card has no choice of its own). It is read and written by the profile plugin (`GET/PUT /profile/card-tasks`)
 and saved by the editor's Save changes. `visionModel` is the model that reads this card's portrait: `none` = Fill empty does not send the portrait (Read from picture still reads, with the engine's Vision model), `settings` = the engine's Vision model on purpose, a ref = that model; absent = the choice an older build kept in the browser (`rp.profile.visionModel`), else the Vision model. Structure it, Fill empty and the Soul rating run on: the model in the
-request (an unsaved pick) -> the card's `model` -> the app-wide `ui.cardTasks.model` in `settings.json` (Settings,
-Card tasks) -> the Dashboard's `sensorModel` -> the app's default `model` (the automatic Soul rating of a chat's characters,
+request (an unsaved pick) -> the card's `model` -> the app-wide `ui.cardTasks.model` in `settings.json` (Models,
+Character writing) -> the Dashboard's `sensorModel` -> the app's default `model` (the automatic Soul rating of a chat's characters,
 `soulModel` in the relations plugin, also tries the chat's own model between `sensorModel` and the default; Rate now has no chat). The editor sends the model's real limits
 with a request (`limits: { inputChars, outputTokens }`); a card longer than `inputChars` is read in parts
 (`/profile/structure` with `part`, answers `{ part, parts, done }`) and the parts' proposals are merged into one draft. Fill empty is one call: on a card longer than `inputChars` it sends the pieces that matter for the fields it asks (sections that write Personality: lists, cognition, behaviors, goals, trauma, sexuality read the Personality text first; the others the Description; a request for both takes pieces from each) and the draft carries `read: { used, total }`, the characters of Description and Personality sent and held.

@@ -8,7 +8,7 @@ import path from "node:path"
 
 const FILES = [
   "chat-view", "author-note", "composer", "story-nudge", "director-bar",
-  "group-member-bar", "group-empty", "convert-to-group-dialog", "request-size",
+  "group-member-bar", "group-empty", "chat-quick-bar", "convert-to-group-dialog", "request-size",
 ].map((f) => `src/components/chat/${f}.tsx`)
 
 /** Names and symbols that read the same in every language. */

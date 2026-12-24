@@ -21,7 +21,7 @@ Pick a chat to see the request it sends to the model. The board has two views: *
 - **Parts** lists every part of the request: the main prompt, the character card, the persona, lorebook entries, example dialogue, preset sections and the history, each with its token count and its state. A part can be off in the preset, off for this chat, empty, or not for this kind of reply. You can switch a part off for this one chat without touching the preset. **Only what is sent** hides the rest, and the total shows what the model gets.
 - **Memory** explains why memory put in what it did for the last reply: [[memory]] has the full description.
 
-For a quicker look at only what fired in the last reply, use the **Fired** button in the chat header. The Memory view and **Fired** read the same record; Fired also counts over the whole chat.
+For a quicker look at only what fired in the last reply, use **What fired** in the chat header's **Story** menu. The Memory view and **What fired** read the same record; What fired also counts over the whole chat.
 
 ## Agents and Agent sets
 

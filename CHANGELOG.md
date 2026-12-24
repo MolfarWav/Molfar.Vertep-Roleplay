@@ -2,6 +2,31 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+More screens redrawn from the UI audit (Molfar.Vertep#703).
+
+- Changed: **the chat header has Story and Set up instead of Tools and Editors.** Story holds Author's note, Memory, World, What this chat carries, What fired and Meanwhile. Set up holds the card, the preset, the lorebooks, Dashboard settings and Customize layout.
+- Changed: **new names.** Note is now Author's note, Record is Memory, DM is World, Fired is What fired. The ⋮ menu has Branches and bookmarks, Manage chat (new, continue, rename, export, files) and Put away (archive, delete). Press the chat's title to rename it.
+- Changed: **the More menu under a message** is grouped: Translate and Speak, the story actions, a Technical submenu (Generation data, Prompt peek), and Delete at the end. Copy stands under the message. On a phone it is a sheet from the bottom.
+- Changed: in the message editor Ctrl+Enter saves and Esc cancels, asking first if you changed something. Back on a phone leaves the editor, not the chat.
+- Changed: **the Author's note window** asks how strongly to hold to it: Lightly, Normal or Firmly. The rest is under Fine settings.
+- Changed: **New chat opens a picker of characters** with pictures, search and tags. Everything optional is under Style of replies, and Start works at once.
+- Changed: **chats with only a greeting are no longer deleted automatically.** They are folded under Not started in the character's popup, where one button deletes them.
+- Changed: **Settings** are sorted into Chat behaviour, Text colours, Custom CSS and My data, among others. Search finds settings and actions and jumps to the row.
+- Changed: Confirm Deletions is now Ask before deleting chats, Expression Sprites is Character sprites, Font Scale is Text size.
+- Changed: **Card tasks and Helper models moved from Settings to Models.** Card tasks is called Character writing there, and every card says which model works now.
+- Changed: My data has Save a copy, Restore (it says what is in the copy and asks first) and Reset look and settings. Sliders have − and + and a reset.
+- Changed: new installs show only the time and the price under a message. The rest is switched on in Chat behaviour.
+- Changed: in Presets, In use and Use stand on top, and ⋯ holds Import, Export, Compare, Duplicate, Make default and Delete.
+- Changed: in Shortcuts the fields are Name of the button and What to send, events are written in words, and a deleted button can be brought back.
+- Changed: Tools are grouped into Tools for the model, Text and voice, and System. "Tell me about proposed souls" moved to Dashboard settings.
+- New: an empty group chat offers to write the first line or to start the scene, and says who answers.
+- New: with Direction off, a chip beside the members turns it on and asks for the director's model if there is none.
+- New: Request size says when the model's window size is unknown and leads to the setting.
+- Fixed: typed CSS is kept when you leave the section, a broken preset file is named as such, and the translation language of a new install follows the interface.
+- Removed: Copy text in the More menu and the separate zip row in Import. Use the Copy button and My data.
+
 ## 4.216.0 (2026-12-24)
 
 - New: **files of deleted chats can be removed.** Chats deleted before 4.214.0 left their Dashboard, world, Meanwhile and agent records on the disk, and their hidden world book. Settings > Data now says how many there are and how much they take, and "Delete files of deleted chats" removes them for good after you confirm. Nothing of a chat you still have is touched, and a file changed within the last hour waits.

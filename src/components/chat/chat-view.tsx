@@ -887,7 +887,7 @@ export function ChatView() {
                 aria-label={t('dir.title.open', { name: character.name })}
                 title={t('dir.title.open', { name: character.name })}
                 data-testid="chat-title-group"
-                className="-mx-1 flex max-w-full items-center gap-0.5 rounded-md px-1 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="-mx-1 flex max-w-[calc(100%+0.5rem)] items-center gap-0.5 rounded-md px-1 text-left hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="truncate font-heading text-title" style={{ color: readableNameColor(character.colors.name) }}>{character.name}</span>
                 <CaretRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
