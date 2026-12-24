@@ -17,6 +17,11 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: a part of a preset placed after the history was taken for your words, so the prompt spoke of the wrong people.
 - Fixed: in a group, a member who is asleep or has left got the feelings of the others when they answered. They now speak from their own last state, marked as such.
 - Fixed: renaming a card in the middle of a story started its relationship again, and a renamed persona kept the old name in the Dashboard and the World.
+- Fixed: **an answer of the Dashboard's model that says nothing no longer counts as read (Molfar.Vertep#700).** `{}`, a refusal in JSON or broken JSON is asked for once more; a wrapper, a comment or a quote mark nobody escaped is mended by code. Only a failed reading costs the second call.
+- Fixed: filler words are no news. A place called "same" cleared who stands where, "unknown" became a mood, and "no" sent your character out of the scene.
+- Fixed: a person who falls asleep stays in the scene and learns nothing until they wake. A wound, an illness or drunkenness is told until the story ends it; it used to be told for one reply.
+- Fixed: quests written again with no id no longer multiply; a fact that matters is kept when several people hear it or when it is the fifth of a turn; "calls you dear" no longer reads as "never heard your name"; "by text" ends when the person has walked in.
+- Fixed: messages hidden from the AI no longer reach the Dashboard's model, and a person only talked about, or named in a hidden plan, does not join the scene.
 - Changed: Vertep Medium told the model that "Where things stand" is the story so far; it is where people and things are.
 
 ## 4.208.0 (2026-12-24)

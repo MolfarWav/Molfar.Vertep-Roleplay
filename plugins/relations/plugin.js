@@ -1442,6 +1442,9 @@ const CLOCK_RULES_22 = [
   "- time and day: only when the text states them (\"evening\", \"19:40\", \"day 3\").",
 ];
 
+// #700: a sleeper stays in the scene, and a condition stands until the text ends it
+const ASLEEP_RULE = "Someone who falls asleep or loses consciousness here is still present, with the condition \"asleep\" or \"unconscious\": they learn nothing until they wake. ";
+const CONDITION_RULE = "condition is the state of the body (a wound, an illness, drunk, asleep); it stands until you report another one, and \"none\" when it is over. ";
 export const DEFAULT_PROMPTS = {
   sensor: [
     "You are the scene sensor of an ongoing roleplay story. Read the New messages and the Previous state, and report what happened in the new messages. Code turns your report into numbers. You never give numbers for relationships. The only number you give is \"minutes\".",
@@ -1468,10 +1471,10 @@ export const DEFAULT_PROMPTS = {
     "",
     "Scene:",
     ...CLOCK_RULES,
-    "- present: everyone in the scene at the end of the new messages who acts, speaks or is addressed in them, in person or in touch with the user's character from elsewhere (text messages, a call, a letter); the full list of the other characters, never the user's character itself, [] when the user's character is alone. Everyone in the Previous state stays present unless the text shows them leaving or the talk ending, or the scene shutting them out: someone left behind or outside while the others go on (the doors close on them, the car drives off, a door is shut in their face) is out of the scene until they act or speak with the others again, even if they shout or are heard from outside. A narrator who only tells the story is not a person in the scene. struck: anyone who left, was shut out or left behind, fell asleep, ended the call or chat, or is otherwise out of it.",
+    "- present: everyone in the scene at the end of the new messages who acts, speaks or is addressed in them, in person or in touch with the user's character from elsewhere (text messages, a call, a letter); the full list of the other characters, never the user's character itself, [] when the user's character is alone. Everyone in the Previous state stays present unless the text shows them leaving or the talk ending, or the scene shutting them out: someone left behind or outside while the others go on (the doors close on them, the car drives off, a door is shut in their face) is out of the scene until they act or speak with the others again, even if they shout or are heard from outside. " + ASLEEP_RULE + "A narrator who only tells the story is not a person in the scene. struck: anyone who left, was shut out or left behind, ended the call or chat, or is otherwise out of it.",
     "- place and weather: only when stated or changed.",
     "- scene: new is true when this turn starts a new scene: a fight starts or ends, a conversation ends and someone leaves, the story moves to a new place, or time skips ahead. Otherwise false. label: 2 to 5 words in English naming the new scene; only when new is true.",
-    "- chars: for each present character, mood, condition, outfit, holding, goal, leads (who drives the scene right now: a name or \"user\"), only what the text shows. contact, for every present character every turn: \"in person\", or how they reach the user's character from elsewhere: \"text\", \"call\", \"video\" or \"letter\".",
+    "- chars: for each present character, mood, condition, outfit, holding, goal, leads (who drives the scene right now: a name or \"user\"), only what the text shows. " + CONDITION_RULE + "contact, for every present character every turn: \"in person\", or how they reach the user's character from elsewhere: \"text\", \"call\", \"video\" or \"letter\".",
     JOURNAL_THOUGHT_RULE,
     OUTFIT_RULE,
     LAYOUT_RULE,
@@ -1531,7 +1534,9 @@ export const DEFAULT_PROMPTS = {
 // The twenty-seventh sensor prompt (before each pair event had a trigger line and the rule said where a deed between two other characters goes, Molfar.Vertep#575).
 // The twenty-eighth sensor prompt (before worn things had slots and states, Block 2B).
 // The twenty-ninth sensor prompt (before the scene had one of 27 kinds in place of the eight directions).
-const SENSOR_PROMPT_29 = DEFAULT_PROMPTS.sensor.replace(SCENE_KIND_RULES.join("\n"), SCENE_DIRECTION_RULES_29.join("\n"));
+// The thirtieth sensor prompt (before Molfar.Vertep#700).
+const SENSOR_PROMPT_30 = DEFAULT_PROMPTS.sensor.replace(ASLEEP_RULE, "").replace(CONDITION_RULE, "").replace("was shut out or left behind, ended the call", "was shut out or left behind, fell asleep, ended the call");
+const SENSOR_PROMPT_29 = SENSOR_PROMPT_30.replace(SCENE_KIND_RULES.join("\n"), SCENE_DIRECTION_RULES_29.join("\n"));
 const SENSOR_PROMPT_28 = SENSOR_PROMPT_29.replace(OUTFIT_RULE, OUTFIT_RULE_28);
 const SENSOR_PROMPT_27 = SENSOR_PROMPT_28.replace(PAIR_EVENTS_RULE, PAIR_EVENTS_RULE_OLD);
 const SENSOR_PROMPT_26 = SENSOR_PROMPT_27
@@ -1620,7 +1625,7 @@ const sensorFromParts = (stored) =>
 // "Story, move" before 4.26.1: no anchor in the scene
 const NUDGE_PROMPT_1 =
   "[For this reply only: do not just react to the last message. Let the world or another character act on their own and make something concrete happen that moves the story forward{threads}. Stay in character and in the scene; never mention this note.]";
-export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25, SENSOR_PROMPT_26, SENSOR_PROMPT_27, SENSOR_PROMPT_28, SENSOR_PROMPT_29], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3, SOUL_PROMPT_4], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
+export const PAST_DEFAULT_PROMPTS = { sensor: [SENSOR_PROMPT_1, SENSOR_PROMPT_2, SENSOR_PROMPT_3, SENSOR_PROMPT_4, SENSOR_PROMPT_5, SENSOR_PROMPT_6, SENSOR_PROMPT_7, SENSOR_PROMPT_8, SENSOR_PROMPT_9, SENSOR_PROMPT_10, SENSOR_PROMPT_11, SENSOR_PROMPT_12, SENSOR_PROMPT_13, SENSOR_PROMPT_14, SENSOR_PROMPT_15, SENSOR_PROMPT_16, SENSOR_PROMPT_17, SENSOR_PROMPT_18, SENSOR_PROMPT_19, SENSOR_PROMPT_20, SENSOR_PROMPT_21, SENSOR_PROMPT_22, SENSOR_PROMPT_23, SENSOR_PROMPT_24, SENSOR_PROMPT_25, SENSOR_PROMPT_26, SENSOR_PROMPT_27, SENSOR_PROMPT_28, SENSOR_PROMPT_29, SENSOR_PROMPT_30], soul: [SOUL_PROMPT_1, SOUL_PROMPT_2, SOUL_PROMPT_3, SOUL_PROMPT_4], nudge: [NUDGE_PROMPT_1], nudgeTwist: [], fast: [FAST_PROMPT_1, FAST_PROMPT_2] };
 const PROMPT_KEYS = Object.keys(DEFAULT_PROMPTS);
 
 // the journal's two fields in the output shape: a thought in each chars entry, and the people lines (one list, top level)
@@ -4997,6 +5002,7 @@ function previousStateText(ctx) {
     const phrases = fresh ? [] : DISPOSITION.map((s) => tierPhrase(s, c.stats[s], who)).filter(Boolean);
     let line = name + " toward " + ctx.userName + ": " + (fresh ? "no history yet" : phrases.length ? phrases.join("; ") : "no strong feelings yet") + ".";
     if (c.mood) line += " Mood: " + c.mood + ".";
+    if (c.condition && Number.isFinite(c.conditionTurn)) line += " Condition: " + c.condition + ".";
     // what the character holds and wears, each item with its id: the sensor refers to the ids (#236)
     const its = itemsOf(c);
     const listing = (kind) => its.filter((x) => x.kind === kind).map(listedItem).join("; ");
@@ -5889,20 +5895,133 @@ const parseObj = (body) => {
   }
 };
 
-/** The sensor's JSON. A reply cut off mid-way keeps its complete fields, marked `__partial`. */
+/**
+ * A careful repair of an answer that is almost JSON (#700): comments, a line break inside a string and a quote mark a model forgot to
+ * escape. A quote closes its string only where one can end: before a comma that a next value follows, a bracket or a colon.
+ */
+function repairJson(s) {
+  let out = "";
+  let inString = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (!inString) {
+      if (ch === "/" && s[i + 1] === "/") {
+        while (i < s.length && s[i] !== "\n") i++;
+        out += "\n";
+      } else if (ch === "/" && s[i + 1] === "*") {
+        const end = s.indexOf("*/", i + 2);
+        i = end < 0 ? s.length : end + 1;
+      } else {
+        out += ch;
+        if (ch === "\"") inString = true;
+      }
+      continue;
+    }
+    if (ch === "\\") {
+      out += ch + (s[i + 1] ?? "");
+      i++;
+    } else if (ch === "\n") out += "\\n";
+    else if (ch === "\r") continue;
+    else if (ch === "\t") out += " ";
+    else if (ch === "\"") {
+      const rest = s.slice(i + 1, i + 400);
+      const ends = /^\s*(?:[}\]:]|$|,\s*(?:["{}\[\]\d-]|(?:true|false|null)\b|\/[/*]|$)|\/[/*])/.test(rest);
+      out += ends ? ch : "\\\"";
+      if (ends) inString = false;
+    } else out += ch;
+  }
+  return out;
+}
+
+/** The keys a report is made of. An object with none of them is no report, whatever it is. */
+const REPORT_KEYS = new Set((
+  "present struck minutes time day date place weather scene events chars userAt userGone objects learned said told retire names threads people " +
+  "blindSpot edges pairEvents background leaks agenda plans"
+).split(" "));
+const isReport = (v) => isObj(v) && Object.keys(v).some((k) => REPORT_KEYS.has(k));
+
+/** The sensor's JSON. A reply cut off mid-way keeps its complete fields, marked `__partial`; one in a wrapper (`{"report": {...}}`) is taken out of it. */
 export function parseSensorText(text) {
   // a model that writes its thinking inline (no reasoning tags in the preset) puts it first; braces in it are not the answer
   let s = String(text || "").replace(/^\s*<(think|thinking|reasoning)>[\s\S]*?<\/\1>/i, "").trim();
   const fence = /```(?:json)?\s*([\s\S]*?)(?:```|$)/i.exec(s);
   if (fence) s = fence[1];
+  const unwrap = (v) => {
+    if (isReport(v)) return v;
+    const inner = Object.values(v).filter(isReport);
+    return inner.length === 1 ? { ...inner[0], ...(v.__partial ? { __partial: true } : {}) } : v;
+  };
   const { body, cuts } = firstObject(s);
-  if (body) return parseObj(body);
-  for (const cut of cuts.slice(0, 60)) {
+  const whole = body ? parseObj(body) : null;
+  if (whole) return unwrap(whole);
+  const start = s.indexOf("{");
+  const mended = start < 0 ? { body: null, cuts: [] } : firstObject(repairJson(s.slice(start)));
+  const again = mended.body ? parseObj(mended.body) : null;
+  if (again) return unwrap(again);
+  for (const cut of [...cuts.slice(0, 60), ...mended.cuts.slice(0, 60)]) {
     const v = parseObj(cut);
-    if (v) return { ...v, __partial: true };
+    if (v) return unwrap({ ...v, __partial: true });
   }
   return null;
 }
+
+/** Why an answer cannot be used, or "" when it can. */
+const unreadable = (out) => (!out ? "sensor reply was not JSON" : isReport(out) ? "" : "sensor reply had no known fields");
+
+/** Words a small model writes for "I have nothing here" (#700). They are no place, mood or name of anything. */
+const FILLER_WORD = /^(?:unknown|unspecified|undefined|not (?:specified|stated|mentioned|shown|known|given|applicable|described)|n\/?a|null|same(?: as (?:before|above|previous))?|unchanged|no changes?|tbd|text|name|[-–—.…?]+)\.?$/i;
+const NONE = /^(?:none|nothing|no one|nobody|no|nil|empty)\.?$/i;
+/** A condition that says the body is well again: the wound or the sleep before it is over. */
+const WELL = /^(?:none|nothing|no|no (?:injur(?:y|ies)|wounds?|condition)|fine|ok(?:ay)?|normal|healthy|well|unharmed|uninjured|unhurt|healed|recovered|awake|sober)\.?$/i;
+
+/**
+ * The report without filler words, before anything is worked out from it (a place called "same" cleared the positions and the things).
+ * `conditionOver` and `goalOver` on a character say that the one before is over.
+ */
+export function cleanReport(out) {
+  const blank = (v) => typeof v === "string" && (FILLER_WORD.test(v.trim()) || NONE.test(v.trim()));
+  const o = { ...out };
+  for (const k of ["place", "weather", "userAt", "time", "date"]) if (blank(o[k])) delete o[k];
+  if (typeof o.userGone === "string") {
+    const g = o.userGone.trim();
+    if (NONE.test(g) || /^(?:false|here|present|in the scene|still here|not gone)\.?$/i.test(g)) o.userGone = "";
+    else if (FILLER_WORD.test(g)) delete o.userGone;
+    else if (/^(?:yes|true|gone|left|away)\.?$/i.test(g)) o.userGone = "elsewhere";
+  }
+  for (const k of ["present", "struck", "retire"]) if (Array.isArray(o[k])) o[k] = o[k].filter((n) => !blank(n));
+  const textOf = (l) => (isObj(l) && !str(l.text) && (str(l.what) || str(l.fact)) ? { ...l, text: str(l.what) || str(l.fact) } : l);
+  for (const k of ["learned", "said", "people"]) if (Array.isArray(o[k])) o[k] = o[k].map(textOf).filter((l) => !isObj(l) || !blank(l.text));
+  if (Array.isArray(o.names)) o.names = o.names.map((n) => (isObj(n) && blank(n.calls) ? { ...n, calls: "" } : n));
+  if (isObj(o.objects) && Array.isArray(o.objects.add)) o.objects = { ...o.objects, add: o.objects.add.filter((x) => !blank(isObj(x) ? x.text ?? x.item : x)) };
+  if (isObj(o.threads) && Array.isArray(o.threads.open)) o.threads = { ...o.threads, open: o.threads.open.filter((t) => !blank(isObj(t) ? t.text : t)) };
+  if (isObj(o.blindSpot)) o.blindSpot = Object.fromEntries(Object.entries(o.blindSpot).filter(([, v]) => !blank(v)));
+  if (isObj(o.chars)) {
+    o.chars = Object.fromEntries(Object.entries(o.chars).filter(([n]) => !blank(n)).map(([n, c0]) => {
+      if (!isObj(c0)) return [n, c0];
+      const c = { ...c0 };
+      if (typeof c.condition === "string" && WELL.test(c.condition.trim())) c.conditionOver = true;
+      if (typeof c.goal === "string" && NONE.test(c.goal.trim())) c.goalOver = true;
+      for (const k of ["mood", "condition", "goal", "leads", "at", "thought"]) if (blank(c[k]) || (k === "condition" && c.conditionOver)) delete c[k];
+      for (const k of ["outfit", "holding"]) {
+        // "nothing" in the hands is news; an outfit of "none" is a model with nothing to say
+        if (typeof c[k] === "string" && blank(c[k])) {
+          if (k === "holding" && NONE.test(c[k].trim())) c[k] = "";
+          else delete c[k];
+        } else if (isObj(c[k])) {
+          const keep = (x) => (isObj(x) ? str(x.id) || !blank(x.text) : !blank(x));
+          c[k] = { ...c[k], ...(Array.isArray(c[k].see) ? { see: c[k].see.filter(keep) } : {}), ...(Array.isArray(c[k].add) ? { add: c[k].add.filter(keep) } : {}) };
+        }
+      }
+      return [n, c];
+    }));
+  }
+  return o;
+}
+
+/** Conditions that last beyond the moment they are seen in, and how many readings one is still told with no news about it. */
+const LASTING = /wound|injur|bleed|bruis|broken|fractur|burn|sprain|\bcut\b|gash|stab|\bshot\b|bandag|stitch|concuss|limp|blind|paraly|poison|infect|fever|\bsick|\bill\b|\bflu\b|pregnan|drunk|tipsy|hung ?over|drugged|asleep|sleeping|unconscious|passed out|exhaust|weak|\btied\b|\bbound\b|cuffed|chained/i;
+const CONDITION_TURNS = 12;
+const ASLEEP = /\b(?:asleep|sleeping|unconscious|passed out|knocked out|fainted|in a coma)\b/i;
 
 // ---------- applying the sensor's report: the snapshot ----------
 const TEXT_FIELDS = ["mood", "condition", "outfit", "holding", "goal", "leads"];
@@ -6152,6 +6271,15 @@ function outsideSpeech(text) {
   s = s.replace(/"[^"\n]{0,800}"/g, " ").replace(/“[^”\n]{0,800}”/g, " ").replace(/«[^»\n]{0,800}»/g, " ").replace(/„[^“”\n]{0,800}[“”]/g, " ");
   s = s.replace(/^[ \t]*[—–][^\n]*$/gm, " ");
   return withoutPlans(s).toLowerCase();
+}
+
+/** The text without direct speech and without blocks hidden from the reader (a plan, thinking, a comment), its letters as they are. */
+function narrationOf(text) {
+  return String(text || "")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<(plan|think|thinking|reasoning|analysis|notes?|details)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/"[^"\n]{0,800}"|“[^”\n]{0,800}”|«[^»\n]{0,800}»|„[^“”\n]{0,800}[“”]/g, " ")
+    .replace(/^[ \t]*[—–][^\n]*$/gm, " ");
 }
 
 /** A time said with a part of the day ("9 pm", "о 9 ранку") as hours and minutes, or null when it is not a time. */
@@ -6966,7 +7094,9 @@ function scenePresent(ctx, out, known) {
   // a cheap sensor may also skip a rated character who is plainly in the scene (a narrator card's cast): named
   // again and again by the story, not only in a user line, and not reported as leaving
   if (Array.isArray(out.present) && isObj(ctx.souls)) {
-    const text = ctx.newMsgs.filter((m) => m.role !== "user").map((m) => String(m.text)).join("\n");
+    // told by the story itself: a name in somebody's words, or in a plan the reader never sees, is talk about a person (#700)
+    const view = ctx.fsx ? storyView(ctx.fsx, ctx.meta) : null;
+    const text = ctx.newMsgs.filter((m) => m.role !== "user").map((m) => narrationOf(view ? view(String(m.text), m.role) : String(m.text))).join("\n");
     for (const [key, soul] of Object.entries(ctx.souls)) {
       if (!isObj(soul)) continue;
       // a soul keyed by the first name is the card's character already in the scene under its full name: the same person
@@ -7787,6 +7917,8 @@ function migrateThings(ctx) {
 }
 
 /** Numbers and text of one character for this turn. */
+/** Readings a person stays "by text", "by call" with no word about it. */
+const CONTACT_HOLDS = 2;
 function charEntry(ctx, name, events, sensorChar, blind, B) {
   const soul = soulFor(ctx, name);
   const cls = classOf(soul);
@@ -7822,9 +7954,13 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
   if (fam.pending) entry.familiarityNew = fam.pending;
   if (fam.ids.length) entry.familiarityIds = fam.ids;
   turn.math.turn.push(...fam.lines);
-  for (const f of TEXT_FIELDS) entry[f] = (isObj(sensorChar) && str(sensorChar[f]) ? cut(str(sensorChar[f]), 300) : old ? old[f] : null) ?? null;
+  const over = (f) => isObj(sensorChar) && sensorChar[f + "Over"] === true;
+  for (const f of TEXT_FIELDS) entry[f] = (isObj(sensorChar) && str(sensorChar[f]) ? cut(str(sensorChar[f]), 300) : old && !over(f) ? old[f] : null) ?? null;
   // what the sensor saw THIS turn; carried values are stale for the prompt insert
   entry.fresh = TEXT_FIELDS.filter((f) => f !== "outfit" && f !== "holding" && isObj(sensorChar) && str(sensorChar[f]));
+  // the turn a condition was last reported: a wound is told until the story ends it, not for one reply (#700)
+  const conditionTurn = entry.fresh.includes("condition") ? (B ? B.turn || 0 : 0) + 1 : old && entry.condition ? old.conditionTurn : undefined;
+  if (Number.isFinite(conditionTurn)) entry.conditionTurn = conditionTurn;
   // outfit and holding are a ledger of items with ids (#236); the texts the rest of the app reads are made from it
   const moves = ctx.layoutMoves || { down: [], up: [] };
   let items = itemsOf(old);
@@ -7881,7 +8017,10 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
   // a new scene starts in person unless the sensor says otherwise: a stale "text" would tell the
   // model a character is away while they stand in the room
   const stayed = !!(B && arr(B.present).includes(name)) && !(isObj(ctx.outScene) && ctx.outScene.new === true);
-  entry.contact = isObj(sensorChar) && str(sensorChar.contact) ? contactOf(sensorChar.contact) : stayed && old ? old.contact ?? null : null;
+  // and not for ever: the sensor is asked for it every turn, so two readings with no word of it mean the person is here (#700)
+  const reachedAt = isObj(sensorChar) && str(sensorChar.contact) ? thisTurn : old && Number.isFinite(old.contactTurn) ? old.contactTurn : thisTurn - 1;
+  entry.contact = isObj(sensorChar) && str(sensorChar.contact) ? contactOf(sensorChar.contact) : stayed && old && thisTurn - reachedAt <= CONTACT_HOLDS ? old.contact ?? null : null;
+  if (entry.contact) entry.contactTurn = reachedAt;
   const oldC = old ? old.constellation : null;
   entry.constellation = constellationOf(turn.stats, cls).id;
   entry.prevConstellation = old ? (oldC !== entry.constellation ? oldC : old.prevConstellation ?? null) : null;
@@ -8042,14 +8181,24 @@ function applyNotebook(ctx, out, present, turn, K) {
     const who = personName(ctx, l.who);
     if (present.includes(who)) listIn(holders, sameText(l.text)).push(who);
   }
-  const generic = Object.keys(holders).filter((t) => unique(holders[t]).length >= 3);
+  // unless it matters: a secret said aloud at the table is a fact for everyone who sat there (#700)
+  const matters = new Set(arr(out.learned).filter((l) => isObj(l) && weightOf(l.weight) !== "everyday").map((l) => sameText(l.text)));
+  const generic = Object.keys(holders).filter((t) => unique(holders[t]).length >= 3 && !matters.has(t));
+  // one who slept through the turn learned nothing in it
+  const B = ctx.base && ctx.base.snap;
+  const slept = (who) => {
+    const c = isObj(state.snapshots) && ctx.asleep ? ctx.asleep[who] : null;
+    return !!c && !!(B && isObj(B.chars) && B.chars[who] && ASLEEP.test(str(B.chars[who].condition)));
+  };
   // facts the sensor wrote that cannot be kept, counted so the dashboard can say so (#97): the holder is
   // the user's own character (a notebook holds what the others know about them), or is not in the scene
   const keptOut = { user: 0, absent: 0 };
   ctx.keptOut = keptOut;
-  let used = 0;
-  for (const l of arr(out.learned)) {
-    if (used >= 4) break;
+  // four different facts a turn, the ones that matter first: the same fact for a second person is no new one
+  const used = new Set();
+  const rank = { key: 0, important: 1, everyday: 2 };
+  const learned = arr(out.learned).map((l, i) => ({ l, i })).sort((a, b) => (rank[weightOf(isObj(a.l) ? a.l.weight : "")] ?? 2) - (rank[weightOf(isObj(b.l) ? b.l.weight : "")] ?? 2) || a.i - b.i).map((x) => x.l);
+  for (const l of learned) {
     if (!isObj(l)) continue;
     if (sideOf(l.who, userAll(ctx), present, ctx) === "user") {
       if (str(l.text)) {
@@ -8067,6 +8216,12 @@ function applyNotebook(ctx, out, present, turn, K) {
       continue;
     }
     if (generic.includes(sameText(l.text))) continue;
+    if (slept(who)) {
+      keptOut.absent++;
+      noteKept(ctx, "absent", who, text);
+      continue;
+    }
+    if (used.size >= 4 && !used.has(sameText(l.text))) continue;
     const how = ["saw", "heard", "guess"].includes(l.how) ? l.how : "guess";
     // "heard" with no teller: the user told them
     const teller = str(l.from) && str(l.from).toLowerCase() !== "null" ? sideOf(l.from, userAll(ctx), present, ctx) : "user";
@@ -8075,14 +8230,14 @@ function applyNotebook(ctx, out, present, turn, K) {
     if (says(who, text)) continue;
     const weight = weightOf(l.weight);
     add(who, how === "heard" ? { text, how, from, believes: true, weight } : { text, how, from: null, weight });
-    used++;
+    used.add(sameText(l.text));
   }
   for (const t of arr(out.told)) {
     if (!isObj(t)) continue;
     const from = personName(ctx, t.from);
     const to = personName(ctx, t.to);
     const note = arr(live[from]).find((n) => n.id === str(t.note));
-    if (note && present.includes(to) && to !== from && !says(to, note.text)) add(to, { text: note.text, how: "heard", from, believes: true, weight: weightOf(note.weight) });
+    if (note && present.includes(to) && !slept(to) && to !== from && !says(to, note.text)) add(to, { text: note.text, how: "heard", from, believes: true, weight: weightOf(note.weight) });
   }
   for (const notes of Object.values(raw)) for (const n of notes) if (retiring(n)) n.retiredBy = K;
 }
@@ -8207,6 +8362,8 @@ function applyJournal(ctx, out, present, turn, K) {
   }
 }
 
+/** Forms of address for one whose name is not known. */
+const STRANGER_CALLS = /\b(?:stranger|outsider|newcomer|travell?er|guest|customer|visitor|sir|madam|ma'am|miss|mister|you there)\b/i;
 function applyNames(ctx, out, present, turn, K) {
   const live = activeNames(ctx.state, ctx.line.map((l) => l.key));
   for (const n of arr(out.names)) {
@@ -8218,11 +8375,20 @@ function applyNames(ctx, out, present, turn, K) {
     const knows = n.heardUserName === true || !!(before && before.knowsUserName);
     // a report without a form of address keeps the last one
     const calls = cut(str(n.calls), 100) || (before ? str(before.calls) : "");
-    listIn(ctx.state.names, who).push({ knowsUserName: knows, calls, turn, src: K });
+    // no word about the name is no "never heard it": a wife who calls the user "dear" was told as a stranger (#700)
+    const unsure = !knows && n.heardUserName !== false && !STRANGER_CALLS.test(calls) && !(before && before.unsure !== true);
+    listIn(ctx.state.names, who).push({ knowsUserName: knows, ...(unsure ? { unsure: true } : {}), calls, turn, src: K });
     if (calls && calls !== (before ? str(before.calls) : "")) listIn(ctx.state.history, who).push({ turn, kind: "calls", from: before ? str(before.calls) : "", to: calls, src: K });
   }
 }
 
+const QUEST_SMALL = new Set("a an the of to for by at in on with and his her their before".split(" "));
+/** The words that make a quest, in any order and without the small ones: "Find the stolen key." and "find a stolen key" are one quest. */
+const questWords = (text) => {
+  const words = sameText(text).replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ");
+  const own = words.filter((w, i) => i === words.length - 1 || !QUEST_SMALL.has(w));
+  return (own.length ? own : words).sort().join(" ");
+};
 function applyThreads(ctx, out, turn) {
   const { state } = ctx;
   const B = ctx.base && ctx.base.snap;
@@ -8259,6 +8425,8 @@ function applyThreads(ctx, out, turn) {
       if (done) known.done = done;
       continue;
     }
+    // the same quest in other words, or the same one again with no id, is not a second quest (#700)
+    if (threads.some((t) => t.status === "open" && questWords(t.text) === questWords(text))) continue;
     // a new one: its kind (a missing or odd one is a side quest), and a step only under an open main quest
     const asked = isObj(item) && THREAD_KINDS.includes(item.kind) ? item.kind : "side";
     const parentId = isObj(item) ? str(item.parent) : "";
@@ -9280,6 +9448,8 @@ function applySensor(ctx, out, op, model, unknownIds) {
   });
   for (const name of names) if (!present.includes(name) && chars[name]) chars[name].compact = true;
 
+  // asleep at the end of the turn too (one who woke in it may have heard something)
+  ctx.asleep = Object.fromEntries(present.map((n) => [n, !!chars[n] && ASLEEP.test(str(chars[n].condition))]));
   applyNotebook(ctx, out, present, turn, K);
   applySaid(ctx, out, present, turn, K);
   applyBeliefEnd(ctx, out, turn, K);
@@ -9330,7 +9500,7 @@ function applySensor(ctx, out, op, model, unknownIds) {
     at: Math.max(Date.now(), 1 + Math.max(0, ...Object.values(state.snapshots).map((x) => x.at || 0))),
     sensorModel: model || "",
     op,
-    sig: textSig(ctx.newMsgs),
+    sig: textSig(ctx.read || ctx.newMsgs),
     // the key this snapshot was computed from (null = the line start): standingFrom checks it still stands
     base: ctx.base ? ctx.base.key : null,
     ...(out.__partial ? { partial: true } : {}),
@@ -9729,7 +9899,10 @@ function planUpdate(fsx, chatId, op) {
   const carried = activeInherit(state);
   const base = bi >= 0 ? { key: keys[bi], snap: state.snapshots[keys[bi]] } : carried ? { key: null, snap: carried.snap } : null;
   const drop = cut ? dropAfter(state, line, bi) : [];
-  const newMsgs = line.slice(bi + 1).map((l) => l.msg).filter((m) => str(m.text));
+  const read = line.slice(bi + 1).map((l) => l.msg).filter((m) => str(m.text));
+  // "Hide from AI" holds here too, as in the prompt and in Litopys (#700). The snapshot's own signature is still made of all of them:
+  // hiding old messages must not have the chat read again
+  const newMsgs = read.filter((m) => m.hidden !== true);
   // nothing to read after the base (only text-less messages): dropping the stale snapshots needs no call
   if (!newMsgs.length) {
     if (!drop.length) return unchanged();
@@ -9759,6 +9932,7 @@ function planUpdate(fsx, chatId, op) {
     K,
     base,
     newMsgs,
+    read,
     characters: names,
     souls,
     userName: userNameOf(fsx, chat.meta),
@@ -9815,8 +9989,10 @@ const isRateLimit = (r) => /429|rate.?limit/i.test(String(r.error || ""));
 /** The reply is in: parse it, build the snapshot, write once. */
 function commitUpdate(fsx, ctx, r) {
   if (r.error || !str(r.text)) return failUpdate(fsx, ctx, emptyReplyError(r, "the sensor"), { raw: String(r.text || "") });
-  const out = parseSensorText(r.text);
-  if (!out) return failUpdate(fsx, ctx, "sensor reply was not JSON", { raw: String(r.text) });
+  const parsed = parseSensorText(r.text);
+  const bad = unreadable(parsed);
+  if (bad) return failUpdate(fsx, ctx, bad, { raw: String(r.text) });
+  const out = cleanReport(parsed);
   // a character caught acting on a secret learns nothing from this reply until the user answers (#184 P3)
   const leakHits = r.fast ? [] : cleanLeaks(out.leaks, ctx.leakCands);
   if (leakHits.length) out.learned = arr(out.learned).filter((l) => !(isObj(l) && leakHits.some((h) => str(h.who).toLowerCase() === str(l.who).toLowerCase())));
@@ -9931,7 +10107,8 @@ function runUpdate(host, input) {
     return { pending: carry({}) };
   }
   // after a rating there is no pass left for a retry
-  if (!input.retry && !rated && r.error && isRateLimit(r)) {
+  // a rate limit, or an answer nothing can be read from (#700): exactly one more request
+  if (!input.retry && !rated && (r.error ? isRateLimit(r) : !!str(r.text) && !!unreadable(parseSensorText(r.text)))) {
     askSensor(host, ctx, "sensor_retry");
     return { pending: carry({ retry: true }) };
   }
@@ -10265,9 +10442,9 @@ export function snapshotFor(state, line, turn) {
  * and denied what Litopys said above it). The guard against knowing too much is a rule that is always true: the rest comes only from
  * the card, the character's own memories and the story.
  * `soft` = this chat continues another one and its Dashboard was not built on that chat (linked late): "never heard the name" is
- * only what it saw in this chat's own turns, so it is left out.
+ * only what it saw in this chat's own turns, so it is left out. `close` = the two have long known each other.
  */
-function knowsLine(name, user, notes, nameEntry, pr, soft) {
+function knowsLine(name, user, notes, nameEntry, pr, soft, close) {
   const saw = notes.filter((n) => n.how === "saw").map((n) => n.text);
   const heard = notes.filter((n) => n.how === "heard");
   const guess = notes.filter((n) => n.how === "guess").map((n) => n.text);
@@ -10275,7 +10452,7 @@ function knowsLine(name, user, notes, nameEntry, pr, soft) {
   if (saw.length) parts.push("Saw: " + saw.join("; ") + ".");
   for (const n of heard) parts.push((n.from && n.from !== "user" ? n.from : user) + " told " + pr.them + ": " + n.text + ".");
   if (guess.length) parts.push("Guesses: " + guess.join("; ") + ".");
-  if (nameEntry && !nameEntry.knowsUserName && !soft) {
+  if (nameEntry && !nameEntry.knowsUserName && nameEntry.unsure !== true && !soft && !close) {
     parts.push((nameEntry.calls ? "Knows " + user + " only as \"" + nameEntry.calls + "\" and" : "Has") + " never heard " + user + "'s name.");
   }
   const only = "from " + pr.their + " own card, " + pr.their + " memories and what the story showed or told " + pr.them;
@@ -10421,6 +10598,9 @@ function pickNotes(list, limit, sceneText) {
   return relevantNotes(list, sceneText, limit);
 }
 
+/** A lasting condition the story has not ended. `behind` = replies after this state. */
+const lastsOn = (snap, c, behind) => LASTING.test(str(c.condition)) && Number.isFinite(c.conditionTurn) && (Number(snap.turn) || 0) - c.conditionTurn + (behind || 0) < CONDITION_TURNS;
+
 function characterBlock(ctx, name, withNotes, limit) {
   const { snap, user } = ctx;
   const c = snap.chars[name];
@@ -10447,7 +10627,8 @@ function characterBlock(ctx, name, withNotes, limit) {
   if (mood || pulse.length) lines.push([mood, pulse.length ? cap1(pulse.join("; ")) + "." : ""].filter(Boolean).join(" "));
   // body, clothes and hands only when seen this turn: a stale detail gets retold forever
   const body = [
-    c.condition && isFresh("condition") && "Body: " + c.condition + ".",
+    // a wound, an illness or sleep is told while it lasts (#700)
+    c.condition && (isFresh("condition") ? "Body: " + c.condition + "." : lastsOn(snap, c, ctx.behind) && "Body, from before: " + c.condition + "."),
     // clothes stay in the insert after the turn they were seen: the story model drifted (colour, fabric) when they dropped out (#185)
     c.outfit && (age ? "Last seen wearing: " : isFresh("outfit") ? "Wearing: " : "Still wearing: ") + c.outfit + ".",
     c.holding && isFresh("holding") && "Holding: " + c.holding + ".",
@@ -10458,7 +10639,7 @@ function characterBlock(ctx, name, withNotes, limit) {
   if (withNotes) {
     const notes = pickNotes(arr(ctx.notebook[name]), limit === undefined ? NOTE_LIMIT : limit, ctx.sceneText);
     const nameEntry = arr(ctx.names[name]).slice(-1)[0];
-    const known = knowsLine(name, user, notes, nameEntry, pr, ctx.soft);
+    const known = knowsLine(name, user, notes, nameEntry, pr, ctx.soft, familiarityOf(c, soul) >= FAMILIARITY_BANDS.known);
     if (known) lines.push(known);
   }
   // the form of address, when the character knows the name and uses another word
@@ -11245,8 +11426,10 @@ function fastReply(host, ctx) {
   const entry = readFast(host.fs, ctx.chatId).entries[ctx.K];
   if (!isObj(entry)) return null;
   dropFast(host.fs, ctx.chatId, ctx.K);
+  // the report in a reply is about that reply and the player's line before it: with an older one unread, the sensor reads them all (#700)
+  if (ctx.base && ctx.newMsgs.filter((m) => m.role !== "user").length > 1) return null;
   const body = typeof entry.body === "string" ? entry.body : "";
-  if (!parseSensorText(body)) {
+  if (unreadable(parseSensorText(body))) {
     try {
       host.log("dashboard fast: the state in the reply was not usable, asking the sensor");
     } catch {}
@@ -11668,7 +11851,8 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     // fast mode: the state was read from the story reply, not by a sensor call
     fast: !!snap.fast,
     // the newest message has no snapshot yet: the catch-up has not run
-    stale: idx !== keys.length - 1,
+    // (a message hidden from the AI is never read, so it leaves nothing to catch up on)
+    stale: idx !== keys.length - 1 && activeLine((readChat(fsx, chatId) || { msgs: [] }).msgs).slice(idx + 1).some((l) => l.msg.hidden !== true),
     clock: isObj(snap.clock) ? clockWithDate(snap.clock, calendarOn(state, keys)) : null,
     // the clock one reading before, for the Dashboard's "12:51 → 12:56": its hour and day only, null when there is none
     prevClock: (() => {

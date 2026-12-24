@@ -85,7 +85,7 @@ describe("the sensor prompt", () => {
     expect(P.OUTPUT_SHAPE).toContain('"slot": "top"');
     const past = P.PAST_DEFAULT_PROMPTS.sensor as string[];
     expect(past).not.toContain(d);
-    expect(past.at(-2)).toBe(past.at(-1)!.replace(/ A worn thing has a slot[^]*?when it no longer holds\./, ""));
+    expect(past.at(-3)).toBe(past.at(-2)!.replace(/ A worn thing has a slot[^]*?when it no longer holds\./, ""));
     expect(new Set(past).size).toBe(past.length);
   });
 });

@@ -1267,6 +1267,11 @@ character saw, heard or guessed), `names` and `history`:
 - The mood (#697). In a snapshot's `chars[<name>]`: `mood`, `moodWas` (the mood before, only in the snapshot where the mood
   changed, else null) and `moodTurn` (the snapshot's `turn` the sensor last reported a mood on, also when it is the same word;
   absent in older states). The reply prompt leaves the mood out once `moodTurn` is more than 3 turns old.
+- The body (#700): `condition` and `conditionTurn` (the `turn` it was last reported on; absent in older states). A lasting one (a
+  wound, an illness, sleep) is told in the reply prompt for up to 12 readings and shown to the sensor until it reports another, or
+  "none"/"healed" (then `condition` is null). `contactTurn` is the `turn` a `contact` was last reported on: after two readings with no
+  word of it the person is in the scene in person. `names` entries may carry `unsure: true`: the sensor gave a form of address and did
+  not say whether the name is known, so nothing is claimed about it.
 - How old the state in the reply prompt is (#697) is not stored: `repliesBehind` counts the replies on the chat's line after
   the snapshot. Above 0 the insert says its age ("one reply ago") in place of "right now"; above 1 it leaves out the mood and
   the places. Reading a message again clears what its first reading wrote in `notebook`, `names`, `history`, `journal` and
