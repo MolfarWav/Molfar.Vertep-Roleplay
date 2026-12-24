@@ -10476,7 +10476,7 @@ export function ownPassageFor({ line, st, cut, near, scanText, voices, key = (n)
     if (chunks.length * poissonTail(stems.length, lambda) <= RECALL_CHANCE) best = { ...c, stems };
   }
   if (!best) return null;
-  const text = "[Earlier in this chat, word for word" + (str(best.ch.label) ? ' ("' + str(best.ch.label) + '")' : "") + ": it shares rare words with what is being said now. What has happened since is newer and wins over it.]\n" + recallExcerpt(best.chunk.t, best.stems, Math.min(OWN_CHUNK_CHARS, 2 * (OWN_PASSAGE_TOKENS - 60)));
+  const text = "[Earlier in this story, word for word: a passage of this very chat" + (str(best.ch.label) ? ', from "' + str(best.ch.label) + '"' : "") + ", that shares rare words with what is being said now. What has happened since is newer and wins over it.]\n" + recallExcerpt(best.chunk.t, best.stems, Math.min(OWN_CHUNK_CHARS, 2 * (OWN_PASSAGE_TOKENS - 60)));
   const tokens = estimateTokens(text);
   return tokens > OWN_PASSAGE_TOKENS ? null : { text, tokens, a: str(best.chunk.a), b: str(best.chunk.b), n: best.stems.length };
 }
