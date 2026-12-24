@@ -4,7 +4,7 @@
 
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { FloppyDisk } from '@phosphor-icons/react'
+import { FloppyDisk, LockSimple, LockSimpleOpen } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useT } from '@/hooks/use-t'
@@ -25,6 +25,7 @@ export function wornSlots(items: DashItem[]): { slot: SlotKey; items: { id: stri
 export function SlotRows({ items }: { items: DashItem[] }) {
   const t = useT()
   const groups = wornSlots(items)
+  const locked = new Set(items.filter((i) => i.lock).map((i) => i.id))
   return (
     <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1" data-testid="dash-outfit-slots">
       {groups.map((g) => (
@@ -33,6 +34,7 @@ export function SlotRows({ items }: { items: DashItem[] }) {
           <dd className="flex min-w-0 flex-wrap gap-1">
             {g.items.map((i) => (
               <span key={i.id} className="inline-flex max-w-full items-center gap-1 border border-border bg-muted px-1.5 py-px text-caption leading-snug break-words text-foreground">
+                {locked.has(i.id) && <LockSimple className="size-3 shrink-0 text-muted-foreground" aria-label={t('dash.outfit.locked')} />}
                 {i.label}
                 {i.state?.length ? <span className="text-caption text-amber-700 dark:text-amber-300">({i.state.map((s) => t(STATE_MSG[s])).join(', ')})</span> : null}
               </span>
@@ -44,7 +46,7 @@ export function SlotRows({ items }: { items: DashItem[] }) {
   )
 }
 
-/** Edit mode, under a worn item's row: the slot it is in and its states. Moving it keeps the slot rules on the server. */
+/** Edit mode, under a worn item's row: the slot it is in, its states and its lock. Moving it keeps the slot rules on the server. */
 export function SlotControls({ name, item, act }: { name: string; item: DashItem; act: NotesAct }) {
   const t = useT()
   const [busy, setBusy] = useState(false)
@@ -83,6 +85,22 @@ export function SlotControls({ name, item, act }: { name: string; item: DashItem
           {t(STATE_MSG[s])}
         </button>
       ))}
+      <button
+        type="button"
+        disabled={busy}
+        aria-pressed={!!item.lock}
+        onClick={() => void run({ op: 'item-lock', name, id: item.id, lock: !item.lock })}
+        aria-label={t('dash.outfit.lockToggle', { item: item.text })}
+        title={t('dash.outfit.lockHint')}
+        data-testid="dash-item-lock"
+        className={cn(
+          'inline-flex h-7 items-center gap-1 border px-1.5 text-caption max-md:h-9',
+          item.lock ? 'border-cta/60 bg-cta/15 text-foreground' : 'border-border bg-transparent text-muted-foreground hover:bg-muted',
+        )}
+      >
+        {item.lock ? <LockSimple className="size-3.5" aria-hidden="true" /> : <LockSimpleOpen className="size-3.5" aria-hidden="true" />}
+        {t(item.lock ? 'dash.outfit.locked' : 'dash.outfit.lock')}
+      </button>
     </div>
   )
 }

@@ -384,7 +384,7 @@ describe("prompt board: plugins honour their own switch", () => {
   it("the Dashboard switched off returns nothing and reads nothing else", () => {
     const h = hostWith(["plugin:relations"]);
     expect(rel.llmRequest({ key: "reply", request, turn }, h.host)).toBeNull();
-    expect(h.reads).toEqual([]);
+    expect(h.reads.filter((f: string) => !f.startsWith("dashboard/sent/"))).toEqual([]); // the kept insert of a failed request is dropped (#706)
   });
 
   it("a switch for the other plugin does not stop a plugin from working", () => {

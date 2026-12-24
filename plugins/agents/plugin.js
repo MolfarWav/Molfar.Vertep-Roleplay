@@ -2797,7 +2797,7 @@ export function dashFor(file, d, view) {
 //
 // A `write.state` card stages `{ op: "dash.set", field, of?, value, clamp? }`; a run that succeeded has them applied here,
 // to the newest snapshot on the chat's own line (the one the agent read), so every reader of the Dashboard sees the value.
-// Nothing is locked: the later writer wins, and the sensor goes on from the written value. Every applied write is kept in
+// The later writer wins, and the sensor goes on from the written value; only what the player locked (a garment, the place) is refused. Every applied write is kept in
 // `dashboard/agent/<chatId>.json` with the value it replaced, which is what the run log shows and Undo restores; the
 // Dashboard plugin applies that ledger again when it reads a message again (its snapshot is made anew).
 
@@ -2869,6 +2869,9 @@ export function applyDashWrites(fsx, chatId, view, agent, writes) {
     }
     const slot = dashSlot(d.snap, w.field, who);
     if (!slot) { out.refused.push({ write: w, why: "the Dashboard has no such field here" }); continue; }
+    // what the player locked on the Dashboard (#706) is not an agent's to change either
+    if (w.field === "place" && isObj(state.placeLock)) { out.refused.push({ write: w, why: "the player locked the place" }); continue; }
+    if (w.field === "outfit" && Array.isArray(d.snap.chars[who].items) && d.snap.chars[who].items.some((i) => isObj(i) && i.lock === true)) { out.refused.push({ write: w, why: "the player locked a garment of " + who }); continue; }
     const was = slot.get();
     const before = dashShown(was);
     let after;
