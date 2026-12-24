@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.211.0 (2026-12-24)
 
 - Fixed: **the Dashboard no longer passes off an old scene as this moment (Molfar.Vertep#697).** When its reading failed, was still running or was switched off, the model still read "Aria is right now: ..." from replies ago. Now the note says how old it is and that the newer messages are right; the second member who answers in a group and Continue get the same. After two or more replies the mood, the hands and the places are left out, while the feelings and what the character learned stay.
 - Fixed: a mood no longer "shifts from calm" in every reply after it changed, and one nobody has mentioned for a few replies stops being told as the mood now.
