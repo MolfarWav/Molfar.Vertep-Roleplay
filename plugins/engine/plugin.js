@@ -2451,6 +2451,159 @@ function worldBookOf(meta) {
   const id = meta && typeof meta.worldBookId === "string" ? meta.worldBookId : "";
   return id && /^[A-Za-z0-9_-]{1,140}$/.test(id) ? [id] : [];
 }
+
+// ---------- the story's records follow the transcript (Molfar.Vertep#693) ----------
+// The Dashboard (plugins/relations), Meanwhile, the registry and the World DM keep a chat's records under its id, each entry
+// tied to the message it was read from by the key "<message id>#<swipe>". What the engine does to a transcript as a whole (a
+// branch, history deleted, a chat deleted) it does to those files too. The shapes: docs/DATA-FORMATS.md.
+const DASH_STATE_DIR = "dashboard/state/";
+const swipeKey = (m) => m.id + "#" + (Number.isFinite(m.swipe) ? m.swipe : 0);
+/** Copies of `textSig` and `headSig` in plugins/relations; change both (test/rp-memory-dash-693.test.ts compares the outcome). */
+function dashTextSig(msgs) {
+  const s = msgs.map((m) => String((m && m.text) || "")).join(String.fromCharCode(1));
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+function dashHeadSig(m) {
+  const t = String((m && m.text) || "").trim().replace(/\s+/g, " ").slice(0, 60);
+  return t.length + ":" + dashTextSig([{ text: t }]);
+}
+/** Is the new text the old one with a typing error mended? Nine tenths of the letters (by threes) are the same, and the same numbers and denials stand in it. */
+export function smallEdit(before, after) {
+  const plain = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const a = plain(before);
+  const b = plain(after);
+  if (a === b) return true;
+  const threes = (t) => {
+    const out = new Map();
+    for (let i = 0; i + 3 <= t.length; i++) out.set(t.slice(i, i + 3), (out.get(t.slice(i, i + 3)) || 0) + 1);
+    return out;
+  };
+  const x = threes(a);
+  const y = threes(b);
+  let hit = 0;
+  for (const [g, n] of x) hit += Math.min(n, y.get(g) || 0);
+  const total = Math.max(1, a.length - 2) + Math.max(1, b.length - 2);
+  // a short line changes by a few letters: three of them are a typing error too
+  if ((2 * hit) / total < 0.9 && !(Math.abs(a.length - b.length) <= 2 && total - 2 * hit <= 8)) return false;
+  const weighty = (t) => (t.match(/\d+|(?<![\p{L}\p{N}])(?:not|no|never|none|cannot|\u043d\u0435|\u043d\u0456|\u043d\u0456\u043a\u043e\u043b\u0438|\u043d\u0435\u043c\u0430\u0454|\u043d\u0435\u0442|\u043d\u0438\u043a\u043e\u0433\u0434\u0430)(?![\p{L}\p{N}])|n['\u2019]t(?![\p{L}])/gu) || []).join(" ");
+  return weighty(a) === weighty(b);
+}
+/**
+ * The Dashboard trusts a reading while the text it read is as it was, so one letter changed far back, or old history deleted,
+ * made it forget every later reading. `before` and `after` are the chat's messages around such a change: every reading that
+ * stood before it is signed for the text as it is now, and one whose earlier reading is gone begins with what is left.
+ */
+function resignDash(fsx, id, before, after) {
+  const st = jsonAt(fsx, DASH_STATE_DIR + id + ".json");
+  if (!st || !st.snapshots || typeof st.snapshots !== "object") return;
+  const was = new Map(before.map((m, i) => [swipeKey(m), i]));
+  const now = new Map(after.map((m, i) => [swipeKey(m), i]));
+  const range = (line, from, to) => line.slice(from + 1, to + 1).filter((m) => typeof m.text === "string" && m.text.trim());
+  let changed = false;
+  for (const [key, snap] of Object.entries(st.snapshots)) {
+    if (!was.has(key) || !now.has(key) || !snap || typeof snap.sig !== "string" || !("base" in snap)) continue;
+    const from = snap.base === null ? -1 : was.has(snap.base) ? was.get(snap.base) : null;
+    // it did not stand before the change either
+    if (from === null || dashTextSig(range(before, from, was.get(key))) !== snap.sig) continue;
+    const base = snap.base !== null && now.has(snap.base) ? snap.base : null;
+    const sig = dashTextSig(range(after, base === null ? -1 : now.get(base), now.get(key)));
+    if (sig === snap.sig && base === snap.base) continue;
+    snap.sig = sig;
+    snap.base = base;
+    if (snap.head) snap.head = dashHeadSig(after[now.get(key)]);
+    changed = true;
+  }
+  if (changed) fsx.write(DASH_STATE_DIR + id + ".json", JSON.stringify(st, null, 2));
+}
+/**
+ * A branch starts with the story as it was at its last message: what the Dashboard, the user's own notes on it and Meanwhile
+ * hold up to there, the registry whole (ids must mean the same people), what the characters know of the lorebook, the World
+ * DM's snapshots, and the link to the earlier chat. Nothing read after the branch message is copied, so a branch of a
+ * message older than the Dashboard's kept readings starts with an empty one, as every branch did before.
+ */
+function forkStory(fsx, fromId, meta, msgs) {
+  const toId = meta.id;
+  const ids = new Set(msgs.map((m) => String(m.id)));
+  const list = (v) => (Array.isArray(v) ? v : []);
+  // "inherit" and "user" are no messages: carried from an earlier chat, written by hand
+  const here = (key) => key === "inherit" || key === "user" || ids.has(String(key).split("#")[0]);
+  const put = (rel, v) => fsx.write(rel, JSON.stringify(v, null, 2));
+
+  const links = jsonAt(fsx, "litopys/links.json");
+  if (links && links.links && links.links[fromId]) put("litopys/links.json", { ...links, links: { ...links.links, [toId]: { ...links.links[fromId] } } });
+  const reg = jsonAt(fsx, "registry/" + fromId + ".json");
+  if (reg) fsx.write("registry/" + toId + ".json", JSON.stringify({ ...reg, chatId: toId }));
+  for (const dir of ["dashboard/voices/", "lore-known/", "world/snaps/"]) {
+    const v = jsonAt(fsx, dir + fromId + ".json");
+    if (v) put(dir + toId + ".json", typeof v.chatId === "string" ? { ...v, chatId: toId } : v);
+  }
+
+  const away = jsonAt(fsx, "meanwhile/state/" + fromId + ".json");
+  if (away) {
+    const passes = list(away.passes).filter((p) => here(p.key));
+    // the offers to later replies and what they told are taken back by Meanwhile itself (settleOffers)
+    put("meanwhile/state/" + toId + ".json", { ...away, chatId: toId, passes,
+      cursor: here(away.cursor) ? away.cursor : passes.length ? passes[passes.length - 1].key : "",
+      events: list(away.events).filter((e) => here(e.afterKey)),
+      rumours: list(away.rumours).map((r) => ({ ...r, carriers: list(r.carriers).filter((c) => !c.key || here(c.key)) })).filter((r) => r.carriers.length),
+      log: list(away.log).filter((l) => !l.to || here(l.to)) });
+  }
+
+  const st = jsonAt(fsx, DASH_STATE_DIR + fromId + ".json");
+  if (!st) return;
+  const keyed = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => here(k)));
+  /** { name: [entries] } without the later entries; `clean` takes a later mark off an entry that stays */
+  const bag = (b, clean = (x) => x) => Object.fromEntries(Object.entries(b || {}).map(([n, l]) => [n, list(l).filter((x) => here(x.src)).map(clean)]).filter(([, l]) => l.length));
+  const unmark = (field) => (x) => {
+    if (!x[field] || here(x[field])) return x;
+    const { [field]: _later, ...rest } = x;
+    return rest;
+  };
+  const snapshots = keyed(st.snapshots);
+  const last = msgs.map(swipeKey).filter((k) => snapshots[k]).pop();
+  if (!last && !st.inherited) return;
+  const turn = Number(((last ? snapshots[last] : st.inherited.snap) || {}).turn) || 0;
+  put(DASH_STATE_DIR + toId + ".json", { ...st, chatId: toId, snapshots, places: keyed(st.places),
+    ...(st.leaks ? { leaks: keyed(st.leaks) } : {}),
+    ...(st.calendar && st.calendar.dates ? { calendar: { ...st.calendar, dates: keyed(st.calendar.dates) } } : {}),
+    notebook: bag(st.notebook, unmark("retiredBy")),
+    said: bag(st.said, (s) => { const x = unmark("outBy")(s); return Array.isArray(x.exposed) ? { ...x, exposed: x.exposed.filter((e) => !e.by || here(e.by)) } : x; }),
+    names: bag(st.names), history: bag(st.history), journal: bag(st.journal),
+    agendaLog: list(st.agendaLog).filter((l) => here(l.src)),
+    proposals: list(st.proposals).filter((p) => !(p.turn > turn)),
+    lastError: null, keptOut: null, usage: { calls: 0, inTokens: 0, outTokens: 0, lastMs: 0 } });
+  const own = jsonAt(fsx, "dashboard/notes/" + fromId + ".json");
+  if (own) {
+    const early = (n) => !(Number(n.turn ?? n.since) > turn);
+    put("dashboard/notes/" + toId + ".json", { ...own,
+      added: Object.fromEntries(Object.entries(own.added || {}).map(([n, l]) => [n, list(l).filter(early)])),
+      ...(own.threads ? { threads: { ...own.threads, added: list(own.threads.added).filter(early) } } : {}),
+      ...(own.pairChanges ? { pairChanges: list(own.pairChanges).filter((c) => here(c.src)) } : {}),
+      ...(own.agendaChanges ? { agendaChanges: list(own.agendaChanges).filter((c) => here(c.src)) } : {}) });
+  }
+}
+/** The folders that hold `<chat id>.json`. Litopys clears its own on the next tick (plugins/litopys, `pruneOrphans`). A plugin that adds one adds it here. */
+const CHAT_FILE_DIRS = ["dashboard/state/", "dashboard/notes/", "dashboard/notice/", "dashboard/nudge/", "dashboard/fast/", "dashboard/rebase/", "dashboard/voices/", "dashboard/agent/",
+  "direction/state/", "meanwhile/state/", "registry/", "lore-known/", "fired-log/", "databank-trace/", "agents/runs/", "agents/inserts/",
+  "world/state/", "world/dice/", "world/snaps/", "litopys/prompt-cut/", ".cache/chat-scans/"];
+/** Deletes a chat with everything kept under its id: the transcript, the meta, the facts vault, its own world book and the plugins' files. */
+function chatDelete(fsx, meta) {
+  const id = meta.id;
+  if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,140}$/.test(id)) return;
+  const drop = (rel) => { try { fsx.remove(rel); } catch {} };
+  chatRemove(fsx, id);
+  drop("chats/" + id + ".meta.json");
+  drop("chats/" + id + ".memories.json");
+  const [worldBook] = worldBookOf(meta);
+  if (worldBook && (jsonAt(fsx, "lorebooks/" + worldBook + ".json") || {}).ownerChatId === id) drop("lorebooks/" + worldBook + ".json");
+  for (const dir of CHAT_FILE_DIRS) drop(dir + id + ".json");
+  drop("agents/state/" + id);
+}
 /** Fork: the new chat gets its own copy of the world book and the DM's state, so the two worlds
  *  part from the fork on. A DM that read past the fork point starts the copy from the fork. */
 function forkWorld(fsx, fromId, meta, msgs) {
@@ -7674,9 +7827,7 @@ export function handleRoute(req, host) {
             if (!f.endsWith(".meta.json")) continue;
             const meta = readJson("chats/" + f, null);
             if (meta && meta.characterId === id && !meta.groupId) {
-              chatRemove(fsx, meta.id);
-              try { fsx.remove("chats/" + meta.id + ".meta.json"); } catch {}
-              try { fsx.remove("chats/" + meta.id + ".memories.json"); } catch {}
+              chatDelete(fsx, meta);
             }
           }
         } catch {}
@@ -7694,9 +7845,7 @@ export function handleRoute(req, host) {
         if (!f.endsWith(".meta.json")) continue;
         const meta = readJson("chats/" + f, null);
         if (meta && (meta.groupId === id || meta.characterId === id)) {
-          chatRemove(fsx, meta.id);
-          try { fsx.remove("chats/" + meta.id + ".meta.json"); } catch {}
-          try { fsx.remove("chats/" + meta.id + ".memories.json"); } catch {}
+          chatDelete(fsx, meta);
         }
       }
     } catch {}
@@ -9026,23 +9175,13 @@ const toolX = (r) => ({
         if (!nmeta.presetNotes.length) delete nmeta.presetNotes;
       }
       forkWorld(fsx, id, nmeta, msgs);
+      forkStory(fsx, id, nmeta, msgs);
       saveChat(fsx, nid, nmeta, msgs);
       return ok({ meta: nmeta, messages: msgs }, 201);
     }
 
     if (!op && req.method === "DELETE") {
-      chatRemove(fsx, id);
-      try { fsx.remove("chats/" + id + ".meta.json"); } catch {}
-      try { fsx.remove(REVEAL_SCANS_DIR + id + ".json"); } catch {}
-      // the facts vault belongs to the chat
-      try { fsx.remove("chats/" + id + ".memories.json"); } catch {}
-      // so do its world book and the DM's state (plugins/world)
-      const [worldBook] = worldBookOf(meta);
-      if (worldBook && readJson("lorebooks/" + worldBook + ".json", {}).ownerChatId === id) {
-        try { fsx.remove("lorebooks/" + worldBook + ".json"); } catch {}
-      }
-      try { fsx.remove("world/state/" + id + ".json"); } catch {}
-      try { fsx.remove("world/dice/" + id + ".json"); } catch {}
+      chatDelete(fsx, { ...meta, id });
       return ok({ ok: true });
     }
 
@@ -9632,9 +9771,12 @@ const toolX = (r) => ({
       if ("hidden" in b) next.hidden = b.hidden === true;
       if ("bookmarked" in b) next.bookmarked = b.bookmarked === true;
       if ("bookmarkLabel" in b) next.bookmarkLabel = b.bookmarkLabel;
+      const was = chat.msgs.slice();
       chat.msgs[idx] = next;
       applyStashVars(req, meta);
       saveChat(fsx, id, touch({ ...meta, tainted: true }), chat.msgs);
+      // a typing error mended in an old message keeps what the Dashboard read after it; a rewritten one is read anew (#693)
+      if (next.text !== msg.text && idx < was.length - 1 && smallEdit(msg.text, next.text)) resignDash(fsx, id, was, chat.msgs);
       return ok({ message: next });
     }
 
@@ -9648,6 +9790,7 @@ const toolX = (r) => ({
       // below keeps the anchor — only what comes after it dies
       const kept = scope === "below" ? chat.msgs.slice(0, idx + 1) : scope === "above" ? chat.msgs.slice(idx) : chat.msgs.filter((_, i) => i !== idx);
       saveChat(fsx, id, touch({ ...meta, tainted: true }), kept);
+      if (scope === "above") resignDash(fsx, id, chat.msgs, kept);
       return ok({ ok: true, remaining: kept.length });
     }
 

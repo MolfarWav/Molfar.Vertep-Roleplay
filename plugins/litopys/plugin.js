@@ -6531,6 +6531,9 @@ export function migrateChat(fsx, chatId, meta, line, now) {
 export function forkFrom(fsx, parentSt, parentLine, parentMessageId, chatId, childLine, now) {
   const child = emptyChat(chatId);
   child.migrated = true;
+  // the Dashboard's notes and lies come along in a branch (#693): the ones that are facts here already are not moved again
+  child.fromNotes = arr(parentSt.fromNotes).slice();
+  child.fromLies = arr(parentSt.fromLies).slice();
   child.counters = {
     chapter: Number(parentSt.counters.chapter) || 0,
     fact: Number(parentSt.counters.fact) || 0,
@@ -7199,10 +7202,22 @@ export function repeatsCardText(rule, sentences) {
   return lines.length > 1 && lines.every((l) => list.some((s) => lineOverlaps(l, s)));
 }
 
+/** What the chats this one continues have moved already (`fromNotes` or `fromLies`, ids are kept when notes are carried): those facts reach this chat as its backstory. */
+function movedBefore(fsx, chatId, field) {
+  const out = new Set();
+  const links = loadLinks(fsx);
+  const seen = new Set([chatId]);
+  for (let id = links[chatId] && links[chatId].from; id && !seen.has(id) && seen.size < 12; id = links[id] && links[id].from) {
+    seen.add(id);
+    for (const x of arr((loadChatFile(fsx, id) || {})[field])) out.add(x);
+  }
+  return out;
+}
+
 /** Notebook notes as they count (ported from relations activeNotebook + effectiveNotebook, reading only). */
 function liveNotes(dash, line, overlay, withCarried) {
   const keys = new Set(line.map((m) => m.id + "#" + (Number.isFinite(m.swipe) ? m.swipe : 0)));
-  // notes a continued chat carried in count for a card's memory, not for the notes-to-facts move (#100)
+  // notes a continued chat carried in (#100, #693)
   if (withCarried) keys.add("inherit");
   const edits = isObj(overlay && overlay.edits) ? overlay.edits : {};
   const out = [];
@@ -7307,7 +7322,7 @@ export function placeOldFacts(fsx, chatId, st, dash, line) {
  * `raw` also lists a lie that is not on the line, or that the user removed, with its state: [{ id, retired, onLine }].
  */
 function liveLies(dash, line, overlay) {
-  const keys = new Set(line.map((m) => m.id + "#" + (Number.isFinite(m.swipe) ? m.swipe : 0)));
+  const keys = new Set([...line.map((m) => m.id + "#" + (Number.isFinite(m.swipe) ? m.swipe : 0)), "inherit"]);
   const edits = isObj(overlay && overlay.edits) ? overlay.edits : {};
   const out = [];
   const gone = [];
@@ -7342,9 +7357,11 @@ export function liesToMove(fsx, chatId, st, dash, line) {
   const moved = new Set(arr(st.fromLies));
   const overlay = readJson(fsx, "dashboard/notes/" + chatId + ".json", null);
   const out = [];
+  let earlier = null;
   for (const lie of liveLies(dash, line, overlay).live) {
     if (!lie.text || !Number.isFinite(lie.turn) || now - lie.turn < age) continue;
-    for (const holder of lie.believers) if (!moved.has(lie.id + "~" + holder)) out.push({ lie: lie.id, holder, liar: lie.liar, text: cut(lie.text, 300), src: noteSrc(dash, line, lie.src, lie.turn) });
+    if (lie.src === "inherit") earlier = earlier || movedBefore(fsx, chatId, "fromLies");
+    for (const holder of lie.believers) if (!moved.has(lie.id + "~" + holder) && !(lie.src === "inherit" && earlier.has(lie.id + "~" + holder))) out.push({ lie: lie.id, holder, liar: lie.liar, text: cut(lie.text, 300), src: noteSrc(dash, line, lie.src, lie.turn) });
   }
   return out;
 }
@@ -7456,8 +7473,14 @@ export function notesToMove(fsx, chatId, st, dash, line, userName) {
   const moved = new Set(arr(st.fromNotes));
   const overlay = readJson(fsx, "dashboard/notes/" + chatId + ".json", null);
   const out = [];
-  for (const n of liveNotes(dash, line, overlay)) {
+  // a pinned note stays in the Dashboard's block for good: as a fact too it would be told twice in every reply (#693)
+  const dcfg = readJson(fsx, "dashboard/config.json", {});
+  const told = !(isObj(dcfg) && isObj(dcfg.injection) && dcfg.injection.enabled === false) && !offForChat(fsx, chatId, "plugin:relations");
+  let earlier = null;
+  for (const n of liveNotes(dash, line, overlay, true)) {
+    if (told && n.tag === "pinned") continue;
     if (moved.has(n.id) || !n.text || !Number.isFinite(n.turn) || now - n.turn < age) continue;
+    if (n.src === "inherit" && (earlier = earlier || movedBefore(fsx, chatId, "fromNotes")).has(n.id)) continue;
     const pinned = n.tag === "pinned";
     const weight = pinned ? "important" : n.tag === "important" || n.weight === "important" ? "important" : n.weight === "key" ? "key" : null;
     if (!weight) continue; // everyday notes fade

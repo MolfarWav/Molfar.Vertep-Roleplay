@@ -4057,7 +4057,7 @@ function buildInherit(fsx, chatId) {
   }
   // what the characters said and are held to: kept as it stands, the earlier chat's own source stays on each entry
   const said = {};
-  for (const [name, list] of Object.entries(activeBySrc(end.state.said, end.keys))) {
+  for (const [name, list] of Object.entries(activeSaid(end.state, end.keys))) {
     const kept = arr(list)
       .filter((s) => isObj(s) && str(s.text))
       .map((s) => {
@@ -4173,6 +4173,16 @@ const activeBySrc = (bag, keys) => {
   }
   return out;
 };
+/** What was said and still counts: an entry a later one took the place of (`outBy`) rests while that reply is on the line. */
+export function activeSaid(state, keys) {
+  const on = keySet(keys);
+  const out = {};
+  for (const [name, list] of Object.entries(activeBySrc(state.said, keys))) {
+    const live = arr(list).filter((x) => !(x.outBy && on.has(x.outBy)));
+    if (live.length) out[name] = live;
+  }
+  return out;
+}
 export const activeNames = (state, keys) => activeBySrc(state.names, keys);
 export const activeHistory = (state, keys) => activeBySrc(state.history, keys);
 
@@ -4291,7 +4301,10 @@ function dropSnapshot(state, K) {
   }
   // the truth that came out in this message about an earlier lie is covered again
   for (const list of Object.values(state.said || {})) {
-    for (const x of arr(list)) if (Array.isArray(x.exposed)) x.exposed = x.exposed.filter((e) => !(isObj(e) && e.by === K));
+    for (const x of arr(list)) {
+      if (Array.isArray(x.exposed)) x.exposed = x.exposed.filter((e) => !(isObj(e) && e.by === K));
+      if (x.outBy === K) delete x.outBy;
+    }
   }
   for (const bag of [state.names, state.history, state.journal || {}, state.said || {}]) {
     for (const [name, list] of Object.entries(bag)) {
@@ -8378,10 +8391,13 @@ function applyNotebook(ctx, out, present, turn, K) {
 
 const SAID_COOLDOWN = 3;
 const SAID_CAP = 8;
+/** How many of the entries that made room (`outBy`) are kept, so a swipe can bring them back. */
+const SAID_RESTING = 24;
 /** What a present character said and is held to (#98): the strongest few of a turn; the user's own words are never kept. */
 function applySaid(ctx, out, present, turn, K) {
   const { state } = ctx;
   const live = activeBySrc(state.said, ctx.line.map((l) => l.key));
+  const counted = effectiveSaid(state, ctx.line.map((l) => l.key), ctx.overlay);
   const limit = saidPerTurnOf(ctx.cfg);
   const fresh = {};
   const kept = ctx.keptOut || { user: 0, absent: 0 };
@@ -8416,9 +8432,19 @@ function applySaid(ctx, out, present, turn, K) {
     const kind = lie ? "lie" : SAID_KINDS.includes(said) ? said : "other";
     // a cooldown and a cap per character: the same kind from the same speaker within three turns is the same moment,
     // and a character holds about eight live entries (a strength-3 one may go to twelve)
-    const mine = arr(live[who]);
+    const mine = arr(counted[who]);
     if (mine.some((e) => e.kind === kind && turn - (Number(e.turn) || 0) <= SAID_COOLDOWN && Number(s.strength) < 3)) continue;
-    if (mine.length >= (Number(s.strength) >= 3 ? SAID_CAP + 4 : SAID_CAP)) continue;
+    // a full list: the oldest one makes room, one the story hinges on or the user edited last of all; it rests (`outBy`), so a
+    // swipe of this reply brings it back (#693: the new one was dropped, and after eight a character could promise nothing more)
+    if (mine.length >= (Number(s.strength) >= 3 ? SAID_CAP + 4 : SAID_CAP)) {
+      const edits = isObj(ctx.overlay && ctx.overlay.edits) ? ctx.overlay.edits : {};
+      const oldest = mine.find((e) => !e.hinge && !edits[e.id]) || mine.find((e) => !edits[e.id]) || mine[0];
+      const raw = arr(state.said[who]).find((e) => e.id === oldest.id);
+      if (raw) raw.outBy = K;
+      counted[who] = mine.filter((e) => e.id !== oldest.id);
+      const resting = arr(state.said[who]).filter((e) => e.outBy);
+      if (resting.length > SAID_RESTING) state.said[who] = arr(state.said[who]).filter((e) => !resting.slice(0, resting.length - SAID_RESTING).includes(e));
+    }
     state.counters.said += 1;
     // a lie is stored hidden: the user sees it only after asking to reveal, the character still holds to it.
     // The others in the scene heard it and take it as true until they learn better (#184 P4); never the user's character.
@@ -10323,15 +10349,22 @@ const ok = (json, status) => ({ status: status || 200, json });
  * Pass A and pass B both start here. Reads only. Returns { final } when the
  * answer is already known, else everything the sensor call and the commit need.
  */
-function planUpdate(fsx, chatId, op) {
+function planUpdate(fsx, chatId, op, asked) {
   const chat = readChat(fsx, chatId);
   if (!chat) return { final: ok({ error: "no such chat" }, 404) };
   const { state, existed, before } = loadStateFor(fsx, chatId);
   const unchanged = () => ({ final: ok({ ok: true, state: existed ? state : null, unchanged: true }) });
   // an archived chat (#263) is a finished story: opening it, or pressing Refresh, spends no model call (the sensor, the soul rating)
   if (chat.meta.archived === true) return { final: ok({ ok: true, state: existed ? state : null, unchanged: true, skipped: "archived" }) };
-  const line = activeLine(chat.msgs);
+  let line = activeLine(chat.msgs);
   if (!line.length) return unchanged();
+  // the answer is about the message it was asked about (#693): what was written since waits for the next call. It is dropped when
+  // that message was swiped or edited meanwhile, or a call for a later one was quicker
+  if (asked) {
+    const i = line.findIndex((l) => l.key === asked.K);
+    if (i < 0 || line.slice(i + 1).some((l) => state.snapshots[l.key])) return { final: ok({ ok: true, state: existed ? state : null, unchanged: true, skipped: "moved" }) };
+    line = line.slice(0, i + 1);
+  }
   // a chat that carried an earlier chat's state keeps the choice to start clean open until the user has
   // played in it: the background catch-up does not read a lone greeting (a real turn or a button still does)
   if (op === "catchup" && activeInherit(state) && !Object.keys(state.snapshots).length && !line.some((l) => l.msg.role === "user")) return unchanged();
@@ -10353,6 +10386,7 @@ function planUpdate(fsx, chatId, op) {
   const base = bi >= 0 ? { key: keys[bi], snap: state.snapshots[keys[bi]] } : carried ? { key: null, snap: carried.snap } : null;
   const drop = cut ? dropAfter(state, line, bi) : [];
   const read = line.slice(bi + 1).map((l) => l.msg).filter((m) => str(m.text));
+  if (asked && (textSig(read) !== asked.sig || (base ? base.key : null) !== asked.base)) return { final: ok({ ok: true, state: existed ? state : null, unchanged: true, skipped: "moved" }) };
   // "Hide from AI" holds here too, as in the prompt and in Litopys (#700). The snapshot's own signature is still made of all of them:
   // hiding old messages must not have the chat read again
   const newMsgs = read.filter((m) => m.hidden !== true);
@@ -10513,7 +10547,7 @@ function runUpdate(host, input) {
   const fsx = host.fs;
   // fast mode, second pass: the leak check's small call (made only when a reply resembled a restricted fact)
   if (input.leakCheck) return { done: finishLeakCheck(host, input) };
-  let ctx = planUpdate(fsx, input.chatId, input.op);
+  let ctx = planUpdate(fsx, input.chatId, input.op, isObj(input.asked) ? input.asked : null);
   if (ctx.final) return { done: ctx.final };
   // the first pass already scanned the replies: its list of who the clothing sentences name is not made again (see scanBlocks)
   if (typeof input.sensorInput === "string") ctx.sensorText = input.sensorInput;
@@ -10521,7 +10555,7 @@ function runUpdate(host, input) {
   // nothing new to read, only stale snapshots: drop them, no call
   if (!ctx.newMsgs.length) return { done: dropStale(fsx, ctx) };
   const rated = !!input.rated;
-  const carry = (extra) => ({ chatId: input.chatId, op: input.op, retry: !!input.retry, ...(rated ? { rated: true } : {}), ...(ctx.scanWear ? { wear: ctx.scanWear } : {}), ...(ctx.cfg.debug && ctx.sensorText ? { sensorInput: ctx.sensorText } : {}), ...extra });
+  const carry = (extra) => ({ chatId: input.chatId, op: input.op, asked: { K: ctx.K, sig: textSig(ctx.read), base: ctx.base ? ctx.base.key : null }, retry: !!input.retry, ...(rated ? { rated: true } : {}), ...(ctx.scanWear ? { wear: ctx.scanWear } : {}), ...(ctx.cfg.debug && ctx.sensorText ? { sensorInput: ctx.sensorText } : {}), ...extra });
   // Cards with no soul are rated first, so the sensor starts from their souls. The
   // passes are: ask the rating, write it and ask the sensor, commit. Nothing is
   // written before the answers are in.
@@ -11255,7 +11289,7 @@ export function believersOf(s, speaker, keys, e) {
 export function effectiveSaid(state, keys, ov) {
   const edits = isObj(ov && ov.edits) ? ov.edits : {};
   const out = {};
-  for (const [name, list] of Object.entries(activeBySrc(state.said, keys))) {
+  for (const [name, list] of Object.entries(activeSaid(state, keys))) {
     for (const s of arr(list)) {
       const e = isObj(edits[s.id]) ? edits[s.id] : null;
       if (e && e.retired === true) continue;
@@ -12037,7 +12071,7 @@ function readUpdate(req, host) {
   if (op === "impersonate") return ok({ ok: true, skipped: "impersonate" });
   if (parseBool(b.auto) === true && loadConfig(host.fs).mode === "manual") return ok({ ok: true, skipped: "manual" });
   const stash = isObj(req.stash) ? req.stash : {};
-  const step = runUpdate(host, { chatId, op, retry: !!stash.retry, rating: stash.rating, rated: !!stash.rated, ...(Array.isArray(stash.wear) ? { wear: stash.wear } : {}), ...(typeof stash.sensorInput === "string" ? { sensorInput: stash.sensorInput } : {}), ...(isObj(stash.leakCheck) ? { leakCheck: stash.leakCheck } : {}) });
+  const step = runUpdate(host, { chatId, op, retry: !!stash.retry, rating: stash.rating, rated: !!stash.rated, ...(isObj(stash.asked) ? { asked: stash.asked } : {}), ...(Array.isArray(stash.wear) ? { wear: stash.wear } : {}), ...(typeof stash.sensorInput === "string" ? { sensorInput: stash.sensorInput } : {}), ...(isObj(stash.leakCheck) ? { leakCheck: stash.leakCheck } : {}) });
   return step.pending ? { __llmPending: true, stash: step.pending } : step.done;
 }
 

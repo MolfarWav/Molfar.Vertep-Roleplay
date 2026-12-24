@@ -3344,6 +3344,12 @@ export function writeFeed(fsx) {
       if (!ID.test(chatId)) continue;
       items.push(...feedOf(chatId, loadState(fsx, chatId), registryOf(fsx, chatId)));
     }
+    // a branch holds what happened before it too (#693): one event is one item
+    const told = new Set();
+    items = items.filter((x) => {
+      const same = x.ref + "|" + x.at + "|" + x.text;
+      return !told.has(same) && told.add(same);
+    });
   }
   items = items.sort((a, b) => b.at - a.at).slice(0, FEED_MAX);
   const text = JSON.stringify({ v: 1, at: Date.now(), items }, null, 2);
