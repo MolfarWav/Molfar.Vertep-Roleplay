@@ -10,6 +10,7 @@
 import type {
   AltVariant, Character, Chat, Message, Persona, Preset, Lorebook, LoreEntry, RegexScript,
   Swipe, ID, ModelInfo, ModelPricing, PromptSection, DataBankFile, PromptFormatSequences, GroupConfig, ChatTurns,
+  PromptCut,
 } from './types'
 import { uid } from './tokens'
 import { cleanPlaceMap as placeMapOf } from './place-map'
@@ -111,7 +112,7 @@ export interface EngineChatMeta {
   temporary?: boolean
   litopysCut?: { count: number; upTo: string | null }
   /** where the last real prompt's history started (messages before it were cut), null before any */
-  promptCut?: { count: number; upTo: string | null } | null
+  promptCut?: PromptCut | null
   fieldVariantSelection?: Chat['fieldVariantSelection']
   turns?: ChatTurns
   agents?: Chat['agents']

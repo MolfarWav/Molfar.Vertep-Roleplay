@@ -1,4 +1,4 @@
-<!-- source: 72d71d17f26d -->
+<!-- source: fea0273c4392 -->
 # Chats largos y coste de tokens
 
 Un chat que dura semanas crece, y cada respuesta envía más de él al modelo. Esta página es para quien tiene respuestas lentas o caras, o cuyo modelo olvida el inicio de la historia.
@@ -23,7 +23,7 @@ El registro tiene su propio tamaño. En el mismo bloque, "Memory size" es Auto p
 
 En el mismo bloque, "Older messages leave the prompt" tiene dos opciones:
 
-- **Only when the window is full** (por defecto): se envía cada mensaje mientras quepa.
+- **Only when the window is full** (por defecto): se envía cada mensaje mientras quepa. Entonces las escenas más antiguas salen enteras y sus capítulos ocupan su lugar. Una línea roja en el chat, "Messages above that are in neither the prompt nor a chapter", significa que la ventana es demasiado pequeña para una escena que aún no tiene capítulo: espera al capítulo o elige un modelo con una ventana más grande.
 - **By scenes**: en cuanto un capítulo contiene una escena, la escena se sustituye por el capítulo. Solo los últimos mensajes se quedan palabra por palabra ("Direct messages after the scenes", 2 o más). La escena más reciente aún no tiene capítulo, así que se envía entera.
 
 "By scenes" cuesta algo de detalle: un capítulo es un relato, así que un modelo débil puede perder una cosa pequeña. Fija un dato que nunca deba perderse ([[litopys]]). Otros recortes:

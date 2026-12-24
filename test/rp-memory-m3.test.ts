@@ -165,7 +165,9 @@ it("llmRequest insert placement and sidecar", () => {
   };
 
   expect(L.llmRequest({ ...ctx, key: "summary" }, mockHost().host)).toBeNull();
-  expect(L.llmRequest({ ...ctx, turn: { ...ctx.turn, op: "impersonate" } }, mockHost().host)).toBeNull();
+  // the player's own line gets the story too, and leaves no insert file (#690)
+  expect(JSON.stringify(L.llmRequest({ ...ctx, turn: { op: "impersonate", chatId: "c1" } }, mockHost().host).messages)).toContain("Aria found the mill.");
+  expect(exists("litopys/insert/c1.json")).toBe(false);
 
   writeJson("litopys/config.json", { insert: false });
   expect(L.llmRequest(ctx, mockHost().host)).toBeNull();
@@ -307,7 +309,7 @@ it("moveNotes turns aged important dashboard notes into facts", () => {
     type: "relation",
     weight: "important",
     origin: "dashboard",
-    src: { from: null, to: null },
+    src: { from: "m1", to: "m1" },
   });
   expect(st1.fromNotes).toContain("n1");
 
