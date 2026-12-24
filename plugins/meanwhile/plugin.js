@@ -2537,7 +2537,7 @@ export function tiesOf(groups) {
 export function factCandidates(facts, index) {
   const out = [];
   for (const f of arr(facts)) {
-    if (!isObj(f) || f.status !== "active" || !/^f\d{1,6}$/.test(str(f.id)) || !str(f.text) || f.type === "belief" || f.origin === "meanwhile") continue;
+    if (!isObj(f) || f.status !== "active" || !/^f\d{1,6}$/.test(str(f.id)) || !str(f.text) || f.type === "belief" || f.quiet === true || f.origin === "meanwhile") continue;
     if (!Array.isArray(f.knownBy) || !f.knownBy.length) continue;
     const knowers = unique(f.knownBy.map((n) => index.byName(str(n))).filter((e) => e && e.kind === "person" && e.id !== "user").map((e) => str(e.id)));
     if (!knowers.length) continue;

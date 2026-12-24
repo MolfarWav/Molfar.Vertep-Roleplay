@@ -154,6 +154,7 @@ export function LitopysFolds({ lit, t }: { lit: NonNullable<MemoryTrace['litopys
   const inF = factsIn(lit)
   const sp = factsOut(lit, 'speaker')
   const bu = factsOut(lit, 'budget')
+  const quiet = factsOut(lit, 'quiet')
   const chIn = chaptersIn(lit)
   const chOut = chaptersOut(lit)
   const hidden = lit.n.hidden ?? sp.length
@@ -170,6 +171,11 @@ export function LitopysFolds({ lit, t }: { lit: NonNullable<MemoryTrace['litopys
         <Rows empty={t('memtrace.none')}>{sp.map((f) => <FactRow key={f.id} f={f} t={t} />)}</Rows>
         {hidden > sp.length && <p className="px-3 pb-2 text-caption text-muted-foreground">{t('memtrace.more', { n: hidden - sp.length })}</p>}
       </Fold>
+      {quiet.length > 0 && (
+        <Fold id="memtrace.quiet" title={t('memtrace.foldQuiet')} icon={EyeSlash} tone="slate" summary={String(quiet.length)}>
+          <Rows empty={t('memtrace.none')}>{quiet.map((f) => <FactRow key={f.id} f={f} t={t} />)}</Rows>
+        </Fold>
+      )}
       <Fold id="memtrace.budget" title={t('memtrace.foldBudget')} icon={EyeSlash} tone="slate" summary={String(drop)}>
         <Rows empty={t('memtrace.none')}>{bu.map((f) => <FactRow key={f.id} f={f} t={t} />)}</Rows>
         {drop > bu.length && <p className="px-3 pb-2 text-caption text-muted-foreground">{t('memtrace.more', { n: drop - bu.length })}</p>}
