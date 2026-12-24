@@ -1511,10 +1511,11 @@ describe("prompt insert", () => {
       expect(text).not.toContain("silver key");
       expect(text).not.toContain("limps");
       expect(text).not.toContain("Also present:");
-      // a speaker who is not in the scene counts as no speaker
+      // a speaker the Dashboard does not know gets nobody else's feelings for their own (#699): the scene and one line each
       const stranger = insertOf(ask(mock, "g", defaultMessages(), { turn: { op: "next", speakerName: "Nobody" } }));
       expect(stranger).not.toMatch(/What \S+ (knows|learned)/);
-      expect(stranger).toContain("[How Bram is right now:");
+      expect(stranger).not.toContain("[How ");
+      expect(stranger).toContain("People here: Aria:");
     });
 
     it("4c. a group in narrator mode gets each focus character's own notebook, named (#184)", () => {

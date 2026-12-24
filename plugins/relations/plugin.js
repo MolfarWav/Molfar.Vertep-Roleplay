@@ -2421,7 +2421,13 @@ function regSeed(reg, { cards = [], personaName, souls = {} } = {}) {
     const wrapped = item.card && typeof item.card === "object";
     const card = wrapped ? item.card : item;
     const id = item.id;
-    for (const p of regCardNames(card).persons) regSeedOne(reg, p, "card", id);
+    const named = regCardNames(card);
+    // the card of one person was renamed: the person it was stays, and learns the new name (Molfar.Vertep#699)
+    if (id && named.cardIsPerson && named.persons.length === 1 && !resolveName(reg, named.persons[0].name, "person")) {
+      const mine = reg.entities.filter((e) => e.card === String(id) && !e.merged && e.id !== "user");
+      if (mine.length === 1) regAliasList(mine[0], [named.persons[0].name], "card");
+    }
+    for (const p of named.persons) regSeedOne(reg, p, "card", id);
   }
   regReconcile(reg);
   const names = souls && typeof souls === "object" ? Object.keys(souls) : [];
@@ -3753,13 +3759,14 @@ function expandNamesFor(fsx, meta, text, cardId) {
   return expandNames(text, n.user, cardId && cardId !== meta.characterId ? "" : n.char);
 }
 
+/** The player's character as the engine names it: the persona's name now (the chat's own, else the default one), then the name the chat was started with (#699). */
 function userNameOf(fsx, meta) {
-  if (str(meta.userName)) return str(meta.userName);
-  if (meta.personaId && CHAT_ID.test(String(meta.personaId))) {
-    const persona = readJson(fsx, "personas/" + meta.personaId + ".json", null);
+  const id = str(meta.personaId) || str((readJson(fsx, "settings.json", null) || {}).personaId);
+  if (id && CHAT_ID.test(id)) {
+    const persona = readJson(fsx, "personas/" + id + ".json", null);
     if (persona && str(persona.name)) return str(persona.name);
   }
-  return NO_USER_NAME;
+  return str(meta.userName) || NO_USER_NAME;
 }
 
 /** Every name the user's character had in this chat. A persona switched
@@ -6247,6 +6254,15 @@ export function readTimeWords(text) {
   return out;
 }
 
+/** Words that are written like a name (folded): with a small letter they are never one, at the start of a sentence only before a comma or an end. */
+const NAMELIKE = new Set((
+  "will rose mark may hope grace faith joy art dawn summer autumn april june august amber ruby pearl crystal angel hunter chase jack bill pat rob sue drew " +
+  "ivy lily daisy holly violet iris olive sage raven robin wren star sky storm rain snow ash cliff dale glen heath reed forest river brook lane dean duke earl " +
+  "king queen prince victor frank ernest miles grant lance pierce skip buck bob don gene guy harry josh peg penny jade jasmine melody harmony charity patience " +
+  "constance prudence honor destiny gale max nick trip van vin " +
+  "any an ані він вона вони воно ви ти ми вин віра надія любов роман вера надежда любовь слава мир світ лев"
+).split(" "));
+
 // lexicon:end
 
 /**
@@ -6624,7 +6640,7 @@ function ensureRegistry(ctx) {
   if (ctx.reg) return ctx.reg;
   const { fsx, chatId, state } = ctx;
   // no data folder (the size estimate of fast mode): an empty registry in memory
-  const chat = fsx ? readChat(fsx, chatId) : null;
+  const chat = fsx ? ctx.chat || readChat(fsx, chatId) : null;
   const reg = fsx ? regLoad(fsx, chatId, regFromOf(fsx, chatId, state)) : regNew(chatId || "sample", null);
   ctx.reg = reg;
   ctx.regBefore = JSON.stringify(reg);
@@ -10021,7 +10037,7 @@ const GROUP_FOCUS = 4;
  * The present names ordered by attention: the one named or speaking most recently in the last messages first, the rest in their
  * order (#294 via Direction #496). Code only: a name in a message's text, or a reply by the card of that name.
  */
-export function byAttention(present, recent) {
+export function byAttention(present, recent, namedIn) {
   const msgs = arr(recent).slice(-12);
   const lastAt = (n) => {
     const low = String(n).toLowerCase();
@@ -10029,7 +10045,7 @@ export function byAttention(present, recent) {
     for (let i = msgs.length - 1; i >= 0; i--) {
       const m = msgs[i];
       const text = str(m && m.text).toLowerCase();
-      if (str(m && m.name).toLowerCase() === low || (first.length >= 3 && text.includes(first)) || text.includes(low)) return i;
+      if (namedIn ? str(m && m.name).toLowerCase() === low || namedIn(str(m && m.text), [n]).length : str(m && m.name).toLowerCase() === low || (first.length >= 3 && text.includes(first)) || text.includes(low)) return i;
     }
     return -1;
   };
@@ -10115,6 +10131,8 @@ function turnOf(ctx) {
     .slice(-3)
     .map((m) => m.content.slice(-1500))
     .join("\n");
+  // the engine says the player's new line itself; the last user message of a request may be a part of the preset (#699)
+  if (typeof t.userText === "string") return { op: str(t.op), speakerName: str(t.speakerName), targetId: str(t.targetId), userText: t.userText.trim().slice(-2000), fresh: !!t.userText.trim(), recent };
   return { op: str(t.op), speakerName: str(t.speakerName), targetId: str(t.targetId), userText: lastUser ? lastUser.content.slice(-2000) : "", fresh, recent };
 }
 
@@ -10126,9 +10144,102 @@ export function mentions(text, name) {
   return t.includes(" " + stem);
 }
 
+/**
+ * Who the insert speaks about, by the person and not by the letters (#699). The registry knows that two spellings are one person: the
+ * card's name after a join or a rename, the other alphabet, a form of the name. Nothing is written: the registry is seeded on a copy.
+ * `dash(label)` = the name this snapshot keeps that person under, or null; `named(text, names)` = those of `names` the text names.
+ */
+function insertPeople(fsx, chat, chatId, state, snap, souls) {
+  const user = userNameOf(fsx, chat.meta);
+  const userNames = userNamesOf(fsx, chat);
+  const own = { ...state, personIds: { ...(isObj(state.personIds) ? state.personIds : {}) }, notPersons: [...arr(state.notPersons)] };
+  const ctx = { fsx, chatId, chat, meta: chat.meta, state: own, souls, userName: user, userNames: userNames.length ? userNames : [user], base: { snap } };
+  const reg = ensureRegistry(ctx);
+  const keys = Object.keys(snap.chars);
+  const idOf = new Map(keys.map((n) => [n, shownId(reg, own, n)]));
+  const byId = (id) => keys.find((n) => idOf.get(n) === id) || null;
+  const dash = (label) => {
+    const t = str(label);
+    if (!t) return null;
+    const same = keys.find((n) => n.toLowerCase() === t.toLowerCase());
+    if (same) return same;
+    const r = resolveName(reg, t, "person");
+    const id = shownId(reg, own, t) || (r && r.id ? (regGet(reg, r.id) || {}).id : null);
+    return id && id !== "user" ? byId(id) : null;
+  };
+  /** Every spelling of a person as words that can stand for them: each word of a name of theirs, titles left out. */
+  const formsOf = (name) => {
+    const e = idOf.get(name) ? regGet(reg, idOf.get(name)) : null;
+    const texts = [name, ...(e ? [e.name, ...e.aliases.map((a) => a.text)] : [])];
+    return unique(texts.flatMap((x) => regTokens(x)).filter((w) => w.length >= 2));
+  };
+  const named = (text, names) => {
+    const words = textNames(text);
+    return names.filter((n) => {
+      const forms = formsOf(n);
+      return words.some((w) => forms.some((f) => isNameForm(w, f)));
+    });
+  };
+  return { reg, dash, named };
+}
+
+/**
+ * The words of a text that may be a name: { w (folded), k (letters of one alphabet), exact }. A capital letter marks a name; a word that
+ * is also a common word ("Will you", "He rose") is one only where a name can stand. In a text with no capitals every word may be one;
+ * else a small letter leaves only the name as it is written (`exact`).
+ */
+function textNames(text) {
+  const t = String(text || "");
+  const out = [];
+  const small = !/(?<![\p{L}\p{N}])(?!I(?![\p{L}]))\p{Lu}/u.test(t);
+  for (const m of t.matchAll(/[\p{L}\p{N}](?:[\p{L}\p{N}'’ʼ-]*[\p{L}\p{N}])?/gu)) {
+    const w = regFold(m[0].replace(/['’]s$/i, ""));
+    if (!w || w.includes(" ")) {
+      for (const x of w.split(" ")) if (x) out.push({ w: x, k: regTranslit(x), exact: !/^\p{Lu}/u.test(m[0]) && !small });
+      continue;
+    }
+    const capital = /^\p{Lu}/u.test(m[0]);
+    if (NAMELIKE.has(w)) {
+      const before = t.slice(0, m.index);
+      const after = t.slice(m.index + m[0].length);
+      const starts = !before.trim() || /[.!?…\n"“«*—–-]\s*$/.test(before);
+      const alone = /^\s*(?:[,.!?…:;\n"”»*]|$)/.test(after);
+      if (!(capital ? !starts || alone : small && starts && alone)) continue;
+    }
+    out.push({ w, k: regTranslit(w), exact: !capital && !small });
+  }
+  return out;
+}
+
+/** Is this word of the text the name `f` (folded), in any of its forms and in either alphabet? */
+function isNameForm(word, f) {
+  if (word.w === f) return true;
+  const k = regTranslit(f);
+  if (!k || !word.k) return false;
+  if (word.exact) return word.k === k && f.length >= 3;
+  if (word.k === k) return true;
+  if (k.length < 3) return false;
+  // an ending adds up to three letters ("Mark": Marka, Markovi) and may replace the last vowel or two of the name ("Anya": Anyu, Aneyu).
+  // Latin text has no endings of its own, so there a short name has to stand whole: "Any" and "An" are not Anna
+  const cyr = regScript(word.w) === "cyr";
+  const bare = /[aeiou]$/.test(k) && (cyr || k.length > 5) ? k.slice(0, -1) : k.length > 5 ? k.slice(0, -1) : k;
+  const more = word.k.length - bare.length;
+  if (word.k.startsWith(bare) && more <= (bare.length < 3 ? 2 : 3) && (more > 0 || bare.length > 2)) return true;
+  if (cyr && /ia$/.test(k) && word.k.startsWith(k.slice(0, -2)) && /^(?:e|ei|eiu|eu|iei|ieiu)$/.test(word.k.slice(k.length - 2))) return true;
+  // the same name of another language, one letter apart (Alisa in Cyrillic and Alice)
+  return regScript(word.w) !== regScript(f) && regLen(k) >= 4 && regLen(word.k) >= 4 && k[0] === word.k[0] && regWithin1(k, word.k);
+}
+
+/** The player's words this turn is about: the new line, else the last one they wrote before the reply being written. */
+function playerWords(line, turn) {
+  if (turn.op === "send" && turn.fresh !== false && str(turn.userText)) return str(turn.userText);
+  const at = (turn.op === "swipe" || turn.op === "continue") && turn.targetId ? line.findIndex((l) => l.msg.id === turn.targetId) : -1;
+  const last = (at >= 0 ? line.slice(0, at) : line).filter((l) => l.msg.role === "user" && str(l.msg.text)).slice(-1)[0];
+  return last ? str(last.msg.text) : str(turn.userText);
+}
+
 /** In a narrator chat: who this turn is about (named by the user, or on the receiving end last turn). */
-function aboutNow(present, userText, snap) {
-  const named = present.filter((n) => userText && mentions(userText, n));
+function aboutNow(present, named, snap) {
   const touched = arr(snap.events).map((e) => e.to).filter((n) => present.includes(n));
   return unique([...named, ...touched]);
 }
@@ -10313,12 +10424,14 @@ function pickNotes(list, limit, sceneText) {
 function characterBlock(ctx, name, withNotes, limit) {
   const { snap, user } = ctx;
   const c = snap.chars[name];
-  const soul = soulOf(ctx.souls, name);
+  const soul = soulWith(ctx.souls, ctx.reg, name);
   const pr = pronounsOf(soul);
   const who = { user, their: pr.their, self: pr.self };
-  // a state the story has left behind (#697): what holds for long stays, what passes in a turn is left out
-  const age = ageWords(ctx.behind);
-  const lines = [age ? "[How " + name + " was " + age + " (the newer messages come first):" : "[How " + name + " is right now:"];
+  // a state the story has left behind (#697), or of one who is not in the scene now (#699): what holds for long stays, what passes in a turn is left out
+  const away = ctx.away === name;
+  const age = away ? "when last in the scene" : ageWords(ctx.behind);
+  const shown = name + (ctx.alsoCalled && ctx.focusOne === name ? " (" + ctx.alsoCalled + ")" : "");
+  const lines = [age ? "[How " + shown + " was " + age + (away ? " (not in it now: the newest messages say why):" : " (the newer messages come first):") : "[How " + shown + " is right now:"];
   if (CONTACT_WORDS[c.contact]) lines.push("Not in the same place as " + user + ": they talk " + CONTACT_WORDS[c.contact] + ".");
   const hostile = hostilityWords(c.hostility);
   const bases = pulseBases(soul);
@@ -10330,7 +10443,7 @@ function characterBlock(ctx, name, withNotes, limit) {
   const pulse = age ? [] : PULSE.map((p) => PULSE_BANDS[p][pulseBand(c.pulse[p], bases[p])]).filter(Boolean);
   // snapshots from before `fresh` existed count every field as fresh
   const isFresh = (f) => !age && (!Array.isArray(c.fresh) || c.fresh.includes(f));
-  const mood = moodNow(snap, c, ctx.behind) ? "Mood: " + c.mood + (c.moodWas && isFresh("mood") ? ", shifting from " + c.moodWas : "") + "." : "";
+  const mood = !away && moodNow(snap, c, ctx.behind) ? "Mood: " + c.mood + (c.moodWas && isFresh("mood") ? ", shifting from " + c.moodWas : "") + "." : "";
   if (mood || pulse.length) lines.push([mood, pulse.length ? cap1(pulse.join("; ")) + "." : ""].filter(Boolean).join(" "));
   // body, clothes and hands only when seen this turn: a stale detail gets retold forever
   const body = [
@@ -10382,7 +10495,7 @@ export function layoutBlock(ctx, present, focus) {
   if (lay.userAt) rows.push(user + ": " + lay.userAt + ".");
   const objects = arr(lay.objects).filter((o) => isObj(o) && str(o.item));
   if (objects.length) rows.push("Objects: " + objects.map(objectText).join("; ") + ".");
-  const bare = focus.filter((n) => snap.chars[n] && !CONTACT_WORDS[snap.chars[n].contact] && !snap.chars[n].outfit && !snap.chars[n].outfitSet).slice(0, 3);
+  const bare = focus.filter((n) => present.includes(n) && snap.chars[n] && !CONTACT_WORDS[snap.chars[n].contact] && !snap.chars[n].outfit && !snap.chars[n].outfitSet).slice(0, 3);
   // clothes the story has not shown for a while (#236): one or two characters, gently, once the Dashboard knows what they wear
   const every = isObj(ctx.layoutCfg) && Number.isFinite(ctx.layoutCfg.clothesEvery) ? ctx.layoutCfg.clothesEvery : CLOTHES_EVERY;
   const stale = every > 0
@@ -10626,12 +10739,13 @@ function startInsert(fsx, chatId, chat, state, line, turn, cfg) {
   if (!people.length) return null;
   const group = !!chat.meta.groupId;
   const groupFile = group ? readJson(fsx, "groups/" + chat.meta.groupId + ".json", null) : null;
-  const speaker = turn.speakerName && chars[turn.speakerName] ? turn.speakerName : !group && people.length === 1 ? people[0] : null;
+  const voice = turn.speakerName ? knownPerson(ctx, turn.speakerName) : null;
+  const speaker = voice && chars[voice] ? voice : !group && people.length === 1 ? people[0] : null;
   // a group that cannot say who speaks gets nothing, so one member's feelings never reach another's reply
   if (!speaker && group && !(isObj(groupFile) && groupFile.generationMode === "narrator")) return null;
   // one voice for many (a narrator card or group): the people the opening or the player's words are about
-  const about = [...before.slice(-3).map((m) => str(m.text)), str(turn.userText)].join("\n");
-  const focus = speaker ? [speaker] : people.filter((n) => mentions(about, n)).slice(0, group ? GROUP_FOCUS : FULL_FOCUS);
+  const about = [...before.slice(-3).map((m) => str(m.text)), playerWords(line, turn)].join("\n");
+  const focus = speaker ? [speaker] : insertPeople(fsx, chat, chatId, state, { chars }, souls).named(about, people).slice(0, group ? GROUP_FOCUS : FULL_FOCUS);
   const rows = [];
   for (const name of focus) {
     const soul = soulOf(souls, name);
@@ -10677,21 +10791,35 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   const present = arr(snap.present).filter((n) => snap.chars[n]);
   const group = !!chat.meta.groupId;
   // a one-card chat whose card is in the scene is an ordinary character chat: the card speaks
-  const cardSpeaks = !group && cards.length === 1 && present.includes(cards[0]) ? cards[0] : null;
-  const speaker = turn.speakerName && present.includes(turn.speakerName) ? turn.speakerName : cardSpeaks;
+  const people = insertPeople(fsx, chat, chatId, state, snap, souls);
+  const words = playerWords(line, turn);
+  const groupFile = group ? readJson(fsx, "groups/" + chat.meta.groupId + ".json", null) : null;
+  const narratorGroup = isObj(groupFile) && groupFile.generationMode === "narrator";
+  const cardName = !group && cards.length === 1 ? people.dash(cards[0]) : null;
+  const cardSpeaks = cardName && present.includes(cardName) ? cardName : null;
+  // the person the reply is written as, under the name the Dashboard keeps them by. In a group a member may answer who is not in the
+  // scene (asleep, gone): their own last state, marked as such. Others' feelings never stand in for the speaker's (#699)
+  const asked = people.dash(turn.speakerName);
+  const away = group && !narratorGroup && asked && !present.includes(asked) ? asked : null;
+  const stranger = group && !narratorGroup && !!turn.speakerName && !asked;
+  const speaker = asked && present.includes(asked) ? asked : away || cardSpeaks;
+  // a card renamed in the middle of a story: the block says both names
+  const alsoCalled = speaker && turn.speakerName && regTranslit(turn.speakerName) !== regTranslit(speaker) && !regTokens(speaker).includes(regFold(turn.speakerName)) ? turn.speakerName : "";
   // who gets a full block: the speaker; in a narrator chat, those this turn is about (maybe nobody:
   // then everyone is one short line, which keeps the narrator from a roll call of the cast)
-  const focus = speaker ? [speaker] : group ? byAttention(present, [...line, { text: str(turn.userText) }]).slice(0, GROUP_FOCUS) : aboutNow(present, turn.userText, snap).slice(0, FULL_FOCUS);
+  const focus = speaker ? [speaker] : stranger ? [] : group ? byAttention(present, [...line.map((l) => l.msg), { text: words }], people.named).slice(0, GROUP_FOCUS) : aboutNow(present, people.named(words, present), snap).slice(0, FULL_FOCUS);
   // nobody in the scene (the user's character alone) still gets the scene line: without it the model has no clock (#207)
   // notebooks: the speaker's own; in a one-card chat (a narrator voices them all) each focus character's;
   // none when a group chat cannot say who speaks, so nothing leaks to the wrong character
   // a group in narrator mode is one voice for all of them, like a narrator card: each focus character's notebook, named (#184 P1c)
-  const groupFile = group ? readJson(fsx, "groups/" + chat.meta.groupId + ".json", null) : null;
-  const narratorGroup = isObj(groupFile) && groupFile.generationMode === "narrator";
   const notesFor = speaker ? [speaker] : group ? (narratorGroup ? focus : []) : focus;
   const ctx = {
     snap,
     behind,
+    reg: people.reg,
+    away,
+    alsoCalled,
+    focusOne: speaker,
     layoutCfg: cfg.layout,
     // the bond line is on unless the config says off (a config from before it, or none, is on)
     bondOn: !(cfg.bond && cfg.bond.inject === false),
@@ -10705,7 +10833,7 @@ export function buildInsert(fsx, chatId, turn, cfg) {
     soft: !isObj(state.inherited) && !!linkedFrom(fsx, chatId),
     calendar: calendarOn(state, at.keys),
     // the notes follow the scene: the user's message, the newest messages, who is here
-    sceneText: [str(turn.userText), typeof turn.recent === "string" ? turn.recent : line.slice(-3).map((m) => str(m.text)).join("\n"), ...present].join("\n"),
+    sceneText: [words, typeof turn.recent === "string" ? turn.recent : line.slice(-3).map((m) => str(m.text)).join("\n"), ...present].join("\n"),
   };
   const rest = present.filter((n) => !focus.includes(n));
   // where the story can go: the model had nothing to pull on and the story stood still (no ids: no digits)

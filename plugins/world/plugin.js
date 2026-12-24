@@ -1579,7 +1579,13 @@ function regSeed(reg, { cards = [], personaName, souls = {} } = {}) {
     const wrapped = item.card && typeof item.card === "object";
     const card = wrapped ? item.card : item;
     const id = item.id;
-    for (const p of regCardNames(card).persons) regSeedOne(reg, p, "card", id);
+    const named = regCardNames(card);
+    // the card of one person was renamed: the person it was stays, and learns the new name (Molfar.Vertep#699)
+    if (id && named.cardIsPerson && named.persons.length === 1 && !resolveName(reg, named.persons[0].name, "person")) {
+      const mine = reg.entities.filter((e) => e.card === String(id) && !e.merged && e.id !== "user");
+      if (mine.length === 1) regAliasList(mine[0], [named.persons[0].name], "card");
+    }
+    for (const p of named.persons) regSeedOne(reg, p, "card", id);
   }
   regReconcile(reg);
   const names = souls && typeof souls === "object" ? Object.keys(souls) : [];
@@ -3020,13 +3026,14 @@ function expandNamesFor(fsx, meta, text) {
   return expandNames(text, n.user, n.char);
 }
 
+// the persona's name now, as the engine sends it, then the name the chat was started with (Molfar.Vertep#699)
 function userNameOf(fsx, meta) {
-  if (str(meta.userName)) return str(meta.userName);
-  if (meta.personaId && CHAT_ID.test(String(meta.personaId))) {
-    const persona = readJson(fsx, "personas/" + meta.personaId + ".json", null);
+  const id = str(meta.personaId) || str((readJson(fsx, "settings.json", null) || {}).personaId);
+  if (id && CHAT_ID.test(id)) {
+    const persona = readJson(fsx, "personas/" + id + ".json", null);
     if (persona && str(persona.name)) return str(persona.name);
   }
-  return "";
+  return str(meta.userName);
 }
 
 // ---------- the entity registry (#240): a person keeps one name across the World DM, Litopys and the Dashboard ----------

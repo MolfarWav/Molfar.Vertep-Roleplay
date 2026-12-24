@@ -9062,7 +9062,8 @@ const toolX = (r) => ({
           wantsTools: true,
           stream: { chatId: id, name: speaker ? speaker.name : "" },
           // who speaks and what kind of turn, for llmRequest hooks (never sent to the model)
-          turn: turnLabels({ op: "send", chatId: id, speakerId: speaker ? speaker.id : "", speakerName: speaker ? speaker.name : "" }, sp, a),
+          // the player's new line, "" for an empty send: a hook must not take a preset part of the user role for it (Molfar.Vertep#699)
+          turn: turnLabels({ op: "send", chatId: id, speakerId: speaker ? speaker.id : "", speakerName: speaker ? speaker.name : "", userText: text }, sp, a),
         });
         markGenerating();
         return pendingOut(meta, a.trimmed || a.tooSmall || plan ? { ...(a.trimmed ? { trimmed: a.trimmed } : {}), ...(a.tooSmall ? { tooSmall: a.tooSmall } : {}), ...(plan ? { plan } : {}), ...(turnWhy ? { turnWhy } : {}) } : undefined);
@@ -9152,7 +9153,7 @@ const toolX = (r) => ({
           ...(a.sources ? { promptSources: a.sources } : {}),
           wantsTools: true,
           stream: { chatId: id, name: speaker.name },
-          turn: turnLabels({ op: "next", chatId: id, speakerId: speaker.id, speakerName: speaker.name }, sp, a),
+          turn: turnLabels({ op: "next", chatId: id, speakerId: speaker.id, speakerName: speaker.name, userText: "" }, sp, a),
         });
         markGenerating();
         return pendingOut(meta, a.trimmed || a.tooSmall ? { ...(a.trimmed ? { trimmed: a.trimmed } : {}), ...(a.tooSmall ? { tooSmall: a.tooSmall } : {}) } : undefined);
@@ -9233,7 +9234,7 @@ const toolX = (r) => ({
           ...(a.sources ? { promptSources: a.sources } : {}),
           wantsTools: true,
           stream: { chatId: id, name: msg.name },
-          turn: turnLabels({ op: "swipe", chatId: id, speakerId: speaker.id, speakerName: speaker.name, targetId: msg.id }, sp, a),
+          turn: turnLabels({ op: "swipe", chatId: id, speakerId: speaker.id, speakerName: speaker.name, targetId: msg.id, userText: "" }, sp, a),
         });
         markGenerating();
         return pendingOut(meta);
@@ -9374,7 +9375,7 @@ const toolX = (r) => ({
           ...(a.sources ? { promptSources: a.sources } : {}),
           wantsTools: true,
           stream: { chatId: id, name: msg.name },
-          turn: turnLabels({ op: "continue", chatId: id, speakerId: speaker ? speaker.id : "", speakerName: msg.name, targetId: msg.id }, sp, a),
+          turn: turnLabels({ op: "continue", chatId: id, speakerId: speaker ? speaker.id : "", speakerName: msg.name, targetId: msg.id, userText: "" }, sp, a),
         });
         markGenerating();
         return pendingOut(meta);

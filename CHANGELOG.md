@@ -13,6 +13,10 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: "*I smile.* Let's have dinner at 8:30 tomorrow" set the clock to 8:30 tomorrow. In a line with `*actions*` and no quote marks only the actions tell time, and a question or a plan never does.
 - Fixed: an empty send after "Two hours later..." told the model two more hours had passed, each time.
 - Fixed: a date read in a rejected swipe stayed the story's date; it now goes and comes with its swipe. Yesterday's weather no longer stands on the next day unless the story says so. "9:30 PM", "noon" and "afternoon" from the sensor are understood.
+- Fixed: **the Dashboard finds who you speak to in either alphabet (Molfar.Vertep#699).** On a narrator card with "Anya", writing "Аня, ..." lost her feelings, notes and plans from the prompt. Now forms of a name and the other alphabet count, while "I will go", "he rose" and "марно" are no longer taken for Will, Rose and Марк.
+- Fixed: a part of a preset placed after the history was taken for your words, so the prompt spoke of the wrong people.
+- Fixed: in a group, a member who is asleep or has left got the feelings of the others when they answered. They now speak from their own last state, marked as such.
+- Fixed: renaming a card in the middle of a story started its relationship again, and a renamed persona kept the old name in the Dashboard and the World.
 - Changed: Vertep Medium told the model that "Where things stand" is the story so far; it is where people and things are.
 
 ## 4.208.0 (2026-12-24)
