@@ -48,9 +48,9 @@ export interface WorldRun {
 /** GET /world/state: what the sheet shows. The records themselves are not sent: the world is the DM's. */
 export interface WorldView {
   /** profile: the player's own profile on this level ("" = the level's built-in one) */
-  settings: { level: WorldLevel; carrySource: WorldCarrySource; everyN: number; recordsEveryN: number; stagnation: number; onTransition: boolean; onPlace: boolean; insert: boolean; textMax: number; changesMax: number; profile: string; dice: WorldDiceMode | ''; diceStat: WorldDiceStat | ''; diceChance: number; diceTilt: WorldDiceTilt | ''; diceLife: number; dicePace: number; /** the pause after a big event, in replies (-1 = the profile decides) */ breather?: number; diceShow: boolean; /** how often a person who has been away comes back (#424) */ cast: WorldCastFreq; /** a mark under each reply that had a person come back, with who, why and the dice */ castShow: boolean; /** the code tidy-up of things that played out (#424, step 3) */ tidy: boolean; /** new people drawn from the cast deck (#424, step 4) */ castDeck: boolean; /** a person who is due waits up to a few replies for a new place or a time jump before coming back (#496; on unless switched off, an older plugin leaves it out) */ castBoundary?: boolean; /** how many people a Start or a refill writes per faction (1 to 4) */ castPer: number; /** how long a card of the deck is */ castLen: WorldCastLen; /** what the DM may write as a thing (#425): all, only a clue, hidden or promised one, none */ things: WorldThings; /** the DM may raise proposals from what the player removes and rewrites */ learn: boolean; /** rules about the story also reach the reply model (#428) */ learnWriter?: boolean; /** secret threads (#545): how many (0 = off), replies between hints (0 = events only), a mark under a hinted reply */ secrets?: number; hintEvery?: number; secretShow?: boolean; /** set an event up one reply ahead (#606): the chat's own word ('' = the profile's), and the mark under such replies; an older plugin leaves both out */ leadUp?: boolean | 'on' | 'off' | ''; leadShow?: boolean; fit?: boolean }
+  settings: { level: WorldLevel; carrySource: WorldCarrySource; everyN: number; recordsEveryN: number; stagnation: number; onTransition: boolean; onPlace: boolean; insert: boolean; textMax: number; changesMax: number; profile: string; dice: WorldDiceMode | ''; diceStat: WorldDiceStat | ''; diceChance: number; diceTilt: WorldDiceTilt | ''; diceLife: number; dicePace: number; /** when code rolls by itself, the price by the scene, the guard against a run of failures ('' = the profile decides); the world's mark ('' = as the dice's) */ diceWhen?: WorldDiceWhen | ''; diceFit?: boolean | 'on' | 'off' | ''; diceGuard?: boolean | 'on' | 'off' | ''; lifeShow?: boolean | 'on' | 'off' | ''; /** the pause after a big event, in replies (-1 = the profile decides) */ breather?: number; diceShow: boolean; /** how often a person who has been away comes back (#424) */ cast: WorldCastFreq; /** a mark under each reply that had a person come back, with who, why and the dice */ castShow: boolean; /** the code tidy-up of things that played out (#424, step 3) */ tidy: boolean; /** new people drawn from the cast deck (#424, step 4) */ castDeck: boolean; /** a person who is due waits up to a few replies for a new place or a time jump before coming back (#496; on unless switched off, an older plugin leaves it out) */ castBoundary?: boolean; /** how many people a Start or a refill writes per faction (1 to 4) */ castPer: number; /** how long a card of the deck is */ castLen: WorldCastLen; /** what the DM may write as a thing (#425): all, only a clue, hidden or promised one, none */ things: WorldThings; /** the DM may raise proposals from what the player removes and rewrites */ learn: boolean; /** rules about the story also reach the reply model (#428) */ learnWriter?: boolean; /** secret threads (#545): how many (0 = off), replies between hints (0 = events only), a mark under a hinted reply */ secrets?: number; hintEvery?: number; secretShow?: boolean; /** set an event up one reply ahead (#606): the chat's own word ('' = the profile's), and the mark under such replies; an older plugin leaves both out */ leadUp?: boolean | 'on' | 'off' | ''; leadShow?: boolean; fit?: boolean }
   /** the dice in force: this chat's own setting over the profile's option; null when the DM is off */
-  dice: { mode: WorldDiceMode; stat: WorldDiceStat; chance: number; tilt: WorldDiceTilt; life: number; pace: number } | null
+  dice: { mode: WorldDiceMode; stat: WorldDiceStat; chance: number; tilt: WorldDiceTilt; life: number; pace: number; /** an older plugin leaves these out */ when?: WorldDiceWhen; fit?: boolean; guard?: boolean } | null
   /** the pause after a big event in force (replies; the chat's own over the profile's), and how many replies it still holds; absent below the event levels */
   breather?: number
   pause?: number
@@ -421,10 +421,13 @@ export type WorldDiceMode = 'off' | 'flavour' | 'strict'
 export const WORLD_DICE_TILTS = ['kind', 'even', 'harsh'] as const
 export type WorldDiceTilt = (typeof WORLD_DICE_TILTS)[number]
 export const WORLD_DICE_STATS = ['trust', 'comfort', 'attraction', 'respect', 'affection'] as const
+/** when code rolls for an action by itself: only when the player asks, in tense scenes, in any scene but a still one */
+export const WORLD_DICE_WHENS = ['ask', 'tense', 'any'] as const
+export type WorldDiceWhen = (typeof WORLD_DICE_WHENS)[number]
 /** 'auto' = the model takes the stat the attempted action leans on */
 export const WORLD_DICE_STAT_CHOICES = ['auto', ...WORLD_DICE_STATS] as const
 export type WorldDiceStat = (typeof WORLD_DICE_STAT_CHOICES)[number]
-export interface WorldProfileOptions { clocks: 'model' | 'code'; clockEvery: number; eventByClock: boolean; deck: boolean; dice: WorldDiceMode; diceStat: WorldDiceStat; diceChance: number; diceTilt: WorldDiceTilt; diceLife: number; dicePace: number; /** the pause after a big event, in replies (0 = none) */ breather: number; /** a new chat on this profile sets a hard event up one reply ahead (#606) */ leadUp?: boolean; cast: WorldCastFreq; /** a new chat on this profile draws new people from the cast deck */ castDeck: boolean }
+export interface WorldProfileOptions { clocks: 'model' | 'code'; clockEvery: number; eventByClock: boolean; deck: boolean; dice: WorldDiceMode; diceStat: WorldDiceStat; diceChance: number; diceTilt: WorldDiceTilt; diceLife: number; dicePace: number; diceWhen?: WorldDiceWhen; diceFit?: boolean; diceGuard?: boolean; /** the pause after a big event, in replies (0 = none) */ breather: number; /** a new chat on this profile sets a hard event up one reply ahead (#606) */ leadUp?: boolean; cast: WorldCastFreq; /** a new chat on this profile draws new people from the cast deck */ castDeck: boolean }
 /** A DM profile: built-in = one of the levels (name and description come from i18n by id); own = on a base level. */
 export interface WorldProfile {
   id: string
@@ -949,17 +952,47 @@ export interface WorldDiceRoll {
   mod?: number
   total?: number
   outcome?: 'miss' | 'no_but' | 'yes_but' | 'full'
+  /** the action's roll was held back: a quiet scene, the player's [[direction]] or a big event decides, the player asked for none */
+  mute?: 'scene' | 'directed' | 'event' | 'player'
+  /** the player asked for this roll, and with which chances */
+  from?: 'player'
+  odds?: 'even' | 'good' | 'bad'
+  /** the most a failure may cost here, and what set the limit */
+  price?: 'small' | 'medium' | 'big'
+  priceWhy?: 'scene' | 'story' | 'pause'
+  /** how many failures in a row came before it (then it got +1; `floor` = it was raised to "yes, but") */
+  run?: number
+  plus?: number
   /** auto only: the outcome for each present character and stat */
   by?: Record<string, Record<string, string>>
   inserted: boolean
 }
 
+/** The action check of a chat where it is on: how often code rolls by itself, and what it does in the scene as it stands. */
+export interface WorldDiceCheck { chance: number; when: WorldDiceWhen; here: { kind: string; mute: string; price?: 'small' | 'medium' | 'big'; why?: string } | null }
+export interface WorldDiceView { rolls: WorldDiceRoll[]; show: boolean; lifeShow: boolean; castShow: boolean; secretShow: boolean; leadShow: boolean; check: WorldDiceCheck | null }
+
+/** The player's word on the next reply's roll. */
+export type DicePick = { pick: 'roll'; odds: 'even' | 'good' | 'bad' } | { pick: 'none' }
+export const DICE_PICK_CHOICES: readonly DicePick[] = [{ pick: 'roll', odds: 'even' }, { pick: 'roll', odds: 'good' }, { pick: 'roll', odds: 'bad' }, { pick: 'none' }]
+export const dicePickKey = (p: DicePick): string => (p.pick === 'none' ? 'none' : p.odds)
+/** What the player picked for the next message of each chat: it waits here until the message is sent. */
+export const useDicePick = create<{ chats: Record<string, DicePick | undefined> }>(() => ({ chats: {} }))
+export function setDicePick(chatId: string, pick: DicePick | null): void {
+  useDicePick.setState((s) => ({ chats: { ...s.chats, [chatId]: pick ?? undefined } }))
+}
+/** Hand the word to the World DM, for the reply asked for right after. */
+/** `swipe`: the word is only for the reply being rewritten, never for a message sent meanwhile. */
+export async function postDicePick(chatId: string, pick: DicePick, swipe = false): Promise<void> {
+  await j('/world/dice', { method: 'POST', body: JSON.stringify({ chatId, ...pick, ...(swipe ? { swipe } : {}) }) })
+}
+
 /** The chat's last rolls, oldest first, and whether the chat shows them under the replies (dice, and the cast's own switch). */
-export async function loadWorldDice(chatId: string): Promise<{ rolls: WorldDiceRoll[]; show: boolean; castShow: boolean; secretShow: boolean; leadShow: boolean }> {
+export async function loadWorldDice(chatId: string): Promise<WorldDiceView> {
   // a saved world (#569) has no rolls: nothing was played
-  if (isWorldKey(chatId)) return { rolls: [], show: false, castShow: false, secretShow: false, leadShow: false }
-  const r = await j<{ rolls: WorldDiceRoll[]; show?: boolean; castShow?: boolean; secretShow?: boolean; leadShow?: boolean }>(`/world/dice?chatId=${encodeURIComponent(chatId)}`)
-  return { rolls: r.rolls, show: r.show === true, castShow: r.castShow === true, secretShow: r.secretShow === true, leadShow: r.leadShow === true }
+  if (isWorldKey(chatId)) return { rolls: [], show: false, lifeShow: false, castShow: false, secretShow: false, leadShow: false, check: null }
+  const r = await j<{ rolls: WorldDiceRoll[] } & Partial<WorldDiceView>>(`/world/dice?chatId=${encodeURIComponent(chatId)}`)
+  return { rolls: r.rolls, show: r.show === true, lifeShow: r.lifeShow === true, castShow: r.castShow === true, secretShow: r.secretShow === true, leadShow: r.leadShow === true, check: r.check ?? null }
 }
 
 /** One person of the bench as GET /world/cast reads them. */
@@ -1061,14 +1094,14 @@ export async function adoptWorldBench(chatId: string, lang?: string): Promise<{ 
   return j('/world/bench', { method: 'POST', body: JSON.stringify({ chatId, ...(lang ? { lang } : {}) }) })
 }
 
-interface DiceLiveState { chats: Record<string, { rolls: WorldDiceRoll[]; show: boolean; castShow: boolean; secretShow: boolean; leadShow: boolean }> }
+interface DiceLiveState { chats: Record<string, WorldDiceView> }
 /** The newest read of each chat's rolls, for the marks under the replies. */
 export const useDiceLive = create<DiceLiveState>(() => ({ chats: {} }))
 
-/** Read the chat's rolls into the live store; a chat that does not show them is not read again until it is opened. */
+/** Read the chat's rolls into the live store; a chat that neither shows them nor checks actions is not read again until it is opened. */
 export async function refreshDice(chatId: string, force = false): Promise<void> {
   const known = useDiceLive.getState().chats[chatId]
-  if (known && !known.show && !known.castShow && !known.secretShow && !known.leadShow && !force) return
+  if (known && !known.check && !known.show && !known.lifeShow && !known.castShow && !known.secretShow && !known.leadShow && !force) return
   try {
     const r = await loadWorldDice(chatId)
     useDiceLive.setState((s) => ({ chats: { ...s.chats, [chatId]: r } }))

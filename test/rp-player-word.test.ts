@@ -149,12 +149,11 @@ describe("the story's own events wait for a directed reply", () => {
     expect(out.messages.at(-1)!.content).toContain(DIR);
   });
 
-  it("the dice stay (they answer the player); the world breaking in waits and the log says so", () => {
+  it("a direction decides the reply: no roll beside it, the world breaking in waits, and the log says both", () => {
     const files = worldFiles(STORY, null, { dice: "flavour", diceChance: 100, diceLife: 100 });
-    const out = runWorld(files, tail({ dir: DIR }))!;
-    expect(out.promptSources.parts.map((p) => p.label)).toEqual(["Dice"]);
-    expect(out.messages.at(-1)!.content).toContain(DIR);
-    const rolls = JSON.parse(files["world/dice/" + CHAT + ".json"]!).rolls as { kind?: string; held?: string; inserted: boolean }[];
+    expect(runWorld(files, tail({ dir: DIR }))).toBe(null);
+    const rolls = JSON.parse(files["world/dice/" + CHAT + ".json"]!).rolls as { kind?: string; held?: string; mute?: string; inserted: boolean }[];
+    expect(rolls.find((r) => !r.kind)).toMatchObject({ mute: "directed", inserted: false });
     expect(rolls.find((r) => r.kind === "life")).toMatchObject({ held: "player", inserted: false });
   });
 

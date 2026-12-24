@@ -219,7 +219,7 @@ describe("hook reserve: Dashboard said, World, agents", () => {
     expect(byId(rows())["world event"]).toBe(115);
     expect(byId(rows())["world dice"]).toBeUndefined();
     writeJson("world/state/c1.json", { settings: { level: "director", insert: true, dice: "d6" } });
-    expect(byId(rows())["world dice"]).toBe(60);
+    expect(byId(rows())["world dice"]).toBe(600);
     expect(byId(rows({ promptBoard: { off: ["plugin:world"] } }))["world here"]).toBeUndefined();
   });
   it("agents: exactly what the chat's agents left on disk", () => {

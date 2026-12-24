@@ -1,10 +1,11 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { PaperPlaneRight, Square, ArrowsClockwise, CaretDoubleRight, User, Paperclip, X, FileText, Plus, Image as ImageIcon, Lightning, ArrowsOut, MagicWand, CircleNotch, ChatTeardropText, Sparkle, Translate, FilmSlate, Clock, Eye } from '@phosphor-icons/react'
+import { PaperPlaneRight, Square, ArrowsClockwise, CaretDoubleRight, User, Paperclip, X, FileText, Plus, Image as ImageIcon, Lightning, ArrowsOut, MagicWand, CircleNotch, ChatTeardropText, Sparkle, Translate, FilmSlate, Clock, DiceFive, Eye } from '@phosphor-icons/react'
 import { Button } from "@/components/ui/button"
 import { ColorMenu, type ColorAction, type ColorSection } from "@/components/ui/color-menu"
 import { QuickReplyBar } from "@/components/chat/qr-bar"
 import { StoryNudgeButton, StoryNudgeChip } from "@/components/chat/story-nudge"
+import { DicePickButton, DicePickChip, useDicePickAction } from "@/components/chat/dice-pick"
 import { usePovChoices } from "@/components/chat/pov-menu"
 import { useDashMaybe } from "@/components/dashboard/dash-context"
 import { ExpandedEditor } from "@/components/chat/expanded-editor"
@@ -538,6 +539,7 @@ export function Composer({ chatId }: { chatId: ID }) {
   const spanFull = chatWidth === 'full'
 
   const povChoices = usePovChoices(chatId, insertPovDirection)
+  const diceAction = useDicePickAction(chatId)
   // the + menu: one colour per kind of move. Start a new chat, delete messages, manage chat files and the persona
   // live in the chat menu: this one keeps the quick actions on the message being written or the next reply.
   // Dictate (STT) and draft translation need engine-side services that don't exist yet, so they are not offered.
@@ -557,6 +559,7 @@ export function Composer({ chatId }: { chatId: ID }) {
         act('polish', t('composer.polish'), 'actions.composer.polish', <Sparkle />, polish, { disabled: isStreaming || !canPolish }),
         act('expand', t('composer.expandEditor'), 'actions.composer.expand', <ArrowsOut />, () => setExpandOpen(true), { note: <span className="shrink-0 text-[10px] text-muted-foreground">⇧Tab</span> }),
         act('direction', t('sd.menu'), 'actions.composer.direction', <FilmSlate />, insertDirection, { note: <span className="shrink-0 font-mono text-xs text-muted-foreground" aria-hidden="true">[[ ]]</span> }),
+        ...(diceAction ? [{ ...diceAction, icon: <DiceFive />, disabled: isStreaming }] : []),
         // only offered once the extension is switched on, so the menu does not advertise a feature that would just error
         ...(imageGen?.enabled ? [{
           key: 'image', label: t('composer.generateImage'), hint: t('actions.composer.generateImage'), disabled: imgBusy,
@@ -632,6 +635,7 @@ export function Composer({ chatId }: { chatId: ID }) {
         </p>
       )}
 
+      <DicePickChip chatId={chatId} />
       <StoryNudgeChip chatId={chatId} />
 
       {/* Menu · input · "Story, move" (only with the dashboard plugin) · send. */}
@@ -752,6 +756,7 @@ export function Composer({ chatId }: { chatId: ID }) {
         >
           {translating ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <Translate className="size-4" aria-hidden="true" />}
         </Button>
+        <DicePickButton chatId={chatId} disabled={isStreaming} />
         <StoryNudgeButton chatId={chatId} isStreaming={isStreaming} />
 
         {isStreaming ? (

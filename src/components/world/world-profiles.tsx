@@ -206,6 +206,10 @@ function OptionsSection({ base, options, onChange }: { base: WorldLevel; options
         <span className="min-w-0">{t('world.prof.opt.deck')}<span className="block text-xs text-muted-foreground">{t('world.prof.opt.deckHint')}</span></span>
         <Switch checked={options.deck} onCheckedChange={(v) => onChange({ ...options, deck: v })} aria-label={t('world.prof.opt.deck')} />
       </div>
+      <div className="flex items-center justify-between gap-3 text-sm" data-testid="profile-life">
+        <span className="min-w-0">{t('world.opt.diceLife')}<span className="block text-xs text-muted-foreground">{t('world.opt.diceLifeHint')}</span></span>
+        <NumControl label={t('world.opt.diceLife')} value={options.diceLife} min={0} max={100} onCommit={(n) => onChange({ ...options, diceLife: n })} />
+      </div>
       <fieldset className="flex flex-col gap-3 rounded-md border border-sky-500/40 bg-sky-500/[0.03] p-3" data-testid="profile-cast-start">
         <legend className="px-1 text-xs font-semibold text-sky-700 dark:text-sky-300">{t('world.profileScope.castStart')}</legend>
         <p className="text-xs text-muted-foreground">{t('world.profileScope.castStartHelp')}</p>
@@ -231,8 +235,10 @@ function OptionsSection({ base, options, onChange }: { base: WorldLevel; options
           stat={options.diceStat}
           chance={options.diceChance}
           tilt={options.diceTilt}
-          life={options.diceLife}
           pace={options.dicePace}
+          when={options.diceWhen}
+          fit={options.diceFit !== false}
+          guard={options.diceGuard !== false}
           onChange={(patch) => onChange({ ...options, ...patch })}
         />
       </div>
