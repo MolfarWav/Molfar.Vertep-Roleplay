@@ -2,6 +2,21 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.226.0 (2026-12-25)
+
+A new character, written part by part (Molfar.Vertep#629).
+
+- Changed: **New character is one window with three steps**: Idea, Concepts, Card. The ways to start stand in two groups, with a model and without one, and each says how many calls it takes.
+- New: **start from your notes or from a picture.** Notes stay as you wrote them and only the gaps are filled. A Vision model puts a picture into words, you correct them, and the picture becomes the portrait.
+- Changed: **the concepts stand side by side**, each with what the character is at war with and the first scene. Size, language and closeness are under them.
+- New: **the card is written in parts you can open**: who they are, the Summary, you and them, the people around them, the first message, example dialogue, and an optional lorebook, portrait and second opening. **Redo only this part** takes one call, and the version before stays. **Keep as is** locks a part word for word.
+- New: **what you choose about you and them becomes the start of the Soul**, and the people around them get their side of the relation in the Relations tab.
+- New: **the app checks the card without a model**: something you kept is missing, the age differs between two places, the example dialogue is older than the card, the name is taken.
+- New: **going back is free, and closing the window keeps the draft** in this browser. A model that is writing goes on. New character shows the unfinished one on top, with Continue and Discard. If you write the card again, the one before is one press away.
+- New: **Save and start chat.** Save and open editor stands beside it.
+- Changed: the What's new card waits while the New character window is open.
+- Fixed: without a model the wizard offered only a blank card. Now it has a button to Models.
+
 ## 4.225.0 (2026-12-25)
 
 The rest of the interface review: finding things, the look of the app, saving, and what the colours mean (Molfar.Vertep#715).

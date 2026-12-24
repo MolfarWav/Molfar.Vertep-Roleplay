@@ -1,15 +1,36 @@
-<!-- source: fe521e987784 -->
+<!-- source: d11cb43f8739 -->
 # Personages, persona's en groepen
 
 Alles waarmee je speelt, staat in vier secties: Personages, Groepen, Persona's en Marktplaats. Deze pagina legt uit waarvoor elk dient; de Help-artikelen *Je personages*, *De tabbladen van de kaarteditor* en *Groepen personages* bevatten de details.
 
 ## Spelen of maken
 
-Op desktop open je met **Play** je galerieën met personages en persona's, je groepenlijst, opgeslagen chats en de Marktplaats. Gebruik **Create → New character** om een personage te beginnen: **From an idea** bouwt er een met een model, **Write it myself** opent een lege kaart, **Import a card** neemt een PNG- of JSON-kaart over uit een andere app. De knop **New character** op de pagina Personages en op Home opent dezelfde keuze. Met **Create → New persona** kun je zelf schrijven, het korte interview doen of een bestand importeren; het opent waar je bent, en de knop **New persona** in de persona-galerie opent dezelfde popup.
+Op desktop open je met **Play** je galerieën met personages en persona's, je groepenlijst, opgeslagen chats en de Marktplaats. Gebruik **Create → New character** om een personage te beginnen: **From an idea**, **From my notes** en **From a picture** bouwen er een met een model, **Write it myself** opent een lege kaart, **Import a card** neemt een PNG- of JSON-kaart over uit een andere app. De knop **New character** op de pagina Personages en op Home opent dezelfde keuze. Met **Create → New persona** kun je zelf schrijven, het korte interview doen of een bestand importeren; het opent waar je bent, en de knop **New persona** in de persona-galerie opent dezelfde popup.
 
-## From an idea
+## Een personage gemaakt met een model
 
-Schrijf een paar woorden over het personage en leg de feiten vast die moeten blijven, zoals een naam of een leeftijd. **Show concepts** geeft drie verschillende invalshoeken. Elk toont wat het personage vormde, hun innerlijke conflict en de haak naar een eerste scène. Druk op **New one** bij een concept om het te vervangen, of op **Three new** voor een nieuwe set, en beantwoord de snelle vragen om de kaart bij te sturen. Kies dan een diepte: **Quick** schrijft alleen de kaart, **Full** en **Deep** voegen voorbeelddialoog toe en bieden een lorebook voor de mensen, plaatsen en geheimen waarnaar de kaart verwijst. **Adult details** staat standaard uit en wordt nooit aangeboden voor een personage onder de 18. Niets wordt opgeslagen tot **Save**; de kaart opent dan in de editor. Onder **Models** kun je ideeën en schrijven hun eigen modellen geven; leeg betekent het model van Character writing in Models. Als een vastgelegd feit ontbreekt in het resultaat, zegt de beoordeling welke.
+**New character** toont vijf manieren om te beginnen. Drie vragen een model en zeggen wat ze kosten: **From an idea** (één zin), **From my notes** (een tekst die je plakt, sleept of opent uit een .txt- of .md-bestand; wat je schreef blijft staan en alleen de gaten worden gevuld) en **From a picture** (een Vision-model zegt wat het ziet, jij verbetert de woorden en daaruit wordt het personage gemaakt; de foto wordt de portrait). Zonder Vision-model beschrijf je de foto zelf. De andere twee, **Write it myself** en **Import a card**, vragen niets.
+
+Dan komen drie stappen, boven in het venster: **Idea**, **Concepts**, **Card**. Druk op een stap om ernaar terug te gaan. Terug en vooruit kost niets; een knop die een model vraagt, zegt hoeveel calls het kost.
+
+1. **Idea.** Schrijf het idee, de notities of de woorden voor de foto. Onder **Keep exactly** zet je de feiten vast die moeten blijven, zoals een naam of een leeftijd. **A wish** geeft een richting (donkerder, grappiger). Onder **Models** kun je ideeën en schrijven hun eigen model geven; leeg betekent het model van Character writing in Models. Druk op **Show concepts**.
+2. **Concepts.** Drie verschillende uitwerkingen, naast elkaar (op een telefoon één per keer). Elk toont waar het personage mee in strijd is en de eerste scène. **Another** maakt een nieuwe op die plek, en de pijlen ernaast brengen de eerdere terug. **Three new** doet het voor alle drie. Tik op een eigenschap om die in elke volgende versie te houden. Beantwoord de korte vragen, met een van de antwoorden of je eigen woorden, om de kaart te sturen. Kies eronder de **Size**: **Quick** schrijft alleen de kaart, **Full** voegt voorbeelddialoog toe, **Deep** voegt ook een lorebook en een tweede opening toe. **Closeness and sex** staat standaard uit en wordt nooit aangeboden voor een personage onder 18. Druk dan op **Write**.
+3. **Card.** De onderdelen van de kaart staan links (op een telefoon onder elkaar; druk op een onderdeel om het te openen). Er is nog niets opgeslagen, en elk onderdeel kan met de hand worden aangepast.
+
+De onderdelen:
+
+- **Who she is** (hij, die): de naam, de tags en de Profile.
+- **Summary**: de tekst die chats lezen in plaats van de lijsten van de Profile.
+- **You and the character**: wie je voor hen bent, hoe goed ze je kennen, hoe ze je ontmoeten, en wat hen dichterbij brengt of wegduwt. De Soul begint hiervan; de automatische beoordeling houdt je keuze en vult de rest in.
+- **People around them**: elk met wie ze voor het personage zijn, wie het personage voor hen is, en wat er nu tussen hen waar is. Ze gaan in Relationships van de Profile, en beide richtingen in de Relations-tab.
+- **First message**, met het scenario, en **Example dialogue**.
+- **Lorebook**, **Portrait** en **Second opening** zijn optioneel: een plus markeert wat er nog niet is.
+
+**Redo only this part** schrijft één onderdeel opnieuw, met je wens als je er een typt, voor één call. **The version before** brengt terug wat er stond. **Keep as is** vergrendelt een onderdeel: een nieuwe call laat het woord voor woord staan, ook wanneer je de hele kaart opnieuw schrijft. Ga je terug, verander je iets en druk je op **Write again**, dan blijft de kaart van ervoor: druk op **The card before** om tussen de twee te wisselen.
+
+**Checked for you**, naast de kaart, heeft geen model nodig. Het zegt wanneer iets wat je vasthield ontbreekt in de kaart of in de Summary, wanneer de leeftijd tussen twee plekken verschilt (**Show both places** zet ze naast elkaar), wanneer de voorbeelddialoog ouder is dan de kaart, en wanneer je al een kaart met deze naam hebt.
+
+**Save and start chat** opent meteen een chat, **Save and open editor** opent de kaart. Niets wordt opgeslagen als personage tot je op een van de twee drukt. Sluit je het venster eerder, dan blijft het onafgemaakte personage bewaard in deze browser, en een model dat aan het schrijven is gaat door. **New character** toont het dan bovenaan met **Continue** en **Discard**. Er blijft maar één onafgemaakt personage bewaard; een nieuwe neemt zijn plaats in, na een vraag.
 
 ## De editor indelen
 

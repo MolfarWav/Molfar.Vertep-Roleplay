@@ -1,15 +1,36 @@
-<!-- source: fe521e987784 -->
+<!-- source: d11cb43f8739 -->
 # Charaktere, Personas und Gruppen
 
 Alles, womit du spielst, lebt in vier Bereichen: Characters, Groups, Personas und Marketplace. Diese Seite erklärt, wofür jeder da ist; die Hilfeartikel *Your characters*, *The card editor tabs* und *Groups of characters* enthalten die Details.
 
 ## Spielen oder erstellen
 
-Auf dem Desktop öffnet **Play** deine Charakter- und Persona-Galerien, die Gruppenliste, gespeicherte Chats und den Marketplace. Über **Create → New character** startest du einen Charakter: **From an idea** baut einen mit einem Modell, **Write it myself** öffnet eine leere Karte, **Import a card** übernimmt eine PNG- oder JSON-Karte aus einer anderen App. Die Schaltfläche **New character** auf der Seite Characters und auf Home öffnet dieselbe Auswahl. Mit **Create → New persona** kannst du selbst schreiben, das kurze Interview machen oder eine Datei importieren; es öffnet sich dort, wo du bist, und die Schaltfläche **New persona** in der Persona-Galerie öffnet dasselbe Popup.
+Auf dem Desktop öffnet **Play** deine Charakter- und Persona-Galerien, die Gruppenliste, gespeicherte Chats und den Marketplace. Über **Create → New character** startest du einen Charakter: **From an idea**, **From my notes** und **From a picture** bauen einen mit einem Modell, **Write it myself** öffnet eine leere Karte, **Import a card** übernimmt eine PNG- oder JSON-Karte aus einer anderen App. Die Schaltfläche **New character** auf der Seite Characters und auf Home öffnet dieselbe Auswahl. Mit **Create → New persona** kannst du selbst schreiben, das kurze Interview machen oder eine Datei importieren; es öffnet sich dort, wo du bist, und die Schaltfläche **New persona** in der Persona-Galerie öffnet dasselbe Popup.
 
-## From an idea
+## Ein Charakter mit einem Modell
 
-Schreibe ein paar Worte über den Charakter und halte die Fakten fest, die bleiben müssen, etwa einen Namen oder ein Alter. **Show concepts** liefert drei verschiedene Ansätze. Jeder zeigt, was den Charakter geformt hat, seinen inneren Konflikt und den Aufhänger für eine erste Szene. Drücke **New one** bei einem Konzept, um es zu ersetzen, oder **Three new** für einen frischen Satz, und beantworte die kurzen Fragen, um die Karte zu steuern. Dann wähle eine Tiefe: **Quick** schreibt nur die Karte, **Full** und **Deep** fügen Beispieldialoge hinzu und bieten ein Lorebook für die Personen, Orte und Geheimnisse an, auf die die Karte zeigt. **Adult details** ist standardmäßig aus und wird für einen Charakter unter 18 nie angeboten. Nichts wird gespeichert, bis du **Save** drückst; die Karte öffnet sich dann im Editor. Unter **Models** kannst du Ideen und dem Schreiben eigene Modelle geben; leer bedeutet das Modell von Character writing in Models. Fehlt ein festgehaltener Fakt im Ergebnis, sagt die Überprüfung, welcher.
+**New character** zeigt fünf Wege zum Starten. Drei fragen ein Modell und sagen, was sie kosten: **From an idea** (ein Satz), **From my notes** (ein Text, den du einfügst, ablegst oder aus einer .txt- oder .md-Datei öffnest; was du geschrieben hast, bleibt, und nur die Lücken werden gefüllt) und **From a picture** (ein Vision-Modell sagt, was es sieht, du korrigierst die Worte, und aus ihnen wird der Charakter; das Bild wird das Porträt). Ohne Vision-Modell beschreibst du das Bild selbst. Die anderen beiden, **Write it myself** und **Import a card**, fragen nichts.
+
+Dann kommen drei Schritte, oben im Fenster angezeigt: **Idea**, **Concepts**, **Card**. Drücke einen Schritt, um dorthin zurückzugehen. Zurück und vor kostet nichts; eine Schaltfläche, die ein Modell fragt, sagt, wie viele Aufrufe sie braucht.
+
+1. **Idea.** Schreibe die Idee, die Notizen oder die Worte zum Bild. Unter **Keep exactly** legst du fest, was bleiben muss, etwa ein Name oder ein Alter. **A wish** gibt eine Richtung (dunkler, lustiger). Unter **Models** kannst du Ideen und Schreiben eigene Modelle geben; leer bedeutet das Modell von Character writing in Models. Drücke **Show concepts**.
+2. **Concepts.** Drei verschiedene Entwürfe, nebeneinander (auf dem Telefon einer nach dem anderen). Jeder zeigt, wogegen der Charakter kämpft, und die erste Szene. **Another** macht an dieser Stelle einen neuen, und die Pfeile daneben holen den früheren zurück. **Three new** macht es für alle drei. Tippe ein Merkmal an, um es in jeder nächsten Version zu behalten. Beantworte die kurzen Fragen, mit einer der Antworten oder deinen eigenen Worten, um die Karte zu lenken. Darunter wählst du die **Size**: **Quick** schreibt nur die Karte, **Full** fügt Beispiel-Dialog hinzu, **Deep** fügt auch ein Lorebook und einen zweiten Einstieg hinzu. **Closeness and sex** ist standardmäßig aus und wird für einen Charakter unter 18 nie angeboten. Drücke dann **Write**.
+3. **Card.** Die Teile der Karte sind links aufgelistet (auf dem Telefon einer unter dem anderen; drücke einen Teil, um ihn zu öffnen). Noch ist nichts gespeichert, und jeder Teil lässt sich von Hand ändern.
+
+Die Teile:
+
+- **Who she is** (he, they): der Name, die Tags und das Profile.
+- **Summary**: der Text, den Chats statt der Listen des Profile lesen.
+- **You and the character**: wer du für sie bist, wie gut sie dich kennen, wie sie dich treffen und was sie näher bringt oder zurückstößt. Der Soul startet davon; seine automatische Bewertung behält deine Wahl und füllt den Rest.
+- **People around them**: jeweils mit wer sie für den Charakter sind, wer der Charakter für sie ist und was jetzt zwischen ihnen wahr ist. Sie gehen in Relationships des Profile, und beide Richtungen in den Tab Relations.
+- **First message**, mit dem Szenario, und **Example dialogue**.
+- **Lorebook**, **Portrait** und **Second opening** sind optional: ein Plus markiert, was noch fehlt.
+
+**Redo only this part** schreibt einen Teil neu, mit deinem Wunsch, wenn du einen eintippst, für einen Aufruf. **The version before** holt zurück, was da war. **Keep as is** sperrt einen Teil: ein neuer Aufruf lässt ihn Wort für Wort, auch wenn du die ganze Karte neu schreibst. Wenn du zurückgehst, etwas änderst und **Write again** drückst, bleibt die Karte davor: drücke **The card before**, um zwischen den beiden zu wechseln.
+
+**Checked for you**, neben der Karte, braucht kein Modell. Es sagt, wenn etwas, was du behalten hast, in der Karte oder im Summary fehlt, wenn das Alter an zwei Stellen abweicht (**Show both places** stellt sie nebeneinander), wenn der Beispiel-Dialog älter ist als die Karte, und wenn du schon eine Karte mit diesem Namen hast.
+
+**Save and start chat** öffnet sofort einen Chat, **Save and open editor** öffnet die Karte. Nichts wird als Charakter gespeichert, bis du eines davon drückst. Wenn du das Fenster früher schließt, bleibt der unfertige Charakter in diesem Browser, und ein Modell, das schreibt, macht weiter. **New character** zeigt ihn dann oben mit **Continue** und **Discard**. Nur ein unfertiger Charakter wird behalten; ein neuer nimmt seinen Platz ein, nach einer Frage.
 
 ## Den Editor anordnen
 

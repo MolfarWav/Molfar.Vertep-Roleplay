@@ -1,15 +1,36 @@
-<!-- source: fe521e987784 -->
+<!-- source: d11cb43f8739 -->
 # Karakterler, personalar ve gruplar
 
 Oynadığınız her şey dört bölümde yaşar: Characters, Groups, Personas ve Marketplace. Bu sayfa her birinin ne için olduğunu anlatır; *Your characters*, *The card editor tabs* ve *Groups of characters* Yardım makalelerinde ayrıntılar bulunur.
 
 ## Oyna veya oluştur
 
-Masaüstünde **Play**, karakter ve persona galerilerinizi, grup listenizi, kaydedilmiş sohbetleri ve Marketplace'i açar. Bir karakter başlatmak için **Create → New character** kullanın: **From an idea** bir modelle bir tane oluşturur, **Write it myself** boş bir kart açar, **Import a card** başka bir uygulamadan PNG veya JSON kart alır. Characters sayfasındaki ve Home'daki **New character** düğmesi de aynı seçimi açar. **Create → New persona** yazmanıza, kısa görüşmeyi yapmanıza veya bir dosya içe aktarmanıza izin verir; bulunduğunuz yerde açılır ve persona galerisindeki **New persona** düğmesi de aynı açılır pencereyi açar.
+Masaüstünde **Play**, karakter ve persona galerilerinizi, grup listenizi, kaydedilmiş sohbetleri ve Marketplace'i açar. Bir karakter başlatmak için **Create → New character** kullanın: **From an idea**, **From my notes** ve **From a picture** bir modelle bir tane oluşturur, **Write it myself** boş bir kart açar, **Import a card** başka bir uygulamadan PNG veya JSON kart alır. Characters sayfasındaki ve Home'daki **New character** düğmesi de aynı seçimi açar. **Create → New persona** yazmanıza, kısa görüşmeyi yapmanıza veya bir dosya içe aktarmanıza izin verir; bulunduğunuz yerde açılır ve persona galerisindeki **New persona** düğmesi de aynı açılır pencereyi açar.
 
-## Bir fikirden
+## Bir modelle oluşturulan karakter
 
-Karakter hakkında birkaç sözcük yazın ve ad ya da yaş gibi kalması gereken gerçekleri sabitleyin. **Show concepts** üç farklı yorum verir. Her biri karakteri neyin şekillendirdiğini, iç çatışmasını ve bir ilk sahneye açılan kapıyı gösterir. Bir konsepti değiştirmek için **New one** tuşuna basın veya yepyeni bir set için **Three new** ve kartı yönlendirmek için hızlı soruları yanıtlayın. Sonra bir derinlik seçin: **Quick** yalnızca kartı yazar, **Full** ve **Deep** örnek diyalog ekler ve kartın işaret ettiği kişiler, yerler ve sırlar için bir lorebook sunar. **Adult details** varsayılan olarak kapalıdır ve 18 yaş altı bir karakter için asla sunulmaz. **Save** denene kadar hiçbir şey kaydedilmez; kart sonra düzenleyicide açılır. **Models** altında fikirlere ve yazmaya kendi modellerini verebilirsiniz; boş, Models'teki Character writing modeli anlamına gelir. Sonuçta sabitlenmiş bir gerçek eksikse, inceleme hangisi olduğunu söyler.
+**New character** başlamanın beş yolunu gösterir. Üçü bir modele sorar ve ne kadar tuttuğunu söyler: **From an idea** (tek bir cümle), **From my notes** (yapıştırdığınız, bıraktığınız veya bir .txt ya da .md dosyasından açtığınız bir metin; yazdığınız kalır ve yalnızca boşluklar doldurulur) ve **From a picture** (bir Vision modeli gördüğünü söyler, siz sözleri düzeltirsiniz ve karakter onlardan yapılır; resim portre olur). Vision modeli yoksa resmi kendiniz tarif edersiniz. Diğer ikisi, **Write it myself** ve **Import a card**, hiçbir şey sormaz.
+
+Sonra pencerenin üstünde gösterilen üç adım gelir: **Idea**, **Concepts**, **Card**. Bir adıma dönmek için ona basın. Geri ve ileri gitmek hiçbir şeye mal olmaz; bir modele soran bir düğme kaç çağrı tuttuğunu söyler.
+
+1. **Idea.** Fikri, notları veya resim için sözleri yazın. **Keep exactly** altında bir ad ya da yaş gibi kalması gereken gerçekleri sabitleyin. **A wish** bir yön verir (daha karanlık, daha komik). **Models** altında fikirlere ve yazmaya kendi modellerini verebilirsiniz; boş, Models'te Character yazan model demektir. **Show concepts** düğmesine basın.
+2. **Concepts.** Yan yana üç farklı yorum (telefonda birer birer). Her biri karakterin neyle savaştığını ve ilk sahneyi gösterir. **Another** o yerde yenisini yapar ve yanındaki oklar öncekini geri getirir. **Three new** bunu üçü için yapar. Her sonraki sürümde kalsın diye bir özelliğe dokunun. Kartı yönlendirmek için hızlı soruları, cevaplardan biriyle ya da kendi sözlerinizle yanıtlayın. Aşağıda **Size** seçin: **Quick** yalnızca kartı yazar, **Full** örnek diyalog ekler, **Deep** ayrıca bir lorebook ve ikinci bir açılış ekler. **Closeness and sex** varsayılan olarak kapalıdır ve 18 yaş altı bir karakter için hiç sunulmaz. Sonra **Write** düğmesine basın.
+3. **Card.** Kartın bölümleri solda listelenir (telefonda alt alta; açmak için bir bölüme basın). Henüz hiçbir şey kaydedilmedi ve her bölüm elle değiştirilebilir.
+
+Bölümler:
+
+- **Who she is** (he, they): ad, etiketler ve Profile.
+- **Summary**: sohbetlerin Profile listeleri yerine okuduğu metin.
+- **You and the character**: siz onlar için kimsiniz, sizi ne kadar iyi tanıyorlar, sizinle nasıl tanışıyorlar ve sizi ne yaklaştırır ya da uzaklaştırır. Soul bundan başlar; otomatik değerlendirmesi sizin seçiminizi korur ve gerisini doldurur.
+- **People around them**: her biri, karakter için kim oldukları, karakterin onlar için kim olduğu ve şu anda aralarında neyin doğru olduğuyla. Profile'ın Relationships bölümüne ve iki yönüyle Relations sekmesine girerler.
+- **First message**, senaryoyla birlikte, ve **Example dialogue**.
+- **Lorebook**, **Portrait** ve **Second opening** isteğe bağlıdır: henüz orada olmayanı bir artı işaretler.
+
+**Redo only this part** bir bölümü yeniden yazar, bir dilek yazarsanız onunla, tek çağrı için. **The version before** orada olanı geri getirir. **Keep as is** bir bölümü kilitler: yeni bir çağrı onu kelimesi kelimesine bırakır, tüm kartı yeniden yazdığınızda da. Geri gidip bir şeyi değiştirir ve **Write again** düğmesine basarsanız önceki kart kalır: ikisi arasında geçmek için **The card before** düğmesine basın.
+
+Kartın yanındaki **Checked for you** bir model gerektirmez. Koruduğunuz bir şeyin kartta ya da Summary'de eksik olduğunu, yaşın iki yerde farklı olduğunu (**Show both places** ikisini yan yana koyar), örnek diyaloğun karttan eski olduğunu ve bu ada sahip bir kartınız zaten olduğunu söyler.
+
+**Save and start chat** hemen bir sohbet açar, **Save and open editor** kartı açar. Bunlardan birine basana kadar hiçbir şey karakter olarak kaydedilmez. Pencereyi daha erken kapatırsanız bitmemiş karakter bu tarayıcıda tutulur ve yazmakta olan bir model devam eder. **New character** sonra onu en üstte **Continue** ve **Discard** ile gösterir. Yalnızca bir bitmemiş karakter tutulur; bir sorudan sonra yeni bir tanesi onun yerini alır.
 
 ## Düzenleyiciyi düzenle
 

@@ -6,6 +6,8 @@ export interface CrConcept {
   arc: CrArc | ''
   name: string
   pronouns?: string
+  /** a number, or words; left out when ageless */
+  age?: string
   ageBand: CrAgeBand | ''
   summary: string
   traits: string[]
@@ -15,10 +17,20 @@ export interface CrConcept {
   look?: string
 }
 export interface CrQuestion { q: string; options: string[] }
+export type CrClass = 'romantic' | 'ally' | 'neutral' | 'hostile'
+/** How it starts between the character and {{user}}. */
+export interface CrBond { who: string; /** 0-100, null = not said */ knows: number | null; class: CrClass | ''; closer: string; away: string }
+/** Somebody in the character's life; `back` is who the character is to them. */
+export interface CrPerson { name: string; relation: string; notes: string; back: string }
+export type CrPart = 'who' | 'summary' | 'bond' | 'people' | 'first' | 'opening'
 export interface CrExpansion {
   name: string
   tags: string[]
   profile: Record<string, unknown>
+  /** the character in free prose; '' = none was asked for */
+  summary?: string
+  bond?: CrBond
+  people?: CrPerson[]
   notes: { personality: string; description: string }
   scenario: string
   first_mes: string
@@ -45,6 +57,17 @@ export const CR_PIN_MAX: number
 export const CR_AVOID_MAX: number
 export const CR_LORE_KINDS: readonly CrLoreKind[]
 export const CR_LORE_MAX: number
+export const CR_CLASSES: readonly CrClass[]
+export const CR_PARTS: readonly CrPart[]
+export const CR_PART_PLAIN: readonly CrPart[]
+export const CR_LOOK_SYSTEM: string
+export function crLookMessage(input: unknown): string
+export function crCleanLook(reply: unknown): { text: string; error?: undefined } | { error: string }
+export function crCleanPeople(v: unknown): CrPerson[]
+export function crCleanBond(v: unknown, minor?: boolean): CrBond
+export function crPartSystem(part: unknown, fieldLines: string[]): string
+export function crPartMessage(input: unknown): string
+export function crCleanPart(part: unknown, reply: unknown, cleanProfile: (raw: unknown) => Record<string, unknown>, opts?: { minor?: boolean; adult?: boolean }): { profile?: Record<string, unknown>; summary?: string; bond?: CrBond; people?: CrPerson[]; text?: string; error?: undefined } | { error: string }
 export function crIsMinor(ageBand: unknown, ageText: unknown): boolean
 export function crCleanPins(v: unknown): string[]
 export const CR_CONCEPTS_SYSTEM: string

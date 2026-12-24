@@ -168,7 +168,7 @@ describe("POST /profile/create/*", () => {
     expect(spec.systemPrompt).toContain("appearance: face");
     expect(spec.systemPrompt).toContain("Depth: deep");
     expect(spec.messages[0].content).toContain("Tone? Dark");
-    expect(spec.presetParams.max_tokens).toBe(7000);
+    expect(spec.presetParams.max_tokens).toBe(8500);
     const card = out.json.card;
     expect(card.profile.identity).toEqual({ first: "Name 1", age: "40" });
     expect(card.profile.nonsense).toBeUndefined();
@@ -180,6 +180,52 @@ describe("POST /profile/create/*", () => {
   it("expand: needs a concept", () => {
     const m = memHost({ ...settings });
     expect((handleRoute(post("expand", { kind: "character" }), m.host) as any).status).toBe(400);
+  });
+
+  it("expand: the Summary, the bond and the people beside the Profile, and the kept parts in the request", () => {
+    const { spec, out } = run("expand", { kind: "character", concept: concept(1), notes: "She owes the guild.", keep: [{ part: "First message", text: "My own words." }] }, reply({
+      name: "Name 1", profile: { identity: { first: "Name 1" }, relationships: [{ name: "Pavlo", relation: "nephew", notes: "Ropes.", back: "aunt" }, { relation: "nobody" }] },
+      summary: "Runs the last ferry on the river.", bond: { who: "a debtor", knows: 140, class: "romantic", closer: "You pay.", away: 5 }, first_mes: "The horn.",
+    }));
+    expect(spec.messages[0].content).toContain("She owes the guild.");
+    expect(spec.messages[0].content).toContain("My own words.");
+    const card = out.json.card;
+    expect(card.summary).toBe("Runs the last ferry on the river.");
+    expect(card.bond).toEqual({ who: "a debtor", knows: 100, class: "romantic", closer: "You pay.", away: "" });
+    expect(card.people).toEqual([{ name: "Pavlo", relation: "nephew", notes: "Ropes.", back: "aunt" }]);
+    expect(card.profile.relationships).toBeUndefined();
+  });
+
+  it("the bond of somebody under 18 is never romantic", () => {
+    const young = run("expand", { kind: "character", concept: concept(1, { ageBand: "teen" }) }, reply({ name: "N", profile: { identity: { first: "N" } }, bond: { who: "a friend", class: "romantic" }, first_mes: "Hi." }));
+    expect(young.out.json.card.bond.class).not.toBe("romantic");
+    const part = run("part", { kind: "character", part: "bond", card: { name: "N" }, age: "15" }, reply({ bond: { who: "a friend", class: "romantic" } }));
+    expect(part.out.json.bond.class).not.toBe("romantic");
+  });
+
+  it("part: one part again with the wish and the part as it stands; an unknown part and an empty card are refused", () => {
+    const card = { name: "Ira", description: "A captain." };
+    const s = run("part", { kind: "character", card, part: "summary", current: "Old text.", wish: "colder", pins: ["a ferry"] }, { text: "She runs the last ferry and counts every coin.", model: "c/m" });
+    expect(s.key).toBe("create-part");
+    for (const x of ["A captain.", "Old text.", "colder", "- a ferry"]) expect(s.spec.messages[0].content).toContain(x);
+    expect(s.out.json.summary).toBe("She runs the last ferry and counts every coin.");
+    const o = run("part", { kind: "character", card, part: "opening" }, { text: "The ferry is already in the middle of the river.", model: "c/m" });
+    expect(o.spec.systemPrompt).toContain("second opening");
+    expect(o.out.json.text).toContain("middle of the river");
+    expect(run("part", { kind: "character", card, part: "people" }, reply({ relationships: [] })).out.json).toMatchObject({ ok: false, code: "format" });
+    const m = memHost({ ...settings });
+    expect((handleRoute(post("part", { kind: "character", card, part: "portrait" }), m.host) as any).status).toBe(400);
+    expect((handleRoute(post("part", { kind: "character", part: "summary" }), m.host) as any).status).toBe(400);
+  });
+
+  it("look: the picture goes to the model with a fixed prompt and comes back as plain text", () => {
+    const { spec, out } = run("look", { kind: "character", image: { data: "AAAA", mimeType: "image/png" }, lang: "Ukrainian" }, { text: "A tall woman in a wet oilskin coat, about forty.", model: "c/v" });
+    expect(spec.systemPrompt).toContain("Never say who a real person is");
+    expect(JSON.stringify(spec)).toContain("AAAA");
+    expect(out.json.text).toContain("oilskin");
+    const m = memHost({ ...settings });
+    expect((handleRoute(post("look", { kind: "character" }), m.host) as any).status).toBe(400);
+    expect((handleRoute(post("look", { kind: "character", image: { data: "AAAA", mimeType: "text/html" } }), m.host) as any).status).toBe(400);
   });
 
   it("dialogue and lorebook read the card on screen", () => {

@@ -1,385 +1,214 @@
-import { useMemo, useRef, useState } from 'react'
-import { toast } from 'sonner'
-import { ArrowsClockwise, BookOpen, CaretLeft, CircleNotch, MagicWand, PushPin, X } from '@phosphor-icons/react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowClockwise, CaretLeft, CaretRight, Chat, CircleNotch } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Switch } from '@/components/ui/switch'
-import { Textarea } from '@/components/ui/textarea'
-import { DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { ModelPicker } from '@/components/settings/model-picker'
+import { CreatorCard } from '@/components/create/creator-card'
+import { IdeaStep } from '@/components/create/creator-idea'
+import { ConceptCard, Opt, PinChip, QuestionBox, SMALL, WindowHead, type Key } from '@/components/create/creator-parts'
+import { partTitle, shortName } from '@/components/create/creator-sections'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { useT } from '@/hooks/use-t'
+import { canAsk, cardFresh, conceptIn, conceptsFresh, draftName, madeFrom, pickedConcept, showVersion, togglePin, writeCalls, type CreatorDraft, type CreatorStep, type PartId } from '@/lib/creator/draft'
+import { CR_DEPTHS, crIsMinor, type CrDepth } from '@/lib/creator/packs/character.js'
+import { addPin } from '@/lib/creator/pins'
+import { useCreator } from '@/lib/creator/wizard'
 import { useApp } from '@/lib/store'
-import { uid } from '@/lib/tokens'
 import { cn } from '@/lib/utils'
-import { expandConcept, fetchConcepts, fetchDialogue, fetchLorebook, type CreateFail } from '@/lib/creator/api'
-import { buildCharacter, buildLorebook, layerCard, profileOf } from '@/lib/creator/build'
-import { loadCreatorModels, saveCreatorModels, type CreatorModels } from '@/lib/creator/models'
-import { addPin, missingPins } from '@/lib/creator/pins'
-import { compileProfileText } from '@/lib/profile'
-import { CR_DEPTHS, crIsMinor, type CrConcept, type CrDepth, type CrExpansion, type CrLoreEntry, type CrQuestion } from '@/lib/creator/packs/character.js'
 
-const IDEA_MAX = 1500
-const WISH_MAX = 300
-const EXAMPLES = ['characters.create.example1', 'characters.create.example2', 'characters.create.example3'] as const
-
-type Step = 'idea' | 'concepts' | 'shape' | 'writing' | 'review'
-type Key = Parameters<ReturnType<typeof useT>>[0]
 const depthKey = (d: CrDepth) => `characters.create.depth.${d}` as Key
 
-/** Chips: a radiogroup of short answers, one at a time, tapped again to clear. */
-function Chips({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (v: string) => void }) {
+const Choice = ({ label, id, children }: { label: string; id: string; children: ReactNode }) => (
+  <div role="group" aria-labelledby={id} className="flex items-center gap-2 max-md:flex-col max-md:items-stretch"><span id={id} className="shrink-0 text-xs font-semibold text-muted-foreground max-md:text-sm max-md:text-foreground">{label}</span><div className="flex flex-wrap gap-2">{children}</div></div>
+)
+
+/** Three concepts to compare, the model's questions, and how the card is to be written: one screen. */
+function ConceptsStep({ draft, minor, calls }: { draft: CreatorDraft; minor: boolean; calls: (n: number) => string }) {
+  const t = useT()
+  const phone = useIsMobile()
+  const { busy, edit, ask } = useCreator()
+  const n = draft.slots.length
+  const card = (i: number) => (
+    <ConceptCard
+      key={i} at={i} slot={draft.slots[i]!} picked={draft.picked === i} busy={busy === i || busy === 'concepts'} disabled={busy !== null} pins={draft.pins} phone={phone}
+      onPick={() => edit((d) => ({ ...d, picked: i }))} onAnother={() => void ask(i)} onVersion={(by) => edit((d) => showVersion(d, i, by))} onTrait={(tr) => edit((d) => togglePin(d, tr))}
+    />
+  )
+  const pins = draft.pins.map((p) => <PinChip key={p} fact={p} onRemove={() => edit((d) => togglePin(d, p))} />)
+  const step = (to: number) => edit((d) => ({ ...d, picked: to }))
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-col gap-1.5">
-      <span className="text-xs">{label}</span>
-      <div className="flex flex-wrap gap-1.5">
-        {options.map((o) => (
-          <button
-            key={o}
-            type="button"
-            role="radio"
-            aria-checked={value === o}
-            onClick={() => onChange(value === o ? '' : o)}
-            className={cn('min-h-9 rounded-full border px-3 py-1 text-xs max-md:min-h-11', value === o ? 'border-primary bg-primary/15 text-primary' : 'border-border text-muted-foreground hover:text-foreground')}
-          >{o}</button>
-        ))}
+    <div className="flex flex-col gap-3.5 px-4.5 py-4 max-md:gap-3 max-md:p-3.5">
+      {phone ? (
+        <>
+          {n > 1 && (
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="icon" className="size-10" disabled={draft.picked === 0} onClick={() => step(draft.picked - 1)} aria-label={t('characters.create.conceptBefore')}><CaretLeft className="size-4.5" aria-hidden="true" /></Button>
+              <div className="flex min-w-0 flex-1 justify-center gap-1.5">
+                {draft.slots.map((s, i) => <button key={i} type="button" aria-pressed={draft.picked === i} onClick={() => step(i)} className={cn('flex min-h-10 min-w-0 items-center truncate rounded-full border px-3 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring/60', draft.picked === i ? 'border-cta bg-cta text-cta-foreground' : 'border-muted-foreground/40 text-muted-foreground')}><span className="truncate">{shortName(conceptIn(s)?.name ?? '')}</span></button>)}
+              </div>
+              <Button variant="outline" size="icon" className="size-10" disabled={draft.picked >= n - 1} onClick={() => step(draft.picked + 1)} aria-label={t('characters.create.conceptNext')} data-testid="creator-concept-next"><CaretRight className="size-4.5" aria-hidden="true" /></Button>
+            </div>
+          )}
+          {card(draft.picked)}
+          <p className="text-xs text-muted-foreground">{t('characters.create.keepTrait')}</p>
+          {pins.length > 0 && <div className="flex flex-wrap gap-1.5" data-testid="creator-pins">{pins}</div>}
+        </>
+      ) : (
+        <>
+          <div className="flex items-center gap-2.5">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5" data-testid="creator-pins">
+              <p className="line-clamp-2 min-w-0 text-sm font-semibold">{madeFrom(draft)}</p>{pins}
+            </div>
+            <Button variant="ghost" className={SMALL} onClick={() => edit((d) => ({ ...d, step: 'idea' }))}>{t(draft.source === 'idea' ? 'characters.create.changeIdea' : 'characters.create.changeSource')}</Button>
+            <Button variant="outline" className={SMALL} disabled={busy !== null} onClick={() => void ask()} title={t('characters.create.calls1')} data-testid="creator-reroll-all">
+              {busy === 'concepts' ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <ArrowClockwise className="size-4" aria-hidden="true" />}{t('characters.create.rerollAll')}
+            </Button>
+          </div>
+          <section aria-label={t('characters.create.conceptsAria')} className="grid gap-3 md:grid-cols-2 min-[56rem]:grid-cols-3">{draft.slots.map((_, i) => card(i))}</section>
+        </>
+      )}
+      {draft.questions.length > 0 && (
+        <section aria-label={t('characters.create.questionsTitle')} className={cn('grid gap-3', draft.questions.length > 1 && 'md:grid-cols-2')}>
+          {draft.questions.map((q, i) => <QuestionBox key={q.q} q={q} value={draft.answers[i] ?? ''} onChange={(a) => edit((d) => ({ ...d, answers: { ...d.answers, [i]: a } }))} />)}
+        </section>
+      )}
+      <div className="flex flex-wrap items-center gap-x-4.5 gap-y-3 max-md:flex-col max-md:items-stretch max-md:gap-4">
+        <Choice id="creator-depth" label={t('characters.create.depthTitle')}>
+          {CR_DEPTHS.map((d) => <Opt key={d} on={draft.depth === d} title={t(`${depthKey(d)}Hint` as Key)} onClick={() => edit((x) => ({ ...x, depth: d }))} data-testid={`creator-depth-${d}`}>{`${t(depthKey(d))} · ${calls(writeCalls(draft, d))}`}</Opt>)}
+          {phone && <p className="w-full text-xs text-muted-foreground">{t(`${depthKey(draft.depth)}Hint` as Key)}</p>}
+        </Choice>
+        <Choice id="creator-lang" label={t('characters.create.langTitle')}>
+          <Input value={draft.lang} maxLength={40} aria-labelledby="creator-lang" onChange={(e) => { const lang = e.target.value; edit((d) => ({ ...d, lang })) }} placeholder={t('characters.create.langPlaceholder')} className="h-9 w-32 bg-card text-base max-md:h-11 max-md:w-full" data-testid="creator-lang" />
+        </Choice>
+        <Choice id="creator-adult" label={t('characters.create.adult')}>
+          <Opt on={draft.adult && !minor} disabled={minor} title={t(minor ? 'characters.create.adultMinor' : 'characters.create.adultHint')} onClick={() => edit((d) => ({ ...d, adult: !d.adult }))} aria-labelledby="creator-adult" data-testid="creator-adult">{t(minor ? 'characters.create.adultMinor' : draft.adult ? 'characters.create.on' : 'characters.create.off')}</Opt>
+        </Choice>
       </div>
     </div>
   )
 }
 
-/** "From an idea" (#629): the Creator's wizard for a new character. An idea (with pinned facts) becomes three concepts to
- *  compare; the chosen one is written out as a whole card at the depth picked (Quick, Full, Deep), with example dialogue
- *  and, when the card needs one, its own lorebook. Nothing is saved until Save: the card and the book keep ids reserved
- *  when the wizard opened, so a second Save writes the same records. */
+/** "From an idea", "From my notes", "From a picture" (#629): the Creator's wizard for a new character. What the user gives
+ *  (with pinned facts) becomes three concepts to compare; the chosen one is written out as a whole card, which can be changed
+ *  part by part and then saved, into the editor or straight into a chat. The draft and the calls live in
+ *  lib/creator/wizard.ts, so moving between the steps and closing the popup cost nothing. */
 export function CharacterCreator({ onBack, onClose, onBlank }: { onBack: () => void; onClose: () => void; onBlank: () => void }) {
   const t = useT()
-  const [step, setStep] = useState<Step>('idea')
-  const [idea, setIdea] = useState('')
-  const [wish, setWish] = useState('')
-  const [pins, setPins] = useState<string[]>([])
+  const phone = useIsMobile()
+  const { draft, busy, problem, edit, ask, write, stop, save } = useCreator()
   const [pinDraft, setPinDraft] = useState('')
-  const [models, setModelsState] = useState<CreatorModels>(() => loadCreatorModels())
-  const [concepts, setConcepts] = useState<CrConcept[]>([])
-  const [questions, setQuestions] = useState<CrQuestion[]>([])
-  const [at, setAt] = useState(0)
-  const [answers, setAnswers] = useState<Record<number, string>>({})
-  const [busy, setBusy] = useState<null | 'concepts' | number | 'card' | 'dialogue' | 'lorebook' | 'saving'>(null)
-  const [problem, setProblem] = useState<{ text: string; noModel: boolean } | null>(null)
-  const [depth, setDepth] = useState<CrDepth>('full')
-  const [lang, setLang] = useState('')
-  const [adult, setAdult] = useState(false)
-  const [card, setCard] = useState<CrExpansion | null>(null)
-  const [dialogue, setDialogue] = useState('')
-  const [book, setBook] = useState<{ name: string; entries: CrLoreEntry[] } | null>(null)
-  const abort = useRef<AbortController | null>(null)
-  // ids reserved up front: saving twice writes one card and one book
-  const ids = useRef({ char: uid('char'), book: uid('book'), entries: [] as string[] })
+  const [part, setPart] = useState<PartId | null>(null)
+  const body = useRef<HTMLDivElement>(null)
+  const step = draft?.step ?? 'idea'
+  // each step, and each part on a phone, starts at its top
+  useEffect(() => { if (body.current) body.current.scrollTop = 0 }, [step, part])
+  if (!draft) return null
 
-  const setModels = (m: CreatorModels) => { setModelsState(m); saveCreatorModels(m) }
-  const concept = concepts[at]
-  const minor = !!concept && crIsMinor(concept.ageBand, card?.profile && (card.profile as { identity?: { age?: string } }).identity?.age)
-  const fail = (r: CreateFail) => setProblem({ text: r.error, noModel: r.code === 'no-model' })
-  const start = () => { setProblem(null); const ac = new AbortController(); abort.current = ac; return ac }
+  const go = (s: CreatorStep) => { setPart(null); edit((d) => ({ ...d, step: s })) }
+  const concept = pickedConcept(draft)
+  const minor = !!concept && crIsMinor(concept.ageBand, concept.age)
+  const running = busy !== null && busy !== 'saving'
+  const has = draft.slots.length > 0
+  const calls = (n: number) => (n === 1 ? t('characters.create.calls1') : t('characters.create.callsN', { n }))
+  const price = calls(writeCalls(draft))
+  /** a fact still in the field counts as pinned */
+  const askAll = () => { if (pinDraft.trim()) { edit((d) => ({ ...d, pins: addPin(d.pins, pinDraft) })); setPinDraft('') } void ask() }
+  const open = phone && step === 'card' ? part : null
+  const back = () => { if (open) setPart(null); else if (step === 'idea') onBack(); else go(step === 'card' ? 'concepts' : 'idea') }
+  const openModels = () => { onClose(); useApp.getState().setView('models') }
 
-  const pin = () => { setPins((p) => addPin(p, pinDraft)); setPinDraft('') }
+  const spent = t(draft.calls === 0 ? 'characters.create.spent0' : draft.calls === 1 ? 'characters.create.spent1' : 'characters.create.spentN', { n: draft.calls })
+  const status = busy === 'card' ? t('characters.create.writingCard', { name: concept?.name ?? '' })
+    : busy === 'look' ? t('characters.create.looking')
+      : busy === 'concepts' || typeof busy === 'number' ? t('characters.create.writingConcepts')
+        : running && draft.written ? t('characters.create.writingPart', { part: partTitle(t, busy, draft.written) }) : ''
+  const fresh = conceptsFresh(draft) && !pinDraft.trim()
+  const primary = 'h-10 px-4 font-semibold max-md:h-12 max-md:w-full max-md:text-heading'
+  const second = 'h-10 px-4 max-md:h-11 max-md:w-full'
+  const spinner = <CircleNotch className="size-4 animate-spin" aria-hidden="true" />
 
-  /** Three concepts (or, with `slot`, a new one in that place). The others on screen go along as "avoid". */
-  const askConcepts = async (slot?: number) => {
-    const ac = start()
-    setBusy(slot === undefined ? 'concepts' : slot)
-    try {
-      const avoid = concepts.filter((_, i) => i !== slot).map((c) => `${c.angle}: ${c.name}`)
-      const r = await fetchConcepts({ idea: idea.trim(), ...(wish.trim() ? { wish: wish.trim() } : {}), pins, ...(avoid.length ? { avoid } : {}), ...(slot === undefined ? {} : { count: 1 as const }), ...(lang.trim() ? { lang: lang.trim() } : {}) }, models.ideas, ac.signal)
-      if (!r.ok) { fail(r); return }
-      if (slot === undefined) { setConcepts(r.concepts); setQuestions(r.questions); setAt(0); setAnswers({}) } else {
-        setConcepts((cs) => cs.map((c, i) => (i === slot ? r.concepts[0]! : c)))
-      }
-      setStep('concepts')
-    } catch { /* cancelled */ } finally { setBusy(null) }
-  }
+  const stepButtons = step === 'idea' ? (
+    <>
+      {has && !fresh && <Button variant="outline" className={second} onClick={() => go('concepts')} data-testid="creator-to-concepts">{t('characters.create.toConcepts')}</Button>}
+      {has && fresh
+        ? <Button className={primary} onClick={() => go('concepts')} data-testid="creator-to-concepts">{t('characters.create.toConcepts')}</Button>
+        : <Button className={primary} disabled={!canAsk(draft)} onClick={askAll} data-testid="creator-ask">{t(has ? 'characters.create.askAgain' : 'characters.create.ask')}</Button>}
+    </>
+  ) : step === 'concepts' ? (
+    <>
+      {cardFresh(draft)
+        ? <Button className={primary} onClick={() => go('card')} data-testid="creator-to-card">{t('characters.create.toCard')}</Button>
+        : (
+          <>
+            {draft.written && <Button variant="outline" className={cn(second, 'max-md:order-2')} onClick={() => go('card')} data-testid="creator-to-card">{t('characters.create.toCard')}</Button>}
+            <Button className={cn(primary, 'min-w-0 max-w-full')} disabled={!concept} onClick={() => void write()} data-testid="creator-write"><span className="truncate">{t(draft.written ? 'characters.create.writeAgain' : phone ? 'characters.create.use' : 'characters.create.write', { name: shortName(concept?.name ?? ''), calls: price })}</span></Button>
+          </>
+        )}
+      {phone && (
+        <div className="order-3 grid w-full grid-cols-2 gap-2">
+          <Button variant="outline" className="h-11 min-w-0" onClick={() => void ask(draft.picked)} data-testid="creator-reroll-one"><ArrowClockwise className="size-4" aria-hidden="true" /><span className="truncate">{t('characters.create.anotherNamed', { name: shortName(concept?.name ?? '') })}</span></Button>
+          <Button variant="outline" className="h-11 min-w-0" onClick={() => void ask()} data-testid="creator-reroll-all">{t('characters.create.rerollAll')}</Button>
+        </div>
+      )}
+    </>
+  ) : (
+    <>
+      <Button variant="outline" className={cn(second, 'max-md:order-2')} disabled={busy !== null} onClick={() => save('editor', onClose)} data-testid="creator-save">{t('characters.create.saveEdit')}</Button>
+      <Button className={primary} disabled={busy !== null} onClick={() => save('chat', onClose)} data-testid="creator-save-chat">
+        {busy === 'saving' ? spinner : <Chat className="size-4" aria-hidden="true" />}{t('characters.create.saveChat')}
+      </Button>
+    </>
+  )
 
-  /** The chosen concept as a whole card, then (Full, Deep) its example dialogue. */
-  const write = async () => {
-    if (!concept) return
-    const ac = start()
-    setStep('writing')
-    setBusy('card')
-    setCard(null); setDialogue(''); setBook(null)
-    let got: CrExpansion | null = null
-    try {
-      const qa = questions.flatMap((q, i) => (answers[i] ? [{ q: q.q, a: answers[i]! }] : []))
-      const r = await expandConcept({ concept, idea: idea.trim(), answers: qa, pins, depth, ...(lang.trim() ? { lang: lang.trim() } : {}), ...(wish.trim() ? { wish: wish.trim() } : {}), adult: adult && !crIsMinor(concept.ageBand, '') }, models.writing, ac.signal)
-      if (!r.ok) { fail(r); setStep('shape'); return }
-      got = r.card
-      setCard(r.card)
-      if (depth !== 'quick') {
-        setBusy('dialogue')
-        const d = await fetchDialogue(layerCard(r.card), models.writing, ac.signal)
-        if (d.ok) setDialogue(d.mes_example)
-        else toast.error(t('characters.create.dialogueFailed', { error: d.error }))
-      }
-      setStep('review')
-    } catch { setStep(got ? 'review' : 'shape') } finally { setBusy(null) }
-  }
-
-  const writeBook = async () => {
-    if (!card) return
-    const ac = start()
-    setBusy('lorebook')
-    try {
-      const r = await fetchLorebook(layerCard(card), card.lore.reason, models.writing, ac.signal)
-      if (!r.ok) { fail(r); return }
-      setBook(r.lorebook)
-    } catch { /* cancelled */ } finally { setBusy(null) }
-  }
-
-  const save = () => {
-    if (!card) return
-    setBusy('saving')
-    const app = useApp.getState()
-    const id = ids.current
-    const now = Date.now()
-    const withBook = !!book?.entries.length
-    while (id.entries.length < (book?.entries.length ?? 0)) id.entries.push(uid('we'))
-    const char = buildCharacter(id.char, now, card, { exampleDialogue: dialogue, bookId: withBook ? id.book : null })
-    const saveCard = () => app.saveNewCharacter(char, (ok) => {
-      setBusy(null)
-      if (!ok) return
-      toast.success(t('characters.create.saved', { name: char.name }))
-      onClose()
-      useApp.getState().openCharacterOnTab(char.id, 'core')
-    })
-    if (withBook && book) {
-      app.saveNewLorebook(buildLorebook(id.book, book.name || card.name, book.entries, id.char, (i) => id.entries[i]!), (ok) => { if (ok) saveCard(); else setBusy(null) })
-    } else saveCard()
-  }
-
-  const cardText = useMemo(() => (card ? [compileProfileText(profileOf(card)), card.scenario, card.first_mes, dialogue].join('\n') : ''), [card, dialogue])
-  const lost = card ? missingPins(pins, `${card.name}\n${cardText}`) : []
-
-  const title = { idea: t('characters.create.ideaTitle'), concepts: t('characters.create.conceptsTitle'), shape: t('characters.create.shapeTitle'), writing: t('characters.create.writingTitle'), review: t('characters.create.reviewTitle') }[step]
-  const hint = { idea: t('characters.create.ideaHint'), concepts: t('characters.create.conceptsHint'), shape: t('characters.create.shapeHint'), writing: t('characters.create.writingHint'), review: t('characters.create.reviewHint') }[step]
-  const back = () => {
-    abort.current?.abort()
-    if (step === 'idea') onBack()
-    else if (step === 'concepts') setStep('idea')
-    else if (step === 'shape' || step === 'writing') setStep('concepts')
-    else setStep('shape')
-  }
-  const waiting = busy !== null && busy !== 'saving'
+  const at = { idea: 1, concepts: 2, card: 3 }[step]
+  const note = `${t('characters.create.stepOf', { n: at })} · ${step === 'card' ? t('characters.create.notSavedShort') : spent.replace(/\.$/, '')}`
+  const phoneTitle = open && draft.written ? partTitle(t, open, draft.written) : step === 'card' ? draftName(draft) || t('characters.create.unnamed') : t(step === 'idea' ? 'characters.new.title' : 'characters.create.stepConcepts')
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{hint}</DialogDescription>
-      </DialogHeader>
+      <WindowHead steps={{ step, open: { idea: true, concepts: has, card: !!draft.written }, onStep: go }} phone={{ title: phoneTitle, note, onBack: back }} />
 
-      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto" data-testid={`creator-step-${step}`}>
-        {step === 'idea' && (
-          <>
-            <Textarea value={idea} onChange={(e) => setIdea(e.target.value.slice(0, IDEA_MAX))} rows={5} placeholder={t('characters.create.ideaPlaceholder')} aria-label={t('characters.create.ideaLabel')} className="text-base md:text-sm" data-testid="creator-idea" />
-            <div className="flex flex-wrap gap-1.5">
-              {EXAMPLES.map((k) => (
-                <button key={k} type="button" onClick={() => setIdea(t(k))} className="min-h-9 rounded-full border border-border px-3 py-1 text-left text-xs text-muted-foreground transition-colors hover:text-foreground max-md:min-h-11">{t(k)}</button>
-              ))}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium">{t('characters.create.pinsTitle')}</span>
-              <span className="text-caption text-muted-foreground">{t('characters.create.pinsHint')}</span>
-              <div className="flex gap-2">
-                <Input value={pinDraft} onChange={(e) => setPinDraft(e.target.value.slice(0, 120))} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); pin() } }} placeholder={t('characters.create.pinPlaceholder')} aria-label={t('characters.create.pinsTitle')} className="h-11 text-base md:h-8 md:text-sm" data-testid="creator-pin-input" />
-                <Button variant="outline" className="h-11 md:h-8" disabled={!pinDraft.trim() || pins.length >= 12} onClick={pin}><PushPin className="size-4" aria-hidden="true" />{t('characters.create.pinAdd')}</Button>
-              </div>
-              {pins.length > 0 && (
-                <div className="flex flex-wrap gap-1.5" data-testid="creator-pins">
-                  {pins.map((p) => (
-                    <span key={p} className="flex min-h-9 items-center gap-1 rounded-full border border-primary/50 bg-primary/10 pl-3 text-xs">
-                      {p}
-                      <button type="button" onClick={() => setPins((ps) => ps.filter((x) => x !== p))} aria-label={t('characters.create.pinRemove', { pin: p })} className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground max-md:size-11"><X className="size-3.5" aria-hidden="true" /></button>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium">{t('characters.create.wishTitle')}</span>
-              <Textarea value={wish} onChange={(e) => setWish(e.target.value.slice(0, WISH_MAX))} rows={2} placeholder={t('characters.create.wishPlaceholder')} aria-label={t('characters.create.wishTitle')} className="text-base md:text-sm" />
-            </div>
-            <details className="rounded-lg border border-border p-3">
-              <summary className="cursor-pointer text-xs font-medium max-md:min-h-11 max-md:content-center">{t('characters.create.modelsTitle')}</summary>
-              <div className="mt-3 grid gap-3 md:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-xs">{t('characters.create.modelIdeas')}</span>
-                  <ModelPicker value={models.ideas} onChange={(v) => setModels({ ...models, ideas: v })} allowChatDefault chatDefaultLabel={t('characters.create.modelDefault')} ariaLabel={t('characters.create.modelIdeas')} />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-xs">{t('characters.create.modelWriting')}</span>
-                  <ModelPicker value={models.writing} onChange={(v) => setModels({ ...models, writing: v })} allowChatDefault chatDefaultLabel={t('characters.create.modelDefault')} ariaLabel={t('characters.create.modelWriting')} />
-                </div>
-              </div>
-              <p className="mt-2 text-caption text-muted-foreground">{t('characters.create.modelsHint')}</p>
-            </details>
-          </>
-        )}
-
-        {step === 'concepts' && (
-          <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div className="flex min-w-0 flex-col gap-2">
-              <div role="tablist" aria-label={t('characters.create.conceptsAria')} className="flex gap-1.5 overflow-x-auto">
-                {concepts.map((c, i) => (
-                  <button key={`${i}|${c.name}`} type="button" role="tab" aria-selected={i === at} onClick={() => setAt(i)} className={cn('flex min-h-11 min-w-0 flex-1 flex-col items-start rounded-lg border px-2.5 py-1 text-left', i === at ? 'border-primary bg-primary/10' : 'border-border text-muted-foreground hover:text-foreground')} data-testid="creator-concept-tab">
-                    <span className="max-w-full truncate text-caption uppercase tracking-wider">{c.angle}</span>
-                    <span className="max-w-full truncate text-sm font-semibold text-foreground">{c.name}</span>
-                  </button>
-                ))}
-              </div>
-              {concept && (
-                <div role="tabpanel" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3" data-testid="creator-concept">
-                  <div className="flex items-start gap-2">
-                    <div className="min-w-0 flex-1">
-                      <span className="text-caption uppercase tracking-wider text-muted-foreground">{concept.angle}{concept.arc && ` · ${t(`characters.create.arc.${concept.arc}` as Key)}`}{concept.ageBand && ` · ${concept.ageBand}`}</span>
-                      <h3 className="text-lg font-bold">{concept.name}{concept.pronouns && <span className="ml-2 text-xs font-normal text-muted-foreground">{concept.pronouns}</span>}</h3>
-                    </div>
-                    <Button variant="ghost" className="h-11 shrink-0 md:h-8" disabled={busy !== null} onClick={() => void askConcepts(at)} data-testid="creator-reroll-one">
-                      {busy === at ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <ArrowsClockwise className="size-4" aria-hidden="true" />}{t('characters.create.rerollOne')}
-                    </Button>
-                  </div>
-                  <p className="text-sm">{concept.summary}</p>
-                  {concept.traits.length > 0 && <div className="flex flex-wrap gap-1.5">{concept.traits.map((tr) => <span key={tr} className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground">{tr}</span>)}</div>}
-                  <dl className="grid gap-1 text-xs">
-                    {concept.pressure && <div><dt className="inline font-medium">{t('characters.create.pressure')}: </dt><dd className="inline text-muted-foreground">{concept.pressure}</dd></div>}
-                    {concept.contradiction && <div><dt className="inline font-medium">{t('characters.create.contradiction')}: </dt><dd className="inline text-muted-foreground">{concept.contradiction}</dd></div>}
-                    {concept.hook && <div><dt className="inline font-medium">{t('characters.create.hook')}: </dt><dd className="inline text-muted-foreground">{concept.hook}</dd></div>}
-                    {concept.look && <div><dt className="inline font-medium">{t('characters.create.look')}: </dt><dd className="inline text-muted-foreground">{concept.look}</dd></div>}
-                  </dl>
-                </div>
-              )}
-            </div>
-            <div className="flex min-w-0 flex-col gap-3">
-              {questions.length > 0 && <h4 className="text-sm font-semibold">{t('characters.create.questionsTitle')}</h4>}
-              {questions.map((q, qi) => <Chips key={q.q} label={q.q} options={q.options} value={answers[qi] ?? ''} onChange={(v) => setAnswers((a) => ({ ...a, [qi]: v }))} />)}
-              {pins.length > 0 && <p className="text-caption text-muted-foreground">{t('characters.create.pinsKept', { n: pins.length })}</p>}
-            </div>
-          </div>
-        )}
-
-        {step === 'shape' && (
-          <>
-            <div className="flex flex-col gap-1.5">
-              <h4 className="text-sm font-semibold">{t('characters.create.depthTitle')}</h4>
-              <div role="radiogroup" aria-label={t('characters.create.depthTitle')} className="grid grid-cols-3 gap-1.5">
-                {CR_DEPTHS.map((d) => (
-                  <button key={d} type="button" role="radio" aria-checked={depth === d} onClick={() => setDepth(d)} className={cn('flex min-h-14 flex-col items-start justify-center rounded-lg border px-2.5 py-1.5 text-left', depth === d ? 'border-primary bg-primary/10' : 'border-border text-muted-foreground hover:text-foreground')} data-testid={`creator-depth-${d}`}>
-                    <span className="text-sm font-semibold text-foreground">{t(depthKey(d))}</span>
-                    <span className="text-caption">{t(`${depthKey(d)}Hint` as Key)}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium">{t('characters.create.langTitle')}</span>
-              <Input value={lang} onChange={(e) => setLang(e.target.value.slice(0, 40))} placeholder={t('characters.create.langPlaceholder')} className="h-11 text-base md:h-8 md:text-sm" />
-            </label>
-            <label className={cn('flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border px-3', minor && 'opacity-60')}>
-              <span className="flex flex-col">
-                <span className="text-sm">{t('characters.create.adult')}</span>
-                <span className="text-caption text-muted-foreground">{minor ? t('characters.create.adultMinor') : t('characters.create.adultHint')}</span>
-              </span>
-              <Switch checked={adult && !minor} disabled={minor} onCheckedChange={(v) => setAdult(!!v)} aria-label={t('characters.create.adult')} />
-            </label>
-          </>
-        )}
-
-        {step === 'writing' && (
-          <p role="status" className="flex items-center gap-2 text-sm" data-testid="creator-writing">
-            <CircleNotch className="size-4 animate-spin" aria-hidden="true" />
-            {busy === 'dialogue' ? t('characters.create.writingDialogue') : t('characters.create.writingCard', { name: concept?.name ?? '' })}
-          </p>
-        )}
-
-        {step === 'review' && card && (
-          <div className="flex flex-col gap-3" data-testid="creator-review">
-            <div className="rounded-xl border border-border bg-card p-3">
-              <h3 className="text-lg font-bold">{card.name}</h3>
-              {card.tags.length > 0 && <div className="mt-1 flex flex-wrap gap-1.5">{card.tags.map((tg) => <span key={tg} className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground">{tg}</span>)}</div>}
-              {card.scenario && <p className="mt-2 text-xs text-muted-foreground">{card.scenario}</p>}
-            </div>
-            {lost.length > 0 && (
-              <div role="alert" className="rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-xs" data-testid="creator-pins-lost">
-                {t('characters.create.pinsLost', { pins: lost.join('; ') })}
-              </div>
-            )}
-            <details open className="rounded-lg border border-border p-3">
-              <summary className="cursor-pointer text-sm font-medium max-md:min-h-11 max-md:content-center">{t('characters.create.firstMessage')}</summary>
-              <p className="mt-2 whitespace-pre-wrap text-sm">{card.first_mes}</p>
-            </details>
-            <details className="rounded-lg border border-border p-3">
-              <summary className="cursor-pointer text-sm font-medium max-md:min-h-11 max-md:content-center">{t('characters.create.profileText')}</summary>
-              <p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">{compileProfileText(profileOf(card))}</p>
-            </details>
-            {dialogue && (
-              <details className="rounded-lg border border-border p-3">
-                <summary className="cursor-pointer text-sm font-medium max-md:min-h-11 max-md:content-center">{t('characters.create.dialogue')}</summary>
-                <p className="mt-2 whitespace-pre-wrap text-xs text-muted-foreground">{dialogue}</p>
-              </details>
-            )}
-            <div className="flex flex-col gap-2 rounded-lg border border-border p-3" data-testid="creator-lore">
-              <div className="flex items-center gap-2">
-                <BookOpen className="size-4 shrink-0" aria-hidden="true" />
-                <span className="min-w-0 flex-1 text-sm font-medium">{t('characters.create.loreTitle')}</span>
-                {!book && depth !== 'quick' && (
-                  <Button variant="outline" className="h-11 md:h-8" disabled={busy !== null} onClick={() => void writeBook()} data-testid="creator-lore-write">
-                    {busy === 'lorebook' && <CircleNotch className="size-4 animate-spin" aria-hidden="true" />}{t('characters.create.loreWrite')}
-                  </Button>
-                )}
-                {book && <Button variant="ghost" className="h-11 md:h-8" onClick={() => setBook(null)}>{t('characters.create.loreDrop')}</Button>}
-              </div>
-              {!book && <p className="text-xs text-muted-foreground">{depth === 'quick' ? t('characters.create.loreQuick') : card.lore.needed ? t('characters.create.loreNeeded', { reason: card.lore.reason }) : t('characters.create.loreNotNeeded')}</p>}
-              {book && (
-                <ul className="flex flex-col gap-1.5">
-                  {book.entries.map((e) => (
-                    <li key={e.title} className="flex items-start gap-2 text-xs">
-                      <span className="min-w-0 flex-1"><span className="font-medium">{e.title}</span> <span className="text-muted-foreground">· {e.keys.join(', ')}{e.secret ? ` · ${t('characters.create.loreSecret')}` : ''}{e.constant ? ` · ${t('characters.create.loreConstant')}` : ''}</span></span>
-                      <button type="button" onClick={() => setBook((b) => (b ? { ...b, entries: b.entries.filter((x) => x !== e) } : b))} aria-label={t('characters.create.loreRemove', { title: e.title })} className="flex size-9 shrink-0 items-center justify-center rounded text-muted-foreground hover:text-foreground max-md:size-11"><X className="size-3.5" aria-hidden="true" /></button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        )}
-
+      <div ref={body} className={cn('flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain', step === 'card' && 'md:overflow-hidden')} data-testid={`creator-step-${step}`}>
         {problem && (
-          <div role="alert" className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm" data-testid="creator-problem">
-            <p>{problem.noModel ? t('characters.create.noModel') : t('characters.create.failed', { error: problem.text })}</p>
-            {problem.noModel && <Button variant="outline" className="h-11 w-fit md:h-8" onClick={onBlank}>{t('characters.new.blank')}</Button>}
+          <div role="alert" className="m-4 mb-0 flex shrink-0 flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm" data-testid="creator-problem">
+            <p>{problem.text}</p>
+            {problem.noModel && (
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" className={SMALL} onClick={openModels} data-testid="creator-open-models">{t('characters.create.openModels')}</Button>
+                <Button variant="ghost" className={SMALL} onClick={onBlank}>{t('characters.new.blank')}</Button>
+              </div>
+            )}
           </div>
         )}
+        <div className="min-h-0 flex-1">
+          {step === 'idea' && <IdeaStep draft={draft} pinDraft={pinDraft} onDraft={setPinDraft} onModels={openModels} />}
+          {step === 'concepts' && <ConceptsStep draft={draft} minor={minor} calls={calls} />}
+          {step === 'card' && <CreatorCard draft={draft} part={part} onPart={setPart} onClose={onClose} />}
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-auto text-xs text-muted-foreground max-md:basis-full">{t('characters.create.foot')}</span>
-        <Button variant="ghost" className="h-11 md:h-8" onClick={back} disabled={busy === 'saving'}>
-          <CaretLeft className="size-4" aria-hidden="true" />{t('characters.create.back')}
-        </Button>
-        {waiting ? (
-          <Button variant="outline" className="h-11 md:h-8" onClick={() => abort.current?.abort()} data-testid="creator-stop">{t('characters.create.stop')}</Button>
-        ) : (
-          <>
-            <Button variant="ghost" className="h-11 md:h-8" onClick={() => { abort.current?.abort(); onClose() }}>{t('characters.create.cancel')}</Button>
-            {step === 'idea' && <Button className="h-11 md:h-8" disabled={!idea.trim()} onClick={() => void askConcepts()} data-testid="creator-ask"><MagicWand className="size-4" aria-hidden="true" />{t('characters.create.ask')}</Button>}
-            {step === 'concepts' && (
-              <>
-                <Button variant="outline" className="h-11 md:h-8" onClick={() => void askConcepts()} data-testid="creator-reroll-all"><ArrowsClockwise className="size-4" aria-hidden="true" />{t('characters.create.rerollAll')}</Button>
-                <Button className="h-11 md:h-8" disabled={!concept} onClick={() => setStep('shape')} data-testid="creator-pick">{t('characters.create.pick')}</Button>
-              </>
-            )}
-            {step === 'shape' && <Button className="h-11 md:h-8" onClick={() => void write()} data-testid="creator-write">{t('characters.create.write')}</Button>}
-            {step === 'review' && <Button className="h-11 md:h-8" disabled={busy === 'saving'} onClick={save} data-testid="creator-save">{busy === 'saving' && <CircleNotch className="size-4 animate-spin" aria-hidden="true" />}{t('characters.create.save')}</Button>}
-          </>
-        )}
-      </div>
+      {(!open || running) && (
+        <footer className="flex shrink-0 items-center gap-2.5 border-t border-border bg-card px-4.5 py-3 max-md:flex-wrap max-md:px-3.5 max-md:pb-4.5" data-testid="creator-footer">
+          {!phone && (
+            <Button variant="ghost" className="h-10" onClick={back} disabled={busy === 'saving'} data-testid="creator-back">
+              <CaretLeft className="size-4" aria-hidden="true" />{t(step === 'idea' ? 'characters.create.waysBack' : step === 'concepts' ? 'characters.create.stepIdea' : 'characters.create.stepConcepts')}
+            </Button>
+          )}
+          {running ? (
+            <>
+              <p role="status" className="flex min-w-0 flex-1 items-center gap-2 text-base" data-testid="creator-writing">
+                {spinner}
+                <span className="min-w-0"><span className="block font-medium">{status}</span><span className="block text-xs text-muted-foreground">{t('characters.create.canClose')}</span></span>
+              </p>
+              <Button variant="outline" className="h-10 max-md:h-11" onClick={stop} data-testid="creator-stop">{t('characters.create.stop')}</Button>
+            </>
+          ) : (
+            <>
+              {!phone && <p className="min-w-0 flex-1 text-base text-muted-foreground" data-testid="creator-spent">{spent}{draft.calls > 0 && ` ${t(step === 'card' ? 'characters.create.keptIfBack' : 'characters.create.backFree')}`}</p>}
+              {stepButtons}
+            </>
+          )}
+        </footer>
+      )}
     </>
   )
 }

@@ -1,15 +1,36 @@
-<!-- source: fe521e987784 -->
+<!-- source: d11cb43f8739 -->
 # Postacie, persony i grupy
 
 Wszystko, czym grasz, znajduje się w czterech sekcjach: Characters, Groups, Personas i Marketplace. Ta strona mówi, do czego służy każda z nich; szczegóły znajdziesz w artykułach pomocy *Your characters*, *The card editor tabs* i *Groups of characters*.
 
 ## Zagraj lub twórz
 
-Na komputerze **Play** otwiera galerie postaci i person, listę grup, zapisane czaty oraz Marketplace. Użyj **Create → New character**, aby zacząć postać: **From an idea** buduje ją z modelem, **Write it myself** otwiera pustą kartę, **Import a card** przyjmuje kartę PNG lub JSON z innej aplikacji. Przycisk **New character** na stronie Characters i na Home otwiera ten sam wybór. **Create → New persona** pozwala napisać personę, wziąć udział w krótkim wywiadzie lub zaimportować plik; otwiera się tam, gdzie jesteś, a przycisk **New persona** w galerii person otwiera to samo okno.
+Na komputerze **Play** otwiera galerie postaci i person, listę grup, zapisane czaty oraz Marketplace. Użyj **Create → New character**, aby zacząć postać: **From an idea**, **From my notes** i **From a picture** budują ją z modelem, **Write it myself** otwiera pustą kartę, **Import a card** przyjmuje kartę PNG lub JSON z innej aplikacji. Przycisk **New character** na stronie Characters i na Home otwiera ten sam wybór. **Create → New persona** pozwala napisać personę, wziąć udział w krótkim wywiadzie lub zaimportować plik; otwiera się tam, gdzie jesteś, a przycisk **New persona** w galerii person otwiera to samo okno.
 
-## Z pomysłu
+## Postać stworzona z modelem
 
-Napisz kilka słów o postaci i przypnij fakty, które muszą zostać, takie jak imię lub wiek. **Show concepts** daje trzy różne ujęcia. Każde pokazuje, co ukształtowało postać, jej wewnętrzny konflikt i zaczepkę do pierwszej sceny. Naciśnij **New one** przy koncepcie, aby go zastąpić, albo **Three new** dla świeżego zestawu, i odpowiedz na szybkie pytania, aby pokierować kartą. Potem wybierz głębokość: **Quick** pisze tylko kartę, **Full** i **Deep** dodają przykładowy dialog i oferują lorebook o ludziach, miejscach i sekretach, na które wskazuje karta. **Adult details** jest domyślnie wyłączone i nigdy nie jest oferowane dla postaci poniżej 18 lat. Nic nie jest zapisywane, dopóki nie naciśniesz **Save**; karta otwiera się wtedy w edytorze. Pod **Models** możesz dać pomysłom i pisaniu własne modele; puste oznacza model Character writing w Models. Jeśli przypięty fakt brakuje w wyniku, przegląd mówi który.
+**New character** pokazuje pięć sposobów na start. Trzy pytają model i mówią, ile kosztują: **From an idea** (jedno zdanie), **From my notes** (tekst, który wklejasz, przeciągasz lub otwierasz z pliku .txt albo .md; to, co napisałeś, zostaje, a wypełniane są tylko luki) i **From a picture** (model Vision mówi, co widzi, ty poprawiasz słowa, a postać powstaje z nich; obraz staje się portretem). Bez modelu Vision opisujesz obraz sam. Pozostałe dwa, **Write it myself** i **Import a card**, o nic nie pytają.
+
+Potem są trzy kroki, pokazane na górze okna: **Idea**, **Concepts**, **Card**. Naciśnij krok, aby do niego wrócić. Cofanie i przechodzenie dalej nic nie kosztuje; przycisk, który pyta model, mówi, ile wywołań potrzeba.
+
+1. **Idea.** Napisz pomysł, notatki lub słowa do obrazu. Pod **Keep exactly** przypnij fakty, które muszą zostać, takie jak imię czy wiek. **A wish** nadaje kierunek (mroczniej, śmieszniej). Pod **Models** możesz dać pomysłom i pisaniu własne modele; puste oznacza model Character writing w Models. Naciśnij **Show concepts**.
+2. **Concepts.** Trzy różne wersje, obok siebie (na telefonie po jednej). Każda pokazuje, z czym postać walczy, i pierwszą scenę. **Another** tworzy nową w tym miejscu, a strzałki obok przywracają wcześniejszą. **Three new** robi to dla wszystkich trzech. Dotknij cechy, aby zachować ją w każdej następnej wersji. Odpowiedz na krótkie pytania, jednym z odpowiedzi lub własnymi słowami, aby pokierować kartą. Poniżej wybierz **Size**: **Quick** pisze tylko kartę, **Full** dodaje przykładowy dialog, **Deep** dodaje też lorebook i drugie otwarcie. **Closeness and sex** jest domyślnie wyłączone i nigdy nie jest proponowane dla postaci poniżej 18 lat. Potem naciśnij **Write**.
+3. **Card.** Części karty są wymienione po lewej (na telefonie jedna pod drugą; naciśnij część, aby ją otworzyć). Nic nie jest jeszcze zapisane i każdą część można zmienić ręcznie.
+
+Części:
+
+- **Who she is** (he, they): imię, tagi i Profile.
+- **Summary**: tekst, który czytają czaty zamiast list z Profile.
+- **You and the character**: kim jesteś dla nich, jak dobrze cię znają, jak cię spotykają i co was zbliża lub odsuwa. Soul zaczyna od tego; jego automatyczna ocena zachowuje twój wybór i wypełnia resztę.
+- **People around them**: każda osoba z tym, kim jest dla postaci, kim postać jest dla niej i co jest między nimi teraz. Trafiają do Relationships w Profile, a oba kierunki do zakładki Relations.
+- **First message**, ze scenariuszem, i **Example dialogue**.
+- **Lorebook**, **Portrait** i **Second opening** są opcjonalne: plus oznacza to, czego jeszcze nie ma.
+
+**Redo only this part** pisze jedną część od nowa, z twoim życzeniem, jeśli je wpiszesz, za jedno wywołanie. **The version before** przywraca to, co było. **Keep as is** blokuje część: nowe wywołanie zostawia ją słowo w słowo, także gdy piszesz całą kartę od nowa. Jeśli cofniesz się, coś zmienisz i naciśniesz **Write again**, poprzednia karta zostaje: naciśnij **The card before**, aby przełączać się między dwiema.
+
+**Checked for you**, obok karty, nie potrzebuje modelu. Mówi, kiedy czegoś, co zachowałeś, brakuje w karcie lub w Summary, kiedy wiek różni się w dwóch miejscach (**Show both places** stawia je obok siebie), kiedy przykładowy dialog jest starszy niż karta i kiedy masz już kartę o tej nazwie.
+
+**Save and start chat** otwiera czat od razu, **Save and open editor** otwiera kartę. Nic nie jest zapisane jako postać, dopóki nie naciśniesz jednego z nich. Jeśli zamkniesz okno wcześniej, niedokończona postać zostaje w tej przeglądarce, a model, który pisze, pisze dalej. **New character** pokazuje ją wtedy na górze z **Continue** i **Discard**. Zachowana jest tylko jedna niedokończona postać; nowa zajmuje jej miejsce, po pytaniu.
 
 ## Rozmieszczanie edytora
 

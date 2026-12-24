@@ -3795,8 +3795,20 @@ function withLorebookAliases(fsx, souls, cardIds, extraLorebookIds) {
 /** Add the souls of a live proposal (not dismissed, not failed) for names that have none yet. */
 function addProvisional(souls, draft) {
   if (!draft || draft.dismissedAt || draft.error) return;
-  for (const [n, soul] of Object.entries(draft.characters)) if (!soulOf(souls, n)) souls[n] = soul;
+  for (const [n, soul] of Object.entries(draft.characters)) {
+    if (!soulOf(souls, n)) souls[n] = soul;
+    // a begun soul says how it starts and nothing else: the proposal plays for the rest
+    else if (isObj(souls[n]) && souls[n].begun === true) souls[n] = overBegun(souls[n], soul);
+  }
 }
+
+/** A proposal over a begun soul (the Creator's wizard, #629): what the user chose for the start stays, the rest is the proposal's. */
+function overBegun(begun, soul) {
+  const { begun: _b, ratedBy: _r, ...own } = begun;
+  return { ...soul, ...own };
+}
+/** The souls of a card that are finished: a begun one still waits for its rating. */
+const ratedSoulsOf = (card) => Object.fromEntries(Object.entries(cardSoulsOf(card)).filter(([, soul]) => soul.begun !== true));
 
 const readCard = (fsx, cardId) => (CHAT_ID.test(String(cardId)) ? readJson(fsx, "characters/" + cardId + "/card.json", null) : null);
 
@@ -10391,7 +10403,7 @@ function soulUser(fsx, cardId, opts) {
     sections.push("Rate only these characters, and use exactly these names as keys: " + namesList + ".");
   }
   // existing souls on the card
-  const existing = cardSoulsOf(card);
+  const existing = ratedSoulsOf(card);
   if (Object.keys(existing).length) {
     const soulLines = [];
     for (const [key, soul] of Object.entries(existing)) {
@@ -10552,20 +10564,23 @@ function mergeDraft(existing, newDraft) {
   return merged;
 }
 
-// Only the first-update rating uses this: it runs for a card with no souls (needsRating), so nothing saved is there to drop.
+// Only the first-update rating uses this: it runs for a card with no finished soul (needsRating), so nothing saved is there to drop.
 function saveRated(fsx, cardId, reply) {
   const draft = draftFromReply(reply);
   const card = readCard(fsx, cardId);
   const rekeyed = isObj(card) ? rekeyToCard(card, draft, fsx, cardId) : draft;
+  for (const [n, soul] of Object.entries(cardSoulsOf(card))) {
+    if (soul.begun === true && isObj(rekeyed.characters) && isObj(rekeyed.characters[n])) rekeyed.characters[n] = overBegun(soul, rekeyed.characters[n]);
+  }
   fsx.write(draftPath(cardId), JSON.stringify(rekeyed, null, 2));
   return rekeyed;
 }
 
-/** A card with no soul and no proposal file (or only a failed one, after a pause) is rated by itself. */
+/** A card with no finished soul and no proposal file (or only a failed one, after a pause) is rated by itself. */
 function needsRating(fsx, cardId, cfg) {
   if (cfg.autoSoul === false) return false;
   const card = readCard(fsx, cardId);
-  if (!isObj(card) || Object.keys(cardSoulsOf(card)).length) return false;
+  if (!isObj(card) || Object.keys(ratedSoulsOf(card)).length) return false;
   if (!fileExists(fsx, draftPath(cardId))) return true;
   // a failed rating is tried again after the same pause as a failed sensor
   const draft = readDraft(fsx, cardId);
@@ -12467,11 +12482,11 @@ function rateNow(fsx, cardId, card, fresh) {
     return ok({ ok: false, draft: fresh });
   }
   const own = cardSoulsOf(card);
-  const saved = Object.keys(own);
+  const saved = Object.keys(ratedSoulsOf(card));
   const rekeyed = rekeyToCard(card, fresh, fsx, cardId);
   const keyOf = savedKeyResolver(fsx, cardId, own);
   const characters = {};
-  for (const [name, soul] of Object.entries(rekeyed.characters)) if (!saved.includes(name)) characters[name] = soul;
+  for (const [name, soul] of Object.entries(rekeyed.characters)) if (!saved.includes(name)) characters[name] = own[name] ? overBegun(own[name], soul) : soul;
   const next = { ...rekeyed, characters };
   if (Array.isArray(rekeyed.minor)) {
     const minor = rekeyed.minor.filter((n) => !keyOf(n));
