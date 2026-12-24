@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { keepSections, lowerSection, raiseSection, removeSection, type SectionPath } from '../src/lib/section-path'
 import { movesAway } from '../src/lib/leave-guard'
-import { snapRect } from '../src/lib/window-layout'
+import { ladderRect, snapRect } from '../src/lib/window-layout'
 
 const open: SectionPath = { drawer: 'world', drawerParents: ['characters', 'lorebooks'] }
 
@@ -27,6 +27,25 @@ describe('desktop windows', () => {
     expect(snapRect(2, 1200, 800)).toEqual({ x: 8, y: 8, w: 588, h: 784 })
     expect(snapRect(1199, 1200, 800)).toEqual({ x: 604, y: 8, w: 588, h: 784 })
     expect(snapRect(600, 1200, 800)).toBeNull()
+  })
+})
+
+describe('the ladder of windows nobody moved', () => {
+  it('shows the whole title bar of every window and keeps them on the screen', () => {
+    for (const [w, h] of [[1600, 900], [1100, 640]] as const) for (const n of [1, 2, 3, 5]) {
+      const all = Array.from({ length: n }, (_, i) => ladderRect(i, n, w, h, 206))
+      all.forEach((r, i) => {
+        if (i) expect(r.y - all[i - 1]!.y).toBe(52)
+        expect(r.x).toBeGreaterThanOrEqual(206)
+        expect(r.x + r.w).toBeLessThanOrEqual(w)
+        expect(r.y).toBeGreaterThanOrEqual(8)
+        expect(r.y + r.h).toBeLessThanOrEqual(h)
+      })
+    }
+  })
+  it('keeps five steps however many windows are open', () => {
+    expect(ladderRect(0, 7, 1600, 900)).toEqual(ladderRect(2, 7, 1600, 900))
+    expect(ladderRect(6, 7, 1600, 900)).toEqual(ladderRect(4, 5, 1600, 900))
   })
 })
 

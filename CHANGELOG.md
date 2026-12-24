@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Changed: **section windows show every title.** Windows you have not moved stand in a ladder, a whole title bar apart, and pressing a title brings that window to the front. The title bar keeps the section's icon and name, an orange dot for a card with unsaved changes, and three buttons: "⋯", maximize and close. Keep open, minimize, the place and size reset and the background dim are in "⋯". Moving, resizing and snapping work as before.
+- Changed: questions such as "Save your changes before leaving?" no longer have maximize and reset buttons.
+- Fixed: Escape could close two section windows at once.
+
 ## 4.219.0 (2026-12-24)
 
 More screens redrawn from the UI audit (Molfar.Vertep#703).
