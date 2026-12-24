@@ -32,6 +32,7 @@ import {
 import { ceilingQuery } from './ceiling-query'
 import { DIRECTIONS_MAX, splitDirections, withDirections } from './stage-directions'
 import { uid } from './tokens'
+import { translationTarget } from './translation-target'
 import { DEFAULT_AVATAR } from './utils'
 import { blankCharacter, upsertCharacter } from './character-new'
 import { adoptMarkedSections, compileIfWrittenElsewhere, trimVersions } from './profile'
@@ -1453,7 +1454,9 @@ export const useApp = create<AppState>()(
       closeWorldOpening: () => set({ worldOpening: null }),
       reloadChat: (chatId) => refreshChat(set, get, chatId),
       setSettingsSection: (s) => {
-        if (opensAsDrawer(get().view)) set({ selectedSettingsSection: s, ...openWindow(get(), 'settings') })
+        // a phone already on the Settings page changes the section in place: a drawer over it showed the list again
+        if (get().view === 'settings' && !get().drawer && !isDesktopViewport()) set({ selectedSettingsSection: s })
+        else if (opensAsDrawer(get().view)) set({ selectedSettingsSection: s, ...openWindow(get(), 'settings') })
         else set({ selectedSettingsSection: s, view: 'settings' })
       },
       updateSettings: (patch) => {
@@ -3388,7 +3391,7 @@ async function runStream(
             try {
               const r = await j<{ text: string }>('/translate', {
                 method: 'POST',
-                body: JSON.stringify({ text: last.swipes[last.activeSwipe]?.content ?? '', target: get().settings.translation.targetLanguage, provider: get().settings.translation.provider, deeplKey: get().settings.translation.deeplKey }),
+                body: JSON.stringify({ text: last.swipes[last.activeSwipe]?.content ?? '', target: translationTarget(get().settings), provider: get().settings.translation.provider, deeplKey: get().settings.translation.deeplKey }),
               })
               get().setMessageTranslation(chatId, last.id, r.text)
             } catch { /* silent — auto features never nag */ }

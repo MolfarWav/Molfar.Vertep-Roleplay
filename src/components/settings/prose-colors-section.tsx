@@ -6,10 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Markdown } from "@/components/markdown"
 import { useApp } from "@/lib/store"
-
-const SAMPLE = `*She sets the lantern down, and the shadows lean away from it.* "You came back," she says — quieter than you expected. "I'd started to think you wouldn't."
-
-*A pause.* "Sit. There's something you should hear before the others wake."`
+import { useT } from "@/hooks/use-t"
 
 /**
  * Quote and narration colors: the theme supplies defaults and these
@@ -17,10 +14,11 @@ const SAMPLE = `*She sets the lantern down, and the shadows lean away from it.* 
  * what you see is exactly what messages will look like.
  */
 export function ProseColorsSection() {
+  const t = useT()
   const settings = useApp((s) => s.settings)
   const updateSettings = useApp((s) => s.updateSettings)
   const themes = useApp((s) => s.themes)
-  const theme = themes.find((t) => t.id === settings.activeThemeId)
+  const theme = themes.find((x) => x.id === settings.activeThemeId)
 
   const quoteFallback = theme?.colors.quotes ?? "#8fb8e0"
   const italicsFallback = theme?.colors.italics ?? "#9d9d9d"
@@ -28,33 +26,33 @@ export function ProseColorsSection() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Prose colors</h3>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t("stg.sec.prose")}</h3>
         <p className="mt-1 text-xs text-muted-foreground">
-          Applies to every message, including text that is still streaming in.
+          {t("stg.prose.intro")}
         </p>
       </div>
 
       <ColorRow
         id="quote-color"
-        label="Quoted dialogue"
-        hint={`Theme default: ${quoteFallback}`}
+        label={t("stg.prose.quotes")}
+        hint={t("stg.prose.themeDefault", { color: quoteFallback })}
         value={settings.quoteColor}
         fallback={quoteFallback}
         onChange={(v) => updateSettings({ quoteColor: v })}
       />
       <ColorRow
         id="italics-color"
-        label="Narration / *actions*"
-        hint={`Theme default: ${italicsFallback}`}
+        label={t("stg.prose.italics")}
+        hint={t("stg.prose.themeDefault", { color: italicsFallback })}
         value={settings.italicsColor}
         fallback={italicsFallback}
         onChange={(v) => updateSettings({ italicsColor: v })}
       />
 
       <div className="flex flex-col gap-1.5">
-        <Label className="text-xs">Preview</Label>
+        <Label className="text-xs">{t("stg.prose.preview")}</Label>
         <div className="rounded-lg border border-border bg-card p-3">
-          <Markdown content={SAMPLE} />
+          <Markdown content={t("stg.prose.sample")} />
         </div>
       </div>
     </div>
@@ -73,6 +71,7 @@ function ColorRow({
   fallback: string
   onChange: (v: string) => void
 }) {
+  const t = useT()
   // The text field holds a local draft and only commits valid hex (or empty,
   // which means "follow the theme") — otherwise a half-typed "#e" would be
   // stored and coerce the live quote color to black while you type.
@@ -86,34 +85,35 @@ function ColorRow({
   }
 
   return (
-    <div className="flex flex-col gap-1.5 rounded-lg border border-border p-3">
-      <div className="flex items-center gap-3">
+    <div data-set={id} className="flex flex-col gap-1.5 rounded-lg border border-border p-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
           <Label htmlFor={id} className="text-sm">{label}</Label>
-          <p className="text-[11px] text-muted-foreground">{value ? "Custom override" : hint}</p>
+          <p className="text-[11px] text-muted-foreground">{value ? t("stg.prose.custom") : hint}</p>
         </div>
         <input
           id={id}
           type="color"
           value={value || fallback}
           onChange={(e) => onChange(e.target.value)}
-          className="size-8 shrink-0 cursor-pointer rounded border border-border bg-transparent"
-          aria-label={`${label} color`}
+          className="size-8 shrink-0 cursor-pointer max-md:size-10 rounded border border-border bg-transparent"
+          aria-label={t("stg.prose.colorOf", { name: label })}
         />
         <Input
           value={draft}
           onChange={(e) => commitDraft(e.target.value)}
           placeholder={fallback}
-          className="h-8 w-28 font-mono text-xs"
-          aria-label={`${label} hex value`}
+          className="h-8 w-28 font-mono text-xs max-md:h-10"
+          aria-label={t("stg.prose.hexOf", { name: label })}
         />
         <Button
           variant="ghost"
           size="icon-sm"
+          className="max-md:size-10"
           onClick={() => onChange("")}
           disabled={!value}
-          aria-label={`Reset ${label} to theme default`}
-          title="Reset to theme default"
+          aria-label={`${t("stg.prose.reset")}: ${label}`}
+          title={t("stg.prose.reset")}
         >
           <ArrowCounterClockwise aria-hidden="true" />
         </Button>

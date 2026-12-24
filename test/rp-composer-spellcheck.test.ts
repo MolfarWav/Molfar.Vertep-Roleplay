@@ -21,7 +21,7 @@ describe("spell check and autocorrect in the message box", () => {
   })
 
   it("the switches are in Chat Behavior and carry both languages", () => {
-    const view = read("src/components/views/settings-view.tsx")
+    const view = read("src/lib/settings-index.ts")
     for (const key of ["spellCheck", "autoCorrect"]) expect(view).toContain(`key: "${key}"`)
     for (const k of ["composer.spellcheck", "composer.spellcheckHint", "composer.autocorrect", "composer.autocorrectHint"] as MsgKey[]) {
       expect(DICTIONARIES.en[k], k).toBeTruthy()

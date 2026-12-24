@@ -2,9 +2,12 @@
   "model": null,
   "personaId": "you",
   "ui": {
+    "showTokens": false,
+    "showCache": false,
+    "showModelIcons": false,
+    "showGenTimer": false,
     "translation": {
       "provider": "llm",
-      "targetLanguage": "English",
       "autoMode": "none"
     },
     "tts": {

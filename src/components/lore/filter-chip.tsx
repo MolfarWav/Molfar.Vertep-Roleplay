@@ -30,7 +30,7 @@ export function FilterChip({ pressed, onClick, count, tone, icon, children }: {
     >
       {icon}
       {children}
-      {count !== undefined ? <span className="tabular-nums opacity-80">{count}</span> : null}
+      {count !== undefined ? <span className="tabular-nums dark:opacity-80">{count}</span> : null}
     </button>
   )
 }

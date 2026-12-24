@@ -1,4 +1,5 @@
 
+import { translationTarget } from '@/lib/translation-target'
 import { Fragment, memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { cleanPreview } from '@/lib/preview'
 import { EDIT_MESSAGE_EVENT } from '@/components/chat/opening-hint'
@@ -294,7 +295,7 @@ export const MessageRow = memo(function MessageRow({
     try {
       const r = await j<{ text: string }>('/translate', {
         method: 'POST',
-        body: JSON.stringify({ text: rawContent, target: settings.translation.targetLanguage, provider: settings.translation.provider, deeplKey: settings.translation.deeplKey }),
+        body: JSON.stringify({ text: rawContent, target: translationTarget(settings), provider: settings.translation.provider, deeplKey: settings.translation.deeplKey }),
       })
       setMessageTranslation(chat.id, message.id, r.text)
     } catch (e) {
@@ -671,13 +672,13 @@ export const MessageRow = memo(function MessageRow({
                     variant={item.danger ? 'destructive' : 'default'}
                     disabled={item.disabled}
                     onClick={() => runAction(item.id)}
-                    aria-label={t(item.labelKey, { lang: settings.translation.targetLanguage })}
+                    aria-label={t(item.labelKey, { lang: translationTarget(settings) })}
                     aria-describedby={`message-action-hint-${chat.id}-${message.id}-${item.id}`}
                     className="min-h-11 items-start gap-2 py-1"
                   >
                     <Icon className="mt-0.5 size-4" aria-hidden="true" />
                     <span className="flex min-w-0 flex-col">
-                      <span>{t(item.labelKey, { lang: settings.translation.targetLanguage })}</span>
+                      <span>{t(item.labelKey, { lang: translationTarget(settings) })}</span>
                       <span id={`message-action-hint-${chat.id}-${message.id}-${item.id}`} className="text-[11px] font-normal leading-snug text-muted-foreground">{t(`actions.message.${item.id}` as never)}</span>
                     </span>
                   </DropdownMenuItem>
@@ -974,7 +975,7 @@ export const MessageRow = memo(function MessageRow({
                 {message.translation && (
                   <div className="mt-1.5 border-t border-dashed border-border pt-1.5">
                     <RichText content={message.translation} scope={cssScope} />
-                    <Badge variant="outline" className="mt-1 text-caption">{settings.translation.targetLanguage}</Badge>
+                    <Badge variant="outline" className="mt-1 text-caption">{translationTarget(settings)}</Badge>
                   </div>
                 )}
               </div>

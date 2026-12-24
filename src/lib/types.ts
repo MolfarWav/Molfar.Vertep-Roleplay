@@ -1040,7 +1040,7 @@ export interface AppSettings {
    *  'deepl' (keyed). The DeepL key is APP-LEVEL config by design: the user
    *  types it into the app's own settings, so it lives in data/settings.json
    *  and app backups, unlike engine credentials which stay in the vault. */
-  translation: { provider: 'llm' | 'google' | 'lingva' | 'deepl'; targetLanguage: string; /** the language the model receives when auto-translating inputs */ internalLanguage: string; autoMode: 'none' | 'responses' | 'inputs' | 'both'; deeplKey?: string }
+  translation: { provider: 'llm' | 'google' | 'lingva' | 'deepl'; targetLanguage: string; /** the player picked it (else it follows the interface, translation-target.ts) */ targetChosen?: boolean; /** the language the model receives when auto-translating inputs */ internalLanguage: string; autoMode: 'none' | 'responses' | 'inputs' | 'both'; deeplKey?: string }
   /** The Canvas Chat links board: the chats on it and where their cards sit. */
   canvasBoard?: { placed: string[]; positions: Record<string, { x: number; y: number }>; id?: string; name?: string; seq?: number }
   /** The other named Chat links boards (the one on screen is `canvasBoard`). */

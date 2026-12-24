@@ -15,7 +15,7 @@ export function GuideSection() {
     <div data-guide="settings.guide" className="flex flex-col gap-1">
       <h3 className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('guide.settings.title')}</h3>
       <div className="flex flex-col gap-3 rounded-lg border border-border px-3 py-2.5">
-        <label className="flex items-start justify-between gap-3 text-sm">
+        <label data-set="guide-tours" className="flex items-start justify-between gap-3 text-sm">
           <span className="flex min-w-0 flex-col">
             {t('guide.settings.tours')}
             <span className="text-xs text-muted-foreground">{t('guide.settings.toursHint')}</span>
@@ -27,6 +27,7 @@ export function GuideSection() {
             variant="outline"
             size="sm"
             className="max-md:h-10"
+            data-set="guide-reset-tours"
             onClick={() => { update(resetTours(guide)); toast.success(t('guide.settings.toursReset')) }}
           >
             {t('guide.settings.resetTours')}
@@ -35,6 +36,7 @@ export function GuideSection() {
             variant="outline"
             size="sm"
             className="max-md:h-10"
+            data-set="guide-reset-new"
             onClick={() => {
               update({ ...guide, seen: [], lastVersion: GUIDE_BASELINE })
               toast.success(t('guide.settings.newReset'))
