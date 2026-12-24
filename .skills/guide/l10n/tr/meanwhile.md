@@ -1,4 +1,4 @@
-<!-- source: 7bee531749ee -->
+<!-- source: 49c4d6f065b8 -->
 # Bu arada: ekran dışındaki hayat
 
 Meanwhile, sahnede olmayan kişilerin hikâye devam ederken bir şeyler yapmasını sağlar: Bram limanda bir at satar, Ada defteri saklar, bir cephe hedefine bir adım daha yaklaşır. Bu bir test sürümüdür, varsayılan olarak kapalıdır.
@@ -11,7 +11,7 @@ Sohbetin **World** sayfasını açın ve **Meanwhile** kartını bulun. "Let peo
 
 Bir geçiş, en az iki yeni yanıt geldikten sonra ve ya yeni bir sahne başladığında ya da hikâye saati altı saat ilerlediğinde bir yanıttan sonra çalışır. Bir geçiş, bir model çağrısıdır. Kendi modelinizi ayarladıysanız (kartındaki **Meanwhile model** satırı) onu kullanır, aksi halde World DM'nin, Dashboard sensörünün, Library'nin, sohbetin, uygulamanın modelini kullanır. Kart hangisini kullandığını söyler. "Run a pass now" hemen bir geçiş çalıştırır.
 
-Bir geçiş en fazla üç küçük olay ister. Az önce kapanan sahneyi, Dashboard'un açık ipliklerini, cepheleri ve her kişi için World DM'in onu en son nerede bıraktığını okur; böylece bir olay, bırakıldığı anı yeniden oynatmak yerine onu ileriye taşır. Uygulama her birini kontrol eder: kişiler sohbetin tanıdığı kişiler olmalı, asla sizin karakteriniz ve asla sahnede olan biri olmamalı, ve etkiler kısa bir listeden gelmelidir. Kontrolden geçemeyen bir olay tamamen düşürülür ve günlük nedeni söyler. Aynı kişi hakkındaki daha önceki bir olayın söylediğini yeniden söyleyen bir olay da düşürülür ("repeats an earlier event"). Bir model hiçbir şey yanıtlamazsa veya yanıtının ortasında durursa, geçiş daha fazla alanla bir kez daha dener; başarısız olan bir geçiş on dakika bekler.
+Bir geçiş en fazla üç küçük olay ister. Az önce kapanan sahneyi, Dashboard'un açık ipliklerini, cepheleri ve her kişi için World DM'in onu en son nerede bıraktığını, ne istediğini, en yakın bağlarını ve daha önceki bir olayın onu nereye götürdüğünü okur; böylece bir olay, bırakıldığı anı yeniden oynatmak yerine onu ileriye taşır. Uygulama her birini kontrol eder: kişiler sohbetin tanıdığı kişiler olmalı, asla sizin karakteriniz ve asla sahnede olan biri olmamalı, ve etkiler kısa bir listeden gelmelidir. Kontrolden geçemeyen bir olay tamamen düşürülür ve günlük nedeni söyler. Aynı kişi hakkındaki daha önceki bir olayın söylediğini yeniden söyleyen bir olay da düşürülür ("repeats an earlier event"). Bir model hiçbir şey yanıtlamazsa veya yanıtının ortasında durursa, geçiş daha fazla alanla bir kez daha dener; başarısız olan bir geçiş on dakika bekler.
 
 ## Kartın gösterdikleri
 
@@ -24,6 +24,16 @@ Bir geçiş en fazla üç küçük olay ister. Az önce kapanan sahneyi, Dashboa
 Tutulan her olay, gerçekleştiği kişilerin ve onu görenlerin bir anısı olur, başka kimsenin değil: asla sizin karakterinizin. Bir yanıta hikâye kaydının olağan kurallarıyla ulaşır ([[litopys]]): o kişilerden biri konuştuğunda ya da bir anlatıcının veya bir grubun yanıtı için o kişilerden biri sahnede olduğunda. Bilen biri bunu açabilir, ima edebilir veya üzerine hareket edebilir; diğerleri edemez. Gizli bir olay ayrıca "kept secret" olarak işaretlenir, böylece bir grup yanıtına bunu kimin sakladığı söylenir. Olaylar Library'nin Facts bölümüne kopyalanmaz: her yanıt için Meanwhile dosyasından okunurlar, böylece saklamanın maliyeti yoktur ve kaydırmayla birlikte giderler. Prompt'un "What fired" paneli onları herhangi bir fact gibi listeler.
 
 Meanwhile'ı kapatırsanız, olaylar anında yanıtlara ulaşmayı bırakır.
+
+## Olayların değiştirdikleri
+
+Bir olayın etkileri olabilir ve **Events change the world** açıkken (Meanwhile açık olduğu sürece açıktır) bunlar sayılır. Bir front'un saati bir adım ilerler. İki kişi yakınlaşır, soğur veya bozuşur ve Dashboard'un karakterler arası ilişkileri bunu izler; elle belirlediğiniz bir taraf sizin kalır. Yer değiştiren biri, hikâye onu yeniden gösterene dek bir sonraki geçişte yeni yerinde durur. World DM, bir sonraki sırasında ekran dışında olanları okur: dokunduğu kişilerin kayıtlarını günceller ve haberin bir arama, mesaj ya da konuşmayla sahneye ulaşmasına izin verebilir. Ona asla gizli bir olay söylenmez.
+
+World DM ve Dashboard her olayı, zaten yaptıkları okumada bir kez sayar, böylece fazladan bir model çağrısı olmaz. Everything altında kart, her olayın altında etkileri listeler ve biri beklerken "counted at the next reading" der. Bunu açmadan önceki olaylar sayılmaz.
+
+## Ekran dışında kişinin kendi planları
+
+Dashboard'un ayarlarında **Own plans** açıkken ([[dashboard]]), bir geçiş, uzakta olan birinin planını ilerletebilir. Uygulama, kendine ait açık bir planı olan bir kişiyi seçer ve 1'den 100'e kadar zar atar: 50'ye kadar sonraki adım yolunda gider, 75'e kadar sorunla karşılaşır, üstünde bu sefer hiçbir şey olmaz. Model, adımı olaylardan biri olarak yazar ve kişinin sonra ne yapmayı düşündüğünü söyler; Dashboard'daki plan bunu yeni sonraki adımı olarak alır ve uzun vadeli bir planın saati, adım yolunda gittiğinde ilerler. Karakteriniz hakkındaki bir plan asla bu şekilde ilerlemez. Kayıt, kimin planı olduğunu, zarı ve sonucu gösterir. **People follow their own plans** anahtarı bunu kapatır.
 
 ## Dashboard'ın günlüğünde
 

@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- New: **life off screen now changes the story (Molfar.Vertep#675).** Meanwhile's events used to stay in memory only. Now they count: a front's clock moves, two people grow closer or fall out, somebody is elsewhere or on their feet again. The World DM and the Dashboard count each event once, at their next reading, and a swipe takes it back. No extra model call. The World DM is also told what happened off screen (never a secret), so it can bring news by a call or by talk. Switch: "Events change the world" in the Meanwhile card. Events from before this version are not counted.
+- New: **people follow their own plans while they are away.** With Own plans on in the Dashboard, each Meanwhile pass picks one absent person and rolls how their next step goes; the model writes it. Plans about your character do not move. The log shows who, the roll and what came of it. Switch: "People follow their own plans".
+- Changed: an absent person comes to a pass as somebody: a sentence of their card, what they want, their closest ties and where they went. Before, a card's own character was only a name.
+
 ## 4.207.0 (2026-12-24)
 
 - New: **a story changes the Summary itself (Molfar.Vertep#678).** When chats get the Summary, a block of "How they changed" that updates the card used to go into a part of its own, far from the text it corrected. Now its words stand where the replaced sentence stood, only in the chats where the block acts; the card and the other stories keep the old sentence. In the Memory tab pick a chat and open "Summary in this story" to read the whole text as that chat gets it, with the new sentences marked and, on a switch, the old ones. A proposal shows its place in the paragraph, and "Put it in place of this sentence" turns that off. "Only with" one person and something new still go into the separate part.

@@ -8624,6 +8624,79 @@ export function seedCardPairs(ctx, edges, chars) {
   return edges;
 }
 
+/**
+ * The off-screen events (Meanwhile, #675) this chat's Dashboard has not counted yet: active, made while "Events change the world" was
+ * on (`applies`), and following a message of `keys`. `seen` is the number of the last one counted; ids only grow, so one number is
+ * enough. Read only. The same function stands in plugins/world and plugins/relations.
+ */
+export function offscreenEvents(fsx, chatId, seen, keys) {
+  const cfg = readJson(fsx, "meanwhile/config.json", null);
+  if (!isObj(cfg) || cfg.enabled !== true || cfg.effects === false) return [];
+  const raw = readJson(fsx, "meanwhile/state/" + chatId + ".json", null);
+  const line = new Set(keys);
+  return arr(isObj(raw) ? raw.events : [])
+    .filter((e) => isObj(e) && e.status !== "undone" && e.applies === true && /^m\d+$/.test(str(e.id)) && line.has(str(e.afterKey)))
+    .map((e) => ({ ...e, n: Number(str(e.id).slice(1)) }))
+    .filter((e) => e.n > (Number(seen) || 0))
+    .sort((a, b) => a.n - b.n);
+}
+
+/** An off-screen change of a relation as the pair event it counts as, and how far it moves the feeling on both sides. */
+const OFFSCREEN_PAIR = { closer: ["confided", 6], cooler: ["distance", -6], break: ["quarrel", -20] };
+
+/** The Dashboard name of a registry person among `chars`, or "". */
+const charOfId = (ctx, chars, id) => {
+  const e = ctx.reg ? regGet(ctx.reg, id) : null;
+  return e ? Object.keys(chars).find((n) => (entityOf(ctx, n) || {}).id === e.id) || "" : "";
+};
+
+/** The relations the off-screen events changed, on the edges in place: both people must be on the Dashboard; a side set by hand stays. */
+export function applyOffscreenPairs(ctx, edges, list, chars, turn) {
+  for (const ev of arr(list)) {
+    for (const f of arr(ev.effects)) {
+      if (!isObj(f) || f.type !== "relation" || !OFFSCREEN_PAIR[f.change]) continue;
+      const a = charOfId(ctx, chars, str(f.a));
+      const b = charOfId(ctx, chars, str(f.b));
+      if (!a || !b || a === b) continue;
+      const [name, delta] = OFFSCREEN_PAIR[f.change];
+      for (const [from, to] of [[a, b], [b, a]]) {
+        const i = edges.findIndex((x) => isObj(x) && x.from === from && x.to === to);
+        const edge = i >= 0 ? edges[i] : { from, to, role: "", warmth: "" };
+        if (edge.by === "player") continue;
+        const next = stepPair(edge, name, delta, turn);
+        if (i >= 0) edges[i] = next;
+        else edges.push(next);
+      }
+    }
+  }
+  return edges;
+}
+
+/** The steps of own plans the off-screen events carried, on `agenda` in place, each with a line in the log. */
+export function applyOffscreenPlans(ctx, agenda, list, chars, turn) {
+  for (const ev of arr(list)) {
+    const p = ev.plan;
+    if (!isObj(p) || (p.outcome !== "done" && p.outcome !== "snag")) continue;
+    const name = charOfId(ctx, chars, str(p.who));
+    const t = name ? arr(agenda[name]).find((x) => x.id === str(p.id) && x.status === "open") : null;
+    if (!t) continue;
+    const next = cut(limitWords(p.next, AGENDA_STEP_WORDS), 160);
+    const done = p.outcome === "done";
+    // a next step about the player is not theirs to plan off screen: after a done step the sensor finds one, after a snag the old one stays
+    if (next && !agendaNamesUser(ctx, next)) t.step = next;
+    else if (done) t.step = "";
+    t.touched = turn;
+    t.quiet = 0;
+    delete t.checked;
+    agendaLogLine(ctx, turn, name, t, "stepped", "off screen, " + (done ? "it worked out" : "it met trouble") + " (roll " + (num(p.got) || 0) + ")");
+    if (done && t.horizon === "arc" && t.clock && t.clock.filled < t.clock.size) {
+      t.clock.filled += 1;
+      agendaLogLine(ctx, turn, name, t, "ticked", "off screen, a step was done");
+    }
+  }
+  return agenda;
+}
+
 // ---------- a character's own agenda (#573) ----------
 // What a character wants for themselves, apart from the player: up to AGENDA_OPEN_MAX open plans, each with a horizon, a next step and a
 // finish line. Kept by the sensor in the same call, behind a switch (config `agenda.on`, off by default); the guards live here, in code.
@@ -8881,6 +8954,7 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone, day) {
   const end = keys.length - 1;
   replayAgendaChanges(agenda, ctx.overlay, keys, baseAt, end, turn);
   seedAgenda(ctx, agenda, chars, turn);
+  applyOffscreenPlans(ctx, agenda, ctx.offscreen, chars, turn);
   const report = {};
   if (isObj(out && out.agenda)) for (const [n, v] of Object.entries(out.agenda)) if (isObj(v)) report[personName(ctx, n)] = v;
   const log = (name, t, what, why) => agendaLogLine(ctx, turn, name, t, what, why);
@@ -9143,6 +9217,12 @@ function applySensor(ctx, out, op, model, unknownIds) {
     const pid = str(out.place) ? newPlaceId : prevPlaceId || placeIdFor(ctx, clock.place);
     if (pid) clock.placeId = pid;
   } else delete clock.placeId;
+  // #675: what happened off screen since the reading this one stands on. The number counted last lives in the snapshot, so a swipe
+  // or a re-read counts from the right place; a chat that continues another counts from its own first event. An event follows a
+  // reply, so the reading of that same reply does not know it yet.
+  const mwBefore = (ctx.base && ctx.base.key && Number(B && B.mwSeen)) || 0;
+  ctx.offscreen = ctx.fsx && ctx.chatId ? offscreenEvents(ctx.fsx, ctx.chatId, mwBefore, ctx.line.slice(0, -1).map((l) => l.key)) : [];
+  const mwSeen = ctx.offscreen.length ? ctx.offscreen[ctx.offscreen.length - 1].n : mwBefore;
   const snapshot = {
     turn,
     at: Math.max(Date.now(), 1 + Math.max(0, ...Object.values(state.snapshots).map((x) => x.at || 0))),
@@ -9164,7 +9244,9 @@ function applySensor(ctx, out, op, model, unknownIds) {
       const base = ctx.base?.key ? keys.indexOf(ctx.base.key) : -1;
       const end = keys.length - 1;
       // a chat that continues another starts from the pairs it carried: its base snapshot has no key on the line
-      const edges = withPairChanges(base >= 0 || (B && !ctx.base.key) ? B?.edges : [], ctx.overlay, keys, base, end, turn);
+      // a copy: without edits withPairChanges hands back the base snapshot's own list
+      const edges = [...withPairChanges(base >= 0 || (B && !ctx.base.key) ? B?.edges : [], ctx.overlay, keys, base, end, turn)];
+      applyOffscreenPairs(ctx, edges, ctx.offscreen, chars, turn);
       const read = seedCardPairs(ctx, applyPairEvents(ctx, applyEdges(ctx, { edges }, out), out, turn), chars);
       return withPairChanges(read, ctx.overlay, keys, end, end + 1, turn);
     })(),
@@ -9173,6 +9255,7 @@ function applySensor(ctx, out, op, model, unknownIds) {
   };
   const agenda = applyAgenda(ctx, out, present, chars, turn, userGone, isObj(clock) ? clock.day : 0);
   if (agenda) snapshot.agenda = agenda;
+  if (mwSeen) snapshot.mwSeen = mwSeen;
   // the watched happenings the sensor says took place: only ids it was asked about (a lorebook secret opens on them)
   const asked = new Set(arr(ctx.watch || watchedHappenings(ctx.fsx, ctx.meta, state)).map((w) => w.id));
   const happened = unique(arr(out.happened).map(str).filter((id) => asked.has(id)));

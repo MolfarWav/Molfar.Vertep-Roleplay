@@ -1,4 +1,4 @@
-<!-- source: 7bee531749ee -->
+<!-- source: 49c4d6f065b8 -->
 # Meanwhile: leven buiten het scherm
 
 Meanwhile laat de mensen die niet in de scène zijn dingen doen terwijl het verhaal doorgaat: Bram verkoopt een paard in de haven, Ada verstopt het grootboek, een front komt een stap dichter bij zijn doel. Het is een testversie, standaard uit.
@@ -11,7 +11,7 @@ Open het **World**-blad van de chat en zoek de kaart **Meanwhile**. Zet "Let peo
 
 Een pass draait na een antwoord wanneer er minstens twee nieuwe antwoorden zijn gekomen en er ofwel een nieuwe scène begon ofwel de verhaalstijd zes uur verschoof. Eén pass is één modelaanroep. Hij gebruikt zijn eigen model als je er een instelt (de rij **Meanwhile model** op de kaart), anders dat van de World DM, de Dashboard-sensor, de Library, de chat, de app. De kaart zegt welke. "Run a pass now" draait er meteen een.
 
-Een pass vraagt om maximaal drie kleine gebeurtenissen. Hij leest de scène die net is afgesloten, de open draden van het Dashboard, de fronts en voor elke persoon waar de World DM die het laatst achterliet, zodat een gebeurtenis die persoon verder brengt in plaats van het moment waarin die achterbleef te herhalen. De app controleert elk ervan: de mensen moeten mensen zijn die de chat kent, nooit jouw personage en nooit iemand die in de scène is, en de effecten moeten uit een korte lijst komen. Een gebeurtenis die een controle niet doorstaat, wordt in zijn geheel geschrapt, en het log zegt waarom. Een gebeurtenis die opnieuw zegt wat een eerdere gebeurtenis over dezelfde persoon al zei, wordt ook geschrapt ("repeats an earlier event"). Als een model niets antwoordt, of midden in zijn antwoord stopt, probeert de pass het nog eens met meer ruimte; een pass die mislukt, wacht tien minuten.
+Een pass vraagt om maximaal drie kleine gebeurtenissen. Hij leest de scène die net is afgesloten, de open draden van het Dashboard, de fronts en voor elke persoon waar de World DM die het laatst achterliet, wat die wil, zijn nauwste banden en waar een eerdere gebeurtenis die persoon bracht, zodat een gebeurtenis die persoon verder brengt in plaats van het moment waarin die achterbleef te herhalen. De app controleert elk ervan: de mensen moeten mensen zijn die de chat kent, nooit jouw personage en nooit iemand die in de scène is, en de effecten moeten uit een korte lijst komen. Een gebeurtenis die een controle niet doorstaat, wordt in zijn geheel geschrapt, en het log zegt waarom. Een gebeurtenis die opnieuw zegt wat een eerdere gebeurtenis over dezelfde persoon al zei, wordt ook geschrapt ("repeats an earlier event"). Als een model niets antwoordt, of midden in zijn antwoord stopt, probeert de pass het nog eens met meer ruimte; een pass die mislukt, wacht tien minuten.
 
 ## Wat de kaart toont
 
@@ -24,6 +24,16 @@ Een pass vraagt om maximaal drie kleine gebeurtenissen. Hij leest de scène die 
 Elke behouden gebeurtenis wordt een herinnering van de mensen die het overkwam en van wie het zag, en van niemand anders: nooit van jouw personage. Hij bereikt een antwoord volgens de gebruikelijke regels van het verhaalrecord ([[litopys]]): wanneer een van die mensen spreekt, of een van hen in de scène is voor een antwoord van een verteller of een groep. Iemand die het weet, kan het dan ter sprake brengen, erop zinspelen of ernaar handelen; de anderen niet. Een geheime gebeurtenis is ook gemarkeerd als "kept secret", zodat een groepsantwoord te horen krijgt wie het geheim houdt. De gebeurtenissen worden niet naar de Facts van de Library gekopieerd: ze worden voor elk antwoord uit het Meanwhile-bestand gelezen, dus ze kosten niets om te bewaren en verdwijnen met de swipe. Het paneel "What fired" van de prompt vermeldt ze als elk ander feit.
 
 Als je Meanwhile uitzet, bereiken de gebeurtenissen de antwoorden meteen niet meer.
+
+## Wat de gebeurtenissen veranderen
+
+Een gebeurtenis kan gevolgen hebben, en met **Events change the world** aan (die staat aan zolang Meanwhile aan staat) tellen ze mee. De klok van een front schuift één stap op. Twee mensen groeien naar elkaar toe, bekoelen of krijgen ruzie, en de relaties tussen personages in het Dashboard volgen; een kant die je met de hand hebt gezet blijft van jou. Iemand die verhuisd is staat bij de volgende doorgang op de nieuwe plek, totdat het verhaal hen weer laat zien. De World DM leest wat off screen gebeurd is bij zijn volgende beurt: hij werkt de records bij van de mensen die hij geraakt heeft en kan het nieuws de scène laten bereiken via een oproep, een bericht of een gesprek. Een geheime gebeurtenis wordt hem nooit verteld.
+
+De World DM en het Dashboard tellen elke gebeurtenis één keer, in de lezing die ze toch al doen, dus er is geen extra model call. Onder Everything vermeldt de kaart de gevolgen onder elke gebeurtenis en zegt "counted at the next reading" zolang er een wacht. Gebeurtenissen van voordat je dit aanzette, worden niet geteld.
+
+## Eigen plannen off screen
+
+Met **Own plans** aan in de instellingen van het Dashboard ([[dashboard]]), kan een doorgang een plan verplaatsen van iemand die weg is. De app kiest één persoon met een open eigen plan en rolt van 1 tot 100: tot 50 lukt de volgende stap, tot 75 loopt die op moeilijkheden uit, daarboven komt er deze keer niets van terecht. Het model schrijft de stap als een van de gebeurtenissen en zegt wat de persoon nu van plan is; het plan in het Dashboard neemt dat als zijn nieuwe volgende stap, en de klok van een langetermijnplan schuift op wanneer de stap gelukt is. Een plan over jouw personage beweegt nooit op deze manier. Het log toont wiens plan het was, de worp en het resultaat. De schakelaar **People follow their own plans** zet dit uit.
 
 ## In het journaal van het Dashboard
 
