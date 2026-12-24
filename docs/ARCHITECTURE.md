@@ -44,6 +44,7 @@
 | `dashboard/events.json` | JSON | Optional own event vocabulary of the user (changed, new, off rows: `{ id, family, meaning, deltas, level? }`, `level` 0 anyone, 1 warm, 2 close, 3 intimate or null, #394; a changed default row without `level` keeps the default's); removed to go back to the default vocabulary |
 | `dashboard/agent/<chatId>.json` | JSON | Ledger of the Dashboard fields custom agents wrote (`before`, `after`, `undone`), so an undo and a re-read keep them (written by the `agents` plugin; DATA-FORMATS.md, "Agents") |
 | `dashboard/voices/<chatId>.json` | JSON | Voice colours per chat: `{v, mode, colors, hand}`, one colour per person of the entity registry |
+| `dashboard/sent/<chatId>.json` | JSON | What the Dashboard told the model for the newest 30 replies, as sent ("Generation data" of a reply) |
 | `dashboard/notice/<chatId>.json` | JSON | The last time the Dashboard insert did not fit the user's limit, so the app shows the notice once |
 | `dashboard/rebase/<chatId>.json` | JSON | The state a rebuild on top of an earlier chat replaced, one copy per chat, gone with the chat |
 | `dashboard/lexicon.json`, `dashboard/other-seen.json` | JSON | `lexicon`: the user's extra words for the scene scan (or `{"off": true}`). `other-seen`: event ids the sensor made up that nobody could place (DATA-FORMATS.md, "Dashboard state") |

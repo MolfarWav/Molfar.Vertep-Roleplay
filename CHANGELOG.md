@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.214.0 (2026-12-24)
 
 - New: **a fact can stay quiet (Molfar.Vertep#694).** "Only when asked", next to Pin, keeps a fact true but out of the prompt until the last two messages speak of it. A character stops bringing up the old wound in every scene and still answers when you ask. A filter in the Facts list shows them.
 - New: **one answer at a time.** Where somebody lives, who has the key, who leads the guild, whether the arm still hurts, what two people are to each other: a newer answer now takes the older one's place, and the prompt says what used to be. The old fact is retired by itself with an Undo, or waits for your yes, as the setting Suggestions says; one you pinned, wrote or edited always waits. Who has not learned the news still believes the old answer.
@@ -28,6 +28,19 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: a pinned note stood in every reply twice, in the Dashboard's block and as a fact. While the block is on, only there.
 - Fixed: messages sent, or a swipe made, while the Dashboard was still reading got the answer for the older text.
 - Fixed: a deleted chat left the files of the Dashboard, Meanwhile, the registry, agents and others behind, and its world book when it went with its character or group. Files of chats deleted before this stay where they are.
+- Changed: **a pair your card states is believed (Molfar.Vertep#706).** When a card says Anna is Bob's wife and the sensor's first reading said "rival", the sensor won. Now the card's word and tie hold, and the sensor is shown them, until the story itself turns the pair: a betrayal, a break-up, a peace, an alliance or a kiss, also one off screen. Family stays family: a brother who betrays is a rival and still a brother. The warmth between them still follows the story from the first reply.
+- New: **lock a garment or the place (Molfar.Vertep#706).** In the pencil of "Outfit and things" every worn thing has a Lock: the Dashboard's model can no longer take it off, reword it or put another in its place. In the pencil next to the date you can correct the place of the scene and keep the scene there. Agents that write to the Dashboard keep to both.
+- New: every few replies, together with the check of old quests, the Dashboard looks at the scene as a whole: who is listed as present but nobody has named since, and what the story said of clothes in that time. A coat it missed coming off, or a person who left in half a sentence, is put right then. It costs no extra call.
+- New: "Generation data" of a reply shows **what the Dashboard told the model for that very reply**, word for word. It is kept for the newest 30 replies of a chat; Prompt peek builds the note anew from today's state and could not show it.
+- New: `{{vertep.guide}}` for presets: the app's own list of its bracketed notes and what to do with each, only for the features on in the chat. Vertep Lite, Medium, Molfar and FRANKENX use it instead of a list of their own, so a new note is explained in all of them at once. Sola keeps her own words.
+- Fixed: the token count of a preset opened from a chat counts what that chat's features make of it.
+
+## 4.213.0 (2026-12-24)
+
+- New: **Intimacy in the card's Profile, with a Summary of its own.** The Sexuality section is now Intimacy and has two parts, each with its own switch, both off until you turn them on. **Closeness** is new: touch, affection, letting someone in, what the character treasures, how they are afterwards. It works without the other part, for a romance with nothing explicit. **Sexuality** has the same fields as before.
+- New: the **Intimacy Summary** says both parts in one plain text, like the Summary of Personality: chats get the fields or the text, never both, and a switch for each part chooses what the text covers. A text that covers a part you switched off is held back.
+- "How they changed" replaces sentences in this Summary too, per story, and has a Closeness section. The ready agent Character growth is 2.6.0 for it.
+- Cards without the new fields are sent exactly as before.
 
 ## 4.212.0 (2026-12-24)
 

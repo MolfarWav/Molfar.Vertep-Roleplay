@@ -1236,12 +1236,54 @@ export function chatFeatures(fsx, meta) {
     const lifeShare = lifeOwn >= 0 ? lifeOwn : Number.isFinite(Number(opt.diceLife)) && Number(opt.diceLife) >= 0 ? Number(opt.diceLife) : 0;
     life = lifeShare > 0 && (dice || st.lifeApart === true || (lifeOwn < 0 && opt.lifeApart === true));
   }
+  // Meanwhile (plugins/meanwhile): its switch, and news allowed. Only the guide to the notes asks, so it is no flag of a preset
+  const mw = read("meanwhile/config.json");
+  const offscreen = mw.enabled === true && mw.news !== "never" && !isOff("plugin:meanwhile");
   // engine-side: the Data bank and the author's note follow the chat's prompt board
   const authornote = !isOff("authorNote") && !!(m.authorNoteObject ? String(obj(m.authorNoteObject).text || "").trim() : String(m.authorNote || "").trim());
-  return { litopys, memories, castknowledge, hiddenplan, dashboard, fastsensor, world, worldnews, dice, life, databank: !isOff("databank"), authornote };
+  return { litopys, memories, castknowledge, hiddenplan, dashboard, fastsensor, world, worldnews, dice, life, databank: !isOff("databank"), authornote, ...(m.groupId ? { group: true } : {}), ...(offscreen ? { offscreen: true } : {}) };
 }
 
-/** Which `vertep.<name>` flags a preset's text or conditions mention (sections, library, utility prompts). */
+// ---------- the guide to the app's notes (#706) ----------
+// Every preset had its own list of the bracketed notes and what to do with each, so a new or reworded note was explained in some presets,
+// in others not, and a chat with half the features off paid for the lot. The app writes the notes, so it owns the list: a preset says
+// {{vertep.guide}} where the list goes and keeps only what is its own (its voice, where the notes stand in its order of priorities).
+// `when`: the feature flags that bring the note (any of them; none = always), "group" = a group chat, "offscreen" = Meanwhile may send its news. `notes`: how each opens, as
+// test/rp-notes-guide.test.ts checks against the plugins.
+export const NOTES_GUIDE = [
+  { notes: ["Direction for this reply only", "For this reply only", "Write the next reply only as", "Stage directions"], text: "the Human's out-of-character instruction for this one reply; the characters do not hear it." },
+  { when: ["litopys"], notes: ["Story record (Litopys)", "Backstory (Litopys)", "Earlier in this story"], text: "what happened before: established events." },
+  { when: ["litopys"], notes: ["Character habits"], text: "show them as behaviour when they fit." },
+  { when: ["memories", "castknowledge"], notes: ["What each character remembers", "Who knows what", "What others here know"], text: "each acts only on what they know and remember." },
+  { when: ["hiddenplan"], notes: ["Hidden plan (Litopys)"], text: "it steers what they do; the prose never states it." },
+  { when: ["dashboard"], notes: ["Background, the scene", "How … is right now", "How they stand to each other", "What … thinks and feels"], text: "let it shape tone, distance and choices; never recite it." },
+  { when: ["dashboard"], notes: ["Where things stand", "What … has said"], text: "true until the story changes it; never list it." },
+  { when: ["dashboard"], notes: ["Open threads", "Own plans"], text: "roads the story may take, not orders." },
+  { when: ["world"], notes: ["Where and what, now", "The story we are playing"], text: "the state and the frame of the world; keep to it." },
+  { when: ["worldnews"], notes: ["World news", "A small touch for this reply", "A quiet detail for this reply"], text: "only if it fits, in passing: talk, a rumour, a message, something seen." },
+  { when: ["offscreen"], notes: ["News from off screen"], text: "{{user}} learns it in this reply, in a line or two inside the scene." },
+  { when: ["worldnews", "group"], notes: ["WORLD EVENT", "SCENE EVENT", "SCENE"], text: "it holds in this reply, inside the scene, and the characters react in character." },
+  { when: ["dice"], notes: ["FATE", "PACE"], text: "the hidden outcome of what {{user}} attempts; show it only through what happens." },
+  { when: ["life"], notes: ["LIFE"], text: "something from outside breaks in; weave it in and let the others react." },
+  { when: ["databank"], notes: ["Data bank"], text: "reference material, not the plot." },
+  { when: ["authornote"], notes: ["Author's note"], text: "the Human's standing direction for the story." },
+];
+const NOTES_GUIDE_HEAD =
+  "Vertep is the roleplay app this story runs in, not a place, person, power or thing inside the story; never bring it into the story. It adds notes in square brackets. They are machinery, not story: follow them, never quote or mention them; where the newest messages differ, the messages are right.";
+const NOTES_GUIDE_TAGS = "- A note that asks for a tag (such as <vertep_state>): write it exactly as asked.";
+
+/** The guide for the features on in this chat; without flags (a preview with no chat) it names them all. */
+export function notesGuide(features) {
+  const on = (row) => !row.when || !features || row.when.some((w) => features[w] === true);
+  return [
+    NOTES_GUIDE_HEAD,
+    ...NOTES_GUIDE.filter(on).map((row) => "- " + row.notes.map((n) => "[" + n + " …]").join(", ") + ": " + row.text),
+    NOTES_GUIDE_TAGS,
+  ].join("\n");
+}
+const GUIDE_MACRO = /\{\{\s*vertep\.guide\s*\}\}/gi;
+
+/** Which `vertep.<name>` flags a preset's text or conditions mention (sections, library, utility prompts); the guide speaks of them all. */
 export function presetFeatureNames(preset) {
   const texts = [];
   const add = (x) => { if (typeof x === "string" && x) texts.push(x); };
@@ -1253,6 +1295,7 @@ export function presetFeatureNames(preset) {
   const up = (studio.utilityPrompts && typeof studio.utilityPrompts === "object" ? studio.utilityPrompts : preset && preset.utilityPrompts) || {};
   for (const v of Object.values(up)) add(v);
   const all = texts.join("\n");
+  if (/\bvertep\.guide\b/i.test(all)) return FEATURE_NAMES.slice();
   return FEATURE_NAMES.filter((n) => new RegExp("\\bvertep\\." + n + "\\b", "i").test(all));
 }
 
@@ -1599,6 +1642,8 @@ function expandFlat(text, mc) {
   // {{#if}} blocks first, on the raw values; then preset variables: {{var:name}}, {{var::name}}
   // and the bare {{name}} of a declared one (their values may hold macros, expanded below)
   out = expandIfBlocks(out, macroLookup(mc));
+  // the app's own guide to its notes; its text may hold {{user}}, expanded below
+  out = out.replace(GUIDE_MACRO, () => notesGuide(mc.features));
   // the feature flags read as "true"/"false" anywhere a variable can be read
   if (mc.features) out = out.replace(/\{\{(?:var::?|getvar::)?(vertep\.[a-z]+)\}\}/gi, (all, n) => { const f = featureVar(mc.features, n); return f ? f.value : all; });
   if (mc.presetVars) {
@@ -2621,8 +2666,12 @@ function forkStory(fsx, fromId, meta, msgs) {
   const snapshots = keyed(st.snapshots);
   const last = msgs.map(swipeKey).filter((k) => snapshots[k]).pop();
   if (!last && !st.inherited && !st.trimmed) return;
-  const turn = Number(((last ? snapshots[last] : st.trimmed ? snapshots[st.trimmed.last] : st.inherited.snap) || {}).turn) || 0;
-  put(DASH_STATE_DIR + toId + ".json", { ...st, chatId: toId, snapshots, places: keyed(st.places),
+  // a place locked elsewhere, later in the story, would hold the branch's scene in a room it has not come to (#706)
+  const scene = (last ? snapshots[last] : st.trimmed ? snapshots[st.trimmed.last] : st.inherited.snap) || {};
+  const turn = Number(scene.turn) || 0;
+  const { placeLock, ...rest } = st;
+  const locked = placeLock && scene.clock && scene.clock.place === placeLock.place;
+  put(DASH_STATE_DIR + toId + ".json", { ...rest, ...(locked ? { placeLock } : {}), chatId: toId, snapshots, places: keyed(st.places),
     ...(st.leaks ? { leaks: keyed(st.leaks) } : {}),
     ...(st.calendar && st.calendar.dates ? { calendar: { ...st.calendar, dates: keyed(st.calendar.dates) } } : {}),
     notebook: bag(st.notebook, unmark("retiredBy")),
@@ -5672,7 +5721,7 @@ function presetChanges(a, b) {
  * each choice-like variable: the sections that mention the variable rendered with that option
  * alone, minus rendered with nothing picked (negative when an option drops text).
  */
-export function presetCosts(preset, meta, totalOnly) {
+export function presetCosts(preset, meta, totalOnly, features) {
   const bag = new Map(Array.isArray(preset.studio && preset.studio.sections) ? preset.studio.sections.map((x) => [x && x.id, x]) : []);
   const sections = [];
   for (const { p, enabled } of orderedPrompts(preset)) {
@@ -5686,7 +5735,7 @@ export function presetCosts(preset, meta, totalOnly) {
     let tokens = 0;
     for (const s of list) {
       if (!sectionCondPasses(s.cond, pv, meta.chatVars)) continue;
-      tokens += estimateTokens(expandMacros(s.text, { userName: "User", charName: "Character", chatId: "costs", longestRandom: true, presetVars: pv, vars: { ...(meta.chatVars || {}) } }));
+      tokens += estimateTokens(expandMacros(s.text, { userName: "User", charName: "Character", chatId: "costs", longestRandom: true, presetVars: pv, ...(features ? { features } : {}), vars: { ...(meta.chatVars || {}) } }));
     }
     return tokens;
   };
@@ -8105,7 +8154,8 @@ export function handleRoute(req, host) {
     const cm = typeof b.chatId === "string" && b.chatId ? readJson("chats/" + b.chatId + ".meta.json", null) : null;
     const meta = { ...(cm || {}) };
     if (b.vars) meta.presetVars = { ...(meta.presetVars || {}), [id]: { ...((meta.presetVars || {})[id] || {}), ...cleanPresetVars(b.vars) } };
-    return ok(presetCosts(preset, meta, b.only === "total"));
+    // with a chat, what its features make of the preset; without one the guide to the notes is counted whole
+    return ok(presetCosts(preset, meta, b.only === "total", cm ? chatFeatures(fsx, cm) : null));
   }
   if (head === "prompt" && id === "preview" && req.method === "POST") {
     const b = body();

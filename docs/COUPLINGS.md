@@ -146,12 +146,13 @@ Date: 2026-11-05.
 - **Fails in:** `test/rp-profile-examples.test.ts`, `test/rp-creator-character.test.ts`.
 - **Why / history:** examples go with every reply of every story, so an invented event or a secret in them becomes a fact: the prompt forbids both and the screen names a person the card does not have.
 
-### The Summary stands in for the Profile's lists (Molfar.Vertep#678)
+### The Summary stands in for the Profile's lists, the Intimacy Summary for Closeness and Sexuality (Molfar.Vertep#678)
 - **Touches:** `src/lib/profile.ts` (`partsOf`, `summaryOn`, `summaryHolds`, `summarySource`, `summaryStale`, `acceptSummary`, `acceptDraft`), its built copy in `plugins/studio-cards/plugin.js` (`bun scripts/sync-card-ops.ts`), `src/lib/card-ops.ts` (`profile.summary`, `summary` in the outline), `src/components/profile/profile-summary.tsx`, `plugins/profile/plugin.js` (`summaryRoute`, `SUMMARY_SYSTEM`).
 - **Must stay true:** the card's text carries the lists or the Summary, never both and never neither; a card without `summary` compiles to the same text byte for byte (its `compiled.hash` depends on it). A section is held back only by a Summary that is sent and says it holds it (`covers`), never by a switch that is still waiting (`next`). Speech is always its own line. A new field of the Personality lists goes into `summarySource` by itself; a new SECTION the Summary may take in goes into `SUMMARY_COVERS`, `summarySource`, `summaryContext`, `partsOf` and the form.
+- **Two of them:** `profile.summary` and `profile.intimacy` share every helper (the `kind` argument, `SummaryKind`), the route (`part`) and the form's block; only the words (`pi.*` in i18n) and the prompt (`INTIMACY_SYSTEM`) differ. The Intimacy one is sent only while every section it covers is on, so a switched-off Sexuality never reaches a chat through the prose. A sentence a story replaced may stand in either: the count of lost ones looks through both.
 - **Versions:** the author's text is the oldest version labelled `Before Structure it` (`originalVersion`). `trimVersions` keeps it when the automatic versions are cut to 20: change the label or the cut in one place and the Summary loses its source.
-- **"How they changed":** with a Summary sent there are no list labels in the text, so a block quotes a sentence of the prose and takes its place in that story (`growthSwaps`, `cardInStory` in `plugins/agents/plugin.js`; `test/rp-agent-growth-summary.test.ts`). The plugin finds the Summary as text inside `personality` (`summarySpans`): `compileProfile` must go on writing `summary.text` there unchanged and in the order of the cast, or every block silently falls back to the separate part. Replacing one item of a list (`LIST_LINES`) does not apply.
-- **Fails in:** `test/rp-profile-summary.test.ts`, `test/rp-card-ops.test.ts`.
+- **"How they changed":** with a Summary sent there are no list labels in the text, so a block quotes a sentence of the prose and takes its place in that story (`growthSwaps`, `cardInStory` in `plugins/agents/plugin.js`; `test/rp-agent-growth-summary.test.ts`). The plugin finds both Summaries as text inside `personality` (`summarySpans`): `compileProfile` must go on writing `summary.text` and then `intimacy.text` there unchanged and in the order of the cast, or every block silently falls back to the separate part. Replacing one item of a list (`LIST_LINES`) does not apply.
+- **Fails in:** `test/rp-profile-summary.test.ts`, `test/rp-profile-intimacy.test.ts`, `test/rp-card-ops.test.ts`.
 - **Why / history:** owner 2026-12-23: short labels read as orders and a card's doubts were lost in play; the lists stay as the working form because they are easy to look over and to fill.
 
 ### Litopys insert file and the memory traces
@@ -418,3 +419,13 @@ Date: 2026-11-05.
 - **Why / history:** #573; the plan is `.fork/handoff/character-agenda-573/PLAN.md` in the engine repo.
 - **Trap:** the Plan check is worked out twice: `planCheckText` in the sensor prompt and `plansInCheck` again in `commitUpdate` (`ctx.planChecked`), because the route runs in two passes and the first pass's ctx is gone; both read the base snapshot and config, so they agree. A step moved every turn is not "left alone": only the Plan check, by age from `born`, catches a want the story presses forever.
 - **Trap:** fast mode (the report in the story reply) does not carry the agenda key: with `mode: "fast"` the plans stand still. Seeds come from `molfar_profile.goals` only; a character with no profile starts with none, and the sensor opens them.
+
+### The guide to the app's bracketed notes (Molfar.Vertep#706)
+- **Touches:** `NOTES_GUIDE`, `notesGuide`, `chatFeatures` (`group`), `presetFeatureNames`, `expandMacros` (`plugins/engine/plugin.js`); the openings of the notes in `plugins/relations`, `litopys`, `world`, `direction`, `engine` and the group nudge in `src/lib/seed.ts`; `{{vertep.guide}}` in `data/presets/` (Lite, Medium, Molfar, FRANKENX, each with its `_` twin and twice in the file); Sola's own words for the notes.
+- **Must stay true:** a note the story model gets under a bracketed name is in the table, or explains itself and is in the test's list of exceptions. The words after the bracket in the table are how the plugin really opens it. Sola is edited by hand when a kind of note is added.
+- **Fails in:** `test/rp-notes-guide.test.ts`, `test/rp-preset-choices.test.ts` (Lite stays light).
+
+### Locks and the card's pairs hold against every writer (Molfar.Vertep#706)
+- **Touches:** `applyLedger`, `settleSlots`, `lockBars`, `charEntry`, `applySensor`, `reapplyAgentWrites`, `mergeEdge`, `applyEdges`, `stepPair`, `applyOffscreenPairs` (`plugins/relations`); `applyDashWrites` (`plugins/agents`); `SlotControls`, `SlotRows`, `SceneBlock` in `src/components/dashboard/`.
+- **Must stay true:** a new way to change a worn item or the place asks for the lock first; a new pair event that changes what two people are to each other joins `PAIR_TURNS`.
+- **Fails in:** `test/rp-dash-locks.test.ts`, `test/rp-pair-card.test.ts`, `test/rp-agents-plugin.test.ts`.

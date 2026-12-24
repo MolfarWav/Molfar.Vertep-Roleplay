@@ -1,4 +1,4 @@
-<!-- source: da45bd4b3cd0 -->
+<!-- source: 9a727a27a095 -->
 # Litopys: il resoconto della storia
 
 Litopys (la cronaca) è la memoria lunga di una chat. Legge la storia in background e scrive un capitolo per ogni scena conclusa, più i fatti che la storia ha stabilito. Quando una chat diventa troppo lunga per la finestra del modello, il resoconto porta avanti la storia. Usalo per storie lunghe; non devi avviarlo.
@@ -73,7 +73,9 @@ Quando qualcosa aspetta la tua risposta, un avviso colorato appare nella chat, u
 
 "Rebuild from scratch" riscrive capitoli e fatti dai messaggi in background, circa una chiamata al modello ogni 30 secondi. I tuoi fatti personali, modificati e fissati e i capitoli modificati restano, e il resoconto attuale viene usato finché il nuovo non è pronto. Si rifiuta di partire se nessuna scena si è chiusa.
 
-Se modifichi i messaggi dopo che un capitolo è stato scritto, quel capitolo viene marcato come obsoleto e riscritto.
+Se modifichi i messaggi dopo che un capitolo è stato scritto, quel capitolo viene marcato come obsoleto e riscritto, e i fatti letti dal vecchio testo se ne vanno con esso; un fatto che il nuovo testo racconta ancora resta. Se elimini i messaggi, anche il loro capitolo e i loro fatti escono dal resoconto. I fatti che hai scritto, modificato, accettato, ripristinato o fissato restano sempre. Una scena che nascondi per intero mantiene il suo resoconto; una che nascondi in parte viene riscritta dai messaggi rimasti.
+
+Se il modello non scrive una scena (rifiuta, o la sua risposta è vuota) per tre volte di fila, Litopys passa alle scene successive. La scena attende nel riquadro **Record state** del resoconto della chat e nell'Inbox: "Try again" chiede ancora una volta (un altro modello per la Library può aiutare), "Leave it out" tiene quei messaggi fuori dal resoconto. Una connessione persa non conta come rifiuto: in quel caso Litopys attende e riprova da solo.
 
 ## Correlati
 

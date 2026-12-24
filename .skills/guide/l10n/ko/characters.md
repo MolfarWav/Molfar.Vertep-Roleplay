@@ -1,4 +1,4 @@
-<!-- source: 5e3583f0b59c -->
+<!-- source: 14dcaa3555ab -->
 # 캐릭터, 페르소나 및 그룹
 
 플레이하는 모든 것은 네 개의 섹션에 있습니다: Characters, Groups, Personas, Marketplace. 이 페이지는 각각의 용도를 설명합니다. 세부 사항은 도움말 문서 *Your characters*, *The card editor tabs*, *Groups of characters*에 있습니다.
@@ -40,11 +40,13 @@
 
 이 탭은 카드의 Description과 Personality를 작성하는 양식이며, 채팅이 읽는 것이 바로 이것입니다. 맨 위에 그렇게 알리는 줄과 그 아래의 "Free write" 스위치가 있습니다: Free write가 켜져 있으면 Description과 Personality를 직접 작성하고 필드는 이를 바꾸지 않습니다(보관되지만 채팅은 보지 못합니다). "Structure it"을 수락하면 Free write가 다시 꺼집니다.
 
-Identity와 Notes를 제외한 모든 섹션에는 "In chats" 스위치가 있습니다. 꺼진 섹션은 필드를 유지하지만 텍스트를 작성하지 않으므로 채팅이 보지 못하고 모든 채팅이 더 적은 토큰을 나릅니다. "Fill empty"도 이를 건너뜁니다. Sexuality, Trauma, Circles, Cognition은 켜거나 채우기 전까지 꺼진 상태로 시작합니다.
+Identity와 Notes를 제외한 모든 섹션에는 "In chats" 스위치가 있습니다. 꺼진 섹션은 필드를 유지하지만 텍스트를 작성하지 않으므로 채팅이 보지 못하고 모든 채팅이 더 적은 토큰을 나릅니다. "Fill empty"도 이를 건너뜁니다. Trauma, Circles, Cognition은 켜거나 채우기 전까지 꺼진 상태로 시작합니다. Intimacy의 두 부분인 Closeness와 Sexuality는 켜기 전까지 꺼진 상태로 시작합니다.
 
 **Summary**는 Personality 섹션 하단에 있습니다. 그 위의 목록(Strengths, Flaws, Traits 등)은 채우고 훑어보기 쉽지만, 모델은 짧은 라벨을 명령으로 읽는 경향이 있어 캐릭터의 의심을 잃습니다. Summary는 같은 캐릭터를 평이한 산문으로 표현하며 목록을 대신합니다. "Chats get"은 "Lists" 또는 "Summary" 중 하나만 보내며, 각각의 크기를 표시합니다. "Write Summary"는 목록과 카드의 원본 텍스트에서 작성하며, Versions가 첫 "Structure it" 이전의 내용을 보존합니다. 제안을 편집한 다음 "Use this" 또는 "Discard"를 누르세요. 직접 작성할 수도 있습니다. 채팅이 Summary를 받는 동안 목록은 메모로 남습니다. 하나를 변경하면 텍스트를 다시 쓰거나 여전히 맞는지 확인하라는 줄이 나타납니다. "Also covers Cognition"과 "Also covers Behaviors"는 해당 섹션을 산문에 포함하며, 그러면 별도로 전송되지 않습니다. Speech는 항상 전송됩니다. 이야기가 캐릭터를 바꾸었을 때("How they changed", Memory 탭), 그 이야기는 바뀐 문장이 담긴 Summary를 받고, 여기의 텍스트는 당신이 쓴 그대로 남습니다; 그 아래 줄은 몇 개의 이야기에서 다르게 읽히는지 알려주고, "Open Memory"가 그곳으로 이어집니다. 내레이터 카드의 각 캐릭터는 자체 Summary를 가지며, 페르소나에는 없습니다. 좋은 순서는 "Structure it", "Fill empty", "Write Summary"입니다.
 
 **Cognition**은 Personality 바로 뒤에 있습니다: 캐릭터가 살면서 알게 된 것(처리한 구체적 상황과 아직 새로운 것), 자신을 보는 방식, 맹점(그 시각과 행동이 갈라지는 지점; 카드가 근거를 주지 않으면 비워 두세요), 사고 방식(무엇을 알아차리고 어떻게 판단하는지). 특성 목록 바로 뒤에 Personality에 기록됩니다. 카드의 모든 캐릭터가 가지며, 내레이터 카드의 추가 캐릭터도 가집니다. 페르소나에는 없습니다. 켜고 "Fill empty"를 눌러 검토할 제안을 받거나, "Structure it"이 카드에 이미 있는 내용을 가져가게 하세요.
+
+**Intimacy**는 성인 캐릭터를 위한 것으로 두 부분으로 이루어져 있으며, 각각 자체 "In chats" 스위치와 자체 "Fill empty"가 있습니다. **Closeness**는 캐릭터가 스킨십, 다정함, 신뢰를 어떻게 살아가는지입니다: Touch (포옹, 개인 공간), Affection (사랑을 표현하는 방식, 키스가 캐릭터에게 무엇을 의미하는지), Letting someone in (속도, 무엇이 마음을 여는지, 무엇이 물러서게 만드는지), Treasures in closeness와 After closeness. **Sexuality**는 섹스에 관한 부분으로, 이전과 같은 필드를 가집니다. 두 번째 없이 첫 번째를 사용할 수 있어, 노골적인 내용 없는 로맨스를 쓸 수 있습니다. 맨 아래에는 **Intimacy Summary**가 있습니다: 두 부분을 하나의 평이한 텍스트로 담아 무엇이 누구에게, 왜 의존하는지 말합니다. Personality의 Summary처럼 작동합니다: "Chats get"은 "Fields" 또는 "Summary" 중 하나만 보내며 결코 둘 다 보내지 않고, "Write Summary"는 채운 필드에서 텍스트를 제안하며, "Covers Closeness"와 "Covers Sexuality"가 무엇을 포함할지 정합니다. 텍스트가 다루지 않는 부분은 따로 전송됩니다. 텍스트가 다루는 부분을 끄면 텍스트를 다시 쓸 때까지 채팅은 다른 부분의 필드를 받습니다. 이야기는 첫 번째 Summary처럼 이를 바꿉니다. 페르소나에는 Sexuality만 있습니다.
 
 몇몇 오래된 필드는 폐지되었습니다: Scent, Quirks, Habits, Body language, Motivations, Under stress. 하나라도 채워진 카드는 이를 유지하며, 여전히 텍스트에 있고, 이제 어디에 속하는지 알려주는 줄이 표시됩니다(Motivations는 Goals에, Under stress는 Soul의 대처에, 나머지는 Speech, Socially, Background 또는 Notes에). 빈 필드는 숨겨지며 어떤 버튼도 다시 채우지 않습니다. Litopys가 채팅에서 배우는 Habits는 별개의 것이며 유지됩니다 ([[litopys]]).
 

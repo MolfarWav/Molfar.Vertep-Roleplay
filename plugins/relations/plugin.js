@@ -689,6 +689,11 @@ const DEBUG_RUN_TEXT_MAX = 20000;
 // the last time an insert did not fit the user's limit, per chat (the app shows it once)
 const NOTICE_DIR = "dashboard/notice/";
 const NOTES_DIR = "dashboard/notes/";
+// what the Dashboard told the model for the newest replies of a chat, as sent (#706)
+const SENT_DIR = "dashboard/sent/";
+const SENT_KEPT = 30;
+const SENT_HEAD = 400;
+const SENT_PART_MAX = 20000;
 // the state a rebuild on top of an earlier chat replaced (one copy per chat, gone with the chat)
 const REBASE_DIR = "dashboard/rebase/";
 // the user's one-time "Story, move" nudge per chat: rides the next reply request only, never the chat file
@@ -4002,7 +4007,7 @@ function reapplyAgentWrites(fsx, state, chatId) {
     if (!isObj(e) || e.undone || typeof e.field !== "string" || !isObj(state.snapshots[e.key])) continue;
     const snap = state.snapshots[e.key];
     if (AGENT_SCENE_TEXT.has(e.field)) {
-      if (typeof e.after !== "string") continue;
+      if (typeof e.after !== "string" || (e.field === "place" && lockedPlaceOf(state))) continue;
       if (!isObj(snap.clock)) snap.clock = {};
       snap.clock[e.field] = e.after;
       if (e.field === "place" && isObj(state.places) && isObj(state.places[e.key])) state.places[e.key].place = e.after;
@@ -4036,6 +4041,8 @@ const INHERIT_KEY = "inherit";
 
 /** The carried state when it is on: null for a chat that started clean or carries nothing. */
 export const activeInherit = (state) => (isObj(state.inherited) && state.inherited.off !== true && isObj(state.inherited.snap) ? state.inherited : null);
+/** Every reading the chat may go on from: its snapshots and the carried one. A hand edit of a thing goes into each, or a swipe brings the old one back. */
+const readingsOf = (state) => [...Object.values(state.snapshots), ...(activeInherit(state) ? [state.inherited.snap] : [])];
 
 /** The chat this one continues (the Litopys link), or null. */
 function linkedFrom(fsx, chatId) {
@@ -5138,6 +5145,16 @@ function journalPreviousLines(ctx, B) {
   return out;
 }
 
+/** What the character cards say two people of the scene are to each other, while it stands (#706): the sensor is not to guess it anew. */
+function cardPairLines(B) {
+  const here = arr(B.present);
+  const rows = arr(B.edges)
+    .filter((e) => fromCard(e) && here.includes(e.from) && here.includes(e.to))
+    .slice(0, 12)
+    .map((e) => e.to + " is " + e.from + "'s " + (str(e.role) || pairCleanTies(e.ties).map((t) => t.label || t.type).join(", ")));
+  return rows.length ? ["Stated by their character cards, true until the story itself changes it (then name what happened in pairEvents): " + rows.join("; ") + "."] : [];
+}
+
 /** How many characters outside the scene still get their items listed for the sensor (the ones whose clothes came up last). */
 const AWAY_LISTED = 3;
 function previousStateText(ctx) {
@@ -5145,8 +5162,8 @@ function previousStateText(ctx) {
   if (!B) return "Previous state\n(none: this is the start)\n" + limitsLine(ctx.cfg, []);
   const who = { user: ctx.userName, their: "their", self: "themself" };
   const lines = [clockLine(B.clock || {}, ctx.state ? calendarOn(ctx.state, arr(ctx.line).map((l) => l.key)) : null)];
-  const scene = [B.clock && B.clock.place, B.clock && B.clock.weather].filter(Boolean).join("; ");
-  if (scene) lines.push(scene + ".");
+  const scene = [lockedPlaceOf(ctx.state) || (B.clock && B.clock.place), B.clock && B.clock.weather].filter(Boolean).join("; ");
+  if (scene) lines.push(scene + "." + (lockedPlaceOf(ctx.state) ? " (The player locked the place: leave \"place\" out.)" : ""));
   if (B.scene && B.scene.direction) lines.push("Scene kind: " + sceneKind(B.scene) + (B.scene.before ? " (before it: " + (B.scene.beforeKind || DIRECTION_KIND[B.scene.before] || B.scene.before) + ")" : "") + ".");
   lines.push("Present: " + arr(B.present).join(", ") + ".");
   for (const name of arr(B.present)) {
@@ -5178,6 +5195,7 @@ function previousStateText(ctx) {
     const listing = (kind) => its.filter((x) => x.kind === kind).map(listedItem).join("; ");
     lines.push(name + " (not in the scene before; if the new messages show them, these are their things, report them by these ids):" + (listing("hold") ? " Holding: " + listing("hold") + "." : "") + (listing("wear") ? " Wearing: " + listing("wear") + "." : ""));
   }
+  if (Object.values(isObj(B.chars) ? B.chars : {}).some((c) => itemsOf(c).some((i) => i.lock))) lines.push("(locked) = the player keeps this garment as it is: report no change of it, and nothing worn in its place.");
   // the user's character away: the sensor is told, so it can say when they are back ("" in userGone)
   if (str(B.userGone)) lines.push(ctx.userName + ": not in the scene (left " + B.userGone + ").");
   if (isObj(B.layout)) {
@@ -5185,6 +5203,7 @@ function previousStateText(ctx) {
     if (arr(B.layout.objects).length) lines.push("Objects here: " + B.layout.objects.map((o) => (o.id ? o.id + " " : "") + objectText(o)).join("; ") + ".");
   }
   if (journalOnOf(ctx.cfg)) lines.push(...journalPreviousLines(ctx, B));
+  lines.push(...cardPairLines(B));
   lines.push(...agendaPreviousLines(ctx, B));
   lines.push(...agreementLines(ctx, B));
   const open = arr(ctx.threads).filter((t) => t.status === "open");
@@ -5453,6 +5472,7 @@ function matcherOf(words) {
  * but the user's (a pronoun: "She leaned over, her short skirt riding up"), the last cast name the same paragraph gave before
  * it, the character the pronoun most likely means; a hint, the sensor reads the text. resolve(word) is an optional lookup of
  * a capitalised word that is no spelling in names (a name in another alphabet, Yuki in Cyrillic for "Yuki Tanaka"): a name or null.
+ * inOrder: the last `max` in the order of the text, instead of the most telling first.
  */
 export function wordScan(msgs, view, lexicon, max = 12, names = [], opts = {}) {
   if (!lexicon) return [];
@@ -5498,13 +5518,14 @@ export function wordScan(msgs, view, lexicon, max = 12, names = [], opts = {}) {
       }
     }
   }
+  if (opts.inOrder === true) return found.slice(-max);
   // clothing with an action first, then clothing, then the rest; the order of the text inside each group
   const rank = (f) => (f.kinds.includes("wear") && f.kinds.includes("dress") ? 0 : f.kinds.includes("wear") ? 1 : f.kinds.includes("touch") ? 2 : 3);
   return found.map((f, i) => ({ f, i })).sort((a, b) => rank(a.f) - rank(b.f) || (b.f.named.length > 0) - (a.f.named.length > 0) || a.i - b.i).slice(0, max).map((x) => x.f);
 }
 
 /** The "Word scan" block of the sensor input, or "" when nothing was found. */
-function wordScanHits(ctx) {
+function wordScanHits(ctx, msgs = ctx.newMsgs, max = 12, more = {}) {
   const names = unique([ctx.userName, ...arr(ctx.characters), ...Object.keys(isObj(ctx.souls) ? ctx.souls : {}), ...cardAttires(ctx.fsx, ctx.meta).map((x) => x.name), ...(ctx.base ? Object.keys(ctx.base.snap.chars || {}) : [])].map(str).filter(Boolean));
   // a capitalised word the cast names do not spell (a name in another alphabet, a short form) is looked up in the registry
   const reg = ctx.reg || (ctx.state ? ensureRegistry(ctx) : null);
@@ -5515,7 +5536,7 @@ function wordScanHits(ctx) {
         return e && e.id !== "user" ? personName(ctx, e.name) : null;
       }
     : null;
-  return wordScan(arr(ctx.newMsgs), storyView(ctx.fsx, ctx.meta), lexiconOf(ctx.fsx), 12, names, { resolve, user: [ctx.userName, ...userAll(ctx)] });
+  return wordScan(arr(msgs), storyView(ctx.fsx, ctx.meta), lexiconOf(ctx.fsx), max, names, { resolve, user: [ctx.userName, ...userAll(ctx)], ...more });
 }
 
 function wordScanText(hits) {
@@ -5652,6 +5673,71 @@ function threadCheckText(ctx) {
     "Thread check\nOpen for " + threadCheckOf(ctx.cfg) + " turns or more: " + old.map(({ t, age }) => t.id + " \"" + questText(t) + "\" (" + age + " turns)").join("; ") + ".\n" +
     "Has the story settled this, dropped it, or is it still open? Resolve settled or dropped ones."
   );
+}
+
+// ---------- the scene check (#706) ----------
+// The sensor reads one turn at a time and reports what it shows, so a coat taken off in a turn it misread stays on, and somebody who
+// walked out in half a sentence stays in the room. On the turns of the Thread check it looks at the scene as a whole: code finds who is
+// listed as present and has not been named since the last check, and the clothing sentences of those turns, and quotes them. With nothing
+// to ask there is no block. The answer comes in the usual keys (struck, outfit). Not in fast mode, where the story model reports.
+const CHECK_CLOTHES_MAX = 10;
+const CHECK_SILENT_MAX = 6;
+const CHECK_LOOK_BACK = 80;
+
+/** What a scene check would ask this turn: { silent: [{ name, last }], clothes: [scan hit] }, or null on another turn or with nothing to ask. */
+export function sceneCheckOf(ctx) {
+  const every = threadCheckOf(ctx.cfg);
+  const B = ctx.base && ctx.base.snap;
+  if (!every || !B || ((B.turn || 0) + 1) % every !== 0) return null;
+  const at = arr(ctx.line).findIndex((l) => l.key === ctx.base.key);
+  const told = arr(ctx.line).slice(0, at + 1).map((l) => l.msg).filter((m) => isObj(m) && str(m.text) && m.hidden !== true);
+  const since = told.slice(-2 * every);
+  // a chat this young has nothing the sensor has not just read
+  if (since.length < 2) return null;
+  const view = storyView(ctx.fsx, ctx.meta);
+  // by every spelling the registry has, and in another alphabet: asking whether somebody left is a hint to a cheap model that they did
+  const names = (text, n) => {
+    const e = entityOf(ctx, n);
+    return unique([n, ...(e ? [e.name, ...arr(e.aliases)] : [])].map(str).filter(Boolean)).some((x) => mentionsName(ctx, text, x)) || mentionsName(ctx, regTranslit(text), regTranslit(n));
+  };
+  const textOf = (m) => String(view ? view(String(m.text), m.role) : m.text);
+  const said = (m) => textOf(m) + (m.role === "user" ? "" : " " + str(m.name));
+  const recent = [...since, ...arr(ctx.newMsgs)].map(said).join("\n");
+  const silent = told.length < 2 * every ? [] : arr(B.present)
+    .filter((n) => !names(recent, n))
+    .slice(0, CHECK_SILENT_MAX)
+    .map((name) => {
+      const m = told.slice(-CHECK_LOOK_BACK, -2 * every).reverse().find((x) => names(textOf(x), name));
+      const line = m ? (textOf(m).match(SCAN_SEGMENT) || []).filter((s) => names(s, name)).at(-1) : "";
+      return { name, last: line ? cutMiddle(line.replace(/[*_]+/g, "").trim(), 200) : "" };
+    });
+  const clothes = wordScanHits(ctx, since, 200, { inOrder: true })
+    .filter((h) => h.kinds.includes("wear") && (h.before || h.named.some((n) => arr(B.present).includes(n))))
+    .slice(-CHECK_CLOTHES_MAX);
+  return silent.length || clothes.length ? { silent, clothes } : null;
+}
+
+function sceneCheckText(ctx) {
+  const check = sceneCheckOf(ctx);
+  if (!check) return null;
+  const every = threadCheckOf(ctx.cfg);
+  const out = [
+    "Scene check",
+    "Every " + every + " turns the Previous state is checked against the story. For present, struck and outfit only, the older sentences quoted here count beside the new messages; a later one wins over an earlier one, and the new messages win over all. Take no event, fact, mood or thought from them.",
+  ];
+  if (check.silent.length) {
+    out.push(
+      "Listed as present, but not named for " + every + " turns or more: " + check.silent.map((x) => x.name + (x.last ? " (last: \"" + x.last + "\")" : "")).join("; ") + ". Put in struck whoever left, was left behind or was only passing; when nothing shows that, they stay.",
+    );
+  }
+  if (check.clothes.length) {
+    out.push(
+      "Sentences about clothes since the last check, oldest first:",
+      ...check.clothes.map((h) => "- " + h.text + "  [" + (h.named.length ? "names in it: " + h.named.join(", ") : "the paragraph named " + h.before + " just before it") + "]"),
+      "Compare them with Wearing in the Previous state. Report in outfit a garment that came off and is still listed, and one that was put on and is missing. What already agrees needs no report.",
+    );
+  }
+  return out.join("\n");
 }
 
 /** The "Characters" block: the user, and every character with what the card says they are. */
@@ -5910,7 +5996,7 @@ function sensorUser(ctx) {
     castText(ctx),
     previousStateText(ctx),
     ...notebookTexts(ctx),
-    ...[threadCheckText(ctx), planCheckText(ctx)].filter(Boolean),
+    ...[threadCheckText(ctx), planCheckText(ctx), sceneCheckText(ctx)].filter(Boolean),
     ...[backdropText(ctx)].filter(Boolean),
     ...[leakCheckText(ctx)].filter(Boolean),
     ...scanBlocks(ctx),
@@ -7491,10 +7577,24 @@ const statesOfEntry = (v) => (v === undefined || v === null ? undefined : WEAR_S
  * written. Returns { items, off: [{ id, item }] }: what came off goes to the scene.
  */
 export const slotOfItem = (i) => slotOfEntry(i.slot) || wearSlotOf(i.text) || "accessories";
+/**
+ * Would a garment with these words in this slot take the place of one the player locked (#706)? A locked item stays on, so the newcomer
+ * is the one that does not come: the same full slot, a dress over a locked top or skirt, a top or skirt under a locked dress. A layer
+ * over a locked top and armour over anything are no conflict.
+ */
+export function lockBars(items, slot, text) {
+  const locked = (s) => items.filter((i) => i.kind === "wear" && i.lock && slotOfItem(i) === s);
+  if (slot === "top" && LAYERS.test(text) && !items.some((i) => i.kind === "wear" && slotOfItem(i) === "outer")) slot = "outer";
+  if (slot === "full" && ARMOUR.test(text)) return false;
+  if (locked(slot).length >= (WEAR_SLOT_MAX[slot] || 1)) return true;
+  if (slot === "full") return locked("top").length > 0 || locked("bottom").length > 0;
+  return (slot === "top" || slot === "bottom") && locked("full").some((i) => !ARMOUR.test(i.text));
+}
 export function settleSlots(items0, fresh = new Set()) {
   let items = items0.map((i) => ({ ...i }));
   const off = [];
   const drop = (i) => {
+    if (i.lock) return;
     items = items.filter((x) => x !== i);
     off.push({ id: i.id, item: i.text });
   };
@@ -7515,7 +7615,8 @@ export function settleSlots(items0, fresh = new Set()) {
     if (list.length <= max) continue;
     // keep the fresh ones first, then the newest; an old pair that was never settled stays as it is unless something fresh came
     if (!list.some((i) => fresh.has(i.id))) continue;
-    const keep = [...list.filter((i) => fresh.has(i.id)), ...list.filter((i) => !fresh.has(i.id)).reverse()].slice(0, max);
+    const loose = list.filter((i) => !i.lock);
+    const keep = [...list.filter((i) => i.lock), ...loose.filter((i) => fresh.has(i.id)), ...loose.filter((i) => !fresh.has(i.id)).reverse()].slice(0, max);
     for (const i of list) if (!keep.includes(i)) drop(i);
   }
   return { items, off };
@@ -7550,22 +7651,53 @@ const idOfEntry = (e) => (isObj(e) ? str(e.id) : "");
 /** One item as the sensor's Previous state lists it: "o3 white top [top]" (a worn thing with its slot, Block 2B). */
 const listedItem = (x) => {
   const slot = x.kind === "wear" ? slotOfItem(x) : null;
-  return x.id + " " + x.text + (slot ? " [" + slot + "]" : "") + (x.state && x.state.length ? " (" + x.state.join(", ") + ")" : "");
+  return x.id + " " + x.text + (slot ? " [" + slot + "]" : "") + (x.state && x.state.length ? " (" + x.state.join(", ") + ")" : "") + (x.lock ? " (locked)" : "");
 };
 
-/** The items of a character entry: [{ id, kind, text, slot?, state? }] (slot and state on worn things only, Block 2B). */
+/** The items of a character entry: [{ id, kind, text, slot?, state?, lock? }] (slot, state and the player's lock on worn things only, Block 2B and #706). */
 export function itemsOf(c) {
   if (!isObj(c)) return [];
   if (Array.isArray(c.items)) {
     return c.items.filter((i) => isObj(i) && str(i.id) && str(i.text) && (i.kind === "wear" || i.kind === "hold")).map((i) => {
       const slot = i.kind === "wear" ? slotOfEntry(i.slot) : null;
       const state = i.kind === "wear" ? statesOfEntry(i.state) : undefined;
-      return { id: str(i.id), kind: i.kind, text: str(i.text), ...(slot ? { slot } : {}), ...(state && state.length ? { state } : {}) };
+      return { id: str(i.id), kind: i.kind, text: str(i.text), ...(slot ? { slot } : {}), ...(state && state.length ? { state } : {}), ...(i.kind === "wear" && i.lock === true ? { lock: true } : {}) };
     });
   }
   let n = 0;
   const make = (kind, text) => stackItems(text).map((t) => ({ id: "i" + ++n, kind, text: t }));
   return [...make("wear", c.outfit), ...make("hold", c.holding)];
+}
+
+/**
+ * The garments the player locked, by character (#706). The lock is set in every snapshot that holds the garment and cleared in all of
+ * them, so one that still has it speaks for the chat: a garment that first showed in the reply now swiped is in no snapshot before it.
+ */
+export function lockedItemsIn(state) {
+  const out = new Map();
+  for (const sn of Object.values(isObj(state && state.snapshots) ? state.snapshots : {})) {
+    for (const [name, c] of Object.entries(isObj(sn) && isObj(sn.chars) ? sn.chars : {})) {
+      if (!isObj(c) || !Array.isArray(c.items) || !c.items.some((i) => isObj(i) && i.lock === true)) continue;
+      const had = out.get(name) || [];
+      for (const i of itemsOf(c)) if (i.lock && !had.some((x) => x.id === i.id)) had.push(i);
+      out.set(name, had);
+    }
+  }
+  return out;
+}
+/** `items` with the locked ones that are missing; what stands in their way comes off. The same list when nothing is missing. */
+function addLocked(items, locked) {
+  const missing = arr(locked).filter((l) => !items.some((i) => i.id === l.id && i.kind === "wear"));
+  if (!missing.length) return items;
+  return [...items.filter((i) => !missing.some((l) => l.id === i.id) && !(i.kind === "wear" && !i.lock && lockBars(missing, slotOfItem(i), i.text))), ...missing.map((i) => ({ ...i }))];
+}
+function withLockedItems(c, locked) {
+  const had = itemsOf(c);
+  const items = addLocked(had, locked);
+  if (items === had) return c;
+  const out = { ...c, items, outfitSet: true };
+  setItemTexts(out);
+  return out;
 }
 
 /** The text of one kind of a character's items, as the older fields kept it. */
@@ -7582,7 +7714,8 @@ function setItemTexts(entry) {
  * lying = the scene's objects ([{ id, item }]) a picked-up thing may come from. opts (all optional, so the function stays pure):
  * newId(text) gives the id of a new thing (default: i1, i2 ... from seq), known = Map id -> text of the things other characters
  * carry (a `see` with such an id takes the thing over), resolve(text, pool) finds a thing among { id, text } by the registry's
- * resolver, limbo = [{ id, item }] things that left a character this turn without a place (handed over by words).
+ * resolver, limbo = [{ id, item }] things that left a character this turn without a place (handed over by words), locked = Set of ids
+ * the player locked on other characters (nobody takes those over).
  * Returns { items, seq, changed, off: [{ id, item, where }], added: [text], picked: [{ id, text }], seen: [id] }.
  */
 export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
@@ -7603,9 +7736,11 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
   // named makes a thing fresh, so it may push another out: a slot guessed from words never takes a garment off
   let said = { slot: null, state: undefined };
   const fresh = new Set();
+  // a garment the player locked (#706): nothing the sensor reports changes it, and nothing it reports takes its place
+  const barred = (slot, text) => kind === "wear" && lockBars(items, slot || wearSlotOf(text) || "accessories", text);
   const dress = (item) => {
-    if (kind !== "wear") return;
-    if (said.slot && item.slot !== said.slot) {
+    if (kind !== "wear" || item.lock) return;
+    if (said.slot && item.slot !== said.slot && !lockBars(items.filter((i) => i !== item), said.slot, item.text)) {
       item.slot = said.slot;
       fresh.add(item.id);
       changed = true;
@@ -7626,6 +7761,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     changed = true;
   };
   const newItem = (text) => {
+    if (barred(said.slot, text)) return;
     // a thing lying around, or one just handed over: the same thing, in the wording it had
     const lay = lying.find((o) => isObj(o) && covers(o.item, text));
     const gone = limbo.find((l) => l.id && (covers(l.item, text) || covers(text, l.item)));
@@ -7638,6 +7774,13 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     const text = itemText(isObj(entry) ? (entry.text ?? entry.item ?? "") : entry);
     const mine = id ? of(id) : null;
     said = isObj(entry) ? { slot: slotOfEntry(entry.slot), state: statesOfEntry(entry.state) } : { slot: null, state: undefined };
+    if (id && opts.locked instanceof Set && opts.locked.has(id)) return;
+    // a locked coat reported in the hands: it is still worn, and there is no second one
+    if (kind === "hold" && items.some((i) => i.lock && (id ? i.id === id : covers(i.text, text) && outfitWords(text).length > 0))) return;
+    if (mine && mine.lock) {
+      seen.push(id);
+      return;
+    }
     if (mine) {
       const raw = str(isObj(entry) ? (entry.text ?? entry.item ?? "") : "");
       // "left behind in the room", "thrown on the hanger" as the new state of a listed item: it was taken off, the text is where it lies
@@ -7664,6 +7807,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     if (id && !items.some((i) => i.id === id)) {
       const lay = lying.find((o) => isObj(o) && str(o.id) === id);
       const there = lay ? str(lay.item) : known.get(id);
+      if (there && barred(said.slot, there)) return;
       if (there) {
         put(id, text && outfitWords(text).length && !covers(there, text) ? text : there);
         return;
@@ -7681,9 +7825,10 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     }
     const poorer = items.find((i) => i.kind === kind && covers(text, i.text));
     if (poorer) {
+      seen.push(poorer.id);
+      if (poorer.lock) return;
       poorer.text = text;
       dress(poorer);
-      seen.push(poorer.id);
       changed = true;
       return;
     }
@@ -7708,7 +7853,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
       const text = itemText(isObj(entry) ? (entry.text ?? entry.item ?? "") : entry);
       if (text && !id) at = items.findIndex((i) => i.kind === kind && covers(i.text, text));
     }
-    if (at < 0) return;
+    if (at < 0 || items[at].lock) return;
     const [gone] = items.splice(at, 1);
     off.push({ id: gone.id, item: gone.text, where });
     changed = true;
@@ -7725,7 +7870,8 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
       if (swap >= 0) off.splice(swap, 1);
       // an old-format report cannot name the item it changes: the same garment in a new state replaces its entry
       const state = text && !items.some((i) => i.kind === kind && covers(i.text, text)) ? items.find((i) => i.kind === kind && sameGarment(i.text, text)) : null;
-      if (state) {
+      if (state && state.lock) seen.push(state.id);
+      else if (state) {
         state.text = text;
         changed = true;
       } else see(e);
@@ -7741,7 +7887,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
   // too many: the oldest of this kind go first
   const mine = items.filter((i) => i.kind === kind);
   if (mine.length > ITEMS_MAX) {
-    const drop = new Set(mine.slice(0, mine.length - ITEMS_MAX).map((i) => i.id));
+    const drop = new Set(mine.filter((i) => !i.lock).slice(0, mine.length - ITEMS_MAX).map((i) => i.id));
     items = items.filter((i) => !drop.has(i.id));
   }
   return { items, seq, changed, off, added, picked, seen };
@@ -7912,7 +8058,7 @@ function thingsContext(ctx, B) {
     return e ? e.id : null;
   };
   const holders = new Map();
-  for (const [n, c] of Object.entries((B && B.chars) || {})) for (const i of itemsOf(c)) holders.set(i.id, { name: n, text: i.text });
+  for (const [n, c] of Object.entries((B && B.chars) || {})) for (const i of itemsOf(c)) holders.set(i.id, { name: n, text: i.text, ...(i.lock ? { lock: true } : {}) });
   const claims = new Map();
   return {
     mint,
@@ -7920,6 +8066,7 @@ function thingsContext(ctx, B) {
     claims,
     lying: arr(B && B.layout && B.layout.objects).filter((o) => isObj(o) && str(o.item)),
     knownFor: (name) => new Map([...holders].filter(([, h]) => h.name !== name).map(([id, h]) => [id, h.text])),
+    lockedFor: (name) => new Set([...holders].filter(([, h]) => h.lock && h.name !== name).map(([id]) => id)),
     resolve: (text, pool) => resolveThing(reg, text, pool),
     // a thing a character reports in `see` is theirs now; the one who held it before keeps it only against a later claimant
     claim: (id, name, kind) => {
@@ -8135,6 +8282,12 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
   const T = ctx.things || null;
   // back in another place than they left: what was in their hands then is not there now
   if (here && old && !wasHere && str(old.leftPlace) && ctx.clockNow && str(ctx.clockNow.place) && !samePlace(old.leftPlace, ctx.clockNow.place)) items = items.filter((i) => i.kind !== "hold");
+  const lockedHere = arr(ctx.lockedItems instanceof Map ? ctx.lockedItems.get(name) : null).filter((i) => !(T && T.holders.has(i.id) && T.holders.get(i.id).name !== name));
+  if (lockedHere.length) {
+    const all = addLocked(items, lockedHere);
+    if (all !== items) entry.fresh.push("outfit");
+    items = all;
+  }
   const lying = T ? T.lying : arr(B && B.layout && B.layout.objects);
   let outfitListed = false;
   for (const [f, kind] of [["outfit", "wear"], ["holding", "hold"]]) {
@@ -8146,13 +8299,13 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
       const text = str(report);
       const keep = f === "outfit" && old && old.outfit ? keepOutfit(old.outfit, text) : text;
       const texts = stackItems(keep);
-      const same = items.filter((i) => i.kind === kind && texts.includes(i.text));
-      const fresh = texts.filter((t) => !same.some((i) => i.text === t)).map((t) => ({ id: (T && T.mint(t)) || "i" + ++seq, kind, text: t }));
+      const same = items.filter((i) => i.kind === kind && (i.lock || texts.includes(i.text)));
+      const fresh = texts.filter((t) => !same.some((i) => i.text === t) && !(kind === "wear" && lockBars(same, wearSlotOf(t) || "accessories", t))).map((t) => ({ id: (T && T.mint(t)) || "i" + ++seq, kind, text: t }));
       if (same.length !== items.filter((i) => i.kind === kind).length || fresh.length) entry.fresh.push(f);
       items = [...items.filter((i) => i.kind !== kind), ...same, ...fresh];
       continue;
     }
-    const opts = T ? { newId: T.mint, known: T.knownFor(name), resolve: T.resolve, limbo: moves.down.filter((d) => !d.where && d.who !== name) } : {};
+    const opts = T ? { newId: T.mint, known: T.knownFor(name), locked: T.lockedFor(name), resolve: T.resolve, limbo: moves.down.filter((d) => !d.where && d.who !== name) } : {};
     const res = applyLedger(items, seq, kind, legacyIds(ctx, name, report), lying, opts);
     items = res.items;
     seq = res.seq;
@@ -8703,6 +8856,8 @@ export function cleanEdge(e) {
   // the last event counted for the pair, so that the same one is not counted again on the next turn
   if (isObj(e.ev) && typeof e.ev.k === "string" && e.ev.k.length > 0 && e.ev.k.length <= 24 && Number.isFinite(num(e.ev.turn))) out.ev = { k: e.ev.k, turn: Math.round(num(e.ev.turn)) };
   if (e.origin === "card") out.origin = "card";
+  if (e.origin === "card" && e.stated === true) out.stated = true;
+  else if (e.origin === "card" && e.turned === true) out.turned = true;
   if (e.by === "player") out.by = "player";
   return out;
 }
@@ -8710,13 +8865,35 @@ export function cleanEdge(e) {
 /**
  * The stored edge `prev` taking what the sensor said now (`next`, from `cleanEdge`): role and warmth are the sensor's newest words;
  * rung, feel, marks and by are the code's and stay. Ties come from the sensor only when it named some and the pair was not set by hand.
+ * A pair that stands as a character card states it (`fromCard`, #706) keeps the card's role and ties: only its warmth follows the sensor.
  */
 export function mergeEdge(prev, next) {
   const old = cleanEdge(prev) || {};
-  const out = { ...old, from: next.from, to: next.to, role: next.role, warmth: next.warmth };
-  if (next.ties && old.by !== "player") out.ties = next.ties;
+  // a pair the card states keeps the card's words and ties until the story turns it (stepPair takes the mark off); the warmth is of today
+  const card = fromCard(old);
+  const out = { ...old, from: next.from, to: next.to, role: card ? old.role : next.role, warmth: next.warmth };
+  // the story turned the pair, but a brother who betrays is still a brother: the family ties of the card stay beside the story's own
+  const kin = old.turned ? kinTies(old) : [];
+  if (next.ties && old.by !== "player" && !card) out.ties = kin.length ? pairCleanTies([...kin, ...next.ties.filter((t) => !KIN_TIES.has(t.type))]) : next.ties;
   return out;
 }
+
+const KIN_TIES = new Set(["parent", "child", "sibling", "relative"]);
+const kinTies = (e) => arr(e && e.ties).filter((t) => isObj(t) && KIN_TIES.has(t.type));
+
+/** The story changed what a card said of this side: the mark of the card goes, or, when the card made them family, stays for that alone. In place. */
+function turnCardPair(edge) {
+  if (edge.origin !== "card" || edge.stated !== true) return;
+  delete edge.stated;
+  if (kinTies(edge).length) edge.turned = true;
+  else delete edge.origin;
+}
+
+/**
+ * Does this side still stand as a character card states it: `stated`, with a word or a tie of the card on it (a card may state only a
+ * closeness). `origin: "card"` alone does not say it: before #706 the sensor's words were written over the card's and the mark stayed.
+ */
+const fromCard = (e) => isObj(e) && e.origin === "card" && e.stated === true && !!(str(e.role) || arr(e.ties).length);
 
 /** Ties that no mirror carries: romantic ones and `other` belong to one side only. */
 const oneSidedTie = (t) => !PAIR_TIE_TYPES[t.type].inverse;
@@ -8770,15 +8947,16 @@ export function applyEdges(ctx, B, out) {
     const at = edges.findIndex((x) => x.from === from && x.to === to);
     const merged = at >= 0 ? mergeEdge(edges[at], edge) : edge;
     const reverse = edges.find((x) => x.from === to && x.to === from);
-    if (edge.ties && merged.by !== "player" && reverse?.by === "player") {
-      // A sensor report cannot change a two-sided tie held by the player on the other side.
+    const held = (x) => x?.by === "player" || fromCard(x);
+    if (edge.ties && !held(merged) && held(reverse)) {
+      // A sensor report cannot change a two-sided tie held by the player, or stated by a card, on the other side.
       const ties = pairMirrorOnto(merged.ties, reverse.ties);
       if (ties.length) merged.ties = ties;
       else delete merged.ties;
     }
     if (at >= 0) edges[at] = merged;
     else edges.push(merged);
-    if (edge.ties && merged.by !== "player") mirrorEdgeTies(edges, merged);
+    if (edge.ties && !held(merged) && !held(reverse)) mirrorEdgeTies(edges, merged);
   }
   return edges;
 }
@@ -8797,8 +8975,11 @@ function applyPairChange(edges, change, turn) {
     edge.rung = rung;
   }
   const ties = pairCleanTies(change.ties);
+  // other ties than the card's: the player overruled it, and "Use automatic" gives the pair to the story, not back to the card (#706)
+  const overruled = JSON.stringify(ties) !== JSON.stringify(pairCleanTies(edge.ties));
   if (ties.length) edge.ties = ties;
   else delete edge.ties;
+  if (overruled || change.auto) turnCardPair(edge);
   if (change.auto) delete edge.by;
   else edge.by = "player";
   if (at >= 0) edges[at] = edge;
@@ -8808,6 +8989,7 @@ function applyPairChange(edges, change, turn) {
   if (other) {
     if (mirrored.length) other.ties = mirrored;
     else delete other.ties;
+    if (overruled || change.auto) turnCardPair(other);
     edges[reverse] = other;
   } else if (mirrored.length) {
     edges.push({ from: to, to: from, role: "", warmth: "", ties: mirrored });
@@ -8868,6 +9050,9 @@ export const PAIR_EVENT_ALIASES = {
 // a card's starting pair (`pairStartState`) is held to the same numbers as an event (`stepPair`).
 export { PAIR_RUNG_FEEL };
 const PAIR_EVENTS_PER_TURN = 4;
+// The events after which two people may no longer be what a card said of them (#706): from then on the sensor's words and ties for the
+// pair count again. A quarrel, a threat or a favour changes how they feel, not what they are to each other.
+const PAIR_TURNS = new Set(["alliance", "kiss", "betrayal", "broke_up", "reconciled"]);
 
 /**
  * One side of a pair after an event: `feel` moves by `delta`, the rung rises by at most one step and never falls, except that a cold
@@ -8883,6 +9068,7 @@ export function stepPair(edge, name, delta, turn) {
   if (feel <= PAIR_COLD_FEEL) rung = Math.min(rung, 2);
   if (def.cap !== undefined) rung = Math.min(rung, def.cap);
   const next = { ...edge, feel, rung, ev: { k: name, turn } };
+  if (PAIR_TURNS.has(name)) turnCardPair(next);
   if (rung !== was) next.marks = [...arr(edge.marks), { turn, k: "rung", v: PAIR_RUNGS[rung], ...(rung > was ? { up: true } : {}) }].slice(-EDGE_MARKS_KEPT);
   return next;
 }
@@ -9003,7 +9189,7 @@ function castNames(m) {
 
 /** The edge one card row starts: its words, ties, and the closeness and feeling it states; `role` is the card's word unless a tie made from it already says it. */
 function cardEdge(from, to, pair) {
-  const edge = { from, to, role: pair.derived && pair.derived.type === "other" ? "" : cut(pair.relation, 40), warmth: "", origin: "card" };
+  const edge = { from, to, role: pair.derived && pair.derived.type === "other" ? "" : cut(pair.relation, 40), warmth: "", origin: "card", stated: true };
   if (pair.ties.length) edge.ties = pair.ties;
   if (pair.start.rung !== undefined) edge.rung = pair.start.rung;
   if (pair.start.feel !== undefined) edge.feel = pair.start.feel;
@@ -9025,6 +9211,7 @@ function personWords(s) {
  * `origin: "card"`. A two-sided tie is mirrored onto the other side; closeness and feeling are not (a grudge or a crush stays one-sided),
  * but when the other person's own row names this one, that row starts the other direction in the same moment, so each card says its own
  * side. A pair that has an edge in either direction is never touched, whoever started it, so a card edited later changes new pairs only.
+ * It runs before the sensor's report of the turn is read, so the sensor's first word does not take the card's place (#706).
  * A person the registry does not know is never made. Edits `edges` in place.
  */
 export function seedCardPairs(ctx, edges, chars) {
@@ -9081,7 +9268,7 @@ export function seedCardPairs(ctx, edges, chars) {
       if (!edges[at].ties.length) delete edges[at].ties;
     }
     const back = edges.find((e) => isObj(e) && e.from === to && e.to === from);
-    if (back) back.origin = "card";
+    if (back) Object.assign(back, { origin: "card", stated: true });
   }
   return edges;
 }
@@ -9126,6 +9313,8 @@ export function applyOffscreenPairs(ctx, edges, list, chars, turn) {
         const edge = i >= 0 ? edges[i] : { from, to, role: "", warmth: "" };
         if (edge.by === "player") continue;
         const next = stepPair(edge, name, delta, turn);
+        // a break off screen turns the pair as one in the scene does: what the card said is over
+        if (f.change === "break") turnCardPair(next);
         if (i >= 0) edges[i] = next;
         else edges.push(next);
       }
@@ -9881,9 +10070,17 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone, day) {
   return Object.keys(agenda).length ? agenda : null;
 }
 
+/** The place the player locked the scene to (#706, `state.placeLock`: { place }), or "" when the sensor may move it. */
+const lockedPlaceOf = (state) => (isObj(state) && isObj(state.placeLock) ? cut(str(state.placeLock.place), 200) : "");
+
+/** The clock as the UI gets it, with the mark of a locked place. */
+const withPlaceLock = (clock, state) => (isObj(clock) && lockedPlaceOf(state) ? { ...clock, placeLock: true } : clock);
+
 /** Make the snapshot of key K from the parsed sensor report; mutates ctx.state. */
 function applySensor(ctx, out, op, model, unknownIds) {
   const { state, K } = ctx;
+  // the place the player locked: whatever the sensor read, the scene is there (a swipe and a re-read too, as the lock is the chat's)
+  if (lockedPlaceOf(state)) out = { ...out, place: lockedPlaceOf(state) };
   ctx.outScene = isObj(out.scene) ? out.scene : null; // charEntry: a new scene drops a carried contact
   const B = ctx.base && ctx.base.snap;
   // things put down or picked up this turn (charEntry fills it), and whether the story moved to another place: positions and objects start over
@@ -10026,7 +10223,8 @@ function applySensor(ctx, out, op, model, unknownIds) {
       // a copy: without edits withPairChanges hands back the base snapshot's own list
       const edges = [...withPairChanges(base >= 0 || (B && !ctx.base.key) ? B?.edges : [], ctx.overlay, keys, base, end, turn)];
       applyOffscreenPairs(ctx, edges, ctx.offscreen, chars, turn);
-      const read = seedCardPairs(ctx, applyPairEvents(ctx, applyEdges(ctx, { edges }, out), out, turn), chars);
+      // the card speaks first (#706), then what happened between them this turn, then the sensor's words for how they stand
+      const read = applyEdges(ctx, { edges: applyPairEvents(ctx, seedCardPairs(ctx, edges, chars), out, turn) }, out);
       return withPairChanges(read, ctx.overlay, keys, end, end + 1, turn);
     })(),
     threads: applyThreads(ctx, out, turn),
@@ -10522,6 +10720,7 @@ function commitUpdate(fsx, ctx, r) {
   if (leakHits.length) out.learned = arr(out.learned).filter((l) => !(isObj(l) && leakHits.some((h) => str(h.who).toLowerCase() === str(l.who).toLowerCase())));
   const unknownIds = [];
   try {
+    ctx.lockedItems = lockedItemsIn(ctx.state);
     // every snapshot after the base is read again from it: start from what it wrote
     for (const key of ctx.drop) dropSnapshot(ctx.state, key);
     // the plans this call's Plan check asked about (the same rule the prompt used; fast mode carries no plans and asks nothing)
@@ -10673,7 +10872,7 @@ function pickChat(fsx) {
 /** State and notice files of chats that no longer exist (at most 20 per tick). */
 function removeOrphans(fsx) {
   let removed = 0;
-  for (const dir of [STATE_DIR, NOTICE_DIR, NOTES_DIR, NUDGE_DIR, FAST_DIR, REBASE_DIR]) {
+  for (const dir of [STATE_DIR, NOTICE_DIR, SENT_DIR, NOTES_DIR, NUDGE_DIR, FAST_DIR, REBASE_DIR]) {
     let files = [];
     try {
       files = fsx.list(dir.slice(0, -1)).filter((f) => f.endsWith(".json"));
@@ -11547,6 +11746,10 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   const { names: cards, souls, members } = chatCharacters(fsx, chat.meta);
   // what the user removed and a second name of one soul never reach the prompt
   const snap = { ...withoutNames(at.snap, [...removedOf(state), ...notPersonsIn(state, Object.keys(at.snap.chars))]) };
+  // what the player locked holds for a swipe too, whose reading before may not know it yet (#706)
+  if (lockedPlaceOf(state)) snap.clock = { ...(isObj(snap.clock) ? snap.clock : {}), place: lockedPlaceOf(state) };
+  const kept = lockedItemsIn(state);
+  if (kept.size) snap.chars = Object.fromEntries(Object.entries(snap.chars).map(([n, c]) => [n, isObj(c) && kept.has(n) ? withLockedItems(c, kept.get(n)) : c]));
   const player = userNameOf(fsx, chat.meta);
   for (const k of ["chars", "clock", "layout", "edges", "threads", "agenda", "agreements", "userGone"]) if (snap[k] !== undefined) snap[k] = promptTexts(snap[k], player);
   const people = insertPeople(fsx, chat, chatId, state, snap, souls);
@@ -11753,6 +11956,91 @@ export function insertCeiling(ctx, host) {
 /** An answer with no row would read as no answer at all (the engine drops empty ones and its plugin falls back to its table): a zero row says "asked, nothing to reserve". */
 const ceilingAnswer = (rows) => ({ ceilings: rows.length ? rows : [{ id: "dashboard", tokens: 0 }] });
 
+// ---------- the insert kept beside the reply it made (#706) ----------
+// The prompt peek builds the insert anew, from today's state: it cannot show what a reply was really told, and that is the question when a
+// reply goes wrong. The hook does not know the id the reply will get, so it leaves the texts as `pending` with the place in the chat they
+// were made for; the first look at the chat after the reply (the reading of the reply, the next request, the panel) gives them its key.
+// `dashboard/sent/<chatId>.json`: { v: 1, pending?, items: [{ key, head, at, op, cont?, parts: [{ label, text }] }] }, the newest SENT_KEPT.
+function readSent(fsx, chatId) {
+  const f = readJson(fsx, SENT_DIR + chatId + ".json", null);
+  return { v: 1, ...(isObj(f) && isObj(f.pending) ? { pending: f.pending } : {}), items: isObj(f) ? arr(f.items).filter((i) => isObj(i) && str(i.key) && Array.isArray(i.parts)) : [] };
+}
+
+/** The reply a pending insert made, as a line entry, or null while there is none (the request failed, or the reply is not saved yet). */
+function sentReply(line, p) {
+  if (p.target) {
+    const l = line.find((x) => String(x.msg.id) === p.target);
+    if (!l) return null;
+    // a continued reply is the same swipe, longer; another version is a new one at the end
+    return (p.op === "continue" ? str(l.msg.text).length > (Number(p.len) || 0) : arr(l.msg.swipes).length > (Number(p.swipes) || 0) && (Number(l.msg.swipe) || 0) >= (Number(p.swipes) || 0)) ? l : null;
+  }
+  const after = p.after ? line.findIndex((x) => String(x.msg.id) === p.after) : -1;
+  if (p.after && after < 0) return null;
+  return line.slice(after + 1).find((x) => x.msg.role !== "user" && x.msg.picture !== true) || null;
+}
+
+/** Gives the pending insert its reply, when it is there. True when `sent` changed. */
+function claimSent(sent, line) {
+  const p = sent.pending;
+  const l = p ? sentReply(line, p) : null;
+  if (!l) return false;
+  sent.items = [...sent.items, { key: l.key, head: headSig(l.msg, SENT_HEAD), at: Number(p.at) || 0, op: str(p.op), ...(p.op === "continue" ? { cont: true } : {}), parts: p.parts }].slice(-SENT_KEPT);
+  delete sent.pending;
+  return true;
+}
+
+function rememberSent(fsx, chatId, turn, parts) {
+  if (turn.op === "impersonate") return;
+  const chat = readChat(fsx, chatId);
+  if (!chat) return;
+  const line = activeLine(chat.msgs);
+  const sent = readSent(fsx, chatId);
+  const had = !!sent.pending;
+  claimSent(sent, line);
+  // a request with nothing from the Dashboard: a text left by one that failed must not go to the reply this one makes
+  if (!parts.length) {
+    delete sent.pending;
+    if (had) fsx.write(SENT_DIR + chatId + ".json", JSON.stringify(sent));
+    return;
+  }
+  const target = (turn.op === "swipe" || turn.op === "continue") && turn.targetId ? line.find((l) => String(l.msg.id) === String(turn.targetId)) : null;
+  const newest = line[line.length - 1];
+  sent.pending = {
+    at: Date.now(),
+    op: turn.op || "send",
+    ...(target ? { target: String(target.msg.id), swipes: arr(target.msg.swipes).length || 1, len: str(target.msg.text).length } : { after: newest ? String(newest.msg.id) : "" }),
+    parts: parts.map((p) => ({ label: p.label, text: cutMiddle(p.text, SENT_PART_MAX) })),
+  };
+  fsx.write(SENT_DIR + chatId + ".json", JSON.stringify(sent));
+}
+
+/** Called when a reply is read: its insert stops being pending. Best effort. */
+function settleSent(fsx, chatId) {
+  try {
+    const sent = readSent(fsx, chatId);
+    const chat = sent.pending ? readChat(fsx, chatId) : null;
+    if (chat && claimSent(sent, activeLine(chat.msgs))) fsx.write(SENT_DIR + chatId + ".json", JSON.stringify(sent));
+  } catch {}
+}
+
+/** GET /dashboard/sent?chatId&message: what the Dashboard told the model for this reply (the swipe on show), oldest first; [] when nothing is kept. */
+function sentRoute(req, fsx) {
+  const q = isObj(req.query) ? req.query : {};
+  const chatId = str(q.chatId);
+  if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
+  settleSent(fsx, chatId);
+  const chat = readChat(fsx, chatId);
+  const l = chat ? activeLine(chat.msgs).find((x) => String(x.msg.id) === str(q.message)) : null;
+  if (!l) return ok({ items: [] });
+  // swipes are numbered: with one deleted, another takes its number, so the words the reply begins with decide; an edited reply with one version is still that reply
+  const mine = readSent(fsx, chatId).items.filter((i) => i.key.slice(0, i.key.lastIndexOf("#")) === String(l.msg.id));
+  const same = mine.filter((i) => str(i.head) && sameHead(i.head, l.msg));
+  // versions that begin alike (a header, a prefill) are told apart by their number, while the reply still has a version of that number
+  const own = same.filter((i) => i.key === l.key || Number(i.key.slice(i.key.lastIndexOf("#") + 1)) >= (arr(l.msg.swipes).length || 1));
+  const items = own.length ? own : same.length ? same : arr(l.msg.swipes).length <= 1 ? mine.filter((i) => i.key === l.key) : [];
+  return ok({ items: items.map(({ at, cont, parts }) => ({ at, ...(cont ? { cont: true } : {}), parts })) });
+}
+
 export function llmRequest(ctx, host) {
   if (!ctx || ctx.key !== "reply") return null;
   const req = ctx.request || {};
@@ -11765,7 +12053,14 @@ export function llmRequest(ctx, host) {
     const off = m && m.promptBoard && Array.isArray(m.promptBoard.off) ? m.promptBoard.off : [];
     return off.includes(key);
   };
-  if (offForChat(fsx, chatId, "plugin:relations")) return null;
+  if (offForChat(fsx, chatId, "plugin:relations")) {
+    // only the text a failed request may have left: the next reply is not its
+    try {
+      const sent = readSent(fsx, chatId);
+      if (sent.pending) fsx.write(SENT_DIR + chatId + ".json", JSON.stringify({ v: 1, items: sent.items }));
+    } catch {}
+    return null;
+  }
   const fail = (what, e) => {
     try {
       host.log("dashboard " + what + ": " + (e && e.message ? e.message : String(e)));
@@ -11815,6 +12110,12 @@ export function llmRequest(ctx, host) {
     }
   } catch (e) {
     fail("insert", e);
+  }
+  // the reply this request makes keeps the texts as they went (the fast mode's own instructions are the same for every reply)
+  try {
+    rememberSent(fsx, chatId, turn, promptSources.parts);
+  } catch (e) {
+    fail("sent", e);
   }
   // fast mode: right after the insert, the note that asks for the state report at the end of the reply
   let fast = false;
@@ -12102,6 +12403,7 @@ function readUpdate(req, host) {
   if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
   const op = cut(str(b.op) || "send", 20);
   if (op === "impersonate") return ok({ ok: true, skipped: "impersonate" });
+  settleSent(host.fs, chatId);
   if (parseBool(b.auto) === true && loadConfig(host.fs).mode === "manual") return ok({ ok: true, skipped: "manual" });
   const stash = isObj(req.stash) ? req.stash : {};
   const step = runUpdate(host, { chatId, op, retry: !!stash.retry, rating: stash.rating, rated: !!stash.rated, ...(isObj(stash.asked) ? { asked: stash.asked } : {}), ...(Array.isArray(stash.wear) ? { wear: stash.wear } : {}), ...(typeof stash.sensorInput === "string" ? { sensorInput: stash.sensorInput } : {}), ...(isObj(stash.leakCheck) ? { leakCheck: stash.leakCheck } : {}) });
@@ -12473,7 +12775,7 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     // the newest message has no snapshot yet: the catch-up has not run
     // (a message hidden from the AI is never read, so it leaves nothing to catch up on)
     stale: idx !== keys.length - 1 && activeLine((readChat(fsx, chatId) || { msgs: [] }).msgs).slice(idx + 1).some((l) => l.msg.hidden !== true),
-    clock: isObj(snap.clock) ? clockWithDate(snap.clock, calendarOn(state, keys)) : null,
+    clock: isObj(snap.clock) ? withPlaceLock(clockWithDate(snap.clock, calendarOn(state, keys)), state) : null,
     // the clock one reading before, for the Dashboard's "12:51 → 12:56": its hour and day only, null when there is none
     prevClock: (() => {
       const j = nearestSnapshot(state, keys, idx);
@@ -12644,6 +12946,8 @@ function calendarRoute(req, fsx) {
  * line is built from; the next reading goes on from there (minutes move it, the sensor's own named time does not, see
  * advanceClock). The clock is marked `hand`. `auto` true alone drops the mark and keeps the value. A swipe of the reply the
  * reading belongs to takes the edit away with it. Answers the clock with its date.
+ * `place` (#706) corrects the place the same way, and `placeLock` true/false keeps the scene in the place the clock then shows until it
+ * is unlocked: the lock is the chat's (`state.placeLock`), so a swipe does not lose it.
  */
 function clockRoute(req, fsx) {
   const b = isObj(req.body) ? req.body : {};
@@ -12655,15 +12959,29 @@ function clockRoute(req, fsx) {
   if ("time" in b && b.time !== null && !(hm && Number(hm[1]) < 24 && Number(hm[2]) < 60)) return ok({ error: "time must be HH:MM" }, 400);
   const day = "day" in b && b.day !== null ? Number(b.day) : null;
   if (day !== null && !(Number.isInteger(day) && day >= 1 && day <= CLOCK_DAY_MAX)) return ok({ error: "day must be a whole number from 1 to " + CLOCK_DAY_MAX }, 400);
-  if (!hm && day === null && b.auto !== true) return ok({ error: "nothing to change" }, 400);
+  const place = typeof b.place === "string" ? cut(b.place.replace(/\s+/g, " ").trim(), 200) : "";
+  if ("place" in b && !place) return ok({ error: "place must be a text" }, 400);
+  if ("placeLock" in b && typeof b.placeLock !== "boolean") return ok({ error: "placeLock must be true or false" }, 400);
+  const timeAsked = !!hm || day !== null || b.auto === true;
+  if (!timeAsked && !place && !("placeLock" in b)) return ok({ error: "nothing to change" }, 400);
   const { state } = loadStateFor(fsx, chatId);
   const keys = activeLine(chat.msgs).map((l) => l.key);
   const i = nearestSnapshot(state, keys, keys.length);
-  const snap = i >= 0 ? state.snapshots[keys[i]] : null;
+  const snap = i >= 0 ? state.snapshots[keys[i]] : (activeInherit(state) || {}).snap;
   if (!snap || !isObj(snap.clock)) return ok({ error: "the Dashboard has no reading of this chat yet" }, 400);
   const c = { ...snap.clock };
-  if (!hm && day === null) delete c.hand;
-  else {
+  if (place && place !== str(c.place)) {
+    c.place = place;
+    // another place: the next reading finds its id by the new words, and the scene list tells no move that never was
+    delete c.placeId;
+    if (isObj(state.places) && isObj(state.places[keys[i]])) state.places[keys[i]].place = place;
+  }
+  if (b.placeLock === true && !str(c.place)) return ok({ error: "no place to lock yet" }, 400);
+  if (b.placeLock === false) delete state.placeLock;
+  else if (b.placeLock === true || (place && lockedPlaceOf(state))) state.placeLock = { place: cut(str(c.place), 200) };
+  if (!hm && day === null) {
+    if (b.auto === true) delete c.hand;
+  } else {
     if (hm) {
       c.time = pad2(Number(hm[1])) + ":" + hm[2];
       c.band = bandOfHour(Number(hm[1]));
@@ -12676,7 +12994,7 @@ function clockRoute(req, fsx) {
   }
   snap.clock = c;
   fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
-  return ok({ ok: true, clock: clockWithDate(c, calendarOn(state, keys)) });
+  return ok({ ok: true, clock: withPlaceLock(clockWithDate(c, calendarOn(state, keys)), state) });
 }
 
 // ---------- the player's own edits of the plans (#573) ----------
@@ -13151,7 +13469,7 @@ function notesRoute(req, fsx) {
   const bad = (msg, status) => ok({ error: msg }, status || 400);
   const tagOf = (v) => (v === null || NOTE_TAGS.includes(v) ? v : undefined);
   const current = keys.slice().reverse().find((k) => state.snapshots[k]) || null;
-  const snap = current ? state.snapshots[current] : null;
+  const snap = current ? state.snapshots[current] : (activeInherit(state) || {}).snap || null;
   const noteId = safeKey(str(b.id)) ? str(b.id) : "";
   const knownNote = () => {
     if (/^u\d+$/.test(noteId)) return Object.values(ov.added).some((l) => arr(l).some((a) => isObj(a) && a.id === noteId));
@@ -13285,7 +13603,7 @@ function notesRoute(req, fsx) {
     } else {
       if (!mine) return bad("no such item", 404);
       // every snapshot that holds it: a swipe reads the turn again from the snapshot before, and the item must not come back from there
-      for (const sn of Object.values(state.snapshots)) {
+      for (const sn of readingsOf(state)) {
         const c = isObj(sn) && isObj(sn.chars) && ownKey(sn.chars, name) ? sn.chars[name] : null;
         if (!isObj(c)) continue;
         const its = itemsOf(c);
@@ -13295,6 +13613,24 @@ function notesRoute(req, fsx) {
         // an outfit emptied by hand is known, not "not described yet"
         c.outfitSet = true;
       }
+    }
+    fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
+  } else if (op === "item-lock") {
+    // the player keeps a garment as it is (#706): the sensor can neither take it off, reword it nor put another in its place
+    const name = str(b.name);
+    const id = str(b.id);
+    if (!existed || !snap || !isObj(snap.chars) || !ownKey(snap.chars, name) || !isObj(snap.chars[name])) return bad("no such character in the scene state", 404);
+    if (!THING_ID.test(id) && !LEGACY_ID.test(id)) return bad("id required");
+    if (typeof b.lock !== "boolean") return bad("lock must be true or false");
+    const mine = itemsOf(snap.chars[name]).find((i) => i.id === id);
+    if (!mine) return bad("no such item", 404);
+    if (mine.kind !== "wear") return bad("only a worn item can be locked");
+    // every snapshot that holds it, as the slot does: a swipe reads the turn again from the snapshot before
+    for (const sn of readingsOf(state)) {
+      const c = isObj(sn) && isObj(sn.chars) && ownKey(sn.chars, name) ? sn.chars[name] : null;
+      if (!isObj(c)) continue;
+      if (!itemsOf(c).some((i) => i.id === id)) continue;
+      c.items = itemsOf(c).map(({ lock: was, ...i }) => ((i.id === id ? b.lock && i.kind === "wear" : was) ? { ...i, lock: true } : i));
     }
     fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
   } else if (op === "item-slot" || op === "item-state") {
@@ -13311,8 +13647,9 @@ function notesRoute(req, fsx) {
     const mine = itemsOf(snap.chars[name]).find((i) => i.id === id);
     if (!mine) return bad("no such item", 404);
     if (mine.kind !== "wear") return bad("only a worn item has a slot and a state");
+    if (slot && lockBars(itemsOf(snap.chars[name]).filter((i) => i.id !== id), slot, mine.text)) return bad("a locked garment is there: unlock it first", 409);
     // every snapshot that holds it, as rename does: a swipe reads the turn again from the snapshot before
-    for (const sn of Object.values(state.snapshots)) {
+    for (const sn of readingsOf(state)) {
       const c = isObj(sn) && isObj(sn.chars) && ownKey(sn.chars, name) ? sn.chars[name] : null;
       if (!isObj(c)) continue;
       let its = itemsOf(c);
@@ -13658,6 +13995,7 @@ export function handleRoute(req, host) {
   if (path === "/dashboard/agreement" && method === "POST") return agreementRoute(req, fsx);
   if (path === "/dashboard/leak" && method === "POST") return leakRoute(req, fsx);
   if (path === "/dashboard/preview" && method === "GET") return previewInsert(req, fsx);
+  if (path === "/dashboard/sent" && method === "GET") return sentRoute(req, fsx);
   if (path === "/dashboard/notice" && method === "GET") {
     const chatId = String((req.query && req.query.chatId) || "");
     if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
