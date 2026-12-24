@@ -5,8 +5,11 @@
  */
 import { describe, expect, it } from 'bun:test'
 import { handleRoute } from '../plugins/profile/plugin.js'
-import { addExamples } from '../src/components/character/examples-fill'
 import { crCleanScenes, crDialogueMessage, crJoinScenes, crVoiceCard } from '../src/lib/creator/packs/character.js'
+
+// The component reads its app id from the page's address when it loads, so the address has to be there first.
+(globalThis as unknown as { location: unknown }).location ??= { pathname: '/app/u/roleplay/', origin: 'http://x', hash: '', search: '' }
+const { addExamples } = await import('../src/components/character/examples-fill')
 
 const CARD = {
   name: 'Maren Holt', nickname: '', description: 'A harbour pilot. Oda, the harbourmaster, plays cards with her.', personality: 'Short sentences. Dry.',
