@@ -179,7 +179,7 @@ describe("whether it sounded", () => {
     h.send();
     h.set(after);
     h.snaps({ "a1#0": snap(), "a2#0": snap({ news: { ref: "m1", told: true } }) });
-    expect(h.route("GET", "/meanwhile/marks").marks).toMatchObject([{ key: "a2#0", ref: "m1", way: "witness", by: "Orysia", text: RING }]);
+    expect(h.route("GET", "/meanwhile/state").marks).toMatchObject([{ key: "a2#0", ref: "m1", way: "witness", by: "Orysia", text: RING }]);
     expect(h.state().events[0].toldUser).toBe("news:n1");
     const facts = L.meanwhileFacts(h.host.fs, CHAT, null, { keys: new Set(["a1#0", "u1#0", "a2#0"]) });
     expect(facts[0].knownBy).toContain("Marko");
@@ -202,12 +202,12 @@ describe("whether it sounded", () => {
     const first = h.send();
     h.set(after);
     h.snaps({ "a1#0": snap(), "a2#0": snap({ news: { ref: "m1", told: true } }) });
-    h.route("GET", "/meanwhile/marks");
+    h.route("GET", "/meanwhile/state");
     expect(h.send("swipe", { targetId: "a2" })).toBe(first);
     expect(h.state().offers).toHaveLength(1);
     h.set([...after.slice(0, 2), reply("a2", "Cora yawns.", 1)]);
     h.snaps({ "a1#0": snap(), "a2#0": snap({ news: { ref: "m1", told: true } }), "a2#1": snap({ news: { ref: "m1", told: false } }) });
-    expect(h.route("GET", "/meanwhile/marks").marks).toEqual([]);
+    expect(h.route("GET", "/meanwhile/state").marks).toEqual([]);
     expect(h.state().events[0].toldUser).toBeUndefined();
   });
   it("a deleted reply takes the offer's answer back", () => {
@@ -215,13 +215,13 @@ describe("whether it sounded", () => {
     h.send();
     h.set(after);
     h.snaps({ "a1#0": snap(), "a2#0": snap({ news: { ref: "m1", told: true } }) });
-    h.route("GET", "/meanwhile/marks");
+    h.route("GET", "/meanwhile/state");
     h.set(after.slice(0, 2));
     expect(h.route("GET", "/meanwhile/state").events[0].news).toBe("way");
   });
   it("a letter's own mark is left alone", () => {
     const h = makeHost({ events: [event("m1", { toldUser: "letter-1" })], state: { offers: [{ id: "n1", ref: "m2", way: "talk", by: "", for: "a1#0", text: "x", result: "" }] } });
-    h.route("GET", "/meanwhile/marks");
+    h.route("GET", "/meanwhile/state");
     expect(h.state().events[0].toldUser).toBe("letter-1");
   });
 });
@@ -232,12 +232,15 @@ describe("the player's say", () => {
     h.send();
     h.set([reply("a1"), user("u1"), reply("a2")]);
     h.snaps({ "a1#0": snap(), "a2#0": snap({ news: { ref: "m1", told: true } }) });
-    h.route("GET", "/meanwhile/marks");
+    h.route("GET", "/meanwhile/state");
     expect(h.act("", "without", { key: "a2#0" })).toEqual({ ok: true });
     expect(h.send("swipe", { targetId: "a2" })).toBe("");
     h.set([reply("a1"), user("u1"), reply("a2", "Cora yawns.", 1), user("u2")]);
-    h.route("GET", "/meanwhile/marks");
+    h.route("GET", "/meanwhile/state");
     expect(h.state().events[0].toldUser).toBeUndefined();
+    // turned down: the earlier "pull it in" does not bring it straight back, a new one does
+    expect(h.state().marks).toEqual({});
+    h.act("m1", "pull");
     expect(h.send()).toContain(RING);
   });
   it("let it be, take it out of the story, put it back", () => {

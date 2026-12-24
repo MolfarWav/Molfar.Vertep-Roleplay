@@ -66,6 +66,9 @@ import { PresetNoteLine } from './preset-note'
 import { AgentNotes } from './agent-notes'
 import { ChangesNote } from './changes-note'
 import { DiceNote } from './dice-note'
+import { MeanwhileNote } from './meanwhile-note'
+import { MeanwhileWindow } from '@/components/world/meanwhile-window'
+import { newsDue, useMeanwhile } from '@/lib/meanwhile'
 import { DirectionNote } from './direction-note'
 import { LeakNote } from './leak-note'
 import { refreshDice } from '@/lib/world'
@@ -170,6 +173,7 @@ export function ChatView() {
   const tickStream = useApp((s) => s.tickStream)
   // the dice marks under the replies: read when the chat opens, and again when a reply is done
   const diceChatId = chat?.id ?? null
+  const meanwhile = useMeanwhile(diceChatId ?? '')
   useEffect(() => {
     if (diceChatId) void refreshDice(diceChatId, true)
   }, [diceChatId])
@@ -241,6 +245,7 @@ export function ChatView() {
   const [bookmarksOpen, setBookmarksOpen] = useState(false)
   const [summaryOpen, setSummaryOpen] = useState(false)
   const [worldOpen, setWorldOpen] = useState(false)
+  const [meanwhileOpen, setMeanwhileOpen] = useState(false)
   const [convertOpen, setConvertOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   // the desktop kebab is controlled so the guide's "Show me" can open it
@@ -781,9 +786,10 @@ export function ChatView() {
     loreFired: carries.loreFired,
     chapters: carries.chapters,
     world: worldDot,
+    ...(meanwhile ? { meanwhile: { on: meanwhile.config.enabled, news: newsDue(meanwhile) !== null } } : {}),
     total: carries.result.visible ? carries.result.total : null,
   }
-  const toolHandlers: ToolHandlers = { note: () => setNotesOpen(true), lore: () => { setFiredTab(null); setLoreOpen(true) }, record: () => setSummaryOpen(true), world: () => setWorldOpen(true), carries: () => carries.setOpen(true) }
+  const toolHandlers: ToolHandlers = { note: () => setNotesOpen(true), lore: () => { setFiredTab(null); setLoreOpen(true) }, record: () => setSummaryOpen(true), world: () => setWorldOpen(true), meanwhile: () => setMeanwhileOpen(true), carries: () => carries.setOpen(true) }
   // the desktop kebab: a popup with one colour per kind of action
   const colorAction = (a: ChatAction): ColorAction => ({
     key: a.key, label: a.label, hint: t(('chat.more.' + a.key) as MsgKey), icon: <a.icon />, onSelect: a.onSelect, disabled: a.disabled,
@@ -1238,6 +1244,7 @@ export function ChatView() {
                 {!deleteMode && <AgentNotes chatId={chat.id} message={msg} last={i === chat.messages.length - 1} />}
                 {!deleteMode && <ChangesNote chatId={chat.id} message={msg} last={i === chat.messages.length - 1} />}
                 {!deleteMode && <DiceNote chatId={chat.id} message={msg} index={base + i} before={[chat.messages[i - 1]?.id ?? '', chat.messages[i - 2]?.id ?? '']} />}
+                {!deleteMode && <MeanwhileNote chatId={chat.id} message={msg} last={i === chat.messages.length - 1} onOpen={() => setMeanwhileOpen(true)} />}
                 {!deleteMode && <DirectionNote chatId={chat.id} message={msg} />}
                 {!deleteMode && <LeakNote chatId={chat.id} message={msg} last={i === chat.messages.length - 1} />}
                 {base + i === 0 && !deleteMode && !msg.edited && <OpeningHint chatId={chat.id} opening={carries.mine?.carries?.opening} />}
@@ -1631,6 +1638,7 @@ export function ChatView() {
       {/* Litopys record */}
       <ChatRecordSheet chat={chat} open={summaryOpen} onOpenChange={setSummaryOpen} />
       <WorldSheet chatId={chat.id} open={worldOpen} onOpenChange={setWorldOpen} />
+      <MeanwhileWindow chatId={chat.id} open={meanwhileOpen} onOpenChange={setMeanwhileOpen} />
 
       {/* expression sprite for the latest speaker (emotion-detected) */}
       <ExpressionPanel chat={chat} />

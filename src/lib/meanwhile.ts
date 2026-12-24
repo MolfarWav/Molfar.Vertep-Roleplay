@@ -1,6 +1,7 @@
 // Meanwhile (plugins/meanwhile, #449) as the app sees it: the pass after a reply and the state the World DM sheet's card reads.
 // An app without the plugin answers 404; everything here then stays silent.
 
+import { useEffect } from 'react'
 import { create } from 'zustand'
 import { ApiError, j } from './engine'
 
@@ -25,6 +26,72 @@ export interface MeanwhileConfig {
   meetings?: boolean
   /** #675: agreements with a date are noticed and told by the Dashboard (default on; missing from an older plugin) */
   agreements?: boolean
+  /** how often news from off screen may come into the scene (missing from an older plugin) */
+  news?: MeanwhilePace
+  /** news waits for the player's yes */
+  newsAsk?: boolean
+}
+
+export type MeanwhilePace = 'never' | 'rare' | 'usual'
+/** How a piece of news reaches the player: a witness here, somebody here who heard, a mark at the place, a message, talk around; `letter` is the World DM's. */
+export type NewsWay = 'witness' | 'hearsay' | 'trace' | 'word' | 'talk' | 'letter'
+/** Where a piece of news stands: on its way, waits for a yes, told, a secret, not picked yet, or past its time. */
+export type NewsStatus = 'way' | 'wait' | 'told' | 'secret' | 'draft' | 'gone'
+export type NewsMark = 'pull' | 'fade' | 'yes'
+
+/** The news fields an event and a rumour share. */
+export interface MeanwhileNews {
+  news?: NewsStatus
+  /** what the player asked for by hand */
+  mark?: NewsMark
+  told?: { way: NewsWay; by: string }
+}
+
+export interface MeanwhileNewsItem {
+  ref: string
+  kind: 'event' | 'rumour'
+  way: NewsWay
+  by?: string
+  about?: string[]
+  text?: string
+}
+
+/** What the next reply would carry, or why it carries nothing. */
+export interface MeanwhileComing {
+  item?: MeanwhileNewsItem
+  hold?: 'off' | 'part' | 'skip' | 'nothing' | 'scene' | 'ask' | 'gap' | 'roll'
+  why?: 'pulled' | 'approved' | 'retry' | 'asked' | 'roll'
+  try?: number
+  got?: number
+  need?: number
+  /** replies left before the next piece */
+  left?: number
+  scene?: string
+}
+
+/** A reply that told a piece of news: `key` is `<message id>#<swipe>`. */
+export interface MeanwhileReplyMark {
+  key: string
+  ref: string
+  kind: 'event' | 'rumour'
+  way: NewsWay
+  by: string
+  text: string
+  when: string
+  where: string
+}
+
+export interface MeanwhileNewsLog {
+  at: number
+  kind: 'offer' | 'held' | 'told' | 'no' | 'pull' | 'fade' | 'yes' | 'back' | 'drop' | 'restore'
+  ref: string
+  way?: NewsWay
+  why?: string
+  try?: number
+  got?: number
+  need?: number
+  by?: string
+  about?: string[]
 }
 
 /** What an event changed, with names. `done`: counted yet or not (absent when nothing counts it). */
@@ -67,7 +134,7 @@ export interface MeanwhileMeetLog {
 }
 
 /** An event as the panel may see it: `none` has no names, `hints` no text, `all` everything. */
-export interface MeanwhileEvent {
+export interface MeanwhileEvent extends MeanwhileNews {
   id: string
   visibility: 'secret' | 'local' | 'public'
   status: string
@@ -77,6 +144,9 @@ export interface MeanwhileEvent {
   what?: string
   witnesses?: string[]
   effects?: MeanwhileEffect[]
+  /** a chain of events: which step this is, of how many */
+  step?: number
+  steps?: number
 }
 
 export type RumourTruth = 'true' | 'twisted' | 'false'
@@ -109,7 +179,7 @@ export interface RumourCarrier {
 }
 
 /** A rumour as the panel may see it: hints give who it is about and how many heard it, `all` also the words, the truth and the carriers. */
-export interface MeanwhileRumour {
+export interface MeanwhileRumour extends MeanwhileNews {
   id: string
   status: 'active' | 'faded'
   about: string
@@ -131,6 +201,8 @@ export interface MeanwhileLogEntry {
   dropped: string[]
   /** People left out because their names look like the player's character. */
   doubles?: string[]
+  /** the same people as registry ids, for "This is somebody else" */
+  doubleIds?: string[]
   events?: { id: string; who?: string[]; visibility: string }[]
   usage?: { input: number; output: number; cost: number }
   retried?: boolean
@@ -155,6 +227,14 @@ export interface MeanwhileState {
   agreements?: number
   log: MeanwhileLogEntry[]
   usage: { input: number; output: number; cost: number; runs: number }
+  /** the queue of news; missing from an older plugin */
+  coming?: MeanwhileComing
+  marks?: MeanwhileReplyMark[]
+  /** absent people and the place an event or a scene left them at */
+  where?: { who: string; place: string }[]
+  newsLog?: MeanwhileNewsLog[]
+  /** events the player took out of the story: they can come back */
+  removed?: { id: string; who?: string[] }[]
 }
 
 export interface MeanwhileRun {
@@ -167,8 +247,8 @@ export interface MeanwhileRun {
   error?: string
 }
 
-/** Bumped when a pass finished: an open card reads again. */
-export const useMeanwhileLive = create<{ stamp: number }>(() => ({ stamp: 0 }))
+/** `stamp` goes up when a pass finished; `chats` holds the newest read of each chat (null: no plugin), shared by every place that shows it. */
+export const useMeanwhileLive = create<{ stamp: number; chats: Record<string, MeanwhileState | null> }>(() => ({ stamp: 0, chats: {} }))
 
 export async function loadMeanwhile(chatId: string): Promise<MeanwhileState | null> {
   try {
@@ -177,6 +257,56 @@ export async function loadMeanwhile(chatId: string): Promise<MeanwhileState | nu
     if (e instanceof ApiError && e.status === 404) return null
     throw e
   }
+}
+
+/** Show a changed setting at once; the read after the save has the last word. */
+export function showMeanwhileConfig(chatId: string, patch: Partial<MeanwhileConfig>): void {
+  useMeanwhileLive.setState((s) => {
+    const state = s.chats[chatId]
+    return state ? { chats: { ...s.chats, [chatId]: { ...state, config: { ...state.config, ...patch } } } } : s
+  })
+}
+
+const reading = new Map<string, Promise<void>>()
+
+/** Read a chat's state into the store. Several places asking at once share one read; `fresh` reads again after a change. */
+export function refreshMeanwhile(chatId: string, fresh = false): Promise<void> {
+  const known = reading.get(chatId)
+  if (known && !fresh) return known
+  const mine = loadMeanwhile(chatId)
+    .catch(() => useMeanwhileLive.getState().chats[chatId] ?? null)
+    .then((state) => {
+      // a newer read is under way: it has the last word
+      if (reading.get(chatId) !== mine) return
+      reading.delete(chatId)
+      useMeanwhileLive.setState((s) => ({ chats: { ...s.chats, [chatId]: state } }))
+    })
+  reading.set(chatId, mine)
+  return mine
+}
+
+/** The chat's state for a component: undefined while it is read, null in an app without the plugin. */
+export function useMeanwhile(chatId: string): MeanwhileState | null | undefined {
+  useEffect(() => { if (chatId) void refreshMeanwhile(chatId) }, [chatId])
+  return useMeanwhileLive((s) => s.chats[chatId])
+}
+
+/** A piece of news that is on its way into the scene, or waits for a yes. */
+export function newsComing(state: MeanwhileState | null | undefined): MeanwhileNewsItem | null {
+  const c = state?.config.enabled ? state.coming : undefined
+  return c?.item && c.hold !== 'off' ? c.item : null
+}
+
+/** The part of it worth a mark: it goes into the next reply, or waits for the player. One that only stands in line has none. */
+export const newsDue = (state: MeanwhileState | null | undefined): MeanwhileNewsItem | null => (!state?.coming?.hold || state.coming.hold === 'ask' ? newsComing(state) : null)
+
+export type MeanwhileAct = NewsMark | 'back' | 'drop' | 'restore' | 'without' | 'apart'
+
+/** The player's say about one piece of news; the state is read again after it. False when it is no longer there. */
+export async function actMeanwhile(chatId: string, act: MeanwhileAct, what: { ref?: string; key?: string; id?: string }): Promise<boolean> {
+  const r = await j<{ ok: boolean }>('/meanwhile/act', { method: 'POST', body: JSON.stringify({ chatId, do: act, ...what }) })
+  await refreshMeanwhile(chatId, true)
+  return r.ok
 }
 
 let enabledCache: { on: boolean; at: number } | null = null
@@ -239,6 +369,8 @@ export async function triggerMeanwhile(chatId: string, busy: () => boolean): Pro
   try {
     if (!(await meanwhileEnabled())) return
     await runMeanwhile(chatId)
+    // also when no pass was due: the reply may have told the news
+    await refreshMeanwhile(chatId, true)
   } finally {
     running.delete(chatId)
   }
@@ -248,4 +380,5 @@ export async function triggerMeanwhile(chatId: string, busy: () => boolean): Pro
 export function resetMeanwhileCache(): void {
   enabledCache = null
   running.clear()
+  reading.clear()
 }

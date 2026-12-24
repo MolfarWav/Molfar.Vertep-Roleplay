@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 // the app code reads location when it loads (it runs in a frame); a test has none
 (globalThis as any).location ??= { pathname: "/app/u/roleplay/", origin: "http://localhost", href: "http://localhost/app/u/roleplay/", search: "", hash: "" };
 const { triggerMeanwhile, saveMeanwhileConfig, resetMeanwhileCache } = await import("../src/lib/meanwhile");
-const { eventLine, logLine, dueText, rumourLogLine, rumoursSummary, rumourLine, carrierLine } = await import("../src/components/world/world-meanwhile");
+const { eventLine, logLine, dueText, rumourLogLine, rumoursSummary, rumourLine, carrierLine } = await import("../src/components/world/meanwhile-text");
 const { DICTIONARIES } = await import("../src/lib/i18n");
 
 const realFetch = globalThis.fetch;

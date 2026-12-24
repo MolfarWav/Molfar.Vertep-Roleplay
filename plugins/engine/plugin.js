@@ -5062,7 +5062,7 @@ function cleanTurns(t) {
 }
 /** Per-chat prompt switches (meta.promptBoard): which prompt parts this chat
  *  leaves out. Absent = everything on. */
-const PROMPT_BOARD_OFF_KEYS = ["databank", "authorNote", "stageDirections","plugin:litopys", "plugin:relations", "plugin:said", "plugin:journal", "plugin:cardmemory", "plugin:cardhabits", "plugin:cardgrowth", "plugin:personamemory", "plugin:worldmemory", "plugin:recollections", "plugin:verbatim", "plugin:presence", "plugin:world"];
+const PROMPT_BOARD_OFF_KEYS = ["databank", "authorNote", "stageDirections","plugin:litopys", "plugin:relations", "plugin:said", "plugin:journal", "plugin:cardmemory", "plugin:cardhabits", "plugin:cardgrowth", "plugin:personamemory", "plugin:worldmemory", "plugin:recollections", "plugin:verbatim", "plugin:presence", "plugin:world", "plugin:meanwhile"];
 const PROMPT_BOARD_OFF_RE = /^(section|book):[A-Za-z0-9_.\-]{1,128}$/;
 const PROMPT_BOARD_DEFAULT_HISTORY = { lastN: 0, only: "all", thinking: true };
 /** A literal string inside a RegExp. */
@@ -6519,6 +6519,11 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   if (["living", "director", "antagonist", "anime", "fanservice", "chaos"].includes(worldLevel)) {
     board.push({ key: "plugin:world", label: "World DM events", kind: "plugin", state: isOff("plugin:world") ? "off" : "on" });
   }
+  // news from off screen, only while Meanwhile is on and may send any
+  try {
+    const mw = readJsonFile(fsx, "meanwhile/config.json") || {};
+    if (mw.enabled === true && mw.news !== "never") board.push({ key: "plugin:meanwhile", label: "News from off screen", kind: "plugin", state: isOff("plugin:meanwhile") ? "off" : "on" });
+  } catch {}
   src.board = board;
   // the feature flags (#237): each one, whether it is on here and whether the preset's text asks for it
   {

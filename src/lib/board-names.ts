@@ -23,6 +23,7 @@ const NAME_KEYS: Record<string, MsgKey> = {
   'plugin:personamemory': 'canvas.prompt.name.personamemory',
   'plugin:worldmemory': 'canvas.prompt.name.worldmemory',
   'plugin:world': 'canvas.prompt.name.world',
+  'plugin:meanwhile': 'canvas.prompt.name.meanwhile',
 }
 
 export function boardName(item: { key: string; label: string }, t: (key: MsgKey) => string): string {

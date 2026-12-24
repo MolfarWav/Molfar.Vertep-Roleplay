@@ -5,7 +5,8 @@
  * (`cleanEvent`, `buildEvents`), when a pass is due (`dueReason`), how a swipe or a delete takes events back (`reconcile`),
  * what the model is asked (`buildPrompt`), how its answer is read (`parseEvents`), what Litopys is told (`factDraft`) and what
  * the panel may show (`spoilerView`). M1b adds the routes at the end of the file: a pass reads the chat, asks the model once (a
- * retry for an empty or rate-limited answer), keeps what passes the rules and writes a log; nothing reaches Litopys yet (M2a).
+ * retry for an empty or rate-limited answer), keeps what passes the rules and writes a log. Litopys reads the events as facts (M2a),
+ * and the queue ("news into the scene" below) brings at most one piece of news into a reply.
  *
  * The rules (owner, 2026-11-11 and 2026-11-18; decisions in .fork/handoff/meanwhile-449/DESIGN.md of the engine repo):
  *  - an event is `{ id, who[], what, where, when, witnesses[], visibility, effects[] }`; who and witnesses are registry ids of
@@ -15,12 +16,11 @@
  *  - the player's character never knows an event: `factDraft` names only the people it happened to or who saw it.
  *
  * Routes (under /v1/apps/roleplay/):
- *  GET  /meanwhile/state?chatId=      {config, model, due, events (as the spoiler setting allows), log, usage}
- *  PUT  /meanwhile/config {enabled?, model?, k?, clockHours?, minReplies?, spoilers?, offCards?}
+ *  GET  /meanwhile/state?chatId=      {config, model, due, events and rumours (as the spoiler setting allows), coming, marks, newsLog, log, usage}
+ *  PUT  /meanwhile/config {enabled?, model?, k?, clockHours?, minReplies?, spoilers?, offCards?, rumours?, effects?, plans?, meetings?, agreements?, news?, newsAsk?}
  *  POST /meanwhile/run {chatId, force?}   one pass if due (force: now). {ok, kept, dropped, events} | {ok:false, reason}
  *       reason: off | combat | no-dashboard | few | quiet | cooldown | nobody | no-model | no-chat | busy | empty | bad-reply | error
  *
- *  GET  /meanwhile/marks?chatId=           the replies that brought news to the player
  *  POST /meanwhile/act {chatId, ref, do}   pull | fade | yes | back | drop | restore | without {key} | apart {id}
  *  hook llmRequest                         at most one piece of news as a note before the player's words
  *
@@ -29,7 +29,7 @@
  *  meanwhile/state/<chatId>.json      { v: 1, chatId, cursor: "<message key of the last pass>", next: <number of the next event id>,
  *    passes: [{ key, at, reason, ids }], events: [{ id, who, what, where, whereName, when, witnesses, visibility, effects, afterKey, at,
  *    status: "active" | "undone" }], log: [{ at, reason, from, to, model, ms, offered, kept, dropped: [text], events: [{ id, who, visibility }], usage?, retried?, error? }],
- *    usage: { input, output, cost, runs }, lastFailAt }
+ *    usage: { input, output, cost, runs }, lastFailAt, rumours, offers, marks, skips, removed, newsLog } (all fields: docs/DATA-FORMATS.md)
  */
 
 // ==== BEGIN GENERATED: src/lib/chat-store.js (bun scripts/sync-chat-store.ts) ====
@@ -3215,20 +3215,6 @@ export function newsStatus(state, x, { coming, cfg, msgs }) {
   return "draft";
 }
 
-/** GET /meanwhile/marks?chatId: under which replies news reached the player: [{ key, ref, way, by, text, when, where }]. */
-function marksRoute(req, host) {
-  const fsx = host.fs;
-  const chatId = String((req.query && req.query.chatId) || "");
-  if (!ID.test(chatId)) return ok({ error: "chatId required" }, 400);
-  const cfg = readConfig(fsx);
-  if (!cfg.enabled) return ok({ on: false, marks: [] });
-  const chat = readChat(fsx, chatId);
-  if (!chat) return ok({ error: "no such chat" }, 404);
-  const state = settle(fsx, loadState(fsx, chatId), chat.msgs);
-  const name = nameIn(registryOf(fsx, chatId));
-  return ok({ on: true, marks: state.offers.filter((o) => o.result === "told" && o.reply).map((o) => ({ key: o.reply, ref: o.ref, kind: o.kind, way: o.way, by: o.by ? name(o.by) : "", text: o.text, when: str(o.when), where: str(o.where) })) });
-}
-
 /**
  * POST /meanwhile/act { chatId, ref, do }: the player's say. pull: the next reply brings it; fade: it stays off screen; yes: it may come
  * (with "Ask me first"); back: takes any of these back; drop: the event leaves the story with its rumours (what was counted stays);
@@ -3255,7 +3241,9 @@ function actRoute(req, host) {
   if (act === "without") {
     const o = state.offers.find((x) => x.reply && x.reply === str(b.key));
     if (!o) return ok({ ok: false, reason: "gone" });
-    state = { ...state, offers: state.offers.map((x) => (x === o ? { ...x, only: o.reply } : x)), skips: [...state.skips.filter((k) => k !== o.for), o.for].slice(-SKIPS_KEEP) };
+    // the player has just turned it down: what they asked for by hand before does not bring it straight back
+    const { [o.ref]: _asked, ...marks } = state.marks;
+    state = { ...state, marks, offers: state.offers.map((x) => (x === o ? { ...x, only: o.reply } : x)), skips: [...state.skips.filter((k) => k !== o.for), o.for].slice(-SKIPS_KEEP) };
     saveState(fsx, state);
     return ok({ ok: true });
   }
@@ -3704,7 +3692,7 @@ function stateRoute(req, host) {
   const dashCfg = readJson(fsx, "dashboard/config.json", null);
   // the queue: what the next reply would carry, and where every piece of news stands
   const sc = newsScene(fsx, chatId, chat.msgs, { group: !!chat.meta.groupId });
-  const coming = cfg.enabled && (state.events.length || state.rumours.length) ? pickNews(state, sc, cfg) : { hold: "nothing" };
+  const coming = boardOff(chat.meta) ? { hold: "part" } : cfg.enabled && (state.events.length || state.rumours.length) ? pickNews(state, sc, cfg) : { hold: "nothing" };
   const about = (x) => unique(arr(x).filter((id) => !index.isPlayer(id)).map(nameOf));
   const itemOf = (x) => ({ ref: x.ref, kind: x.kind, way: x.way, ...(cfg.spoilers === "none" ? {} : { by: x.by ? nameOf(x.by) : "", about: about(x.about).slice(0, 3) }), ...(cfg.spoilers === "all" ? { text: x.text } : {}) });
   const comingView = { ...(coming.item ? { item: itemOf(coming.item) } : {}), ...Object.fromEntries(["hold", "why", "try", "got", "need", "left", "scene", "waiting"].filter((k) => coming[k] !== undefined).map((k) => [k, coming[k]])) };
@@ -3722,6 +3710,8 @@ function stateRoute(req, host) {
   return ok({
     config: cfg,
     coming: comingView,
+    // the mark under a reply that told a piece of news; the player has read it, so the words are no spoiler
+    marks: cfg.enabled ? state.offers.filter((o) => o.result === "told" && o.reply).map((o) => ({ key: o.reply, ref: o.ref, kind: o.kind, way: o.way, by: o.by ? nameOf(o.by) : "", text: o.text, when: str(o.when), where: str(o.where) })) : [],
     where,
     newsLog,
     removed: state.removed.map((x) => ({ id: x.event.id, ...(cfg.spoilers === "none" ? {} : { who: about(x.event.who) }) })),
@@ -3802,7 +3792,6 @@ export function handleRoute(req, host) {
   if (path === "/meanwhile/run" && req.method === "POST") return runRoute(req, host);
   if (path === "/meanwhile/news" && req.method === "GET") return newsRoute(req, host);
   if (path === "/meanwhile/told" && req.method === "POST") return toldRoute(req, host);
-  if (path === "/meanwhile/marks" && req.method === "GET") return marksRoute(req, host);
   if (path === "/meanwhile/act" && req.method === "POST") return actRoute(req, host);
   return ok({ error: "not found" }, 404);
 }

@@ -4,6 +4,12 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
 ## Unreleased
 
+- New: **news from off screen reaches you.** What people did while they were away used to stay in the memory file. Now the app brings it into the scene by itself, one piece at a time: somebody who was there brings it up, a rumour is passed on, a trace is found in the place, or word is sent. The reply gets a short note, the Dashboard's sensor says whether you learned it (no extra call), and news that was not told gets one more try. Never during a fight or an intimate scene; a secret only if you pull it in. How often, and "Ask me first", are in Meanwhile > Settings.
+- New: **Meanwhile has its own window.** It was a card deep in the World DM's sheet. Now it opens from Tools in the chat (the star pins it to the header) with four tabs: Now, Rumours, Settings, Log. Every setting of the old card is there. You can pull news into the scene, leave it off screen, remove it from the story and undo that. The log says who brought the news, why, and the dice.
+- New: **a Meanwhile block in the Dashboard:** in the open Dashboard, in its Quests tab, and as a block you can pin in Side panel or take off again (off at first). On a phone the bar over the chat shows a mark when news is on its way.
+- New: a small line under a reply that brought news. It shows the news and can write the reply again without it.
+- New: off-screen events may carry an earlier one on, so a story away from you has a start, a middle and an end.
+- New: "News from off screen" is a part on the Prompt board, so one chat can go without it.
 - Fixed: **life off screen no longer plays your character under another name.** A surname or a short form of your persona's name used to become a separate person, and Meanwhile gave them a life of their own. Now the full name in the persona's description is known to be yours, and a person who only looks like your character never acts, sees or passes on anything. Older events of such a double no longer reach replies.
 - Fixed: **Meanwhile writes in the story's language and for its hour.** The pass now gets the story's language, day and time, the scene's last lines and the newest chapter. An event in another alphabet, or one that says what your character or somebody in the scene does, is dropped and the log says why.
 - Changed: **off-screen news can be known.** Most events were marked secret, so nobody ever heard of them. Now secret means hidden on purpose, and somebody who comes into the scene later has heard of a public event, or of a local one at its own place.

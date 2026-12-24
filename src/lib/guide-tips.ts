@@ -40,8 +40,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'meanwhile off screen events change the world front clock relations own plans people follow roll', uk: 'тим часом за кадром події змінюють світ годинник загрози стосунки власні плани люди йдуть кидок' },
     title: { en: 'Life off screen changes the story', uk: 'Життя за кадром змінює історію' },
     body: {
-      en: 'With Meanwhile on, what people do out of the scene now counts: threats move, relations change, and somebody away takes a step of their own plan. Two switches in the Meanwhile card turn it off. The steps need Own plans on in the Dashboard settings.',
-      uk: 'Коли «Тим часом» увімкнено, те, що люди роблять поза сценою, тепер має наслідки: загрози рухаються, стосунки змінюються, а хтось відсутній робить крок власного плану. Два перемикачі в картці «Тим часом» це вимикають. Для кроків потрібні «Власні плани» в налаштуваннях панелі.',
+      en: 'With Meanwhile on, what people do out of the scene now counts: threats move, relations change, and somebody away takes a step of their own plan. Two switches in Meanwhile > Settings turn it off. The steps need Own plans on in the Dashboard settings.',
+      uk: 'Коли «Тим часом» увімкнено, те, що люди роблять поза сценою, тепер має наслідки: загрози рухаються, стосунки змінюються, а хтось відсутній робить крок власного плану. Два перемикачі в «Тим часом» > «Налаштування» це вимикають. Для кроків потрібні «Власні плани» в налаштуваннях панелі.',
     },
   },
   {
@@ -494,11 +494,11 @@ const HAND_TIPS: Tip[] = [
     id: 'new.meanwhile',
     since: '4.143.0',
     help: 'world',
-    keywords: { en: 'meanwhile life off screen people away events secrets who knows rumours journal world sheet test version', uk: 'тим часом життя за кадром люди поза сценою події таємниці хто знає журнал вікно світу тестова версія' },
+    keywords: { en: 'meanwhile life off screen people away events secrets who knows rumours journal tools test version', uk: 'тим часом життя за кадром люди поза сценою події таємниці хто знає журнал вікно світу тестова версія' },
     title: { en: 'Meanwhile: life off screen, and who knows what', uk: 'Тим часом: життя за кадром і хто що знає' },
     body: {
-      en: 'A test version, off by default: open the World sheet and switch on Meanwhile. When a scene ends or hours of story pass, people who are not in the scene act, and only they and their witnesses know it; the events reach replies as memory and show in the Dashboard journal as the card allows. The Library has a new Who knows tab: a map of secrets and who knows them.',
-      uk: 'Тестова версія, типово вимкнена: відкрийте вікно World і ввімкніть «Тим часом». Коли сцена закінчується або минають години історії, люди поза сценою діють, і знають про це лише вони та свідки; події потрапляють у відповіді як пам’ять і показуються в журналі Dashboard так, як дозволяє картка. У Library є нова вкладка «Хто знає»: мапа таємниць і того, хто їх знає.',
+      en: 'A test version, off by default: open Tools > Meanwhile in the chat and switch it on. When a scene ends or hours of story pass, people who are not in the scene act, and only they and their witnesses know it; the events reach replies as memory and show in the Dashboard journal as its window allows. The Library has a new Who knows tab: a map of secrets and who knows them.',
+      uk: 'Тестова версія, типово вимкнена: у чаті відкрийте «Інструменти» > «Тим часом» і ввімкніть. Коли сцена закінчується або минають години історії, люди поза сценою діють, і знають про це лише вони та свідки; події потрапляють у відповіді як пам’ять і показуються в журналі Dashboard так, як дозволяє вікно. У Library є нова вкладка «Хто знає»: мапа таємниць і того, хто їх знає.',
     },
   },
   {
