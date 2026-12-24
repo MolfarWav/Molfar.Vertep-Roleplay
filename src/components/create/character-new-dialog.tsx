@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Lightbulb, PencilSimple, UploadSimple } from '@phosphor-icons/react'
+import { Lightbulb, PencilSimple, ArrowSquareIn } from '@phosphor-icons/react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { CharacterCreator } from '@/components/create/character-creator'
 import { SHEET, SourceTile } from '@/components/create/source-tile'
@@ -43,7 +43,7 @@ export function CharacterNewDialog() {
         <div className="grid gap-2">
           <SourceTile icon={<Lightbulb className="size-5" aria-hidden="true" />} title={t('characters.new.idea')} hint={t('characters.new.ideaHint')} onClick={() => setMode('idea')} testId="character-new-idea" />
           <SourceTile icon={<PencilSimple className="size-5" aria-hidden="true" />} title={t('characters.new.blank')} hint={t('characters.new.blankHint')} onClick={writeIt} testId="character-new-blank" />
-          <SourceTile icon={<UploadSimple className="size-5" aria-hidden="true" />} title={t('characters.new.import')} hint={t('characters.new.importHint')} onClick={() => importRef.current?.click()} testId="character-new-import" />
+          <SourceTile icon={<ArrowSquareIn className="size-5" aria-hidden="true" />} title={t('characters.new.import')} hint={t('characters.new.importHint')} onClick={() => importRef.current?.click()} testId="character-new-import" />
         </div>
         <input
           ref={importRef}

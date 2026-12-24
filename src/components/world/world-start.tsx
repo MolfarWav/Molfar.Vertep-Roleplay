@@ -153,7 +153,7 @@ type BeginOpts = { recipe: string; cardIds?: string[]; answers?: Record<string, 
 /** A long card list gets a search box and a scroll of its own. */
 const CARD_SEARCH_AT = 8
 
-function Setup({ cards, allTicked, profileDeck, profileCast, chronicler, configChatId, head, blocked, onBegin, onOpenSettings }: {
+function Setup({ cards, allTicked, profileDeck, profileCast, chronicler, configChatId, head, blocked, stickyBar, onBegin, onOpenSettings }: {
   cards: { id: string; name: string }[]
   /** every card ticked at first (a chat's own cards); a new world starts with none */
   allTicked: boolean
@@ -166,6 +166,8 @@ function Setup({ cards, allTicked, profileDeck, profileCast, chronicler, configC
   head?: React.ReactNode
   /** the head is not filled in yet */
   blocked?: boolean
+  /** keep the build button in sight (the New world page) */
+  stickyBar?: boolean
   /** throws on failure; the form shows the message */
   onBegin: (o: BeginOpts) => Promise<void>
   onOpenSettings: OpenWorldSettings
@@ -402,7 +404,8 @@ function Setup({ cards, allTicked, profileDeck, profileCast, chronicler, configC
         )}
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className={cn('flex flex-col gap-2', stickyBar && STICKY_BAR)}>
+        {stickyBar && blocked && <p className="text-xs text-muted-foreground">{t('world.new.nameFirst')}</p>}
         {config && (
           <p className="text-xs text-muted-foreground">
             {t('world.start.model', { model: config.build.model || t('world.chatModel'), from: t(FROM_KEY[config.build.from]) })}{' '}
@@ -448,6 +451,9 @@ function ChatSetup({ chatId, view, onBegun, onOpenSettings }: { chatId: string; 
 
 /** A new world may run on any profile: every level is finished. */
 const ALL_LEVELS: WorldLevel[] = ['off', 'chronicler', 'living', 'director', 'antagonist', 'anime', 'fanservice', 'chaos']
+
+/** The create button's bar, kept in sight while the form scrolls. */
+const STICKY_BAR = 'sticky bottom-0 z-10 -mx-4 border-t border-border bg-background px-4 py-3'
 
 /** Worlds just begun from the form: their panel starts building at once, from this first draft. */
 const buildNow = new Map<string, WorldDraft>()
@@ -546,6 +552,7 @@ export function NewWorldSetup({ onBegun, onOpenSettings }: { onBegun: (worldId: 
           profileCast={profile?.options.castDeck !== false}
           chronicler={profile?.base === 'chronicler'}
           blocked={blocked}
+          stickyBar
           onOpenSettings={onOpenSettings}
           onBegin={async (o) => {
             if (!profile) return
@@ -573,14 +580,17 @@ export function NewWorldSetup({ onBegun, onOpenSettings }: { onBegun: (worldId: 
         />
       )}
       {way === 'empty' && (
-        <div className="flex flex-col gap-3 rounded-md border border-border bg-card p-3" data-testid="world-make-empty-panel">
-          <p className="text-sm text-muted-foreground">{t('world.make.emptyLead')}</p>
-          <div>
+        <>
+          <div className="rounded-md border border-border bg-card p-3" data-testid="world-make-empty-panel">
+            <p className="text-sm text-muted-foreground">{t('world.make.emptyLead')}</p>
+          </div>
+          <div className={STICKY_BAR}>
+            {blocked && <p className="pb-2 text-xs text-muted-foreground">{t('world.new.nameFirst')}</p>}
             <Button className="max-md:h-11" disabled={blocked || busy} onClick={() => void makeBlank()} data-testid="world-make-empty-go">
               {t('world.make.emptyGo')}
             </Button>
           </div>
-        </div>
+        </>
       )}
     </div>
   )
@@ -887,7 +897,7 @@ function DraftPanel({ finish, draft, busy, progress, onBuild, onStop, onAccepted
         <div className="flex flex-col gap-4">
           {groupByKind(draft.entities).map((g) => (
             <section key={g.kind} className="flex flex-col gap-2">
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('world.draft.records')} · {t(`world.kind.${g.kind}` as MsgKey)}</h4>
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(`world.kind.${g.kind}` as MsgKey)}</h4>
               <ul className="flex flex-col gap-2">
                 {g.items.map((r) => (
                   <DraftItem key={r.id} name={r.name} removed={removed.entities.has(r.id)} onToggle={() => setRemoved((c) => ({ ...c, entities: toggled(c.entities, r.id) }))}>

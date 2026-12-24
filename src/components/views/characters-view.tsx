@@ -1,6 +1,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MagnifyingGlass, Star, SquaresFour, List, Plus, Chats, Copy, Trash, Tag, DotsThree, CheckSquare, DownloadSimple, EnvelopeSimple, Users, FileCode, LinkSimple, UserCircle, CircleNotch, Check, ChatCircleText, Folder as FolderIcon, MagicWand } from '@phosphor-icons/react'
+import { MagnifyingGlass, Star, SquaresFour, List, Plus, Chats, Copy, Trash, Tag, DotsThree, CheckSquare, EnvelopeSimple, Users, FileCode, LinkSimple, UserCircle, CircleNotch, Check, ChatCircleText, Folder as FolderIcon, MagicWand, Export } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
@@ -424,7 +424,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
           toast.error(String((e as Error).message ?? e))
         }
       })()}>
-        <DownloadSimple className="size-3.5" aria-hidden="true" />Export
+        <Export className="size-3.5" aria-hidden="true" />Export
       </Button>
       <Button variant="outline" size="sm" className="h-8 text-caption max-md:h-10" onClick={() => setConfirmBatch(true)}>
         <Trash className="size-3.5" aria-hidden="true" />Delete
@@ -594,7 +594,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                               <UserCircle className="size-4" aria-hidden="true" />Convert to persona
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => void exportPng(c)}>
-                              <DownloadSimple className="size-4" aria-hidden="true" />Export PNG
+                              <Export className="size-4" aria-hidden="true" />Export PNG
                             </DropdownMenuItem>
                           </>
                         )}

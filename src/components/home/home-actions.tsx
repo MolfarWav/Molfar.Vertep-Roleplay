@@ -2,7 +2,7 @@
 // With Molfar, which hands a draft to Molfar. Failures of Molfar are a toast, like every other result.
 
 import { useRef } from 'react'
-import { Plus, Sparkle, UploadSimple } from '@phosphor-icons/react'
+import { Plus, Sparkle, ArrowSquareIn } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { useApp } from '@/lib/store'
@@ -62,7 +62,7 @@ export function CreateButtons({ primary = true, className }: { primary?: boolean
         onChange={(e) => { void importCardFiles(e.target.files, hydrate); e.target.value = '' }}
       />
       <Button variant="outline" size="lg" onClick={() => importRef.current?.click()}>
-        <UploadSimple aria-hidden="true" /> {t('home.importCard')}
+        <ArrowSquareIn aria-hidden="true" /> {t('home.importCard')}
       </Button>
       {canAskMolfar() && (
         <Button variant="ghost" size="lg" onClick={() => void draftToMolfar(DRAFT_CHARACTER, 'home.askError', t)}>

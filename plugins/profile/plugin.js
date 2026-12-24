@@ -1188,7 +1188,7 @@ function ideasRoute(req, host) {
   if (!r) {
     // a picture goes to the engine's Vision model (Settings), as in Fill empty; text goes to the card tasks model
     const model = img ? "" : modelOf(fsx, "", undefined);
-    if (!img && !model) return ok({ ok: false, code: "no-model", error: "no model is set up for this: pick one in Settings, Card tasks, or connect a model first" });
+    if (!img && !model) return ok({ ok: false, code: "no-model", error: "no model is set up for this: pick one in Models, Character writing, or connect a model first" });
     host.llm.request("ideas", {
       ...(model ? { model } : {}),
       systemPrompt: IDEAS_SYSTEM,
@@ -1515,7 +1515,7 @@ function createStep(req, host, key, build, clean, plain) {
     const spec = build(b);
     if (spec.error) return ok({ error: spec.error }, 400);
     const model = MODEL_REF.test(str(b.model)) ? str(b.model) : modelOf(host.fs, "", undefined);
-    if (!model) return ok({ ok: false, code: "no-model", error: "no model is set up for this: pick one in Settings, Card tasks, or connect a model first" });
+    if (!model) return ok({ ok: false, code: "no-model", error: "no model is set up for this: pick one in Models, Character writing, or connect a model first" });
     host.llm.request(key, {
       model,
       systemPrompt: spec.system,

@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
-import { CaretLeft, ChartBar, Copy, DotsThree, DownloadSimple, MagicWand, Plus, SealCheck, Trash, X } from '@phosphor-icons/react'
+import { CaretLeft, ChartBar, Copy, DotsThree, MagicWand, Plus, SealCheck, Trash, X, Export } from '@phosphor-icons/react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -130,7 +130,7 @@ export function PersonaHero({ p, a }: { p: Persona; a: HeroActions }) {
         </div>
         <div className="absolute top-3 right-4 flex items-center gap-2">
           {tool(<Copy className="size-4" aria-hidden="true" />, t('personas.duplicate'), a.onDuplicate)}
-          {tool(<DownloadSimple className="size-4" aria-hidden="true" />, t('personas.export'), a.onExport)}
+          {tool(<Export className="size-4" aria-hidden="true" />, t('personas.export'), a.onExport)}
           {tool(<ChartBar className="size-4" aria-hidden="true" />, t('personas.page.usage'), a.onUsage)}
           {tool(<Trash className="size-4" aria-hidden="true" />, t('personas.delete'), a.onDelete, 'text-destructive')}
         </div>
@@ -176,7 +176,7 @@ export function PersonaPhoneHeader({ p, a }: { p: Persona; a: HeroActions }) {
           <DropdownMenuTrigger render={<Button variant="ghost" className="ml-auto size-11 p-0" aria-label={t('personas.more')}><DotsThree className="size-6" aria-hidden="true" /></Button>} />
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={a.onDuplicate}><Copy className="size-4" aria-hidden="true" />{t('personas.duplicate')}</DropdownMenuItem>
-            <DropdownMenuItem onClick={a.onExport}><DownloadSimple className="size-4" aria-hidden="true" />{t('personas.export')}</DropdownMenuItem>
+            <DropdownMenuItem onClick={a.onExport}><Export className="size-4" aria-hidden="true" />{t('personas.export')}</DropdownMenuItem>
             <DropdownMenuItem onClick={a.onUsage}><ChartBar className="size-4" aria-hidden="true" />{t('personas.page.usage')}</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onClick={a.onDelete}><Trash className="size-4" aria-hidden="true" />{t('personas.delete')}</DropdownMenuItem>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Copy, DotsThreeVertical, Flask, Globe, Trash, Translate, UploadSimple } from '@phosphor-icons/react'
+import { Copy, DotsThreeVertical, Flask, Globe, Trash, Translate, Export } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
@@ -64,7 +64,7 @@ export function BookHeader({ book, characters, onUpdate, onDelete, onDuplicate, 
               <Translate className="size-4" aria-hidden="true" />{t('lore.tr.button')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={exportBook}>
-              <UploadSimple className="size-4" aria-hidden="true" />{t('lore.export')}
+              <Export className="size-4" aria-hidden="true" />{t('lore.export')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={onDuplicate}>
               <Copy className="size-4" aria-hidden="true" />{t('lore.book.duplicate')}
