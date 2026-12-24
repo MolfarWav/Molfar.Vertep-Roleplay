@@ -767,7 +767,7 @@ export const CAST_FREQ = ["off", "rare", "normal", "often"];
 // the cast deck (#424, step 4): cards of new people, how long a card is, and how many a Start or a refill asks for per faction
 export const CAST_LENS = ["short", "normal", "long"];
 
-export const DEFAULT_SETTINGS = { level: "off", everyN: 5, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, breather: -1, diceShow: false, cast: "off", tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false, fit: true };
+export const DEFAULT_SETTINGS = { level: "off", everyN: 5, recordsEveryN: 0, stagnation: 6, onTransition: true, onPlace: true, insert: true, textMax: 900, changesMax: 12, carrySource: "sensor", profile: "", dice: "", diceStat: "", diceChance: 0, diceTilt: "", diceLife: -1, dicePace: -1, diceWhen: "", diceFit: "", diceGuard: "", lifeApart: false, lifeShow: "", breather: -1, diceShow: false, cast: "off", tidy: true, castDeck: false, castBoundary: true, castPer: 2, castLen: "normal", things: "all", learn: true, learnWriter: true, secrets: 0, hintEvery: 6, secretShow: false, leadUp: "", leadShow: false, fit: true };
 // model = the play model (runs after replies), buildModel = the one that builds worlds (P3 Start)
 // imageModel: the backgrounds' image model ("" = the app's, Settings > Images); autoBackground: new chats in a
 // world switch backgrounds by scene (off by default, user 2026-10-19: it changes how the chat looks)
@@ -1772,6 +1772,14 @@ function cleanSettings(s) {
     // -1 = the profile decides; 0 = never
     diceLife: b.diceLife !== "" && b.diceLife !== null && Number.isFinite(Number(b.diceLife)) && Number(b.diceLife) >= 0 ? clamp(Math.round(Number(b.diceLife)), 0, 100) : -1,
     dicePace: b.dicePace !== "" && b.dicePace !== null && Number.isFinite(Number(b.dicePace)) && Number(b.dicePace) >= 0 ? clamp(Math.round(Number(b.dicePace)), 0, 100) : -1,
+    // when code rolls by itself, the price by the scene, the guard against a run of failures ("" = the profile decides)
+    diceWhen: DICE_WHENS.includes(b.diceWhen) ? b.diceWhen : "",
+    diceFit: b.diceFit === "on" || b.diceFit === true ? "on" : b.diceFit === "off" || b.diceFit === false ? "off" : "",
+    diceGuard: b.diceGuard === "on" || b.diceGuard === true ? "on" : b.diceGuard === "off" || b.diceGuard === false ? "off" : "",
+    // the world breaks in with the check of actions off too (see diceOf); a file from before has no value and stays as it was
+    lifeApart: b.lifeApart === true,
+    // the mark under a reply the world broke into; "" = as the marks of the dice
+    lifeShow: b.lifeShow === "on" || b.lifeShow === true ? "on" : b.lifeShow === "off" || b.lifeShow === false ? "off" : "",
     // the pause after a big event, in replies (-1 = the profile decides; 0 = no pause)
     breather: b.breather !== "" && b.breather !== null && Number.isFinite(Number(b.breather)) && Number(b.breather) >= 0 ? clamp(Math.round(Number(b.breather)), 0, BREATHER_MAX) : -1,
     diceChance: Number.isFinite(Number(b.diceChance)) && Number(b.diceChance) >= 1 ? clamp(Math.round(Number(b.diceChance)), 1, 100) : 0,
@@ -3514,8 +3522,10 @@ export const DICE_STATS = ["trust", "comfort", "attraction", "respect", "affecti
 // how kind the dice are: the totals up to each limit are miss / no but / yes but, above the last one a full success
 export const DICE_TILTS = { kind: [4, 6, 8], even: [5, 7, 9], harsh: [6, 8, 10] };
 export const DICE_STAT_CHOICES = ["auto", ...DICE_STATS];
+// when code rolls for an action by itself: only when the player asks, in tense scenes, or in any scene that is not still
+export const DICE_WHENS = ["ask", "tense", "any"];
 // cast: how often a person who has been away comes back, for the chats this profile starts (a chat keeps its own after that)
-export const DEFAULT_OPTIONS = { clocks: "model", clockEvery: 6, eventByClock: false, deck: false, dice: "off", diceStat: "auto", diceChance: 25, diceTilt: "even", diceLife: 0, dicePace: 0, breather: 4, leadUp: true, cast: "normal", castDeck: true };
+export const DEFAULT_OPTIONS = { clocks: "model", clockEvery: 6, eventByClock: false, deck: false, dice: "off", diceStat: "auto", diceChance: 25, diceTilt: "even", diceLife: 0, dicePace: 0, diceWhen: "tense", diceFit: true, diceGuard: true, lifeApart: false, breather: 4, leadUp: true, cast: "normal", castDeck: true };
 
 // a level's own defaults over DEFAULT_OPTIONS (anime: news follows the clock, so the omen, sign and reveal ladder is kept by code)
 const LEVEL_OPTIONS = { anime: { eventByClock: true } };
@@ -3535,6 +3545,10 @@ function cleanOptions(o, base) {
     diceTilt: Object.hasOwn(DICE_TILTS, b.diceTilt) ? b.diceTilt : DEFAULT_OPTIONS.diceTilt,
     diceLife: Number.isFinite(Number(b.diceLife)) && Number(b.diceLife) >= 0 ? clamp(Math.round(Number(b.diceLife)), 0, 100) : DEFAULT_OPTIONS.diceLife,
     dicePace: Number.isFinite(Number(b.dicePace)) && Number(b.dicePace) >= 0 ? clamp(Math.round(Number(b.dicePace)), 0, 100) : DEFAULT_OPTIONS.dicePace,
+    diceWhen: DICE_WHENS.includes(b.diceWhen) ? b.diceWhen : DEFAULT_OPTIONS.diceWhen,
+    diceFit: b.diceFit !== false,
+    diceGuard: b.diceGuard !== false,
+    lifeApart: b.lifeApart === true,
     breather: b.breather !== "" && b.breather !== null && Number.isFinite(Number(b.breather)) && Number(b.breather) >= 0 ? clamp(Math.round(Number(b.breather)), 0, BREATHER_MAX) : DEFAULT_OPTIONS.breather,
     leadUp: b.leadUp !== false,
     cast: CAST_FREQ.includes(b.cast) ? b.cast : DEFAULT_OPTIONS.cast,
@@ -5876,7 +5890,7 @@ function markCastResult(fsx, chatId, en, result) {
   for (let i = rolls.length - 1; i >= 0; i--) {
     if (rolls[i].kind === "cast" && rolls[i].id === en.id && !rolls[i].result) {
       rolls[i] = { ...rolls[i], result };
-      writeJson(fsx, dicePath(chatId), { v: 1, rolls });
+      writeJson(fsx, dicePath(chatId), { v: 1, rolls, ...keptPick(old) });
       return;
     }
   }
@@ -6350,6 +6364,153 @@ export function diceInsert(roll, mode, stat, who) {
   ].join(" ");
 }
 
+// ---------- the dice fit the scene (owner, 2026-12-24) ----------
+// A roll for "play some music on the laptop" burned the laptop, and a "no, but" took back an escape the story had already
+// given. So: the roll answers one question, how the attempt goes; what a failure costs is set by the scene, the kind of the
+// story and the pause after a big event; code does not roll by itself in a quiet scene; and failures do not come in long runs.
+const TENSE_KINDS = ["quarrel", "journey", "adventure", "hostile_place", "secret", "negotiation", "investigation", "threat", "chase", "combat", "disaster"];
+/** May code roll for an action by itself in this scene ("" = yes, else why not). The player's own word goes past it. */
+export function diceMute(kind, when) {
+  if (when === "ask") return "ask";
+  const mood = SCENE_KINDS[kind] ? SCENE_KINDS[kind].mood : "";
+  if (mood === "still" || mood === "none") return "scene";
+  // nobody named the scene: roll, at the middle price
+  return when === "tense" && kind && !TENSE_KINDS.includes(kind) ? "scene" : "";
+}
+/** What a failed or half-lucky attempt may cost here, and what sets the limit. */
+export function dicePrice({ kind, story, pause }) {
+  const mood = SCENE_KINDS[kind] ? SCENE_KINDS[kind].mood : "";
+  const size = mood === "loud" ? "big" : mood === "open" || !mood ? "medium" : "small";
+  if (size === "big" && pause > 0) return { size: "medium", why: "pause" };
+  if (size === "big" && story && STORY_TYPES[story.type].calm) return { size: "medium", why: "story" };
+  return { size, why: "scene" };
+}
+const PRICE_TEXT = {
+  small: "small: an awkward moment, a lost minute, a little mess. Nothing breaks, nobody is hurt and nothing is lost for good",
+  medium: "real, and it can be mended: time lost, a complication, somebody notices, a chance closes for now. In a conversation it is paid in the conversation (a harder word, less patience, less time), not by things that fall or break. Nobody is badly hurt and nothing that matters is lost for good",
+  big: "set by where the danger stands. While it is still on them, it hurts: a wound, a loss, the danger comes closer, out of what is already in the scene. Once they have got away from it or beaten it, only a trifle: a noise, a wrong turn, a lost minute, with nobody hurt and no new danger",
+};
+const FIT_OUTCOMES = {
+  miss: "it does not work this time, and that costs something; another way stays open",
+  no_but: "it does not work, but it leaves something useful or shows another way",
+  yes_but: "it works, at a price",
+  full: "it works cleanly and nothing goes wrong",
+};
+const PRICED = ["miss", "no_but", "yes_but"];
+
+/**
+ * The note of a roll that fits the scene. `by` (auto) = the outcome for each present person and stat, as in diceInsertAuto.
+ * `asked` = the player asked for this roll; `price` = dicePrice(); `story` = the type of the story in force, or null.
+ */
+export function diceInsertFit(roll, { mode, stat, who, price, story, asked }) {
+  const lines = [];
+  const seen = new Set([roll.outcome]);
+  for (const [name, row] of Object.entries(roll.by || {})) {
+    const groups = {};
+    for (const st of DICE_STATS) if (row[st] !== roll.outcome) (groups[row[st]] ||= []).push(st);
+    const parts = ["full", "yes_but", "no_but", "miss"].filter((o) => groups[o]).map((o) => {
+      seen.add(o);
+      return DICE_OUTCOMES[o][0] + ": " + groups[o].join(", ");
+    });
+    if (parts.length) lines.push(name + " - " + parts.join(" | "));
+  }
+  const bare = DICE_OUTCOMES[roll.outcome][0];
+  const from = !roll.by && who ? " (with the " + stat + " of " + who + ")" : "";
+  const priced = [...seen].some((o) => PRICED.includes(o));
+  return [
+    "[FATE: a hidden roll for this reply. Never mention dice, numbers or this note.]",
+    asked
+      ? "The player asked for this roll: it decides how what the user's character attempts in this turn goes."
+      : "It decides how a risky or uncertain attempt of the user's character in this turn goes, and nothing else.",
+    "Result: " + bare + from + ".",
+    lines.length ? "If the attempt is aimed at one of these people, take the stat it leans on instead: " + lines.join("; ") + "." : "",
+    "Meaning: " + [...seen].map((o) => (seen.size > 1 ? DICE_OUTCOMES[o][0] + " = " : "") + FIT_OUTCOMES[o]).join("; ") + ".",
+    priced ? "What it costs here is " + PRICE_TEXT[price.size] + "." + (story && story.type !== "any" ? " It is the kind of trouble that belongs in this story (" + storyTitle(story) + ")." : "") : "",
+    "The result answers only how the attempt goes: the scene keeps its subject and goes on from there. What the story has already settled stays settled" + (price.size === "small" ? "." : ": a danger they have got away from does not come back in this reply, not as an ambush, a watcher or somebody waiting ahead either."),
+    // the player who named the odds has weighed the signs already
+    roll.odds ? "" : "If what the story has shown clearly favours the attempt, read the result one step better (miss, no but, yes but, full success)" + (roll.floor ? "." : "; if it is clearly against it, one step worse."),
+    "What anyone feels is not rolled: a confession is answered from who they are and what is between them. What the user's character feels, says and chooses stays the player's.",
+    "If the user's own text already says how the attempt ends, keep that as written.",
+    mode === "strict" ? (asked ? "The result binds: do not soften it or reverse it." : "For such an attempt the result binds: do not soften it or reverse it.") : "Let it colour the scene and stay in character; bend it only where the character demands.",
+    // last on purpose: earlier in the note the models read past it and spoiled the everyday action
+    asked ? "" : "If the character only does an everyday thing in this turn (puts music on, opens a door, makes tea, sits down), nothing was rolled: it simply works, with no mishap, and you ignore this whole note.",
+  ].filter(Boolean).join(" ");
+}
+
+// what the player's word on the chances adds to the total
+export const DICE_ODDS = { even: 0, good: 2, bad: -2 };
+const BAD_OUTCOMES = ["miss", "no_but"];
+/** The reply a roll was made for, as its place in the chat, or -1 when the message it followed is gone. */
+function rollReply(e, msgs) {
+  const id = str(e.last).split("#")[0];
+  const i = id ? msgs.findIndex((m) => String(m.id) === id) : -1;
+  if (i < 0) return -1;
+  if (e.op === "swipe") return i;
+  // the player's line may have been saved after the roll was made: the reply is the message after it
+  return msgs[i].role !== "user" && msgs[i + 1] && msgs[i + 1].role === "user" ? i + 2 : i + 1;
+}
+/** How many of the last rolled actions in a row did not work, before the reply at `at`. The newest roll of each reply counts. */
+export function badRun(rolls, msgs, at) {
+  const by = new Map();
+  for (const e of arr(rolls)) {
+    if (!isObj(e) || e.kind || e.gated !== true || e.inserted !== true) continue;
+    const i = rollReply(e, msgs);
+    if (i >= 0 && i < at) by.set(i, e);
+  }
+  let n = 0;
+  for (const [, e] of [...by].sort((a, b) => b[0] - a[0])) {
+    if (!BAD_OUTCOMES.includes(e.outcome)) break;
+    n++;
+  }
+  return n;
+}
+/** After one failure the next roll gets +1; after two in a row the worst it can be is "yes, but". */
+export const GUARD_FLOOR = 2;
+export function guardRoll(roll, run, bands) {
+  if (!roll.gated || !(run > 0)) return roll;
+  const total = roll.total + 1;
+  const raised = (o) => (run >= GUARD_FLOOR && BAD_OUTCOMES.includes(o) ? "yes_but" : o);
+  const outcome = diceOutcome(total, bands);
+  return { ...roll, total, outcome: raised(outcome), plus: 1, run, ...(raised(outcome) !== outcome ? { floor: true } : {}) };
+}
+
+/** Is the world's own die in force now, for a chat's settings: used to keep it when the check of actions is switched off. */
+const lifeRuns = (fsx, settings) => {
+  if (settings.level === "off") return false;
+  return diceOf(profileFor(fsx, settings), settings).life > 0;
+};
+/** A profile's options with a patch; the world's own die goes on by itself from the first time it or the check is set. */
+function profileOptions(cur, patch, base) {
+  const was = cleanOptions(cur || {}, base);
+  const p = isObj(patch) ? patch : {};
+  const next = cleanOptions({ ...was, ...p }, base);
+  const ran = was.diceLife > 0 && (was.dice !== "off" || was.lifeApart);
+  if (next.diceLife !== was.diceLife || (next.dice !== was.dice && ran)) next.lifeApart = true;
+  return next;
+}
+
+// the player's word on the next roll: roll it (with which odds), or none for this reply. It is set just before the reply is
+// asked for, holds for that reply and its swipes, and a new word replaces it. It lives beside the rolls (world/dice/<chat>.json).
+export const DICE_PICKS = ["roll", "none"];
+const cleanPick = (p) => (isObj(p) && DICE_PICKS.includes(p.pick)
+  ? { pick: p.pick, odds: p.pick === "roll" && Object.hasOwn(DICE_ODDS, p.odds) ? p.odds : "even", ...(p.swipe === true ? { swipe: true } : {}), ...(str(p.set) ? { set: cut(str(p.set), 120) } : {}), ...(str(p.used) ? { used: cut(str(p.used), 120), by: p.by === "swipe" ? "swipe" : "send" } : {}), at: Number.isFinite(p.at) ? p.at : 0 }
+  : null);
+/** The word in force for a reply asked for now, or null. */
+export function pickFor(raw, msgs, op) {
+  const p = cleanPick(raw);
+  if (!p) return null;
+  // "Rewrite without the check" is about the reply being rewritten: a message sent before that rewrite ran is not its business
+  if (p.swipe && op !== "swipe") return null;
+  const last = msgs.length - 1;
+  const keyAt = (i) => (msgs[i] ? keyOf(msgs[i]) : "-");
+  // not used yet: it was for the reply right after it (a reply that carried no notes leaves it behind, and it is not for a later one)
+  if (!p.used) return !p.set || p.set === keyAt(last) || p.set === keyAt(last - 1) ? p : null;
+  // the same reply again: a stopped send, or a swipe of it (then its message and perhaps the player's line came after)
+  if (op !== "swipe") return p.by === "send" && keyAt(last) === p.used ? p : null;
+  const idOf = (key) => key.split("#")[0];
+  return (p.by === "swipe" ? [last] : [last - 1, last - 2]).some((i) => idOf(keyAt(i)) === idOf(p.used)) ? p : null;
+}
+
 /** Auto: one 2d6 for the whole scene, and the outcome it makes with each present character's numbers; the model takes the person the action is aimed at and the stat it leans on. */
 export function rollFateAuto(seed, chance, cast, bands = DICE_BANDS) {
   const roll = rollFate(seed, chance, 0, bands);
@@ -6433,19 +6594,29 @@ function rollPlace(msgs) {
 function logDice(fsx, chatId, entry) {
   const old = readJson(fsx, dicePath(chatId), null);
   const rolls = isObj(old) ? arr(old.rolls).filter(isObj) : [];
-  writeJson(fsx, dicePath(chatId), { v: 1, rolls: [...rolls, entry].slice(-DICE_LOG_MAX) });
+  writeJson(fsx, dicePath(chatId), { v: 1, rolls: [...rolls, entry].slice(-DICE_LOG_MAX), ...keptPick(old) });
 }
+const keptPick = (file) => (isObj(file) && cleanPick(file.next) ? { next: cleanPick(file.next) } : {});
 
+/** Is a reply the world broke into marked: the chat's own word, else as the other rolls. */
+const lifeShown = (settings) => (settings.lifeShow ? settings.lifeShow === "on" : settings.diceShow === true);
 /** The dice in force for a chat: its own setting where set, else the profile's option. */
 export function diceOf(profile, settings) {
   const o = profile && profile.options ? profile.options : DEFAULT_OPTIONS;
+  const mode = settings.dice || o.dice;
+  const life = settings.diceLife >= 0 ? settings.diceLife : o.diceLife;
+  // before 2026-12-24 the world's die needed the dice on: a number left from then stays silent with them off until one of the two is set again
+  const apart = settings.lifeApart === true || (!(settings.diceLife >= 0) && o.lifeApart === true);
   return {
-    mode: settings.dice || o.dice,
+    mode,
     stat: settings.diceStat || o.diceStat,
     chance: settings.diceChance || o.diceChance,
     tilt: settings.diceTilt || o.diceTilt,
-    life: settings.diceLife >= 0 ? settings.diceLife : o.diceLife,
+    life: mode === "off" && !apart ? 0 : life,
     pace: settings.dicePace >= 0 ? settings.dicePace : o.dicePace,
+    when: settings.diceWhen || o.diceWhen || DEFAULT_OPTIONS.diceWhen,
+    fit: settings.diceFit ? settings.diceFit === "on" : o.diceFit !== false,
+    guard: settings.diceGuard ? settings.diceGuard === "on" : o.diceGuard !== false,
   };
 }
 
@@ -6477,12 +6648,25 @@ export function pauseLeft(mark, msgs, anchorIdx, n) {
   return Math.min(n, Math.max(0, n + 1 - gap));
 }
 
+/** GET: the roll log. POST { chatId, pick: "roll" | "none" | "", odds? }: the player's word on the next reply's roll ("" takes it back). */
 function diceRoute(req, host) {
+  if (req.method === "POST") {
+    const b = body(req);
+    const id = str(b.chatId);
+    const chat = CHAT_ID.test(id) ? readChat(host.fs, id) : null;
+    if (!chat) return ok({ error: "no such chat" }, 404);
+    if (b.pick !== "" && !DICE_PICKS.includes(b.pick)) return ok({ error: "pick must be roll, none or empty" }, 400);
+    const file = readJson(host.fs, dicePath(id), null);
+    const rolls = isObj(file) ? arr(file.rolls).filter(isObj) : [];
+    const next = b.pick ? cleanPick({ pick: b.pick, odds: b.odds, swipe: b.swipe === true, set: chat.msgs.length ? keyOf(chat.msgs[chat.msgs.length - 1]) : "-", at: Date.now() }) : null;
+    writeJson(host.fs, dicePath(id), { v: 1, rolls, ...(next ? { next } : {}) });
+    return ok({ ok: true, next });
+  }
   const chatId = String((req.query && req.query.chatId) || "");
   if (!CHAT_ID.test(chatId)) return ok({ error: "chatId required" }, 400);
   const raw = readJson(host.fs, dicePath(chatId), null);
   const { state } = loadState(host.fs, chatId);
-  return ok({ rolls: isObj(raw) ? arr(raw.rolls).filter(isObj) : [], show: state.settings.diceShow === true, castShow: state.settings.castShow === true, secretShow: state.settings.secretShow === true, leadShow: state.settings.leadShow === true });
+  return ok({ rolls: isObj(raw) ? arr(raw.rolls).filter(isObj) : [], show: state.settings.diceShow === true, lifeShow: lifeShown(state.settings), castShow: state.settings.castShow === true, secretShow: state.settings.secretShow === true, leadShow: state.settings.leadShow === true, check: diceCheck(host.fs, chatId, state) });
 }
 
 /**
@@ -6509,7 +6693,8 @@ export function insertCeiling(ctx, host) {
   const rows = [{ id: "world here", tokens: Math.ceil(HERE_MAX / 3.5) }];
   if (set.insert !== false && set.level !== "off" && set.level !== "chronicler") {
     rows.push({ id: "world event", tokens: Math.ceil(EVENT_MAX / 3.5) });
-    if (set.dice) rows.push({ id: "world dice", tokens: 60 });
+    // the note of the action's roll with a few people in the scene (the engine plugin has the same row)
+    if (set.dice && set.dice !== "off") rows.push({ id: "world dice", tokens: 600 });
     // the story's type and its stakes (the engine plugin has the same row)
     if (set.fit !== false && (isObj(w.story) || isObj(w.read))) rows.push({ id: "world story", tokens: storyCeiling(w.read, w.story) });
     // a quiet hint of a secret thread (#545): at most SECRET_HINT_MAX characters plus its frame (the engine plugin has the same row)
@@ -6586,7 +6771,7 @@ export function llmRequest(ctx, host) {
     }
     const eventDue = events && !!state.event && state.event.sent === 0;
     const held = eventDue && isBig(state.event) && pause > 0;
-    // the player directs this reply: what the world brings on its own waits for the next one (the dice stay, they answer the player)
+    // the player directs this reply: what the world brings on its own waits for the next one
     const waits = waitsForPlayer(req.messages, msgsP, op);
     if (waits && eventDue && !state.event.waited) {
       state.event = { ...state.event, waited: "player" };
@@ -6661,34 +6846,71 @@ export function llmRequest(ctx, host) {
       }
       castSent = waits ? false : sendEntrance(fsx, state, chat.msgs, op, parts, fits ? { kind, cap: blindCap, n: replyNo } : null);
     }
-    if (eventsAllowed && diceMode !== "off") {
-      const opt = { diceStat: dice.stat, diceChance: dice.chance };
-      const bands = DICE_TILTS[dice.tilt] || DICE_BANDS;
-      // the chat's own last message, not the request: other plugins rewrite the request text before or after this hook
-      const msgs = chat ? chat.msgs : [];
-      const seed = replySeed(chatId, msgs, turn);
-      const place = rollPlace(msgs);
+    // the chat's own last message, not the request: other plugins rewrite the request text before or after this hook
+    const seed = replySeed(chatId, msgsP, turn);
+    const place = rollPlace(msgsP);
+    const bands = dice ? DICE_TILTS[dice.tilt] || DICE_BANDS : DICE_BANDS;
+    if (diceMode !== "off") {
+      const msgs = msgsP;
+      const file = readJson(fsx, dicePath(chatId), null);
+      const pick = pickFor(isObj(file) ? file.next : null, msgs, op);
+      if (pick && !pick.used) writeJson(fsx, dicePath(chatId), { ...file, next: { ...pick, used: msgs.length ? keyOf(msgs[msgs.length - 1]) : "-", by: op === "swipe" ? "swipe" : "send" } });
+      const asked = !!pick && pick.pick === "roll";
+      const sceneKind = kindOf(state, scene);
+      const word = playerWordAt(req.messages);
+      const price = dice.fit ? dicePrice({ kind: sceneKind, story, pause }) : null;
+      // one judge at a time: the player's direction, or a big event in this reply, decides already
+      const mute = asked ? "" : pick ? "player" : word && word.directed ? "directed" : eventText && isBig(state.event) ? "event" : diceMute(sceneKind, dice.when);
+      const row = { at: Date.now(), ...place, op, mode: diceMode, tilt: dice.tilt, chance: dice.chance, scene: sceneKind || "", ...(asked ? { from: "player", odds: pick.odds } : {}) };
+      const auto = dice.stat === "auto";
+      const cast = auto ? diceCastOf(fsx, chatId, msgs, str(turn.speakerName)) : [];
+      const one = auto ? null : diceStatOf(fsx, chatId, msgs, str(turn.speakerName), dice.stat);
+      const whose = auto ? { stat: "auto", who: cast.map((c) => c.who).join(", "), value: null } : { stat: dice.stat, who: one.who, value: one.value };
       let text = "";
-      if (opt.diceStat === "auto") {
-        const cast = diceCastOf(fsx, chatId, msgs, str(turn.speakerName));
-        const roll = rollFateAuto(seed, opt.diceChance, cast, bands);
-        logDice(fsx, chatId, { at: Date.now(), ...place, op: str(turn.op), mode: diceMode, stat: "auto", tilt: dice.tilt, who: cast.map((c) => c.who).join(", "), value: null, chance: opt.diceChance, ...roll, inserted: roll.gated });
-        if (roll.gated) text = diceInsertAuto(roll, diceMode);
+      if (mute) {
+        // waiting for the player's word is the setting itself, not news: no row for it
+        if (mute !== "ask") logDice(fsx, chatId, { ...row, ...whose, gated: false, gate: 0, mute, inserted: false });
       } else {
-        const { who, value } = diceStatOf(fsx, chatId, msgs, str(turn.speakerName), opt.diceStat);
-        const roll = rollFate(seed, opt.diceChance, diceMod(value), bands);
-        logDice(fsx, chatId, { at: Date.now(), ...place, op: str(turn.op), mode: diceMode, stat: opt.diceStat, tilt: dice.tilt, who, value, chance: opt.diceChance, ...roll, inserted: roll.gated });
-        if (roll.gated) text = diceInsert(roll, diceMode, opt.diceStat, who);
+        const odds = asked ? DICE_ODDS[pick.odds] : 0;
+        const at = op === "swipe" ? msgs.length - 1 : msgs.length;
+        const run = dice.guard ? badRun(isObj(file) ? file.rolls : [], msgs, at) : 0;
+        const chance = asked ? 100 : dice.chance;
+        let roll;
+        if (auto) {
+          // what the odds and the guard add moves every person's result with it
+          const base = rollFateAuto(seed, chance, cast, bands);
+          roll = base.gated ? guardRoll({ ...base, total: base.total + odds, outcome: diceOutcome(base.total + odds, bands) }, run, bands) : base;
+          if (roll.gated && (odds || roll.plus)) {
+            const by = {};
+            for (const c of cast) {
+              by[c.who] = {};
+              for (const st of DICE_STATS) {
+                const o = diceOutcome(roll.total + diceMod(c.stats[st]), bands);
+                by[c.who][st] = run >= GUARD_FLOOR && BAD_OUTCOMES.includes(o) ? "yes_but" : o;
+              }
+            }
+            roll = { ...roll, by };
+          }
+        } else roll = guardRoll(rollFate(seed, chance, diceMod(one.value) + odds, bands), run, bands);
+        logDice(fsx, chatId, { ...row, ...whose, ...roll, ...(asked ? { odds: pick.odds } : {}), ...(roll.gated && price ? { price: price.size, priceWhy: price.why } : {}), inserted: roll.gated });
+        if (roll.gated) {
+          text = price
+            ? diceInsertFit({ ...roll, odds }, { mode: diceMode, stat: dice.stat, who: whose.who, price, story, asked })
+            : auto ? diceInsertAuto(roll, diceMode) : diceInsert(roll, diceMode, dice.stat, one.who);
+        }
       }
       if (text) parts.push({ kind: "plugin", label: "Dice", text });
-      // a step toward closeness meets the character's readiness
-      if (dice.pace > 0) {
+      // a step toward closeness meets the character's readiness; one check for one reply, so not beside the action's, and never against the player's "no roll"
+      if (dice.pace > 0 && eventsAllowed && !text && !(pick && pick.pick === "none")) {
         const { who, stats } = diceStatsOf(fsx, chatId, msgs, str(turn.speakerName));
         const readiness = paceReadiness(stats);
         const pace = rollPace(seed, dice.pace, readiness, bands);
-        logDice(fsx, chatId, { at: Date.now(), ...place, kind: "pace", op: str(turn.op), mode: diceMode, tilt: dice.tilt, who, value: readiness === null ? null : Math.round(readiness), chance: dice.pace, ...pace, inserted: pace.gated });
+        logDice(fsx, chatId, { at: Date.now(), ...place, kind: "pace", op, mode: diceMode, tilt: dice.tilt, who, value: readiness === null ? null : Math.round(readiness), chance: dice.pace, ...pace, inserted: pace.gated });
         if (pace.gated) parts.push({ kind: "plugin", label: "Pace", text: paceInsert(pace, diceMode, who, readiness) });
       }
+    }
+    if (dice && eventsAllowed) {
+      const msgs = msgsP;
       // the world may break in on its own; a waiting DM event is that already
       if (dice.life > 0 && !eventText) {
         const life = rollLife(seed, dice.life);
@@ -9852,6 +10074,26 @@ function fitRoute(req, host) {
   return ok({ ...fitView(state, t.msgs, scene, host.fs), log: arr(state.fitLog).slice().reverse(), kinds: Object.fromEntries(Object.entries(SCENE_KINDS).map(([k, v]) => [k, MOODS[v.mood] ? MOODS[v.mood].max : ""])), types: Object.fromEntries(Object.entries(STORY_TYPES).map(([k, v]) => [k, v.near])) });
 }
 
+/** For the button by the message box: { chance, when, here }, or null when nothing can be rolled in this chat. */
+function diceCheck(fsx, chatId, state) {
+  if (state.settings.level === "off" || state.settings.level === "chronicler" || state.settings.insert === false) return null;
+  const d = diceOf(profileFor(fsx, state.settings), state.settings);
+  if (d.mode === "off") return null;
+  const chat = readChat(fsx, chatId);
+  if (!chat) return null;
+  return { chance: d.chance, when: d.when, here: diceHere(state, chat.msgs, sceneOf(fsx, chatId, chat.msgs), fsx) };
+}
+/** The dice for the scene as it stands: { kind, mute, price, why }, or null with the dice off. */
+function diceHere(state, msgs, scene, fsx) {
+  if (state.settings.level === "off" || !fsx || !msgs.length) return null;
+  const profile = profileFor(fsx, state.settings);
+  const d = diceOf(profile, state.settings);
+  if (d.mode === "off" || state.settings.insert === false || state.settings.level === "chronicler") return null;
+  const kind = kindOf(state, scene);
+  const price = d.fit ? dicePrice({ kind, story: fitsOn(state.settings) ? keptStory(state) : null, pause: pauseLeft(state.breath, msgs, msgs.length - 1, breatherOf(profile, state.settings)) }) : null;
+  return { kind: kind || "", mute: directionOf(state, scene) === "explicit" ? "explicit" : diceMute(kind, d.when), ...(price ? { price: price.size, why: price.why } : {}) };
+}
+
 function stateView(state, msgs, cfg, scene, play, fsx) {
   const unread = unreadMessages(msgs, state.lastKey);
   return {
@@ -9862,6 +10104,8 @@ function stateView(state, msgs, cfg, scene, play, fsx) {
     learn: fsx ? learnCounts(fsx, state) : { on: true, rules: 0, waiting: 0 },
     // the dice in force (the chat's own over the profile's), for the sheet
     dice: state.settings.level === "off" || !fsx ? null : diceOf(profileFor(fsx, state.settings), state.settings),
+    // what the dice do in this scene: does code roll by itself here, and what a failure may cost
+    diceHere: diceHere(state, msgs, scene || null, fsx),
     // the pause after a big event in force (replies), and how many replies it still holds for the next one
     ...breathView(state, msgs, fsx),
     // events that fit the scene: the kind of the scene now and who says so, what it can carry, the story's type, and if a big event waits off stage
@@ -10039,7 +10283,7 @@ function settingsRoute(req, host) {
   // a save that does not touch the level (the dice, a limit) must not switch off a chat that is on by default
   if (!existed && b.level === undefined && b.profile === undefined && autoOn(host.fs, chat.meta)) state.settings = startSettings(host.fs, state.settings);
   const patch = {};
-  for (const k of ["level", "everyN", "recordsEveryN", "stagnation", "onTransition", "onPlace", "insert", "textMax", "changesMax", "carrySource", "dice", "diceStat", "diceChance", "diceTilt", "diceLife", "dicePace", "breather", "diceShow", "cast", "castShow", "tidy", "castDeck", "castBoundary", "castPer", "castLen", "things", "learn", "learnWriter", "secrets", "hintEvery", "secretShow", "leadUp", "leadShow", "fit"]) if (b[k] !== undefined) patch[k] = b[k];
+  for (const k of ["level", "everyN", "recordsEveryN", "stagnation", "onTransition", "onPlace", "insert", "textMax", "changesMax", "carrySource", "dice", "diceStat", "diceChance", "diceTilt", "diceLife", "dicePace", "diceWhen", "diceFit", "diceGuard", "lifeShow", "breather", "diceShow", "cast", "castShow", "tidy", "castDeck", "castBoundary", "castPer", "castLen", "things", "learn", "learnWriter", "secrets", "hintEvery", "secretShow", "leadUp", "leadShow", "fit"]) if (b[k] !== undefined) patch[k] = b[k];
   // a profile picks the level too: a built-in one is the level itself, an own one runs on its base
   if (b.profile !== undefined) {
     const p = str(b.profile) ? loadProfile(host.fs, str(b.profile)) : null;
@@ -10049,6 +10293,8 @@ function settingsRoute(req, host) {
     // first switched on with this profile: its defaults; later the chat's own numbers stay
     if (p && state.settings.level === "off") Object.assign(patch, p.defaults, Object.fromEntries(["everyN", "stagnation", "onTransition", "insert"].filter((k) => b[k] !== undefined).map((k) => [k, b[k]])));
   } else if (b.level !== undefined) patch.profile = "";
+  // the world's own die left the check of actions: it goes on by itself from the first time either is set here
+  if (b.diceLife !== undefined || (b.dice !== undefined && existed && lifeRuns(host.fs, state.settings))) patch.lifeApart = true;
   const next = cleanSettings({ ...state.settings, ...patch });
   // switched on for the first time: the DM starts reading from now, not from the first message
   // (also when a state file was saved with the DM off and it never ran: lastKey is still null)
@@ -10430,7 +10676,7 @@ function profilesRoute(req, host) {
     ...(builtIn ? {} : { name: cut(str(b.name !== undefined ? b.name : current ? current.name : ""), NAME_LEN) || "Profile", description: cut(str(b.description !== undefined ? b.description : current ? current.description : ""), DESC_LEN), base }),
     blocks: cleanBlocks(blocks, base),
     defaults: cleanDefaults(b.defaults !== undefined ? b.defaults : current ? current.defaults : {}),
-    options: cleanOptions({ ...(current ? current.options : {}), ...(isObj(b.options) ? b.options : {}) }, base),
+    options: profileOptions(current ? current.options : null, b.options, base),
   };
   const plain = builtIn && !Object.keys(next.blocks).length && JSON.stringify(next.defaults) === JSON.stringify(DEFAULT_PROFILE_SETTINGS) && JSON.stringify(next.options) === JSON.stringify(cleanOptions({}, base));
   if (plain) {
@@ -10660,7 +10906,7 @@ export function handleRoute(req, host) {
   if (path === "/world/rollback" && req.method === "POST") return rollbackRoute(req, host);
   if (path === "/world/chats" && req.method === "GET") return chatsRoute(req, host);
   if (path === "/world/runs" && req.method === "GET") return runsRoute(req, host);
-  if (path === "/world/dice" && req.method === "GET") return diceRoute(req, host);
+  if (path === "/world/dice" && (req.method === "GET" || req.method === "POST")) return diceRoute(req, host);
   if (path === "/world/genres" && (req.method === "GET" || req.method === "POST" || req.method === "DELETE")) return genresRoute(req, host);
   if (path === "/world/fit" && (req.method === "GET" || req.method === "PUT")) return fitRoute(req, host);
   if (path === "/world/secrets" && (req.method === "GET" || req.method === "POST")) return secretsRoute(req, host);

@@ -51,8 +51,8 @@ describe("the mark under a reply", () => {
   const en = ((key: any, vars?: any) => translate(key, "en", vars)) as any;
   it("a die or a return made smaller says what it was", () => {
     const life = { at: 1, kind: "life", op: "send", gated: true, tier: "minor" };
-    expect(rollLine(en, life as any)).toBe("the world intervenes: a small thing");
-    expect(rollLine(en, { ...life, was: "major", scene: "walk" } as any)).toBe("the world intervenes: a small thing · made smaller for the scene, rolled: a large turn");
+    expect(rollLine(en, life as any)).toBe("The world: a small thing");
+    expect(rollLine(en, { ...life, was: "major", scene: "walk" } as any)).toBe("The world: a small thing · made smaller for the scene, rolled: a large turn");
     const cast = { at: 1, kind: "cast", op: "send", who: "Olya", band: "medium", via: "life", tier: "notable", silence: 30, gated: true };
     expect(rollLine(en, { ...cast, was: "big" } as any)).toContain("made smaller for the scene, rolled: ");
     expect(rollLine(en, cast as any)).not.toContain("made smaller");

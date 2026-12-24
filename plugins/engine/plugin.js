@@ -1214,8 +1214,8 @@ export function chatFeatures(fsx, meta) {
   const dashboard = dashOn && obj(dash.injection).enabled !== false;
   const fastsensor = dashOn && dash.mode === "fast";
   // World DM (plugins/world llmRequest): a state file for this chat and its switch; events and dice need the
-  // insert switch and a level above the chronicler; dice: the chat's own mode, else its profile's; life: dice on
-  // and a share above 0
+  // insert switch and a level above the chronicler; dice: the chat's own mode, else its profile's; life: a share
+  // above 0, with the dice on or set since it stands on its own (lifeApart; plugins/world diceOf has the same rule)
   const ws = /^[\w-]{1,200}$/.test(id) ? read("world/state/" + id + ".json") : {};
   const st = obj(ws.settings);
   const LEVELS = ["off", "chronicler", "living", "director", "antagonist", "anime", "fanservice", "chaos"];
@@ -1234,7 +1234,7 @@ export function chatFeatures(fsx, meta) {
     dice = mode !== "off";
     const lifeOwn = st.diceLife !== "" && st.diceLife !== null && st.diceLife !== undefined && Number.isFinite(Number(st.diceLife)) && Number(st.diceLife) >= 0 ? Number(st.diceLife) : -1;
     const lifeShare = lifeOwn >= 0 ? lifeOwn : Number.isFinite(Number(opt.diceLife)) && Number(opt.diceLife) >= 0 ? Number(opt.diceLife) : 0;
-    life = dice && lifeShare > 0;
+    life = lifeShare > 0 && (dice || st.lifeApart === true || (lifeOwn < 0 && opt.lifeApart === true));
   }
   // engine-side: the Data bank and the author's note follow the chat's prompt board
   const authornote = !isOff("authorNote") && !!(m.authorNoteObject ? String(obj(m.authorNoteObject).text || "").trim() : String(m.authorNote || "").trim());
@@ -3283,7 +3283,7 @@ function hookInsertTable(fsx, chatId, meta, windowTokens) {
       add("world here", Math.ceil(900 / 3.5));
       if (set.insert !== false && set.level !== "off" && set.level !== "chronicler") {
         add("world event", Math.ceil(400 / 3.5));
-        if (set.dice) add("world dice", 60);
+        if (set.dice && set.dice !== "off") add("world dice", 600);
         // the story's type and its stakes, what it is about and how it is told (the world plugin has the same row: storyCeiling)
         const read = w.read && typeof w.read === "object" ? w.read : null;
         const told = read ? String(read.about || "").length + String(read.style || "").length : 0;

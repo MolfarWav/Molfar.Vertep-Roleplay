@@ -1,10 +1,11 @@
 // The roll, shown while the reply is written (Molfar.Vertep#501). World's code rolls before the reply model is asked,
 // so the result exists during the wait: the dice tumble for a moment and land on the rolled faces, with the outcome
-// beside them. Only in a chat that shows its rolls (World DM sheet, Dice, "Show under the reply"); the player never
+// beside them, under the same name and icon as the mark. Only in a chat that shows its rolls (World DM sheet); the player never
 // throws, this only shows what code rolled. With reduced motion the faces show at once.
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '@/hooks/use-t'
-import type { MsgKey } from '@/lib/i18n'
+import { rollLine } from '@/components/world/roll-text'
+import { rollIcon } from './dice-note'
 import { refreshDice, useDiceLive, type WorldDiceRoll } from '@/lib/world'
 import { cn } from '@/lib/utils'
 
@@ -51,12 +52,6 @@ function Die({ face, tilt }: { face: number; tilt: number }) {
   )
 }
 
-function label(t: ReturnType<typeof useT>, r: WorldDiceRoll): string {
-  if (r.kind === 'life') return t('world.dice.life', { tier: t(`world.dice.tier.${r.tier}` as MsgKey) })
-  if (r.kind === 'pace') return t('world.dice.pace', { outcome: t(`world.dice.pace.out.${r.outcome}` as MsgKey) })
-  return `${r.total}: ${t(`world.dice.out.${r.outcome}` as MsgKey)}`
-}
-
 function Toss({ roll, still }: { roll: WorldDiceRoll; still: boolean }) {
   const t = useT()
   const final = facesOf(roll)
@@ -83,10 +78,12 @@ function Toss({ roll, still }: { roll: WorldDiceRoll; still: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   if (!final.length) return null
+  const { Mark, ink } = rollIcon(roll.kind)
   return (
     <div className="flex items-center gap-2">
+      <Mark className={cn('size-4 shrink-0', ink)} aria-hidden="true" />
       <span className="flex gap-1.5">{faces.map((f, i) => <Die key={i} face={f} tilt={tilts[i] ?? 0} />)}</span>
-      <span className={cn('text-caption font-medium transition-opacity duration-300', landed ? 'opacity-100' : 'opacity-0')}>{label(t, roll)}</span>
+      <span className={cn('text-caption font-medium transition-opacity duration-300', landed ? 'opacity-100' : 'opacity-0')}>{rollLine(t, roll)}</span>
     </div>
   )
 }
@@ -116,11 +113,11 @@ export function DiceToss({ chatId, active }: { chatId: string; /** a reply is be
         if (stop) return
         const live = useDiceLive.getState().chats[chatId]
         // a chat that hides its rolls is not read at all
-        if (live && !live.show) return
+        if (live && !live.show && !live.lifeShow) return
         await refreshDice(chatId)
         const now = useDiceLive.getState().chats[chatId]
-        if (stop || !now || !now.show) return
-        const got = freshRolls(now.rolls, since.current)
+        if (stop || !now || (!now.show && !now.lifeShow)) return
+        const got = freshRolls(now.rolls, since.current).filter((r) => (r.kind === 'life' ? now.lifeShow : now.show))
         if (got.length) {
           stop = true
           setRolls(got)
