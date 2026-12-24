@@ -1,20 +1,18 @@
-import { PushPin as TabPin, ArrowsClockwise as RotateTabs } from '@phosphor-icons/react'
+import { ChatCircleText, PushPin as TabPin, ArrowsClockwise as RotateTabs } from '@phosphor-icons/react'
 import { useLang as useLayoutLang } from '@/components/dashboard/use-lang'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { LayoutGrid, LayoutToolbar, useLayoutMode } from '@/components/ui/layout-grid'
-import { AddDivider, SortableRow } from '@/components/ui/sortable-row'
 import { layoutChanged, remember, useLayoutVersion } from '@/lib/layout-history'
-import { Gauge, MagicWand, ArrowLeft, Translate, Star, Chats, Copy, Export, Plus, Trash, ClockCounterClockwise, Palette, Image as ImageIcon, CaretDown, CaretLeft, CaretRight, ClipboardText, Check, X, UserCircle, ListBullets, ChatsCircle, SlidersHorizontal, Sparkle, Brain, BookOpen, Smiley, Images, Code, SpeakerHigh, CircleNotch, TreeStructure, type Icon as PhosphorIcon } from '@phosphor-icons/react'
+import { MagicWand, ArrowLeft, Translate, Star, Chats, Plus, Trash, ClockCounterClockwise, Palette, Image as ImageIcon, CaretLeft, CaretRight, Check, UserCircle, ChatsCircle, SlidersHorizontal, Sparkle, Brain, BookOpen, Smiley, Images, Code, SpeakerHigh, CircleNotch, TreeStructure, type Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Tabs, TabsContent, tabsListVariants } from '@/components/ui/tabs'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { useConfirm } from '@/components/ui/confirm'
 import { VariantField } from '@/components/character/variant-field'
-import { Switch } from '@/components/ui/switch'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Pager, clampPage } from '@/components/ui/pager'
 import { Slider } from '@/components/ui/slider'
@@ -32,10 +30,9 @@ import { useGuidePlace } from '@/components/guide/place'
 import { useBackClose } from '@/hooks/use-back-close'
 import { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
-import { ALL_PANELS, EDITOR_TABS, TAB_PANELS, panelGroup, panelStep, tabOfPanel } from '@/lib/editor-tabs'
+import { EDITOR_TABS, TAB_PANELS, panelStep, tabOfPanel, type EditorTab } from '@/lib/editor-tabs'
 import { SoulTab, type SoulStatus } from '@/components/dashboard/soul-tab'
 import { MemoryTab } from '@/components/character/memory-tab'
-import { ScrollStrip } from '@/components/ui/scroll-strip'
 import { cn } from '@/lib/utils'
 import { CardKindMenu } from '@/components/dashboard/card-kind'
 import { CharacterBooks } from '@/components/character/character-books'
@@ -48,7 +45,8 @@ import { CardPortraitDialog } from '@/components/portraits/portrait-dialogs'
 import { ErrorBoundary } from '@/components/ui/error-boundary'
 import { previewPendingTranslation } from '@/lib/card-translate'
 import { usePendingTranslations, savePendingTranslation, discardPendingTranslation } from '@/lib/card-translate-store'
-import { TranslateMenu } from '@/components/character/translate-menu'
+import { CardActions } from '@/components/character/card-actions'
+import { DeleteCardDialog } from '@/components/character/delete-card-dialog'
 import { useCardDraft, type SideDraft } from '@/components/character/use-card-draft'
 import { useCardTasks } from '@/components/character/use-card-tasks'
 import { ExamplesFill } from '@/components/character/examples-fill'
@@ -62,11 +60,8 @@ import { speakText, edgeVoiceLabel, ENGINE_VOICES } from '@/lib/tts'
 import { buildCardPng, downloadCardPng } from '@/lib/png-card'
 import { buildCharx, cardJson } from '@/lib/charx'
 import { saveFile } from '@/lib/export'
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { markProfileSections, setMarkProfileSections } from '@/lib/export-prefs'
-import { profileOf } from '@/lib/profile'
 import type { Character } from '@/lib/types'
-import { copyText, DEFAULT_AVATAR } from '@/lib/utils'
+import { DEFAULT_AVATAR, readableNameColor } from '@/lib/utils'
 import { cardTalkativeness, guessTalkativeness } from '@/lib/talkativeness'
 import { TabBlocks, TabWiden, useTabWidth } from '@/components/ui/tab-blocks'
 
@@ -77,25 +72,27 @@ function TokenBadge({ text }: { text: string }) {
 const TAB_ICONS: Record<string, PhosphorIcon> = {
   core: UserCircle, profile: Smiley, relations: TreeStructure, dialogue: ChatsCircle, advanced: SlidersHorizontal, soul: Sparkle, memory: Brain,
   lorebook: BookOpen, colors: Palette, sprites: Images, gallery: ImageIcon, regex: Code, voice: SpeakerHigh,
-  more: ListBullets,
+  look: Palette,
 }
-/** The tinted border and fill per group: Core sky, Profile emerald, Soul violet, Memory pink, Lorebook amber,
- *  everything else slate. The desktop strip paints all twelve panels with their group's
- *  color; the phone strip paints the six groups the same way. */
-const GROUP_TINT: Record<string, string> = {
-  core: 'border-sky-500/30 bg-sky-500/10 data-active:bg-sky-500/25',
-  profile: 'border-emerald-500/30 bg-emerald-500/10 data-active:bg-emerald-500/25',
-  soul: 'border-violet-500/30 bg-violet-500/10 data-active:bg-violet-500/25',
-  memory: 'border-pink-500/30 bg-pink-500/10 data-active:bg-pink-500/25',
-  lorebook: 'border-amber-500/30 bg-amber-500/10 data-active:bg-amber-500/25',
-  more: 'border-slate-500/30 bg-slate-500/10 data-active:bg-slate-500/25',
+/** The colour of each tab: its icon always wears it, the open tab is filled with it. */
+const TAB_TONE: Record<EditorTab, { ink: string; on: string }> = {
+  core: { ink: 'text-sky-600 dark:text-sky-400', on: 'border-sky-500/50 bg-sky-500/20' },
+  profile: { ink: 'text-emerald-600 dark:text-emerald-400', on: 'border-emerald-500/50 bg-emerald-500/20' },
+  soul: { ink: 'text-violet-600 dark:text-violet-400', on: 'border-violet-500/50 bg-violet-500/20' },
+  memory: { ink: 'text-pink-600 dark:text-pink-400', on: 'border-pink-500/50 bg-pink-500/20' },
+  lorebook: { ink: 'text-amber-600 dark:text-amber-400', on: 'border-amber-500/50 bg-amber-500/20' },
+  look: { ink: 'text-teal-600 dark:text-teal-400', on: 'border-teal-500/50 bg-teal-500/20' },
+  advanced: { ink: 'text-slate-600 dark:text-slate-400', on: 'border-slate-500/50 bg-slate-500/20' },
 }
 /** Arrow keys move the selection and the focus with it (the tab row is one tab stop, roving). */
 function focusTab(list: HTMLElement, key: string) {
   requestAnimationFrame(() => list.querySelector<HTMLElement>(`[data-tab="${key}"]`)?.focus())
 }
-/** The look of a tab button: the app's own TabsTrigger look plus a tinted border. */
-const TAB_BUTTON = 'inline-flex items-center justify-center gap-1.5 rounded-md border px-2.5 text-xs font-medium whitespace-nowrap text-foreground transition-all hover:brightness-125 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring data-active:shadow-sm'
+const TAB_BUTTON = 'inline-flex shrink-0 items-center gap-1.5 rounded-lg border whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+/** A small mark on a tab: unsaved changes, or what the Soul tab waits for. */
+function TabDot({ label, className, testId }: { label: string; className: string; testId?: string }) {
+  return <span className={cn('size-1.5 shrink-0 rounded-full', className)} role="img" aria-label={label} title={label} data-testid={testId} />
+}
 /** The readable name of one panel: single panels reuse their group label. */
 function panelLabel(panel: string, t: (key: MsgKey) => string): string {
   if (panel === 'soul') return t('soul.tab')
@@ -105,14 +102,14 @@ function panelLabel(panel: string, t: (key: MsgKey) => string): string {
 
 export function CharacterEditor({ character, onClose }: { character: Character; onClose: () => void }) {
   const t = useT()
-  // the open panel (core, dialogue, advanced…); the six tabs are derived from it
+  // the open panel (core, dialogue, sprites…); the seven tabs are derived from it
   const [tab, setTab] = useState('core')
   const widthKey = 'vertep.layout.v2.character.width.' + tab
-  const layoutMode = useLayoutMode('character.' + tab, ['rp.character-editor-tabs', 'vertep.layout.v2.character.header', widthKey])
+  const layoutMode = useLayoutMode('character.' + tab, ['rp.character-editor-tabs', widthKey])
   const tabWidth = useTabWidth(widthKey)
   const layoutVersion = useLayoutVersion()
   const ukrainian = useLayoutLang() === 'uk'
-  const allTabs: string[] = [...ALL_PANELS]
+  const allTabs: string[] = [...EDITOR_TABS]
   const [dragTab, setDragTab] = useState('')
   const readTabs = () => {
     const initial = { order: allTabs, pinned: [] as string[], vertical: false }
@@ -134,8 +131,6 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
   }
   const isPinned = (p: string) => tabPrefs.pinned.includes(p)
   const sorted = [...tabPrefs.order].sort((a,b) => Number(isPinned(b)) - Number(isPinned(a)))
-  const orderedGroups = <T extends string,>(groups: readonly T[]) => [...groups].sort((a,b) =>
-    sorted.findIndex(p => tabOfPanel(p) === a) - sorted.findIndex(p => tabOfPanel(p) === b))
   const moveTab = (from: string, to: string) => {
     if (!from || !to || from === to || isPinned(from) !== isPinned(to)) return
     const order = [...sorted]
@@ -145,31 +140,22 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
   }
   const pinTab = (p: string) => saveTabs({ ...tabPrefs, pinned: isPinned(p) ? tabPrefs.pinned.filter(k => k !== p) : [...tabPrefs.pinned, p] })
 
-  // the last panel of the More tab, so that tab opens where the user left it
-  const [lastMore, setLastMore] = useState('advanced')
+  // the last panel of each tab, so a tab opens where the user left it
+  const [lastPanel, setLastPanel] = useState<Partial<Record<EditorTab, string>>>({})
   // the Soul tab stays mounted while hidden: only its own visit counts for the tour
   useGuidePlace('soul', tab === 'soul')
   const [soulStatus, setSoulStatus] = useState<SoulStatus>(null)
-  /** Opens a panel: a panel name (a link, the store, an older build) or one of the six
-   *  tabs. Panels keep the old names, so anything that asked for an old tab still lands
-   *  on the panel it asked for, inside the tab that now holds it. */
-  const openPanel = (asked: string | null | undefined) => {
-    if (!asked) return
-    const group = tabOfPanel(asked)
-    if ((EDITOR_TABS as readonly string[]).includes(asked)) {
-      if (tabOfPanel(tab) === group) return // the tab is open already: keep the panel
-      setTab(group === 'more' ? lastMore : TAB_PANELS[group][0])
-      return
-    }
-    const panel = TAB_PANELS[group].includes(asked) ? asked : TAB_PANELS[group][0]
-    setTab(panel)
-    if (group === 'more') setLastMore(panel)
-  }
-  /** A click on one of the twelve desktop buttons: that very panel. (`openPanel('core')` reads the word as the
-   *  Core tab and keeps the open panel, so a click on Core while Example dialogue was open did nothing.) */
+  /** Opens exactly this panel, inside the tab that holds it. */
   const showPanel = (panel: string) => {
     setTab(panel)
-    if (tabOfPanel(panel) === 'more') setLastMore(panel)
+    setLastPanel((cur) => ({ ...cur, [tabOfPanel(panel)]: panel }))
+  }
+  /** A click on a tab: the panel that was last open in it. */
+  const showTab = (group: EditorTab) => { if (tabOfPanel(tab) !== group) setTab(lastPanel[group] ?? TAB_PANELS[group][0]!) }
+  /** A link or an older build names a panel, or a tab. */
+  const openPanel = (asked: string) => {
+    const group = tabOfPanel(asked)
+    showPanel(TAB_PANELS[group].includes(asked) ? asked : TAB_PANELS[group][0]!)
   }
   // opened on a given tab (the chat's "souls proposed" toast)
   const wantTab = useApp((s) => s.characterEditorTab)
@@ -226,9 +212,6 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
     })
     return () => { alive = false }
   }, [])
-  // "Mark the profile sections" (#105): a choice kept between exports, shown only for a card with a profile
-  const [markSections, setMarkSections] = useState(markProfileSections)
-  const hasProfile = !!profileOf(character)
   const avatarInput = useRef<HTMLInputElement>(null)
   const [portraitOpen, setPortraitOpen] = useState(false)
   const galleryInput = useRef<HTMLInputElement>(null)
@@ -308,6 +291,10 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
   const permanentTokens = estimateTokens(c.description + c.personality)
   // its own chats and the group chats it is in: the same list the popover shows and the Chats filter keeps
   const chatCount = useCardChats(c.id).length
+  const [deleteId, setDeleteId] = useState<string | null>(null)
+  const openTab = tabOfPanel(tab)
+  const shownTabs = sorted.filter((p) => !(c.isGroup && ['profile', 'soul', 'memory'].includes(p))) as EditorTab[]
+  const subPanels = TAB_PANELS[openTab]
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -319,190 +306,95 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
           <Button size="sm" variant="outline" className="h-7" onClick={() => discardPendingTranslation(character.id)}>{t('tr.discard')}</Button>
         </div>
       )}
+      <DeleteCardDialog id={deleteId} onClose={() => setDeleteId(null)} onDeleted={onClose} />
       {/* header + tab strip scroll WITH the tab content (mobile keyboard room) */}
       <ImageViewer src={zoom?.src ?? null} title={zoom?.title ?? ''} onClose={() => setZoom(null)} />
       <Tabs value={tab} className="flex min-h-0 flex-1 flex-col">
         <ScrollArea className="min-h-0 flex-1">
-      <header className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2">
-        <Button variant="ghost" size="sm" onClick={onClose} aria-label={t('editor.backToCharacters')}>
+      {/* one row: the card on the left, everything it can do in Actions, and the one loud button, Chat */}
+      <header className="flex items-center gap-2 border-b border-border px-3 py-2.5 md:gap-3 md:px-4" data-testid="card-header">
+        <Button variant="ghost" size="icon" className="size-10 shrink-0 max-md:-mr-1 max-md:-ml-1" onClick={onClose} aria-label={t('editor.backToCharacters')} title={t('editor.backToCharacters')}>
           <ArrowLeft className="size-4" aria-hidden="true" />
         </Button>
-        <img src={c.avatar || DEFAULT_AVATAR} alt="" className="size-8 rounded-md object-cover" />
-        <h1 className="text-sm font-semibold max-md:min-w-0 max-md:flex-1 max-md:truncate" style={{ color: c.colors.name || undefined }}>{c.name}</h1>
-        {!c.isGroup && <CardKindMenu c={character} />}
-        <span role="status" aria-live="polite" className="ml-auto flex min-w-16 items-center justify-end gap-1 text-[11px] text-muted-foreground max-md:sr-only" data-testid="draft-state">
+        <img src={c.avatar || DEFAULT_AVATAR} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h1 className="min-w-0 truncate font-heading text-lg leading-tight" style={{ color: readableNameColor(c.colors.name) }}>{c.name}</h1>
+            <button
+              type="button"
+              onClick={() => updateCharacter(c.id, { favorite: !character.favorite })}
+              aria-pressed={character.favorite}
+              aria-label={t(character.favorite ? 'editor.unfavorite' : 'editor.favorite')}
+              title={t(character.favorite ? 'editor.unfavorite' : 'editor.favorite')}
+              className="relative flex size-7 shrink-0 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:after:absolute max-md:after:-inset-1.5"
+            >
+              <Star weight={character.favorite ? 'fill' : 'regular'} className={cn('size-4', character.favorite ? 'text-amber-500' : 'text-muted-foreground')} aria-hidden="true" />
+            </button>
+            {!c.isGroup && <span className="shrink-0 max-md:hidden"><CardKindMenu c={character} /></span>}
+          </div>
+          <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground" data-testid="card-facts">
+            <button type="button" onClick={() => setTokenReportOpen(true)} title={`${t('editor.chipTokensTitle')}. ${t('editor.chipPermanentTitle')}`} className="min-w-0 truncate rounded-sm tabular-nums hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              {t('editor.chipTokensCount', { n: formatTokens(totalTokens) })}<span className="max-md:hidden">, {t('editor.factsPermanent', { n: formatTokens(permanentTokens) })}</span>
+            </button>
+            {chatCount > 0 && <><span aria-hidden="true">·</span>
+              <CardChatsPopover characterId={c.id} name={c.name} trigger={
+                <button type="button" title={t('editor.chipChatsTitle')} aria-label={t('editor.chipChatsAria', { name: c.name, n: chatCount })} className="shrink-0 rounded-sm tabular-nums hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  {t('editor.chipChatsCount', { n: chatCount })}
+                </button>} /></>}
+          </div>
+        </div>
+        <span role="status" aria-live="polite" className="flex shrink-0 items-center justify-end gap-1 text-xs text-muted-foreground max-md:sr-only" data-testid="draft-state">
           {dirty
             ? <span className="flex items-center gap-1 font-medium text-amber-700 dark:text-amber-300"><span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />{t('cd.unsaved')} ({changeCount})</span>
             : draftState.savedFlash && !preview && <><Check className="size-3.5 text-primary" aria-hidden="true" />{t('cd.saved')}</>}
         </span>
-        <LayoutToolbar mode={layoutMode} className="max-md:w-full max-md:justify-start">
-          <AddDivider id="character.header" scope={layoutMode.id} line={1} />
-        </LayoutToolbar>
-        {/* phone: the three counts are one line, the tools one row under it, so the header is three rows, not a pile of chips */}
-        <div className="grid basis-full grid-cols-3 gap-2 md:hidden max-md:order-1" data-testid="card-facts">
-          <div className="flex min-w-0 flex-col rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5" title={t('editor.chipTokensTitle')}>
-            <span className="truncate text-[11px] text-muted-foreground">{t('editor.chipTokens')}</span>
-            <span className="text-sm font-semibold tabular-nums">{formatTokens(totalTokens)}</span>
-          </div>
-          <div className="flex min-w-0 flex-col rounded-lg border border-violet-500/40 bg-violet-500/10 px-2.5 py-1.5" title={t('editor.chipPermanentTitle')}>
-            <span className="truncate text-[11px] text-muted-foreground">{t('editor.chipPermanent')}</span>
-            <span className="text-sm font-semibold tabular-nums">{formatTokens(permanentTokens)}</span>
-          </div>
-          <CardChatsPopover characterId={c.id} name={c.name} trigger={
-          <button
-            type="button"
-            disabled={chatCount === 0}
-            aria-label={t('editor.chipChatsAria', { name: c.name, n: chatCount })}
-            className="flex min-h-10 min-w-0 items-center gap-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:opacity-60"
-          >
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[11px] text-muted-foreground">{t(chatCount === 1 ? 'editor.chipChat' : 'editor.chipChats')}</span>
-              <span className="text-sm font-semibold tabular-nums">{chatCount}</span>
-            </span>
-            {chatCount > 0 && <CaretRight className="size-4 shrink-0 text-emerald-600 dark:text-emerald-300" aria-hidden="true" />}
-          </button>} />
-        </div>
-        {/* two lines the player arranges freely: the card's facts, then its tools. On a phone they are one
-            scrolling row under the counts. */}
-        <div className="flex min-w-0 basis-full flex-col gap-1.5 max-md:order-2 max-md:flex-row max-md:items-center max-md:overflow-x-auto">
-          <SortableRow free lines={3} id="character.header" scope={layoutMode.id} editing={layoutMode.editing}
-            lineClass="flex min-w-0 flex-wrap items-center justify-end gap-1.5 empty:hidden max-md:contents" items={[
-            { id: 'facts.tokens', label: t('editor.chipTokens'), line: 0, wideOnly: true, node: (
-              <Badge variant="secondary" title={t('editor.chipTokensTitle')} className="max-md:hidden">{t('editor.chipTokensCount', { n: formatTokens(totalTokens) })}</Badge>
-            ) },
-            { id: 'facts.permanent', label: t('editor.chipPermanent'), line: 0, wideOnly: true, node: (
-              <Badge variant="outline" title={t('editor.chipPermanentTitle')} className="max-md:hidden">{t('editor.chipPermanentTokens', { n: formatTokens(permanentTokens) })}</Badge>
-            ) },
-            { id: 'facts.chats', label: t('editor.chipChats'), line: 0, wideOnly: true, node: (
-              <CardChatsPopover characterId={c.id} name={c.name} trigger={
-              <button
-          type="button"
-          disabled={chatCount === 0}
-          title={t('editor.chipChatsTitle')}
-          aria-label={t('editor.chipChatsAria', { name: c.name, n: chatCount })}
-          className="rounded-4xl outline-none focus-visible:ring-2 focus-visible:ring-ring/60 max-md:hidden"
-         
-        >
-          <Badge variant="outline" className="font-semibold hover:bg-muted">{t('editor.chipChatsCount', { n: chatCount })}</Badge>
-        </button>} />
-            ) },
-            // the id is the card's folder: what to give Molfar so it edits this card and not one with a similar name
-            { id: 'facts.id', label: t('editor.copyId'), line: 0, node: (
-              <button
-          type="button"
-          onClick={() => {
-            // the app runs in a sandboxed frame where the clipboard API is refused: copyText falls back
-            void copyText(c.id).then((ok) => (ok ? toast.success(t('editor.idCopied', { id: c.id })) : toast.error(t('msg.copyFailed'))))
-          }}
-          title={t('editor.copyId')}
-          aria-label={t('editor.copyId')}
-          className="inline-flex max-w-48 items-center gap-1 rounded-md border border-border px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-md:order-2 max-md:size-10 max-md:max-w-none max-md:shrink-0 max-md:justify-center max-md:border-0"
-        >
-          <span className="truncate max-md:sr-only">{c.id}</span>
-          <ClipboardText className="size-3 shrink-0" aria-hidden="true" />
-        </button>
-            ) },
-            { id: 'favorite', label: t('editor.favoriteShort'), line: 1, node: (
-              <Button variant="ghost" size="sm" className="max-md:size-10 max-md:shrink-0 max-md:px-0" onClick={() => updateCharacter(c.id, { favorite: !character.favorite })} aria-pressed={character.favorite} aria-label={t(character.favorite ? 'editor.unfavorite' : 'editor.favorite')} title={t(character.favorite ? 'editor.unfavorite' : 'editor.favorite')}>
-              <Star weight={character.favorite ? 'fill' : 'regular'} className={character.favorite ? 'size-4 text-primary' : 'size-4'} aria-hidden="true" />
-              <span className="hidden lg:inline">{t('editor.favoriteShort')}</span>
-            </Button>
-            ) },
-            { id: 'translate', label: 'translate', line: 1, node: !c.isGroup && <TranslateMenu c={character} blocked={dirty} /> },
-            { id: 'versions', label: t('editor.versions'), line: 1, node: (
-              <Button variant="ghost" size="sm" className="max-md:size-10 max-md:shrink-0 max-md:px-0" onClick={() => setVersionsOpen(true)} aria-label={t('editor.versions')} title={t('editor.versions')}>
-              <ClockCounterClockwise className="size-4" aria-hidden="true" />
-              <span className="hidden lg:inline">{t('editor.versionsShort')}</span>
-            </Button>
-            ) },
-            { id: 'tokens', label: t('ce.tokenReport'), line: 1, node: (
-              <Button variant="ghost" size="sm" className="max-md:size-10 max-md:shrink-0 max-md:px-0" onClick={() => setTokenReportOpen(true)} aria-label={t('ce.tokenReport')} title={t('ce.tokenReport')}>
-              <Gauge className="size-4 md:hidden" aria-hidden="true" />
-              <span className="max-md:hidden">{t('ce.tokenReport')}</span>
-            </Button>
-            ) },
-            { id: 'duplicate', label: t('editor.duplicate'), line: 1, node: !c.isGroup && (
-              <Button variant="ghost" size="sm" className="max-md:size-10 max-md:shrink-0 max-md:px-0" onClick={() => draftState.withSavedCard(t('cd.act.duplicate'), () => { duplicateCharacter(c.id); toast.success(t('ce.duplicated')) })} aria-label={t('editor.duplicate')} title={t('editor.duplicate')}>
-                <Copy className="size-4" aria-hidden="true" />
-                <span className="hidden lg:inline">{t('editor.duplicateShort')}</span>
-              </Button>
-            ) },
-            { id: 'export', label: t('editor.export'), line: 1, node: !c.isGroup && (
-              <DropdownMenu>
-                <DropdownMenuTrigger render={
-                  <Button variant="ghost" size="sm" className="max-md:size-10 max-md:shrink-0 max-md:px-0" aria-label={t('editor.export')} title={t('editor.export')}>
-                    <Export className="size-4" aria-hidden="true" />
-                    <span className="hidden lg:inline">{t('editor.exportShort')}</span>
-                  </Button>
-                } />
-                <DropdownMenuContent align="end" className="w-64">
-                  {hasProfile && (
-                    <>
-                      <DropdownMenuCheckboxItem checked={markSections} onCheckedChange={(v) => { setMarkSections(v); setMarkProfileSections(v) }} title={t('ex.markSectionsTip')}>
-                        {t('ex.markSections')}
-                      </DropdownMenuCheckboxItem>
-                      <DropdownMenuSeparator />
-                    </>
-                  )}
-                  <DropdownMenuItem onClick={() => draftState.withSavedCard(t('cd.act.export'), () => void exportPng())} className="flex-col items-start gap-0">
-                    <span>{t('ce.exp.png')}</span>
-                    <span className="text-xs text-muted-foreground">{t('ce.exp.pngHint')}</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => draftState.withSavedCard(t('cd.act.export'), () => void exportCharx())} className="flex-col items-start gap-0">
-                    <span>{t('ce.exp.charx')}</span>
-                    <span className="text-xs text-muted-foreground">{t('ce.exp.charxHint')}</span>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => draftState.withSavedCard(t('cd.act.export'), () => void exportJson())} className="flex-col items-start gap-0">
-                    <span>{t('ce.exp.json')}</span>
-                    <span className="text-xs text-muted-foreground">{t('ce.exp.jsonHint')}</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) },
-            { id: 'chat', label: t('ce.chat'), line: 1, node: (
-              <Button size="sm" variant={dirty ? 'outline' : 'default'} className="max-md:h-10 max-md:shrink-0" onClick={() => { void startChatAndOpen(c.id) }}>
-          <Chats className="size-4" aria-hidden="true" />{t('ce.chat')}
+        <CardActions
+          c={character}
+          dirty={dirty}
+          onVersions={() => setVersionsOpen(true)}
+          onTokens={() => setTokenReportOpen(true)}
+          onDuplicate={() => draftState.withSavedCard(t('cd.act.duplicate'), () => { duplicateCharacter(c.id); toast.success(t('ce.duplicated')) })}
+          onExport={(kind) => draftState.withSavedCard(t('cd.act.export'), () => void (kind === 'png' ? exportPng() : kind === 'charx' ? exportCharx() : exportJson()))}
+          onLayout={layoutMode.toggle}
+          onDelete={() => setDeleteId(c.id)}
+        />
+        <Button size="lg" className="h-11 shrink-0 gap-2 px-4 text-base font-semibold md:px-5" onClick={() => { void startChatAndOpen(c.id) }} title={t('chats.panel.newChat', { name: c.name })} data-testid="card-chat">
+          <ChatCircleText className="size-5" weight="fill" aria-hidden="true" />{t('ce.chat')}
         </Button>
-            ) },
-          ]} />
-        </div>
       </header>
 
         {layoutMode.editing && <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-xs" data-testid="edit-panel-tabs">
+          <LayoutToolbar mode={layoutMode} className="w-full" />
           <Button type="button" size="sm" variant="outline" className="max-md:hidden" onClick={() => saveTabs({ ...tabPrefs, vertical: !tabPrefs.vertical })}>
             <RotateTabs />{tabPrefs.vertical ? (ukrainian ? 'Вкладки зверху' : 'Tabs on top') : (ukrainian ? 'Вкладки збоку' : 'Tabs on side')}
           </Button>
           <span className="text-muted-foreground">{ukrainian ? 'Тягніть вкладки, щоб переставити (або Alt + стрілки).' : 'Drag the tabs to reorder them (or Alt + arrows).'}</span>
-          <span className="font-medium">{panelLabel(tab, t)}</span>
-          <Button type="button" variant="outline" size="sm" aria-pressed={isPinned(tab)} onClick={() => pinTab(tab)}>
-            <TabPin weight={isPinned(tab) ? 'fill' : 'regular'} />
-            {isPinned(tab) ? (ukrainian ? 'Відкріпити' : 'Unpin tab') : (ukrainian ? 'Закріпити' : 'Pin tab')}
+          <span className="font-medium">{t(`editor.tab.${openTab}` as MsgKey)}</span>
+          <Button type="button" variant="outline" size="sm" aria-pressed={isPinned(openTab)} onClick={() => pinTab(openTab)}>
+            <TabPin weight={isPinned(openTab) ? 'fill' : 'regular'} />
+            {isPinned(openTab) ? (ukrainian ? 'Відкріпити' : 'Unpin tab') : (ukrainian ? 'Закріпити' : 'Pin tab')}
           </Button>
         </div>}
         <div className={cn('min-w-0', tabPrefs.vertical && 'md:grid md:grid-cols-[12rem_minmax(0,1fr)] md:items-start')}>
-        <div className={cn('mt-2 hidden max-w-full md:block', tabPrefs.vertical ? 'px-2' : 'px-4')}>
-          {/* Desktop: all twelve panels, wrapping to two rows so every tab fits without
-              scrolling. Plain buttons, not Base UI tabs — the panels stay the editor
-              Tabs' content. */}
+        {/* the tabs: one row (it scrolls sideways when it does not fit), or a column at the side */}
+        <div className={cn('border-b border-border', tabPrefs.vertical && 'md:border-b-0 md:p-2')}>
           <div
             data-guide="editor.tabs"
             role="tablist"
             aria-label={t('editor.tabs')}
+            aria-orientation={tabPrefs.vertical ? 'vertical' : 'horizontal'}
             onKeyDown={(e) => {
-              const shown = sorted.filter((p) => !(c.isGroup && (p === 'profile' || p === 'relations' || p === 'soul' || p === 'memory')))
-              const next = panelStep(shown, tab, e.key)
+              const next = panelStep(shownTabs, openTab, e.key) as EditorTab | undefined
               if (!next) return
               e.preventDefault()
-              if (layoutMode.editing && e.altKey) { moveTab(tab, next); return }
-              showPanel(next); focusTab(e.currentTarget, next)
+              if (layoutMode.editing && e.altKey) { moveTab(openTab, next); return }
+              showTab(next); focusTab(e.currentTarget, next)
             }}
-            // the variant's own h-8 would clip the second row and let the panel overlap it: h-auto has to name the same variant to win
-            className={cn(tabsListVariants(), 'h-auto w-full flex-wrap items-center gap-1 group-data-horizontal/tabs:h-auto', tabPrefs.vertical && 'w-full flex-col flex-nowrap items-stretch justify-start')}
+            className={cn('flex items-center gap-1 overflow-x-auto overscroll-x-contain px-3 py-2 [scrollbar-width:none] md:px-4 [&::-webkit-scrollbar]:hidden', tabPrefs.vertical && 'md:flex-col md:items-stretch md:p-0')}
           >
-            {sorted.filter((p) => !(c.isGroup && (p === 'profile' || p === 'relations' || p === 'soul' || p === 'memory'))).map((p) => {
+            {shownTabs.map((p) => {
               const Icon = TAB_ICONS[p] ?? UserCircle
-              const on = tab === p
-              const g = panelGroup(p)
+              const on = openTab === p
               return (
                 <button
                   key={p}
@@ -517,98 +409,53 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                   data-tab={p}
                   tabIndex={on ? 0 : -1}
                   aria-selected={on}
-                  data-active={on || undefined}
-                  onClick={() => showPanel(p)}
-                  className={cn(
-                    TAB_BUTTON,
-                    GROUP_TINT[g],
-                    'h-8 flex-none', layoutMode.editing && 'cursor-grab',
-                    p === 'soul' && soulStatus === 'unrated' && 'outline-1 -outline-offset-1 outline-dashed outline-amber-500',
-                  )}
+                  onClick={(e) => { showTab(p); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }}
+                  className={cn(TAB_BUTTON, 'h-10 px-3 text-sm', on ? cn(TAB_TONE[p].on, 'font-semibold text-foreground') : 'border-transparent text-muted-foreground hover:bg-accent hover:text-foreground', layoutMode.editing && 'cursor-grab')}
                 >
-                  <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                  {panelLabel(p, t)}{isPinned(p) && <TabPin weight="fill" className="size-3 text-cta" />}
-                  {p === 'soul' && soulStatus === 'unrated' && <span className="ml-1 size-1.5 animate-pulse rounded-full bg-amber-500 motion-reduce:animate-none" role="img" aria-label={t('soul.unratedDot')} title={t('soul.unratedDot')} />}
-                  {p === 'soul' && soulStatus === 'pending' && <span className="ml-1 size-1.5 rounded-full bg-amber-500" role="img" aria-label={t('soul.proposalDot')} title={t('soul.proposalDot')} />}
-                  {p === 'soul' && soulStatus === 'failed' && <span className="ml-1 size-1.5 rounded-full bg-red-500" role="img" aria-label={t('soul.failedDot')} title={t('soul.failedDot')} />}
-                  {changedPanelSet.has(p) && <span className="ml-1 size-1.5 rounded-full bg-amber-500" role="img" aria-label={t('cd.unsavedTab')} title={t('cd.unsavedTab')} data-testid="tab-dot" />}
+                  <Icon className={cn('size-4 shrink-0', TAB_TONE[p].ink)} weight={on ? 'fill' : 'regular'} aria-hidden="true" />
+                  {t(`editor.tab.${p}` as MsgKey)}
+                  {isPinned(p) && <TabPin weight="fill" className="size-3 text-cta" aria-hidden="true" />}
+                  {p === 'soul' && soulStatus === 'unrated' && <TabDot label={t('soul.unratedDot')} className="animate-pulse bg-amber-500 motion-reduce:animate-none" />}
+                  {p === 'soul' && soulStatus === 'pending' && <TabDot label={t('soul.proposalDot')} className="bg-amber-500" />}
+                  {p === 'soul' && soulStatus === 'failed' && <TabDot label={t('soul.failedDot')} className="bg-red-500" />}
+                  {TAB_PANELS[p].some((q) => changedPanelSet.has(q)) && <TabDot label={t('cd.unsavedTab')} className="bg-amber-500" testId="tab-dot" />}
                 </button>
               )
             })}
           </div>
         </div>
-        <div className="mt-2 max-w-full md:hidden">
-        <ScrollStrip className="px-4">
-          {/* Phone: six groups in one row, no icons so they stay short. Groups that hold
-              more than one panel open a dropdown — nothing overlaps the content anymore. */}
-          <div
-            role="tablist"
-            aria-label={t('editor.tabs')}
-            onKeyDown={(e) => { const next = panelStep(orderedGroups(EDITOR_TABS.filter((p) => !(c.isGroup && (p === 'profile' || p === 'soul' || p === 'memory')))), tabOfPanel(tab), e.key); if (next) { e.preventDefault(); openPanel(next); focusTab(e.currentTarget, next) } }}
-            className={cn(tabsListVariants(), 'h-8 w-max max-w-full flex-nowrap items-center gap-1')}
-          >
-            {orderedGroups(EDITOR_TABS.filter((tabName) => !(c.isGroup && (tabName === 'profile' || tabName === 'soul' || tabName === 'memory')))).map((tabName) => {
-              const panels = TAB_PANELS[tabName]
-              const on = tabOfPanel(tab) === tabName
-              if (panels.length === 1) {
+        <div className="min-w-0">
+          {/* the parts of the open tab, when it has more than one */}
+          {subPanels.length > 1 && !(c.isGroup && openTab === 'profile') && (
+            <div
+              role="tablist"
+              aria-label={t(`editor.tab.${openTab}` as MsgKey)}
+              data-testid="editor-parts"
+              onKeyDown={(e) => { const next = panelStep(subPanels, tab, e.key); if (next) { e.preventDefault(); showPanel(next); focusTab(e.currentTarget, next) } }}
+              className="flex items-center gap-1 overflow-x-auto px-3 pt-3 [scrollbar-width:none] md:px-4 [&::-webkit-scrollbar]:hidden"
+            >
+              {subPanels.map((p) => {
+                const Icon = TAB_ICONS[p] ?? UserCircle
+                const on = tab === p
                 return (
                   <button
-                    key={tabName}
+                    key={p}
                     type="button"
                     role="tab"
-                    data-tab={tabName}
+                    data-tab={p}
                     tabIndex={on ? 0 : -1}
                     aria-selected={on}
-                    data-active={on || undefined}
-                    onClick={() => openPanel(tabName)}
-                    className={cn(TAB_BUTTON, GROUP_TINT[tabName], 'h-[calc(100%-1px)] flex-none gap-1 px-1.5')}
+                    onClick={() => showPanel(p)}
+                    className={cn(TAB_BUTTON, 'h-8 px-2.5 text-xs max-md:h-10', on ? 'border-border bg-accent font-semibold text-foreground' : 'border-transparent text-muted-foreground hover:bg-accent/60 hover:text-foreground')}
                   >
-                    {t(`editor.tab.${tabName}` as MsgKey)}
-                    {tabName === 'soul' && soulStatus === 'unrated' && <span className="ml-1 size-1.5 animate-pulse rounded-full bg-amber-500 motion-reduce:animate-none" role="img" aria-label={t('soul.unratedDot')} title={t('soul.unratedDot')} />}
-                    {tabName === 'soul' && soulStatus === 'pending' && <span className="ml-1 size-1.5 rounded-full bg-amber-500" role="img" aria-label={t('soul.proposalDot')} title={t('soul.proposalDot')} />}
-                    {tabName === 'soul' && soulStatus === 'failed' && <span className="ml-1 size-1.5 rounded-full bg-red-500" role="img" aria-label={t('soul.failedDot')} title={t('soul.failedDot')} />}
-                    {TAB_PANELS[tabName].some((q) => changedPanelSet.has(q)) && <span className="ml-1 size-1.5 rounded-full bg-amber-500" role="img" aria-label={t('cd.unsavedTab')} title={t('cd.unsavedTab')} data-testid="tab-dot" />}
+                    <Icon className={cn('size-3.5 shrink-0', on && TAB_TONE[openTab].ink)} aria-hidden="true" />
+                    {p === openTab && openTab !== 'profile' ? t('editor.part.main') : panelLabel(p, t)}
+                    {changedPanelSet.has(p) && <TabDot label={t('cd.unsavedTab')} className="bg-amber-500" testId="tab-dot" />}
                   </button>
                 )
-              }
-              return (
-                <DropdownMenu key={tabName}>
-                  <DropdownMenuTrigger render={
-                    <button
-                      type="button"
-                      role="tab"
-                      data-tab={tabName}
-                      tabIndex={on ? 0 : -1}
-                      aria-selected={on}
-                      data-active={on || undefined}
-                      aria-haspopup="menu"
-                      className={cn(TAB_BUTTON, GROUP_TINT[tabName], 'h-[calc(100%-1px)] flex-none gap-1 px-1.5')}
-                    >
-                      {t(`editor.tab.${tabName}` as MsgKey)}
-                      {TAB_PANELS[tabName].some((q) => changedPanelSet.has(q)) && <span className="ml-1 size-1.5 rounded-full bg-amber-500" role="img" aria-label={t('cd.unsavedTab')} title={t('cd.unsavedTab')} data-testid="tab-dot" />}
-                      <CaretDown className="size-3 shrink-0 opacity-70" aria-hidden="true" />
-                    </button>
-                  } />
-                  <DropdownMenuContent align="start">
-                    {panels.map((p) => {
-                      const Icon = TAB_ICONS[p] ?? UserCircle
-                      const active = tab === p
-                      return (
-                        <DropdownMenuItem key={p} onClick={() => showPanel(p)} className="gap-2">
-                          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-                          <span>{panelLabel(p, t)}</span>
-                          {changedPanelSet.has(p) && <span className="ml-1 size-1.5 rounded-full bg-amber-500" role="img" aria-label={t('cd.unsavedTab')} title={t('cd.unsavedTab')} data-testid="tab-dot" />}
-                          {active && <Check className="ml-auto size-3.5" aria-hidden="true" />}
-                        </DropdownMenuItem>
-                      )
-                    })}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )
-            })}
-          </div>
-        </ScrollStrip>
-        </div>
+              })}
+            </div>
+          )}
           <fieldset ref={tabWidth.ref} disabled={!!preview} style={tabWidth.style} className={`mx-auto flex w-full min-w-0 flex-col gap-4 border-0 p-4 ${tab === 'core' ? 'max-w-6xl' : tab === 'soul' ? 'max-w-5xl' : 'max-w-3xl'} ${preview ? 'bg-sky-500/5 ring-1 ring-sky-500/40' : ''}`}>
           <TabWiden.Provider value={tabWidth.widen}>
             <TabsContent value="core">
@@ -681,6 +528,18 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 </Button>
               </div>
                 </>) },
+                { id: 'scenario', label: t('ce.scenario'), content: (
+              <VariantField
+                label={t('ce.scenario')}
+                hint={t('ce.scenarioHint')}
+                value={c.scenario}
+                onChange={(v) => up({ scenario: v })}
+                variants={c.scenarioVariants}
+                onVariantsChange={(scenarioVariants) => up({ scenarioVariants })}
+                rows={3}
+                translate
+              />
+                ) },
               ]} />
             </TabsContent>
 
@@ -741,18 +600,6 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                   <FieldDescription className="text-[11px]">{t('ce.roleHint')}</FieldDescription>
                 </div>
               </div>
-                ) },
-                { id: 'scenario', label: t('ce.scenario'), content: (
-              <VariantField
-                label={t('ce.scenario')}
-                hint={t('ce.scenarioHint')}
-                value={c.scenario}
-                onChange={(v) => up({ scenario: v })}
-                variants={c.scenarioVariants}
-                onVariantsChange={(scenarioVariants) => up({ scenarioVariants })}
-                rows={2}
-                translate
-              />
                 ) },
                 { id: 'personality', label: t('ce.personality'), content: (
               <VariantField
@@ -1010,6 +857,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             </TabsContent>
           </TabWiden.Provider>
           </fieldset>
+        </div>
         </div>
         </ScrollArea>
       </Tabs>

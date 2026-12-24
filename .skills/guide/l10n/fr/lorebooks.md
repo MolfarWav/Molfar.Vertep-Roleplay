@@ -1,4 +1,4 @@
-<!-- source: f979ae71a0fc -->
+<!-- source: 7c4e616b6a89 -->
 # Lorebooks
 
 Un lorebook contient de courtes notes sur un monde : lieux, gens, règles, objets. Chaque note est une **entrée**, et elle ne rejoint la requête au modèle que lorsque la conversation en a besoin. Lisez ceci pour bâtir un monde ou pour comprendre pourquoi un personnage savait quelque chose.
@@ -7,7 +7,7 @@ Utilisez-le pour des faits stables qui ne comptent que lorsqu'ils surviennent ; 
 
 ## Où se trouvent les livres
 
-La section **Lorebooks** liste tous les livres. Un livre ouvert a les onglets **Entries**, **Rules** (ses réglages) et **Used by** (ses cartes). Les livres d'une carte se trouvent dans son onglet **Lorebook** de l'éditeur de carte ; dans une conversation, **Backstage** les ouvre par-dessus la conversation.
+La section **Lorebooks** liste tous les livres. Le **+** au-dessus de la liste crée un livre vide, un avec Molfar, ou importe un fichier ; l'entonnoir ne garde que les livres globaux, propres, partagés ou non liés. Un livre ouvert a les onglets **Entries**, **Rules** (ses réglages) et **Used by** (ses cartes). Les livres d'une carte se trouvent dans son onglet **Lorebook** de l'éditeur de carte ; dans une conversation, **Backstage** les ouvre par-dessus la conversation.
 
 ## Comment un livre atteint une conversation
 
@@ -37,8 +37,8 @@ Le tableau de prompt peut désactiver un livre pour une conversation ([[canvas]]
 
 ## Importer, exporter, traduire
 
-L'import accepte les fichiers propres de l'app et les fichiers World Info de SillyTavern ; les entrées sans texte sont ignorées. L'export enregistre un livre, ou tous dans un zip, au format de l'app avec Global désactivé. **Translate this lorebook** (le menu "More" du livre) garde les anciennes clés à côté des nouvelles.
+L'import accepte les fichiers propres de l'app et les fichiers World Info de SillyTavern ; les entrées sans texte sont ignorées. L'export (le ⋮ au-dessus de la liste, ou dans le livre) enregistre un livre, ou tous dans un zip, au format de l'app avec Global désactivé. **Translate this lorebook** (le menu "More" du livre) garde les anciennes clés à côté des nouvelles.
 
 ## Molfar et vos livres
 
-**Create with Molfar** dans la liste des livres construit un livre avec vous. Molfar peut aussi ajouter, modifier et supprimer des entrées, créer un livre et le lier. Il montre un tel changement dans sa conversation et n'écrit que lorsque vous appuyez sur **Apply** ; pour un livre partagé, la carte du changement indique combien d'autres cartes, groupes, personas et conversations il atteint. L'annulation demande aussi confirmation. Le livre du monde d'une conversation se modifie dans l'onglet World. Un gros travail, comme un monde entier, il peut l'écrire directement dans le fichier ; sa réponse dit ce qui a changé. Voir [[characters]], [[vertep:molfar]].
+**+**, **Create with Molfar** au-dessus de la liste des livres construit un livre avec vous. Molfar peut aussi ajouter, modifier et supprimer des entrées, créer un livre et le lier. Il montre un tel changement dans sa conversation et n'écrit que lorsque vous appuyez sur **Apply** ; pour un livre partagé, la carte du changement indique combien d'autres cartes, groupes, personas et conversations il atteint. L'annulation demande aussi confirmation. Le livre du monde d'une conversation se modifie dans l'onglet World. Un gros travail, comme un monde entier, il peut l'écrire directement dans le fichier ; sa réponse dit ce qui a changé. Voir [[characters]], [[vertep:molfar]].

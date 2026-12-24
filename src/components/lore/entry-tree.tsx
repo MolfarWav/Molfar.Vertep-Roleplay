@@ -102,7 +102,7 @@ export function EntryTree({ tree, searching, isOpen, onToggle, limitOf, onMore, 
           onRemove={() => onRemove(f.name)}
         />
         {open && (
-          <ul id={listId} className="mt-2 ml-3 flex flex-col gap-2 border-l border-border pl-3 md:ml-4 md:pl-4">
+          <ul id={listId} className="mt-1 ml-3 flex flex-col border-l border-border md:ml-4">
             {f.total === 0 && <li className="px-1 py-2 text-caption text-muted-foreground">{t('lore.folder.emptyHint')}</li>}
             {f.entries.slice(0, lim).map(renderRow)}
             {more(f.name, lim, f.entries.length)}
@@ -131,7 +131,7 @@ export function EntryTree({ tree, searching, isOpen, onToggle, limitOf, onMore, 
               <span>{tree.loose.length}</span>
             </p>
           )}
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col">
             {tree.loose.slice(0, limitOf('')).map(renderRow)}
             {more('', limitOf(''), tree.loose.length)}
           </ul>

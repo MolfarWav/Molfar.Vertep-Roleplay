@@ -1,4 +1,4 @@
-<!-- source: 6f8044399295 -->
+<!-- source: 752ef529abeb -->
 # Sprites y ventanas de sprites
 
 Los sprites son pequeñas imágenes de un personaje, una por emoción, que aparecen sobre el chat y cambian a medida que avanza la historia. Esta página es para quien quiera ver varios personajes a la vez, en un grupo o con una tarjeta de narrador, o montar un aspecto de novela visual.
@@ -7,7 +7,7 @@ Los sprites son pequeñas imágenes de un personaje, una por emoción, que apare
 
 Una ventana de sprites flota sobre el chat y muestra **un personaje**. Elige la imagen a partir de las últimas líneas de ese propio personaje (ver "Cómo se elige la emoción"; no se llama a ningún modelo), y la imagen se queda hasta que el personaje vuelve a hablar. Una tarjeta de narrador que escribe sus personajes como líneas ("Aria: ...") da a cada uno sus propias líneas; una que escribe prosa ("Aria laughs with joy") da a cada uno las frases que los nombran, y cuando estas no muestran emoción, decide el mensaje entero. Arrastra una ventana donde quieras, arrastra su esquina inferior para cambiar el tamaño (doble clic en la esquina para volver al tamaño por defecto) y pulsa **×** para plegarla en una pequeña ficha redonda; pulsa la ficha para recuperarla.
 
-Los sprites se añaden a una tarjeta en el editor, pestaña **More**, **Sprites**. Settings > Chat Behavior tiene un interruptor, "Expression Sprites", que apaga todas las ventanas, y dos opciones de qué imagen va en cada lugar.
+Los sprites se añaden a una tarjeta en el editor, pestaña **Look & voice**, **Sprites**. Settings > Chat Behavior tiene un interruptor, "Expression Sprites", que apaga todas las ventanas, y dos opciones de qué imagen va en cada lugar.
 
 ## Qué imagen va en cada lugar
 

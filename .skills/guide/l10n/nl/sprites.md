@@ -1,4 +1,4 @@
-<!-- source: 6f8044399295 -->
+<!-- source: 752ef529abeb -->
 # Sprites en spritevensters
 
 Sprites zijn kleine plaatjes van een personage, één per emotie, die boven de chat verschijnen en veranderen naarmate het verhaal vordert. Deze pagina is voor wie meerdere personages tegelijk wil zien, in een groep of met een vertellerkaart, of een visual-novel-look wil opbouwen.
@@ -7,7 +7,7 @@ Sprites zijn kleine plaatjes van een personage, één per emotie, die boven de c
 
 Een spritevenster zweeft boven de chat en toont **één personage**. Het kiest het plaatje op basis van de laatste regels van dat personage zelf (zie "Hoe de emotie wordt gekozen"; er wordt geen model aangeroepen), en het plaatje blijft staan tot het personage weer spreekt. Een vertellerkaart die zijn personages als regels schrijft ("Aria: ...") geeft elk van hen hun eigen regels; een die proza schrijft ("Aria lacht van vreugde") geeft elk van hen de zinnen die hen noemen, en wanneer die geen emotie tonen, beslist het hele bericht. Sleep een venster waar je maar wilt, sleep de onderste hoek om het formaat te wijzigen (dubbelklik op de hoek om terug te gaan naar het standaardformaat) en druk op **×** om het op te vouwen tot een klein rond bolletje; druk op het bolletje om het terug te halen.
 
-Sprites voeg je aan een kaart toe in de editor, tabblad **More**, **Sprites**. Settings > Chat Behavior heeft een schakelaar, "Expression Sprites", die elk venster uitzet, en twee keuzes voor welk plaatje waar komt.
+Sprites voeg je aan een kaart toe in de editor, tabblad **Look & voice**, **Sprites**. Settings > Chat Behavior heeft een schakelaar, "Expression Sprites", die elk venster uitzet, en twee keuzes voor welk plaatje waar komt.
 
 ## Welk plaatje waar komt
 

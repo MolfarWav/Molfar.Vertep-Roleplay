@@ -7,9 +7,58 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.214.0'
+export const APP_VERSION = '4.216.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.chat-leftovers',
+    since: '4.216.0',
+    help: 'setup',
+    keywords: { en: 'delete files deleted chats leftovers disk space clean up data settings', uk: 'видалити файли видалених чатів залишки місце на диску прибрати дані налаштування' },
+    title: { en: 'Clean up after deleted chats', uk: 'Приберіть за видаленими чатами' },
+    body: {
+      en: 'Chats deleted before 4.214.0 left their Dashboard, world and agent records on the disk. Settings > Data says how many files there are, and "Delete files of deleted chats" removes them after you confirm. The chats you have are not touched.',
+      uk: 'Чати, видалені до версії 4.214.0, лишили на диску записи панелі сцени, світу й агентів. Налаштування > Data показує, скільки їх, а «Видалити файли видалених чатів» прибирає їх після підтвердження. Чатів, які у вас є, це не зачіпає.',
+    },
+  },
+  {
+    id: 'new.characters-filter',
+    since: '4.215.0',
+    help: 'characters',
+    target: 'characters.title',
+    open: { view: 'characters', list: true },
+    keywords: { en: 'characters filter tags creator sort folders chat button card', uk: 'персонажі фільтр теги автор порядок папки кнопка чату картка' },
+    title: { en: 'Characters: two rows and a Chat button', uk: 'Персонажі: два рядки й кнопка чату' },
+    body: {
+      en: 'Tags, the creator and the order are in one Filter, with a search among the tags. Every card has a button that starts a new chat at once.',
+      uk: 'Теги, автор і порядок зібрані в одному «Фільтрі» з пошуком серед тегів. На кожній картці є кнопка, що одразу починає новий чат.',
+    },
+  },
+  {
+    id: 'new.card-editor-top',
+    since: '4.215.0',
+    help: 'characters',
+    target: 'editor.tabs',
+    open: { view: 'chat', panel: 'editor', tab: 'core' },
+    keywords: { en: 'card editor tabs actions export versions translate duplicate scenario sprites look voice', uk: 'редактор картки вкладки дії експорт версії переклад копія сценарій спрайти вигляд голос' },
+    title: { en: 'The card editor: seven tabs and Actions', uk: 'Редактор картки: сім вкладок і «Дії»' },
+    body: {
+      en: 'Translation, versions, export and the rest are in Actions, and Chat is big. Sprites, Gallery, Colors and Voice are together in Look & voice. Scenario moved to Core.',
+      uk: 'Переклад, версії, експорт та інше тепер у «Діях», а «Чат» великий. Спрайти, галерея, кольори й голос зібрані у вкладці «Вигляд і голос». Сценарій переїхав у «Головне».',
+    },
+  },
+  {
+    id: 'new.lore-icons',
+    since: '4.215.0',
+    help: 'world',
+    open: { view: 'lorebooks', detail: true },
+    keywords: { en: 'lorebook entry icon always on when mentioned needs attention keys new book import', uk: 'лорбук запис значок завжди за згадкою потребує уваги ключі нова книга імпорт' },
+    title: { en: 'Lorebooks: the icon says what makes an entry fire', uk: 'Лорбуки: значок каже, від чого запис спрацьовує' },
+    body: {
+      en: 'A lightning is always on, a message waits for its word, a red mark has no keys and never fires. New, imported and Molfar’s books are under the + above the list.',
+      uk: 'Блискавка працює завжди, повідомлення чекає на своє слово, червона позначка не має ключів і не спрацює. Нова книга, імпорт і книга з Мольфаром сховані під + над списком.',
+    },
+  },
   {
     id: 'new.memory-follows',
     since: '4.214.0',
@@ -1208,8 +1257,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'home' },
     title: { en: 'The Characters page, tidied', uk: 'Сторінка персонажів, прибрана' },
     body: {
-      en: 'One bar holds Characters and Groups, search, sort, view, Import and New. Tiles show chats and tokens larger, with icons for a lorebook and sprites. Tags take two rows at most; All tags has the rest, with search and sort.',
-      uk: 'Одна панель тримає Персонажів і Групи, пошук, сортування, вигляд, Імпорт і Створити. Плитки показують чати й токени більшими, з іконками лорбука та спрайтів. Теги займають щонайбільше два рядки; решта в «Усі теги», з пошуком і сортуванням.',
+      en: 'One bar holds Characters and Groups, search, sort, view, Import and New. Tiles show chats and tokens larger, with icons for a lorebook and sprites. The tags are in Filter now, with a search.',
+      uk: 'Одна панель тримає Персонажів і Групи, пошук, сортування, вигляд, Імпорт і Створити. Плитки показують чати й токени більшими, з іконками лорбука та спрайтів. Теги тепер у «Фільтрі», з пошуком.',
     },
   },
   // ── What's new: failures reach the inbox
@@ -1732,8 +1781,8 @@ const HAND_TIPS: Tip[] = [
     help: 'characters',
     title: { en: 'Your characters', uk: 'Ваші персонажі' },
     body: {
-      en: 'Search, filter by tag and open a card to edit it. Sorting is on desktop. To favorite a card, use ⋯ on its tile (or the star in the editor); favorites appear in the quick-chat strip at the top.',
-      uk: 'Шукайте, фільтруйте за тегами й відкривайте картку для редагування. Сортування є на комп’ютері. Щоб додати картку в обрані, скористайтеся ⋯ на її плитці (або зіркою в редакторі); обрані потрапляють на смугу швидкого чату вгорі.',
+      en: 'Search by name, or press Filter for tags, the creator and the order. Open a card to edit it; the message button on a card starts a new chat. To favorite a card, use ⋯ on its tile or the star in the editor; Favourites is in the folder row.',
+      uk: 'Шукайте за іменем або натисніть «Фільтр»: там теги, автор і порядок. Відкрийте картку, щоб її редагувати; кнопка з повідомленням на картці починає новий чат. Щоб додати картку в обрані, скористайтеся ⋯ на її плитці чи зіркою в редакторі; «Улюблені» стоять у рядку папок.',
     },
     keywords: { en: 'cards bots list tags favorites sort', uk: 'картки боти список теги обрані сортування' },
   },
@@ -1768,10 +1817,10 @@ const HAND_TIPS: Tip[] = [
     help: 'characters',
     title: { en: 'The card editor', uk: 'Редактор картки' },
     body: {
-      en: 'A card has eleven tabs, each painted with its group\u2019s color: Core (core and dialogue), Profile, Soul, Lorebook, and the rest (advanced, colors, sprites, gallery, regex, voice). On a phone the row holds five groups and More opens a dropdown list. The Chat button starts a conversation with the card.',
-      uk: 'У картки одинадцять вкладок, кожна в кольорі своєї групи: «Головне» (головне і діалоги), «Профіль», «Душа», «Лорбук» і решта (додатково, кольори, спрайти, галерея, регекс, голос). На телефоні в рядку пʼять груп, а «Ще» відкриває випадаючий список. Кнопка «Chat» починає розмову з карткою.',
+      en: 'A card has seven tabs, each with its own color: Core, Profile, Soul, Memory, Lorebook, Look & voice, Advanced. A tab with several parts shows them as a smaller row below. Actions holds translation, versions, export and the rest; Chat starts a conversation with the card.',
+      uk: 'У картки сім вкладок, кожна свого кольору: «Головне», «Профіль», «Душа», «Пам’ять», «Лорбук», «Вигляд і голос», «Додатково». Вкладка з кількома частинами показує їх меншим рядком нижче. У «Діях» переклад, версії, експорт та інше; «Чат» починає розмову з карткою.',
     },
-    keywords: { en: 'card edit description greeting first message sprites voice core profile soul lorebook more', uk: 'картка редагувати опис привітання перше повідомлення спрайти голос головне профіль душа лорбук ще' },
+    keywords: { en: 'card edit description greeting first message sprites voice core profile soul lorebook look actions export duplicate', uk: 'картка редагувати опис привітання перше повідомлення спрайти голос головне профіль душа лорбук ще' },
   },
   {
     id: 'help.groups',
@@ -2057,8 +2106,8 @@ const HAND_TIPS: Tip[] = [
     target: 'lore.new',
     title: { en: 'A new lorebook', uk: 'Новий лорбук' },
     body: {
-      en: 'The + makes an empty book. You can also import a book from a file, or ask Molfar to build one with you.',
-      uk: 'Плюс створює порожню книгу. Також можна імпортувати книгу з файлу або попросити Мольфара зробити її разом із вами.',
+      en: 'The + makes an empty book, builds one together with Molfar, or imports a book from a file.',
+      uk: 'Плюс створює порожню книгу, робить її разом із Мольфаром або імпортує з файлу.',
     },
   },
   {
