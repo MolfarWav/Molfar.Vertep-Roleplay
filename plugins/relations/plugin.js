@@ -3875,7 +3875,7 @@ function reapplyAgentWrites(fsx, state, chatId) {
     if (!isObj(e) || e.undone || typeof e.field !== "string" || !isObj(state.snapshots[e.key])) continue;
     const snap = state.snapshots[e.key];
     if (AGENT_SCENE_TEXT.has(e.field)) {
-      if (typeof e.after !== "string") continue;
+      if (typeof e.after !== "string" || (e.field === "place" && lockedPlaceOf(state))) continue;
       if (!isObj(snap.clock)) snap.clock = {};
       snap.clock[e.field] = e.after;
       if (e.field === "place" && isObj(state.places) && isObj(state.places[e.key])) state.places[e.key].place = e.after;
@@ -5011,7 +5011,7 @@ function previousStateText(ctx) {
   const who = { user: ctx.userName, their: "their", self: "themself" };
   const lines = [clockLine(B.clock || {}, ctx.state ? calendarOn(ctx.state, arr(ctx.line).map((l) => l.key)) : null)];
   const scene = [B.clock && B.clock.place, B.clock && B.clock.weather].filter(Boolean).join("; ");
-  if (scene) lines.push(scene + ".");
+  if (scene) lines.push(scene + "." + (lockedPlaceOf(ctx.state) ? " (The player locked the place: leave \"place\" out.)" : ""));
   if (B.scene && B.scene.direction) lines.push("Scene kind: " + sceneKind(B.scene) + (B.scene.before ? " (before it: " + (B.scene.beforeKind || DIRECTION_KIND[B.scene.before] || B.scene.before) + ")" : "") + ".");
   lines.push("Present: " + arr(B.present).join(", ") + ".");
   for (const name of arr(B.present)) {
@@ -5043,6 +5043,7 @@ function previousStateText(ctx) {
     const listing = (kind) => its.filter((x) => x.kind === kind).map(listedItem).join("; ");
     lines.push(name + " (not in the scene before; if the new messages show them, these are their things, report them by these ids):" + (listing("hold") ? " Holding: " + listing("hold") + "." : "") + (listing("wear") ? " Wearing: " + listing("wear") + "." : ""));
   }
+  if (Object.values(isObj(B.chars) ? B.chars : {}).some((c) => itemsOf(c).some((i) => i.lock))) lines.push("(locked) = the player keeps this garment as it is: report no change of it, and nothing worn in its place.");
   // the user's character away: the sensor is told, so it can say when they are back ("" in userGone)
   if (str(B.userGone)) lines.push(ctx.userName + ": not in the scene (left " + B.userGone + ").");
   if (isObj(B.layout)) {
@@ -7356,10 +7357,24 @@ const statesOfEntry = (v) => (v === undefined || v === null ? undefined : WEAR_S
  * written. Returns { items, off: [{ id, item }] }: what came off goes to the scene.
  */
 export const slotOfItem = (i) => slotOfEntry(i.slot) || wearSlotOf(i.text) || "accessories";
+/**
+ * Would a garment with these words in this slot take the place of one the player locked (#706)? A locked item stays on, so the newcomer
+ * is the one that does not come: the same full slot, a dress over a locked top or skirt, a top or skirt under a locked dress. A layer
+ * over a locked top and armour over anything are no conflict.
+ */
+export function lockBars(items, slot, text) {
+  const locked = (s) => items.filter((i) => i.kind === "wear" && i.lock && slotOfItem(i) === s);
+  if (slot === "top" && LAYERS.test(text) && !items.some((i) => i.kind === "wear" && slotOfItem(i) === "outer")) slot = "outer";
+  if (slot === "full" && ARMOUR.test(text)) return false;
+  if (locked(slot).length >= (WEAR_SLOT_MAX[slot] || 1)) return true;
+  if (slot === "full") return locked("top").length > 0 || locked("bottom").length > 0;
+  return (slot === "top" || slot === "bottom") && locked("full").some((i) => !ARMOUR.test(i.text));
+}
 export function settleSlots(items0, fresh = new Set()) {
   let items = items0.map((i) => ({ ...i }));
   const off = [];
   const drop = (i) => {
+    if (i.lock) return;
     items = items.filter((x) => x !== i);
     off.push({ id: i.id, item: i.text });
   };
@@ -7380,7 +7395,8 @@ export function settleSlots(items0, fresh = new Set()) {
     if (list.length <= max) continue;
     // keep the fresh ones first, then the newest; an old pair that was never settled stays as it is unless something fresh came
     if (!list.some((i) => fresh.has(i.id))) continue;
-    const keep = [...list.filter((i) => fresh.has(i.id)), ...list.filter((i) => !fresh.has(i.id)).reverse()].slice(0, max);
+    const loose = list.filter((i) => !i.lock);
+    const keep = [...list.filter((i) => i.lock), ...loose.filter((i) => fresh.has(i.id)), ...loose.filter((i) => !fresh.has(i.id)).reverse()].slice(0, max);
     for (const i of list) if (!keep.includes(i)) drop(i);
   }
   return { items, off };
@@ -7415,17 +7431,17 @@ const idOfEntry = (e) => (isObj(e) ? str(e.id) : "");
 /** One item as the sensor's Previous state lists it: "o3 white top [top]" (a worn thing with its slot, Block 2B). */
 const listedItem = (x) => {
   const slot = x.kind === "wear" ? slotOfItem(x) : null;
-  return x.id + " " + x.text + (slot ? " [" + slot + "]" : "") + (x.state && x.state.length ? " (" + x.state.join(", ") + ")" : "");
+  return x.id + " " + x.text + (slot ? " [" + slot + "]" : "") + (x.state && x.state.length ? " (" + x.state.join(", ") + ")" : "") + (x.lock ? " (locked)" : "");
 };
 
-/** The items of a character entry: [{ id, kind, text, slot?, state? }] (slot and state on worn things only, Block 2B). */
+/** The items of a character entry: [{ id, kind, text, slot?, state?, lock? }] (slot, state and the player's lock on worn things only, Block 2B and #706). */
 export function itemsOf(c) {
   if (!isObj(c)) return [];
   if (Array.isArray(c.items)) {
     return c.items.filter((i) => isObj(i) && str(i.id) && str(i.text) && (i.kind === "wear" || i.kind === "hold")).map((i) => {
       const slot = i.kind === "wear" ? slotOfEntry(i.slot) : null;
       const state = i.kind === "wear" ? statesOfEntry(i.state) : undefined;
-      return { id: str(i.id), kind: i.kind, text: str(i.text), ...(slot ? { slot } : {}), ...(state && state.length ? { state } : {}) };
+      return { id: str(i.id), kind: i.kind, text: str(i.text), ...(slot ? { slot } : {}), ...(state && state.length ? { state } : {}), ...(i.kind === "wear" && i.lock === true ? { lock: true } : {}) };
     });
   }
   let n = 0;
@@ -7447,7 +7463,8 @@ function setItemTexts(entry) {
  * lying = the scene's objects ([{ id, item }]) a picked-up thing may come from. opts (all optional, so the function stays pure):
  * newId(text) gives the id of a new thing (default: i1, i2 ... from seq), known = Map id -> text of the things other characters
  * carry (a `see` with such an id takes the thing over), resolve(text, pool) finds a thing among { id, text } by the registry's
- * resolver, limbo = [{ id, item }] things that left a character this turn without a place (handed over by words).
+ * resolver, limbo = [{ id, item }] things that left a character this turn without a place (handed over by words), locked = Set of ids
+ * the player locked on other characters (nobody takes those over).
  * Returns { items, seq, changed, off: [{ id, item, where }], added: [text], picked: [{ id, text }], seen: [id] }.
  */
 export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
@@ -7468,9 +7485,11 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
   // named makes a thing fresh, so it may push another out: a slot guessed from words never takes a garment off
   let said = { slot: null, state: undefined };
   const fresh = new Set();
+  // a garment the player locked (#706): nothing the sensor reports changes it, and nothing it reports takes its place
+  const barred = (slot, text) => kind === "wear" && lockBars(items, slot || wearSlotOf(text) || "accessories", text);
   const dress = (item) => {
-    if (kind !== "wear") return;
-    if (said.slot && item.slot !== said.slot) {
+    if (kind !== "wear" || item.lock) return;
+    if (said.slot && item.slot !== said.slot && !lockBars(items.filter((i) => i !== item), said.slot, item.text)) {
       item.slot = said.slot;
       fresh.add(item.id);
       changed = true;
@@ -7491,6 +7510,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     changed = true;
   };
   const newItem = (text) => {
+    if (barred(said.slot, text)) return;
     // a thing lying around, or one just handed over: the same thing, in the wording it had
     const lay = lying.find((o) => isObj(o) && covers(o.item, text));
     const gone = limbo.find((l) => l.id && (covers(l.item, text) || covers(text, l.item)));
@@ -7503,6 +7523,11 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     const text = itemText(isObj(entry) ? (entry.text ?? entry.item ?? "") : entry);
     const mine = id ? of(id) : null;
     said = isObj(entry) ? { slot: slotOfEntry(entry.slot), state: statesOfEntry(entry.state) } : { slot: null, state: undefined };
+    if (id && opts.locked instanceof Set && opts.locked.has(id)) return;
+    if (mine && mine.lock) {
+      seen.push(id);
+      return;
+    }
     if (mine) {
       const raw = str(isObj(entry) ? (entry.text ?? entry.item ?? "") : "");
       // "left behind in the room", "thrown on the hanger" as the new state of a listed item: it was taken off, the text is where it lies
@@ -7529,6 +7554,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     if (id && !items.some((i) => i.id === id)) {
       const lay = lying.find((o) => isObj(o) && str(o.id) === id);
       const there = lay ? str(lay.item) : known.get(id);
+      if (there && barred(said.slot, there)) return;
       if (there) {
         put(id, text && outfitWords(text).length && !covers(there, text) ? text : there);
         return;
@@ -7546,9 +7572,10 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
     }
     const poorer = items.find((i) => i.kind === kind && covers(text, i.text));
     if (poorer) {
+      seen.push(poorer.id);
+      if (poorer.lock) return;
       poorer.text = text;
       dress(poorer);
-      seen.push(poorer.id);
       changed = true;
       return;
     }
@@ -7573,7 +7600,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
       const text = itemText(isObj(entry) ? (entry.text ?? entry.item ?? "") : entry);
       if (text && !id) at = items.findIndex((i) => i.kind === kind && covers(i.text, text));
     }
-    if (at < 0) return;
+    if (at < 0 || items[at].lock) return;
     const [gone] = items.splice(at, 1);
     off.push({ id: gone.id, item: gone.text, where });
     changed = true;
@@ -7590,7 +7617,8 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
       if (swap >= 0) off.splice(swap, 1);
       // an old-format report cannot name the item it changes: the same garment in a new state replaces its entry
       const state = text && !items.some((i) => i.kind === kind && covers(i.text, text)) ? items.find((i) => i.kind === kind && sameGarment(i.text, text)) : null;
-      if (state) {
+      if (state && state.lock) seen.push(state.id);
+      else if (state) {
         state.text = text;
         changed = true;
       } else see(e);
@@ -7606,7 +7634,7 @@ export function applyLedger(items0, seq0, kind, report, lying = [], opts = {}) {
   // too many: the oldest of this kind go first
   const mine = items.filter((i) => i.kind === kind);
   if (mine.length > ITEMS_MAX) {
-    const drop = new Set(mine.slice(0, mine.length - ITEMS_MAX).map((i) => i.id));
+    const drop = new Set(mine.filter((i) => !i.lock).slice(0, mine.length - ITEMS_MAX).map((i) => i.id));
     items = items.filter((i) => !drop.has(i.id));
   }
   return { items, seq, changed, off, added, picked, seen };
@@ -7777,7 +7805,7 @@ function thingsContext(ctx, B) {
     return e ? e.id : null;
   };
   const holders = new Map();
-  for (const [n, c] of Object.entries((B && B.chars) || {})) for (const i of itemsOf(c)) holders.set(i.id, { name: n, text: i.text });
+  for (const [n, c] of Object.entries((B && B.chars) || {})) for (const i of itemsOf(c)) holders.set(i.id, { name: n, text: i.text, ...(i.lock ? { lock: true } : {}) });
   const claims = new Map();
   return {
     mint,
@@ -7785,6 +7813,7 @@ function thingsContext(ctx, B) {
     claims,
     lying: arr(B && B.layout && B.layout.objects).filter((o) => isObj(o) && str(o.item)),
     knownFor: (name) => new Map([...holders].filter(([, h]) => h.name !== name).map(([id, h]) => [id, h.text])),
+    lockedFor: (name) => new Set([...holders].filter(([, h]) => h.lock && h.name !== name).map(([id]) => id)),
     resolve: (text, pool) => resolveThing(reg, text, pool),
     // a thing a character reports in `see` is theirs now; the one who held it before keeps it only against a later claimant
     claim: (id, name, kind) => {
@@ -8011,13 +8040,13 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
       const text = str(report);
       const keep = f === "outfit" && old && old.outfit ? keepOutfit(old.outfit, text) : text;
       const texts = stackItems(keep);
-      const same = items.filter((i) => i.kind === kind && texts.includes(i.text));
-      const fresh = texts.filter((t) => !same.some((i) => i.text === t)).map((t) => ({ id: (T && T.mint(t)) || "i" + ++seq, kind, text: t }));
+      const same = items.filter((i) => i.kind === kind && (i.lock || texts.includes(i.text)));
+      const fresh = texts.filter((t) => !same.some((i) => i.text === t) && !(kind === "wear" && lockBars(same, wearSlotOf(t) || "accessories", t))).map((t) => ({ id: (T && T.mint(t)) || "i" + ++seq, kind, text: t }));
       if (same.length !== items.filter((i) => i.kind === kind).length || fresh.length) entry.fresh.push(f);
       items = [...items.filter((i) => i.kind !== kind), ...same, ...fresh];
       continue;
     }
-    const opts = T ? { newId: T.mint, known: T.knownFor(name), resolve: T.resolve, limbo: moves.down.filter((d) => !d.where && d.who !== name) } : {};
+    const opts = T ? { newId: T.mint, known: T.knownFor(name), locked: T.lockedFor(name), resolve: T.resolve, limbo: moves.down.filter((d) => !d.where && d.who !== name) } : {};
     const res = applyLedger(items, seq, kind, legacyIds(ctx, name, report), lying, opts);
     items = res.items;
     seq = res.seq;
@@ -9708,9 +9737,17 @@ export function applyAgenda(ctx, out, present, chars, turn, userGone, day) {
   return Object.keys(agenda).length ? agenda : null;
 }
 
+/** The place the player locked the scene to (#706, `state.placeLock`: { place }), or "" when the sensor may move it. */
+const lockedPlaceOf = (state) => (isObj(state) && isObj(state.placeLock) ? cut(str(state.placeLock.place), 200) : "");
+
+/** The clock as the UI gets it, with the mark of a locked place. */
+const withPlaceLock = (clock, state) => (isObj(clock) && lockedPlaceOf(state) ? { ...clock, placeLock: true } : clock);
+
 /** Make the snapshot of key K from the parsed sensor report; mutates ctx.state. */
 function applySensor(ctx, out, op, model, unknownIds) {
   const { state, K } = ctx;
+  // the place the player locked: whatever the sensor read, the scene is there (a swipe and a re-read too, as the lock is the chat's)
+  if (lockedPlaceOf(state)) out = { ...out, place: lockedPlaceOf(state) };
   ctx.outScene = isObj(out.scene) ? out.scene : null; // charEntry: a new scene drops a carried contact
   const B = ctx.base && ctx.base.snap;
   // things put down or picked up this turn (charEntry fills it), and whether the story moved to another place: positions and objects start over
@@ -12289,7 +12326,7 @@ export function stateView(fsx, chatId, state, keys, cfg) {
     // the newest message has no snapshot yet: the catch-up has not run
     // (a message hidden from the AI is never read, so it leaves nothing to catch up on)
     stale: idx !== keys.length - 1 && activeLine((readChat(fsx, chatId) || { msgs: [] }).msgs).slice(idx + 1).some((l) => l.msg.hidden !== true),
-    clock: isObj(snap.clock) ? clockWithDate(snap.clock, calendarOn(state, keys)) : null,
+    clock: isObj(snap.clock) ? withPlaceLock(clockWithDate(snap.clock, calendarOn(state, keys)), state) : null,
     // the clock one reading before, for the Dashboard's "12:51 → 12:56": its hour and day only, null when there is none
     prevClock: (() => {
       const j = nearestSnapshot(state, keys, idx);
@@ -12460,6 +12497,8 @@ function calendarRoute(req, fsx) {
  * line is built from; the next reading goes on from there (minutes move it, the sensor's own named time does not, see
  * advanceClock). The clock is marked `hand`. `auto` true alone drops the mark and keeps the value. A swipe of the reply the
  * reading belongs to takes the edit away with it. Answers the clock with its date.
+ * `place` (#706) corrects the place the same way, and `placeLock` true/false keeps the scene in the place the clock then shows until it
+ * is unlocked: the lock is the chat's (`state.placeLock`), so a swipe does not lose it.
  */
 function clockRoute(req, fsx) {
   const b = isObj(req.body) ? req.body : {};
@@ -12471,15 +12510,28 @@ function clockRoute(req, fsx) {
   if ("time" in b && b.time !== null && !(hm && Number(hm[1]) < 24 && Number(hm[2]) < 60)) return ok({ error: "time must be HH:MM" }, 400);
   const day = "day" in b && b.day !== null ? Number(b.day) : null;
   if (day !== null && !(Number.isInteger(day) && day >= 1 && day <= CLOCK_DAY_MAX)) return ok({ error: "day must be a whole number from 1 to " + CLOCK_DAY_MAX }, 400);
-  if (!hm && day === null && b.auto !== true) return ok({ error: "nothing to change" }, 400);
+  const place = typeof b.place === "string" ? cut(b.place.replace(/\s+/g, " ").trim(), 200) : "";
+  if ("place" in b && !place) return ok({ error: "place must be a text" }, 400);
+  if ("placeLock" in b && typeof b.placeLock !== "boolean") return ok({ error: "placeLock must be true or false" }, 400);
+  const timeAsked = !!hm || day !== null || b.auto === true;
+  if (!timeAsked && !place && !("placeLock" in b)) return ok({ error: "nothing to change" }, 400);
   const { state } = loadStateFor(fsx, chatId);
   const keys = activeLine(chat.msgs).map((l) => l.key);
   const i = nearestSnapshot(state, keys, keys.length);
   const snap = i >= 0 ? state.snapshots[keys[i]] : null;
   if (!snap || !isObj(snap.clock)) return ok({ error: "the Dashboard has no reading of this chat yet" }, 400);
   const c = { ...snap.clock };
-  if (!hm && day === null) delete c.hand;
-  else {
+  if (place && place !== str(c.place)) {
+    c.place = place;
+    // another place: the next reading finds its id by the new words
+    delete c.placeId;
+  }
+  if (b.placeLock === true && !str(c.place)) return ok({ error: "no place to lock yet" }, 400);
+  if (b.placeLock === false) delete state.placeLock;
+  else if (b.placeLock === true || (place && lockedPlaceOf(state))) state.placeLock = { place: cut(str(c.place), 200) };
+  if (!hm && day === null) {
+    if (b.auto === true) delete c.hand;
+  } else {
     if (hm) {
       c.time = pad2(Number(hm[1])) + ":" + hm[2];
       c.band = bandOfHour(Number(hm[1]));
@@ -12492,7 +12544,7 @@ function clockRoute(req, fsx) {
   }
   snap.clock = c;
   fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
-  return ok({ ok: true, clock: clockWithDate(c, calendarOn(state, keys)) });
+  return ok({ ok: true, clock: withPlaceLock(clockWithDate(c, calendarOn(state, keys)), state) });
 }
 
 // ---------- the player's own edits of the plans (#573) ----------
@@ -13113,6 +13165,24 @@ function notesRoute(req, fsx) {
       }
     }
     fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
+  } else if (op === "item-lock") {
+    // the player keeps a garment as it is (#706): the sensor can neither take it off, reword it nor put another in its place
+    const name = str(b.name);
+    const id = str(b.id);
+    if (!existed || !snap || !isObj(snap.chars) || !ownKey(snap.chars, name) || !isObj(snap.chars[name])) return bad("no such character in the scene state", 404);
+    if (!THING_ID.test(id) && !LEGACY_ID.test(id)) return bad("id required");
+    if (typeof b.lock !== "boolean") return bad("lock must be true or false");
+    const mine = itemsOf(snap.chars[name]).find((i) => i.id === id);
+    if (!mine) return bad("no such item", 404);
+    if (mine.kind !== "wear") return bad("only a worn item can be locked");
+    // every snapshot that holds it, as the slot does: a swipe reads the turn again from the snapshot before
+    for (const sn of Object.values(state.snapshots)) {
+      const c = isObj(sn) && isObj(sn.chars) && ownKey(sn.chars, name) ? sn.chars[name] : null;
+      if (!isObj(c)) continue;
+      if (!itemsOf(c).some((i) => i.id === id)) continue;
+      c.items = itemsOf(c).map(({ lock: was, ...i }) => ((i.id === id ? b.lock && i.kind === "wear" : was) ? { ...i, lock: true } : i));
+    }
+    fsx.write(STATE_DIR + chatId + ".json", JSON.stringify(state, null, 2));
   } else if (op === "item-slot" || op === "item-state") {
     // a worn thing in the wrong slot or with the wrong state (Block 2C): the user moves it or sets its state. The slot rules hold
     // as if it was put on this turn, so what it pushes out of the slot comes off and lies nearby in the scene.
@@ -13127,6 +13197,7 @@ function notesRoute(req, fsx) {
     const mine = itemsOf(snap.chars[name]).find((i) => i.id === id);
     if (!mine) return bad("no such item", 404);
     if (mine.kind !== "wear") return bad("only a worn item has a slot and a state");
+    if (slot && lockBars(itemsOf(snap.chars[name]).filter((i) => i.id !== id), slot, mine.text)) return bad("a locked garment is there: unlock it first", 409);
     // every snapshot that holds it, as rename does: a swipe reads the turn again from the snapshot before
     for (const sn of Object.values(state.snapshots)) {
       const c = isObj(sn) && isObj(sn.chars) && ownKey(sn.chars, name) ? sn.chars[name] : null;

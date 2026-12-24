@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { DoorOpen, PencilSimple, type Icon } from '@phosphor-icons/react'
+import { DoorOpen, LockSimple, PencilSimple, type Icon } from '@phosphor-icons/react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 import { ageSeconds, formatStoryDate, type Clock, type DashChar, type DashView } from '@/lib/dashboard'
@@ -120,7 +120,17 @@ export function SceneBlock({ clock, calendar, weatherSize = 52, prev }: { clock:
         </div>
         {hasWeather && <div className="min-w-32 flex-1"><WeatherTile text={clock.weather} night={clock.band === 'night'} size={weatherSize} /></div>}
       </div>
-      {clock.place && <div className="min-w-0 text-sm break-words">{clock.place}</div>}
+      {clock.place && (
+        <div className="min-w-0 text-sm break-words">
+          {clock.place}
+          {clock.placeLock && (
+            <span className="ml-1 inline-flex align-[-0.1em] text-muted-foreground" title={t('dash.place.locked')} data-testid="dash-place-locked">
+              <LockSimple className="size-3.5" aria-hidden="true" />
+              <span className="sr-only">{t('dash.place.locked')}</span>
+            </span>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -138,6 +148,7 @@ function DateEdit({ clock, calendar }: { clock: Clock; calendar: DashView['calen
   const [pop, setPop] = useState(false)
   const [timeDraft, setTimeDraft] = useState('')
   const [dayDraft, setDayDraft] = useState('')
+  const [placeDraft, setPlaceDraft] = useState('')
   if (!dash || !calendar) return null
   const clockHm = /^(\d{1,2}):(\d{2})$/.exec(clock.time ?? '')
   const clockTime = clockHm ? `${clockHm[1]!.padStart(2, '0')}:${clockHm[2]}` : ''
@@ -168,7 +179,7 @@ function DateEdit({ clock, calendar }: { clock: Clock; calendar: DashView['calen
     <CalendarDialog open={own} onOpenChange={setOwn} current={custom} today={calendar.today ?? null} busy={busy}
       onSave={(c, present) => void run({ custom: c, present }).then((done) => { if (done) setOwn(false) })}
       onReal={() => void run({ custom: null }).then((done) => { if (done) setOwn(false) })} />
-    <Popover open={pop} onOpenChange={(open) => { setPop(open); if (open) { setDraft(clock.date ?? ''); setTimeDraft(clockTime); setDayDraft(String(clock.day)) } }}>
+    <Popover open={pop} onOpenChange={(open) => { setPop(open); if (open) { setDraft(clock.date ?? ''); setTimeDraft(clockTime); setDayDraft(String(clock.day)); setPlaceDraft(clock.place ?? '') } }}>
       <PopoverTrigger
         render={
           <button
@@ -228,6 +239,28 @@ function DateEdit({ clock, calendar }: { clock: Clock; calendar: DashView['calen
               {t('dash.clock.auto')}
             </Button>
           )}
+        </div>
+        <div className="border-t border-border" />
+        <div className="flex flex-col gap-1.5" data-testid="dash-place-edit">
+          <label htmlFor="dash-place-input" className="text-sm font-medium">{t('dash.place.title')}</label>
+          <div className="flex gap-2">
+            <input
+              id="dash-place-input"
+              type="text"
+              maxLength={200}
+              value={placeDraft}
+              onChange={(e) => setPlaceDraft(e.target.value)}
+              className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm max-md:h-10"
+            />
+            <Button size="sm" className="h-9 max-md:h-10" disabled={busy || !placeDraft.trim() || placeDraft.trim() === clock.place} data-testid="dash-place-set" onClick={() => void runClock({ place: placeDraft.trim() })}>
+              {t('dash.clock.set')}
+            </Button>
+          </div>
+          <label className="flex items-center gap-2 font-medium max-md:min-h-10">
+            <Switch checked={!!clock.placeLock} onCheckedChange={(on) => void runClock({ placeLock: on })} disabled={busy || !clock.place} data-testid="dash-place-lock" />
+            {t('dash.place.lock')}
+          </label>
+          <p className="text-muted-foreground">{t('dash.place.hint')}</p>
         </div>
         <div className="border-t border-border" />
         <div className="flex flex-col gap-0.5">

@@ -26,6 +26,8 @@ export interface Clock {
   approx?: boolean
   /** the user set the time or the day by hand (#490): the sensor's own guess does not move it */
   hand?: boolean
+  /** the user locked the scene to this place (#706): the sensor does not move it */
+  placeLock?: boolean
   /** "YYYY-MM-DD" from the chat's calendar; null when it is hidden or there is none yet (#113) */
   date?: string | null
   /** the date as words under a world's own calendar ("3 Frostmoon 1204 AR"); then `date` is null (#272) */
@@ -210,6 +212,8 @@ export interface DashItem {
   slot?: string
   /** a worn thing's state: wet, torn, open */
   state?: string[]
+  /** the user locked this garment (#706): the sensor cannot change it, take it off or put another in its place */
+  lock?: boolean
 }
 
 export interface DashChar {

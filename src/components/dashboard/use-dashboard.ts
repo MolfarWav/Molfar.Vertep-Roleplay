@@ -32,8 +32,8 @@ export interface UseDashboard {
   here: WorldHere | null
   /** the story's date: set it ("YYYY-MM-DD"), back to automatic (null) or hide/show it (POST /dashboard/calendar) */
   setCalendar: (body: { date?: string | null; off?: boolean; custom?: CustomCalendar | null; present?: CustomDate }) => Promise<boolean>
-  /** correct the story clock (#490): the time ("HH:MM") and/or the day, or `auto` to drop the "set by hand" mark (POST /dashboard/clock) */
-  setClock: (body: { time?: string; day?: number; auto?: boolean }) => Promise<boolean>
+  /** correct the story clock (#490): the time ("HH:MM") and/or the day, or `auto` to drop the "set by hand" mark; the place, and its lock (POST /dashboard/clock) */
+  setClock: (body: { time?: string; day?: number; auto?: boolean; place?: string; placeLock?: boolean }) => Promise<boolean>
   refreshing: boolean
   now: number
 }
@@ -147,7 +147,7 @@ export function useDashboard(chatId: string): UseDashboard {
     }
   }, [load])
 
-  const setClock = useCallback(async (body: { time?: string; day?: number; auto?: boolean }): Promise<boolean> => {
+  const setClock = useCallback(async (body: { time?: string; day?: number; auto?: boolean; place?: string; placeLock?: boolean }): Promise<boolean> => {
     const id = chatRef.current
     if (!id) return false
     try {
