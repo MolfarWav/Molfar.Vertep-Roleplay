@@ -71,7 +71,7 @@ Two different things roll here, and each has its own place, name and icon.
 
 The model is also told what a roll may not do: it does not check everyday actions, does not take back what the story has already settled (if you got away, you got away), and decides neither what a character feels nor what you choose. If what the story has shown is clearly for you, it reads the result one step better; clearly against you, one step worse. These rules are carried out by the model, so a weak model can miss one; when code rolls, the price and the protection are kept by code.
 
-Your [[stage direction]] or a big event decides a reply by itself: no roll beside it.
+Your stage direction (text in double square brackets) or a big event decides a reply by itself: no roll beside it.
 
 **The world breaks in** (tile **What it adds to the story**, **The world breaks in, %**, off by default; a globe icon). Now and then something that has nothing to do with your action breaks in, small, notable or large by a d6 and no larger than the scene can carry. It works with the action check off too. What each size means follows the level (on Storyteller a large turn fits the genre; on Anime fantasy it is the hidden world breaking through) and can be changed in the profile's block **World intervenes: what each size means**.
 
