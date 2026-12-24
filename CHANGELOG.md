@@ -11,7 +11,7 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: Consolidate facts gave up at the first answer it could not read. It now understands more forms of an answer and asks once more before it stops.
 - Fixed: **memory follows your edits (Molfar.Vertep#691).** An edited scene got a new chapter, but the facts of the old text stayed beside the new ones, and deleting messages left their facts behind. Now they leave together; a fact the new text still tells stays, and so does everything you wrote, edited or pinned yourself. Hidden messages are not deleted ones.
 - Fixed: an edit made while Litopys was writing that very scene was never noticed. Now the scene is written from the new text.
-- Fixed: **one scene the model refuses no longer stops the whole record.** It was asked for every ten minutes for ever, and every later scene waited. After three tries Litopys goes on, and the scene waits in the State tile and the Inbox with "Try again" and "Leave it out". A lost connection is not a refusal.
+- Fixed: **one scene the model refuses no longer stops the whole record.** It was asked for every ten minutes for ever, and every later scene waited. After three tries Litopys goes on, and the scene waits in the Record state tile and the Inbox with "Try again" and "Leave it out". A lost connection is not a refusal.
 - Fixed: after messages were deleted, an outdated chapter could stay outdated for good and hold every later one in the prompt.
 - Fixed: a finished chapter was thrown away when you opened another chat at that moment.
 - Changed: a long stretch in one place is cut into whole parts of 40 messages. The borders moved with every message, which left 54 to 82 small chapters for 600 messages; now there are 14 or 15.

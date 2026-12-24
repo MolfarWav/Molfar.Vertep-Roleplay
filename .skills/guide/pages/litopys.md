@@ -74,7 +74,7 @@ When something waits for your answer, a coloured notice shows in the chat, one p
 
 If you edit messages after a chapter was written, that chapter is marked stale and rewritten, and the facts read from the old text leave with it; a fact the new text still tells stays. If you delete the messages, their chapter and facts leave the record too. Facts you wrote, edited or pinned always stay. Hidden messages do not count as deleted.
 
-If the model will not write a scene (it refuses, or its answer is empty) three times in a row, Litopys goes on with the next scenes. The scene waits in the tile **State** of the chat's record, and in the Inbox: "Try again" asks once more (another Library model may help), "Leave it out" keeps those messages out of the record. A lost connection does not count as a refusal: then Litopys waits and tries again by itself.
+If the model will not write a scene (it refuses, or its answer is empty) three times in a row, Litopys goes on with the next scenes. The scene waits in the tile **Record state** of the chat's record, and in the Inbox: "Try again" asks once more (another Library model may help), "Leave it out" keeps those messages out of the record. A lost connection does not count as a refusal: then Litopys waits and tries again by itself.
 
 ## Related
 
