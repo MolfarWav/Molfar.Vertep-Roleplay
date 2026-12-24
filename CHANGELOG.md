@@ -22,6 +22,12 @@ Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 - Fixed: a person who falls asleep stays in the scene and learns nothing until they wake. A wound, an illness or drunkenness is told until the story ends it; it used to be told for one reply.
 - Fixed: quests written again with no id no longer multiply; a fact that matters is kept when several people hear it or when it is the fifth of a turn; "calls you dear" no longer reads as "never heard your name"; "by text" ends when the person has walked in.
 - Fixed: messages hidden from the AI no longer reach the Dashboard's model, and a person only talked about, or named in a hidden plan, does not join the scene.
+- Fixed: **your own edits of a pair or a plan are in the very next reply (Molfar.Vertep#701).** They showed on the Dashboard at once and reached the model one reading later. A quest you reopened can be finished by the story again.
+- New: when someone leaves, the scene note says "No longer here: Bram" for two readings. When they come back, their old spot and mood stay behind, and in another place so does what was in their hands.
+- Fixed: a cardigan over a blouse and armour over a tunic no longer take the other off. A frying pan nobody has mentioned for three readings is no longer in somebody's hands.
+- Fixed: "describe her clothing" went with every reply until the clothes were known; now it goes twice, then once in a while.
+- Fixed: an open enemy in the background read as "neutral", someone in love as "friendly"; the short line says it now.
+- Fixed: after you deleted a swipe, the one left got the mood, the notes and the vows of the deleted text.
 - Changed: Vertep Medium told the model that "Where things stand" is the story so far; it is where people and things are.
 
 ## 4.208.0 (2026-12-24)

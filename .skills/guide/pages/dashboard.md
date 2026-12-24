@@ -26,6 +26,8 @@ A character who is in touch from elsewhere (a text, a letter, a call, a video) i
 
 **The first reply.** The Dashboard reads a reply after it is written, so before the first one it knows nothing yet. Until then the model is told what the cards themselves say: how the speaker starts out toward you (from the [[soul]]) and the pairs from the card's Relations tab. It costs no call, says nothing about the scene, and gives way to what the Dashboard reads. A chat that continues another one starts from that chat's state instead.
 
+**Who has left.** For two readings after someone leaves, the note to the model also says "No longer here: Bram", since the messages above still show them in the room. When they come back, their place and mood are told anew.
+
 **When the Dashboard is behind.** A reading can fail, still be running, or be off (Manual mode), and in a group the second member answers before the first reply is read. The model is then told how old the note is ("as it was one reply ago") and that the newer messages are right. Two or more replies behind, the mood, what is in the hands and who stands where are left out; the feelings and what a character learned stay. A mood the story has not mentioned for a few replies also stops being told as the mood now. When the Dashboard says it is behind, press **Update** there.
 
 The numbers (trust, comfort, attraction, respect, affection, and more) are worked out by code from events a model reports, and tilted by each character's [[soul]]. The state is kept per message, so a swipe or a deleted message never leaves stale numbers.

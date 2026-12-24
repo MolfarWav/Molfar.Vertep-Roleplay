@@ -4424,7 +4424,9 @@ export function effectiveThreads(ov, base, turn) {
   const fix = (t) => {
     const e = isObj(edits[t.id]) ? edits[t.id] : null;
     if (e && str(e.text)) t.text = cut(str(e.text), 300);
-    if (e && (e.status === "open" || e.status === "resolved")) t.status = e.status;
+    // a quest the player reopened is open until the story settles it again after that (#701)
+    const settledSince = e && e.status === "open" && t.status === "resolved" && Number.isFinite(num(e.at)) && num(t.resolvedAt) > num(e.at);
+    if (e && !settledSince && (e.status === "open" || e.status === "resolved")) t.status = e.status;
     if (e && THREAD_KINDS.includes(e.kind)) t.kind = e.kind;
     if (e && e.parent !== undefined) {
       if (typeof e.parent === "string" && e.parent) t.parent = e.parent;
@@ -4552,6 +4554,13 @@ function nearestSnapshot(state, keys, before) {
 
 // how far back the messages a snapshot read may start when the snapshot before it is gone
 const READ_BACK = 12;
+
+/** The first words of a message as a mark: a typing error fixed further on or a Continue keeps it, another swipe does not. */
+const headSig = (m, n = 60) => {
+  const t = str(m && m.text).replace(/\s+/g, " ").slice(0, n);
+  return t.length + ":" + textSig([{ text: t }]);
+};
+const sameHead = (head, m) => headSig(m, Number(String(head).split(":")[0]) || 0) === head;
 
 /** The messages (j, i] of the line that carry text: the texts a snapshot's sig is taken over. */
 function lineRange(line, j, i) {
@@ -7307,6 +7316,10 @@ export const WEAR_STATE_WORDS = [
   ["torn", ["torn", "ripped", "tattered", "shredded", "порван", "рван", "розірван", "розідран", "подран", "драний"]],
   ["open", ["open", "unbuttoned", "unzipped", "undone", "розстебн", "расстегн", "відкрит", "открыт"]],
 ];
+/** Garments worn over another top. */
+const LAYERS = /cardigan|jacket|\bcoat\b|hoodie|sweater|jumper|pullover|\bvest\b|waistcoat|blazer|cloak|shawl|кардиган|куртк|светр|свитер|худі|жилет|піджак|пиджак|плащ|шал/iu;
+/** A full slot that is worn over clothes and takes nothing off. */
+const ARMOUR = /armou?r|cuirass|breastplate|chain ?mail|обладунк|броня|латы|кольчуг/iu;
 // lexicon:end
 const slotWords = (s) => str(s).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 const stemHits = (word, stem) => word.startsWith(stem) && word.length - stem.length <= (stem.length <= 3 ? 1 : 4);
@@ -7340,8 +7353,15 @@ export function settleSlots(items0, fresh = new Set()) {
   };
   const worn = (slot) => items.filter((i) => i.kind === "wear" && slotOfItem(i) === slot);
   const freshIn = (slot) => worn(slot).some((i) => fresh.has(i.id));
-  if (freshIn("full")) for (const i of [...worn("top"), ...worn("bottom")]) drop(i);
-  else if (freshIn("top") || freshIn("bottom")) for (const i of worn("full")) drop(i);
+  // two tops of which one is worn over the other are not a change of clothes (#701): a cardigan over a blouse goes to the outer slot when
+  // that is free, and armour or a uniform coat goes over what is there
+  const over = (i) => LAYERS.test(i.text);
+  const tops = worn("top");
+  if (tops.length === 2 && tops.filter(over).length === 1 && !worn("outer").length) tops.find(over).slot = "outer";
+  const shell = worn("full").filter((i) => ARMOUR.test(i.text));
+  const plain = worn("full").filter((i) => !shell.includes(i));
+  if (plain.some((i) => fresh.has(i.id))) for (const i of [...worn("top"), ...worn("bottom")]) drop(i);
+  else if (freshIn("top") || freshIn("bottom")) for (const i of plain) drop(i);
   for (const slot of WEAR_SLOTS) {
     const list = worn(slot);
     const max = WEAR_SLOT_MAX[slot] || 1;
@@ -7966,6 +7986,8 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
   let items = itemsOf(old);
   let seq = old && Number.isFinite(old.itemSeq) ? old.itemSeq : 0;
   const T = ctx.things || null;
+  // back in another place than they left: what was in their hands then is not there now
+  if (here && old && !wasHere && str(old.leftPlace) && ctx.clockNow && str(ctx.clockNow.place) && !samePlace(old.leftPlace, ctx.clockNow.place)) items = items.filter((i) => i.kind !== "hold");
   const lying = T ? T.lying : arr(B && B.layout && B.layout.objects);
   let outfitListed = false;
   for (const [f, kind] of [["outfit", "wear"], ["holding", "hold"]]) {
@@ -8006,12 +8028,19 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
   });
   const hits = ctx.wearHits || (ctx.wearHits = wordScanHits(ctx).filter((h) => h.kinds.includes("wear")));
   const namedInHits = hits.some((h) => h.named.some((n) => sameName(n, name)));
+  // the turn the hands were last seen: a pan is put down without a word (#701)
+  if (entry.fresh.includes("holding") || (isObj(sensorChar) && sensorChar.holding !== undefined && sensorChar.holding !== null)) entry.heldTurn = thisTurn;
+  else if (old && Number.isFinite(old.heldTurn)) entry.heldTurn = old.heldTurn;
   entry.shownTurn = reported || namedInHits ? thisTurn : old && Number.isFinite(old.shownTurn) ? old.shownTurn : thisTurn;
   setItemTexts(entry);
   // an outfit the sensor has reported once (even an empty one after undressing) is known: the reply prompt asks for a description only while it is not
   entry.outfitSet = !!(old && old.outfitSet) || outfitListed || !!entry.outfit || items.some((i) => i.kind === "wear");
   // where the character is in the place: carried until the sensor moves them or the place changes
-  entry.at = isObj(sensorChar) && str(sensorChar.at) ? cut(str(sensorChar.at), 120) : ctx.placeMoved ? null : (old && old.at) ?? null;
+  // one who comes back stands where the text says, not where they stood when they left (#701)
+  const returns = here && !!old && !wasHere;
+  entry.at = isObj(sensorChar) && str(sensorChar.at) ? cut(str(sensorChar.at), 120) : ctx.placeMoved || returns ? null : (old && old.at) ?? null;
+  // and the mood they left in is over, unless the text says it again
+  if (returns && !entry.fresh.includes("mood")) entry.mood = null;
   // how they reach the user's character from elsewhere (#16); carried like the place, but only
   // while they stay in the scene: someone who comes back is in person unless the sensor says not
   // a new scene starts in person unless the sensor says otherwise: a stale "text" would tell the
@@ -8025,9 +8054,9 @@ function charEntry(ctx, name, events, sensorChar, blind, B) {
   entry.constellation = constellationOf(turn.stats, cls).id;
   entry.prevConstellation = old ? (oldC !== entry.constellation ? oldC : old.prevConstellation ?? null) : null;
   // the mood before, only on the turn the mood changed: a shift told every turn never ends (#697)
-  entry.moodWas = old && old.mood && old.mood !== entry.mood ? old.mood : null;
+  entry.moodWas = entry.mood && old && old.mood && old.mood !== entry.mood ? old.mood : null;
   // the turn the mood was last reported: with no news it stops being told as the mood now (moodNow)
-  const moodTurn = entry.fresh.includes("mood") ? (B ? B.turn || 0 : 0) + 1 : old ? old.moodTurn : undefined;
+  const moodTurn = entry.fresh.includes("mood") ? (B ? B.turn || 0 : 0) + 1 : old && entry.mood ? old.moodTurn : undefined;
   if (Number.isFinite(moodTurn)) entry.moodTurn = moodTurn;
   entry.blindSpot = str(blind) ? cut(str(blind), 300) : old ? old.blindSpot ?? null : null;
   // the journal's thought (#journal): written this turn only for a character present now; otherwise the last one stays
@@ -9433,6 +9462,8 @@ function applySensor(ctx, out, op, model, unknownIds) {
       const re = reseed(ctx, name, B.chars[name], soul);
       // out of the scene: familiarity keeps its value (a soul edit still moves it), and the encounter is over
       chars[name] = { ...familiarityReseed(re.entry, soul), compact: true };
+      // where they were last with the story, for the day they come back (charEntry)
+      if (arr(B.present).includes(name)) chars[name].leftPlace = str(B.clock && B.clock.place);
       delete chars[name].routineGains;
       delete chars[name].familiarityIds;
       if (re.line) state.history[name] = [...arr(state.history[name]), re.line];
@@ -9501,6 +9532,8 @@ function applySensor(ctx, out, op, model, unknownIds) {
     sensorModel: model || "",
     op,
     sig: textSig(ctx.read || ctx.newMsgs),
+    // how the message this was read from begins: after a swipe is deleted, another text stands under its number (snapshotFor)
+    head: headSig(ctx.line[ctx.line.length - 1].msg),
     // the key this snapshot was computed from (null = the line start): standingFrom checks it still stands
     base: ctx.base ? ctx.base.key : null,
     ...(out.__partial ? { partial: true } : {}),
@@ -10429,7 +10462,10 @@ export function snapshotFor(state, line, turn) {
     const at = line.findIndex((l) => l.msg.id === turn.targetId);
     if (at >= 0) end = at;
   }
-  const i = nearestSnapshot(state, keys, end);
+  let i = nearestSnapshot(state, keys, end);
+  // swipes are numbered: with the first one deleted, the second takes its number and would get its mood, notes and vows (#701).
+  // The next reading drops what no longer stands; until then the reading before it is told, with its age
+  while (i >= 0 && str(state.snapshots[keys[i]].head) && !sameHead(state.snapshots[keys[i]].head, line[i].msg)) i = nearestSnapshot(state, keys, i);
   if (i >= 0) return { key: keys[i], snap: state.snapshots[keys[i]], keys: keys.slice(0, i + 1) };
   // no snapshot of its own yet: a chat that continues another stands on the state it carried
   const carried = activeInherit(state);
@@ -10490,7 +10526,7 @@ const MOOD_TURNS = 3;
 const moodNow = (snap, c, behind) => (!c.mood || behind > 1 || (Number.isFinite(c.moodTurn) && (Number(snap.turn) || 0) - c.moodTurn + behind > MOOD_TURNS) ? "" : c.mood);
 
 /** Day, place and who is there: once, above the characters. */
-function sceneLine(snap, user, cal, prevClock, behind) {
+function sceneLine(snap, user, cal, prevClock, behind, left) {
   const where = [snap.clock && snap.clock.place, snap.clock && snap.clock.weather].filter(Boolean).join("; ");
   const away = (n) => snap.chars && snap.chars[n] && CONTACT_WORDS[snap.chars[n].contact];
   const here = arr(snap.present).filter((n) => !away(n));
@@ -10516,7 +10552,7 @@ function sceneLine(snap, user, cal, prevClock, behind) {
     ? " " + user + " is not in the scene (left " + gone + "). The people here go on with their own business; " + user + " comes back only when the player writes it."
     : "";
   const age = ageWords(behind);
-  return "[Background, the scene: " + (age ? "as it was " + age + "; the messages after that are newer, and where they differ they are right. " : "") + dayWords(snap.clock, cal, age ? null : prevClock) + "." + (where ? " " + where + "." : "") + " Present: " + (who.length ? who.join(", ") : "nobody named") + "." + leftLine + remote + "]";
+  return "[Background, the scene: " + (age ? "as it was " + age + "; the messages after that are newer, and where they differ they are right. " : "") + dayWords(snap.clock, cal, age ? null : prevClock) + "." + (where ? " " + where + "." : "") + " Present: " + (who.length ? who.join(", ") : "nobody named") + "." + (arr(left).length ? " No longer here: " + left.join(", ") + "." : "") + leftLine + remote + "]";
 }
 
 /** The most ties the insert names (#184 P8): a handful, so a big cast costs about 60 tokens, not a roll call. */
@@ -10659,6 +10695,10 @@ function characterBlock(ctx, name, withNotes, limit) {
  */
 // turns without the story showing a character's clothes before the writer is asked to (#236); layout.clothesEvery in the config changes it, 0 turns it off
 const CLOTHES_EVERY = 6;
+// readings the hands of someone in the scene are told after they were last seen (#701)
+const HELD_TURNS = 3;
+// readings in a row the writer is asked to describe clothes nobody has described; after that once in clothesEvery (#701: it was every turn)
+const CLOTHES_ASKS = 2;
 export function layoutBlock(ctx, present, focus) {
   // positions and things speak of this moment: one reply old they carry their age, older they are left out (#697)
   if (ctx.behind > 1) return "";
@@ -10669,16 +10709,21 @@ export function layoutBlock(ctx, present, focus) {
     const c = snap.chars[n];
     if (!c || CONTACT_WORDS[c.contact]) continue;
     const bits = [c.at];
-    if (!focus.includes(n)) bits.push(c.outfit && "wearing " + c.outfit, c.holding && "holding " + c.holding);
+    if (!focus.includes(n)) bits.push(c.outfit && "wearing " + c.outfit, c.holding && (!Number.isFinite(c.heldTurn) || (snap.turn || 0) - c.heldTurn < HELD_TURNS) && "holding " + c.holding);
     const text = bits.filter(Boolean).join("; ");
     if (text) rows.push(n + ": " + text + ".");
   }
   if (lay.userAt) rows.push(user + ": " + lay.userAt + ".");
   const objects = arr(lay.objects).filter((o) => isObj(o) && str(o.item));
   if (objects.length) rows.push("Objects: " + objects.map(objectText).join("; ") + ".");
-  const bare = focus.filter((n) => present.includes(n) && snap.chars[n] && !CONTACT_WORDS[snap.chars[n].contact] && !snap.chars[n].outfit && !snap.chars[n].outfitSet).slice(0, 3);
   // clothes the story has not shown for a while (#236): one or two characters, gently, once the Dashboard knows what they wear
   const every = isObj(ctx.layoutCfg) && Number.isFinite(ctx.layoutCfg.clothesEvery) ? ctx.layoutCfg.clothesEvery : CLOTHES_EVERY;
+  // the turn someone came into the story without clothes is their shownTurn, so the request counts from there
+  const askNow = (c) => {
+    const since = Number.isFinite(c.shownTurn) ? (snap.turn || 0) - c.shownTurn : 0;
+    return since < CLOTHES_ASKS || (every > 0 && since % every === 0);
+  };
+  const bare = focus.filter((n) => present.includes(n) && snap.chars[n] && !CONTACT_WORDS[snap.chars[n].contact] && !snap.chars[n].outfit && !snap.chars[n].outfitSet && askNow(snap.chars[n])).slice(0, 3);
   const stale = every > 0
     ? present
         .filter((n) => {
@@ -10699,7 +10744,13 @@ export function layoutBlock(ctx, present, focus) {
 function compactLine(ctx, name) {
   const c = ctx.snap.chars[name];
   const mood = moodNow(ctx.snap, c, ctx.behind);
-  return name + ": " + warmthWord(c.stats) + " toward " + ctx.user + (mood ? ", " + mood : "") + ".";
+  // one line has room for what would surprise most (#701): an open enemy read "neutral", someone in love "friendly"
+  const h = Number(c.hostility) || 0;
+  const love = Number(c.stats.attraction) || 0;
+  const fear = Number(c.stats.comfort) || 0;
+  const tone = h >= 70 ? "openly hostile" : h >= 30 ? "resentful" : warmthWord(c.stats);
+  const more = [h < 30 && love >= 40 && "drawn to them", fear <= -40 && "on edge near them"].filter(Boolean).join(" and ");
+  return name + ": " + tone + " toward " + ctx.user + (more ? " (" + more + ")" : "") + (mood ? ", " + mood : "") + ".";
 }
 
 /** A thought is fresh while it is written (with its turn) and fewer than thoughtTurns turns old; `behind` = replies after this state (#697). */
@@ -10948,6 +10999,9 @@ function startInsert(fsx, chatId, chat, state, line, turn, cfg) {
   return { text, start: true, tokens, wanted: tokens, budget: tokens, focus, notebookOf: [], trimmed: [], notesCut: 0, notesWanted: 0, overEvenBare: false, key: null, agendaText: "", agendaTokens: 0, layoutTokens: 0, saidText: "", saidTokens: 0, journalText: "", journalTokens: 0, behind: 0 };
 }
 
+/** Readings the scene line still says that someone has left. */
+const LEFT_TURNS = 2;
+
 export function buildInsert(fsx, chatId, turn, cfg) {
   if (turn.op === "impersonate") return null;
   const chat = readChat(fsx, chatId);
@@ -10959,7 +11013,7 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   if (!at || !isObj(at.snap.chars)) return startInsert(fsx, chatId, chat, state, line, turn, cfg);
   const { names: cards, souls } = chatCharacters(fsx, chat.meta);
   // what the user removed and a second name of one soul never reach the prompt
-  const snap = withoutNames(at.snap, [...removedOf(state), ...notPersonsIn(state, Object.keys(at.snap.chars))]);
+  const snap = { ...withoutNames(at.snap, [...removedOf(state), ...notPersonsIn(state, Object.keys(at.snap.chars))]) };
   // the clock of the scene line: the player's newest line is in no snapshot yet (the sensor reads it after the reply)
   const clockSnap = provisionalClock(snap, line, at, turn);
   // the clock it moved from: the newest snapshot's own when the player's line moved it, else the snapshot before it
@@ -10969,6 +11023,14 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   })();
   const behind = repliesBehind(line, at, turn);
   const overlay = loadOverlay(fsx, chatId);
+  // what the player changed by hand since that reading, as the Dashboard shows it (#701): the pairs and the plans of this very reply
+  {
+    const target = (turn.op === "swipe" || turn.op === "continue") && turn.targetId ? line.findIndex((l) => l.msg.id === turn.targetId) : -1;
+    const lineKeys = (target >= 0 ? line.slice(0, target) : line).map((l) => l.key);
+    const from = at.keys.length ? lineKeys.indexOf(at.key) : -1;
+    snap.edges = withPairChanges(snap.edges, overlay, lineKeys, from, lineKeys.length, snap.turn || 0);
+    snap.agenda = effectiveAgenda(snap, overlay, lineKeys, from, snap.turn || 0);
+  }
   const present = arr(snap.present).filter((n) => snap.chars[n]);
   const group = !!chat.meta.groupId;
   // a one-card chat whose card is in the scene is an ordinary character chat: the card speaks
@@ -11028,15 +11090,18 @@ export function buildInsert(fsx, chatId, turn, cfg) {
   const threads = open.length ? "[Open threads the story can move toward: " + open.join("; ") + ".]" : "";
   // maxTokens is per character block; the scene, threads and closing lines come on top
   const layoutText = cfg.layout && cfg.layout.inject === false ? "" : layoutBlock(ctx, present, focus);
+  // who left in the last readings: the messages above still show them in the room, and models wrote them back in (#701)
+  const leftNow = unique(at.keys.slice(-LEFT_TURNS * 3 - 1, -1).map((k) => state.snapshots[k]).filter(isObj).slice(-LEFT_TURNS).flatMap((x) => arr(x.present)))
+    .filter((n) => snap.chars[n] && !present.includes(n)).slice(0, 4);
   // the ties between the people here, only where a notebook may show too: a group that cannot say who speaks gets none
   const edgesText = notesFor.length ? edgesLine(snap, present, speaker, focus) : "";
-  const shared = estimateTokens(sceneLine(clockSnap, ctx.user, ctx.calendar, before, behind) + threads + layoutText + edgesText + CLOSING);
+  const shared = estimateTokens(sceneLine(clockSnap, ctx.user, ctx.calendar, before, behind, leftNow) + threads + layoutText + edgesText + CLOSING);
   const budget = (Number(cfg.injection && cfg.injection.maxTokens) || 300) * Math.max(1, focus.length) + shared;
   // a character with no pinned note shows no notebook line once the limit is 0
   const hasPinned = (n) => arr(ctx.notebook[n]).some((x) => noteRank(x) === 0);
   const showsNotes = (n, notes, limit) => notes.includes(n) && (limit > 0 || hasPinned(n));
   const build = (withRest, notes, limit) => {
-    const blocks = [sceneLine(clockSnap, ctx.user, ctx.calendar, before, behind), ...focus.map((n) => characterBlock(ctx, n, showsNotes(n, notes, limit), limit))];
+    const blocks = [sceneLine(clockSnap, ctx.user, ctx.calendar, before, behind, leftNow), ...focus.map((n) => characterBlock(ctx, n, showsNotes(n, notes, limit), limit))];
     if (layoutText) blocks.push(layoutText);
     if (edgesText) blocks.push(edgesText);
     if (withRest && rest.length) blocks.push((focus.length ? "Also present: " : "People here: ") + rest.map((n) => compactLine(ctx, n)).join(" "));
@@ -12745,7 +12810,10 @@ function notesRoute(req, fsx) {
     if (text === undefined && b.status === undefined && b.kind === undefined && parent === undefined) return bad("nothing to change");
     const e = isObj(ov.threads.edits[id]) ? { ...ov.threads.edits[id] } : {};
     if (text !== undefined) e.text = text;
-    if (b.status !== undefined) e.status = b.status;
+    if (b.status !== undefined) {
+      e.status = b.status;
+      e.at = snap ? snap.turn || 0 : 0;
+    }
     if (b.kind !== undefined) e.kind = b.kind;
     if (parent !== undefined) e.parent = parent;
     ov.threads.edits[id] = e;

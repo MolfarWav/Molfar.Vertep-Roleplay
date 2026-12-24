@@ -42,7 +42,7 @@ Facts:
 - Taras owes thirty silver to the ferryman. (known to: Aria)
 
 === 8 user <-system ===
-[Background, the scene: Monday 26 October 2026, 19:15 (5 min after 19:10), evening. the inn; snow. Present: Taras, Aria, Bram.]
+[Background, the scene: Monday 26 October 2026, 19:15 (5 min after 19:10), evening. the inn; snow. Present: Taras, Aria, Bram. No longer here: Cora.]
 [How Aria is right now:
 Toward Taras: answers honestly; a little more at ease near Taras; listens and takes Taras seriously, yet speaks plainly; friendly enough, warms to Taras a little.
 Mood: wary.
@@ -52,7 +52,6 @@ Under strain: polishes the same mug and tells Taras nothing is wrong.
 ]
 [Where things stand. This is background: keep to it unless the story moves things, and do not retell it.
 Aria: behind the bar.
-Bram: holding a dagger.
 Objects: a brass key (on the bar); a lamp (over the table).]
 [How they stand to each other: Aria to Bram: old friend, warm.]
 Also present: Bram: neutral toward Taras, sour.

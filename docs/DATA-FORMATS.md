@@ -1272,6 +1272,11 @@ character saw, heard or guessed), `names` and `history`:
   "none"/"healed" (then `condition` is null). `contactTurn` is the `turn` a `contact` was last reported on: after two readings with no
   word of it the person is in the scene in person. `names` entries may carry `unsure: true`: the sensor gave a form of address and did
   not say whether the name is known, so nothing is claimed about it.
+- Coming and going (#701): a character out of the scene keeps `leftPlace`, the place they left the story in; `heldTurn` is the `turn`
+  the sensor last spoke of their hands. A snapshot's `head` (`"<length>:<signature>"` of the first 60 characters of the message it was
+  read from) tells a deleted swipe's state from the swipe that took its number; older snapshots have none and are taken as they are.
+  A quest edit in `dashboard/notes/<chat>.json` carries `at`, the `turn` of the change: a reopened quest the story resolves later stays
+  resolved.
 - How old the state in the reply prompt is (#697) is not stored: `repliesBehind` counts the replies on the chat's line after
   the snapshot. Above 0 the insert says its age ("one reply ago") in place of "right now"; above 1 it leaves out the mood and
   the places. Reading a message again clears what its first reading wrote in `notebook`, `names`, `history`, `journal` and
