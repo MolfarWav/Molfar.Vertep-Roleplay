@@ -58,6 +58,24 @@ export type SoulStatus = 'unrated' | 'pending' | 'failed' | null
 const UNRATED_POLL_MS = 10_000
 const UNRATED_POLL_FOR_MS = 5 * 60_000
 
+/** Tells the editor what is unsaved here. The editor keeps that in its state, so this must report only when the
+ *  answer changes (the unsaved names, their label): a report on every render loops until React gives up. */
+export function useSideReport(editedKey: string, onSide: ((side: SideDraft | null) => void) | undefined, run: { readonly current: Required<Pick<SideDraft, 'save' | 'discard' | 'keep'>> }) {
+  const t = useT()
+  const label = `${t('soul.tab')} (${editedKey.split('\n').join(', ')})`
+  useEffect(() => {
+    onSide?.(editedKey ? {
+      dirty: true,
+      label,
+      panel: 'soul',
+      save: () => run.current.save(),
+      discard: () => run.current.discard(),
+      keep: () => run.current.keep(),
+    } : null)
+  }, [editedKey, onSide, label, run])
+  useEffect(() => () => onSide?.(null), [onSide])
+}
+
 export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
   layout?: LayoutMode; c: Character; tasks: CardTasksState; active: boolean; onStatus?: (status: SoulStatus) => void
   /** the edits no "Save soul" has written yet, for the editor's own Save, Discard and question on leaving */
@@ -387,17 +405,7 @@ export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
       }
     },
   }
-  useEffect(() => {
-    onSide?.(editedKey ? {
-      dirty: true,
-      label: `${t('soul.tab')} (${editedKey.split('\n').join(', ')})`,
-      panel: 'soul',
-      save: () => sideRun.current.save(),
-      discard: () => sideRun.current.discard(),
-      keep: () => sideRun.current.keep(),
-    } : null)
-  }, [editedKey, onSide, t])
-  useEffect(() => () => onSide?.(null), [onSide])
+  useSideReport(editedKey, onSide, sideRun)
 
   /** Accept all: every proposed soul and the proposal's minor names go into the card. */
   const acceptAll = async () => {
