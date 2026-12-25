@@ -430,3 +430,10 @@ Date: 2026-11-05.
 - **Touches:** `applyLedger`, `settleSlots`, `lockBars`, `charEntry`, `applySensor`, `reapplyAgentWrites`, `mergeEdge`, `applyEdges`, `stepPair`, `applyOffscreenPairs` (`plugins/relations`); `applyDashWrites` (`plugins/agents`); `SlotControls`, `OutfitFigure`, `SceneBlock` in `src/components/dashboard/`.
 - **Must stay true:** a new way to change a worn item or the place asks for the lock first; a new pair event that changes what two people are to each other joins `PAIR_TURNS`.
 - **Fails in:** `test/rp-dash-locks.test.ts`, `test/rp-pair-card.test.ts`, `test/rp-agents-plugin.test.ts`.
+
+## Where a card sends its scenario
+- **Touches:** `src/lib/scenario-place.ts` (`SCENARIO_POSITIONS`, `SCENARIO_DEPTH`, `cleanScenarioPlace`); `scenarioPlaceOf`, `assemble` and `APP_STUDIO_KEYS` in `plugins/engine/plugin.js`; `characterToCard` and `cardToCharacter` in `src/lib/engine.ts`.
+- **Must stay true:** positions, default depth and default role are the same in `src/lib/scenario-place.ts` and `scenarioPlaceOf`. `APP_STUDIO_KEYS` holds `scenarioPlace`: the preset's place is stored as nothing, and without the key going back to it would not save.
+- **Enforced in:** `cleanScenarioPlace`; `scenarioPlaceOf`; `APP_STUDIO_KEYS`.
+- **Fails in:** `test/rp-scenario-place.test.ts`.
+- **Trap:** a placed scenario empties `{{scenario}}` for that request, so a preset section that uses the macro gets nothing; group chats ignore the card's choice.

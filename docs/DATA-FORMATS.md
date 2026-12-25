@@ -54,6 +54,7 @@ An imported card may have no `studio` yet; json_set creates it when you set a ke
 | `linkedLorebookIds` | Lorebook ids this character uses (array). **This is how a book is linked to a character.** |
 | `embeddedLorebookId` | The book that came inside an imported card, or `null`. Also in scope. |
 | `depthPrompt` | `{ text, depth, role }`: a note inserted `depth` messages from the end of the chat. |
+| `scenarioPlace` | `{ position, depth, role }`: the card sends its `scenario` to this place instead of the preset's Scenario section. `position`: `before-system`, `after-system` or `in-chat`; `depth` (0..100, default 4) counts messages from the end for `in-chat`; `role`: `system` (default), `user`, `assistant`. Absent (the default): the preset decides. With it set, the preset's Scenario section is skipped and `{{scenario}}` is empty for that request, so the text goes once, under a `[Scenario]` line. Group chats ignore it; turning the Scenario section off for a chat still turns it off. The chat's World DM scenario and a scenario variant follow the same place. |
 | `descVariants`, `personalityVariants`, `scenarioVariants` | Alternate texts for the field: `[{ id, label, content }]`; a chat picks one in its own settings. |
 | `versions` | Saved snapshots: `[{ id, label, savedAt, snapshot }]`. |
 | `stats` | Tracked bars: `[{ id, name, initial, max, color }]`. |

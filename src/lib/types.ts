@@ -1,6 +1,7 @@
 // ─── Core domain types for the roleplay chat frontend (server-backed via lib/engine.ts) ───
 
 import type { PlaceMapData } from './place-map'
+import type { ScenarioPlace } from './scenario-place'
 import type { Wardrobe } from './wardrobe'
 
 export type ID = string
@@ -126,6 +127,8 @@ export interface Character {
   systemPromptOverride: string
   postHistoryInstructions: string
   depthPrompt: { text: string; depth: number; role: 'system' | 'user' | 'assistant' }
+  /** Where this card sends its scenario in a one-to-one chat (`studio.scenarioPlace`, src/lib/scenario-place.ts). Absent: the preset's Scenario section. */
+  scenarioPlace?: ScenarioPlace
   creatorNotes: string
   /** Card v3 `creator_notes_multilingual`: the creator's notes by language code ("en", "ja"…), beside `creatorNotes`. */
   creatorNotesMultilingual?: Record<string, string>

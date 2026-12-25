@@ -2,6 +2,7 @@
 // has, what stood in a field and what stands there now, and how one row is taken back. Pure: no store, no DOM.
 
 import { sameValue } from '@/lib/card-draft'
+import { cleanScenarioPlace } from '@/lib/scenario-place'
 
 type Rec = Record<string, unknown>
 const isObj = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -36,6 +37,7 @@ export function changeText(key: string, v: unknown): string | null {
   if (typeof v === 'number') return String(v)
   if (Array.isArray(v)) return v.every((x) => typeof x === 'string') ? v.join(key === 'tags' ? ', ' : '\n') : null
   if (key === 'depthPrompt' && isObj(v)) return `${String(v.text ?? '')} (${String(v.depth ?? '')}, ${String(v.role ?? '')})`
+  if (key === 'scenarioPlace') { const p = cleanScenarioPlace(v); return p ? `${p.position}${p.position === 'in-chat' ? ` (${p.depth}, ${p.role})` : ''}` : '' }
   return null
 }
 

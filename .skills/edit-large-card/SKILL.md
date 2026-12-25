@@ -173,6 +173,10 @@ Not covered, use the calls below or the editor: the avatar, removing a cast memb
    up within a second: do not read the file back or check with git. A write_file refusal means the
    JSON text is broken: fix the text, never patch the file afterwards.
 
+## Where the scenario goes: `/studio/scenarioPlace`
+
+`{ "position": "before-system" | "after-system" | "in-chat", "depth": 4, "role": "system" }`; set it with `json_set` (`op: "set"`), remove the key (`op: "delete"`) to give the place back to the preset. `depth` (messages from the end) counts only for `in-chat`; group chats ignore it.
+
 ## Clothes at the start: `/studio/wardrobe`
 
 What the character wears when a new chat begins:

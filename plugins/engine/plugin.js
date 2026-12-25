@@ -4767,7 +4767,7 @@ function wiFormat(fmt, c) {
 // ---------- chat file helpers ----------
 /** The studio keys the app writes in full on every whole-card save (characterToCard in src/lib/engine.ts). */
 const APP_STUDIO_KEYS = [
-  "avatar", "altAvatars", "depthPrompt", "favorite", "folderId", "createdAt", "lastChatAt", "embeddedLorebookId",
+  "avatar", "altAvatars", "depthPrompt", "scenarioPlace", "favorite", "folderId", "createdAt", "lastChatAt", "embeddedLorebookId",
   "linkedLorebookIds", "colors", "stats", "descVariants", "personalityVariants", "scenarioVariants", "versions",
   "voiceProvider", "voiceId", "gallery", "expressions", "defaultExpression", "outfit", "wardrobe", "characterRegexIds", "css",
 ];
@@ -5080,6 +5080,15 @@ function withWorldScenario(meta, card) {
   if (!card || !text) return card;
   const base = typeof card.scenario === "string" ? card.scenario.trim() : "";
   return { ...card, scenario: w.mode === "append" && base ? base + "\n\n" + text : text };
+}
+
+/** Where a card sends its own scenario (studio.scenarioPlace = {position, depth, role}), or null when the preset's
+ *  Scenario section decides. The positions are the author's note's. Mirrored in src/lib/scenario-place.ts. */
+const SCENARIO_POSITIONS = ["before-system", "after-system", "in-chat"];
+export function scenarioPlaceOf(card) {
+  const p = card && card.studio && typeof card.studio === "object" ? card.studio.scenarioPlace : null;
+  if (!p || typeof p !== "object" || !SCENARIO_POSITIONS.includes(p.position)) return null;
+  return { position: p.position, depth: Math.min(100, p.depth == null ? 4 : injDepth(p.depth, 4)), role: p.role === "user" || p.role === "assistant" ? p.role : "system" };
 }
 
 /** A member's card as this group sees it: the group's shared scenario replaces the card's, and the
@@ -6045,6 +6054,13 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
     ...stGroupNames(isGroup ? members : null, isGroup ? chatGroup(fsx, meta) : null, charName),
   });
 
+  // the card may send its scenario somewhere else than the preset's Scenario section. A group keeps the preset's place:
+  // its scene line and the members' scenarios are one block there.
+  const scenarioPlace = isGroup || !(speakerCard && String(speakerCard.scenario || "").trim()) ? null : scenarioPlaceOf(speakerCard);
+  const placedScenario = scenarioPlace ? unescapeBraces(expandMacros(String(speakerCard.scenario), mc)) : "";
+  // sent once: a preset that writes {{scenario}} into a section of its own gets nothing there
+  if (scenarioPlace) mc.card = { ...mc.card, scenario: "" };
+
   // marker → text (pre-macro). `main` carries no engine default — the preset's
   // own main-prompt entry is the editable home for that text; the character
   // card's system_prompt (when present) wins over it.
@@ -6257,6 +6273,7 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
     const trig = bagSec && Array.isArray(bagSec.injectionTriggers) && bagSec.injectionTriggers.length ? bagSec.injectionTriggers : null;
     if (trig && genTypes && !genTypes.some((g) => trig.includes(g))) { omit("preset", presetName + " · " + secName, "not for this generation: " + trig.join(", ")); continue; }
     if (p.marker) placed.add(p.identifier);
+    if (scenarioPlace && p.marker && slotOf(p) === "scenario") { omit("card", cardName + " · scenario", "the card sends it elsewhere"); continue; }
     let raw;
     if (p.marker && p.identifier === "main") {
       // main prompt: the character card's system_prompt wins; the preset's own
@@ -6335,6 +6352,14 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   // (term-scored retrieval over enabled files — basic RAG)
   const dbScan = (pendingUserText ? pendingUserText + "\n" : "") + msgs.slice(-4).map((m) => m.text || "").join("\n");
   const extras = [];
+  // the card's own place for its scenario; the switch of the preset's Scenario section still turns it off for a chat
+  if (scenarioPlace && placedScenario.trim() && !isOff("section:scenario")) {
+    const content = "[Scenario]\n" + placedScenario;
+    if (scenarioPlace.position === "before-system") before.unshift({ role: scenarioPlace.role, content });
+    else if (scenarioPlace.position === "in-chat") depthInj.push({ depth: scenarioPlace.depth, role: scenarioPlace.role, content });
+    else extras.push({ role: scenarioPlace.role, content });
+    addPart("card", cardName + " · scenario", placedScenario, undefined, "section:scenario");
+  }
   // a file scoped to a character goes in when that character speaks; the whole roster only when the reply
   // voices all of them (narrator, append) (#184 P1e)
   const dbCharacterIds = isGroup && !rosterMembers.length && speaker && speaker.id ? [speaker.id] : members.map((m) => m.id);

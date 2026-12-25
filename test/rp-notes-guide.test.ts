@@ -9,7 +9,7 @@ const PLUGINS = ["relations", "litopys", "world", "direction", "engine", "agents
 /** Bracketed openings in the plugins' code that the story model does not get as a note of the app, or that explain themselves in full. */
 const NOT_NOTES = [
   "Example Chat", "Start a new chat", "Before you write", "Voices", "CAST", "COMING NEXT", "The player's wishes for this story", "The story clock and life off screen",
-  "End this reply with the", "The people here follow their own plans while",
+  "End this reply with the", "The people here follow their own plans while", "Scenario",
 ];
 
 describe("the guide covers the plugins' notes", () => {

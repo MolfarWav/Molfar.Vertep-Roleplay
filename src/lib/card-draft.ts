@@ -32,7 +32,7 @@ export function changedCount(base: Character, patch: CardPatch): number {
 
 /** The panel (tab) each field is edited in, for the dot on a changed tab. Names are the editor's panels. */
 export const FIELD_PANEL: Partial<Record<keyof Character, string>> = {
-  name: 'core', tags: 'core', description: 'core', descVariants: 'core', firstMessage: 'core', altGreetings: 'core', groupGreetings: 'core', avatar: 'core', scenario: 'core', scenarioVariants: 'core',
+  name: 'core', tags: 'core', description: 'core', descVariants: 'core', firstMessage: 'core', altGreetings: 'core', groupGreetings: 'core', avatar: 'core', scenario: 'core', scenarioVariants: 'core', scenarioPlace: 'core',
   exampleDialogue: 'dialogue',
   systemPromptOverride: 'advanced', postHistoryInstructions: 'advanced', depthPrompt: 'advanced',
   personality: 'advanced', personalityVariants: 'advanced', creatorNotes: 'advanced', creator: 'advanced', version: 'advanced',
