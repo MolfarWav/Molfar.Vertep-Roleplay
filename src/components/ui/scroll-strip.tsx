@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { CaretLeft, CaretRight } from '@phosphor-icons/react'
 import { cn } from '@/lib/utils'
+import { useT } from '@/hooks/use-t'
 
 const FADE = '28px'
 
@@ -14,6 +15,7 @@ const FADE = '28px'
  * sit on a card, a header or the page.
  */
 export function ScrollStrip({ className, children }: { className?: string; children: React.ReactNode }) {
+  const t = useT()
   const ref = useRef<HTMLDivElement>(null)
   const [edges, setEdges] = useState({ left: false, right: false })
 
@@ -77,12 +79,12 @@ export function ScrollStrip({ className, children }: { className?: string; child
       </div>
       {/* out of the tab order: arrow keys already move between tabs */}
       {edges.left && (
-        <button type="button" tabIndex={-1} aria-label="Show earlier tabs" onClick={() => page(-1)} className={cn(arrow, 'left-0')}>
+        <button type="button" tabIndex={-1} aria-label={t('u.scrollStrip.showEarlierTabs')} onClick={() => page(-1)} className={cn(arrow, 'left-0')}>
           <span className={circle}><CaretLeft className="size-3.5" aria-hidden="true" /></span>
         </button>
       )}
       {edges.right && (
-        <button type="button" tabIndex={-1} aria-label="Show more tabs" onClick={() => page(1)} className={cn(arrow, 'right-0')}>
+        <button type="button" tabIndex={-1} aria-label={t('u.scrollStrip.showMoreTabs')} onClick={() => page(1)} className={cn(arrow, 'right-0')}>
           <span className={circle}><CaretRight className="size-3.5" aria-hidden="true" /></span>
         </button>
       )}

@@ -174,13 +174,13 @@ function ChatList({ items, listError, selectedId, onSelect, currentId }: ChatLis
                       {c.chatId === currentId && <Badge variant="outline" className="ml-auto">{t('world.list.current')}</Badge>}
                       <LevelChip level={c.level} className={c.chatId === currentId ? '' : 'ml-auto'} />
                     </span>
-                    <span className={cn('truncate text-[11px]', failed ? 'text-destructive' : 'text-muted-foreground')}>
+                    <span className={cn('truncate text-caption', failed ? 'text-destructive' : 'text-muted-foreground')}>
                       {t('world.list.counts', { n: c.records, f: c.fronts })}
                       {' · '}
                       {failed ? t('world.list.failed') : c.lastRunAt ? t('world.list.ran', { when: rel(c.lastRunAt) }) : t('world.list.never')}
                     </span>
                     {c.usage.runs > 0 && (
-                      <span className="truncate text-[10px] text-muted-foreground">
+                      <span className="truncate text-caption text-muted-foreground">
                         {t('world.list.tokens', { tokens: formatK(c.usage.input + c.usage.output) })}
                       </span>
                     )}

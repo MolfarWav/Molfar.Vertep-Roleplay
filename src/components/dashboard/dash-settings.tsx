@@ -609,8 +609,11 @@ function Group({ id, title, tone, icon, summary, chips, save, children }: {
   save: ReactNode
   children: ReactNode
 }) {
+  // a link to one switch (the Soul tab) opens its group at once; the ask is read once
+  const [open, setOpen] = useState(() => useApp.getState().dashSettingsGroup === id)
+  useEffect(() => { if (open) useApp.setState({ dashSettingsGroup: null }) }, [open])
   return (
-    <WorldTask testid={`sensor-tile-${id}`} title={title} summary={summary} tone={tone} icon={icon} footer={save}>
+    <WorldTask open={open} onOpenChange={setOpen} testid={`sensor-tile-${id}`} title={title} summary={summary} tone={tone} icon={icon} footer={save}>
       <Section variant="tinted" tone={tone} icon={icon} id={`sensor-${id}`} title={title} chips={chips}>{children}</Section>
     </WorldTask>
   )

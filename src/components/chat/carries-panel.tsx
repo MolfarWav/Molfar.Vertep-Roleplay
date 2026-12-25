@@ -258,7 +258,7 @@ function PartRow({ part, chatId, carries, chatHabits, dash, t, onFlip, onLeave, 
         <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <span className={cn('block break-words text-sm font-medium', part.off && 'text-muted-foreground line-through')}>{part.label}</span>
-          {part.off && <span className="block text-[11px] text-muted-foreground" data-testid={`carries-off-${part.key}`}>{part.optIn && !part.optIn.taken ? t('carries.shared.notTaken') : t('carries.offNow')}</span>}
+          {part.off && <span className="block text-caption text-muted-foreground" data-testid={`carries-off-${part.key}`}>{part.optIn && !part.optIn.taken ? t('carries.shared.notTaken') : t('carries.offNow')}</span>}
         </div>
         <span className={cn('shrink-0 text-xs tabular-nums text-muted-foreground', part.off && 'line-through')}>{t('carries.tok', { n: part.tokens })}</span>
       </div>

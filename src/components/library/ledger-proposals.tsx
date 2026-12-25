@@ -137,14 +137,14 @@ function ProposalRow({ chat, proposal, onChat, onRefresh, pin, busy, setBusy }: 
       <div className="flex flex-col gap-2 @md:flex-row @md:items-start @md:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant="secondary" className="text-[10px]">{t(opKeys[proposal.op] ?? 'lit.op.merge')}</Badge>
+            <Badge variant="secondary" className="text-caption">{t(opKeys[proposal.op] ?? 'lit.op.merge')}</Badge>
             {proposal.status !== 'pending' && (
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-caption">
                 {proposal.undone ? t('lit.pstatus.undone') : proposal.auto ? t('lit.pstatus.auto') : t(pstatusKeys[proposal.status] ?? 'lit.pstatus.pending')}
               </Badge>
             )}
             {proposal.status !== 'pending' && settleTime && (
-              <span className="text-[11px] text-muted-foreground">{settleTime}</span>
+              <span className="text-caption text-muted-foreground">{settleTime}</span>
             )}
           </div>
           <div className="mt-1.5 text-sm space-y-1">

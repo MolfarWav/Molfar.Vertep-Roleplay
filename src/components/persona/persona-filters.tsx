@@ -27,7 +27,7 @@ export function TagFilterChip({ name, tag, count, active, big, onToggle }: {
       onClick={onToggle}
       style={tag ? { backgroundColor: tag.color, color: tag.textColor, borderColor: 'transparent' } : undefined}
       className={cn(
-        'shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] transition-colors',
+        'shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-caption transition-colors',
         big && 'h-8 px-3 text-xs',
         active ? 'font-medium' : 'hover:text-foreground',
         !tag && (active ? 'border-transparent bg-accent text-accent-foreground' : 'border-border text-muted-foreground'),
@@ -187,7 +187,7 @@ export function TagFilterRow({ chips, counts, active, onToggle, onAll, onManage,
         )}
         <Button variant="outline" size="sm" className="h-6 px-2 text-xs" onClick={onAll} data-testid="persona-all-tags">
           <Funnel className="size-3.5" aria-hidden="true" />{t('personas.allTags', { n: chips.length })}
-          {active.length > 0 && <Badge className="h-4 min-w-4 px-1 text-[10px]">{active.length}</Badge>}
+          {active.length > 0 && <Badge className="h-5 min-w-5 px-1 text-caption">{active.length}</Badge>}
         </Button>
         <Button variant="ghost" size="sm" className="h-6 shrink-0 px-2 text-xs" onClick={onManage}>
           <TagIcon className="size-3.5" aria-hidden="true" />{t('personas.tags.manage')}
@@ -288,7 +288,7 @@ export interface SelectActions {
 export function SelectBar({ a, compact }: { a: SelectActions; compact?: boolean }) {
   const t = useT()
   const none = a.count === 0
-  const btn = (extra?: string) => cn(compact ? 'h-12 min-w-0 flex-1 flex-col gap-0.5 px-1 text-[11px]' : 'h-8', extra)
+  const btn = (extra?: string) => cn(compact ? 'h-12 min-w-0 flex-1 flex-col gap-0.5 px-1 text-caption' : 'h-8', extra)
   const moveMenu = (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" className={btn()} disabled={none}><FolderIcon className="size-4" aria-hidden="true" />{t(compact ? 'personas.moveShort' : 'personas.moveTo')}</Button>} />

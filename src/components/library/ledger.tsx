@@ -245,14 +245,14 @@ export function LedgerChat({
                   )}
                 >
                   {t(tabLabel(id))}
-                  {(id === 'settings' ? count > 0 : id !== 'proposals' || count === 0) && <span className="text-[10px] tabular-nums opacity-70">{count}</span>}
+                  {(id === 'settings' ? count > 0 : id !== 'proposals' || count === 0) && <span className="text-caption tabular-nums opacity-70">{count}</span>}
                   {id === 'habits' && sk.candidates > 0 && (
-                    <span className="rounded-full bg-violet-600 px-1.5 py-px text-[10px] leading-none text-white" title={t('lit.habits.candPill', { n: sk.candidates })} data-testid="habits-candidates-pill">
+                    <span className="rounded-full bg-violet-600 px-1.5 py-px text-caption leading-none text-white" title={t('lit.habits.candPill', { n: sk.candidates })} data-testid="habits-candidates-pill">
                       +{sk.candidates}
                     </span>
                   )}
                   {id === 'proposals' && count > 0 && (
-                    <span className="rounded-full bg-cta px-1.5 py-px text-[10px] leading-none text-cta-foreground">
+                    <span className="rounded-full bg-cta px-1.5 py-px text-caption leading-none text-cta-foreground">
                       {count}
                     </span>
                   )}

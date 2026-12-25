@@ -222,7 +222,7 @@ export function AgendaBox({ view, chatId, focus, onReload }: { view: DashView; c
         {!cfg.on ? (
           <div className="flex flex-col items-start gap-1.5">
             <p className="text-xs text-muted-foreground">{t('dash.plans.off')}</p>
-            <Button size="xs" variant="outline" className={cn(FIELD, TOUCH)} onClick={openSettings}>{t('dash.plans.offOpen')}</Button>
+            <Button size="xs" variant="outline" className={cn(FIELD, TOUCH)} onClick={() => openSettings()}>{t('dash.plans.offOpen')}</Button>
           </div>
         ) : (
           <>

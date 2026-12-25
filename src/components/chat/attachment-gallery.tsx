@@ -4,12 +4,14 @@ import { FileText } from '@phosphor-icons/react'
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import type { Message } from "@/lib/types"
 import { DEFAULT_AVATAR } from '../../lib/utils'
+import { useT } from "@/hooks/use-t"
 
 type Attachment = NonNullable<Message["attachments"]>[number]
 
 /** Renders message attachments: image thumbnails (click for lightbox) and file
  *  chips. A generated picture shows large, with the prompt that drew it. */
 export function AttachmentGallery({ attachments, picture = false }: { attachments?: Message["attachments"]; picture?: boolean }) {
+  const t = useT()
   const [lightbox, setLightbox] = useState<Attachment | null>(null)
   if (!attachments || attachments.length === 0) return null
 
@@ -26,7 +28,7 @@ export function AttachmentGallery({ attachments, picture = false }: { attachment
               type="button"
               onClick={() => setLightbox(a)}
               className="overflow-hidden rounded-md border border-border transition-opacity hover:opacity-90"
-              aria-label={`View image ${a.name}`}
+              aria-label={t('u.attachmentGallery.viewImage', { name: a.name })}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={a.url || DEFAULT_AVATAR} alt={a.name} className={picture ? "max-h-96 max-w-full object-contain" : "max-h-40 max-w-60 object-cover"} />
@@ -49,7 +51,7 @@ export function AttachmentGallery({ attachments, picture = false }: { attachment
       )}
       <Dialog open={!!lightbox} onOpenChange={(v) => !v && setLightbox(null)}>
         <DialogContent className="max-w-3xl p-2">
-          <DialogTitle className="sr-only">{lightbox?.name ?? "Image"}</DialogTitle>
+          <DialogTitle className="sr-only">{lightbox?.name ?? t('u.attachmentGallery.image')}</DialogTitle>
           {lightbox?.url && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={lightbox.url || DEFAULT_AVATAR} alt={lightbox.name} className="max-h-[80dvh] w-full rounded object-contain" />

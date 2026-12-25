@@ -339,7 +339,7 @@ export const PlaceMapBoard = forwardRef<PlaceMapBoardHandle, {
                   </span>
                 )}
                 {!many || selected || n.here ? (
-                  <span title={n.name} className={cn('mt-0.5 break-words rounded bg-background/75 px-1 text-center text-[11px] leading-tight text-foreground', selected ? 'w-[150px]' : 'line-clamp-2 w-[92px]')}>{n.name}</span>
+                  <span title={n.name} className={cn('mt-0.5 break-words rounded bg-background/75 px-1 text-center text-caption leading-tight text-foreground', selected ? 'w-[150px]' : 'line-clamp-2 w-[92px]')}>{n.name}</span>
                 ) : null}
               </div>
             </div>

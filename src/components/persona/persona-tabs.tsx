@@ -164,32 +164,32 @@ export function PersonaSectionBody({ section, b }: { section: PersonaSection; b:
         <Block title={t('personas.sec.bindings')}>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex w-28 items-center gap-1">
-              <Label className="text-xs">Binding mode</Label>
-              <InfoTip label="About binding mode">
-                <p><strong>Default</strong>: nothing is bound; you pick the persona by hand.</p>
-                <p><strong>Lock to character</strong>: a new chat with a character you tick below starts with this persona.</p>
-                <p>Lock to chat is saved but does not change which persona a new chat starts with.</p>
+              <Label className="text-xs">{t('u.personaTabs.bindingMode')}</Label>
+              <InfoTip label={t('u.personaTabs.aboutBindingMode')}>
+                <p><strong>{t('u.personaTabs.bindingDefault')}</strong>{t('u.personaTabs.bindingDefaultHint')}</p>
+                <p><strong>{t('u.personaTabs.bindingLockCharacter')}</strong>{t('u.personaTabs.bindingLockCharacterHint')}</p>
+                <p>{t('u.personaTabs.bindingLockChatHint')}</p>
               </InfoTip>
             </div>
             <Select value={p.binding} onValueChange={(v) => update({ binding: v as never })}>
-              <SelectTrigger className="w-48 max-md:h-11" aria-label="Binding mode"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-48 max-md:h-11" aria-label={t('u.personaTabs.bindingMode')}><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="default">Default</SelectItem>
-                <SelectItem value="character">Lock to character</SelectItem>
-                <SelectItem value="chat">Lock to chat</SelectItem>
+                <SelectItem value="default">{t('u.personaTabs.bindingDefault')}</SelectItem>
+                <SelectItem value="character">{t('u.personaTabs.bindingLockCharacter')}</SelectItem>
+                <SelectItem value="chat">{t('u.personaTabs.lockToChat')}</SelectItem>
               </SelectContent>
             </Select>
             <ChangedWord id="binding" />
             <label className="flex min-h-11 items-center gap-2 text-xs text-muted-foreground">
-              <Switch checked={p.autoLock} onCheckedChange={(v) => update({ autoLock: v })} aria-label="Auto-lock" />
-              Auto-lock
+              <Switch checked={p.autoLock} onCheckedChange={(v) => update({ autoLock: v })} aria-label={t('u.personaTabs.autoLock')} />
+              {t('u.personaTabs.autoLock')}
             </label>
             <ChangedWord id="autoLock" />
-            <InfoTip label="About auto-lock">When two personas are bound to the same character, the auto-locked one is chosen for new chats with it.</InfoTip>
+            <InfoTip label={t('u.personaTabs.aboutAutoLock')}>{t('u.personaTabs.aboutAutoLockHint')}</InfoTip>
           </div>
           {p.binding === 'character' && (
             <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-1.5"><Label className="text-xs">Bound characters</Label><ChangedWord id="boundCharacterIds" /></div>
+              <div className="flex items-center gap-1.5"><Label className="text-xs">{t('u.personaTabs.boundCharacters')}</Label><ChangedWord id="boundCharacterIds" /></div>
               <div className="flex flex-wrap gap-1.5">
                 {b.characters.filter((c) => !c.isGroup).map((c) => (
                   <button
@@ -220,18 +220,18 @@ export function PersonaSectionBody({ section, b }: { section: PersonaSection; b:
       return (
         <Block title={t('personas.sec.colours')}>
           <div className="flex flex-wrap items-center gap-3">
-            <Label className="w-36 text-xs">Dialogue colour</Label>
+            <Label className="w-36 text-xs">{t('u.personaTabs.dialogueColour')}</Label>
             <input
               type="color"
               value={p.dialogueColor || '#888888'}
               onChange={(e) => update({ dialogueColor: e.target.value })}
-              aria-label="Dialogue colour"
+              aria-label={t('u.personaTabs.dialogueColour')}
               className="size-10 cursor-pointer rounded border-0 bg-transparent p-0 md:size-8"
             />
-            <span className="text-xs text-muted-foreground">{p.dialogueColor || 'the theme\'s quote colour'}</span>
+            <span className="text-xs text-muted-foreground">{p.dialogueColor || t('u.personaTabs.themeQuoteColour')}</span>
             <ChangedWord id="dialogueColor" />
-            {p.dialogueColor && <Button variant="ghost" size="sm" className="max-md:h-11" onClick={() => update({ dialogueColor: '' })}>Reset</Button>}
-            <InfoTip label="About dialogue colour">The colour of this persona&apos;s quoted speech in the chat. A message takes the colour of the persona it was sent under, so changing it repaints that persona&apos;s earlier messages too.</InfoTip>
+            {p.dialogueColor && <Button variant="ghost" size="sm" className="max-md:h-11" onClick={() => update({ dialogueColor: '' })}>{t('u.personaTabs.reset')}</Button>}
+            <InfoTip label={t('u.personaTabs.aboutDialogueColour')}>{t('u.personaTabs.aboutDialogueColourHint')}</InfoTip>
           </div>
         </Block>
       )

@@ -30,7 +30,7 @@ export function TagRow<T>({ chips, counts, render }: {
       </div>
       <div ref={twin} aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 top-0 flex flex-wrap items-center gap-1.5 py-0.5">
         {chips.map(({ name }) => (
-          <span key={name} className="shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px]">{name} <span>{counts.get(name) ?? 0}</span></span>
+          <span key={name} className="shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-caption">{name} <span>{counts.get(name) ?? 0}</span></span>
         ))}
       </div>
     </div>

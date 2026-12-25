@@ -487,8 +487,8 @@ function SpriteWindow({ chatId, win, member, said, outfits, view, mood, hideEmpt
           onClick={() => { if (movedRef.current) { movedRef.current = false; return } setFolded(false) }}
           className="block overflow-hidden rounded-full border border-border/60 bg-card shadow-lg ring-primary/50 hover:ring-2"
           style={{ width: CHIP, height: CHIP }}
-          aria-label={`Show ${label}`}
-          title={`${label} (click to show, drag to move)`}
+          aria-label={t('u.expressionPanel.showAria', { label })}
+          title={t('u.expressionPanel.chipTitle', { label })}
         >
           <img src={sprite.url} alt="" draggable={false} onError={(e) => onImageError(e.currentTarget, () => markBroken(sprite.url))} className="size-full object-cover object-top" />
         </button>
@@ -522,7 +522,7 @@ function SpriteWindow({ chatId, win, member, said, outfits, view, mood, hideEmpt
             onPointerDown={loose ? undefined : startDrag}
             role={picture ? 'img' : undefined}
             aria-label={picture ? label : undefined}
-            title={picture ? (loose ? label : `${label} (drag to move)`) : undefined}
+            title={picture ? (loose ? label : t('u.expressionPanel.dragToMove', { label })) : undefined}
             data-transparent={transparent || undefined}
           >
             <div
@@ -645,8 +645,8 @@ function WindowControls({ t, grip, faint, startDrag, menu, onFold, onResizeStart
           onPointerDown={(e) => e.stopPropagation()}
           onClick={onFold}
           className={cn(btn, reveal, 'right-1 top-1')}
-          aria-label="Fold the sprite"
-          title="Fold into a small chip"
+          aria-label={t('u.expressionPanel.foldAria')}
+          title={t('u.expressionPanel.foldTitle')}
         >
           <X className="size-4" aria-hidden="true" />
         </button>
@@ -657,8 +657,8 @@ function WindowControls({ t, grip, faint, startDrag, menu, onFold, onResizeStart
         className={cn(btn, reveal, 'bottom-1 right-1 cursor-ns-resize touch-none')}
         role="separator"
         aria-orientation="horizontal"
-        aria-label="Resize the sprite"
-        title="Drag to resize, double-click for the default size"
+        aria-label={t('u.expressionPanel.resizeAria')}
+        title={t('u.expressionPanel.resizeTitle')}
       >
         <ArrowsOutLineVertical className="size-4" aria-hidden="true" />
       </span>

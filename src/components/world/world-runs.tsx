@@ -40,12 +40,12 @@ function RunRow({ run, shown }: { run: WorldRun; shown: boolean }) {
           {relativeTime(run.at)}
         </time>
 
-        <Badge variant="secondary" className="text-[11px]">
+        <Badge variant="secondary" className="text-caption">
           {reasonLabel}
         </Badge>
 
         {run.retried && (
-          <Badge variant="outline" className="text-[10px] text-muted-foreground">
+          <Badge variant="outline" className="text-caption text-muted-foreground">
             {t('world.runs.retried')}
           </Badge>
         )}
@@ -57,7 +57,7 @@ function RunRow({ run, shown }: { run: WorldRun; shown: boolean }) {
         )}
 
         {run.error && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-[11px] text-destructive">
+          <span className="inline-flex items-center gap-1 rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-caption text-destructive">
             <Warning className="size-3" aria-hidden="true" />
             {t(`world.runs.err.${run.error}` as MsgKey)}
           </span>
@@ -76,7 +76,7 @@ function RunRow({ run, shown }: { run: WorldRun; shown: boolean }) {
         {run.ms > 0 && <span>{formatSeconds(run.ms)} s</span>}
       </div>
 
-      <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-muted-foreground">
+      <div className="mt-1 flex flex-wrap gap-2 text-caption text-muted-foreground">
         {run.model && <span className="font-mono break-all">{run.model}</span>}
         {run.limit && <span>{t('world.runs.limit', { max: run.limit.max })}</span>}
       </div>

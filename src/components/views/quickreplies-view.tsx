@@ -140,7 +140,7 @@ export function QuickRepliesView() {
                     >
                       <Trash className="size-3.5" aria-hidden="true" />
                     </Button>
-                    <div className="flex w-full flex-wrap items-center gap-3 pl-8 text-[11px] text-muted-foreground">
+                    <div className="flex w-full flex-wrap items-center gap-3 pl-8 text-caption text-muted-foreground">
                       <span>{t('sc.auto')}</span>
                       {EVENTS.map((k) => (
                         <label key={k} className="flex items-center gap-1 max-md:min-h-10">

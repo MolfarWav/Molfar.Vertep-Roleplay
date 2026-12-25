@@ -49,21 +49,21 @@ function SpriteCell({ s, isDefault, onZoom, onDefault, onDelete, onReplace }: {
     <div className="flex min-w-0 flex-col items-center gap-1 rounded-md border border-border p-2">
       {s.url ? (
         <button type="button" onClick={onZoom} className="cursor-zoom-in rounded" aria-label={t('sprites.slotOpen', { name: s.name })}>
-          <img src={s.url} alt={`${s.name} expression`} loading="lazy" decoding="async" className="size-16 rounded object-cover" />
+          <img src={s.url} alt={t('sprites.alt', { name: s.name })} loading="lazy" decoding="async" className="size-16 rounded object-cover" />
         </button>
       ) : (
-        <div className="flex size-16 items-center justify-center rounded bg-muted text-[10px] text-muted-foreground">{t('sprites.slotEmpty')}</div>
+        <div className="flex size-16 items-center justify-center rounded bg-muted text-caption text-muted-foreground">{t('sprites.slotEmpty')}</div>
       )}
-      <span className="flex w-full min-w-0 items-center gap-1 text-[11px]">
+      <span className="flex w-full min-w-0 items-center gap-1 text-caption">
         <button type="button" className="min-w-0 flex-1 truncate text-left hover:text-primary max-md:min-h-8" title={t('sprites.slotDefault')} onClick={onDefault}>
           {s.name}
         </button>
-        {isDefault && <Badge variant="secondary" className="text-[9px]">{t('sprites.defBadge')}</Badge>}
+        {isDefault && <Badge variant="secondary" className="text-caption">{t('sprites.defBadge')}</Badge>}
         <button type="button" className="text-muted-foreground hover:text-destructive max-md:p-2" aria-label={t('sprites.slotDelete', { name: s.name })} onClick={onDelete}>
           <X className="size-3" aria-hidden="true" />
         </button>
       </span>
-      <label className="cursor-pointer text-[10px] text-cta hover:underline max-md:py-1.5 max-md:text-xs">
+      <label className="cursor-pointer text-caption text-cta hover:underline max-md:py-1.5 max-md:text-xs">
         {t('sprites.slotReplace')}
         <input type="file" accept="image/*" className="hidden" aria-label={t('sprites.slotReplaceAria', { name: s.name })} onChange={(ev) => { onReplace(ev.target.files?.[0]); ev.target.value = '' }} />
       </label>
@@ -77,8 +77,7 @@ function SpriteCell({ s, isDefault, onZoom, onDefault, onDelete, onReplace }: {
  * Adding files goes through the dialog (sprite-batch-dialog.tsx) and then one progress card (#169, #170).
  */
 export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch: Partial<Character>) => void; cRef: { current: Character }; layout?: LayoutMode }) {
-  const uk = useUk()
-  const t = useT()
+    const t = useT()
   const [confirm, confirmDialog] = useConfirm()
   const [newExpression, setNewExpression] = useState('')
   const [zoom, setZoom] = useState<{ src: string; title: string } | null>(null)
@@ -275,7 +274,7 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
             value={newExpression}
             onChange={(e) => setNewExpression(e.target.value.replace(/[^a-zA-Z0-9-_ ]/g, ''))}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSlot() } }}
-            placeholder="joy"
+            placeholder={t('u.spritesPanel.placeholderJoy')}
             className="h-8 w-36 text-xs max-md:h-10"
             aria-label={t('sprites.addSlotName')}
           />
@@ -297,7 +296,7 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
       </div>
 
         </div>) },
-        c.expressions.length === 0 && { id: 'empty', label: uk ? 'Ще немає спрайтів' : 'No sprites yet', content: (
+        c.expressions.length === 0 && { id: 'empty', label: t('u.spritesPanel.noSpritesYet'), content: (
         <div className="flex flex-col items-start gap-2 rounded-md border border-dashed border-border p-4 text-xs text-muted-foreground">
           <p>{t('sprites.empty')}</p>
           <Button variant="outline" size="sm" className="max-md:h-10" disabled={busy} onClick={() => input.current?.click()}>
@@ -305,14 +304,14 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
           </Button>
         </div>
         ) },
-        !sets && c.expressions.length > 0 && { id: 'all', label: uk ? 'Спрайти' : 'Sprites', content: <div className="flex flex-col gap-2">{viewBlocks('', DEFAULT_OUTFIT, c.expressions)}</div> },
+        !sets && c.expressions.length > 0 && { id: 'all', label: t('u.spritesPanel.sprites'), content: <div className="flex flex-col gap-2">{viewBlocks('', DEFAULT_OUTFIT, c.expressions)}</div> },
         ...(sets ? sections.map((sec) => ({ id: 'set:' + (sec.key || '__shared__'), label: sec.label || t('sprites.cardItself'), content: (
         <section className="flex flex-col gap-2" aria-label={sec.label || t('sprites.cardItself')} data-testid="sprite-section">
           {sec.label && (
             <header className="flex flex-wrap items-baseline gap-x-2 border-b border-border pb-1">
               <h3 className="text-sm font-medium">{sec.label}</h3>
-              <span className="text-[11px] text-muted-foreground">{t('sprites.count', { n: sec.list.length })}</span>
-              {sec.note && <span className="min-w-0 text-[11px] text-muted-foreground">{sec.note}</span>}
+              <span className="text-caption text-muted-foreground">{t('sprites.count', { n: sec.list.length })}</span>
+              {sec.note && <span className="min-w-0 text-caption text-muted-foreground">{sec.note}</span>}
             </header>
           )}
           {sec.list.length === 0 && <p className="text-xs text-muted-foreground">{t('sprites.emptyCharacter', { name: sec.label })}</p>}
@@ -332,14 +331,14 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
                     {open ? <CaretDown className="size-4 shrink-0" aria-hidden="true" /> : <CaretRight className="size-4 shrink-0" aria-hidden="true" />}
                     <span className="min-w-0 truncate">{outfit === DEFAULT_OUTFIT ? t('sprites.outfitDefault') : outfit}</span>
                     <span className="shrink-0 font-normal text-muted-foreground">{t('sprites.count', { n: list.length })}</span>
-                    {isWorn && <Badge variant="secondary" className="shrink-0 text-[9px]">{t('sprites.worn')}</Badge>}
+                    {isWorn && <Badge variant="secondary" className="shrink-0 text-caption">{t('sprites.worn')}</Badge>}
                   </button>
                   {!isWorn && (
-                    <Button variant="ghost" size="sm" className="h-7 text-[11px] max-md:h-10" onClick={() => up({ outfit: low(outfit) === DEFAULT_OUTFIT ? undefined : outfit })}>
+                    <Button variant="ghost" size="sm" className="h-7 text-caption max-md:h-10" onClick={() => up({ outfit: low(outfit) === DEFAULT_OUTFIT ? undefined : outfit })}>
                       {t('sprites.wear')}
                     </Button>
                   )}
-                  <Button variant="ghost" size="sm" className="h-7 text-[11px] text-muted-foreground hover:text-destructive max-md:h-10" onClick={() => { void deleteOutfit(sec.key, outfit, list.length) }}>
+                  <Button variant="ghost" size="sm" className="h-7 text-caption text-muted-foreground hover:text-destructive max-md:h-10" onClick={() => { void deleteOutfit(sec.key, outfit, list.length) }}>
                     <Trash className="size-3.5" aria-hidden="true" /> {t('sprites.deleteOutfit')}
                   </Button>
                 </div>

@@ -80,7 +80,7 @@ export function KeywordTest({ open, onOpenChange, book, engineBook, title }: { o
               {sortedChats.map((c) => <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>)}
             </SelectContent>
           </Select>
-          <p className="text-[11px] text-muted-foreground">{t('lore.test.chatHint')}</p>
+          <p className="text-caption text-muted-foreground">{t('lore.test.chatHint')}</p>
         </div>
         {hasScene && (
           <fieldset className="flex flex-col gap-2 rounded-lg border border-border p-3" data-testid="kw-test-scene">
@@ -109,7 +109,7 @@ export function KeywordTest({ open, onOpenChange, book, engineBook, title }: { o
                 </Select>
               </div>
             </div>
-            <p className="text-[11px] text-muted-foreground">{t('lore.test.sceneHint')}</p>
+            <p className="text-caption text-muted-foreground">{t('lore.test.sceneHint')}</p>
           </fieldset>
         )}
         <div className="flex min-h-0 flex-col gap-1.5" aria-live="polite">

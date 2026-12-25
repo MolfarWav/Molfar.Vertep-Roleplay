@@ -180,6 +180,10 @@ export function withBuiltinThemes(themes: ThemePreset[]): ThemePreset[] {
 // No seeds: the data bank starts EMPTY (uploads register real files).
 
 // ── Default settings ──
+/** What a new install shows less of than `defaultSettings`, which old saves are filled up from. The same values stand in
+ *  `data/settings.json`, the file a new install starts with. */
+export const NEW_INSTALL = { showTokens: false, showCache: false, showModelIcons: false, showGenTimer: false } as const satisfies Partial<AppSettings>
+
 export function defaultSettings(): AppSettings {
   return {
     themeMode: 'dark', activeThemeId: 'theme_vertep', displayMode: 'bubbles',

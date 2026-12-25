@@ -76,6 +76,7 @@ export function DashPhoneSheet({ chatId, view, here, focus, onFocus, onReload, a
   tab?: DashTabId
   onTab?: (id: DashTabId) => void
 }) {
+  const t = useT()
   const [chartStat, setChartStat] = useState<DispositionStat>('trust')
   const [own, setOwn] = useState<DashTabId>('person')
   const tab = tabIn ?? own
@@ -104,7 +105,7 @@ export function DashPhoneSheet({ chatId, view, here, focus, onFocus, onReload, a
           ) : id === 'quests' ? (
             <QuestsPanel editing={editing} resetToken={resetToken} view={view} full allPlans chatId={chatId} focus={focus} onReload={onReload} />
           ) : id === 'notes' ? (
-            <DashCustomGrid tab="notes" items={[{ id: 'notebook', label: 'Notebook', content: <Notebook name={focus} char={char} userName={userName} /> }, { id: 'journal', label: 'Journal', content: <JournalBox chatId={chatId} name={focus} char={char} turn={view.turn} journal={journalOf(view)} wants={leadPlanText(view, focus)} /> }]} editing={editing} resetToken={resetToken} defaultSpan={4} />
+            <DashCustomGrid tab="notes" items={[{ id: 'notebook', label: t('u.dashPhone.notebook'), content: <Notebook name={focus} char={char} userName={userName} /> }, { id: 'journal', label: t('u.dashPhone.journal'), content: <JournalBox chatId={chatId} name={focus} char={char} turn={view.turn} journal={journalOf(view)} wants={leadPlanText(view, focus)} /> }]} editing={editing} resetToken={resetToken} defaultSpan={4} />
           ) : (
             <div className="flex flex-col gap-3 p-2">
               <EventList events={view.events} userName={userName} />

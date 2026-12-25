@@ -68,7 +68,7 @@ export function ImageModelSection({ chatId }: { chatId: string | null }) {
             {models.map((m) => (
               <SelectItem key={`${m.provider}/${m.id}`} value={`${m.provider}/${m.id}`}>
                 <span className="text-xs">{m.favorite?.name || m.label}</span>
-                <span className="ml-1.5 text-[10px] text-muted-foreground">{m.connectionName ?? m.provider}</span>
+                <span className="ml-1.5 text-caption text-muted-foreground">{m.connectionName ?? m.provider}</span>
               </SelectItem>
             ))}
           </SelectGroup>

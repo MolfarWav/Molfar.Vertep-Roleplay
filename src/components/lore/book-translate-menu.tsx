@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useApp } from '@/lib/store'
 import { TRANSLATE_LANGUAGES, loadTranslateTo, saveTranslateTo } from '@/lib/card-translate'
 import { isTranslating, translateLorebook } from '@/lib/card-translate-store'
-import { resolveLanguage } from '@/lib/i18n'
+import { resolveLanguage, languageName } from '@/lib/i18n'
 import { useT } from '@/hooks/use-t'
 import type { Lorebook } from '@/lib/types'
 
@@ -45,7 +45,7 @@ export function BookTranslateDialog({ book, open, onOpenChange }: { book: Lorebo
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {TRANSLATE_LANGUAGES.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+              {TRANSLATE_LANGUAGES.map((l) => <SelectItem key={l} value={l}>{languageName(l)}</SelectItem>)}
             </SelectContent>
           </Select>
         </label>

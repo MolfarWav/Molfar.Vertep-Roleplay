@@ -207,9 +207,9 @@ function LineEditor({
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" className="max-md:h-10" disabled={empty || busy} onClick={() => void submit()}>{submitLabel}</Button>
         <Button size="sm" variant="outline" className="max-md:h-10" disabled={busy} onClick={onCancel}>{t('home.cancel')}</Button>
-        <span className={cn('ml-auto text-[11px] tabular-nums text-muted-foreground', text.length >= max && 'text-amber-700 dark:text-amber-300')}>{text.length}/{max}</span>
+        <span className={cn('ml-auto text-caption tabular-nums text-muted-foreground', text.length >= max && 'text-amber-700 dark:text-amber-300')}>{text.length}/{max}</span>
       </div>
-      {empty && <p className="text-[11px] text-muted-foreground">{t('mem.ln.empty')}</p>}
+      {empty && <p className="text-caption text-muted-foreground">{t('mem.ln.empty')}</p>}
     </div>
   )
 }

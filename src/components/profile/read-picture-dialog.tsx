@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { readImage } from '@/lib/charx'
 import { APPEARANCE, emptyFields, skippedFields, type Profile } from '@/lib/profile'
 import { hasPortrait, toBase64, type Image, type VisionModel } from '@/components/character/structure-draft'
+import { useT } from '@/hooks/use-t'
 
 const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
 const MAX_BYTES = 6 * 1024 * 1024
@@ -34,6 +35,7 @@ export function ReadPictureDialog({ open, onOpenChange, profile, avatar, vision,
   busy: boolean
   onRead: (fields: Record<string, string[]>, image: Image, model: string | undefined, replace: boolean) => void
 }) {
+  const t = useT()
   const [picked, setPicked] = useState<{ url: string; image: Image } | null>(null)
   const [replace, setReplace] = useState(readReplace)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -49,15 +51,15 @@ export function ReadPictureDialog({ open, onOpenChange, profile, avatar, vision,
 
   const pick = (file: File | undefined) => {
     if (!file) return
-    if (!TYPES.includes(file.type)) { toast.error('Pick a PNG, JPEG, WebP or GIF picture.'); return }
-    if (file.size > MAX_BYTES) { toast.error('That picture is over 6 MB. Pick a smaller one.'); return }
+    if (!TYPES.includes(file.type)) { toast.error(t('u.readPictureDialog.pickType')); return }
+    if (file.size > MAX_BYTES) { toast.error(t('u.readPictureDialog.tooBig')); return }
     const reader = new FileReader()
     reader.onload = () => {
       const url = String(reader.result ?? '')
       const data = url.slice(url.indexOf(',') + 1)
       setPicked({ url, image: { data, mimeType: file.type } })
     }
-    reader.onerror = () => toast.error('Could not read that file.')
+    reader.onerror = () => toast.error(t('u.readPictureDialog.couldNotReadFile'))
     reader.readAsDataURL(file)
   }
 
@@ -67,13 +69,13 @@ export function ReadPictureDialog({ open, onOpenChange, profile, avatar, vision,
     const fields = replace
       ? { appearance: APPEARANCE.map(([k]) => k).filter((k) => !skip.has(k)) }
       : emptyFields(profile, 'appearance')
-    if (!Object.keys(fields).length) { toast.info('Nothing is empty here.'); return }
+    if (!Object.keys(fields).length) { toast.info(t('u.readPictureDialog.nothingEmpty')); return }
     let image = picked?.image
     if (!image && portrait) {
       const img = await readImage(portrait)
       if (img) image = { data: toBase64(img.bytes), mimeType: `image/${img.ext}` }
     }
-    if (!image) { toast.error('Could not read the picture. Attach another one.'); return }
+    if (!image) { toast.error(t('u.readPictureDialog.couldNotReadPicture')); return }
     onOpenChange(false)
     onRead(fields, image, vision.override, replace)
   }
@@ -81,58 +83,58 @@ export function ReadPictureDialog({ open, onOpenChange, profile, avatar, vision,
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
-        <DialogHeader><DialogTitle>Read the appearance from a picture</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{t('u.readPictureDialog.title')}</DialogTitle></DialogHeader>
         <div className="flex flex-col gap-4">
           <div className="flex items-start gap-3">
             {shown
-              ? <img src={shown} alt="Portrait to read" className="size-24 shrink-0 rounded-lg border border-border object-cover" />
+              ? <img src={shown} alt={t('u.readPictureDialog.portraitAlt')} className="size-24 shrink-0 rounded-lg border border-border object-cover" />
               : <div className="flex size-24 shrink-0 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground"><ImageIcon className="size-6" aria-hidden="true" /></div>}
             <div className="flex min-w-0 flex-col gap-2">
-              {!shown && <p className="text-sm text-muted-foreground">No picture on this card yet. Attach one.</p>}
-              {picked && portrait && <p className="text-xs text-muted-foreground">Using the picture you picked, not the portrait.</p>}
+              {!shown && <p className="text-sm text-muted-foreground">{t('u.readPictureDialog.noPicture')}</p>}
+              {picked && portrait && <p className="text-xs text-muted-foreground">{t('u.readPictureDialog.usingPicked')}</p>}
               <input
                 ref={fileInput}
                 type="file"
                 accept={TYPES.join(',')}
                 className="sr-only"
-                aria-label="Picture to read"
+                aria-label={t('u.readPictureDialog.pictureLabel')}
                 onChange={(e) => { pick(e.target.files?.[0]); e.target.value = '' }}
               />
               <Button variant="outline" size="sm" className="w-fit" onClick={() => fileInput.current?.click()}>
-                {shown ? 'Use another picture…' : 'Attach a picture…'}
+                {shown ? t('u.readPictureDialog.useAnother') : t('u.readPictureDialog.attach')}
               </Button>
-              <p className="text-xs text-muted-foreground">The picture goes only to the model in this one request.</p>
+              <p className="text-xs text-muted-foreground">{t('u.readPictureDialog.localOnly')}</p>
             </div>
           </div>
 
           <p className="text-sm" data-testid="read-picture-model">
-            {reader ? <>Reads with <span className="font-medium">{vision.named(reader)}</span>.</> : 'No connected model reads pictures.'}
-            <span className="block text-xs text-muted-foreground">The model is chosen under Models, at the top of the Profile tab.</span>
+            {reader ? <>{t('u.readPictureDialog.readsWith')} <span className="font-medium">{vision.named(reader)}</span>.</> : t('u.readPictureDialog.noVisionModel')}
+            <span className="block text-xs text-muted-foreground">{t('u.readPictureDialog.modelChosenHint')}</span>
           </p>
 
           <div className="flex flex-col gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
             <p className="flex items-start gap-2 text-sm">
               <Warning className="mt-0.5 size-4 shrink-0 text-amber-500" aria-hidden="true" />
-              This needs a model that reads pictures (a vision model). A text-only model fails with an error.
+              {t('u.readPictureDialog.needsVision')}
             </p>
             {none
-              ? <p className="text-muted-foreground">None of your connected models reads pictures. Families that do include Gemini, GPT-4o and GPT-4.1, Qwen-VL, Pixtral and Llama 3.2 Vision: add one in Settings → Connections and models; its Vision model then picks the cheapest one by itself.</p>
-              : <p className="text-muted-foreground">Your models that read pictures: {vision.models.map(label).join(', ')}</p>}
+              ? <p className="text-muted-foreground">{t('u.readPictureDialog.noneConnected')}</p>
+              : <p className="text-muted-foreground">{t('u.readPictureDialog.yourModels')} {vision.models.map(label).join(', ')}</p>}
           </div>
 
           <div className="flex items-start gap-2">
             <Checkbox id={checkId} checked={replace} onCheckedChange={(v) => { setReplace(v === true); rememberReplace(v === true) }} />
             <Label htmlFor={checkId} className="flex flex-col items-start gap-0.5 text-sm font-normal leading-snug">
-              Rewrite fields that are already filled
-              <span className="text-xs text-muted-foreground">{replace ? 'Replaces every Appearance field with what the picture shows. Untick to fill only the empty ones.' : 'Fills only the empty Appearance fields. Tick to replace all of them.'}</span>
+              {t('u.readPictureDialog.rewriteFields')}
+              <span className="text-xs text-muted-foreground">{replace ? t('u.readPictureDialog.replaceHintOn') : t('u.readPictureDialog.replaceHintOff')}</span>
             </Label>
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>{t('u.readPictureDialog.cancel')}</Button>
           <Button size="sm" disabled={busy || !shown || !reader} onClick={() => void read()}>
             {busy && <CircleNotch className="size-4 animate-spin" aria-hidden="true" />}
-            {busy ? 'Reading…' : 'Read'}
+            {busy ? t('u.readPictureDialog.reading') : t('u.readPictureDialog.read')}
           </Button>
         </DialogFooter>
       </DialogContent>

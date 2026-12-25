@@ -618,7 +618,7 @@ export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
       {!unavailable && (
         <p className="flex flex-wrap items-center gap-x-2 text-caption text-muted-foreground">
           {t('soul.noticeElsewhere')}
-          {overChat && <Button variant="link" size="sm" className="h-auto p-0 max-md:min-h-10" onClick={openDashSettings}>{t('soul.noticeOpen')}</Button>}
+          {overChat && <Button variant="link" size="sm" className="h-auto p-0 max-md:min-h-10" onClick={() => openDashSettings('how')}>{t('soul.noticeOpen')}</Button>}
         </p>
       )}
 

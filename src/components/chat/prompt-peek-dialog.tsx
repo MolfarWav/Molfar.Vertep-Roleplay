@@ -77,8 +77,8 @@ export function PromptPeekDialog({
   // msg: -1 = the system prompt, else the index in data.messages (what sourceSpans refer to)
   const blocks = data
     ? [
-        ...(data.systemPrompt ? [{ role: 'system', content: data.systemPrompt, name: 'System prompt', msg: -1 }] : []),
-        ...data.messages.map((m, i) => ({ role: m.role, content: m.content, name: `Message ${i + 1}`, msg: i })),
+        ...(data.systemPrompt ? [{ role: 'system', content: data.systemPrompt, name: t('peek.system'), msg: -1 }] : []),
+        ...data.messages.map((m, i) => ({ role: m.role, content: m.content, name: t('peek.message', { n: i + 1 }), msg: i })),
       ]
     : []
   const sized = blocks.map((b) => ({ msg: b.msg, tokens: estimateTokens(b.content), length: b.content.length }))
@@ -127,21 +127,21 @@ export function PromptPeekDialog({
       <DialogContent className="flex max-h-[85dvh] flex-col sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex flex-wrap items-baseline gap-2">
-            {title ?? 'Prompt peek'}
-            {data && <span className="text-xs font-normal text-muted-foreground">preset: {data.presetName} · {formatTokens(total)} tokens · {blocks.length} blocks</span>}
+            {title ?? t('u.promptPeekDialog.promptPeek')}
+            {data && <span className="text-xs font-normal text-muted-foreground">{t('u.promptPeekDialog.presetLabel')} {data.presetName} · {formatTokens(total)} {t('u.promptPeekDialog.tokensUnit')} · {blocks.length} {t('u.promptPeekDialog.blocksUnit')}</span>}
           </DialogTitle>
         </DialogHeader>
         {boundary && (
           <p className="rounded-md border border-border bg-muted/30 px-2.5 py-2 text-xs text-muted-foreground" data-testid="cache-boundary-note">
-            The cache covers about <span className="font-medium text-foreground">{Math.round((boundary.at / boundary.total) * 100)}%</span> of this prompt, counted from the top ({formatTokens(boundary.at)} of {formatTokens(boundary.total)} tokens).
-            Green blocks are served from the cache, the amber one is where it ends, the rest is sent at full price. Approximate: the provider counts tokens a little differently, and anything changed above the cut puts the cut higher.
+            {t('u.promptPeekDialog.cacheCoversAbout')} <span className="font-medium text-foreground">{Math.round((boundary.at / boundary.total) * 100)}%</span> {t('u.promptPeekDialog.cacheCoversOf', { at: formatTokens(boundary.at), total: formatTokens(boundary.total) })}
+            {t('u.promptPeekDialog.cacheLegend')}
           </p>
         )}
         {worldEvent && <p className="text-xs text-muted-foreground" data-testid="world-event-note">{t('world.promptNote')}</p>}
         <div className="min-h-0 flex-1 overflow-y-auto">
           {busy && (
             <p className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-              <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> Assembling the exact prompt…
+              <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> {t('u.promptPeekDialog.assembling')}
             </p>
           )}
           {error && <p className="p-4 text-sm text-destructive">{error}</p>}
@@ -161,10 +161,10 @@ export function PromptPeekDialog({
                   )}
                 >
                   <div className="mb-1 flex items-center gap-2">
-                    <Badge variant={b.role === 'system' ? 'secondary' : b.role === 'user' ? 'outline' : 'outline'} className="text-[10px]">{b.role}</Badge>
-                    <span className="text-[11px] text-muted-foreground">{b.name}</span>
+                    <Badge variant={b.role === 'system' ? 'secondary' : b.role === 'user' ? 'outline' : 'outline'} className="text-caption">{b.role}</Badge>
+                    <span className="text-caption text-muted-foreground">{b.name}</span>
                     {states && boundary && <CacheTag state={states[i]!} within={i === boundary.block ? boundary.within : 0} />}
-                    <span className="ml-auto text-[11px] text-muted-foreground">{formatTokens(estimateTokens(b.content))} tok</span>
+                    <span className="ml-auto text-caption text-muted-foreground">{formatTokens(estimateTokens(b.content))} {t('u.promptPeekDialog.tokUnit')}</span>
                   </div>
                   <MarkedPre
                     text={b.content}
@@ -177,8 +177,8 @@ export function PromptPeekDialog({
               ))}
               {rawRequest && (
                 <details className="rounded-md border border-border px-2.5 py-2">
-                  <summary className="cursor-pointer text-[11px] text-muted-foreground">Raw request (exactly what the API receives)</summary>
-                  <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-muted-foreground">{rawRequest}</pre>
+                  <summary className="cursor-pointer text-caption text-muted-foreground">{t('u.promptPeekDialog.rawRequest')}</summary>
+                  <pre className="mt-2 whitespace-pre-wrap break-words font-mono text-caption leading-relaxed text-muted-foreground">{rawRequest}</pre>
                 </details>
               )}
             </div>

@@ -354,7 +354,7 @@ function STImportSection({ onBackup }: { onBackup: () => void }) {
         return true
       } catch (e) {
         // a plain sentence for the player; the parser's own text goes into the toast's description
-        toast.error(tNow("imp.err.presetDamaged"), { description: (e as Error).message || "invalid JSON" })
+        toast.error(tNow("imp.err.presetDamaged"), { description: (e as Error).message || tNow("u.presetsView.invalidJson") })
         return false
       }
     })

@@ -106,7 +106,7 @@ export function LorebooksView() {
     if (added) {
       // one list refresh: the WS look_changed echo does the full hydrate
       await (lastId ? refreshLorebooks() : hydrate())
-      toast.success(`Imported ${added} book${added > 1 ? 's' : ''}`)
+      toast.success(t('u.lorebooksView.imported', { n: added }))
       if (lastId) select(lastId)
       else { const last = useApp.getState().lorebooks.at(-1); if (last) select(last.id) }
     }
@@ -239,7 +239,7 @@ export function LorebooksView() {
 
 const SORTS = ['order', 'title', 'tokens', 'priority', 'trigger'] as const
 
-const newEntry = (): LoreEntry => ({ id: uid('we'), title: 'New entry', memo: '', keys: [], keysRegex: false, secondaryKeys: [], logic: 'AND_ANY', status: 'normal', content: '', position: 'after_char', depth: 4, role: 'system', order: 100, probability: 100, useProbability: false, group: '', groupWeight: 100, groupPrioritize: false, sticky: 0, cooldown: 0, delay: 0, enabled: true, characterFilter: [], characterFilterExclude: false, tagFilter: [], triggerFilters: [], nonRecursable: false, preventFurtherRecursion: false, delayUntilRecursion: false, ignoreBudget: false, scanDepthOverride: null, caseSensitiveOverride: null, wholeWordsOverride: null, wordFormsOverride: null, groupScoringOverride: null, automationId: '', matchSources: { description: false, personality: false, scenario: false, persona: false } })
+const newEntry = (title: string): LoreEntry => ({ id: uid('we'), title, memo: '', keys: [], keysRegex: false, secondaryKeys: [], logic: 'AND_ANY', status: 'normal', content: '', position: 'after_char', depth: 4, role: 'system', order: 100, probability: 100, useProbability: false, group: '', groupWeight: 100, groupPrioritize: false, sticky: 0, cooldown: 0, delay: 0, enabled: true, characterFilter: [], characterFilterExclude: false, tagFilter: [], triggerFilters: [], nonRecursable: false, preventFurtherRecursion: false, delayUntilRecursion: false, ignoreBudget: false, scanDepthOverride: null, caseSensitiveOverride: null, wholeWordsOverride: null, wordFormsOverride: null, groupScoringOverride: null, automationId: '', matchSources: { description: false, personality: false, scenario: false, persona: false } })
 
 /** A copy that is a new entry of its own: no engine uid carried over. */
 const asCopy = (e: LoreEntry, extra?: Partial<LoreEntry>): LoreEntry => ({ ...e, ...extra, id: uid('entry'), uid: undefined })
@@ -378,7 +378,7 @@ function BookEditor({ stored, editor, onDelete, onDuplicate, onTest }: {
     if (moving.length) moveTo(moving, name)
   }
   const addEntry = (folder?: string) => {
-    const e = { ...newEntry(), ...(folder ? { folder } : {}) }
+    const e = { ...newEntry(t('u.lorebooksView.newEntry')), ...(folder ? { folder } : {}) }
     onUpdate({ entries: [e, ...book.entries] })
     setFilter('all'); setQuery('')
     if (folder) openFolder(folder)
@@ -561,7 +561,7 @@ function BookEditor({ stored, editor, onDelete, onDuplicate, onTest }: {
               folders={folders}
               onChange={(patch) => { upEntry(active.id, patch); if (patch.folder) { openFolder(patch.folder); if (!listed.includes(patch.folder)) onUpdate({ folders: addToFolderList(listed, patch.folder) }) } }}
               onDelete={() => deleteEntry(active)}
-              onDuplicate={() => { onUpdate({ entries: [...book.entries, asCopy(active, { title: `${active.title} (copy)` })] }); toast.success(t('lore.entry.duplicated')) }}
+              onDuplicate={() => { onUpdate({ entries: [...book.entries, asCopy(active, { title: t('u.lorebooksView.entryCopyTitle', { title: active.title }) })] }); toast.success(t('lore.entry.duplicated')) }}
               onCopyToBook={() => setCopyEntries([active])}
               onClose={() => setActiveId(null)}
             />

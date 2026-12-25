@@ -36,7 +36,7 @@ export interface PersonaListProps {
 
 function InUse() {
   const t = useT()
-  return <Badge variant="secondary" className="shrink-0 px-1.5 text-[10px] font-normal" data-testid="persona-in-use-badge">{t('personas.inUse')}</Badge>
+  return <Badge variant="secondary" className="shrink-0 px-1.5 text-caption font-normal" data-testid="persona-in-use-badge">{t('personas.inUse')}</Badge>
 }
 
 function DefaultStar() {
@@ -48,7 +48,7 @@ function TagChip({ name, meta }: { name: string; meta: Tag | undefined }) {
   return (
     <span
       style={meta ? { backgroundColor: meta.color, color: meta.textColor, borderColor: 'transparent' } : undefined}
-      className={cn('max-w-full truncate whitespace-nowrap rounded-full border px-2 text-[11px] leading-4', !meta && 'border-border text-muted-foreground')}
+      className={cn('max-w-full truncate whitespace-nowrap rounded-full border px-2 text-caption leading-4', !meta && 'border-border text-muted-foreground')}
     >{name}</span>
   )
 }
@@ -57,9 +57,9 @@ function TagChip({ name, meta }: { name: string; meta: Tag | undefined }) {
 export function ChipLine({ pronouns, tags, tagMeta, max = 2 }: { pronouns: string; tags: string[]; tagMeta: ReadonlyMap<string, Tag>; max?: number }) {
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1">
-      {pronouns.trim() && <span className="whitespace-nowrap rounded-full border border-sky-500/50 px-2 text-[11px] leading-4 text-sky-700 dark:text-sky-300">{pronouns.trim()}</span>}
+      {pronouns.trim() && <span className="whitespace-nowrap rounded-full border border-sky-500/50 px-2 text-caption leading-4 text-sky-700 dark:text-sky-300">{pronouns.trim()}</span>}
       {tags.slice(0, max).map((n) => <TagChip key={n} name={n} meta={tagMeta.get(n)} />)}
-      {tags.length > max && <span className="text-[11px] text-muted-foreground">+{tags.length - max}</span>}
+      {tags.length > max && <span className="text-caption text-muted-foreground">+{tags.length - max}</span>}
     </div>
   )
 }
@@ -149,7 +149,7 @@ export function PersonaRows({ items, activeId, previewId, selectMode, picked, on
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">{line}</span>
               </span>
-              <span className="shrink-0 text-right text-[11px] text-muted-foreground">
+              <span className="shrink-0 text-right text-caption text-muted-foreground">
                 <span className="block">{t('personas.chatsN', { n: chats })}</span>
                 <span className="block text-amber-700 dark:text-amber-400">{t('personas.tokensN', { n: formatTokens(tokens) })}</span>
               </span>

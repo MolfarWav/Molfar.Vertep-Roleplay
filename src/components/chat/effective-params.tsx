@@ -2,16 +2,18 @@ import { Fragment, useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { fetchEffectiveParams, presetRequestSide, type EffectiveParams } from '@/lib/model-params'
 import type { Preset } from '@/lib/types'
+import { useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
 
 type Applied = NonNullable<EffectiveParams['applied']>
 type Field = 'temperature' | 'max_tokens' | 'reasoning' | 'thinkingBudget'
 
-const ROWS: [Field, string][] = [['temperature', 'Temperature'], ['max_tokens', 'Max output'], ['reasoning', 'Reasoning']]
+const ROWS: [Field, MsgKey][] = [['temperature', 'ep.temperature'], ['max_tokens', 'ep.maxOutput'], ['reasoning', 'ep.reasoning']]
 
 const CHIP = {
-  model: { label: 'model', cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400', title: 'Set on this model in Settings › Connections and models' },
-  preset: { label: 'preset', cls: 'bg-sky-500/15 text-sky-600 dark:text-sky-400', title: '' },
-  provider: { label: 'provider', cls: 'bg-muted text-muted-foreground', title: "Not sent: the provider's default applies" },
+  model: { labelKey: 'u.effectiveParams.model' as const, cls: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400', titleKey: 'u.effectiveParams.modelSettingsHint' as const },
+  preset: { labelKey: 'u.effectiveParams.preset' as const, cls: 'bg-sky-500/15 text-sky-600 dark:text-sky-400', titleKey: 'u.effectiveParams.providerDefaultHint' as const },
+  provider: { labelKey: 'u.effectiveParams.provider' as const, cls: 'bg-muted text-muted-foreground', titleKey: 'u.effectiveParams.providerDefaultHint' as const },
 }
 
 function valueOf(a: Applied, f: Field): string | null {
@@ -24,6 +26,7 @@ function valueOf(a: Applied, f: Field): string | null {
  * model's Chat block (Settings) or the preset. The engine merges them the way generation does.
  */
 export function EffectiveParams({ modelRef, preset }: { modelRef: string | null; preset: Preset | undefined }) {
+  const t = useT()
   const side = presetRequestSide(preset)
   const key = modelRef ? `${modelRef}?${new URLSearchParams(side)}` : ''
   const [state, setState] = useState<{ key: string; applied: Applied | null } | null>(null)
@@ -46,19 +49,19 @@ export function EffectiveParams({ modelRef, preset }: { modelRef: string | null;
   const applied = loaded?.applied ?? null
 
   return (
-    <dl className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 border-b border-border px-3 py-2 text-[11px]" aria-label="Parameters sent with replies">
-      {ROWS.concat(applied?.thinkingBudget !== undefined ? [['thinkingBudget', 'Thinking budget']] : []).map(([f, label]) => {
+    <dl className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-0.5 border-b border-border px-3 py-2 text-caption" aria-label={t('u.effectiveParams.ariaParamsSent')}>
+      {ROWS.concat(applied?.thinkingBudget !== undefined ? [['thinkingBudget', 'ep.thinking']] : []).map(([f, label]) => {
         const value = applied ? valueOf(applied, f) : null
         const src = applied?.from[f]
         const chip = !applied ? null : value === null ? CHIP.provider : src === 'request' ? CHIP.preset : CHIP.model
         return (
           <Fragment key={f}>
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className={cn('truncate font-mono tabular-nums', value === null && 'text-muted-foreground')}>{applied ? (value ?? 'default') : '…'}</dd>
+            <dt className="text-muted-foreground">{t(label)}</dt>
+            <dd className={cn('truncate font-mono tabular-nums', value === null && 'text-muted-foreground')}>{applied ? (value ?? t('u.effectiveParams.default')) : '…'}</dd>
             <dd>
               {chip && (
-                <span className={cn('rounded px-1.5 text-[10px]', chip.cls)} title={chip === CHIP.preset ? `From the preset ${preset?.name ?? ''}` : chip.title}>
-                  {chip.label}
+                <span className={cn('rounded px-1.5 text-caption', chip.cls)} title={chip === CHIP.preset ? t('u.effectiveParams.fromPreset', { name: preset?.name ?? '' }) : t(chip.titleKey)}>
+                  {t(chip.labelKey)}
                 </span>
               )}
             </dd>
@@ -66,7 +69,7 @@ export function EffectiveParams({ modelRef, preset }: { modelRef: string | null;
         )
       })}
       {preset?.samplersOverrideModel && (
-        <dd className="col-span-3 text-[10px] text-muted-foreground">This preset's samplers win over the model's.</dd>
+        <dd className="col-span-3 text-caption text-muted-foreground">{t('u.effectiveParams.presetSamplersWin')}</dd>
       )}
     </dl>
   )

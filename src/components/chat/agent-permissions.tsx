@@ -72,7 +72,7 @@ export function AgentPermissions({ agent, open, onOpenChange, onChanged }: { age
                       <label className="flex cursor-pointer items-start gap-2.5 px-3 py-2.5 max-md:min-h-11" data-testid={`agent-perm-row-${tok}`}>
                         <Switch size="sm" className="mt-0.5 max-md:after:-inset-y-3.5" checked={on} disabled={busy} aria-label={t('ag.perm.row', { what })} onCheckedChange={(v) => void flip(tok, v)} />
                         <span className="min-w-0 flex-1 text-xs leading-snug">{what}</span>
-                        {fresh && <span className="shrink-0 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">{t('ag.update.new')}</span>}
+                        {fresh && <span className="shrink-0 rounded-full bg-amber-500/20 px-1.5 py-0.5 text-caption font-semibold text-amber-700 dark:text-amber-300">{t('ag.update.new')}</span>}
                       </label>
                     </li>
                   )
@@ -101,7 +101,7 @@ export function AgentPermissions({ agent, open, onOpenChange, onChanged }: { age
               <ul className="list-disc pl-8">{agent.unsupported.map((x) => <li key={x}>{describeNeed(x, t)}</li>)}</ul>
             </div>
           )}
-          {agent.maxCalls > 0 && <p className="text-[11px] text-muted-foreground">{t('ag.review.calls', { n: agent.maxCalls })}</p>}
+          {agent.maxCalls > 0 && <p className="text-caption text-muted-foreground">{t('ag.review.calls', { n: agent.maxCalls })}</p>}
           <AgentRunCost agent={agent} />
         </div>
         <DialogFooter className="flex-col gap-2 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">

@@ -191,7 +191,7 @@ export function ActivityTab({ chat, onChat, onRefresh }: TabProps) {
                 >
                   {rel(a.at)}
                 </span>
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-caption">
                   {t(byKeys[a.by] ?? 'lit.by.worker')}
                 </Badge>
                 <HabitIcon kind={a.kind} />

@@ -107,7 +107,7 @@ export function Dot({ kind }: { kind: NonNullable<ToolItem['dot']> }) {
 }
 
 function Badge({ children }: { children: string }) {
-  return <span className="shrink-0 rounded-full bg-background/70 px-1.5 text-[10px] font-medium leading-4 tabular-nums">{children}</span>
+  return <span className="shrink-0 rounded-full bg-background/70 px-1.5 text-caption font-medium leading-4 tabular-nums">{children}</span>
 }
 
 /** The same tools as tiles for the phone menu (40 px and up), and the carries row under them. */

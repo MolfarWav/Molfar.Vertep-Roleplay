@@ -45,7 +45,7 @@ export function CardModelPanel({ tasks, c, vision, hasPortrait, saves = 'card' }
         <span className="font-medium">{t('ct.panelTitle')}</span>
         <span className="text-muted-foreground">{t('ct.textShort')}</span>
         <span className="min-w-0 truncate font-mono" title={resolved.model}>{name}</span>
-        <span className="rounded border border-border bg-muted px-1 py-px text-[10px] text-muted-foreground">{t(`ct.src.${resolved.source}`)}</span>
+        <span className="rounded border border-border bg-muted px-1 py-px text-caption text-muted-foreground">{t(`ct.src.${resolved.source}`)}</span>
         <span className="text-muted-foreground">{t('ct.picShort')}</span>
         <span className="min-w-0 truncate font-mono" title={vision.active}>{pictureName}</span>
         {!fit.fits && (

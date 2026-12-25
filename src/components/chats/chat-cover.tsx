@@ -5,9 +5,8 @@ import { Archive, ChatCircleText, PushPin, Users } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { ChatAvatar } from '@/components/chats/chat-avatar'
 import { NeedsYouBadge } from '@/components/shell/needs-you-badge'
-import { useT } from '@/hooks/use-t'
+import { useRelativeTime, useT } from '@/hooks/use-t'
 import { chatToResume, suggestArchive } from '@/lib/chat-list'
-import { timeAgo } from '@/lib/tokens'
 import type { Character, Chat } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
@@ -23,6 +22,7 @@ export function ChatCover({ owner, members, chats, waiting, onOpen, onContinue }
   onContinue: (chatId: string) => void
 }) {
   const t = useT()
+  const ago = useRelativeTime()
   const name = owner?.name ?? t('chats.panel.unknown')
   const newest = chatToResume(chats, () => !!owner?.isGroup)!
   const many = chats.length > 1
@@ -82,7 +82,7 @@ export function ChatCover({ owner, members, chats, waiting, onOpen, onContinue }
                 <span aria-hidden="true" className="text-muted-foreground">·</span>
               </span>
             )}
-            <span className="truncate tabular-nums">{t('chats.cover.count', { n: chats.length })} · {timeAgo(newest.updatedAt)}</span>
+            <span className="truncate tabular-nums">{t('chats.cover.count', { n: chats.length })} · {ago(newest.updatedAt)}</span>
             {quiet && (
               <span className="relative z-20 ml-auto shrink-0 text-when-pinned" title={t('chats.suggest.mark')} data-testid="archive-suggest">
                 <Archive className="size-4" weight="fill" aria-label={t('chats.suggest.mark')} />

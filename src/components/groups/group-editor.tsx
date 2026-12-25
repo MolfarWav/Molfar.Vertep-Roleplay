@@ -378,8 +378,8 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
         <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
           <Button variant={layout.editing ? 'tonal' : 'outline'} size="sm" className="max-md:h-10" onClick={layout.toggle} aria-pressed={layout.editing} data-testid="group-arrange">
             <SquaresFour className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">{uk ? 'Налаштувати' : 'Customize'}</span>
-            <span className="sr-only sm:hidden">{uk ? 'Налаштувати макет' : 'Customize layout'}</span>
+            <span className="hidden sm:inline">{t('u.groupEditor.customize')}</span>
+            <span className="sr-only sm:hidden">{t('u.groupEditor.customizeLayout')}</span>
           </Button>
           <Button variant="ghost" size="sm" onClick={toggleFavorite} aria-pressed={group.favorite}>
             <Star
@@ -568,11 +568,11 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                         <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium">
                           <span className={cn('min-w-0 break-words', muted && 'text-muted-foreground line-through decoration-1')}>{m.name}</span>
                           {muted && (
-                            <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-destructive/10 px-1.5 text-[10px] font-medium text-destructive" data-testid={`group-muted-${id}`}>
+                            <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-destructive/10 px-1.5 text-caption font-medium text-destructive" data-testid={`group-muted-${id}`}>
                               <SpeakerSlash className="size-3" weight="fill" aria-hidden="true" />{t('group.ed.muted')}
                             </span>
                           )}
-                          <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-group/15 px-1.5 text-[10px] font-medium tabular-nums text-group" title={t('group.ed.talkativeness')}>
+                          <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-group/15 px-1.5 text-caption font-medium tabular-nums text-group" title={t('group.ed.talkativeness')}>
                             <ChatCircleDots className="size-3" weight="fill" aria-hidden="true" />
                             <span className="sr-only">{t('group.ed.talkativeness')}: </span>{Math.round(talk * 100)}%
                           </span>
@@ -648,7 +648,7 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                             value={talk}
                             onCommit={(val) => patchMemberSetting(id, { talkativeness: val })}
                           />
-                          <p className="text-[11px] leading-snug text-muted-foreground">{t('group.ed.talkHint')}</p>
+                          <p className="text-caption leading-snug text-muted-foreground">{t('group.ed.talkHint')}</p>
                           <Button
                             size="sm"
                             variant="outline"

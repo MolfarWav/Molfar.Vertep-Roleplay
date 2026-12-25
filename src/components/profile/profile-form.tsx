@@ -29,6 +29,7 @@ import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { FieldDescription } from '@/components/ui/field'
 import { useT } from '@/hooks/use-t'
+import { t as tNow, type MsgKey } from '@/lib/i18n'
 import { ListsAreNotes, SummaryBlock, SummaryContext, type SummaryControls } from '@/components/profile/profile-summary'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { cn } from '@/lib/utils'
@@ -94,35 +95,27 @@ const ACCENTS = {
 } as const
 
 type IconType = ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' }>
-interface SectionMeta { id: FormId; title: string; Icon: IconType; accent: keyof typeof ACCENTS; switchable: boolean; hint?: string }
+interface SectionMeta { id: FormId; titleKey: MsgKey; Icon: IconType; accent: keyof typeof ACCENTS; switchable: boolean; hintKey?: MsgKey }
 
 const SECTIONS: readonly SectionMeta[] = [
-  { id: 'identity', title: 'Identity', Icon: IdentificationCard, accent: 'sky', switchable: false },
-  { id: 'appearance', title: 'Appearance', Icon: PersonSimple, accent: 'pink', switchable: true },
-  { id: 'personality', title: 'Personality', Icon: Brain, accent: 'violet', switchable: true },
-  { id: 'cognition', title: 'Cognition', Icon: Lightbulb, accent: 'cyan', switchable: true, hint: 'What they know from living it, how they see themselves, and where that view is wrong. Leave Blind spots empty unless the card gives grounds.' },
-  { id: 'behaviors', title: 'Behaviors', Icon: HandWaving, accent: 'amber', switchable: true },
-  { id: 'goals', title: 'Goals', Icon: Target, accent: 'emerald', switchable: true },
-  { id: 'background', title: 'Background', Icon: House, accent: 'orange', switchable: true },
-  { id: 'circles', title: 'Circles', Icon: UsersThree, accent: 'teal', switchable: true },
-  { id: 'trauma', title: 'Trauma', Icon: HeartBreak, accent: 'red', switchable: true },
-  { id: 'relationships', title: 'Relationships', Icon: Heart, accent: 'rose', switchable: true },
-  { id: 'intimacy', title: 'Intimacy', Icon: Fire, accent: 'fuchsia', switchable: false, hint: 'Only for adult characters. Closeness and Sexuality each have their own switch, and both start off.' },
-  { id: 'sexuality', title: 'Sexuality', Icon: Fire, accent: 'fuchsia', switchable: true, hint: 'Only for adult characters.' },
-  { id: 'notes', title: 'Notes', Icon: NotePencil, accent: 'slate', switchable: false, hint: 'Text that fits no field; it follows the fields in the text.' },
+  { id: 'identity', titleKey: 'u.profileForm.identity', Icon: IdentificationCard, accent: 'sky', switchable: false },
+  { id: 'appearance', titleKey: 'u.profileForm.appearance', Icon: PersonSimple, accent: 'pink', switchable: true },
+  { id: 'personality', titleKey: 'u.profileForm.personality', Icon: Brain, accent: 'violet', switchable: true },
+  { id: 'cognition', titleKey: 'u.profileForm.cognition', Icon: Lightbulb, accent: 'cyan', switchable: true, hintKey: 'u.profileForm.cognitionHint' },
+  { id: 'behaviors', titleKey: 'u.profileForm.behaviors', Icon: HandWaving, accent: 'amber', switchable: true },
+  { id: 'goals', titleKey: 'u.profileForm.goals', Icon: Target, accent: 'emerald', switchable: true },
+  { id: 'background', titleKey: 'u.profileForm.background', Icon: House, accent: 'orange', switchable: true },
+  { id: 'circles', titleKey: 'u.profileForm.circles', Icon: UsersThree, accent: 'teal', switchable: true },
+  { id: 'trauma', titleKey: 'u.profileForm.trauma', Icon: HeartBreak, accent: 'red', switchable: true },
+  { id: 'relationships', titleKey: 'u.profileForm.relationships', Icon: Heart, accent: 'rose', switchable: true },
+  { id: 'intimacy', titleKey: 'u.profileForm.intimacy', Icon: Fire, accent: 'fuchsia', switchable: false, hintKey: 'u.profileForm.intimacyHint' },
+  { id: 'sexuality', titleKey: 'u.profileForm.sexuality', Icon: Fire, accent: 'fuchsia', switchable: true, hintKey: 'u.profileForm.sexualityHint' },
+  { id: 'notes', titleKey: 'u.profileForm.notes', Icon: NotePencil, accent: 'slate', switchable: false, hintKey: 'u.profileForm.hintNotes' as const },
 ]
 
-/** Field labels by profile key, for the form and for the "Fill empty" draft list. */
-const IDENTITY_LABELS: Record<string, string> = {
-  title: 'Title', first: 'First name', family: 'Family name', occupation: 'Occupation', age: 'Age',
-  birthday: 'Birthday', gender: 'Gender', pronouns: 'Pronouns', nicknames: 'Nicknames', comment: 'Private comment',
-}
-const IDENTITY_ROWS = ['title', 'first', 'family', 'occupation', 'age', 'birthday', 'gender', 'pronouns'].map((k) => [k, IDENTITY_LABELS[k] ?? k] as const)
-const EXTRA_LABELS: Record<string, Record<string, string>> = {
-  background: { summary: 'Backstory', affiliations: 'Affiliations' },
-  trauma: { experiences: 'Experiences', triggers: 'Triggers', coping: 'Coping' },
-  sexuality: { turnOns: 'Turn-ons', turnOffs: 'Turn-offs', kinks: 'Kinks', boundaries: 'Boundaries', notes: 'Intimacy notes' },
-}
+/** A field's name on the screen. The names in `lib/profile.ts` are what the model reads, so they stay as they are. */
+export const fieldName = (key: string, field: string): string => tNow(`pf.${key}.${field}` as MsgKey)
+const IDENTITY_ROWS = ['title', 'first', 'family', 'occupation', 'age', 'birthday', 'gender', 'pronouns'].map((k) => [k, k] as const)
 const ROWS: Record<string, readonly (readonly [string, string])[]> = {
   appearance: APPEARANCE, lists: LISTS, cognition: COGNITION, behaviors: BEHAVIORS, goals: GOALS, background: [...BACKGROUND, ...CIRCLES], closeness: CLOSENESS, sexuality: SEXUALITY,
 }
@@ -130,16 +123,10 @@ const CIRCLE_KEYS = new Set(['affiliations', ...CIRCLES.map(([k]) => k)])
 
 /** "Section · Field" for a profile key and field id. */
 export function fieldLabel(key: string, field: string): string {
-  const label = key === 'identity'
-    ? IDENTITY_LABELS[field]
-    : (EXTRA_LABELS[key]?.[field] ?? ROWS[key]?.find(([k]) => k === field)?.[1])
-  const section = key === 'background' && CIRCLE_KEYS.has(field)
-    ? 'Circles'
-    : key === 'closeness' ? 'Closeness'
-    : (SECTIONS.find((s) => (s.id === 'personality' ? 'lists' : s.id) === key)?.title ?? key)
-  return `${section} · ${label ?? field}`
+  const id = key === 'background' && CIRCLE_KEYS.has(field) ? 'circles' : key === 'lists' ? 'personality' : key
+  const section = key === 'closeness' ? 'u.profileForm.closeness' : SECTIONS.find((s) => s.id === id)?.titleKey
+  return `${section ? tNow(section) : key} · ${fieldName(key, field)}`
 }
-
 const LONG = new Set(['marks', 'attire', 'other', 'summary', 'coping', 'boundaries', 'notes', ...COGNITION.map(([k]) => k), ...CLOSENESS.map(([k]) => k), ...BEHAVIORS.map(([k]) => k), ...GOALS.map(([k]) => k)])
 const SUGGEST: Record<string, string[]> = {
   orientation: ['Heterosexual', 'Homosexual', 'Bisexual', 'Pansexual', 'Asexual'],
@@ -149,13 +136,13 @@ const SUGGEST: Record<string, string[]> = {
   position: ['Dominant', 'Submissive', 'Switch'],
   experience: ['None', 'Little', 'Some experience', 'Experienced'],
 }
-const PLACEHOLDER: Record<string, string> = {
-  measurements: 'bust-waist-hips, e.g. 90-60-90',
-  touch: 'Hugs, personal space, who may touch them and how they answer it',
-  affection: 'How they show tenderness, what a kiss means to them',
-  lettingIn: 'The pace, what earns it, what makes them pull back',
-  treasures: 'What they value most in close moments',
-  afterwards: 'How they are once the moment is over',
+const PLACEHOLDER: Record<string, MsgKey> = {
+  measurements: 'pf.ph.measurements',
+  touch: 'pf.ph.touch',
+  affection: 'pf.ph.affection',
+  lettingIn: 'pf.ph.lettingIn',
+  treasures: 'pf.ph.treasures',
+  afterwards: 'pf.ph.afterwards',
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -214,10 +201,10 @@ function blurb(id: FormId): string {
     : id === 'sexuality' ? ROWS.sexuality
     : id === 'closeness' || id === 'intimacy' ? CLOSENESS
     : undefined
-  if (rows) return rows.slice(0, 4).map(([, label]) => label.toLowerCase()).join(', ')
-  const extra = id === 'trauma' ? EXTRA_LABELS.trauma : undefined
-  if (extra) return Object.values(extra).slice(0, 4).map((l) => l.toLowerCase()).join(', ')
-  return id === 'relationships' ? 'people in their life' : ''
+  const key = id === 'personality' ? 'lists' : id === 'circles' ? 'background' : id === 'intimacy' ? 'closeness' : id
+  if (rows) return rows.slice(0, 4).map(([field]) => fieldName(key, field).toLowerCase()).join(', ')
+  if (id === 'trauma') return ['experiences', 'triggers', 'coping'].map((field) => fieldName(id, field).toLowerCase()).join(', ')
+  return id === 'relationships' ? tNow('pf.people') : ''
 }
 
 // ── field helpers (module level) ────────────────────────────────────────────
@@ -250,6 +237,7 @@ function AreaField({ label, value, onChange, rows = 2, placeholder }: { label: s
 /** A list as chips: Enter, a comma or leaving the field adds; Backspace in an
  *  empty input removes the last one. At most 12 items of 120 characters. */
 function ChipField({ label, value, onChange }: { label: string; value?: string[]; onChange: (v: string[]) => void }) {
+  const t = useT()
   const id = useId()
   const [draft, setDraft] = useState('')
   const items = (value ?? []).filter((x) => typeof x === 'string' && x.trim())
@@ -266,7 +254,7 @@ function ChipField({ label, value, onChange }: { label: string; value?: string[]
     <div className="flex min-w-0 flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
         <Label htmlFor={id} className="text-xs">{label}</Label>
-        <span className={cn('text-[10px] tabular-nums text-muted-foreground', full && 'text-amber-600 dark:text-amber-400')}>{items.length}/{MAX_ITEMS}</span>
+        <span className={cn('text-caption tabular-nums text-muted-foreground', full && 'text-amber-600 dark:text-amber-400')}>{items.length}/{MAX_ITEMS}</span>
       </div>
       <div className="flex min-h-9 flex-wrap items-center gap-1 rounded-md border border-input bg-transparent px-2 py-1 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30">
         {items.map((item, i) => (
@@ -274,7 +262,7 @@ function ChipField({ label, value, onChange }: { label: string; value?: string[]
             <span className="truncate">{item}</span>
             <button
               type="button"
-              aria-label={`Remove ${item}`}
+              aria-label={tNow('pf.removeItem', undefined, { name: item })}
               className="rounded-full p-0.5 text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
               onClick={() => onChange(items.filter((_, j) => j !== i))}
             >
@@ -287,7 +275,7 @@ function ChipField({ label, value, onChange }: { label: string; value?: string[]
           aria-label={label}
           value={draft}
           disabled={full}
-          placeholder={full ? 'Full' : items.length ? '' : 'Type, then Enter'}
+          placeholder={full ? t('u.profileForm.full') : items.length ? '' : t('u.profileForm.typeThenEnter')}
           className="min-w-24 flex-1 bg-transparent py-0.5 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
           onChange={(e) => {
             const v = e.target.value
@@ -316,18 +304,19 @@ type Save = (next: Profile) => void
 
 /** A grid of text fields from a [id, label] list: short ones two per row on sm+, long ones full width. */
 function RowsGrid({ p, save, pkey, rows }: { p: Profile; save: Save; pkey: string; rows: readonly (readonly [string, string])[] }) {
+  const t = useT()
   const bag = bagOf(p, pkey)
   const set = (field: string, v: string) => save({ ...p, [pkey]: { ...bag, [field]: v } })
   // a field that does not apply (measurements on a male character) or is retired hides unless it holds something
   const skip = skippedFields(p)
   return (
     <>
-      {rows.filter(([field]) => !skip.has(field) || isFilled(bag[field])).map(([field, label]) => (
+      {rows.filter(([field]) => !skip.has(field) || isFilled(bag[field])).map(([field]) => (
         <div key={field} className={cn('min-w-0', LONG.has(field) && '@md:col-span-2')}>
           {LONG.has(field)
-            ? <AreaField label={label} value={bag[field] as string | undefined} placeholder={PLACEHOLDER[field]} onChange={(v) => set(field, v)} rows={field === 'summary' ? 5 : 2} />
-            : <TextField label={label} value={bag[field] as string | undefined} placeholder={PLACEHOLDER[field]} options={pkey === 'sexuality' ? SUGGEST[field] : undefined} onChange={(v) => set(field, v)} />}
-          {RETIRED.has(`${pkey}.${field}`) && RETIRED_HINTS[field] && <FieldDescription className="pt-1 text-xs">{RETIRED_HINTS[field]}</FieldDescription>}
+            ? <AreaField label={fieldName(pkey, field)} value={bag[field] as string | undefined} placeholder={PLACEHOLDER[field] && t(PLACEHOLDER[field])} onChange={(v) => set(field, v)} rows={field === 'summary' ? 5 : 2} />
+            : <TextField label={fieldName(pkey, field)} value={bag[field] as string | undefined} placeholder={PLACEHOLDER[field] && t(PLACEHOLDER[field])} options={pkey === 'sexuality' ? SUGGEST[field] : undefined} onChange={(v) => set(field, v)} />}
+          {RETIRED.has(`${pkey}.${field}`) && RETIRED_HINTS.has(field) && <FieldDescription className="pt-1 text-xs">{t(`pf.retired.${field}` as MsgKey)}</FieldDescription>}
         </div>
       ))}
     </>
@@ -367,17 +356,17 @@ function RelationshipsEditor({ p, save }: { p: Profile; save: Save }) {
         // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id; the index is their identity
         <div key={i} className="flex min-w-0 flex-col gap-1.5">
           <div className="grid gap-2 @lg:grid-cols-[1fr_1fr_2fr_auto]">
-            <Input aria-label="Name" placeholder="Name" value={rel.name} onChange={(e) => set(i, { name: e.target.value })} />
-            <Input aria-label="Relation" placeholder="Relation" value={rel.relation} onChange={(e) => set(i, { relation: e.target.value })} />
-            <Textarea aria-label="Notes" placeholder="Notes" rows={1} value={rel.notes} onChange={(e) => set(i, { notes: e.target.value })} className="text-sm" />
-            <Button variant="ghost" size="sm" aria-label="Remove relationship" onClick={() => save({ ...p, relationships: rows.filter((_, j) => j !== i) })}>
+            <Input aria-label={t('u.profileForm.name')} placeholder={t('u.profileForm.name')} value={rel.name} onChange={(e) => set(i, { name: e.target.value })} />
+            <Input aria-label={t('u.profileForm.relation')} placeholder={t('u.profileForm.relation')} value={rel.relation} onChange={(e) => set(i, { relation: e.target.value })} />
+            <Textarea aria-label={t('u.profileForm.notes')} placeholder={t('u.profileForm.notes')} rows={1} value={rel.notes} onChange={(e) => set(i, { notes: e.target.value })} className="text-sm" />
+            <Button variant="ghost" size="sm" aria-label={t('u.profileForm.remove')} onClick={() => save({ ...p, relationships: rows.filter((_, j) => j !== i) })}>
               <Trash className="size-4" aria-hidden="true" />
             </Button>
           </div>
         </div>
       ))}
       <Button variant="outline" size="sm" className="w-fit" onClick={() => save({ ...p, relationships: [...rows, { name: '', relation: '', notes: '' }] })}>
-        <Plus className="size-4" aria-hidden="true" /> Add relationship
+        <Plus className="size-4" aria-hidden="true" /> {t('u.profileForm.addRelationship')}
       </Button>
       {openRelations && (
         <p className="flex min-w-0 flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
@@ -397,9 +386,9 @@ function PersonalityFields({ p, save }: { p: Profile; save: Save }) {
     <>
       <ListsAreNotes p={p} target={target} />
       <div className={cn('grid gap-3 @md:grid-cols-2', notes && 'opacity-75')}>
-        {LISTS.map(([field, label]) => (
+        {LISTS.map(([field]) => (
           <div key={field} className="min-w-0">
-            <ChipField label={label} value={p.lists?.[field]} onChange={(v) => save({ ...p, lists: { ...p.lists, [field]: v } })} />
+            <ChipField label={fieldName('lists', field)} value={p.lists?.[field]} onChange={(v) => save({ ...p, lists: { ...p.lists, [field]: v } })} />
           </div>
         ))}
       </div>
@@ -417,12 +406,13 @@ function HeldNote({ id, p }: { id: FormId; p: Profile }) {
 }
 
 const PART_META: Record<IntimacyPart, SectionMeta> = {
-  closeness: { id: 'closeness', title: 'Closeness', Icon: Heart, accent: 'fuchsia', switchable: true },
-  sexuality: { id: 'sexuality', title: 'Sexuality', Icon: Fire, accent: 'fuchsia', switchable: true },
+  closeness: { id: 'closeness', titleKey: 'u.profileForm.closeness', Icon: Heart, accent: 'fuchsia', switchable: true },
+  sexuality: { id: 'sexuality', titleKey: 'u.profileForm.sexuality', Icon: Fire, accent: 'fuchsia', switchable: true },
 }
 
 /** Closeness and Sexuality, each with its own switch and Fill empty, then the Summary that can stand in for them. */
 function IntimacyFields({ p, save, mode, fill }: { p: Profile; save: Save; mode: Mode; fill?: FillControl }) {
+  const t = useT()
   const target = useId()
   return (
     <>
@@ -431,14 +421,14 @@ function IntimacyFields({ p, save, mode, fill }: { p: Profile; save: Save; mode:
         const s = PART_META[id]
         const count = counts(p, id, mode)
         return (
-          <section key={id} aria-label={s.title} className="flex min-w-0 flex-col gap-3 rounded-lg border border-border p-3" data-testid={`profile-part-${id}`}>
+          <section key={id} aria-label={t(s.titleKey)} className="flex min-w-0 flex-col gap-3 rounded-lg border border-border p-3" data-testid={`profile-part-${id}`}>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className={cn('text-sm font-semibold', !on && 'text-muted-foreground')}>{s.title}</h3>
-              {count && <span className="text-xs tabular-nums text-muted-foreground">filled {count[0]}/{count[1]}</span>}
+              <h3 className={cn('text-sm font-semibold', !on && 'text-muted-foreground')}>{t(s.titleKey)}</h3>
+              {count && <span className="text-xs tabular-nums text-muted-foreground">{t('pf.filled', { n: count[0], total: count[1] })}</span>}
               <div className="ml-auto flex items-center gap-2">
                 {!!fill && on && Object.keys(emptyFields(p, id)).length > 0 && (
-                  <Button variant="ghost" size="sm" className="h-7 text-xs max-md:h-11" disabled={fill.busy} onClick={() => fill.run(id)} title="A model proposes values for this section's empty fields; you review before anything changes">
-                    <MagicWand className="size-3.5" aria-hidden="true" />Fill empty
+                  <Button variant="ghost" size="sm" className="h-7 text-xs max-md:h-11" disabled={fill.busy} onClick={() => fill.run(id)} title={t('u.profileForm.fillEmptyHint')}>
+                    <MagicWand className="size-3.5" aria-hidden="true" />{t('u.profileForm.fillEmpty')}
                   </Button>
                 )}
                 <InChatsSwitch s={s} on={on} p={p} save={save} />
@@ -457,6 +447,7 @@ function IntimacyFields({ p, save, mode, fill }: { p: Profile; save: Save; mode:
 }
 
 function SectionFields({ id, p, save, mode, fill }: { id: FormId; p: Profile; save: Save; mode: Mode; fill?: FillControl }) {
+  const t = useT()
   const grid = (children: ReactNode) => <div className="grid gap-3 @md:grid-cols-2">{children}</div>
   switch (id) {
     case 'identity': {
@@ -465,9 +456,9 @@ function SectionFields({ id, p, save, mode, fill }: { id: FormId; p: Profile; sa
       return grid(
         <>
           <RowsGrid p={p} save={save} pkey="identity" rows={rows} />
-          <Chips p={p} save={save} pkey="identity" field="nicknames" label="Nicknames" />
+          <Chips p={p} save={save} pkey="identity" field="nicknames" label={fieldName('identity', 'nicknames')} />
           <div className="min-w-0 @md:col-span-2">
-            <AreaField label="Private comment (never sent to the model)" value={bag.comment as string | undefined} onChange={(comment) => save({ ...p, identity: { ...p.identity, comment } })} />
+            <AreaField label={fieldName('identity', 'comment')} value={bag.comment as string | undefined} onChange={(comment) => save({ ...p, identity: { ...p.identity, comment } })} />
           </div>
         </>,
       )
@@ -487,15 +478,15 @@ function SectionFields({ id, p, save, mode, fill }: { id: FormId; p: Profile; sa
     case 'circles':
       return grid(
         <>
-          <Chips p={p} save={save} pkey="background" field="affiliations" label="Affiliations" />
+          <Chips p={p} save={save} pkey="background" field="affiliations" label={fieldName('background', 'affiliations')} />
           <RowsGrid p={p} save={save} pkey="background" rows={CIRCLES} />
         </>,
       )
     case 'trauma':
       return grid(
         <>
-          <Chips p={p} save={save} pkey="trauma" field="experiences" label="Experiences" />
-          <Chips p={p} save={save} pkey="trauma" field="triggers" label="Triggers" />
+          <Chips p={p} save={save} pkey="trauma" field="experiences" label={fieldName('trauma', 'experiences')} />
+          <Chips p={p} save={save} pkey="trauma" field="triggers" label={fieldName('trauma', 'triggers')} />
           <RowsGrid p={p} save={save} pkey="trauma" rows={[['coping', 'Coping']]} />
         </>,
       )
@@ -509,19 +500,19 @@ function SectionFields({ id, p, save, mode, fill }: { id: FormId; p: Profile; sa
       return grid(
         <>
           <RowsGrid p={p} save={save} pkey="sexuality" rows={SEXUALITY} />
-          <Chips p={p} save={save} pkey="sexuality" field="turnOns" label="Turn-ons" />
-          <Chips p={p} save={save} pkey="sexuality" field="turnOffs" label="Turn-offs" />
-          <Chips p={p} save={save} pkey="sexuality" field="kinks" label="Kinks" />
+          <Chips p={p} save={save} pkey="sexuality" field="turnOns" label={fieldName('sexuality', 'turnOns')} />
+          <Chips p={p} save={save} pkey="sexuality" field="turnOffs" label={fieldName('sexuality', 'turnOffs')} />
+          <Chips p={p} save={save} pkey="sexuality" field="kinks" label={fieldName('sexuality', 'kinks')} />
           <RowsGrid p={p} save={save} pkey="sexuality" rows={[['boundaries', 'Boundaries'], ['notes', 'Intimacy notes']]} />
         </>,
       )
     case 'notes':
       return mode === 'persona'
-        ? <AreaField label="Other text" rows={4} value={p.notes?.description} onChange={(v) => save({ ...p, notes: { ...p.notes, description: v } })} />
+        ? <AreaField label={t('u.profileForm.otherText')} rows={4} value={p.notes?.description} onChange={(v) => save({ ...p, notes: { ...p.notes, description: v } })} />
         : (
           <div className="flex flex-col gap-3">
-            <AreaField label="Other description text" rows={4} value={p.notes?.description} onChange={(v) => save({ ...p, notes: { ...p.notes, description: v } })} />
-            <AreaField label="Other personality text" rows={4} value={p.notes?.personality} onChange={(v) => save({ ...p, notes: { ...p.notes, personality: v } })} />
+            <AreaField label={t('u.profileForm.otherDescriptionText')} rows={4} value={p.notes?.description} onChange={(v) => save({ ...p, notes: { ...p.notes, description: v } })} />
+            <AreaField label={t('u.profileForm.otherPersonalityText')} rows={4} value={p.notes?.personality} onChange={(v) => save({ ...p, notes: { ...p.notes, personality: v } })} />
           </div>
         )
   }
@@ -529,17 +520,18 @@ function SectionFields({ id, p, save, mode, fill }: { id: FormId; p: Profile; sa
 
 /** What a switched-off section means, in the words of the screen. Some sections start off by themselves. */
 function offText(id: string, mode: Mode): string {
-  const text = mode === 'persona' ? 'the description' : 'Description and Personality'
-  const why = id === 'sexuality' || id === 'closeness' ? ' It starts off until you turn it on.' : id === 'trauma' || id === 'circles' || id === 'cognition' ? ' It starts off until one of its fields is filled.' : ''
-  return `Off: these fields are kept but not written into ${text}, so chats do not see them. Fill empty skips this section.${why}`
+  const why: MsgKey | null = id === 'sexuality' || id === 'closeness' ? 'pf.off.until' : id === 'trauma' || id === 'circles' || id === 'cognition' ? 'pf.off.filled' : null
+  const text = tNow('pf.off', undefined, { target: tNow(mode === 'persona' ? 'pf.off.persona' : 'pf.off.card') })
+  return why ? `${text} ${tNow(why)}` : text
 }
 
 /** The section's on/off switch with its words beside it: "In chats" says what the switch decides. */
 function InChatsSwitch({ s, on, p, save }: { s: SectionMeta; on: boolean; p: Profile; save: Save }) {
+  const t = useT()
   return (
     <label className="flex min-h-10 shrink-0 items-center gap-1.5 text-xs text-muted-foreground md:min-h-0">
-      <Switch checked={on} onCheckedChange={(v) => save({ ...p, sections: { ...p.sections, [s.id]: v } })} aria-label={`Use ${s.title} in chats`} />
-      In chats
+      <Switch checked={on} onCheckedChange={(v) => save({ ...p, sections: { ...p.sections, [s.id]: v } })} aria-label={t('u.profileForm.useInChatsAria', { title: t(s.titleKey) })} />
+      {t('u.profileForm.inChats')}
     </label>
   )
 }
@@ -550,27 +542,28 @@ function SectionCard({ s, p, save, mode, fill, anchor, on, count, fold }: {
   fold?: { open: boolean; toggle: () => void }
 }) {
   const t = useT()
+  const title = t(s.titleKey)
   const accent = ACCENTS[s.accent]
   const canFill = !!fill && on && fillable(s.id) && Object.keys(emptyFields(p, s.id)).length > 0
   if (fold) {
     const bodyId = `${anchor}-body`
     const some = !!count && count[0] > 0
     return (
-      <section id={anchor} aria-label={s.title} className={cn('flex scroll-mt-14 flex-col rounded-xl border border-l-4 border-border bg-card @2xl:scroll-mt-2', fold.open && 'gap-3 pb-3', accent.border)} data-testid={`profile-section-${s.id}`}>
+      <section id={anchor} aria-label={title} className={cn('flex scroll-mt-14 flex-col rounded-xl border border-l-4 border-border bg-card @2xl:scroll-mt-2', fold.open && 'gap-3 pb-3', accent.border)} data-testid={`profile-section-${s.id}`}>
         <div className="flex min-h-14 items-center gap-2 pr-3">
           <button type="button" aria-expanded={fold.open} aria-controls={bodyId} onClick={fold.toggle} className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-l-lg pl-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
-            <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full border-[3px] text-[10px] font-semibold tabular-nums', some ? accent.ring : 'border-border text-muted-foreground')}>
+            <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-full border-[3px] text-caption font-semibold tabular-nums', some ? accent.ring : 'border-border text-muted-foreground')}>
               {count ? `${count[0]}/${count[1]}` : '–'}
             </span>
             <span className="flex min-w-0 flex-1 flex-col @lg:flex-row @lg:items-baseline @lg:gap-3">
-              <span className={cn('text-sm font-bold', !on && 'text-muted-foreground')}>{s.title}</span>
+              <span className={cn('text-sm font-bold', !on && 'text-muted-foreground')}>{t(s.titleKey)}</span>
               <span className="truncate text-xs text-muted-foreground">{blurb(s.id)}</span>
             </span>
             <CaretDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none', fold.open && 'rotate-180')} aria-hidden="true" />
           </button>
           {canFill && (
-            <Button variant="outline" size="sm" className="h-9 text-xs max-md:h-11" disabled={fill.busy} onClick={() => fill.run(s.id as SectionKey)} title="A model proposes values for this section's empty fields; you review before anything changes">
-              <MagicWand className="size-3.5" aria-hidden="true" /><span className="max-md:sr-only">Fill empty</span>
+            <Button variant="outline" size="sm" className="h-9 text-xs max-md:h-11" disabled={fill.busy} onClick={() => fill.run(s.id as SectionKey)} title={t('u.profileForm.fillEmptyHint')}>
+              <MagicWand className="size-3.5" aria-hidden="true" /><span className="max-md:sr-only">{t('u.profileForm.fillEmpty')}</span>
             </Button>
           )}
           {s.switchable && <InChatsSwitch s={s} on={on} p={p} save={save} />}
@@ -583,7 +576,7 @@ function SectionCard({ s, p, save, mode, fill, anchor, on, count, fold }: {
                 {fill.readPicture.busy ? t('ct.readingPicture') : t('ct.readPicture')}
               </Button>
             )}
-            {s.hint && <p className="text-xs text-muted-foreground">{s.hint}</p>}
+            {s.hintKey && <p className="text-xs text-muted-foreground">{t(s.hintKey)}</p>}
             {on && <HeldNote id={s.id} p={p} />}
             {on ? <SectionFields id={s.id} p={p} save={save} mode={mode} fill={fill} /> : <p className="text-xs text-muted-foreground">{offText(s.id, mode)}</p>}
           </div>
@@ -592,18 +585,18 @@ function SectionCard({ s, p, save, mode, fill, anchor, on, count, fold }: {
     )
   }
   return (
-    <section id={anchor} aria-label={s.title} className={cn('flex scroll-mt-14 flex-col gap-3 rounded-lg border border-l-4 border-border p-3 @2xl:scroll-mt-2', accent.border)}>
+    <section id={anchor} aria-label={t(s.titleKey)} className={cn('flex scroll-mt-14 flex-col gap-3 rounded-lg border border-l-4 border-border p-3 @2xl:scroll-mt-2', accent.border)}>
       <div className="flex flex-wrap items-center gap-2">
         <span className={cn('flex size-7 shrink-0 items-center justify-center rounded-md', accent.chip)}>
           <s.Icon className="size-4" aria-hidden="true" />
         </span>
-        <h2 className={cn('text-sm font-semibold', !on && 'text-muted-foreground')}>{s.title}</h2>
-        <Badge variant="outline" className="text-[10px]">{tok(on ? sectionText(p, s.id) : '')}</Badge>
-        {count && <span className="text-xs tabular-nums text-muted-foreground">filled {count[0]}/{count[1]}</span>}
+        <h2 className={cn('text-sm font-semibold', !on && 'text-muted-foreground')}>{t(s.titleKey)}</h2>
+        <Badge variant="outline" className="text-caption">{tok(on ? sectionText(p, s.id) : '')}</Badge>
+        {count && <span className="text-xs tabular-nums text-muted-foreground">{t('pf.filled', { n: count[0], total: count[1] })}</span>}
         <div className="ml-auto flex items-center gap-2">
           {canFill && (
-            <Button variant="ghost" size="sm" className="h-7 text-xs" disabled={fill.busy} onClick={() => fill.run(s.id as SectionKey)} title="A model proposes values for this section's empty fields; you review before anything changes">
-              <MagicWand className="size-3.5" aria-hidden="true" />Fill empty
+            <Button variant="ghost" size="sm" className="h-7 text-xs" disabled={fill.busy} onClick={() => fill.run(s.id as SectionKey)} title={t('u.profileForm.fillEmptyHint')}>
+              <MagicWand className="size-3.5" aria-hidden="true" />{t('u.profileForm.fillEmpty')}
             </Button>
           )}
           {s.id === 'appearance' && on && fill?.readPicture && (
@@ -615,7 +608,7 @@ function SectionCard({ s, p, save, mode, fill, anchor, on, count, fold }: {
           {s.switchable && <InChatsSwitch s={s} on={on} p={p} save={save} />}
         </div>
       </div>
-      {s.hint && <p className="text-xs text-muted-foreground">{s.hint}</p>}
+      {s.hintKey && <p className="text-xs text-muted-foreground">{t(s.hintKey)}</p>}
       {on && <HeldNote id={s.id} p={p} />}
       {on ? <SectionFields id={s.id} p={p} save={save} mode={mode} fill={fill} /> : <p className="text-xs text-muted-foreground">{offText(s.id, mode)}</p>}
     </section>
@@ -629,6 +622,7 @@ function scrollToSection(anchor: string) {
 }
 
 export function ProfileForm({ p, save, mode, fill, fold, skip, onOpenRelations, summary, layout, before = [] }: { p: Profile; /** sections edited somewhere else on the screen */ skip?: readonly SectionId[]; /** a character's card: the Summaries under Personality and Intimacy */ summary?: SummaryControls; save: Save; mode: Mode; fill?: FillControl; /** the sections become blocks the player arranges, after the ones in `before` */ layout?: LayoutMode; before?: TabBlock[]; /** fold each section into a row (Identity open at first) */ fold?: boolean; /** a character's card: opens its Relations tab from the Relationships section */ onOpenRelations?: () => void }) {
+  const t = useT()
   const uid = useId()
   const [opened, setOpened] = useState<ReadonlySet<FormId>>(() => new Set<FormId>(['identity']))
   const toggle = (id: FormId) => setOpened((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n })
@@ -647,7 +641,7 @@ export function ProfileForm({ p, save, mode, fill, fold, skip, onOpenRelations, 
     <div className={cn("flex min-w-0 flex-col gap-3", !fold && !layout && "@2xl:grid @2xl:grid-cols-[170px_minmax(0,1fr)] @2xl:items-start @2xl:gap-4")}>
       {!fold && (
       <>
-      {!layout && <nav aria-label="Profile sections" className="hidden @2xl:sticky @2xl:top-2 @2xl:flex @2xl:flex-col @2xl:gap-0.5">
+      {!layout && <nav aria-label={t('pf.nav')} className="hidden @2xl:sticky @2xl:top-2 @2xl:flex @2xl:flex-col @2xl:gap-0.5">
         {meta.map(({ s, on, done }) => (
           <button
             key={s.id}
@@ -658,13 +652,13 @@ export function ProfileForm({ p, save, mode, fill, fold, skip, onOpenRelations, 
             <span className={cn('flex size-5 shrink-0 items-center justify-center rounded', ACCENTS[s.accent].chip)}>
               <s.Icon className="size-3.5" aria-hidden="true" />
             </span>
-            <span className="min-w-0 flex-1 truncate">{s.title}</span>
-            {done && <Check className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label="Has filled fields" />}
+            <span className="min-w-0 flex-1 truncate">{t(s.titleKey)}</span>
+            {done && <Check className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-label={t('u.profileForm.hasFilledFields')} />}
           </button>
         ))}
       </nav>}
       {/* all section chips at once, wrapping to a second line: a scrolled row hid its end and could not be moved with a mouse */}
-      <nav aria-label="Profile sections" className={cn("sticky top-0 z-10 -mx-1 flex min-w-0 max-w-full flex-wrap gap-1.5 bg-background px-1 py-1.5", !layout && "@2xl:hidden")}>
+      <nav aria-label={t('pf.nav')} className={cn("sticky top-0 z-10 -mx-1 flex min-w-0 max-w-full flex-wrap gap-1.5 bg-background px-1 py-1.5", !layout && "@2xl:hidden")}>
         {meta.map(({ s, on, done }) => (
           <button
             key={s.id}
@@ -673,8 +667,8 @@ export function ProfileForm({ p, save, mode, fill, fold, skip, onOpenRelations, 
             className={cn('flex shrink-0 items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs', !on && 'opacity-50')}
           >
             <s.Icon className={cn('size-3.5 rounded-sm', ACCENTS[s.accent].chip, 'bg-transparent')} aria-hidden="true" />
-            {s.title}
-            {done && <Check className="size-3 text-emerald-600 dark:text-emerald-400" aria-label="Has filled fields" />}
+            {t(s.titleKey)}
+            {done && <Check className="size-3 text-emerald-600 dark:text-emerald-400" aria-label={t('u.profileForm.hasFilledFields')} />}
           </button>
         ))}
       </nav>
@@ -682,7 +676,7 @@ export function ProfileForm({ p, save, mode, fill, fold, skip, onOpenRelations, 
       )}
       <div className="flex min-w-0 flex-col gap-3">
         <TabBlocks mode={layout} items={[...before, ...meta.map(({ s, on, count }) => ({
-          id: s.id, label: s.title, content: <SectionCard key={s.id} s={s} p={p} save={save} mode={mode} fill={fill} anchor={anchor(s.id)} on={on} count={count} fold={fold ? { open: opened.has(s.id), toggle: () => toggle(s.id) } : undefined} />
+          id: s.id, label: t(s.titleKey), content: <SectionCard key={s.id} s={s} p={p} save={save} mode={mode} fill={fill} anchor={anchor(s.id)} on={on} count={count} fold={fold ? { open: opened.has(s.id), toggle: () => toggle(s.id) } : undefined} />
         }))]} />
       </div>
     </div>

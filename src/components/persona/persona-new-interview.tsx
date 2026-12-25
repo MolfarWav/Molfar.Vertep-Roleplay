@@ -181,18 +181,18 @@ export function PersonaNewInterview({ onBack, onBlank, onClose, onCreated, onQue
                     className={cn('flex min-h-11 min-w-0 flex-1 flex-col items-start rounded-lg border px-2.5 py-1 text-left', i === at ? 'border-primary bg-primary/10' : 'border-border text-muted-foreground hover:text-foreground')}
                     data-testid="persona-new-draft-tab"
                   >
-                    <span className="max-w-full truncate text-[10px] uppercase tracking-wider">{d.angle}</span>
+                    <span className="max-w-full truncate text-caption uppercase tracking-wider">{d.angle}</span>
                     <span className="max-w-full truncate text-sm font-semibold text-foreground">{d.name}</span>
                   </button>
                 ))}
               </div>
               {draft && (
                 <div role="tabpanel" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3" data-testid="persona-new-draft">
-                  <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{draft.angle}</span>
+                  <span className="text-caption uppercase tracking-wider text-muted-foreground">{draft.angle}</span>
                   <h3 className="text-lg font-bold">{draft.name}{draft.pronouns && <span className="ml-2 text-xs font-normal text-muted-foreground">{draft.pronouns}</span>}</h3>
                   <p className="text-sm">{draft.summary}</p>
                   {draft.traits.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">{draft.traits.map((tr) => <span key={tr} className="rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">{tr}</span>)}</div>
+                    <div className="flex flex-wrap gap-1.5">{draft.traits.map((tr) => <span key={tr} className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground">{tr}</span>)}</div>
                   )}
                   {draft.detail && <p className="text-xs text-muted-foreground">{draft.detail}</p>}
                 </div>
@@ -241,7 +241,7 @@ export function PersonaNewInterview({ onBack, onBlank, onClose, onCreated, onQue
                   data-testid={`persona-new-detail-${d}`}
                 >
                   <span className="text-sm font-semibold text-foreground">{t(detailKey(d))}</span>
-                  <span className="text-[11px]">{t(`${detailKey(d)}Hint` as Parameters<typeof t>[0])}</span>
+                  <span className="text-caption">{t(`${detailKey(d)}Hint` as Parameters<typeof t>[0])}</span>
                 </button>
               ))}
             </div>

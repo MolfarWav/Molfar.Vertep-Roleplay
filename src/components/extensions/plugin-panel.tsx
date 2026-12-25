@@ -12,6 +12,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { useApp } from '@/lib/store'
 import { cn, shortModel } from '@/lib/utils'
+import { useT } from '@/hooks/use-t'
+import { pluginText } from '@/lib/plugin-text'
+import { t as tNow } from "@/lib/i18n"
 
 /** A plugin ships its own UI as a declarative panel (uiPanel hook →
  *  /__panels): the shape below is the whole contract. The plugin owns the
@@ -69,6 +72,7 @@ function safePanelUrl(u: string): string | null {
 const DEFAULT_SENTINEL = '__panel_default'
 
 function OptionsField({ f, value, onChange }: { f: PanelField; value: string; onChange: (v: string) => void }) {
+  const t = useT()
   const rawOpts = f.list ?? []
   const hasDefault = rawOpts.includes('')
   const opts = rawOpts.map((o) => (o === '' ? DEFAULT_SENTINEL : o))
@@ -95,21 +99,21 @@ function OptionsField({ f, value, onChange }: { f: PanelField; value: string; on
         <SelectContent>
           {rawOpts.map((o) => (
             <SelectItem key={o === '' ? DEFAULT_SENTINEL : o} value={o === '' ? DEFAULT_SENTINEL : o}>
-              {o === '' ? 'Chat default (empty)' : o}
+              {o === '' ? t('u.pluginPanel.chatDefaultEmpty') : o}
             </SelectItem>
           ))}
-          <SelectItem value="__custom">Custom…</SelectItem>
+          <SelectItem value="__custom">{t('u.pluginPanel.custom')}</SelectItem>
         </SelectContent>
       </Select>
       {custom && (
         <Input
           className="mt-2 font-mono text-xs"
           value={value}
-          placeholder={f.placeholder ?? 'provider/model-id'}
+          placeholder={f.placeholder ?? t('u.pluginPanel.providerModelId')}
           onChange={(e) => onChange(e.target.value)}
         />
       )}
-      {f.hint && <p className="mt-1.5 text-xs text-muted-foreground">{f.hint}</p>}
+      {f.hint && <p className="mt-1.5 text-xs text-muted-foreground">{pluginText(f.hint)}</p>}
     </div>
   )
 }
@@ -119,6 +123,7 @@ function OptionsField({ f, value, onChange }: { f: PanelField; value: string; on
  *  connection name and the trigger always shows "Endpoint / model". Stores
  *  the qualified wire ref; '' means "use the chat's own model". */
 function ModelField({ f, value, onChange }: { f: PanelField; value: string; onChange: (v: string) => void }) {
+  const t = useT()
   const models = useApp((s) => s.models)
   const [open, setOpen] = useState(false)
   const [customOpen, setCustomOpen] = useState(false)
@@ -147,13 +152,13 @@ function ModelField({ f, value, onChange }: { f: PanelField; value: string; onCh
             <button
               type="button"
               className="flex w-full items-center gap-2 rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm transition-colors outline-none hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-              aria-label={`${f.label}: ${current ? `${current.provider} ${shortModel(current.id)}` : value === '' ? 'chat default' : value}`}
+              aria-label={`${f.label}: ${current ? `${current.provider} ${shortModel(current.id)}` : value === '' ? t('u.pluginPanel.chatDefault') : value}`}
             >
               {value === '' ? (
-                <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">Chat default (uses chat model)</span>
+                <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">{t('u.pluginPanel.chatDefaultUsesChatModel')}</span>
               ) : current ? (
                 <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                  <span className="shrink-0 rounded border border-border bg-muted px-1 py-px text-[10px] font-medium text-muted-foreground">
+                  <span className="shrink-0 rounded border border-border bg-muted px-1 py-px text-caption font-medium text-muted-foreground">
                     {current.provider}
                   </span>
                   <span className="min-w-0 flex-1 truncate font-mono text-xs" title={current.ref}>
@@ -171,13 +176,13 @@ function ModelField({ f, value, onChange }: { f: PanelField; value: string; onCh
         />
         <PopoverContent align="start" className="w-80 p-0">
           <Command>
-            <CommandInput placeholder="Search models or endpoints…" />
+            <CommandInput placeholder={t('u.pluginPanel.searchModelsPlaceholder')} />
             <CommandList>
-              <CommandEmpty>No models match.</CommandEmpty>
+              <CommandEmpty>{t('u.pluginPanel.noModelsMatch')}</CommandEmpty>
               <CommandGroup heading="Default">
                 <CommandItem value="__chat_default" keywords={['chat', 'default']} onSelect={() => { onChange(''); setOpen(false) }}>
                   <span className="flex flex-1 items-center gap-2">
-                    <span>Chat default (uses chat model)</span>
+                    <span>{t('u.pluginPanel.chatDefaultUsesChatModel')}</span>
                     {value === '' && <Check className="ml-auto size-4 shrink-0" aria-hidden="true" />}
                   </span>
                 </CommandItem>
@@ -205,15 +210,15 @@ function ModelField({ f, value, onChange }: { f: PanelField; value: string; onCh
             <div className="border-t border-border p-2">
               {models.length === 0 && (
                 <p className="mb-1.5 px-1 text-xs text-muted-foreground">
-                  Engine model catalog is empty — type the ref manually.
+                  {t('u.pluginPanel.catalogEmpty')}
                 </p>
               )}
               <Input
                 className="h-8 font-mono text-xs"
                 value={value}
-                placeholder={f.placeholder ?? 'provider/model-id'}
+                placeholder={f.placeholder ?? t('u.pluginPanel.providerModelId')}
                 onChange={(e) => onChange(e.target.value)}
-                aria-label="Custom model ref"
+                aria-label={t('u.pluginPanel.customModelRef')}
               />
             </div>
           ) : (
@@ -222,19 +227,19 @@ function ModelField({ f, value, onChange }: { f: PanelField; value: string; onCh
               className="w-full border-t border-border px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:text-foreground"
               onClick={() => setCustomOpen(true)}
             >
-              Custom ref…
+              {t('u.pluginPanel.customRef')}
             </button>
           )}
         </PopoverContent>
       </Popover>
       {unknown ? (
         <p className="mt-1.5 text-xs text-destructive">
-          Not in the engine catalog — check the ref or pick from the list above.
+          {t('u.pluginPanel.notInCatalog')}
         </p>
       ) : (
-        value !== '' && current && <p className="mt-1.5 font-mono text-[11px] break-all text-muted-foreground/80">Sends as: {current.ref}</p>
+        value !== '' && current && <p className="mt-1.5 font-mono text-caption break-all text-muted-foreground/80">{t('u.pluginPanel.sendsAs')} {current.ref}</p>
       )}
-      {f.hint && <p className="mt-1.5 text-xs text-muted-foreground">{f.hint}</p>}
+      {f.hint && <p className="mt-1.5 text-xs text-muted-foreground">{pluginText(f.hint)}</p>}
     </div>
   )
 }
@@ -256,7 +261,7 @@ function FieldControl({ f, value, onChange }: { f: PanelField; value: string; on
           placeholder={f.placeholder}
           onChange={(e) => onChange(e.target.value)}
         />
-        {f.hint && <p className="mt-1.5 text-xs text-muted-foreground">{f.hint}</p>}
+        {f.hint && <p className="mt-1.5 text-xs text-muted-foreground">{pluginText(f.hint)}</p>}
       </div>
     )
   }
@@ -269,12 +274,13 @@ function FieldControl({ f, value, onChange }: { f: PanelField; value: string; on
         className={cn('text-[13px] leading-relaxed', f.kind === 'code' && 'font-mono text-xs')}
         onChange={(e) => onChange(e.target.value)}
       />
-      {f.hint && <p className="mt-1.5 text-xs text-muted-foreground">{f.hint}</p>}
+      {f.hint && <p className="mt-1.5 text-xs text-muted-foreground">{pluginText(f.hint)}</p>}
     </div>
   )
 }
 
 function ItemEditor({ item, onSaved, onDeleted }: { item: PanelItem; onSaved: () => void; onDeleted: () => void }) {
+  const t = useT()
   const [busy, setBusy] = useState(false)
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries((item.fields ?? []).map((f) => [f.key, String(f.value ?? '')])),
@@ -283,14 +289,14 @@ function ItemEditor({ item, onSaved, onDeleted }: { item: PanelItem; onSaved: ()
 
   const save = async () => {
     const url = safePanelUrl(item.saveUrl)
-    if (!url) return toast.error('Blocked an unsafe panel action')
+    if (!url) return toast.error(tNow('plug.unsafe'))
     setBusy(true)
     try {
       await j(url, { method: 'PUT', body: JSON.stringify({ enabled: item.enabled, values }) })
-      toast.success('Saved')
+      toast.success(t('u.pluginPanel.saved'))
       onSaved()
     } catch (e) {
-      toast.error('Save failed', { description: (e as Error).message })
+      toast.error(t('u.pluginPanel.saveFailed'), { description: (e as Error).message })
     } finally {
       setBusy(false)
     }
@@ -298,13 +304,13 @@ function ItemEditor({ item, onSaved, onDeleted }: { item: PanelItem; onSaved: ()
 
   const remove = async () => {
     const url = item.deleteUrl ? safePanelUrl(item.deleteUrl) : null
-    if (item.deleteUrl && !url) return toast.error('Blocked an unsafe panel action')
+    if (item.deleteUrl && !url) return toast.error(tNow('plug.unsafe'))
     try {
       if (url) await j(url, { method: 'DELETE' })
-      toast.success(item.deleteLabel || 'Deleted')
+      toast.success(item.deleteLabel || t('u.pluginPanel.deleted'))
       onDeleted()
     } catch (e) {
-      toast.error('Delete failed', { description: (e as Error).message })
+      toast.error(t('u.pluginPanel.deleteFailed'), { description: (e as Error).message })
     }
   }
 
@@ -332,7 +338,7 @@ function ItemEditor({ item, onSaved, onDeleted }: { item: PanelItem; onSaved: ()
             <div key={i} className={cn(group.length > 1 && 'grid grid-cols-2 gap-3')}>
               {group.map((f) => (
                 <Field key={f.key} className="gap-1.5">
-                  <FieldLabel className="text-[13px]">{f.label}</FieldLabel>
+                  <FieldLabel className="text-[13px]">{pluginText(f.label)}</FieldLabel>
                   <FieldControl f={f} value={values[f.key] ?? ''} onChange={(v) => set(f.key, v)} />
                 </Field>
               ))}
@@ -341,12 +347,12 @@ function ItemEditor({ item, onSaved, onDeleted }: { item: PanelItem; onSaved: ()
           {advanced.length > 0 && (
             <details className="group rounded-md border border-border/60 px-2.5 py-2">
               <summary className="cursor-pointer text-xs font-medium text-muted-foreground select-none group-open:mb-2">
-                Advanced prompts ({advanced.length})
+                {t('u.pluginPanel.advancedPrompts', { n: advanced.length })}
               </summary>
               <div className="flex flex-col gap-3">
                 {advanced.map((f) => (
                   <Field key={f.key} className="gap-1.5">
-                    <FieldLabel className="text-[13px]">{f.label}</FieldLabel>
+                    <FieldLabel className="text-[13px]">{pluginText(f.label)}</FieldLabel>
                     <FieldControl f={f} value={values[f.key] ?? ''} onChange={(v) => set(f.key, v)} />
                   </Field>
                 ))}
@@ -355,15 +361,15 @@ function ItemEditor({ item, onSaved, onDeleted }: { item: PanelItem; onSaved: ()
           )}
         </FieldGroup>
       ) : (
-        <p className="text-xs text-muted-foreground">{item.subtitle}</p>
+        <p className="text-xs text-muted-foreground">{pluginText(item.subtitle ?? '')}</p>
       )}
-      {item.note && <p className="mt-2 text-xs text-muted-foreground/80">{item.note}</p>}
+      {item.note && <p className="mt-2 text-xs text-muted-foreground/80">{pluginText(item.note)}</p>}
       <div className="mt-3 flex gap-2">
-        <Button size="sm" onClick={save} disabled={busy}>Save</Button>
+        <Button size="sm" onClick={save} disabled={busy}>{t('u.pluginPanel.save')}</Button>
         {item.deleteUrl && (
           <Button size="sm" variant="ghost" onClick={remove}>
             {item.deleteLabel ? <ArrowCounterClockwise className="size-3.5" aria-hidden="true" /> : <Trash className="size-3.5" aria-hidden="true" />}
-            {item.deleteLabel || 'Delete'}
+            {item.deleteLabel ? pluginText(item.deleteLabel) : t('u.pluginPanel.delete')}
           </Button>
         )}
       </div>
@@ -372,30 +378,31 @@ function ItemEditor({ item, onSaved, onDeleted }: { item: PanelItem; onSaved: ()
 }
 
 export function PluginPanelView({ panel, reload }: { panel: PluginPanelDescriptor; reload: () => void }) {
+  const t = useT()
   const [openId, setOpenId] = useState<string | null>(null)
   const [draft, setDraft] = useState<PanelItem | null>(null)
 
   const toggle = async (item: PanelItem, enabled: boolean) => {
     const url = safePanelUrl(item.saveUrl)
-    if (!url) return toast.error('Blocked an unsafe panel action')
+    if (!url) return toast.error(t('u.pluginPanel.blockedUnsafeAction'))
     try {
       await j(url, { method: 'PUT', body: JSON.stringify({ enabled }) })
       reload()
     } catch (e) {
-      toast.error('Could not save', { description: (e as Error).message })
+      toast.error(t('u.pluginPanel.couldNotSave'), { description: (e as Error).message })
     }
   }
 
   const create = async () => {
     if (!panel.create) return
     const url = safePanelUrl(panel.create.url)
-    if (!url) return toast.error('Blocked an unsafe panel action')
+    if (!url) return toast.error(t('u.pluginPanel.blockedUnsafeAction'))
     try {
       const r = await j<PanelItem>(url, { method: 'POST', body: JSON.stringify({}) })
       setDraft(r)
       setOpenId(r.id)
     } catch (e) {
-      toast.error('Could not start a new item', { description: (e as Error).message })
+      toast.error(t('u.pluginPanel.couldNotStartItem'), { description: (e as Error).message })
     }
   }
 
@@ -403,16 +410,16 @@ export function PluginPanelView({ panel, reload }: { panel: PluginPanelDescripto
 
   return (
     <div className="flex max-w-lg flex-col gap-3">
-      {panel.hint && <p className="text-sm text-muted-foreground">{panel.hint}</p>}
+      {panel.hint && <p className="text-sm text-muted-foreground">{pluginText(panel.hint)}</p>}
       {items.map((item) => (
         <div key={item.id} className={cn('rounded-lg border border-border', openId === item.id && 'bg-muted/10')}>
           <div className="flex items-center gap-3 px-3 py-2">
             <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setOpenId(openId === item.id ? null : item.id)}>
-              <span className="block truncate text-sm font-medium">{item.title}</span>
-              {item.subtitle && <span className="block break-words text-xs text-muted-foreground">{item.subtitle}</span>}
+              <span className="block truncate text-sm font-medium">{pluginText(item.title)}</span>
+              {item.subtitle && <span className="block break-words text-xs text-muted-foreground">{pluginText(item.subtitle ?? '')}</span>}
             </button>
-            {item.badge && <span className="rounded border border-border px-1 text-[9px] uppercase text-muted-foreground">{item.badge}</span>}
-            <Switch checked={item.enabled} onCheckedChange={(v) => { if (item !== draft) void toggle(item, v) }} aria-label={`Enable ${item.title}`} />
+            {item.badge && <span className="rounded border border-border px-1 text-caption uppercase text-muted-foreground">{pluginText(item.badge)}</span>}
+            <Switch checked={item.enabled} onCheckedChange={(v) => { if (item !== draft) void toggle(item, v) }} aria-label={t('u.pluginPanel.enableAria', { title: pluginText(item.title) })} />
           </div>
           {openId === item.id && (
             <ItemEditor
@@ -425,7 +432,7 @@ export function PluginPanelView({ panel, reload }: { panel: PluginPanelDescripto
       ))}
       {panel.create && (
         <Button variant="outline" size="sm" className="w-fit" onClick={create}>
-          <Plus className="size-3.5" aria-hidden="true" /> {panel.create.label}
+          <Plus className="size-3.5" aria-hidden="true" /> {pluginText(panel.create.label)}
         </Button>
       )}
     </div>

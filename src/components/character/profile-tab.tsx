@@ -29,8 +29,10 @@ import { TabBlocks } from '@/components/ui/tab-blocks'
 import type { LayoutMode } from '@/components/ui/layout-grid'
 import { useUk } from '@/components/ui/layout-grid'
 import { useCardGrowth, useProfileSummary } from '@/components/profile/profile-summary'
+import { useT } from '@/hooks/use-t'
 
 export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout }: { c: Character; up: (patch: Partial<Character>) => void; tasks: CardTasksState; onOpenRelations?: () => void; /** opens the card's Memory tab, from the Summary */ onOpenMemory?: () => void; layout?: LayoutMode }) {
+  const t = useT()
   const uk = useUk()
   const p = profileOf(c)
   const [adoptMsg, setAdoptMsg] = useState<string | null>(null)
@@ -39,11 +41,11 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
     if (d.kind === 'fill') {
       up(acceptFill(c, d))
       toast.success(profileOf(c)?.free
-        ? (d.replace ? 'Appearance updated from the picture. Free write is on, so Description and Personality are unchanged.' : 'Empty fields filled. Free write is on, so Description and Personality are unchanged.')
-        : (d.replace ? 'Appearance updated from the picture. The old text is in Versions.' : 'Empty fields filled. The old text is in Versions.'))
+        ? (d.replace ? t('u.profileTab.appearanceUpdatedFree') : t('u.profileTab.emptyFieldsFilledFree'))
+        : (d.replace ? t('u.profileTab.appearanceUpdatedVersions') : t('u.profileTab.emptyFieldsFilledVersions')))
     } else {
       up(acceptDraft(c, d))
-      toast.success(profileOf(c)?.free ? 'Profile filled. The old text is in Versions. Free write is now off.' : 'Profile filled. The old text is in Versions.')
+      toast.success(profileOf(c)?.free ? t('u.profileTab.profileFilledFreeOff') : t('u.profileTab.profileFilledVersions'))
     }
   }, (kind) => ({
     card: { name: c.name, description: c.description, personality: c.personality, scenario: c.scenario, mes_example: c.exampleDialogue },
@@ -76,16 +78,16 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
     return (
       <div className="flex flex-col gap-4">
         <TabBlocks mode={layout} items={[
-          { id: 'models', label: uk ? 'Моделі' : 'Models', content: modelPanel },
-          { id: 'start', label: uk ? 'Почати профіль' : 'Start a profile', content: (<div className="flex flex-col gap-4">
+          { id: 'models', label: t('u.profileTab.models'), content: modelPanel },
+          { id: 'start', label: t('u.profileTab.startProfile'), content: (<div className="flex flex-col gap-4">
         <p className="text-sm text-muted-foreground">
-          {uk ? 'Профіль ділить картку на поля: хто це, вигляд, характер, минуле. Опис і характер він пише сам, а теперішній текст лишається в нотатках.' : 'A profile splits the card into fields (identity, looks, personality, background). It writes Description and Personality for you; the text they hold now is kept as notes.'}
+          {t('u.profileTab.introText')}
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" className="w-fit" onClick={() => up(applyProfile(c, startProfile(c)))}>{uk ? 'Почати профіль' : 'Start a profile'}</Button>
+          <Button size="sm" className="w-fit" onClick={() => up(applyProfile(c, startProfile(c)))}>{t('u.profileTab.startProfile')}</Button>
           {structureButton}
         </div>
-        <p className="text-xs text-muted-foreground">{uk ? '«Структурувати» просить модель розкласти текст по полях. Ви побачите результат, перш ніж щось зміниться.' : 'Structure it asks the model to sort the text into the fields; you see the result before anything changes.'}</p>
+        <p className="text-xs text-muted-foreground">{t('u.profileTab.structureHint')}</p>
         {draftPanel}
           </div>) },
         ]} />
@@ -106,7 +108,7 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
     const gone = profileName(shown, at)
     save({ ...p, cast: cast.filter((_, i) => i !== at - 1) })
     setSel(at - 1)
-    toast(`${gone} removed from the profile.`, { action: { label: 'Undo', onClick: () => { save(before); setSel(at) } } })
+    toast(t('u.profileTab.removedFromProfile', { name: gone }), { action: { label: t('u.profileTab.undo'), onClick: () => { save(before); setSel(at) } } })
   }
   // Structure it splits the card's whole text and writes the characters it finds: with a cast that already holds
   // something it would replace the cast, so it is offered while the other characters are still blank.
@@ -119,9 +121,9 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
       <ProfileForm
         layout={layout}
         before={[
-          { id: 'intro', label: uk ? 'Про профіль' : 'About the profile', content: <ProfileIntro mode="character" free={!!p.free} onFree={(v) => save({ ...p, free: v })} /> },
-          { id: 'models', label: uk ? 'Моделі' : 'Models', content: modelPanel },
-          { id: 'actions', label: uk ? 'Дії' : 'Actions', content: (<div className="flex flex-col gap-4">
+          { id: 'intro', label: t('u.profileTab.aboutProfile'), content: <ProfileIntro mode="character" free={!!p.free} onFree={(v) => save({ ...p, free: v })} /> },
+          { id: 'models', label: t('u.profileTab.models'), content: modelPanel },
+          { id: 'actions', label: t('u.profileTab.actions'), content: (<div className="flex flex-col gap-4">
       <ProfileActions
         textModel={textModel}
         vision={vision}
@@ -131,13 +133,13 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
         fill={fillable ? { run: () => fill.run(), busy: fill.busy, member: at > 0 } : undefined}
         read={at === 0 ? { open: () => setReadOpen(true), busy: reading } : undefined}
       />
-      {!fillable && <p className="text-xs text-muted-foreground">Type this character's first name in Identity, then Fill empty finds them in the text by that name.</p>}
-      {!structurable && <p className="text-xs text-muted-foreground">Structure it is off while the other characters have fields filled: it would replace them.</p>}
+      {!fillable && <p className="text-xs text-muted-foreground">{t('u.profileTab.fillEmptyNameHint')}</p>}
+      {!structurable && <p className="text-xs text-muted-foreground">{t('u.profileTab.structureOffHint')}</p>}
 
           </div>) },
-          { id: 'people', label: uk ? 'Персонажі картки' : 'Characters', content: (
+          { id: 'people', label: t('u.profileTab.charactersInProfile'), content: (
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Characters in this profile">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('u.profileTab.charactersInProfile')}>
           {[p, ...cast].map((m, i) => (
             <button
               // biome-ignore lint/suspicious/noArrayIndexKey: members have no id; the place is the identity
@@ -154,29 +156,29 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
             </button>
           ))}
           <Button variant="ghost" size="sm" onClick={addCharacter}>
-            <Plus aria-hidden="true" />Add character
+            <Plus aria-hidden="true" />{t('u.profileTab.addCharacter')}
           </Button>
           {at > 0 && (
             <Button variant="ghost" size="sm" className="text-destructive" onClick={removeShown}>
-              <Trash aria-hidden="true" />Remove {profileName(shown, at)}
+              <Trash aria-hidden="true" />{t('u.profileTab.remove')} {profileName(shown, at)}
             </Button>
           )}
         </div>
         <p className="text-xs text-muted-foreground">
           {cast.length
-            ? 'Each character gets its own part in Description and Personality, under its name. Notes stay shared and come last.'
-            : 'The first name is this card\'s own character. A narrator card can describe several: Add character, and each gets its own part of the text.'}
+            ? t('u.profileTab.eachCharacterNote')
+            : t('u.profileTab.firstNameNote')}
         </p>
       </div>
           ) },
-          (!!draft.draft || (!p.free && profileOutOfDate(c))) && { id: 'review', label: uk ? 'Перевірити' : 'To review', content: (<div className="flex flex-col gap-4">
+          (!!draft.draft || (!p.free && profileOutOfDate(c))) && { id: 'review', label: t('u.profileTab.review'), content: (<div className="flex flex-col gap-4">
       {draftPanel}
 
       {!p.free && profileOutOfDate(c) && (
         <div className="flex flex-col gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
           <div className="flex items-start gap-2">
             <Warning className="size-4 shrink-0 text-amber-500" aria-hidden="true" />
-            <p className="text-sm">Description or Personality were edited by hand after the profile wrote them.</p>
+            <p className="text-sm">{t('u.profileTab.handEditedWarning')}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -188,14 +190,14 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
                   save(a)
                   setAdoptMsg(null)
                 } else {
-                  setAdoptMsg("Your edit changed the profile's own lines; use Free write or rewrite from the profile.")
+                  setAdoptMsg(t('prof.adoptNo'))
                 }
               }}
             >
-              Keep my additions
+              {t('u.profileTab.keepMyAdditions')}
             </Button>
-            <Button variant="outline" size="sm" onClick={() => save(p)}>Rewrite from profile</Button>
-            <Button variant="outline" size="sm" onClick={() => save({ ...p, free: true })}>Free write</Button>
+            <Button variant="outline" size="sm" onClick={() => save(p)}>{t('u.profileTab.rewriteFromProfile')}</Button>
+            <Button variant="outline" size="sm" onClick={() => save({ ...p, free: true })}>{t('u.profileTab.freeWrite')}</Button>
           </div>
           {adoptMsg && <p className="text-xs text-amber-700 dark:text-amber-300">{adoptMsg}</p>}
         </div>

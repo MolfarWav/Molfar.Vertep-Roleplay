@@ -7,6 +7,7 @@ import { useIsDesktop } from '@/hooks/use-mobile'
 import { beginSession, cancelSession, endSession, layoutChanged, remember, restoreDefaults, sessionState, undoStep, useLayoutVersion } from '@/lib/layout-history'
 import { resolveLanguage } from '@/lib/i18n'
 import { arrangement, dragFree, fitFree, layoutOrder, MIN_BLOCK_HEIGHT, moveBlock, toFront, type Arrangement, type FreeRect } from '@/lib/layout-state'
+import { useT } from '@/hooks/use-t'
 
 const keyFor = (id: string) => 'vertep.layout.v2.' + id
 function load(id: string) {
@@ -52,49 +53,52 @@ export const useUk = () => useApp(s => resolveLanguage(s.settings.language) === 
 
 /** Take back the last step, take back this whole session, or return to the factory layout. */
 export function LayoutHistoryButtons({ mode }: { mode: LayoutMode }) {
+  const t = useT()
   const uk = useUk()
   return <>
     <Button type="button" variant="ghost" size="sm" disabled={!mode.canUndo} onClick={mode.undo}
-      title={uk ? 'Скасувати останню дію' : 'Take back the last change'}><ArrowUUpLeft />{uk ? 'Крок назад' : 'Step back'}</Button>
+      title={t('u.layoutGrid.undoLastTitle')}><ArrowUUpLeft />{t('u.layoutGrid.stepBack')}</Button>
     <Button type="button" variant="ghost" size="sm" disabled={!mode.changed} onClick={mode.cancel}
-      title={uk ? 'Як було до налаштування' : 'How it was before you began arranging'}><XCircle />{uk ? 'Скасувати зміни' : 'Undo changes'}</Button>
+      title={t('u.layoutGrid.beforeArrangingTitle')}><XCircle />{t('u.layoutGrid.undoChanges')}</Button>
     <Button type="button" variant="ghost" size="sm" onClick={mode.reset}
-      title={uk ? 'Початковий вигляд' : 'The layout it came with'}><ArrowCounterClockwise />{uk ? 'Дефолт' : 'Default'}</Button>
+      title={t('u.layoutGrid.factoryTitle')}><ArrowCounterClockwise />{t('u.layoutGrid.default')}</Button>
   </>
 }
 
 /** The bar of a row or column that is being arranged and has no toolbar of its own. */
 export function LayoutBar({ mode, className, children }: { mode: LayoutMode; className?: string; children?: ReactNode }) {
+  const t = useT()
   const uk = useUk()
   return <div className={cn('flex flex-wrap items-center justify-end gap-1 border-b border-border bg-card px-2 py-1', className)} data-layout-toolbar={mode.id}>
-    <span className="mr-auto text-caption text-muted-foreground">{uk ? 'Тягніть, щоб переставити' : 'Drag to rearrange'}</span>
+    <span className="mr-auto text-caption text-muted-foreground">{t('u.layoutGrid.dragToRearrange')}</span>
     {children}
     <LayoutHistoryButtons mode={mode} />
     <Button type="button" variant="outline" size="sm" onClick={mode.toggle}
-      className="shrink-0 gap-1.5 border-cta/70 text-cta hover:bg-cta/10 hover:text-cta"><Check />{uk ? 'Готово' : 'Done'}</Button>
+      className="shrink-0 gap-1.5 border-cta/70 text-cta hover:bg-cta/10 hover:text-cta"><Check />{t('u.layoutGrid.done')}</Button>
   </div>
 }
 
 export function LayoutToolbar({ mode, className, children }: { mode: LayoutMode; className?: string; children?: ReactNode }) {
+  const t = useT()
   const uk = useUk()
-  const label = mode.editing ? (uk ? 'Готово' : 'Done') : (uk ? 'Налаштувати макет' : 'Customize layout')
+  const label = mode.editing ? t('u.layoutGrid.done') : (uk ? 'Налаштувати макет' : 'Customize layout')
   return <div className={cn('flex flex-wrap items-center justify-end gap-1', className)} data-layout-toolbar={mode.id}>
     {mode.editing && <>
-      <div role="group" aria-label={uk ? 'Як стоять блоки' : 'How blocks are placed'} className="flex items-center rounded-lg border border-border p-0.5 max-md:hidden">
+      <div role="group" aria-label={t('u.layoutGrid.howBlocksPlaced')} className="flex items-center rounded-lg border border-border p-0.5 max-md:hidden">
         <Button type="button" variant={mode.free ? 'ghost' : 'tonal'} size="sm" aria-pressed={!mode.free} onClick={() => mode.setFree(false)}
-          title={uk ? 'Блоки стоять у колонках і розсуваються' : 'Blocks stay in columns and move out of the way'}>
-          <GridFour />{uk ? 'Сітка' : 'Snap grid'}
+          title={t('u.layoutGrid.snapGridTitle')}>
+          <GridFour />{t('u.layoutGrid.snapGrid')}
         </Button>
         <Button type="button" variant={mode.free ? 'tonal' : 'ghost'} size="sm" aria-pressed={mode.free} onClick={() => mode.setFree(true)}
-          title={uk ? 'Кожен блок ставиться куди завгодно' : 'Put each block anywhere'}>
-          <BoundingBox />{uk ? 'Вільно' : 'Free'}
+          title={t('u.layoutGrid.freeTitle')}>
+          <BoundingBox />{t('u.layoutGrid.free')}
         </Button>
       </div>
       {!mode.free && <Button type="button" variant="ghost" size="sm" aria-pressed={mode.stacked} onClick={() => mode.stack(!mode.stacked)}>
-        {mode.stacked ? <SquaresFour /> : <Rows />}{mode.stacked ? (uk ? 'Колонки' : 'Columns') : (uk ? 'Список' : 'List')}
+        {mode.stacked ? <SquaresFour /> : <Rows />}{t(mode.stacked ? 'u.layoutGrid.columns' : 'u.layoutGrid.list')}
       </Button>}
       <Button type="button" variant={mode.accordion ? 'outline' : 'ghost'} size="sm" aria-pressed={mode.accordion} onClick={() => mode.foldable(!mode.accordion)}>
-        <CaretDown />{uk ? 'Гармошка' : 'Accordion'}
+        <CaretDown />{t('u.layoutGrid.accordion')}
       </Button>
       {children}
       <LayoutHistoryButtons mode={mode} />
@@ -129,6 +133,7 @@ export function LayoutGrid({ mode, items, columns = 4, compactAt = 580, classNam
   onWiden?: (extra: number, final: boolean) => void
   widenRight?: boolean
 }) {
+  const t = useT()
   const uk = useUk()
   const { id: scope, editing, stacked } = mode
   const [state, setState] = useState(() => load(scope))
@@ -303,7 +308,7 @@ export function LayoutGrid({ mode, items, columns = 4, compactAt = 580, classNam
     className={cn('relative isolate min-w-0', !placed && 'grid items-start gap-3', className)}
     style={placed ? { height } : { gridTemplateColumns: 'repeat(' + (single ? 1 : columns) + ', minmax(0, 1fr))' }}>
     {editing && compact && mode.free && <p className="col-span-full text-xs text-muted-foreground max-md:hidden">
-      {uk ? 'Вікно вузьке: блоки стоять одним стовпцем. Розширте його, щоб розставити вільно.' : 'The window is narrow: blocks stand in one column. Widen it to place them freely.'}
+      {t('u.layoutGrid.narrowWindow')}
     </p>}
     {order.map((id, index) => {
       const item = byId.get(id)!

@@ -8,7 +8,7 @@ import { useApp } from '@/lib/store'
 import { TRANSLATE_LANGUAGES, loadTranslateTo, saveTranslateTo, restoreOriginal } from '@/lib/card-translate'
 import { previewTranslation, isTranslating, usePendingTranslations } from '@/lib/card-translate-store'
 import { installTranslationToasts } from '@/lib/card-translate-toast'
-import { resolveLanguage } from '@/lib/i18n'
+import { resolveLanguage, languageName } from '@/lib/i18n'
 import { useT } from '@/hooks/use-t'
 import type { Character } from '@/lib/types'
 
@@ -28,6 +28,7 @@ export function useCardTranslate(c: Character) {
   const locked = busy || waiting
   const [confirm, confirmDialog] = useConfirm()
   const record = restoreOriginal(c)
+  const t = useT()
 
   const run = async () => {
     setBusy(true)
@@ -41,16 +42,16 @@ export function useCardTranslate(c: Character) {
   const restore = async () => {
     if (!record) return
     const ok = await confirm({
-      title: 'Restore the original texts?',
-      description: `The translation${record.target ? ` to ${record.target}` : ''} is replaced by the texts the card came with. The lorebook stays as it is: its originals are not stored (translated keys were added next to the original ones, so they still work).`,
-      actionLabel: 'Restore',
+      title: t('u.translateMenu.restoreOriginalTitle'),
+      description: record.target ? t('u.translateMenu.restoreOriginalDescTarget', { target: record.target }) : t('u.translateMenu.restoreOriginalDesc'),
+      actionLabel: t('u.translateMenu.restore'),
       destructive: false,
     })
     if (!ok) return
     const again = restoreOriginal(useApp.getState().characters.find((x) => x.id === c.id) ?? c)
     if (!again) return
     updateCharacter(c.id, again.patch)
-    toast.success(`${c.name}: original texts restored`)
+    toast.success(t('u.translateMenu.originalRestored', { name: c.name }))
   }
 
   return { target, setTarget, busy, locked, waiting, canRestore: !!record, run, restore, confirmDialog }
@@ -63,17 +64,16 @@ export function TranslateForm({ tr, blocked, onDone }: { tr: ReturnType<typeof u
   return (
         <div className="flex flex-col gap-3">
           <p className="text-xs text-muted-foreground">
-            Translates the card's texts and its embedded lorebook with the app's translator
-            (Tools, Translation). The originals are kept in the card.
+            {t('u.translateMenu.translateDescription')}
           </p>
           <label className="flex flex-col gap-1">
-            <span className="text-xs text-muted-foreground">Translate to</span>
+            <span className="text-xs text-muted-foreground">{t('u.translateMenu.translateTo')}</span>
             <Select value={tr.target} onValueChange={(v) => { if (v) tr.setTarget(String(v)) }}>
-              <SelectTrigger className="h-9 text-sm max-md:h-10" aria-label="Translate to">
+              <SelectTrigger className="h-9 text-sm max-md:h-10" aria-label={t('u.translateMenu.translateTo')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {TRANSLATE_LANGUAGES.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+                {TRANSLATE_LANGUAGES.map((l) => <SelectItem key={l} value={l}>{languageName(l)}</SelectItem>)}
               </SelectContent>
             </Select>
           </label>
@@ -84,7 +84,7 @@ export function TranslateForm({ tr, blocked, onDone }: { tr: ReturnType<typeof u
           {tr.waiting && <p className="text-xs text-muted-foreground">{t('tr.waiting')}</p>}
           {tr.canRestore && (
             <Button variant="outline" className="gap-1.5 max-md:h-10" disabled={tr.locked || blocked} onClick={() => { onDone(); void tr.restore() }}>
-              <ArrowCounterClockwise className="size-4" aria-hidden="true" />Restore original
+              <ArrowCounterClockwise className="size-4" aria-hidden="true" />{t('u.translateMenu.restoreOriginal')}
             </Button>
           )}
         </div>

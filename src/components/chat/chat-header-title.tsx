@@ -96,7 +96,7 @@ export function ChatTitlePhone({ chats, chat, onOpen, onRename, className }: Tit
   const button = (
     <button type="button" data-testid="chat-title-phone" title={t(many ? 'chat.header.otherChats' : 'chats.renameTitle')}
       onClick={many ? undefined : onRename}
-      className={cn("relative flex w-full min-w-0 items-center gap-1 rounded text-left text-[11px] leading-tight text-muted-foreground after:absolute after:inset-x-0 after:top-0 after:content-['']", className)}>
+      className={cn("relative flex w-full min-w-0 items-center gap-1 rounded text-left text-caption leading-tight text-muted-foreground after:absolute after:inset-x-0 after:top-0 after:content-['']", className)}>
       <span className="min-w-0 truncate">{chat.title}</span>
       {many && (
         <span className="flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full border border-border px-1.5">

@@ -292,7 +292,7 @@ export function Composer({ chatId }: { chatId: ID }) {
     let pool: AcItem[] = []
     if (trigger.type === "slash") pool = getSlashCommands(qrSets, !!imageGen?.enabled)
     else if (trigger.type === "macro") pool = MACROS.map((m) => ({
-      key: m.name, label: `{{${m.name}}}`, insert: `{{${m.name}}}`, hint: m.hint, kind: "macro" as const,
+      key: m.name, label: `{{${m.name}}}`, insert: `{{${m.name}}}`, hintKey: m.hintKey, kind: "macro" as const,
     }))
     else if (trigger.type === "mention" && character?.members) pool = character.members
       .map((id) => characters.find((c) => c.id === id))
@@ -562,7 +562,7 @@ export function Composer({ chatId }: { chatId: ID }) {
       ] },
       { id: 'write', title: t('composer.group.compose'), tone: 'sky', actions: [
         act('polish', t('composer.polish'), 'actions.composer.polish', <Sparkle />, polish, { disabled: isStreaming || !canPolish }),
-        act('expand', t('composer.expandEditor'), 'actions.composer.expand', <ArrowsOut />, () => setExpandOpen(true), { note: <span className="shrink-0 text-[10px] text-muted-foreground">⇧Tab</span> }),
+        act('expand', t('composer.expandEditor'), 'actions.composer.expand', <ArrowsOut />, () => setExpandOpen(true), { note: <span className="shrink-0 text-caption text-muted-foreground">⇧Tab</span> }),
         act('direction', t('sd.menu'), 'actions.composer.direction', <FilmSlate />, insertDirection, { note: <span className="shrink-0 font-mono text-xs text-muted-foreground" aria-hidden="true">[[ ]]</span> }),
         ...(diceAction ? [{ ...diceAction, icon: <DiceFive />, disabled: isStreaming }] : []),
         // only offered once the extension is switched on, so the menu does not advertise a feature that would just error
@@ -610,7 +610,7 @@ export function Composer({ chatId }: { chatId: ID }) {
               ) : (
                 <FileText className="size-5 text-muted-foreground" aria-hidden />
               )}
-              <span className="max-w-32 truncate text-[11px]">{a.name}</span>
+              <span className="max-w-32 truncate text-caption">{a.name}</span>
               <button
                 type="button"
                 onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}

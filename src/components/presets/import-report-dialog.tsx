@@ -44,7 +44,7 @@ export function PresetImportReportHost() {
                 <section key={key} aria-labelledby={`pr-${key}`}>
                   <h3 id={`pr-${key}`} className="mb-1 flex items-center gap-1.5 text-sm font-medium">
                     <Icon className={`size-4 ${tone}`} aria-hidden="true" weight="fill" />
-                    {t(title)}
+                    {t(title as MsgKey)}
                     <span className="text-xs font-normal text-muted-foreground">{shown.report[key].length}</span>
                   </h3>
                   {shown.report[key].length === 0 ? (

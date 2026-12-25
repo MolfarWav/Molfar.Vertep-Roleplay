@@ -25,7 +25,7 @@ export function LevelChip({ level, className }: { level: WorldLevel; className?:
   const t = useT()
   const Icon = LEVEL_ICON[level]
   return (
-    <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] font-medium leading-none', LEVEL_TONE[level].chip, className)}>
+    <span className={cn('inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-caption font-medium leading-none', LEVEL_TONE[level].chip, className)}>
       <Icon className="size-3" aria-hidden="true" />
       {t(`world.level.${level}` as MsgKey)}
     </span>

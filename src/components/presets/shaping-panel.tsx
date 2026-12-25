@@ -10,6 +10,7 @@ import { useApp } from '@/lib/store'
 import { useT } from '@/hooks/use-t'
 import type { Preset } from '@/lib/types'
 import { PromptFormatSection } from './prompt-format-section'
+import type { MsgKey } from '@/lib/i18n'
 
 /**
  * Prompt-shaping settings that sit between the prompt manager and the samplers:
@@ -30,46 +31,46 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
     <div className="mx-auto flex max-w-2xl flex-col gap-5">
       {/* ── Character names behavior ── */}
       <section className="flex flex-col gap-1.5">
-        <Label className="text-xs">Character names behavior</Label>
+        <Label className="text-xs">{t('u.shapingPanel.characterNamesBehavior')}</Label>
         <Select
           value={preset.namesBehavior}
           onValueChange={(v) => v && up({ namesBehavior: v as Preset['namesBehavior'] })}
           disabled={ro}
         >
-          <SelectTrigger className="h-8 text-xs" aria-label="Character names behavior">
-            <SelectValue>{(v) => NAMES_LABELS[v as Preset['namesBehavior']] ?? String(v)}</SelectValue>
+          <SelectTrigger className="h-8 text-xs" aria-label={t('u.shapingPanel.characterNamesBehavior')}>
+            <SelectValue>{(v) => { const k = NAMES_LABELS[v as Preset['namesBehavior']]; return k ? t(k) : String(v) }}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {(Object.keys(NAMES_LABELS) as Preset['namesBehavior'][]).map((k) => (
-              <SelectItem key={k} value={k}>{NAMES_LABELS[k]}</SelectItem>
+              <SelectItem key={k} value={k}>{t(NAMES_LABELS[k])}</SelectItem>
             ))}
           </SelectContent>
         </Select>
         <p className="text-caption leading-relaxed text-muted-foreground">
-          {NAMES_HELP[preset.namesBehavior]}
+          {t(NAMES_HELP[preset.namesBehavior])}
         </p>
         <NamesPreview behavior={preset.namesBehavior} />
       </section>
 
       {/* ── Verbosity ── */}
       <section className="flex flex-col gap-1.5 border-t border-border pt-4">
-        <Label className="text-xs">Verbosity</Label>
+        <Label className="text-xs">{t('u.shapingPanel.verbosity')}</Label>
         <Select
           value={preset.verbosity}
           onValueChange={(v) => v && up({ verbosity: v as Preset['verbosity'] })}
           disabled={ro}
         >
-          <SelectTrigger className="h-8 text-xs" aria-label="Verbosity">
-            <SelectValue>{(v) => VERBOSITY_LABELS[v as Preset['verbosity']] ?? String(v)}</SelectValue>
+          <SelectTrigger className="h-8 text-xs" aria-label={t('u.shapingPanel.verbosity')}>
+            <SelectValue>{(v) => { const k = VERBOSITY_LABELS[v as Preset['verbosity']]; return k ? t(k) : String(v) }}</SelectValue>
           </SelectTrigger>
           <SelectContent>
             {(Object.keys(VERBOSITY_LABELS) as Preset['verbosity'][]).map((k) => (
-              <SelectItem key={k} value={k}>{VERBOSITY_LABELS[k]}</SelectItem>
+              <SelectItem key={k} value={k}>{t(VERBOSITY_LABELS[k])}</SelectItem>
             ))}
           </SelectContent>
         </Select>
         <p className="text-caption leading-relaxed text-muted-foreground">
-          Rides the request body. Models with a verbosity control act on it; others ignore it. Auto sends nothing.
+          {t('u.shapingPanel.verbosityHint')}
         </p>
       </section>
 
@@ -77,16 +78,16 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
       <section className="flex flex-col gap-1.5 border-t border-border pt-4">
         <label className="flex items-start justify-between gap-3">
           <span className="text-sm">
-            Continue prefill
+            {t('u.shapingPanel.continuePrefill')}
             <span className="mt-0.5 block text-caption font-normal leading-relaxed text-muted-foreground">
-              On: a continue sends the partial reply as the trailing assistant turn and nothing else, so the model resumes mid-sentence. Off: the continue nudge is appended as a new turn instead.
+              {t('u.shapingPanel.continuePrefillHint')}
             </span>
           </span>
           <Switch
             checked={preset.continuePrefill}
             onCheckedChange={(v) => up({ continuePrefill: v })}
             disabled={ro}
-            aria-label="Continue prefill"
+            aria-label={t('u.shapingPanel.continuePrefill')}
           />
         </label>
       </section>
@@ -95,16 +96,16 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
       <section className="flex flex-col gap-1.5 border-t border-border pt-4">
         <label className="flex items-start justify-between gap-3">
           <span className="text-sm">
-            Compact system messages
+            {t('u.shapingPanel.compactSystemMessages')}
             <span className="mt-0.5 block text-caption font-normal leading-relaxed text-muted-foreground">
-              Merge consecutive messages with the same role into one block. Denser prompts, less per-message overhead.
+              {t('u.shapingPanel.compactSystemMessagesHint')}
             </span>
           </span>
           <Switch
             checked={preset.squashSystemMessages}
             onCheckedChange={(v) => up({ squashSystemMessages: v })}
             disabled={ro}
-            aria-label="Compact system messages"
+            aria-label={t('u.shapingPanel.compactSystemMessages')}
           />
         </label>
       </section>
@@ -132,90 +133,90 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
       <section className="flex flex-col gap-2 border-t border-border pt-4">
         <label className="flex items-start justify-between gap-3">
           <span className="text-sm">
-            Compact chat history
+            {t('u.shapingPanel.compactChatHistory')}
             <span className="mt-0.5 block text-caption font-normal leading-relaxed text-muted-foreground">
-              Send the whole chat as one message instead of alternating turns. Turns are labeled by the prefixes below.
+              {t('u.shapingPanel.compactChatHistoryHint')}
             </span>
           </span>
           <Switch
             checked={preset.compactHistory.enabled}
             onCheckedChange={(enabled) => upCH({ enabled })}
             disabled={ro}
-            aria-label="Compact chat history"
+            aria-label={t('u.shapingPanel.compactChatHistory')}
           />
         </label>
 
         {preset.compactHistory.enabled && (
           <div className="flex flex-col gap-3 rounded-md border border-border p-3">
             <div className="flex flex-col gap-1">
-              <Label className="text-xs">Send as</Label>
+              <Label className="text-xs">{t('u.shapingPanel.sendAs')}</Label>
               <Select
                 value={preset.compactHistory.role}
                 onValueChange={(v) => v && upCH({ role: v as Preset['compactHistory']['role'] })}
                 disabled={ro}
               >
-                <SelectTrigger className="h-8 text-xs" aria-label="Compact history role">
-                  <SelectValue>{(v) => COMPACT_ROLE_LABELS[v as Preset['compactHistory']['role']] ?? String(v)}</SelectValue>
+                <SelectTrigger className="h-8 text-xs" aria-label={t('u.shapingPanel.compactHistoryRole')}>
+                  <SelectValue>{(v) => { const k = COMPACT_ROLE_LABELS[v as Preset['compactHistory']['role']]; return k ? t(k) : String(v) }}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(COMPACT_ROLE_LABELS) as Preset['compactHistory']['role'][]).map((k) => (
-                    <SelectItem key={k} value={k}>{COMPACT_ROLE_LABELS[k]}</SelectItem>
+                    <SelectItem key={k} value={k}>{t(COMPACT_ROLE_LABELS[k])}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <p className="text-caption leading-relaxed text-muted-foreground">
-                {COMPACT_ROLE_HELP[preset.compactHistory.role]}
+                {t(COMPACT_ROLE_HELP[preset.compactHistory.role])}
               </p>
             </div>
 
             <div className="flex flex-col gap-1">
-              <Label className="text-xs">Turn separator</Label>
+              <Label className="text-xs">{t('u.shapingPanel.turnSeparator')}</Label>
               <Select
                 value={preset.compactHistory.separator}
                 onValueChange={(v) => v && upCH({ separator: v as Preset['compactHistory']['separator'] })}
                 disabled={ro}
               >
-                <SelectTrigger className="h-8 text-xs" aria-label="Turn separator">
-                  <SelectValue>{(v) => COMPACT_SEP_LABELS[v as Preset['compactHistory']['separator']] ?? String(v)}</SelectValue>
+                <SelectTrigger className="h-8 text-xs" aria-label={t('u.shapingPanel.turnSeparator')}>
+                  <SelectValue>{(v) => { const k = COMPACT_SEP_LABELS[v as Preset['compactHistory']['separator']]; return k ? t(k) : String(v) }}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {(Object.keys(COMPACT_SEP_LABELS) as Preset['compactHistory']['separator'][]).map((k) => (
-                    <SelectItem key={k} value={k}>{COMPACT_SEP_LABELS[k]}</SelectItem>
+                    <SelectItem key={k} value={k}>{t(COMPACT_SEP_LABELS[k])}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
             {([
-              ['userPrefix', 'User prefix'], ['userSuffix', 'User suffix'],
-              ['charPrefix', 'Character prefix'], ['charSuffix', 'Character suffix'],
+              ['userPrefix', 'shape.userPrefix'], ['userSuffix', 'shape.userSuffix'],
+              ['charPrefix', 'shape.charPrefix'], ['charSuffix', 'shape.charSuffix'],
             ] as const).map(([key, label]) => (
               <div key={key} className="flex flex-col gap-1">
-                <Label className="text-xs">{label}</Label>
+                <Label className="text-xs">{t(label)}</Label>
                 <Input
                   value={preset.compactHistory[key]}
                   onChange={(e) => upCH({ [key]: e.target.value })}
                   disabled={ro}
                   className="h-8 font-mono text-xs"
-                  aria-label={label}
+                  aria-label={t(label)}
                 />
               </div>
             ))}
             <p className="text-caption leading-relaxed text-muted-foreground">
-              {'{{user}} and {{char}} expand. \\n is a newline.'}
+              {t('shape.macros', { user: '{{user}}', char: '{{char}}' })}
             </p>
 
             <div className="flex flex-col gap-1">
-              <Label className="text-xs">Stop string</Label>
+              <Label className="text-xs">{t('u.shapingPanel.stopString')}</Label>
               <Input
                 value={preset.compactHistory.stopString}
                 onChange={(e) => upCH({ stopString: e.target.value })}
                 disabled={ro}
                 className="h-8 font-mono text-xs"
-                aria-label="Compact history stop string"
+                aria-label={t('u.shapingPanel.compactHistoryStopString')}
               />
               <p className="text-caption leading-relaxed text-muted-foreground">
-                Halts the model the moment it writes this. The default is the user prefix, so it stops instead of playing your turn.
+                {t('u.shapingPanel.stopStringHint')}
               </p>
             </div>
           </div>
@@ -226,43 +227,43 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
       <section className="flex flex-col gap-2 border-t border-border pt-4">
         <label className="flex items-start justify-between gap-3">
           <span className="text-sm">
-            Prompt post-processing
+            {t('u.shapingPanel.promptPostProcessing')}
             <span className="mt-0.5 block text-caption font-normal leading-relaxed text-muted-foreground">
-              Restructure the assembled message list right before it is sent, for endpoints that mishandle repeated roles.
+              {t('u.shapingPanel.promptPostProcessingHint')}
             </span>
           </span>
           <Switch
             checked={preset.promptPostProcessing.enabled}
             onCheckedChange={(enabled) => upPP({ enabled })}
             disabled={ro}
-            aria-label="Enable prompt post-processing"
+            aria-label={t('u.shapingPanel.enablePromptPostProcessing')}
           />
         </label>
 
         {preset.promptPostProcessing.enabled && (
           <div className="flex flex-col gap-3 rounded-md border border-border p-3">
             <div className="flex flex-col gap-1">
-              <Label className="text-xs">Structure</Label>
+              <Label className="text-xs">{t('u.shapingPanel.structure')}</Label>
               <Select
                 value={preset.promptPostProcessing.mode}
                 onValueChange={(v) => v && upPP({ mode: v as Preset['promptPostProcessing']['mode'] })}
                 disabled={ro}
               >
-                <SelectTrigger className="h-8 text-xs" aria-label="Post-processing structure">
+                <SelectTrigger className="h-8 text-xs" aria-label={t('u.shapingPanel.postProcessingStructure')}>
                   <SelectValue>
-                    {(v) => POST_MODE_LABELS[v as Preset['promptPostProcessing']['mode']] ?? String(v)}
+                    {(v) => { const k = POST_MODE_LABELS[v as Preset['promptPostProcessing']['mode']]; return k ? t(k) : String(v) }}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
                     {(Object.keys(POST_MODE_LABELS) as Preset['promptPostProcessing']['mode'][]).map((k) => (
-                      <SelectItem key={k} value={k}>{POST_MODE_LABELS[k]}</SelectItem>
+                      <SelectItem key={k} value={k}>{t(POST_MODE_LABELS[k])}</SelectItem>
                     ))}
                   </SelectGroup>
                 </SelectContent>
               </Select>
               <p className="text-caption leading-relaxed text-muted-foreground">
-                {POST_MODE_HELP[preset.promptPostProcessing.mode]}
+                {t(POST_MODE_HELP[preset.promptPostProcessing.mode])}
               </p>
             </div>
 
@@ -275,50 +276,50 @@ export function ShapingPanel({ preset }: { preset: Preset }) {
   )
 }
 
-const COMPACT_ROLE_LABELS: Record<Preset['compactHistory']['role'], string> = {
-  assistant: 'Assistant (the model continues the chat)',
-  user: 'User',
-  system: 'System',
+const COMPACT_ROLE_LABELS: Record<Preset['compactHistory']['role'], MsgKey> = {
+  assistant: 'shape.role.  assistant',
+  user: 'shape.role.  user',
+  system: 'shape.role.  system',
 }
-const COMPACT_ROLE_HELP: Record<Preset['compactHistory']['role'], string> = {
-  assistant: 'The chat reads as the model\'s own writing, so it picks up mid-story. Works best with the stop string on.',
-  user: 'The chat reads as material the model is handed. Neutral, fits most endpoints.',
-  system: 'The chat rides as instructions. Some endpoints only allow one system turn, mind the placement.',
+const COMPACT_ROLE_HELP: Record<Preset['compactHistory']['role'], MsgKey> = {
+  assistant: 'shape.roleHelp.  assistant',
+  user: 'shape.roleHelp.  user',
+  system: 'shape.roleHelp.  system',
 }
-const COMPACT_SEP_LABELS: Record<Preset['compactHistory']['separator'], string> = {
-  double: 'Blank line',
-  newline: 'Newline',
-  space: 'Space',
+const COMPACT_SEP_LABELS: Record<Preset['compactHistory']['separator'], MsgKey> = {
+  double: 'shape.sep.  double',
+  newline: 'shape.sep.  newline',
+  space: 'shape.sep.  space',
 }
 
-const POST_MODE_HELP: Record<Preset['promptPostProcessing']['mode'], string> = {
-  none: 'The message list is sent exactly as the prompt manager assembled it.',
-  merge: 'Adjacent messages sharing a role merge into one. Fixes providers that reject repeated roles.',
-  semi: 'Merge, and system entries after the first become user entries.',
-  strict: 'Merge, mid-prompt system entries become user, and a user turn follows the system block.',
-  single: 'Everything is flattened into one user message. The bluntest fallback for the strictest endpoints.',
+const POST_MODE_HELP: Record<Preset['promptPostProcessing']['mode'], MsgKey> = {
+  none: 'shape.postHelp.  none',
+  merge: 'shape.postHelp.  merge',
+  semi: 'shape.postHelp.  semi',
+  strict: 'shape.postHelp.  strict',
+  single: 'shape.postHelp.  single',
 }
-const POST_MODE_LABELS: Record<string, string> = {
-  none: 'None',
-  merge: 'Merge all messages',
-  semi: 'Semi (system + user pairs)',
-  strict: 'Strict (roles preserved)',
-  single: 'Single prompt',
+const POST_MODE_LABELS: Record<string, MsgKey> = {
+  none: 'shape.post.  none',
+  merge: 'shape.post.  merge',
+  semi: 'shape.post.  semi',
+  strict: 'shape.post.  strict',
+  single: 'shape.post.  single',
 }
 
 /** Option labels. Key order here is the order the options are listed in. */
-const NAMES_LABELS: Record<Preset['namesBehavior'], string> = {
-  none: 'Never (send no names)',
-  default: 'Groups and past personas',
-  content: 'Always (prefix message content)',
-  completion: 'Completion object (API name field)',
+const NAMES_LABELS: Record<Preset['namesBehavior'], MsgKey> = {
+  none: 'shape.names.  none',
+  default: 'shape.names.  default',
+  content: 'shape.names.  content',
+  completion: 'shape.names.  completion',
 }
 
-const NAMES_HELP: Record<Preset['namesBehavior'], string> = {
-  none: 'No names are attached anywhere. Best for single-character chats where the model already knows who is speaking.',
-  default: 'Names are prepended only where needed: group chats and messages sent as a different persona.',
-  content: 'Every message body is prefixed with "Name: ". Most reliable across models, but costs tokens on every turn.',
-  completion: 'Names ride in the API\'s dedicated name field instead of the text. Cleanest, but only some providers honour it.',
+const NAMES_HELP: Record<Preset['namesBehavior'], MsgKey> = {
+  none: 'shape.namesHelp.  none',
+  default: 'shape.namesHelp.  default',
+  content: 'shape.namesHelp.  content',
+  completion: 'shape.namesHelp.  completion',
 }
 
 
@@ -327,14 +328,15 @@ const NAMES_HELP: Record<Preset['namesBehavior'], string> = {
  * side by side because "default" is the one mode where they differ — that
  * difference is the entire point of the setting.
  */
-const VERBOSITY_LABELS: Record<Preset['verbosity'], string> = {
-  auto: 'Auto (send nothing)',
-  low: 'Low',
-  medium: 'Medium',
-  high: 'High',
+const VERBOSITY_LABELS: Record<Preset['verbosity'], MsgKey> = {
+  auto: 'shape.verb.  auto',
+  low: 'shape.verb.  low',
+  medium: 'shape.verb.  medium',
+  high: 'shape.verb.  high',
 }
 
 function NamesPreview({ behavior }: { behavior: Preset['namesBehavior'] }) {
+  const t = useT()
   const body = 'The door was already open when I arrived.'
   // Only "content" prefixes unconditionally; "default" prefixes in groups only.
   const prefixed = (isGroup: boolean) =>
@@ -345,9 +347,9 @@ function NamesPreview({ behavior }: { behavior: Preset['namesBehavior'] }) {
 
   return (
     <div className="flex flex-col gap-1 rounded-md border border-border bg-muted/40 p-2">
-      {([['Solo chat', false], ['Group chat', true]] as const).map(([label, isGroup]) => (
+      {([['shape.solo', false], ['shape.groupChat', true]] as const).map(([label, isGroup]) => (
         <div key={label} className="flex items-center gap-2">
-          <span className="w-16 shrink-0 text-caption text-muted-foreground">{label}</span>
+          <span className="w-16 shrink-0 text-caption text-muted-foreground">{t(label)}</span>
           <Badge variant="outline" className="shrink-0 text-caption">{roleTag}</Badge>
           <code className="truncate font-mono text-caption text-muted-foreground">
             {prefixed(isGroup)}

@@ -6,6 +6,7 @@
  */
 import { j, type ImageModelInfo } from '@/lib/engine'
 import type { ID } from '@/lib/types'
+import { t } from '@/lib/i18n'
 
 export interface ImageGenSettings {
   enabled: boolean
@@ -67,12 +68,12 @@ export interface GeneratedImage {
 /** What the chat model is asked to describe. */
 export type ImageMode = 'scene' | 'character' | 'face' | 'user' | 'background'
 
-export const IMAGE_MODES: { mode: ImageMode; label: string; words: string[] }[] = [
-  { mode: 'scene', label: 'The scene', words: ['scene', 'now', 'last'] },
-  { mode: 'character', label: 'Character', words: ['you', 'yourself', 'char'] },
-  { mode: 'face', label: 'Portrait', words: ['face', 'portrait', 'selfie'] },
-  { mode: 'user', label: 'Me', words: ['me', 'myself', 'user'] },
-  { mode: 'background', label: 'Background', words: ['background', 'bg', 'place'] },
+export const IMAGE_MODES: { mode: ImageMode; words: string[] }[] = [
+  { mode: 'scene', words: ['scene', 'now', 'last'] },
+  { mode: 'character', words: ['you', 'yourself', 'char'] },
+  { mode: 'face', words: ['face', 'portrait', 'selfie'] },
+  { mode: 'user', words: ['me', 'myself', 'user'] },
+  { mode: 'background', words: ['background', 'bg', 'place'] },
 ]
 
 /** `/imagine` argument: a mode keyword asks the model to describe; anything
@@ -138,7 +139,7 @@ export async function generateImage(opts: {
   const b = (await r.json().catch(() => ({}))) as { url?: string; mimeType?: string; model?: string; error?: string }
   if (!r.ok || !b.url) {
     if (r.status === 503) {
-      throw new Error('No image model available. Add an OpenRouter or NanoGPT connection, or an image server, in the engine Settings')
+      throw new Error(t('img.noModel'))
     }
     throw new Error(b.error ?? 'image generation failed')
   }

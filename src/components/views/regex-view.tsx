@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { Plus, Trash, Asterisk, Flask, X, CaretDown, CaretRight, SlidersHorizontal, Globe, UserCircle, Chats, ArrowSquareIn, Export } from '@phosphor-icons/react'
 import { toast } from "sonner"
 import { forEachImport } from "@/lib/import-progress"
-import { t as tNow } from "@/lib/i18n"
+import { t as tNow, type MsgKey } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -20,20 +20,21 @@ import { cn } from "@/lib/utils"
 import { MasterDetail } from "@/components/shell/master-detail"
 import { useConfirm } from '@/components/ui/confirm'
 import { runRegexSafe, type SafeRegexResult } from '@/lib/safe-regex'
+import { useT } from "@/hooks/use-t"
 
-const PLACEMENTS: [keyof RegexScript["placements"], string][] = [
-  ["userInput", "User input"],
-  ["aiOutput", "AI output"],
-  ["slash", "Slash commands"],
-  ["wi", "World info"],
-  ["reasoning", "Reasoning"],
+const PLACEMENTS: [keyof RegexScript["placements"], MsgKey][] = [
+  ["userInput", "rx.at.userInput"],
+  ["aiOutput", "rx.at.aiOutput"],
+  ["slash", "rx.at.slash"],
+  ["wi", "rx.at.wi"],
+  ["reasoning", "rx.at.reasoning"],
 ]
 
-const SCOPE_LABEL: Record<RegexScript["scope"], string> = {
-  global: "Global",
-  character: "Character",
-  chat: "Chat",
-  preset: "Preset",
+const SCOPE_LABEL: Record<RegexScript["scope"], MsgKey> = {
+  global: "rx.scope.global",
+  character: "rx.scope.character",
+  chat: "rx.scope.chat",
+  preset: "rx.scope.preset",
 }
 
 
@@ -55,6 +56,7 @@ function HighlightedInput({ text, matches }: { text: string; matches: { start: n
 }
 
 function TestSandbox({ script }: { script: RegexScript }) {
+  const t = useT()
   const [input, setInput] = useState("Hello *waves* — this is a \"test\" message.\nShe said: \"Try the pattern here.\"")
   // runs in a Worker: a catastrophic-backtracking pattern must cost a
   // "timed out" badge, not the whole tab (the blank-screen bug)
@@ -69,33 +71,33 @@ function TestSandbox({ script }: { script: RegexScript }) {
     <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
       <div className="flex items-center gap-2">
         <Flask className="size-3.5 text-muted-foreground" aria-hidden />
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Test Sandbox</span>
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('u.regexView.testSandbox')}</span>
         {result.error ? (
-          <Badge variant="destructive" className="ml-auto text-[10px]">{result.error}</Badge>
+          <Badge variant="destructive" className="ml-auto text-caption">{result.error}</Badge>
         ) : (
-          <Badge variant="secondary" className="ml-auto text-[10px]">
-            {(result.matches ?? []).length} match{(result.matches ?? []).length === 1 ? "" : "es"}
+          <Badge variant="secondary" className="ml-auto text-caption">
+            {(result.matches ?? []).length} {t('u.regexView.matchCount', { n: (result.matches ?? []).length })}
           </Badge>
         )}
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label className="text-xs">Input</Label>
+          <Label className="text-xs">{t('u.regexView.input')}</Label>
           <Textarea
             value={input}
             onChange={(e) => setInput(e.target.value)}
             rows={5}
             className="font-mono text-xs"
-            placeholder="Paste sample text to test against"
+            placeholder={t('u.regexView.pasteSample')}
           />
           <div className="min-h-10 whitespace-pre-wrap rounded-md border border-border/60 bg-muted/30 p-2 font-mono text-xs leading-relaxed">
             <HighlightedInput text={input} matches={result.matches ?? []} />
           </div>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label className="text-xs">Output</Label>
+          <Label className="text-xs">{t('u.regexView.output')}</Label>
           <div className="min-h-full flex-1 whitespace-pre-wrap rounded-md border border-border bg-card p-2 font-mono text-xs leading-relaxed">
-            {result.output || <span className="text-muted-foreground">Empty output</span>}
+            {result.output || <span className="text-muted-foreground">{t('u.regexView.emptyOutput')}</span>}
           </div>
         </div>
       </div>
@@ -104,6 +106,7 @@ function TestSandbox({ script }: { script: RegexScript }) {
 }
 
 export function RegexView() {
+  const t = useT()
   const scripts = useApp((s) => s.regexScripts)
   const characters = useApp((s) => s.characters)
   const chats = useApp((s) => s.chats)
@@ -143,7 +146,7 @@ export function RegexView() {
         }
       }
       if (ok === 0) throw new Error("no valid regex scripts")
-      toast.success(`${file.name}: ${ok} script${ok > 1 ? "s" : ""} imported`)
+      toast.success(t('u.regexView.importedScripts', { name: file.name, n: ok }))
     })
     if (firstId) setSelectedId(firstId)
   }
@@ -186,19 +189,19 @@ export function RegexView() {
       const p = pid ? presetById.get(pid) : undefined
       out.push({
         key: `preset:${pid ?? 'unbound'}`,
-        title: p ? p.name : 'Preset: unbound',
+        title: p ? p.name : t('u.regexView.presetUnbound'),
         kind: 'preset', targetId: pid,
         scripts: [...list].sort(byOrder),
       })
     }
-    if (global.length) out.push({ key: 'global', title: 'Global', kind: 'global', targetId: null, scripts: [...global].sort(byOrder) })
+    if (global.length) out.push({ key: 'global', title: t('u.regexView.global'), kind: 'global', targetId: null, scripts: [...global].sort(byOrder) })
     for (const [cid, list] of charBuckets) {
       const c = cid ? charById.get(cid) : undefined
-      out.push({ key: `char:${cid ?? 'unbound'}`, title: c ? c.name : 'Character: unbound', kind: 'character', targetId: cid, scripts: [...list].sort(byOrder) })
+      out.push({ key: `char:${cid ?? 'unbound'}`, title: c ? c.name : t('u.regexView.characterUnbound'), kind: 'character', targetId: cid, scripts: [...list].sort(byOrder) })
     }
     for (const [cid, list] of chatBuckets) {
       const c = cid ? chatById.get(cid) : undefined
-      out.push({ key: `chat:${cid ?? 'unbound'}`, title: c ? c.title : 'Chat: unbound', kind: 'chat', targetId: cid, scripts: [...list].sort(byOrder) })
+      out.push({ key: `chat:${cid ?? 'unbound'}`, title: c ? c.title : t('u.regexView.chatUnbound'), kind: 'chat', targetId: cid, scripts: [...list].sort(byOrder) })
     }
     return out
   })()
@@ -220,8 +223,8 @@ export function RegexView() {
   }
   const deleteGroup = (g: RegexGroup) => {
     void confirm({
-      title: `Delete ${g.scripts.length} script${g.scripts.length === 1 ? '' : 's'} of “${g.title}”?`,
-      description: 'The scripts are removed for good and stop working everywhere. This cannot be undone.',
+      title: t('u.regexView.deleteGroupTitle', { n: g.scripts.length, title: g.title }),
+      description: t('u.regexView.deleteGroupDescription'),
     }).then((yes) => {
       if (!yes) return
       const ids = new Set(g.scripts.map((s) => s.id))
@@ -231,7 +234,7 @@ export function RegexView() {
         setSelectedId(next)
         setDetailOpen(false)
       }
-      toast.success(`Deleted ${ids.size} script${ids.size === 1 ? '' : 's'}`)
+      toast.success(t('u.regexView.deletedScripts', { n: ids.size }))
     })
   }
   const GROUP_ICON = { preset: SlidersHorizontal, global: Globe, character: UserCircle, chat: Chats } as const
@@ -248,8 +251,8 @@ export function RegexView() {
       <Asterisk className="size-3.5 shrink-0" />
       <span className="min-w-0 flex-1 truncate">{script.name}</span>
       {script.scope !== "global" && (
-        <span className="shrink-0 rounded bg-muted px-1 text-[9px] uppercase text-muted-foreground">
-          {SCOPE_LABEL[script.scope].slice(0, 4)}
+        <span className="shrink-0 rounded bg-muted px-1 text-caption uppercase text-muted-foreground">
+          {t(SCOPE_LABEL[script.scope])}
         </span>
       )}
       <span
@@ -268,7 +271,7 @@ export function RegexView() {
       master={
         <div className="flex h-full min-h-0 flex-col">
         <div className="flex items-center justify-between border-b border-border px-3 py-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Regex Scripts</span>
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('u.regexView.regexScripts')}</span>
           <div className="flex items-center gap-0.5">
             <input
               ref={importRef}
@@ -283,8 +286,8 @@ export function RegexView() {
               size="icon"
               className="size-6"
               onClick={() => importRef.current?.click()}
-              aria-label="Import regex scripts"
-              title="Import regex scripts"
+              aria-label={t('u.regexView.importRegexScripts')}
+              title={t('u.regexView.importRegexScripts')}
             >
               <ArrowSquareIn className="size-3.5" />
             </Button>
@@ -293,7 +296,7 @@ export function RegexView() {
               size="icon"
               className="size-6"
               onClick={() => select(addRegex("global"))}
-              aria-label="Add regex script"
+              aria-label={t('u.regexView.addRegexScript')}
             >
               <Plus className="size-3.5" />
             </Button>
@@ -311,13 +314,13 @@ export function RegexView() {
                       type="button"
                       onClick={() => toggleGroup(g)}
                       aria-expanded={!shut}
-                      title={shut ? `Expand ${g.title}` : `Collapse ${g.title}`}
+                      title={shut ? t('u.regexView.expandTitle', { title: g.title }) : t('u.regexView.collapseTitle', { title: g.title })}
                       className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-1 py-1.5 text-left hover:bg-accent/50"
                     >
                       {shut ? <CaretRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" /> : <CaretDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />}
                       <GIcon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                       <span className="min-w-0 flex-1 truncate text-xs font-semibold">{g.title}</span>
-                      <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-[10px] tabular-nums text-muted-foreground">
+                      <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-caption tabular-nums text-muted-foreground">
                         {g.scripts.length}
                       </span>
                     </button>
@@ -326,8 +329,8 @@ export function RegexView() {
                       size="icon"
                       className="size-6 shrink-0"
                       onClick={() => addToGroup(g)}
-                      aria-label={`Add script to ${g.title}`}
-                      title={`Add script to ${g.title}`}
+                      aria-label={t('u.regexView.addScriptTo', { title: g.title })}
+                      title={t('u.regexView.addScriptTo', { title: g.title })}
                     >
                       <Plus className="size-3.5" />
                     </Button>
@@ -336,8 +339,8 @@ export function RegexView() {
                       size="icon"
                       className="size-6 shrink-0 text-muted-foreground hover:text-destructive"
                       onClick={() => deleteGroup(g)}
-                      aria-label={`Delete all ${g.scripts.length} scripts of ${g.title}`}
-                      title={`Delete all scripts of ${g.title}`}
+                      aria-label={t('u.regexView.deleteAllTitle', { n: g.scripts.length, title: g.title })}
+                      title={t('u.regexView.deleteAllScriptsOf', { title: g.title })}
                     >
                       <Trash className="size-3.5" />
                     </Button>
@@ -350,7 +353,7 @@ export function RegexView() {
                 </div>
               )
             })}
-            {scripts.length === 0 && <p className="px-2 py-4 text-center text-xs text-muted-foreground">No scripts yet</p>}
+            {scripts.length === 0 && <p className="px-2 py-4 text-center text-xs text-muted-foreground">{t('u.regexView.noScriptsYet')}</p>}
           </div>
         </ScrollArea>
         </div>
@@ -364,16 +367,16 @@ export function RegexView() {
                 value={selected.name}
                 onChange={(e) => set({ name: e.target.value })}
                 className="text-sm font-medium"
-                aria-label="Script name"
+                aria-label={t('u.regexView.scriptName')}
               />
-              <Switch checked={selected.enabled} onCheckedChange={(v) => set({ enabled: v })} aria-label="Enabled" />
+              <Switch checked={selected.enabled} onCheckedChange={(v) => set({ enabled: v })} aria-label={t('u.regexView.enabled')} />
               <Button
                 variant="ghost"
                 size="icon"
                 className="size-8 text-muted-foreground"
-                onClick={() => { downloadJson(regexExport(selected), `${selected.name.replace(/[^\w-]+/g, "_")}.json`); toast.success("Exported regex script") }}
-                aria-label="Export script"
-                title="Export regex script"
+                onClick={() => { downloadJson(regexExport(selected), `${selected.name.replace(/[^\w-]+/g, "_")}.json`); toast.success(t('u.regexView.exportedRegexScript')) }}
+                aria-label={t('u.regexView.exportScript')}
+                title={t('u.regexView.exportRegexScript')}
               >
                 <Export className="size-4" />
               </Button>
@@ -382,8 +385,8 @@ export function RegexView() {
                 size="icon"
                 className="size-8 text-muted-foreground hover:text-destructive"
                 onClick={() => void confirm({
-                  title: `Delete ${selected.name}?`,
-                  description: 'The regex script is removed from disk. Chats stop applying it.',
+                  title: t('rx.deleteQ', { name: selected.name }),
+                  description: t('u.regexView.deleteScriptDescription'),
                 }).then((yes) => {
                   if (!yes) return
                   const next = scripts.find((r) => r.id !== selected.id)?.id ?? null
@@ -391,7 +394,7 @@ export function RegexView() {
                   setSelectedId(next)
                   setDetailOpen(false)
                 })}
-                aria-label="Delete script"
+                aria-label={t('u.regexView.deleteScript')}
               >
                 <Trash className="size-4" />
               </Button>
@@ -399,7 +402,7 @@ export function RegexView() {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs">Scope</Label>
+                <Label className="text-xs">{t('u.regexView.scope')}</Label>
                 <Select
                   value={selected.scope}
                   onValueChange={(v) => set({ scope: v as RegexScript["scope"], scopeTargetId: null })}
@@ -408,19 +411,19 @@ export function RegexView() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="global">Global</SelectItem>
-                    <SelectItem value="character">Character</SelectItem>
-                    <SelectItem value="chat">Chat</SelectItem>
-                    <SelectItem value="preset">Preset</SelectItem>
+                    <SelectItem value="global">{t('rx.scope.global')}</SelectItem>
+                    <SelectItem value="character">{t('u.regexView.character')}</SelectItem>
+                    <SelectItem value="chat">{t('u.regexView.chat')}</SelectItem>
+                    <SelectItem value="preset">{t('u.regexView.preset')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               {selected.scope === "character" && (
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-xs">Character</Label>
+                  <Label className="text-xs">{t('u.regexView.character')}</Label>
                   <Select value={selected.scopeTargetId ?? ""} onValueChange={(v) => set({ scopeTargetId: v })}>
                     <SelectTrigger className="h-8 text-xs">
-                      <SelectValue placeholder="Pick a character" />
+                      <SelectValue placeholder={t('u.regexView.pickCharacter')} />
                     </SelectTrigger>
                     <SelectContent>
                       {characters.filter((c) => !c.isGroup).map((c) => (
@@ -432,10 +435,10 @@ export function RegexView() {
               )}
               {selected.scope === "chat" && (
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-xs">Chat</Label>
+                  <Label className="text-xs">{t('u.regexView.chat')}</Label>
                   <Select value={selected.scopeTargetId ?? ""} onValueChange={(v) => set({ scopeTargetId: v })}>
                     <SelectTrigger className="h-8 text-xs">
-                      <SelectValue placeholder="Pick a chat" />
+                      <SelectValue placeholder={t('u.regexView.pickChat')} />
                     </SelectTrigger>
                     <SelectContent>
                       {chats.map((c) => (
@@ -447,10 +450,10 @@ export function RegexView() {
               )}
               {selected.scope === "preset" && (
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-xs">Preset</Label>
+                  <Label className="text-xs">{t('u.regexView.preset')}</Label>
                   <Select value={selected.scopeTargetId ?? ""} onValueChange={(v) => set({ scopeTargetId: v })}>
                     <SelectTrigger className="h-8 text-xs">
-                      <SelectValue placeholder="Pick a preset" />
+                      <SelectValue placeholder={t('u.regexView.pickPreset')} />
                     </SelectTrigger>
                     <SelectContent>
                       {presets.map((p) => (
@@ -464,44 +467,44 @@ export function RegexView() {
 
             <div className="grid grid-cols-[1fr_auto] gap-3">
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs">Find Regex</Label>
+                <Label className="text-xs">{t('u.regexView.findRegex')}</Label>
                 <Input
                   value={selected.find}
                   onChange={(e) => set({ find: e.target.value })}
-                  placeholder="pattern"
+                  placeholder={t('u.regexView.pattern')}
                   className="font-mono text-xs"
                 />
               </div>
               <div className="flex w-20 flex-col gap-1.5">
-                <Label className="text-xs">Flags</Label>
+                <Label className="text-xs">{t('u.regexView.flags')}</Label>
                 <Input
                   value={selected.flags}
                   onChange={(e) => set({ flags: e.target.value })}
-                  placeholder="gi"
+                  placeholder={t('u.regexView.flagsPlaceholder')}
                   className="font-mono text-xs"
                 />
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label className="text-xs">Replace With</Label>
+              <Label className="text-xs">{t('u.regexView.replaceWith')}</Label>
               <Input
                 value={selected.replace}
                 onChange={(e) => set({ replace: e.target.value })}
-                placeholder="replacement: $1, $2 for groups, {{match}} for the trimmed match"
+                placeholder={t('rx.replacePh', { match: '{{match}}' })}
                 className="font-mono text-xs"
               />
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label className="text-xs">Trim Out</Label>
+              <Label className="text-xs">{t('u.regexView.trimOut')}</Label>
               <div className="flex flex-wrap items-center gap-1.5">
-                {selected.trimStrings.map((t, i) => (
-                  <Badge key={`${t}-${i}`} variant="secondary" className="gap-1 font-mono text-[10px]">
-                    {JSON.stringify(t)}
+                {selected.trimStrings.map((cut, i) => (
+                  <Badge key={`${cut}-${i}`} variant="secondary" className="gap-1 font-mono text-caption">
+                    {JSON.stringify(cut)}
                     <button
                       type="button"
                       onClick={() => set({ trimStrings: selected.trimStrings.filter((_, j) => j !== i) })}
-                      aria-label={`Remove trim string ${t}`}
+                      aria-label={t('u.regexView.removeTrimString', { t: cut })}
                       className="text-muted-foreground hover:text-foreground"
                     >
                       <X className="size-2.5" />
@@ -518,9 +521,9 @@ export function RegexView() {
                       setTrimDraft("")
                     }
                   }}
-                  placeholder="Add string to erase from matches, Enter to add"
+                  placeholder={t('u.regexView.addTrimPlaceholder')}
                   className="h-7 w-64 font-mono text-xs"
-                  aria-label="Add trim string"
+                  aria-label={t('u.regexView.addTrimString')}
                 />
               </div>
             </div>
@@ -528,10 +531,10 @@ export function RegexView() {
             <TestSandbox script={selected} />
 
             <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Applies to</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('u.regexView.appliesTo')}</span>
               {PLACEMENTS.map(([key, label]) => (
                 <label key={key} className="flex items-center justify-between text-sm">
-                  <span>{label}</span>
+                  <span>{t(label)}</span>
                   <Switch
                     checked={selected.placements[key]}
                     onCheckedChange={(v) => set({ placements: { ...selected.placements, [key]: v } })}
@@ -541,26 +544,26 @@ export function RegexView() {
             </div>
 
             <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Changes</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{t('u.regexView.changes')}</span>
               <label className="flex items-center justify-between text-sm">
-                <span>Only what&apos;s shown</span>
+                <span>{t('u.regexView.onlyShown')}</span>
                 <Switch checked={selected.markdownOnly} onCheckedChange={(v) => set({ markdownOnly: v })} />
               </label>
               <label className="flex items-center justify-between text-sm">
-                <span>Only what the model reads</span>
+                <span>{t('u.regexView.onlyModel')}</span>
                 <Switch checked={selected.promptOnly} onCheckedChange={(v) => set({ promptOnly: v })} />
               </label>
               <p className="text-xs text-muted-foreground">
-                {selected.markdownOnly && selected.promptOnly ? 'Display and prompt change; the saved message stays as written.'
-                  : selected.markdownOnly ? 'Only the display changes; the model and the saved message see the original.'
-                  : selected.promptOnly ? 'Only the prompt changes; you see the original.'
-                  : 'Rewrites the message itself when it is saved. Existing messages are not touched.'}
+                {selected.markdownOnly && selected.promptOnly ? t('u.regexView.descBoth')
+                  : selected.markdownOnly ? t('u.regexView.descDisplay')
+                  : selected.promptOnly ? t('u.regexView.descPrompt')
+                  : t('u.regexView.descRewrite')}
               </p>
             </div>
 
             <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
               <label className="flex items-center justify-between text-sm">
-                <span>Also run when I edit a message</span>
+                <span>{t('u.regexView.runOnEdit')}</span>
                 <Switch
                   checked={selected.runOnEdit}
                   disabled={selected.markdownOnly || selected.promptOnly}
@@ -568,38 +571,38 @@ export function RegexView() {
                 />
               </label>
               <div className="flex flex-col gap-1.5">
-                <Label className="text-xs">Macro Substitution</Label>
+                <Label className="text-xs">{t('u.regexView.macroSubstitution')}</Label>
                 <Select value={selected.macroMode} onValueChange={(v) => set({ macroMode: v as RegexScript["macroMode"] })}>
                   <SelectTrigger className="h-8 text-xs">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Don&apos;t substitute</SelectItem>
-                    <SelectItem value="raw">Substitute (raw)</SelectItem>
-                    <SelectItem value="escaped">Substitute (escaped)</SelectItem>
+                    <SelectItem value="none">{t('u.regexView.macroNone')}</SelectItem>
+                    <SelectItem value="raw">{t('u.regexView.macroRaw')}</SelectItem>
+                    <SelectItem value="escaped">{t('u.regexView.macroEscaped')}</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] leading-relaxed text-muted-foreground">
-                  {"Whether {{macros}} in the Find pattern are replaced before matching, raw or regex-escaped."}
+                <p className="text-caption leading-relaxed text-muted-foreground">
+                  {t('rx.macrosHint', { macros: '{{macros}}' })}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-xs">Min Depth</Label>
+                  <Label className="text-xs">{t('u.regexView.minDepth')}</Label>
                   <Input
                     type="number"
                     value={selected.minDepth ?? ""}
                     onChange={(e) => set({ minDepth: e.target.value === "" ? null : Number(e.target.value) })}
-                    placeholder="Unlimited"
+                    placeholder={t('u.regexView.unlimited')}
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <Label className="text-xs">Max Depth</Label>
+                  <Label className="text-xs">{t('u.regexView.maxDepth')}</Label>
                   <Input
                     type="number"
                     value={selected.maxDepth ?? ""}
                     onChange={(e) => set({ maxDepth: e.target.value === "" ? null : Number(e.target.value) })}
-                    placeholder="Unlimited"
+                    placeholder={t('u.regexView.unlimited')}
                   />
                 </div>
               </div>
@@ -608,7 +611,7 @@ export function RegexView() {
         </ScrollArea>
         ) : (
           <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">
-            Select or create a regex script
+            {t('u.regexView.selectOrCreate')}
           </div>
         )
       }

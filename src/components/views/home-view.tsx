@@ -96,7 +96,7 @@ export function HomeView() {
 
   // 0.9.2: models are chosen and set up in the shell's Settings
   const connect = () => {
-    const hint = () => toast.info('Models are set up in the main Settings, under Connections.')
+    const hint = () => toast.info(t('u.homeView.modelSettingsHint'))
     if (!canOpenModelSettings()) { hint(); return }
     void openModelSettings(model).catch(hint)
   }

@@ -9,9 +9,9 @@ import type { AltVariant, Character, Chat } from '@/lib/types'
 
 /** The three fields that support alternates. Greetings use swipes instead. */
 const VARIANT_FIELDS = [
-  { key: 'desc', label: 'an.alt.description', base: 'description', list: 'descVariants' },
-  { key: 'personality', label: 'an.alt.personality', base: 'personality', list: 'personalityVariants' },
-  { key: 'scenario', label: 'an.alt.scenario', base: 'scenario', list: 'scenarioVariants' },
+  { key: 'desc', labelKey: 'an.alt.description' as const, base: 'description', list: 'descVariants' },
+  { key: 'personality', labelKey: 'an.alt.personality' as const, base: 'personality', list: 'personalityVariants' },
+  { key: 'scenario', labelKey: 'an.alt.scenario' as const, base: 'scenario', list: 'scenarioVariants' },
 ] as const
 
 /**
@@ -30,7 +30,7 @@ export function FieldVariantPicker({ chat, character }: { chat: Chat; character:
 
   if (available.length === 0) {
     return (
-      <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
+      <p className="flex items-start gap-1.5 text-caption leading-relaxed text-muted-foreground">
         <Stack className="mt-0.5 size-3 shrink-0" aria-hidden="true" />
         {t('an.alt.none', { name: character.name })}
       </p>
@@ -47,8 +47,8 @@ export function FieldVariantPicker({ chat, character }: { chat: Chat; character:
         return (
           <div key={f.key} className="flex flex-col gap-1">
             <Label className="flex items-center gap-2 text-xs">
-              {t(f.label)}
-              <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground">
+              {t(f.labelKey)}
+              <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-caption font-normal text-muted-foreground">
                 {formatTokens(estimateTokens(activeText))} {t('lit.unit.tokens')}
               </span>
             </Label>
@@ -64,7 +64,7 @@ export function FieldVariantPicker({ chat, character }: { chat: Chat; character:
                 })
               }
             >
-              <SelectTrigger className="h-8 text-xs" aria-label={t(f.label)}>
+              <SelectTrigger className="h-8 text-xs" aria-label={t(f.labelKey)}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

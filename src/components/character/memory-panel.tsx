@@ -201,9 +201,9 @@ export function MemoryPanel({ owner, card, layout }: { owner: MemoryOwner; card?
         )}
       </Block>
         ) },
-        isCard && !!card && { id: 'habits', label: uk ? 'Звички' : 'Habits', content: <HabitsBlock c={card} data={data} t={t} apply={apply} /> },
-        isCard && !!card && { id: 'growth', label: uk ? 'Зміни характеру' : 'Growth', content: <GrowthBlock card={card} /> },
-        { id: 'inject', label: uk ? 'Що йде в модель' : 'What goes to the model', content: <InjectBlock owner={owner} txt={txt} data={data} t={t} apply={apply} /> },
+        isCard && !!card && { id: 'habits', label: t('u.memoryPanel.habits'), content: <HabitsBlock c={card} data={data} t={t} apply={apply} /> },
+        isCard && !!card && { id: 'growth', label: t('u.memoryPanel.growth'), content: <GrowthBlock card={card} /> },
+        { id: 'inject', label: t('u.memoryPanel.whatGoesToModel'), content: <InjectBlock owner={owner} txt={txt} data={data} t={t} apply={apply} /> },
       ]} />
 
       <p className="text-xs text-muted-foreground">{t('mem.saved')}</p>

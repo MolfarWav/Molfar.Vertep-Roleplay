@@ -920,7 +920,7 @@ function DraftPanel({ finish, draft, busy, progress, onBuild, onStop, onAccepted
                   <DraftItem key={f.id} name={f.name} removed={removed.fronts.has(f.id)} onToggle={() => setRemoved((c) => ({ ...c, fronts: toggled(c.fronts, f.id) }))}>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="min-w-0 break-words font-medium">{f.name}</span>
-                      <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground">{t('world.draft.clock', { n: `${f.clock}/${f.size}` })}</span>
+                      <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-caption leading-none text-muted-foreground">{t('world.draft.clock', { n: `${f.clock}/${f.size}` })}</span>
                     </div>
                     <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{f.goal}</p>
                   </DraftItem>

@@ -18,6 +18,7 @@ import { PluginPanelView, type PluginPanelDescriptor } from '@/components/extens
 import { SectionPage, PaneTitle, useSectionHost } from '@/components/shell/section-page'
 import { onExtensionsTab, takeExtensionsTab } from '@/lib/extensions-tab'
 import { useT } from '@/hooks/use-t'
+import { pluginText } from '@/lib/plugin-text'
 
 // plugin-chosen icons resolve through this map; unknown names fall back
 const PANEL_ICONS: Record<string, typeof DiceFive> = {
@@ -26,8 +27,8 @@ const PANEL_ICONS: Record<string, typeof DiceFive> = {
 
 function ToolGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-w-0 max-w-full items-center gap-1.5">
-      <span className="shrink-0 px-0.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/80">{label}</span>
+    <div className="flex min-w-0 max-w-full items-center gap-1.5 max-md:flex-wrap">
+      <span className="shrink-0 px-0.5 text-caption font-semibold uppercase tracking-widest text-muted-foreground/80">{label}</span>
       {children}
     </div>
   )
@@ -93,7 +94,7 @@ export function ExtensionsView() {
                     const value = `panel:${p.label}`
                     return (
                       <TabsTrigger key={value} value={value} className={TRIGGER_CLS}>
-                        <Icon className="size-3.5" aria-hidden="true" /> {p.label}
+                        <Icon className="size-3.5" aria-hidden="true" /> {pluginText(p.label)}
                       </TabsTrigger>
                     )
                   })}
@@ -102,18 +103,18 @@ export function ExtensionsView() {
             )}
             <ToolGroup label={t('ext.group.text')}>
               <TabsList className={LIST_CLS}>
-                <TabsTrigger value="regex" className={TRIGGER_CLS}><Asterisk className="size-3.5" aria-hidden="true" /> Regex</TabsTrigger>
-                <TabsTrigger value="translation" className={TRIGGER_CLS}><Translate className="size-3.5" aria-hidden="true" /> Translation</TabsTrigger>
-                <TabsTrigger value="image-gen" className={TRIGGER_CLS}><Image className="size-3.5" aria-hidden="true" /> Image Generation</TabsTrigger>
-                <TabsTrigger value="tts" className={TRIGGER_CLS}><Waveform className="size-3.5" aria-hidden="true" /> TTS</TabsTrigger>
-                <TabsTrigger value="data-bank" className={TRIGGER_CLS}><Database className="size-3.5" aria-hidden="true" /> Data Bank</TabsTrigger>
+                <TabsTrigger value="regex" className={TRIGGER_CLS}><Asterisk className="size-3.5" aria-hidden="true" /> {t('u.extensionsView.regex')}</TabsTrigger>
+                <TabsTrigger value="translation" className={TRIGGER_CLS}><Translate className="size-3.5" aria-hidden="true" /> {t('u.extensionsView.translation')}</TabsTrigger>
+                <TabsTrigger value="image-gen" className={TRIGGER_CLS}><Image className="size-3.5" aria-hidden="true" /> {t('u.extensionsView.imageGeneration')}</TabsTrigger>
+                <TabsTrigger value="tts" className={TRIGGER_CLS}><Waveform className="size-3.5" aria-hidden="true" /> {t('u.extensionsView.tts')}</TabsTrigger>
+                <TabsTrigger value="data-bank" className={TRIGGER_CLS}><Database className="size-3.5" aria-hidden="true" /> {t('u.extensionsView.dataBank')}</TabsTrigger>
               </TabsList>
             </ToolGroup>
             <ToolGroup label={t('ext.group.system')}>
               <TabsList className={LIST_CLS}>
-                <TabsTrigger value="backgrounds" className={TRIGGER_CLS}><Image className="size-3.5" aria-hidden="true" /> Backgrounds</TabsTrigger>
-                <TabsTrigger value="mcp" className={TRIGGER_CLS}><Plug className="size-3.5" aria-hidden="true" /> MCP</TabsTrigger>
-                <TabsTrigger value="plugins" className={TRIGGER_CLS}><SquaresFour className="size-3.5" aria-hidden="true" /> Plugins</TabsTrigger>
+                <TabsTrigger value="backgrounds" className={TRIGGER_CLS}><Image className="size-3.5" aria-hidden="true" /> {t('u.extensionsView.backgrounds')}</TabsTrigger>
+                <TabsTrigger value="mcp" className={TRIGGER_CLS}><Plug className="size-3.5" aria-hidden="true" /> {t('u.extensionsView.mcp')}</TabsTrigger>
+                <TabsTrigger value="plugins" className={TRIGGER_CLS}><SquaresFour className="size-3.5" aria-hidden="true" /> {t('u.extensionsView.plugins')}</TabsTrigger>
               </TabsList>
             </ToolGroup>
           </div>
@@ -124,7 +125,12 @@ export function ExtensionsView() {
     <SectionPage section="extensions">
     <div className="flex h-full min-h-0 flex-col">
       {headerRow}
-      {!ready ? null : (
+      {!ready ? (
+        <div className="flex flex-col gap-3 p-4" role="status" aria-label={t('u.extensionsView.loading')}>
+          <div className="h-9 w-full max-w-xl animate-pulse rounded-lg bg-muted" />
+          <div className="h-24 w-full max-w-lg animate-pulse rounded-lg bg-muted/60" />
+        </div>
+      ) : (
       <Tabs value={tab} onValueChange={(v) => { if (v) { pickedTab.current = true; setTab(v) } }} className="flex min-h-0 flex-1 flex-col">
         {tab === 'regex' && (
           <>

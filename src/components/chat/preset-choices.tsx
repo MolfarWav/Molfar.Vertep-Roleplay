@@ -147,19 +147,19 @@ function VariableBlock({
       {v.type !== 'toggle' && (
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-semibold text-[color-mix(in_oklab,var(--primary)_65%,var(--foreground))]">{label}</span>
-          {v.question && <span className="text-[11px] leading-snug text-muted-foreground">{v.question}</span>}
+          {v.question && <span className="text-caption leading-snug text-muted-foreground">{v.question}</span>}
         </div>
       )}
-      {v.type === 'toggle' && v.question && <span className="order-last text-[11px] leading-snug text-muted-foreground">{v.question}</span>}
+      {v.type === 'toggle' && v.question && <span className="order-last text-caption leading-snug text-muted-foreground">{v.question}</span>}
       {body}
-      {opts && opts.length === 0 && <span className="text-[11px] text-muted-foreground">{t('pc.noChoices')}</span>}
+      {opts && opts.length === 0 && <span className="text-caption text-muted-foreground">{t('pc.noChoices')}</span>}
     </div>
   )
 }
 
 function CostMark({ n, className }: { n: number | undefined; className?: string }) {
   if (!n) return null
-  return <span className={cn('shrink-0 font-mono text-[10px] text-muted-foreground', className)}>{sign(n)}</span>
+  return <span className={cn('shrink-0 font-mono text-caption text-muted-foreground', className)}>{sign(n)}</span>
 }
 
 function OptionPicker({
@@ -197,7 +197,7 @@ function OptionPicker({
             <SelectItem key={o.id} value={o.id}>
               <span className="flex w-full items-center gap-2">
                 <span className="min-w-0 flex-1 truncate">{o.label}</span>
-                {defaults.includes(o.id) && <span className="text-[10px] text-muted-foreground">{t('pc.default')}</span>}
+                {defaults.includes(o.id) && <span className="text-caption text-muted-foreground">{t('pc.default')}</span>}
                 <CostMark n={costs?.[o.id]} />
               </span>
             </SelectItem>
@@ -231,7 +231,7 @@ function OptionPicker({
                 )}
               >
                 <span>{o.label}</span>
-                {defaults.includes(o.id) && <span className="text-[9px] uppercase tracking-wide text-muted-foreground/80">{t('pc.default')}</span>}
+                {defaults.includes(o.id) && <span className="text-caption uppercase tracking-wide text-muted-foreground/80">{t('pc.default')}</span>}
                 <CostMark n={costs?.[o.id]} />
               </button>
             )
@@ -283,7 +283,7 @@ function OptionPicker({
               {o.label}
               {o.hint && <span className="block text-xs font-normal leading-snug text-muted-foreground">{o.hint}</span>}
             </span>
-            {defaults.includes(o.id) && <span className="mt-0.5 shrink-0 text-[10px] text-muted-foreground">{t('pc.default')}</span>}
+            {defaults.includes(o.id) && <span className="mt-0.5 shrink-0 text-caption text-muted-foreground">{t('pc.default')}</span>}
             <CostMark n={costs?.[o.id]} className="mt-0.5" />
           </button>
         )

@@ -216,7 +216,7 @@ export function PersonasView() {
   const downloadBackup = async () => {
     const list = await Promise.all(personas.map((x) => personaForExport(x, useApp.getState().loadBook)))
     downloadTextFile('personas-backup.json', JSON.stringify(list, null, 2), 'application/json')
-    toast.success('Backup downloaded')
+    toast.success(t('u.personasView.backupDownloaded'))
   }
 
   /** Import: our backup shape (array of personas) or the common
@@ -237,9 +237,9 @@ export function PersonasView() {
           added += await addRecords(parsed.personas)
         }
         return true
-      } catch (e) { toast.error(`${file.name}: ${(e as Error).message ?? 'invalid JSON'}`); return false }
+      } catch (e) { toast.error(`${file.name}: ${(e as Error).message ?? t('u.personasView.invalidJson')}`); return false }
     })
-    if (added) toast.success(`Imported ${added} persona${added > 1 ? 's' : ''}`)
+    if (added) toast.success(t('u.personasView.imported', { n: added }))
   }
 
   // ── pieces of the overview ──
@@ -272,7 +272,7 @@ export function PersonasView() {
     tagMeta,
     onOpen: () => open(it.p.id),
     onUse: () => switchPersona(it.p.id, it.p.name),
-    onDuplicate: () => { const id = duplicatePersona(it.p.id); setSelectedId(id); setSheetOpen(false); toast.success('Persona duplicated') },
+    onDuplicate: () => { const id = duplicatePersona(it.p.id); setSelectedId(id); setSheetOpen(false); toast.success(tNow('u.personasView.duplicated')) },
     onDelete: () => { setSheetOpen(false); void removeThem([it.p.id]) },
     onChats: () => { setSheetOpen(false); openChatsForPersona(it.p.id) },
   })
@@ -402,15 +402,15 @@ export function PersonasView() {
       </div>
       {isMobile && (selectMode ? <SelectBar a={selectActions} compact /> : (
         <nav className="flex shrink-0 items-stretch border-t border-border bg-card px-1" aria-label={t('personas.tools')} data-testid="persona-bottom-bar">
-          <Button variant="ghost" className="h-12 min-w-0 flex-1 flex-col gap-0.5 px-1 text-[11px]" onClick={() => setSelectMode(true)} data-testid="persona-select-toggle">
+          <Button variant="ghost" className="h-12 min-w-0 flex-1 flex-col gap-0.5 px-1 text-caption" onClick={() => setSelectMode(true)} data-testid="persona-select-toggle">
             <CheckSquare className="size-4" aria-hidden="true" />{t('personas.selectMode')}
           </Button>
-          <Button variant="ghost" className="relative h-12 min-w-0 flex-1 flex-col gap-0.5 px-1 text-[11px]" onClick={() => setFoldersOpen(true)}>
+          <Button variant="ghost" className="relative h-12 min-w-0 flex-1 flex-col gap-0.5 px-1 text-caption" onClick={() => setFoldersOpen(true)}>
             <FolderIcon className="size-4" aria-hidden="true" />{t('personas.folders.label')}
           </Button>
-          <Button variant="ghost" className="relative h-12 min-w-0 flex-1 flex-col gap-0.5 px-1 text-[11px]" onClick={() => setAllTagsOpen(true)}>
+          <Button variant="ghost" className="relative h-12 min-w-0 flex-1 flex-col gap-0.5 px-1 text-caption" onClick={() => setAllTagsOpen(true)}>
             <TagIcon className="size-4" aria-hidden="true" />{t('personas.tags.label')}
-            {tagFilter.length > 0 && <Badge className="absolute right-3 top-0.5 h-4 min-w-4 px-1 text-[10px]">{tagFilter.length}</Badge>}
+            {tagFilter.length > 0 && <Badge className="absolute right-3 top-0.5 h-5 min-w-5 px-1 text-caption">{tagFilter.length}</Badge>}
           </Button>
           <Button className="m-1.5 h-11 min-w-0 flex-[1.3] gap-1 px-2" onClick={newPersona} data-testid="new-persona">
             <Plus className="size-4" aria-hidden="true" />{t('personas.newShort')}
@@ -485,7 +485,7 @@ export function PersonasView() {
             confirm={confirm}
             onBack={back}
             onUse={() => switchPersona(p.id, p.name)}
-            onDuplicate={() => { setSelectedId(duplicatePersona(p.id)); toast.success('Persona duplicated') }}
+            onDuplicate={() => { setSelectedId(duplicatePersona(p.id)); toast.success(tNow('u.personasView.duplicated')) }}
             onDelete={() => { void removeThem([p.id]).then((done) => { if (done) back() }) }}
           />
           {confirmDialog}

@@ -1,6 +1,6 @@
 
 import { beginImport } from '@/lib/import-progress'
-import { t as tNow } from '@/lib/i18n'
+import { t as tNow, type MsgKey, languageName } from '@/lib/i18n'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { MagnifyingGlass, Storefront, DownloadSimple, CircleNotch, ArrowSquareOut, Check, Heart, X, CaretLeft, CaretRight, BookOpenText, BookBookmark, User, Tag, Plus, SlidersHorizontal, Fire, UploadSimple, LinkSimple, Translate, Smiley } from '@phosphor-icons/react'
 import { toast } from 'sonner'
@@ -30,6 +30,7 @@ import {
   type PreviewOutput,
 } from '@/lib/card-translate'
 import { makeTranslator, translateCharacter } from '@/lib/card-translate-store'
+import { useT } from '@/hooks/use-t'
 
 /** One marketplace listing, normalized by the plugin from whatever the
  *  source returns — `id` is the "user/slug" full path (download URL + dedupe). */
@@ -105,29 +106,29 @@ type AdultSource = 'risurealm' | 'charavault' | 'janny'
 const isAdultSource = (s: SourceId): s is AdultSource => s === 'risurealm' || s === 'charavault' || s === 'janny'
 /** Sources with the tag picker. */
 const hasTags = (s: SourceId): boolean => s === 'chub' || s === 'charavault' || s === 'wyvern' || s === 'janny'
-const NOTES: Partial<Record<SourceId, string>> = {
-  charavault: 'CharaVault is an archive of cards collected from other sites (chub, JannyAI, RisuAI and more). Check the original author before you share a card.',
-  risurealm: 'RisuRealm has no public search API; the app reads its search page, which may change.',
-  wyvern: 'Wyvern shows SFW cards only without an account. Lorebooks linked on Wyvern do not come with the import.',
-  pygmalion: 'Pygmalion shows SFW cards only without an account.',
-  janny: 'JannyAI cards can only be downloaded in the browser: press "Get on JannyAI", download the PNG there, then drop it on the bar below.',
-  botbooru: 'Botbooru shows SFW cards only without an account; the app has none there, so adult cards are not listed.',
+const NOTES: Partial<Record<SourceId, MsgKey>> = {
+  charavault: 'mp.note.charavault',
+  risurealm: 'mp.note.risurealm',
+  wyvern: 'mp.note.wyvern',
+  pygmalion: 'mp.note.pygmalion',
+  janny: 'mp.note.janny',
+  botbooru: 'mp.note.botbooru',
 }
 const WYVERN_SORT_OPTIONS = [
-  { value: 'popular', label: 'Popular' }, { value: 'recommended', label: 'Recommended' }, { value: 'newest', label: 'Newest' },
-  { value: 'rating', label: 'Most liked' }, { value: 'chats', label: 'Most chats' },
+  { value: 'popular', labelKey: 'mp.sort.popular' }, { value: 'recommended', labelKey: 'mp.sort.recommended' }, { value: 'newest', labelKey: 'mp.sort.newest' },
+  { value: 'rating', labelKey: 'mp.sort.liked' }, { value: 'chats', labelKey: 'mp.sort.chats' },
 ] as const
 const PYG_SORT_OPTIONS = [
-  { value: 'downloads', label: 'Most downloaded' }, { value: 'rating', label: 'Most stars' }, { value: 'views', label: 'Most viewed' },
-  { value: 'newest', label: 'Newest' }, { value: 'name', label: 'Name' },
+  { value: 'downloads', labelKey: 'mp.sort.downloads' }, { value: 'rating', labelKey: 'mp.sort.stars' }, { value: 'views', labelKey: 'mp.sort.views' },
+  { value: 'newest', labelKey: 'mp.sort.newest' }, { value: 'name', labelKey: 'mp.sort.name' },
 ] as const
 const JANNY_SORT_OPTIONS = [
-  { value: 'default', label: 'Relevance / newest' }, { value: 'oldest', label: 'Oldest' },
-  { value: 'tokens', label: 'Most tokens' }, { value: 'tokens_asc', label: 'Fewest tokens' },
+  { value: 'default', labelKey: 'mp.sort.relevance' }, { value: 'oldest', labelKey: 'mp.sort.oldest' },
+  { value: 'tokens', labelKey: 'mp.sort.tokensMost' }, { value: 'tokens_asc', labelKey: 'mp.sort.tokensLeast' },
 ] as const
 const BB_SORT_OPTIONS = [
-  { value: 'downloads', label: 'Most downloaded' }, { value: 'favorites', label: 'Most favourited' },
-  { value: 'views', label: 'Most viewed' }, { value: 'newest', label: 'Newest' }, { value: 'random', label: 'Random' },
+  { value: 'downloads', labelKey: 'mp.sort.downloads' }, { value: 'favorites', labelKey: 'mp.sort.favorites' },
+  { value: 'views', labelKey: 'mp.sort.views' }, { value: 'newest', labelKey: 'mp.sort.newest' }, { value: 'random', labelKey: 'mp.sort.random' },
 ] as const
 /** JannyAI's tag names; the index stores ids, so the picker offers this list. */
 const JANNY_TAGS = ['Male', 'Female', 'Non-binary', 'Celebrity', 'OC', 'Fictional', 'Real', 'Game', 'Anime', 'Historical', 'Royalty', 'Detective', 'Hero', 'Villain', 'Magical', 'Non-human', 'Monster', 'Monster Girl', 'Alien', 'Robot', 'Politics', 'Vampire', 'Giant', 'OpenAI', 'Elf', 'Multiple', 'VTuber', 'Dominant', 'Submissive', 'Scenario', 'Pokemon', 'Assistant', 'Non-English', 'Philosophy', 'RPG', 'Religion', 'Books', 'AnyPOV', 'Angst', 'Demi-Human', 'Enemies to Lovers', 'Smut', 'MLM', 'WLW', 'Action', 'Romance', 'Horror', 'Slice of Life', 'Fantasy', 'Drama', 'Comedy', 'Mystery', 'Sci-Fi', 'Yandere', 'Furry', 'Movies/TV']
@@ -136,14 +137,14 @@ const JANNY_VOCAB = JANNY_TAGS.map((tag) => ({ tag, n: 0 }))
 let jannyHintShown = false
 /** RisuRealm and CharaVault orderings (the plugin maps them to the site's own). */
 const RISU_SORT_OPTIONS = [
-  { value: 'recommended', label: 'Recommended' }, { value: 'trending', label: 'Trending' },
-  { value: 'newest', label: 'Newest' }, { value: 'random', label: 'Random' }, { value: 'downloads', label: 'Most downloaded' },
+  { value: 'recommended', labelKey: 'mp.sort.recommended' }, { value: 'trending', labelKey: 'mp.sort.trending' },
+  { value: 'newest', labelKey: 'mp.sort.newest' }, { value: 'random', labelKey: 'mp.sort.random' }, { value: 'downloads', labelKey: 'mp.sort.downloads' },
 ] as const
 const CV_SORT_OPTIONS = [
-  { value: 'downloads', label: 'Most downloaded' }, { value: 'rating', label: 'Top rated' },
-  { value: 'newest', label: 'Newest' }, { value: 'oldest', label: 'Oldest' },
-  { value: 'name', label: 'A–Z' }, { value: 'name_desc', label: 'Z–A' }, { value: 'creator', label: 'Creator A–Z' },
-  { value: 'tokens', label: 'Longest cards' }, { value: 'tokens_asc', label: 'Shortest cards' }, { value: 'comments', label: 'Most commented' },
+  { value: 'downloads', labelKey: 'mp.sort.downloads' }, { value: 'rating', labelKey: 'mp.sort.rated' },
+  { value: 'newest', labelKey: 'mp.sort.newest' }, { value: 'oldest', labelKey: 'mp.sort.oldest' },
+  { value: 'name', labelKey: 'mp.sort.az' }, { value: 'name_desc', labelKey: 'mp.sort.za' }, { value: 'creator', labelKey: 'mp.sort.creator' },
+  { value: 'tokens', labelKey: 'mp.sort.longest' }, { value: 'tokens_asc', labelKey: 'u.marketplaceView.shortestCards' }, { value: 'comments', labelKey: 'u.marketplaceView.mostCommented' },
 ] as const
 /** Where an archived CharaVault card came from; the value is what the plugin sends. */
 const CV_ORIGINS = [
@@ -312,15 +313,15 @@ function loadAdult(): Record<AdultSource, boolean> {
 }
 
 /** "Must have" switches, in the order they read best in the panel. */
-const REQUIREMENTS: { key: keyof Filters; label: string }[] = [
-  { key: 'requireExamples', label: 'Example dialogue' },
-  { key: 'requireGreetings', label: 'Alternate greetings' },
-  { key: 'requireLore', label: 'A lorebook' },
-  { key: 'requireLoreEmbedded', label: 'An embedded lorebook' },
-  { key: 'requireLoreLinked', label: 'A linked lorebook' },
-  { key: 'requireCustomPrompt', label: 'A custom system prompt' },
-  { key: 'requireImages', label: 'Gallery images' },
-  { key: 'requireExpressions', label: 'Expression sprites' },
+const REQUIREMENTS: { key: keyof Filters; labelKey: 'u.marketplaceView.requireExamples' | 'u.marketplaceView.requireGreetings' | 'u.marketplaceView.requireLore' | 'u.marketplaceView.requireLoreEmbedded' | 'u.marketplaceView.requireLoreLinked' | 'u.marketplaceView.requireCustomPrompt' | 'u.marketplaceView.requireImages' | 'u.marketplaceView.requireExpressions' }[] = [
+  { key: 'requireExamples', labelKey: 'u.marketplaceView.requireExamples' },
+  { key: 'requireGreetings', labelKey: 'u.marketplaceView.requireGreetings' },
+  { key: 'requireLore', labelKey: 'u.marketplaceView.requireLore' },
+  { key: 'requireLoreEmbedded', labelKey: 'u.marketplaceView.requireLoreEmbedded' },
+  { key: 'requireLoreLinked', labelKey: 'u.marketplaceView.requireLoreLinked' },
+  { key: 'requireCustomPrompt', labelKey: 'u.marketplaceView.requireCustomPrompt' },
+  { key: 'requireImages', labelKey: 'u.marketplaceView.requireImages' },
+  { key: 'requireExpressions', labelKey: 'u.marketplaceView.requireExpressions' },
 ]
 
 /** CharaVault takes only these from the panel (adult has its own switch). */
@@ -330,22 +331,22 @@ const CV_FILTER_KEYS = ['minTokens', 'maxTokens'] as const
 const activeFilterChips = (f: Filters, src: FilterSource): { label: string; reset: Partial<Filters> }[] => {
   const out: { label: string; reset: Partial<Filters> }[] = []
   if (src !== 'chub') {
-    if (f.minTokens.trim()) out.push({ label: `Min ${f.minTokens.trim()} tokens`, reset: { minTokens: '' } })
-    if (f.maxTokens.trim()) out.push({ label: `Max ${f.maxTokens.trim()} tokens`, reset: { maxTokens: '' } })
-    if (f.excludeTags.length) out.push({ label: `Without ${f.excludeTags.join(', ')}`, reset: { excludeTags: [] } })
-    if (f.requireLore) out.push({ label: 'A lorebook', reset: { requireLore: false } })
+    if (f.minTokens.trim()) out.push({ label: tNow('u.marketplaceView.minTokensChip', undefined, { n: f.minTokens.trim() }), reset: { minTokens: '' } })
+    if (f.maxTokens.trim()) out.push({ label: tNow('u.marketplaceView.maxTokensChip', undefined, { n: f.maxTokens.trim() }), reset: { maxTokens: '' } })
+    if (f.excludeTags.length) out.push({ label: tNow('mp.chip.without', undefined, { tags: f.excludeTags.join(', ') }), reset: { excludeTags: [] } })
+    if (f.requireLore) out.push({ label: tNow('u.marketplaceView.requireLore'), reset: { requireLore: false } })
     return out
   }
-  if (f.maturity !== 'safe') out.push({ label: f.maturity === 'only' ? 'Adult cards only' : 'Adult cards included', reset: { maturity: 'safe' } })
+  if (f.maturity !== 'safe') out.push({ label: tNow(f.maturity === 'only' ? 'mp.chip.adultOnly' : 'mp.chip.adult'), reset: { maturity: 'safe' } })
   if (f.nsfl) out.push({ label: 'NSFL', reset: { nsfl: false } })
-  if (!f.includeForks) out.push({ label: 'No forks', reset: { includeForks: true } })
-  if (f.minTokens.trim()) out.push({ label: `Min ${f.minTokens.trim()} tokens`, reset: { minTokens: '' } })
-  if (f.maxTokens.trim()) out.push({ label: `Max ${f.maxTokens.trim()} tokens`, reset: { maxTokens: '' } })
-  if (f.maxDaysAgo.trim()) out.push({ label: `Updated in ${f.maxDaysAgo.trim()} days`, reset: { maxDaysAgo: '' } })
-  if (f.minAiRating.trim()) out.push({ label: `AI rating ${f.minAiRating.trim()}+`, reset: { minAiRating: '' } })
-  if (f.minTags.trim()) out.push({ label: `${f.minTags.trim()}+ tags`, reset: { minTags: '' } })
-  if (f.excludeTags.length) out.push({ label: `Without ${f.excludeTags.join(', ')}`, reset: { excludeTags: [] } })
-  for (const r of REQUIREMENTS) if (f[r.key] === true) out.push({ label: r.label, reset: { [r.key]: false } as Partial<Filters> })
+  if (!f.includeForks) out.push({ label: tNow('mp.chip.noForks'), reset: { includeForks: true } })
+  if (f.minTokens.trim()) out.push({ label: tNow('u.marketplaceView.minTokensChip', undefined, { n: f.minTokens.trim() }), reset: { minTokens: '' } })
+  if (f.maxTokens.trim()) out.push({ label: tNow('u.marketplaceView.maxTokensChip', undefined, { n: f.maxTokens.trim() }), reset: { maxTokens: '' } })
+  if (f.maxDaysAgo.trim()) out.push({ label: tNow('u.marketplaceView.updatedInDays', undefined, { n: f.maxDaysAgo.trim() }), reset: { maxDaysAgo: '' } })
+  if (f.minAiRating.trim()) out.push({ label: tNow('u.marketplaceView.aiRating', undefined, { n: f.minAiRating.trim() }), reset: { minAiRating: '' } })
+  if (f.minTags.trim()) out.push({ label: tNow('u.marketplaceView.plusTags', undefined, { n: f.minTags.trim() }), reset: { minTags: '' } })
+  if (f.excludeTags.length) out.push({ label: tNow('mp.chip.without', undefined, { tags: f.excludeTags.join(', ') }), reset: { excludeTags: [] } })
+  for (const r of REQUIREMENTS) if (f[r.key] === true) out.push({ label: tNow(r.labelKey), reset: { [r.key]: false } as Partial<Filters> })
   return out
 }
 
@@ -389,6 +390,7 @@ const viewportOf = (root: HTMLElement | null): HTMLElement | null =>
 const fmtCount = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '')}k` : String(n))
 
 export function MarketplaceView() {
+  const t = useT()
   const hydrate = useApp((s) => s.hydrate)
   const setView = useApp((s) => s.setView)
   const openCharacterOnTab = useApp((s) => s.openCharacterOnTab)
@@ -661,9 +663,9 @@ export function MarketplaceView() {
     else setView('characters')
   }
   const added = (name: string, id: string | undefined, skippedBooks = 0, notes: readonly string[] = []) => {
-    toast.success(`${name} added to Characters`, {
-      action: { label: 'Open', onClick: () => openNew(id) },
-      ...(skippedBooks > 0 ? { description: `${skippedBooks} linked lorebook${skippedBooks === 1 ? ' was' : 's were'} not imported.` } : {}),
+    toast.success(t('u.marketplaceView.addedToCharacters', { name }), {
+      action: { label: tNow('u.marketplaceView.open'), onClick: () => openNew(id) },
+      ...(skippedBooks > 0 ? { description: tNow('mp.booksSkipped', undefined, { n: skippedBooks }) } : {}),
     })
     for (const n of notes) toast.info(n)
   }
@@ -678,7 +680,7 @@ export function MarketplaceView() {
   const getOnJanny = () => {
     if (jannyHintShown) return
     jannyHintShown = true
-    toast.info('Download the card there, then drop the PNG here.')
+    toast.info(tNow('mp.jannyDrop'))
   }
 
   /** Install a card. Chub goes through the proven URL-import path — the engine
@@ -730,7 +732,7 @@ export function MarketplaceView() {
       added(name, id, skipped, notes)
       if (translated && id) void translateNew(id, name)
     } catch (e) {
-      toast.error(`Couldn't download ${item.name}`, { description: String((e as Error).message ?? e) })
+      toast.error(tNow('mp.err.download', undefined, { name: item.name }), { description: String((e as Error).message ?? e) })
     } finally {
       setDownloading((d) => { const n = { ...d }; delete n[key]; return n })
     }
@@ -798,7 +800,7 @@ export function MarketplaceView() {
     }, () => failure !== null)
     if (token !== trToken.current) return // another card was opened meanwhile
     setTrBusy(null)
-    if (failure) { setTrError(`Translation failed: ${failure}`); return }
+    if (failure) { setTrError(tNow('mp.trFailed', undefined, { why: failure })); return }
     previewCache.set(key, buildPreview(input, answers))
     setTview('translated')
   }
@@ -822,60 +824,60 @@ export function MarketplaceView() {
                   size="sm"
                   checked={showAdult}
                   onCheckedChange={(v) => { setAdult((a) => ({ ...a, [source]: v === true })); setPage(1) }}
-                  aria-label="Show adult cards"
+                  aria-label={t('u.marketplaceView.showAdultCards')}
                 />
-                Show adult cards
+                {t('u.marketplaceView.showAdultCards')}
               </label>
             )}
             {source === 'risurealm' && (
               <Select value={sort} onValueChange={(v) => patch({ sort: String(v), page: 1 })}>
-                <SelectTrigger className="h-8 w-40 text-xs" aria-label="Sort RisuRealm results">
+                <SelectTrigger className="h-8 w-40 text-xs" aria-label={t('mp.sortBy')}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {RISU_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                  {RISU_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{t(o.labelKey)}</SelectItem>)}
                 </SelectContent>
               </Select>
             )}
             {source === 'charavault' && (
               <>
                 <Select value={origin || 'all'} onValueChange={(v) => patch({ origin: v == null || v === 'all' ? '' : String(v), page: 1 })}>
-                  <SelectTrigger className="h-8 w-40 gap-1 text-xs" aria-label="Where the archived card came from">
-                    <span className="text-muted-foreground">From:</span>
+                  <SelectTrigger className="h-8 w-40 gap-1 text-xs" aria-label={t('mp.origin')}>
+                    <span className="text-muted-foreground">{t('u.marketplaceView.from')}</span>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">any site</SelectItem>
+                    <SelectItem value="all">{t('mp.anySite')}</SelectItem>
                     {CV_ORIGINS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <Select value={sort} onValueChange={(v) => patch({ sort: String(v), page: 1 })}>
-                  <SelectTrigger className="h-8 w-40 text-xs" aria-label="Sort CharaVault results">
+                  <SelectTrigger className="h-8 w-40 text-xs" aria-label={t('mp.sortBy')}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {CV_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                    {CV_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{t(o.labelKey)}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </>
             )}
             {source === 'wyvern' && (
               <Select value={sort} onValueChange={(v) => patch({ sort: String(v), page: 1 })}>
-                <SelectTrigger className="h-8 w-40 text-xs" aria-label="Sort Wyvern results">
+                <SelectTrigger className="h-8 w-40 text-xs" aria-label={t('mp.sortBy')}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {WYVERN_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                  {WYVERN_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{t(o.labelKey)}</SelectItem>)}
                 </SelectContent>
               </Select>
             )}
             {source === 'pygmalion' && (
               <Select value={sort} onValueChange={(v) => patch({ sort: String(v), page: 1 })}>
-                <SelectTrigger className="h-8 w-40 text-xs" aria-label="Sort Pygmalion results">
+                <SelectTrigger className="h-8 w-40 text-xs" aria-label={t('mp.sortBy')}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {PYG_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                  {PYG_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{t(o.labelKey)}</SelectItem>)}
                 </SelectContent>
               </Select>
             )}
@@ -886,27 +888,27 @@ export function MarketplaceView() {
                     size="sm"
                     checked={filters.lowQuality}
                     onCheckedChange={(v) => { setFilters({ ...filters, lowQuality: v === true }); setPage(1) }}
-                    aria-label="Show low quality cards"
+                    aria-label={t('mp.lowQuality')}
                   />
-                  Show low quality
+                  {t('mp.lowQuality')}
                 </label>
                 <Select value={sort} onValueChange={(v) => patch({ sort: String(v), page: 1 })}>
-                  <SelectTrigger className="h-8 w-40 text-xs" aria-label="Sort JannyAI results">
+                  <SelectTrigger className="h-8 w-40 text-xs" aria-label={t('mp.sortBy')}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {JANNY_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                    {JANNY_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{t(o.labelKey)}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </>
             )}
             {source === 'botbooru' && (
               <Select value={sort} onValueChange={(v) => patch({ sort: String(v), page: 1 })}>
-                <SelectTrigger className="h-8 w-40 text-xs" aria-label="Sort Botbooru results">
+                <SelectTrigger className="h-8 w-40 text-xs" aria-label={t('mp.sortBy')}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {BB_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                  {BB_SORT_OPTIONS.map((o) => <SelectItem key={o.value} value={o.value}>{t(o.labelKey)}</SelectItem>)}
                 </SelectContent>
               </Select>
             )}
@@ -919,25 +921,25 @@ export function MarketplaceView() {
                     patch(s === 'trending' ? { trending: true, page: 1 } : { trending: false, sort: s, page: 1 })
                   }}
                 >
-                  <SelectTrigger className="h-8 w-40 text-xs max-md:h-10" aria-label="Sort marketplace results">
+                  <SelectTrigger className="h-8 w-40 text-xs max-md:h-10" aria-label={t('mp.sortBy')}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {/* the catalog's hot list: a few thousand cards rather than all of them */}
-                    <SelectItem value="trending"><Fire className="size-3.5" aria-hidden="true" /> Trending</SelectItem>
-                    <SelectItem value="downloads">Most downloaded</SelectItem>
-                    <SelectItem value="rating">Top rated</SelectItem>
-                    <SelectItem value="newest">Newest</SelectItem>
-                    <SelectItem value="updated">Recently updated</SelectItem>
-                    <SelectItem value="tokens">Longest cards</SelectItem>
+                    <SelectItem value="trending"><Fire className="size-3.5" aria-hidden="true" /> {t('mp.sort.trending')}</SelectItem>
+                    <SelectItem value="downloads">{t('mp.sort.downloads')}</SelectItem>
+                    <SelectItem value="rating">{t('mp.sort.rated')}</SelectItem>
+                    <SelectItem value="newest">{t('mp.sort.newest')}</SelectItem>
+                    <SelectItem value="updated">{t('mp.sort.updated')}</SelectItem>
+                    <SelectItem value="tokens">{t('mp.sort.longest')}</SelectItem>
                     <SelectItem value="name">A–Z</SelectItem>
-                    <SelectItem value="random">Random</SelectItem>
+                    <SelectItem value="random">{t('mp.sort.random')}</SelectItem>
                   </SelectContent>
                 </Select>
               </>
             )}
             <Select value={source} onValueChange={(v) => setSource(v as SourceId)}>
-              <SelectTrigger className="h-8 w-44 text-xs" aria-label="Marketplace source">
+              <SelectTrigger className="h-8 w-44 text-xs" aria-label={t('u.marketplaceView.marketplaceSource')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -952,16 +954,16 @@ export function MarketplaceView() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.form?.requestSubmit() }}
-              placeholder="Search characters…"
+              placeholder={t('u.marketplaceView.searchCharacters')}
               className="h-9 pl-3 pr-9 text-sm max-md:h-10"
-              aria-label="Search marketplace"
+              aria-label={t('u.marketplaceView.searchMarketplace')}
             />
             <Button
               type="submit"
               variant="ghost"
               size="sm"
               className="absolute right-1 top-1/2 size-7 -translate-y-1/2 p-0 text-muted-foreground max-md:size-9"
-              aria-label="Search"
+              aria-label={t('u.marketplaceView.search')}
             >
               <MagnifyingGlass className="size-4" aria-hidden="true" />
             </Button>
@@ -992,14 +994,14 @@ export function MarketplaceView() {
           )}
         </div>
         {isFilterSource(source) && activeFilterChips(filters, filterSrc).length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Active filters">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('u.marketplaceView.activeFilters')}>
             {activeFilterChips(filters, filterSrc).map((chip) => (
               <button
                 key={chip.label}
                 type="button"
                 onClick={() => { setFilters({ ...filters, ...chip.reset }); setPage(1) }}
                 className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-primary"
-                aria-label={`Remove filter ${chip.label}`}
+                aria-label={`${t('u.marketplaceView.removeFilter')} ${chip.label}`}
               >
                 {chip.label}
                 <X className="size-3" aria-hidden="true" />
@@ -1014,22 +1016,22 @@ export function MarketplaceView() {
                 type="button"
                 onClick={() => patch({ creator: null, page: 1 })}
                 className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-primary"
-                aria-label={`Stop browsing ${creator}`}
+                aria-label={`${t('u.marketplaceView.stopBrowsing')} ${creator}`}
               >
                 <User className="size-3" aria-hidden="true" />
                 {creator}
                 <X className="size-3" aria-hidden="true" />
               </button>
             )}
-            {tags.map((t) => (
+            {tags.map((tag) => (
               <button
-                key={t}
+                key={tag}
                 type="button"
-                onClick={() => patch({ tags: tags.filter((x) => x !== t), page: 1 })}
+                onClick={() => patch({ tags: tags.filter((x) => x !== tag), page: 1 })}
                 className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-primary"
-                aria-label={`Remove tag filter ${t}`}
+                aria-label={`${t('u.marketplaceView.removeTagFilter')} ${tag}`}
               >
-                {t}
+                {tag}
                 <X className="size-3" aria-hidden="true" />
               </button>
             ))}
@@ -1038,9 +1040,9 @@ export function MarketplaceView() {
                 type="button"
                 onClick={() => patch({ tagsMode: tagsMode === 'all' ? 'any' : 'all', page: 1 })}
                 className="rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground transition-colors hover:text-foreground"
-                aria-label={`Match ${tagsMode === 'all' ? 'any' : 'all'} tags instead`}
+                aria-label={`${t('u.marketplaceView.match')} ${tagsMode === 'all' ? t('u.marketplaceView.any') : t('u.marketplaceView.all')} ${t('u.marketplaceView.tagsInstead')}`}
               >
-                {tagsMode === 'all' ? 'all tags' : 'any tag'}
+                {tagsMode === 'all' ? t('u.marketplaceView.allTags') : t('u.marketplaceView.anyTag')}
               </button>
             )}
             <button
@@ -1048,19 +1050,19 @@ export function MarketplaceView() {
               onClick={() => patch({ tags: [], creator: null, page: 1 })}
               className="rounded-full px-2 py-0.5 text-caption text-muted-foreground transition-colors hover:text-foreground"
             >
-              clear
+              {t('u.marketplaceView.clear')}
             </button>
           </div>
         )}
-        {NOTES[source] && <p className="text-caption leading-4 text-muted-foreground">{NOTES[source]}</p>}
+        {NOTES[source] && <p className="text-caption leading-4 text-muted-foreground">{t(NOTES[source])}</p>}
         {source === 'wyvern' && applied && (
-          <p className="text-caption leading-4 text-muted-foreground">A search term ranks by relevance, so the sort does not apply.</p>
+          <p className="text-caption leading-4 text-muted-foreground">{t('u.marketplaceView.searchTermRelevance')}</p>
         )}
         {source === 'risurealm' && sort === 'downloads' && !applied && (
-          <p className="text-caption leading-4 text-muted-foreground">Most downloaded only orders a search: type a word and press Enter.</p>
+          <p className="text-caption leading-4 text-muted-foreground">{t('u.marketplaceView.mostDownloadedSearch')}</p>
         )}
         <JanitorImportDialog open={janitor !== null} onOpenChange={(o) => { if (!o) setJanitor(null) }} link={janitor ?? ''} />
-        <form onSubmit={(e) => void importLink(e)} className="flex flex-col gap-1.5" aria-label="Import a card from a link">
+        <form onSubmit={(e) => void importLink(e)} className="flex flex-col gap-1.5" aria-label={t('u.marketplaceView.importCardFromLink')}>
           {linkError && <p role="alert" className="text-xs text-destructive">{linkError}</p>}
           {linkJanny && (
             <div role="alert" className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
@@ -1072,7 +1074,7 @@ export function MarketplaceView() {
                 onClick={() => { setSource('janny'); setLinkJanny(null) }}
                 className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md border border-input bg-background px-2.5 text-xs font-medium text-foreground hover:bg-accent"
               >
-                <ArrowSquareOut className="size-3.5" aria-hidden="true" />Open the page
+                <ArrowSquareOut className="size-3.5" aria-hidden="true" />{t('u.marketplaceView.openThePage')}
               </a>
             </div>
           )}
@@ -1082,14 +1084,14 @@ export function MarketplaceView() {
               <Input
                 value={linkValue}
                 onChange={(e) => { setLinkValue(e.target.value); setLinkError(null); setLinkJanny(null) }}
-                placeholder="Paste a card link…"
+                placeholder={t('u.marketplaceView.pasteCardLink')}
                 className="h-9 pl-9 text-sm"
-                aria-label="Paste a card link"
+                aria-label={t('u.marketplaceView.pasteCardLink')}
                 inputMode="url"
               />
             </div>
             <Button type="submit" size="sm" className="h-9 shrink-0" disabled={linkBusy || !linkValue.trim()}>
-              {linkBusy ? <><CircleNotch className="size-4 animate-spin" aria-hidden="true" />Importing…</> : 'Import'}
+              {linkBusy ? <><CircleNotch className="size-4 animate-spin" aria-hidden="true" />{t('u.marketplaceView.importing')}</> : t('u.marketplaceView.import')}
             </Button>
           </div>
         </form>
@@ -1113,11 +1115,11 @@ export function MarketplaceView() {
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon"><Storefront aria-hidden="true" /></EmptyMedia>
-              <EmptyTitle>Couldn&apos;t reach {sourceName(source)}</EmptyTitle>
-              <EmptyDescription>Could not reach the marketplace. Check your connection and try again.</EmptyDescription>
+              <EmptyTitle>{t('u.marketplaceView.couldntReach')} {sourceName(source)}</EmptyTitle>
+              <EmptyDescription>{t('u.marketplaceView.couldNotReachMarketplace')}</EmptyDescription>
               <div className="flex items-center gap-1 text-xs text-muted-foreground" data-testid="market-error-detail">
-                Technical detail
-                <InfoTip label="Technical detail"><code className="break-all font-mono text-caption">{error}</code></InfoTip>
+                {t('u.marketplaceView.technicalDetail')}
+                <InfoTip label={t('u.marketplaceView.technicalDetail')}><code className="break-all font-mono text-caption">{error}</code></InfoTip>
               </div>
             </EmptyHeader>
           </Empty>
@@ -1125,17 +1127,17 @@ export function MarketplaceView() {
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon"><Storefront aria-hidden="true" /></EmptyMedia>
-              <EmptyTitle>No characters found</EmptyTitle>
+              <EmptyTitle>{t('u.marketplaceView.noCharactersFound')}</EmptyTitle>
               <EmptyDescription>
                 {!isChub
                   ? applied || tags.length || origin || (isFilterSource(source) ? countFilters(filters, source) : 0)
-                    ? `Nothing matches. Try another word, loosen a filter${showAdult ? '' : ' or show adult cards'}.`
-                    : 'The catalog came back empty, try again.'
+                    ? t('u.marketplaceView.nothingMatchesTryAnotherWord', { adult: showAdult ? '' : t('u.marketplaceView.orShowAdultCards') })
+                    : t('u.marketplaceView.catalogCameBackEmpty')
                   : trending
-                    ? 'Trending is a small slice of the catalog. Turn it off to search everything.'
+                    ? t('u.marketplaceView.trendingIsASmallSlice')
                     : applied || tags.length || countFilters(filters)
-                      ? 'Nothing matches. Drop a tag or loosen a filter.'
-                      : 'The catalog came back empty, try again.'}
+                      ? t('u.marketplaceView.nothingMatchesDropATag')
+                      : t('u.marketplaceView.catalogCameBackEmpty')}
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -1161,14 +1163,14 @@ export function MarketplaceView() {
                     )}
                     {libraryNames.has(item.name.trim().toLowerCase()) && (
                       <span
-                        title="You may already have a character with this name"
+                        title={t('u.marketplaceView.youMayAlreadyHaveACharacter')}
                         className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-background/85 px-1.5 py-0.5 text-caption font-medium text-foreground backdrop-blur"
                       >
-                        <BookBookmark className="size-3" aria-hidden="true" />library
+                        <BookBookmark className="size-3" aria-hidden="true" />{t('u.marketplaceView.library')}
                       </span>
                     )}
                     <span
-                      title={`From ${sourceName(item.source ?? source)}`}
+                      title={t('mp.fromSite', { site: sourceName(item.source ?? source) })}
                       className="absolute bottom-1.5 right-1.5 rounded-full bg-background/85 px-1.5 py-0.5 text-caption font-medium text-foreground backdrop-blur"
                     >
                       {sourceName(item.source ?? source)}
@@ -1181,7 +1183,7 @@ export function MarketplaceView() {
                   </span>
                   <span className="flex flex-col gap-1 p-2.5">
                     <span className="line-clamp-1 text-sm font-semibold">{item.name}</span>
-                    {item.creator && <span className="line-clamp-1 text-caption text-muted-foreground">by {item.creator}</span>}
+                    {item.creator && <span className="line-clamp-1 text-caption text-muted-foreground">{t('u.marketplaceView.by')} {item.creator}</span>}
                     <span className="line-clamp-2 text-xs text-muted-foreground">{item.tagline || item.description}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
                       <FeatureBadges item={item} />
@@ -1189,8 +1191,8 @@ export function MarketplaceView() {
                     </span>
                     {(item.downloads > 0 || item.favorites > 0) && (
                       <span className="mt-1 flex items-center gap-2 text-caption text-muted-foreground">
-                        {item.downloads > 0 && <span className="flex items-center gap-0.5" title="Downloads"><DownloadSimple className="size-3" aria-hidden="true" />{fmtCount(item.downloads)}</span>}
-                        {item.favorites > 0 && <span className="flex items-center gap-0.5" title="Favorites"><Heart className="size-3" aria-hidden="true" />{fmtCount(item.favorites)}</span>}
+                        {item.downloads > 0 && <span className="flex items-center gap-0.5" title={t('u.marketplaceView.downloads')}><DownloadSimple className="size-3" aria-hidden="true" />{fmtCount(item.downloads)}</span>}
+                        {item.favorites > 0 && <span className="flex items-center gap-0.5" title={t('u.marketplaceView.favorites')}><Heart className="size-3" aria-hidden="true" />{fmtCount(item.favorites)}</span>}
                       </span>
                     )}
                   </span>
@@ -1199,9 +1201,9 @@ export function MarketplaceView() {
             </div>
             {(page > 1 || canNext) && (
               <div className="flex items-center justify-center gap-3 py-3 text-xs text-muted-foreground">
-                <Button variant="outline" size="sm" className="h-7" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
-                <span>{hasTotal ? `page ${page} of ${pages}` : `page ${page}`}</span>
-                <Button variant="outline" size="sm" className="h-7" disabled={!canNext} onClick={() => setPage(page + 1)}>Next</Button>
+                <Button variant="outline" size="sm" className="h-7" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('u.marketplaceView.previous')}</Button>
+                <span>{hasTotal ? t('u.marketplaceView.pageOf', { page, pages }) : t('u.marketplaceView.pageOnly', { page })}</span>
+                <Button variant="outline" size="sm" className="h-7" disabled={!canNext} onClick={() => setPage(page + 1)}>{t('u.marketplaceView.next')}</Button>
               </div>
             )}
           </>
@@ -1227,47 +1229,47 @@ export function MarketplaceView() {
                         <button
                           type="button"
                           onClick={() => { if (detail.creator) { patch({ creator: detail.creator, page: 1 }); closeDetail() } }}
-                          title={`Browse everything by ${detail.creator}`}
+                          title={t('u.marketplaceView.browseEverythingBy', { name: detail.creator })}
                           className="inline-flex items-center gap-1 underline-offset-2 hover:underline"
                         >
-                          <User className="size-3" aria-hidden="true" />by {detail.creator || 'unknown'}
+                          <User className="size-3" aria-hidden="true" />{t('u.marketplaceView.by')} {detail.creator || t('u.marketplaceView.unknown')}
                         </button>
                       ) : detail.creator ? (
-                        <span className="inline-flex items-center gap-1"><User className="size-3" aria-hidden="true" />by {detail.creator}</span>
+                        <span className="inline-flex items-center gap-1"><User className="size-3" aria-hidden="true" />{t('u.marketplaceView.by')} {detail.creator}</span>
                       ) : null}
                       {detail.createdAt && <span>{new Date(detail.createdAt).toLocaleDateString()}</span>}
                     </DialogDescription>
                     <span className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-                      {detail.downloads > 0 && <span className="flex items-center gap-0.5" title="Downloads"><DownloadSimple className="size-3" aria-hidden="true" />{fmtCount(detail.downloads)}</span>}
-                      {detail.favorites > 0 && <span className="flex items-center gap-0.5" title="Favorites"><Heart className="size-3" aria-hidden="true" />{fmtCount(detail.favorites)}</span>}
-                      {detail.tokens > 0 && <span title="Token estimate for the card">{fmtCount(detail.tokens)} tok</span>}
+                      {detail.downloads > 0 && <span className="flex items-center gap-0.5" title={t('mp.downloads')}><DownloadSimple className="size-3" aria-hidden="true" />{fmtCount(detail.downloads)}</span>}
+                      {detail.favorites > 0 && <span className="flex items-center gap-0.5" title={t('mp.favorites')}><Heart className="size-3" aria-hidden="true" />{fmtCount(detail.favorites)}</span>}
+                      {detail.tokens > 0 && <span title={t('u.marketplaceView.tokenEstimateForTheCard')}>{fmtCount(detail.tokens)} {t('u.marketplaceView.tok')}</span>}
                       {detail.ratingCount > 0 && (
                         <span>{detail.rating.toFixed(1)} ★ ({fmtCount(detail.ratingCount)})</span>
                       )}
                       <FeatureBadges item={detail} />
                       {(detail.linkedBooks ?? 0) > 0 && (
-                        <span title="Wyvern lorebooks are not readable without an account">{detail.linkedBooks} linked book{detail.linkedBooks === 1 ? '' : 's'} (not imported)</span>
+                        <span title={t('u.marketplaceView.wyvernLorebooksNotReadable')}>{t('u.marketplaceView.linkedBook', { n: detail.linkedBooks ?? 0 })} {t('u.marketplaceView.notImported')}</span>
                       )}
                     </span>
                     {libraryNames.has(detail.name.trim().toLowerCase()) && (
                       <span className="flex items-center gap-1 rounded-full border border-border bg-accent px-2 py-0.5 text-caption text-muted-foreground">
                         <BookBookmark className="size-3" aria-hidden="true" />
-                        you may already have a character with this name
+                        {t('u.marketplaceView.youMayAlreadyHaveACharacterLower')}
                       </span>
                     )}
                     <span className="mt-0.5 flex flex-wrap gap-1">
-                      {detail.topics.slice(0, 12).map((t) => hasTags(detailSource) ? (
+                      {detail.topics.slice(0, 12).map((tag) => hasTags(detailSource) ? (
                         <button
-                          key={t}
+                          key={tag}
                           type="button"
-                          onClick={() => { toggleTag(t); closeDetail() }}
-                          title={`Filter the catalog by ${t}`}
+                          onClick={() => { toggleTag(tag); closeDetail() }}
+                          title={t('u.marketplaceView.filterTheCatalogBy', { tag })}
                           className="rounded-full border border-transparent bg-accent px-2 py-0.5 text-caption text-accent-foreground transition-colors hover:border-primary/50"
                         >
-                          {t}
+                          {tag}
                         </button>
                       ) : (
-                        <span key={t} className="rounded-full bg-accent px-2 py-0.5 text-caption text-accent-foreground">{t}</span>
+                        <span key={tag} className="rounded-full bg-accent px-2 py-0.5 text-caption text-accent-foreground">{tag}</span>
                       ))}
                       {detail.topics.length > 12 && <Badge variant="outline" className="text-caption">+{detail.topics.length - 12}</Badge>}
                     </span>
@@ -1283,20 +1285,20 @@ export function MarketplaceView() {
                   onClick={() => void translatePreview()}
                 >
                   {trBusy
-                    ? <><CircleNotch className="size-3.5 animate-spin" aria-hidden="true" />Translating {trBusy.done}/{trBusy.total}</>
-                    : <><Translate className="size-3.5" aria-hidden="true" />Translate</>}
+                    ? <><CircleNotch className="size-3.5 animate-spin" aria-hidden="true" />{t('u.marketplaceView.translating')} {trBusy.done}/{trBusy.total}</>
+                    : <><Translate className="size-3.5" aria-hidden="true" />{t('mp.translate')}</>}
                 </Button>
                 <Select value={translateTo} onValueChange={(v) => { if (v) { setTranslateTo(String(v)); setTview('original'); setTrError(null) } }}>
-                  <SelectTrigger className="h-7 w-44 gap-1 text-xs" aria-label="Translate to">
-                    <span className="text-muted-foreground">To:</span>
+                  <SelectTrigger className="h-7 w-44 gap-1 text-xs" aria-label={t('mp.translateTo')}>
+                    <span className="text-muted-foreground">{t('u.marketplaceView.translateTo')}</span>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {TRANSLATE_LANGUAGES.map((l) => <SelectItem key={l} value={l}>{l}</SelectItem>)}
+                    {TRANSLATE_LANGUAGES.map((l) => <SelectItem key={l} value={l}>{languageName(l)}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 {trOut && (
-                  <span className="inline-flex overflow-hidden rounded-md border border-input" role="group" aria-label="Which text to show">
+                  <span className="inline-flex overflow-hidden rounded-md border border-input" role="group" aria-label={t('u.marketplaceView.whichTextToShow')}>
                     {(['original', 'translated'] as const).map((v) => (
                       <button
                         key={v}
@@ -1305,7 +1307,7 @@ export function MarketplaceView() {
                         onClick={() => setTview(v)}
                         className={cn('h-7 px-2.5 text-xs font-medium transition-colors', tview === v ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent/50')}
                       >
-                        {v === 'original' ? 'Original' : 'Translated'}
+                        {v === 'original' ? t('u.marketplaceView.original') : t('u.marketplaceView.translated')}
                       </button>
                     ))}
                   </span>
@@ -1321,29 +1323,29 @@ export function MarketplaceView() {
 
               {detailSource !== 'janny' && (
               <div className="flex flex-col gap-3 border-t border-border pt-3">
-                <h3 className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">Card preview</h3>
+                <h3 className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">{t('u.marketplaceView.cardPreview')}</h3>
                 {detailLoading && (
                   <p className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <CircleNotch className="size-3.5 animate-spin" aria-hidden="true" />Loading the card…
+                    <CircleNotch className="size-3.5 animate-spin" aria-hidden="true" />{t('u.marketplaceView.loadingTheCard')}
                   </p>
                 )}
                 {detailError && (
-                  <p className="text-xs text-destructive">Couldn&apos;t load the full card ({detailError}). The download still uses the source card.</p>
+                  <p className="text-xs text-destructive">{t('u.marketplaceView.couldntLoadFullCard', { error: detailError })}</p>
                 )}
                 {detailData && (
                   <>
                     {detailData.partial && (
-                      <p className="text-xs text-muted-foreground">{sourceName(detailSource)} shows the card itself only after download.</p>
+                      <p className="text-xs text-muted-foreground">{t('u.marketplaceView.showsCardOnlyAfterDownload', { source: sourceName(detailSource) })}</p>
                     )}
                     {greetings.length > 0 && (
                       <section className="flex flex-col gap-1.5">
                         <span className="flex items-center justify-between">
-                          <h4 className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">First message</h4>
+                          <h4 className="text-caption font-semibold uppercase tracking-wide text-muted-foreground">{t('u.marketplaceView.firstMessage')}</h4>
                           {greetings.length > 1 && (
                             <span className="flex items-center gap-1">
                               <span className="text-caption tabular-nums text-muted-foreground">{greetingIdx + 1}/{greetings.length}</span>
-                              <Button variant="outline" size="sm" className="size-6 p-0" disabled={greetingIdx === 0} onClick={() => setGreetingIdx((i) => i - 1)} aria-label="Previous greeting"><CaretLeft className="size-3.5" aria-hidden="true" /></Button>
-                              <Button variant="outline" size="sm" className="size-6 p-0" disabled={greetingIdx >= greetings.length - 1} onClick={() => setGreetingIdx((i) => i + 1)} aria-label="Next greeting"><CaretRight className="size-3.5" aria-hidden="true" /></Button>
+                              <Button variant="outline" size="sm" className="size-6 p-0" disabled={greetingIdx === 0} onClick={() => setGreetingIdx((i) => i - 1)} aria-label={t('u.marketplaceView.previousGreeting')}><CaretLeft className="size-3.5" aria-hidden="true" /></Button>
+                              <Button variant="outline" size="sm" className="size-6 p-0" disabled={greetingIdx >= greetings.length - 1} onClick={() => setGreetingIdx((i) => i + 1)} aria-label={t('u.marketplaceView.nextGreeting')}><CaretRight className="size-3.5" aria-hidden="true" /></Button>
                             </span>
                           )}
                         </span>
@@ -1352,18 +1354,18 @@ export function MarketplaceView() {
                         </div>
                       </section>
                     )}
-                    <CardSection title="Description" text={shown.data!.personality} />
-                    <CardSection title="Scenario" text={shown.data!.scenario} />
-                    <CardSection title="Example dialogue" text={shown.data!.exampleDialogs} />
-                    <CardSection title={detailData.partial ? 'Description by the author' : 'Creator notes'} text={shown.data!.creatorNotes} markdown />
-                    <CardSection title="System prompt" text={shown.data!.systemPrompt} />
-                    <CardSection title="Post-history instructions" text={shown.data!.postHistoryInstructions} />
+                    <CardSection title={t('u.marketplaceView.description')} text={shown.data!.personality} />
+                    <CardSection title={t('u.marketplaceView.scenario')} text={shown.data!.scenario} />
+                    <CardSection title={t('mp.examples')} text={shown.data!.exampleDialogs} />
+                    <CardSection title={detailData.partial ? t('u.marketplaceView.descriptionByAuthor') : t('u.marketplaceView.creatorNotes')} text={shown.data!.creatorNotes} markdown />
+                    <CardSection title={t('u.marketplaceView.systemPrompt')} text={shown.data!.systemPrompt} />
+                    <CardSection title={t('u.marketplaceView.postHistoryInstructions')} text={shown.data!.postHistoryInstructions} />
                     {detailData.lorebookEntries !== 0 && (
                       <p className="flex items-center gap-1.5 text-caption text-muted-foreground">
                         <BookOpenText className="size-3.5" aria-hidden="true" />
                         {detailData.lorebookEntries < 0
-                          ? 'Has a lorebook, imported on download.'
-                          : `Includes an embedded lorebook (${detailData.lorebookEntries} ${detailData.lorebookEntries === 1 ? 'entry' : 'entries'}), imported on download.`}
+                          ? t('u.marketplaceView.hasLorebookImported')
+                          : t('u.marketplaceView.includesEmbeddedLorebook', { n: detailData.lorebookEntries })}
                       </p>
                     )}
                   </>
@@ -1379,7 +1381,7 @@ export function MarketplaceView() {
                     rel="noopener noreferrer"
                     className="inline-flex h-8 items-center gap-1.5 rounded-md border border-input bg-background px-3 text-xs font-medium hover:bg-accent"
                   >
-                    <ArrowSquareOut className="size-3.5" aria-hidden="true" />Open on {sourceName(detailSource)}
+                    <ArrowSquareOut className="size-3.5" aria-hidden="true" />{t('u.marketplaceView.openOn', { source: sourceName(detailSource) })}
                   </a>
                 )}
                 {detail.browserOnly ? (
@@ -1390,17 +1392,17 @@ export function MarketplaceView() {
                     onClick={getOnJanny}
                     className="inline-flex h-8 items-center gap-1.5 rounded-md bg-cta px-3 text-xs font-medium text-cta-foreground hover:bg-cta/80"
                   >
-                    <ArrowSquareOut className="size-3.5" aria-hidden="true" />Get on {sourceName(detailSource)}
+                    <ArrowSquareOut className="size-3.5" aria-hidden="true" />{t('mp.getOn', { site: sourceName(detailSource) })}
                   </a>
                 ) : downloaded.has(keyOf(detail)) ? (
                   <Button size="sm" onClick={() => openNew(installedIds.current.get(keyOf(detail)))}>
-                    <Check className="size-4" aria-hidden="true" />Open character
+                    <Check className="size-4" aria-hidden="true" />{t('u.marketplaceView.openCharacter')}
                   </Button>
                 ) : (
                   <Button size="sm" disabled={downloading[keyOf(detail)]} onClick={() => void download(detail, translatedOn)}>
                     {downloading[keyOf(detail)]
-                      ? <><CircleNotch className="size-4 animate-spin" aria-hidden="true" />Downloading…</>
-                      : <><DownloadSimple className="size-4" aria-hidden="true" />{translatedOn ? 'Install translated' : 'Download'}</>}
+                      ? <><CircleNotch className="size-4 animate-spin" aria-hidden="true" />{t('u.marketplaceView.downloading')}</>
+                      : <><DownloadSimple className="size-4" aria-hidden="true" />{translatedOn ? t('u.marketplaceView.installTranslated') : t('u.marketplaceView.download')}</>}
                   </Button>
                 )}
               </div>
@@ -1416,6 +1418,7 @@ export function MarketplaceView() {
 /** JannyAI cards can only be downloaded in the browser: this bar takes the
  *  files the user saved there (also any other PNG, JSON or charx card). */
 function DropBar({ hydrate, onOpen }: { hydrate: () => Promise<void>; onOpen: (id?: string) => void }) {
+  const t = useT()
   const inputRef = useRef<HTMLInputElement>(null)
   const [over, setOver] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -1441,14 +1444,14 @@ function DropBar({ hydrate, onOpen }: { hydrate: () => Promise<void>; onOpen: (i
         onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files) }}
         disabled={busy}
-        aria-label="Drop downloaded JannyAI cards here, or click to choose them"
+        aria-label={t('u.marketplaceView.dropCardsAria')}
         className={cn(
           'flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border px-3 py-2 text-center text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:bg-accent/40',
           over && 'border-primary bg-accent/60',
         )}
       >
         {busy ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <UploadSimple className="size-4" aria-hidden="true" />}
-        <span>{busy ? 'Importing…' : 'Drop downloaded JannyAI cards here (or click to pick)'}</span>
+        <span>{busy ? t('u.marketplaceView.importing') : t('u.marketplaceView.dropCards')}</span>
       </button>
       <input
         ref={inputRef}
@@ -1456,13 +1459,13 @@ function DropBar({ hydrate, onOpen }: { hydrate: () => Promise<void>; onOpen: (i
         accept=".png,.json,.charx"
         multiple
         className="hidden"
-        aria-label="Choose card files"
+        aria-label={t('u.marketplaceView.chooseCardFiles')}
         onChange={(e) => { void take(e.target.files); e.target.value = '' }}
       />
       {done && (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" role="status">
-          {done.names.length > 0 ? <>Imported: {done.names.join(', ')}</> : <span className="text-muted-foreground">Nothing was imported.</span>}
-          {done.names.length > 0 && <Button variant="outline" size="sm" className="h-6 text-caption" onClick={() => onOpen(done.first)}>{done.names.length > 1 ? 'Open the first' : 'Open character'}</Button>}
+          {done.names.length > 0 ? <>{t('u.marketplaceView.imported')} {done.names.join(', ')}</> : <span className="text-muted-foreground">{t('u.marketplaceView.nothingImported')}</span>}
+          {done.names.length > 0 && <Button variant="outline" size="sm" className="h-6 text-caption" onClick={() => onOpen(done.first)}>{done.names.length > 1 ? t('u.marketplaceView.openFirst') : t('u.marketplaceView.openCharacter')}</Button>}
         </p>
       )}
     </div>
@@ -1471,16 +1474,17 @@ function DropBar({ hydrate, onOpen }: { hydrate: () => Promise<void>; onOpen: (i
 
 /** What a card brings, as badges that stand out in both themes. */
 function FeatureBadges({ item }: { item: Pick<MarketplaceItem, 'hasLore' | 'hasEmotions'> }) {
+  const t = useT()
   return (
     <>
       {item.hasLore && (
         <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-500/60 bg-amber-500/15 px-1.5 py-0.5 text-caption font-medium text-amber-700 dark:text-amber-300">
-          <BookOpenText className="size-3" aria-hidden="true" />Lorebook
+          <BookOpenText className="size-3" aria-hidden="true" />{t('u.marketplaceView.lorebook')}
         </span>
       )}
       {item.hasEmotions && (
         <span className="inline-flex items-center gap-0.5 rounded-full border border-rose-500/60 bg-rose-500/15 px-1.5 py-0.5 text-caption font-medium text-rose-700 dark:text-rose-300">
-          <Smiley className="size-3" aria-hidden="true" />Emotions
+          <Smiley className="size-3" aria-hidden="true" />{t('u.marketplaceView.emotions')}
         </span>
       )}
     </>
@@ -1490,6 +1494,7 @@ function FeatureBadges({ item }: { item: Pick<MarketplaceItem, 'hasLore' | 'hasE
 /** `markdown` renders the text as Markdown (pictures included) with the
  *  author's CSS kept off: a stranger's styles have no place in the store. */
 function CardSection({ title, text, markdown = false }: { title: string; text: string; markdown?: boolean }) {
+  const t = useT()
   const trimmed = text.trim()
   if (!trimmed) return null
   return (
@@ -1520,6 +1525,7 @@ function TagsPicker(props: {
   /** JannyAI: the site's own tag list, no free-typed tags */
   fixedVocab?: boolean
 }) {
+  const t = useT()
   const q = props.query.trim().toLowerCase()
   const activeLower = new Set(props.tags.map((t) => t.toLowerCase()))
   const matches = q
@@ -1554,10 +1560,10 @@ function TagsPicker(props: {
             variant={props.tags.length ? 'secondary' : 'outline'}
             size="sm"
             className="h-9 shrink-0 gap-1.5"
-            aria-label="Filter by tags"
+            aria-label={t('u.marketplaceView.filterByTags')}
           >
             <Tag className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Tags</span>
+            <span className="hidden sm:inline">{t('u.marketplaceView.tags')}</span>
             {props.tags.length > 0 && (
               <span className="flex min-w-4 items-center justify-center rounded-full bg-cta px-1 text-caption font-semibold text-cta-foreground">
                 {props.tags.length}
@@ -1572,15 +1578,15 @@ function TagsPicker(props: {
             value={props.query}
             onChange={(e) => props.onQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submitTag() } }}
-            placeholder="Type a tag, Enter adds it…"
+            placeholder={t('u.marketplaceView.typeTag')}
             className="h-8 text-sm"
-            aria-label="Filter tags"
+            aria-label={t('u.marketplaceView.filterTags')}
           />
         </div>
         <div className="max-h-72 overflow-y-auto p-1">
           {shown.length === 0 && !custom && (
             <p className="px-2 py-3 text-center text-xs text-muted-foreground">
-              {props.vocab.length === 0 ? 'Loading tags…' : 'No matching tag, type one and press Enter.'}
+              {props.vocab.length === 0 ? t('u.marketplaceView.loadingTags') : t('u.marketplaceView.noMatchingTag')}
             </p>
           )}
           {shown.map((v) => {
@@ -1610,7 +1616,7 @@ function TagsPicker(props: {
             >
               <Plus className="size-3.5 shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1 truncate">
-                Add <span className="font-medium">“{props.query.trim()}”</span> as a tag filter
+                {t('u.marketplaceView.add')} <span className="font-medium">“{props.query.trim()}”</span> {t('u.marketplaceView.asTagFilter')}
               </span>
             </button>
           )}
@@ -1618,7 +1624,7 @@ function TagsPicker(props: {
         {props.modes && props.tags.length > 1 && (
           <div className="border-t border-border p-2">
             <Button variant="outline" size="sm" className="h-7 w-full text-xs" onClick={props.onMode}>
-              match: {props.tagsMode === 'all' ? 'all tags' : 'any tag'}, tap to switch
+              {t('u.marketplaceView.match6')} {props.tagsMode === 'all' ? t('u.marketplaceView.allTags') : t('u.marketplaceView.anyTag')}{t('u.marketplaceView.tapToSwitch')}
             </Button>
           </div>
         )}
@@ -1636,6 +1642,7 @@ function FiltersPanel(props: {
   onOpen: (open: boolean) => void
   onApply: (f: Filters) => void
 }) {
+  const t = useT()
   const [draft, setDraft] = useState<Filters>(props.filters)
   const [excludeText, setExcludeText] = useState(props.filters.excludeTags.join(', '))
   const cv = props.src !== 'chub'
@@ -1676,10 +1683,10 @@ function FiltersPanel(props: {
             variant={active ? 'secondary' : 'outline'}
             size="sm"
             className="h-9 shrink-0 gap-1.5"
-            aria-label="Search filters"
+            aria-label={t('u.marketplaceView.searchFilters')}
           >
             <SlidersHorizontal className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Filters</span>
+            <span className="hidden sm:inline">{t('u.marketplaceView.filters')}</span>
             {active > 0 && (
               <span className="flex min-w-4 items-center justify-center rounded-full bg-cta px-1 text-caption font-semibold text-cta-foreground">
                 {active}
@@ -1692,7 +1699,7 @@ function FiltersPanel(props: {
         <div className="max-h-[min(70dvh,32rem)] space-y-3 overflow-y-auto p-3">
           {!cv && (<>
           <div className="flex flex-col gap-1">
-            <span className="text-caption text-muted-foreground">Adult cards</span>
+            <span className="text-caption text-muted-foreground">{t('u.marketplaceView.adultCards')}</span>
             <div className="flex gap-1">
               {([['safe', 'Hide'], ['include', 'Include'], ['only', 'Only']] as const).map(([v, label]) => (
                 <Button
@@ -1712,19 +1719,19 @@ function FiltersPanel(props: {
 
           <label className="flex items-center gap-2 text-xs">
             <Checkbox checked={draft.nsfl} onCheckedChange={(v) => set('nsfl', v === true)} />
-            Include extreme content
+            {t('u.marketplaceView.includeExtremeContent')}
           </label>
           <label className="flex items-center gap-2 text-xs">
             <Checkbox checked={draft.includeForks} onCheckedChange={(v) => set('includeForks', v === true)} />
-            Include forks
+            {t('u.marketplaceView.includeForks')}
           </label>
 
           <Separator />
           </>)}
 
           <div className="flex gap-2">
-            {num('minTokens', 'Min tokens', 'any')}
-            {num('maxTokens', 'Max tokens', 'any')}
+            {num('minTokens', tNow('u.marketplaceView.minTokens'), 'any')}
+            {num('maxTokens', tNow('u.marketplaceView.maxTokens'), 'any')}
           </div>
           {!cv && (<>
           <div className="flex gap-2">
@@ -1733,13 +1740,13 @@ function FiltersPanel(props: {
           </div>
 
           <label className="flex flex-col gap-1">
-            <span className="text-caption text-muted-foreground">Min rating</span>
+            <span className="text-caption text-muted-foreground">{t('u.marketplaceView.minRating')}</span>
             <Select value={draft.minAiRating || 'any'} onValueChange={(v) => set('minAiRating', v == null || v === 'any' ? '' : String(v))}>
-              <SelectTrigger className="h-8 text-xs" aria-label="Minimum rating">
+              <SelectTrigger className="h-8 text-xs" aria-label={t('mp.minRating')}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="any">Any</SelectItem>
+                <SelectItem value="any">{t('u.marketplaceView.any7')}</SelectItem>
                 {['1', '2', '3', '4', '5'].map((n) => <SelectItem key={n} value={n}>{n}+</SelectItem>)}
               </SelectContent>
             </Select>
@@ -1747,12 +1754,12 @@ function FiltersPanel(props: {
           </>)}
 
           <label className="flex flex-col gap-1">
-            <span className="text-caption text-muted-foreground">Exclude tags</span>
+            <span className="text-caption text-muted-foreground">{t('u.marketplaceView.excludeTags')}</span>
             <Input
               value={excludeText}
               onChange={(e) => setExcludeText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); apply() } }}
-              placeholder="comma separated"
+              placeholder={t('u.marketplaceView.commaSeparated')}
               className="h-8 text-xs"
             />
           </label>
@@ -1760,12 +1767,12 @@ function FiltersPanel(props: {
           {(!cv || lorebookOnly.length > 0) && (<>
           <Separator />
 
-          <span className="block text-caption text-muted-foreground">Must have</span>
+          <span className="block text-caption text-muted-foreground">{t('u.marketplaceView.mustHave')}</span>
           <div className="grid gap-2">
             {(cv ? lorebookOnly : REQUIREMENTS).map((r) => (
               <label key={r.key} className="flex items-center gap-2 text-xs">
                 <Checkbox checked={draft[r.key] === true} onCheckedChange={(v) => set(r.key, (v === true) as Filters[typeof r.key])} />
-                {r.label}
+                {tNow(r.labelKey)}
               </label>
             ))}
           </div>
@@ -1778,9 +1785,9 @@ function FiltersPanel(props: {
             className="h-7 flex-1 text-xs"
             onClick={() => { setDraft(NO_FILTERS); setExcludeText('') }}
           >
-            Reset
+            {t('u.marketplaceView.reset')}
           </Button>
-          <Button size="sm" className="h-7 flex-1 text-xs" onClick={apply}>Apply</Button>
+          <Button size="sm" className="h-7 flex-1 text-xs" onClick={apply}>{t('u.marketplaceView.apply')}</Button>
         </div>
       </PopoverContent>
     </Popover>

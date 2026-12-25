@@ -4,6 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { useApp } from '@/lib/store'
 import { resolveLanguage } from '@/lib/i18n'
+import { useT } from '@/hooks/use-t'
 
 export interface SearchOption {
   value: string
@@ -27,6 +28,7 @@ export function SearchSelect({ value, options, onChange, ariaLabel, disabled, di
   /** What the closed control shows when the value is not among the options. */
   display?: ReactNode
 }) {
+  const t = useT()
   const uk = useApp((s) => resolveLanguage(s.settings.language) === 'uk')
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -47,9 +49,9 @@ export function SearchSelect({ value, options, onChange, ariaLabel, disabled, di
       />
       <PopoverContent align="start" className="w-80 p-0">
         <Command shouldFilter={false}>
-          <CommandInput placeholder={uk ? 'Пошук за назвою…' : 'Search by name…'} value={query} onValueChange={setQuery} />
+          <CommandInput placeholder={t('u.searchSelect.searchPlaceholder')} value={query} onValueChange={setQuery} />
           <CommandList>
-            <CommandEmpty>{uk ? 'Нічого не знайдено.' : 'Nothing found.'}</CommandEmpty>
+            <CommandEmpty>{t('u.searchSelect.nothingFound')}</CommandEmpty>
             {groups.map((group) => (
               <CommandGroup key={group} heading={group || undefined}>
                 {shown.filter((o) => (o.group ?? '') === group).map((o) => (

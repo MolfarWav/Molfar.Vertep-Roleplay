@@ -32,14 +32,15 @@ import { shortModel } from '@/lib/utils'
  *  "Structure it", "Fill empty" and the questionnaire all write through `write`/`save`, and an edit
  *  made by hand inside the lines the profile wrote is asked about once ("Replace your edits?"). */
 export function usePersonaProfile(p: Persona, update: (patch: Partial<Persona>) => void, confirm: (opts: ConfirmOptions) => Promise<boolean>, tasks: CardTasksState) {
+  const t = useT()
   const profile = personaProfile(p)
   const draft = useProfileDraft({ personaId: p.id }, (d) => {
     if (d.kind === 'fill') {
       update(acceptPersonaFill(p, d))
-      toast.success(d.replace ? 'Appearance updated from the picture.' : 'Empty fields filled.')
+      toast.success(d.replace ? t('u.personaProfile.appearanceUpdatedFromPicture') : t('u.personaProfile.emptyFieldsFilled'))
     } else {
       update(acceptPersonaDraft(p, d))
-      toast.success('Persona profile filled.')
+      toast.success(t('u.personaProfile.personaProfileFilled'))
     }
   }, (kind) => tasks.requestFor(kind, p.description))
   const vision = useVisionModel(tasks)
@@ -62,9 +63,9 @@ export function usePersonaProfile(p: Persona, update: (patch: Partial<Persona>) 
     if (asking.current) return
     asking.current = true
     void confirm({
-      title: 'Replace your edits?',
-      description: 'You changed the description by hand where the profile wrote it. Saving rewrites those lines from the profile.',
-      actionLabel: 'Rewrite',
+      title: t('u.personaProfile.replaceYourEdits'),
+      description: t('u.personaProfile.replaceYourEditsDescription'),
+      actionLabel: t('u.personaProfile.rewrite'),
     }).then((yes) => {
       asking.current = false
       if (yes) { approved.current = true; write(next) }
@@ -81,9 +82,9 @@ export function PersonaDescriptionField({ p, update }: { p: Persona; update: (pa
     <Marked id="description" className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <Label className="text-sm font-semibold" htmlFor="persona-description">{t('personas.page.description')}</Label>
-        <Badge variant="outline" className="text-[10px]">{formatTokens(estimateTokens(p.description))} tok</Badge>
+        <Badge variant="outline" className="text-caption">{t('u.personaProfile.tok', { tok: formatTokens(estimateTokens(p.description)) })}</Badge>
       </div>
-      <Textarea id="persona-description" value={p.description} rows={10} onChange={(e) => update({ description: e.target.value })} aria-label="Description" className="text-sm" />
+      <Textarea id="persona-description" value={p.description} rows={10} onChange={(e) => update({ description: e.target.value })} aria-label={t('u.personaProfile.description')} className="text-sm" />
       <p className="text-xs text-muted-foreground">{t(p.profile ? 'personas.page.descriptionProfiled' : 'personas.page.descriptionHint')}</p>
     </Marked>
   )
@@ -106,7 +107,7 @@ export function PersonaProfilePanel({ p, state, tasks, onAsk }: { p: Persona; st
         fill={{ run: () => fill.run(), busy: fill.busy, member: false }}
         read={{ open: () => setReadOpen(true), busy: reading }}
         extra={
-          <ProfileActionCell hint="Answer a few questions and the profile is written from your answers.">
+          <ProfileActionCell hint={t('u.personaProfile.answerQuestionsHint')}>
             <Button variant="outline" size="sm" className="w-fit max-md:h-10" onClick={onAsk}>
               <ListChecks className="size-4" aria-hidden="true" />{p.profile ? t('personas.page.editAnswers') : t('personas.page.fiveQuestions')}
             </Button>

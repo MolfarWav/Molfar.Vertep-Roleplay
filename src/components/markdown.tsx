@@ -16,6 +16,7 @@ import { proxyUrl } from '@/lib/engine'
 import { scopeCss } from '@/lib/scope-css'
 import { rehypeSafeStyle, safeRuleBody, stripRiskyAtRules } from '@/lib/safe-style'
 import { firstVoiceIn, leadLabelIn, leadVoiceIn, opensWithLabel, voiceInk, type DialogueVoice } from '@/lib/dialogue-voices'
+import { useT } from '@/hooks/use-t'
 import 'katex/dist/katex.min.css'
 import 'highlight.js/styles/github-dark.css'
 
@@ -343,7 +344,7 @@ function voiceQuotes(children: ReactNode, speakers: { voice: DialogueVoice | nul
       out.push(who ? cloneElement(el, { style: { ...(el.props.style ?? {}), '--tap-quotes': voiceInk(who.color) } }) : child)
       if (mark) {
         out.push(
-          <sup key={`why${st.line}-${out.length}`} className="voice-why ml-0.5 whitespace-nowrap font-sans text-[10px] not-italic text-muted-foreground" title={WHY_TEXT[at?.why ?? 'none']} data-voice-why={at?.why ?? 'none'}>
+          <sup key={`why${st.line}-${out.length}`} className="voice-why ml-0.5 whitespace-nowrap font-sans text-caption not-italic text-muted-foreground" title={WHY_TEXT[at?.why ?? 'none']} data-voice-why={at?.why ?? 'none'}>
             {who ? who.name : '–'} · {at?.why ?? 'none'}
           </sup>,
         )
@@ -454,6 +455,7 @@ const REMOTE_IMAGE = /^https?:\/\//i
  *  blob. `onImageError` waits for that swap; giving up on the first error
  *  turned every picture into a link. */
 function MessageImage({ src, alt, title }: { src?: string; alt?: string; title?: string }) {
+  const t = useT()
   const remote = typeof src === 'string' && REMOTE_IMAGE.test(src) ? src : null
   // a failure belongs to the source that failed: a changed link gets its own try
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
@@ -463,7 +465,7 @@ function MessageImage({ src, alt, title }: { src?: string; alt?: string; title?:
   if (failed) {
     return (
       <a href={remote ?? resolved} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-cta underline">
-        {alt?.trim() || (remote ? (remote.match(/^https?:\/\/([^/?#]+)/i)?.[1] ?? 'image') : 'image')}
+        {alt?.trim() || (remote ? (remote.match(/^https?:\/\/([^/?#]+)/i)?.[1] ?? t('u.markdown.image')) : t('u.markdown.image'))}
       </a>
     )
   }

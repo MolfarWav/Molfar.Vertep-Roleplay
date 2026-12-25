@@ -342,7 +342,7 @@ export type ScriptAnswer = { value: Record<string, unknown> } | { error: string 
 export async function runScriptOnEngine(req: { code: string; input: Record<string, unknown>; seed: string }): Promise<ScriptAnswer> {
   try {
     const r = await j<{ ok?: boolean; value?: Record<string, unknown>; error?: string }>('/agents/script', { method: 'POST', body: JSON.stringify(req) })
-    return r.ok === true && r.value ? { value: r.value } : { error: r.error || 'The script did not answer.' }
+    return r.ok === true && r.value ? { value: r.value } : { error: r.error || tr('ag.scriptSilent') }
   } catch (e) {
     return { error: (e as Error).message }
   }
@@ -514,7 +514,7 @@ interface RunReply {
 function reportFailures(chatId: string, runs: AgentRun[], seen: Set<string>): void {
   for (const run of runs) {
     if (run.status !== 'failed' || seen.has(runId(run))) continue
-    toast.error(`${nameOf(run.agent)}: ${run.reason ?? 'failed'}`, { action: { label: tr('ag.runAgain'), onClick: () => void runAgents(chatId, run.agent) } })
+    toast.error(`${nameOf(run.agent)}: ${run.reason ?? tr('ag.runFailed')}`, { action: { label: tr('ag.runAgain'), onClick: () => void runAgents(chatId, run.agent) } })
   }
 }
 

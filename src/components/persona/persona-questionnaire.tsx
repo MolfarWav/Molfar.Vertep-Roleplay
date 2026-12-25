@@ -6,31 +6,33 @@ import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { answersOf, type PersonaAnswers } from '@/lib/profile'
 import type { Persona } from '@/lib/types'
+import { useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
 
 type Key = keyof PersonaAnswers
 
 /** Five questions (and one private note) that write the persona's description.
  *  Every answer is optional; nothing is sent to a model. */
-const QUESTIONS: { title: string; hint?: string; fields: { key: Key; label: string; area?: boolean; placeholder?: string }[] }[] = [
-  { title: '1. What is your name, and what do people call you?', fields: [
-    { key: 'first', label: 'First name' }, { key: 'family', label: 'Family name' },
-    { key: 'nicknames', label: 'Nicknames', placeholder: 'comma separated' },
+const QUESTIONS: { titleKey: MsgKey; hintKey?: MsgKey; fields: { key: Key; labelKey: MsgKey; area?: boolean; placeholderKey?: MsgKey }[] }[] = [
+  { titleKey: 'u.personaQuestionnaire.q1Title' as const, fields: [
+    { key: 'first', labelKey: 'u.personaQuestionnaire.firstName' as const }, { key: 'family', labelKey: 'u.personaQuestionnaire.familyName' as const },
+    { key: 'nicknames', labelKey: 'u.personaQuestionnaire.nicknames' as const, placeholderKey: 'u.personaQuestionnaire.commaSeparated' as const },
   ] },
-  { title: '2. Age, gender, pronouns', fields: [
-    { key: 'age', label: 'Age' }, { key: 'gender', label: 'Gender' }, { key: 'pronouns', label: 'Pronouns', placeholder: 'she, he, they…' },
+  { titleKey: 'u.personaQuestionnaire.q2Title' as const, fields: [
+    { key: 'age', labelKey: 'u.personaQuestionnaire.age' as const }, { key: 'gender', labelKey: 'u.personaQuestionnaire.gender' as const }, { key: 'pronouns', labelKey: 'u.personaQuestionnaire.pronouns' as const, placeholderKey: 'u.personaQuestionnaire.pronounsPlaceholder' as const },
   ] },
-  { title: '3. What do you look like?', hint: 'A few words each is enough.', fields: [
-    { key: 'hair', label: 'Hair' }, { key: 'eyes', label: 'Eyes' }, { key: 'body', label: 'Build and height' }, { key: 'attire', label: 'Usual clothes' },
+  { titleKey: 'u.personaQuestionnaire.q3Title' as const, hintKey: 'u.personaQuestionnaire.q3Hint' as const, fields: [
+    { key: 'hair', labelKey: 'u.personaQuestionnaire.hair' as const }, { key: 'eyes', labelKey: 'u.personaQuestionnaire.eyes' as const }, { key: 'body', labelKey: 'u.personaQuestionnaire.buildAndHeight' as const }, { key: 'attire', labelKey: 'u.personaQuestionnaire.usualClothes' as const },
   ] },
-  { title: '4. Your character in three words, and one flaw', fields: [
-    { key: 'traits', label: 'Three words', placeholder: 'curious, stubborn, kind' }, { key: 'flaws', label: 'A flaw', placeholder: 'impatient' },
+  { titleKey: 'u.personaQuestionnaire.q4Title' as const, fields: [
+    { key: 'traits', labelKey: 'u.personaQuestionnaire.threeWords' as const, placeholderKey: 'u.personaQuestionnaire.threeWordsPlaceholder' as const }, { key: 'flaws', labelKey: 'u.personaQuestionnaire.aFlaw' as const, placeholderKey: 'u.personaQuestionnaire.aFlawPlaceholder' as const },
   ] },
-  { title: '5. Who are you in this world?', fields: [
-    { key: 'occupation', label: 'Occupation' },
-    { key: 'summary', label: 'Your story in a few sentences', area: true },
+  { titleKey: 'u.personaQuestionnaire.q5Title' as const, fields: [
+    { key: 'occupation', labelKey: 'u.personaQuestionnaire.occupation' as const },
+    { key: 'summary', labelKey: 'u.personaQuestionnaire.yourStory' as const, area: true },
   ] },
-  { title: 'What do you want from your stories? (private)', hint: 'A note for yourself: it never goes into the prompt.', fields: [
-    { key: 'wants', label: 'Private note', area: true },
+  { titleKey: 'u.personaQuestionnaire.privateTitle' as const, hintKey: 'u.personaQuestionnaire.privateHint' as const, fields: [
+    { key: 'wants', labelKey: 'u.personaQuestionnaire.privateNote' as const, area: true },
   ] },
 ]
 
@@ -40,6 +42,7 @@ export function PersonaQuestionnaire({ persona, open, onOpenChange, onSave }: {
   onOpenChange: (open: boolean) => void
   onSave: (answers: PersonaAnswers) => void
 }) {
+  const t = useT()
   const [a, setA] = useState<PersonaAnswers>(() => answersOf(persona))
   // a fresh copy of the persona's answers each time the dialog opens
   useEffect(() => { if (open) setA(answersOf(persona)) }, [open, persona.id])
@@ -50,20 +53,20 @@ export function PersonaQuestionnaire({ persona, open, onOpenChange, onSave }: {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg" initialFocus={firstRef}>
-        <DialogHeader><DialogTitle>Your persona in five questions</DialogTitle></DialogHeader>
-        <p className="text-xs text-muted-foreground">The answers write the persona's description as short labeled lines. Skip anything you like; text you wrote before stays below them.</p>
+        <DialogHeader><DialogTitle>{t('u.personaQuestionnaire.title')}</DialogTitle></DialogHeader>
+        <p className="text-xs text-muted-foreground">{t('u.personaQuestionnaire.hint')}</p>
         <div className="flex flex-col gap-4">
           {QUESTIONS.map((q) => (
-            <fieldset key={q.title} className="flex flex-col gap-2 rounded-lg border border-border p-3">
-              <legend className="px-1 text-sm font-medium">{q.title}</legend>
-              {q.hint && <p className="text-xs text-muted-foreground">{q.hint}</p>}
+            <fieldset key={q.titleKey} className="flex flex-col gap-2 rounded-lg border border-border p-3">
+              <legend className="px-1 text-sm font-medium">{t(q.titleKey)}</legend>
+              {q.hintKey && <p className="text-xs text-muted-foreground">{t(q.hintKey)}</p>}
               <div className="grid gap-2 sm:grid-cols-2">
                 {q.fields.map((f) => (
                   <div key={f.key} className={f.area ? 'flex flex-col gap-1 sm:col-span-2' : 'flex flex-col gap-1'}>
-                    <Label className="text-xs">{f.label}</Label>
+                    <Label className="text-xs">{t(f.labelKey)}</Label>
                     {f.area
-                      ? <Textarea rows={3} value={a[f.key]} placeholder={f.placeholder} onChange={(e) => set(f.key, e.target.value)} aria-label={f.label} className="text-sm" />
-                      : <Input ref={f.key === 'first' ? firstRef : undefined} value={a[f.key]} placeholder={f.placeholder} onChange={(e) => set(f.key, e.target.value)} aria-label={f.label} />}
+                      ? <Textarea rows={3} value={a[f.key]} placeholder={f.placeholderKey ? t(f.placeholderKey) : undefined} onChange={(e) => set(f.key, e.target.value)} aria-label={t(f.labelKey)} className="text-sm" />
+                      : <Input ref={f.key === 'first' ? firstRef : undefined} value={a[f.key]} placeholder={f.placeholderKey ? t(f.placeholderKey) : undefined} onChange={(e) => set(f.key, e.target.value)} aria-label={t(f.labelKey)} />}
                   </div>
                 ))}
               </div>
@@ -71,8 +74,8 @@ export function PersonaQuestionnaire({ persona, open, onOpenChange, onSave }: {
           ))}
         </div>
         <div className="flex justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button size="sm" onClick={() => onSave(a)}>Write my persona</Button>
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>{t('u.personaQuestionnaire.cancel')}</Button>
+          <Button size="sm" onClick={() => onSave(a)}>{t('u.personaQuestionnaire.writeMyPersona')}</Button>
         </div>
       </DialogContent>
     </Dialog>

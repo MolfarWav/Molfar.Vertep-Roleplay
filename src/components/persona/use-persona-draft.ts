@@ -4,8 +4,9 @@ import { changeText } from '@/lib/draft-changes'
 import { movesFromPersona } from '@/lib/leave-guard'
 import { useApp } from '@/lib/store'
 import type { Persona } from '@/lib/types'
+import { t as tNow, MsgKey } from '@/lib/i18n'
 
-const BINDING: Record<string, string> = { default: 'Default', character: 'Lock to character', chat: 'Lock to chat' }
+const BINDING: Record<string, MsgKey> = { default: 'per.bind.default', character: 'per.bind.character', chat: 'per.bind.chat' }
 
 const PERSONA: DraftKind<Persona> = {
   stored: (id) => useApp.getState().personas.find((x) => x.id === id),
@@ -25,7 +26,7 @@ const PERSONA: DraftKind<Persona> = {
       const { characters } = useApp.getState()
       return v.map((id) => characters.find((c) => c.id === id)?.name ?? '').filter(Boolean).join(', ')
     }
-    if (key === 'binding') return BINDING[String(v)] ?? String(v ?? '')
+    if (key === 'binding') { const k = BINDING[String(v)]; return k ? tNow(k) : String(v ?? '') }
     return changeText(key, v)
   },
 }

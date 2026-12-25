@@ -698,32 +698,32 @@ export function FactItem({ fact, ctl, compact = false, slot = '' }: { fact: LitF
           )}
           <div className="flex flex-wrap items-center gap-1.5">
             {!compact && (
-              <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full whitespace-normal text-left leading-4 [overflow-wrap:anywhere] text-[10px]', fact.subject === 'world' ? TYPE_TONE.world : TONE.subject)}>
+              <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full whitespace-normal text-left leading-4 [overflow-wrap:anywhere] text-caption', fact.subject === 'world' ? TYPE_TONE.world : TONE.subject)}>
                 {fact.subject === 'world' ? t('lit.type.world') : t('lit.subject', { name: fact.subject })}
               </Badge>
             )}
             {/* a long list of names wraps inside the badge instead of widening the card (#353) */}
-            <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full gap-1 whitespace-normal text-left text-[10px] leading-4 [overflow-wrap:anywhere]', TONE.knownBy)}>
+            <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full gap-1 whitespace-normal text-left text-caption leading-4 [overflow-wrap:anywhere]', TONE.knownBy)}>
               <Eye className="size-3 shrink-0" aria-hidden="true" />
               <span className="min-w-0">{fact.knownBy === 'all' ? t('lit.knownByAll') : t('lit.knownBy', { names: knownNames(fact.knownBy, t) })}</span>
             </Badge>
             {fact.suspectedBy && fact.suspectedBy.length > 0 && (
-              <span className="text-[11px] text-muted-foreground" data-testid="fact-suspects">{t('lit.suspects', { names: fact.suspectedBy.join(', ') })}</span>
+              <span className="text-caption text-muted-foreground" data-testid="fact-suspects">{t('lit.suspects', { names: fact.suspectedBy.join(', ') })}</span>
             )}
             {fact.provenBy && fact.provenBy.length > 0 && (
-              <span className="text-[11px] text-muted-foreground" data-testid="fact-proof">{t('lit.proven', { names: fact.provenBy.join(', ') })}</span>
+              <span className="text-caption text-muted-foreground" data-testid="fact-proof">{t('lit.proven', { names: fact.provenBy.join(', ') })}</span>
             )}
             {fact.secret === true && (
               <span className="flex items-center text-muted-foreground" title={t('lit.secretFact')} aria-label={t('lit.secretFact')} data-testid="fact-secret">
                 <LockSimple className="size-3.5" aria-hidden="true" />
               </span>
             )}
-            <Badge variant="outline" className={cn('text-[10px]', TYPE_TONE[fact.type])}>{t(typeKey(fact.type))}</Badge>
-            <Badge variant="outline" className={cn('text-[10px]', WEIGHT_TONE[fact.weight])}>
+            <Badge variant="outline" className={cn('text-caption', TYPE_TONE[fact.type])}>{t(typeKey(fact.type))}</Badge>
+            <Badge variant="outline" className={cn('text-caption', WEIGHT_TONE[fact.weight])}>
               {t(weightKey(fact.weight))}
             </Badge>
             {fact.pinned && (
-              <Badge variant="outline" className={cn('gap-1 text-[10px]', TONE.pinned)}>
+              <Badge variant="outline" className={cn('gap-1 text-caption', TONE.pinned)}>
                 <PushPin weight="fill" className="size-3" aria-hidden="true" />
                 {t('lit.pinned')}
               </Badge>
@@ -735,16 +735,16 @@ export function FactItem({ fact, ctl, compact = false, slot = '' }: { fact: LitF
               </Badge>
             )}
             {!fact.pinned && fact.pinProposed && (
-              <Badge variant="outline" className={cn('gap-1 text-[10px]', TONE.pinProposed)}>
+              <Badge variant="outline" className={cn('gap-1 text-caption', TONE.pinProposed)}>
                 <PushPin className="size-3" aria-hidden="true" />
                 {t('lit.pinProposed')}
               </Badge>
             )}
-            {fact.edited && <Badge variant="outline" className={cn('text-[10px]', TONE.edited)}>{t('lit.edited')}</Badge>}
-            {originKey(fact.origin) && <Badge variant="outline" className={cn('text-[10px]', fact.origin === 'merge' ? TONE.merged : TONE.yours)}>{t(originKey(fact.origin)!)}</Badge>}
-            {fact.status !== 'active' && <Badge variant="outline" className={cn('text-[10px]', TONE.gone)}>{t(statusKey(fact.status))}</Badge>}
-            {fact.mergedInto && <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full whitespace-normal text-left leading-4 [overflow-wrap:anywhere] text-[10px]', TONE.merged)}>{t('lit.mergedInto', { id: textOf(fact.mergedInto) })}</Badge>}
-            {replaced && <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full whitespace-normal text-left leading-4 [overflow-wrap:anywhere] text-[10px]', TONE.kind)}>{t('lit.supersedes', { id: textOf(replaced) })}</Badge>}
+            {fact.edited && <Badge variant="outline" className={cn('text-caption', TONE.edited)}>{t('lit.edited')}</Badge>}
+            {originKey(fact.origin) && <Badge variant="outline" className={cn('text-caption', fact.origin === 'merge' ? TONE.merged : TONE.yours)}>{t(originKey(fact.origin)!)}</Badge>}
+            {fact.status !== 'active' && <Badge variant="outline" className={cn('text-caption', TONE.gone)}>{t(statusKey(fact.status))}</Badge>}
+            {fact.mergedInto && <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full whitespace-normal text-left leading-4 [overflow-wrap:anywhere] text-caption', TONE.merged)}>{t('lit.mergedInto', { id: textOf(fact.mergedInto) })}</Badge>}
+            {replaced && <Badge variant="outline" className={cn('h-auto min-w-0 max-w-full whitespace-normal text-left leading-4 [overflow-wrap:anywhere] text-caption', TONE.kind)}>{t('lit.supersedes', { id: textOf(replaced) })}</Badge>}
             {effects.length > 0 && (
               <button
                 type="button"
@@ -753,7 +753,7 @@ export function FactItem({ fact, ctl, compact = false, slot = '' }: { fact: LitF
                 aria-label={t('lit.effectsToggle')}
                 title={t('lit.effectsToggle')}
                 onClick={() => setShowEffects((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-full border border-border px-2 text-[10px] leading-5 text-muted-foreground hover:bg-accent/50 max-md:min-h-7"
+                className="inline-flex items-center gap-1 rounded-full border border-border px-2 text-caption leading-5 text-muted-foreground hover:bg-accent/50 max-md:min-h-7"
               >
                 <LinkSimple className="size-3" aria-hidden="true" />
                 {t('lit.effects', { n: effects.length })}

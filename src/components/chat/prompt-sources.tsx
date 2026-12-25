@@ -7,6 +7,8 @@ import type { CacheState } from '@/lib/cache-boundary'
 import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { cn } from '@/lib/utils'
 import { partLabel } from '@/lib/prompt-part-label'
+import { useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
 
 // Sources panel and marked text for the prompt peek: where each part of the
 // prompt came from, colored marks in the texts, and what did not make it.
@@ -16,22 +18,22 @@ type SourcePart = PromptSources['parts'][number]
 
 /** One colour per source kind: a 500 fill for dots, a text shade for labels on
  *  both themes, and the mark tints (class names spelled out for Tailwind). */
-const KIND: Record<string, { label: string; fill: string; text: string; mark: string; markActive: string }> = {
-  card: { label: 'Card', fill: 'bg-pink-500', text: 'text-pink-700 dark:text-pink-300', mark: 'bg-pink-500/15', markActive: 'bg-pink-500/35' },
-  persona: { label: 'Persona', fill: 'bg-fuchsia-500', text: 'text-fuchsia-700 dark:text-fuchsia-300', mark: 'bg-fuchsia-500/15', markActive: 'bg-fuchsia-500/35' },
-  preset: { label: 'Preset', fill: 'bg-purple-500', text: 'text-purple-700 dark:text-purple-300', mark: 'bg-purple-500/15', markActive: 'bg-purple-500/35' },
-  lorebook: { label: 'Lorebook', fill: 'bg-indigo-500', text: 'text-indigo-700 dark:text-indigo-300', mark: 'bg-indigo-500/15', markActive: 'bg-indigo-500/35' },
-  example: { label: 'Examples', fill: 'bg-blue-500', text: 'text-blue-700 dark:text-blue-300', mark: 'bg-blue-500/15', markActive: 'bg-blue-500/35' },
-  databank: { label: 'Data Bank', fill: 'bg-cyan-500', text: 'text-cyan-700 dark:text-cyan-300', mark: 'bg-cyan-500/15', markActive: 'bg-cyan-500/35' },
-  note: { label: "Author's note", fill: 'bg-teal-500', text: 'text-teal-700 dark:text-teal-300', mark: 'bg-teal-500/15', markActive: 'bg-teal-500/35' },
-  history: { label: 'History', fill: 'bg-emerald-600', text: 'text-emerald-700 dark:text-emerald-300', mark: 'bg-emerald-600/15', markActive: 'bg-emerald-600/35' },
-  group: { label: 'Group', fill: 'bg-green-500', text: 'text-green-700 dark:text-green-300', mark: 'bg-green-500/15', markActive: 'bg-green-500/35' },
-  memory: { label: 'Memory', fill: 'bg-lime-600', text: 'text-lime-700 dark:text-lime-300', mark: 'bg-lime-600/15', markActive: 'bg-lime-600/35' },
-  dashboard: { label: 'Dashboard', fill: 'bg-yellow-500', text: 'text-yellow-700 dark:text-yellow-300', mark: 'bg-yellow-500/20', markActive: 'bg-yellow-500/40' },
-  utility: { label: 'Utility prompt', fill: 'bg-orange-400', text: 'text-orange-700 dark:text-orange-300', mark: 'bg-orange-400/15', markActive: 'bg-orange-400/35' },
-  prefill: { label: 'Prefill', fill: 'bg-orange-600', text: 'text-orange-700 dark:text-orange-300', mark: 'bg-orange-600/15', markActive: 'bg-orange-600/35' },
-  plugin: { label: 'Plugin', fill: 'bg-red-500', text: 'text-red-700 dark:text-red-300', mark: 'bg-red-500/15', markActive: 'bg-red-500/35' },
-  other: { label: 'Other', fill: 'bg-gray-500', text: 'text-gray-700 dark:text-gray-300', mark: 'bg-gray-500/15', markActive: 'bg-gray-500/35' },
+const KIND: Record<string, { labelKey: MsgKey; fill: string; text: string; mark: string; markActive: string }> = {
+  card: { labelKey: 'u.promptSources.card', fill: 'bg-pink-500', text: 'text-pink-700 dark:text-pink-300', mark: 'bg-pink-500/15', markActive: 'bg-pink-500/35' },
+  persona: { labelKey: 'u.promptSources.persona', fill: 'bg-fuchsia-500', text: 'text-fuchsia-700 dark:text-fuchsia-300', mark: 'bg-fuchsia-500/15', markActive: 'bg-fuchsia-500/35' },
+  preset: { labelKey: 'u.promptSources.preset', fill: 'bg-purple-500', text: 'text-purple-700 dark:text-purple-300', mark: 'bg-purple-500/15', markActive: 'bg-purple-500/35' },
+  lorebook: { labelKey: 'u.promptSources.lorebook', fill: 'bg-indigo-500', text: 'text-indigo-700 dark:text-indigo-300', mark: 'bg-indigo-500/15', markActive: 'bg-indigo-500/35' },
+  example: { labelKey: 'u.promptSources.examples', fill: 'bg-blue-500', text: 'text-blue-700 dark:text-blue-300', mark: 'bg-blue-500/15', markActive: 'bg-blue-500/35' },
+  databank: { labelKey: 'u.promptSources.dataBank', fill: 'bg-cyan-500', text: 'text-cyan-700 dark:text-cyan-300', mark: 'bg-cyan-500/15', markActive: 'bg-cyan-500/35' },
+  note: { labelKey: 'u.promptSources.authorsNote', fill: 'bg-teal-500', text: 'text-teal-700 dark:text-teal-300', mark: 'bg-teal-500/15', markActive: 'bg-teal-500/35' },
+  history: { labelKey: 'u.promptSources.history', fill: 'bg-emerald-600', text: 'text-emerald-700 dark:text-emerald-300', mark: 'bg-emerald-600/15', markActive: 'bg-emerald-600/35' },
+  group: { labelKey: 'u.promptSources.group', fill: 'bg-green-500', text: 'text-green-700 dark:text-green-300', mark: 'bg-green-500/15', markActive: 'bg-green-500/35' },
+  memory: { labelKey: 'u.promptSources.memory', fill: 'bg-lime-600', text: 'text-lime-700 dark:text-lime-300', mark: 'bg-lime-600/15', markActive: 'bg-lime-600/35' },
+  dashboard: { labelKey: 'u.promptSources.dashboard', fill: 'bg-yellow-500', text: 'text-yellow-700 dark:text-yellow-300', mark: 'bg-yellow-500/20', markActive: 'bg-yellow-500/40' },
+  utility: { labelKey: 'u.promptSources.utilityPrompt', fill: 'bg-orange-400', text: 'text-orange-700 dark:text-orange-300', mark: 'bg-orange-400/15', markActive: 'bg-orange-400/35' },
+  prefill: { labelKey: 'u.promptSources.prefill', fill: 'bg-orange-600', text: 'text-orange-700 dark:text-orange-300', mark: 'bg-orange-600/15', markActive: 'bg-orange-600/35' },
+  plugin: { labelKey: 'u.promptSources.plugin', fill: 'bg-red-500', text: 'text-red-700 dark:text-red-300', mark: 'bg-red-500/15', markActive: 'bg-red-500/35' },
+  other: { labelKey: 'u.promptSources.other', fill: 'bg-gray-500', text: 'text-gray-700 dark:text-gray-300', mark: 'bg-gray-500/15', markActive: 'bg-gray-500/35' },
 }
 const OTHER = KIND.other as (typeof KIND)[string]
 const kindOf = (kind: string) => KIND[kind] ?? OTHER
@@ -56,6 +58,7 @@ const CACHE_TINT: Record<CacheState, string> = {
 }
 
 function SourceRow({ row, active, onPick, total, cacheState }: { row: Row; active: boolean; onPick: (i: number | null) => void; total: number; cacheState?: CacheState | null }): ReactNode {
+  const t = useT()
   const { part, index } = row
   const clickable = index != null && part.located
   return (
@@ -78,7 +81,7 @@ function SourceRow({ row, active, onPick, total, cacheState }: { row: Row; activ
           <span className="min-w-0 truncate text-muted-foreground" title={part.detail}>{part.detail}</span>
         ) : null}
         {!part.located ? (
-          <Badge variant="outline" className="px-1 py-0 text-[10px] font-normal">not found in the request</Badge>
+          <Badge variant="outline" className="px-1 py-0 text-caption font-normal">{t('u.promptSources.notFound')}</Badge>
         ) : null}
         {cacheState ? <span className={cn('rounded px-1.5 text-caption font-medium', CACHE_TINT[cacheState])} data-testid="part-cache">{CACHE_WORD[cacheState]}</span> : null}
       </span>
@@ -101,6 +104,7 @@ export function PromptSourcesPanel({ sources, total, active, onPick, cacheStates
   /** Where each part sits against the cache cut (by index in sources.parts), when the peek was opened from the cache view */
   cacheStates?: (CacheState | null)[] | null
 }): ReactNode {
+  const t = useT()
   const [open, setOpen] = useState(true)
   const [leftOutOpen, setLeftOutOpen] = useState(false)
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
@@ -134,7 +138,7 @@ export function PromptSourcesPanel({ sources, total, active, onPick, cacheStates
     <Collapsible open={open} onOpenChange={setOpen} className="grid min-w-0 gap-1.5">
       <CollapsibleTrigger className="flex w-fit items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
         <CaretRight className={cn('size-3 transition-transform', open && 'rotate-90')} aria-hidden="true" />
-        Sources
+        {t('u.promptSources.sources')}
         <span className="font-normal">({sources.parts.length})</span>
       </CollapsibleTrigger>
       <CollapsibleContent className="grid min-w-0 gap-1.5">
@@ -147,7 +151,7 @@ export function PromptSourcesPanel({ sources, total, active, onPick, cacheStates
               <div key={group.kind} className="grid min-w-0 gap-0.5">
                 <div className="flex min-w-0 items-center gap-2 px-2 pt-1 text-xs font-semibold">
                   <span className={cn('size-2 shrink-0 rounded-sm', k.fill)} aria-hidden="true" />
-                  <span className={cn('min-w-0 flex-1 truncate', k.text)}>{k.label}</span>
+                  <span className={cn('min-w-0 flex-1 truncate', k.text)}>{t(k.labelKey)}</span>
                   <span className="whitespace-nowrap text-right font-normal text-muted-foreground">
                     {formatTokens(group.tokens)} · {pct(group.tokens / base)}%
                   </span>
@@ -163,7 +167,7 @@ export function PromptSourcesPanel({ sources, total, active, onPick, cacheStates
                     onClick={() => toggle(group.kind)}
                   >
                     <CaretDown className={cn('size-3 transition-transform', !expandedGroup && '-rotate-90')} aria-hidden="true" />
-                    {expandedGroup ? 'Show fewer' : `Show all ${group.rows.length}`}
+                    {expandedGroup ? t('u.promptSources.showFewer') : t('u.promptSources.showAll', { n: group.rows.length })}
                   </button>
                 ) : null}
               </div>
@@ -171,7 +175,7 @@ export function PromptSourcesPanel({ sources, total, active, onPick, cacheStates
           })}
           {unlabeled > 0 ? (
             <div className="flex min-w-0 items-center justify-between gap-2 rounded-md px-2 py-1 text-xs text-muted-foreground">
-              <span className="min-w-0 flex-1">Unlabeled (separators, wrappers)</span>
+              <span className="min-w-0 flex-1">{t('u.promptSources.unlabeled')}</span>
               <span className="whitespace-nowrap text-right">
                 {formatTokens(unlabeled)} · {pct(unlabeled / base)}%
               </span>
@@ -183,7 +187,7 @@ export function PromptSourcesPanel({ sources, total, active, onPick, cacheStates
           <Collapsible open={leftOutOpen} onOpenChange={setLeftOutOpen} className="grid min-w-0 gap-1">
             <CollapsibleTrigger className="flex w-fit items-center gap-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
               <CaretRight className={cn('size-3 transition-transform', leftOutOpen && 'rotate-90')} aria-hidden="true" />
-              Left out ({sources.omitted.length})
+              {t('u.promptSources.leftOut', { n: sources.omitted.length })}
             </CollapsibleTrigger>
             <CollapsibleContent className="grid min-w-0 gap-0.5 rounded-lg border p-1.5">
               {keyed(sources.omitted, (o) => `${o.kind}-${o.label}`).map(({ item: o, key }) => (
@@ -205,12 +209,12 @@ export function PromptSourcesPanel({ sources, total, active, onPick, cacheStates
 
         {sources.vars.length ? (
           <div className="grid min-w-0 gap-1">
-            <span className="text-xs text-muted-foreground">Preset choices ({sources.vars.length})</span>
+            <span className="text-xs text-muted-foreground">{t('u.promptSources.presetChoices', { n: sources.vars.length })}</span>
             <div className="flex min-w-0 flex-wrap gap-1">
               {keyed(sources.vars, (v) => v.name).map(({ item: v, key }) => (
                 <span
                   key={key}
-                  className="max-w-full truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground"
+                  className="max-w-full truncate rounded-md bg-muted px-1.5 py-0.5 font-mono text-caption text-muted-foreground"
                   title={`${v.label || v.name}: ${v.value}`}
                 >
                   {v.label || v.name}: {v.value}
@@ -220,8 +224,8 @@ export function PromptSourcesPanel({ sources, total, active, onPick, cacheStates
           </div>
         ) : null}
 
-        <p className="text-[11px] text-muted-foreground">
-          Plugins (Litopys, the dashboard) add their parts when the message is sent; they show in Molfar's prompt inspector.
+        <p className="text-caption text-muted-foreground">
+          {t('u.promptSources.pluginsNote')}
         </p>
       </CollapsibleContent>
     </Collapsible>

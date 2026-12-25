@@ -22,7 +22,7 @@ export function AgentNotesSwitch({ className }: { className?: string }) {
       <Switch size="sm" className="mt-0.5 max-md:after:-inset-y-3.5" checked={!silent} disabled={busy} onCheckedChange={(on) => void flip(on)} aria-label={t('ag.silent.label')} />
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-medium">{t('ag.silent.label')}</span>
-        <span className="block text-[11px] leading-snug text-muted-foreground">{t('ag.silent.hint')}</span>
+        <span className="block text-caption leading-snug text-muted-foreground">{t('ag.silent.hint')}</span>
       </span>
     </label>
   )

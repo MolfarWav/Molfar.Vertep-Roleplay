@@ -85,7 +85,7 @@ export function PresetPanel({ chatId, open, onOpenChange }: { chatId: ID; open: 
                 <Star className="size-3.5" aria-hidden="true" />{preset.isDefault ? t('pc.default') : t('pc.makeDefault')}
               </Button>
             </div>
-            <p className="text-[11px] text-muted-foreground" data-testid="preset-total">
+            <p className="text-caption text-muted-foreground" data-testid="preset-total">
               {costs ? t('pc.total', { n: formatTokens(costs.total) }) : t('pc.totalCounting')}
             </p>
             <WorksWith features={features} />
@@ -120,7 +120,7 @@ export function PresetPanel({ chatId, open, onOpenChange }: { chatId: ID; open: 
                 <ArrowCounterClockwise className="size-3.5" aria-hidden="true" />{t('pc.reset')}
               </Button>
             )}
-            <p className="text-[11px] text-muted-foreground">{t('pc.hint')}</p>
+            <p className="text-caption text-muted-foreground">{t('pc.hint')}</p>
           </div>
         </div>
       </DialogContent>

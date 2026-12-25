@@ -21,7 +21,7 @@ export function NeedsYouBadge({ count, dot, failed, className }: { count: number
       data-testid="needs-you-badge"
       data-failed={failed ? 'true' : undefined}
       className={cn(
-        'inline-flex min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-semibold leading-[18px]',
+        'inline-flex min-w-[18px] items-center justify-center rounded-full px-1 text-caption font-semibold leading-[18px]',
         failed ? 'bg-destructive text-destructive-foreground' : 'bg-cta text-cta-foreground',
         dot && 'pointer-events-none absolute -top-1.5 -right-2 ring-2 ring-card',
         className,

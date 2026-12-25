@@ -6,9 +6,8 @@ import { ChatPreviewText } from '@/components/chat/chat-preview-text'
 import { chatHasCharacter } from '@/lib/chat-filters'
 import { isArchived } from '@/lib/chat-list'
 import { messageTotal } from '@/lib/chat-page'
-import { timeAgo } from '@/lib/tokens'
 import { useApp } from '@/lib/store'
-import { useT } from '@/hooks/use-t'
+import { useRelativeTime, useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 
 /** The chats a card is in (its own and the group chats it is a member of), newest first, archived last. */
@@ -24,6 +23,7 @@ export function useCardChats(characterId: string) {
  *  with the card chosen in the Character filter. `trigger` is the button that opens it. */
 export function CardChatsPopover({ characterId, name, trigger }: { characterId: string; name: string; trigger: ReactElement }) {
   const t = useT()
+  const ago = useRelativeTime()
   const [open, setOpen] = useState(false)
   const list = useCardChats(characterId)
   const characters = useApp((s) => s.characters)
@@ -55,7 +55,7 @@ export function CardChatsPopover({ characterId, name, trigger }: { characterId: 
                     <span className="line-clamp-1 text-xs text-muted-foreground"><ChatPreviewText chat={chat} max={90} fallback={t('editor.cardChatsEmpty')} /></span>
                   </span>
                   <span className="flex shrink-0 flex-col items-end text-caption text-muted-foreground">
-                    <span>{timeAgo(chat.updatedAt)}</span>
+                    <span>{ago(chat.updatedAt)}</span>
                     <span className="tabular-nums">{t('chats.msgs', { n: messageTotal(chat) })}</span>
                   </span>
                 </button>

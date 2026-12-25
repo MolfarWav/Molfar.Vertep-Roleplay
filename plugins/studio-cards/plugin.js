@@ -26,7 +26,7 @@
  */
 
 // ==== BEGIN GENERATED: src/lib/card-ops.ts (bun scripts/sync-card-ops.ts) ====
-// sources=f5a8c8c3b60f7c53 block=8f399368405d2c99
+// sources=1f7e46edf80b7bdc block=bcc654ae08dc283f
 // src/lib/pair-ties.js
 var PAIR_RUNGS = ["stranger", "slight", "acquaintance", "penfriend", "friend", "close", "confidant"];
 var PAIR_TIE_TYPES = {
@@ -174,6 +174,7 @@ var RETIRED = new Set([
   "behaviors.motivations",
   "behaviors.underStress"
 ]);
+var RETIRED_HINTS = new Set(["motivations", "underStress", "scent", "quirks", "habits", "bodyLanguage"]);
 var RETIRED_IDS = [...RETIRED].map((k) => k.split(".")[1]);
 var SECTION_IDS = ["appearance", "personality", "cognition", "behaviors", "goals", "background", "circles", "trauma", "relationships", "closeness", "sexuality"];
 var PERSONA_SECTION_IDS = SECTION_IDS.filter((id) => id !== "cognition" && id !== "closeness");

@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useApp } from "@/lib/store"
 import { estimateTokens } from "@/lib/tokens"
+import { useT } from "@/hooks/use-t"
 
 
 const SIZE_KEY = "rp.composer.expandSize"
@@ -31,6 +32,7 @@ export function ExpandedEditor({
   canSend: boolean
   placeholder?: string
 }) {
+  const t = useT()
   // the same two switches as the message box (Settings > Chat Behavior), off by default
   const spellCheck = useApp((s) => s.settings.spellCheck === true)
   const autoCorrect = useApp((s) => s.settings.autoCorrect === true)
@@ -111,27 +113,27 @@ export function ExpandedEditor({
         className={`flex ${half ? "h-[55dvh]" : "h-[92dvh]"} max-h-none w-[calc(100vw-1rem)] max-w-3xl flex-col gap-0 overflow-hidden p-0 sm:w-[calc(100vw-4rem)]`}
       >
         <DialogHeader className="flex-row items-center gap-1 space-y-0 border-b border-border px-2 py-1.5">
-          <DialogTitle className="mr-1 pl-1 text-xs font-medium text-muted-foreground">Compose</DialogTitle>
-          <MdBtn label="Bold (Ctrl+B)" onClick={() => wrap("**")}><TextB aria-hidden="true" /></MdBtn>
-          <MdBtn label="Italic (Ctrl+I)" onClick={() => wrap("*")}><TextItalic aria-hidden="true" /></MdBtn>
-          <MdBtn label="Inline code" onClick={() => wrap("`")}><Code aria-hidden="true" /></MdBtn>
-          <MdBtn label="Blockquote" onClick={() => prefixLine("> ")}><Quotes aria-hidden="true" /></MdBtn>
+          <DialogTitle className="mr-1 pl-1 text-xs font-medium text-muted-foreground">{t('u.expandedEditor.compose')}</DialogTitle>
+          <MdBtn label={t('u.expandedEditor.bold')} onClick={() => wrap("**")}><TextB aria-hidden="true" /></MdBtn>
+          <MdBtn label={t('u.expandedEditor.italic')} onClick={() => wrap("*")}><TextItalic aria-hidden="true" /></MdBtn>
+          <MdBtn label={t('u.expandedEditor.inlineCode')} onClick={() => wrap("`")}><Code aria-hidden="true" /></MdBtn>
+          <MdBtn label={t('u.expandedEditor.blockquote')} onClick={() => prefixLine("> ")}><Quotes aria-hidden="true" /></MdBtn>
           <Button
             variant="ghost"
             size="sm"
             className="ml-auto h-7 gap-1 px-2 text-xs"
             onClick={toggleHalf}
-            aria-label={half ? "Use the whole screen" : "Use half the screen"}
-            title={half ? "Use the whole screen" : "Use half the screen"}
+            aria-label={half ? t('u.expandedEditor.useWholeScreen') : t('u.expandedEditor.useHalfScreen')}
+            title={half ? t('u.expandedEditor.useWholeScreen') : t('u.expandedEditor.useHalfScreen')}
           >
             {half ? <ArrowsOutLineVertical aria-hidden="true" /> : <ArrowsInLineVertical aria-hidden="true" />}
-            {half ? "Full" : "Half"}
+            {half ? t('u.expandedEditor.full') : t('u.expandedEditor.half')}
           </Button>
           <Button
             variant="ghost"
             size="icon-sm"
             onClick={() => onOpenChange(false)}
-            aria-label="Collapse editor (Shift+Tab)"
+            aria-label={t('u.expandedEditor.collapseEditor')}
           >
             <ArrowsIn aria-hidden="true" />
           </Button>
@@ -143,7 +145,7 @@ export function ExpandedEditor({
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
-          aria-label="Expanded message editor"
+          aria-label={t('u.expandedEditor.expandedMessageEditor')}
           autoCorrect={autoCorrect ? "on" : "off"}
           autoCapitalize="sentences"
           spellCheck={spellCheck}
@@ -151,15 +153,15 @@ export function ExpandedEditor({
         />
 
         <div className="flex shrink-0 items-center gap-3 border-t border-border px-3 py-2">
-          <p className="text-[11px] tabular-nums text-muted-foreground" aria-live="polite">
-            {words} {words === 1 ? "word" : "words"} · {estimateTokens(value)} tokens
+          <p className="text-caption tabular-nums text-muted-foreground" aria-live="polite">
+            {t('u.expandedEditor.wordCount', { n: words })} · {t('u.expandedEditor.tokenCount', { n: estimateTokens(value) })}
           </p>
-          <p className="ml-auto hidden text-[11px] text-muted-foreground sm:block">
-            Shift+Tab to collapse · Ctrl+Enter to send
+          <p className="ml-auto hidden text-caption text-muted-foreground sm:block">
+            {t('u.expandedEditor.footerHint')}
           </p>
           <Button size="sm" className="gap-1.5" onClick={onSend} disabled={!canSend}>
             <PaperPlaneRight className="size-3.5" aria-hidden="true" />
-            Send
+            {t('u.expandedEditor.send')}
           </Button>
         </div>
       </DialogContent>

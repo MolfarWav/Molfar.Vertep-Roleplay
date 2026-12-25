@@ -17,7 +17,7 @@ import { Archive, ArrowLeft, CaretRight } from '@phosphor-icons/react'
 import { isArchived, suggestArchive } from '@/lib/archive'
 import { ArchiveDialog } from '@/components/chats/archive-dialog'
 import { useApp } from '@/lib/store'
-import { useT } from '@/hooks/use-t'
+import { useRelativeTime, useT } from '@/hooks/use-t'
 import { ChatPreviewText } from '@/components/chat/chat-preview-text'
 import { ALL, NO_FILTER, chatHasCharacter, filterChats, type ChatFilter } from '@/lib/chat-filters'
 import { groupChats, sortChats, stackChats, type ChatKind, type ChatSort, type TimeGroup } from '@/lib/chat-list'
@@ -27,7 +27,6 @@ import { ChatCover } from '@/components/chats/chat-cover'
 import { ChatStackDialog } from '@/components/chats/chat-stack-dialog'
 import { NewChatPicker } from '@/components/chats/new-chat-picker'
 import { ChatsFilter } from '@/components/chats/chats-filter'
-import { timeAgo } from '@/lib/tokens'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { useAttention } from '@/lib/attention'
@@ -53,6 +52,7 @@ const GROUP_LINE: Record<TimeGroup, string> = {
 
 export function ChatsView() {
   const t = useT()
+  const ago = useRelativeTime()
   // #55: Library proposals waiting per chat
   const waiting = useAttention((s) => s.litopys)
   const chats = useApp((s) => s.chats)
@@ -114,7 +114,7 @@ export function ChatsView() {
     setActiveFolderId(addFolder(name, 'chats'))
     setFolderName('')
     setFolderOpen(false)
-    toast.success(`Folder "${name}" created`)
+    toast.success(t('u.chatsView.folderCreated', { name }))
   }
 
   const live = useMemo(() => chats.filter((c) => !isArchived(c)), [chats])
@@ -186,13 +186,13 @@ export function ChatsView() {
             <span className="flex items-center gap-1.5 text-sm font-medium">
               <span className={cn('truncate', isGroup && 'text-group')}>{owner?.name ?? t('chats.panel.unknown')}</span>
               {isGroup && (
-                <span className="flex shrink-0 items-center gap-0.5 rounded-full border border-group/50 px-1.5 text-[10px] text-group">
+                <span className="flex shrink-0 items-center gap-0.5 rounded-full border border-group/50 px-1.5 text-caption text-group">
                   <Users className="size-2.5" weight="bold" aria-hidden="true" />{members.length}
                   <span className="sr-only">{t('chats.panel.groupChat')}</span>
                 </span>
               )}
               {chat.branches.length > 0 && (
-                <Badge variant="outline" className="gap-1 px-1 text-[10px]"><GitBranch className="size-3" aria-hidden="true" />{chat.branches.length}</Badge>
+                <Badge variant="outline" className="gap-1 px-1 text-caption"><GitBranch className="size-3" aria-hidden="true" />{chat.branches.length}</Badge>
               )}
               {suggestArchive(chat) && (
                 <span className="flex shrink-0 items-center gap-1 rounded-full border border-when-pinned/50 px-1.5 text-xs text-when-pinned" data-testid="archive-suggest">
@@ -203,7 +203,7 @@ export function ChatsView() {
             <span className="line-clamp-1 text-xs text-muted-foreground">
               {/* a title that only repeats the character's name says nothing: show the last words instead */}
               {chat.title.trim() && chat.title.trim() !== owner?.name && <><span className="text-foreground/90">{chat.title}</span> · </>}
-              <ChatPreviewText chat={chat} max={120} fallback="No messages yet" />
+              <ChatPreviewText chat={chat} max={120} fallback={t('chats.none')} />
             </span>
           </span>
           <span className="flex shrink-0 flex-col items-end gap-0.5 text-xs">
@@ -214,7 +214,7 @@ export function ChatsView() {
               </span>
             )}
             {chat.pinned && <PushPin className="size-3.5 text-when-pinned" weight="fill" aria-label={t('chats.when.pinned')} />}
-            <span className="font-medium text-foreground/85">{timeAgo(chat.updatedAt)}</span>
+            <span className="font-medium text-foreground/85">{ago(chat.updatedAt)}</span>
             <span className="text-foreground/65">{t('chats.msgs', { n: sizeOf(chat) })}</span>
           </span>
         </button>
@@ -294,9 +294,9 @@ export function ChatsView() {
                 <span
                   role="button"
                   tabIndex={0}
-                  aria-label={`Delete folder ${f.name}`}
+                  aria-label={t('u.chatsView.deleteFolderAria', { name: f.name })}
                   className="rounded-full p-0.5 hover:bg-accent"
-                  onClick={(e) => { e.stopPropagation(); deleteFolder(f.id); setActiveFolderId(null); toast.success('Folder deleted') }}
+                  onClick={(e) => { e.stopPropagation(); deleteFolder(f.id); setActiveFolderId(null); toast.success(t('u.chatsView.folderDeleted')) }}
                   onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); deleteFolder(f.id); setActiveFolderId(null) } }}
                 >
                   <X className="size-3" aria-hidden="true" />
@@ -403,7 +403,7 @@ export function ChatsView() {
                 <DropdownMenuContent align="end">
                   <DropdownMenuGroup>
                     {chatFolders.map((f) => (
-                      <DropdownMenuItem key={f.id} onClick={() => { for (const id of picked) updateChat(id, { folderId: f.id }); toast.success(`Moved to ${f.name}`); stopSelecting() }}>
+                      <DropdownMenuItem key={f.id} onClick={() => { for (const id of picked) updateChat(id, { folderId: f.id }); toast.success(t('u.chatsView.movedTo', { name: f.name })); stopSelecting() }}>
                         <FolderIcon className="size-4" style={{ color: f.color }} aria-hidden="true" />{f.name}
                       </DropdownMenuItem>
                     ))}
@@ -493,7 +493,7 @@ export function ChatsView() {
             <DialogHeader><DialogTitle>{t('chats.renameTitle')}</DialogTitle></DialogHeader>
             <Input value={renameValue} onChange={(e) => setRenameValue(e.target.value)} aria-label={t('chats.renameTitle')} />
             <DialogFooter>
-              <Button onClick={() => { if (renameId) updateChat(renameId, { title: renameValue }); setRenameId(null); toast.success('Renamed') }}>{t('chats.save')}</Button>
+              <Button onClick={() => { if (renameId) updateChat(renameId, { title: renameValue }); setRenameId(null); toast.success(t('u.chatsView.renamed')) }}>{t('chats.save')}</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

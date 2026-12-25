@@ -68,7 +68,7 @@ function ChapterEditor({ chapter, onSave, onCancel }: ChapterEditorProps) {
         }}
       />
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] text-muted-foreground">{text.length}/1500</span>
+        <span className="text-caption text-muted-foreground">{text.length}/1500</span>
         <div className="flex gap-2">
           <Button size="xs" disabled={!canSave} onClick={() => void save()}>
             {t('lit.save')}
@@ -78,7 +78,7 @@ function ChapterEditor({ chapter, onSave, onCancel }: ChapterEditorProps) {
           </Button>
         </div>
       </div>
-      <p className="text-[11px] text-muted-foreground">{t('lit.editChapterHint')}</p>
+      <p className="text-caption text-muted-foreground">{t('lit.editChapterHint')}</p>
     </div>
   )
 }
@@ -198,7 +198,7 @@ function ViewsEditor({ views, onSave, onCancel }: { views: LitView[]; onSave: (v
               if (e.key === 'Escape') onCancel()
             }}
           />
-          <span className="self-end text-[11px] text-muted-foreground">{viewMax === null ? r.text.length : `${r.text.length}/${viewMax}`}</span>
+          <span className="self-end text-caption text-muted-foreground">{viewMax === null ? r.text.length : `${r.text.length}/${viewMax}`}</span>
         </div>
       ))}
       <div className="flex flex-wrap items-center gap-2">
@@ -212,14 +212,14 @@ function ViewsEditor({ views, onSave, onCancel }: { views: LitView[]; onSave: (v
           <Plus className="size-3.5" aria-hidden="true" />
           {t('lit.views.add')}
         </Button>
-        {rows.length >= VIEWS_MAX && <span className="text-[11px] text-muted-foreground">{t('lit.views.max', { n: VIEWS_MAX })}</span>}
+        {rows.length >= VIEWS_MAX && <span className="text-caption text-muted-foreground">{t('lit.views.max', { n: VIEWS_MAX })}</span>}
       </div>
-      {incomplete && <p className="text-[11px] text-amber-700 dark:text-amber-300" role="status">{t('lit.views.need')}</p>}
+      {incomplete && <p className="text-caption text-amber-700 dark:text-amber-300" role="status">{t('lit.views.need')}</p>}
       <div className="flex justify-end gap-2">
         <Button size="xs" className="max-md:h-10" disabled={!canSave} onClick={() => void save()}>{t('lit.save')}</Button>
         <Button size="xs" variant="ghost" className="max-md:h-10" onClick={onCancel}>{t('lit.cancel')}</Button>
       </div>
-      <p className="text-[11px] text-muted-foreground">{t('lit.views.hint')}</p>
+      <p className="text-caption text-muted-foreground">{t('lit.views.hint')}</p>
     </div>
   )
 }
@@ -348,17 +348,17 @@ export function ChapterRow({ chat, chapter, onChat, disabled, arc }: ChapterRowP
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             {chapter.stale && (
               <Tooltip>
-                <TooltipTrigger render={<Badge variant="outline" className={cn('text-[10px]', TONE.stale)}>{t('lit.stale')}</Badge>} />
+                <TooltipTrigger render={<Badge variant="outline" className={cn('text-caption', TONE.stale)}>{t('lit.stale')}</Badge>} />
                 <TooltipContent>{t('lit.staleHint')}</TooltipContent>
               </Tooltip>
             )}
-            {chapter.marked && <Badge variant="outline" className={cn('text-[10px]', TONE.kind)}>{t('lit.marked')}</Badge>}
-            {chapter.edited && <Badge variant="outline" className={cn('text-[10px]', TONE.edited)}>{t('lit.edited')}</Badge>}
-            {chapter.kind === 'part' && <Badge variant="outline" className={cn('text-[10px]', TONE.kind)}>{t('lit.kind.part')}</Badge>}
-            {chapter.kind === 'merged' && <Badge variant="outline" className={cn('text-[10px]', TONE.kind)}>{t('lit.kind.merged')}</Badge>}
-            {arc && <Badge variant="outline" className={cn('text-[10px]', TONE.arc)}>{t('lit.arc.inArc', { label: arc.label || t('lit.arc.label') })}</Badge>}
-            {chapter.place && <Badge variant="outline" className={cn('max-w-full truncate text-[10px]', TONE.place)}>{chapter.place}</Badge>}
-            <span className="text-[11px] text-muted-foreground">{t('lit.chapterFacts', { n: factsCount })}</span>
+            {chapter.marked && <Badge variant="outline" className={cn('text-caption', TONE.kind)}>{t('lit.marked')}</Badge>}
+            {chapter.edited && <Badge variant="outline" className={cn('text-caption', TONE.edited)}>{t('lit.edited')}</Badge>}
+            {chapter.kind === 'part' && <Badge variant="outline" className={cn('text-caption', TONE.kind)}>{t('lit.kind.part')}</Badge>}
+            {chapter.kind === 'merged' && <Badge variant="outline" className={cn('text-caption', TONE.kind)}>{t('lit.kind.merged')}</Badge>}
+            {arc && <Badge variant="outline" className={cn('text-caption', TONE.arc)}>{t('lit.arc.inArc', { label: arc.label || t('lit.arc.label') })}</Badge>}
+            {chapter.place && <Badge variant="outline" className={cn('max-w-full truncate text-caption', TONE.place)}>{chapter.place}</Badge>}
+            <span className="text-caption text-muted-foreground">{t('lit.chapterFacts', { n: factsCount })}</span>
           </div>
           {!editing && chapter.text && (
             <p className="mt-1.5 text-sm whitespace-pre-wrap break-words">{chapter.text}</p>

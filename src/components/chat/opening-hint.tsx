@@ -41,7 +41,7 @@ export function OpeningHint({ chatId, opening }: { chatId: string; opening: { me
         <GitBranch className="mt-px size-4 shrink-0 text-amber-600 dark:text-amber-300" aria-hidden="true" />
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="break-words">{t('opening.hint', { title: opening.title })}</span>
-          <span className="text-[11px] text-muted-foreground">{t('opening.hintBody')}</span>
+          <span className="text-caption text-muted-foreground">{t('opening.hintBody')}</span>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">

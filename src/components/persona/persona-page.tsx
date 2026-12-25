@@ -145,8 +145,8 @@ export function PersonaPage({ p: stored, inUse, confirm, onBack, onUse, onDuplic
           // an edit inside the lines the answers wrote would be replaced: ask first
           if (personaAdditions(p) !== null) return write()
           void confirm({
-            title: 'Replace your edits?',
-            description: 'You changed the description by hand where the answers wrote it. Saving rewrites those lines from the answers.',
+            title: t('u.personaPage.replaceEditsTitle'),
+            description: t('u.personaPage.replaceEditsBody'),
             actionLabel: 'Rewrite',
           }).then((yes) => { if (yes) write() })
         }}
@@ -160,7 +160,7 @@ export function PersonaPage({ p: stored, inUse, confirm, onBack, onUse, onDuplic
       />
       <Dialog open={statsOpen} onOpenChange={setStatsOpen}>
         <DialogContent className="sm:max-w-sm">
-          <DialogHeader><DialogTitle>Usage: {p.name}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{t('u.personaPage.usage', { name: p.name })}</DialogTitle></DialogHeader>
           {(() => {
             const words = mine.flatMap((ch) => ch.messages.filter((m) => m.role === 'user')).reduce((n, m) => n + (m.swipes[m.activeSwipe]?.content.trim().split(/\s+/).filter(Boolean).length ?? 0), 0)
             const pairs = new Map<string, number>()
@@ -169,10 +169,10 @@ export function PersonaPage({ p: stored, inUse, confirm, onBack, onUse, onDuplic
             const topChar = characters.find((c) => c.id === top?.[0])
             return (
               <ul className="flex flex-col gap-1 text-sm">
-                <li className="flex justify-between"><span className="text-muted-foreground">Chats using this persona</span><span>{mine.length}</span></li>
-                <li className="flex justify-between"><span className="text-muted-foreground">Messages sent</span><span>{messages}</span></li>
-                <li className="flex justify-between"><span className="text-muted-foreground">Words written</span><span>{words.toLocaleString()}</span></li>
-                <li className="flex justify-between"><span className="text-muted-foreground">Most-paired character</span><span>{topChar?.name ?? '—'}</span></li>
+                <li className="flex justify-between"><span className="text-muted-foreground">{t('u.personaPage.chatsUsing')}</span><span>{mine.length}</span></li>
+                <li className="flex justify-between"><span className="text-muted-foreground">{t('u.personaPage.messagesSent')}</span><span>{messages}</span></li>
+                <li className="flex justify-between"><span className="text-muted-foreground">{t('u.personaPage.wordsWritten')}</span><span>{words.toLocaleString()}</span></li>
+                <li className="flex justify-between"><span className="text-muted-foreground">{t('u.personaPage.mostPaired')}</span><span>{topChar?.name ?? '—'}</span></li>
               </ul>
             )
           })()}

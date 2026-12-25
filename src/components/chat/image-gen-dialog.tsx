@@ -14,6 +14,7 @@ import {
 } from '@/lib/image-gen'
 import { t } from '@/lib/i18n'
 import type { ID } from '@/lib/types'
+import { useT } from '@/hooks/use-t'
 
 /** How the dialog opens: a mode asks the chat model to describe the scene,
  *  text is a description the user already wrote. */
@@ -35,6 +36,7 @@ export function ImageGenDialog({
   start: ImageGenStart
   onAccept: (image: GeneratedImage) => Promise<void>
 }) {
+  const t = useT()
   const [mode, setMode] = useState<ImageMode>('scene')
   const [subject, setSubject] = useState('')
   const [reading, setReading] = useState(false)
@@ -51,7 +53,7 @@ export function ImageGenDialog({
       const text = await describeForImage(chatId, m, chatModel, resolvePromptStyle(settings), settings?.modelInstructions)
       if (seq === readSeq.current) setSubject(text)
     } catch (err) {
-      if (seq === readSeq.current) toast.error('Could not describe the scene', { description: (err as Error).message })
+      if (seq === readSeq.current) toast.error(t('u.imageGenDialog.couldNotDescribeScene'), { description: (err as Error).message })
     } finally {
       if (seq === readSeq.current) setReading(false)
     }
@@ -80,7 +82,7 @@ export function ImageGenDialog({
 
   const draw = async () => {
     if (!subject.trim()) {
-      toast.error('Describe what to draw first')
+      toast.error(t('u.imageGenDialog.describeFirst'))
       return
     }
     abortRef.current?.abort()
@@ -110,7 +112,7 @@ export function ImageGenDialog({
       await onAccept(result)
       onOpenChange(false)
     } catch (err) {
-      toast.error('Could not post the picture', { description: (err as Error).message })
+      toast.error(t('u.imageGenDialog.couldNotPostPicture'), { description: (err as Error).message })
     } finally {
       setPosting(false)
     }
@@ -122,36 +124,36 @@ export function ImageGenDialog({
           footer off a short viewport */}
       <DialogContent className="flex max-h-[90dvh] w-full max-w-lg flex-col gap-3">
         <DialogHeader>
-          <DialogTitle>Generate image</DialogTitle>
-          <DialogDescription>{settings.model ? settings.model.split('/').slice(1).join('/') : 'Engine default image model'}</DialogDescription>
+          <DialogTitle>{t('u.imageGenDialog.generateImage')}</DialogTitle>
+          <DialogDescription>{settings.model ? settings.model.split('/').slice(1).join('/') : t('u.imageGenDialog.engineDefaultModel')}</DialogDescription>
         </DialogHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
           <div className="flex items-end gap-2">
             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <Label className="text-xs">Draw</Label>
+              <Label className="text-xs">{t('u.imageGenDialog.draw')}</Label>
               <Select value={mode} onValueChange={(v) => { if (!v) return; setMode(v as ImageMode); void read(v as ImageMode) }}>
-                <SelectTrigger className="h-8" aria-label="What to draw"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-8" aria-label={t('u.imageGenDialog.whatToDraw')}><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {IMAGE_MODES.map((m) => <SelectItem key={m.mode} value={m.mode}>{m.label}</SelectItem>)}
+                  {IMAGE_MODES.map((m) => <SelectItem key={m.mode} value={m.mode}>{t(`composer.img.${m.mode}`)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <Button variant="outline" size="sm" className="h-8" onClick={() => void read(mode)} disabled={reading}>
               {reading ? <CircleNotch className="size-3.5 animate-spin" /> : <BookOpenText className="size-3.5" />}
-              Read chat again
+              {t('u.imageGenDialog.readChatAgain')}
             </Button>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="ig-subject" className="text-xs">Description</Label>
+            <Label htmlFor="ig-subject" className="text-xs">{t('u.imageGenDialog.description')}</Label>
             <Textarea
               id="ig-subject"
               rows={5}
               value={subject}
               onChange={(e) => { readSeq.current++; setReading(false); setSubject(e.target.value) }}
               className="text-sm"
-              placeholder={reading ? 'Reading the chat…' : 'A rain-slick alley lit by neon signage…'}
+              placeholder={reading ? t('u.imageGenDialog.readingChat') : t('u.imageGenDialog.sampleDescription')}
               disabled={reading}
             />
           </div>
@@ -161,21 +163,21 @@ export function ImageGenDialog({
               <img src={result.url} alt={result.prompt} className="max-h-full max-w-full object-contain" />
             ) : (
               <p className="px-6 text-center text-xs text-muted-foreground">
-                {drawing ? 'Drawing…' : 'Preview appears here'}
+                {drawing ? t('u.imageGenDialog.drawing') : t('u.imageGenDialog.previewHere')}
               </p>
             )}
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>{t('u.imageGenDialog.cancel')}</Button>
           <Button variant="outline" onClick={() => void draw()} disabled={drawing || reading || !subject.trim()}>
             {drawing ? <CircleNotch className="size-3.5 animate-spin" /> : <MagicWand className="size-3.5" />}
-            {result ? 'Redraw' : 'Draw'}
+            {result ? t('u.imageGenDialog.redraw') : t('u.imageGenDialog.draw')}
           </Button>
           <Button disabled={!result || posting} onClick={() => void post()}>
             {posting && <CircleNotch className="size-3.5 animate-spin" />}
-            Post to chat
+            {t('u.imageGenDialog.postToChat')}
           </Button>
         </DialogFooter>
       </DialogContent>

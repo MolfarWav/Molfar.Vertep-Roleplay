@@ -6,6 +6,7 @@ import { effectivePatch, mergeDraft, type CardPatch } from '@/lib/card-draft'
 import { applyPlan, cardOutline, planCard, readCardFields, revisionOf, type CardPlan, type Json } from '@/lib/card-ops'
 import { cardToCharacter, characterToCard } from '@/lib/engine'
 import type { Character } from '@/lib/types'
+import { t } from '@/lib/i18n'
 
 export interface DraftAccess {
   /** The working copy: saved card plus unsaved edits. */
@@ -28,7 +29,7 @@ export function cardOperations(draft: DraftAccess) {
 
   function current() {
     const card = draft.read()
-    if (card.stub || card.isGroup) throw new Error('Load a character card first')
+    if (card.stub || card.isGroup) throw new Error(t('ci.loadFirst'))
     const stored = JSON.parse(JSON.stringify(characterToCard(card))) as Json
     return { card, stored, revision: revisionOf(JSON.stringify(stored)) }
   }

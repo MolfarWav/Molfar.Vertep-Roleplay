@@ -59,6 +59,7 @@ import { loadLetters, runLettersPass } from '@/lib/letters'
 import { PASS_EVERY_MS, PASS_FIRST_MS } from '@/lib/letters-core'
 
 export function AppShell() {
+  const t = useT()
   const [mounted, setMounted] = useState(false)
   const [keyboardOpen, setKeyboardOpen] = useState(false)
   const view = useApp((s) => s.view)
@@ -168,7 +169,7 @@ export function AppShell() {
     return (
       <div className="flex items-center justify-center bg-background" style={{ height: 'var(--vvh, 100dvh)' }}>
         <CircleNotch className="size-6 animate-spin text-muted-foreground" aria-hidden="true" />
-        <span className="sr-only">Loading</span>
+        <span className="sr-only">{t('u.appShell.loading')}</span>
       </div>
     )
   }
@@ -176,9 +177,9 @@ export function AppShell() {
   if (boot === 'error') {
     return (
       <div className="flex flex-col items-center justify-center gap-3 bg-background px-6 text-center" style={{ height: 'var(--vvh, 100dvh)' }}>
-        <p className="text-sm font-medium text-foreground">Can&apos;t reach the Molfar Vertep engine</p>
+        <p className="text-sm font-medium text-foreground">{t('u.appShell.engineUnreachable')}</p>
         <p className="max-w-sm text-xs text-muted-foreground">{bootError}</p>
-        <Button variant="outline" size="sm" onClick={() => void hydrate()}>Retry</Button>
+        <Button variant="outline" size="sm" onClick={() => void hydrate()}>{t('u.appShell.retry')}</Button>
       </div>
     )
   }
@@ -203,9 +204,9 @@ export function AppShell() {
       {/* Live generation status, below the header line at the right edge:
           clear of the header buttons, the composer, toasts and quick replies. */}
       {streaming && (
-        <span className="pointer-events-none fixed top-14 right-2 z-30 flex items-center gap-1 rounded-md border border-border bg-popover/90 px-1.5 py-1 text-[11px] text-primary backdrop-blur">
+        <span className="pointer-events-none fixed top-14 right-2 z-30 flex items-center gap-1 rounded-md border border-border bg-popover/90 px-1.5 py-1 text-caption text-primary backdrop-blur">
           <CircleNotch className="size-3 animate-spin" aria-hidden="true" />
-          generating…
+          {t('u.appShell.generating')}
         </span>
       )}
       {/* the /help reference (commands + macros): also reachable from the help list, with no chat open */}
@@ -402,7 +403,7 @@ function IconRail() {
   return (
     <nav
       data-window-inset=""
-      aria-label="Primary sections"
+      aria-label={t('u.appShell.primarySections')}
       className={cn(
         // scrolls when the window is shorter than the rail, so the inbox and help at the bottom stay reachable (#120)
         'hidden min-h-0 shrink-0 flex-col overflow-y-auto overflow-x-hidden border-r border-border bg-card py-2 [scrollbar-width:thin] md:flex',
