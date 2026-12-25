@@ -12,7 +12,7 @@ export function PresetNoteLine({ note }: { note: PresetNote }) {
     .map((c) => `${c.kind === 'preset' ? t('pc.note.preset') : c.label} → ${shown(c.shown)}`)
     .join(' · ')
   return (
-    <p className="my-1 px-4 text-center text-[11px] leading-snug text-muted-foreground" data-testid="preset-note">
+    <p className="my-1 px-4 text-center text-caption leading-snug text-muted-foreground" data-testid="preset-note">
       {text}
     </p>
   )

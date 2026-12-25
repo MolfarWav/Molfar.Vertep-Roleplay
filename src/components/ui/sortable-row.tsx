@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { arrangement, layoutOrder, moveBlock, placeRow, type RowBox } from '@/lib/layout-state'
 import { layoutChanged, remember, useLayoutVersion } from '@/lib/layout-history'
 import { useUk } from '@/components/ui/layout-grid'
+import { useT } from '@/hooks/use-t'
 
 export interface SortableItem { id: string; label: string; node: ReactNode; /** the line it starts on, in a row with several */ line?: number; /** not shown on a phone, so it leaves no frame there while arranging */ wideOnly?: boolean }
 
@@ -42,6 +43,7 @@ function write(id: string, row: Row) {
 
 /** Puts a new divider at the start of a free row; `scope` is the layout session the step belongs to. */
 export function AddDivider({ id, scope, line = 0 }: { id: string; scope: string; line?: number }) {
+  const t = useT()
   const uk = useUk()
   useLayoutVersion()
   const row = read(id)
@@ -54,7 +56,7 @@ export function AddDivider({ id, scope, line = 0 }: { id: string; scope: string;
       dividers: [...row.dividers, key], line: { ...row.line, [key]: line } })
   }
   return <Button type="button" variant="ghost" size="sm" className="max-md:hidden" disabled={row.dividers.length >= MAX_DIVIDERS} onClick={add}
-    title={uk ? 'Додати лінію, щоб відділити кнопки' : 'Add a line that separates buttons'}><Plus />{uk ? 'Роздільник' : 'Divider'}</Button>
+    title={t('u.sortableRow.addDividerHint')}><Plus />{t('u.sortableRow.divider')}</Button>
 }
 
 /** `id` names the stored order; `scope` is the layout session its steps belong to. */
@@ -63,6 +65,7 @@ export function SortableRow({ id, scope, editing, items, free = false, lines = 1
   /** the most lines a free row may have; with more than one, each line is a box of `lineClass` */
   lines?: number; lineClass?: string
 }) {
+  const t = useT()
   const uk = useUk()
   useLayoutVersion()
   const [dragging, setDragging] = useState('')
@@ -71,7 +74,7 @@ export function SortableRow({ id, scope, editing, items, free = false, lines = 1
   const stored = read(id)
   const dividers = free ? stored.dividers.map((key): SortableItem => ({
     id: key,
-    label: uk ? 'Роздільник' : 'Divider',
+    label: t('u.sortableRow.divider'),
     node: <span className="flex h-8 w-3 shrink-0 items-center justify-center max-md:hidden"><span className="h-5 w-px bg-muted-foreground/50" /></span>,
   })) : []
   const shown = [...items.filter((item) => item.node), ...dividers]

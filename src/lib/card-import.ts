@@ -307,11 +307,11 @@ export const isChubLink = (url: string): boolean =>
 export function cardFileKind(b: Uint8Array): { ext: 'png' | 'charx' | 'json' } | { error: string } {
   if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return { ext: 'png' }
   if (zipStartOf(b) >= 0) return { ext: 'charx' } // a zip, or RisuRealm's JPEG cover + zip
-  if (b[0] === 0xff && b[1] === 0xd8) return { error: 'This JPEG is a plain image with no character card inside.' }
+  if (b[0] === 0xff && b[1] === 0xd8) return { error: t('ci.jpeg') }
   const lead = new TextDecoder().decode(b.subarray(0, 64)).replace(/^﻿/, '').trimStart()
-  if (lead.startsWith('<')) return { error: 'The link opens a web page, not a card file. Use the link of the file itself (on GitHub: Raw; on Hugging Face: download).' }
+  if (lead.startsWith('<')) return { error: t('ci.page') }
   if (lead.startsWith('{')) return { ext: 'json' }
-  return { error: 'This file is not a character card (PNG, JSON or charx).' }
+  return { error: t('ci.notCard') }
 }
 
 /** Plain words for the engine's file route refusing or failing. */
@@ -388,14 +388,14 @@ async function importFromLinkIn(run: ImportRun, url: string, hydrate: () => Prom
     run.drop()
     // quiet: the caller shows one result (success or the thrown message)
     const res = await importCardFiles([new File([bytes], r.fileName)], hydrate, { quiet: true, source: url.trim(), ...(avatars ? { avatars } : {}) })
-    if (!res.characters.length) throw new Error(res.errors[0] ?? `The card from ${r.sourceLabel} could not be imported.`)
+    if (!res.characters.length) throw new Error(res.errors[0] ?? t('ci.failed', undefined, { site: r.sourceLabel }))
     return { ...res, sourceLabel: r.sourceLabel, ...(r.skippedBooks ? { skippedBooks: r.skippedBooks } : {}) }
   }
   let res: Response
   try {
     res = await fetch(`${API}/file?url=${encodeURIComponent(where.downloadUrl)}`)
   } catch {
-    throw new Error('Connection lost. Is the engine running?')
+    throw new Error(t('ci.lost'))
   }
   if (!res.ok) throw new Error(await fileRouteError(res, where.sourceLabel))
   // a file of a known size moves the bar as it arrives
@@ -405,7 +405,7 @@ async function importFromLinkIn(run: ImportRun, url: string, hydrate: () => Prom
   const name = `${where.fileBase || 'card'}.${kind.ext}`
   run.drop()
   const out = await importCardFiles([new File([bytes], name)], hydrate, { quiet: true, source: url.trim() })
-  if (!out.characters.length) throw new Error(out.errors[0] ?? `The card from ${where.sourceLabel} could not be imported.`)
+  if (!out.characters.length) throw new Error(out.errors[0] ?? t('ci.failed', undefined, { site: where.sourceLabel }))
   return { ...out, sourceLabel: where.sourceLabel }
 }
 

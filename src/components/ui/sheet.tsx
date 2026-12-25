@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { X } from '@phosphor-icons/react'
 import { popupInitialFocus } from "@/lib/popup-focus"
 import { useBackClosable } from "@/hooks/use-back-close"
+import { useT } from "@/hooks/use-t"
 
 function Sheet({ open, defaultOpen, onOpenChange, ...props }: Omit<SheetPrimitive.Root.Props, "actionsRef">) {
   const back = useBackClosable<SheetPrimitive.Root.ChangeEventDetails, SheetPrimitive.Root.Actions>(open, defaultOpen, onOpenChange)
@@ -65,6 +66,7 @@ function SheetContent({
   /** click handler for the backdrop (self-managed close when pointer dismissal is off) */
   onOverlayClick?: () => void
 }) {
+  const t = useT()
   // no auto-focus into text fields on open (mobile keyboards) — see popup-focus
   const popupRef = React.useRef<HTMLDivElement | null>(null)
   return (
@@ -95,7 +97,7 @@ function SheetContent({
           >
             <X
             />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{t('u.sheet.close')}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

@@ -130,7 +130,7 @@ function FiredCard({ r, base, muted }: { r: WIFiredRow; base: number | null; mut
     <li
       className={cn(
         'rounded-md border px-2.5 py-1.5 text-sm',
-        muted ? 'border-dashed border-border text-muted-foreground' : 'border-primary/40 bg-primary/5',
+        muted ? 'border-dashed border-border text-muted-foreground' : 'border-cta/40 bg-cta/5',
       )}
     >
       <div className="flex items-center gap-2">

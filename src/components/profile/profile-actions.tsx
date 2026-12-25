@@ -8,17 +8,19 @@ import type { VisionModel } from '@/components/character/structure-draft'
 /** What the Profile tab is, in one line, and the Free write switch. Always shown, so a user who opens the tab
  *  with a profile already there still learns that these fields write the text chats read (GitHub #530). */
 export function ProfileIntro({ mode, free, onFree }: { mode: 'character' | 'persona'; free: boolean; onFree: (on: boolean) => void }) {
+  const t = useT()
   const text = mode === 'persona' ? "the persona's description" : "the card's Description and Personality"
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-border p-3" data-testid="profile-intro">
       <p className="text-xs text-muted-foreground">
-        These fields write {text}, which is what chats read. Every filled field adds tokens to every chat, so switch a section off (&ldquo;In chats&rdquo; on its header) when a story does not need it: its fields are kept, but chats do not see them.
+        {t('u.profileActions.writeFields', { target: text })}{' '}
+        {t('u.profileActions.writeFieldsNote')}
       </p>
       <label className="flex min-h-10 items-start gap-2 text-xs md:min-h-0">
-        <Switch className="mt-0.5" checked={free} onCheckedChange={onFree} aria-label="Free write" />
+        <Switch className="mt-0.5" checked={free} onCheckedChange={onFree} aria-label={t('u.profileActions.freeWrite')} />
         <span className="font-normal">
-          <span className="font-semibold">Free write</span>: I write {mode === 'persona' ? 'the description' : 'Description and Personality'} myself, and the fields stop changing {mode === 'persona' ? 'it' : 'them'}.
-          {free && <span className="block text-muted-foreground">Free write is on: the fields are kept, but chats do not see them.</span>}
+          <span className="font-semibold">{t('u.profileActions.freeWrite')}</span>{t('u.profileActions.freeWriteDesc', { target: mode === 'persona' ? t('u.profileActions.theDescription') : t('u.profileActions.descriptionAndPersonality') })}
+          {free && <span className="block text-muted-foreground">{t('u.profileActions.freeWriteOn')}</span>}
         </span>
       </label>
     </div>
@@ -63,7 +65,7 @@ export function ProfileActions({ textModel, vision, hasPortrait, busy, structure
     <div className="@container" data-testid="profile-actions">
       <div className="grid gap-3 @lg:grid-cols-3">
         {structure && (
-          <Cell hint={`Sorts the text into the fields. Text model: ${text}. You review the result before anything changes.`}>
+          <Cell hint={`${t('u.profileActions.structureHint')} ${t('u.profileActions.textModelLabel')} ${text}.${t('u.profileActions.reviewNote')}`}>
             <Button variant="outline" size="sm" className="w-fit max-md:h-10" disabled={busy} onClick={structure.run} title={t('ct.structureTip')}>
               {structure.busy ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <MagicWand className="size-4" aria-hidden="true" />}
               {structure.busy ? (structure.progress ? t('ct.reading', structure.progress) : t('ct.readingBare')) : t('ct.structure')}
@@ -71,7 +73,7 @@ export function ProfileActions({ textModel, vision, hasPortrait, busy, structure
           </Cell>
         )}
         {fill && (
-          <Cell hint={fill.member ? `Finds this character in the text by name and fills empty fields only. Text model: ${text}.` : `Fills empty fields only. Text model: ${text}.${picture}`}>
+          <Cell hint={fill.member ? `${t('u.profileActions.fillMemberHint')} ${t('u.profileActions.textModelLabel')} ${text}.` : `${t('u.profileActions.fillHint')} ${t('u.profileActions.textModelLabel')} ${text}.${picture}`}>
             <Button variant="outline" size="sm" className="w-fit max-md:h-10" disabled={busy} onClick={fill.run} title={t('ct.fillTip')}>
               {fill.busy ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <MagicWand className="size-4" aria-hidden="true" />}
               {fill.busy ? t('ct.filling') : t('ct.fill')}
@@ -79,7 +81,7 @@ export function ProfileActions({ textModel, vision, hasPortrait, busy, structure
           </Cell>
         )}
         {read && (
-          <Cell hint={readerName ? `Rewrites the Appearance fields from the portrait, or a picture you attach. Picture model: ${readerName}.` : 'Needs a model that reads pictures; none is connected (see Models).'}>
+          <Cell hint={readerName ? t('u.profileActions.rewritesAppearance', { model: readerName }) : t('u.profileActions.needsPictureModel')}>
             <Button variant="outline" size="sm" className="w-fit max-md:h-10" disabled={busy || read.busy} onClick={read.open} title={t('ct.readPictureTip')}>
               {read.busy ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <ImageIcon className="size-4" aria-hidden="true" />}
               {read.busy ? t('ct.readingPicture') : t('ct.readPicture')}

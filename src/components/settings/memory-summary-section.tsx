@@ -427,7 +427,7 @@ function EmbedRow() {
             value={embedModel}
             onChange={(e) => setEmbedModel(e.target.value)}
             onBlur={() => { if (embedModel.trim()) { void setEmbedConfig(embedModel.trim()).then(() => embedStatus(true).then(setEmbed)) } }}
-            className="h-7 w-56 font-mono text-[11px] max-md:h-10"
+            className="h-7 w-56 font-mono text-caption max-md:h-10"
             aria-label={t('lit.emb.modelLabel')}
           />
           <span className="text-xs text-muted-foreground">{t('lit.emb.model')}</span>

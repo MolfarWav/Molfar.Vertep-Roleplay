@@ -67,7 +67,7 @@ export function TagPicker({ tags, onChange }: { tags: string[]; onChange: (tags:
             onClick={() => onChange(on ? tags.filter((x) => x !== tag) : [...tags, tag])}
             className={cn(
               'min-h-10 rounded-full border px-3 text-caption md:min-h-0 md:px-2.5 md:py-0.5',
-              on ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:bg-accent/50',
+              on ? 'border-cta bg-cta/15 text-foreground' : 'border-border text-muted-foreground hover:bg-accent/50',
             )}
           >
             {tag}

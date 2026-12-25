@@ -13,7 +13,7 @@ export function AgentIssueText({ issue, className }: { issue: IssueLike; classNa
   return (
     <span className={cn('min-w-0', className)} title={issue.message}>
       {s.plain ? <>{s.what} {s.fix} </> : <>{issue.message} </>}
-      <span className="whitespace-nowrap rounded bg-muted px-1 font-mono text-[10px] text-muted-foreground">{issue.code}</span>
+      <span className="whitespace-nowrap rounded bg-muted px-1 font-mono text-caption text-muted-foreground">{issue.code}</span>
     </span>
   )
 }

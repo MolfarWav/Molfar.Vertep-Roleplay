@@ -47,6 +47,7 @@ import { cardMatches, creatorKey, creatorsOf } from '@/lib/character-search'
 import { CreateGroupDialog } from '@/components/chat/create-group-dialog'
 import { GroupEditor } from '@/components/groups/group-editor'
 import { CardMarkers, FolderStrip, MoveToFolderItems, NewFolderDialog } from '@/components/views/characters-list-parts'
+import { t as tNow } from '@/lib/i18n'
 
 /** The text a list shows and searches: a summary carries the description's start only. */
 const listText = (c: Character) => (c.stub ? c.blurb ?? '' : c.description)
@@ -62,6 +63,7 @@ const hasSprites = (c: Character) => (c.stub ? (c.spriteCount ?? 0) > 0 : c.expr
  *  page over one kind of card each, so a group is found in the menu rather
  *  than behind a switch inside Characters. */
 export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
+  const t = useT()
   const characters = useApp((s) => s.characters)
   const chats = useApp((s) => s.chats)
   const activeCharacterId = useApp((s) => s.activeCharacterId)
@@ -132,11 +134,11 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
         const r = await importAnyCardLink(url, hydrate)
         if (r.status === 'janitor') { janitorLink ??= r.openUrl; continue }
         if (r.status === 'browser-only') {
-          toast.error(JANNY_MESSAGE, { action: { label: 'Open', onClick: () => window.open(r.openUrl, '_blank', 'noopener,noreferrer') } })
+          toast.error(JANNY_MESSAGE, { action: { label: t('u.charactersView.open'), onClick: () => window.open(r.openUrl, '_blank', 'noopener,noreferrer') } })
           continue
         }
         okCount++
-        toast.success(`Imported ${r.names[0] ?? 'character'}`)
+        toast.success(t('u.charactersView.imported', { name: r.names[0] ?? t('u.charactersView.character') }))
         for (const n of r.notes ?? []) toast.info(n)
       } catch (e) {
         toast.error(url.split('/').pop() ?? url, { description: String((e as Error).message ?? e) })
@@ -159,19 +161,18 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
     try {
       // the list holds a summary: the export needs the whole card
       const c = (await loadCharacter(listed.id)) ?? listed
-      if (c.stub) throw new Error(`Could not load ${c.name}: try again.`)
+      if (c.stub) throw new Error(tNow('lib.loadFailed', undefined, { name: c.name }))
       // the card's own book comes whole too: the list holds only a summary of it
       const books = await loadOwnBooks([c])
       const bytes = await buildCardPng(c.avatar || DEFAULT_AVATAR, characterToExportCard(c, books))
       downloadCardPng(bytes, c.name)
-      toast.success(`Exported ${c.name} as a PNG card`)
+      toast.success(t('u.charactersView.exportedPng', { name: c.name }))
     } catch (e) {
       toast.error(String((e as Error).message ?? e))
     }
   }
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [confirmBatch, setConfirmBatch] = useState(false)
-  const t = useT()
   const lorebooks = useApp((s) => s.lorebooks)
   const bookIds = useMemo(() => new Set(lorebooks.map((b) => b.id)), [lorebooks])
   const hasBook = (c: Character) => hasBookIn(c, bookIds)
@@ -196,7 +197,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
     }
     // the description moves over: it comes with the whole card
     void loadCharacter(c.id).then(() => {
-      if (convertCharacterToPersona(c.id, { overwrite })) toast.success(`${c.name} is now a persona`)
+      if (convertCharacterToPersona(c.id, { overwrite })) toast.success(t('u.charactersView.nowPersona', { name: c.name }))
     })
   }
 
@@ -365,7 +366,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => { setBatchMode(!batchMode); setSelected([]) }}>
           <CheckSquare className="size-4" weight={batchMode ? 'fill' : 'regular'} aria-hidden="true" />{t('characters.selectMode')}
-          {batchMode && <Check className="ml-auto size-4 text-primary" aria-hidden="true" />}
+          {batchMode && <Check className="ml-auto size-4 text-cta" aria-hidden="true" />}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
@@ -405,7 +406,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
 
   const batchActions = (
     <div className="ml-auto flex shrink-0 items-center gap-1.5">
-      <span className="text-caption text-muted-foreground">{selected.length} selected</span>
+      <span className="text-caption text-muted-foreground">{t('u.charactersView.selected', { n: selected.length })}</span>
       <DropdownMenu>
         <DropdownMenuTrigger render={
           <Button variant="outline" size="sm" className="h-8 text-caption max-md:h-10" data-testid="batch-move-folder">
@@ -427,15 +428,15 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
           const { cards, books } = await loadForExport(characters.filter((c) => selected.includes(c.id) && !c.isGroup).map((c) => c.id))
           downloadJson(cards.map((c) => characterToExportCard(c, books)), `characters-${cards.length}`)
           setSelected([])
-          toast.success(`Exported ${cards.length} card${cards.length === 1 ? '' : 's'} as JSON`)
+          toast.success(t('u.charactersView.exportedJson', { n: cards.length }))
         } catch (e) {
           toast.error(String((e as Error).message ?? e))
         }
       })()}>
-        <Export className="size-3.5" aria-hidden="true" />Export
+        <Export className="size-3.5" aria-hidden="true" />{t('u.charactersView.export')}
       </Button>
       <Button variant="outline" size="sm" className="h-8 text-caption max-md:h-10" onClick={() => setConfirmBatch(true)}>
-        <Trash className="size-3.5" aria-hidden="true" />Delete
+        <Trash className="size-3.5" aria-hidden="true" />{t('u.charactersView.delete')}
       </Button>
     </div>
   )
@@ -453,7 +454,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
         multiple
         className="sr-only"
         onChange={(e) => { void importFiles(e.target.files); e.target.value = '' }}
-        aria-label="Import character cards"
+        aria-label={t('u.charactersView.importCards')}
       />
       {/* two rows: the search and the tools, then the folders. The title is the page's own or the window's bar. */}
       <header className="flex flex-col gap-3 border-b border-border px-4 py-3 md:px-8">
@@ -521,8 +522,8 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon"><Users aria-hidden="true" /></EmptyMedia>
-              <EmptyTitle>No characters match</EmptyTitle>
-              <EmptyDescription>Clear the search or tag filters, or import a card.</EmptyDescription>
+              <EmptyTitle>{t('u.charactersView.noMatch')}</EmptyTitle>
+              <EmptyDescription>{t('u.charactersView.noMatchHint')}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ) : grid ? (
@@ -531,13 +532,13 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
               const chatCount = chatCounts.get(c.id) ?? 0
               const tokens = cardTokens(c)
               return (
-                <div key={c.id} className={cn('group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/50', selected.includes(c.id) && 'border-primary')}>
+                <div key={c.id} className={cn('group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-cta/50', selected.includes(c.id) && 'border-cta')}>
                   {batchMode && (
                     <Checkbox
                       checked={selected.includes(c.id)}
                       onCheckedChange={(v) => setSelected((s) => v ? [...s, c.id] : s.filter((x) => x !== c.id))}
                       className="absolute left-2 top-2 z-10 bg-background"
-                      aria-label={`Select ${c.name}`}
+                      aria-label={t('u.charactersView.select', { name: c.name })}
                     />
                   )}
                   <button type="button" className="flex flex-col text-left" onClick={() => batchMode ? setSelected((s) => s.includes(c.id) ? s.filter((x) => x !== c.id) : [...s, c.id]) : openCharacter(c.id)}>
@@ -547,8 +548,8 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                     <span className="flex flex-col gap-1 p-2.5">
                       <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: readableNameColor(c.colors.name) }}>
                         {c.name}
-                        {c.favorite && <Star weight="fill" className="size-3 text-primary" aria-hidden="true" />}
-                        {c.isGroup && <Badge variant="outline" className="border-group/50 text-caption text-group">group</Badge>}
+                        {c.favorite && <Star weight="fill" className="size-3 text-amber-500" aria-hidden="true" />}
+                        {c.isGroup && <Badge variant="outline" className="border-group/50 text-caption text-group">{t('u.charactersView.group')}</Badge>}
                       </span>
                       <CardByline c={c} />
                       <CardKindBadge type={cardTypeOf(c)} className="w-fit" />
@@ -568,13 +569,13 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                   {/* touch has no hover: the kebab must not depend on it */}
                   <div className="absolute right-1.5 top-1.5 opacity-0 transition-opacity group-hover:opacity-100 max-md:opacity-100">
                     <DropdownMenu>
-                      <DropdownMenuTrigger render={<Button variant="secondary" size="sm" className="size-7 p-0" aria-label={`${c.name} actions`}><DotsThree className="size-4" aria-hidden="true" /></Button>} />
+                      <DropdownMenuTrigger render={<Button variant="secondary" size="sm" className="size-7 p-0" aria-label={t('u.charactersView.actions', { name: c.name })}><DotsThree className="size-4" aria-hidden="true" /></Button>} />
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onClick={() => { void startChatAndOpen(c.id) }}>
-                          <Chats className="size-4" aria-hidden="true" />New chat
+                          <Chats className="size-4" aria-hidden="true" />{t('u.charactersView.newChat')}
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => updateCharacter(c.id, { favorite: !c.favorite })}>
-                          <Star className="size-4" aria-hidden="true" />{c.favorite ? 'Unfavorite' : 'Favorite'}
+                          <Star className="size-4" aria-hidden="true" />{c.favorite ? t('u.charactersView.unfavorite') : t('u.charactersView.favorite')}
                         </DropdownMenuItem>
                         {!c.isGroup && (
                           <>
@@ -593,20 +594,20 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                                 />
                               </DropdownMenuSubContent>
                             </DropdownMenuSub>
-                            <DropdownMenuItem onClick={() => { duplicateCharacter(c.id); toast.success('Duplicated') }}>
-                              <Copy className="size-4" aria-hidden="true" />Duplicate
+                            <DropdownMenuItem onClick={() => { duplicateCharacter(c.id); toast.success(t('u.charactersView.duplicated')) }}>
+                              <Copy className="size-4" aria-hidden="true" />{t('u.charactersView.duplicate')}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => convertToPersona(c)}>
-                              <UserCircle className="size-4" aria-hidden="true" />Convert to persona
+                              <UserCircle className="size-4" aria-hidden="true" />{t('u.charactersView.convertToPersona')}
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => void exportPng(c)}>
-                              <Export className="size-4" aria-hidden="true" />Export PNG
+                              <Export className="size-4" aria-hidden="true" />{t('u.charactersView.exportPng')}
                             </DropdownMenuItem>
                           </>
                         )}
                         <DropdownMenuSeparator />
                         <DropdownMenuItem variant="destructive" onClick={() => setConfirmDelete(c.id)}>
-                          <Trash className="size-4" aria-hidden="true" />Delete
+                          <Trash className="size-4" aria-hidden="true" />{t('u.charactersView.delete')}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -620,7 +621,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
             {paged.map((c) => (
               <li key={c.id} className="group flex items-center gap-3 px-4 py-2 hover:bg-accent/50 md:px-8">
                 {batchMode && (
-                  <Checkbox checked={selected.includes(c.id)} onCheckedChange={(v) => setSelected((s) => v ? [...s, c.id] : s.filter((x) => x !== c.id))} aria-label={`Select ${c.name}`} />
+                  <Checkbox checked={selected.includes(c.id)} onCheckedChange={(v) => setSelected((s) => v ? [...s, c.id] : s.filter((x) => x !== c.id))} aria-label={t('lib.select', { name: c.name })} />
                 )}
                 <button type="button" onClick={() => openCharacter(c.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                   <Avatar className="size-9 rounded-md">
@@ -630,7 +631,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 text-sm font-medium">
                       {c.name}
-                      {c.favorite && <Star weight="fill" className="size-3 text-primary" aria-hidden="true" />}
+                      {c.favorite && <Star weight="fill" className="size-3 text-amber-500" aria-hidden="true" />}
                       <CardKindBadge type={cardTypeOf(c)} className="px-1.5 py-0 text-caption" />
                     </span>
                     <CardByline c={c} inline />
@@ -648,9 +649,9 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
 
         {filtered.length > PAGE_SIZE && (
           <div className="flex items-center justify-center gap-3 py-3 text-xs text-muted-foreground">
-            <Button variant="outline" size="sm" className="h-7" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>Previous</Button>
-            <span>{page * PAGE_SIZE + 1}–{Math.min(filtered.length, (page + 1) * PAGE_SIZE)} of {filtered.length}</span>
-            <Button variant="outline" size="sm" className="h-7" disabled={(page + 1) * PAGE_SIZE >= filtered.length} onClick={() => setPage((p) => p + 1)}>Next</Button>
+            <Button variant="outline" size="sm" className="h-7" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>{t('u.charactersView.previous')}</Button>
+            <span>{t('u.charactersView.pageOf', { from: page * PAGE_SIZE + 1, to: Math.min(filtered.length, (page + 1) * PAGE_SIZE), total: filtered.length })}</span>
+            <Button variant="outline" size="sm" className="h-7" disabled={(page + 1) * PAGE_SIZE >= filtered.length} onClick={() => setPage((p) => p + 1)}>{t('u.charactersView.next')}</Button>
           </div>
         )}
       </ScrollArea>
@@ -663,20 +664,20 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
       <Dialog open={urlOpen} onOpenChange={setUrlOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Import from a link</DialogTitle>
+            <DialogTitle>{t('u.charactersView.importFromLink')}</DialogTitle>
           </DialogHeader>
           <Textarea
             value={urlValue}
             onChange={(e) => setUrlValue(e.target.value)}
-            placeholder={"https://chub.ai/characters/user/name\nhttps://realm.risuai.net/character/...\nhttps://charavault.net/cards/..."}
-            aria-label="Card links, one per line"
+            placeholder={t('u.charactersView.cardLinksPlaceholder')}
+            aria-label={t('u.charactersView.cardLinksLabel')}
             rows={5}
             className="font-mono text-xs"
           />
           <div className="flex justify-end gap-2">
-            <Button variant="outline" size="sm" onClick={() => setUrlOpen(false)}>Cancel</Button>
+            <Button variant="outline" size="sm" onClick={() => setUrlOpen(false)}>{t('u.charactersView.cancel')}</Button>
             <Button size="sm" disabled={urlBusy || !urlValue.trim()} onClick={() => void importFromUrl()}>
-              {urlBusy ? 'Fetching…' : 'Import'}
+              {urlBusy ? t('u.charactersView.fetching') : t('u.charactersView.import')}
             </Button>
           </div>
         </DialogContent>
@@ -688,14 +689,14 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
       <AlertDialog open={!!convertTarget} onOpenChange={(o) => !o && setConvertTarget(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Replace the existing persona?</AlertDialogTitle>
+            <AlertDialogTitle>{t('u.charactersView.replacePersonaTitle')}</AlertDialogTitle>
             <AlertDialogDescription>
-              A persona named {convertTarget?.name} already exists. Its description and avatar become this character's.
+              {t('u.charactersView.replacePersonaBody', { name: convertTarget?.name ?? '' })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { if (convertTarget) convertToPersona(convertTarget, true); setConvertTarget(null) }}>Replace</AlertDialogAction>
+            <AlertDialogCancel>{t('u.charactersView.cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (convertTarget) convertToPersona(convertTarget, true); setConvertTarget(null) }}>{t('u.charactersView.replace')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
@@ -703,8 +704,8 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
       <AlertDialog open={confirmBatch} onOpenChange={setConfirmBatch}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {selected.length} characters?</AlertDialogTitle>
-            <AlertDialogDescription>Their cards and every chat with them are removed. This cannot be undone.</AlertDialogDescription>
+            <AlertDialogTitle>{t('u.charactersView.deleteCharactersTitle', { n: selected.length })}</AlertDialogTitle>
+            <AlertDialogDescription>{t('u.charactersView.deleteCharactersBody')}</AlertDialogDescription>
             {batchOwn.length > 0 && (
               <label className="mt-2 flex items-start gap-2 text-sm text-foreground">
                 <input type="checkbox" className="mt-0.5 size-4 accent-cta" checked={alsoBook} onChange={(e) => setAlsoBook(e.target.checked)} />
@@ -714,12 +715,12 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
             {batchShared > 0 && <p className="mt-2 text-xs text-muted-foreground">{t('lore.del.sharedNote')}</p>}
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('u.charactersView.cancel')}</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => { selected.forEach((id) => deleteCharacter(id, { withBook: alsoBook && batchOwn.length > 0 })); setSelected([]); setConfirmBatch(false); toast.success('Deleted') }}
+              onClick={() => { selected.forEach((id) => deleteCharacter(id, { withBook: alsoBook && batchOwn.length > 0 })); setSelected([]); setConfirmBatch(false); toast.success(t('u.charactersView.deleted')) }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete {selected.length}
+              {t('lib.deleteN', { n: selected.length })}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -757,10 +758,11 @@ function QuickChat({ name, onClick, className }: { name: string; onClick: () => 
 
 /** The card has no portrait: a neutral silhouette and the words, not a "?" that reads as a broken image. */
 function NoPortrait({ name }: { name: string }) {
+  const t = useT()
   return (
-    <span role="img" aria-label={`${name}: no portrait`} className="flex aspect-square w-full flex-col items-center justify-center gap-1 bg-muted text-muted-foreground">
+    <span role="img" aria-label={t('u.charactersView.noPortraitFor', { name })} className="flex aspect-square w-full flex-col items-center justify-center gap-1 bg-muted text-muted-foreground">
       <UserCircle className="size-1/3" weight="light" aria-hidden="true" />
-      <span className="text-caption">No portrait</span>
+      <span className="text-caption">{t('u.charactersView.noPortrait')}</span>
     </span>
   )
 }
@@ -805,28 +807,28 @@ function GroupTiles({ groups, chats, onCreate, onDelete, hasAny }: {
               <span className="flex flex-col gap-1 p-2.5">
                 <span className="flex items-center gap-1.5 text-sm font-semibold">
                   <span className="min-w-0 truncate">{c.name}</span>
-                  {c.favorite && <Star weight="fill" className="size-3 shrink-0 text-primary" aria-hidden="true" />}
+                  {c.favorite && <Star weight="fill" className="size-3 shrink-0 text-amber-500" aria-hidden="true" />}
                 </span>
                 <span className="flex min-h-9 flex-wrap items-center gap-x-2 pr-11 text-caption text-muted-foreground">
-                  <span className="flex items-center gap-0.5 font-medium text-group"><Users className="size-3" weight="fill" aria-hidden="true" />{members.length} {members.length === 1 ? 'member' : 'members'}</span>
-                  <span className="flex items-center gap-0.5"><Chats className="size-3" aria-hidden="true" />{chatCount} {chatCount === 1 ? 'chat' : 'chats'}</span>
+                  <span className="flex items-center gap-0.5 font-medium text-group"><Users className="size-3" weight="fill" aria-hidden="true" />{t('u.charactersView.members', { n: members.length })}</span>
+                  <span className="flex items-center gap-0.5"><Chats className="size-3" aria-hidden="true" />{t('u.charactersView.chats', { n: chatCount })}</span>
                 </span>
               </span>
             </button>
             <QuickChat name={c.name} onClick={() => { void startChatAndOpen(c.id) }} className="absolute bottom-2 right-2 bg-group text-group-foreground hover:bg-group/90" />
             <div className="absolute right-1.5 top-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100 max-md:opacity-100">
               <DropdownMenu>
-                <DropdownMenuTrigger render={<Button variant="secondary" size="sm" className="size-7 p-0" aria-label={`${c.name} actions`}><DotsThree className="size-4" aria-hidden="true" /></Button>} />
+                <DropdownMenuTrigger render={<Button variant="secondary" size="sm" className="size-7 p-0" aria-label={t('u.charactersView.actions', { name: c.name })}><DotsThree className="size-4" aria-hidden="true" /></Button>} />
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={() => { void startChatAndOpen(c.id) }}>
-                    <Chats className="size-4" aria-hidden="true" />New chat
+                    <Chats className="size-4" aria-hidden="true" />{t('u.charactersView.newChat')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => updateCharacter(c.id, { favorite: !c.favorite })}>
-                    <Star className="size-4" aria-hidden="true" />{c.favorite ? 'Unfavorite' : 'Favorite'}
+                    <Star className="size-4" aria-hidden="true" />{c.favorite ? t('u.charactersView.unfavorite') : t('u.charactersView.favorite')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem variant="destructive" onClick={() => onDelete(c.id)}>
-                    <Trash className="size-4" aria-hidden="true" />Delete
+                    <Trash className="size-4" aria-hidden="true" />{t('u.charactersView.delete')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

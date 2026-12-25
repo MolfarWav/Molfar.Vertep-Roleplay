@@ -112,13 +112,13 @@ function ImageCard({
           {tags.slice(0, 4).map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center rounded border px-1.5 py-0.5 text-[10px]"
+              className="inline-flex items-center rounded border px-1.5 py-0.5 text-caption"
             >
               {tag}
             </span>
           ))}
           {tags.length > 4 && (
-            <span className="inline-flex items-center rounded border px-1.5 py-0.5 text-[10px]">
+            <span className="inline-flex items-center rounded border px-1.5 py-0.5 text-caption">
               +{tags.length - 4}
             </span>
           )}

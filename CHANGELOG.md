@@ -2,6 +2,22 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.229.0 (2026-12-25)
+
+The tail of the interface review: the whole app in Ukrainian, readable small print, plainer Plugins (Molfar.Vertep#715).
+
+- Changed: **with Ukrainian chosen, every screen is in Ukrainian.** Presets, samplers, regex scripts, the Marketplace, the profile, group settings, pictures, voice, translation, the chat's menus, messages and errors still had about 1500 English texts. Dates ("2 days ago") and names of languages follow the language too. What a model reads stays in English.
+- Changed: the Ukrainian Help and guide call every button the way it is written on the screen.
+- Changed: **no text in the app is smaller than 12 px**, and the small badges grew with it.
+- Changed: **Tools, Plugins says in plain words what a plugin does with your data** ("Uses your models", "Works in your chats", "Goes online"). Its id, permissions and sites are under Details.
+- Changed: on a phone the arrows between versions of a reply are 40 px wide.
+- Changed: the Soul tab's link to the notices opens the right group of the Dashboard's settings.
+- Changed: what is picked is cyan everywhere in the Vertep theme: about 70 places (chips, tiles, maps, the preset's choices) still marked it red. A favourite's star is amber in every list.
+- Changed: a card's short personality stands under its description in Core; it was in Advanced.
+- Changed: the Worlds tab opens on your first saved world; without one it says what goes here and offers New world.
+- Changed: Tools shows a placeholder while the list of plugins loads instead of an empty page.
+- Fixed: "Reset look and settings" gives the look of a new install. It used to leave an older default.
+
 ## 4.228.0 (2026-12-25)
 
 The Depth prompt of a card and of a group does what its field says.

@@ -35,7 +35,7 @@ export function PickerChip({ label, icon, value, allLabel, options, onChange, te
   const active = value !== null
   const pickAndClose = (v: string | null) => { onChange(v); setOpen(false) }
   return (
-    <span className={cn('flex h-8 max-w-full shrink-0 items-center rounded-full border text-xs max-sm:h-10', active ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground')}>
+    <span className={cn('flex h-8 max-w-full shrink-0 items-center rounded-full border text-xs max-sm:h-10', active ? 'border-cta bg-cta/10 text-cta' : 'border-border text-muted-foreground')}>
       <Popover open={open} onOpenChange={(next) => { setOpen(next); setQuery('') }}>
         <PopoverTrigger
           render={
@@ -76,7 +76,7 @@ export function PickerChip({ label, icon, value, allLabel, options, onChange, te
       </Popover>
       {active && (
         <button type="button" onClick={() => onChange(null)} aria-label={t('picker.clear', { label })}
-          className="mr-1 flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-primary/15 max-sm:size-8">
+          className="mr-1 flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-cta/15 max-sm:size-8">
           <X className="size-3" aria-hidden="true" />
         </button>
       )}

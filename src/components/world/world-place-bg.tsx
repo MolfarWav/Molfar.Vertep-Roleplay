@@ -28,7 +28,7 @@ export function PlaceThumb({ record, className }: { record: WorldRecord; classNa
       ) : (
         <span className="flex h-8 w-12 items-center justify-center rounded-sm border border-dashed border-border" role="img" aria-label={gone ? t('world.places.bgGone') : t('world.places.bgNone')} data-testid="place-thumb-empty" data-gone={gone ? 'true' : undefined} />
       )}
-      {gone && <span className="max-w-24 text-center text-[10px] leading-tight text-muted-foreground">{t('world.places.bgGone')}</span>}
+      {gone && <span className="max-w-24 text-center text-caption leading-tight text-muted-foreground">{t('world.places.bgGone')}</span>}
     </span>
   )
 }
@@ -161,12 +161,12 @@ export function PlaceBackgroundDialog({ open, onOpenChange, wref, place, folderI
                           disabled={busy}
                           onClick={() => void bind(b.id)}
                           title={b.name}
-                          className={cn('relative flex flex-col overflow-hidden rounded-md border text-left max-md:min-h-10', on ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-muted-foreground')}
+                          className={cn('relative flex flex-col overflow-hidden rounded-md border text-left max-md:min-h-10', on ? 'border-cta ring-2 ring-cta' : 'border-border hover:border-muted-foreground')}
                         >
                           <span className="aspect-video w-full bg-cover bg-center" style={{ backgroundImage: `url(${b.url})` }} aria-hidden="true" />
                           <span className="truncate px-2 py-1 text-xs">{b.name}</span>
                           {on && (
-                            <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-full bg-cta px-1.5 py-0.5 text-[10px] font-medium text-cta-foreground">
+                            <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-1 rounded-full bg-cta px-1.5 py-0.5 text-caption font-medium text-cta-foreground">
                               <Check className="size-3" weight="bold" aria-hidden="true" />
                               {t('world.places.bgCurrent')}
                             </span>

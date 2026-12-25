@@ -8,19 +8,21 @@ import {
 import { useApp } from '@/lib/store'
 import { fetchPromptFormatFor, fetchPromptFormats, type EnginePromptFormat, type ResolvedPromptFormat } from '@/lib/engine'
 import type { Preset, PromptFormatSequences } from '@/lib/types'
+import { useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
 
-const FIELDS: [keyof Omit<PromptFormatSequences, 'systemAsUser'>, string][] = [
-  ['systemPrefix', 'System prefix'], ['systemSuffix', 'System suffix'],
-  ['userPrefix', 'User prefix'], ['userSuffix', 'User suffix'],
-  ['assistantPrefix', 'Assistant prefix'], ['assistantSuffix', 'Assistant suffix'],
+const FIELDS: [keyof Omit<PromptFormatSequences, 'systemAsUser'>, MsgKey][] = [
+  ['systemPrefix', 'pfmt.f.systemPrefix'], ['systemSuffix', 'pfmt.f.systemSuffix'],
+  ['userPrefix', 'pfmt.f.userPrefix'], ['userSuffix', 'pfmt.f.userSuffix'],
+  ['assistantPrefix', 'pfmt.f.assistantPrefix'], ['assistantSuffix', 'pfmt.f.assistantSuffix'],
 ]
 
-const SOURCE_LABELS: Record<ResolvedPromptFormat['source'], string> = {
-  request: 'set by this preset',
-  connection: 'set on the connection',
-  template: "read from the model's template",
-  'model name': "guessed from the model's name",
-  fallback: 'nothing detected, using the default',
+const SOURCE_LABELS: Record<ResolvedPromptFormat['source'], MsgKey> = {
+  request: 'pfmt.src.  request',
+  connection: 'pfmt.src.  connection',
+  template: 'pfmt.src.  template',
+  'model name': 'pfmt.src.modelName',
+  fallback: 'pfmt.src.  fallback',
 }
 
 /** Markers are edited on one line each: a typed \n is a newline. */
@@ -32,6 +34,7 @@ const unescapeSeq = (s: string) => s.replace(/\\(\\|n)/g, (_, ch: string) => (ch
  * model's instruct markers. Chat completion connections never read this.
  */
 export function PromptFormatSection({ preset }: { preset: Preset }) {
+  const t = useT()
   const updatePreset = useApp((s) => s.updatePreset)
   const model = useApp((s) => s.model)
   const models = useApp((s) => s.models)
@@ -66,7 +69,7 @@ export function PromptFormatSection({ preset }: { preset: Preset }) {
 
   const byId = new Map(formats.map((f) => [f.id, f]))
   const label = (id: string) =>
-    id === 'connection' ? "Connection's setting" : id === 'auto' ? 'Match the model' : id === 'custom' ? 'Custom' : byId.get(id)?.name ?? id
+    id === 'connection' ? t('pfmt.use.connection') : id === 'auto' ? t('pfmt.use.auto') : id === 'custom' ? t('pfmt.use.custom') : byId.get(id)?.name ?? id
   const pick = (use: string) => {
     // a custom format starts from the one on screen, not from blank fields
     const base = byId.get(pf.use) ?? (pf.use !== 'custom' && resolved ? byId.get(resolved.id) : undefined)
@@ -78,9 +81,9 @@ export function PromptFormatSection({ preset }: { preset: Preset }) {
 
   return (
     <section className="flex flex-col gap-2 border-t border-border pt-4">
-      <Label className="text-xs">Text completion format</Label>
+      <Label className="text-xs">{t('u.promptFormatSection.textCompletionFormat')}</Label>
       <Select value={pf.use} onValueChange={(v) => v && pick(v)} disabled={ro}>
-        <SelectTrigger className="h-8 text-xs" aria-label="Text completion format">
+        <SelectTrigger className="h-8 text-xs" aria-label={t('u.promptFormatSection.textCompletionFormat')}>
           <SelectValue>{(v) => label(String(v))}</SelectValue>
         </SelectTrigger>
         <SelectContent>
@@ -92,12 +95,12 @@ export function PromptFormatSection({ preset }: { preset: Preset }) {
         </SelectContent>
       </Select>
       <p className="text-caption leading-relaxed text-muted-foreground">
-        Only for text completion connections: the chat is written as one prompt in the model's turn markers.
+        {t('u.promptFormatSection.onlyForTextCompletion')}
       </p>
       {(loadError || resolveError) && <p className="text-caption text-destructive">{loadError || resolveError}</p>}
       {textModel && resolved && (pf.use === 'connection' || matchModel) && (
         <p className="text-caption text-muted-foreground">
-          {textModel.id}: {resolved.name}, {SOURCE_LABELS[resolved.source]}
+          {textModel.id}: {resolved.name}, {t(SOURCE_LABELS[resolved.source])}
         </p>
       )}
 
@@ -105,27 +108,27 @@ export function PromptFormatSection({ preset }: { preset: Preset }) {
         <div className="grid grid-cols-1 gap-2 rounded-md border border-border p-3 sm:grid-cols-2">
           {FIELDS.map(([key, text]) => (
             <div key={key} className="flex flex-col gap-1">
-              <Label className="text-xs">{text}</Label>
+              <Label className="text-xs">{t(text)}</Label>
               <Input
                 value={escapeSeq(pf.custom[key])}
                 onChange={(e) => up({ custom: { ...pf.custom, [key]: unescapeSeq(e.target.value) } })}
                 disabled={ro}
                 className="h-8 font-mono text-xs"
-                aria-label={text}
+                aria-label={t(text)}
               />
             </div>
           ))}
           <label className="flex items-center justify-between gap-3 sm:col-span-2">
-            <span className="text-sm">No system role</span>
+            <span className="text-sm">{t('u.promptFormatSection.noSystemRole')}</span>
             <Switch
               checked={pf.custom.systemAsUser}
               onCheckedChange={(systemAsUser) => up({ custom: { ...pf.custom, systemAsUser } })}
               disabled={ro}
-              aria-label="No system role"
+              aria-label={t('u.promptFormatSection.noSystemRole')}
             />
           </label>
           <p className="text-caption leading-relaxed text-muted-foreground sm:col-span-2">
-            {'\\n is a newline. With no system role, later system messages are sent as user turns.'}
+            {t('u.promptFormatSection.newlineNote')}
           </p>
         </div>
       )}

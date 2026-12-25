@@ -80,9 +80,9 @@ export function PersonaNewDialog({ open, onOpenChange, startTag, onBlank, onCrea
 
   const fromQuestionnaire = (a: PersonaAnswers) => {
     const patch = applyAnswers(BLANK, a)
-    const id = addPersona({ ...patch, name: patch.name?.trim() || 'New Persona', ...(startTag ? { tags: [startTag] } : {}) })
+    const id = addPersona({ ...patch, name: patch.name?.trim() || t('u.personaNew'), ...(startTag ? { tags: [startTag] } : {}) })
     setAskOpen(false)
-    toast.success('Persona written')
+    toast.success(t('u.personaNewDialog.personaWritten'))
     created(id)
   }
 

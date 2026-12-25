@@ -155,7 +155,7 @@ function CastCard({
             title={t('lit.portrait.change')}
             aria-label={t('lit.portrait.change')}
             data-testid="cast-portrait"
-            className="shrink-0 rounded-md outline-none hover:ring-2 hover:ring-primary focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="shrink-0 rounded-md outline-none hover:ring-2 hover:ring-cta focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <AvatarImg name={group.name} url={portrait} className="size-11 rounded-md after:rounded-md" />
           </button>
@@ -169,7 +169,7 @@ function CastCard({
           className={cn(
             'text-xs',
             pinned.length === chat.pinLimit
-              ? 'text-primary'
+              ? 'text-cta'
               : 'text-muted-foreground'
           )}
         >

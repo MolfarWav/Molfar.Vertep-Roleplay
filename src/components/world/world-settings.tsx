@@ -261,7 +261,7 @@ export function WorldSettingsDialog({
               <div
                 ref={buildRef}
                 tabIndex={-1}
-                className={cn('-m-2 flex flex-col gap-2 rounded-md p-2 outline-none transition-colors', flash && 'bg-primary/10 ring-1 ring-primary/50')}
+                className={cn('-m-2 flex flex-col gap-2 rounded-md p-2 outline-none transition-colors', flash && 'bg-cta/10 ring-1 ring-cta/50')}
                 data-testid="world-settings-build"
               >
                 <p className="break-all font-mono text-sm" data-testid="world-settings-build-model">{config.build.model || t('world.chatModel')}</p>

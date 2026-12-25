@@ -50,7 +50,7 @@ export function MessageMenu({ groups, onRun }: { groups: MessageMenuGroup[]; onR
       <item.icon className={cn('size-4 shrink-0', item.hint && 'mt-0.5 self-start')} aria-hidden="true" />
       <span className="flex min-w-0 flex-col text-left">
         <span>{item.label}</span>
-        {item.hint && <span className="text-[11px] font-normal leading-snug whitespace-normal text-muted-foreground">{item.description}</span>}
+        {item.hint && <span className="text-caption font-normal leading-snug whitespace-normal text-muted-foreground">{item.description}</span>}
       </span>
     </>
   )

@@ -329,7 +329,7 @@ export function SceneMarkDialog({
                     onClick={() => pick(i)}
                     className={cn(
                       'flex min-h-12 w-full flex-col items-stretch gap-0.5 border-b border-l-2 border-border px-3 py-1.5 text-left text-sm transition-colors [contain-intrinsic-size:auto_3rem] [content-visibility:auto] hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none',
-                      inside ? 'border-l-primary bg-primary/10' : 'border-l-transparent',
+                      inside ? 'border-l-cta bg-cta/10' : 'border-l-transparent',
                     )}
                   >
                     <span className="flex items-center gap-2 text-xs text-muted-foreground">

@@ -131,7 +131,7 @@ function VariableBlock({
     : v.type === 'toggle'
       ? (
         <label className="flex items-center justify-between gap-3 text-sm">
-          <span className="min-w-0 font-semibold text-[color-mix(in_oklab,var(--primary)_65%,var(--foreground))]">{label}</span>
+          <span className="min-w-0 font-semibold text-[color-mix(in_oklab,var(--cta)_65%,var(--foreground))]">{label}</span>
           <Switch
             checked={!isOff(textOf(v, stored))}
             onCheckedChange={(on) => onChange(on ? 'true' : 'false')}
@@ -146,20 +146,20 @@ function VariableBlock({
     <div className="flex flex-col gap-1.5 rounded-lg border border-border/70 bg-card/40 p-2.5" data-var={v.name}>
       {v.type !== 'toggle' && (
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-semibold text-[color-mix(in_oklab,var(--primary)_65%,var(--foreground))]">{label}</span>
-          {v.question && <span className="text-[11px] leading-snug text-muted-foreground">{v.question}</span>}
+          <span className="text-sm font-semibold text-[color-mix(in_oklab,var(--cta)_65%,var(--foreground))]">{label}</span>
+          {v.question && <span className="text-caption leading-snug text-muted-foreground">{v.question}</span>}
         </div>
       )}
-      {v.type === 'toggle' && v.question && <span className="order-last text-[11px] leading-snug text-muted-foreground">{v.question}</span>}
+      {v.type === 'toggle' && v.question && <span className="order-last text-caption leading-snug text-muted-foreground">{v.question}</span>}
       {body}
-      {opts && opts.length === 0 && <span className="text-[11px] text-muted-foreground">{t('pc.noChoices')}</span>}
+      {opts && opts.length === 0 && <span className="text-caption text-muted-foreground">{t('pc.noChoices')}</span>}
     </div>
   )
 }
 
 function CostMark({ n, className }: { n: number | undefined; className?: string }) {
   if (!n) return null
-  return <span className={cn('shrink-0 font-mono text-[10px] text-muted-foreground', className)}>{sign(n)}</span>
+  return <span className={cn('shrink-0 font-mono text-caption text-muted-foreground', className)}>{sign(n)}</span>
 }
 
 function OptionPicker({
@@ -197,7 +197,7 @@ function OptionPicker({
             <SelectItem key={o.id} value={o.id}>
               <span className="flex w-full items-center gap-2">
                 <span className="min-w-0 flex-1 truncate">{o.label}</span>
-                {defaults.includes(o.id) && <span className="text-[10px] text-muted-foreground">{t('pc.default')}</span>}
+                {defaults.includes(o.id) && <span className="text-caption text-muted-foreground">{t('pc.default')}</span>}
                 <CostMark n={costs?.[o.id]} />
               </span>
             </SelectItem>
@@ -227,11 +227,11 @@ function OptionPicker({
                 onFocus={() => setHintId(o.id)}
                 className={cn(
                   'flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-left text-xs transition-colors',
-                  on ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground',
+                  on ? 'border-cta bg-cta/15 text-foreground' : 'border-border text-muted-foreground hover:bg-accent hover:text-foreground',
                 )}
               >
                 <span>{o.label}</span>
-                {defaults.includes(o.id) && <span className="text-[9px] uppercase tracking-wide text-muted-foreground/80">{t('pc.default')}</span>}
+                {defaults.includes(o.id) && <span className="text-caption uppercase tracking-wide text-muted-foreground/80">{t('pc.default')}</span>}
                 <CostMark n={costs?.[o.id]} />
               </button>
             )
@@ -283,7 +283,7 @@ function OptionPicker({
               {o.label}
               {o.hint && <span className="block text-xs font-normal leading-snug text-muted-foreground">{o.hint}</span>}
             </span>
-            {defaults.includes(o.id) && <span className="mt-0.5 shrink-0 text-[10px] text-muted-foreground">{t('pc.default')}</span>}
+            {defaults.includes(o.id) && <span className="mt-0.5 shrink-0 text-caption text-muted-foreground">{t('pc.default')}</span>}
             <CostMark n={costs?.[o.id]} className="mt-0.5" />
           </button>
         )

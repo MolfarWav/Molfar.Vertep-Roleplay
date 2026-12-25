@@ -69,7 +69,8 @@ import { cardTalkativeness, guessTalkativeness } from '@/lib/talkativeness'
 import { TabBlocks, TabWiden, useTabWidth } from '@/components/ui/tab-blocks'
 
 function TokenBadge({ text }: { text: string }) {
-  return <Badge variant="outline" className="text-[10px] text-muted-foreground">{formatTokens(estimateTokens(text))} tok</Badge>
+  const t = useT()
+  return <Badge variant="outline" className="text-caption text-muted-foreground">{formatTokens(estimateTokens(text))} {t('u.characterEditor.tok')}</Badge>
 }
 
 const TAB_ICONS: Record<string, PhosphorIcon> = {
@@ -211,7 +212,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
       if (!alive) return
       setVoiceOptions([
         ...vs.map((v) => ({ value: v, label: edgeVoiceLabel(v) })),
-        ...ENGINE_VOICES.map((v) => ({ value: v, label: `${v} (endpoint)` })),
+        ...ENGINE_VOICES.map((v) => ({ value: v, label: `${v} ${t('u.characterEditor.endpoint')}` })),
       ])
     })
     return () => { alive = false }
@@ -367,13 +368,13 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
         {layoutMode.editing && <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-xs" data-testid="edit-panel-tabs">
           <LayoutToolbar mode={layoutMode} className="w-full" />
           <Button type="button" size="sm" variant="outline" className="max-md:hidden" onClick={() => saveTabs({ ...tabPrefs, vertical: !tabPrefs.vertical })}>
-            <RotateTabs />{tabPrefs.vertical ? (ukrainian ? 'Вкладки зверху' : 'Tabs on top') : (ukrainian ? 'Вкладки збоку' : 'Tabs on side')}
+            <RotateTabs />{tabPrefs.vertical ? t('u.characterEditor.tabsOnTop') : t('u.characterEditor.tabsOnSide')}
           </Button>
-          <span className="text-muted-foreground">{ukrainian ? 'Тягніть вкладки, щоб переставити (або Alt + стрілки).' : 'Drag the tabs to reorder them (or Alt + arrows).'}</span>
+          <span className="text-muted-foreground">{t('u.characterEditor.dragTabsHint')}</span>
           <span className="font-medium">{t(`editor.tab.${openTab}` as MsgKey)}</span>
           <Button type="button" variant="outline" size="sm" aria-pressed={isPinned(openTab)} onClick={() => pinTab(openTab)}>
             <TabPin weight={isPinned(openTab) ? 'fill' : 'regular'} />
-            {isPinned(openTab) ? (ukrainian ? 'Відкріпити' : 'Unpin tab') : (ukrainian ? 'Закріпити' : 'Pin tab')}
+            {isPinned(openTab) ? t('u.characterEditor.unpinTab') : t('u.characterEditor.pinTab')}
           </Button>
         </div>}
         <div className={cn('min-w-0', tabPrefs.vertical && 'md:grid md:grid-cols-[12rem_minmax(0,1fr)] md:items-start')}>
@@ -462,7 +463,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             <TabsContent value="core">
               {!c.isGroup && <div className="mb-4"><CreatorNotesView key={c.id} id={c.id} notes={c.creatorNotes} multilingual={c.creatorNotesMultilingual} creator={c.creator} /></div>}
               <LayoutGrid mode={layoutMode} onWiden={tabWidth.widen} widenRight items={[
-                { id: 'portrait', label: ukrainian ? 'Портрет' : 'Portrait', span: 1, content: (
+                { id: 'portrait', label: t('u.characterEditor.portrait'), span: 1, content: (
                   <div className="flex flex-col items-center gap-2">
                     <input ref={avatarInput} type="file" accept="image/*" className="hidden" onChange={(e) => { void changeAvatar(e.target.files?.[0]); e.target.value = '' }} />
                     {c.avatar ? <button type="button" onClick={() => setZoom({ src: c.avatar, title: t('ce.portraitOf', { name: c.name }) })} className="cursor-zoom-in rounded-lg" aria-label={t('ce.openPortrait')}><img src={c.avatar} alt={t('ce.avatarAlt', { name: c.name })} className="size-20 rounded-lg object-cover sm:size-28" /></button> : <img src={DEFAULT_AVATAR} alt={t('ce.avatarAlt', { name: c.name })} className="size-20 rounded-lg object-cover sm:size-28" />}
@@ -492,6 +493,18 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 rows={5}
                 translate
               /></Marked>) },
+                { id: 'personality', label: t('ce.personality'), content: (
+              <Marked id="personality"><VariantField
+                label={t('ce.personality')}
+                hint={t('ce.personalityHint')}
+                value={c.personality}
+                onChange={(v) => up({ personality: v })}
+                variants={c.personalityVariants}
+                onVariantsChange={(personalityVariants) => up({ personalityVariants })}
+                rows={2}
+                translate
+              /></Marked>
+                ) },
                 // before the messages: the greetings can be long, and the block was not found under them
                 { id: 'scenario', label: t('ce.scenario'), content: (
                   <div className="flex flex-col gap-3">
@@ -551,10 +564,10 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
 
             {!c.isGroup && (
               <TabsContent value="profile" className="flex flex-col gap-4">
-                <ErrorBoundary resetKey={c.id} what="The profile">
+                <ErrorBoundary resetKey={c.id} what={t('err.what.profile')}>
                   <ProfileTab layout={layoutMode} c={c} up={up} tasks={tasks} onOpenRelations={() => showPanel('relations')} onOpenMemory={() => showPanel('memory')} />
                 </ErrorBoundary>
-                <ErrorBoundary resetKey={c.id} what="The wardrobe">
+                <ErrorBoundary resetKey={c.id} what={t('err.what.wardrobe')}>
                   <TabBlocks mode={layoutMode} items={[{ id: 'wardrobe', label: t('ce.wardrobe.title'), content: <WardrobeEditor c={c} up={up} /> }]} />
                 </ErrorBoundary>
               </TabsContent>
@@ -562,7 +575,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
 
             {!c.isGroup && (
               <TabsContent value="relations" className="flex flex-col gap-4">
-                <ErrorBoundary resetKey={c.id} what="The relations">
+                <ErrorBoundary resetKey={c.id} what={t('err.what.relations')}>
                   <RelationsTab layout={layoutMode} c={c} up={up} tasks={tasks} onOpenProfile={() => showPanel('profile')} />
                 </ErrorBoundary>
               </TabsContent>
@@ -591,33 +604,21 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 <div className="flex flex-col gap-1">
                   <Label className="text-xs">{t('ce.atDepth')}</Label>
                   <Input type="number" value={c.depthPrompt.depth} onChange={(e) => up({ depthPrompt: { ...c.depthPrompt, depth: Number(e.target.value) } })} aria-label={t('ce.depth')} />
-                  <FieldDescription className="text-[11px]">{t('ce.depthHint')}</FieldDescription>
+                  <FieldDescription className="text-caption">{t('ce.depthHint')}</FieldDescription>
                 </div>
                 <div className="flex flex-col gap-1">
                   <Label className="text-xs">{t('ce.role')}</Label>
                   <Select value={c.depthPrompt.role} onValueChange={(v) => up({ depthPrompt: { ...c.depthPrompt, role: v as never } })}>
                     <SelectTrigger aria-label={t('ce.depthRole')}><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="system">system</SelectItem>
-                      <SelectItem value="user">user</SelectItem>
-                      <SelectItem value="assistant">assistant</SelectItem>
+                      <SelectItem value="system">{t('u.characterEditor.roleSystem')}</SelectItem>
+                      <SelectItem value="user">{t('u.characterEditor.roleUser')}</SelectItem>
+                      <SelectItem value="assistant">{t('u.characterEditor.roleAssistant')}</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FieldDescription className="text-[11px]">{t('ce.roleHint')}</FieldDescription>
+                  <FieldDescription className="text-caption">{t('ce.roleHint')}</FieldDescription>
                 </div>
               </div>
-                ) },
-                { id: 'personality', label: t('ce.personality'), content: (
-              <Marked id="personality"><VariantField
-                label={t('ce.personality')}
-                hint={t('ce.personalityHint')}
-                value={c.personality}
-                onChange={(v) => up({ personality: v })}
-                variants={c.personalityVariants}
-                onVariantsChange={(personalityVariants) => up({ personalityVariants })}
-                rows={2}
-                translate
-              /></Marked>
                 ) },
                 { id: 'notes', label: t('ce.creatorNotes'), content: (
               <div className="flex flex-col gap-1">
@@ -625,7 +626,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 <p className="text-xs text-muted-foreground">{t('ce.creatorNotesHint')}</p>
               </div>
                 ) },
-                { id: 'talk', label: ukrainian ? 'Балакучість' : 'Talkativeness', content: (
+                { id: 'talk', label: t('u.characterEditor.talkativeness'), content: (
               <TalkativenessField
                 value={(c.cardExtras?.extensions as { talkativeness?: unknown } | undefined)?.talkativeness}
                 guessFrom={`${c.description}\n${c.personality}`}
@@ -651,7 +652,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             {/* stays mounted behind the other tabs: an unsaved working copy must not vanish on a tab switch */}
             {!c.isGroup && (
               <TabsContent value="soul" keepMounted className="min-w-0">
-                <ErrorBoundary resetKey={c.id} what="The soul">
+                <ErrorBoundary resetKey={c.id} what={t('err.what.soul')}>
                   <SoulTab layout={tab === 'soul' ? layoutMode : { ...layoutMode, id: 'character.soul', editing: false }} key={c.id} c={character} tasks={tasks} active={tab === 'soul'} onStatus={setSoulStatus} onSide={setSoulSide} />
                 </ErrorBoundary>
               </TabsContent>
@@ -659,7 +660,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
 
             {!c.isGroup && (
               <TabsContent value="memory" className="flex flex-col gap-4">
-                <ErrorBoundary resetKey={c.id} what="The memory">
+                <ErrorBoundary resetKey={c.id} what={t('err.what.memory')}>
                   <MemoryTab key={c.id} c={c} layout={layoutMode} />
                 </ErrorBoundary>
               </TabsContent>
@@ -677,17 +678,17 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 <Textarea
                   value={c.css}
                   onChange={(e) => up({ css: e.target.value })}
-                  placeholder={'.mes_text q { color: #ffb454; }\n.mes_text { font-style: italic; }'}
+                  placeholder={t('u.characterEditor.cssPlaceholder')}
                   className="min-h-24 font-mono text-xs"
                   aria-label={t('ce.css')}
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-caption text-muted-foreground">
                   {t('ce.cssNote')}{' '}
                   <code className="font-mono">.mes_text</code>.
                 </p>
               </div>
                 ) },
-                { id: 'colors', label: ukrainian ? 'Кольори' : 'Colors', content: (<div className="flex flex-col gap-3">
+                { id: 'colors', label: t('u.characterEditor.colors'), content: (<div className="flex flex-col gap-3">
               {([['name', t('ce.colorName')], ['dialogue', t('ce.colorDialogue')], ['bubble', t('ce.colorBubble')]] as const).map(([key, label]) => (
                 <div key={key} className="flex items-center gap-3">
                   <Label className="w-36 text-xs">{label}</Label>
@@ -709,7 +710,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 <Palette className="size-4" aria-hidden="true" />{t('ce.fromAvatar')}
               </Button>
                 </div>) },
-                { id: 'voices', label: ukrainian ? 'Голоси' : 'Voices', content: <VoicesEditor voices={c.voices ?? []} onChange={(voices) => up({ voices })} /> },
+                { id: 'voices', label: t('u.characterEditor.voices'), content: <VoicesEditor voices={c.voices ?? []} onChange={(voices) => up({ voices })} /> },
               ]} />
             </TabsContent>
 
@@ -718,7 +719,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             </TabsContent>
 
             <TabsContent value="gallery" className="flex flex-col gap-3">
-              <TabBlocks mode={layoutMode} items={[{ id: 'gallery', label: ukrainian ? 'Галерея' : 'Gallery', content: (<div className="flex flex-col gap-3">
+              <TabBlocks mode={layoutMode} items={[{ id: 'gallery', label: t('u.characterEditor.gallery'), content: (<div className="flex flex-col gap-3">
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
                 {pagedGallery.map((g) => (
                   <button
@@ -806,13 +807,13 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
             </TabsContent>
 
             <TabsContent value="regex" className="flex flex-col gap-2">
-              <TabBlocks mode={layoutMode} items={[{ id: 'regex', label: ukrainian ? 'Правила' : 'Scripts', content: (<div className="flex flex-col gap-2">
+              <TabBlocks mode={layoutMode} items={[{ id: 'regex', label: t('u.characterEditor.scripts'), content: (<div className="flex flex-col gap-2">
               <p className="text-xs text-muted-foreground">{t('ce.regexNote')}</p>
               {regexScripts.filter((r) => r.scope === 'character' && r.scopeTargetId === c.id).map((r) => (
                 <div key={r.id} className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-sm">
                   <code className="text-xs text-muted-foreground">/{r.find}/{r.flags}</code>
                   <span>{r.name}</span>
-                  <Badge variant={r.enabled ? 'secondary' : 'outline'} className="ml-auto text-[10px]">{r.enabled ? t('ce.on') : t('ce.off')}</Badge>
+                  <Badge variant={r.enabled ? 'secondary' : 'outline'} className="ml-auto text-caption">{r.enabled ? t('ce.on') : t('ce.off')}</Badge>
                 </div>
               ))}
               </div>) }]} />
@@ -820,7 +821,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
 
             <TabsContent value="voice" className="flex flex-col gap-3">
               <TabBlocks mode={layoutMode} items={[
-                { id: 'tts', label: ukrainian ? 'Озвучення' : 'Speech', content: (<div className="flex flex-col gap-3">
+                { id: 'tts', label: t('u.characterEditor.speech'), content: (<div className="flex flex-col gap-3">
               <p className="text-xs text-muted-foreground">
                 {t('ce.ttsNote')}
               </p>
@@ -898,15 +899,15 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 return (
                   <div key={String(key)} className="flex flex-col gap-1 rounded-md border border-border p-2 text-xs">
                     <span className="font-semibold uppercase tracking-wider text-muted-foreground">
-                      {String(key)} {changed && <Badge variant="outline" className="ml-1 text-[10px] text-primary">{t('ce.changed')}</Badge>}
+                      {String(key)} {changed && <Badge variant="outline" className="ml-1 text-caption text-cta">{t('ce.changed')}</Badge>}
                     </span>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="flex flex-col gap-0.5">
-                        <span className="text-[10px] text-muted-foreground">{t('ce.snapshot')}</span>
+                        <span className="text-caption text-muted-foreground">{t('ce.snapshot')}</span>
                         <p className="max-h-24 overflow-y-auto whitespace-pre-wrap">{snapText}</p>
                       </div>
                       <div className="flex flex-col gap-0.5">
-                        <span className="text-[10px] text-muted-foreground">{t('ce.current')}</span>
+                        <span className="text-caption text-muted-foreground">{t('ce.current')}</span>
                         <p className="max-h-24 overflow-y-auto whitespace-pre-wrap">{cur}</p>
                       </div>
                     </div>
@@ -969,7 +970,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 <li key={v.id} className="flex items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-sm">
                   <ClockCounterClockwise className="size-4 text-muted-foreground" aria-hidden="true" />
                   {v.label}
-                  <span className="text-[11px] text-muted-foreground">{new Date(v.savedAt).toLocaleString()}</span>
+                  <span className="text-caption text-muted-foreground">{new Date(v.savedAt).toLocaleString()}</span>
                   <div className="ml-auto flex gap-1">
                     <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => { setCompareVersion(v); setVersionsOpen(false) }}>{t('ce.compare')}</Button>
                     <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => {
@@ -1018,7 +1019,7 @@ function Field({ id, label, hint, description, value, onChange, rows = 3, mono =
         {translate && <FieldTranslateButton label={label} value={value} onChange={onChange} />}
       </div>
       <Textarea value={value} rows={rows} onChange={(e) => onChange(e.target.value)} aria-label={label} className={mono ? 'font-mono text-xs' : 'text-sm'} />
-      {description && <FieldDescription className="text-[11px]">{description}</FieldDescription>}
+      {description && <FieldDescription className="text-caption">{description}</FieldDescription>}
     </Marked>
   )
 }

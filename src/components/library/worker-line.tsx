@@ -121,7 +121,7 @@ export function WorkerLine({
             <div className="text-xs break-words text-muted-foreground">{secondary}</div>
           )}
           {detailParts.length > 0 && (
-            <div className="text-[11px] leading-snug break-words text-muted-foreground">
+            <div className="text-caption leading-snug break-words text-muted-foreground">
               {detailParts.join(' · ')}
             </div>
           )}
@@ -138,7 +138,7 @@ export function WorkerLine({
                 <Button size="sm" className="min-h-10 sm:min-h-8" disabled={busy} onClick={() => settle(retryLitScene, s)}>{t('lit.w.refusedRetry')}</Button>
                 <Button size="sm" variant="outline" className="min-h-10 sm:min-h-8" disabled={busy} onClick={() => settle(leaveLitScene, s)}>{t('lit.w.refusedLeave')}</Button>
               </div>
-              <div className="text-[11px] leading-snug text-muted-foreground">{t('lit.w.refusedHint')}</div>
+              <div className="text-caption leading-snug text-muted-foreground">{t('lit.w.refusedHint')}</div>
             </>
           )}
         </div>
@@ -146,7 +146,7 @@ export function WorkerLine({
 
       {(rebuilding || worker?.rebuild) && (
         <div className="flex flex-col gap-1.5">
-          <div className="text-xs text-primary">
+          <div className="text-xs text-cta">
             {t('lit.w.rebuild', { n: buildN, total: buildTotal })}
           </div>
           <div className="h-1 overflow-hidden rounded bg-muted">

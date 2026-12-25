@@ -292,7 +292,7 @@ export function Composer({ chatId }: { chatId: ID }) {
     let pool: AcItem[] = []
     if (trigger.type === "slash") pool = getSlashCommands(qrSets, !!imageGen?.enabled)
     else if (trigger.type === "macro") pool = MACROS.map((m) => ({
-      key: m.name, label: `{{${m.name}}}`, insert: `{{${m.name}}}`, hint: m.hint, kind: "macro" as const,
+      key: m.name, label: `{{${m.name}}}`, insert: `{{${m.name}}}`, hintKey: m.hintKey, kind: "macro" as const,
     }))
     else if (trigger.type === "mention" && character?.members) pool = character.members
       .map((id) => characters.find((c) => c.id === id))
@@ -562,7 +562,7 @@ export function Composer({ chatId }: { chatId: ID }) {
       ] },
       { id: 'write', title: t('composer.group.compose'), tone: 'sky', actions: [
         act('polish', t('composer.polish'), 'actions.composer.polish', <Sparkle />, polish, { disabled: isStreaming || !canPolish }),
-        act('expand', t('composer.expandEditor'), 'actions.composer.expand', <ArrowsOut />, () => setExpandOpen(true), { note: <span className="shrink-0 text-[10px] text-muted-foreground">⇧Tab</span> }),
+        act('expand', t('composer.expandEditor'), 'actions.composer.expand', <ArrowsOut />, () => setExpandOpen(true), { note: <span className="shrink-0 text-caption text-muted-foreground">⇧Tab</span> }),
         act('direction', t('sd.menu'), 'actions.composer.direction', <FilmSlate />, insertDirection, { note: <span className="shrink-0 font-mono text-xs text-muted-foreground" aria-hidden="true">[[ ]]</span> }),
         ...(diceAction ? [{ ...diceAction, icon: <DiceFive />, disabled: isStreaming }] : []),
         // only offered once the extension is switched on, so the menu does not advertise a feature that would just error
@@ -610,7 +610,7 @@ export function Composer({ chatId }: { chatId: ID }) {
               ) : (
                 <FileText className="size-5 text-muted-foreground" aria-hidden />
               )}
-              <span className="max-w-32 truncate text-[11px]">{a.name}</span>
+              <span className="max-w-32 truncate text-caption">{a.name}</span>
               <button
                 type="button"
                 onClick={() => setAttachments((prev) => prev.filter((x) => x.id !== a.id))}
@@ -730,7 +730,7 @@ export function Composer({ chatId }: { chatId: ID }) {
             Continue and Another stay in the "+" menu, so the composer keeps to two rows */}
         {wide && !isStreaming && (
           <div className="flex min-w-0 items-center gap-1" role="group" aria-label={t('composer.quickMoves')}>
-            <Button variant="outline" size="sm" className="h-9 gap-1 max-md:h-11 max-sm:hidden border-primary/50 bg-primary/15 px-2.5 text-xs font-semibold text-primary hover:bg-primary/25 hover:text-primary" onClick={() => continueReply(chatId)} title={t('composer.continueTitle')}>
+            <Button variant="outline" size="sm" className="h-9 gap-1 max-md:h-11 max-sm:hidden border-cta/50 bg-cta/15 px-2.5 text-xs font-semibold text-cta hover:bg-cta/25 hover:text-cta" onClick={() => continueReply(chatId)} title={t('composer.continueTitle')}>
               <CaretDoubleRight className="size-4" aria-hidden="true" /><span className="max-[380px]:sr-only">{t('composer.continue')}</span>
             </Button>
             <Button variant="outline" size="sm" className="h-9 gap-1 max-md:h-11 border-group/50 bg-group/15 px-2.5 text-xs font-semibold text-group hover:bg-group/25 hover:text-group" onClick={writeForMe} title={t('composer.writeForMeTitle')}>

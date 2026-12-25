@@ -11,10 +11,15 @@ import { Switch } from '@/components/ui/switch'
 import { useApp } from '@/lib/store'
 import { fetchEdgeVoices, fetchSpeechEndpoints, type SpeechEndpointInfo } from '@/lib/engine'
 import { edgeVoiceLabel, speakText, stopSpeaking, TTS_PROVIDERS } from '@/lib/tts'
+import { useT } from '@/hooks/use-t'
+import type { MsgKey } from '@/lib/i18n'
 
 const TEST_LINE = 'The lantern light caught the rain as she stepped into the alley.'
 
+const PROVIDER_KEY: Record<string, MsgKey> = { None: 'tts.none', 'System (Web Speech)': 'tts.system', Engine: 'tts.engine' }
+
 export function TtsTab() {
+  const t = useT()
   const tts = useApp((s) => s.settings.tts)
   const updateSettings = useApp((s) => s.updateSettings)
   const up = (patch: Partial<typeof tts>) => updateSettings({ tts: { ...tts, ...patch } })
@@ -38,9 +43,9 @@ export function TtsTab() {
     setTesting(true)
     try {
       const played = await speakText(TEST_LINE, tts)
-      if (!played) toast.info('Pick a provider first')
+      if (!played) toast.info(t('u.ttsTab.pickProviderFirst'))
     } catch (e) {
-      toast.error('TTS failed', { description: (e as Error).message })
+      toast.error(t('u.ttsTab.ttsFailed'), { description: (e as Error).message })
     } finally {
       setTesting(false)
     }
@@ -50,16 +55,16 @@ export function TtsTab() {
     <div className="flex max-w-lg flex-col gap-4">
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <SpeakerHigh className="size-4 shrink-0" aria-hidden="true" />
-        Per-message Speak and auto-play, from the browser’s voices or the engine.
+        {t('u.ttsTab.subtitle')}
       </p>
       <FieldGroup>
         <Field>
-          <FieldLabel>Provider</FieldLabel>
+          <FieldLabel>{t('u.ttsTab.provider')}</FieldLabel>
           <Select value={tts.provider || TTS_PROVIDERS[0]} onValueChange={(v) => v && up({ provider: v })}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue>{(v: string) => t(PROVIDER_KEY[v] ?? 'tts.none')}</SelectValue></SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {TTS_PROVIDERS.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                {TTS_PROVIDERS.map((p) => <SelectItem key={p} value={p}>{t(PROVIDER_KEY[p])}</SelectItem>)}
               </SelectGroup>
             </SelectContent>
           </Select>
@@ -68,19 +73,19 @@ export function TtsTab() {
         {isEngine && (
           <>
             <Field>
-              <FieldLabel>Engine voice source</FieldLabel>
+              <FieldLabel>{t('u.ttsTab.engineVoiceSource')}</FieldLabel>
               <Select
                 value={tts.engineProvider ?? 'edge'}
                 onValueChange={(v) => v && up({ engineProvider: v, narratorVoice: v === 'edge' ? 'en-US-AriaNeural' : (endpoints.find((e) => e.id === v)?.voice ?? 'alloy') })}
               >
-                <SelectTrigger aria-label="Engine voice source">
+                <SelectTrigger aria-label={t('u.ttsTab.engineVoiceSource')}>
                   <SelectValue>
-                    {(v) => v === 'edge' ? 'Edge voices (free, no key)' : (endpoints.find((e) => e.id === v)?.name ?? String(v))}
+                    {(v) => v === 'edge' ? t('u.ttsTab.edgeVoices') : (endpoints.find((e) => e.id === v)?.name ?? String(v))}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectItem value="edge">Edge voices (free, no key)</SelectItem>
+                    <SelectItem value="edge">{t('u.ttsTab.edgeVoices')}</SelectItem>
                     {endpoints.map((e) => (
                       <SelectItem key={e.id} value={e.id}>{e.name} · {e.model}</SelectItem>
                     ))}
@@ -91,12 +96,12 @@ export function TtsTab() {
 
             {engineIsEdge ? (
               <Field>
-                <FieldLabel>Voice</FieldLabel>
+                <FieldLabel>{t('u.ttsTab.voice')}</FieldLabel>
                 <Select
                   value={(edgeVoices.length ? edgeVoices : ['en-US-AriaNeural']).includes(tts.narratorVoice) ? tts.narratorVoice : 'en-US-AriaNeural'}
                   onValueChange={(v) => v && up({ narratorVoice: v })}
                 >
-                  <SelectTrigger aria-label="Voice">
+                  <SelectTrigger aria-label={t('u.ttsTab.voice')}>
                     <SelectValue>{(v) => edgeVoiceLabel(String(v))}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -111,23 +116,23 @@ export function TtsTab() {
             ) : (
               <>
                 <Field>
-                  <FieldLabel>Speech model</FieldLabel>
+                  <FieldLabel>{t('u.ttsTab.speechModel')}</FieldLabel>
                   <Input
                     value={tts.model}
                     onChange={(e) => up({ model: e.target.value })}
                     placeholder={activeEndpoint?.model ?? 'tts-1'}
                     className="font-mono text-xs"
-                    aria-label="Speech model"
+                    aria-label={t('u.ttsTab.speechModel')}
                   />
                 </Field>
                 <Field>
-                  <FieldLabel>Voice</FieldLabel>
+                  <FieldLabel>{t('u.ttsTab.voice')}</FieldLabel>
                   <Input
                     value={tts.narratorVoice}
                     onChange={(e) => up({ narratorVoice: e.target.value })}
                     placeholder={activeEndpoint?.voice ?? 'alloy'}
                     className="font-mono text-xs"
-                    aria-label="Voice"
+                    aria-label={t('u.ttsTab.voice')}
                   />
                 </Field>
               </>
@@ -136,48 +141,48 @@ export function TtsTab() {
         )}
         {isSystem && (
           <Field>
-            <FieldLabel>Narrator voice</FieldLabel>
+            <FieldLabel>{t('u.ttsTab.narratorVoice')}</FieldLabel>
             <Input
               value={tts.narratorVoice}
               onChange={(e) => up({ narratorVoice: e.target.value })}
-              placeholder="matches your OS voice list, e.g. aria / google us english"
+              placeholder={t('u.ttsTab.osVoicePlaceholder')}
               className="text-xs"
-              aria-label="Narrator voice"
+              aria-label={t('u.ttsTab.narratorVoice')}
             />
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Matched loosely against the browser&apos;s voice names (per-message Speak + auto-play).
+            <p className="text-caption leading-relaxed text-muted-foreground">
+              {t('u.ttsTab.matchedLoosely')}
             </p>
           </Field>
         )}
 
         <Field>
-          <FieldLabel>Speed: {tts.speed.toFixed(2)}x</FieldLabel>
+          <FieldLabel>{t('u.ttsTab.speed', { speed: tts.speed.toFixed(2) })}</FieldLabel>
           <Slider value={[tts.speed]} min={0.5} max={2} step={0.05} onValueChange={(v) => up({ speed: (Array.isArray(v) ? v[0] : (v as number)) })} />
         </Field>
 
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => void test()} disabled={testing || tts.provider === 'None'}>
-            Test voice
+            {t('u.ttsTab.testVoice')}
           </Button>
           <Button variant="ghost" size="sm" onClick={() => stopSpeaking()}>
-            Stop
+            {t('u.ttsTab.stop')}
           </Button>
         </div>
 
         <Field orientation="horizontal">
-          <FieldLabel htmlFor="tts-auto">Auto-play new replies</FieldLabel>
+          <FieldLabel htmlFor="tts-auto">{t('u.ttsTab.autoPlayNewReplies')}</FieldLabel>
           <Switch id="tts-auto" checked={tts.autoPlay} onCheckedChange={(v) => up({ autoPlay: v })} />
         </Field>
         <Field orientation="horizontal">
-          <FieldLabel htmlFor="tts-quotes">Only narrate quotes</FieldLabel>
+          <FieldLabel htmlFor="tts-quotes">{t('u.ttsTab.onlyNarrateQuotes')}</FieldLabel>
           <Switch id="tts-quotes" checked={tts.onlyQuotes} onCheckedChange={(v) => up({ onlyQuotes: v })} />
         </Field>
         <Field orientation="horizontal">
-          <FieldLabel htmlFor="tts-ast">Skip *asterisked* text</FieldLabel>
+          <FieldLabel htmlFor="tts-ast">{t('u.ttsTab.skipAsterisked')}</FieldLabel>
           <Switch id="tts-ast" checked={tts.skipAsterisks} onCheckedChange={(v) => up({ skipAsterisks: v })} />
         </Field>
         <Field orientation="horizontal">
-          <FieldLabel htmlFor="tts-code">Skip code blocks</FieldLabel>
+          <FieldLabel htmlFor="tts-code">{t('u.ttsTab.skipCodeBlocks')}</FieldLabel>
           <Switch id="tts-code" checked={tts.skipCodeblocks} onCheckedChange={(v) => up({ skipCodeblocks: v })} />
         </Field>
       </FieldGroup>

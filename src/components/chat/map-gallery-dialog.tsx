@@ -67,7 +67,7 @@ export function MapGalleryDialog({ packs, current, open, onOpenChange, onPick }:
                 data-map-kind={k}
                 className={cn(
                   'inline-flex min-h-8 items-center rounded-full border px-3 text-xs max-md:min-h-10',
-                  k === kind ? 'border-primary bg-primary/15 font-semibold' : 'border-input text-muted-foreground hover:bg-accent hover:text-foreground',
+                  k === kind ? 'border-cta bg-cta/15 font-semibold' : 'border-input text-muted-foreground hover:bg-accent hover:text-foreground',
                 )}
               >
                 {label(k)}
@@ -83,7 +83,7 @@ export function MapGalleryDialog({ packs, current, open, onOpenChange, onPick }:
                 aria-label={`${label(kind)} ${i + 1}`}
                 onClick={() => { onPick(m.key); onOpenChange(false) }}
                 data-map={m.key}
-                className={cn('overflow-hidden rounded-md border bg-muted/40 hover:ring-2 hover:ring-primary/60', current === m.key ? 'border-primary ring-2 ring-primary' : 'border-border')}
+                className={cn('overflow-hidden rounded-md border bg-muted/40 hover:ring-2 hover:ring-cta/60', current === m.key ? 'border-cta ring-2 ring-cta' : 'border-border')}
               >
                 <img src={mapPackUrl(m.key, true)} alt="" draggable={false} className="aspect-video w-full object-cover" />
               </button>

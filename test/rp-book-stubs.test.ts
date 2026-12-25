@@ -204,7 +204,7 @@ describe("export loads the card's own book first", () => {
   it("loadOwnBooks throws rather than let an export go out without the book", async () => {
     useApp.setState({ lorebooks: [stubOf("a", 45)] });
     routes = () => json({ error: "down" }, 500);
-    await expect(storeMod.loadOwnBooks([card("a")])).rejects.toThrow(/lorebook/);
+    await expect(storeMod.loadOwnBooks([card("a")])).rejects.toThrow(/Could not load Lore a/);
   });
 
   it("loadOwnBooks leaves a card with no book in the library alone", async () => {

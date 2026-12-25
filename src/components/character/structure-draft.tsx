@@ -13,6 +13,7 @@ import { DEFAULT_AVATAR } from '@/lib/utils'
 import { compileProfile, compileProfileText, draftKeepingRetired, emptyFields, profileName, type Profile, type ProfileDraft } from '@/lib/profile'
 import { fieldLabel, type SectionKey } from '@/components/profile/profile-form'
 import type { ModelInfo } from '@/lib/types'
+import { t as tNow } from '@/lib/i18n'
 
 /** Whose draft: a character's or a persona's (plugins/profile files one per target). */
 export type DraftTarget = { characterId: string } | { personaId: string }
@@ -38,6 +39,7 @@ export type FillStep = {
 /** "Structure it" and "Fill empty": one model call each (plugins/profile). The
  *  result is a draft shown in the panel below; nothing changes until Accept. */
 export function useProfileDraft(target: DraftTarget, onAccept: (d: ProfileDraft) => void, extra?: (kind: 'structure' | 'fill') => Record<string, unknown>) {
+  const t = useT()
   const [draft, setDraft] = useState<ProfileDraft | null>(null)
   const [busy, setBusy] = useState<Busy>(null)
   /** Which part of a long card Structure it is on: { part: 2, parts: 4 }. */
@@ -55,7 +57,7 @@ export function useProfileDraft(target: DraftTarget, onAccept: (d: ProfileDraft)
 
   /** One /profile/fill call; the draft it filed, or null after a toast about what went wrong. */
   const postFill = async (step: FillStep, mergeAt: number | undefined): Promise<ProfileDraft | null> => {
-    const what = step.what ?? (step.replace ? 'Read from picture' : 'Fill empty')
+    const what = step.what ?? tNow(step.replace ? 'sd.readPicture' : 'sd.fillEmpty')
     const body = {
       fields: step.fields,
       ...(step.image ? { image: step.image } : {}),
@@ -68,9 +70,9 @@ export function useProfileDraft(target: DraftTarget, onAccept: (d: ProfileDraft)
     try {
       const r = await j<{ ok?: boolean; draft?: ProfileDraft; error?: string }>('/profile/fill', { method: 'POST', body: JSON.stringify({ [idKey]: idValue, ...extra?.('fill'), ...body }) })
       if (r.ok && r.draft) { setDraft(r.draft); return r.draft }
-      toast.error(`${what} failed: ${r.error ?? 'no answer'}`)
+      toast.error(t('u.structureDraft.failed', { what, error: r.error ?? t('u.structureDraft.noAnswer') }))
     } catch (e) {
-      toast.error(`${what} failed: ${String((e as Error).message ?? e)}`)
+      toast.error(t('u.structureDraft.failed', { what, error: String((e as Error).message ?? e) }))
     }
     return null
   }
@@ -80,7 +82,7 @@ export function useProfileDraft(target: DraftTarget, onAccept: (d: ProfileDraft)
     try {
       for (let part = 0; ; ) {
         const r = await j<{ ok?: boolean; draft?: ProfileDraft; error?: string; part?: number; parts?: number; done?: boolean }>('/profile/structure', { method: 'POST', body: JSON.stringify({ [idKey]: idValue, ...extra?.('structure'), part }) })
-        if (!r.ok || !r.draft) { toast.error(`Structure it failed: ${r.error ?? 'no answer'}`); return false }
+        if (!r.ok || !r.draft) { toast.error(t('u.structureDraft.structureFailed', { error: r.error ?? t('u.structureDraft.noAnswer') })); return false }
         if (r.done === false && typeof r.parts === 'number') {
           part = (r.part ?? part) + 1
           setProgress({ part: part + 1, parts: r.parts })
@@ -90,7 +92,7 @@ export function useProfileDraft(target: DraftTarget, onAccept: (d: ProfileDraft)
         return true
       }
     } catch (e) {
-      toast.error(`Structure it failed: ${String((e as Error).message ?? e)}`)
+      toast.error(t('u.structureDraft.structureFailed', { error: String((e as Error).message ?? e) }))
       return false
     } finally {
       setBusy(null)
@@ -162,7 +164,7 @@ export function useVisionModel(tasks: Pick<CardTasksState, 'edit' | 'setEdit'>) 
     const m = models.find((x) => x.ref === ref)
     return m ? `${m.provider} · ${m.id}` : (ref ?? '').replace(/^c_[^/]*\//, '')
   }
-  const settingsLabel = engineRef ? `From Settings: ${named(engineRef)}` : 'From Settings: none reads pictures'
+  const settingsLabel = tNow('sd.fromSettings', undefined, { model: engineRef ? named(engineRef) : tNow('sd.noVision') })
   return { models, value, setValue, engineRef, override, active, reader, ready, named, settingsLabel }
 }
 export type VisionModel = ReturnType<typeof useVisionModel>
@@ -180,9 +182,10 @@ export function toBase64(bytes: Uint8Array): string {
  *  with that model's own limits; every other field goes to the card's task model, text only. A request for both is
  *  two calls that file one proposal. `text` is the card's text, for sizing the limits. */
 export function useFillEmpty(d: ProfileDraftState, profile: Profile | null, avatar: string | undefined, vision: VisionModel, tasks: Pick<CardTasksState, 'requestForModel'>, text: string, member?: Member) {
+  const t = useT()
   const run = async (section?: SectionKey) => {
     const fields = emptyFields(profile ?? {}, section)
-    if (!Object.keys(fields).length) { toast.info('Nothing is empty here.'); return }
+    if (!Object.keys(fields).length) { toast.info(t('u.structureDraft.nothingEmpty')); return }
     // another character of the card: the portrait is not theirs, so the text alone is read (found by name)
     if (member) { await d.runFillSteps([{ fields, member }]); return }
     const { appearance, ...rest } = fields
@@ -190,13 +193,13 @@ export function useFillEmpty(d: ProfileDraftState, profile: Profile | null, avat
     if (appearance && vision.active && hasPortrait(avatar)) {
       const img = await readImage(avatar)
       if (img) image = { data: toBase64(img.bytes), mimeType: `image/${img.ext}` }
-      else toast.warning('The portrait could not be read: Appearance comes from the text only.')
+      else toast.warning(t('u.structureDraft.portraitUnreadable'))
     }
     const steps: FillStep[] = []
     const textFields = image ? rest : fields
     if (Object.keys(textFields).length) steps.push({ fields: textFields })
     // no model = the engine's Vision model reads it
-    if (image && appearance) steps.push({ fields: { appearance }, image, model: vision.override, limits: tasks.requestForModel('fill', text, vision.active), what: 'Fill empty (Appearance from the portrait)' })
+    if (image && appearance) steps.push({ fields: { appearance }, image, model: vision.override, limits: tasks.requestForModel('fill', text, vision.active), what: tNow('sd.fillPortrait') })
     await d.runFillSteps(steps)
   }
   return { busy: d.busy === 'fill', run: (section?: SectionKey) => { void run(section) } }
@@ -240,6 +243,7 @@ export function ProfileDraftPanel({ draft: proposed, before, prev, mode, free, o
   onAccept: () => void
   onDiscard: () => void
 }) {
+  const t = useT()
   const fill = proposed.kind === 'fill'
   const draft = fill || !prev ? proposed : draftKeepingRetired(prev, proposed)
   // the panel opens at the top of the card, often far above the section whose
@@ -250,26 +254,23 @@ export function ProfileDraftPanel({ draft: proposed, before, prev, mode, free, o
     ref.current?.scrollIntoView?.({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
   }, [proposed])
   const names = [...new Set((draft.models?.length ? draft.models : draft.model ? [draft.model] : []).map(modelName))]
-  const by = names.length ? ` by ${names.join(' and ')}` : ''
-  const partial = fill && draft.read
-    ? ` Only part of the card fit the model's window: it read ${draft.read.used.toLocaleString()} of ${draft.read.total.toLocaleString()} characters of Description and Personality, picked for these fields. A model with a bigger window, or a higher "Card text per call" under Models, reads more.`
-    : ''
+  const by = names.length ? ` ${t('sd.by', { models: names.join(', ') })}` : ''
+  const partial = fill && draft.read ? ` ${t('sd.partial', { used: draft.read.used.toLocaleString(), total: draft.read.total.toLocaleString() })}` : ''
   const block = (title: string, now: string, after: string) => (
     <div className="flex min-w-0 flex-col gap-1">
       <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
         {title}
-        <Badge variant="outline" className="text-[10px]">{formatTokens(estimateTokens(now))} → {formatTokens(estimateTokens(after))} tok</Badge>
+        <Badge variant="outline" className="text-caption">{formatTokens(estimateTokens(now))} → {formatTokens(estimateTokens(after))} {t('u.structureDraft.tok')}</Badge>
       </div>
-      <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-background/60 p-2 font-sans text-xs">{after || '(empty)'}</pre>
+      <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-background/60 p-2 font-sans text-xs">{after || t('u.structureDraft.empty')}</pre>
     </div>
   )
   let body: ReactNode
   let summary: string
   if (fill) {
     const lines = fillLines(draft.profile)
-    summary = draft.replace
-      ? `${lines.length} value${lines.length === 1 ? '' : 's'} read from the picture${by}. Accepting replaces these fields${mode === 'character' ? (free ? '; Free write is on, so Description and Personality stay as they are' : '; the old text goes to Versions') : ''}.${partial}`
-      : `${lines.length} value${lines.length === 1 ? '' : 's'} proposed${by}. Only empty fields get them; nothing you wrote is replaced.${mode === 'character' ? (free ? ' Free write is on, so Description and Personality stay as they are.' : ' The current text goes to Versions.') : ''}${partial}`
+    const texts = mode === 'character' ? ` ${t(free ? 'sd.freeOn' : 'sd.toVersions')}` : ''
+    summary = `${t(draft.replace ? 'sd.read' : 'sd.proposed', { n: lines.length })}${by}. ${t(draft.replace ? 'sd.replaces' : 'sd.onlyEmpty')}${texts}${partial}`
     body = (
       <ul className="flex max-h-72 flex-col gap-1 overflow-auto rounded-md border border-border bg-background/60 p-2 text-xs">
         {lines.map((l) => <li key={l} className="break-words">{l}</li>)}
@@ -278,17 +279,20 @@ export function ProfileDraftPanel({ draft: proposed, before, prev, mode, free, o
   } else {
     const next = { ...draft.profile, ...(draft.cast?.length ? { cast: draft.cast } : {}), notes: draft.leftover }
     const filled = Object.keys(draft.profile).length
-    const people = draft.cast?.length ? `${draft.cast.length + 1} characters found (${[draft.profile, ...draft.cast].map((m, i) => profileName(m, i)).join(', ')})` : ''
-    summary = `${people}${draft.cast?.length ? '' : `${filled} section${filled === 1 ? '' : 's'} filled`}${by}. Text that fit no field stays as notes. Accepting rewrites ${mode === 'persona' ? 'the description' : 'Description and Personality'}${draft.cast?.length ? ', one part per character,' : ''} as shown${mode === 'character' ? '; the current text goes to Versions' : ''}.${free ? ' This also switches Free write off.' : ''}`
+    const found = draft.cast?.length
+      ? t('sd.people', { n: draft.cast.length + 1, names: [draft.profile, ...draft.cast].map((m, i) => profileName(m, i)).join(', ') })
+      : t('sd.sections', { n: filled })
+    const rewrites = t(mode === 'persona' ? 'sd.rewritesPersona' : draft.cast?.length ? 'sd.rewritesCast' : 'sd.rewrites')
+    summary = [`${found}${by}.`, t('sd.leftover'), rewrites, ...(mode === 'character' ? [t('sd.toVersions')] : []), ...(free ? [t('sd.freeOff')] : [])].join(' ')
     if (mode === 'persona') {
       const notes = [draft.leftover?.description ?? '', draft.leftover?.personality ?? ''].map((x) => x.trim()).filter(Boolean).join('\n\n')
-      body = block('Description would become', before.description, compileProfileText({ ...draft.profile, notes: { description: notes } }))
+      body = block(t('sd.descNew'), before.description, compileProfileText({ ...draft.profile, notes: { description: notes } }))
     } else {
       const c = compileProfile(next)
       body = (
         <div className="grid gap-3 md:grid-cols-2">
-          {block('Description would become', before.description, c.description)}
-          {block('Personality would become', before.personality, c.personality)}
+          {block(t('sd.descNew'), before.description, c.description)}
+          {block(t('sd.persNew'), before.personality, c.personality)}
         </div>
       )
     }
@@ -296,14 +300,14 @@ export function ProfileDraftPanel({ draft: proposed, before, prev, mode, free, o
   return (
     <section ref={ref} className="flex min-w-0 flex-col gap-3 rounded-lg border border-sky-500/40 bg-sky-500/10 p-3 scroll-mt-4" data-testid="structure-draft">
       <div className="flex flex-col gap-1">
-        <h2 className="text-sm font-semibold">{fill ? (draft.replace ? 'Appearance from the picture' : 'Proposed values for empty fields') : 'Proposed profile'}</h2>
+        <h2 className="text-sm font-semibold">{fill ? (draft.replace ? t('u.structureDraft.appearanceFromPicture') : t('u.structureDraft.proposedValues')) : t('u.structureDraft.proposedProfile')}</h2>
         <p className="text-xs text-muted-foreground">{summary}</p>
         {draft.note && <p className="text-xs italic text-muted-foreground">{draft.note}</p>}
       </div>
       {body}
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={onAccept}>Accept</Button>
-        <Button size="sm" variant="outline" onClick={onDiscard}>Discard</Button>
+        <Button size="sm" onClick={onAccept}>{t('u.structureDraft.accept')}</Button>
+        <Button size="sm" variant="outline" onClick={onDiscard}>{t('u.structureDraft.discard')}</Button>
       </div>
     </section>
   )

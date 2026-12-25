@@ -278,7 +278,7 @@ function Setup({ cards, allTicked, profileDeck, profileCast, chronicler, configC
                 aria-checked={on}
                 data-testid="world-recipe"
                 onClick={() => setRecipeId(r.id)}
-                className={cn('flex min-h-14 flex-col items-start gap-0.5 rounded-md border p-3 text-left text-sm transition-colors', on ? 'border-primary bg-primary/5 ring-1 ring-primary/40' : 'border-border hover:bg-accent/50')}
+                className={cn('flex min-h-14 flex-col items-start gap-0.5 rounded-md border p-3 text-left text-sm transition-colors', on ? 'border-cta bg-cta/5 ring-1 ring-cta/40' : 'border-border hover:bg-accent/50')}
               >
                 <span className="font-medium">{text.name}</span>
                 <span className="text-xs text-muted-foreground">{text.description}</span>
@@ -477,7 +477,7 @@ function MakeWays({ value, onChange, ways }: { value: MakeWay; onChange: (w: Mak
               aria-checked={on}
               data-testid={`world-make-${w}`}
               onClick={() => onChange(w)}
-              className={cn('flex min-h-14 flex-col items-start gap-0.5 rounded-md border p-3 text-left text-sm transition-colors', on ? 'border-primary bg-primary/5 ring-1 ring-primary/40' : 'border-border hover:bg-accent/50')}
+              className={cn('flex min-h-14 flex-col items-start gap-0.5 rounded-md border p-3 text-left text-sm transition-colors', on ? 'border-cta bg-cta/5 ring-1 ring-cta/40' : 'border-border hover:bg-accent/50')}
             >
               <span className="font-medium">{t(`world.make.${w}` as MsgKey)}</span>
               <span className="text-xs text-muted-foreground">{t(`world.make.${w}.desc` as MsgKey)}</span>
@@ -920,7 +920,7 @@ function DraftPanel({ finish, draft, busy, progress, onBuild, onStop, onAccepted
                   <DraftItem key={f.id} name={f.name} removed={removed.fronts.has(f.id)} onToggle={() => setRemoved((c) => ({ ...c, fronts: toggled(c.fronts, f.id) }))}>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="min-w-0 break-words font-medium">{f.name}</span>
-                      <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-[11px] leading-none text-muted-foreground">{t('world.draft.clock', { n: `${f.clock}/${f.size}` })}</span>
+                      <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-caption leading-none text-muted-foreground">{t('world.draft.clock', { n: `${f.clock}/${f.size}` })}</span>
                     </div>
                     <p className="mt-1 whitespace-pre-wrap break-words text-muted-foreground">{f.goal}</p>
                   </DraftItem>

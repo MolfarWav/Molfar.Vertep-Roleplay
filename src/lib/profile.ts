@@ -137,14 +137,7 @@ export const RETIRED: ReadonlySet<string> = new Set([
   'appearance.scent', 'behaviors.quirks', 'behaviors.habits', 'behaviors.bodyLanguage', 'behaviors.motivations', 'behaviors.underStress',
 ])
 /** Where what a retired field held belongs now, by field id (one line under the field in the form). */
-export const RETIRED_HINTS: Readonly<Record<string, string>> = {
-  motivations: 'Retired field: motivations now belong in Goals.',
-  underStress: 'Retired field: how they cope now belongs in the Soul (Dashboard > Soul, coping).',
-  scent: 'Retired field: keep the essential fact in Background or Notes.',
-  quirks: 'Retired field: keep the essential fact in Speech, Socially, Background or Notes.',
-  habits: 'Retired field: keep the essential fact in Speech, Socially, Background or Notes. Habits the story earns (Litopys memory) are a separate thing and stay.',
-  bodyLanguage: 'Retired field: keep the essential fact in Speech, Socially or Notes.',
-}
+export const RETIRED_HINTS: ReadonlySet<string> = new Set(['motivations', 'underStress', 'scent', 'quirks', 'habits', 'bodyLanguage'])
 const RETIRED_IDS = [...RETIRED].map((k) => k.split('.')[1]!)
 
 /** The sections a switch turns off, in the order the form shows them (identity has none). */

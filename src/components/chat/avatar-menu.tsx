@@ -41,7 +41,7 @@ export function AvatarMenu({ characterId, children, onViewPortrait, align = 'cen
       {icon}
       <span className="flex min-w-0 flex-1 flex-col break-words pt-0.5">
         <span className="break-words">{label}</span>
-        <span className="text-[11px] font-normal leading-snug text-muted-foreground">{t(('avatar.more.' + key) as MsgKey)}</span>
+        <span className="text-caption font-normal leading-snug text-muted-foreground">{t(('avatar.more.' + key) as MsgKey)}</span>
       </span>
     </DropdownMenuItem>
   )

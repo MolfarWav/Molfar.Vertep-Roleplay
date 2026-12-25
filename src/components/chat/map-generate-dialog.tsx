@@ -125,7 +125,7 @@ export function MapGenerateDialog({ open, onOpenChange, scale, mapName, placeNam
                       data-gen-kind={k}
                       className={cn(
                         'inline-flex min-h-8 items-center rounded-full border px-3 text-xs max-md:min-h-10',
-                        k === kind ? 'border-primary bg-primary/15 font-semibold' : 'border-input text-muted-foreground hover:bg-accent hover:text-foreground',
+                        k === kind ? 'border-cta bg-cta/15 font-semibold' : 'border-input text-muted-foreground hover:bg-accent hover:text-foreground',
                       )}
                     >
                       {kindName[k] ?? mapKindWords(k)}

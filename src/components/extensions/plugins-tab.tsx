@@ -1,10 +1,23 @@
 
 import { useCallback, useEffect, useState } from 'react'
-import { SquaresFour, CircleNotch, ArrowsClockwise, ShieldCheck, ShieldWarning, Globe } from '@phosphor-icons/react'
+import { SquaresFour, CircleNotch, ArrowsClockwise, ShieldWarning, Globe, Sparkle, ChatCircle, Clock, Code, type Icon as PhosphorIcon } from '@phosphor-icons/react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { fetchEnginePlugins, type EnginePluginInfo } from '@/lib/engine'
+import { useT } from '@/hooks/use-t'
+import { pluginText } from '@/lib/plugin-text'
+import { cn } from '@/lib/utils'
+
+/** What a permission means for the player. The rest (files of its own, addresses inside the engine) say nothing to them
+ *  and stand under Details. */
+const PLAIN: readonly (readonly ['llm' | 'hooks' | 'schedule' | 'network' | 'script', PhosphorIcon, string])[] = [
+  ['llm', Sparkle, 'bg-violet-500/15 text-violet-700 dark:text-violet-300'],
+  ['hooks', ChatCircle, 'bg-sky-500/15 text-sky-700 dark:text-sky-300'],
+  ['schedule', Clock, 'bg-amber-500/15 text-amber-700 dark:text-amber-300'],
+  ['network', Globe, 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'],
+  ['script', Code, 'bg-muted text-foreground'],
+]
 
 /**
  * Read-only view of the plugins running behind this app — this app's bundled
@@ -12,6 +25,7 @@ import { fetchEnginePlugins, type EnginePluginInfo } from '@/lib/engine'
  * grants are engine-side concerns; nothing here can change either.
  */
 export function PluginsTab() {
+  const t = useT()
   const [plugins, setPlugins] = useState<EnginePluginInfo[] | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -25,17 +39,15 @@ export function PluginsTab() {
     <section className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
         <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-          Plugins run inside the engine. Import from git, enable or disable
-          them with the Plugins button on this app's tab in Molfar
-          Vertep.
+          {t('u.pluginsTab.intro')}
         </p>
-        <Button variant="ghost" size="icon-sm" aria-label="Refresh plugins" onClick={() => void load()} disabled={busy}>
+        <Button variant="ghost" size="icon-sm" aria-label={t('u.pluginsTab.refreshPlugins')} onClick={() => void load()} disabled={busy}>
           {busy ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <ArrowsClockwise className="size-4" aria-hidden="true" />}
         </Button>
       </div>
 
       {plugins !== null && plugins.length === 0 && (
-        <p className="text-sm text-muted-foreground">No plugins installed.</p>
+        <p className="text-sm text-muted-foreground">{t('u.pluginsTab.noPlugins')}</p>
       )}
 
       {plugins?.map((p) => {
@@ -44,51 +56,47 @@ export function PluginsTab() {
         // ones are trusted as-is, so their manifest permissions ARE the caps
         const imported = p.needsApproval
         const caps = imported ? p.grantedCapabilities : (p.manifest.permissions ?? [])
-        const name = p.manifest.name ?? p.id
+        const name = pluginText(p.manifest.name ?? p.id)
+        const hosts = p.manifest.networkHosts ?? []
+        const plain = PLAIN.filter(([cap]) => caps.includes(cap))
         return (
-          <Card key={`${p.source}/${p.id}`}>
+          <Card key={`${p.source}/${p.id}`} className="py-0">
             <CardContent className="flex flex-col gap-2.5 p-4">
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <SquaresFour className="size-4 shrink-0 text-primary" aria-hidden="true" />
-                <span className="min-w-0 truncate text-sm font-medium">{name}</span>
-                {p.manifest.version && <Badge variant="outline" className="text-[10px]">v{p.manifest.version}</Badge>}
-                    <Badge variant="secondary" className="text-[10px]">{own ? 'this app' : 'user · all apps'}</Badge>
-                    {imported && <Badge variant="outline" className="text-[10px]">imported</Badge>}
-                    {p.disabled && <Badge variant="outline" className="text-[10px]">off</Badge>}
-                <span className="font-mono text-[10px] text-muted-foreground">{p.id}</span>
+                <SquaresFour className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <h3 className="min-w-0 break-words text-sm font-medium">{name}</h3>
+                {imported && <Badge variant="outline" className="text-caption">{t('u.pluginsTab.imported')}</Badge>}
+                {p.disabled && <Badge variant="secondary" className="text-caption">{t('u.pluginsTab.off')}</Badge>}
               </div>
 
               {p.manifest.description && (
-                <p className="text-xs leading-relaxed text-muted-foreground">{p.manifest.description}</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">{pluginText(p.manifest.description)}</p>
               )}
 
-              <div className="flex flex-col gap-1.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <ShieldCheck className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  {caps.length === 0 && p.pendingCapabilities.length === 0 && (
-                    <span className="text-[11px] text-muted-foreground">no capabilities</span>
-                  )}
-                  {caps.map((c) => (
-                    <Badge key={c} className="text-[10px]">{c}</Badge>
+              {plain.length > 0 && (
+                <ul className="flex flex-wrap gap-1.5">
+                  {plain.map(([cap, Icon, tone]) => (
+                    <li key={cap} className={cn('flex items-center gap-1.5 rounded-full px-2 py-1 text-caption', tone)}>
+                      <Icon className="size-3.5 shrink-0" aria-hidden="true" />{t(`plug.cap.${cap}`)}
+                    </li>
                   ))}
-                  {imported && p.pendingCapabilities.map((c) => (
-                    <Badge key={c} variant="outline" className="text-[10px] text-amber-500 border-amber-500/50">
-                      <ShieldWarning className="mr-0.5 size-3" aria-hidden="true" />{c}: needs approval
-                    </Badge>
-                  ))}
-                </div>
-                {(p.manifest.networkHosts?.length ?? 0) > 0 && (
-                  <div className="flex min-w-0 flex-wrap items-center gap-1.5" aria-label="Allowed network hosts">
-                    <Globe className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    {p.manifest.networkHosts!.slice(0, 4).map((h) => (
-                      <span key={h} className="truncate font-mono text-[10px] text-muted-foreground">{h}</span>
-                    ))}
-                    {p.manifest.networkHosts!.length > 4 && (
-                      <span className="text-[10px] text-muted-foreground">+{p.manifest.networkHosts!.length - 4} more</span>
-                    )}
-                  </div>
-                )}
-              </div>
+                </ul>
+              )}
+              {imported && p.pendingCapabilities.length > 0 && (
+                <p className="flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-300">
+                  <ShieldWarning className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{t('plug.pending', { caps: p.pendingCapabilities.join(', ') })}
+                </p>
+              )}
+
+              <details className="text-caption text-muted-foreground">
+                <summary className="flex min-h-6 w-fit cursor-pointer items-center underline decoration-dotted underline-offset-2 hover:text-foreground max-md:min-h-10">{t('plug.details')}</summary>
+                <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 [&_dd]:min-w-0 [&_dd]:break-words [&_dd]:font-mono">
+                  <dt>{t('plug.d.id')}</dt><dd>{p.id}{p.manifest.version ? ` ${p.manifest.version}` : ''}</dd>
+                  <dt>{t('plug.d.from')}</dt><dd>{own ? t('u.pluginsTab.thisApp') : t('u.pluginsTab.userAllApps')}</dd>
+                  <dt>{t('plug.d.caps')}</dt><dd>{caps.length ? caps.join(', ') : t('u.pluginsTab.noCapabilities')}</dd>
+                  {hosts.length > 0 && <><dt>{t('plug.d.hosts')}</dt><dd>{hosts.join(', ')}</dd></>}
+                </dl>
+              </details>
             </CardContent>
           </Card>
         )

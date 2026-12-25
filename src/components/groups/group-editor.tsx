@@ -378,13 +378,13 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
         <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1.5">
           <Button variant={layout.editing ? 'tonal' : 'outline'} size="sm" className="max-md:h-10" onClick={layout.toggle} aria-pressed={layout.editing} data-testid="group-arrange">
             <SquaresFour className="size-4" aria-hidden="true" />
-            <span className="hidden sm:inline">{uk ? 'Налаштувати' : 'Customize'}</span>
-            <span className="sr-only sm:hidden">{uk ? 'Налаштувати макет' : 'Customize layout'}</span>
+            <span className="hidden sm:inline">{t('u.groupEditor.customize')}</span>
+            <span className="sr-only sm:hidden">{t('u.groupEditor.customizeLayout')}</span>
           </Button>
           <Button variant="ghost" size="sm" onClick={toggleFavorite} aria-pressed={group.favorite}>
             <Star
               weight={group.favorite ? 'fill' : 'regular'}
-              className={cn('size-4', group.favorite && 'text-primary')}
+              className={cn('size-4', group.favorite && 'text-amber-500')}
               aria-hidden="true"
             />
             <span className="hidden sm:inline">
@@ -413,7 +413,7 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
           <TabsList className="h-auto w-max flex-nowrap gap-1.5 bg-transparent p-0 group-data-horizontal/tabs:h-auto">
             {tabs.map(({ id, icon: Icon, label }) => (
               <TabsTrigger key={id} value={id} data-testid={`group-tab-${id}`}
-                className="h-10 flex-none gap-2 rounded-lg border border-border bg-card px-3 text-sm text-foreground shadow-sm after:hidden hover:border-primary/60 data-active:border-primary data-active:bg-primary data-active:text-primary-foreground dark:text-foreground dark:data-active:border-primary dark:data-active:bg-primary dark:data-active:text-primary-foreground">
+                className="h-10 flex-none gap-2 rounded-lg border border-border bg-card px-3 text-sm text-foreground shadow-sm after:hidden hover:border-group/60 data-active:border-group data-active:bg-group/20 data-active:text-foreground dark:text-foreground dark:data-active:border-group dark:data-active:bg-group/25 dark:data-active:text-foreground">
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
                 <span>{label}</span>
               </TabsTrigger>
@@ -553,7 +553,7 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                   <Fragment key={id}>
                   <div data-member={id} data-testid={`group-member-${id}`} onPointerDown={(e) => startDrag(e, id)}
                     onClick={(e) => { if (moved.current) { moved.current = false; return } if (!(e.target as HTMLElement).closest('[data-no-drag]')) setOpenMember(id) }}
-                    className={cn('cursor-pointer rounded-lg border bg-card select-none hover:border-primary/60', drag?.id === id ? 'border-primary opacity-70 shadow-lg' : 'border-border')}>
+                    className={cn('cursor-pointer rounded-lg border bg-card select-none hover:border-cta/60', drag?.id === id ? 'border-cta opacity-70 shadow-lg' : 'border-border')}>
                     <div className="flex flex-wrap items-center gap-2 p-2">
                       <span data-grip aria-hidden="true" className="-ml-1 flex size-10 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground md:size-6">
                         <DotsSixVertical className="size-4" />
@@ -568,11 +568,11 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                         <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-medium">
                           <span className={cn('min-w-0 break-words', muted && 'text-muted-foreground line-through decoration-1')}>{m.name}</span>
                           {muted && (
-                            <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-destructive/10 px-1.5 text-[10px] font-medium text-destructive" data-testid={`group-muted-${id}`}>
+                            <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-destructive/10 px-1.5 text-caption font-medium text-destructive" data-testid={`group-muted-${id}`}>
                               <SpeakerSlash className="size-3" weight="fill" aria-hidden="true" />{t('group.ed.muted')}
                             </span>
                           )}
-                          <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-group/15 px-1.5 text-[10px] font-medium tabular-nums text-group" title={t('group.ed.talkativeness')}>
+                          <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-group/15 px-1.5 text-caption font-medium tabular-nums text-group" title={t('group.ed.talkativeness')}>
                             <ChatCircleDots className="size-3" weight="fill" aria-hidden="true" />
                             <span className="sr-only">{t('group.ed.talkativeness')}: </span>{Math.round(talk * 100)}%
                           </span>
@@ -648,7 +648,7 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                             value={talk}
                             onCommit={(val) => patchMemberSetting(id, { talkativeness: val })}
                           />
-                          <p className="text-[11px] leading-snug text-muted-foreground">{t('group.ed.talkHint')}</p>
+                          <p className="text-caption leading-snug text-muted-foreground">{t('group.ed.talkHint')}</p>
                           <Button
                             size="sm"
                             variant="outline"

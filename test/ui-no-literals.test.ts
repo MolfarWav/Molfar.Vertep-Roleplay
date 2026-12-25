@@ -1,20 +1,33 @@
-// The chat screens listed here speak the player's language: no English written straight into the markup
+// Every screen speaks the player's language: no English written straight into the markup
 // (JSX text, placeholder / title / aria-label / alt / label / hint / description, toasts).
-// Add a file here once it is clean. The repo has no TypeScript parser, so the file goes through Bun's
+// A new text goes into src/lib/i18n.ts, en and uk. The repo has no TypeScript parser, so the file goes through Bun's
 // transpiler (comments and types gone, JSX turned into calls) and a small tokenizer reads the result.
 import { describe, expect, it } from "bun:test"
 import fs from "node:fs"
 import path from "node:path"
+import { DICTIONARIES } from "../src/lib/i18n"
 
-const FILES = [
-  "chat-view", "author-note", "composer", "story-nudge", "director-bar",
-  "group-member-bar", "group-empty", "chat-quick-bar", "convert-to-group-dialog", "request-size",
-].map((f) => `src/components/chat/${f}.tsx`)
+const ROOT = path.join(import.meta.dir, "..")
+const FILES = [...new Bun.Glob("src/**/*.tsx").scanSync(ROOT)].map((f) => f.replaceAll("\\", "/")).sort()
 
-/** Names and symbols that read the same in every language. */
-const ALLOWED = new Set(["⇧Tab", "[[ ]]"])
+/** Names, commands and samples that read the same in every language. */
+const ALLOWED = new Set([
+  "⇧Tab", "[[ ]]", "NSFL", "none", "auto", "natural", "fact", "value", "violet",
+  // names of values in an agent's recipe
+  "messageCount", "outcome",
+  // sites and archives
+  "Chub", "RisuRealm", "RisuAI", "CharaVault", "CharaVault (archive)", "Character Archive", "Wyvern", "Pygmalion", "JannyAI", "Botbooru",
+  "Sakura", "CrushX", "EasyGirl", "NyAI", "NSFWAIChat",
+  // voices and models used as samples
+  "en-US-AriaNeural", "tts-1", "alloy",
+  // fonts
+  "Noto Serif", "Noto Sans", "System", "Inter", "Georgia (serif)", "Times New Roman", "Verdana", "JetBrains Mono",
+])
+/** Macros, slash commands, the condition syntax and CSS: code, not words. */
+const CODE = /^\s*(\{\{|\/[a-z]+$|!?name(==value)?$|(\*\/\s*)?\.|text-)/
+const isKey = (s: string): boolean => s in DICTIONARIES.en
 
-const KEYS = new Set(["children", "placeholder", "title", "aria-label", "alt", "label", "hint", "description"])
+const KEYS = new Set(["children", "placeholder", "title", "aria-label", "alt", "label", "hint", "description", "summary", "what"])
 
 type Token = { kind: "str" | "word" | "punct" | "regex"; text: string }
 
@@ -79,7 +92,7 @@ function literals(source: string): string[] {
   const out: string[] = []
   const report = (text: string) => {
     const s = text.trim()
-    if (/\p{L}{2}/u.test(s) && !ALLOWED.has(s)) out.push(s)
+    if (/\p{L}{2}/u.test(s) && !ALLOWED.has(s) && !CODE.test(s) && !isKey(s)) out.push(s)
   }
   const is = (k: number, ...texts: string[]) => tokens[k]?.kind === "punct" && texts.includes(tokens[k]!.text)
   const close = (k: number): number => {
@@ -121,14 +134,14 @@ function literals(source: string): string[] {
   return out
 }
 
-describe("no hard-written English in the chat screens", () => {
+describe("no hard-written English on the screens", () => {
   it("the scanner sees text, attributes, branches and toasts", () => {
     const found = literals(`export const a = (n: string, on: boolean) => { toast.error(\`\${n} is too large\`); return <p title="Tip here">Hello there {on ? "Yes" : t("key.name")}{n === "mode" && <b>{t("other.key")}</b>}</p> }`)
     expect(found.sort()).toEqual(["Hello there", "Tip here", "Yes", "is too large"])
   })
   for (const file of FILES) {
     it(file, () => {
-      expect(literals(fs.readFileSync(path.join(import.meta.dir, "..", file), "utf8"))).toEqual([])
+      expect(literals(fs.readFileSync(path.join(ROOT, file), "utf8"))).toEqual([])
     })
   }
 })

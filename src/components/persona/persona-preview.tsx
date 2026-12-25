@@ -40,7 +40,7 @@ function Tile({ value, label, tone, onClick }: { value: string; label: string; t
   const body = (
     <>
       <span className={cn('block text-base font-bold tabular-nums', tone)}>{value}</span>
-      <span className={cn('block text-[11px]', onClick ? 'text-sky-700 underline dark:text-sky-300' : 'text-muted-foreground')}>{label}</span>
+      <span className={cn('block text-caption', onClick ? 'text-sky-700 underline dark:text-sky-300' : 'text-muted-foreground')}>{label}</span>
     </>
   )
   const cls = 'min-w-0 rounded-lg border p-2 text-left'

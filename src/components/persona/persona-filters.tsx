@@ -27,12 +27,12 @@ export function TagFilterChip({ name, tag, count, active, big, onToggle }: {
       onClick={onToggle}
       style={tag ? { backgroundColor: tag.color, color: tag.textColor, borderColor: 'transparent' } : undefined}
       className={cn(
-        'shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] transition-colors',
+        'shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-caption transition-colors',
         big && 'h-8 px-3 text-xs',
         active ? 'font-medium' : 'hover:text-foreground',
         !tag && (active ? 'border-transparent bg-accent text-accent-foreground' : 'border-border text-muted-foreground'),
         tag && !active && 'opacity-75 hover:opacity-100',
-        tag && active && 'ring-2 ring-primary',
+        tag && active && 'ring-2 ring-cta',
       )}
     >
       {name} <span className="opacity-60">{count}</span>
@@ -112,8 +112,8 @@ export function FolderStrip({ folders, folder, counts, total, noFolder, onPick, 
         data-testid={value === null ? 'folder-all' : value === NO_FOLDER ? 'folder-none' : 'folder-chip'}
         className={cn(
           'flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs transition-colors',
-          on ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:text-foreground',
-          drop !== undefined && over === drop && 'border-primary bg-primary/20 ring-2 ring-primary',
+          on ? 'border-cta bg-cta/10 text-cta' : 'border-border text-muted-foreground hover:text-foreground',
+          drop !== undefined && over === drop && 'border-cta bg-cta/20 ring-2 ring-cta',
         )}
       >
         {icon}{label}<span className="tabular-nums opacity-70">{count}</span>
@@ -146,7 +146,7 @@ export function FolderList({ folders, folder, counts, total, noFolder, onPick, o
       type="button"
       aria-pressed={folder === value}
       onClick={() => onPick(value)}
-      className={cn('flex min-h-12 w-full items-center gap-2 rounded-lg border px-3 text-left text-sm', folder === value ? 'border-primary bg-primary/10 text-primary' : 'border-border')}
+      className={cn('flex min-h-12 w-full items-center gap-2 rounded-lg border px-3 text-left text-sm', folder === value ? 'border-cta bg-cta/10 text-cta' : 'border-border')}
     >
       {icon}<span className="min-w-0 flex-1 truncate">{label}</span><span className="tabular-nums text-muted-foreground">{count}</span>
     </button>
@@ -187,7 +187,7 @@ export function TagFilterRow({ chips, counts, active, onToggle, onAll, onManage,
         )}
         <Button variant="outline" size="sm" className="h-6 px-2 text-xs" onClick={onAll} data-testid="persona-all-tags">
           <Funnel className="size-3.5" aria-hidden="true" />{t('personas.allTags', { n: chips.length })}
-          {active.length > 0 && <Badge className="h-4 min-w-4 px-1 text-[10px]">{active.length}</Badge>}
+          {active.length > 0 && <Badge className="h-5 min-w-5 px-1 text-caption">{active.length}</Badge>}
         </Button>
         <Button variant="ghost" size="sm" className="h-6 shrink-0 px-2 text-xs" onClick={onManage}>
           <TagIcon className="size-3.5" aria-hidden="true" />{t('personas.tags.manage')}
@@ -216,7 +216,7 @@ export function AllTagsPanel({ chips, counts, active, onToggle, onClear, onManag
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('characters.tagsFind')} className="h-10 min-w-40 flex-1 text-sm md:h-8" aria-label={t('characters.tagsFind')} />
         <div role="group" aria-label={t('characters.tagsTitle')} className="flex gap-1">
           {(['count', 'az'] as const).map((k) => (
-            <button key={k} type="button" aria-pressed={by === k} onClick={() => setBy(k)} className={cn('h-10 rounded-md border px-2.5 text-xs md:h-8', by === k ? 'border-primary/60 bg-primary/15 text-primary' : 'border-border text-muted-foreground hover:bg-accent/60')}>
+            <button key={k} type="button" aria-pressed={by === k} onClick={() => setBy(k)} className={cn('h-10 rounded-md border px-2.5 text-xs md:h-8', by === k ? 'border-cta/60 bg-cta/15 text-cta' : 'border-border text-muted-foreground hover:bg-accent/60')}>
               {t(k === 'count' ? 'characters.tagsByCount' : 'characters.tagsByName')}
             </button>
           ))}
@@ -288,7 +288,7 @@ export interface SelectActions {
 export function SelectBar({ a, compact }: { a: SelectActions; compact?: boolean }) {
   const t = useT()
   const none = a.count === 0
-  const btn = (extra?: string) => cn(compact ? 'h-12 min-w-0 flex-1 flex-col gap-0.5 px-1 text-[11px]' : 'h-8', extra)
+  const btn = (extra?: string) => cn(compact ? 'h-12 min-w-0 flex-1 flex-col gap-0.5 px-1 text-caption' : 'h-8', extra)
   const moveMenu = (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" className={btn()} disabled={none}><FolderIcon className="size-4" aria-hidden="true" />{t(compact ? 'personas.moveShort' : 'personas.moveTo')}</Button>} />
@@ -333,7 +333,7 @@ export function SelectBar({ a, compact }: { a: SelectActions; compact?: boolean 
     )
   }
   return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-primary/40 bg-primary/10 px-4 py-2 text-sm" data-testid="persona-select-bar">
+    <div className="flex flex-wrap items-center gap-2 border-b border-cta/40 bg-cta/10 px-4 py-2 text-sm" data-testid="persona-select-bar">
       <span className="font-semibold">{t('personas.selected', { n: a.count })}</span>
       <Button variant="ghost" size="sm" className="h-8" onClick={a.onToggleAll}>{t(a.allTicked ? 'personas.selectNone' : 'personas.selectAll')}</Button>
       <div className="ml-auto flex flex-wrap items-center gap-1.5">{moveMenu}{tagMenu}{exportBtn}{deleteBtn}{cancel}</div>

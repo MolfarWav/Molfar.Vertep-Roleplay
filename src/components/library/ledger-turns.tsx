@@ -65,7 +65,7 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e))
 /** Phone targets are 40 px tall (the neighbouring tabs' convention); a mouse gets the compact size. */
 const TAP = 'max-md:h-10'
 /** The size of the Facts tab's badges, so the two tabs read alike. */
-const TAG = 'text-[10px]'
+const TAG = 'text-caption'
 
 interface RowAction {
   key: string

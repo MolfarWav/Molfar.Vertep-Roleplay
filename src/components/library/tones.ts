@@ -24,8 +24,8 @@ export const TONE = {
   arc: 'border-violet-500/35 bg-violet-500/12 text-violet-700 dark:text-violet-300',
   subject: 'border-border bg-muted text-foreground',
   knownBy: 'border-teal-500/35 bg-teal-500/10 text-teal-700 dark:text-teal-300',
-  pinned: 'border-primary bg-primary text-primary-foreground',
-  pinProposed: 'border-dashed border-primary/70 bg-transparent text-primary',
+  pinned: 'border-cta bg-cta text-cta-foreground',
+  pinProposed: 'border-dashed border-cta/70 bg-transparent text-cta',
   edited: 'border-yellow-500/40 bg-yellow-500/12 text-yellow-800 dark:text-yellow-300',
   yours: 'border-fuchsia-500/35 bg-fuchsia-500/12 text-fuchsia-700 dark:text-fuchsia-300',
   merged: 'border-cyan-500/35 bg-cyan-500/12 text-cyan-700 dark:text-cyan-300',
@@ -37,7 +37,7 @@ export const TONE = {
 
 /** A character card's sections: a coloured rule on the left and a faint wash, so each block stands apart. */
 export const SECTION_TONE = {
-  pinned: 'border-l-primary bg-primary/[0.06]',
+  pinned: 'border-l-cta bg-cta/[0.06]',
   traits: 'border-l-violet-500 bg-violet-500/[0.06]',
   changes: 'border-l-amber-500 bg-amber-500/[0.07]',
   relations: 'border-l-rose-500 bg-rose-500/[0.06]',
@@ -46,7 +46,7 @@ export const SECTION_TONE = {
 } as const
 
 export const SECTION_TITLE_TONE = {
-  pinned: 'text-primary',
+  pinned: 'text-cta',
   traits: 'text-violet-700 dark:text-violet-300',
   changes: 'text-amber-700 dark:text-amber-300',
   relations: 'text-rose-700 dark:text-rose-300',

@@ -7,9 +7,42 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.228.0'
+export const APP_VERSION = '4.229.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.whole-app-ukrainian',
+    since: '4.229.0',
+    help: 'setup',
+    keywords: { en: 'language ukrainian translation interface small text size readable', uk: 'мова українська переклад інтерфейс дрібний текст розмір читати' },
+    title: { en: 'The whole app speaks Ukrainian', uk: 'Увесь застосунок українською' },
+    body: {
+      en: 'With Ukrainian chosen, every screen, message and error is in Ukrainian: presets, regex scripts, the Marketplace, pictures and voice had English left in them. Help calls each button the way it is written on the screen, and no text is smaller than 12 px.',
+      uk: 'Якщо обрано українську, нею написані всі екрани, повідомлення й помилки: у пресетах, регексі, Маркеті, картинках і голосі ще лишалася англійська. Довідка називає кожну кнопку так, як вона підписана на екрані, а найдрібніший текст тепер має 12 px.',
+    },
+  },
+  {
+    id: 'new.plugins-plain',
+    since: '4.229.0',
+    help: 'setup',
+    keywords: { en: 'plugins tools permissions what it does models chats online details', uk: 'плагіни інструменти дозволи що робить моделі чати інтернет подробиці деталі' },
+    title: { en: 'What a plugin does, in plain words', uk: 'Що робить плагін: простими словами' },
+    body: {
+      en: 'Tools, Plugins now says what each plugin does with your data: uses your models, works in your chats, goes online. Its id, permissions and sites are under Details.',
+      uk: '«Інструменти», «Плагіни» тепер кажуть, що кожен плагін робить із вашими даними: користується вашими моделями, працює у ваших чатах, виходить в інтернет. Ідентифікатор, дозволи й сайти сховано під «Подробиці».',
+    },
+  },
+  {
+    id: 'new.personality-in-core',
+    since: '4.229.0',
+    help: 'characters',
+    keywords: { en: 'personality summary card editor core advanced moved description', uk: 'короткий опис характеру редактор картки головне додатково перенесено опис' },
+    title: { en: 'The short personality moved to Core', uk: 'Короткий опис характеру тепер у «Головному»' },
+    body: {
+      en: 'In the card editor the personality summary stands right under the description. It used to be in Advanced.',
+      uk: 'У редакторі картки короткий опис характеру стоїть одразу під описом. Раніше він був у «Додатково».',
+    },
+  },
   {
     id: 'new.depth-prompt',
     since: '4.228.0',
@@ -288,10 +321,10 @@ const HAND_TIPS: Tip[] = [
     since: '4.213.0',
     help: 'characters',
     keywords: { en: 'intimacy closeness touch hug kiss affection tenderness trust sexuality summary profile covers', uk: 'близькість дотик обійми поцілунок ніжність довіра сексуальність опис близькості профіль охоплює' },
-    title: { en: 'Intimacy: how a character takes a hug', uk: 'Intimacy: як персонаж приймає обійми' },
+    title: { en: 'Intimacy: how a character takes a hug', uk: 'Інтимність: як персонаж приймає обійми' },
     body: {
       en: 'Profile > Intimacy (it was Sexuality) now has Closeness too: touch, affection, letting someone in, what they treasure. Closeness and Sexuality each have a switch, and both are off until you turn them on. "Write Summary" there turns them into one plain text for chats.',
-      uk: 'У Profile > Intimacy (раніше Sexuality) тепер є й Closeness: дотик, ніжність, як персонаж підпускає до себе, що цінує. Closeness і Sexuality мають окремі перемикачі, і обидва вимкнені, доки ви їх не ввімкнете. «Опис близькості» зводить їх в один звичайний текст для чатів.',
+      uk: 'У «Профіль» > «Інтимність» (раніше «Сексуальність») тепер є й «Близькість»: дотик, ніжність, як персонаж підпускає до себе, що цінує. «Близькість» і «Сексуальність» мають окремі перемикачі, і обидва вимкнені, доки ви їх не ввімкнете. «Опис близькості» зводить їх в один звичайний текст для чатів.',
     },
   },
   {
@@ -380,7 +413,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'A Summary in place of the Personality lists', uk: 'Опис характеру замість списків' },
     body: {
       en: 'At the bottom of Profile > Personality, "Write Summary" turns the lists and the card\'s original text into plain prose with its doubts kept. "Chats get" sends either the lists or the Summary, never both. You review the text first.',
-      uk: 'Внизу Profile > Personality кнопка «Написати опис» перетворює списки та авторський текст картки на звичайний текст, із сумнівами персонажа. «У чат іде» надсилає або списки, або опис, ніколи разом. Спершу ви переглядаєте текст.',
+      uk: 'Унизу «Профіль» > «Характер» кнопка «Написати опис» перетворює списки та авторський текст картки на звичайний текст, із сумнівами персонажа. «У чат іде» надсилає або списки, або опис, ніколи разом. Спершу ви переглядаєте текст.',
     },
   },
   {
@@ -412,7 +445,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Cognition in the Profile', uk: 'Cognition у профілі' },
     body: {
       en: 'The Profile tab has a Cognition section after Personality: lived experience, self-perception, blind spots and thinking style. It starts off; turn on "In chats" and press its Fill empty for a proposal. Scent, Quirks, Habits, Body language, Motivations and Under stress are retired: a filled one stays in the text, an empty one is hidden.',
-      uk: 'На вкладці Profile після Personality з\'явилася секція Cognition: пережитий досвід, самосприйняття, сліпі плями і стиль мислення. Спершу вона вимкнена; увімкніть «In chats» і натисніть її «Fill empty», щоб отримати пропозицію. Поля Scent, Quirks, Habits, Body language, Motivations і Under stress застаріли: заповнене лишається в тексті, порожнє приховане.',
+      uk: 'На вкладці «Профіль» після «Характер» з\'явилася секція «Мислення»: пережитий досвід, самосприйняття, сліпі плями і стиль мислення. Спершу вона вимкнена; увімкніть «У чатах» і натисніть її «Заповнити порожні», щоб отримати пропозицію. Поля Scent, Quirks, Habits, Body language, Motivations і Under stress застаріли: заповнене лишається в тексті, порожнє приховане.',
     },
   },
   {
@@ -610,7 +643,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'World DM: secret threads', uk: 'Майстер світу: секретні нитки' },
     body: {
       en: 'The DM can now keep up to three hidden through-lines and play them with events and quiet hints. Switch them on in the World panel, card Secret threads (levels above Chronicler); Show (spoilers) reveals them. Also: older chapters are sent as they are while they fit, an arc only when they do not.',
-      uk: 'Майстер світу тепер може вести до трьох прихованих наскрізних ліній і розігрувати їх подіями та тихими підказками. Увімкніть у панелі World, картка «Секретні нитки» (рівні вище Chronicler); «Показати (спойлери)» відкриває їх. Також: старіші розділи надсилаються як є, поки вміщуються, а арка лише коли ні.',
+      uk: 'Майстер світу тепер може вести до трьох прихованих наскрізних ліній і розігрувати їх подіями та тихими підказками. Увімкніть у панелі World, картка «Секретні нитки» (рівні вище «Хроніст»); «Показати (спойлери)» відкриває їх. Також: старіші розділи надсилаються як є, поки вміщуються, а арка лише коли ні.',
     },
   },
   {
@@ -618,10 +651,10 @@ const HAND_TIPS: Tip[] = [
     since: '4.162.0',
     help: 'characters',
     keywords: { en: 'profile fill empty models picture portrait read from picture appearance free write in chats switch', uk: 'профіль заповнити порожні моделі картинка портрет прочитати з картинки зовнішність вільний запис у чатах перемикач' },
-    title: { en: 'Profile tab: Models panel and clearer buttons', uk: 'Вкладка Profile: панель Моделей і зрозуміліші кнопки' },
+    title: { en: 'Profile tab: Models panel and clearer buttons', uk: 'Вкладка «Профіль»: панель Моделей і зрозуміліші кнопки' },
     body: {
       en: 'Fill empty now sends the portrait only with the Appearance fields; everything else goes to the text model of the card. One Models panel holds the text model and the picture model, saved with the card. Each button says which model it uses, and every section switch is labelled "In chats".',
-      uk: 'Fill empty тепер надсилає портрет лише з полями Appearance, а решта йде до текстової моделі картки. Одна панель Моделей має текстову модель і модель для картинок, вони зберігаються з карткою. Під кожною кнопкою написано, яку модель вона бере, а кожен перемикач секції підписано «In chats».',
+      uk: '«Заповнити порожні» тепер надсилає портрет лише з полями зовнішності, а решта йде до текстової моделі картки. Одна панель Моделей має текстову модель і модель для картинок, вони зберігаються з карткою. Під кожною кнопкою написано, яку модель вона бере, а кожен перемикач секції підписано «У чатах».',
     },
   },
   {
@@ -720,7 +753,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'A character’s growth acts in its own story', uk: 'Зміни персонажа діють у своїй історії' },
     body: {
       en: 'A block of How they changed that an agent or Update from the story writes now acts in the story it came from: that chat and the chats that continue it, not in a fresh chat of the same character. Under each accepted block in the card’s Memory tab a button says where it acts; open it to choose Only this story or Every chat, and to switch the block on or off chat by chat. In a chat, What this chat carries has Growth blocks in this chat with one switch per block. Blocks you wrote and blocks from before this update still act in every chat.',
-      uk: 'Блок «Як змінився персонаж», який пише агент або «Update from the story», тепер діє в історії, з якої він узявся: у цьому чаті й чатах, що його продовжують, а не в новому чаті того самого персонажа. Під кожним прийнятим блоком у вкладці Memory картки кнопка показує, де він діє; відкрийте її, щоб обрати «Лише ця історія» чи «Усі чати» і вмикати блок по чатах. У чаті «Що несе цей чат» має «Блоки у цьому чаті» з перемикачем на кожен блок. Ваші власні блоки й блоки з часів до цього оновлення діють у всіх чатах, як і раніше.',
+      uk: 'Блок «Як змінився персонаж», який пише агент або «Оновити з історії», тепер діє в історії, з якої він узявся: у цьому чаті й чатах, що його продовжують, а не в новому чаті того самого персонажа. Під кожним прийнятим блоком у вкладці Memory картки кнопка показує, де він діє; відкрийте її, щоб обрати «Лише ця історія» чи «Усі чати» і вмикати блок по чатах. У чаті «Що несе цей чат» має «Блоки у цьому чаті» з перемикачем на кожен блок. Ваші власні блоки й блоки з часів до цього оновлення діють у всіх чатах, як і раніше.',
     },
   },
   {
@@ -744,7 +777,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Fix the story clock by hand', uk: 'Час історії можна виправити вручну' },
     body: {
       en: 'When the Dashboard drifts to a wrong time, tap the pencil next to the date: the top of the popover sets the time and the day. The next reply is written against what you set, and the clock goes on from there by itself; it takes a new time only when your own line states one. "Automatic again" drops the mark and keeps the value.',
-      uk: 'Якщо Дашборд збився на неправильний час, торкніться олівця біля дати: угорі віконця задаються час і день. Наступна відповідь пишеться відносно того, що ви задали, а годинник далі йде сам; новий час він бере лише тоді, коли його називає ваш власний рядок. «Automatic again» знімає позначку й лишає значення.',
+      uk: 'Якщо Дашборд збився на неправильний час, торкніться олівця біля дати: угорі віконця задаються час і день. Наступна відповідь пишеться відносно того, що ви задали, а годинник далі йде сам; новий час він бере лише тоді, коли його називає ваш власний рядок. «Знову автоматично» знімає позначку й лишає значення.',
     },
   },
   {
@@ -757,7 +790,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Fold small facts', uk: 'Згортати дрібні факти' },
     body: {
       en: 'Library → Litopys settings → Changes to facts has a new switch, off by default: tidying may fold several small everyday facts about one person into one shorter fact that keeps their details, and each fold waits for your yes. Tidying now also rewrites a plan that came true as what happened instead of offering to retire it.',
-      uk: 'Library → налаштування Litopys → «Changes to facts» має новий перемикач, типово вимкнений: упорядкування може згорнути кілька дрібних побутових фактів про одну людину в один коротший факт, що зберігає їхні деталі, і кожна згортка чекає вашого «так». Також план, що здійснився, тепер переписується як те, що сталося, а не пропонується до вилучення.',
+      uk: 'Бібліотека → налаштування Літопису → «Зміни фактів» має новий перемикач, типово вимкнений: упорядкування може згорнути кілька дрібних побутових фактів про одну людину в один коротший факт, що зберігає їхні деталі, і кожна згортка чекає вашого «так». Також план, що здійснився, тепер переписується як те, що сталося, а не пропонується до вилучення.',
     },
   },
   {
@@ -793,7 +826,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Meanwhile: life off screen, and who knows what', uk: 'Тим часом: життя за кадром і хто що знає' },
     body: {
       en: 'A test version, off by default: open Story > Meanwhile in the chat and switch it on. When a scene ends or hours of story pass, people who are not in the scene act, and only they and their witnesses know it; the events reach replies as memory and show in the Dashboard journal as its window allows. The Library has a new Who knows tab: a map of secrets and who knows them.',
-      uk: 'Тестова версія, типово вимкнена: у чаті відкрийте «Історія» > «Тим часом» і ввімкніть. Коли сцена закінчується або минають години історії, люди поза сценою діють, і знають про це лише вони та свідки; події потрапляють у відповіді як пам’ять і показуються в журналі Dashboard так, як дозволяє вікно. У Library є нова вкладка «Хто знає»: мапа таємниць і того, хто їх знає.',
+      uk: 'Тестова версія, типово вимкнена: у чаті відкрийте «Історія» > «Тим часом» і ввімкніть. Коли сцена закінчується або минають години історії, люди поза сценою діють, і знають про це лише вони та свідки; події потрапляють у відповіді як пам’ять і показуються в журналі дашборда так, як дозволяє вікно. У Бібліотеці є нова вкладка «Хто знає»: мапа таємниць і того, хто їх знає.',
     },
   },
   {
@@ -914,7 +947,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Secrets that stay secret', uk: 'Таємниці, що лишаються таємницями' },
     body: {
       en: 'A lorebook entry can be secret (the entry\'s new "Secret" fold): who knows it, what everyone else sees, and the words that give it away. A character who does not know gets the cover text. Litopys facts can say who only suspects them. And when someone is in touch by text or a call, the model is told what reached them, so a wish you said aloud stays yours.',
-      uk: 'Запис лорбука може бути таємним (новий блок «Secret» у записі): хто його знає, що бачать інші, і слова, що видають правду. Персонаж, який не знає, отримує текст-прикриття. Факти Літопису можуть казати, хто лише підозрює. А коли хтось на зв’язку повідомленнями чи дзвінком, модель знає, що саме до нього дійшло, тож бажання, сказане вголос на самоті, лишається вашим.',
+      uk: 'Запис лорбука може бути таємним (новий блок «Таємниця» у записі): хто його знає, що бачать інші, і слова, що видають правду. Персонаж, який не знає, отримує текст-прикриття. Факти Літопису можуть казати, хто лише підозрює. А коли хтось на зв’язку повідомленнями чи дзвінком, модель знає, що саме до нього дійшло, тож бажання, сказане вголос на самоті, лишається вашим.',
     },
   },
   {
@@ -925,7 +958,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'The clock follows what you write', uk: 'Годинник слідує за тим, що ви пишете' },
     body: {
       en: 'Write time as you would tell it ("half an hour later", "the next day, 9:30", "three days later") and the Dashboard clock moves with it, in the very next reply too. The previous time sits small above the new one ("12:51 → 12:56"), and the model is told how far it moved.',
-      uk: 'Пишіть час так, як ви б його розповіли («через півгодини», «наступного дня о 9:30», «через три дні»), і годинник Dashboard рухається разом із ним, уже в наступній відповіді. Попередній час маленький стоїть над новим («12:51 → 12:56»), а модель знає, наскільки він зсунувся.',
+      uk: 'Пишіть час так, як ви б його розповіли («через півгодини», «наступного дня о 9:30», «через три дні»), і годинник дашборда рухається разом із ним, уже в наступній відповіді. Попередній час маленький стоїть над новим («12:51 → 12:56»), а модель знає, наскільки він зсунувся.',
     },
   },
   {
@@ -1015,7 +1048,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Details from old chats come back', uk: 'Деталі зі старих чатів повертаються' },
     body: {
       en: 'When a new chat continues an earlier one, the earlier chat goes to the Archive and is indexed at once. Now, when what is being said shares rare words with an old passage, one or two original passages (a cloak\'s colour, an exact promise) are added to the prompt. It is on by default and costs no model call; switch it off in the Library, Litopys settings, In the prompt. What fired, Whole chat, counts in how many replies it helped.',
-      uk: 'Коли новий чат продовжує попередній, той іде в Архів і одразу індексується. Тепер, коли сказане ділить рідкісні слова зі старим уривком, до промпту додаються один-два оригінальні уривки (колір плаща, точна обіцянка). Увімкнено за замовчуванням, без виклику моделі; вимкнути можна в Library, налаштуваннях Litopys, блок In the prompt. «Що спрацювало», Whole chat, рахує, у скількох відповідях це допомогло.',
+      uk: 'Коли новий чат продовжує попередній, той іде в Архів і одразу індексується. Тепер, коли сказане ділить рідкісні слова зі старим уривком, до промпту додаються один-два оригінальні уривки (колір плаща, точна обіцянка). Увімкнено за замовчуванням, без виклику моделі; вимкнути можна у Бібліотеці, налаштуваннях Літопису, блок In the prompt. «Що спрацювало», Whole chat, рахує, у скількох відповідях це допомогло.',
     },
   },
   {
@@ -1026,7 +1059,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'A long story keeps its beginning', uk: 'Довга історія пам’ятає свій початок' },
     body: {
       en: 'A story of many chats no longer forgets its first chats: the three nearest are read whole, every older one comes in as one condensed part. Events the story turns on are kept almost word for word in the new Turning points tab (Library, Litopys). The share for the far chats and how many turning points show are in Litopys settings, In the prompt. The Data Bank books of an earlier chat now reach the whole chain.',
-      uk: 'Історія з багатьох чатів більше не забуває перші чати: три найближчі читаються цілком, кожен старший іде одним стисненим блоком. Події, на яких історія повертає, зберігаються майже дослівно в новій вкладці Поворотні моменти (Library, Litopys). Частка для далеких чатів і скільки поворотних моментів показувати налаштовуються в Litopys, «У промпті». Книги Data Bank з попереднього чату тепер доходять до всього ланцюга.',
+      uk: 'Історія з багатьох чатів більше не забуває перші чати: три найближчі читаються цілком, кожен старший іде одним стисненим блоком. Події, на яких історія повертає, зберігаються майже дослівно в новій вкладці Поворотні моменти (Бібліотека, Літопис). Частка для далеких чатів і скільки поворотних моментів показувати налаштовуються в Litopys, «У промпті». Книги Data Bank з попереднього чату тепер доходять до всього ланцюга.',
     },
   },
   {
@@ -1037,7 +1070,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Archive a finished story', uk: 'Архів для завершеної історії' },
     body: {
       en: 'Press Archive in a chat panel (Chats) to move a finished story out of the list. It stays readable, keeps its memory, and you can Unarchive it any time. When a new chat continues a chat, the earlier one goes to the Archive by itself; that switch is in the Library, Litopys settings.',
-      uk: 'Натисніть В архів на панелі чату (розділ Chats), щоб прибрати завершену історію зі списку. Вона лишається доступною для читання, зберігає пам’ять, а розархівувати можна будь-коли. Коли новий чат продовжує чат, попередній іде в Архів сам; цей перемикач у Library, налаштуваннях Litopys.',
+      uk: 'Натисніть В архів на панелі чату (розділ Chats), щоб прибрати завершену історію зі списку. Вона лишається доступною для читання, зберігає пам’ять, а розархівувати можна будь-коли. Коли новий чат продовжує чат, попередній іде в Архів сам; цей перемикач у Бібліотеці, налаштуваннях Літопису.',
     },
   },
   {
@@ -1059,7 +1092,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'What changed, under the newest reply', uk: 'Що змінилось, під найновішою відповіддю' },
     body: {
       en: 'Under the newest reply a muted line says what the Dashboard recorded for it, for example Changed: Ada, trust fell, mood calm to tense. Tap it to see the changes, and tap a change to open it in the Dashboard. You can hide it in Roleplay settings, Chat behaviour.',
-      uk: 'Під найновішою відповіддю є приглушений рядок, що саме записала панель: наприклад Змінилося: Ada, довіра впала, настрій calm → tense. Натисніть його, щоб побачити зміни, а зміну, щоб відкрити її в Dashboard. Вимкнути можна в «Налаштуваннях», «Поведінка чату».',
+      uk: 'Під найновішою відповіддю є приглушений рядок, що саме записала панель: наприклад Змінилося: Ada, довіра впала, настрій calm → tense. Натисніть його, щоб побачити зміни, а зміну, щоб відкрити її в дашборді. Вимкнути можна в «Налаштуваннях», «Поведінка чату».',
     },
   },
   {
@@ -1070,7 +1103,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Word-for-word memories of earlier chats', uk: 'Дослівні спогади з попередніх чатів' },
     body: {
       en: 'A chapter is a retelling, so a small detail of an earlier chat can be lost. In Library, Litopys settings, In the prompt, switch on Word-for-word memories of earlier chats: when this chat continues others and what is being said shares rare words with an earlier passage, one or two original passages are added to the prompt. Off by default, no model call.',
-      uk: 'Розділ це переказ, тому дрібна деталь попереднього чату може зникнути. У Library, налаштуваннях Litopys, блок In the prompt, увімкніть Word-for-word memories of earlier chats: коли цей чат продовжує інші, а сказане ділить рідкісні слова зі старим уривком, до промпту додаються один-два оригінальні уривки. Типово вимкнено, без виклику моделі.',
+      uk: 'Розділ це переказ, тому дрібна деталь попереднього чату може зникнути. У Бібліотеці, налаштуваннях Літопису, блок In the prompt, увімкніть Word-for-word memories of earlier chats: коли цей чат продовжує інші, а сказане ділить рідкісні слова зі старим уривком, до промпту додаються один-два оригінальні уривки. Типово вимкнено, без виклику моделі.',
     },
   },
   {
@@ -1103,7 +1136,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Set the look of drawn backgrounds', uk: 'Вигляд намальованих тл' },
     body: {
       en: 'In World > Backgrounds, Look of the pictures takes a few English words (medieval fantasy, candlelight) that are added to every background drawn for the chat. The Draw places that have no picture switch is now always listed there, greyed out with the reason while something is missing. A place with a person\'s name in it ("Lyra\'s private quarters") is described in the story\'s own setting, and a drawing no longer fails with 402 on an account that has credit.',
-      uk: 'У World > Backgrounds поле «Look of the pictures» бере кілька англійських слів (medieval fantasy, candlelight), які додаються до кожного тла чату. Перемикач «Draw places that have no picture» тепер завжди видно, сірим із причиною, поки чогось бракує. Місце з іменем людини в назві («Lyra\'s private quarters») описується в сетингу самої історії, а малювання більше не падає з помилкою 402 на рахунку з кредитами.',
+      uk: 'У World > Backgrounds поле «Вигляд картинок» бере кілька англійських слів (medieval fantasy, candlelight), які додаються до кожного тла чату. Перемикач «Малювати місця, яких немає в теці» тепер завжди видно, сірим із причиною, поки чогось бракує. Місце з іменем людини в назві («Lyra\'s private quarters») описується в сетингу самої історії, а малювання більше не падає з помилкою 402 на рахунку з кредитами.',
     },
   },
   {
@@ -1114,7 +1147,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Draw portraits for cards, places on the spot, and letters from cards', uk: 'Портрети для карток, місця наліту і листи від карток' },
     body: {
       en: 'A card with no picture can be drawn: Draw under its portrait in the editor, or Characters, More, Draw missing portraits, with the image model of your choice (a local ComfyUI or an API model). In World > Backgrounds, Draw places that have no picture makes a new place the story reaches. Letters from cards have a one-tap Turn on card on Home and in the Inbox. Botbooru is a new Marketplace source.',
-      uk: 'Картку без картинки можна намалювати: «Draw» під портретом у редакторі або Characters, More, «Draw missing portraits», обраною моделлю зображень (локальний ComfyUI чи API-модель). У World > Backgrounds перемикач «Draw places that have no picture» малює нове місце, до якого дійшла історія. Листи від карток мають картку «Turn on» на Головній і у Вхідних. Botbooru — нове джерело в Marketplace.',
+      uk: 'Картку без картинки можна намалювати: «Намалювати» під портретом у редакторі або Characters, More, «Намалювати відсутні портрети», обраною моделлю зображень (локальний ComfyUI чи API-модель). У World > Backgrounds перемикач «Малювати місця, яких немає в теці» малює нове місце, до якого дійшла історія. Листи від карток мають картку «Увімкнути» на Головній і у Вхідних. Botbooru — нове джерело в Маркеті.',
     },
   },
   {
@@ -1370,7 +1403,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Dice for the World DM', uk: 'Кубик для майстра світу' },
     body: {
       en: 'World sheet → Dice (Living world and up): before a reply is written, code rolls 2d6 and tells the model how an uncertain action turns out, from miss to full success. Off by default; pick Hint or Binding, how kind the luck is, and how often. The prompt Inspector shows the line as “Dice”.',
-      uk: 'Шторка «Світ» → «Dice» (від «Живого світу»): перед відповіддю код кидає 2d6 і підказує моделі, чим закінчиться непевна дія: від промаху до повного успіху. Типово вимкнено; оберіть «Підказка» чи «Обов’язково», наскільки щедра удача і як часто. В інспекторі промптів рядок видно як «Dice».',
+      uk: 'Шторка «Світ» → «Кубики» (від «Живого світу»): перед відповіддю код кидає 2d6 і підказує моделі, чим закінчиться непевна дія: від промаху до повного успіху. Типово вимкнено; оберіть «Підказка» чи «Обов’язково», наскільки щедра удача і як часто. В інспекторі промптів рядок видно як «Кубики».',
     },
   },
   // ── What's new: DM profiles and records
@@ -1403,7 +1436,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'The world builds itself from the story', uk: 'Світ будується з історії' },
     body: {
       en: 'The World DM is now on in every chat at the Chronicler level: as the story goes it writes places, their rooms, things and who holds them (switch it off in World → Overview). Places has its own tab, the World book lists everything and lets you add or delete entries, and a place can get a background that the scene shows. Clothes and what is in the hands come from the Dashboard sensor; change that in the same sheet.',
-      uk: 'Майстер світу тепер увімкнений у кожному чаті на рівні «Chronicler»: по ходу історії він записує місця, їхні кімнати, речі та хто їх тримає (вимкнути можна у World → Overview). Місця мають свою вкладку, «Книга світу» показує все й дозволяє додавати та видаляти записи, а місцю можна призначити фон, який покаже сцена. Одяг і те, що в руках, бере сенсор Дашборду; змінити це можна в тому ж аркуші.',
+      uk: 'Майстер світу тепер увімкнений у кожному чаті на рівні «Хроніст»: по ходу історії він записує місця, їхні кімнати, речі та хто їх тримає (вимкнути можна у World → Overview). Місця мають свою вкладку, «Книга світу» показує все й дозволяє додавати та видаляти записи, а місцю можна призначити фон, який покаже сцена. Одяг і те, що в руках, бере сенсор Дашборду; змінити це можна в тому ж аркуші.',
     },
   },
   {
@@ -1496,7 +1529,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Everything waiting on you, in one place', uk: 'Усе, що чекає на вас, в одному місці' },
     body: {
       en: 'Inbox lists the chats with Library suggestions and the cards with proposed souls. Click a row to decide there. On a phone it is the first row under More.',
-      uk: 'Вхідні показують чати з пропозиціями Бібліотеки та картки із запропонованими душами. Натисніть рядок, щоб вирішити на місці. На телефоні це перший рядок у «More».',
+      uk: 'Вхідні показують чати з пропозиціями Бібліотеки та картки із запропонованими душами. Натисніть рядок, щоб вирішити на місці. На телефоні це перший рядок у «Ще».',
     },
   },
   // ── What's new: a Profile for every character of a narrator card
@@ -1556,7 +1589,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Tidy the inbox', uk: 'Наведіть лад в Inbox' },
     body: {
       en: 'Every row has a Dismiss button now. Press Select to tick several rows (or Select all), then Dismiss them in one go. A failure comes back only if that job fails again, a Library row only when it gets new proposals, and deleting a Soul review asks twice. Rows for deleted cards are gone.',
-      uk: 'Тепер у кожному рядку є кнопка «Закрити». Натисніть «Вибрати», щоб позначити кілька рядків (або «Усі»), і закрийте їх разом. Помилка повернеться, лише якщо та сама задача впаде знову, рядок Бібліотеки — лише коли з’являться нові пропозиції, а видалення Soul-review питає двічі. Рядків для видалених карток більше нема.',
+      uk: 'Тепер у кожному рядку є кнопка «Закрити». Натисніть «Вибрати», щоб позначити кілька рядків (або «Усі»), і закрийте їх разом. Помилка повернеться, лише якщо та сама задача впаде знову, рядок Бібліотеки — лише коли з’являться нові пропозиції, а видалення пропозиції Душі питає двічі. Рядків для видалених карток більше нема.',
     },
   },
   // ── What's new: the cache in chat info
@@ -1589,7 +1622,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'The card editor saves when you say so', uk: 'Редактор картки зберігає, коли ви скажете' },
     body: {
       en: 'Edits to a card now wait in a draft: press Save changes at the bottom, or Discard to put everything back. Leaving with unsaved changes asks first. A card can also have its own model for Structure it and Fill empty (Profile tab), and exports mark the Profile sections.',
-      uk: 'Зміни в картці тепер чекають у чернетці: натисніть «Зберегти зміни» внизу або «Скасувати», щоб усе повернути. Вихід із незбереженими змінами спершу питає. У картки може бути своя модель для «Структурувати» й «Заповнити порожні» (вкладка Profile), а експорт позначає секції профілю.',
+      uk: 'Зміни в картці тепер чекають у чернетці: натисніть «Зберегти зміни» внизу або «Скасувати», щоб усе повернути. Вихід із незбереженими змінами спершу питає. У картки може бути своя модель для «Структурувати» й «Заповнити порожні» (вкладка «Профіль»), а експорт позначає секції профілю.',
     },
   },
   // ── What's new: memory that moves between chats
@@ -1611,7 +1644,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Imports show their progress', uk: 'Імпорт показує прогрес' },
     body: {
       en: 'Importing cards, presets, lorebooks, personas, regex, chats or a backup now shows a card at the bottom: the file, the step, how many are done, and Cancel between files. The Dashboard blocks have colours by kind, and a narrator card with several characters is split by Structure it, with Fill empty on each.',
-      uk: 'Імпорт карток, пресетів, лорбуків, персон, regex, чатів і бекапів тепер показує внизу картку: файл, крок, скільки готово, і «Скасувати» між файлами. Блоки Dashboard мають кольори за змістом, а картку-оповідача з кількома персонажами «Структурувати» розбиває, а «Заповнити порожні» працює для кожного.',
+      uk: 'Імпорт карток, пресетів, лорбуків, персон, regex, чатів і бекапів тепер показує внизу картку: файл, крок, скільки готово, і «Скасувати» між файлами. Блоки дашборда мають кольори за змістом, а картку-оповідача з кількома персонажами «Структурувати» розбиває, а «Заповнити порожні» працює для кожного.',
     },
   },
   // ── What's new: quests
@@ -1753,7 +1786,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Try another turn without losing this one', uk: 'Спробувати інший поворот, не втрачаючи цей' },
     body: {
       en: 'Fork here, in a message’s More menu, starts a new chat from that message and leaves the original unchanged. Branches in the chat menu lists this chat’s forks, its siblings and its parent.',
-      uk: '«Розгалужити тут» у меню «Ще» повідомлення створює новий чат із цього місця, а оригінал лишається незмінним. «Branches» у меню чату показує розгалуження цього чату, його суміжні гілки та батьківський чат.',
+      uk: '«Розгалужити тут» у меню «Ще» повідомлення створює новий чат із цього місця, а оригінал лишається незмінним. «Гілки» у меню чату показує розгалуження цього чату, його суміжні гілки та батьківський чат.',
     },
     keywords: { en: 'fork branch checkpoint what if timeline copy chat', uk: 'гілка форк розгалуження що якби копія чату' },
   },
@@ -2053,7 +2086,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Your persona', uk: 'Ваша персона' },
     body: {
       en: 'A persona is who you play: name, pronouns and description. “Use this persona” makes it your default and switches the open chat to it. To start new chats with it for certain characters, set Binding mode to “Lock to character” and tick those characters.',
-      uk: 'Персона — це ви в грі: імʼя, займенники й опис. Кнопка «Use this persona» робить її типовою й перемикає на неї відкритий чат. Щоб нові чати з певними персонажами починались із неї, оберіть Binding mode «Lock to character» і позначте цих персонажів.',
+      uk: 'Персона — це ви в грі: імʼя, займенники й опис. Кнопка «Грати цією персоною» робить її типовою й перемикає на неї відкритий чат. Щоб нові чати з певними персонажами починались із неї, оберіть Binding mode «Прив’язати до персонажа» і позначте цих персонажів.',
     },
     keywords: { en: 'user profile me player self', uk: 'профіль користувача я гравець' },
   },
@@ -2125,7 +2158,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Characters in touch from elsewhere', uk: 'Персонажі на зв’язку здалеку' },
     body: {
       en: 'When someone is in touch by text, a call or video, a short line after each of your messages tells the model that only what you send reaches them, and the Dashboard flags a reply that uses more. Switch it off in Library > Litopys settings > "Note on remote contact".',
-      uk: 'Коли хтось на зв’язку текстом, дзвінком чи відео, короткий рядок після кожного вашого повідомлення каже моделі, що до нього доходить лише те, що ви надсилаєте, а Dashboard позначає відповідь, яка використовує більше. Вимкнути можна в Library > налаштування Litopys > «Примітка про віддалений зв’язок».',
+      uk: 'Коли хтось на зв’язку текстом, дзвінком чи відео, короткий рядок після кожного вашого повідомлення каже моделі, що до нього доходить лише те, що ви надсилаєте, а дашборд позначає відповідь, яка використовує більше. Вимкнути можна у Бібліотека > налаштування Літопису > «Примітка про віддалений зв’язок».',
     },
     keywords: { en: 'remote phone text call video letter elsewhere knows only what you send leak', uk: 'віддалено телефон текст дзвінок відео лист далеко знає лише що надсилаєш витік' },
   },
@@ -2151,7 +2184,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Inside a preset', uk: 'Усередині пресету' },
     body: {
       en: 'Prompt manager lists the parts of the instructions, each can be switched off. Samplers are generation settings such as temperature. Shaping is how the chat is packed for the endpoint. Utility prompts, Variables and Regex complete it. Prompt peek shows the final request.',
-      uk: '«Prompt manager» — частини інструкцій, кожну можна вимкнути. «Samplers» — налаштування генерації, як-от температура. «Shaping» — як чат пакується для сервера. Ще є Utility prompts, Variables і «Регекс». «Prompt peek» показує підсумковий запит.',
+      uk: '«Менеджер промптів» — частини інструкцій, кожну можна вимкнути. «Семплери» — налаштування генерації, як-от температура. «Формування» — як чат пакується для сервера. Ще є Utility prompts, Variables і «Регекс». «Підглянути промпт» показує підсумковий запит.',
     },
     keywords: { en: 'samplers temperature top p sections regex variables utility', uk: 'семплери температура секції змінні регекс' },
   },

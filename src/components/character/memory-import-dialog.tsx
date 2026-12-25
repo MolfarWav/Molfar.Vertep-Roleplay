@@ -263,7 +263,7 @@ function Body({
                     className="max-h-48 min-h-24 text-xs"
                     data-testid="mem-arc-text"
                   />
-                  <span className="mt-1 block text-[11px] text-muted-foreground">~{Math.ceil((arcText ?? preview.arc?.text ?? '').length / 3.6)} tok</span>
+                  <span className="mt-1 block text-caption text-muted-foreground">{t('u.memoryImportDialog.tokenEstimate', { n: Math.ceil((arcText ?? preview.arc?.text ?? '').length / 3.6) })}</span>
                 </Tick>
               )}
               {preview.summary && <SummaryRow hint={txt.sumHint} summary={preview.summary} used={arcText === preview.summary.text} onAsk={askSummary} onUse={() => { setArcText(preview.summary?.text ?? null); setTicks({ ...ticks, arc: true }) }} onPlain={() => setArcText(null)} plain={arcText !== null && !!preview.arc} />}
@@ -378,7 +378,7 @@ function LineSection({ title, lines, ticked, onFlip, onAll }: { title: string; l
                 <span className={cn('block break-words', l.dup && 'text-muted-foreground')}>{l.text}</span>
                 {l.dup && (
                   <span className="mt-1 flex flex-wrap gap-1">
-                    <Badge variant="secondary" className="text-[10px]">{t('mem.dlg.dup')}</Badge>
+                    <Badge variant="secondary" className="text-caption">{t('mem.dlg.dup')}</Badge>
                   </span>
                 )}
               </Tick>

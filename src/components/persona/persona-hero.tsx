@@ -56,7 +56,7 @@ export function TagEditor({ p, a, center }: { p: Persona; a: HeroActions; center
           <span
             key={name}
             style={m ? { backgroundColor: m.color, color: m.textColor, borderColor: 'transparent' } : undefined}
-            className={cn('flex max-w-full items-center gap-1 rounded-full border py-0.5 pr-1 pl-2.5 text-[11px] leading-4', !m && 'border-border text-muted-foreground')}
+            className={cn('flex max-w-full items-center gap-1 rounded-full border py-0.5 pr-1 pl-2.5 text-caption leading-4', !m && 'border-border text-muted-foreground')}
           >
             <span className="truncate">{name}</span>
             <button type="button" onClick={() => a.setTags(own.filter((x) => x !== name))} aria-label={t('personas.page.removeTag', { name })} className="flex size-5 items-center justify-center rounded-full hover:bg-foreground/15 max-md:size-6">
@@ -80,14 +80,14 @@ export function TagEditor({ p, a, center }: { p: Persona; a: HeroActions; center
             onBlur={() => { commit(); setAdding(false) }}
             placeholder={t('personas.page.tagName')}
             aria-label={t('personas.page.addTag')}
-            className="h-7 w-32 rounded-full border border-border bg-background px-2.5 text-[11px] outline-none focus:border-ring max-md:h-9"
+            className="h-7 w-32 rounded-full border border-border bg-background px-2.5 text-caption outline-none focus:border-ring max-md:h-9"
           />
           <datalist id={listId}>
             {a.registry.filter((x) => !own.includes(x.name)).map((x) => <option key={x.id} value={x.name} />)}
           </datalist>
         </>
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className="flex h-6 items-center gap-1 rounded-full border border-dashed border-border px-2.5 text-[11px] text-muted-foreground hover:text-foreground max-md:h-9" data-testid="persona-add-tag">
+        <button type="button" onClick={() => setAdding(true)} className="flex h-6 items-center gap-1 rounded-full border border-dashed border-border px-2.5 text-caption text-muted-foreground hover:text-foreground max-md:h-9" data-testid="persona-add-tag">
           <Plus className="size-3" aria-hidden="true" />{t('personas.page.addTag')}
         </button>
       )}
@@ -111,7 +111,7 @@ function Portrait({ p, a, className }: { p: Persona; a: HeroActions; className: 
   return (
     <button type="button" onClick={a.onPickPortrait} aria-label={t('personas.page.changePortrait')} title={t('personas.page.changePortrait')} className={cn('group relative shrink-0 overflow-hidden bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring', className, changed && 'border-4 border-amber-500')} data-testid="persona-portrait">
       <img src={p.avatar || DEFAULT_AVATAR} alt="" className="size-full object-cover" />
-      <span className="absolute inset-x-0 bottom-0 bg-background/70 py-1 text-center text-[11px] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 max-md:opacity-100">{t('personas.page.change')}</span>
+      <span className="absolute inset-x-0 bottom-0 bg-background/70 py-1 text-center text-caption opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 max-md:opacity-100">{t('personas.page.change')}</span>
     </button>
   )
 }
@@ -140,16 +140,16 @@ export function PersonaHero({ p, a }: { p: Persona; a: HeroActions }) {
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <input value={p.name} onChange={(e) => a.update({ name: e.target.value })} aria-label={t('personas.page.nameAria')} style={{ width: `${Math.max(p.name.length, 6) + 3}ch` }} className={cn(inline, 'h-10 max-w-full flex-none px-2 font-heading text-[26px] leading-none font-bold', changed.name && CHANGED_BOX)} data-testid="persona-name" />
-              <input value={p.pronouns} onChange={(e) => a.update({ pronouns: e.target.value })} aria-label={t('personas.page.pronounsAria')} placeholder={t('personas.page.pronouns')} className={cn(inline, 'h-6 w-24 shrink-0 rounded-full border-sky-500/50 px-2.5 text-[11px] text-sky-700 dark:text-sky-300', changed.pronouns && CHANGED_BOX)} data-testid="persona-pronouns" />
+              <input value={p.pronouns} onChange={(e) => a.update({ pronouns: e.target.value })} aria-label={t('personas.page.pronounsAria')} placeholder={t('personas.page.pronouns')} className={cn(inline, 'h-6 w-24 shrink-0 rounded-full border-sky-500/50 px-2.5 text-caption text-sky-700 dark:text-sky-300', changed.pronouns && CHANGED_BOX)} data-testid="persona-pronouns" />
               {a.inUse && <InUseBadge />}
             </div>
             <input value={p.title} onChange={(e) => a.update({ title: e.target.value })} aria-label={t('personas.page.titleAria')} placeholder={t('personas.page.titlePlaceholder')} className={cn(inline, 'h-8 w-full px-2 text-sm text-muted-foreground', changed.title && CHANGED_BOX)} data-testid="persona-title" />
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               <TagEditor p={p} a={a} />
-              <button type="button" disabled={a.chats === 0} onClick={a.onChats} className="rounded-full border border-sky-500/50 px-2.5 py-0.5 text-[11px] text-sky-700 underline disabled:no-underline disabled:opacity-60 dark:text-sky-300" data-testid="persona-chats-chip">
+              <button type="button" disabled={a.chats === 0} onClick={a.onChats} className="rounded-full border border-sky-500/50 px-2.5 py-0.5 text-caption text-sky-700 underline disabled:no-underline disabled:opacity-60 dark:text-sky-300" data-testid="persona-chats-chip">
                 {t('personas.chatsLink', { n: a.chats })}
               </button>
-              <span className="rounded-full border border-amber-500/50 px-2.5 py-0.5 text-[11px] text-amber-700 dark:text-amber-400">{t('personas.tokensN', { n: formatTokens(a.tokens) })}</span>
+              <span className="rounded-full border border-amber-500/50 px-2.5 py-0.5 text-caption text-amber-700 dark:text-amber-400">{t('personas.tokensN', { n: formatTokens(a.tokens) })}</span>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">

@@ -29,17 +29,19 @@ export const actionCls =
  *  thousands of DOM nodes. Cap each group and tell the user to type. */
 export const GROUP_CAP = 60
 export function GroupCapHint({ hidden }: { hidden: number }) {
+  const t = useT()
   return (
-    <div className="px-2 py-1.5 text-[11px] text-muted-foreground" aria-live="polite">
-      +{hidden} more, keep typing to narrow
+    <div className="px-2 py-1.5 text-caption text-muted-foreground" aria-live="polite">
+      {t('u.modelPalette.moreKeepTyping', { n: hidden })}
     </div>
   )
 }
 
 /** Which models are offered and starred is chosen in the shell's Settings only. */
 export function setUpModels(ref?: string | null): void {
+  const t = useT()
   if (!canOpenModelSettings()) {
-    toast.info('Models are set up in Settings › Connections and models')
+    toast.info(t('u.modelPalette.modelsSetUpInSettings'))
     return
   }
   void openModelSettings(ref).catch((e: unknown) => toast.error(String((e as Error).message ?? e)))
@@ -64,6 +66,7 @@ export function ModelPaletteGroups({ value, onPick, onSettings }: {
   onPick: (ref: string, label: string, provider: string) => void
   onSettings: () => void
 }) {
+  const t = useT()
   const models = useApp((s) => s.models)
   const favorites = useApp((s) => s.favorites)
   const { current } = useModelEntry(value)
@@ -77,7 +80,7 @@ export function ModelPaletteGroups({ value, onPick, onSettings }: {
     <>
       <CommandGroup heading={`★ Quick switch · ${quick.length}`} className="flex flex-col gap-0.5">
         {quick.length === 0 && (
-          <div className="px-2 py-1.5 text-[11px] text-muted-foreground">Star models in Settings › Connections and models to switch between them here.</div>
+          <div className="px-2 py-1.5 text-caption text-muted-foreground">{t('u.modelPalette.starModelsInSettings')}</div>
         )}
         {quick.map(({ m, name }) => {
           const active = m.ref === current?.ref
@@ -89,7 +92,7 @@ export function ModelPaletteGroups({ value, onPick, onSettings }: {
                   <span className="truncate">{name}</span>
                   {active && <Check className="size-3 shrink-0 text-emerald-500" aria-hidden="true" />}
                 </span>
-                <span className="block truncate font-mono text-[10px] text-muted-foreground">{m.provider} · {m.id}</span>
+                <span className="block truncate font-mono text-caption text-muted-foreground">{m.provider} · {m.id}</span>
               </span>
             </CommandItem>
           )
@@ -104,7 +107,7 @@ export function ModelPaletteGroups({ value, onPick, onSettings }: {
                 <ModelMark model={m.ref} className={cn('size-4 shrink-0', active ? 'text-emerald-500' : 'text-muted-foreground')} />
                 <span className="min-w-0 flex-1">
                   <span className={cn('block truncate text-xs', active && 'font-semibold')}>{shortModel(m.id)}</span>
-                  <span className="block truncate font-mono text-[10px] text-muted-foreground">{m.provider}</span>
+                  <span className="block truncate font-mono text-caption text-muted-foreground">{m.provider}</span>
                 </span>
               </CommandItem>
             )
@@ -115,7 +118,7 @@ export function ModelPaletteGroups({ value, onPick, onSettings }: {
       <CommandSeparator className="my-1.5" />
       <CommandItem value="choose models in settings" onSelect={onSettings} className={actionCls}>
         <GearSix className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <span className="flex-1 text-xs">Choose models and the quick switch in Settings…</span>
+        <span className="flex-1 text-xs">{t('u.modelPalette.chooseModelsInSettings')}</span>
       </CommandItem>
     </>
   )

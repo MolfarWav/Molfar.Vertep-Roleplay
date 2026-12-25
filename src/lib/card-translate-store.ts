@@ -3,7 +3,7 @@ import { create } from 'zustand'
 import { j } from '@/lib/engine'
 import { useApp } from '@/lib/store'
 import { applyPendingTranslation, translateBook, translateInstalled, type PendingTranslation, type Translator } from '@/lib/card-translate'
-import { resolveLanguage, t } from '@/lib/i18n'
+import { languageName, resolveLanguage, t } from '@/lib/i18n'
 import type { AppSettings } from '@/lib/types'
 
 /** The glue between card-translate.ts and the running app: one request to the
@@ -83,7 +83,7 @@ export async function translateCharacter(
   opts: { target: string; translation: TranslationSettings; onOpen?: () => void },
 ): Promise<void> {
   if (running.has(id)) return
-  const { ac, tid } = begin(id, `Translating ${name}…`)
+  const { ac, tid } = begin(id, t('ctr.run', lang(), { name }))
   const st = () => useApp.getState()
   try {
     await loadOwnBook(id)
@@ -94,20 +94,20 @@ export async function translateCharacter(
       updateCharacter: (cid, patch) => st().updateCharacter(cid, patch),
       getBook: wholeBook,
       updateBook: (bid, patch) => st().updateLorebook(bid, patch),
-      progress: (done, total) => { if (!ac.signal.aborted) progressToast(id, `Translating ${name}: ${done}/${total}`, tid) },
+      progress: (done, total) => { if (!ac.signal.aborted) progressToast(id, t('ctr.runN', lang(), { name, done, total }), tid) },
     }, { target: opts.target, provider: opts.translation.provider || 'llm', at: new Date().toISOString() })
     if (res.cancelled) {
       cancelledToast(name, tid)
     } else if (res.unchanged) {
-      toast.warning(`${name} is already in ${opts.target}`, { ...done(tid), description: 'Nothing changed. Pick another language to translate to.' })
+      toast.warning(t('ctr.already', lang(), { name, lang: languageName(opts.target, lang()) }), { ...done(tid), description: t('ctr.pickOther', lang()) })
     } else if (res.notTranslated.length) {
-      toast.warning(`${name} is only partly translated`, { ...done(tid), description: `Not translated: ${res.notTranslated.join(', ')}. What was translated is saved.` })
+      toast.warning(t('ctr.partly', lang(), { name }), { ...done(tid), description: t('ctr.missedSaved', lang(), { what: res.notTranslated.join(', ') }) })
     } else {
-      toast.success(`${name} translated to ${opts.target}`, { ...done(tid), ...(opts.onOpen ? { action: { label: 'Open', onClick: opts.onOpen } } : {}) })
+      toast.success(t('ctr.done', lang(), { name, lang: languageName(opts.target, lang()) }), { ...done(tid), ...(opts.onOpen ? { action: { label: t('ctr.open', lang()), onClick: opts.onOpen } } : {}) })
     }
   } catch (e) {
     if (ac.signal.aborted) cancelledToast(name, tid)
-    else toast.error(`Couldn't translate ${name}`, { ...done(tid), description: `${String((e as Error).message ?? e)} The card is kept as it was.` })
+    else toast.error(t('ctr.failed', lang(), { name }), { ...done(tid), description: `${String((e as Error).message ?? e)} ${t('ctr.kept', lang())}` })
   } finally {
     end(id)
   }
@@ -121,7 +121,7 @@ export async function translateLorebook(
   opts: { target: string; translation: TranslationSettings; keepCopy: boolean },
 ): Promise<void> {
   if (running.has(bookId)) return
-  const { ac, tid } = begin(bookId, `Translating ${name}…`)
+  const { ac, tid } = begin(bookId, t('ctr.run', lang(), { name }))
   const st = () => useApp.getState()
   let copyId: string | null = null
   try {
@@ -135,21 +135,21 @@ export async function translateLorebook(
       signal: ac.signal,
       getBook: wholeBook,
       updateBook: (bid, patch) => st().updateLorebook(bid, patch),
-      progress: (done, total) => { if (!ac.signal.aborted) progressToast(bookId, `Translating ${name}: ${done}/${total}`, tid) },
+      progress: (done, total) => { if (!ac.signal.aborted) progressToast(bookId, t('ctr.runN', lang(), { name, done, total }), tid) },
     })
     if (res.cancelled) {
       // the copy was made for a translation that did not happen
       if (copyId) st().deleteLorebook(copyId)
       cancelledToast(name, tid)
-    } else if (!res.total) toast.info(`${name} has no text to translate`, { ...done(tid) })
-    else if (res.unchanged) toast.warning(`${name} is already in ${opts.target}`, { ...done(tid) })
-    else if (res.missed) toast.warning(`${name} is only partly translated`, { ...done(tid), description: `${res.missed} entr${res.missed === 1 ? 'y' : 'ies'} stayed as they were. What was translated is saved.` })
-    else toast.success(`${name} translated to ${opts.target}`, { ...done(tid) })
+    } else if (!res.total) toast.info(t('ctr.noText', lang(), { name }), { ...done(tid) })
+    else if (res.unchanged) toast.warning(t('ctr.already', lang(), { name, lang: languageName(opts.target, lang()) }), { ...done(tid) })
+    else if (res.missed) toast.warning(t('ctr.partly', lang(), { name }), { ...done(tid), description: t('ctr.missedEntries', lang(), { n: res.missed }) })
+    else toast.success(t('ctr.done', lang(), { name, lang: languageName(opts.target, lang()) }), { ...done(tid) })
   } catch (e) {
     if (ac.signal.aborted) {
       if (copyId) st().deleteLorebook(copyId)
       cancelledToast(name, tid)
-    } else toast.error(`Couldn't translate ${name}`, { ...done(tid), description: String((e as Error).message ?? e) })
+    } else toast.error(t('ctr.failed', lang(), { name }), { ...done(tid), description: String((e as Error).message ?? e) })
   } finally {
     end(bookId)
   }
@@ -174,7 +174,7 @@ export async function previewTranslation(
   opts: { target: string; translation: TranslationSettings },
 ): Promise<boolean> {
   if (running.has(id)) return false
-  const { ac, tid } = begin(id, `Translating ${name}…`)
+  const { ac, tid } = begin(id, t('ctr.run', lang(), { name }))
   const st = () => useApp.getState()
   try {
     await loadOwnBook(id)
@@ -185,27 +185,27 @@ export async function previewTranslation(
       updateCharacter: () => {},
       getBook: wholeBook,
       updateBook: () => {},
-      progress: (done, total) => { if (!ac.signal.aborted) progressToast(id, `Translating ${name}: ${done}/${total}`, tid) },
+      progress: (done, total) => { if (!ac.signal.aborted) progressToast(id, t('ctr.runN', lang(), { name, done, total }), tid) },
     }, { target: opts.target, provider: opts.translation.provider || 'llm', at: new Date().toISOString() }, { apply: false })
     if (res.cancelled) {
       cancelledToast(name, tid)
       return false
     }
     if (res.unchanged) {
-      toast.warning(`${name} is already in ${opts.target}`, { ...done(tid), description: 'Nothing changed. Pick another language to translate to.' })
+      toast.warning(t('ctr.already', lang(), { name, lang: languageName(opts.target, lang()) }), { ...done(tid), description: t('ctr.pickOther', lang()) })
       return false
     }
     if (!res.pending || !(res.pending.cardAnswers.some(Boolean) || res.pending.bookAnswers.some(Boolean))) {
-      toast.error(`Couldn't translate ${name}`, { ...done(tid), description: `Not translated: ${res.notTranslated.join(', ') || 'everything'}. The card is kept as it was.` })
+      toast.error(t('ctr.failed', lang(), { name }), { ...done(tid), description: `${t('ctr.missed', lang(), { what: res.notTranslated.join(', ') || t('ctr.everything', lang()) })} ${t('ctr.kept', lang())}` })
       return false
     }
     toast.dismiss(tid)
-    if (res.notTranslated.length) toast.warning(`${name}: part of the card was not translated`, { description: `Not translated: ${res.notTranslated.join(', ')}.` })
+    if (res.notTranslated.length) toast.warning(t('ctr.partly', lang(), { name }), { description: t('ctr.missed', lang(), { what: res.notTranslated.join(', ') }) })
     setPending(id, res.pending)
     return true
   } catch (e) {
     if (ac.signal.aborted) cancelledToast(name, tid)
-    else toast.error(`Couldn't translate ${name}`, { ...done(tid), description: `${String((e as Error).message ?? e)} The card is kept as it was.` })
+    else toast.error(t('ctr.failed', lang(), { name }), { ...done(tid), description: `${String((e as Error).message ?? e)} ${t('ctr.kept', lang())}` })
     return false
   } finally {
     end(id)
@@ -229,8 +229,8 @@ export async function savePendingTranslation(id: string, name: string): Promise<
     updateBook: (bid, patch) => useApp.getState().updateLorebook(bid, patch),
   })
   setPending(id, null)
-  if (res.skipped.length) toast.warning(`${name}: translation saved in part`, { description: `Kept as edited: ${res.skipped.join(', ')}.` })
-  else toast.success(`${name}: translation saved`)
+  if (res.skipped.length) toast.warning(t('ctr.savedPart', lang(), { name }), { description: t('ctr.keptEdited', lang(), { what: res.skipped.join(', ') }) })
+  else toast.success(t('ctr.saved', lang(), { name }))
 }
 
 export function discardPendingTranslation(id: string): void {

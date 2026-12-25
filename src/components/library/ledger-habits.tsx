@@ -200,7 +200,7 @@ function HabitText({ k, t, muted, badge }: { k: LitHabit; t: ReturnType<typeof u
     <div className="flex min-w-0 flex-col gap-0.5">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
         <span className={cn('break-words text-sm font-medium', muted && 'text-muted-foreground')}>{k.name}</span>
-        <Badge variant="outline" className="max-w-full truncate text-[10px]">{k.who}</Badge>
+        <Badge variant="outline" className="max-w-full truncate text-caption">{k.who}</Badge>
         {badge}
       </div>
       <span className={cn('line-clamp-3 break-words text-sm whitespace-pre-line', muted && 'text-muted-foreground')}>{k.rule}</span>

@@ -10,6 +10,7 @@ import { estimateTokens, formatTokens, uid } from '@/lib/tokens'
 import { cn } from '@/lib/utils'
 import type { AltVariant } from '@/lib/types'
 import { FieldTranslateButton } from '@/components/character/field-translate-button'
+import { useT } from '@/hooks/use-t'
 
 /** Which variant tab each field last had open. The tab only picks WHICH text
  *  you are editing (the chat's picker is what equips a variant), but losing it
@@ -44,6 +45,7 @@ export function VariantField({
   /** a Translate button for the text being edited */
   translate?: boolean
 }) {
+  const t = useT()
   // -1 addresses the base field; >= 0 indexes into `variants`.
   const [active, setActiveState] = useState(() => {
     const saved = lastTab.get(label)
@@ -68,7 +70,7 @@ export function VariantField({
     const label = `Variant ${variants.length + 1}`
     onVariantsChange([...variants, { id: uid('var'), label, content: current }])
     setActive(variants.length)
-    toast.success(`Added ${label}`)
+    toast.success(t('u.variantField.added', { name: label }))
   }
 
   const removeVariant = (i: number) => {
@@ -82,7 +84,7 @@ export function VariantField({
     if (!v) return
     onChange(v.content)
     onVariantsChange(variants.map((x, j) => (j === i ? { ...x, content: value } : x)))
-    toast.success(`"${v.label}" is now the primary ${label.toLowerCase()}`)
+    toast.success(t('u.variantField.promoted', { name: v.label, field: label.toLowerCase() }))
   }
 
   return (
@@ -90,12 +92,12 @@ export function VariantField({
       {/* the Translate button stays outside the label: a label passes its clicks to the first button in it */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <Label className="text-xs">{label}</Label>
-        <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted-foreground">
-          {formatTokens(estimateTokens(current))} tok
+        <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-caption font-normal text-muted-foreground">
+          {formatTokens(estimateTokens(current))} {t('u.variantField.tok')}
         </span>
         {variants.length > 0 && (
           <span className="font-normal text-muted-foreground">
-            {variants.length + 1} variants
+            {t('u.variantField.variantsCount', { n: variants.length + 1 })}
           </span>
         )}
         {hint && <span className="font-normal text-muted-foreground">{hint}</span>}
@@ -105,7 +107,7 @@ export function VariantField({
       {/* Variant chips — the base value is always the first, unremovable one. */}
       <div className="flex flex-wrap items-center gap-1">
         <VariantChip
-          label="Original"
+          label={t('u.variantField.original')}
           active={active < 0}
           onSelect={() => setActive(-1)}
         />
@@ -123,12 +125,12 @@ export function VariantField({
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 gap-1 px-1.5 text-[11px]"
+          className="h-6 gap-1 px-1.5 text-caption"
           onClick={addVariant}
-          aria-label={`Add ${label.toLowerCase()} variant`}
+          aria-label={t('u.variantField.addVariantAria', { field: label.toLowerCase() })}
         >
           <Plus className="size-3" aria-hidden="true" />
-          Variant
+          {t('u.variantField.variant')}
         </Button>
       </div>
 
@@ -138,7 +140,7 @@ export function VariantField({
             autoFocus
             defaultValue={variants.find((v) => v.id === renaming)?.label ?? ''}
             className="h-7 max-w-56 text-xs"
-            aria-label="Variant name"
+            aria-label={t('u.variantField.variantName')}
             onKeyDown={(e) => {
               if (e.key === 'Escape') setRenaming(null)
               if (e.key === 'Enter') {
@@ -157,7 +159,7 @@ export function VariantField({
               setRenaming(null)
             }}
           />
-          <span className="text-[11px] text-muted-foreground">Enter to save</span>
+          <span className="text-caption text-muted-foreground">{t('u.variantField.enterToSave')}</span>
         </div>
       )}
 
@@ -169,8 +171,8 @@ export function VariantField({
         className="text-sm"
       />
       {active >= 0 && (
-        <p className="text-[11px] text-muted-foreground">
-          Editing an alternate. Chats choose which variant they use; the primary one is sent by default.
+        <p className="text-caption text-muted-foreground">
+          {t('u.variantField.editingAlternateHint')}
         </p>
       )}
     </div>
@@ -187,12 +189,13 @@ function VariantChip({
   onPromote?: () => void
   onRemove?: () => void
 }) {
+  const t = useT()
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[11px] transition-colors',
+        'inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-caption transition-colors',
         active
-          ? 'border-primary/50 bg-primary/15 text-foreground'
+          ? 'border-cta/50 bg-cta/15 text-foreground'
           : 'border-border text-muted-foreground hover:text-foreground',
       )}
     >
@@ -201,17 +204,17 @@ function VariantChip({
         {label}
       </button>
       {onRename && (
-        <button type="button" onClick={onRename} aria-label={`Rename ${label}`} className="opacity-60 hover:opacity-100">
+        <button type="button" onClick={onRename} aria-label={t('u.variantField.renameAria', { name: label })} className="opacity-60 hover:opacity-100">
           <PencilSimple className="size-2.5" aria-hidden="true" />
         </button>
       )}
       {onPromote && (
-        <button type="button" onClick={onPromote} aria-label={`Make ${label} the primary value`} className="opacity-60 hover:opacity-100">
+        <button type="button" onClick={onPromote} aria-label={t('u.variantField.makePrimaryAria', { name: label })} className="opacity-60 hover:opacity-100">
           <Copy className="size-2.5" aria-hidden="true" />
         </button>
       )}
       {onRemove && (
-        <button type="button" onClick={onRemove} aria-label={`Delete ${label}`} className="opacity-60 hover:opacity-100 hover:text-destructive">
+        <button type="button" onClick={onRemove} aria-label={t('u.variantField.deleteAria', { name: label })} className="opacity-60 hover:opacity-100 hover:text-destructive">
           <Trash className="size-2.5" aria-hidden="true" />
         </button>
       )}

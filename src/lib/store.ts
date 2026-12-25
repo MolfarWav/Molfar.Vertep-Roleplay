@@ -16,7 +16,7 @@ import { guardLeaving } from '@/lib/leave-guard'
 import { readDraft, unsavedKeys } from './drafts'
 import { takeQuote } from './letter-quote'
 import { toast } from 'sonner'
-import { resolveLanguage, t, type Lang } from './i18n'
+import { resolveLanguage, t, t as tNow, type Lang } from './i18n'
 import { toastGenerationError } from './gen-error'
 import { fetchModelParams, modelLimits, moveSamplersToModel, type ModelParams } from './model-params'
 import type {
@@ -26,7 +26,7 @@ import type {
   PresetChoiceBody, PresetCosts, PresetMemory, PresetSetups, PresetFeature, GroupConfig, ChatTurns,
 } from './types'
 import {
-  seedThemes, defaultSettings, withBuiltinThemes,
+  seedThemes, defaultSettings, withBuiltinThemes, NEW_INSTALL,
   buildDefaultPreset, DEFAULT_MAIN_PROMPT, DEFAULT_UTILITY_PROMPTS,
 } from './seed'
 import { ceilingQuery } from './ceiling-query'
@@ -278,7 +278,9 @@ interface AppState {
   openDashboard: (target?: { tab: 'person' | 'here' | 'quests'; who?: string }) => void
   /** Counter, not persisted: bumped by openDashSettings(); the mounted dashboard opens its settings when it changes (the Backstage menu's row, #448). */
   dashSettingsOpen: number
-  openDashSettings: () => void
+  openDashSettings: (group?: string) => void
+  /** The group of the Sensor tab to open at once (a link to one switch), read once. Not persisted. */
+  dashSettingsGroup: string | null
   focusPreset: (presetId: ID) => void
   focusPersona: (personaId: ID) => void
   focusLorebook: (bookId: ID) => void
@@ -750,7 +752,8 @@ export const useApp = create<AppState>()(
       dashTarget: null,
       openDashboard: (target) => set((s) => ({ dashOpen: s.dashOpen + 1, dashTarget: target ?? null })),
       dashSettingsOpen: 0,
-      openDashSettings: () => set((s) => ({ dashSettingsOpen: s.dashSettingsOpen + 1 })),
+      dashSettingsGroup: null,
+      openDashSettings: (group) => set((s) => ({ dashSettingsOpen: s.dashSettingsOpen + 1, dashSettingsGroup: group ?? null })),
       focusPresetId: null,
       litopysSettings: false,
       focusLibraryChatId: null,
@@ -1232,7 +1235,7 @@ export const useApp = create<AppState>()(
             : String((e as Error).message ?? e)
           // a failed REFRESH keeps the data already on screen: only the first
           // boot has nothing to show but the error
-          if (get().boot === 'ready') toast.error(`Couldn't refresh: ${msg}`)
+          if (get().boot === 'ready') toast.error(tNow('st.refresh', undefined, { why: msg }))
           else set({ boot: 'error', bootError: msg })
         }
         } finally {
@@ -1534,7 +1537,7 @@ export const useApp = create<AppState>()(
           // a run this page did not start (it was reloaded mid-reply): we cannot cancel it the
           // client-authoritative way (the user's message is not stored yet), so stop waiting only
           dropAdopted(set, get, st.chatId, st.messageId)
-          toast.info('Stopped waiting. The server is still writing this reply; it shows up when it is saved.')
+          toast.info(tNow('st.stoppedWaiting'))
           return
         }
         userStoppedAt.set(st.chatId, Date.now())
@@ -1596,7 +1599,7 @@ export const useApp = create<AppState>()(
         if (!chat || get().streaming?.chatId === chatId) return
         const lastChar = [...chat.messages].reverse().find((m) => m.role === 'assistant' && !m.picture)
         if (messageId && messageId !== lastChar?.id) {
-          toast.error('Only the latest reply can be regenerated: engine prompts are built from the newest turn')
+          toast.error(tNow('st.onlyLatest'))
           return
         }
         if (!lastChar) return
@@ -1849,7 +1852,7 @@ export const useApp = create<AppState>()(
               method: 'POST', body: JSON.stringify({ text, ...(model ? { model } : {}) }),
             })
             const polished = r?.text?.trim() ? r.text : ''
-            if (!polished) throw new Error('The model returned an empty answer. Try again.')
+            if (!polished) throw new Error(tNow('st.empty'))
             set((s) => ({ composerDrafts: { ...s.composerDrafts, [chatId]: { id, chatId, text: polished, base: text, kind: 'polish' } }, ...clear(s) }))
           } catch (e) {
             set(clear)
@@ -1870,7 +1873,7 @@ export const useApp = create<AppState>()(
         bumpMutate()
         const forked = uiChat(get, r.meta, r.messages ?? [])
         set((s) => ({ chats: attachBranches([forked, ...s.chats]) }))
-        toast.success('Forked into a new chat')
+        toast.success(tNow('st.forked'))
         return forked.id
       },
       forkAndOpen: async (chatId, messageId) => {
@@ -2116,7 +2119,7 @@ export const useApp = create<AppState>()(
           // chats follow the group's defaults wherever they have no turns of their own
           chats: s.chats.map((c) => (c.characterId !== groupId ? c : { ...c, groupSettings: chatGroupSettings(next, c.turns) })),
         }))
-        writeThrough('the group', j(`/groups/${encodeURIComponent(groupId)}`, { method: 'PATCH', body: JSON.stringify(patch) }))
+        writeThrough('group', j(`/groups/${encodeURIComponent(groupId)}`, { method: 'PATCH', body: JSON.stringify(patch) }))
       },
       reorderGroupMember: (groupId, memberId, dir) => {
         const g = get().characters.find((c) => c.id === groupId)
@@ -2137,7 +2140,7 @@ export const useApp = create<AppState>()(
         const turns = patch === null ? undefined : mergeChatTurns(g, chat.turns, patch)
         bumpMutate()
         set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, turns, groupSettings: chatGroupSettings(g, turns) } : c)) }))
-        writeThrough('this chat\'s turns', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ turns: turns ?? null }) }))
+        writeThrough('chat', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ turns: turns ?? null }) }))
       },
       setSpriteOutfit: (chatId, character, outfit) => {
         const chat = get().chats.find((c) => c.id === chatId)
@@ -2148,7 +2151,7 @@ export const useApp = create<AppState>()(
         const spriteOutfits = Object.keys(next).length ? next : undefined
         bumpMutate()
         set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, spriteOutfits } : c)) }))
-        writeThrough('the sprite outfit', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ spriteOutfits: spriteOutfits ?? null }) }))
+        writeThrough('sprite', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ spriteOutfits: spriteOutfits ?? null }) }))
       },
       setSpriteView: (chatId, character, view) => {
         const chat = get().chats.find((c) => c.id === chatId)
@@ -2159,7 +2162,7 @@ export const useApp = create<AppState>()(
         const spriteViews = Object.keys(next).length ? next : undefined
         bumpMutate()
         set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, spriteViews } : c)) }))
-        writeThrough('the sprite view', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ spriteViews: spriteViews ?? null }) }))
+        writeThrough('sprite', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ spriteViews: spriteViews ?? null }) }))
       },
       setChatWardrobe: (chatId, key, wardrobe) => {
         const chat = get().chats.find((c) => c.id === chatId)
@@ -2167,7 +2170,7 @@ export const useApp = create<AppState>()(
         const wardrobes = withChatWardrobe(chat.wardrobes, key, wardrobe)
         bumpMutate()
         set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, wardrobes } : c)) }))
-        writeThrough('the wardrobe', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ wardrobes: wardrobes ?? null }) }))
+        writeThrough('wardrobe', j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify({ wardrobes: wardrobes ?? null }) }))
       },
       saveWardrobeToCard: (chatId, key, shown) => {
         const chat = get().chats.find((c) => c.id === chatId)
@@ -2232,7 +2235,7 @@ export const useApp = create<AppState>()(
       importPreset: async (json, name, base) => {
         const fill = base ?? get().presets.find((p) => !p.readOnly) ?? get().presets[0]
         const imported = fill ? presetImportFull(json, name, fill) : null
-        if (!imported) throw new Error('Not a recognizable preset file')
+        if (!imported) throw new Error(tNow('st.notPreset'))
         const { report } = imported
         // importing the same file again must not make a second preset with the same name
         const preset = { ...imported.preset, name: uniquePresetName(imported.preset.name, get().presets.map((p) => p.name)) }
@@ -2298,7 +2301,7 @@ export const useApp = create<AppState>()(
           // a summary has none of the card's texts: a change computed from it would blank them.
           // Every screen that edits them loads the card first; this only catches a path that did not.
           console.error(`[roleplay] refused a change to ${id}: the card is not loaded (${Object.keys(patch).join(', ')})`)
-          toast.error('The card is still loading. Try again in a moment.')
+          toast.error(tNow('st.cardLoading'))
           void get().loadCharacter(id)
           onDone?.(false)
           return
@@ -2398,7 +2401,7 @@ export const useApp = create<AppState>()(
         const copy: Character = { ...c, id: nid, name: `${c.name} (copy)`, createdAt: Date.now(), favorite: false }
         set((s) => ({ characters: [...s.characters, copy] }))
         void j(`/characters/${encodeURIComponent(nid)}`, { method: 'PUT', body: JSON.stringify(characterToCard(copy)) })
-          .then(() => toast.success(`Duplicated ${c.name}`))
+          .then(() => toast.success(tNow('st.duplicated', undefined, { name: c.name })))
           .catch((e) => { toast.error(String((e as Error).message ?? e)); void get().hydrate() })
       },
       deleteCharacter: (id, opts) => {
@@ -2434,7 +2437,7 @@ export const useApp = create<AppState>()(
           // and its write for THIS card can land after the card's delete and bring it back
           bumpMutate()
           set((st) => ({ lorebooks: st.lorebooks.filter((b) => b.id !== own) }))
-          writeThrough('the lorebook deletion', j(`/lorebooks/${encodeURIComponent(own)}`, { method: 'DELETE' }))
+          writeThrough('lorebook', j(`/lorebooks/${encodeURIComponent(own)}`, { method: 'DELETE' }))
           for (const per of get().personas) {
             if (per.lorebookIds.includes(own) || per.ownLorebookId === own) get().updatePersona(per.id, { lorebookIds: per.lorebookIds.filter((x) => x !== own), ...(per.ownLorebookId === own ? { ownLorebookId: null } : {}) })
           }
@@ -2480,7 +2483,7 @@ export const useApp = create<AppState>()(
             if (riders.length) {
               set((s2) => ({ chats: s2.chats.map((c) => (c.personaId ? c : { ...c, personaId: prevDefault.id })) }))
               for (const c of riders) {
-                writeThrough('the chats that rode the old persona', j(`/chats/${encodeURIComponent(c.id)}`, { method: 'PATCH', body: JSON.stringify({ personaId: prevDefault.id }) }))
+                writeThrough('chats', j(`/chats/${encodeURIComponent(c.id)}`, { method: 'PATCH', body: JSON.stringify({ personaId: prevDefault.id }) }))
               }
             }
           }
@@ -2496,7 +2499,7 @@ export const useApp = create<AppState>()(
         if (!p) return Promise.resolve()
         const saved = j(`/personas/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...p, id }) })
         writeThrough('persona', saved)
-        if (patch.isDefault) writeThrough('the default persona', j('/settings', { method: 'PUT', body: JSON.stringify({ personaId: id }) }))
+        if (patch.isDefault) writeThrough('persona', j('/settings', { method: 'PUT', body: JSON.stringify({ personaId: id }) }))
         return saved.then(() => undefined, () => undefined)
       },
       savePersona: async (id, patch) => {
@@ -2544,14 +2547,14 @@ export const useApp = create<AppState>()(
         if (p) {
           const copy = { ...p, id: newId, name: `${p.name} (copy)`, isDefault: false, createdAt: Date.now(), ...(p.tags ? { tags: [...p.tags] } : {}) }
           set((s) => ({ personas: [...s.personas, copy] }))
-          writeThrough('the new persona', j(`/personas/${encodeURIComponent(newId)}`, { method: 'PUT', body: JSON.stringify({ ...copy, id: newId }) }))
+          writeThrough('persona', j(`/personas/${encodeURIComponent(newId)}`, { method: 'PUT', body: JSON.stringify({ ...copy, id: newId }) }))
         }
         return newId
       },
       deletePersona: (id) => {
         bumpMutate()
         set((s) => ({ personas: s.personas.filter((p) => p.id !== id) }))
-        writeThrough('the persona deletion', j(`/personas/${encodeURIComponent(id)}`, { method: 'DELETE' }))
+        writeThrough('persona', j(`/personas/${encodeURIComponent(id)}`, { method: 'DELETE' }))
       },
 
       updatePreset: (id, patch) => {
@@ -2559,7 +2562,7 @@ export const useApp = create<AppState>()(
         // one is allowed; everything else requires an editable copy
         const target = get().presets.find((x) => x.id === id)
         if (target?.readOnly && Object.keys(patch).some((k) => k !== 'isDefault')) {
-          toast.error('Stock preset, create an editable copy to change it')
+          toast.error(tNow('st.stock'))
           return
         }
         bumpMutate()
@@ -2575,7 +2578,7 @@ export const useApp = create<AppState>()(
           if (riders.length) {
             set((s2) => ({ chats: s2.chats.map((c) => (oldIds.has(c.presetId) ? { ...c, presetId: id } : c)) }))
             for (const c of riders) {
-              writeThrough('the chats that rode the old default', j(`/chats/${encodeURIComponent(c.id)}`, { method: 'PATCH', body: JSON.stringify({ presetId: id as string }) }))
+              writeThrough('chats', j(`/chats/${encodeURIComponent(c.id)}`, { method: 'PATCH', body: JSON.stringify({ presetId: id as string }) }))
             }
           }
         }
@@ -2600,15 +2603,15 @@ export const useApp = create<AppState>()(
         if (p) {
           const copy = { ...p, id: newId, name: `${p.name} (copy)`, readOnly: false, isDefault: false, createdAt: Date.now() }
           set((s) => ({ presets: [...s.presets, copy] }))
-          writeThrough('the new preset', j(`/presets/${encodeURIComponent(newId)}`, { method: 'PUT', body: JSON.stringify({ ...presetToEngine(copy), id: newId }) }))
+          writeThrough('preset', j(`/presets/${encodeURIComponent(newId)}`, { method: 'PUT', body: JSON.stringify({ ...presetToEngine(copy), id: newId }) }))
         }
         return newId
       },
       deletePreset: (id) => {
-        if (id === 'default') { toast.error('The default preset is required by the engine'); return }
+        if (id === 'default') { toast.error(tNow('st.needDefault')); return }
         bumpMutate()
         set((s) => ({ presets: s.presets.filter((p) => p.id !== id) }))
-        writeThrough('the preset deletion', j(`/presets/${encodeURIComponent(id)}`, { method: 'DELETE' }))
+        writeThrough('preset', j(`/presets/${encodeURIComponent(id)}`, { method: 'DELETE' }))
       },
 
       updateLorebook: (id, patch) => {
@@ -2617,7 +2620,7 @@ export const useApp = create<AppState>()(
           // a summary has no entries: the book saved from it would be written empty. Load the book, then apply the change.
           void get().loadBook(id).then((full) => {
             if (full && !full.stub) get().updateLorebook(id, patch)
-            else toast.error('Could not load the lorebook, so the change was not saved.')
+            else toast.error(tNow('st.bookNoSave'))
           })
           return
         }
@@ -2670,7 +2673,7 @@ export const useApp = create<AppState>()(
           // the copy is made from the whole book; the new id is handed back now, the copy appears when the book has loaded
           void get().loadBook(id).then((full) => {
             if (full && !full.stub) duplicateWhole(set, get, full, newId)
-            else toast.error('Could not load the lorebook, so it was not duplicated.')
+            else toast.error(tNow('st.bookNoCopy'))
           })
           return newId
         }
@@ -2680,7 +2683,7 @@ export const useApp = create<AppState>()(
       deleteLorebook: (id) => {
         bumpMutate()
         set((s) => ({ lorebooks: s.lorebooks.filter((b) => b.id !== id) }))
-        writeThrough('the lorebook deletion', j(`/lorebooks/${encodeURIComponent(id)}`, { method: 'DELETE' }))
+        writeThrough('lorebook', j(`/lorebooks/${encodeURIComponent(id)}`, { method: 'DELETE' }))
         // no card or persona keeps pointing at the deleted book
         for (const c of get().characters) {
           if (c.embeddedLorebookId === id || c.linkedLorebookIds.includes(id)) {
@@ -2714,13 +2717,13 @@ export const useApp = create<AppState>()(
           order: get().regexScripts.length,
         }
         set((s) => ({ regexScripts: [...s.regexScripts, script] }))
-        writeThrough('regex script', j(`/regex/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...regexToEngine(script), id }) }))
+        writeThrough('regex', j(`/regex/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ ...regexToEngine(script), id }) }))
         return id
       },
       deleteRegex: (id) => {
         bumpMutate()
         set((s) => ({ regexScripts: s.regexScripts.filter((r) => r.id !== id) }))
-        writeThrough('the regex deletion', j(`/regex/${encodeURIComponent(id)}`, { method: 'DELETE' }))
+        writeThrough('regex', j(`/regex/${encodeURIComponent(id)}`, { method: 'DELETE' }))
       },
 
       updateQRSet: (id, patch) => { bumpMutate(); set((s) => ({ qrSets: s.qrSets.map((q) => (q.id === id ? { ...q, ...patch } : q)) })) },
@@ -2751,7 +2754,7 @@ export const useApp = create<AppState>()(
       updateDataBankFile: (id, patch) => {
         bumpMutate()
         set((s) => ({ dataBank: s.dataBank.map((f) => (f.id === id ? { ...f, ...patch } : f)) }))
-        writeThrough('the data bank entry', j(`/databank/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(patch) }))
+        writeThrough('bank', j(`/databank/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(patch) }))
       },
       refreshDataBank: async () => {
         const r = await j<{ files?: DataBankFile[] }>('/databank')
@@ -2760,7 +2763,7 @@ export const useApp = create<AppState>()(
       deleteDataBankFile: (id) => {
         bumpMutate()
         set((s) => ({ dataBank: s.dataBank.filter((f) => f.id !== id) }))
-        writeThrough('the data bank deletion', j(`/databank/${encodeURIComponent(id)}`, { method: 'DELETE' }))
+        writeThrough('bank', j(`/databank/${encodeURIComponent(id)}`, { method: 'DELETE' }))
       },
 
       // ── connection profiles: named (provider, model) pairs for quick switching ──
@@ -2807,7 +2810,7 @@ export const useApp = create<AppState>()(
         const { settings, themes } = localSeed()
         const { canvasBoard, canvasBoards, tts, language } = cur.settings
         set({
-          settings: { ...settings, language, tts, ...(canvasBoard ? { canvasBoard } : {}), ...(canvasBoards ? { canvasBoards } : {}) },
+          settings: { ...settings, ...NEW_INSTALL, language, tts, ...(canvasBoard ? { canvasBoard } : {}), ...(canvasBoards ? { canvasBoards } : {}) },
           themes: [...themes, ...cur.themes.filter((x) => !x.builtin && !themes.some((s) => s.id === x.id))],
           view: 'home', activeChatId: null, activeCharacterId: null, drawer: null, drawerParents: [],
         })
@@ -3418,11 +3421,11 @@ async function runStream(
 async function drawRequested(get: GetFn, chatId: ID, prompts: string[]) {
   const ig = get().settings.imageGen
   if (!ig?.enabled) {
-    toast.error('The character tried to draw a picture', { description: 'Turn on Tools → Image Generation to see it.' })
+    toast.error(tNow('st.drawOff'), { description: tNow('st.drawOffHint') })
     return
   }
   for (const prompt of prompts) {
-    const t = toast.loading('Drawing…')
+    const t = toast.loading(tNow('st.drawing'))
     try {
       const img = await generateImage({
         prompt: buildImagePrompt(ig, prompt),
@@ -3432,7 +3435,7 @@ async function drawRequested(get: GetFn, chatId: ID, prompts: string[]) {
       await get().postPicture(chatId, img)
       toast.dismiss(t)
     } catch (e) {
-      toast.error('Could not draw the picture', { id: t, description: String((e as Error).message ?? e) })
+      toast.error(tNow('st.drawFailed'), { id: t, description: String((e as Error).message ?? e) })
     }
   }
 }
@@ -3452,8 +3455,8 @@ function warnUnrunnableShortcut(label: string, command: string): void {
   const key = command.split(/\s/)[0] ?? command
   if (warnedShortcuts.has(key)) return
   warnedShortcuts.add(key)
-  toast.error(`Shortcut "${label}" can't auto-run ${key}`, {
-    description: 'Auto-execute runs /continue, /impersonate, /regenerate, /swipe, or plain text.',
+  toast.error(tNow('st.shortcutNo', undefined, { name: label, cmd: key }), {
+    description: tNow('st.shortcutHint'),
   })
 }
 
@@ -3464,9 +3467,10 @@ export function uniqueName(base: string, taken: readonly string[]): string {
   for (let i = 2; ; i++) if (!have.has(`${base} ${i}`.toLowerCase())) return `${base} ${i}`
 }
 
-function writeThrough(what: string, req: Promise<unknown>): void {
+type Saved = 'lorebook' | 'persona' | 'preset' | 'regex' | 'settings' | 'chats' | 'bank' | 'group' | 'sprite' | 'wardrobe' | 'collections' | 'chat'
+function writeThrough(what: Saved, req: Promise<unknown>): void {
   void req.catch((e: unknown) => {
-    toast.error(`Could not save ${what}`, { description: e instanceof Error ? e.message : String(e) })
+    toast.error(tNow('st.saveFailed', undefined, { what: tNow(`st.what.${what}`) }), { description: e instanceof Error ? e.message : String(e) })
   })
 }
 
@@ -3693,7 +3697,7 @@ function duplicateWhole(set: SetFn, get: GetFn, b: Lorebook, newId: ID) {
     entries: b.entries.map((e) => ({ ...e, id: uid('entry') })) }
   delete copy.rev // the copy is a new file: the next list brings its own
   set((s) => ({ lorebooks: [...s.lorebooks, copy] }))
-  writeThrough('the new lorebook', j(`/lorebooks/${encodeURIComponent(newId)}`, { method: 'PUT', body: JSON.stringify({ ...lorebookToEngine(copy), id: newId }) }))
+  writeThrough('lorebook', j(`/lorebooks/${encodeURIComponent(newId)}`, { method: 'PUT', body: JSON.stringify({ ...lorebookToEngine(copy), id: newId }) }))
 }
 
 /** Runs `fn` over `items` a few at a time: a library-wide export must not open a thousand requests at once. */
@@ -3710,7 +3714,7 @@ export async function loadOwnBooks(cards: Pick<Character, 'embeddedLorebookId'>[
   const books = useApp.getState().lorebooks
   for (const id of ids) {
     const b = books.find((x) => x.id === id)
-    if (b?.stub) throw new Error(`Could not load the lorebook ${b.name}: try again.`)
+    if (b?.stub) throw new Error(tNow('lib.loadFailed', undefined, { name: b.name }))
   }
   return books
 }
@@ -3722,7 +3726,7 @@ export async function loadForExport(ids: ID[]): Promise<{ cards: Character[]; bo
   await inPool(ids, 6, async (id) => {
     const c = await useApp.getState().loadCharacter(id)
     if (!c || c.isGroup) return
-    if (c.stub) throw new Error(`Could not load ${c.name}: try again.`)
+    if (c.stub) throw new Error(tNow('lib.loadFailed', undefined, { name: c.name }))
     cards.push(c)
   })
   const books = await loadOwnBooks(cards)
@@ -3773,7 +3777,7 @@ useApp.subscribe((s, prev) => {
     const next = libraryJson()
     if (next === libraryOnDisk) return // hydrate echo — nothing to write
     libraryOnDisk = next
-    writeThrough('your collections', j('/library', { method: 'PUT', body: next }))
+    writeThrough('collections', j('/library', { method: 'PUT', body: next }))
   }, 500)
 })
 

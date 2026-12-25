@@ -174,7 +174,7 @@ export function Spotlight(p: SpotlightProps) {
         <div
           aria-hidden="true"
           className={cn(
-            'pointer-events-none absolute rounded-lg ring-2 ring-primary transition-[top,left,width,height] duration-150',
+            'pointer-events-none absolute rounded-lg ring-2 ring-cta transition-[top,left,width,height] duration-150',
             !p.mobile && 'shadow-[0_0_0_9999px_rgb(0_0_0/0.55)]',
           )}
           style={hole}

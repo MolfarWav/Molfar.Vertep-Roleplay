@@ -122,7 +122,7 @@ export function MemoryRow({ selected, onSelect, overview }: { selected: boolean;
       className={cn('relative mb-1 flex min-h-12 w-full flex-col justify-center gap-0.5 rounded-md border border-border px-2 py-1.5 text-left text-body', selected ? 'bg-accent' : 'hover:bg-accent/50')}
     >
       <span className="flex min-w-0 items-center gap-1.5 font-medium">
-        <Brain className="size-4 shrink-0 text-primary" aria-hidden="true" />
+        <Brain className="size-4 shrink-0 text-cta" aria-hidden="true" />
         <span className="min-w-0 truncate">{t('world.mem.row')}</span>
         {!!overview?.waiting && <WaitingDot className="ml-auto" />}
       </span>

@@ -25,7 +25,7 @@ export function WorkerDot({ worker, className }: { worker: LitWorker | null; cla
       className={cn('inline-flex shrink-0 items-center justify-center', className)}
     >
       {state === 'working' && (
-        <span className="size-2.5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        <span className="size-2.5 animate-spin rounded-full border-2 border-cta border-t-transparent" />
       )}
       {state === 'idle' && <span className="size-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />}
       {state === 'queued' && <span className="size-2.5 rounded-full bg-muted-foreground/40" />}

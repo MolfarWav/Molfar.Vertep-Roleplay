@@ -92,7 +92,7 @@ export function Widget({ w, set, chatId, compact }: { w: PanelWidget; set: Pick<
       <div className="flex flex-wrap gap-1.5">
         {(w.items ?? []).map((it) => (
           <button key={it.label} type="button" onClick={() => chatId && insertIntoComposer(chatId, it.send)}
-            className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium hover:border-primary/60 hover:bg-accent max-md:min-h-10">
+            className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs font-medium hover:border-cta/60 hover:bg-accent max-md:min-h-10">
             {it.label}
           </button>
         ))}

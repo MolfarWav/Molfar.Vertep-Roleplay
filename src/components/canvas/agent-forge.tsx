@@ -292,7 +292,7 @@ export function AgentForge() {
         <h3 className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.drafts')}</h3>
         {drafts.length === 0 && <p className="text-xs text-muted-foreground">{t('fg.drafts.none')}</p>}
         {drafts.map((d) => (
-          <div key={d.name} className={cn('flex items-center gap-1 rounded-md border pr-1', cur?.name === d.name ? 'border-primary bg-primary/5' : 'border-border')}>
+          <div key={d.name} className={cn('flex items-center gap-1 rounded-md border pr-1', cur?.name === d.name ? 'border-cta bg-cta/5' : 'border-border')}>
             <button type="button" className="flex min-w-0 flex-1 flex-col gap-0.5 px-2.5 py-2 text-left max-md:min-h-11" onClick={() => void openDraft(d.name)} data-testid={`forge-open-${d.name}`}>
               <span className="truncate text-sm font-medium">{d.title}</span>
               <span className={cn('flex items-center gap-1 text-caption', d.errors.length ? 'text-destructive' : 'text-muted-foreground')}>

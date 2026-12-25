@@ -14,7 +14,7 @@ export function VoicesEditor({ voices, onChange }: { voices: Voice[]; onChange: 
   return (
     <div className="flex flex-col gap-2" data-testid="voices-editor">
       <h3 className="text-xs font-medium">{t('voices.title')}</h3>
-      <p className="text-[11px] text-muted-foreground">{t('voices.hint')}</p>
+      <p className="text-caption text-muted-foreground">{t('voices.hint')}</p>
       {voices.map((v, i) => {
         const shown = v.name.trim() || `#${i + 1}`
         return (
@@ -49,7 +49,7 @@ export function VoicesEditor({ voices, onChange }: { voices: Voice[]; onChange: 
         <Button variant="outline" size="sm" className="w-fit" onClick={() => onChange([...voices, { name: '', color: '' }])}>
           <Plus className="size-4" aria-hidden />{t('voices.add')}
         </Button>
-        {voices.length > 0 && <span className="text-[11px] text-muted-foreground">{t('voices.palette')}</span>}
+        {voices.length > 0 && <span className="text-caption text-muted-foreground">{t('voices.palette')}</span>}
       </div>
     </div>
   )

@@ -206,7 +206,7 @@ export function WorldList({
                   d: w.deck,
                 })}
               </span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-caption text-muted-foreground">
                 {w.from
                   ? `${t('world.lib.from', { chat: w.from.title })} · ${relative(w.at)}`
                   : relative(w.at)}

@@ -40,7 +40,7 @@ function useModelWatch(active: boolean): void {
 /** One of the quieter ways to a first character. */
 function Way({ tone, icon: Icon, title, hint, onClick }: { tone: ToneName; icon: PhosphorIcon; title: string; hint: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:border-primary hover:bg-accent">
+    <button type="button" onClick={onClick} className="flex min-h-16 w-full items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:border-cta hover:bg-accent">
       <span className={cn('grid size-10 shrink-0 place-items-center rounded-lg border', TONES[tone].fill, TONES[tone].ink)}>
         <Icon className="size-5" aria-hidden="true" />
       </span>

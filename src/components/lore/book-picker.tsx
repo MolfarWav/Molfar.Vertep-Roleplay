@@ -74,7 +74,7 @@ export function BookPicker({ open, onOpenChange, title, books, checked, onCheck 
             const use = bookUsageLabel(characters, b.id)
             const on = checked.has(b.id)
             return (
-              <li key={b.id} className={cn('flex shrink-0 items-stretch rounded-lg border', on ? 'border-primary bg-primary/10' : 'border-border')}>
+              <li key={b.id} className={cn('flex shrink-0 items-stretch rounded-lg border', on ? 'border-cta bg-cta/10' : 'border-border')}>
                 <label className="flex w-11 shrink-0 cursor-pointer items-center justify-center">
                   <Checkbox checked={on} onCheckedChange={(v) => onCheck(b, v === true)} aria-label={b.name} />
                 </label>

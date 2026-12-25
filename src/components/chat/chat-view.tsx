@@ -803,7 +803,7 @@ export function ChatView() {
     const on = settings[setting] !== false
     return {
       key, icon, label: t(('chat.show.' + key) as MsgKey), hint: t(('chat.more.' + key) as MsgKey), onSelect: () => useApp.getState().updateSettings({ [setting]: !on }),
-      note: <span className={cn('mt-0.5 shrink-0 rounded-full border px-1.5 text-[11px] font-semibold', on ? TONES.emerald.chip : TONES.neutral.chip)}>{t(on ? 'chat.show.on' : 'chat.show.off')}</span>,
+      note: <span className={cn('mt-0.5 shrink-0 rounded-full border px-1.5 text-caption font-semibold', on ? TONES.emerald.chip : TONES.neutral.chip)}>{t(on ? 'chat.show.on' : 'chat.show.off')}</span>,
     }
   })
   const chatSections: ColorSection[] = [
@@ -1007,10 +1007,10 @@ export function ChatView() {
               <ChatQuickSwitch chatId={chat.id} variant="rows" onNavigate={() => setMenuOpen(false)} />
             </div>
             <div className="flex flex-col p-2">
-              <p className="px-3 pt-1 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">{t('chat.header.story')}</p>
+              <p className="px-3 pt-1 pb-1 text-caption uppercase tracking-wider text-muted-foreground">{t('chat.header.story')}</p>
               {/* the header's "World" chip already opens a World DM that is on: no second button for it here */}
               <ChatToolTiles state={toolState} on={toolHandlers} closeMenu={() => setMenuOpen(false)} hideWorld={!!toolState.world} />
-              <p className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wider text-muted-foreground">{t('chat.menu.thisChat')}</p>
+              <p className="px-3 pt-2 pb-1 text-caption uppercase tracking-wider text-muted-foreground">{t('chat.menu.thisChat')}</p>
               <div className="grid grid-cols-2 gap-1.5 px-1">
                 <BackstagePhoneBlock character={character} preset={chatPreset} closeMenu={() => setMenuOpen(false)} />
                 {phoneGroups.map((g) => <MenuTile key={g.id} {...g.tile} guide={g.id === 'story' ? 'menu.tools' : g.id === 'manage' ? 'menu.manage' : undefined} />)}
@@ -1315,7 +1315,7 @@ export function ChatView() {
             <SheetTitle>{t('chat.tree.title')}</SheetTitle>
           </SheetHeader>
           <div className="flex flex-col gap-1 px-4 pb-4">
-            <div className="rounded-md border border-primary/60 bg-accent p-2.5 text-sm">
+            <div className="rounded-md border border-cta/60 bg-accent p-2.5 text-sm">
               <span className="font-medium">{chat.title}</span>
               <Badge variant="secondary" className="ml-2">{t('chat.tree.current')}</Badge>
               <p className="text-xs text-muted-foreground">{t('chat.tree.messages', { n: messageTotal(chat) })}</p>
@@ -1430,8 +1430,8 @@ export function ChatView() {
                 type="button"
                 onClick={() => updateChat(chat.id, { backgroundId: 'none' })}
                 className={cn(
-                  'flex aspect-video items-center justify-center rounded-md border text-[10px] text-muted-foreground',
-                  chat.backgroundId === 'none' ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground',
+                  'flex aspect-video items-center justify-center rounded-md border text-caption text-muted-foreground',
+                  chat.backgroundId === 'none' ? 'border-cta ring-1 ring-cta' : 'border-border hover:border-muted-foreground',
                 )}
               >
                 {t('chat.look.none')}
@@ -1443,7 +1443,7 @@ export function ChatView() {
                   onClick={() => updateChat(chat.id, { backgroundId: b.id })}
                   className={cn(
                     'aspect-video overflow-hidden rounded-md border bg-cover bg-center',
-                    chat.backgroundId === b.id ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground',
+                    chat.backgroundId === b.id ? 'border-cta ring-1 ring-cta' : 'border-border hover:border-muted-foreground',
                   )}
                   style={{ backgroundImage: `url(${b.url})` }}
                   aria-label={t('chat.look.use', { name: b.name })}

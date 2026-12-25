@@ -391,7 +391,7 @@ export function PlaceMap({ chat }: { chat: Chat }) {
           <button
             type="button"
             onClick={() => { if (movedRef.current) { movedRef.current = false; return } fold(false) }}
-            className="flex size-full items-center justify-center rounded-full border border-border/60 bg-card text-foreground shadow-lg ring-primary/50 hover:ring-2 focus-visible:ring-2"
+            className="flex size-full items-center justify-center rounded-full border border-border/60 bg-card text-foreground shadow-lg ring-cta/50 hover:ring-2 focus-visible:ring-2"
             aria-label={t('placeMap.chip')}
             title={t('placeMap.chipHint')}
           >
@@ -528,14 +528,14 @@ export function PlaceMap({ chat }: { chat: Chat }) {
         )}
 
         {connectFrom && (
-          <div className="flex shrink-0 items-center gap-2 border-b border-border bg-primary/10 px-3 py-1 text-xs" role="status" data-testid="place-map-connecting">
+          <div className="flex shrink-0 items-center gap-2 border-b border-border bg-cta/10 px-3 py-1 text-xs" role="status" data-testid="place-map-connecting">
             <span className="min-w-0 flex-1 truncate" title={t('placeMap.connectMore', { name: nodes.find((n) => n.id === connectFrom)?.name ?? '' })}>{t('placeMap.connectHint', { name: nodes.find((n) => n.id === connectFrom)?.name ?? '' })}</span>
             <Button variant="ghost" size="sm" className="h-6 shrink-0 px-2 text-xs max-md:h-9" onClick={() => setConnectFrom(null)} data-testid="place-map-connect-cancel">{t('placeMap.connectCancel')}</Button>
           </div>
         )}
 
         {roadOffer && roadOffer.chatId === chat.id && !routeOf(data, roadOffer.a, roadOffer.b)?.via && (
-          <div className="flex shrink-0 items-center gap-2 border-b border-border bg-primary/10 px-3 py-1 text-xs" role="status" data-testid="place-map-road-offer">
+          <div className="flex shrink-0 items-center gap-2 border-b border-border bg-cta/10 px-3 py-1 text-xs" role="status" data-testid="place-map-road-offer">
             <span className="min-w-0 flex-1 truncate" title={t('placeMap.roadOffer', { name: roadOffer.name })}>{t('placeMap.roadOffer', { name: roadOffer.name })}</span>
             <Button variant="secondary" size="sm" className="h-6 shrink-0 px-2 text-xs max-md:h-9" onClick={keepRoadName} data-testid="place-map-road-keep">{t('placeMap.roadKeep')}</Button>
             <Button variant="ghost" size="icon" className="size-6 shrink-0 max-md:size-9" onClick={() => setRoadOffer(null)} aria-label={t('placeMap.close')} title={t('placeMap.close')}><X className="size-3.5" aria-hidden="true" /></Button>

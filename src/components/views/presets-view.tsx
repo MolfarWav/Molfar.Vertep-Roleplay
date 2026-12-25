@@ -1,6 +1,6 @@
 
 import { beginImport, forEachImport } from '@/lib/import-progress'
-import { t as tNow } from '@/lib/i18n'
+import { t as tNow, type MsgKey } from '@/lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { BracketsCurly, CodeSimple, Faders, MagicWand, Wrench, SlidersHorizontal, Plus, Copy, Trash, Lock, SealCheck, Eye, ArrowSquareIn, Export, ArrowsOut, X, GitDiff, Books as LibraryIcon, DotsSixVertical, Star, DotsThreeVertical, PencilSimple, ChatCircle, CaretRight } from '@phosphor-icons/react'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -50,37 +50,38 @@ const sameText = (a: string, b: string) => a.replace(/\s+/g, ' ').trim() === b.r
 
 const UTILITY_PROMPT_META: Record<
   keyof Preset['utilityPrompts'],
-  { label: string; hint: string; placeholder?: string }
+  { labelKey: MsgKey; hintKey: MsgKey; placeholderKey?: MsgKey }
 > = {
   impersonation: {
-    label: 'Impersonation prompt',
-    hint: 'Sent when you ask the model to write your next message for you.',
+    labelKey: 'u.presetsView.impersonationPromptLabel' as const,
+    hintKey: 'u.presetsView.impersonationPromptHint' as const,
   },
   continueNudge: {
-    label: 'Continue nudge',
-    hint: 'Appended on a continue when Continue Prefill is off. With prefill on, the partial reply is resent instead and this is unused.',
+    labelKey: 'u.presetsView.continueNudgeLabel' as const,
+    hintKey: 'u.presetsView.continueNudgeHint' as const,
   },
   newChat: {
-    label: 'New chat prompt',
-    hint: 'Injected once at the top of a freshly started chat.',
+    labelKey: 'u.presetsView.newChatPromptLabel' as const,
+    hintKey: 'u.presetsView.newChatPromptHint' as const,
   },
   groupNudge: {
-    label: 'Group nudge',
-    hint: 'Tells the model which member of a group chat is speaking this turn.',
+    labelKey: 'u.presetsView.groupNudgeLabel' as const,
+    hintKey: 'u.presetsView.groupNudgeHint' as const,
   },
   emptySend: {
-    label: 'Empty send replacement',
-    hint: 'Substituted for your message when you send an empty box. Leave blank (the default) to send nothing at all and let the model continue straight from history.',
-    placeholder: 'Blank (send no replacement text)',
+    labelKey: 'u.presetsView.emptySendLabel' as const,
+    hintKey: 'u.presetsView.emptySendHint' as const,
+    placeholderKey: 'u.presetsView.emptySendPlaceholder' as const,
   },
   polish: {
-    label: 'Polish prompt',
-    hint: 'Used by Polish in the composer: the chat\'s model rewrites your draft with this instruction before you send it. {{user}} is your name. Leave blank to use the built-in prompt.',
-    placeholder: 'Blank (the built-in polish prompt)',
+    labelKey: 'u.presetsView.polishLabel' as const,
+    hintKey: 'u.presetsView.polishHint' as const,
+    placeholderKey: 'u.presetsView.polishPlaceholder' as const,
   },
 }
 
 export function PresetsView() {
+  const t = useT()
   const presets = useApp((s) => s.presets)
   const updatePreset = useApp((s) => s.updatePreset)
   const setChatPreset = useApp((s) => s.setChatPreset)
@@ -113,7 +114,6 @@ export function PresetsView() {
   const [diffOpen, setDiffOpen] = useState(false)
   const importRef = useRef<HTMLInputElement>(null)
   const preset = presets.find((p) => p.id === selectedId) ?? presets[0]
-  const t = useT()
 
   const select = (id: string) => {
     setSelectedId(id)
@@ -138,13 +138,13 @@ export function PresetsView() {
     run.start(file.name, tNow('imp.step.reading'))
     try {
       let json: unknown
-      try { json = JSON.parse(await file.text()) } catch { toast.error('Invalid JSON file'); run.finish(false, 'invalid JSON'); return }
+      try { json = JSON.parse(await file.text()) } catch { toast.error(tNow('u.presetsView.invalidJson')); run.finish(false, tNow('u.presetsView.invalidJson')); return }
       run.step(tNow('imp.step.checking'), 0.3)
       try {
         const r = await importPreset(json, file.name.replace(/\.json$/i, ''), preset)
         run.step(tNow('imp.step.saving'), 0.9)
         setSelectedId(r.preset.id)
-        toast.success(`Imported ${r.preset.name} (${r.preset.sections.length} prompts${r.scripts ? `, ${r.scripts} regex scripts` : ''})`)
+        toast.success(tNow('u.presetsView.imported', undefined, { name: r.preset.name, n: r.preset.sections.length, scripts: r.scripts ? tNow('u.presetsView.importedScripts', undefined, { n: r.scripts }) : '' }))
         announceImportReport(r.preset.name, r.report)
         run.finish(true)
       } catch (e) { toast.error(String((e as Error).message ?? e)); run.finish(false, String((e as Error).message ?? e)) }
@@ -174,12 +174,12 @@ export function PresetsView() {
             accept=".json"
             className="sr-only"
             onChange={(e) => { handleImport(e.target.files); e.target.value = '' }}
-            aria-label="Import preset file"
+            aria-label={t('u.presetsView.importPresetFile')}
           />
-          <Button variant="ghost" size="sm" className="ml-auto size-7 p-0 max-md:size-10" onClick={() => importRef.current?.click()} aria-label="Import preset">
+          <Button variant="ghost" size="sm" className="ml-auto size-7 p-0 max-md:size-10" onClick={() => importRef.current?.click()} aria-label={t('u.presetsView.importPreset')}>
             <ArrowSquareIn className="size-4" aria-hidden="true" />
           </Button>
-          <Button variant="ghost" size="sm" className="size-7 p-0 max-md:size-10" onClick={() => { const src = preset ?? presets[0]; if (src) { const id = duplicatePreset(src.id); select(id) } }} aria-label="New preset (copy of the open one)">
+          <Button variant="ghost" size="sm" className="size-7 p-0 max-md:size-10" onClick={() => { const src = preset ?? presets[0]; if (src) { const id = duplicatePreset(src.id); select(id) } }} aria-label={t('u.presetsView.newPresetCopy')}>
             <Plus className="size-4" aria-hidden="true" />
           </Button>
         </div>
@@ -199,13 +199,13 @@ export function PresetsView() {
                   </span>
                   <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                     {p.id === activeId && <Badge variant="secondary"><SealCheck aria-hidden="true" />{t('pv.inUse')}</Badge>}
-                    <span>{p.sections.filter((s) => s.enabled).length}/{p.sections.length} prompts</span>
+                    <span>{t('pres.count', { on: p.sections.filter((s) => s.enabled).length, n: p.sections.length })}</span>
                   </span>
                   <CaretRight className="absolute right-2 top-1/2 size-4 -translate-y-1/2 text-muted-foreground md:hidden" aria-hidden="true" />
                 </button>
                 <DropdownMenu>
                   <DropdownMenuTrigger render={
-                    <Button variant="ghost" size="icon-sm" className="size-7 shrink-0 text-muted-foreground max-md:size-10" aria-label={`Actions for ${p.name}`}>
+                    <Button variant="ghost" size="icon-sm" className="size-7 shrink-0 text-muted-foreground max-md:size-10" aria-label={t('u.presetsView.actionsFor', { name: p.name })}>
                       <DotsThreeVertical className="size-4" aria-hidden="true" />
                     </Button>
                   } />
@@ -219,14 +219,14 @@ export function PresetsView() {
                       <Star className="size-4" aria-hidden="true" />{t('pc.makeDefault')}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => { const id = duplicatePreset(p.id); select(id) }}>
-                      <Copy className="size-4" aria-hidden="true" />Duplicate
+                      <Copy className="size-4" aria-hidden="true" />{t('u.presetsView.duplicate')}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       className="text-destructive"
                       disabled={p.id === 'default' || presets.length <= 1}
                       onClick={() => void confirm({
-                        title: `Delete ${p.name}?`,
-                        description: 'The preset file is removed from disk. Chats that used it fall back to the default.',
+                        title: t('u.presetsView.deletePresetTitle', { name: p.name }),
+                        description: t('u.presetsView.deletePresetBody'),
                       }).then((yes) => {
                         if (!yes) return
                         deletePreset(p.id)
@@ -234,7 +234,7 @@ export function PresetsView() {
                         setDetailOpen(false)
                       })}
                     >
-                      <Trash className="size-4" aria-hidden="true" />Delete
+                      <Trash className="size-4" aria-hidden="true" />{t('u.presetsView.delete')}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -256,9 +256,9 @@ export function PresetsView() {
               disabled={preset.readOnly}
               onChange={(e) => updatePreset(preset.id, { name: e.target.value })}
               className="h-9 w-full text-sm font-medium md:w-auto md:min-w-72 md:flex-1"
-              aria-label="Preset name"
+              aria-label={t('u.presetsView.presetName')}
             />
-            {preset.readOnly && <Badge variant="outline">stock · read-only</Badge>}
+            {preset.readOnly && <Badge variant="outline">{t('u.presetsView.stockReadOnly')}</Badge>}
             <div className="ml-auto flex items-center justify-end gap-1.5">
               {preset.id === activeId ? (
                 <Badge variant="secondary"><SealCheck aria-hidden="true" />{t('pv.inUse')}</Badge>
@@ -319,25 +319,25 @@ export function PresetsView() {
             </div>
 
             <div data-guide="presets.tabs" className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,45%),1fr))] gap-2 px-4 pt-3">
-              <WorldTask showTitle testid="preset-part-samplers" title="Samplers" tone="sky" icon={Faders} className="max-h-[90dvh] sm:max-w-3xl"
-                summary={'Temperature, length and the rest'}>
+              <WorldTask showTitle testid="preset-part-samplers" title={t('u.presetsView.samplers')} tone="sky" icon={Faders} className="max-h-[90dvh] sm:max-w-3xl"
+                summary={t('pres.sum.samplers')}>
                 <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>
                   <SamplersPanel preset={preset} />
                 </div>
               </WorldTask>
-              <WorldTask showTitle testid="preset-part-shaping" title="Shaping" tone="violet" icon={MagicWand} className="max-h-[90dvh] sm:max-w-3xl"
-                summary={'How the reply is formed'}>
+              <WorldTask showTitle testid="preset-part-shaping" title={t('u.presetsView.shaping')} tone="violet" icon={MagicWand} className="max-h-[90dvh] sm:max-w-3xl"
+                summary={t('pres.sum.shaping')}>
                 <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>
                   <ShapingPanel preset={preset} />
                 </div>
               </WorldTask>
-              <WorldTask showTitle testid="preset-part-utility" title="Utility prompts" tone="amber" icon={Wrench} className="max-h-[90dvh] sm:max-w-3xl"
-                summary={'Continue, impersonate, polish…'}>
+              <WorldTask showTitle testid="preset-part-utility" title={t('u.presetsView.utilityPrompts')} tone="amber" icon={Wrench} className="max-h-[90dvh] sm:max-w-3xl"
+                summary={t('pres.sum.utility')}>
                 <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>
                   {(Object.entries(preset.utilityPrompts) as [keyof Preset['utilityPrompts'], string][]).map(([key, val]) => (
                     <div key={key} className="flex flex-col gap-1">
                       <div className="flex min-h-6 items-center justify-between gap-2">
-                        <Label className="text-xs">{UTILITY_PROMPT_META[key]?.label ?? key}</Label>
+                        <Label className="text-xs">{UTILITY_PROMPT_META[key] ? t(UTILITY_PROMPT_META[key].labelKey) : key}</Label>
                         {!preset.readOnly && key in DEFAULT_UTILITY_PROMPTS && !sameText(val, DEFAULT_UTILITY_PROMPTS[key]) && (
                           <Button
                             variant="ghost"
@@ -354,27 +354,27 @@ export function PresetsView() {
                         rows={2}
                         disabled={preset.readOnly}
                         onChange={(e) => updatePreset(preset.id, { utilityPrompts: { ...preset.utilityPrompts, [key]: e.target.value } })}
-                        aria-label={UTILITY_PROMPT_META[key]?.label ?? key}
-                        placeholder={UTILITY_PROMPT_META[key]?.placeholder}
+                        aria-label={UTILITY_PROMPT_META[key] ? t(UTILITY_PROMPT_META[key].labelKey) : key}
+                        placeholder={UTILITY_PROMPT_META[key]?.placeholderKey ? t(UTILITY_PROMPT_META[key].placeholderKey!) : undefined}
                         className="text-sm"
                       />
-                      {UTILITY_PROMPT_META[key]?.hint && (
+                      {UTILITY_PROMPT_META[key]&& (
                         <p className="text-caption leading-relaxed text-muted-foreground">
-                          {UTILITY_PROMPT_META[key].hint}
+                          {t(UTILITY_PROMPT_META[key].hintKey)}
                         </p>
                       )}
                     </div>
                   ))}
                 </div>
               </WorldTask>
-              <WorldTask showTitle testid="preset-part-variables" title="Variables" tone="emerald" icon={BracketsCurly} className="max-h-[90dvh] sm:max-w-3xl"
-                summary={preset.variables?.length ? preset.variables.length + ' variables' : 'None yet'}>
+              <WorldTask showTitle testid="preset-part-variables" title={t('u.presetsView.variables')} tone="emerald" icon={BracketsCurly} className="max-h-[90dvh] sm:max-w-3xl"
+                summary={preset.variables?.length ? t('pres.sum.vars', { n: preset.variables.length }) : t('pres.sum.noVars')}>
                 <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>
                   <VariablesPanel preset={preset} />
                 </div>
               </WorldTask>
               <WorldTask showTitle testid="preset-part-regex" title={t('preset.regexTab')} tone="pink" icon={CodeSimple} className="max-h-[90dvh] sm:max-w-3xl"
-                summary={'Scripts that run with this preset'}>
+                summary={t('pres.sum.regex')}>
                 <div className={cn('flex flex-col gap-3 px-0.5 pb-1 [&>*]:w-full', preset.readOnly && 'pointer-events-none opacity-60')}>
                   <PresetRegexPanel preset={preset} />
                 </div>
@@ -401,13 +401,13 @@ export function PresetsView() {
             open={peekOpen}
             onOpenChange={setPeekOpen}
             chatId={activeChatId ?? chats[0]?.id ?? null}
-            title={`Prompt peek: ${preset.name}`}
+            title={t('u.presetsView.promptPeek', { name: preset.name })}
           />
           {confirmDialog}
           <PresetDiffDialog open={diffOpen} onOpenChange={setDiffOpen} preset={preset} />
         </div>
         ) : (
-          <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">No presets</div>
+          <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">{t('u.presetsView.noPresets')}</div>
         )
       }
     />
@@ -456,7 +456,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
   }
   const addBlank = () => {
     const sec: PromptSection = {
-      id: uid('sec'), name: 'New prompt', enabled: true, role: 'system', marker: null, content: '',
+      id: uid('sec'), name: tNow('pres.newPrompt'), enabled: true, role: 'system', marker: null, content: '',
       position: 'relative', depth: 4, order: preset.sections.length,
       injectionTriggers: [...triggerOptions], forbidOverrides: false, groupId: null,
     }
@@ -471,7 +471,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
   const opened = preset.sections.find((s) => s.id === expandedId) ?? null
 
   const addGroup = () => {
-    const g: SectionGroup = { id: uid('grp'), name: 'New group', wrapFormat: 'xml' }
+    const g: SectionGroup = { id: uid('grp'), name: tNow('pres.newGroup'), wrapFormat: 'xml' }
     updatePreset(preset.id, { groups: [...(preset.groups ?? []), g] })
   }
   const upGroup = (id: ID, patch: Partial<SectionGroup>) =>
@@ -495,17 +495,17 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                 value={g.name}
                 onChange={(e) => upGroup(g.id, { name: e.target.value })}
                 className="h-7 w-40 text-xs"
-                aria-label={`Group ${g.name} name`}
+                aria-label={t('u.presetsView.groupName', { name: g.name })}
               />
               <Select value={g.wrapFormat} onValueChange={(v) => v && upGroup(g.id, { wrapFormat: v as never })}>
-                <SelectTrigger className="h-7 w-28 text-caption" aria-label={`Wrap format for ${g.name}`}><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-7 w-28 text-caption" aria-label={t('u.presetsView.wrapFormatFor', { name: g.name })}><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="xml">xml tags</SelectItem>
-                  <SelectItem value="markdown">markdown heading</SelectItem>
-                  <SelectItem value="none">merge only</SelectItem>
+                  <SelectItem value="xml">{t('u.presetsView.xmlTags')}</SelectItem>
+                  <SelectItem value="markdown">{t('u.presetsView.markdownHeading')}</SelectItem>
+                  <SelectItem value="none">{t('u.presetsView.mergeOnly')}</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" aria-label={`Delete group ${g.name}`} onClick={() => delGroup(g.id)}>
+              <Button variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-destructive" aria-label={t('u.presetsView.deleteGroup', { name: g.name })} onClick={() => delGroup(g.id)}>
                 <Trash className="size-3.5" aria-hidden="true" />
               </Button>
             </div>
@@ -514,7 +514,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
       )}
       {!ro && (
         <Button variant="ghost" size="sm" className="h-7 self-start text-caption text-muted-foreground" onClick={addGroup}>
-          <Plus className="size-3.5" aria-hidden="true" /> Add group
+          <Plus className="size-3.5" aria-hidden="true" /> {t('u.presetsView.addGroup')}
         </Button>
       )}
       {ordered.map((s) => {
@@ -526,8 +526,8 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
               'flex flex-col rounded-md border border-l-4',
               TONES[s.marker ? 'sky' : s.role === 'user' ? 'amber' : s.role === 'assistant' ? 'emerald' : 'violet'].fill,
               !s.enabled && 'opacity-50',
-              expandedId === s.id && 'border-primary/60',
-              dragId === s.id && 'opacity-50 ring-1 ring-primary/50',
+              expandedId === s.id && 'border-cta/60',
+              dragId === s.id && 'opacity-50 ring-1 ring-cta/50',
             )}
           >
             {/* Row header — grab anywhere to drag, click to expand */}
@@ -536,16 +536,16 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
               className={cn('flex flex-wrap items-center gap-2 px-2.5 py-2', !ro && 'cursor-grab active:cursor-grabbing')}
             >
               {!ro && <DotsSixVertical className="size-3.5 shrink-0 text-muted-foreground/60" aria-hidden="true" />}
-              <Switch checked={s.enabled} disabled={ro} onCheckedChange={(v) => upSection(s.id, { enabled: v })} aria-label={`Enable ${s.name}`} />
+              <Switch checked={s.enabled} disabled={ro} onCheckedChange={(v) => upSection(s.id, { enabled: v })} aria-label={t('u.presetsView.enable', { name: s.name })} />
               <span className="flex min-w-0 flex-1 items-center gap-2">
                 <span className="truncate text-sm font-medium">{s.name}</span>
                 {s.locked && (
-                  <span className="shrink-0 text-muted-foreground" role="img" aria-label="Locked by the preset's author" title="The preset's author says to leave this block as it is">
+                  <span className="shrink-0 text-muted-foreground" role="img" aria-label={t('u.presetsView.lockedByAuthor')} title={t('u.presetsView.lockedByAuthorTip')}>
                     <Lock className="size-3.5" aria-hidden="true" />
                   </span>
                 )}
                 {s.marker && <Badge variant="outline" className="shrink-0 text-caption">{s.marker}</Badge>}
-                {s.content && <Badge variant="secondary" className="shrink-0 text-caption">{formatTokens(estimateTokens(s.content))} tok</Badge>}
+                {s.content && <Badge variant="secondary" className="shrink-0 text-caption">{formatTokens(estimateTokens(s.content))} {t('u.presetsView.tok')}</Badge>}
               </span>
               {/* explicit open control — the whole-row tap can be claimed by
                   the drag gesture (touch hold, or browsers that don't
@@ -553,7 +553,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                   must not depend on it. A real button never starts a drag. */}
               {ro ? (
                 // a stock preset cannot be edited: a lock says so, a pencil promised an edit
-                <span className="flex size-8 shrink-0 items-center justify-center text-muted-foreground" role="img" aria-label="Read-only (stock preset)">
+                <span className="flex size-8 shrink-0 items-center justify-center text-muted-foreground" role="img" aria-label={t('u.presetsView.readOnlyStock')}>
                   <Lock className="size-4" aria-hidden="true" />
                 </span>
               ) : (
@@ -563,7 +563,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                   size="sm"
                   className="h-8 w-8 shrink-0 p-0"
                   onClick={() => setExpandedId(s.id)}
-                  aria-label={`Edit ${s.name}`}
+                  aria-label={t('u.presetsView.edit', { name: s.name })}
                   aria-haspopup="dialog"
                 >
                   <PencilSimple className="size-4" aria-hidden="true" />
@@ -576,20 +576,20 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
       })}
       <Popover open={addOpen} onOpenChange={(o) => !ro && setAddOpen(o)}>
         <PopoverTrigger render={
-          <Button variant="outline" size="sm" className="mt-1 w-fit text-xs" disabled={ro} aria-label="Add prompt">
-            <Plus className="size-3.5" aria-hidden="true" />Add prompt
+          <Button variant="outline" size="sm" className="mt-1 w-fit text-xs" disabled={ro} aria-label={t('u.presetsView.addPrompt')}>
+            <Plus className="size-3.5" aria-hidden="true" />{t('u.presetsView.addPrompt')}
           </Button>
         } />
         <PopoverContent align="start" className="w-72 p-2">
           <div className="flex flex-col gap-1">
             <button type="button" onClick={addBlank} className="flex items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent">
-              <span>New custom prompt</span>
-              <Badge variant="secondary" className="text-caption">text</Badge>
+              <span>{t('u.presetsView.newCustomPrompt')}</span>
+              <Badge variant="secondary" className="text-caption">{t('u.presetsView.text')}</Badge>
             </button>
             {library.length > 0 && (
               <>
                 <p className="mt-1 px-2 text-caption font-semibold uppercase tracking-wider text-muted-foreground">
-                  Removed
+                  {t('u.presetsView.removed')}
                 </p>
                 {library.map((l) => (
                   <div key={l.id} className="flex items-center gap-1">
@@ -599,7 +599,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     </button>
                     <Button
                       variant="ghost" size="sm" className="size-6 shrink-0 p-0 text-muted-foreground hover:text-destructive"
-                      aria-label={`Delete ${l.name} forever`} onClick={() => deleteFromLibrary(l.id)}
+                      aria-label={t('u.presetsView.deleteForever', { name: l.name })} onClick={() => deleteFromLibrary(l.id)}
                     >
                       <Trash className="size-3" aria-hidden="true" />
                     </Button>
@@ -628,21 +628,21 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                 <div className="flex flex-wrap items-center gap-1.5">
                   {s.marker === 'chatHistory' ? (
                     <span className="text-caption text-muted-foreground">
-                      Role is fixed, chat turns are naturally user/assistant.
+                      {t('u.presetsView.roleFixed')}
                     </span>
                   ) : (
                     <>
-                      <span className="text-caption text-muted-foreground">Send as</span>
+                      <span className="text-caption text-muted-foreground">{t('u.presetsView.sendAs')}</span>
                       <Select value={s.role} onValueChange={(v) => v && upSection(s.id, { role: v as never })}>
-                        <SelectTrigger className="h-7 w-24 text-caption" aria-label="Role" disabled={ro}><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="h-7 w-24 text-caption" aria-label={t('u.presetsView.role')} disabled={ro}><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="system">system</SelectItem>
-                          <SelectItem value="user">user</SelectItem>
-                          <SelectItem value="assistant">assistant</SelectItem>
+                          <SelectItem value="system">{t('u.presetsView.roleSystem')}</SelectItem>
+                          <SelectItem value="user">{t('u.presetsView.roleUser')}</SelectItem>
+                          <SelectItem value="assistant">{t('u.presetsView.roleAssistant')}</SelectItem>
                         </SelectContent>
                       </Select>
                       <span className="text-caption text-muted-foreground">
-                        {s.marker === 'nsfw' ? 'Empty sends nothing. Type the prompt you want sent.' : 'Empty uses the engine-built text. Type your own to override.'}
+                        {s.marker === 'nsfw' ? t('u.presetsView.emptySendsNothing') : t('u.presetsView.emptyUsesEngine')}
                       </span>
                     </>
                   )}
@@ -652,7 +652,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     onClick={() => removeToLibrary(s.id)}
                   >
                     <LibraryIcon className="size-3" aria-hidden="true" />
-                    Remove
+                    {t('u.presetsView.remove')}
                   </Button>
                 </div>
                 {s.marker !== 'chatHistory' && (
@@ -660,7 +660,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     value={s.content}
                     disabled={ro}
                     onChange={(e) => upSection(s.id, { content: e.target.value })}
-                    aria-label={`${s.name} content`}
+                    aria-label={t('u.presetsView.contentAria', { name: s.name })}
                     className="max-h-96 min-h-20 font-mono text-xs"
                     style={{ fieldSizing: 'content' } as React.CSSProperties}
                   />
@@ -674,32 +674,32 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     disabled={ro}
                     onChange={(e) => upSection(s.id, { name: e.target.value })}
                     className="h-7 w-44 text-xs"
-                    aria-label="Section name"
+                    aria-label={t('u.presetsView.sectionName')}
                   />
                   <Select value={s.role} onValueChange={(v) => v && upSection(s.id, { role: v as never })}>
-                    <SelectTrigger className="h-7 w-24 text-caption" aria-label="Role" disabled={ro}><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-7 w-24 text-caption" aria-label={t('u.presetsView.role')} disabled={ro}><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="system">system</SelectItem>
-                      <SelectItem value="user">user</SelectItem>
-                      <SelectItem value="assistant">assistant</SelectItem>
+                      <SelectItem value="system">{t('u.presetsView.roleSystem')}</SelectItem>
+                      <SelectItem value="user">{t('u.presetsView.roleUser')}</SelectItem>
+                      <SelectItem value="assistant">{t('u.presetsView.roleAssistant')}</SelectItem>
                     </SelectContent>
                   </Select>
                   <Select value={s.position} onValueChange={(v) => v && upSection(s.id, { position: v as never })}>
-                    <SelectTrigger className="h-7 w-28 text-caption" aria-label="Position" disabled={ro}><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="h-7 w-28 text-caption" aria-label={t('u.presetsView.position')} disabled={ro}><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="relative">relative</SelectItem>
-                      <SelectItem value="in-chat">in-chat @depth</SelectItem>
+                      <SelectItem value="relative">{t('u.presetsView.positionRelative')}</SelectItem>
+                      <SelectItem value="in-chat">{t('u.presetsView.positionInChat')}</SelectItem>
                     </SelectContent>
                   </Select>
                   {s.position === 'in-chat' && (
-                    <Input type="number" value={s.depth} disabled={ro} onChange={(e) => upSection(s.id, { depth: Number(e.target.value) })} className="h-7 w-14 text-caption" aria-label="Depth" />
+                    <Input type="number" value={s.depth} disabled={ro} onChange={(e) => upSection(s.id, { depth: Number(e.target.value) })} className="h-7 w-14 text-caption" aria-label={t('u.presetsView.depth')} />
                   )}
                   <Select value={s.groupId ?? 'none'} onValueChange={(v) => upSection(s.id, { groupId: v === 'none' ? null : v })}>
-                    <SelectTrigger className="h-7 w-28 text-caption" aria-label={`Group for ${s.name}`} disabled={ro || !(preset.groups ?? []).length}>
-                      <SelectValue>{(v) => v === 'none' ? 'no group' : (groupName(v as ID) ?? 'no group')}</SelectValue>
+                    <SelectTrigger className="h-7 w-28 text-caption" aria-label={t('u.presetsView.groupFor', { name: s.name })} disabled={ro || !(preset.groups ?? []).length}>
+                      <SelectValue>{(v) => v === 'none' ? t('u.presetsView.noGroup') : (groupName(v as ID) ?? t('u.presetsView.noGroup'))}</SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">no group</SelectItem>
+                      <SelectItem value="none">{t('u.presetsView.noGroup')}</SelectItem>
                       {(preset.groups ?? []).map((g) => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
@@ -708,10 +708,10 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     disabled={ro}
                     onChange={(e) => upSection(s.id, { condition: e.target.value })}
                     className="h-7 w-40 font-mono text-caption"
-                    placeholder="if: var==value"
-                    aria-label={`Condition for ${s.name}`}
+                    placeholder={t('u.presetsView.conditionPlaceholder')}
+                    aria-label={t('u.presetsView.conditionFor', { name: s.name })}
                   />
-                  <Button variant="ghost" size="icon-sm" className="ml-auto" onClick={() => setMaximizedId(s.id)} aria-label="Maximize editor">
+                  <Button variant="ghost" size="icon-sm" className="ml-auto" onClick={() => setMaximizedId(s.id)} aria-label={t('u.presetsView.maximizeEditor')}>
                     <ArrowsOut aria-hidden="true" />
                   </Button>
                 </div>
@@ -721,10 +721,10 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     {s.locked && (
                       <span className="flex items-center gap-1.5 font-medium text-foreground">
                         <Lock className="size-3.5 shrink-0" aria-hidden="true" />
-                        {s.enabled ? 'The author says to leave this block on and as it is: the preset depends on it.' : 'The author says to keep this block off.'}
+                        {s.enabled ? t('u.presetsView.authorLockedOn') : t('u.presetsView.authorLockedOff')}
                       </span>
                     )}
-                    {s.note && <p className="whitespace-pre-line"><span className="font-medium text-foreground">Author's note: </span>{s.note}</p>}
+                    {s.note && <p className="whitespace-pre-line"><span className="font-medium text-foreground">{t('u.presetsView.authorNote')} </span>{s.note}</p>}
                   </div>
                 )}
 
@@ -732,47 +732,47 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                   value={s.content}
                   disabled={ro}
                   onChange={(e) => upSection(s.id, { content: e.target.value })}
-                  aria-label={`${s.name} content`}
-                  placeholder={s.marker === 'main' ? 'Empty = the character card’s system prompt (nothing if the card has none). Type to set your own.' : 'Prompt content…'}
+                  aria-label={t('u.presetsView.contentAria', { name: s.name })}
+                  placeholder={s.marker === 'main' ? t('u.presetsView.mainPlaceholder') : t('u.presetsView.promptContent')}
                   className="max-h-96 min-h-28 font-mono text-xs"
                   style={{ fieldSizing: 'content' } as React.CSSProperties}
                 />
 
                 <div className="flex flex-wrap items-center gap-1 text-caption text-muted-foreground">
-                  <span className="mr-1">Macros:</span>
+                  <span className="mr-1">{t('u.presetsView.macros')}</span>
                   {MACRO_HINTS.map((m) => (
                     <code key={m} className="rounded bg-muted px-1 py-0.5">{m}</code>
                   ))}
                 </div>
 
-                <div className="flex flex-col gap-2 rounded-md border border-primary/40 bg-primary/5 px-2.5 py-2">
+                <div className="flex flex-col gap-2 rounded-md border border-cta/40 bg-cta/5 px-2.5 py-2">
                   <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
-                    <span>Triggers:</span>
+                    <span>{t('u.presetsView.triggers')}</span>
                     {triggerOptions.map((tg) => (
                       <button
                         key={tg}
                         type="button"
                         disabled={ro}
                         onClick={() => upSection(s.id, { injectionTriggers: s.injectionTriggers.includes(tg) ? s.injectionTriggers.filter((x) => x !== tg) : [...s.injectionTriggers, tg] })}
-                        className={cn('rounded-full border px-1.5 py-0.5', s.injectionTriggers.includes(tg) ? 'border-primary bg-primary/15 text-primary' : 'border-border')}
+                        className={cn('rounded-full border px-1.5 py-0.5', s.injectionTriggers.includes(tg) ? 'border-cta bg-cta/15 text-cta' : 'border-border')}
                       >
                         {tg}
                       </button>
                     ))}
                     <label className="ml-auto flex items-center gap-1">
-                      <Switch checked={s.forbidOverrides} disabled={ro} onCheckedChange={(v) => upSection(s.id, { forbidOverrides: v })} aria-label="Forbid overrides" />
-                      forbid overrides
+                      <Switch checked={s.forbidOverrides} disabled={ro} onCheckedChange={(v) => upSection(s.id, { forbidOverrides: v })} aria-label={t('u.presetsView.forbidOverrides')} />
+                      {t('u.presetsView.forbidOverrides')}
                     </label>
                   </div>
 
-                  <div className="border-t border-primary/20 pt-1.5">
+                  <div className="border-t border-cta/20 pt-1.5">
                     <Button
                       variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground hover:text-foreground"
                       disabled={ro}
                       onClick={() => removeToLibrary(s.id)}
                     >
                       <LibraryIcon className="size-3.5" aria-hidden="true" />
-                      Remove
+                      {t('pres.remove')}
                     </Button>
                   </div>
                 </div>
@@ -790,7 +790,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
               {maximized?.name}
               {maximized?.marker && <Badge variant="outline" className="text-caption">{maximized.marker}</Badge>}
               <span className="ml-auto mr-6 text-xs font-normal text-muted-foreground">
-                {maximized ? formatTokens(estimateTokens(maximized.content)) : 0} tok
+                {maximized ? formatTokens(estimateTokens(maximized.content)) : 0} {t('unit.tok')}
               </span>
             </DialogTitle>
           </DialogHeader>
@@ -800,7 +800,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                 value={maximized.content}
                 disabled={ro}
                 onChange={(e) => upSection(maximized.id, { content: e.target.value })}
-                aria-label={`${maximized.name} content maximized`}
+                aria-label={t('u.presetsView.contentMaximized', { name: maximized.name })}
                 className="min-h-0 flex-1 resize-none font-mono text-sm"
               />
               <div className="flex flex-wrap items-center gap-1 text-caption text-muted-foreground">
@@ -808,7 +808,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                   <code key={m} className="rounded bg-muted px-1 py-0.5">{m}</code>
                 ))}
                 <Button variant="outline" size="sm" className="ml-auto text-xs" onClick={() => setMaximizedId(null)}>
-                  <X className="size-3.5" aria-hidden="true" />Close
+                  <X className="size-3.5" aria-hidden="true" />{t('u.presetsView.close')}
                 </Button>
               </div>
             </>
@@ -868,7 +868,7 @@ function PresetRegexPanel({ preset }: { preset: Preset }) {
       )}
       {bound.map((r) => (
         <div key={r.id} className={cn('flex flex-wrap items-center gap-2 rounded-md border border-border px-2.5 py-1.5', !r.enabled && 'opacity-60')}>
-          <Switch checked={r.enabled} disabled={ro} onCheckedChange={(v) => updateRegex(r.id, { enabled: v })} aria-label={`Enable ${r.name}`} />
+          <Switch checked={r.enabled} disabled={ro} onCheckedChange={(v) => updateRegex(r.id, { enabled: v })} aria-label={t('pres.enable', { name: r.name })} />
           <span className="min-w-0 flex-1 truncate text-xs font-medium">{r.name}</span>
           <code className="hidden min-w-0 max-w-56 truncate font-mono text-caption text-muted-foreground sm:block">
             {r.find || '—'} → {r.replace || '—'}

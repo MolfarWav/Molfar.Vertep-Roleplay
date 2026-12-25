@@ -122,7 +122,7 @@ export function AgentRoleModels({ agent, onChanged }: { agent: AgentInfo; onChan
           <p className="font-medium">{role}</p>
           {agent.models?.[role]?.hint && <p className="text-muted-foreground">{agent.models[role].hint}</p>}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="min-w-0 break-all font-mono text-[11px]">{own.models[role] || t('ag.own.default')}</span>
+            <span className="min-w-0 break-all font-mono text-caption">{own.models[role] || t('ag.own.default')}</span>
             <SoulModelPicker disabled={busy} label={t('ag.own.pick')} onPick={(ref) => void setModel(role, ref)} />
             {own.models[role] && <Button size="sm" variant="ghost" className="max-md:h-10" disabled={busy} onClick={() => void setModel(role, '')}>{t('ag.own.useDefault')}</Button>}
           </div>

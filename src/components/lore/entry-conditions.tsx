@@ -192,7 +192,7 @@ export function SceneConditions({ entry: e, onChange }: { entry: LoreEntry; onCh
                 onClick={() => set({ times: on ? times.filter((x) => x !== b) : SCENE_BANDS.filter((x) => x === b || times.includes(x)) })}
                 className={cn(
                   'min-h-10 rounded-full border px-3 text-caption md:min-h-0 md:px-2.5 md:py-0.5',
-                  on ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:bg-accent/50',
+                  on ? 'border-cta bg-cta/15 text-foreground' : 'border-border text-muted-foreground hover:bg-accent/50',
                 )}
               >
                 {t(BAND_KEY[b])}

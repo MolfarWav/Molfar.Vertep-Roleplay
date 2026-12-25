@@ -108,7 +108,7 @@ export function PortraitDialog({ name, current, own, open, onOpenChange, onSaved
                     title={c.label}
                     aria-label={c.label}
                     onClick={() => void save(() => imageAsDataUrl(c.src, SIZE))}
-                    className={cn('aspect-square overflow-hidden rounded-md border border-border hover:ring-2 hover:ring-primary disabled:opacity-50')}
+                    className={cn('aspect-square overflow-hidden rounded-md border border-border hover:ring-2 hover:ring-cta disabled:opacity-50')}
                   >
                     <img src={c.src} alt="" className="size-full object-cover" loading="lazy" />
                   </button>

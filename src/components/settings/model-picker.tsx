@@ -5,6 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { useApp } from '@/lib/store'
 import { shortModel } from '@/lib/utils'
+import { useT } from '@/hooks/use-t'
 
 interface ModelPickerProps {
   value: string
@@ -28,13 +29,15 @@ export function ModelPicker({
   value,
   onChange,
   allowChatDefault = true,
-  chatDefaultLabel = "The chat's model",
+  chatDefaultLabel: ownDefaultLabel,
   placeholder = 'provider/model-id',
   ariaLabel = 'Model',
   hint,
   required = false,
   placeholderText,
 }: ModelPickerProps) {
+  const t = useT()
+  const chatDefaultLabel = ownDefaultLabel ?? t('mdl.chatDefault')
   const models = useApp((s) => s.models)
   const [open, setOpen] = useState(false)
   const [customOpen, setCustomOpen] = useState(false)
@@ -97,7 +100,7 @@ export function ModelPicker({
                 <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">{chatDefaultLabel}</span>
               ) : current ? (
                 <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
-                  <span className="shrink-0 rounded border border-border bg-muted px-1 py-px text-[10px] font-medium text-muted-foreground">
+                  <span className="shrink-0 rounded border border-border bg-muted px-1 py-px text-caption font-medium text-muted-foreground">
                     {current.provider}
                   </span>
                   <span className="min-w-0 flex-1 truncate font-mono text-xs" title={current.ref}>
@@ -117,9 +120,9 @@ export function ModelPicker({
         />
         <PopoverContent align="start" className="w-80 p-0">
           <Command shouldFilter={false}>
-            <CommandInput placeholder="Search models or endpoints…" value={query} onValueChange={setQuery} />
+            <CommandInput placeholder={t('u.modelPicker.searchModelsPlaceholder')} value={query} onValueChange={setQuery} />
             <CommandList>
-              <CommandEmpty>No models match.</CommandEmpty>
+              <CommandEmpty>{t('u.modelPicker.noModelsMatch')}</CommandEmpty>
               {showDefault && (
                 <CommandGroup heading="Default">
                   <CommandItem value="__chat_default" onSelect={() => select('')}>
@@ -152,7 +155,7 @@ export function ModelPicker({
             <div className="border-t border-border p-2">
               {models.length === 0 && (
                 <p className="mb-1.5 px-1 text-xs text-muted-foreground">
-                  Engine model catalog is empty — type the ref manually.
+                  {t('u.modelPicker.catalogEmpty')}
                 </p>
               )}
               <Input
@@ -160,7 +163,7 @@ export function ModelPicker({
                 value={value}
                 placeholder={placeholder}
                 onChange={(e) => onChange(e.target.value)}
-                aria-label="Custom model ref"
+                aria-label={t('u.modelPicker.customModelRef')}
               />
             </div>
           ) : (
@@ -169,17 +172,17 @@ export function ModelPicker({
               className="w-full border-t border-border px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:text-foreground"
               onClick={() => setCustomOpen(true)}
             >
-              Custom ref…
+              {t('u.modelPicker.customRef')}
             </button>
           )}
         </PopoverContent>
       </Popover>
       {unknown ? (
         <p className="mt-1.5 text-xs text-destructive">
-          Not in the engine catalog — check the ref or pick from the list above.
+          {t('u.modelPicker.notInCatalog')}
         </p>
       ) : (
-        value !== '' && current && <p className="mt-1.5 font-mono text-[11px] break-all text-muted-foreground/80">Sends as: {current.ref}</p>
+        value !== '' && current && <p className="mt-1.5 font-mono text-caption break-all text-muted-foreground/80">{t('u.modelPicker.sendsAs', { ref: current.ref })}</p>
       )}
       {hint && <p className="mt-1.5 text-xs text-muted-foreground">{hint}</p>}
     </div>

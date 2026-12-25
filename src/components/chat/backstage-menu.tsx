@@ -40,7 +40,7 @@ export function useBackstageRows(
       case 'card': return { ...base, label: t('backstage.card', { name }), onSelect: () => openCard(tg.objectId!) }
       case 'preset': return { ...base, label: t('backstage.preset', { name }), onSelect: () => focusPreset(tg.objectId!) }
       case 'book': return { ...base, label: t('backstage.book', { name }), onSelect: () => focusLorebook(tg.objectId!) }
-      case 'dash': return { ...base, label: t('dash.set.title'), onSelect: openDashSettings }
+      case 'dash': return { ...base, label: t('dash.set.title'), onSelect: () => openDashSettings() }
     }
   })
 }

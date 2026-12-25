@@ -197,7 +197,7 @@ function LimitControl({ rs }: { rs: RequestSize }) {
             />
             <span className="text-xs text-muted-foreground">{t('lit.unit.tokens')}</span>
           </div>
-          {bad && <p className="text-[11px] text-destructive" role="alert">{t('req.setBad')}</p>}
+          {bad && <p className="text-caption text-destructive" role="alert">{t('req.setBad')}</p>}
           <div className="flex flex-wrap gap-1.5">
             {PRESETS.map((n) => (
               <Button key={n} type="button" size="sm" variant={n === size ? 'secondary' : 'outline'} className="h-8 px-2 text-xs max-md:h-10" onClick={() => void save({ promptAlertTokens: n })}>
@@ -207,7 +207,7 @@ function LimitControl({ rs }: { rs: RequestSize }) {
           </div>
         </div>
       )}
-      <p className="text-[11px] text-muted-foreground">{t('req.setHint')}</p>
+      <p className="text-caption text-muted-foreground">{t('req.setHint')}</p>
     </div>
   )
 }
@@ -309,7 +309,7 @@ export function RequestSizeDialog({ rs }: { rs: RequestSize }) {
           <Button className="h-11 w-full md:h-9" variant={over ? 'default' : 'outline'} onClick={() => void yes()} disabled={busy || rs.streaming} data-testid="request-continue">
             {over ? t('req.yes') : t('req.yesAnyway')}
           </Button>
-          {rs.streaming && <p className="text-[11px] text-muted-foreground">{t('req.streaming')}</p>}
+          {rs.streaming && <p className="text-caption text-muted-foreground">{t('req.streaming')}</p>}
           {over && canSwitch && (
             <Button variant="outline" className="h-11 w-full md:h-9" onClick={() => void switchToScenes()} data-testid="request-scenes">
               {t('req.scenes')}

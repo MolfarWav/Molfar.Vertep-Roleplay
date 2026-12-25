@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { MagnifyingGlassMinus, MagnifyingGlassPlus } from '@phosphor-icons/react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { useT } from '@/hooks/use-t'
 
 /**
  * A picture at full size: fitted to the screen first, then "Actual size"
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/button'
  * gallery items, whose thumbnails are too small to judge a picture by.
  */
 export function ImageViewer({ src, title, onClose }: { src: string | null; title: string; onClose: () => void }) {
+  const t = useT()
   const [actual, setActual] = useState(false)
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
   useEffect(() => { setActual(false); setSize(null) }, [src])
@@ -17,10 +19,10 @@ export function ImageViewer({ src, title, onClose }: { src: string | null; title
       <DialogContent className="flex max-h-[calc(100dvh-1rem)] w-auto max-w-[calc(100vw-1rem)] flex-col gap-2 p-2 sm:max-w-[calc(100vw-2rem)]">
         <div className="flex items-center gap-2 pr-9">
           <DialogTitle className="min-w-0 flex-1 truncate text-sm">{title}</DialogTitle>
-          {size && <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{size.w}×{size.h}</span>}
+          {size && <span className="shrink-0 font-mono text-caption text-muted-foreground">{size.w}×{size.h}</span>}
           <Button variant="outline" size="sm" className="h-8 shrink-0 text-xs" onClick={() => setActual((v) => !v)} aria-pressed={actual}>
             {actual ? <MagnifyingGlassMinus className="size-4" aria-hidden="true" /> : <MagnifyingGlassPlus className="size-4" aria-hidden="true" />}
-            {actual ? 'Fit' : 'Actual size'}
+            {actual ? t('u.imageViewer.fit') : t('u.imageViewer.actualSize')}
           </Button>
         </div>
         {src && (

@@ -28,7 +28,7 @@ function ThingChip({ thing, onOpen, sub }: { thing: WorldRecord; onOpen: (r: Wor
       className={cn('inline-flex min-h-7 max-w-full items-center gap-1 border px-1.5 py-0.5 text-left text-[12px] leading-snug break-words max-md:min-h-10', KIND_TONE.thing)}
     >
       {thing.name}
-      {sub ? <span className="text-[11px] opacity-75">{sub}</span> : null}
+      {sub ? <span className="text-caption opacity-75">{sub}</span> : null}
     </button>
   )
 }
@@ -149,11 +149,11 @@ export function WorldPlaces({ wref, gated, folderId: worldFolderId, onOpenRecord
                 {spot ? <ArrowBendDownRight className="size-3.5 shrink-0 translate-y-0.5 text-muted-foreground" aria-hidden="true" /> : <CaretDown className="size-3.5 shrink-0 translate-y-0.5 text-muted-foreground" aria-hidden="true" />}
                 <span className={cn('min-w-0 break-words', spot ? 'text-sm' : 'font-heading text-[15px]')}>{node.place.name}</span>
                 {(node.place.size === 'spot' && (node.place.inside || node.strayInside)) && (
-                  <span className="text-[11px] text-muted-foreground">{t('world.places.spotOf', { name: node.place.inside ?? node.strayInside ?? '' })}</span>
+                  <span className="text-caption text-muted-foreground">{t('world.places.spotOf', { name: node.place.inside ?? node.strayInside ?? '' })}</span>
                 )}
-                {!!node.place.visits && <span className="text-[11px] text-muted-foreground">{t('dash.here.visits', { n: node.place.visits })}</span>}
+                {!!node.place.visits && <span className="text-caption text-muted-foreground">{t('dash.here.visits', { n: node.place.visits })}</span>}
                 {node.here && (
-                  <span className={cn('inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] leading-none font-medium', KIND_TONE.place)}>
+                  <span className={cn('inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-caption leading-none font-medium', KIND_TONE.place)}>
                     <MapPin className="size-3" weight="fill" aria-hidden="true" />
                     {t('world.places.here')}
                   </span>

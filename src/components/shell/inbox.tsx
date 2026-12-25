@@ -195,7 +195,7 @@ export function InboxItem({ row, phone, selecting, selected, onToggle }: { row: 
         className={cn(
           'flex min-w-0 flex-1 items-start gap-3 rounded-lg border px-3 text-left transition-colors',
           read ? 'border-border bg-transparent hover:bg-accent/50' : style.row,
-          selected && 'ring-2 ring-primary',
+          selected && 'ring-2 ring-cta',
           phone ? 'min-h-14 py-2.5' : 'py-2',
         )}
       >
@@ -207,10 +207,10 @@ export function InboxItem({ row, phone, selecting, selected, onToggle }: { row: 
         <Icon className={cn('mt-0.5 size-5 shrink-0', read ? 'text-muted-foreground' : style.iconTone)} weight={row.kind === 'failed' ? 'fill' : 'regular'} aria-hidden="true" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-center gap-2">
-            <span className={cn('shrink-0 rounded-full px-1.5 text-[10px] font-semibold uppercase leading-4 tracking-wide', style.chip)}>{kindLabel}</span>
-            {worker && <span className="min-w-0 truncate text-[11px] text-muted-foreground">{worker}</span>}
+            <span className={cn('shrink-0 rounded-full px-1.5 text-caption font-semibold uppercase leading-4 tracking-wide', style.chip)}>{kindLabel}</span>
+            {worker && <span className="min-w-0 truncate text-caption text-muted-foreground">{worker}</span>}
             {read && <span className="text-xs text-muted-foreground" data-testid="inbox-letter-read">{t('inbox.letterRead')}</span>}
-            {at > 0 && <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">{when(at)}</span>}
+            {at > 0 && <span className="ml-auto shrink-0 text-caption text-muted-foreground">{when(at)}</span>}
           </span>
           <span className="truncate text-sm font-medium text-foreground">{name}</span>
           <span className={cn('text-xs', row.kind === 'letter' ? cn('whitespace-pre-line', read ? 'line-clamp-2 text-muted-foreground' : 'line-clamp-4 text-foreground/80') : 'text-muted-foreground', row.kind === 'failed' ? 'line-clamp-2' : row.kind !== 'letter' && 'truncate')}>{what}</span>

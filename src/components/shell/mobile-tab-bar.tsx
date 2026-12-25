@@ -24,7 +24,7 @@ export function MobileTabBar() {
   return (
     <>
       <nav
-        aria-label="Primary"
+        aria-label={t('u.mobileTabBar.primary')}
         className="flex shrink-0 items-stretch border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {primaryTabs.map((item) => {

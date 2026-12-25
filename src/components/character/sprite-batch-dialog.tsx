@@ -171,7 +171,7 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
                   </span>
                 </button>
                 {unknown > 0 && (
-                  <p className="flex items-center gap-1 px-3 pb-2 text-[11px] text-amber-700 dark:text-amber-300">
+                  <p className="flex items-center gap-1 px-3 pb-2 text-caption text-amber-700 dark:text-amber-300">
                     <WarningCircle className="size-3.5 shrink-0" aria-hidden="true" />{t('spriteDlg.unknownCount', { n: unknown })}
                   </p>
                 )}

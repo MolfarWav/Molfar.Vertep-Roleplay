@@ -306,7 +306,7 @@ function CastStrip({ members, shown, keys, said, outfits, view, moodOf, pinned, 
               aria-pressed={pinned === m.key}
               aria-label={pinned === m.key ? t('sprites.win.pinned', { name: m.name }) : t('sprites.win.chip', { name: m.name })}
               title={m.name}
-              className={cn('block size-10 overflow-hidden rounded-full border border-border/60 bg-card shadow-lg', shown === m.key && 'ring-2 ring-primary')}
+              className={cn('block size-10 overflow-hidden rounded-full border border-border/60 bg-card shadow-lg', shown === m.key && 'ring-2 ring-cta')}
             >
               <img src={sp.sprite.url} alt="" draggable={false} className="size-full object-cover object-top" />
             </button>
@@ -485,10 +485,10 @@ function SpriteWindow({ chatId, win, member, said, outfits, view, mood, hideEmpt
         <button
           type="button"
           onClick={() => { if (movedRef.current) { movedRef.current = false; return } setFolded(false) }}
-          className="block overflow-hidden rounded-full border border-border/60 bg-card shadow-lg ring-primary/50 hover:ring-2"
+          className="block overflow-hidden rounded-full border border-border/60 bg-card shadow-lg ring-cta/50 hover:ring-2"
           style={{ width: CHIP, height: CHIP }}
-          aria-label={`Show ${label}`}
-          title={`${label} (click to show, drag to move)`}
+          aria-label={t('u.expressionPanel.showAria', { label })}
+          title={t('u.expressionPanel.chipTitle', { label })}
         >
           <img src={sprite.url} alt="" draggable={false} onError={(e) => onImageError(e.currentTarget, () => markBroken(sprite.url))} className="size-full object-cover object-top" />
         </button>
@@ -522,7 +522,7 @@ function SpriteWindow({ chatId, win, member, said, outfits, view, mood, hideEmpt
             onPointerDown={loose ? undefined : startDrag}
             role={picture ? 'img' : undefined}
             aria-label={picture ? label : undefined}
-            title={picture ? (loose ? label : `${label} (drag to move)`) : undefined}
+            title={picture ? (loose ? label : t('u.expressionPanel.dragToMove', { label })) : undefined}
             data-transparent={transparent || undefined}
           >
             <div
@@ -645,8 +645,8 @@ function WindowControls({ t, grip, faint, startDrag, menu, onFold, onResizeStart
           onPointerDown={(e) => e.stopPropagation()}
           onClick={onFold}
           className={cn(btn, reveal, 'right-1 top-1')}
-          aria-label="Fold the sprite"
-          title="Fold into a small chip"
+          aria-label={t('u.expressionPanel.foldAria')}
+          title={t('u.expressionPanel.foldTitle')}
         >
           <X className="size-4" aria-hidden="true" />
         </button>
@@ -657,8 +657,8 @@ function WindowControls({ t, grip, faint, startDrag, menu, onFold, onResizeStart
         className={cn(btn, reveal, 'bottom-1 right-1 cursor-ns-resize touch-none')}
         role="separator"
         aria-orientation="horizontal"
-        aria-label="Resize the sprite"
-        title="Drag to resize, double-click for the default size"
+        aria-label={t('u.expressionPanel.resizeAria')}
+        title={t('u.expressionPanel.resizeTitle')}
       >
         <ArrowsOutLineVertical className="size-4" aria-hidden="true" />
       </span>
@@ -754,7 +754,7 @@ function StageMenu({ chat, layout, members, current, phone, update, area }: {
       </div>
       <div className="flex max-h-64 flex-col gap-2 overflow-y-auto overscroll-contain">
         {list.map((w, i) => (
-          <div key={w.id} className={cn('flex flex-col gap-1.5 rounded-md border p-2', w.id === current ? 'border-primary/60 bg-primary/5' : 'border-border')} data-testid="stage-window-row">
+          <div key={w.id} className={cn('flex flex-col gap-1.5 rounded-md border p-2', w.id === current ? 'border-cta/60 bg-cta/5' : 'border-border')} data-testid="stage-window-row">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium">{t('sprites.win.n', { n: i + 1 })}</span>
               {layout.windows.length > 1 && (

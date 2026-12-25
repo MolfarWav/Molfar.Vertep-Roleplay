@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { Warning } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { t } from '@/lib/i18n'
 import { copyText } from '@/lib/utils'
 
 /** What a render error says, with the first app frames of its stack: the text
@@ -43,24 +44,24 @@ export class ErrorBoundary extends Component<
         <div className="flex items-start gap-2">
           <Warning className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
           <div className="flex min-w-0 flex-col gap-1">
-            <p className="text-sm font-medium">{this.props.what ? `${this.props.what} could not be shown.` : 'This page could not be shown.'}</p>
+            <p className="text-sm font-medium">{this.props.what ? t('err.partFailed', undefined, { what: this.props.what }) : t('err.pageFailed')}</p>
             <p className="text-xs text-muted-foreground">
-              Usually a saved file holds a value the page does not expect. The rest of the app still works. Copy the details and send them to Molfar.
+              {t('err.why')}
             </p>
           </div>
         </div>
-        <pre className="max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-[11px] leading-snug whitespace-pre-wrap select-text">{text}</pre>
+        <pre className="max-h-48 overflow-auto rounded-md bg-muted p-2 font-mono text-caption leading-snug whitespace-pre-wrap select-text">{text}</pre>
         <div className="flex flex-wrap gap-2">
           <Button
             variant="outline"
             size="sm"
             onClick={() => {
-              void copyText(text).then((ok) => (ok ? toast.success('Details copied.') : toast.error('Could not copy: select the text above instead.')))
+              void copyText(text).then((ok) => (ok ? toast.success(t('err.copied')) : toast.error(t('err.copyFailed'))))
             }}
           >
-            Copy details
+            {t('err.copy')}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => this.setState({ error: null, info: undefined })}>Try again</Button>
+          <Button variant="outline" size="sm" onClick={() => this.setState({ error: null, info: undefined })}>{t('err.again')}</Button>
         </div>
       </div>
     )

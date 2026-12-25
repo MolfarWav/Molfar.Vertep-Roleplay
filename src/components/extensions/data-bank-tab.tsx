@@ -100,7 +100,7 @@ function FileScope({ f }: { f: DataBankFile }) {
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) { setScope(f.scope); setTarget(f.scopeTargetId) } }}>
       <PopoverTrigger
         render={
-          <button type="button" className="mt-0.5 inline-flex max-w-full items-center gap-1 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:bg-accent/50" title={t('bank.scope.change')} aria-label={t('bank.scope.changeNamed', { name: f.name })}>
+          <button type="button" className="mt-0.5 inline-flex max-w-full items-center gap-1 rounded-full border border-border px-2 py-0.5 text-caption text-muted-foreground hover:bg-accent/50" title={t('bank.scope.change')} aria-label={t('bank.scope.changeNamed', { name: f.name })}>
             <Icon className="size-3 shrink-0" aria-hidden="true" /><span className="truncate">{label}</span>
           </button>
         }
@@ -162,17 +162,17 @@ export function DataBankTab() {
   const upload = async (files: FileList) => {
     for (const f of Array.from(files)) {
       if (!TEXT_EXTENSIONS.some((ext) => f.name.toLowerCase().endsWith(ext))) {
-        toast.error(`${f.name}: only text formats are indexed (${TEXT_EXTENSIONS.join(', ')})`)
+        toast.error(`${f.name}: ${t('u.dataBankTab.onlyTextFormats', { formats: TEXT_EXTENSIONS.join(', ') })}`)
         continue
       }
       if (f.size > 2 * 1024 * 1024) {
-        toast.error(`${f.name}: over the 2 MB text limit`)
+        toast.error(`${f.name}: ${t('u.dataBankTab.overLimit')}`)
         continue
       }
       try {
         await uploadDataBankFile(f.name, await f.text(), upScope, upScope === 'global' ? null : upTarget)
       } catch (e) {
-        toast.error(`${f.name} failed`, { description: (e as Error).message })
+        toast.error(`${f.name} ${t('u.dataBankTab.failed')}`, { description: (e as Error).message })
       }
     }
   }
@@ -184,7 +184,7 @@ export function DataBankTab() {
       const r = await j<{ results: SearchHit[] }>(`/databank/search?q=${encodeURIComponent(query)}${searchChat !== NO_TARGET ? `&chatId=${encodeURIComponent(searchChat)}` : ''}`)
       setHits(r.results)
     } catch (e) {
-      toast.error('Search failed', { description: (e as Error).message })
+      toast.error(t('u.dataBankTab.searchFailed'), { description: (e as Error).message })
     } finally { setSearching(false) }
   }
 
@@ -193,8 +193,7 @@ export function DataBankTab() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-sm text-pretty text-muted-foreground">
           <Database className="size-4 shrink-0" aria-hidden="true" />
-          Attach documents for retrieval. The engine chunks them and injects the most
-          relevant passages into the prompt when you send a message.
+          {t('u.dataBankTab.attachHint')}
         </p>
         <input
           ref={fileRef}
@@ -210,7 +209,7 @@ export function DataBankTab() {
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
           <ScopePicker scope={upScope} target={upTarget} onScope={setUpScope} onTarget={setUpTarget} />
           <Button size="sm" variant="outline" disabled={needTarget} title={needTarget ? t('bank.needTarget') : undefined} onClick={() => fileRef.current?.click()}>
-            <UploadSimple className="size-4" aria-hidden="true" /> Upload
+            <UploadSimple className="size-4" aria-hidden="true" /> {t('u.dataBankTab.upload')}
           </Button>
         </div>
       </div>
@@ -223,7 +222,7 @@ export function DataBankTab() {
             <FileText className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{f.name}</p>
-              <p className="text-xs text-muted-foreground">{formatSize(f.size)} · {f.chunks} {f.kind === 'snapshot' ? t('book.passageWord', { n: f.chunks }) : `chunk${f.chunks === 1 ? '' : 's'}`}</p>
+              <p className="text-xs text-muted-foreground">{formatSize(f.size)} · {f.chunks} {f.kind === 'snapshot' ? t('book.passageWord', { n: f.chunks }) : t('u.dataBankTab.chunkCount', { n: f.chunks })}</p>
               {(() => {
                 const c = covered.get(f.id)
                 return c && c.have > 0 && c.have < c.items
@@ -234,21 +233,21 @@ export function DataBankTab() {
             </div>
             <Switch
               checked={f.enabled}
-              onCheckedChange={(v) => { updateDataBankFile(f.id, { enabled: v }); toast.success(v ? `${f.name} is now injected` : `${f.name} paused`) }}
-              aria-label={`Enable ${f.name}`}
+              onCheckedChange={(v) => { updateDataBankFile(f.id, { enabled: v }); toast.success(v ? t('u.dataBankTab.isNowInjected', { name: f.name }) : t('u.dataBankTab.paused', { name: f.name })) }}
+              aria-label={t('u.dataBankTab.enableNamed', { name: f.name })}
             />
             <Button
               size="icon"
               variant="ghost"
               className="size-8 text-muted-foreground hover:text-destructive"
-              aria-label={`Delete ${f.name}`}
+              aria-label={t('u.dataBankTab.deleteNamed', { name: f.name })}
               onClick={() => void confirm({
-                title: `Delete ${f.name}?`,
-                description: 'The document and its chunks are removed from disk.',
+                title: t('u.dataBankTab.deleteConfirmTitle', { name: f.name }),
+                description: t('u.dataBankTab.deleteConfirmBody'),
               }).then((yes) => {
                 if (!yes) return
                 deleteDataBankFile(f.id)
-                toast.success('File removed')
+                toast.success(t('u.dataBankTab.fileRemoved'))
               })}
             >
               <Trash className="size-4" aria-hidden="true" />
@@ -258,7 +257,7 @@ export function DataBankTab() {
       </ul>
       {dataBank.length === 0 && (
         <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          No documents yet. Upload text files to make them available to the AI.
+          {t('u.dataBankTab.noDocuments')}
         </p>
       )}
 
@@ -266,8 +265,8 @@ export function DataBankTab() {
       <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <p className="text-sm font-medium">Search the bank</p>
-            <p className="text-xs text-muted-foreground">The same retrieval that runs when you send a message.</p>
+            <p className="text-sm font-medium">{t('u.dataBankTab.searchTheBank')}</p>
+            <p className="text-xs text-muted-foreground">{t('u.dataBankTab.searchHint')}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Select value={searchChat} onValueChange={(v) => v && setSearchChat(v)}>
@@ -281,21 +280,21 @@ export function DataBankTab() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') void search() }}
-              placeholder="terms to look for…"
+              placeholder={t('u.dataBankTab.searchPlaceholder')}
               className="h-8 w-44 rounded-md border border-border bg-transparent px-2 text-xs"
-              aria-label="Search the data bank"
+              aria-label={t('u.dataBankTab.searchAria')}
             />
             <Button variant="outline" size="sm" onClick={() => void search()} disabled={searching}>
-              {searching ? <CircleNotch className="size-3.5 animate-spin" /> : null} Search
+              {searching ? <CircleNotch className="size-3.5 animate-spin" /> : null} {t('u.dataBankTab.searchButton')}
             </Button>
           </div>
         </div>
         {hits && (
           hits.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No matching passages.</p>
+            <p className="text-xs text-muted-foreground">{t('u.dataBankTab.noMatches')}</p>
           ) : hits.map((h, i) => (
             <div key={i} className="rounded-md bg-muted/50 p-2">
-              <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">{h.fileName} · chunk {h.chunkIndex} · score {h.score}</p>
+              <p className="mb-1 text-caption uppercase tracking-wide text-muted-foreground">{h.fileName} · {t('u.dataBankTab.chunk')} {h.chunkIndex} · {t('u.dataBankTab.score')} {h.score}</p>
               <p className="line-clamp-3 text-xs leading-relaxed">{h.text}</p>
             </div>
           ))

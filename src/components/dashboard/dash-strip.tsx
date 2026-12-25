@@ -275,9 +275,9 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
         </Button>
         {/* a labelled button: a bare icon in the header went unseen */}
         <Button variant={layout.editing ? 'tonal' : 'outline'} size="sm" className="shrink-0 rounded-none" onClick={layout.toggle}
-          aria-pressed={layout.editing} data-testid="dash-strip-arrange" title={uk ? 'Налаштувати макет' : 'Customize layout'}>
+          aria-pressed={layout.editing} data-testid="dash-strip-arrange" title={t('u.dashStrip.customizeLayout')}>
           <SquaresFour aria-hidden="true" />
-          {uk ? 'Налаштувати' : 'Customize'}
+          {t('u.dashStrip.customize')}
         </Button>
       </div>
 

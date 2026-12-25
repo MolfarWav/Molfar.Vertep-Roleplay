@@ -12,9 +12,9 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useApp, scopeBookIds } from '@/lib/store'
-import { useT } from '@/hooks/use-t'
+import { useRelativeTime, useT } from '@/hooks/use-t'
 import { ChatPreviewText, MessagePreviewText } from '@/components/chat/chat-preview-text'
-import { estimateTokens, formatTokens, timeAgo } from '@/lib/tokens'
+import { estimateTokens, formatTokens } from '@/lib/tokens'
 import { memberColor } from '@/lib/dialogue-voices'
 import { exportChatJSONL, exportChatTxt } from '@/lib/export'
 import { isArchived, suggestArchive, unarchiveChat } from '@/lib/archive'
@@ -85,6 +85,7 @@ function ChatPanel({ chat, chats, onSelect, onClose, onDelete, onDeleteMany, onR
   chat: Chat; chats: Chat[]; onSelect: (id: string) => void; onClose: () => void; onDelete: () => void; onDeleteMany: (ids: string[]) => void; onRename: () => void; onArchive: () => void
 }) {
   const t = useT()
+  const ago = useRelativeTime()
   const characters = useApp((s) => s.characters)
   const personas = useApp((s) => s.personas)
   const presets = useApp((s) => s.presets)
@@ -171,7 +172,7 @@ function ChatPanel({ chat, chats, onSelect, onClose, onDelete, onDeleteMany, onR
             </span>
             {(waiting[c.id] ?? 0) > 0 && <NeedsYouBadge count={waiting[c.id]!} />}
             {c.branches.length > 0 && <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground" title={t('chats.panel.branches')}><GitBranch className="size-3.5" aria-label={t('chats.panel.branches')} />{c.branches.length}</span>}
-            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t('chats.msgs', { n: messageTotal(c) })} · {timeAgo(c.updatedAt)}</span>
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t('chats.msgs', { n: messageTotal(c) })} · {ago(c.updatedAt)}</span>
           </button>
         </li>
       )
@@ -195,7 +196,7 @@ function ChatPanel({ chat, chats, onSelect, onClose, onDelete, onDeleteMany, onR
           <DialogTitle className={cn('font-heading text-2xl leading-tight text-balance', isGroup && 'text-group')}>{name}</DialogTitle>
           <p className="mt-0.5 text-sm text-muted-foreground">
             {ownTitle && <><span className="text-foreground">{ownTitle}</span> · </>}
-            {t('chats.panel.messages', { n: msgCount })} · {timeAgo(chat.updatedAt)}
+            {t('chats.panel.messages', { n: msgCount })} · {ago(chat.updatedAt)}
             {archived && <> · <span className="font-medium text-foreground">{t('chats.panel.archivedNote')}</span></>}
           </p>
           {isGroup && (
@@ -257,13 +258,13 @@ function ChatPanel({ chat, chats, onSelect, onClose, onDelete, onDeleteMany, onR
                   <DropdownMenuItem onClick={() => leave(() => void forkAndOpen(chat.id, lastSpeaker.id))}><GitBranch className="size-4" aria-hidden="true" />{t('chats.panel.branch')}</DropdownMenuItem>
                 )}
                 {chatFolders.map((f) => (
-                  <DropdownMenuItem key={f.id} onClick={() => { updateChat(chat.id, { folderId: chat.folderId === f.id ? null : f.id }); toast.success(chat.folderId === f.id ? `Removed from ${f.name}` : `Moved to ${f.name}`) }}>
+                  <DropdownMenuItem key={f.id} onClick={() => { updateChat(chat.id, { folderId: chat.folderId === f.id ? null : f.id }); toast.success(chat.folderId === f.id ? t('u.chatStackDialog.removedFrom', { name: f.name }) : t('u.chatStackDialog.movedTo', { name: f.name })) }}>
                     <FolderIcon className="size-4" style={{ color: f.color }} aria-hidden="true" />
-                    {chat.folderId === f.id ? `Remove from ${f.name}` : `Move to ${f.name}`}
+                    {chat.folderId === f.id ? t('u.chatStackDialog.removeFrom', { name: f.name }) : t('u.chatStackDialog.moveTo', { name: f.name })}
                   </DropdownMenuItem>
                 ))}
-                <DropdownMenuItem onClick={() => { exportChatJSONL(chat, characters); toast.success('Exported as JSONL') }}><Export className="size-4" aria-hidden="true" />Export JSONL</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => { exportChatTxt(chat, characters); toast.success('Exported as TXT') }}><Export className="size-4" aria-hidden="true" />Export TXT</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { exportChatJSONL(chat, characters); toast.success(t('u.chatStackDialog.exportedAsJsonl')) }}><Export className="size-4" aria-hidden="true" />{t('u.chatStackDialog.exportJsonl')}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { exportChatTxt(chat, characters); toast.success(t('u.chatStackDialog.exportedAsTxt')) }}><Export className="size-4" aria-hidden="true" />{t('u.chatStackDialog.exportTxt')}</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onClick={onDelete}><Trash className="size-4" aria-hidden="true" />{t('chats.panel.delete')}</DropdownMenuItem>
               </DropdownMenuGroup>

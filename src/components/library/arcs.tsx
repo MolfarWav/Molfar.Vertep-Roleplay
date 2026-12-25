@@ -166,7 +166,7 @@ export function ArcCard({ chat, arc, onChat, disabled, children }: {
           <div className="flex flex-wrap items-center gap-1.5">
             <Stack className="size-4" aria-hidden="true" />
             <span className="font-medium text-sm">{arc.label || t('lit.arc.label')}</span>
-            <Badge variant="outline" className={cn('text-[10px]', TONE.arc)}>
+            <Badge variant="outline" className={cn('text-caption', TONE.arc)}>
               {t('lit.arc.badge', { n: arc.chapterIds.length })}
             </Badge>
             {arc.fromNo > 0 && (
@@ -175,7 +175,7 @@ export function ArcCard({ chat, arc, onChat, disabled, children }: {
               </span>
             )}
             {off && <Badge variant="outline" className="text-xs" data-testid={`arc-off-${arc.id}`}>{t('lit.arc.off')}</Badge>}
-            {!off && arc.stale && <Badge variant="outline" className={cn('text-[10px]', TONE.stale)}>{t('lit.arc.stale')}</Badge>}
+            {!off && arc.stale && <Badge variant="outline" className={cn('text-caption', TONE.stale)}>{t('lit.arc.stale')}</Badge>}
           </div>
           <p className="mt-1.5 text-sm whitespace-pre-wrap break-words">{arc.text}</p>
         </div>

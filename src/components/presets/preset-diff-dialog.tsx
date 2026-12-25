@@ -9,6 +9,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useApp } from '@/lib/store'
 import type { Preset } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { useT } from '@/hooks/use-t'
+import { t as tNow } from '@/lib/i18n'
 
 type Row = { label: string; left: string; right: string }
 type Group = { title: string; rows: Row[] }
@@ -17,7 +19,7 @@ const NONE = '—'
 
 function fmt(v: unknown): string {
   if (v === undefined || v === null) return NONE
-  if (typeof v === 'boolean') return v ? 'on' : 'off'
+  if (typeof v === 'boolean') return tNow(v ? 'pdiff.on' : 'pdiff.off')
   if (typeof v === 'number') return String(Math.round(v * 1000) / 1000)
   return String(v)
 }
@@ -26,13 +28,13 @@ function fmt(v: unknown): string {
 function samplerText(v: unknown): string {
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>
-    if ('value' in o) return `${fmt(o.value)}${o.enabled === false ? ' (off)' : ''}`
+    if ('value' in o) return `${fmt(o.value)}${o.enabled === false ? ` (${tNow('pdiff.off')})` : ''}`
     const enabled = o.enabled !== false
     const inner = Object.entries(o)
       .filter(([k]) => k !== 'enabled')
       .map(([k, val]) => `${k}: ${fmt(val)}`)
       .join(', ')
-    return enabled ? inner || 'on' : 'off'
+    return enabled ? inner || tNow('pdiff.on') : tNow('pdiff.off')
   }
   return fmt(v)
 }
@@ -41,17 +43,17 @@ function buildGroups(a: Preset, b: Preset): Group[] {
   const groups: Group[] = []
 
   const meta: Row[] = [
-    { label: 'Name', left: a.name, right: b.name },
-    { label: 'Read-only', left: fmt(a.readOnly), right: fmt(b.readOnly) },
-    { label: 'Prompt sections', left: String(a.sections.length), right: String(b.sections.length) },
+    { label: tNow('u.presetDiffDialog.rowName'), left: a.name, right: b.name },
+    { label: tNow('u.presetDiffDialog.rowReadOnly'), left: fmt(a.readOnly), right: fmt(b.readOnly) },
+    { label: tNow('u.presetDiffDialog.rowPromptSections'), left: String(a.sections.length), right: String(b.sections.length) },
   ]
-  groups.push({ title: 'Overview', rows: meta })
+  groups.push({ title: tNow('u.presetDiffDialog.groupOverview'), rows: meta })
 
   const samplerKeys = Array.from(
     new Set([...Object.keys(a.samplers), ...Object.keys(b.samplers)]),
   ) as (keyof Preset['samplers'])[]
   groups.push({
-    title: 'Samplers',
+    title: tNow('u.presetDiffDialog.groupSamplers'),
     rows: samplerKeys.map((k) => ({
       label: String(k).replace(/_/g, ' '),
       left: samplerText(a.samplers[k]),
@@ -63,7 +65,7 @@ function buildGroups(a: Preset, b: Preset): Group[] {
     new Set([...Object.keys(a.utilityPrompts), ...Object.keys(b.utilityPrompts)]),
   ) as (keyof Preset['utilityPrompts'])[]
   groups.push({
-    title: 'Utility prompts',
+    title: tNow('u.presetDiffDialog.groupUtilityPrompts'),
     rows: utilKeys.map((k) => ({
       label: String(k).replace(/([A-Z])/g, ' $1'),
       left: a.utilityPrompts[k] || NONE,
@@ -75,12 +77,12 @@ function buildGroups(a: Preset, b: Preset): Group[] {
     new Set([...a.sections.map((s) => s.name), ...b.sections.map((s) => s.name)]),
   )
   groups.push({
-    title: 'Prompt manager',
+    title: tNow('u.presetDiffDialog.groupPromptManager'),
     rows: sectionNames.map((name) => {
       const sa = a.sections.find((s) => s.name === name)
       const sb = b.sections.find((s) => s.name === name)
       const describe = (s: typeof sa) =>
-        !s ? NONE : `${s.enabled ? 'enabled' : 'disabled'} · ${s.role} · ${s.position}${s.position === 'in-chat' ? ` @${s.depth}` : ''}`
+        !s ? NONE : `${tNow(s.enabled ? 'pdiff.on' : 'pdiff.off')} · ${s.role} · ${s.position}${s.position === 'in-chat' ? ` @${s.depth}` : ''}`
       return { label: name, left: describe(sa), right: describe(sb) }
     }),
   })
@@ -95,6 +97,7 @@ export function PresetDiffDialog({
   onOpenChange: (o: boolean) => void
   preset: Preset
 }) {
+  const t = useT()
   const presets = useApp((s) => s.presets)
   const others = presets.filter((p) => p.id !== preset.id)
   const [otherId, setOtherId] = useState<string>(others[0]?.id ?? '')
@@ -109,10 +112,10 @@ export function PresetDiffDialog({
       <DialogContent className="flex max-h-[85dvh] flex-col overflow-hidden sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <GitDiff className="size-4" aria-hidden="true" /> Compare presets
+            <GitDiff className="size-4" aria-hidden="true" /> {t('u.presetDiffDialog.comparePresets')}
           </DialogTitle>
           <DialogDescription>
-            See exactly how this preset differs from another before you switch or copy settings.
+            {t('u.presetDiffDialog.compareDescription')}
           </DialogDescription>
         </DialogHeader>
 
@@ -120,9 +123,9 @@ export function PresetDiffDialog({
           <span className="rounded-md border border-border bg-muted px-2 py-1 text-xs font-medium">{preset.name}</span>
           <ArrowRight className="size-3.5 text-muted-foreground" aria-hidden="true" />
           <Select value={otherId} onValueChange={(v) => v && setOtherId(v)}>
-            <SelectTrigger className="h-8 w-56 text-xs" aria-label="Compare against preset">
+            <SelectTrigger className="h-8 w-56 text-xs" aria-label={t('u.presetDiffDialog.compareAgainstPreset')}>
               {/* Render the preset's name rather than its raw id. */}
-              <SelectValue placeholder="Choose a preset">{other?.name ?? 'Choose a preset'}</SelectValue>
+              <SelectValue placeholder={t('u.presetDiffDialog.choosePreset')}>{other?.name ?? t('u.presetDiffDialog.choosePreset')}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {others.map((p) => (
@@ -131,14 +134,14 @@ export function PresetDiffDialog({
             </SelectContent>
           </Select>
           <Badge variant={changedCount ? 'default' : 'secondary'} className="ml-auto">
-            {changedCount} difference{changedCount === 1 ? '' : 's'}
+            {t('u.presetDiffDialog.differenceCount', { n: changedCount })}
           </Badge>
           <button
             type="button"
             onClick={() => setChangedOnly((v) => !v)}
             className="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
           >
-            {changedOnly ? 'Show all rows' : 'Show only differences'}
+            {changedOnly ? t('u.presetDiffDialog.showAllRows') : t('u.presetDiffDialog.showOnlyDifferences')}
           </button>
         </div>
 
@@ -149,7 +152,7 @@ export function PresetDiffDialog({
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="flex flex-col gap-4 pr-3">
             {!other ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">Choose a preset to compare against.</p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{t('u.presetDiffDialog.choosePresetToCompare')}</p>
             ) : (
               groups.map((g) => {
                 const rows = changedOnly ? g.rows.filter((r) => r.left !== r.right) : g.rows
@@ -166,12 +169,12 @@ export function PresetDiffDialog({
                             className={cn(
                               'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2 px-3 py-1.5 text-xs',
                               i > 0 && 'border-t border-border',
-                              changed && 'bg-primary/5',
+                              changed && 'bg-cta/5',
                             )}
                           >
                             <span className="min-w-0 truncate capitalize text-muted-foreground">{r.label}</span>
                             <span className={cn('min-w-0 truncate font-mono', changed && 'text-foreground')}>{r.left}</span>
-                            <span className={cn('min-w-0 truncate font-mono', changed ? 'text-primary' : 'text-muted-foreground')}>
+                            <span className={cn('min-w-0 truncate font-mono', changed ? 'text-cta' : 'text-muted-foreground')}>
                               {r.right}
                             </span>
                           </div>
@@ -184,7 +187,7 @@ export function PresetDiffDialog({
             )}
             {other && changedOnly && changedCount === 0 && (
               <p className="py-8 text-center text-sm text-muted-foreground">
-                These presets are identical.
+                {t('u.presetDiffDialog.presetsIdentical')}
               </p>
             )}
           </div>

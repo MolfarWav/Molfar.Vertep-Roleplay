@@ -49,6 +49,7 @@ import { DEFAULT_AVATAR, cn, copyText, onImageError, readableNameColor, shortMod
 import { toast } from 'sonner'
 import { messageTotal } from '@/lib/chat-page'
 import { chatNameOf, macroNameOf } from '@/lib/nickname'
+import { languageName } from '@/lib/i18n'
 
 const ACTION_ICONS: Record<MessageActionId, typeof Copy> = {
   translate: Translate, speak: SpeakerHigh, bookmark: BookmarkSimple, fork: GitBranch, genData: Info, peek: Scan,
@@ -92,8 +93,8 @@ function ToolRow({ name, args, result, running, isError }: {
         className="flex w-full min-w-0 items-center gap-1.5 px-2 py-1.5 text-left"
       >
         {running
-          ? <CircleNotch className="size-3 shrink-0 animate-spin text-primary/70" aria-hidden="true" />
-          : <Wrench className="size-3 shrink-0 text-primary/70" aria-hidden="true" />}
+          ? <CircleNotch className="size-3 shrink-0 animate-spin text-cta/70" aria-hidden="true" />
+          : <Wrench className="size-3 shrink-0 text-cta/70" aria-hidden="true" />}
         <span className="shrink-0 text-foreground/80">{name}</span>
         {!!argText && <span className="min-w-0 truncate text-muted-foreground/70">({argText})</span>}
         {result != null && !open && (
@@ -172,7 +173,7 @@ function ThinkBlock({ text, ms, live, open, onOpenChange, onEdit }: {
             variant="ghost"
             size="icon-sm"
             className="size-6 shrink-0 text-muted-foreground"
-            aria-label="Edit thinking"
+            aria-label={t('u.messageRow.editThinking')}
             onClick={() => { setDraft(text); setEditing(true) }}
           >
             <PencilSimple className="size-3" aria-hidden="true" />
@@ -186,14 +187,14 @@ function ThinkBlock({ text, ms, live, open, onOpenChange, onEdit }: {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               rows={6}
-              aria-label="Edit thinking"
+              aria-label={t('u.messageRow.editThinking')}
               // field-sizing auto-grows the box; the cap turns that into
               // internal scrolling past ~10 lines instead of an unbounded box
               className="max-h-64 overflow-y-auto text-xs"
             />
             <div className="flex gap-1.5">
-              <Button size="sm" className="h-6 px-2 text-xs" onClick={() => { onEdit?.(draft); setEditing(false) }}>Save</Button>
-              <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setEditing(false)}>Cancel</Button>
+              <Button size="sm" className="h-6 px-2 text-xs" onClick={() => { onEdit?.(draft); setEditing(false) }}>{t('u.messageRow.save')}</Button>
+              <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setEditing(false)}>{t('u.messageRow.cancel')}</Button>
             </div>
           </div>
         ) : (
@@ -317,9 +318,9 @@ export const MessageRow = memo(function MessageRow({
     const charVoice = !isUser && speaker && 'voiceProvider' in speaker ? speaker : null
     speakText(rawContent, voiceFor(settings.tts, charVoice), speakKey)
       .then((played) => {
-        if (!played) toast.info('Pick a TTS provider in Settings → Sound. “System (Web Speech)” uses the browser’s built-in voices')
+        if (!played) toast.info(t('u.messageRow.ttsPickProvider'))
       })
-      .catch((e: Error) => toast.error(`TTS failed: ${e.message}`))
+      .catch((e: Error) => toast.error(t('u.messageRow.ttsFailed', { msg: e.message })))
   }
 
   const swipe = message.swipes[message.activeSwipe]
@@ -686,7 +687,7 @@ export const MessageRow = memo(function MessageRow({
       label: t(g.labelKey),
       items: g.items.map((item) => ({
         ...item,
-        label: t(item.labelKey, { lang: translationTarget(settings) }),
+        label: t(item.labelKey, { lang: languageName(translationTarget(settings)) }),
         description: t(`actions.message.${item.id}`),
         icon: item.id === 'hide' && message.hidden ? Eye : ACTION_ICONS[item.id],
       })),
@@ -786,7 +787,7 @@ export const MessageRow = memo(function MessageRow({
                 {t('msg.hiddenFromAi')}
               </span>
             )}
-            {message.bookmarked && <BookmarkSimple weight="fill" className="size-3 self-center text-primary" aria-hidden="true" />}
+            {message.bookmarked && <BookmarkSimple weight="fill" className="size-3 self-center text-cta" aria-hidden="true" />}
             {meta.length > 0 && (
               <span className="ls-meta">
                 {meta.map((m, i) => (
@@ -850,7 +851,7 @@ export const MessageRow = memo(function MessageRow({
                     variant="ghost"
                     size="icon-sm"
                     className="size-6 shrink-0 text-muted-foreground"
-                    aria-label="Edit thinking"
+                    aria-label={t('u.messageRow.editThinking')}
                     onClick={() => { setReasonDraft(swipe.reasoning ?? ''); setReasonEditing(true) }}
                   >
                     <PencilSimple className="size-3" aria-hidden="true" />
@@ -864,19 +865,19 @@ export const MessageRow = memo(function MessageRow({
                       value={reasonDraft}
                       onChange={(e) => setReasonDraft(e.target.value)}
                       rows={6}
-                      aria-label="Edit thinking"
+                      aria-label={t('u.messageRow.editThinking')}
                       className="max-h-64 overflow-y-auto text-xs"
                     />
                     <div className="flex gap-1.5">
-                      <Button size="sm" className="h-6 px-2 text-xs" onClick={() => { editReasoning(chat.id, message.id, reasonDraft); setReasonEditing(false) }}>Save</Button>
-                      <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setReasonEditing(false)}>Cancel</Button>
+                      <Button size="sm" className="h-6 px-2 text-xs" onClick={() => { editReasoning(chat.id, message.id, reasonDraft); setReasonEditing(false) }}>{t('u.messageRow.save')}</Button>
+                      <Button size="sm" variant="ghost" className="h-6 px-2 text-xs" onClick={() => setReasonEditing(false)}>{t('u.messageRow.cancel')}</Button>
                     </div>
                   </div>
                 ) : (
                   <div ref={trapWheel} className="think-text mb-2 max-h-64 overflow-y-auto rounded-md border border-border bg-muted/30 p-2 text-xs italic text-muted-foreground">
                     <Markdown content={swipe.reasoning} />
                     <div className="mt-1 flex gap-1">
-                      <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => { void copyText(swipe.reasoning ?? '').then(ok => { if (ok) toast.success('Reasoning copied'); else toast.error(t('msg.copyFailed')) }) }}>{t('msg.copy')}</Button>
+                      <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => { void copyText(swipe.reasoning ?? '').then(ok => { if (ok) toast.success(t('u.messageRow.reasoningCopied')); else toast.error(t('msg.copyFailed')) }) }}>{t('msg.copy')}</Button>
                     </div>
                   </div>
                 )}
@@ -976,7 +977,7 @@ export const MessageRow = memo(function MessageRow({
                 {message.translation && (
                   <div className="mt-1.5 border-t border-dashed border-border pt-1.5">
                     <RichText content={message.translation} scope={cssScope} />
-                    <Badge variant="outline" className="mt-1 text-caption">{translationTarget(settings)}</Badge>
+                    <Badge variant="outline" className="mt-1 text-caption">{languageName(translationTarget(settings))}</Badge>
                   </div>
                 )}
               </div>
@@ -1009,18 +1010,20 @@ export const MessageRow = memo(function MessageRow({
                   <Button
                     variant="ghost"
                     size="icon-sm"
+                    className="max-md:size-10"
                     aria-label={t('msg.prevSwipe')}
                     disabled={message.activeSwipe === 0}
                     onClick={() => setSwipe(chat.id, message.id, message.activeSwipe - 1)}
                   >
                     <CaretLeft aria-hidden="true" />
                   </Button>
-                  <button type="button" className="tabular-nums hover:text-foreground" onClick={() => setSwipesOpen(true)}>
+                  <button type="button" className="tabular-nums hover:text-foreground max-md:min-h-10 max-md:px-2" onClick={() => setSwipesOpen(true)}>
                     {message.activeSwipe + 1} / {message.swipes.length}
                   </button>
                   <Button
                     variant="ghost"
                     size="icon-sm"
+                    className="max-md:size-10"
                     aria-label={t('msg.nextSwipe')}
                     onClick={() => {
                       if (message.activeSwipe < message.swipes.length - 1) setSwipe(chat.id, message.id, message.activeSwipe + 1)
@@ -1070,7 +1073,7 @@ export const MessageRow = memo(function MessageRow({
         <DialogContent className="w-full max-w-[min(92vw,720px)] gap-0 border-border/40 bg-black/85 p-2 backdrop-blur">
           <img
             src={shownAvatar || DEFAULT_AVATAR}
-            alt={`${name} portrait`}
+            alt={t('msg.portraitOf', { name })}
             className="max-h-[80dvh] w-full rounded-md object-contain"
           />
           <p className="pt-2 pb-1 text-center text-sm font-medium">{name}</p>
@@ -1082,7 +1085,7 @@ export const MessageRow = memo(function MessageRow({
       <Dialog open={swipesOpen} onOpenChange={setSwipesOpen}>
         <DialogContent className="max-h-[80dvh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Swipes ({message.swipes.length})</DialogTitle>
+            <DialogTitle>{t('u.messageRow.swipesTitle', { n: message.swipes.length })}</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-2">
             {message.swipes.map((sw, i) => (
@@ -1101,14 +1104,14 @@ export const MessageRow = memo(function MessageRow({
         onOpenChange={setPeekOpen}
         chatId={chat.id}
         messageId={message.id}
-        title={`Prompt peek: message #${place}`}
+        title={t('u.messageRow.promptPeekTitle', { n: place })}
       />
 
       {/* Generation data */}
       <Dialog open={genOpen} onOpenChange={setGenOpen}>
         <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Generation data</DialogTitle>
+            <DialogTitle>{t('u.messageRow.generationData')}</DialogTitle>
           </DialogHeader>
           <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
             {message.turn && (
@@ -1120,30 +1123,30 @@ export const MessageRow = memo(function MessageRow({
                 </dd>
               </>
             )}
-            <dt className="text-muted-foreground">Model</dt>
-            <dd>{swipe?.model ? shortModel(swipe.model) : <span className="text-muted-foreground">Not recorded</span>}</dd>
+            <dt className="text-muted-foreground">{t('u.messageRow.model')}</dt>
+            <dd>{swipe?.model ? shortModel(swipe.model) : <span className="text-muted-foreground">{t('u.messageRow.notRecorded')}</span>}</dd>
             {realUsage ? (
               <>
-                <dt className="text-muted-foreground">Tokens (usage)</dt>
-                <dd>{realUsage.input.toLocaleString()} in · {realUsage.output.toLocaleString()} out{(realUsage.cacheRead ?? 0) > 0 || (realUsage.cacheWrite ?? 0) > 0 ? ` · cache ${realUsage.cacheRead ?? 0}r/${realUsage.cacheWrite ?? 0}w` : ''}</dd>
+                <dt className="text-muted-foreground">{t('u.messageRow.tokensUsage')}</dt>
+                <dd>{realUsage.input.toLocaleString()} {t('u.messageRow.tokensIn')} · {realUsage.output.toLocaleString()} {t('u.messageRow.tokensOut')}{(realUsage.cacheRead ?? 0) > 0 || (realUsage.cacheWrite ?? 0) > 0 ? ` · ${t('u.messageRow.tokensCache')} ${realUsage.cacheRead ?? 0}r/${realUsage.cacheWrite ?? 0}w` : ''}</dd>
               </>
             ) : (
               <>
-                <dt className="text-muted-foreground">Tokens (est.)</dt><dd>{tokens}</dd>
+                <dt className="text-muted-foreground">{t('u.messageRow.tokensEst')}</dt><dd>{tokens}</dd>
               </>
             )}
-            <dt className="text-muted-foreground">Cost</dt>
+            <dt className="text-muted-foreground">{t('u.messageRow.cost')}</dt>
             <dd>
               {msgCost != null ? (
                 formatCost(msgCost)
               ) : (
-                <span className="text-muted-foreground">No usage data for this message</span>
+                <span className="text-muted-foreground">{t('u.messageRow.noUsageData')}</span>
               )}
             </dd>
-            {swipe && swipe.genTimeMs > 0 && (<><dt className="text-muted-foreground">Gen time</dt><dd>{(swipe.genTimeMs / 1000).toFixed(1)}s</dd></>) }
+            {swipe && swipe.genTimeMs > 0 && (<><dt className="text-muted-foreground">{t('u.messageRow.genTime')}</dt><dd>{(swipe.genTimeMs / 1000).toFixed(1)}s</dd></>) }
             {swipe?.tools?.length ? (
               <>
-                <dt className="text-muted-foreground">Tool calls</dt>
+                <dt className="text-muted-foreground">{t('u.messageRow.toolCalls')}</dt>
                 <dd className="col-span-1 flex flex-col gap-1 font-mono text-xs">
                   {swipe.tools.map((t, i) => (
                     <span key={i} className={t.isError ? 'text-destructive' : undefined}>
@@ -1161,9 +1164,9 @@ export const MessageRow = memo(function MessageRow({
               const topP = p.params?.top_p
               return (
                 <>
-                  <dt className="text-muted-foreground">Temperature <span className="text-caption">({src})</span></dt><dd>{p.temperature ?? presetSamplers.temperature.value}</dd>
-                  {topP != null && (<><dt className="text-muted-foreground">Top-P</dt><dd>{topP}</dd></>)}
-                  {topP == null && (<><dt className="text-muted-foreground">Top-P <span className="text-caption">({src})</span></dt><dd>{presetSamplers.top_p.value}</dd></>)}
+                  <dt className="text-muted-foreground">{t('u.messageRow.temperature')} <span className="text-caption">({src})</span></dt><dd>{p.temperature ?? presetSamplers.temperature.value}</dd>
+                  {topP != null && (<><dt className="text-muted-foreground">{t('u.messageRow.topP')}</dt><dd>{topP}</dd></>)}
+                  {topP == null && (<><dt className="text-muted-foreground">{t('u.messageRow.topP')} <span className="text-caption">({src})</span></dt><dd>{presetSamplers.top_p.value}</dd></>)}
                 </>
               )
             })()}
@@ -1178,18 +1181,19 @@ export const MessageRow = memo(function MessageRow({
 function SwipeCard({ chatId, messageId, index, active, content, model, onPick }: {
   chatId: string; messageId: string; index: number; active: boolean; content: string; model: string; onPick: () => void
 }) {
+  const t = useT()
   const deleteSwipe = useApp((s) => s.deleteSwipe)
   const forkAndOpen = useApp((s) => s.forkAndOpen)
   return (
-    <div className={cn('rounded-md border p-2.5', active ? 'border-primary/60 bg-accent/50' : 'border-border')}>
+    <div className={cn('rounded-md border p-2.5', active ? 'border-cta/60 bg-accent/50' : 'border-border')}>
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        Swipe {index + 1}
+        {t('u.messageRow.swipeN', { n: index + 1 })}
         {model && <Badge variant="outline">{shortModel(model)}</Badge>}
-        {active && <Badge variant="secondary">active</Badge>}
+        {active && <Badge variant="secondary">{t('u.messageRow.active')}</Badge>}
         <div className="ml-auto flex gap-1">
-          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={onPick}>Use</Button>
-          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => { void forkAndOpen(chatId, messageId); toast.success('Branched from swipe') }}>Branch</Button>
-          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-destructive" onClick={() => deleteSwipe(chatId, messageId, index)}>Delete</Button>
+          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={onPick}>{t('u.messageRow.use')}</Button>
+          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => { void forkAndOpen(chatId, messageId); toast.success(t('u.messageRow.branchedFromSwipe')) }}>{t('u.messageRow.branch')}</Button>
+          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-destructive" onClick={() => deleteSwipe(chatId, messageId, index)}>{t('u.messageRow.delete')}</Button>
         </div>
       </div>
       <p className="mt-1 line-clamp-3 text-xs">{cleanPreview(content)}</p>

@@ -68,7 +68,7 @@ export function PlaceIconDialog({ node, index, open, onOpenChange, onPick }: {
                 data-kind={k}
                 className={cn(
                   'inline-flex min-h-8 items-center gap-1 rounded-full border px-2.5 text-xs max-md:min-h-10',
-                  k === kind ? 'border-primary bg-primary/15 font-semibold' : 'border-input text-muted-foreground hover:bg-accent hover:text-foreground',
+                  k === kind ? 'border-cta bg-cta/15 font-semibold' : 'border-input text-muted-foreground hover:bg-accent hover:text-foreground',
                 )}
               >
                 <span aria-hidden="true">{emojiOf(k)}</span>
@@ -88,7 +88,7 @@ export function PlaceIconDialog({ node, index, open, onOpenChange, onPick }: {
                   aria-label={`${kindWords(kind)} ${i + 1}`}
                   onClick={() => { onPick(key); onOpenChange(false) }}
                   data-icon={key}
-                  className={cn('flex aspect-square items-center justify-center rounded-md border bg-muted/40 p-1 hover:bg-accent', current === key ? 'border-primary ring-2 ring-primary' : 'border-border')}
+                  className={cn('flex aspect-square items-center justify-center rounded-md border bg-muted/40 p-1 hover:bg-accent', current === key ? 'border-cta ring-2 ring-cta' : 'border-border')}
                 >
                   <img src={src} alt="" draggable={false} className="size-full object-contain" />
                 </button>

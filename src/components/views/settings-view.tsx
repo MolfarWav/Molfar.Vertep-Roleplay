@@ -48,7 +48,7 @@ function useMarkedRow(box: React.RefObject<HTMLDivElement | null>, row: string |
     const id = setTimeout(() => {
       const el = box.current?.querySelector<HTMLElement>(`[data-set="${row}"]`)
       el?.scrollIntoView({ block: "center" })
-      el?.animate?.([{ backgroundColor: "color-mix(in srgb, var(--primary) 30%, transparent)" }, { backgroundColor: "transparent" }], { duration: 2000, easing: "ease-in" })
+      el?.animate?.([{ backgroundColor: "color-mix(in srgb, var(--cta) 30%, transparent)" }, { backgroundColor: "transparent" }], { duration: 2000, easing: "ease-in" })
       done()
     }, 120)
     return () => clearTimeout(id)
@@ -354,7 +354,7 @@ function STImportSection({ onBackup }: { onBackup: () => void }) {
         return true
       } catch (e) {
         // a plain sentence for the player; the parser's own text goes into the toast's description
-        toast.error(tNow("imp.err.presetDamaged"), { description: (e as Error).message || "invalid JSON" })
+        toast.error(tNow("imp.err.presetDamaged"), { description: (e as Error).message || tNow("u.presetsView.invalidJson") })
         return false
       }
     })

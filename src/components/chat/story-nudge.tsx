@@ -146,7 +146,7 @@ export function StoryNudgeButton({ chatId, isStreaming }: {
           render={
             <Button
               variant={variant}
-              className={cn('h-9 w-6 rounded-l-none px-0 max-md:hidden', nudge ? 'border-l-primary-foreground/30' : 'border-border')}
+              className={cn('h-9 w-6 rounded-l-none px-0 max-md:hidden', nudge ? 'border-l-cta-foreground/30' : 'border-border')}
               disabled={isStreaming}
               aria-label={pickLabel}
               title={pickLabel}
@@ -169,10 +169,10 @@ export function StoryNudgeButton({ chatId, isStreaming }: {
                 <DropdownMenuItem key={th.id} disabled={isStreaming} onClick={() => void arm(th.id)} className={cn('max-md:min-h-10', step && 'pl-7')}>
                   <span className="min-w-0 flex-1 truncate" title={th.text}>{th.text}</span>
                   {!step && questKindOf(th) !== 'side' && (
-                    <span className="ml-1.5 shrink-0 border border-border px-1 text-[10px] uppercase tracking-wide">{t(`dash.quest.kind.${questKindOf(th)}`)}</span>
+                    <span className="ml-1.5 shrink-0 border border-border px-1 text-caption uppercase tracking-wide">{t(`dash.quest.kind.${questKindOf(th)}`)}</span>
                   )}
                   {th.by === 'user' && (
-                    <span className="ml-1.5 shrink-0 border border-border px-1 text-[10px] uppercase tracking-wide">{t('dash.thread.yours')}</span>
+                    <span className="ml-1.5 shrink-0 border border-border px-1 text-caption uppercase tracking-wide">{t('dash.thread.yours')}</span>
                   )}
                 </DropdownMenuItem>
               ))}

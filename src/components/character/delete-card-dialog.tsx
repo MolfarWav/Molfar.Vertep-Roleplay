@@ -25,17 +25,17 @@ export function DeleteCardDialog({ id, onClose, onDeleted }: { id: string | null
     if (!id) return
     deleteCharacter(id, { withBook: !!own && alsoBook })
     onClose()
-    toast.success(isGroup ? 'Group deleted' : 'Character deleted')
+    toast.success(isGroup ? t('u.deleteCardDialog.groupDeleted') : t('u.deleteCardDialog.characterDeleted'))
     onDeleted?.()
   }
   return (
     <AlertDialog open={!!id} onOpenChange={(o) => { if (!o) onClose() }}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{isGroup ? 'Delete this group?' : 'Delete this character?'}</AlertDialogTitle>
+          <AlertDialogTitle>{isGroup ? t('u.deleteCardDialog.deleteGroupTitle') : t('u.deleteCardDialog.deleteCharacterTitle')}</AlertDialogTitle>
           <AlertDialogDescription>{isGroup
-            ? 'This removes the group and all of its chats. Its members stay. This cannot be undone.'
-            : 'This removes the character and all of their chats. This cannot be undone.'}</AlertDialogDescription>
+            ? t('u.deleteCardDialog.groupDescription')
+            : t('u.deleteCardDialog.characterDescription')}</AlertDialogDescription>
           {own && (
             <label className="mt-2 flex items-start gap-2 text-sm text-foreground">
               <input type="checkbox" className="mt-0.5 size-4 accent-cta" checked={alsoBook} onChange={(e) => setAlsoBook(e.target.checked)} />
@@ -45,8 +45,8 @@ export function DeleteCardDialog({ id, onClose, onDeleted }: { id: string | null
           {shared && <p className="mt-2 text-xs text-muted-foreground">{t('lore.del.sharedNote')}</p>}
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={remove} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
+          <AlertDialogCancel>{t('u.deleteCardDialog.cancel')}</AlertDialogCancel>
+          <AlertDialogAction onClick={remove} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">{t('u.deleteCardDialog.delete')}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

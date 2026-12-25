@@ -54,7 +54,7 @@ function Result({ chatId, run }: { chatId: string; run: AgentRun }) {
   return (
     <section className="flex flex-col gap-1" aria-label={nameOf(run.agent)} data-testid={`agent-block-${run.agent}`}>
       <h3 className="text-xs font-semibold">{nameOf(run.agent)}</h3>
-      {run.status === 'failed' && <p className="text-[11px] text-amber-600 dark:text-amber-400">{t('ag.failed', { why: run.reason ?? '?' })}</p>}
+      {run.status === 'failed' && <p className="text-caption text-amber-600 dark:text-amber-400">{t('ag.failed', { why: run.reason ?? '?' })}</p>}
       {notes.map((o, i) => (
         <div key={`n${i}`} className="text-xs leading-relaxed">
           {o.title && notes.length + hints.length > 1 && <span className="font-medium">{o.title}: </span>}
@@ -67,9 +67,9 @@ function Result({ chatId, run }: { chatId: string; run: AgentRun }) {
           <span className="whitespace-pre-wrap">{o.text}</span>
         </p>
       ))}
-      {writes.length > 0 && <ul className="flex flex-col gap-0.5 text-[11px] tabular-nums text-muted-foreground">{writes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+      {writes.length > 0 && <ul className="flex flex-col gap-0.5 text-caption tabular-nums text-muted-foreground">{writes.map((l, i) => <li key={i}>{l}</li>)}</ul>}
       {choices.map((o, i) => <ChoiceChips key={`c${i}`} chatId={chatId} set={{ agent: run.agent, choices: o.choices! }} />)}
-      {run.status === 'ok' && !notes.length && !hints.length && !writes.length && !choices.length && <p className="text-[11px] text-muted-foreground">{t('ag.block.quiet')}</p>}
+      {run.status === 'ok' && !notes.length && !hints.length && !writes.length && !choices.length && <p className="text-caption text-muted-foreground">{t('ag.block.quiet')}</p>}
     </section>
   )
 }

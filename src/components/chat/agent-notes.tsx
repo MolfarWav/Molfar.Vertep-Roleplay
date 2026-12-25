@@ -66,7 +66,7 @@ export function AgentNotes({ chatId, message, last }: { chatId: string; message:
   return (
     <div className="flex flex-col gap-1 px-4 py-1" data-testid="agent-notes">
       {lines.map(({ r, o }, i) => (
-        <p key={`${r.agent}-line-${i}`} className="flex items-baseline gap-1.5 text-[11px] leading-relaxed text-muted-foreground" data-testid="agent-feed-line">
+        <p key={`${r.agent}-line-${i}`} className="flex items-baseline gap-1.5 text-caption leading-relaxed text-muted-foreground" data-testid="agent-feed-line">
           <Robot className="size-3 shrink-0 translate-y-0.5 text-violet-500" aria-hidden="true" />
           <span><span className="font-medium text-foreground/80">{o.title || nameOf(r.agent)}</span>{' · '}{(o.short || o.text || '').slice(0, 280)}</span>
         </p>
@@ -80,7 +80,7 @@ export function AgentNotes({ chatId, message, last }: { chatId: string; message:
           <p className="mt-1.5 whitespace-pre-wrap leading-relaxed">{o.text}</p>
         </details>
       ))}
-      <details className="text-[10px] text-muted-foreground">
+      <details className="text-caption text-muted-foreground">
         <summary className={cn('flex cursor-pointer select-none items-center gap-1', failed > 0 && 'text-amber-600 dark:text-amber-400')}>
           <Robot className="size-3" aria-hidden="true" />
           {t('ag.log', { n: runs.length })}{failed > 0 ? ` · ${t('ag.log.failed', { n: failed })}` : ''}

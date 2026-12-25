@@ -23,14 +23,14 @@ type NumKey = {
   [K in keyof SamplerSettings]: SamplerSettings[K] extends { value: number; enabled: boolean } ? K : never
 }[keyof SamplerSettings]
 
-const numParams: { key: NumKey; label: string; min: number; max: number; step: number }[] = [
-  { key: 'temperature', label: 'Temperature', min: 0, max: 3, step: 0.01 },
-  { key: 'top_p', label: 'Top P', min: 0, max: 1, step: 0.01 },
-  { key: 'top_k', label: 'Top K', min: 0, max: 200, step: 1 },
-  { key: 'min_p', label: 'Min P', min: 0, max: 1, step: 0.01 },
-  { key: 'rep_pen', label: 'Repetition penalty', min: 1, max: 2, step: 0.01 },
-  { key: 'freq_pen', label: 'Frequency penalty', min: 0, max: 2, step: 0.01 },
-  { key: 'pres_pen', label: 'Presence penalty', min: 0, max: 2, step: 0.01 },
+const numParams: { key: NumKey; labelKey: 'u.samplersPanel.temperature' | 'u.samplersPanel.topP' | 'u.samplersPanel.topK' | 'u.samplersPanel.minP' | 'u.samplersPanel.repetitionPenalty' | 'u.samplersPanel.frequencyPenalty' | 'u.samplersPanel.presencePenalty'; min: number; max: number; step: number }[] = [
+  { key: 'temperature', labelKey: 'u.samplersPanel.temperature', min: 0, max: 3, step: 0.01 },
+  { key: 'top_p', labelKey: 'u.samplersPanel.topP', min: 0, max: 1, step: 0.01 },
+  { key: 'top_k', labelKey: 'u.samplersPanel.topK', min: 0, max: 200, step: 1 },
+  { key: 'min_p', labelKey: 'u.samplersPanel.minP', min: 0, max: 1, step: 0.01 },
+  { key: 'rep_pen', labelKey: 'u.samplersPanel.repetitionPenalty', min: 1, max: 2, step: 0.01 },
+  { key: 'freq_pen', labelKey: 'u.samplersPanel.frequencyPenalty', min: 0, max: 2, step: 0.01 },
+  { key: 'pres_pen', labelKey: 'u.samplersPanel.presencePenalty', min: 0, max: 2, step: 0.01 },
 ]
 
 export function SamplersPanel({ preset }: { preset: Preset }) {
@@ -76,11 +76,11 @@ export function SamplersPanel({ preset }: { preset: Preset }) {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <label className="ml-auto flex items-center gap-2 text-xs">
-          <Switch checked={sp.streaming} disabled={ro} onCheckedChange={(v) => up({ streaming: v })} aria-label="Streaming" />
-          Streaming
+          <Switch checked={sp.streaming} disabled={ro} onCheckedChange={(v) => up({ streaming: v })} aria-label={t('u.samplersPanel.streaming')} />
+          {t('u.samplersPanel.streaming')}
         </label>
-        <Button variant="outline" size="sm" className="text-xs" disabled={ro} onClick={() => { up(defaultSamplers()); toast.success('Neutralized samplers') }}>
-          <ArrowCounterClockwise className="size-3.5" aria-hidden="true" />Neutralize
+        <Button variant="outline" size="sm" className="text-xs" disabled={ro} onClick={() => { up(defaultSamplers()); toast.success(t('u.samplersPanel.neutralizedSamplers')) }}>
+          <ArrowCounterClockwise className="size-3.5" aria-hidden="true" />{t('u.samplersPanel.neutralize')}
         </Button>
       </div>
 
@@ -92,26 +92,26 @@ export function SamplersPanel({ preset }: { preset: Preset }) {
         <div className="pointer-events-auto -mx-1">
         <ScrollStrip className="px-1">
           <TabsList className="h-8 w-max flex-nowrap @min-[28rem]:h-auto @min-[28rem]:w-full @min-[28rem]:flex-wrap @min-[28rem]:gap-y-1">
-            <TabsTrigger value="core" className="flex-none px-2.5 text-xs">Core</TabsTrigger>
-            <TabsTrigger value="tokensctx" className="flex-none px-2.5 text-xs">Tokens & bias</TabsTrigger>
-            <TabsTrigger value="extra" className="flex-none px-2.5 text-xs">Extra params</TabsTrigger>
-            <TabsTrigger value="reasoning" className="flex-none px-2.5 text-xs">Reasoning</TabsTrigger>
+            <TabsTrigger value="core" className="flex-none px-2.5 text-xs">{t('u.samplersPanel.core')}</TabsTrigger>
+            <TabsTrigger value="tokensctx" className="flex-none px-2.5 text-xs">{t('u.samplersPanel.tokensBias')}</TabsTrigger>
+            <TabsTrigger value="extra" className="flex-none px-2.5 text-xs">{t('u.samplersPanel.extraParams')}</TabsTrigger>
+            <TabsTrigger value="reasoning" className="flex-none px-2.5 text-xs">{t('u.samplersPanel.reasoning')}</TabsTrigger>
           </TabsList>
         </ScrollStrip>
         </div>
 
         <TabsContent value="core" className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 @min-[32rem]:grid-cols-2">
-          {numParams.map(({ key, label, min, max, step }) => {
+          {numParams.map(({ key, labelKey, min, max, step }) => {
             const p = sp[key]
             return (
               <div key={key} className={cn('flex items-center gap-2', !p.enabled && 'opacity-50')}>
-                <Switch checked={p.enabled} disabled={ro} onCheckedChange={(v) => up({ [key]: { ...p, enabled: v } } as never)} aria-label={`Send ${label}`} />
-                <Label className="w-36 shrink-0 text-xs">{label}</Label>
-                <Slider value={[p.value]} min={min} max={max} step={step} disabled={ro || !p.enabled} onValueChange={(vs) => up({ [key]: { ...p, value: Array.isArray(vs) ? vs[0] : vs } } as never)} aria-label={label} className="flex-1" />
+                <Switch checked={p.enabled} disabled={ro} onCheckedChange={(v) => up({ [key]: { ...p, enabled: v } } as never)} aria-label={t('u.samplersPanel.sendLabel', { label: t(labelKey) })} />
+                <Label className="w-36 shrink-0 text-xs">{t(labelKey)}</Label>
+                <Slider value={[p.value]} min={min} max={max} step={step} disabled={ro || !p.enabled} onValueChange={(vs) => up({ [key]: { ...p, value: Array.isArray(vs) ? vs[0] : vs } } as never)} aria-label={t(labelKey)} className="flex-1" />
                 <Input
                   type="number" value={p.value} min={min} max={max} step={step} disabled={ro || !p.enabled}
                   onChange={(e) => up({ [key]: { ...p, value: Number(e.target.value) } } as never)}
-                  className="h-6 w-18 text-[11px]" aria-label={`${label} value`}
+                  className="h-6 w-18 text-caption" aria-label={t('u.samplersPanel.valueLabel', { label: t(labelKey) })}
                 />
               </div>
             )
@@ -121,41 +121,41 @@ export function SamplersPanel({ preset }: { preset: Preset }) {
         <TabsContent value="tokensctx" className="mt-3 flex flex-col gap-3">
           <div className="grid grid-cols-1 gap-3 @min-[26rem]:grid-cols-2 @min-[44rem]:grid-cols-3">
             {maxFromModel ? (
-              <FromModel label="Max response tokens" value={maxFromModel} note={t('model.maxIsModel')} model={model} />
+              <FromModel label={t('u.samplersPanel.maxResponseTokens')} value={maxFromModel} note={t('model.maxIsModel')} model={model} />
             ) : (
-              <Num label="Max response tokens" value={sp.maxTokens} onChange={(v) => up({ maxTokens: v })} disabled={ro} wide />
+              <Num label={t('u.samplersPanel.maxResponseTokens')} value={sp.maxTokens} onChange={(v) => up({ maxTokens: v })} disabled={ro} wide />
             )}
             {ctxFromModel ? (
-              <FromModel label="Context size" value={ctxFromModel} note={t('model.ctxIsModel')} model={model} />
+              <FromModel label={t('u.samplersPanel.contextSize')} value={ctxFromModel} note={t('model.ctxIsModel')} model={model} />
             ) : (
-              <FromModel label="Context size" value={null} note={t('model.ctxUnknown', { n: UNKNOWN_WINDOW.toLocaleString() })} model={model} />
+              <FromModel label={t('u.samplersPanel.contextSize')} value={null} note={t('model.ctxUnknown', { n: UNKNOWN_WINDOW.toLocaleString() })} model={model} />
             )}
-            <Num label="Seed (-1 random)" value={sp.seed} onChange={(v) => up({ seed: v })} disabled={ro} wide />
+            <Num label={t('u.samplersPanel.seedRandom')} value={sp.seed} onChange={(v) => up({ seed: v })} disabled={ro} wide />
           </div>
           <div className="flex flex-col gap-1">
-            <Label className="text-xs">Custom stop strings (one per line)</Label>
-            <Textarea value={sp.stopStrings.join('\n')} rows={3} disabled={ro} onChange={(e) => up({ stopStrings: e.target.value.split('\n').filter(Boolean) })} aria-label="Stop strings" className="font-mono text-xs" />
+            <Label className="text-xs">{t('u.samplersPanel.customStopStrings')}</Label>
+            <Textarea value={sp.stopStrings.join('\n')} rows={3} disabled={ro} onChange={(e) => up({ stopStrings: e.target.value.split('\n').filter(Boolean) })} aria-label={t('u.samplersPanel.stopStrings')} className="font-mono text-xs" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs">Logit bias</Label>
+            <Label className="text-xs">{t('u.samplersPanel.logitBias')}</Label>
             {sp.logitBias.map((b, i) => (
               <div key={i} className="flex items-center gap-2">
-                <Input value={b.token} disabled={ro} onChange={(e) => up({ logitBias: sp.logitBias.map((x, j) => j === i ? { ...x, token: e.target.value } : x) })} className="h-7 w-40 font-mono text-xs" aria-label="Token" />
-                <Slider value={[b.bias]} min={-100} max={100} step={1} disabled={ro} onValueChange={(vs) => { const v = Array.isArray(vs) ? vs[0] : vs; up({ logitBias: sp.logitBias.map((x, j) => j === i ? { ...x, bias: v } : x) }) }} aria-label="Bias" className="flex-1" />
+                <Input value={b.token} disabled={ro} onChange={(e) => up({ logitBias: sp.logitBias.map((x, j) => j === i ? { ...x, token: e.target.value } : x) })} className="h-7 w-40 font-mono text-xs" aria-label={t('u.samplersPanel.token')} />
+                <Slider value={[b.bias]} min={-100} max={100} step={1} disabled={ro} onValueChange={(vs) => { const v = Array.isArray(vs) ? vs[0] : vs; up({ logitBias: sp.logitBias.map((x, j) => j === i ? { ...x, bias: v } : x) }) }} aria-label={t('u.samplersPanel.bias')} className="flex-1" />
                 <span className="w-10 text-right text-xs">{b.bias}</span>
-                <Button variant="ghost" size="sm" className="h-6 px-1.5 text-xs" disabled={ro} onClick={() => up({ logitBias: sp.logitBias.filter((_, j) => j !== i) })}>remove</Button>
+                <Button variant="ghost" size="sm" className="h-6 px-1.5 text-xs" disabled={ro} onClick={() => up({ logitBias: sp.logitBias.filter((_, j) => j !== i) })}>{t('u.samplersPanel.remove')}</Button>
               </div>
             ))}
-            <Button variant="outline" size="sm" className="w-fit text-xs" disabled={ro} onClick={() => up({ logitBias: [...sp.logitBias, { token: '', bias: 0 }] })}>Add bias</Button>
+            <Button variant="outline" size="sm" className="w-fit text-xs" disabled={ro} onClick={() => up({ logitBias: [...sp.logitBias, { token: '', bias: 0 }] })}>{t('u.samplersPanel.addBias')}</Button>
           </div>
           <div className="flex flex-col gap-1">
-            <Label className="text-xs">Assistant prefill (start of the reply)</Label>
-            <Input value={sp.assistantPrefill} disabled={ro} onChange={(e) => up({ assistantPrefill: e.target.value })} aria-label="Assistant prefill" className="h-7 text-xs" />
+            <Label className="text-xs">{t('u.samplersPanel.assistantPrefillLabel')}</Label>
+            <Input value={sp.assistantPrefill} disabled={ro} onChange={(e) => up({ assistantPrefill: e.target.value })} aria-label={t('u.samplersPanel.assistantPrefill')} className="h-7 text-xs" />
           </div>
         </TabsContent>
 
         <TabsContent value="extra" className="mt-3 flex max-w-lg flex-col gap-2">
-          <p className="text-xs text-muted-foreground">Sent to the endpoint as-is. Preset imports fill these from the source file.</p>
+          <p className="text-xs text-muted-foreground">{t('u.samplersPanel.extendedHint')}</p>
           {Object.entries(preset.extendedSamplers ?? {}).map(([k, v]) => (
             <div key={k} className="flex items-center gap-2">
               <span className="w-44 shrink-0 truncate font-mono text-xs" title={k}>{k}</span>
@@ -169,7 +169,7 @@ export function SamplersPanel({ preset }: { preset: Preset }) {
                   className="h-7 flex-1 font-mono text-xs" aria-label={`${k} value`}
                 />
               )}
-              <Button variant="ghost" size="sm" className="h-6 px-1.5 text-xs" disabled={ro} onClick={() => { const next = { ...preset.extendedSamplers }; delete next[k]; updatePreset(preset.id, { extendedSamplers: next }) }}>remove</Button>
+              <Button variant="ghost" size="sm" className="h-6 px-1.5 text-xs" disabled={ro} onClick={() => { const next = { ...preset.extendedSamplers }; delete next[k]; updatePreset(preset.id, { extendedSamplers: next }) }}>{t('u.samplersPanel.remove')}</Button>
             </div>
           ))}
           <ExtraParamAdder preset={preset} disabled={ro} onAdd={(k, v) => updatePreset(preset.id, { extendedSamplers: { ...preset.extendedSamplers, [k]: v } })} />
@@ -177,27 +177,27 @@ export function SamplersPanel({ preset }: { preset: Preset }) {
 
         <TabsContent value="reasoning" className="mt-3 flex max-w-md flex-col gap-3">
           <label className="flex items-center gap-2 text-sm">
-            <Switch checked={sp.reasoning.enabled} disabled={ro} onCheckedChange={(v) => up({ reasoning: { ...sp.reasoning, enabled: v } })} aria-label="Enable reasoning" />
-            Enable reasoning
+            <Switch checked={sp.reasoning.enabled} disabled={ro} onCheckedChange={(v) => up({ reasoning: { ...sp.reasoning, enabled: v } })} aria-label={t('u.samplersPanel.enableReasoning')} />
+            {t('u.samplersPanel.enableReasoning')}
           </label>
           <div className="flex items-center gap-3">
-            <Label className="w-28 text-xs">Effort</Label>
+            <Label className="w-28 text-xs">{t('u.samplersPanel.effort')}</Label>
             <Select value={sp.reasoning.effort} onValueChange={(v) => up({ reasoning: { ...sp.reasoning, effort: v as never } })}>
-              <SelectTrigger className="w-32" aria-label="Reasoning effort" disabled={ro}><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-32" aria-label={t('u.samplersPanel.reasoningEffort')} disabled={ro}><SelectValue /></SelectTrigger>
               <SelectContent>
                 {['off', 'min', 'low', 'med', 'high', 'max'].map((e) => <SelectItem key={e} value={e}>{e}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
-          <Num label="Token budget" value={sp.reasoning.budget} onChange={(v) => up({ reasoning: { ...sp.reasoning, budget: v } })} disabled={ro} wide />
+          <Num label={t('u.samplersPanel.tokenBudget')} value={sp.reasoning.budget} onChange={(v) => up({ reasoning: { ...sp.reasoning, budget: v } })} disabled={ro} wide />
           <label className="flex items-center gap-2 text-xs">
-            <Switch checked={sp.reasoning.autoParse} disabled={ro} onCheckedChange={(v) => up({ reasoning: { ...sp.reasoning, autoParse: v } })} aria-label="Auto-parse" />
-            Auto-parse think tags
+            <Switch checked={sp.reasoning.autoParse} disabled={ro} onCheckedChange={(v) => up({ reasoning: { ...sp.reasoning, autoParse: v } })} aria-label={t('u.samplersPanel.autoParse')} />
+            {t('u.samplersPanel.autoParseThinkTags')}
           </label>
           <div className="flex items-center gap-3">
-            <Label className="w-28 text-xs">Display</Label>
+            <Label className="w-28 text-xs">{t('u.samplersPanel.display')}</Label>
             <Select value={sp.reasoning.display} onValueChange={(v) => up({ reasoning: { ...sp.reasoning, display: v as never } })}>
-              <SelectTrigger className="w-32" aria-label="Reasoning display" disabled={ro}><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-32" aria-label={t('u.samplersPanel.reasoningDisplay')} disabled={ro}><SelectValue /></SelectTrigger>
               <SelectContent>
                 {['collapsed', 'expanded', 'hidden'].map((e) => <SelectItem key={e} value={e}>{e}</SelectItem>)}
               </SelectContent>
@@ -205,12 +205,12 @@ export function SamplersPanel({ preset }: { preset: Preset }) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <Label className="text-xs">Open tag</Label>
-              <Input value={sp.reasoning.thinkTagOpen} disabled={ro} onChange={(e) => up({ reasoning: { ...sp.reasoning, thinkTagOpen: e.target.value } })} className="h-7 font-mono text-xs" aria-label="Think tag open" />
+              <Label className="text-xs">{t('u.samplersPanel.openTag')}</Label>
+              <Input value={sp.reasoning.thinkTagOpen} disabled={ro} onChange={(e) => up({ reasoning: { ...sp.reasoning, thinkTagOpen: e.target.value } })} className="h-7 font-mono text-xs" aria-label={t('u.samplersPanel.thinkTagOpen')} />
             </div>
             <div className="flex flex-col gap-1">
-              <Label className="text-xs">Close tag</Label>
-              <Input value={sp.reasoning.thinkTagClose} disabled={ro} onChange={(e) => up({ reasoning: { ...sp.reasoning, thinkTagClose: e.target.value } })} className="h-7 font-mono text-xs" aria-label="Think tag close" />
+              <Label className="text-xs">{t('u.samplersPanel.closeTag')}</Label>
+              <Input value={sp.reasoning.thinkTagClose} disabled={ro} onChange={(e) => up({ reasoning: { ...sp.reasoning, thinkTagClose: e.target.value } })} className="h-7 font-mono text-xs" aria-label={t('u.samplersPanel.thinkTagClose')} />
             </div>
           </div>
         </TabsContent>
@@ -238,12 +238,13 @@ function ExtraParamAdder({ preset, disabled, onAdd }: {
   disabled: boolean
   onAdd: (key: string, value: number | string | boolean) => void
 }) {
+  const t = useT()
   const [key, setKey] = useState('')
   const [value, setValue] = useState('')
   const add = () => {
     const k = key.trim()
-    if (!k) { toast.error('Name the parameter'); return }
-    if (preset.extendedSamplers && k in preset.extendedSamplers) { toast.error('Parameter exists'); return }
+    if (!k) { toast.error(t('u.samplersPanel.nameParameter')); return }
+    if (preset.extendedSamplers && k in preset.extendedSamplers) { toast.error(t('u.samplersPanel.parameterExists')); return }
     const num = value !== '' && !isNaN(Number(value)) ? Number(value) : value === 'true' ? true : value === 'false' ? false : value
     onAdd(k, num)
     setKey('')
@@ -251,9 +252,9 @@ function ExtraParamAdder({ preset, disabled, onAdd }: {
   }
   return (
     <div className="flex items-center gap-2">
-      <Input value={key} onChange={(e) => setKey(e.target.value)} placeholder="name" disabled={disabled} className="h-7 w-44 font-mono text-xs" aria-label="New parameter name" />
-      <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder="value" disabled={disabled} className="h-7 flex-1 font-mono text-xs" aria-label="New parameter value" onKeyDown={(e) => { if (e.key === 'Enter') add() }} />
-      <Button variant="outline" size="sm" className="h-7 text-xs" disabled={disabled} onClick={add}>Add</Button>
+      <Input value={key} onChange={(e) => setKey(e.target.value)} placeholder={t('u.samplersPanel.namePlaceholder')} disabled={disabled} className="h-7 w-44 font-mono text-xs" aria-label={t('u.samplersPanel.newParameterName')} />
+      <Input value={value} onChange={(e) => setValue(e.target.value)} placeholder={t('u.samplersPanel.valuePlaceholder')} disabled={disabled} className="h-7 flex-1 font-mono text-xs" aria-label={t('u.samplersPanel.newParameterValue')} onKeyDown={(e) => { if (e.key === 'Enter') add() }} />
+      <Button variant="outline" size="sm" className="h-7 text-xs" disabled={disabled} onClick={add}>{t('u.samplersPanel.add')}</Button>
     </div>
   )
 }
@@ -266,20 +267,20 @@ function FromModel({ label, value, note, model }: { label: string; value: number
       <Label className="text-xs">{label}</Label>
       <div className="flex min-h-7 items-center gap-2">
         {value === null ? (
-          <span className="rounded bg-amber-500/15 px-1.5 text-[10px] text-amber-700 dark:text-amber-400">{t('model.ctxUnknownTag')}</span>
+          <span className="rounded bg-amber-500/15 px-1.5 text-caption text-amber-700 dark:text-amber-400">{t('model.ctxUnknownTag')}</span>
         ) : (
           <>
             <span className="font-mono text-xs tabular-nums">{value.toLocaleString()}</span>
-            <span className="rounded bg-emerald-500/15 px-1.5 text-[10px] text-emerald-600 dark:text-emerald-400">model</span>
+            <span className="rounded bg-emerald-500/15 px-1.5 text-caption text-emerald-600 dark:text-emerald-400">{t('u.samplersPanel.modelBadge')}</span>
           </>
         )}
         {canOpenModelSettings() && model && (
-          <button type="button" className="ml-auto text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline max-md:min-h-10 max-md:px-2" onClick={() => void openModelSettings(model).catch((e: unknown) => toast.error(String((e as Error).message ?? e)))}>
+          <button type="button" className="ml-auto text-caption text-muted-foreground underline-offset-2 hover:text-foreground hover:underline max-md:min-h-10 max-md:px-2" onClick={() => void openModelSettings(model).catch((e: unknown) => toast.error(String((e as Error).message ?? e)))}>
             {t('model.setUp')}
           </button>
         )}
       </div>
-      <p className="text-[11px] text-muted-foreground">{note}</p>
+      <p className="text-caption text-muted-foreground">{note}</p>
     </div>
   )
 }

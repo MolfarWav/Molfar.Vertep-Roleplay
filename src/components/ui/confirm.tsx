@@ -53,7 +53,7 @@ export function useConfirm() {
             className={cn('max-md:h-10', state?.destructive !== false && 'bg-destructive text-white hover:bg-destructive/90')}
             onClick={() => settle(true)}
           >
-            {state?.actionLabel ?? 'Delete'}
+            {state?.actionLabel ?? t('u.confirm.delete')}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

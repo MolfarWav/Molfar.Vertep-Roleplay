@@ -232,10 +232,11 @@ export function PersonPanel({ view, here, chatId, onReload, focus, onFocus, avat
 export function HerePanel({ view, here, chatId, onReload, focus, onFocus, editing, resetToken }: {
   view: DashView; here: WorldHere | null; chatId: string; onReload: () => void; focus: string; onFocus: (name: string) => void; editing?: boolean; resetToken?: number
 }) {
+  const t = useT()
   const lang = useLang()
   const items: DashLayoutItem[] = [
-    { id: 'place', label: lang === 'uk' ? 'Місце' : 'Place', content: <HereCard here={here} scenePlace={view.clock?.place} chatId={chatId} onReload={onReload} /> },
-    { id: 'things', label: lang === 'uk' ? 'Речі' : 'Things', content: <ThingsCard view={view} here={here} focus={focus} onFocus={onFocus} /> },
+    { id: 'place', label: t('u.dashTabs.place'), content: <HereCard here={here} scenePlace={view.clock?.place} chatId={chatId} onReload={onReload} /> },
+    { id: 'things', label: t('u.dashTabs.things'), content: <ThingsCard view={view} here={here} focus={focus} onFocus={onFocus} /> },
   ]
   return <DashCustomGrid tab="here" items={items} editing={editing} resetToken={resetToken} defaultSpan={4} />
 }
@@ -247,7 +248,7 @@ export function QuestsPanel({ view, full, chatId, focus, onReload, allPlans, edi
   const items: DashLayoutItem[] = [
     { id: 'threads', label: t('dash.threads'), content: <Box title={t('dash.threads')} tone="plot" icon={Flag} data-guide={full ? 'dash.threads' : undefined}>{full ? <ThreadList threads={sortedThreads(view.threads)} editable={canEditNotes(view)} canAdd maxOpen={view.maxThreads} limits={view.limits} proposals={view.proposals} /> : <ThreadList threads={sortedThreads(view.threads)} limit={3} openOnly editable={canEditNotes(view)} limits={view.limits} proposals={view.proposals} />}</Box> },
   ]
-  if (chatId && focus && onReload && view.chars[focus]) items.push({ id: 'agenda', label: lang === 'uk' ? 'Плани' : 'Agenda', content: <div className="flex min-w-0 flex-col gap-2"><AgendaBox key={focus} view={view} chatId={chatId} focus={focus} onReload={onReload} />{allPlans && view.agendaCfg?.on && view.order.filter((name) => name !== focus && view.chars[name] && agendaOpen(agendaOf(view, name)).length > 0).map((name) => <AgendaBox key={name} view={view} chatId={chatId} focus={name} onReload={onReload} />)}</div> })
+  if (chatId && focus && onReload && view.chars[focus]) items.push({ id: 'agenda', label: t('u.dashTabs.agenda'), content: <div className="flex min-w-0 flex-col gap-2"><AgendaBox key={focus} view={view} chatId={chatId} focus={focus} onReload={onReload} />{allPlans && view.agendaCfg?.on && view.order.filter((name) => name !== focus && view.chars[name] && agendaOpen(agendaOf(view, name)).length > 0).map((name) => <AgendaBox key={name} view={view} chatId={chatId} focus={name} onReload={onReload} />)}</div> })
   if (chatId && onReload && view.agreements && (view.agreements.on || view.agreements.list.length > 0)) items.push({ id: 'agreements', label: t('dash.agree'), content: <AgreementsBox view={view} chatId={chatId} onReload={onReload} /> })
   if (chatId) items.push({ id: 'meanwhile', label: t('world.mw.title'), content: <MeanwhileBox chatId={chatId} /> })
   return <DashCustomGrid tab="quests" items={items} editing={editing} resetToken={resetToken} defaultSpan={4} />

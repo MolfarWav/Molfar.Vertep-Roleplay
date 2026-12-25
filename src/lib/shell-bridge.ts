@@ -1,3 +1,5 @@
+import { t } from '@/lib/i18n'
+
 // The engine shell's bridge, `window.chrysalisShell`, exists only on engines
 // that have it and only inside an app frame. Everything here feature-detects
 // it, so an older engine simply shows no Molfar blocks and no "My apps".
@@ -33,9 +35,9 @@ export const canListApps = (): boolean =>
  *  not the tab on screen, called too often) or the bridge being absent. */
 export async function askMolfar(text: string): Promise<void> {
   const fn = window.chrysalisShell?.askMolfar
-  if (typeof fn !== 'function') throw new Error('Molfar is not reachable from this engine')
+  if (typeof fn !== 'function') throw new Error(t('br.molfar'))
   const draft = text.slice(0, ASK_MOLFAR_MAX) // kept as typed: drafts end in a space for the user to continue
-  if (!draft.trim()) throw new Error('Nothing to send')
+  if (!draft.trim()) throw new Error(t('br.nothing'))
   try {
     await fn(draft)
   } catch (e) {
@@ -57,7 +59,7 @@ export async function listOtherApps(selfId = 'roleplay'): Promise<ShellApp[]> {
 
 export async function openShellApp(id: string): Promise<void> {
   const fn = window.chrysalisShell?.openApp
-  if (typeof fn !== 'function') throw new Error('Apps are not reachable from this engine')
+  if (typeof fn !== 'function') throw new Error(t('br.apps'))
   try {
     await fn(id)
   } catch (e) {
@@ -83,7 +85,7 @@ export const canOpenModelSettings = (): boolean =>
 /** Open the shell's Settings > connections, on this model's settings when a "<provider>/<model>" ref is given. */
 export async function openModelSettings(ref?: string | null): Promise<void> {
   const fn = (window.chrysalisShell as { openSettings?: (model?: string) => Promise<null> } | undefined)?.openSettings
-  if (typeof fn !== 'function') throw new Error('This engine has no model settings yet')
+  if (typeof fn !== 'function') throw new Error(t('br.models'))
   try {
     await fn(ref ?? undefined)
   } catch (e) {
@@ -110,7 +112,7 @@ export const canOpenSettingsTab = (): boolean =>
 
 export async function openSettingsTab(tab: 'api' | 'models' | 'memory' | 'backup'): Promise<void> {
   const fn = (window.chrysalisShell as { openSettingsTab?: (tab: string) => Promise<null> } | undefined)?.openSettingsTab
-  if (typeof fn !== 'function') throw new Error('This engine cannot open that part of Settings')
+  if (typeof fn !== 'function') throw new Error(t('br.settings'))
   try {
     await fn(tab)
   } catch (e) {

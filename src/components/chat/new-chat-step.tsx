@@ -248,7 +248,7 @@ function StepDialog({ charId, greetingIndex }: { charId: ID; greetingIndex?: num
               autoComplete="off"
               data-testid="new-chat-name"
             />
-            <p className="text-[11px] text-muted-foreground">{t('pc.step.nameHint')}</p>
+            <p className="text-caption text-muted-foreground">{t('pc.step.nameHint')}</p>
           </div>
         )}
         {hasOptional && (
@@ -275,7 +275,7 @@ function StepDialog({ charId, greetingIndex }: { charId: ID; greetingIndex?: num
                   {earlier.map((c) => <SelectItem key={c.id} value={c.id}>{(c.title || t('mem.untitled')) + ' · ' + new Date(c.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <p className="text-[11px] text-muted-foreground">{from ? t('pc.step.continuesHint') : t('pc.step.continuesOff')}</p>
+              <p className="text-caption text-muted-foreground">{from ? t('pc.step.continuesHint') : t('pc.step.continuesOff')}</p>
             </div>
           )}
           {/* the preset picker stays in view; only the options scroll */}
@@ -289,7 +289,7 @@ function StepDialog({ charId, greetingIndex }: { charId: ID; greetingIndex?: num
                   {presets.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-caption text-muted-foreground">
                 {costs ? t('pc.total', { n: formatTokens(costs.total) }) : t('pc.totalCounting')}
               </p>
               {preset.variables.length > 0 && <SetupLoader preset={preset} current={values} onLoad={(picks) => { touched.current = true; setValues({ ...picks }) }} />}
@@ -309,7 +309,7 @@ function StepDialog({ charId, greetingIndex }: { charId: ID; greetingIndex?: num
                   {sets.map((x) => <SelectItem key={x.id} value={x.id}>{x.name}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <p className="text-[11px] text-muted-foreground" data-testid="new-chat-agents-hint">{lastFrom && character ? `${t('ag.new.fromLast', { name: character.name })} ` : ''}{t('ag.new.hint')}</p>
+              <p className="text-caption text-muted-foreground" data-testid="new-chat-agents-hint">{lastFrom && character ? `${t('ag.new.fromLast', { name: character.name })} ` : ''}{t('ag.new.hint')}</p>
             </div>
           )}
           {character?.isGroup && (
@@ -380,7 +380,7 @@ function StepDialog({ charId, greetingIndex }: { charId: ID; greetingIndex?: num
                   )}
                 </SelectContent>
               </Select>
-              {worldPick !== 'none' && <p className="text-[11px] text-muted-foreground">{t('world.step.hint')}</p>}
+              {worldPick !== 'none' && <p className="text-caption text-muted-foreground">{t('world.step.hint')}</p>}
             </div>
           )}
             <AgentOffer offer={offer} picked={picked} onPicked={setPicked} />
@@ -406,7 +406,7 @@ function StepDialog({ charId, greetingIndex }: { charId: ID; greetingIndex?: num
             <Checkbox checked={dontAsk} onCheckedChange={(c) => setDontAsk(c === true)} className="mt-0.5" />
             <span className="flex flex-col">
               <span>{t('pc.step.dontAsk')}</span>
-              <span className="text-[11px] text-muted-foreground">{t('pc.step.dontAskHint')}</span>
+              <span className="text-caption text-muted-foreground">{t('pc.step.dontAskHint')}</span>
             </span>
           </label>
           <div className="flex justify-end gap-2">

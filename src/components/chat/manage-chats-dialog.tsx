@@ -1,6 +1,6 @@
 
 import { beginImport, forEachImport } from "@/lib/import-progress"
-import { t as tNow } from "@/lib/i18n"
+import { relativeTime, t as tNow } from "@/lib/i18n"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { cleanPreview } from '@/lib/preview'
 import { Check, Flag, GitBranch, ChatCenteredText, PencilSimple, Trash, ArrowElbowDownRight, BookmarkSimple, FileText, FileCode, BoxArrowUp, ClipboardText, ArrowSquareIn } from '@phosphor-icons/react'
@@ -23,6 +23,7 @@ import { importBackupFile } from "@/lib/backup-assets"
 import type { Chat, ID } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { messageTotal } from '@/lib/chat-page'
+import { useT } from "@/hooks/use-t"
 
 function downloadText(text: string, filename: string, mime = "text/plain") {
   saveFile(new Blob([text], { type: mime }), filename)
@@ -82,16 +83,6 @@ function fmtSize(chat: Chat, charName: string, userName: string): string {
     : `${Math.max(1, Math.round(bytes / 1024))} KB`
 }
 
-function fmtRelative(ts: number): string {
-  const mins = Math.round((Date.now() - ts) / 60000)
-  if (mins < 1) return "just now"
-  if (mins < 60) return `${mins}m ago`
-  const hrs = Math.round(mins / 60)
-  if (hrs < 24) return `${hrs}h ago`
-  const days = Math.round(hrs / 24)
-  return days < 30 ? `${days}d ago` : fmtDate(ts)
-}
-
 function ChatRow({
   chat,
   depth,
@@ -105,6 +96,7 @@ function ChatRow({
   childCount: number
   onOpen: () => void
 }) {
+  const t = useT()
   const updateChat = useApp((s) => s.updateChat)
   const deleteChat = useApp((s) => s.deleteChat)
   const forkAndOpen = useApp((s) => s.forkAndOpen)
@@ -137,12 +129,12 @@ function ChatRow({
     <div
       className={cn(
         "group flex items-start gap-2 rounded-md border px-2.5 py-2 transition-colors",
-        isCurrent ? "border-primary/50 bg-accent/60" : "border-transparent hover:bg-accent/40",
+        isCurrent ? "border-cta/50 bg-accent/60" : "border-transparent hover:bg-accent/40",
       )}
       style={{ marginLeft: depth * 20 }}
     >
       {depth > 0 && <ArrowElbowDownRight className="mt-1 size-3.5 shrink-0 text-muted-foreground" aria-hidden />}
-      <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left" aria-label={`Open chat ${chat.title}`}>
+      <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left" aria-label={`${t('u.manageChatsDialog.openChat')} ${chat.title}`}>
         <div className="flex items-center gap-1.5">
           {renaming ? (
             <Input
@@ -157,42 +149,42 @@ function ChatRow({
               onClick={(e) => e.stopPropagation()}
               autoFocus
               className="h-6 w-48 text-xs"
-              aria-label="Rename chat"
+              aria-label={t('u.manageChatsDialog.renameChat')}
             />
           ) : (
             <span className="truncate text-sm font-medium">{chat.title}</span>
           )}
           {isCurrent && (
-            <Badge variant="default" className="h-4 gap-0.5 px-1 text-[9px]">
-              <Check className="size-2.5" /> current
+            <Badge variant="default" className="h-5 gap-0.5 px-1 text-caption">
+              <Check className="size-2.5" /> {t('u.manageChatsDialog.current')}
             </Badge>
           )}
           {chat.parentChatId && (
-            <Badge variant="secondary" className="h-4 gap-0.5 px-1 text-[9px]">
-              <GitBranch className="size-2.5" /> branch
+            <Badge variant="secondary" className="h-5 gap-0.5 px-1 text-caption">
+              <GitBranch className="size-2.5" /> {t('u.manageChatsDialog.branch')}
             </Badge>
           )}
           {childCount > 0 && (
-            <Badge variant="outline" className="h-4 gap-0.5 px-1 text-[9px]">
-              <Flag className="size-2.5" /> {childCount} fork{childCount > 1 ? "s" : ""}
+            <Badge variant="outline" className="h-5 gap-0.5 px-1 text-caption">
+              <Flag className="size-2.5" /> {t('u.manageChatsDialog.forks', { n: childCount })}
             </Badge>
           )}
-          {chat.temporary && <Badge variant="outline" className="h-4 px-1 text-[9px]">temp</Badge>}
+          {chat.temporary && <Badge variant="outline" className="h-5 px-1 text-caption">{t('u.manageChatsDialog.temp')}</Badge>}
         </div>
         <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
           {lastSpeaker && <span className="font-medium text-foreground/80">{lastSpeaker}: </span>}
-          {previewLine(chat) || "Empty chat"}
+          {previewLine(chat) || t('u.manageChatsDialog.emptyChat')}
         </p>
-        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[10px] text-muted-foreground/70">
-          <span>{msgCount(chat)} message{msgCount(chat) === 1 ? "" : "s"}</span>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-caption text-muted-foreground/70">
+          <span>{t('u.manageChatsDialog.messagesCount', { n: msgCount(chat) })}</span>
           <span aria-hidden="true">·</span>
           <span>{fmtSize(chat, charName, personaName)}</span>
           <span aria-hidden="true">·</span>
-          <span title={fmtDate(chat.updatedAt)}>{fmtRelative(chat.updatedAt)}</span>
+          <span title={fmtDate(chat.updatedAt)}>{relativeTime(chat.updatedAt)}</span>
           {branchCount > 0 && (
             <>
               <span aria-hidden="true">·</span>
-              <span>{branchCount} checkpoint{branchCount === 1 ? "" : "s"}</span>
+              <span>{t('u.manageChatsDialog.checkpointsCount', { n: branchCount })}</span>
             </>
           )}
         </p>
@@ -203,8 +195,8 @@ function ChatRow({
           size="icon"
           className="size-6"
           onClick={() => { setDraft(chat.title); setRenaming(true) }}
-          aria-label={`Rename ${chat.title}`}
-          title="Rename"
+          aria-label={t('mc.rename', { title: chat.title })}
+          title={t('u.manageChatsDialog.rename')}
         >
           <PencilSimple className="size-3" />
         </Button>
@@ -213,8 +205,8 @@ function ChatRow({
           size="icon"
           className="size-6"
           onClick={() => downloadText(chatToText(chat, charName, personaName), `${safeName(chat.title)}.txt`)}
-          aria-label={`Export ${chat.title} as plain text`}
-          title="Export TXT"
+          aria-label={t('mc.exportTxt', { title: chat.title })}
+          title={t('u.manageChatsDialog.exportTxt')}
         >
           <FileText className="size-3" />
         </Button>
@@ -223,8 +215,8 @@ function ChatRow({
           size="icon"
           className="size-6"
           onClick={() => downloadText(chatToJsonl(chat, charName, personaName), `${safeName(chat.title)}.jsonl`, "application/x-ndjson")}
-          aria-label={`Export ${chat.title} as JSONL`}
-          title="Export JSONL"
+          aria-label={t('mc.exportJsonl', { title: chat.title })}
+          title={t('u.manageChatsDialog.exportJsonl')}
         >
           <FileCode className="size-3" />
         </Button>
@@ -235,10 +227,10 @@ function ChatRow({
           onClick={() => {
             if (!lastMessage) return
             void forkAndOpen(chat.id, lastMessage.id)
-            toast.success("Checkpoint created")
+            toast.success(t('u.manageChatsDialog.checkpointCreated'))
           }}
-          aria-label={`Create checkpoint from ${chat.title}`}
-          title="Checkpoint (fork from last message)"
+          aria-label={`${t('u.manageChatsDialog.createCheckpointFrom')} ${chat.title}`}
+          title={t('u.manageChatsDialog.checkpointForkTitle')}
         >
           <BookmarkSimple className="size-3" />
         </Button>
@@ -251,10 +243,10 @@ function ChatRow({
             // in-app AlertDialog rather than a native window.confirm.
             if (confirmDeletions) { setConfirmOpen(true); return }
             deleteChat(chat.id)
-            toast.success("Chat deleted")
+            toast.success(t('u.manageChatsDialog.chatDeleted'))
           }}
-          aria-label={`Delete ${chat.title}`}
-          title="Delete"
+          aria-label={t('mc.delete', { title: chat.title })}
+          title={t('u.manageChatsDialog.delete')}
         >
           <Trash className="size-3" />
         </Button>
@@ -263,19 +255,18 @@ function ChatRow({
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete &quot;{chat.title}&quot;?</AlertDialogTitle>
+            <AlertDialogTitle>{t('u.manageChatsDialog.deleteTitle', { title: chat.title })}</AlertDialogTitle>
             <AlertDialogDescription>
-              {msgCount(chat)} message{msgCount(chat) === 1 ? "" : "s"}
-              {childCount > 0 && ` and ${childCount} fork${childCount > 1 ? "s" : ""}`} will be removed. This cannot be undone.
+              {childCount > 0 ? t('mc.goneForks', { n: msgCount(chat), forks: childCount }) : t('mc.gone', { n: msgCount(chat) })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('u.manageChatsDialog.cancel')}</AlertDialogCancel>
             <AlertDialogAction
-              onClick={() => { deleteChat(chat.id); toast.success("Chat deleted") }}
+              onClick={() => { deleteChat(chat.id); toast.success(t('u.manageChatsDialog.chatDeleted')) }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              Delete chat
+              {t('u.manageChatsDialog.deleteChat')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -295,6 +286,7 @@ export function ManageChatsDialog({
   characterId: ID
   currentChatId: ID
 }) {
+  const t = useT()
   const chats = useApp((s) => s.chats)
   const characters = useApp((s) => s.characters)
   const startChatAndOpen = useApp((s) => s.startChatAndOpen)
@@ -347,7 +339,7 @@ export function ManageChatsDialog({
           method: "POST",
           body: JSON.stringify({ chats: [{ character: character.name, file: file.name.replace(/\.jsonl$/i, ""), lines }] }),
         })
-        toast.success(`Imported to ${character.name} (${r.chats.length} new)`)
+        toast.success(`${t('u.manageChatsDialog.importedTo')} ${character.name} (${r.chats.length})`)
         return true
       } catch (e) { throw new Error((e as Error).message || "could not parse JSONL") }
     })
@@ -366,11 +358,11 @@ export function ManageChatsDialog({
       const parts = Object.entries(r)
         .filter(([, v]) => Array.isArray(v) && v.length)
         .map(([k, v]) => `${(v as unknown[]).length} ${k}`)
-      toast.success(parts.length ? `Imported ${parts.join(", ")}` : "Nothing recognized in that zip")
+      toast.success(parts.length ? t('u.manageChatsDialog.imported', { parts: parts.join(", ") }) : t('u.manageChatsDialog.nothingRecognized'))
       run.step(tNow("imp.step.refreshing"), 0.9)
       await hydrate()
       run.finish(true)
-      run.end(parts.length ? `Imported ${parts.join(", ")}` : "Nothing recognized in that zip")
+      run.end(parts.length ? t('u.manageChatsDialog.imported', { parts: parts.join(", ") }) : t('u.manageChatsDialog.nothingRecognized'))
     } catch (e) {
       toast.error(String((e as Error).message ?? e))
       run.finish(false, String((e as Error).message ?? e))
@@ -421,8 +413,8 @@ export function ManageChatsDialog({
       <DialogContent className="flex max-h-[85dvh] flex-col gap-3 sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            Chat files{character ? ` · ${character.name}` : ""}
-            <Badge variant="secondary" className="text-[10px]">{total}</Badge>
+            {t('u.manageChatsDialog.chatFiles')}{character ? ` · ${character.name}` : ""}
+            <Badge variant="secondary" className="text-caption">{total}</Badge>
           </DialogTitle>
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -435,7 +427,7 @@ export function ManageChatsDialog({
               onOpenChange(false)
             }}
           >
-            <ChatCenteredText className="size-4" /> Start new chat
+            <ChatCenteredText className="size-4" /> {t('u.manageChatsDialog.startNewChat')}
           </Button>
           <input
             ref={chatFileRef}
@@ -444,13 +436,13 @@ export function ManageChatsDialog({
             multiple
             className="sr-only"
             onChange={(e) => { void importChats(e.target.files); e.target.value = "" }}
-            aria-label="Import chat files"
+            aria-label={t('u.manageChatsDialog.importChatFiles')}
           />
           <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => chatFileRef.current?.click()}>
-            <ArrowSquareIn className="size-4" /> Import chat
+            <ArrowSquareIn className="size-4" /> {t('u.manageChatsDialog.importChat')}
           </Button>
           <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => { setLogInitial(null); setLogOpen(true) }}>
-            <ClipboardText className="size-4" /> Paste a chat log
+            <ClipboardText className="size-4" /> {t('u.manageChatsDialog.pasteChatLog')}
           </Button>
           <input
             ref={backupFileRef}
@@ -458,10 +450,10 @@ export function ManageChatsDialog({
             accept=".zip"
             className="sr-only"
             onChange={(e) => { void importBackup(e.target.files); e.target.value = "" }}
-            aria-label="Import backup zip"
+            aria-label={t('u.manageChatsDialog.importBackupZip')}
           />
           <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => backupFileRef.current?.click()}>
-            <BoxArrowUp className="size-4" /> Restore backup
+            <BoxArrowUp className="size-4" /> {t('u.manageChatsDialog.restoreBackup')}
           </Button>
         </div>
         {/* max-h ON THE ROOT (not just the dialog): the dialog's height is
@@ -473,7 +465,7 @@ export function ManageChatsDialog({
           <div className="flex flex-col gap-1 pb-1">
             {roots.map((c) => renderTree(c, 0))}
             {roots.length === 0 && (
-              <p className="py-8 text-center text-sm text-muted-foreground">No chats yet for this character</p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{t('u.manageChatsDialog.noChatsYet')}</p>
             )}
           </div>
         </ScrollArea>

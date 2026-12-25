@@ -126,7 +126,7 @@ export function BackgroundsTab() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm text-pretty text-muted-foreground">
-          Manage chat backgrounds. The active background applies to all chats unless a chat overrides it.
+          {t('u.backgroundsTab.description')}
         </p>
       </div>
 
@@ -186,22 +186,22 @@ export function BackgroundsTab() {
         onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files) }}
         className={cn(
           'flex flex-col gap-2 rounded-lg border border-dashed p-3 transition-colors',
-          dragging ? 'border-primary bg-primary/5' : 'border-border',
+          dragging ? 'border-cta bg-cta/5' : 'border-border',
         )}
       >
         <p className="text-xs text-muted-foreground">
-          Drop image files here to add your own backgrounds, or name one and browse for it.
+          {t('u.backgroundsTab.dropHint')}
         </p>
         <div className="flex gap-2">
           <Input
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Optional name…"
-            aria-label="New background name"
+            placeholder={t('u.backgroundsTab.optionalName')}
+            aria-label={t('u.backgroundsTab.newNameAria')}
             className="h-8 text-sm"
           />
           <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
-            <ImageSquare className="size-4" aria-hidden="true" /> Upload
+            <ImageSquare className="size-4" aria-hidden="true" /> {t('u.backgroundsTab.upload')}
           </Button>
         </div>
         <input
@@ -225,13 +225,13 @@ export function BackgroundsTab() {
         {shown.map((bg) => {
           const active = settings.activeBackgroundId === bg.id
           return (
-            <figure key={bg.id} className={cn('overflow-hidden rounded-lg border', active ? 'border-primary' : 'border-border')}>
+            <figure key={bg.id} className={cn('overflow-hidden rounded-lg border', active ? 'border-cta' : 'border-border')}>
               <button
                 type="button"
                 className="relative block aspect-video w-full"
                 onClick={() => updateSettings({ activeBackgroundId: active ? null : bg.id })}
                 aria-pressed={active}
-                aria-label={active ? `Deactivate ${bg.name}` : `Set ${bg.name} as active background`}
+                aria-label={active ? t('u.backgroundsTab.deactivateAria', { name: bg.name }) : t('u.backgroundsTab.setActiveAria', { name: bg.name })}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={bg.url || DEFAULT_AVATAR} alt="" className="size-full object-cover" />
@@ -243,15 +243,15 @@ export function BackgroundsTab() {
               </button>
               <figcaption className="flex flex-wrap items-center gap-1.5 p-2">
                 <span className="w-full truncate text-xs font-medium" title={bg.name}>{bg.name}</span>
-                {searching && <span className="w-full truncate text-[11px] text-muted-foreground" title={folderName(bg.folderId)}>{folderName(bg.folderId)}</span>}
-                <Badge variant="outline" className="hidden text-[10px] lg:inline-flex">{bg.type}</Badge>
+                {searching && <span className="w-full truncate text-caption text-muted-foreground" title={folderName(bg.folderId)}>{folderName(bg.folderId)}</span>}
+                <Badge variant="outline" className="hidden text-caption lg:inline-flex">{bg.type}</Badge>
                 <Select value={bg.fitting} onValueChange={(v) => v && updateBackground(bg.id, { fitting: v as never })}>
-                  <SelectTrigger className="h-6 w-20 px-1.5 text-[11px]" aria-label={`Fitting for ${bg.name}`}><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-6 w-20 px-1.5 text-caption" aria-label={t('u.backgroundsTab.fittingAria', { name: bg.name })}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      <SelectItem value="cover">Cover</SelectItem>
-                      <SelectItem value="contain">Contain</SelectItem>
-                      <SelectItem value="stretch">Stretch</SelectItem>
+                      <SelectItem value="cover">{t('u.backgroundsTab.fitCover')}</SelectItem>
+                      <SelectItem value="contain">{t('u.backgroundsTab.fitContain')}</SelectItem>
+                      <SelectItem value="stretch">{t('u.backgroundsTab.fitStretch')}</SelectItem>
                     </SelectGroup>
                   </SelectContent>
                 </Select>
@@ -262,13 +262,13 @@ export function BackgroundsTab() {
                   size="icon"
                   variant="ghost"
                   className="size-6 text-muted-foreground hover:text-destructive"
-                  aria-label={`Delete ${bg.name}`}
+                  aria-label={t('u.backgroundsTab.deleteAria', { name: bg.name })}
                   onClick={() => void confirm({
-                    title: `Delete ${bg.name}?`,
-                    description: 'The image is removed; chats using it fall back to plain color.',
+                    title: t('u.backgroundsTab.deleteTitle', { name: bg.name }),
+                    description: t('u.backgroundsTab.deleteDescription'),
                   }).then((yes) => {
                     if (!yes) return
-                    deleteBackground(bg.id); toast.success('Background deleted')
+                    deleteBackground(bg.id); toast.success(t('u.backgroundsTab.deleted'))
                   })}
                 >
                   <Trash className="size-3.5" aria-hidden="true" />
@@ -276,7 +276,7 @@ export function BackgroundsTab() {
               </figcaption>
               {(bg.tags?.length ?? 0) > 0 && editing !== bg.id && (
                 <div className="flex flex-wrap gap-1 px-2 pb-2">
-                  {bg.tags!.map((tag) => <Badge key={tag} variant="outline" className="text-[10px]">{tag}</Badge>)}
+                  {bg.tags!.map((tag) => <Badge key={tag} variant="outline" className="text-caption">{tag}</Badge>)}
                 </div>
               )}
               {editing === bg.id && (

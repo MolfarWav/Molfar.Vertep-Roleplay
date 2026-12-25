@@ -55,7 +55,7 @@ export function ChatsMap(props: {
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-sm text-muted-foreground shrink-0">{t('lit.map.continues')}</span>
                 {linked ? (
-                  <button type="button" onClick={() => onFocus(linked.id)} className="truncate text-sm font-medium hover:text-primary">
+                  <button type="button" onClick={() => onFocus(linked.id)} className="truncate text-sm font-medium hover:text-cta">
                     {linked.title}
                   </button>
                 ) : (
@@ -99,7 +99,7 @@ export function ChatsMap(props: {
 
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               <span className="flex items-center gap-1">
-                <span className="inline-block w-6 h-0.5 bg-primary" />
+                <span className="inline-block w-6 h-0.5 bg-cta" />
                 {t('lit.map.legendLink')}
               </span>
               <span className="flex items-center gap-1">

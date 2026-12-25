@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import { DotsThree, X, Plus, Minus, CornersOut, LinkSimple } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
+import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 import type { BoardKind, Graph, CanvasNode, CanvasEdge, Verdict } from './graph'
 import { splitEnd, canConnect, connect, removeEdge, moveNode, insertOnEdge } from './graph'
@@ -70,6 +71,7 @@ export function CanvasBoard({
   onNodeDragMove,
   onNodeDropOutside,
 }: CanvasBoardProps) {
+  const t = useT()
   const stageRef = useRef<HTMLDivElement>(null)
   const worldRef = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<ViewState>({ x: 40, y: 40, k: 1 })
@@ -404,7 +406,7 @@ export function CanvasBoard({
       className="relative h-full w-full overflow-hidden bg-background touch-none select-none outline-none"
       style={{ backgroundImage: 'radial-gradient(var(--border) 1px, transparent 1px)', backgroundSize: '22px 22px' }}
       role="application"
-      aria-label="Canvas board"
+      aria-label={t('cv.board')}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -434,7 +436,7 @@ export function CanvasBoard({
             const hot = insertTarget === e.id
             return (
               <g key={e.id}>
-                <path d={p.d} fill="none" stroke={selected || hot ? 'var(--primary)' : 'var(--muted-foreground)'} strokeWidth={selected || hot ? 3 : 2} strokeDasharray={hot ? '6 4' : undefined} />
+                <path d={p.d} fill="none" stroke={selected || hot ? 'var(--cta)' : 'var(--muted-foreground)'} strokeWidth={selected || hot ? 3 : 2} strokeDasharray={hot ? '6 4' : undefined} />
                 <path
                   d={p.d}
                   fill="none"
@@ -448,7 +450,7 @@ export function CanvasBoard({
             )
           })}
           {drag?.type === 'wire' && drag.startPort && dragEnd && (
-            <path d={curve(drag.startPort, dragEnd)} fill="none" stroke="var(--primary)" strokeWidth={2} strokeDasharray="6 4" />
+            <path d={curve(drag.startPort, dragEnd)} fill="none" stroke="var(--cta)" strokeWidth={2} strokeDasharray="6 4" />
           )}
         </svg>
         {graph.nodes.map(n => {
@@ -474,7 +476,7 @@ export function CanvasBoard({
                 <div className="flex-1 min-w-0">
                   <div className="truncate text-sm font-semibold">{n.title}</div>
                   {n.subtitle && <div className="truncate text-xs text-muted-foreground">{n.subtitle}</div>}
-                  {nodeMeta && <div className="truncate text-[11px] text-muted-foreground/80">{nodeMeta(n)}</div>}
+                  {nodeMeta && <div className="truncate text-caption text-muted-foreground/80">{nodeMeta(n)}</div>}
                 </div>
                 {editable && (
                   <span
@@ -483,7 +485,7 @@ export function CanvasBoard({
                       e.stopPropagation()
                       onSelect(n.id)
                     }}
-                    title="Menu"
+                    title={t('cv.menu')} aria-label={t('cv.menu')}
                   >
                     <DotsThree size={16} />
                   </span>
@@ -520,7 +522,7 @@ export function CanvasBoard({
             })()})`,
           }}
         >
-          <button onClick={() => handleDeleteEdge(selectedEdge.id)} title="Delete wire">
+          <button onClick={() => handleDeleteEdge(selectedEdge.id)} title={t('cv.cut')} aria-label={t('cv.cut')}>
             <X size={12} className="text-destructive" />
           </button>
         </div>
@@ -537,13 +539,13 @@ export function CanvasBoard({
         </div>
       )}
       <div className="absolute bottom-3 right-3 flex flex-col gap-1">
-        <Button variant="outline" size="icon-sm" onClick={() => zoomAt(1.2)} title="Zoom in">
+        <Button variant="outline" size="icon-sm" onClick={() => zoomAt(1.2)} title={t('cv.in')} aria-label={t('cv.in')}>
           <Plus size={14} />
         </Button>
-        <Button variant="outline" size="icon-sm" onClick={() => zoomAt(1 / 1.2)} title="Zoom out">
+        <Button variant="outline" size="icon-sm" onClick={() => zoomAt(1 / 1.2)} title={t('cv.out')} aria-label={t('cv.out')}>
           <Minus size={14} />
         </Button>
-        <Button variant="outline" size="icon-sm" onClick={fitAll} title="Fit">
+        <Button variant="outline" size="icon-sm" onClick={fitAll} title={t('cv.fit')} aria-label={t('cv.fit')}>
           <CornersOut size={14} />
         </Button>
       </div>

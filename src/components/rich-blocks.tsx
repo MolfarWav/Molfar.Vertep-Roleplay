@@ -11,7 +11,7 @@ function DataPanel({ variant, title, rows }: { variant: 'data' | 'stat'; title: 
   return (
     <div className="my-2 overflow-hidden rounded-md border border-border bg-card">
       {title && (
-        <p className="border-b border-border bg-muted/40 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="border-b border-border bg-muted/40 px-2.5 py-1 text-caption font-medium uppercase tracking-wide text-muted-foreground">
           {title}
         </p>
       )}
@@ -20,7 +20,7 @@ function DataPanel({ variant, title, rows }: { variant: 'data' | 'stat'; title: 
           {rows.map(([label, value], i) => (
             <div key={i} className="min-w-24 flex-1 bg-card px-3 py-2 text-center">
               <p className="truncate text-lg font-semibold tabular-nums">{value}</p>
-              <p className="truncate text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
+              <p className="truncate text-caption uppercase tracking-wide text-muted-foreground">{label}</p>
             </div>
           ))}
         </div>
@@ -79,7 +79,7 @@ function HtmlInlay({ html }: { html: string }) {
   return (
     <div className="my-2">
       <iframe
-        title="Message inlay"
+        title={t('u.richBlocks.messageInlay')}
         srcDoc={inlayDoc(html, styled ? false : dark)}
         sandbox=""
         style={{ height: expanded ? `${INLAY_EXPANDED_VH}vh` : INLAY_HEIGHT }}
@@ -96,8 +96,8 @@ function HtmlInlay({ html }: { html: string }) {
  *  user's next message — interactivity lives in the app, never in scripts. */
 function ChoicesPanel({ title, options, onPick }: { title: string | null; options: string[]; onPick?: (choice: string) => void }) {
   return (
-    <div className="my-2 rounded-md border border-primary/30 bg-primary/5 p-2.5">
-      {title && <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{title}</p>}
+    <div className="my-2 rounded-md border border-cta/30 bg-cta/5 p-2.5">
+      {title && <p className="mb-1.5 text-caption font-medium uppercase tracking-wide text-muted-foreground">{title}</p>}
       <div className="flex flex-col gap-1.5">
         {options.map((o, i) => (
           <Button key={i} variant="outline" size="sm" className="h-auto justify-start whitespace-normal py-1.5 text-left text-xs" disabled={!onPick} onClick={() => onPick?.(o)}>
