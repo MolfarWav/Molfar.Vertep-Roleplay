@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.226.0'
+export const APP_VERSION = '4.227.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.scenario-place',
+    since: '4.227.0',
+    help: 'characters',
+    keywords: { en: 'scenario where it goes prompt place depth fill it write another core card', uk: 'сценарій куди вставляти промпт місце глибина заповнити написати інший основне картка' },
+    title: { en: 'Scenario: choose where it goes, or have it written', uk: 'Сценарій: оберіть місце або попросіть написати' },
+    body: {
+      en: 'In the card editor the scenario now stands above the first message. Where it goes sends it before the system prompt, after it or inside the chat history; until you choose, the preset decides. Fill it writes a scenario that agrees with the first message, and you review it before the card changes.',
+      uk: 'У редакторі картки сценарій тепер стоїть над першим повідомленням. «Куди вставляти» ставить його перед системним промптом, після нього або всередині історії чату; доки ви не оберете, вирішує пресет. «Заповнити» пише сценарій, узгоджений із першим повідомленням, і ви переглядаєте його, перш ніж картка зміниться.',
+    },
+  },
   {
     id: 'new.character-parts',
     since: '4.226.0',

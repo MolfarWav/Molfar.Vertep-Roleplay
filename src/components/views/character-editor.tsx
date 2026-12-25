@@ -52,6 +52,7 @@ import { ChangedFields, Marked } from '@/components/character/changed'
 import { SaveBar } from '@/components/character/save-bar'
 import { useCardTasks } from '@/components/character/use-card-tasks'
 import { ExamplesFill } from '@/components/character/examples-fill'
+import { ScenarioFill, ScenarioPlaceField } from '@/components/character/scenario-fill'
 import { DraftDialogs } from '@/components/character/draft-dialogs'
 import { estimateTokens, formatTokens, uid } from '@/lib/tokens'
 import { CardChatsPopover, useCardChats } from '@/components/character/card-chats'
@@ -491,6 +492,23 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 rows={5}
                 translate
               /></Marked>) },
+                // before the messages: the greetings can be long, and the block was not found under them
+                { id: 'scenario', label: t('ce.scenario'), content: (
+                  <div className="flex flex-col gap-3">
+                    <Marked id="scenario"><VariantField
+                      label={t('ce.scenario')}
+                      hint={t('ce.scenarioHint')}
+                      value={c.scenario}
+                      onChange={(v) => up({ scenario: v })}
+                      variants={c.scenarioVariants}
+                      onVariantsChange={(scenarioVariants) => up({ scenarioVariants })}
+                      rows={4}
+                      translate
+                    /></Marked>
+                    {!c.isGroup && <Marked id="scenarioPlace"><ScenarioPlaceField value={c.scenarioPlace} onChange={(scenarioPlace) => up({ scenarioPlace })} /></Marked>}
+                    {!c.isGroup && !preview && <ScenarioFill key={c.id} c={c} up={up} latest={() => cRef.current} tasks={tasks} />}
+                  </div>
+                ) },
                 { id: 'messages', label: t('ce.firstMessage'), content: (<>
 <Field id="firstMessage" label={t('ce.firstMessage')} value={c.firstMessage} onChange={(v) => up({ firstMessage: v })} rows={4} translate />
               <div className="flex flex-col gap-2">
@@ -528,18 +546,6 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 </Button>
               </div>
                 </>) },
-                { id: 'scenario', label: t('ce.scenario'), content: (
-              <Marked id="scenario"><VariantField
-                label={t('ce.scenario')}
-                hint={t('ce.scenarioHint')}
-                value={c.scenario}
-                onChange={(v) => up({ scenario: v })}
-                variants={c.scenarioVariants}
-                onVariantsChange={(scenarioVariants) => up({ scenarioVariants })}
-                rows={3}
-                translate
-              /></Marked>
-                ) },
               ]} />
             </TabsContent>
 

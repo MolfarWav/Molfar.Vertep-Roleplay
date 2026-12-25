@@ -403,7 +403,7 @@ export function MakeSet({
     } else {
       setStage('review');
     }
-  }, [review, entries, onStored, imageGen, configModel, folderId, addBackground, updateBackground, t]);
+  }, [review, entries, onStored, imageGen, configModel, folderId, addBackground, updateBackground, t, placeStyle]);
 
   const handleRetry = useCallback(() => {
     flushSync(() => {

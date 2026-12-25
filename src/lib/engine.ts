@@ -21,6 +21,7 @@ import { cleanMoreKeys, cleanSceneFilter } from './lore-conditions'
 import { beginImport } from './import-progress'
 import { viewOf } from './expressions'
 import { cleanWardrobe, cleanWardrobes } from './wardrobe'
+import { cleanScenarioPlace } from './scenario-place'
 import { t } from './i18n'
 import { defaultSamplers, DEFAULT_COMPACT_HISTORY, EMPTY_PROMPT_FORMAT, GENERATION_TYPES } from './seed'
 import { DEFAULT_AVATAR, storedMediaUrl } from './utils'
@@ -770,6 +771,7 @@ export function cardToCharacter(card: EngineCard, id: string, lastChatAt = 0): C
     systemPromptOverride: text(card.system_prompt),
     postHistoryInstructions: text(card.post_history_instructions),
     depthPrompt: { text: text(depth.text), depth: num(depth.depth, 4), role },
+    ...(cleanScenarioPlace(studio.scenarioPlace) ? { scenarioPlace: cleanScenarioPlace(studio.scenarioPlace)! } : {}),
     creatorNotes: text(card.creator_notes),
     ...(isRecord(card.creator_notes_multilingual) && Object.keys(card.creator_notes_multilingual).length
       ? { creatorNotesMultilingual: Object.fromEntries(Object.entries(card.creator_notes_multilingual).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : []))) }
@@ -862,7 +864,7 @@ export function characterToCard(c: Character): EngineCard {
     // extras bag read by an older build may still hold them, and it must not undo an edit)
     ...withoutKeys(c.cardExtras, V3_OWNED),
     studio: {
-      avatar: c.avatar, altAvatars: c.altAvatars, depthPrompt: c.depthPrompt,
+      avatar: c.avatar, altAvatars: c.altAvatars, depthPrompt: c.depthPrompt, ...(c.scenarioPlace ? { scenarioPlace: c.scenarioPlace } : {}),
       favorite: c.favorite, folderId: c.folderId, createdAt: c.createdAt, lastChatAt: c.lastChatAt,
       embeddedLorebookId: c.embeddedLorebookId, linkedLorebookIds: c.linkedLorebookIds,
       colors: c.colors, ...(c.voices?.length ? { voices: c.voices } : {}), stats: c.stats, descVariants: c.descVariants,

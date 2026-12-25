@@ -1,4 +1,4 @@
-<!-- source: d11cb43f8739 -->
+<!-- source: 5d6b2dded1b1 -->
 # Postacie, persony i grupy
 
 Wszystko, czym grasz, znajduje się w czterech sekcjach: Characters, Groups, Personas i Marketplace. Ta strona mówi, do czego służy każda z nich; szczegóły znajdziesz w artykułach pomocy *Your characters*, *The card editor tabs* i *Groups of characters*.
@@ -44,7 +44,7 @@ Molfar, wbudowany agent, może zmienić jedną rzecz na karcie, w jej nawykach l
 
 Edytor ma sześć zakładek:
 
-- **Core**: tekst karty, scena i powitanie, a przykładowy dialog jako jego druga część. Gdy karta ma notatki twórcy, pojawiają się najpierw, renderowane z Markdown i CSS autora (trzymane w tym panelu) oraz jego nazwiskiem; złóż je, jeśli psują historię, a karta zapamięta to na tym urządzeniu. Karta z notatkami w kilku językach pokazuje wiersz języków. Pod nazwą **Nickname** (karta v3) to, jak czat nazywa postać i co czyta {{char}}, więc sama nazwa może opisywać ideę karty. Roleplay settings > Chat behaviour, pod **More**, „Nickname only in {{char}}” zachowuje nazwę karty w czacie i używa pseudonimu tylko dla {{char}}.
+- **Core**: tekst karty, scena i powitanie (blok **Scenario** stoi nad **First message**, patrz „Scenariusz” poniżej), a przykładowy dialog jako jego druga część. Gdy karta ma notatki twórcy, pojawiają się najpierw, renderowane z Markdown i CSS autora (trzymane w tym panelu) oraz jego nazwiskiem; złóż je, jeśli psują historię, a karta zapamięta to na tym urządzeniu. Karta z notatkami w kilku językach pokazuje wiersz języków. Pod nazwą **Nickname** (karta v3) to, jak czat nazywa postać i co czyta {{char}}, więc sama nazwa może opisywać ideę karty. Roleplay settings > Chat behaviour, pod **More**, „Nickname only in {{char}}” zachowuje nazwę karty w czacie i używa pseudonimu tylko dla {{char}}.
 - **Profile**: ten sam opis podzielony na ustrukturyzowane pola (tożsamość, wygląd, cele). Każdy zapis wpisuje je z powrotem do tekstu karty. Karta narratora może tu opisać całą obsadę. Zobacz „Zakładka Profile” poniżej.
 - **Soul**: jak postać reaguje na ciebie, plus nawyki. Zobacz [[soul]].
 - **Memory**: zakończone czaty, które postać pamięta. Zobacz [[memory]].
@@ -53,6 +53,14 @@ Edytor ma sześć zakładek:
 - **Advanced**: osobowość, prompty dla tej karty, twórca i wersja oraz regex.
 
 Karta może odgrywać kilka postaci naraz (narrator lub mistrz gry). W sekcji Colors opcja „Voices" daje każdemu mówcy własny kolor. Jeśli nie wymienisz żadnych głosów, czat zrobi to za ciebie: karta zawierająca kilka postaci (sekcje nazwane po każdej z nich) sama koloruje kwestie każdej postaci, każdą innym kolorem, zachowanym wraz z czatem. W każdym innym czacie otwórz menu czatu, „Voice colors", i włącz przełącznik; „Spread colors" daje każdemu, kogo nie wybrałeś, inny kolor. Wymaga to Dashboardu Relationship, który dostarcza listę postaci. Gdy głosy są pokolorowane, linia dostaje kolor tego, kto ją mówi: imię, którym się zaczyna („Rhea:"), imię obok czasownika mowy („— Nie, — mówi Esh"), albo ona lub on wskazujący na jedyną postać tej płci wymienioną wcześniej w tej samej odpowiedzi („— Dobrze, — mówi ona"). Mówca, którego nie ma na liście (przechodzień wspomniany tylko w historii), dostaje własny kolor, za każdym razem ten sam, z dala od kolorów już użytych. Ktoś zupełnie bez imienia („— Siadaj, — mówi kobieta w okularach, patrząc na Natsumi") zachowuje kolor motywu: imię pojawiające się dalej w narracji nie użycza mu swojego koloru. Linia, która nikogo nie nazywa, zachowuje kolor poprzedniego mówcy; zanim ktokolwiek zostanie wymieniony, zostaje kolor motywu. Jeśli historia nazywa postać inaczej niż karta (karta: „Afrodyta", historia: „Ada"), czat może wypisać dwie osoby i pokolorować je osobno. Dwa sposoby, by uczynić je jedną: w Dashboardzie Relationship otwórz menu postaci i wybierz „Same person as...", albo dodaj do karty linijkę w rodzaju „Also called: Ada", aby imię było znane od pierwszej odpowiedzi. Krótkie słowo w cudzysłowie w środku zdania („nazwał to «zdradą» i odszedł") jest czytane jako termin, nie jako mowa, i nie dostaje koloru. Aby zobaczyć, dlaczego linia dostała kolor, otwórz menu czatu, „Voice colors", i włącz „Show who speaks and why": mały znak za każdym cytatem wskazuje mówcę i regułę.
+
+## Scenariusz
+
+Scenariusz mówi, gdzie i kiedy zaczyna się historia. Jest w Core, nad **First message**. Jeśli sam ułożyłeś edytor, twoja kolejność zostaje.
+
+**Where it goes** wybiera, gdzie w prompcie tekst jest wysyłany. **Where the preset puts it** to zwykły wybór. **Before the system prompt** umieszcza go na samym początku, **After the system prompt** tuż nad pierwszą wiadomością czatu, a **Inside the chat history** umieszcza go wśród wiadomości, z **Messages from the end** i **Sent as** (System, You lub Character). Czat grupowy zawsze idzie za presetem.
+
+**Fill it** pisze scenariusz za ciebie, a **Write another** pisze inny, gdy jakiś już jest. Powiedz, o czym ma być, albo zostaw to puste. Zgadza się z pierwszą wiadomością i używa modelu tekstowego z „Models” w zakładce Profile. Dostajesz propozycję, którą możesz edytować, a potem wybierasz **Use it** (lub **Replace the scenario**), **Add as a variant** albo **Dismiss**. Karta się nie zmienia, dopóki nie wybierzesz.
 
 ## Przykładowy dialog
 

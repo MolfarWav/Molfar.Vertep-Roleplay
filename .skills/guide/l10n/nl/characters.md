@@ -1,4 +1,4 @@
-<!-- source: d11cb43f8739 -->
+<!-- source: 5d6b2dded1b1 -->
 # Personages, persona's en groepen
 
 Alles waarmee je speelt, staat in vier secties: Personages, Groepen, Persona's en Marktplaats. Deze pagina legt uit waarvoor elk dient; de Help-artikelen *Je personages*, *De tabbladen van de kaarteditor* en *Groepen personages* bevatten de details.
@@ -44,7 +44,7 @@ Molfar, de ingebouwde agent, kan één ding op een kaart, in haar gewoonten of i
 
 De editor heeft zes tabbladen:
 
-- **Core**: de kaarttekst, het scenario en de begroeting, en de voorbeelddialoog als tweede deel. Wanneer de kaart notities van de maker heeft, komen die eerst, weergegeven met de Markdown en CSS van de auteur (binnen dat paneel gehouden) en de naam van de auteur; vouw ze weg als ze het verhaal verpesten, en de kaart onthoudt dat op dit apparaat. Een kaart met notities in meerdere talen toont een talenrij. Onder de naam is **Nickname** (kaart v3) wat de chat het personage noemt en wat {{char}} leest, zodat de naam zelf het idee van de kaart kan beschrijven. Roleplay settings > Chat behaviour, onder **More**, "Nickname only in {{char}}" houdt de kaartnaam in de chat en gebruikt de bijnaam alleen voor {{char}}.
+- **Core**: de kaarttekst, het scenario en de begroeting (het blok **Scenario** staat boven de **First message**, zie "Scenario" hieronder), en de voorbeelddialoog als tweede deel. Wanneer de kaart notities van de maker heeft, komen die eerst, weergegeven met de Markdown en CSS van de auteur (binnen dat paneel gehouden) en de naam van de auteur; vouw ze weg als ze het verhaal verpesten, en de kaart onthoudt dat op dit apparaat. Een kaart met notities in meerdere talen toont een talenrij. Onder de naam is **Nickname** (kaart v3) wat de chat het personage noemt en wat {{char}} leest, zodat de naam zelf het idee van de kaart kan beschrijven. Roleplay settings > Chat behaviour, onder **More**, "Nickname only in {{char}}" houdt de kaartnaam in de chat en gebruikt de bijnaam alleen voor {{char}}.
 - **Profile**: dezelfde beschrijving opgesplitst in gestructureerde velden (identiteit, uiterlijk, doelen). Elke opslag schrijft ze terug naar de kaarttekst. Een vertellerskaart kan hier een hele cast beschrijven. Zie "Het tabblad Profile" hieronder.
 - **Soul**: hoe het personage op je reageert, plus gewoonten. Zie [[soul]].
 - **Memory**: afgeronde chats die het personage zich herinnert. Zie [[memory]].
@@ -53,6 +53,14 @@ De editor heeft zes tabbladen:
 - **Advanced**: persoonlijkheid, prompts voor deze kaart, maker en versie, en regex.
 
 Een kaart kan meerdere personages tegelijk spelen (een verteller of spelleider). Onder Colors geeft "Voices" elke spreker zijn eigen kleur. Als je geen stemmen opgeeft, doet de chat het voor je: een kaart met meerdere personages (secties vernoemd naar elk) kleurt de regels van elk personage vanzelf, elk met een andere kleur, bewaard bij de chat. In elke andere chat open je het chatmenu, "Voice colors", en zet je de schakelaar aan; "Spread colors" geeft iedereen die je niet hebt gekozen een andere kleur. Dit vereist het Relationship-dashboard, dat de lijst met personages levert. Als stemmen zijn ingekleurd, krijgt een regel de kleur van wie hem uitspreekt: de naam waarmee hij opent ("Rhea:"), een naam naast een spreekwerkwoord ("— Nee, — zegt Esh"), of een zij of hij die wijst naar het ene personage van dat geslacht dat eerder in hetzelfde antwoord is genoemd ("— Goed, — zegt ze"). Een spreker die helemaal niet op de lijst staat (een voorbijganger die alleen in het verhaal wordt genoemd) krijgt een eigen kleur, telkens dezelfde, los van de kleuren die al gebruikt worden. Iemand zonder enige naam ("— Ga zitten, — zegt de vrouw met de bril, terwijl ze naar Natsumi kijkt") houdt de themakleur: een naam verderop in de vertelling leent hun niet zijn kleur. Een regel die niemand noemt, houdt de kleur van de vorige spreker; voordat iemand is genoemd, blijft de themakleur. Als het verhaal een personage met een andere naam noemt dan de kaart (de kaart heet "Aphrodite", het verhaal zegt "Ada"), kan de chat twee personen tonen en ze apart kleuren. Twee manieren om ze één te maken: open in het Relationship-dashboard het menu van het personage en kies "Same person as...", of voeg aan de kaart een regel toe zoals "Also called: Ada", zodat de naam vanaf het eerste antwoord bekend is. Een kort woord tussen aanhalingstekens midden in een zin ("noemde het «verraad» en vertrok") wordt als term gelezen, niet als spraak, en krijgt geen kleur. Om te zien waarom een regel zijn kleur kreeg, open je het chatmenu, "Voice colors", en zet je "Show who speaks and why" aan: een klein teken na elk citaat noemt de spreker en de regel.
+
+## Scenario
+
+Het scenario zegt waar en wanneer het verhaal begint. Het staat in Core, boven de **First message**. Als je de editor zelf hebt ingericht, blijft jouw volgorde staan.
+
+**Where it goes** kiest waar in de prompt de tekst wordt verstuurd. **Where the preset puts it** is de gebruikelijke keuze. **Before the system prompt** zet het helemaal vooraan, **After the system prompt** vlak boven het eerste bericht van de chat, en **Inside the chat history** plaatst het tussen de berichten, met **Messages from the end** en **Sent as** (System, You of Character). Een groepschat volgt altijd de preset.
+
+**Fill it** schrijft een scenario voor je, of **Write another** als er al een is. Zeg waar het over moet gaan, of laat dat leeg. Het sluit aan bij het eerste bericht en gebruikt het tekstmodel uit "Models" in het tabblad Profile. Je krijgt een voorstel dat je kunt bewerken en kiest dan **Use it** (of **Replace the scenario**), **Add as a variant** of **Dismiss**. De kaart verandert pas als je kiest.
 
 ## Voorbeelddialoog
 

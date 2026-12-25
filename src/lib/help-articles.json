@@ -101,8 +101,8 @@
         "uk": "Відкрийте будь-яку картку в редакторі; рядок вкладок розташований над панелями."
       },
       "details": {
-        "en": "Core holds the card text, scenario and greetings; its second part is Example dialogue, where “Fill it” reads the whole card and proposes four short scenes in the character's voice, which you review before anything changes. Profile holds the structured fields and Relations. Soul holds rating and habits. Memory holds finished chats. Lorebook holds linked books. Look & voice holds Sprites, Gallery, Colors (with the character's CSS) and Voice. Advanced holds the personality, the prompts of this card, creator and version, and Regex. On a phone it is the same row; it scrolls sideways.\n\nAbove the tabs are the card's name, its size in tokens (press it for the token report), its chats, Actions and Chat. Actions holds Translate, Versions, Token report, Duplicate, Export, Copy the id, Arrange the blocks and Delete.",
-        "uk": "«Головне» містить текст картки, сценарій і привітання; друга його частина — «Приклад діалогу», де кнопка «Заповнити» читає всю картку й пропонує чотири короткі сцени голосом персонажа, які ви переглядаєте, перш ніж щось зміниться. «Профіль» — структуровані поля та стосунки. «Душа» — оцінка й звички. «Пам’ять» — завершені чати. «Лорбук» — пов’язані книги. «Вигляд і голос» — спрайти, галерея, кольори (з CSS персонажа) і голос. «Додатково» — особистість, промпти цієї картки, автор і версія, а також регекс. На телефоні це той самий рядок, він гортається вбік.\n\nНад вкладками стоять ім’я картки, її розмір у токенах (натисніть, щоб відкрити звіт), її чати, «Дії» та «Чат». У «Діях»: переклад, версії, звіт про токени, копія, експорт, id, розстановка блоків і видалення."
+        "en": "Core holds the card text, scenario and greetings. Scenario stands above the first message, with “Where it goes” to choose its place in the prompt and “Fill it” to propose one that you review. Core's second part is Example dialogue, where “Fill it” reads the whole card and proposes four short scenes in the character's voice, which you review before anything changes. Profile holds the structured fields and Relations. Soul holds rating and habits. Memory holds finished chats. Lorebook holds linked books. Look & voice holds Sprites, Gallery, Colors (with the character's CSS) and Voice. Advanced holds the personality, the prompts of this card, creator and version, and Regex. On a phone it is the same row; it scrolls sideways.\n\nAbove the tabs are the card's name, its size in tokens (press it for the token report), its chats, Actions and Chat. Actions holds Translate, Versions, Token report, Duplicate, Export, Copy the id, Arrange the blocks and Delete.",
+        "uk": "«Головне» містить текст картки, сценарій і привітання. Сценарій стоїть над першим повідомленням: «Куди вставляти» задає його місце в промпті, а «Заповнити» пропонує текст, який ви переглядаєте. Друга частина «Головного» — «Приклад діалогу», де кнопка «Заповнити» читає всю картку й пропонує чотири короткі сцени голосом персонажа, які ви переглядаєте, перш ніж щось зміниться. «Профіль» — структуровані поля та стосунки. «Душа» — оцінка й звички. «Пам’ять» — завершені чати. «Лорбук» — пов’язані книги. «Вигляд і голос» — спрайти, галерея, кольори (з CSS персонажа) і голос. «Додатково» — особистість, промпти цієї картки, автор і версія, а також регекс. На телефоні це той самий рядок, він гортається вбік.\n\nНад вкладками стоять ім’я картки, її розмір у токенах (натисніть, щоб відкрити звіт), її чати, «Дії» та «Чат». У «Діях»: переклад, версії, звіт про токени, копія, експорт, id, розстановка блоків і видалення."
       },
       "extends": "help.card-editor",
       "related": [
@@ -125,6 +125,11 @@
           "path": "src/components/views/character-editor.tsx",
           "lines": "296-296",
           "quote": "const shownTabs = sorted.filter((p) => !(c.isGroup && ['profile', 'soul', 'memory'].includes(p))) as EditorTab[]"
+        },
+        {
+          "path": "src/components/character/scenario-fill.tsx",
+          "lines": "73-73",
+          "quote": "\"Fill it\": one model call proposes the scenario; the card changes only by the buttons of the proposal."
         }
       ]
     },
@@ -388,17 +393,17 @@
       "sources": [
         {
           "path": "src/components/views/character-editor.tsx",
-          "lines": "666-666",
+          "lines": "672-672",
           "quote": "TabsContent value=\"colors\" className=\"flex flex-col gap-3\""
         },
         {
           "path": "src/components/views/character-editor.tsx",
-          "lines": "685-685",
+          "lines": "691-691",
           "quote": "{([['name', t('ce.colorName')], ['dialogue', t('ce.colorDialogue')], ['bubble', t('ce.colorBubble')]] as const).map(([key, label]) => ("
         },
         {
           "path": "src/components/views/character-editor.tsx",
-          "lines": "706-706",
+          "lines": "712-712",
           "quote": "VoicesEditor voices={c.voices ?? []} onChange={(voices) => up({ voices })}"
         },
         {
@@ -7468,7 +7473,7 @@
         },
         {
           "path": "plugins/profile/plugin.js",
-          "lines": "273-273",
+          "lines": "280-280",
           "quote": "if (app) return { model: app, source: \"app\" };"
         },
         {
@@ -7689,7 +7694,7 @@
         },
         {
           "path": "src/components/views/character-editor.tsx",
-          "lines": "788-788",
+          "lines": "794-794",
           "quote": "up({ gallery: c.gallery.filter((x) => x.id !== lightboxItem.id) })"
         }
       ]

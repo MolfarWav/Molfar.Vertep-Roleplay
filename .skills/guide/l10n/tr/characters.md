@@ -1,4 +1,4 @@
-<!-- source: d11cb43f8739 -->
+<!-- source: 5d6b2dded1b1 -->
 # Karakterler, personalar ve gruplar
 
 Oynadığınız her şey dört bölümde yaşar: Characters, Groups, Personas ve Marketplace. Bu sayfa her birinin ne için olduğunu anlatır; *Your characters*, *The card editor tabs* ve *Groups of characters* Yardım makalelerinde ayrıntılar bulunur.
@@ -44,7 +44,7 @@ Yerleşik ajan Molfar, tüm dosyayı okumadan bir kartta, onun alışkanlıklar�
 
 Düzenleyicinin altı sekmesi vardır:
 
-- **Core**: kart metni, senaryo ve karşılama, ve ikinci parçası olarak örnek diyalog. Kartta yaratıcı notları varsa, önce onlar gelir; yazarın Markdown ve CSS'iyle (o panelin içinde tutulur) ve yazarın adıyla gösterilir; hikâyeyi bozuyorlarsa katlayın, kart bunu bu cihazda hatırlar. Birkaç dilde notu olan bir kart bir dil satırı gösterir. Adın altında **Nickname** (kart v3), sohbetin karakteri çağırdığı addır ve {{char}} onu okur; böylece adın kendisi kartın fikrini anlatabilir. Roleplay settings > Chat behaviour, **More** altında, "Nickname only in {{char}}" sohbette kart adını tutar ve takma adı yalnızca {{char}} için kullanır.
+- **Core**: kart metni, senaryo ve karşılama (**Scenario** bloğu **First message**'ın üstünde durur, aşağıdaki "Senaryo" bölümüne bakın), ve ikinci parçası olarak örnek diyalog. Kartta yaratıcı notları varsa, önce onlar gelir; yazarın Markdown ve CSS'iyle (o panelin içinde tutulur) ve yazarın adıyla gösterilir; hikâyeyi bozuyorlarsa katlayın, kart bunu bu cihazda hatırlar. Birkaç dilde notu olan bir kart bir dil satırı gösterir. Adın altında **Nickname** (kart v3), sohbetin karakteri çağırdığı addır ve {{char}} onu okur; böylece adın kendisi kartın fikrini anlatabilir. Roleplay settings > Chat behaviour, **More** altında, "Nickname only in {{char}}" sohbette kart adını tutar ve takma adı yalnızca {{char}} için kullanır.
 - **Profile**: aynı açıklamanın yapılandırılmış alanlara bölünmüş hali (kimlik, görünüm, hedefler). Her kayıt bunları kart metnine geri yazar. Bir anlatıcı kartı burada bütün bir kadroyu tanımlayabilir. Aşağıda "Profile sekmesi" bölümüne bakın.
 - **Soul**: karakterin size nasıl tepki verdiği, artı alışkanlıklar. Bkz. [[soul]].
 - **Memory**: karakterin hatırladığı bitmiş sohbetler. Bkz. [[memory]].
@@ -53,6 +53,14 @@ Düzenleyicinin altı sekmesi vardır:
 - **Advanced**: kişilik, bu karta özel istemler, yaratıcı ve sürüm, ve regex.
 
 Bir kart aynı anda birkaç karakteri oynatabilir (bir anlatıcı veya oyun yöneticisi). Colors altında "Voices" her konuşmacıya kendi rengini verir. Hiç ses listelemezseniz sohbet bunu sizin için yapar: birkaç karakter barındıran bir kart (her biri adına göre adlandırılmış bölümlerle) her karakterin satırlarını kendiliğinden renklendirir, her biri farklı bir renkle ve sohbetle birlikte saklanır. Başka herhangi bir sohbette sohbet menüsünü açın, "Voice colors" ve anahtarı açın; "Spread colors" seçmediklerinizin her birine farklı bir renk verir. Bunun için karakter listesini sağlayan Relationship dashboard gerekir. Sesler renklendirildiğinde bir satır, onu söyleyenin rengini alır: satırın başındaki ad ("Rhea:"), konuşma fiilinin yanındaki ad ("— Hayır, — diyor Esh") veya aynı yanıtta daha önce adı geçen, o cinsiyetten tek karaktere işaret eden o ("— Tamam, — diyor o"). Listede hiç olmayan bir konuşmacı (yalnızca hikâyede adı geçen bir geçen kişi) her seferinde aynı, kullanılmış renklerden uzak kendi rengini alır. Hiç adı olmayan biri ("— Otur, — diyor gözlüklü kadın, Natsumi'ye bakarak) temanın rengini korur: anlatımda daha ileride geçen bir ad ona kendi rengini vermez. Kimseyi adlandırmayan bir satır önceki konuşmacının rengini korur; kimse adlandırılana kadar temanın rengi kalır. Hikâye bir karaktere kartta olandan farklı bir ad verirse (kartta "Afrodit", hikâyede "Ada"), sohbet iki kişi listeleyip ayrı renklendirebilir. İkisini tek yapmanın iki yolu: Relationship panelinde karakterin menüsünü açıp "Same person as..." seçin veya karta "Also called: Ada" gibi bir satır ekleyin; böylece ad ilk yanıttan itibaren bilinir. Bir cümlenin ortasında tırnak içindeki kısa bir sözcük ("buna «ihanet» dedi ve gitti") konuşma değil terim olarak okunur ve renklendirilmez. Bir satırın neden o rengi aldığını görmek için sohbet menüsünü açın, "Voice colors" seçin ve "Show who speaks and why" anahtarını açın: her alıntının ardındaki küçük işaret konuşmacıyı ve kuralı gösterir.
+
+## Senaryo
+
+Senaryo, hikâyenin nerede ve ne zaman başladığını söyler. Core'da, **First message**'ın üstündedir. Düzenleyiciyi kendiniz düzenlediyseniz, sıralamanız kalır.
+
+**Where it goes** metnin istemde nereye gönderileceğini seçer. **Where the preset puts it** olağan seçimdir. **Before the system prompt** onu en başa koyar, **After the system prompt** sohbetin ilk mesajının hemen üstüne, **Inside the chat history** ise mesajların arasına yerleştirir; **Messages from the end** ve **Sent as** (System, You veya Character) ile birlikte. Bir grup sohbeti her zaman ön ayarı izler.
+
+**Fill it** sizin için bir senaryo yazar, zaten bir tane varsa **Write another**. Neyle ilgili olması gerektiğini söyleyin veya boş bırakın. İlk mesajla uyumludur ve Profile sekmesindeki "Models" içindeki metin modelini kullanır. Düzenleyebileceğiniz bir öneri alırsınız, sonra **Use it** (veya **Replace the scenario**), **Add as a variant** ya da **Dismiss**'i seçin. Siz seçene kadar kart değişmez.
 
 ## Örnek diyalog
 

@@ -2,6 +2,15 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.227.0 (2026-12-25)
+
+The Soul tab opens and edits again, and the scenario of a card is easy to find.
+
+- New: **Where it goes, for the scenario.** A card can send its scenario before the system prompt, after it or inside the chat history, a set number of messages from the end. By default the preset still decides, and group chats always follow the preset.
+- New: **Fill it for the scenario.** One model call proposes how the story starts, in step with the first message, with an optional wish. You edit the text and choose whether to use it, add it as a variant or dismiss it.
+- Changed: **the Scenario block stands above the First message** in the card editor, where it is easy to find. A layout you arranged yourself keeps its own order.
+- Fixed: the Soul tab closed with "Maximum update depth exceeded" on the first edit of a saved soul (since 4.210.0).
+
 ## 4.226.0 (2026-12-25)
 
 A new character, written part by part (Molfar.Vertep#629).
