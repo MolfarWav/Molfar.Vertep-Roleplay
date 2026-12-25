@@ -6,9 +6,10 @@ import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { groupToCharacter } from "../src/lib/engine";
 import { partLabel } from "../src/lib/prompt-part-label";
 
+(globalThis as unknown as { location: unknown }).location ??= { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
+const { groupToCharacter } = await import("../src/lib/engine");
 const { handleRoute, depthPromptOf, cleanPromptBoard } = await import(new URL("../plugins/engine/plugin.js", import.meta.url).href);
 
 let root: string;
