@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.229.0 (2026-12-25)
 
 The tail of the interface review: the whole app in Ukrainian, readable small print, plainer Plugins (Molfar.Vertep#715).
 
@@ -17,6 +17,7 @@ The tail of the interface review: the whole app in Ukrainian, readable small pri
 - Changed: the Worlds tab opens on your first saved world; without one it says what goes here and offers New world.
 - Changed: Tools shows a placeholder while the list of plugins loads instead of an empty page.
 - Fixed: "Reset look and settings" gives the look of a new install. It used to leave an older default.
+
 ## 4.228.0 (2026-12-25)
 
 The Depth prompt of a card and of a group does what its field says.

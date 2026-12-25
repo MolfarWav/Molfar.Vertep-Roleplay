@@ -7,9 +7,42 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.228.0'
+export const APP_VERSION = '4.229.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.whole-app-ukrainian',
+    since: '4.229.0',
+    help: 'setup',
+    keywords: { en: 'language ukrainian translation interface small text size readable', uk: 'мова українська переклад інтерфейс дрібний текст розмір читати' },
+    title: { en: 'The whole app speaks Ukrainian', uk: 'Увесь застосунок українською' },
+    body: {
+      en: 'With Ukrainian chosen, every screen, message and error is in Ukrainian: presets, regex scripts, the Marketplace, pictures and voice had English left in them. Help calls each button the way it is written on the screen, and no text is smaller than 12 px.',
+      uk: 'Якщо обрано українську, нею написані всі екрани, повідомлення й помилки: у пресетах, регексі, Маркеті, картинках і голосі ще лишалася англійська. Довідка називає кожну кнопку так, як вона підписана на екрані, а найдрібніший текст тепер має 12 px.',
+    },
+  },
+  {
+    id: 'new.plugins-plain',
+    since: '4.229.0',
+    help: 'setup',
+    keywords: { en: 'plugins tools permissions what it does models chats online details', uk: 'плагіни інструменти дозволи що робить моделі чати інтернет подробиці деталі' },
+    title: { en: 'What a plugin does, in plain words', uk: 'Що робить плагін: простими словами' },
+    body: {
+      en: 'Tools, Plugins now says what each plugin does with your data: uses your models, works in your chats, goes online. Its id, permissions and sites are under Details.',
+      uk: '«Інструменти», «Плагіни» тепер кажуть, що кожен плагін робить із вашими даними: користується вашими моделями, працює у ваших чатах, виходить в інтернет. Ідентифікатор, дозволи й сайти сховано під «Подробиці».',
+    },
+  },
+  {
+    id: 'new.personality-in-core',
+    since: '4.229.0',
+    help: 'characters',
+    keywords: { en: 'personality summary card editor core advanced moved description', uk: 'короткий опис характеру редактор картки головне додатково перенесено опис' },
+    title: { en: 'The short personality moved to Core', uk: 'Короткий опис характеру тепер у «Головному»' },
+    body: {
+      en: 'In the card editor the personality summary stands right under the description. It used to be in Advanced.',
+      uk: 'У редакторі картки короткий опис характеру стоїть одразу під описом. Раніше він був у «Додатково».',
+    },
+  },
   {
     id: 'new.depth-prompt',
     since: '4.228.0',
