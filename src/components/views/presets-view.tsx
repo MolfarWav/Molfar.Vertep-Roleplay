@@ -526,8 +526,8 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
               'flex flex-col rounded-md border border-l-4',
               TONES[s.marker ? 'sky' : s.role === 'user' ? 'amber' : s.role === 'assistant' ? 'emerald' : 'violet'].fill,
               !s.enabled && 'opacity-50',
-              expandedId === s.id && 'border-primary/60',
-              dragId === s.id && 'opacity-50 ring-1 ring-primary/50',
+              expandedId === s.id && 'border-cta/60',
+              dragId === s.id && 'opacity-50 ring-1 ring-cta/50',
             )}
           >
             {/* Row header — grab anywhere to drag, click to expand */}
@@ -745,7 +745,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                   ))}
                 </div>
 
-                <div className="flex flex-col gap-2 rounded-md border border-primary/40 bg-primary/5 px-2.5 py-2">
+                <div className="flex flex-col gap-2 rounded-md border border-cta/40 bg-cta/5 px-2.5 py-2">
                   <div className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground">
                     <span>{t('u.presetsView.triggers')}</span>
                     {triggerOptions.map((tg) => (
@@ -754,7 +754,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                         type="button"
                         disabled={ro}
                         onClick={() => upSection(s.id, { injectionTriggers: s.injectionTriggers.includes(tg) ? s.injectionTriggers.filter((x) => x !== tg) : [...s.injectionTriggers, tg] })}
-                        className={cn('rounded-full border px-1.5 py-0.5', s.injectionTriggers.includes(tg) ? 'border-primary bg-primary/15 text-primary' : 'border-border')}
+                        className={cn('rounded-full border px-1.5 py-0.5', s.injectionTriggers.includes(tg) ? 'border-cta bg-cta/15 text-cta' : 'border-border')}
                       >
                         {tg}
                       </button>
@@ -765,7 +765,7 @@ function SectionEditor({ preset, onSelect }: { preset: Preset; onSelect?: (id: s
                     </label>
                   </div>
 
-                  <div className="border-t border-primary/20 pt-1.5">
+                  <div className="border-t border-cta/20 pt-1.5">
                     <Button
                       variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground hover:text-foreground"
                       disabled={ro}

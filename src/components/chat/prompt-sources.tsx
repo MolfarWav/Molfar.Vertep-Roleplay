@@ -70,7 +70,7 @@ function SourceRow({ row, active, onPick, total, cacheState }: { row: Row; activ
       className={cn(
         'grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 rounded-md px-2 py-1 text-left text-xs',
         clickable && 'hover:bg-muted/60',
-        active && 'bg-primary/10 ring-1 ring-primary/30',
+        active && 'bg-cta/10 ring-1 ring-cta/30',
         !clickable && 'cursor-default',
       )}
     >
@@ -266,7 +266,7 @@ export function MarkedPre({ text, spans, parts, active, scrollToActive }: {
           key={`${span.start}-${span.part}`}
           data-part={span.part}
           title={part ? `${partLabel(part.label)}${part.detail ? ` — ${part.detail}` : ''}` : undefined}
-          className={cn('rounded-[2px] text-inherit', on ? cn(k.markActive, 'ring-2 ring-primary/40') : k.mark)}
+          className={cn('rounded-[2px] text-inherit', on ? cn(k.markActive, 'ring-2 ring-cta/40') : k.mark)}
         >
           {text.slice(start, end)}
         </mark>,

@@ -730,7 +730,7 @@ export function Composer({ chatId }: { chatId: ID }) {
             Continue and Another stay in the "+" menu, so the composer keeps to two rows */}
         {wide && !isStreaming && (
           <div className="flex min-w-0 items-center gap-1" role="group" aria-label={t('composer.quickMoves')}>
-            <Button variant="outline" size="sm" className="h-9 gap-1 max-md:h-11 max-sm:hidden border-primary/50 bg-primary/15 px-2.5 text-xs font-semibold text-primary hover:bg-primary/25 hover:text-primary" onClick={() => continueReply(chatId)} title={t('composer.continueTitle')}>
+            <Button variant="outline" size="sm" className="h-9 gap-1 max-md:h-11 max-sm:hidden border-cta/50 bg-cta/15 px-2.5 text-xs font-semibold text-cta hover:bg-cta/25 hover:text-cta" onClick={() => continueReply(chatId)} title={t('composer.continueTitle')}>
               <CaretDoubleRight className="size-4" aria-hidden="true" /><span className="max-[380px]:sr-only">{t('composer.continue')}</span>
             </Button>
             <Button variant="outline" size="sm" className="h-9 gap-1 max-md:h-11 border-group/50 bg-group/15 px-2.5 text-xs font-semibold text-group hover:bg-group/25 hover:text-group" onClick={writeForMe} title={t('composer.writeForMeTitle')}>

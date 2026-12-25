@@ -672,7 +672,7 @@ export function FactItem({ fact, ctl, compact = false, slot = '' }: { fact: LitF
     <div
       data-testid="fact-row"
       data-fact-id={slot === '' ? fact.id : undefined}
-      className={cn('group rounded-md border border-border bg-card transition-shadow', compact ? 'px-2.5 py-1.5' : 'px-3 py-2', slot === '' && ctl.flashId === fact.id && 'ring-2 ring-primary')}
+      className={cn('group rounded-md border border-border bg-card transition-shadow', compact ? 'px-2.5 py-1.5' : 'px-3 py-2', slot === '' && ctl.flashId === fact.id && 'ring-2 ring-cta')}
     >
       <div className="flex items-start gap-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">

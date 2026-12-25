@@ -146,7 +146,7 @@ export function WorkerLine({
 
       {(rebuilding || worker?.rebuild) && (
         <div className="flex flex-col gap-1.5">
-          <div className="text-xs text-primary">
+          <div className="text-xs text-cta">
             {t('lit.w.rebuild', { n: buildN, total: buildTotal })}
           </div>
           <div className="h-1 overflow-hidden rounded bg-muted">

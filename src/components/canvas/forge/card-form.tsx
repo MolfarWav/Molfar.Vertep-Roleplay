@@ -402,7 +402,7 @@ function ExtractForm({ p, set, onParams }: { p: Params; set: (patch: Params) => 
             const on = flags.includes(f)
             return (
               <button key={f} type="button" aria-pressed={on} onClick={() => toggle(f)} data-testid={`extract-flag-${f}`}
-                className={cn('flex min-h-8 items-center gap-1.5 rounded-md border px-2 text-xs max-md:min-h-10', on ? 'border-primary bg-primary/10 text-foreground' : 'border-input text-muted-foreground hover:bg-muted')}>
+                className={cn('flex min-h-8 items-center gap-1.5 rounded-md border px-2 text-xs max-md:min-h-10', on ? 'border-cta bg-cta/10 text-foreground' : 'border-input text-muted-foreground hover:bg-muted')}>
                 <b className="font-mono">{f}</b>{t(`fg.extract.flag.${f}` as MsgKey)}
               </button>
             )

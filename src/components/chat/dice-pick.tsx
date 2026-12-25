@@ -71,7 +71,7 @@ export function DicePickButton({ chatId, disabled }: { chatId: string; disabled:
                 type="button"
                 aria-pressed={active}
                 onClick={() => { setDicePick(chatId, active ? null : p); setOpen(false) }}
-                className={cn('flex min-h-10 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left outline-none hover:border-foreground/50 focus-visible:ring-2 focus-visible:ring-ring', active ? 'border-primary bg-primary/10' : 'border-border')}
+                className={cn('flex min-h-10 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left outline-none hover:border-foreground/50 focus-visible:ring-2 focus-visible:ring-ring', active ? 'border-cta bg-cta/10' : 'border-border')}
               >
                 {p.pick === 'none' ? <Prohibit className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" /> : <DiceFive className="size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />}
                 <span className="min-w-0">
@@ -94,7 +94,7 @@ export function DicePickChip({ chatId }: { chatId: string }) {
   const pick = useDicePick((s) => s.chats[chatId])
   if (!pick) return null
   return (
-    <div className="mb-1.5 flex min-w-0 items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 py-0.5 pl-2 pr-1 text-xs" role="status" data-testid="dice-pick-chip">
+    <div className="mb-1.5 flex min-w-0 items-center gap-1.5 rounded-md border border-cta/40 bg-cta/10 py-0.5 pl-2 pr-1 text-xs" role="status" data-testid="dice-pick-chip">
       {pick.pick === 'none' ? <Prohibit className="size-3.5 shrink-0" aria-hidden="true" /> : <DiceFive className="size-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />}
       <span className="min-w-0 flex-1">{t('world.pick.armed', { what: t(keyOf(pick)) })}</span>
       <button

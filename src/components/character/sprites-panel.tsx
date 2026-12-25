@@ -55,7 +55,7 @@ function SpriteCell({ s, isDefault, onZoom, onDefault, onDelete, onReplace }: {
         <div className="flex size-16 items-center justify-center rounded bg-muted text-caption text-muted-foreground">{t('sprites.slotEmpty')}</div>
       )}
       <span className="flex w-full min-w-0 items-center gap-1 text-caption">
-        <button type="button" className="min-w-0 flex-1 truncate text-left hover:text-primary max-md:min-h-8" title={t('sprites.slotDefault')} onClick={onDefault}>
+        <button type="button" className="min-w-0 flex-1 truncate text-left hover:text-cta max-md:min-h-8" title={t('sprites.slotDefault')} onClick={onDefault}>
           {s.name}
         </button>
         {isDefault && <Badge variant="secondary" className="text-caption">{t('sprites.defBadge')}</Badge>}
@@ -256,7 +256,7 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
 
   return (
     <div
-      className={`flex flex-col gap-3 rounded-md ${dragging ? 'ring-2 ring-primary/60 ring-offset-2 ring-offset-background' : ''}`}
+      className={`flex flex-col gap-3 rounded-md ${dragging ? 'ring-2 ring-cta/60 ring-offset-2 ring-offset-background' : ''}`}
       onDragOver={(e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true) } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false) }}
       onDrop={(e) => { if (e.dataTransfer.files.length) { e.preventDefault(); setDragging(false); if (!busy) void filesOfDrop(e.dataTransfer).then(choose, (err) => toast.error(String((err as Error)?.message ?? err))) } }}

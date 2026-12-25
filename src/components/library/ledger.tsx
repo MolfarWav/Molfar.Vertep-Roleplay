@@ -240,7 +240,7 @@ export function LedgerChat({
                   className={cn(
                     'inline-flex min-h-9 items-center gap-1.5 rounded-md border px-2.5 text-xs transition-colors',
                     tab === id
-                      ? 'border-primary/50 bg-accent text-foreground'
+                      ? 'border-cta/50 bg-accent text-foreground'
                       : 'border-border text-muted-foreground hover:bg-accent/50'
                   )}
                 >

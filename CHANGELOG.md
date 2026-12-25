@@ -12,6 +12,9 @@ The tail of the interface review: the whole app in Ukrainian, readable small pri
 - Changed: **Tools, Plugins says in plain words what a plugin does with your data** ("Uses your models", "Works in your chats", "Goes online"). Its id, permissions and sites are under Details.
 - Changed: on a phone the arrows between versions of a reply are 40 px wide.
 - Changed: the Soul tab's link to the notices opens the right group of the Dashboard's settings.
+- Changed: what is picked is cyan everywhere in the Vertep theme: about 70 places (chips, tiles, maps, the preset's choices) still marked it red. A favourite's star is amber in every list.
+- Changed: a card's short personality stands under its description in Core; it was in Advanced.
+- Changed: the Worlds tab opens on your first saved world; without one it says what goes here and offers New world.
 - Changed: Tools shows a placeholder while the list of plugins loads instead of an empty page.
 - Fixed: "Reset look and settings" gives the look of a new install. It used to leave an older default.
 ## 4.228.0 (2026-12-25)

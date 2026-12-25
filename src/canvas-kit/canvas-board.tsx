@@ -436,7 +436,7 @@ export function CanvasBoard({
             const hot = insertTarget === e.id
             return (
               <g key={e.id}>
-                <path d={p.d} fill="none" stroke={selected || hot ? 'var(--primary)' : 'var(--muted-foreground)'} strokeWidth={selected || hot ? 3 : 2} strokeDasharray={hot ? '6 4' : undefined} />
+                <path d={p.d} fill="none" stroke={selected || hot ? 'var(--cta)' : 'var(--muted-foreground)'} strokeWidth={selected || hot ? 3 : 2} strokeDasharray={hot ? '6 4' : undefined} />
                 <path
                   d={p.d}
                   fill="none"
@@ -450,7 +450,7 @@ export function CanvasBoard({
             )
           })}
           {drag?.type === 'wire' && drag.startPort && dragEnd && (
-            <path d={curve(drag.startPort, dragEnd)} fill="none" stroke="var(--primary)" strokeWidth={2} strokeDasharray="6 4" />
+            <path d={curve(drag.startPort, dragEnd)} fill="none" stroke="var(--cta)" strokeWidth={2} strokeDasharray="6 4" />
           )}
         </svg>
         {graph.nodes.map(n => {

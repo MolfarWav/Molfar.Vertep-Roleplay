@@ -689,7 +689,7 @@ export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
                 onClick={() => { if (!inWork || (inDraft && !overlaid)) review(); setSelected(name) }}
                 className={cn(
                   'flex items-center gap-1.5 border px-2.5 py-1 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
-                  on ? 'border-primary bg-primary/15' : 'border-border hover:bg-muted',
+                  on ? 'border-cta bg-cta/15' : 'border-border hover:bg-muted',
                   (proposed || isUpdate || noSoul) && 'border-dashed',
                   noSoul && 'text-muted-foreground',
                 )}
@@ -721,7 +721,7 @@ export function SoulTab({ c, tasks, active, onStatus, onSide, layout }: {
             title={t('lit.portrait.change')}
             aria-label={`${selName}: ${t('lit.portrait.change')}`}
             data-testid="soul-portrait"
-            className="group relative shrink-0 rounded-md outline-none hover:ring-2 hover:ring-primary focus-visible:ring-2 focus-visible:ring-ring/60"
+            className="group relative shrink-0 rounded-md outline-none hover:ring-2 hover:ring-cta focus-visible:ring-2 focus-visible:ring-ring/60"
           >
             <AvatarImg name={selName} url={portraits.get(selName.toLowerCase())} className="size-16 rounded-md after:rounded-md" />
             <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-md bg-black/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">

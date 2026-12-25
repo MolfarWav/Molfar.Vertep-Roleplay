@@ -35,7 +35,7 @@ export const FIELD_PANEL: Partial<Record<keyof Character, string>> = {
   name: 'core', tags: 'core', description: 'core', descVariants: 'core', firstMessage: 'core', altGreetings: 'core', groupGreetings: 'core', avatar: 'core', scenario: 'core', scenarioVariants: 'core', scenarioPlace: 'core',
   exampleDialogue: 'dialogue',
   systemPromptOverride: 'advanced', postHistoryInstructions: 'advanced', depthPrompt: 'advanced',
-  personality: 'advanced', personalityVariants: 'advanced', creatorNotes: 'advanced', creator: 'advanced', version: 'advanced',
+  personality: 'core', personalityVariants: 'core', creatorNotes: 'advanced', creator: 'advanced', version: 'advanced',
   css: 'colors', colors: 'colors',
   expressions: 'sprites', defaultExpression: 'sprites', outfit: 'sprites',
   gallery: 'gallery',
@@ -55,7 +55,7 @@ export function changedPanels(base: Character, patch: CardPatch): Set<string> {
       if (!sameValue(ea.talkativeness, eb.talkativeness)) panels.add('advanced')
       continue
     }
-    if (k === 'description' || k === 'personality') panels.add(k === 'description' ? 'core' : 'advanced')
+    if (k === 'description' || k === 'personality') panels.add('core')
     const p = FIELD_PANEL[k]
     if (p) panels.add(p)
   }

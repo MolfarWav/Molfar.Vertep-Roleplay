@@ -46,7 +46,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, c
             className={cn(
               'border px-2.5 py-1 text-xs transition-colors outline-none max-md:min-h-10 focus-visible:ring-2 focus-visible:ring-ring/60',
               // the picked one must read at a glance on the dark theme too (#405: /15 was too faint at desktop width)
-              on ? 'border-primary bg-primary/25 font-medium text-foreground' : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground',
+              on ? 'border-cta bg-cta/25 font-medium text-foreground' : 'border-border text-muted-foreground hover:bg-muted hover:text-foreground',
               wasThis && 'outline outline-1 -outline-offset-1 outline-dashed outline-foreground/40',
             )}
             title={wasThis ? wasLabel : undefined}
@@ -113,7 +113,7 @@ export function RangeBar({ value, min, max, onChange, color, disabled, label, fi
         )}
       />
       <div
-        className="pointer-events-none absolute top-1/2 h-4 w-3 -translate-x-1/2 -translate-y-1/2 bg-foreground/80 [clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)] peer-focus-visible:bg-primary"
+        className="pointer-events-none absolute top-1/2 h-4 w-3 -translate-x-1/2 -translate-y-1/2 bg-foreground/80 [clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)] peer-focus-visible:bg-cta"
         style={{ left: pos(f) }}
         aria-hidden="true"
       />

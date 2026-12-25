@@ -195,7 +195,7 @@ function VariantChip({
       className={cn(
         'inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-caption transition-colors',
         active
-          ? 'border-primary/50 bg-primary/15 text-foreground'
+          ? 'border-cta/50 bg-cta/15 text-foreground'
           : 'border-border text-muted-foreground hover:text-foreground',
       )}
     >

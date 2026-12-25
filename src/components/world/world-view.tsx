@@ -115,6 +115,18 @@ function NoWorldChats({ className }: { className?: string }) {
   )
 }
 
+/** The Worlds tab before the first saved world: what goes here and the button that makes one. */
+function NoWorlds({ className, loading, onNew }: { className?: string; loading: boolean; onNew: () => void }) {
+  const t = useT()
+  if (loading) return <div className={cn('flex items-center justify-center p-4 text-sm text-muted-foreground', className)}>{t('chats.panel.loading')}</div>
+  return (
+    <div className={cn('flex flex-col items-center justify-center gap-3 p-6 text-center', className)} data-testid="no-worlds">
+      <p className="max-w-sm text-sm text-muted-foreground">{t('world.lib.what')}</p>
+      <Button size="lg" onClick={onNew}>{t('world.new.button')}</Button>
+    </div>
+  )
+}
+
 function ChatList({ items, listError, selectedId, onSelect, currentId }: ChatListProps) {
   const t = useT()
   const rel = useRelativeTime()
@@ -423,6 +435,11 @@ export function WorldView() {
   useEffect(() => {
     if (top === 'dm' && !profileId && defaultProfile) setProfileId(defaultProfile)
   }, [top, profileId, defaultProfile])
+  // and the Worlds tab on the first saved world, for the same reason
+  const firstWorld = Array.isArray(saved) ? saved[0]?.id : undefined
+  useEffect(() => {
+    if (top === 'worlds' && !worldId && firstWorld) setWorldId(firstWorld)
+  }, [top, worldId, firstWorld])
   const noChats = Array.isArray(items) && items.length === 0 && !listError
   const world = Array.isArray(saved) ? saved.find((w) => w.id === worldId) : undefined
   const buildingWorld = world ? undefined : building.find((w) => w.id === worldId)
@@ -480,7 +497,7 @@ export function WorldView() {
                 />
               </div>
             ) : (
-              <div className="flex flex-1 items-center justify-center p-4 text-sm text-muted-foreground">{t('world.lib.pick')}</div>
+              <NoWorlds className="flex-1" loading={saved === null} onNew={() => selectWorld(NEW_WORLD)} />
             )
           ) : top === 'dm' ? (
             onMemory ? (

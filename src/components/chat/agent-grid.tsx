@@ -33,7 +33,7 @@ export function GridWidget({ w, set, chatId }: { w: PanelWidget; set: Pick<Agent
             return (
               <button key={i} type="button" title={t('ag.grid.tap', { cell: name })} aria-label={t('ag.grid.tap', { cell: name })}
                 onClick={() => insertIntoComposer(chatId, tapText(w.send!, col, row, state))}
-                className={cn('flex aspect-square items-center justify-center overflow-hidden rounded-sm border text-xs font-semibold leading-none hover:ring-2 hover:ring-primary/60 focus-visible:ring-2 focus-visible:ring-primary max-md:min-h-9',
+                className={cn('flex aspect-square items-center justify-center overflow-hidden rounded-sm border text-xs font-semibold leading-none hover:ring-2 hover:ring-cta/60 focus-visible:ring-2 focus-visible:ring-cta max-md:min-h-9',
                   tile ? TONE_CLASS[tile.tone] : 'border-dashed border-border/60 text-muted-foreground')}>
                 {tile ? tile.mark : ''}
               </button>

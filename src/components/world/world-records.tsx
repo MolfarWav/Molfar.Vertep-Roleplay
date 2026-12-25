@@ -186,7 +186,7 @@ function RecordForm({ initial, past, busy, onSave, onCancel, onDelete, placeName
     <DialogTitle className="break-words pr-8 font-heading">{initial.name || t('world.rec.add')}</DialogTitle>
     <DialogDescription>{t('world.record.editHint')}</DialogDescription>
     <form
-      className="flex flex-col gap-3 rounded-md border border-primary/40 bg-card p-3"
+      className="flex flex-col gap-3 rounded-md border border-cta/40 bg-card p-3"
       onSubmit={(e) => { e.preventDefault(); if (ok && !busy) onSave(f) }}
       data-testid="record-form"
     >
@@ -450,7 +450,7 @@ function RecordCard({ r, editing, busy, onEdit, onCancel, onSave, onOp, onPin, p
         <button type="button" className="min-w-0 break-words text-left font-medium hover:underline" onClick={onEdit} disabled={busy}>{r.name}</button>
         <KindChip kind={r.kind} />
         {past && <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-caption leading-none text-muted-foreground">{t('world.past')}</span>}
-        {r.by === 'player' && <span className="rounded-full border border-primary/40 bg-primary/10 px-1.5 py-0.5 text-caption leading-none text-primary">{t('world.rec.byYou')}</span>}
+        {r.by === 'player' && <span className="rounded-full border border-cta/40 bg-cta/10 px-1.5 py-0.5 text-caption leading-none text-cta">{t('world.rec.byYou')}</span>}
         {r.status === 'dormant' && <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-caption leading-none text-muted-foreground" data-testid="record-dormant">{t('world.rec.tag.dormant')}</span>}
         {(r.kind === 'person' || r.kind === 'group') && r.relation && <span className={cn('rounded-full border px-1.5 py-0.5 text-caption leading-none', KIND_TONE[r.kind])} data-testid="record-relation">{t(`world.relation.${r.relation}` as MsgKey)}</span>}
         {r.kind === 'thing' && r.why && <span className={cn('rounded-full border px-1.5 py-0.5 text-caption leading-none', KIND_TONE.thing)} data-testid="record-why">{t(`world.why.${r.why}` as MsgKey)}</span>}
@@ -459,9 +459,9 @@ function RecordCard({ r, editing, busy, onEdit, onCancel, onSave, onOp, onPin, p
         {r.kind === 'person' && r.noReturn && <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-caption leading-none text-muted-foreground" data-testid="record-no-return">{t('world.rec.tag.noReturn')}</span>}
       </div>
       {r.pinned && !past ? (
-        <p className="mt-1 flex items-center gap-1.5 text-xs text-primary" data-testid="record-pinned">
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-cta" data-testid="record-pinned">
           <PushPin className="size-3.5" weight="fill" aria-hidden="true" />
-          <span className="rounded-full border border-primary/40 bg-primary/10 px-1.5 py-0.5 leading-none">{t('world.rec.pin')}</span>
+          <span className="rounded-full border border-cta/40 bg-cta/10 px-1.5 py-0.5 leading-none">{t('world.rec.pin')}</span>
         </p>
       ) : r.aliases.length === 0 && !past ? (
         <p className="mt-1 text-xs text-amber-600 dark:text-amber-400" data-testid="record-no-keys">{t('world.rec.noKeys')}</p>

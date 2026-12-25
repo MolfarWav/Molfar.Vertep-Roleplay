@@ -71,7 +71,7 @@ export const ChatShelf = forwardRef<HTMLDivElement, ChatShelfProps>(({
       data-guide="canvas.shelf"
       className={cn(
         'flex h-full w-[260px] flex-col border-r bg-card',
-        dropActive && 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+        dropActive && 'ring-2 ring-cta ring-offset-2 ring-offset-background'
       )}
     >
       <div className="flex items-center justify-between border-b px-3 py-2">

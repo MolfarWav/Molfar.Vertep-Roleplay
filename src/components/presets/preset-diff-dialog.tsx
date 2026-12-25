@@ -169,12 +169,12 @@ export function PresetDiffDialog({
                             className={cn(
                               'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] gap-2 px-3 py-1.5 text-xs',
                               i > 0 && 'border-t border-border',
-                              changed && 'bg-primary/5',
+                              changed && 'bg-cta/5',
                             )}
                           >
                             <span className="min-w-0 truncate capitalize text-muted-foreground">{r.label}</span>
                             <span className={cn('min-w-0 truncate font-mono', changed && 'text-foreground')}>{r.left}</span>
-                            <span className={cn('min-w-0 truncate font-mono', changed ? 'text-primary' : 'text-muted-foreground')}>
+                            <span className={cn('min-w-0 truncate font-mono', changed ? 'text-cta' : 'text-muted-foreground')}>
                               {r.right}
                             </span>
                           </div>

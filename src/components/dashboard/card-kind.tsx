@@ -44,7 +44,7 @@ export function CardKindMenu({ c }: { c: Character }) {
         className={cn(
           type
             ? cn(BADGE, KIND_COLOR[type].badge, KIND_COLOR[type].hover, 'cursor-pointer')
-            : 'inline-flex shrink-0 items-center gap-1 border border-dashed border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-primary/25 hover:text-foreground',
+            : 'inline-flex shrink-0 items-center gap-1 border border-dashed border-border px-2 py-0.5 text-xs text-muted-foreground hover:bg-cta/25 hover:text-foreground',
           'outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
         )}
       >

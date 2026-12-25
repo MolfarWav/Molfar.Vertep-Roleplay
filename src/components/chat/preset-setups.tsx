@@ -121,7 +121,7 @@ export function PresetSetupsBlock({ preset, current, onLoad }: { preset: Preset;
                     <Button variant={starred ? 'secondary' : 'ghost'} size="icon" className="shrink-0 max-md:size-10" disabled={busy}
                       aria-pressed={starred} aria-label={starred ? t('pc.setups.unstar') : t('pc.setups.star')} title={starred ? t('pc.setups.unstar') : t('pc.setups.star')}
                       onClick={() => star(x)}>
-                      <Star className={cn('size-3.5', starred && 'text-cta')} weight={starred ? 'fill' : 'regular'} aria-hidden="true" />
+                      <Star className={cn('size-3.5', starred && 'text-amber-500')} weight={starred ? 'fill' : 'regular'} aria-hidden="true" />
                     </Button>
                     <Button variant="ghost" size="icon" className="shrink-0 max-md:size-10" disabled={busy} aria-label={t('pc.setups.rename')} title={t('pc.setups.rename')}
                       onClick={() => { setEditing(x.id); setDraft(label(x)) }}>
@@ -175,7 +175,7 @@ export function SetupLoader({ preset, current, onLoad }: { preset: Preset; curre
           <SelectItem key={x.id} value={x.id}>
             <span className="flex w-full items-center gap-2">
               <span className="min-w-0 flex-1 truncate">{label(x)}</span>
-              {data.defaultId === x.id && <Star className="size-3 text-cta" weight="fill" aria-label={t('pc.setups.starred')} />}
+              {data.defaultId === x.id && <Star className="size-3 text-amber-500" weight="fill" aria-label={t('pc.setups.starred')} />}
             </span>
           </SelectItem>
         ))}

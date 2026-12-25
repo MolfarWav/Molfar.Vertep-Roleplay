@@ -384,7 +384,7 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
           <Button variant="ghost" size="sm" onClick={toggleFavorite} aria-pressed={group.favorite}>
             <Star
               weight={group.favorite ? 'fill' : 'regular'}
-              className={cn('size-4', group.favorite && 'text-primary')}
+              className={cn('size-4', group.favorite && 'text-amber-500')}
               aria-hidden="true"
             />
             <span className="hidden sm:inline">
@@ -413,7 +413,7 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
           <TabsList className="h-auto w-max flex-nowrap gap-1.5 bg-transparent p-0 group-data-horizontal/tabs:h-auto">
             {tabs.map(({ id, icon: Icon, label }) => (
               <TabsTrigger key={id} value={id} data-testid={`group-tab-${id}`}
-                className="h-10 flex-none gap-2 rounded-lg border border-border bg-card px-3 text-sm text-foreground shadow-sm after:hidden hover:border-primary/60 data-active:border-primary data-active:bg-primary data-active:text-primary-foreground dark:text-foreground dark:data-active:border-primary dark:data-active:bg-primary dark:data-active:text-primary-foreground">
+                className="h-10 flex-none gap-2 rounded-lg border border-border bg-card px-3 text-sm text-foreground shadow-sm after:hidden hover:border-group/60 data-active:border-group data-active:bg-group/20 data-active:text-foreground dark:text-foreground dark:data-active:border-group dark:data-active:bg-group/25 dark:data-active:text-foreground">
                 <Icon className="size-4 shrink-0" aria-hidden="true" />
                 <span>{label}</span>
               </TabsTrigger>
@@ -553,7 +553,7 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
                   <Fragment key={id}>
                   <div data-member={id} data-testid={`group-member-${id}`} onPointerDown={(e) => startDrag(e, id)}
                     onClick={(e) => { if (moved.current) { moved.current = false; return } if (!(e.target as HTMLElement).closest('[data-no-drag]')) setOpenMember(id) }}
-                    className={cn('cursor-pointer rounded-lg border bg-card select-none hover:border-primary/60', drag?.id === id ? 'border-primary opacity-70 shadow-lg' : 'border-border')}>
+                    className={cn('cursor-pointer rounded-lg border bg-card select-none hover:border-cta/60', drag?.id === id ? 'border-cta opacity-70 shadow-lg' : 'border-border')}>
                     <div className="flex flex-wrap items-center gap-2 p-2">
                       <span data-grip aria-hidden="true" className="-ml-1 flex size-10 shrink-0 cursor-grab touch-none items-center justify-center text-muted-foreground md:size-6">
                         <DotsSixVertical className="size-4" />

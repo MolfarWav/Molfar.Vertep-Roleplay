@@ -197,7 +197,7 @@ export function PersonaSectionBody({ section, b }: { section: PersonaSection; b:
                     type="button"
                     aria-pressed={p.boundCharacterIds.includes(c.id)}
                     onClick={() => update({ boundCharacterIds: p.boundCharacterIds.includes(c.id) ? p.boundCharacterIds.filter((x) => x !== c.id) : [...p.boundCharacterIds, c.id] })}
-                    className={cn('min-h-8 rounded-full border px-2.5 py-0.5 text-xs max-md:min-h-11', p.boundCharacterIds.includes(c.id) ? 'border-primary bg-primary/15 text-primary' : 'border-border text-muted-foreground')}
+                    className={cn('min-h-8 rounded-full border px-2.5 py-0.5 text-xs max-md:min-h-11', p.boundCharacterIds.includes(c.id) ? 'border-cta bg-cta/15 text-cta' : 'border-border text-muted-foreground')}
                   >
                     {c.name}
                   </button>

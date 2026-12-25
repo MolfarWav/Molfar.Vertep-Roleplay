@@ -129,7 +129,7 @@ function ChatRow({
     <div
       className={cn(
         "group flex items-start gap-2 rounded-md border px-2.5 py-2 transition-colors",
-        isCurrent ? "border-primary/50 bg-accent/60" : "border-transparent hover:bg-accent/40",
+        isCurrent ? "border-cta/50 bg-accent/60" : "border-transparent hover:bg-accent/40",
       )}
       style={{ marginLeft: depth * 20 }}
     >

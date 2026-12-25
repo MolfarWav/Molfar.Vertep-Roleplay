@@ -137,7 +137,7 @@ export function RenameFolderDialog({ folder, folders, tone: current, onOpenChang
                   onClick={() => setTone(x)}
                   className={cn(
                     'relative flex size-8 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 max-md:size-10',
-                    on && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+                    on && 'ring-2 ring-cta ring-offset-2 ring-offset-background',
                   )}
                 >
                   <span className={cn('size-5 rounded-full', TONES[x ?? 'amber'].square)} />

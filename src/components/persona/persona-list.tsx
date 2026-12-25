@@ -82,7 +82,7 @@ export function PersonaGrid({ items, activeId, previewId, selectMode, picked, ta
                 e.dataTransfer.setData(DRAG_TYPE, JSON.stringify(ids))
                 e.dataTransfer.effectAllowed = 'copy'
               }}
-              className={cn('group relative min-w-0 rounded-xl border bg-card transition-colors hover:border-primary/50', on ? 'border-primary' : 'border-border')}
+              className={cn('group relative min-w-0 rounded-xl border bg-card transition-colors hover:border-cta/50', on ? 'border-cta' : 'border-border')}
               data-testid="persona-card"
             >
               {selectMode && (

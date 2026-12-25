@@ -493,6 +493,18 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 rows={5}
                 translate
               /></Marked>) },
+                { id: 'personality', label: t('ce.personality'), content: (
+              <Marked id="personality"><VariantField
+                label={t('ce.personality')}
+                hint={t('ce.personalityHint')}
+                value={c.personality}
+                onChange={(v) => up({ personality: v })}
+                variants={c.personalityVariants}
+                onVariantsChange={(personalityVariants) => up({ personalityVariants })}
+                rows={2}
+                translate
+              /></Marked>
+                ) },
                 // before the messages: the greetings can be long, and the block was not found under them
                 { id: 'scenario', label: t('ce.scenario'), content: (
                   <div className="flex flex-col gap-3">
@@ -607,18 +619,6 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                   <FieldDescription className="text-caption">{t('ce.roleHint')}</FieldDescription>
                 </div>
               </div>
-                ) },
-                { id: 'personality', label: t('ce.personality'), content: (
-              <Marked id="personality"><VariantField
-                label={t('ce.personality')}
-                hint={t('ce.personalityHint')}
-                value={c.personality}
-                onChange={(v) => up({ personality: v })}
-                variants={c.personalityVariants}
-                onVariantsChange={(personalityVariants) => up({ personalityVariants })}
-                rows={2}
-                translate
-              /></Marked>
                 ) },
                 { id: 'notes', label: t('ce.creatorNotes'), content: (
               <div className="flex flex-col gap-1">
@@ -899,7 +899,7 @@ export function CharacterEditor({ character, onClose }: { character: Character; 
                 return (
                   <div key={String(key)} className="flex flex-col gap-1 rounded-md border border-border p-2 text-xs">
                     <span className="font-semibold uppercase tracking-wider text-muted-foreground">
-                      {String(key)} {changed && <Badge variant="outline" className="ml-1 text-caption text-primary">{t('ce.changed')}</Badge>}
+                      {String(key)} {changed && <Badge variant="outline" className="ml-1 text-caption text-cta">{t('ce.changed')}</Badge>}
                     </span>
                     <div className="grid grid-cols-2 gap-2">
                       <div className="flex flex-col gap-0.5">

@@ -67,7 +67,7 @@ function PanelCard({ id, p, at, count, state, full, dragging, grip, onPanel, onM
   const wItems = useMemo(() => dragItems(widgets), [widgets])
   const wDrag = useDragList(wItems, (o) => onPanel({ widgets: droppedItems(widgets, o) }))
   return (
-    <div data-rowid={id} className={cn('flex flex-col gap-2 rounded-md border border-border p-2', dragging && 'opacity-60 ring-2 ring-primary/50')} data-testid={`forge-panel-${p.id}`}>
+    <div data-rowid={id} className={cn('flex flex-col gap-2 rounded-md border border-border p-2', dragging && 'opacity-60 ring-2 ring-cta/50')} data-testid={`forge-panel-${p.id}`}>
       <div className="flex flex-wrap items-center gap-1.5">
         {count > 1 && <Grip handle={grip} />}
         <Input value={String(p.title ?? '')} aria-label={t('fg.panel.title')} className="min-w-[9rem] flex-1 max-md:h-10" onChange={(e) => onPanel({ title: e.target.value })} />
@@ -122,7 +122,7 @@ function WidgetRow({ id, w, state, dragging, grip, onChange, onRemove, at, count
   const items: { label: string; send: string }[] = Array.isArray(w.items) ? w.items : []
   const setItem = (k: number, patch: Partial<{ label: string; send: string }>) => onChange({ ...w, items: items.map((x, n) => (n === k ? { ...x, ...patch } : x)) })
   return (
-    <div data-rowid={id} className={cn('flex flex-col gap-1.5 rounded-md bg-muted/40 p-2', dragging && 'opacity-60 ring-2 ring-primary/50')}>
+    <div data-rowid={id} className={cn('flex flex-col gap-1.5 rounded-md bg-muted/40 p-2', dragging && 'opacity-60 ring-2 ring-cta/50')}>
       <div className="flex flex-wrap gap-1.5">
         {count > 1 && <Grip handle={grip} />}
         {known ? (
@@ -227,7 +227,7 @@ function HtmlForm({ w, state, onChange }: { w: Obj; state: State; onChange: (w: 
       <div className="flex gap-1.5" role="group" aria-label={t('fg.html.mode')}>
         {([['fixed', !model, toFixed], ['model', model, toModel]] as const).map(([k, on, go]) => (
           <button key={k} type="button" aria-pressed={on} onClick={() => { if (!on) go() }} data-testid={`forge-html-mode-${k}`}
-            className={cn('min-h-8 flex-1 rounded-md border px-2 py-1 text-left text-xs max-md:min-h-10', on ? 'border-primary bg-primary/10' : 'border-input text-muted-foreground hover:bg-muted')}>
+            className={cn('min-h-8 flex-1 rounded-md border px-2 py-1 text-left text-xs max-md:min-h-10', on ? 'border-cta bg-cta/10' : 'border-input text-muted-foreground hover:bg-muted')}>
             <b className="block font-medium">{t(`fg.html.mode.${k}` as MsgKey)}</b>
             <span className="block text-caption leading-snug text-muted-foreground">{t(`fg.html.mode.${k}.hint` as MsgKey)}</span>
           </button>

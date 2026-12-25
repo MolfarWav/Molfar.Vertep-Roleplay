@@ -297,7 +297,7 @@ export function AgentBoard({ probe, graph, editable, onChange, onRemoveNode, sel
             const hot = e.id === edgeSel || (selectedId !== null && (splitEnd(e.from)[0] === selectedId || splitEnd(e.to)[0] === selectedId))
             const seen = probe?.wires[e.from]
             const probed = seen?.state === 'value' ? 'stroke-emerald-500' : seen?.state === 'wait' || seen?.state === 'missing' ? 'stroke-amber-500' : ''
-            const stroke = hot ? 'var(--primary)' : 'color-mix(in oklab, var(--foreground) 38%, transparent)'
+            const stroke = hot ? 'var(--cta)' : 'color-mix(in oklab, var(--foreground) 38%, transparent)'
             return (
               <g key={e.id} opacity={seen?.state === 'skip' ? 0.35 : 1}>
                 <path d={curve(pa, pb)} fill="none" className={probed} strokeWidth={hot || seen?.state === 'value' ? 2.5 : 2} stroke={probed ? undefined : stroke} strokeDasharray={seen && seen.state !== 'value' ? '5 4' : undefined} />
@@ -305,7 +305,7 @@ export function AgentBoard({ probe, graph, editable, onChange, onRemoveNode, sel
               </g>
             )
           })}
-          {drag?.type === 'wire' && drag.start && end && <path d={curve(drag.start, end)} fill="none" stroke="var(--primary)" strokeWidth={2} strokeDasharray="6 4" />}
+          {drag?.type === 'wire' && drag.start && end && <path d={curve(drag.start, end)} fill="none" stroke="var(--cta)" strokeWidth={2} strokeDasharray="6 4" />}
         </svg>
 
         {probe && wires.filter(({ e }) => e.id !== drag?.rewire).map(({ e, pa, pb }) => {
@@ -341,7 +341,7 @@ export function AgentBoard({ probe, graph, editable, onChange, onRemoveNode, sel
               aria-label={n.title}
               className={cn(
                 'absolute select-none rounded-lg border bg-card shadow-md',
-                selected ? 'border-primary ring-2 ring-primary/60' : bad?.errors ? 'border-destructive' : 'border-border',
+                selected ? 'border-cta ring-2 ring-cta/60' : bad?.errors ? 'border-destructive' : 'border-border',
                 probe?.nodes[n.id] === 'ran' && !selected && 'border-emerald-500/70',
                 probe?.nodes[n.id] === 'skipped' && 'opacity-50',
                 probe?.nodes[n.id] === 'waiting' && 'border-amber-500/70',
@@ -421,7 +421,7 @@ function Dot({ side, node, port, type, state, glow, hot }: { side: 'in' | 'out';
           state === 'wired' ? 'border-foreground/60 bg-foreground/60' : 'bg-card',
           state === 'open' && 'border-muted-foreground',
           state === 'missing' && 'border-dashed border-amber-500',
-          glow === 'ok' && 'scale-150 border-primary ring-4 ring-primary/40',
+          glow === 'ok' && 'scale-150 border-cta ring-4 ring-cta/40',
           glow === 'no' && 'opacity-40',
           hot && glow === 'ok' && 'bg-cta',
         )}

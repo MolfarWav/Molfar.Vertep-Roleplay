@@ -1315,7 +1315,7 @@ export function ChatView() {
             <SheetTitle>{t('chat.tree.title')}</SheetTitle>
           </SheetHeader>
           <div className="flex flex-col gap-1 px-4 pb-4">
-            <div className="rounded-md border border-primary/60 bg-accent p-2.5 text-sm">
+            <div className="rounded-md border border-cta/60 bg-accent p-2.5 text-sm">
               <span className="font-medium">{chat.title}</span>
               <Badge variant="secondary" className="ml-2">{t('chat.tree.current')}</Badge>
               <p className="text-xs text-muted-foreground">{t('chat.tree.messages', { n: messageTotal(chat) })}</p>
@@ -1431,7 +1431,7 @@ export function ChatView() {
                 onClick={() => updateChat(chat.id, { backgroundId: 'none' })}
                 className={cn(
                   'flex aspect-video items-center justify-center rounded-md border text-caption text-muted-foreground',
-                  chat.backgroundId === 'none' ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground',
+                  chat.backgroundId === 'none' ? 'border-cta ring-1 ring-cta' : 'border-border hover:border-muted-foreground',
                 )}
               >
                 {t('chat.look.none')}
@@ -1443,7 +1443,7 @@ export function ChatView() {
                   onClick={() => updateChat(chat.id, { backgroundId: b.id })}
                   className={cn(
                     'aspect-video overflow-hidden rounded-md border bg-cover bg-center',
-                    chat.backgroundId === b.id ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-muted-foreground',
+                    chat.backgroundId === b.id ? 'border-cta ring-1 ring-cta' : 'border-border hover:border-muted-foreground',
                   )}
                   style={{ backgroundImage: `url(${b.url})` }}
                   aria-label={t('chat.look.use', { name: b.name })}

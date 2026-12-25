@@ -39,7 +39,7 @@ function Node({ tone, children }: { tone: 'ok' | 'stale' | 'edited' | 'gap' | 'o
           'absolute top-3 left-[3px] size-2.5 rounded-full',
           tone === 'ok' && 'bg-cta',
           tone === 'stale' && 'bg-amber-500',
-          tone === 'edited' && 'border-2 border-primary bg-background',
+          tone === 'edited' && 'border-2 border-cta bg-background',
           tone === 'gap' && 'border-2 border-dashed border-muted-foreground bg-background',
           tone === 'open' && 'animate-pulse bg-muted-foreground',
         )}

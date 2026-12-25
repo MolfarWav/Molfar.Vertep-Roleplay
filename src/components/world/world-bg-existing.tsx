@@ -84,7 +84,7 @@ export function AddExistingDialog({ open, onOpenChange, folderId, folderName }: 
                           title={b.name}
                           className={cn(
                             'group relative flex min-h-28 flex-col overflow-hidden rounded-md border text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                            on ? 'border-primary ring-2 ring-primary' : 'border-border hover:border-muted-foreground',
+                            on ? 'border-cta ring-2 ring-cta' : 'border-border hover:border-muted-foreground',
                           )}
                         >
                           <span className="aspect-video w-full bg-cover bg-center" style={{ backgroundImage: `url(${b.url})` }} aria-hidden="true" />

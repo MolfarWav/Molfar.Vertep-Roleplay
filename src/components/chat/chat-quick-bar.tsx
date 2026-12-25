@@ -175,7 +175,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
               <button
                 type="button"
                 onClick={() => pick(() => setPanelOpen(true))}
-                className="flex shrink-0 items-center gap-1.5 rounded-md bg-[color-mix(in_oklab,var(--primary)_70%,black)] px-2.5 py-1.5 text-caption font-semibold text-white shadow-sm hover:brightness-110 dark:bg-[color-mix(in_oklab,var(--primary)_80%,white)] dark:text-primary-foreground"
+                className="flex shrink-0 items-center gap-1.5 rounded-md bg-cta px-2.5 py-1.5 text-caption font-semibold text-cta-foreground shadow-sm hover:bg-cta/85"
                 title={t('pc.openTip')}
               >
                 <ListChecks className="size-3.5" aria-hidden="true" /> {t('pc.open')}
@@ -186,7 +186,7 @@ export function ChatQuickSwitch({ chatId, variant, onNavigate, renderHeader }: S
               <button
                 type="button"
                 onClick={() => { if (preset) go(() => focusPreset(preset.id)) }}
-                className="flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-caption font-medium text-foreground hover:border-primary/60 hover:bg-accent"
+                className="flex shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-caption font-medium text-foreground hover:border-cta/60 hover:bg-accent"
                 title={t('quick.openPreset')}
               >
                 <PencilSimple className="size-3.5" aria-hidden="true" /> {t('quick.edit')}

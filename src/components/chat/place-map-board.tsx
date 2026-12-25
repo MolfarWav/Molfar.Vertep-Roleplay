@@ -275,7 +275,7 @@ export const PlaceMapBoard = forwardRef<PlaceMapBoardHandle, {
               <line
                 key={`${r.a}-${r.b}`}
                 x1={a.x} y1={a.y} x2={b.x} y2={b.y}
-                stroke={on ? 'var(--primary)' : 'var(--muted-foreground)'}
+                stroke={on ? 'var(--cta)' : 'var(--muted-foreground)'}
                 strokeOpacity={on ? 0.9 : 0.55}
                 strokeWidth={on ? 2.5 : 1.75}
                 strokeDasharray="7 6"

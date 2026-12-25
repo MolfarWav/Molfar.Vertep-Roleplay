@@ -31,9 +31,9 @@ export function rollsFor(rolls: WorldDiceRoll[], messageId: string, index: numbe
 
 /** Each kind of roll has its own icon: the player's action, a step toward closeness, the world by itself. */
 export function rollIcon(kind: WorldDiceRoll['kind']): { Mark: Icon; ink: string } {
-  if (kind === 'event') return { Mark: Sparkle, ink: 'text-primary' }
-  if (kind === 'secret') return { Mark: EyeSlash, ink: 'text-primary' }
-  if (kind === 'cast') return { Mark: UsersThree, ink: 'text-primary' }
+  if (kind === 'event') return { Mark: Sparkle, ink: 'text-cta' }
+  if (kind === 'secret') return { Mark: EyeSlash, ink: 'text-cta' }
+  if (kind === 'cast') return { Mark: UsersThree, ink: 'text-cta' }
   if (kind === 'life') return { Mark: Globe, ink: 'text-sky-600 dark:text-sky-400' }
   if (kind === 'pace') return { Mark: Heart, ink: 'text-pink-600 dark:text-pink-400' }
   return { Mark: DiceFive, ink: 'text-amber-600 dark:text-amber-400' }

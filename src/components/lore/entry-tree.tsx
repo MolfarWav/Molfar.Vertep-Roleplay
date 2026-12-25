@@ -68,7 +68,7 @@ export function EntryTree({ tree, searching, isOpen, onToggle, limitOf, onMore, 
       try { onDropEntries(JSON.parse(ev.dataTransfer.getData(LORE_DRAG)) as string[], name) } catch { /* not ours */ }
     },
   })
-  const lit = 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+  const lit = 'ring-2 ring-cta ring-offset-2 ring-offset-background'
   const more = (key: string, shown: number, total: number) => total > shown && (
     <li className="px-1 pt-1">
       <Button variant="ghost" size="sm" className="text-caption max-md:h-10" onClick={() => onMore(key)}>

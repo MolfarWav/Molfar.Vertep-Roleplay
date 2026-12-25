@@ -38,7 +38,7 @@ export function ArcsOfferNotice() {
   }
 
   return (
-    <div data-testid="arcs-offer" className="flex flex-col gap-2 rounded-md border border-primary/40 bg-primary/5 p-3">
+    <div data-testid="arcs-offer" className="flex flex-col gap-2 rounded-md border border-cta/40 bg-cta/5 p-3">
       <p className="text-sm font-medium">{t('lit.arcsOffer.title')}</p>
       <p className="text-xs text-muted-foreground">{t('lit.arcsOffer.body')}</p>
       <div className="flex flex-wrap gap-2">

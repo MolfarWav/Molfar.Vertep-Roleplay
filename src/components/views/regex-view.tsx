@@ -45,7 +45,7 @@ function HighlightedInput({ text, matches }: { text: string; matches: { start: n
   matches.forEach((mt, i) => {
     if (mt.start > last) parts.push(<span key={`t${i}`}>{text.slice(last, mt.start)}</span>)
     parts.push(
-      <mark key={`m${i}`} className="rounded-sm bg-primary/25 text-foreground">
+      <mark key={`m${i}`} className="rounded-sm bg-cta/25 text-foreground">
         {text.slice(mt.start, mt.end)}
       </mark>,
     )

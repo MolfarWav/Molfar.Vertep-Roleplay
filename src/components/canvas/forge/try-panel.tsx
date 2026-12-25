@@ -205,7 +205,7 @@ export function TryPanel({ file, errors, dry, titleOf, calls }: { file: DryFile;
               <div className="flex items-center gap-2 text-xs font-medium">
                 <span className="min-w-0 flex-1 truncate">{titleOf(a.node)}</span>
                 <span className="shrink-0 font-mono text-caption font-normal text-muted-foreground" title={t('fg.try.promptHint')} data-testid={`try-prompt-${a.node}`}>{t('fg.try.promptTokens', { n: estimateTokens(a.prompt).toLocaleString() })}</span>
-                <span className={cn('shrink-0 rounded-full border px-1.5 text-caption font-normal', a.example ? 'border-border text-muted-foreground' : 'border-primary/60 text-primary')}>{a.example ? t('fg.try.example') : edits.live?.[a.node] !== undefined ? t('fg.try.model') : edits.logged?.[a.node] !== undefined ? t('fg.try.logged') : t('fg.try.yours')}</span>
+                <span className={cn('shrink-0 rounded-full border px-1.5 text-caption font-normal', a.example ? 'border-border text-muted-foreground' : 'border-cta/60 text-cta')}>{a.example ? t('fg.try.example') : edits.live?.[a.node] !== undefined ? t('fg.try.model') : edits.logged?.[a.node] !== undefined ? t('fg.try.logged') : t('fg.try.yours')}</span>
               </div>
               <Textarea rows={3} value={a.reply} className="font-mono text-xs" aria-label={titleOf(a.node)} onChange={(e) => { const { [a.node]: _was, ...live } = edits.live ?? {}; const { [a.node]: _from, ...logged } = edits.logged ?? {}; set({ replies: { ...edits.replies, [a.node]: e.target.value }, live, logged }) }} />
               {!a.example && (

@@ -209,7 +209,7 @@ function PartRow({ m, guide, highlighted, status, editable, onActivate, onToggle
         roomy ? 'min-h-[40px] px-2 py-2' : 'px-2 py-1.5',
         nested && 'ml-4',
         !m.on && 'opacity-60',
-        highlighted && 'ring-2 ring-primary'
+        highlighted && 'ring-2 ring-cta'
       )}
     >
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-muted text-muted-foreground">
@@ -942,7 +942,7 @@ export function PromptBoard({ chatId, chats, onPickChat, editable, phoneList }: 
                     const dx = Math.max(40, Math.abs(b.x - a.x) * 0.5)
                     const d = `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`
                     const hot = isHotKey(w.key)
-                    return <path key={w.key} d={d} fill="none" stroke="currentColor" strokeWidth={hot ? 2.5 : 2} className={hot ? 'text-primary' : 'text-muted-foreground/40'} />
+                    return <path key={w.key} d={d} fill="none" stroke="currentColor" strokeWidth={hot ? 2.5 : 2} className={hot ? 'text-cta' : 'text-muted-foreground/40'} />
                   })}
                 </svg>
                 <div className="relative z-10 flex items-start gap-12" style={{ minWidth: 740 }}>
@@ -988,7 +988,7 @@ export function PromptBoard({ chatId, chats, onPickChat, editable, phoneList }: 
                           data-guide={guide}
                           className={cn(
                             'rounded-lg border border-border bg-card shadow-sm transition-all',
-                            selectedInside && 'ring-2 ring-primary'
+                            selectedInside && 'ring-2 ring-cta'
                           )}
                         >
                           <div
@@ -1071,7 +1071,7 @@ export function PromptBoard({ chatId, chats, onPickChat, editable, phoneList }: 
                             onMouseLeave={() => setHoverKey(null)}
                             className={cn(
                               'flex cursor-pointer items-center gap-2 rounded px-1 py-1 text-sm transition-colors hover:bg-muted/60',
-                              hot && 'bg-primary/10 ring-1 ring-primary'
+                              hot && 'bg-cta/10 ring-1 ring-cta'
                             )}
                           >
                             <span className="flex h-5 w-5 items-center justify-center rounded bg-muted text-xs font-semibold">{i + 1}</span>

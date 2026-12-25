@@ -137,7 +137,7 @@ export function MoveToFolderItems({ folders, current, onPick, onRemove, onNew, o
           <DropdownMenuItem key={f.id} onClick={() => (on && onRemove ? onRemove(f.name) : onPick(f.name))}>
             <FolderIcon className="size-4" style={{ color: f.color }} aria-hidden="true" />
             <span className="min-w-0 truncate">{f.name}</span>
-            {on && <Check className="ml-auto size-4 text-primary" aria-hidden="true" />}
+            {on && <Check className="ml-auto size-4 text-cta" aria-hidden="true" />}
           </DropdownMenuItem>
         )
       })}

@@ -63,9 +63,9 @@ export function VariablesPanel({ preset }: { preset: Preset }) {
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
         {t('u.variablesPanel.helpIntro')}{' '}
-        {t('u.variablesPanel.insertValueName')} <code className="text-primary">{'{{name}}'}</code> {t('u.variablesPanel.or')} <code className="text-primary">{'{{var:name}}'}</code> {t('u.variablesPanel.insertValueSuffix')}{' '}
-        <code className="text-primary">{'{{#if name == "value"}}…{{else}}…{{/if}}'}</code> {t('u.variablesPanel.picksText')}{' '}
-        <code className="text-primary">name</code>, <code className="text-primary">!name</code> {t('u.variablesPanel.helpOr')} <code className="text-primary">name==value</code>{' '}
+        {t('u.variablesPanel.insertValueName')} <code className="text-cta">{'{{name}}'}</code> {t('u.variablesPanel.or')} <code className="text-cta">{'{{var:name}}'}</code> {t('u.variablesPanel.insertValueSuffix')}{' '}
+        <code className="text-cta">{'{{#if name == "value"}}…{{else}}…{{/if}}'}</code> {t('u.variablesPanel.picksText')}{' '}
+        <code className="text-cta">name</code>, <code className="text-cta">!name</code> {t('u.variablesPanel.helpOr')} <code className="text-cta">name==value</code>{' '}
         {t('u.variablesPanel.helpCondition')}
       </p>
       {preset.variables.map((v, i) => (
@@ -137,7 +137,7 @@ function VariableCard({
   return (
     <div className="flex flex-col gap-2 rounded-md border border-border px-2.5 py-2 text-sm" data-var-editor={v.name}>
       <div className="flex flex-wrap items-center gap-2">
-        <code className="text-xs text-primary">{`{{${v.name}}}`}</code>
+        <code className="text-xs text-cta">{`{{${v.name}}}`}</code>
         <Badge variant="outline" className="text-caption">{v.type}</Badge>
         <div className="ml-auto flex items-center gap-0.5">
           <Button variant="ghost" size="icon-sm" className="size-6 p-0" disabled={ro || first} aria-label={t('u.variablesPanel.moveUpAria', { name: v.name })} onClick={() => onMove(-1)}>

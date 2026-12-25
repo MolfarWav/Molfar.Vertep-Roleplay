@@ -195,7 +195,7 @@ export function InboxItem({ row, phone, selecting, selected, onToggle }: { row: 
         className={cn(
           'flex min-w-0 flex-1 items-start gap-3 rounded-lg border px-3 text-left transition-colors',
           read ? 'border-border bg-transparent hover:bg-accent/50' : style.row,
-          selected && 'ring-2 ring-primary',
+          selected && 'ring-2 ring-cta',
           phone ? 'min-h-14 py-2.5' : 'py-2',
         )}
       >

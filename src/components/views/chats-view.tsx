@@ -179,7 +179,7 @@ export function ChatsView() {
           className={cn('flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-accent/50 md:px-8', ticked && 'bg-accent/60')}
         >
           {ticked
-            ? <CheckSquare className="size-5 shrink-0 text-primary" weight="fill" aria-hidden="true" />
+            ? <CheckSquare className="size-5 shrink-0 text-cta" weight="fill" aria-hidden="true" />
             : <Square className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
           <ChatAvatar owner={owner} members={members} size={42} />
           <span className="min-w-0 flex-1">
@@ -285,7 +285,7 @@ export function ChatsView() {
               type="button"
               aria-pressed={activeFolderId === f.id}
               onClick={() => setActiveFolderId(activeFolderId === f.id ? null : f.id)}
-              className={`flex h-8 items-center gap-1.5 rounded-full border pl-2.5 text-xs max-sm:h-10 ${activeFolderId === f.id ? 'border-primary bg-primary/10 text-primary pr-1' : 'border-border text-muted-foreground hover:text-foreground pr-2.5'}`}
+              className={`flex h-8 items-center gap-1.5 rounded-full border pl-2.5 text-xs max-sm:h-10 ${activeFolderId === f.id ? 'border-cta bg-cta/10 text-cta pr-1' : 'border-border text-muted-foreground hover:text-foreground pr-2.5'}`}
             >
               <FolderIcon className="size-3" style={{ color: f.color }} aria-hidden="true" />
               {f.name}

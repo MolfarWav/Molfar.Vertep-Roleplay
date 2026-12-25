@@ -149,7 +149,7 @@ export function ProfileTab({ c, up, tasks, onOpenRelations, onOpenMemory, layout
               onClick={() => setSel(i)}
               className={cn(
                 'max-w-48 truncate border px-2.5 py-1 text-xs transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
-                i === at ? 'border-primary bg-primary/15' : 'border-border hover:bg-muted',
+                i === at ? 'border-cta bg-cta/15' : 'border-border hover:bg-muted',
               )}
             >
               {profileName(m, i)}

@@ -96,7 +96,7 @@ function HtmlInlay({ html }: { html: string }) {
  *  user's next message — interactivity lives in the app, never in scripts. */
 function ChoicesPanel({ title, options, onPick }: { title: string | null; options: string[]; onPick?: (choice: string) => void }) {
   return (
-    <div className="my-2 rounded-md border border-primary/30 bg-primary/5 p-2.5">
+    <div className="my-2 rounded-md border border-cta/30 bg-cta/5 p-2.5">
       {title && <p className="mb-1.5 text-caption font-medium uppercase tracking-wide text-muted-foreground">{title}</p>}
       <div className="flex flex-col gap-1.5">
         {options.map((o, i) => (

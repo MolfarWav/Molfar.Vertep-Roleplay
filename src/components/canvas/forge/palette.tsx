@@ -69,10 +69,10 @@ export function Abilities({ needs, calls }: { needs: string[]; calls: number }) 
       <h4 className="text-caption font-semibold uppercase tracking-wider text-muted-foreground">{t('fg.can')}</h4>
       <ul className="mt-1.5 flex flex-col gap-1">
         {lines.map((l) => (
-          <li key={l} className="flex gap-1.5"><span className="font-bold text-primary" aria-hidden="true">✓</span>{l}</li>
+          <li key={l} className="flex gap-1.5"><span className="font-bold text-cta" aria-hidden="true">✓</span>{l}</li>
         ))}
         <li className={calls ? 'flex gap-1.5' : 'flex gap-1.5 text-muted-foreground'}>
-          <span className={calls ? 'font-bold text-primary' : ''} aria-hidden="true">{calls ? '✓' : '–'}</span>
+          <span className={calls ? 'font-bold text-cta' : ''} aria-hidden="true">{calls ? '✓' : '–'}</span>
           {calls ? t('ag.review.calls', { n: calls }) : t('fg.can.noCalls')}
         </li>
       </ul>

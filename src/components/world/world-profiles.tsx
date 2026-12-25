@@ -39,7 +39,7 @@ export const NEW_PROFILE = '__new__'
 function DefaultMark({ long = false }: { long?: boolean }) {
   const t = useT()
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-1.5 text-caption font-medium leading-4 text-primary" data-testid="profile-default-mark">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-cta/40 bg-cta/10 px-1.5 text-caption font-medium leading-4 text-cta" data-testid="profile-default-mark">
       <Star className="size-3" weight="fill" aria-hidden="true" />
       {t(long ? 'world.prof.defaultFor' : 'world.prof.default')}
     </span>
@@ -173,7 +173,7 @@ function OptionsSection({ base, options, onChange }: { base: WorldLevel; options
       <div role="radiogroup" aria-label={t('world.opt.clocks')} className="flex flex-col gap-1.5 text-sm">
         <span className="font-medium">{t('world.opt.clocks')}</span>
         {(['model', 'code'] as const).map((v) => (
-          <label key={v} className={cn('flex cursor-pointer items-start gap-2 rounded-md border p-2 max-md:min-h-11', options.clocks === v ? 'border-primary bg-primary/5' : 'border-border')}>
+          <label key={v} className={cn('flex cursor-pointer items-start gap-2 rounded-md border p-2 max-md:min-h-11', options.clocks === v ? 'border-cta bg-cta/5' : 'border-border')}>
             <input type="radio" name="clocks" checked={options.clocks === v} onChange={() => onChange({ ...options, clocks: v })} className="mt-1 accent-cta" />
             <span className="min-w-0">
               {t(`world.opt.clocks.${v}` as MsgKey)}

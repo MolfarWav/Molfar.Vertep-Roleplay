@@ -186,7 +186,7 @@ export function BackgroundsTab() {
         onDrop={(e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files) }}
         className={cn(
           'flex flex-col gap-2 rounded-lg border border-dashed p-3 transition-colors',
-          dragging ? 'border-primary bg-primary/5' : 'border-border',
+          dragging ? 'border-cta bg-cta/5' : 'border-border',
         )}
       >
         <p className="text-xs text-muted-foreground">
@@ -225,7 +225,7 @@ export function BackgroundsTab() {
         {shown.map((bg) => {
           const active = settings.activeBackgroundId === bg.id
           return (
-            <figure key={bg.id} className={cn('overflow-hidden rounded-lg border', active ? 'border-primary' : 'border-border')}>
+            <figure key={bg.id} className={cn('overflow-hidden rounded-lg border', active ? 'border-cta' : 'border-border')}>
               <button
                 type="button"
                 className="relative block aspect-video w-full"

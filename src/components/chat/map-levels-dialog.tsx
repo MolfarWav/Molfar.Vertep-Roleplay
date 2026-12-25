@@ -40,11 +40,11 @@ export function MapLevelsDialog({ open, onOpenChange, data, current, places, onR
           {ids.map((id) => {
             const info = levelInfo(data, id, t('placeMap.mainName'))
             return (
-              <li key={id} className={cn('flex flex-col gap-2 rounded-md border bg-card p-2.5', id === current ? 'border-primary' : 'border-border')} data-level={id}>
+              <li key={id} className={cn('flex flex-col gap-2 rounded-md border bg-card p-2.5', id === current ? 'border-cta' : 'border-border')} data-level={id}>
                 <div className="flex items-center gap-2">
                   <NameField value={info.name} label={t('placeMap.levelName')} onSave={(v) => onRename(id, v)} />
                   {id === current ? (
-                    <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-xs font-medium">{t('placeMap.levelShown')}</span>
+                    <span className="shrink-0 rounded-full bg-cta/15 px-2 py-0.5 text-xs font-medium">{t('placeMap.levelShown')}</span>
                   ) : (
                     <Button variant="outline" size="sm" className="shrink-0 max-md:min-h-10" onClick={() => { onOpenLevel(id); onOpenChange(false) }} data-testid="map-level-open">{t('placeMap.levelOpen')}</Button>
                   )}
@@ -64,7 +64,7 @@ export function MapLevelsDialog({ open, onOpenChange, data, current, places, onR
                       data-scale={s}
                       className={cn(
                         'inline-flex min-h-8 items-center rounded-full border px-3 text-xs max-md:min-h-10',
-                        info.scale === s ? 'border-primary bg-primary/15 font-semibold' : 'border-input text-muted-foreground hover:bg-accent hover:text-foreground',
+                        info.scale === s ? 'border-cta bg-cta/15 font-semibold' : 'border-input text-muted-foreground hover:bg-accent hover:text-foreground',
                       )}
                     >
                       {t(`placeMap.scale.${s}`)}

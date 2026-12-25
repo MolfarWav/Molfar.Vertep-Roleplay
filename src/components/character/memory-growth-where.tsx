@@ -65,7 +65,7 @@ export function WhereDialog({ entry, name, label, chats, t, act, busy, onClose }
         <fieldset className="flex flex-col gap-2" disabled={busy}>
           <legend className="mb-1 text-caption font-medium">{t('mem.grow.where.mode')}</legend>
           {modes.map((m) => (
-            <label key={m.id} className="flex min-h-10 cursor-pointer items-start gap-3 rounded-md border border-border p-2.5 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
+            <label key={m.id} className="flex min-h-10 cursor-pointer items-start gap-3 rounded-md border border-border p-2.5 has-[:checked]:border-cta has-[:checked]:bg-cta/5 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60">
               <input
                 type="radio"
                 name={`${uid}-mode`}

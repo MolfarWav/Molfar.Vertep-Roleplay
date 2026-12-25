@@ -48,7 +48,7 @@ function useMarkedRow(box: React.RefObject<HTMLDivElement | null>, row: string |
     const id = setTimeout(() => {
       const el = box.current?.querySelector<HTMLElement>(`[data-set="${row}"]`)
       el?.scrollIntoView({ block: "center" })
-      el?.animate?.([{ backgroundColor: "color-mix(in srgb, var(--primary) 30%, transparent)" }, { backgroundColor: "transparent" }], { duration: 2000, easing: "ease-in" })
+      el?.animate?.([{ backgroundColor: "color-mix(in srgb, var(--cta) 30%, transparent)" }, { backgroundColor: "transparent" }], { duration: 2000, easing: "ease-in" })
       done()
     }, 120)
     return () => clearTimeout(id)

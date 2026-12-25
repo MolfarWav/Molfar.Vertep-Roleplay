@@ -16,7 +16,7 @@ export function LoreStatusIcon({ status, className }: { status: EntryStatus; cla
   const Icon = status === 'constant' ? RadioButton : status === 'vectorized' ? LinkSimple : Circle
   return (
     <Icon
-      className={cn('size-3.5 shrink-0', status === 'constant' ? 'text-primary' : 'text-muted-foreground', className)}
+      className={cn('size-3.5 shrink-0', status === 'constant' ? 'text-cta' : 'text-muted-foreground', className)}
       aria-hidden="true"
     />
   )

@@ -366,7 +366,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => { setBatchMode(!batchMode); setSelected([]) }}>
           <CheckSquare className="size-4" weight={batchMode ? 'fill' : 'regular'} aria-hidden="true" />{t('characters.selectMode')}
-          {batchMode && <Check className="ml-auto size-4 text-primary" aria-hidden="true" />}
+          {batchMode && <Check className="ml-auto size-4 text-cta" aria-hidden="true" />}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
@@ -532,7 +532,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
               const chatCount = chatCounts.get(c.id) ?? 0
               const tokens = cardTokens(c)
               return (
-                <div key={c.id} className={cn('group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-primary/50', selected.includes(c.id) && 'border-primary')}>
+                <div key={c.id} className={cn('group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-colors hover:border-cta/50', selected.includes(c.id) && 'border-cta')}>
                   {batchMode && (
                     <Checkbox
                       checked={selected.includes(c.id)}
@@ -548,7 +548,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                     <span className="flex flex-col gap-1 p-2.5">
                       <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: readableNameColor(c.colors.name) }}>
                         {c.name}
-                        {c.favorite && <Star weight="fill" className="size-3 text-primary" aria-hidden="true" />}
+                        {c.favorite && <Star weight="fill" className="size-3 text-amber-500" aria-hidden="true" />}
                         {c.isGroup && <Badge variant="outline" className="border-group/50 text-caption text-group">{t('u.charactersView.group')}</Badge>}
                       </span>
                       <CardByline c={c} />
@@ -631,7 +631,7 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 text-sm font-medium">
                       {c.name}
-                      {c.favorite && <Star weight="fill" className="size-3 text-primary" aria-hidden="true" />}
+                      {c.favorite && <Star weight="fill" className="size-3 text-amber-500" aria-hidden="true" />}
                       <CardKindBadge type={cardTypeOf(c)} className="px-1.5 py-0 text-caption" />
                     </span>
                     <CardByline c={c} inline />
@@ -807,7 +807,7 @@ function GroupTiles({ groups, chats, onCreate, onDelete, hasAny }: {
               <span className="flex flex-col gap-1 p-2.5">
                 <span className="flex items-center gap-1.5 text-sm font-semibold">
                   <span className="min-w-0 truncate">{c.name}</span>
-                  {c.favorite && <Star weight="fill" className="size-3 shrink-0 text-primary" aria-hidden="true" />}
+                  {c.favorite && <Star weight="fill" className="size-3 shrink-0 text-amber-500" aria-hidden="true" />}
                 </span>
                 <span className="flex min-h-9 flex-wrap items-center gap-x-2 pr-11 text-caption text-muted-foreground">
                   <span className="flex items-center gap-0.5 font-medium text-group"><Users className="size-3" weight="fill" aria-hidden="true" />{t('u.charactersView.members', { n: members.length })}</span>

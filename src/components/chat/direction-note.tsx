@@ -24,7 +24,7 @@ export function DirectionNoteView({ chatId, message, marks }: { chatId: string; 
   return (
     <div className="px-4 py-1" data-testid="direction-note">
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <DoorOpen className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
+        <DoorOpen className="size-3.5 shrink-0 text-cta" aria-hidden="true" />
         <span>{markText(t, fire, marks.rules[fire.rule] ?? fire.rule, names, lang)}</span>
       </p>
     </div>

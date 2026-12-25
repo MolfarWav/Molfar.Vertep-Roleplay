@@ -93,8 +93,8 @@ function ToolRow({ name, args, result, running, isError }: {
         className="flex w-full min-w-0 items-center gap-1.5 px-2 py-1.5 text-left"
       >
         {running
-          ? <CircleNotch className="size-3 shrink-0 animate-spin text-primary/70" aria-hidden="true" />
-          : <Wrench className="size-3 shrink-0 text-primary/70" aria-hidden="true" />}
+          ? <CircleNotch className="size-3 shrink-0 animate-spin text-cta/70" aria-hidden="true" />
+          : <Wrench className="size-3 shrink-0 text-cta/70" aria-hidden="true" />}
         <span className="shrink-0 text-foreground/80">{name}</span>
         {!!argText && <span className="min-w-0 truncate text-muted-foreground/70">({argText})</span>}
         {result != null && !open && (
@@ -787,7 +787,7 @@ export const MessageRow = memo(function MessageRow({
                 {t('msg.hiddenFromAi')}
               </span>
             )}
-            {message.bookmarked && <BookmarkSimple weight="fill" className="size-3 self-center text-primary" aria-hidden="true" />}
+            {message.bookmarked && <BookmarkSimple weight="fill" className="size-3 self-center text-cta" aria-hidden="true" />}
             {meta.length > 0 && (
               <span className="ls-meta">
                 {meta.map((m, i) => (
@@ -1185,7 +1185,7 @@ function SwipeCard({ chatId, messageId, index, active, content, model, onPick }:
   const deleteSwipe = useApp((s) => s.deleteSwipe)
   const forkAndOpen = useApp((s) => s.forkAndOpen)
   return (
-    <div className={cn('rounded-md border p-2.5', active ? 'border-primary/60 bg-accent/50' : 'border-border')}>
+    <div className={cn('rounded-md border p-2.5', active ? 'border-cta/60 bg-accent/50' : 'border-border')}>
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         {t('u.messageRow.swipeN', { n: index + 1 })}
         {model && <Badge variant="outline">{shortModel(model)}</Badge>}

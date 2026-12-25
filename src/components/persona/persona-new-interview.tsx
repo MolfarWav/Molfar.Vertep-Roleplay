@@ -178,7 +178,7 @@ export function PersonaNewInterview({ onBack, onBlank, onClose, onCreated, onQue
                     role="tab"
                     aria-selected={i === at}
                     onClick={() => setAt(i)}
-                    className={cn('flex min-h-11 min-w-0 flex-1 flex-col items-start rounded-lg border px-2.5 py-1 text-left', i === at ? 'border-primary bg-primary/10' : 'border-border text-muted-foreground hover:text-foreground')}
+                    className={cn('flex min-h-11 min-w-0 flex-1 flex-col items-start rounded-lg border px-2.5 py-1 text-left', i === at ? 'border-cta bg-cta/10' : 'border-border text-muted-foreground hover:text-foreground')}
                     data-testid="persona-new-draft-tab"
                   >
                     <span className="max-w-full truncate text-caption uppercase tracking-wider">{d.angle}</span>
@@ -213,7 +213,7 @@ export function PersonaNewInterview({ onBack, onBlank, onClose, onCreated, onQue
                             role="radio"
                             aria-checked={answers[qi] === o}
                             onClick={() => setAnswers((a) => ({ ...a, [qi]: a[qi] === o ? '' : o }))}
-                            className={cn('min-h-9 rounded-full border px-3 py-1 text-xs max-md:min-h-11', answers[qi] === o ? 'border-primary bg-primary/15 text-primary' : 'border-border text-muted-foreground hover:text-foreground')}
+                            className={cn('min-h-9 rounded-full border px-3 py-1 text-xs max-md:min-h-11', answers[qi] === o ? 'border-cta bg-cta/15 text-cta' : 'border-border text-muted-foreground hover:text-foreground')}
                           >{o}</button>
                         ))}
                       </div>
@@ -237,7 +237,7 @@ export function PersonaNewInterview({ onBack, onBlank, onClose, onCreated, onQue
                   role="radio"
                   aria-checked={detail === d}
                   onClick={() => setDetail(d)}
-                  className={cn('flex min-h-14 flex-col items-start justify-center rounded-lg border px-2.5 py-1.5 text-left', detail === d ? 'border-primary bg-primary/10' : 'border-border text-muted-foreground hover:text-foreground')}
+                  className={cn('flex min-h-14 flex-col items-start justify-center rounded-lg border px-2.5 py-1.5 text-left', detail === d ? 'border-cta bg-cta/10' : 'border-border text-muted-foreground hover:text-foreground')}
                   data-testid={`persona-new-detail-${d}`}
                 >
                   <span className="text-sm font-semibold text-foreground">{t(detailKey(d))}</span>

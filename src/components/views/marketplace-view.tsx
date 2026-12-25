@@ -1000,7 +1000,7 @@ export function MarketplaceView() {
                 key={chip.label}
                 type="button"
                 onClick={() => { setFilters({ ...filters, ...chip.reset }); setPage(1) }}
-                className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-primary"
+                className="flex items-center gap-1 rounded-full border border-cta/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-cta"
                 aria-label={`${t('u.marketplaceView.removeFilter')} ${chip.label}`}
               >
                 {chip.label}
@@ -1015,7 +1015,7 @@ export function MarketplaceView() {
               <button
                 type="button"
                 onClick={() => patch({ creator: null, page: 1 })}
-                className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-primary"
+                className="flex items-center gap-1 rounded-full border border-cta/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-cta"
                 aria-label={`${t('u.marketplaceView.stopBrowsing')} ${creator}`}
               >
                 <User className="size-3" aria-hidden="true" />
@@ -1028,7 +1028,7 @@ export function MarketplaceView() {
                 key={tag}
                 type="button"
                 onClick={() => patch({ tags: tags.filter((x) => x !== tag), page: 1 })}
-                className="flex items-center gap-1 rounded-full border border-primary/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-primary"
+                className="flex items-center gap-1 rounded-full border border-cta/40 bg-accent px-2 py-0.5 text-caption font-medium text-accent-foreground transition-colors hover:border-cta"
                 aria-label={`${t('u.marketplaceView.removeTagFilter')} ${tag}`}
               >
                 {tag}
@@ -1149,7 +1149,7 @@ export function MarketplaceView() {
                   key={keyOf(item)}
                   type="button"
                   onClick={() => setDetail(item)}
-                  className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card text-left transition-colors hover:border-primary/50"
+                  className="group relative flex flex-col overflow-hidden rounded-lg border border-border bg-card text-left transition-colors hover:border-cta/50"
                 >
                   <span className="relative block">
                     <ProxyImage
@@ -1264,7 +1264,7 @@ export function MarketplaceView() {
                           type="button"
                           onClick={() => { toggleTag(tag); closeDetail() }}
                           title={t('u.marketplaceView.filterTheCatalogBy', { tag })}
-                          className="rounded-full border border-transparent bg-accent px-2 py-0.5 text-caption text-accent-foreground transition-colors hover:border-primary/50"
+                          className="rounded-full border border-transparent bg-accent px-2 py-0.5 text-caption text-accent-foreground transition-colors hover:border-cta/50"
                         >
                           {tag}
                         </button>
@@ -1446,8 +1446,8 @@ function DropBar({ hydrate, onOpen }: { hydrate: () => Promise<void>; onOpen: (i
         disabled={busy}
         aria-label={t('u.marketplaceView.dropCardsAria')}
         className={cn(
-          'flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border px-3 py-2 text-center text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:bg-accent/40',
-          over && 'border-primary bg-accent/60',
+          'flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border px-3 py-2 text-center text-xs text-muted-foreground transition-colors hover:border-cta/50 hover:bg-accent/40',
+          over && 'border-cta bg-accent/60',
         )}
       >
         {busy ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <UploadSimple className="size-4" aria-hidden="true" />}

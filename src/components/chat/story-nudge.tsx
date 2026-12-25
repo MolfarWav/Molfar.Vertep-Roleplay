@@ -146,7 +146,7 @@ export function StoryNudgeButton({ chatId, isStreaming }: {
           render={
             <Button
               variant={variant}
-              className={cn('h-9 w-6 rounded-l-none px-0 max-md:hidden', nudge ? 'border-l-primary-foreground/30' : 'border-border')}
+              className={cn('h-9 w-6 rounded-l-none px-0 max-md:hidden', nudge ? 'border-l-cta-foreground/30' : 'border-border')}
               disabled={isStreaming}
               aria-label={pickLabel}
               title={pickLabel}

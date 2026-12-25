@@ -106,7 +106,7 @@ export function ImageGenTab() {
                 <SelectGroup>
                   {imageModels.map((m) => (
                     <SelectItem key={`${m.provider}/${m.id}`} value={`${m.provider}/${m.id}`}>
-                      {m.favorite && <Star weight="fill" className="mr-1 inline size-3 text-primary" aria-label={t('u.imageGenTab.yourModel')} />}
+                      {m.favorite && <Star weight="fill" className="mr-1 inline size-3 text-amber-500" aria-label={t('u.imageGenTab.yourModel')} />}
                       <span className="text-xs">{m.favorite?.name || m.label}</span>
                       <span className="ml-1.5 text-caption text-muted-foreground">{m.favorite?.use ? `${m.favorite.use} · ` : ''}{m.connectionName ?? m.provider}</span>
                     </SelectItem>
