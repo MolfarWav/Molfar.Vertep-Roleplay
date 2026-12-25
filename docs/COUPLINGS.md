@@ -431,6 +431,11 @@ Date: 2026-11-05.
 - **Must stay true:** a new way to change a worn item or the place asks for the lock first; a new pair event that changes what two people are to each other joins `PAIR_TURNS`.
 - **Fails in:** `test/rp-dash-locks.test.ts`, `test/rp-pair-card.test.ts`, `test/rp-agents-plugin.test.ts`.
 
+## The Depth prompt of a card and of a group
+- **Touches:** `depthPromptOf`, `assemble` (`depthNotes`), `PROMPT_BOARD_OFF_KEYS` in `plugins/engine/plugin.js`; `groupToCharacter` in `src/lib/engine.ts`; the group branch of `updateCharacter` in `src/lib/store.ts`; `GroupDepthPrompt` in `src/components/chat/author-note.tsx`; `PART_LABELS`, `PART_SUFFIXES` in `src/lib/prompt-part-label.ts`.
+- **Must stay true:** a card's note lives in `studio.depthPrompt`, a group's in `depthPrompt` of its group file. `updateCharacter` writes only the group fields it lists: a new card-shaped field of a group is lost without a line there.
+- **Fails in:** `test/rp-depth-prompt.test.ts`.
+
 ## Where a card sends its scenario
 - **Touches:** `src/lib/scenario-place.ts` (`SCENARIO_POSITIONS`, `SCENARIO_DEPTH`, `cleanScenarioPlace`); `scenarioPlaceOf`, `assemble` and `APP_STUDIO_KEYS` in `plugins/engine/plugin.js`; `characterToCard` and `cardToCharacter` in `src/lib/engine.ts`.
 - **Must stay true:** positions, default depth and default role are the same in `src/lib/scenario-place.ts` and `scenarioPlaceOf`. `APP_STUDIO_KEYS` holds `scenarioPlace`: the preset's place is stored as nothing, and without the key going back to it would not save.

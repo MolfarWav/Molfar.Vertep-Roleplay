@@ -2318,6 +2318,7 @@ export const useApp = create<AppState>()(
           if (patch.tags != null) gp.tags = patch.tags
           if (patch.embeddedLorebookId !== undefined) gp.embeddedLorebookId = patch.embeddedLorebookId
           if (patch.linkedLorebookIds != null) gp.linkedLorebookIds = patch.linkedLorebookIds
+          if (patch.depthPrompt != null) gp.depthPrompt = patch.depthPrompt
           if (Object.keys(gp).length) get().updateGroup(id, gp)
           onDone?.(true)
           return

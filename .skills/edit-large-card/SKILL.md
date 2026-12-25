@@ -177,6 +177,10 @@ Not covered, use the calls below or the editor: the avatar, removing a cast memb
 
 `{ "position": "before-system" | "after-system" | "in-chat", "depth": 4, "role": "system" }`; set it with `json_set` (`op: "set"`), remove the key (`op: "delete"`) to give the place back to the preset. `depth` (messages from the end) counts only for `in-chat`; group chats ignore it.
 
+## A standing note inside the chat: `/studio/depthPrompt`
+
+`{ "text": "...", "depth": 4, "role": "system" }`: sent in every chat with the card, `depth` messages from the end (0 = after the newest). It costs its tokens with every reply: keep it to a sentence or two. An imported `extensions.depth_prompt` is copied here once; change this one, not the extension.
+
 ## Clothes at the start: `/studio/wardrobe`
 
 What the character wears when a new chat begins:

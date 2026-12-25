@@ -78,6 +78,8 @@ export interface GroupConfig {
   tags?: string[]
   /** a note for the user, never sent to the model */
   note?: string
+  /** a standing note inside the history of this group's chats, beside the members' own depth prompts */
+  depthPrompt?: Character['depthPrompt']
   /** shared scenario: replaces every member's own scenario in this group's chats */
   scenario?: string
   /** narrated openings for a new chat (the first shows, the rest are swipes) */

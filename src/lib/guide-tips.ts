@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.227.0'
+export const APP_VERSION = '4.228.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.depth-prompt',
+    since: '4.228.0',
+    help: 'characters',
+    keywords: { en: 'depth prompt note card group history author prompt board switch off', uk: 'нотатка на глибині depth prompt картка група історія автор полотно промпта вимкнути' },
+    title: { en: 'The Depth prompt of a card is sent now', uk: 'Нотатка на глибині з картки тепер надсилається' },
+    body: {
+      en: 'A card can carry a Depth prompt (card editor, Advanced): a short standing note inside the chat history. It was saved but never sent; now it goes with every reply, and imported cards may already have one. To leave it out of one chat, switch off Depth prompt on the Prompt board.',
+      uk: 'Картка може мати нотатку на глибині (редактор картки, «Додатково»): коротку постійну нотатку всередині історії чату. Раніше вона зберігалась, але не надсилалась; тепер іде з кожною відповіддю, а імпортовані картки можуть уже мати свою. Щоб прибрати її з одного чату, вимкніть її на Полотні промпта.',
+    },
+  },
   {
     id: 'new.scenario-place',
     since: '4.227.0',
