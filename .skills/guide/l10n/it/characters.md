@@ -1,4 +1,4 @@
-<!-- source: d11cb43f8739 -->
+<!-- source: 5d6b2dded1b1 -->
 # Personaggi, persone e gruppi
 
 Tutto ciò con cui giochi vive in quattro sezioni: Characters, Groups, Personas e Marketplace. Questa pagina spiega a cosa serve ciascuna; gli articoli della Guida *Your characters*, *The card editor tabs* e *Groups of characters* contengono i dettagli.
@@ -44,7 +44,7 @@ Molfar, l'agente integrato, può cambiare una sola cosa in una scheda, nelle sue
 
 L'editor ha sei schede:
 
-- **Core**: il testo della scheda, lo scenario e il saluto, e il dialogo di esempio come sua seconda parte. Quando la scheda ha note del creatore, vengono prima, rese con il Markdown e il CSS dell'autore (tenuti dentro quel pannello) e il nome dell'autore; piegale se rovinano la storia, e la scheda lo ricorda su questo dispositivo. Una scheda con note in più lingue mostra una riga delle lingue. Sotto il nome, **Nickname** (scheda v3) è ciò che la chat chiama il personaggio e ciò che {{char}} legge, così il nome stesso può descrivere l'idea della scheda. Roleplay settings > Chat behaviour, sotto **More**, "Nickname only in {{char}}" tiene il nome della scheda nella chat e usa il soprannome solo per {{char}}.
+- **Core**: il testo della scheda, lo scenario e il saluto (il blocco **Scenario** sta sopra il **First message**, vedi "Scenario" sotto), e il dialogo di esempio come sua seconda parte. Quando la scheda ha note del creatore, vengono prima, rese con il Markdown e il CSS dell'autore (tenuti dentro quel pannello) e il nome dell'autore; piegale se rovinano la storia, e la scheda lo ricorda su questo dispositivo. Una scheda con note in più lingue mostra una riga delle lingue. Sotto il nome, **Nickname** (scheda v3) è ciò che la chat chiama il personaggio e ciò che {{char}} legge, così il nome stesso può descrivere l'idea della scheda. Roleplay settings > Chat behaviour, sotto **More**, "Nickname only in {{char}}" tiene il nome della scheda nella chat e usa il soprannome solo per {{char}}.
 - **Profile**: la stessa descrizione suddivisa in campi strutturati (identità, aspetto, obiettivi). Ogni salvataggio li riscrive nel testo della scheda. Una scheda narratore può descrivere qui un intero cast. Vedi "La scheda Profile" qui sotto.
 - **Soul**: come il personaggio reagisce a te, più le abitudini. Vedi [[soul]].
 - **Memory**: le chat concluse che il personaggio ricorda. Vedi [[memory]].
@@ -53,6 +53,14 @@ L'editor ha sei schede:
 - **Advanced**: personalità, prompt per questa scheda, creatore e versione, e regex.
 
 Una scheda può interpretare più personaggi contemporaneamente (un narratore o game master). In Colors, "Voices" assegna a ogni interlocutore il proprio colore. Se non elenchi voci, ci pensa la chat: una scheda che contiene più personaggi (sezioni intitolate a ciascuno) colora da sola le battute di ogni personaggio, ognuno con un colore diverso, mantenuto con la chat. In qualsiasi altra chat, apri il menu della chat, "Voice colors", e attiva l'interruttore; "Spread colors" assegna un colore diverso a chiunque tu non abbia scelto. Questo richiede la dashboard Relationship, che fornisce l'elenco dei personaggi. Quando le voci sono colorate, una battuta prende il colore di chi la pronuncia: il nome con cui si apre ("Rhea:"), un nome accanto a un verbo di parlato ("— No, — dice Esh"), oppure un lei o lui che indica l'unico personaggio di quel genere nominato prima nella stessa risposta ("— Va bene, — dice lei"). Un parlante che non è nell'elenco (un passante nominato solo nella storia) riceve un colore proprio, sempre lo stesso, lontano dai colori già usati. Chi non ha alcun nome ("— Siediti, — dice la donna con gli occhiali, guardando Natsumi") mantiene il colore del tema: un nome più avanti nella narrazione non gli presta il proprio colore. Una battuta che non nomina nessuno mantiene il colore del parlante precedente; prima che qualcuno venga nominato, resta il colore del tema. Se la storia chiama un personaggio con un nome diverso da quello della scheda (la scheda dice "Afrodite", la storia dice "Ada"), la chat può elencare due persone e colorarle separatamente. Due modi per renderle una sola: nella dashboard Relationship apri il menu del personaggio e scegli "Same person as...", oppure aggiungi alla scheda una riga come "Also called: Ada", così il nome è noto dalla prima risposta. Una parola breve tra virgolette nel mezzo di una frase ("lo chiamò «tradimento» e se ne andò") è letta come termine, non come parlato, e non viene colorata. Per capire perché una battuta ha quel colore, apri il menu della chat, "Voice colors", e attiva "Show who speaks and why": un piccolo segno dopo ogni citazione indica il parlante e la regola.
+
+## Scenario
+
+Lo scenario dice dove e quando inizia la storia. È in Core, sopra il **First message**. Se hai disposto l'editor da solo, il tuo ordine resta.
+
+**Where it goes** sceglie dove nel prompt viene inviato il testo. **Where the preset puts it** è la scelta abituale. **Before the system prompt** lo mette all'inizio, **After the system prompt** subito sopra il primo messaggio della chat, e **Inside the chat history** lo colloca tra i messaggi, con **Messages from the end** e **Sent as** (System, You o Character). Una chat di gruppo segue sempre il preset.
+
+**Fill it** scrive uno scenario per te, o **Write another** quando ce n'è già uno. Di' di cosa dovrebbe parlare, o lascia vuoto. Va d'accordo col primo messaggio e usa il modello di testo da "Models" nella scheda Profile. Ottieni una proposta che puoi modificare, poi scegli **Use it** (o **Replace the scenario**), **Add as a variant** o **Dismiss**. La scheda non cambia finché non scegli.
 
 ## Esempio di dialogo
 

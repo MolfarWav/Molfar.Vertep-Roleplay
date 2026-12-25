@@ -1,4 +1,4 @@
-<!-- source: d11cb43f8739 -->
+<!-- source: 5d6b2dded1b1 -->
 # Charaktere, Personas und Gruppen
 
 Alles, womit du spielst, lebt in vier Bereichen: Characters, Groups, Personas und Marketplace. Diese Seite erklärt, wofür jeder da ist; die Hilfeartikel *Your characters*, *The card editor tabs* und *Groups of characters* enthalten die Details.
@@ -44,7 +44,7 @@ Molfar, der eingebaute Agent, kann eine einzelne Sache an einer Karte, in ihren 
 
 Der Editor hat sechs Tabs:
 
-- **Core**: der Kartentext, Szenario und Begrüßung sowie der Beispieldialog als zweiter Teil. Wenn die Karte Notizen des Erstellers hat, stehen diese zuerst, gerendert mit dem Markdown und CSS des Autors (innerhalb dieses Panels gehalten) und dem Namen des Autors; klappe sie weg, wenn sie die Geschichte spoilern, und die Karte merkt sich das auf diesem Gerät. Eine Karte mit Notizen in mehreren Sprachen zeigt eine Sprachzeile. Unter dem Namen legt **Nickname** (Karte v3) fest, wie der Chat den Charakter nennt und was {{char}} liest, sodass der Name selbst die Idee der Karte beschreiben kann. Roleplay settings > Chat behaviour, unter **More**, "Nickname only in {{char}}" behält den Kartennamen im Chat und verwendet den Spitznamen nur für {{char}}.
+- **Core**: der Kartentext, Szenario und Begrüßung (der **Scenario**-Block steht über der **First message**, siehe „Szenario“ unten) sowie der Beispieldialog als zweiter Teil. Wenn die Karte Notizen des Erstellers hat, stehen diese zuerst, gerendert mit dem Markdown und CSS des Autors (innerhalb dieses Panels gehalten) und dem Namen des Autors; klappe sie weg, wenn sie die Geschichte spoilern, und die Karte merkt sich das auf diesem Gerät. Eine Karte mit Notizen in mehreren Sprachen zeigt eine Sprachzeile. Unter dem Namen legt **Nickname** (Karte v3) fest, wie der Chat den Charakter nennt und was {{char}} liest, sodass der Name selbst die Idee der Karte beschreiben kann. Roleplay settings > Chat behaviour, unter **More**, "Nickname only in {{char}}" behält den Kartennamen im Chat und verwendet den Spitznamen nur für {{char}}.
 - **Profile**: dieselbe Beschreibung, aufgeteilt in strukturierte Felder (Identität, Aussehen, Ziele). Jedes Speichern schreibt sie zurück in den Kartentext. Eine Erzählerkarte kann hier eine ganze Besetzung beschreiben. Siehe "Der Reiter Profile" unten.
 - **Soul**: wie der Charakter auf dich reagiert, plus Gewohnheiten. Siehe [[soul]].
 - **Memory**: abgeschlossene Chats, an die sich der Charakter erinnert. Siehe [[memory]].
@@ -53,6 +53,14 @@ Der Editor hat sechs Tabs:
 - **Advanced**: Persönlichkeit, Prompts für diese Karte, Ersteller und Version sowie Regex.
 
 Eine Karte kann mehrere Charaktere gleichzeitig spielen (ein Erzähler oder Spielleiter). Unter Colors gibt "Voices" jedem Sprecher seine eigene Farbe. Wenn du keine Voices auflistest, erledigt der Chat das für dich: Eine Karte, die mehrere Charaktere enthält (Abschnitte nach jedem benannt), färbt die Zeilen jedes Charakters von selbst ein, jeweils mit einer anderen Farbe, die beim Chat gespeichert bleibt. In jedem anderen Chat öffne das Chat-Menü, "Voice colors", und schalte den Schalter ein; "Spread colors" gibt jedem, den du nicht ausgewählt hast, eine andere Farbe. Dafür braucht es das Relationship-Dashboard, das die Liste der Charaktere liefert. Wenn Voices eingefärbt sind, bekommt eine Zeile die Farbe ihres Sprechers: der Name, mit dem sie beginnt ("Rhea:"), ein Name neben einem Sprechverb ("— Nein, — sagt Esh") oder ein sie oder er, das auf den einen Charakter dieses Geschlechts zeigt, der früher in derselben Antwort genannt wurde ("— Gut, — sagt sie"). Ein Sprecher, der gar nicht auf der Liste steht (ein Passant, der nur in der Geschichte genannt wird), bekommt eine eigene Farbe, jedes Mal dieselbe, abseits der schon benutzten Farben. Jemand ganz ohne Namen ("— Setz dich, — sagt die Frau mit der Brille und sieht Natsumi an") behält die Farbe des Themes: Ein Name weiter hinten in der Erzählung leiht ihm seine Farbe nicht. Eine Zeile ohne Namen behält die Farbe des vorherigen Sprechers; bevor jemand genannt wird, bleibt die Farbe des Themes. Nennt die Geschichte einen Charakter mit einem anderen Namen als die Karte (die Karte heißt "Aphrodite", die Geschichte sagt "Ada"), kann der Chat zwei Personen auflisten und sie getrennt färben. Zwei Wege, sie zu einer zu machen: Im Relationship-Dashboard das Menü des Charakters öffnen und "Same person as..." wählen, oder der Karte eine Zeile wie "Also called: Ada" hinzufügen, damit der Name ab der ersten Antwort bekannt ist. Ein kurzes Wort in Anführungszeichen mitten im Satz ("nannte es «Verrat» und ging") wird als Begriff gelesen, nicht als Rede, und nicht gefärbt. Um zu sehen, warum eine Zeile ihre Farbe bekam, öffne das Chat-Menü, "Voice colors", und schalte "Show who speaks and why" ein: Ein kleines Zeichen nach jedem Zitat nennt den Sprecher und die Regel.
+
+## Szenario
+
+Das Szenario sagt, wo und wann die Geschichte beginnt. Es steht in Core, über der **First message**. Wenn du den Editor selbst eingerichtet hast, bleibt deine Reihenfolge.
+
+**Where it goes** wählt, wo im Prompt der Text gesendet wird. **Where the preset puts it** ist die übliche Wahl. **Before the system prompt** setzt ihn ganz an den Anfang, **After the system prompt** direkt über die erste Nachricht des Chats, und **Inside the chat history** platziert ihn zwischen den Nachrichten, mit **Messages from the end** und **Sent as** (System, You oder Character). Ein Gruppenchat folgt immer dem Preset.
+
+**Fill it** schreibt dir ein Szenario, oder **Write another**, wenn schon eines da ist. Sag, worum es gehen soll, oder lass das leer. Es stimmt mit der ersten Nachricht überein und nutzt das Textmodell aus „Models“ im Reiter Profile. Du bekommst einen Vorschlag, den du bearbeiten kannst, dann wählst du **Use it** (oder **Replace the scenario**), **Add as a variant** oder **Dismiss**. Die Karte ändert sich nicht, bis du wählst.
 
 ## Beispieldialog
 

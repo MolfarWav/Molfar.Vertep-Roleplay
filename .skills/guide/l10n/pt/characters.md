@@ -1,4 +1,4 @@
-<!-- source: d11cb43f8739 -->
+<!-- source: 5d6b2dded1b1 -->
 # Personagens, personas e grupos
 
 Tudo o que você usa para jogar fica em quatro seções: Characters, Groups, Personas e Marketplace. Esta página explica para que serve cada uma; os artigos de Ajuda *Your characters*, *The card editor tabs* e *Groups of characters* têm os detalhes.
@@ -44,7 +44,7 @@ Molfar, o agente integrado, pode mudar uma única coisa num cartão, nos seus h�
 
 O editor tem seis abas:
 
-- **Core**: o texto do card, cenário e saudação, e o diálogo de exemplo como sua segunda parte. Quando o card tem notas do criador, elas vêm primeiro, renderizadas com o Markdown e CSS do autor (mantidos dentro desse painel) e o nome do autor; dobre-as se elas estragarem a história, e o card lembra disso neste dispositivo. Um card com notas em vários idiomas mostra uma linha de idiomas. Sob o nome, **Nickname** (card v3) é como o chat chama o personagem e o que {{char}} lê, então o próprio nome pode descrever a ideia do card. Roleplay settings > Chat behaviour, em **More**, "Nickname only in {{char}}" mantém o nome do card no chat e usa o apelido apenas para {{char}}.
+- **Core**: o texto do card, cenário e saudação (o bloco **Scenario** fica acima do **First message**, veja "Cenário" abaixo), e o diálogo de exemplo como sua segunda parte. Quando o card tem notas do criador, elas vêm primeiro, renderizadas com o Markdown e CSS do autor (mantidos dentro desse painel) e o nome do autor; dobre-as se elas estragarem a história, e o card lembra disso neste dispositivo. Um card com notas em vários idiomas mostra uma linha de idiomas. Sob o nome, **Nickname** (card v3) é como o chat chama o personagem e o que {{char}} lê, então o próprio nome pode descrever a ideia do card. Roleplay settings > Chat behaviour, em **More**, "Nickname only in {{char}}" mantém o nome do card no chat e usa o apelido apenas para {{char}}.
 - **Profile**: a mesma descrição dividida em campos estruturados (identidade, aparência, objetivos). Cada salvamento os grava de volta no texto do card. Um card de narrador pode descrever um elenco inteiro aqui. Veja "A aba Profile" abaixo.
 - **Soul**: como o personagem reage a você, além de hábitos. Veja [[soul]].
 - **Memory**: conversas encerradas que o personagem lembra. Veja [[memory]].
@@ -53,6 +53,14 @@ O editor tem seis abas:
 - **Advanced**: personalidade, prompts para este card, criador e versão, e regex.
 
 Um card pode interpretar vários personagens ao mesmo tempo (um narrador ou mestre de jogo). Em Colors, "Voices" dá a cada falante sua própria cor. Se você não listar nenhuma voz, o chat faz isso por você: um card que contém vários personagens (seções nomeadas após cada um) colore as falas de cada personagem por conta própria, cada uma com uma cor diferente, mantida com o chat. Em qualquer outro chat, abra o menu do chat, "Voice colors", e ative o interruptor; "Spread colors" dá a todos que você não escolheu uma cor diferente. Isso precisa do Dashboard de Relationship, que fornece a lista de personagens. Quando as vozes estão pintadas, uma fala recebe a cor de quem a diz: o nome com que ela começa ("Rhea:"), um nome ao lado de um verbo de fala ("— Não, — diz Esh"), ou um ela ou ele que aponta para o único personagem desse gênero citado antes na mesma resposta ("— Tudo bem, — diz ela"). Um falante que não está na lista (um transeunte citado só na história) recebe uma cor própria, sempre a mesma, afastada das cores já usadas. Alguém sem nome nenhum ("— Sente-se, — diz a mulher de óculos, olhando para Natsumi") mantém a cor do tema: um nome mais adiante na narração não lhe empresta sua cor. Uma fala que não cita ninguém mantém a cor do falante anterior; antes de alguém ser citado, fica a cor do tema. Se a história chama um personagem por outro nome que o card (o card diz "Afrodite", a história diz "Ada"), o chat pode listar duas pessoas e colori-las separadamente. Duas formas de torná-las uma só: no Dashboard de Relationship, abra o menu do personagem e escolha "Same person as...", ou acrescente ao card uma linha como "Also called: Ada", para que o nome seja conhecido desde a primeira resposta. Uma palavra curta entre aspas no meio de uma frase ("chamou isso de «traição» e saiu") é lida como termo, não como fala, e não é colorida. Para ver por que uma fala recebeu sua cor, abra o menu do chat, "Voice colors", e ative "Show who speaks and why": uma pequena marca após cada citação indica o falante e a regra.
+
+## Cenário
+
+O cenário diz onde e quando a história começa. Ele fica no Core, acima do **First message**. Se você mesmo organizou o editor, a sua ordem permanece.
+
+**Where it goes** escolhe onde no prompt o texto é enviado. **Where the preset puts it** é a escolha habitual. **Before the system prompt** coloca no início, **After the system prompt** logo acima da primeira mensagem do chat, e **Inside the chat history** o coloca entre as mensagens, com **Messages from the end** e **Sent as** (System, You ou Character). Um chat em grupo sempre segue o preset.
+
+**Fill it** escreve um cenário para você, ou **Write another** quando já existe um. Diga sobre o que ele deve ser, ou deixe isso vazio. Ele combina com a primeira mensagem e usa o modelo de texto de "Models" na aba Profile. Você recebe uma proposta que pode editar, e então escolhe **Use it** (ou **Replace the scenario**), **Add as a variant** ou **Dismiss**. O card não muda até você escolher.
 
 ## Diálogo de exemplo
 
