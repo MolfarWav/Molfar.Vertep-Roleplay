@@ -276,7 +276,7 @@ export function ChatView() {
   const ensureChatMessages = useApp((s) => s.ensureChatMessages)
   const loadEarlierMessages = useApp((s) => s.loadEarlierMessages)
   // what the chat carries and the counters of the header's story tools (#109); the width decides how much of them the header shows
-  const carries = useCarries(chat?.id ?? '', chat?.authorNote.text ?? '', msgCount)
+  const carries = useCarries(chat?.id ?? '', [chat?.authorNote.text, character?.depthPrompt?.text].filter((x) => x?.trim()).join('\n'), msgCount)
   const worldDot = useWorldDot(chat?.id ?? '')
   useStoryRead(chat, useApp((s) => resolveLanguage(s.settings.language)))
   const sendMessage = useApp((s) => s.sendMessage)

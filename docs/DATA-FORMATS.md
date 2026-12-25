@@ -53,7 +53,7 @@ An imported card may have no `studio` yet; json_set creates it when you set a ke
 | `altAvatars` | Other portraits (URLs or data URLs). |
 | `linkedLorebookIds` | Lorebook ids this character uses (array). **This is how a book is linked to a character.** |
 | `embeddedLorebookId` | The book that came inside an imported card, or `null`. Also in scope. |
-| `depthPrompt` | `{ text, depth, role }`: a note inserted `depth` messages from the end of the chat. |
+| `depthPrompt` | `{ text, depth, role }`: a note inserted `depth` messages from the end of the chat (default 4, 0 = after the newest), as written, macros filled, `role` `system` (default), `user` or `assistant`. In a group: the speaker's in `swap`; in `append` and `narrator` that of every member whose card is in the prompt, under `[Name]`. `promptBoard.off` with `depthPrompt` leaves it out of one chat. Sent since 4.228.0; before that it was only stored. |
 | `scenarioPlace` | `{ position, depth, role }`: the card sends its `scenario` to this place instead of the preset's Scenario section. `position`: `before-system`, `after-system` or `in-chat`; `depth` (0..100, default 4) counts messages from the end for `in-chat`; `role`: `system` (default), `user`, `assistant`. Absent (the default): the preset decides. With it set, the preset's Scenario section is skipped and `{{scenario}}` is empty for that request, so the text goes once, under a `[Scenario]` line. Group chats ignore it; turning the Scenario section off for a chat still turns it off. The chat's World DM scenario and a scenario variant follow the same place. |
 | `descVariants`, `personalityVariants`, `scenarioVariants` | Alternate texts for the field: `[{ id, label, content }]`; a chat picks one in its own settings. |
 | `versions` | Saved snapshots: `[{ id, label, savedAt, snapshot }]`. |
@@ -604,6 +604,7 @@ Edit groups in the app's group editor (Characters, Groups); every field below is
 | `answerBack` | `0` (absent = 0), `1` or `2`: a member whom a reply addresses by name answers at once, without the player's message, at most this many follow-up replies a turn, each one more model call. Works in `natural` mode of `swap` and `append` groups. The address is read by code: a name inside spoken words, at the start of a sentence or after a comma, in any case form and script; a reply that ends on the player starts no answer. Whatever the value, on an empty send a member the last reply addressed weighs 6 times more, and one it only named 2 times more. |
 | `favorite`, `avatar`, `tags`, `note` | Library fields; `avatar` empty = the members' portraits; `note` is never sent to the model. |
 | `scenario` | Shared scenario: replaces every member's own scenario in this group's chats. |
+| `depthPrompt` | `{ text, depth, role }`: the group's own standing note inside the history, beside the members' (same rules as a card's). |
 | `openings` | Narrated lines a new chat opens with (the first shows, the others are swipes). |
 | `memberSettings` | `{ <memberId>: { talkativeness?, opening?, color?, voice? } }`: talkativeness 0..1 wins over the card's; `opening` is `"group"` (default: the card's group-only greetings), `"none"`, or a number (that greeting of the card: 0 = first message, then the alternates); `color` is the member's dialogue colour here; `voice` is `{ quirks: string[], lines: string[] }` (at most 2 speech habits of 120 characters and 5 sample lines of 240), how the member sounds in this group: it rides with the scene text as one row per member (swap: the speaker's only; narrator and append: every unmuted member). |
 | `embeddedLorebookId`, `linkedLorebookIds` | The group's own books, scanned in every chat of the group. |
@@ -661,7 +662,7 @@ below) and its messages, one JSON object per line. Read and write messages throu
 ### Per-chat prompt switches
 A chat's meta can have a `promptBoard` object, `{ v: 1, off?: string[], history? }`, listing prompt parts this
 chat leaves out. Absent = everything on (today's behaviour). Keys in `off` are `section:<id>` (a preset section),
-`book:<lorebookId>`, `databank`, `authorNote`, `stageDirections`, `plugin:litopys`, `plugin:relations`. `plugin:litopys` also stops
+`book:<lorebookId>`, `databank`, `authorNote`, `depthPrompt`, `stageDirections`, `plugin:litopys`, `plugin:relations`. `plugin:litopys` also stops
 the Litopys background worker (chapters, arcs, summaries, embeddings) for the chat, not only its insert. `section:chatHistory` is
 never allowed. `history` filters the chat history sent with every request, `{ lastN, only, thinking }`
 (defaults `{ lastN: 0, only: "all", thinking: true }`, stored only when it differs): `only` keeps the

@@ -55,6 +55,7 @@ export const PART_LABELS: Record<string, MsgKey> = {
   'Hint for this reply': 'ppl.hint',
   'Assistant prefill': 'ppl.prefill',
   "Author's note": 'ppl.authorNote',
+  'Depth prompt': 'ce.depthPrompt',
 }
 
 /** A fixed start and a name after it ("Agent: " + the agent's label): the start is translated, the tail stays. */
@@ -69,6 +70,7 @@ export const PART_SUFFIXES: [string, MsgKey][] = [
   [' · description', 'ppl.sfxDescription'],
   [' · personality', 'ppl.sfxPersonality'],
   [' · scenario', 'ppl.sfxScenario'],
+  [' · depth prompt', 'ppl.sfxDepth'],
   [' · post-history instructions', 'ppl.sfxPostHistory'],
   [' · example chat', 'ppl.sfxExample'],
   [' · system prompt', 'ppl.sfxSystem'],

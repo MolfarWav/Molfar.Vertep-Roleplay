@@ -1,5 +1,5 @@
 // The author's note window: the text, one plain control for how strongly it is held, and the exact values under a fold.
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, CaretRight } from '@phosphor-icons/react'
 import { FieldVariantPicker } from '@/components/chat/field-variant-picker'
 import { Button } from '@/components/ui/button'
@@ -166,17 +166,23 @@ export function AuthorNoteBody({ chat, character, onClose }: { chat: Chat; chara
   )
 }
 
-/** A group's editor has no field for the depth prompt, so it stays here, saying what it changes. */
+/** A group's editor has no field for the depth prompt, so it stays here, saying what it changes. The text is saved when the
+ *  field loses focus, like the other texts of a group, and when the window closes under it: Escape gives no blur. */
 function GroupDepthPrompt({ character }: { character: Character }) {
   const t = useT()
   const updateCharacter = useApp((s) => s.updateCharacter)
   const prompt = character.depthPrompt
+  const [text, setText] = useState(prompt.text)
   const put = (patch: Partial<Character['depthPrompt']>) => updateCharacter(character.id, { depthPrompt: { ...prompt, ...patch } })
+  const save = () => { if (text !== prompt.text) put({ text }) }
+  const saveRef = useRef(save)
+  useEffect(() => { saveRef.current = save })
+  useEffect(() => () => saveRef.current(), [])
   return (
     <Field className="border-t border-border pt-3">
       <FieldLabel htmlFor="an-char">{t('an.card.label', { name: character.name })}</FieldLabel>
       <p className="text-caption text-amber-700 dark:text-amber-300">{t('an.card.warn')}</p>
-      <Textarea id="an-char" rows={3} value={prompt.text} onChange={(e) => put({ text: e.target.value })} placeholder={t('an.card.placeholder')} />
+      <Textarea id="an-char" rows={3} value={text} onChange={(e) => setText(e.target.value)} onBlur={save} placeholder={t('an.card.placeholder')} />
       <div className="flex items-center gap-2">
         <span className="text-caption text-muted-foreground">{t('an.card.depth')}</span>
         <Input type="number" min={0} max={20} value={prompt.depth} onChange={(e) => put({ depth: Number(e.target.value) || 0 })} className="h-8 w-16 max-md:h-11" aria-label={t('an.card.depth')} />

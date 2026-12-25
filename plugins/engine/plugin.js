@@ -5082,6 +5082,13 @@ function withWorldScenario(meta, card) {
   return { ...card, scenario: w.mode === "append" && base ? base + "\n\n" + text : text };
 }
 
+/** A card's or a group's own standing note inside the history ({text, depth, role}), or null when nothing is written. */
+export function depthPromptOf(holder) {
+  const d = holder && holder.depthPrompt && typeof holder.depthPrompt === "object" ? holder.depthPrompt : null;
+  if (!d || typeof d.text !== "string" || !d.text.trim()) return null;
+  return { text: d.text, depth: d.depth == null || d.depth === "" ? 4 : injDepth(d.depth, 4), role: d.role === "user" || d.role === "assistant" ? d.role : "system" };
+}
+
 /** Where a card sends its own scenario (studio.scenarioPlace = {position, depth, role}), or null when the preset's
  *  Scenario section decides. The positions are the author's note's. Mirrored in src/lib/scenario-place.ts. */
 const SCENARIO_POSITIONS = ["before-system", "after-system", "in-chat"];
@@ -5358,7 +5365,7 @@ function cleanTurns(t) {
 }
 /** Per-chat prompt switches (meta.promptBoard): which prompt parts this chat
  *  leaves out. Absent = everything on. */
-const PROMPT_BOARD_OFF_KEYS = ["databank", "authorNote", "stageDirections","plugin:litopys", "plugin:relations", "plugin:said", "plugin:journal", "plugin:cardmemory", "plugin:cardhabits", "plugin:cardgrowth", "plugin:personamemory", "plugin:worldmemory", "plugin:recollections", "plugin:verbatim", "plugin:presence", "plugin:world", "plugin:meanwhile"];
+const PROMPT_BOARD_OFF_KEYS = ["databank", "authorNote", "depthPrompt", "stageDirections","plugin:litopys", "plugin:relations", "plugin:said", "plugin:journal", "plugin:cardmemory", "plugin:cardhabits", "plugin:cardgrowth", "plugin:personamemory", "plugin:worldmemory", "plugin:recollections", "plugin:verbatim", "plugin:presence", "plugin:world", "plugin:meanwhile"];
 const PROMPT_BOARD_OFF_RE = /^(section|book):[A-Za-z0-9_.\-]{1,128}$/;
 const PROMPT_BOARD_DEFAULT_HISTORY = { lastN: 0, only: "all", thinking: true };
 /** A literal string inside a RegExp. */
@@ -6412,6 +6419,25 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
     try { recordFired(fsx, meta.id, String((opts && opts.gen) || "send"), { wi, bank: dbTrace, by: charName }); } catch { /* read-only: no log */ }
   }
 
+  // depth prompts: the speaker's card, or every card that joined the prompt (labeled, {{char}} is that card; nobody who is out
+  // of the scene), then the group's own. Before the author's note, so at one depth the chat's note is read later.
+  const depthNotes = [];
+  for (const m of rosterMembers.length ? rosterMembers : speakerCard ? [{ card: speakerCard }] : []) {
+    const note = m.card && !awayIds.has(m.id) ? depthPromptOf(m.card.studio) : null;
+    if (!note) continue;
+    const text = rosterMembers.length ? "[" + m.card.name + "]\n" + note.text.replace(/\{\{char\}\}/gi, () => macroNameOf(m.card)) : note.text;
+    depthNotes.push({ ...note, text, label: m.card.name + " · depth prompt" });
+  }
+  const groupNote = isGroup ? depthPromptOf(groupCfg) : null;
+  if (groupNote) depthNotes.push({ ...groupNote, label: (groupCfg.name || "Group") + " · depth prompt" });
+  for (const n of depthNotes) {
+    if (isOff("depthPrompt")) { omit("card", n.label, "off for this chat", undefined, "depthPrompt"); continue; }
+    const content = sub(n.text);
+    if (!content.trim()) continue;
+    depthInj.push({ depth: n.depth, role: n.role, content });
+    addPart("card", n.label, content, undefined, "depthPrompt");
+  }
+
   // author's note: the object form carries position/depth/role
   // (before-system / after-system / in-chat @ depth); the legacy string form
   // keeps its historical behavior (in-chat depth 4, user role)
@@ -6807,6 +6833,8 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   const anHas = !!(meta.authorNoteObject || (meta.authorNote && String(meta.authorNote).trim()));
   board.push({ key: "databank", label: "Data bank", kind: "databank", state: isOff("databank") ? "off" : "on" });
   board.push({ key: "authorNote", label: "Author's note", kind: "note", state: isOff("authorNote") ? "off" : anHas ? "on" : "empty" });
+  // a row only where there is something to switch
+  if (depthNotes.length || isOff("depthPrompt")) board.push({ key: "depthPrompt", label: "Depth prompt", kind: "card", state: isOff("depthPrompt") ? "off" : "on" });
   {
     const lastU = [...msgs].reverse().find((m) => m.role === "user" && m.hidden !== true);
     board.push({ key: "stageDirections", label: "Stage directions", kind: "note", state: isOff("stageDirections") ? "off" : lastU && messageDirections(lastU).length ? "on" : "empty" });

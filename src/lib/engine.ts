@@ -1011,7 +1011,7 @@ export function groupToCharacter(g: EngineGroup, cards: Character[]): Character 
     personality: '', scenario: '',
     firstMessage: g.openingMessage ?? `*${members.map((m) => m.name).join(', ')} are here.*`,
     altGreetings: [], groupGreetings: [], exampleDialogue: '', systemPromptOverride: '', postHistoryInstructions: '',
-    depthPrompt: { text: '', depth: 4, role: 'system' },
+    depthPrompt: { text: '', depth: 4, role: 'system', ...g.depthPrompt },
     creatorNotes: '', creator: 'You', version: '1.0', tags: g.tags?.length ? g.tags : ['group'], favorite: g.favorite === true, folderId: null,
     createdAt: 0, lastChatAt: 0, embeddedLorebookId: g.embeddedLorebookId ?? null, linkedLorebookIds: g.linkedLorebookIds ?? [],
     colors: { name: '', dialogue: '', bubble: '' }, stats: [],

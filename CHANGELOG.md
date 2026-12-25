@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## Unreleased
+
+- Fixed: **a card's Depth prompt reaches the model** (Molfar.Vertep#722). It was saved, and imported from SillyTavern and Marinara cards, but never sent. Cards that carry one now send it in every chat, so their prompts grow by that text. In a group the speaker's note is sent, or everybody's when all the cards are in the prompt.
+- Fixed: the Depth prompt of a group (author's note window, Fine settings) was lost on reload. It is saved with the group and sent in its chats.
+- New: the Prompt board has a Depth prompt row for a chat whose cards carry one, so it can be switched off there.
+
 ## 4.227.0 (2026-12-25)
 
 The Soul tab opens and edits again, and the scenario of a card is easy to find.
