@@ -1599,8 +1599,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'home' },
     title: { en: 'See what the cache saved', uk: 'Видно, скільки взято з кешу' },
     body: {
-      en: 'The i in a chat\u2019s header shows how much of the last reply\u2019s prompt the provider read from its cache. A cached prompt is cheaper and faster. The Dashboard and Litopys notes now sit below the history, so more of it stays cached.',
-      uk: 'Кнопка i в шапці чату показує, яку частину промпта останньої відповіді провайдер узяв із кешу. Закешований промпт дешевший і швидший. Нотатки Дашборда й Літопису тепер стоять під історією, тож у кеші її лишається більше.',
+      en: 'Chat info, in the Usage menu of a chat\u2019s header, shows how much of the last reply\u2019s prompt the provider read from its cache. A cached prompt is cheaper and faster. The Dashboard and Litopys notes now sit below the history, so more of it stays cached.',
+      uk: '«Про чат» у меню «Витрати» в шапці чату показує, яку частину промпта останньої відповіді провайдер узяв із кешу. Закешований промпт дешевший і швидший. Нотатки Дашборда й Літопису тепер стоять під історією, тож у кеші її лишається більше.',
     },
   },
   // ── What's new: Polish my message
@@ -1832,8 +1832,8 @@ const HAND_TIPS: Tip[] = [
     help: 'chat',
     title: { en: 'Preset, persona and model of a chat', uk: 'Пресет, персона й модель чату' },
     body: {
-      en: 'The pill at the top of a chat (inside the Menu on a phone) switches the preset, your persona and the model for this chat. A change applies from the next reply.',
-      uk: 'Плашка вгорі чату (на телефоні в меню «Меню») перемикає пресет, вашу персону й модель для цього чату. Зміна діє з наступної відповіді.',
+      en: 'The Generation menu in a chat’s header (on a phone: Menu) switches the preset, your persona, the model and the agents for this chat. A change applies from the next reply.',
+      uk: 'Меню «Генерація» в шапці чату (на телефоні: «Меню») перемикає пресет, вашу персону, модель і агентів для цього чату. Зміна діє з наступної відповіді.',
     },
     keywords: { en: 'model preset persona switch connection api', uk: 'модель пресет персона перемкнути підключення' },
   },
@@ -1988,8 +1988,8 @@ const HAND_TIPS: Tip[] = [
     help: 'story',
     title: { en: 'World DM', uk: 'Майстер світу' },
     body: {
-      en: 'World in the chat header (on a phone: Menu) switches on a game master for this chat. It keeps the people and places of the story in the chat’s own lorebook, and from Living world up it moves the world and brings events into the next reply. A story chat starts at the Chronicler level; pick Off to switch it off.',
-      uk: '«Світ» у шапці чату (на телефоні: Меню) вмикає майстра гри для цього чату. Він записує людей і місця історії у власний лорбук чату, а від рівня «Живий світ» рухає світ і приносить події в наступну відповідь. Чат історії починає з рівня «Хроніст»; щоб вимкнути, оберіть «Вимкнено».',
+      en: 'World in the chat header’s Story menu (on a phone: Menu) switches on a game master for this chat. It keeps the people and places of the story in the chat’s own lorebook, and from Living world up it moves the world and brings events into the next reply. A story chat starts at the Chronicler level; pick Off to switch it off.',
+      uk: '«Світ» у меню «Історія» в шапці чату (на телефоні: Меню) вмикає майстра гри для цього чату. Він записує людей і місця історії у власний лорбук чату, а від рівня «Живий світ» рухає світ і приносить події в наступну відповідь. Чат історії починає з рівня «Хроніст»; щоб вимкнути, оберіть «Вимкнено».',
     },
     keywords: { en: 'dm game master gm world lorebook events fronts chaos storyteller director anime fantasy awakening isekai magic', uk: 'майстер гри дм світ лорбук події фронти хаос оповідач режисер аніме фентезі пробудження ісекай магія' },
   },
@@ -2000,8 +2000,8 @@ const HAND_TIPS: Tip[] = [
     help: 'story',
     title: { en: 'Author’s note', uk: 'Нотатка автора' },
     body: {
-      en: 'Note in the chat header (on a phone: Menu) is the author’s note: text added to the request for this chat, at a depth you choose (messages from the end) and with a role. Use it to steer the scene.',
-      uk: '«Нотатка» у шапці чату (на телефоні: Меню) — нотатка автора: текст, який додається до запиту для цього чату на обраній глибині (повідомлень від кінця) і з обраною роллю. Ним зручно скеровувати сцену.',
+      en: 'Author’s note, in the chat header’s Story menu (on a phone: Menu), is text added to the request for this chat, at a depth you choose (messages from the end) and with a role. Use it to steer the scene.',
+      uk: '«Нотатка автора» в меню «Історія» в шапці чату (на телефоні: Меню) — це текст, який додається до запиту для цього чату на обраній глибині (повідомлень від кінця) і з обраною роллю. Ним зручно скеровувати сцену.',
     },
     keywords: { en: 'authors note a/n steer instruction depth', uk: 'нотатка автора інструкція глибина' },
   },
@@ -2171,8 +2171,8 @@ const HAND_TIPS: Tip[] = [
     help: 'setup',
     title: { en: 'Presets', uk: 'Пресети' },
     body: {
-      en: 'A preset is the set of instructions and settings the model gets with every reply. Pick one for a chat from its top pill, or make one the default for new chats. Stock presets are read-only: create an editable copy.',
-      uk: 'Пресет — набір інструкцій і налаштувань, які модель отримує з кожною відповіддю. Виберіть його для чату на верхній плашці або зробіть типовим для нових чатів. Стандартні пресети лише для читання: створіть редаговану копію.',
+      en: 'A preset is the set of instructions and settings the model gets with every reply. Pick one for a chat in the Generation menu of its header (on a phone: Menu), or make one the default for new chats. Stock presets are read-only: create an editable copy.',
+      uk: 'Пресет — набір інструкцій і налаштувань, які модель отримує з кожною відповіддю. Виберіть його для чату в меню «Генерація» в його шапці (на телефоні: «Меню») або зробіть типовим для нових чатів. Стандартні пресети лише для читання: створіть редаговану копію.',
     },
     keywords: { en: 'prompt template instruct system prompt sillytavern', uk: 'промпт шаблон системний промпт' },
   },
