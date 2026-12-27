@@ -136,7 +136,7 @@ function FrontCard({ front, busy, onEdit, onRetire, onRestore, onDelete }: { fro
   const t = useT()
   const past = front.status === 'past'
   return (
-    <li className={cn('rounded-md border border-l-4 border-border border-l-orange-500 bg-card p-3 text-sm', past && 'opacity-70')} data-testid="front-card">
+    <li className={cn('rounded-md border border-orange-500/40 bg-orange-500/[0.06] p-3 text-sm', past && 'opacity-70')} data-testid="front-card">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="min-w-0 break-words font-medium">{front.name}</span>
         {past && <span className="rounded-full border border-border bg-muted px-1.5 py-0.5 text-caption leading-none text-muted-foreground">{t('world.plans.past')}</span>}
@@ -348,7 +348,7 @@ function EventsBody({ wkey, left, confirm }: { wkey: string; left: number; confi
               <CardForm initial={c.text} busy={busy} onCancel={() => setEditing(null)} onSave={async (text) => { if (await run(() => editDeckCard(wkey, 'edit', { id: c.id, text }))) setEditing(null) }} />
             </li>
           ) : (
-            <li key={c.id} className="rounded-md border border-l-4 border-border border-l-violet-500 bg-card p-3 text-sm" data-testid="event-card">
+            <li key={c.id} className="rounded-md border border-violet-500/35 bg-violet-500/[0.06] p-3 text-sm" data-testid="event-card">
               <p className="whitespace-pre-wrap break-words">{c.text}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 <Button variant="outline" size="sm" className="max-md:h-10" disabled={busy} onClick={() => setEditing(c.id)}>

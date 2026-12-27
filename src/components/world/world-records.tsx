@@ -29,13 +29,13 @@ import { FolderNames, LoreFold, LoreTags, TryButton } from './world-record-lore'
 const NO_FOLDER = '__none__'
 const PLAN_LEVELS = ['living', 'director', 'antagonist', 'anime', 'fanservice', 'chaos']
 
-/** The stripe on the left of a card, in its type's colour. */
-const STRIPE: Record<WorldKind, string> = {
-  person: 'border-l-pink-500',
-  place: 'border-l-teal-500',
-  group: 'border-l-violet-500',
-  thing: 'border-l-amber-500',
-  fact: 'border-l-sky-500',
+/** A card in its type's colour: the border and a faint wash, beside the word on its chip. */
+const CARD_TONE: Record<WorldKind, string> = {
+  person: 'border-pink-500/35 bg-pink-500/[0.06]',
+  place: 'border-teal-500/40 bg-teal-500/[0.06]',
+  group: 'border-violet-500/35 bg-violet-500/[0.06]',
+  thing: 'border-amber-500/40 bg-amber-500/[0.06]',
+  fact: 'border-sky-500/35 bg-sky-500/[0.06]',
 }
 const ARCHIVE_TONE = 'border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300'
 
@@ -446,7 +446,7 @@ function RecordCard({ r, editing, busy, onEdit, onCancel, onSave, onOp, onPin, p
   const past = r.status === 'past'
   const dormant = r.status === 'dormant'
   return (
-    <li className={cn('rounded-md border border-l-4 border-border bg-card p-3 text-sm', STRIPE[r.kind], (past || dormant) && 'bg-muted/40')} data-testid="world-record" data-status={r.status}>
+    <li className={cn('rounded-md border p-3 text-sm', CARD_TONE[r.kind], (past || dormant) && 'bg-muted/40')} data-testid="world-record" data-status={r.status}>
       <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', past && 'opacity-70')}>
         <button type="button" className="min-w-0 break-words text-left font-medium hover:underline" onClick={onEdit} disabled={busy}>{r.name}</button>
         <KindChip kind={r.kind} />

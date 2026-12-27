@@ -237,7 +237,7 @@ function DeckCard({ card, busy, editing, onEdit, onCancel, onSave, onDelete }: {
   const [open, setOpen] = useState(false)
   if (editing) return <li><CardForm card={card} busy={busy} onSave={onSave} onCancel={onCancel} /></li>
   return (
-    <li className="rounded-md border border-l-4 border-border border-l-emerald-500 bg-card p-3 text-sm" data-testid="deck-card">
+    <li className="rounded-md border border-emerald-500/35 bg-emerald-500/[0.06] p-3 text-sm" data-testid="deck-card">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="min-w-0 break-words font-medium">{card.name}</span>
         {card.faction && <span className="rounded-full border border-violet-500/40 bg-violet-500/10 px-1.5 py-0.5 text-caption leading-none text-violet-700 dark:text-violet-300">{card.faction}</span>}

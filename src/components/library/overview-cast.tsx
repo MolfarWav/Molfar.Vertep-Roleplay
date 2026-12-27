@@ -143,7 +143,7 @@ function CastCard({
     <div
       data-testid="cast-card"
       className={cn(
-        'min-w-0 rounded-lg border border-border border-t-4 border-t-primary/60 bg-card p-3 shadow-sm',
+        'min-w-0 rounded-lg border border-border bg-card p-3 shadow-sm',
         isWorld && '@xl:col-span-2'
       )}
     >

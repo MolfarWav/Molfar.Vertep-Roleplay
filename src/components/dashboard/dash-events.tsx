@@ -7,11 +7,6 @@ import { useNewIds } from './dash-motion'
 import { uniqueKeys, withKeys } from '@/lib/unique-keys'
 
 const chip = 'border px-1.5 py-px text-caption uppercase tracking-wide'
-/** the row's edge says how much it weighs, beside the word on its chip */
-const EDGE: Record<string, string> = {
-  significant: 'before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-amber-500/70',
-  pivotal: 'before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-rose-500',
-}
 
 /** The identity of an event row; two events can be identical, so the list's React keys come from `uniqueKeys` over this. */
 export const eventRowKey = (ev: DashEvent) => `${ev.id}|${ev.from}|${ev.to}|${ev.quote}`
@@ -41,7 +36,7 @@ export function EventList({ events, userName, className, compact }: {
             const from = side(ev.from)
             const to = side(ev.to)
             return (
-              <li key={keys[i]} className={cn(fresh.has(rowKey(ev)) && 'dash-rise', 'relative min-w-0 border-b border-dashed border-border py-2 pl-2.5 first:pt-0 last:border-b-0 last:pb-0', EDGE[ev.weight])}>
+              <li key={keys[i]} className={cn(fresh.has(rowKey(ev)) && 'dash-rise', 'min-w-0 border-b border-dashed border-border py-2 first:pt-0 last:border-b-0 last:pb-0')}>
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                   <span className="font-heading text-sm break-words">{ev.id.replace(/_/g, ' ')}</span>
                   <span className={cn(chip, MARK[FAMILY_MARK[ev.family] ?? 'neutral'])}>{tx('dash.family', ev.family)}</span>
