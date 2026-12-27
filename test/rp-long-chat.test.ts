@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { ALERT_SHARE, alertLimit, lastPromptTokens, parseTokens, requestLevel, shortTokens, shouldOfferTrim } from "../src/lib/long-chat";
+import { ALERT_SHARE, alertLimit, lastPromptTokens, parseTokens, requestLevel, scenesSwitch, shortTokens, shouldOfferTrim } from "../src/lib/long-chat";
 import type { Message } from "../src/lib/types";
 
 const reply = (usage?: { input: number; output: number; cacheRead?: number; cacheWrite?: number }, role: Message["role"] = "assistant"): Message =>
@@ -7,6 +7,14 @@ const reply = (usage?: { input: number; output: number; cacheRead?: number; cach
     swipes: [{ id: "s", content: "x", model: "m", genTimeMs: 1, timestamp: 0, ...(usage ? { usage } : {}) }] }) as Message;
 
 describe("a chat that has grown large (#261)", () => {
+  it("scenes as chapters: the chat's own cut mode wins, so the button changes that one (Molfar.Vertep#378)", () => {
+    expect(scenesSwitch("fit", undefined)).toBe("all");
+    expect(scenesSwitch(undefined, undefined)).toBe("all");
+    expect(scenesSwitch("scenes", undefined)).toBeNull();
+    expect(scenesSwitch("scenes", "fit")).toBe("chat");
+    expect(scenesSwitch("fit", "fit")).toBe("chat");
+    expect(scenesSwitch("fit", "scenes")).toBeNull();
+  });
   it("reads the prompt size of the newest reply, cached input included", () => {
     expect(lastPromptTokens([reply({ input: 5000, output: 100 }), reply(undefined, "user"), reply({ input: 40000, output: 200, cacheRead: 2000, cacheWrite: 500 })])).toBe(42500);
   });

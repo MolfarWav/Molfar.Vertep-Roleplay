@@ -420,6 +420,98 @@ describe("cutMode scenes: a whole scene leaves once a chapter holds it", () => {
   });
 });
 
+describe("a chat's own cut settings lie over the global ones (Molfar.Vertep#378)", () => {
+  const BIG = { contextWindow: 200000, maxOutput: 1024 };
+  const has = (contents: string[], i: number) => contents.some((c) => hasNum(c, `user turn #${i}`));
+  /** The cut the Litopys plugin works out for the same chat (its view of the record). */
+  const litCutOf = async (id: string, m: ReturnType<typeof mockHost>) => {
+    const lit = (await import(litopysUrl)) as { handleRoute: Function };
+    return lit.handleRoute({ method: "GET", path: "/litopys/chat", query: { chatId: id } }, m.host).json.cut;
+  };
+  const own = (id: string, config: unknown) => writeJson(`litopys/chats/${id}.json`, { ...(readJson(`litopys/chats/${id}.json`) as object), config });
+
+  it("the chat's own recentMessages moves the ceiling", async () => {
+    const { id, m } = await chatWithThirty();
+    own(id, { recentMessages: 20 });
+    expect(await cutOf(id, m)).toEqual({ count: 10, upTo: "c4" });
+    expect(await litCutOf(id, m)).toEqual({ count: 10, upTo: "c4" });
+  });
+
+  it("the chat's own cutMode and sceneKeep decide what its prompt holds, and another chat keeps the global rule", async () => {
+    const { id, m } = await chatWithThirty();
+    own(id, { cutMode: "scenes", sceneKeep: 12 });
+    expect(await cutOf(id, m)).toEqual({ count: 10, upTo: "c4" });
+    const contents = messageContents((await previewOf(id, m, BIG)).json);
+    for (let i = 0; i < 5; i++) expect(has(contents, i)).toBe(false);
+    for (let i = 5; i < 15; i++) expect(has(contents, i)).toBe(true);
+    const other = await chatWithThirty();
+    expect(other.id).not.toBe(id);
+    const all = messageContents((await previewOf(other.id, other.m, BIG)).json);
+    for (let i = 0; i < 15; i++) expect(has(all, i)).toBe(true);
+  });
+
+  it("a chat set to fit keeps every message that fits while the others send scenes as chapters", async () => {
+    const { id, m } = await chatWithThirty();
+    writeJson("litopys/config.json", { cutMode: "scenes", sceneKeep: 2 });
+    own(id, { cutMode: "fit" });
+    const contents = messageContents((await previewOf(id, m, BIG)).json);
+    for (let i = 0; i < 15; i++) expect(has(contents, i)).toBe(true);
+  });
+
+  it("the engine and the Litopys plugin work out the same cut, whatever the chat's settings hold", async () => {
+    const { id, m } = await chatWithThirty();
+    for (const all of [{ recentMessages: 6 }, { cutMode: "scenes", sceneKeep: 12 }, { recentMessages: 6, recentTokens: 500 }]) {
+      writeJson("litopys/config.json", all);
+      for (const config of [undefined, null, {}, [], "x", { recentMessages: null }, { recentMessages: "" }, { recentMessages: "abc" }, { recentMessages: 1 }, { recentMessages: 999 }, { recentMessages: 19.6 },
+        { cutMode: "nonsense" }, { cutMode: "scenes" }, { cutMode: "scenes", sceneKeep: 0 }, { cutMode: "scenes", sceneKeep: 11 }, { cutMode: "scenes", sceneKeep: 1e9 }, { cutMode: "scenes", sceneKeep: "many" }, { sceneKeep: 25 },
+        { enabled: false, insert: false, recentTokens: 1 }]) {
+        own(id, config);
+        expect({ all, config, cut: await cutOf(id, m) }).toEqual({ all, config, cut: await litCutOf(id, m) });
+      }
+    }
+  });
+
+  it("a broken record or none cuts nothing", async () => {
+    const { id, m } = await chatWithThirty();
+    fs.writeFileSync(path.join(root, "litopys", "chats", `${id}.json`), "{ broken");
+    expect((await cutOf(id, m)).count).toBe(0);
+    expect((await previewOf(id, m, BIG)).status).toBe(200);
+    fs.rmSync(path.join(root, "litopys", "chats", `${id}.json`));
+    expect((await cutOf(id, m)).count).toBe(0);
+  });
+
+  it("a group chat follows its own settings too", async () => {
+    const { id, m } = await chatWithThirty();
+    writeJson("groups/bar.json", { id: "bar", name: "The bar", memberIds: ["kryll"], mode: "list", mutedIds: [] });
+    const meta = readJson(`chats/${id}.meta.json`) as Record<string, unknown>;
+    writeJson(`chats/${id}.meta.json`, { ...meta, groupId: "bar" });
+    own(id, { cutMode: "scenes", sceneKeep: 12 });
+    expect(await cutOf(id, m)).toEqual({ count: 10, upTo: "c4" });
+    const contents = messageContents((await previewOf(id, m, BIG)).json);
+    expect(has(contents, 0)).toBe(false);
+    expect(has(contents, 5)).toBe(true);
+  });
+
+  it("a chat's own settings cost no extra read, in either mode", async () => {
+    const { id, m } = await chatWithThirty();
+    const record = `litopys/chats/${id}.json`;
+    const readsOf = async (config: unknown) => {
+      own(id, config);
+      const reads: string[] = [];
+      const read = m.host.fs.read;
+      m.host.fs.read = (rel: string) => { reads.push(rel); return read(rel); };
+      await previewOf(id, m, BIG);
+      m.host.fs.read = read;
+      return [reads.filter((r) => r === "litopys/config.json").length, reads.filter((r) => r === record).length];
+    };
+    const plain = await readsOf(undefined);
+    // the room for the memory inserts and the cut: one read of the record each
+    expect(plain[1]).toBe(2);
+    expect(await readsOf({ recentMessages: 20 })).toEqual(plain);
+    expect(await readsOf({ cutMode: "scenes", sceneKeep: 12 })).toEqual(plain);
+  });
+});
+
 it("a send writes where the prompt's history started; a preview does not", async () => {
   const { id, m } = await chatWithThirty();
   const file = path.join(root, "litopys", "prompt-cut", `${id}.json`);
