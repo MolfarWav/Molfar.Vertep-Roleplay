@@ -52,7 +52,7 @@ When the Dashboard sees that a character talks with you by text, a call or a vid
 
 ## Import a chat log
 
-Press **Import chat** in a character's Chat files dialog, or **Paste a chat log** to paste text. Besides a JSONL file (imported as before) it takes a plain-text log: one message per "Name: what they said", a line without a label continues the message above, and a time before the name or bold names are fine. The text may be up to 4 million characters.
+Press **Import chat** in a character's Chat files dialog, or **Paste a chat log** to paste text. Besides a JSONL file (imported as before) it takes a plain-text log: one message per "Name: what they said", a line without a label continues the message above, and a time before the name or bold names are fine. A log with the name on its own line and the text below it works too: each name must come at least twice, blank lines may stand inside a message, and a person who speaks only once stays in the message above. The text may be up to 4 million characters.
 
 The dialog shows how many messages and speakers it found. Choose which speaker is you in **You are**, and set the **Chat title**. The box **Write the story memory (Litopys) for this chat** is on by default: it costs about one model call per scene of up to 40 messages, and runs in the background on the Litopys model. If you clear it, the chat is imported without memory; switch Litopys on for it later on the Canvas Prompt board. The import does not build the Dashboard: who was present and where stays empty until the story goes on, so the presence cut above has nothing to go on for the imported part.
 
