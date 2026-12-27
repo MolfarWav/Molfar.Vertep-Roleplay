@@ -447,7 +447,11 @@ export function PersonasView() {
           </DialogContent>
         </Dialog>
       )}
-      <TagManager open={tagManagerOpen} onOpenChange={setTagManagerOpen} tags={ptags} scope="persona" usage={(name) => tagCounts.get(name) ?? 0} />
+      <TagManager open={tagManagerOpen} onOpenChange={setTagManagerOpen} tags={ptags} scope="persona" usage={(name) => tagCounts.get(name) ?? 0}
+        onMerged={(gone, keep) => {
+          setTagFilter((f) => [...new Set(f.map((x) => (gone.includes(x) ? keep : x)))])
+          if (folderChoice !== null && gone.includes(folderChoice)) pickFolder(keep)
+        }} />
       <NameDialog
         open={naming === 'folder' || naming === 'folder-move'}
         onOpenChange={(o) => { if (!o) setNaming(null) }}

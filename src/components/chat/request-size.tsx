@@ -12,11 +12,11 @@ import { Segmented } from '@/components/ui/setting-row'
 import { ModelMark } from '@/components/model-mark'
 import { PromptPeekDialog } from '@/components/chat/prompt-peek-dialog'
 import { RequestCache } from '@/components/chat/request-cache'
-import { fetchLitConfig, LIT_CONFIG_EVENT, putLitConfig, type LitConfig } from '@/components/library/litopys-api'
+import { fetchLitChat, fetchLitConfig, LIT_CONFIG_EVENT, putLitConfig, setLitChatConfig, type LitChatConfig, type LitConfig } from '@/components/library/litopys-api'
 import { useT } from '@/hooks/use-t'
 import { continueInNewChat } from '@/lib/continue-chat'
 import { lastReplyUsage, type ReplyUsage } from '@/lib/cache-boundary'
-import { alertLimit, lastPromptTokens, parseTokens, requestLevel, shortTokens, shouldOfferTrim, type RequestLevel } from '@/lib/long-chat'
+import { alertLimit, lastPromptTokens, parseTokens, requestLevel, scenesSwitch, shortTokens, shouldOfferTrim, type RequestLevel } from '@/lib/long-chat'
 import { formatTokens } from '@/lib/tokens'
 import { canOpenModelSettings, openModelSettings } from '@/lib/shell-bridge'
 import { cn, shortModel } from '@/lib/utils'
@@ -219,7 +219,17 @@ export function RequestSizeDialog({ rs }: { rs: RequestSize }) {
   const [peek, setPeek] = useState(false)
   const over = rs.level === 'over'
   const litopysOn = !!rs.cfg && rs.cfg.enabled !== false && rs.cfg.insert !== false
-  const canSwitch = litopysOn && rs.cfg?.cutMode !== 'scenes'
+  // a chat with a cut mode of its own does not follow the one for all chats (Molfar.Vertep#378), so the button changes its own
+  const [own, setOwn] = useState<LitChatConfig | null>(null)
+  const asks = rs.open && over && litopysOn
+  useEffect(() => {
+    setOwn(null)
+    if (!asks) return
+    let live = true
+    fetchLitChat(rs.chatId).then((c) => { if (live) setOwn(c.chatConfig ?? {}) }).catch(() => { if (live) setOwn({}) })
+    return () => { live = false }
+  }, [asks, rs.chatId])
+  const switchAt = litopysOn && own ? scenesSwitch(rs.cfg?.cutMode, own.cutMode) : null
   const pct = rs.limit ? Math.min(100, (rs.tokens / rs.limit) * 100) : 0
   // "60% of the window" with a window nobody knows: not the same as switched off
   const unsized = windowUnsized(rs)
@@ -243,8 +253,9 @@ export function RequestSizeDialog({ rs }: { rs: RequestSize }) {
   }
   const switchToScenes = async () => {
     try {
-      await putLitConfig({ cutMode: 'scenes' })
-      toast.success(t('req.scenesDone'))
+      if (switchAt === 'chat') await setLitChatConfig(rs.chatId, { ...own, cutMode: 'scenes' })
+      else await putLitConfig({ cutMode: 'scenes' })
+      toast.success(t(switchAt === 'chat' ? 'req.scenesDoneChat' : 'req.scenesDone'))
       rs.hide()
       rs.setOpen(false)
     } catch (e) {
@@ -310,7 +321,7 @@ export function RequestSizeDialog({ rs }: { rs: RequestSize }) {
             {over ? t('req.yes') : t('req.yesAnyway')}
           </Button>
           {rs.streaming && <p className="text-caption text-muted-foreground">{t('req.streaming')}</p>}
-          {over && canSwitch && (
+          {over && switchAt && (
             <Button variant="outline" className="h-11 w-full md:h-9" onClick={() => void switchToScenes()} data-testid="request-scenes">
               {t('req.scenes')}
             </Button>

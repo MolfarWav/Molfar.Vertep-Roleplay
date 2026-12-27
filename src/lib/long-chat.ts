@@ -27,6 +27,13 @@ export function lastPromptTokens(messages: Message[]): number {
   return 0
 }
 
+/** Where "send finished scenes as chapters" is switched on for this chat: in the settings of all chats, or in the chat's
+ *  own when it has a cut mode of its own, which wins over them; null = its scenes go as chapters already. */
+export function scenesSwitch(all: 'fit' | 'scenes' | undefined, own: 'fit' | 'scenes' | undefined): 'all' | 'chat' | null {
+  if ((own ?? all) === 'scenes') return null
+  return own ? 'chat' : 'all'
+}
+
 /** The prompt size from which the strip appears; null = never (switched off, or "auto" and the window is not known).
  *  A setting that is missing (an older plugin, no Litopys) reads as "auto". */
 export function alertLimit(s: AlertSetting | null | undefined, windowTokens: number | null | undefined): number | null {

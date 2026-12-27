@@ -20,3 +20,16 @@ const subscribe = (cb: () => void) => {
 export function usePlaceMapOpen(): boolean {
   return useSyncExternalStore(subscribe, () => open, () => false)
 }
+
+// "Maps of this chat" asked for from outside the map (Settings > Chat behaviour): the chat it is asked for, until its map has opened the list.
+let levelsFor: string | null = null
+
+export function askMapLevels(chatId: string | null): void {
+  if (levelsFor === chatId) return
+  levelsFor = chatId
+  for (const l of listeners) l()
+}
+
+export function useMapLevelsAsked(): string | null {
+  return useSyncExternalStore(subscribe, () => levelsFor, () => null)
+}

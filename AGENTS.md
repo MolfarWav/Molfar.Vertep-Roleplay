@@ -126,7 +126,9 @@ preview panel on desktop; rows, a bottom bar (Select, Folders, Tags, New) and a 
 the pure parts, sort, filter, the one-line summary and the profile fill count, are `lib/persona-list.ts`). A persona's `tags`
 are names; their colours, order and "folder" flag live in the same `tags` list as the characters' tags, told apart by
 `Tag.scope === 'persona'` (Characters ignores scoped tags). A folder is a persona tag with `asFolder`, a persona sits in every
-folder it has a tag for. The shared tag manager is `components/tags/tag-manager.tsx`. "N chats" on the preview sets
+folder it has a tag for. The shared tag manager is `components/tags/tag-manager.tsx`. Its top block (`tag-twins.tsx`, pure
+parts in `lib/tag-twins.ts`) merges tags that differ only in letter case: it rewrites the tags of the cards or personas, a few saves at a
+time (`lib/save-in-turn.ts`), and its toast undoes it. "N chats" on the preview sets
 `chatsPersonaFilter` (not saved) and opens Chats, which shows a removable "Persona: name" chip. "Open" shows the persona's page.
 The persona's page (`persona-page.tsx`, keyed by persona id) is a hero (`persona-hero.tsx`: portrait, inline name, pronouns, title, tag editor,
 Generate image, Use) over seven tabs (`persona-tabs.tsx`; sections and their tones in `lib/persona-page.ts`: Core, Profile n/9 (a persona has no Cognition section), Bindings, Lorebooks,
@@ -533,4 +535,4 @@ Rules of thumb:
   you commit them (or the engine sweeps them under an `out-of-band:` label).
 
 The Litopys cut (4.72.0): `litopysCut` in `plugins/engine/plugin.js` is a ceiling (messages a chapter covers, outside the last `recentMessages`); `litopysFitCut` takes only as many as the window needs (the same budget the trim loop uses). `GET /chats/:id` reports the ceiling as `litopysCut` and the last real prompt's start as `promptCut` (null before any prompt); the chat view draws its lines from `promptCut`, and from a window estimate until there is one. Previews (`promptPreview`, `fetchWIStatus`, `wiTest`) send the chat's model limits like a send does. After a real generation the engine writes `litopys/prompt-cut/<chat>.json` (where the verbatim history started) and Litopys's insert (`buildInsert`, `promptCut`) carries a chapter for every message before it, so a small window never drops messages that no chapter stands in for.
-In `cutMode: "scenes"` the cut is the end of the last whole scene (`litSceneEnds` in the engine, `sceneEnds` in Litopys) that leaves `sceneKeep` messages after it; the insert then takes the engine's `prompt-cut` as the cut exactly, in `fit` mode as a floor.
+In `cutMode: "scenes"` the cut is the end of the last whole scene (`litSceneEnds` in the engine, `sceneEnds` in Litopys) that leaves `sceneKeep` messages after it; the insert then takes the engine's `prompt-cut` as the cut exactly, in `fit` mode as a floor. A chat's own `recentMessages`, `cutMode` and `sceneKeep` (`config` of its Litopys record) lie over the global ones in both plugins (`litopysOwnCut`, `withChatConfig`).

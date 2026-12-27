@@ -8,6 +8,7 @@ import {
 import { ModelMark } from '@/components/model-mark'
 import { canOpenModelSettings, openModelSettings } from '@/lib/shell-bridge'
 import { useT } from '@/hooks/use-t'
+import { t as tNow } from '@/lib/i18n'
 
 /**
  * Card-like rows: every entity is its own bordered tile with a clear hover
@@ -37,11 +38,10 @@ export function GroupCapHint({ hidden }: { hidden: number }) {
   )
 }
 
-/** Which models are offered and starred is chosen in the shell's Settings only. */
+/** Which models are offered and starred is chosen in the shell's Settings only. Called from clicks, so no hook in here. */
 export function setUpModels(ref?: string | null): void {
-  const t = useT()
   if (!canOpenModelSettings()) {
-    toast.info(t('u.modelPalette.modelsSetUpInSettings'))
+    toast.info(tNow('u.modelPalette.modelsSetUpInSettings'))
     return
   }
   void openModelSettings(ref).catch((e: unknown) => toast.error(String((e as Error).message ?? e)))

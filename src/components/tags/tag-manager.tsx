@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Trash } from '@phosphor-icons/react'
+import { TagTwinsBlock } from '@/components/tags/tag-twins'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -12,13 +13,15 @@ import type { Tag } from '@/lib/types'
 /** The tag manager: colour, visibility, "folder" and a name per tag, new tags and delete.
  *  Characters and Personas use the same dialog over their own tag list (`scope`), so a tag
  *  made in one section never shows up in the other. `tags` is already that section's list;
- *  `usage` says how many cards carry a tag. */
-export function TagManager({ open, onOpenChange, tags, usage, scope }: {
+ *  `usage` says how many cards carry a tag. Tags that differ only in letter case stand at the top with a Merge button
+ *  each; `onMerged` tells the section, so a filter on a spelling that is gone follows. */
+export function TagManager({ open, onOpenChange, tags, usage, scope, onMerged }: {
   open: boolean
   onOpenChange: (o: boolean) => void
   tags: Tag[]
   usage: (name: string) => number
   scope?: 'persona'
+  onMerged?: (gone: string[], keep: string) => void
 }) {
   const updateTag = useApp((s) => s.updateTag)
   const addTag = useApp((s) => s.addTag)
@@ -32,6 +35,7 @@ export function TagManager({ open, onOpenChange, tags, usage, scope }: {
         <DialogHeader>
           <DialogTitle>{tr('u.tagManager.title')}</DialogTitle>
         </DialogHeader>
+        <TagTwinsBlock tags={tags} scope={scope} onMerged={onMerged} />
         <div className="flex gap-2">
           <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={tr('u.tagManager.newTagName')} aria-label={tr('u.tagManager.newTagName')} className="h-8" />
           <Button size="sm" onClick={() => { if (newName.trim()) { addTag(newName.trim(), scope); setNewName('') } }}>{tr('u.tagManager.add')}</Button>
