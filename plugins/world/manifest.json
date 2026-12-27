@@ -1,6 +1,6 @@
 {
   "name": "World DM",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A game master for the world around the characters: keeps the chat's own world book (places, fronts and events) up to date between replies.",
   "origin": "local",
   "permissions": [
@@ -9,6 +9,7 @@
     "fs",
     "hooks"
   ],
+  "routes": ["/world"],
   "priority": 30,
   "limits": {
     "executionMs": 30000

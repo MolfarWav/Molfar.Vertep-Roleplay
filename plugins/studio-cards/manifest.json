@@ -1,12 +1,13 @@
 {
   "name": "Card operations",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Lets the built-in agent and the editors read and change a card and its lorebooks field by field, with a preview and undo.",
   "origin": "local",
   "permissions": [
     "routes",
     "fs"
   ],
+  "routes": ["/card-ops"],
   "limits": {
     "executionMs": 30000
   }

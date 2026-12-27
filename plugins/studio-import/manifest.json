@@ -1,6 +1,6 @@
 {
   "name": "Studio Import",
-  "version": "1.14.0",
+  "version": "1.14.1",
   "description": "Imports character cards, lorebooks, presets, regex, personas, themes and chats from files, backups and online character sites.",
   "origin": "local",
   "permissions": [
@@ -9,6 +9,7 @@
     "zip",
     "network"
   ],
+  "routes": ["/fetch", "/import", "/marketplace"],
   "networkHosts": [
     "chub.ai",
     "api.chub.ai",

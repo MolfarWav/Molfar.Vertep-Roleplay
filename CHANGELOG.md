@@ -18,6 +18,12 @@ Small things from the issue list: tags, the places map, a chat's own memory sett
 - Fixed: Help, the guide and the screens name the menus of the chat header as they are now.
 - For developers: `rp-world-stage2` and `ui-sheet-width` load alone and with `--parallel` (Molfar.Vertep#674); `scripts/chapter-gate-stand.ts` scans the engine's own window and prints the margin and the cosine (Molfar.Vertep#300).
 
+## 4.229.1 (2026-12-27)
+
+Faster requests (Molfar.Vertep#741). Plugins: all thirteen get a patch version.
+
+- Faster: **every plugin names the paths it answers** (`routes` in its manifest). From engine 1.31.0 on, the engine then asks only the plugin a request belongs to, instead of starting every plugin of the app in turn, each of them reading its whole code first. Measured in a test container: the twelve plugins that answer nothing for a request of the main plugin (chats, characters, presets…) cost about 370 ms a request, and now cost nothing. An older engine ignores the lists. New test `test/plugin-routes.test.ts`: every path a plugin compares a request with, and every path the page asks for, is named by exactly one plugin.
+
 ## 4.229.0 (2026-12-25)
 
 The tail of the interface review: the whole app in Ukrainian, readable small print, plainer Plugins (Molfar.Vertep#715).
