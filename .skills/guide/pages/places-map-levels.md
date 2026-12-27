@@ -4,7 +4,7 @@ A chat can have more than one map on the places map (a country, a city, a dungeo
 
 ## Several maps
 
-One chat can have more than one map: a country, a city's plan, a dungeon. Each has its own picture, places, roads and scale. Open the gear menu and choose **Maps of this chat**: the first map is listed, **Add a map** makes another. For each map you set:
+One chat can have more than one map: a country, a city's plan, a dungeon. Each has its own picture, places, roads and scale. Open the gear menu and choose **Maps of this chat** (an empty map offers the same button, and so does Settings > Chat behaviour, under **Map of places**): the first map is listed, **Add a map** makes another. For each map you set:
 
 - **Name.**
 - **Scale:** Town (a trip takes minutes: streets, a building, a dungeon level), Region (hours: villages, woods and roads between them) or World (days: cities and lands far apart). The scale sets how long a trip on that map takes, and which ways of travel are offered: on foot, riding and skip the road everywhere, a taxi on town and region maps, the metro on town maps.

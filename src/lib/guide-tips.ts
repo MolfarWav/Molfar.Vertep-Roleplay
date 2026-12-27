@@ -836,8 +836,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'places map levels several maps country city dungeon scale hours days taxi metro draw map image model spread places story is here mark road event', uk: 'мапа місць рівні кілька мап країна місто підземелля масштаб години дні таксі метро намалювати мапу модель зображень розкласти місця історія тут позначка подія дороги' },
     title: { en: 'Several maps, and drawing a map', uk: 'Кілька мап і малювання мапи' },
     body: {
-      en: 'A chat can now have several maps (a country, a city, a dungeon), each with its own picture, places and roads: open the places map, then the gear and Maps of this chat. The scale sets the trip time (minutes, hours or days), and travel gains taxi and metro. The gear can also draw a map with your image model, spread the places over the picture, and a place’s menu can mark by hand where the story is.',
-      uk: 'У чаті тепер може бути кілька мап (країна, місто, підземелля), кожна зі своєю картинкою, місцями й дорогами: відкрийте мапу місць, потім шестірню й «Карти цього чату». Масштаб визначає час подорожі (хвилини, години чи дні), а ще з’явилися таксі й метро. Шестірня також малює мапу вашою моделлю зображень і розкладає місця по картинці, а в меню місця можна вручну позначити, де зараз історія.',
+      en: 'A chat can now have several maps (a country, a city, a dungeon), each with its own picture, places and roads: open the places map, then the gear and Maps of this chat (Settings > Chat behaviour has a button for the same list). The scale sets the trip time (minutes, hours or days), and travel gains taxi and metro. The gear can also draw a map with your image model, spread the places over the picture, and a place’s menu can mark by hand where the story is.',
+      uk: 'У чаті тепер може бути кілька мап (країна, місто, підземелля), кожна зі своєю картинкою, місцями й дорогами: відкрийте мапу місць, потім шестірню й «Карти цього чату» (той самий список відкриває кнопка в Налаштуваннях, розділ «Поведінка чату»). Масштаб визначає час подорожі (хвилини, години чи дні), а ще з’явилися таксі й метро. Шестірня також малює мапу вашою моделлю зображень і розкладає місця по картинці, а в меню місця можна вручну позначити, де зараз історія.',
     },
   },
   {
@@ -855,11 +855,11 @@ const HAND_TIPS: Tip[] = [
     id: 'new.places-map',
     since: '4.140.0',
     help: 'world',
-    keywords: { en: 'places map world dm roads travel icons ready maps gallery picture rename lock road event minutes street', uk: 'мапа місць world dm дороги подорож іконки готові мапи галерея картинка перейменувати замок подія в дорозі хвилини вулиця' },
+    keywords: { en: 'places map world dm roads travel icons ready maps gallery picture rename lock road event minutes street remove retire gone hide add missing place', uk: 'мапа місць world dm дороги подорож іконки готові мапи галерея картинка перейменувати замок подія в дорозі хвилини вулиця прибрати вивести сховати додати місце' },
     title: { en: 'The places map', uk: 'Мапа місць' },
     body: {
-      en: 'When a chat has places in its World book, a round map button appears at the bottom left of the chat. The map shows the places as painted icons on a ready plan, draws the roads the story walked (or ones you draw), and a tap on a place lets you rename it on the map, change its icon, or go there: your move goes into the chat with a hidden instruction for the reply. Everything is free of model calls unless you press Ask the model.',
-      uk: 'Коли в книзі World чату є місця, унизу зліва в чаті з’являється кругла кнопка мапи. Мапа показує місця намальованими іконками на готовому плані, малює дороги, якими йшла історія (або ті, що ви провели), а дотик до місця дозволяє перейменувати його на мапі, змінити іконку чи піти туди: ваш хід іде в чат із прихованою вказівкою для відповіді. Без вашого натискання «Спитати модель» жодних викликів моделі немає.',
+      en: 'When a chat has places in its World book, a round map button appears at the bottom left of the chat. The map shows the places as painted icons on a ready plan, draws the roads the story walked (or ones you draw), and a tap on a place lets you rename it on the map, change its icon, take it out of the story when it is gone for good, or go there: your move goes into the chat with a hidden instruction for the reply. Everything is free of model calls unless you press Ask the model.',
+      uk: 'Коли в книзі World чату є місця, унизу зліва в чаті з’являється кругла кнопка мапи. Мапа показує місця намальованими іконками на готовому плані, малює дороги, якими йшла історія (або ті, що ви провели), а дотик до місця дозволяє перейменувати його на мапі, змінити іконку, вивести з історії, коли його більше не буде, чи піти туди: ваш хід іде в чат із прихованою вказівкою для відповіді. Без вашого натискання «Спитати модель» жодних викликів моделі немає.',
     },
   },
   {

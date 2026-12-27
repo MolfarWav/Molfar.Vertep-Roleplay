@@ -1,10 +1,11 @@
 
 import { beginImport, forEachImport } from "@/lib/import-progress"
 import { t as tNow } from "@/lib/i18n"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ChatCircleDots, Compass, Database, Eye, Palette, type Icon, Archive, BookOpen, MagnifyingGlass, Check, Export, ArrowSquareIn, Trash, FileCode, FileImage, FileText, Asterisk as RegexIcon, ArrowCounterClockwise, CaretRight, CaretDown, Minus, Plus } from '@phosphor-icons/react'
 import { LookPage } from "@/components/settings/look-page"
 import { LeftoversRow } from "@/components/settings/leftovers-row"
+import { MapLevelsRow } from "@/components/settings/map-levels-row"
 import { PROSE_FONTS } from "@/components/theme-applier"
 import { toast } from "sonner"
 import { canOpenSettingsTab, openSettingsTab } from "@/lib/shell-bridge"
@@ -126,7 +127,7 @@ export function SettingsView() {
     const value = c.key === "language" ? lang : settings[c.key]
     const label = tr(c.labelKey)
     if (c.kind === "switch") {
-      return (
+      const row = (
         <label key={c.key} data-set={c.key} className="flex items-center justify-between gap-3 py-1.5 text-sm max-md:min-h-11">
           <span className="flex min-w-0 flex-col">
             {label}
@@ -134,6 +135,13 @@ export function SettingsView() {
           </span>
           <Switch checked={c.defaultOn ? value !== false : (value as boolean)} onCheckedChange={(v) => updateSettings({ [c.key]: v })} />
         </label>
+      )
+      if (c.key !== "showPlaceMap") return row
+      return (
+        <Fragment key={c.key}>
+          {row}
+          <div data-set="place-map-levels" className="flex items-center justify-between gap-3 py-1.5 text-sm max-md:min-h-11"><MapLevelsRow /></div>
+        </Fragment>
       )
     }
     if (c.kind === "slider") {
