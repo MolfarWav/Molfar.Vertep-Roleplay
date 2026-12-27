@@ -442,3 +442,9 @@ Date: 2026-11-05.
 - **Enforced in:** `cleanScenarioPlace`; `scenarioPlaceOf`; `APP_STUDIO_KEYS`.
 - **Fails in:** `test/rp-scenario-place.test.ts`.
 - **Trap:** a placed scenario empties `{{scenario}}` for that request, so a preset section that uses the macro gets nothing; group chats ignore the card's choice.
+
+## A plugin answers only the paths its manifest names (Molfar.Vertep#741)
+- **Touches:** `routes` in every `plugins/*/manifest.json`; the path checks at the top of each plugin's `handleRoute` (`head` in `plugins/engine/plugin.js`, its kinds loop for personas, presets, regex, groups and lorebooks); the paths the page asks for in `src/`.
+- **Must stay true:** a new first part of a path goes into that plugin's `routes` in the same change. The engine (1.31.0 and later) asks a plugin only for the paths its list names, so a path left out answers 404; no two plugins name the same path.
+- **Enforced in:** `test/plugin-routes.test.ts`.
+- **Fails in:** `test/plugin-routes.test.ts` (a path a plugin compares with, or a path the page asks for, that no list names; a plugin that answers a path of another one).
