@@ -1,6 +1,6 @@
 {
   "name": "Studio Engine",
-  "version": "1.23.0",
+  "version": "1.23.1",
   "description": "The core of the app: chats, characters, presets, world info, prompts, the model connection, the data bank, translation, summaries and backups.",
   "origin": "local",
   "permissions": [
@@ -10,6 +10,7 @@
     "store",
     "network"
   ],
+  "routes": ["/agent-presets", "/agent-settings", "/bootstrap", "/characters", "/chats", "/databank", "/export", "/fired-books", "/fired-log", "/groups", "/leftovers", "/library", "/lore-known", "/lorebooks", "/personas", "/preset-costs", "/preset-defaults", "/preset-features", "/preset-memory", "/preset-setups", "/presets", "/prompt", "/regex", "/settings", "/translate", "/wi-status", "/wi-test"],
   "networkHosts": [
     "translate.google.com",
     "lingva.ml",

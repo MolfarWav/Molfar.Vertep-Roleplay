@@ -1,6 +1,6 @@
 {
   "name": "Agentic Tools",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Lets the model use tools during a reply: dice rolls, pictures the character draws, and local toy control.",
   "origin": "local",
   "permissions": [
@@ -9,6 +9,7 @@
     "fs",
     "network"
   ],
+  "routes": ["/tools"],
   "networkHosts": [
     "127.0.0.1",
     "localhost"

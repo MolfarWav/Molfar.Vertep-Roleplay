@@ -1,8 +1,9 @@
 {
   "name": "Meanwhile",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Lets the characters who are off screen act between scenes, and sometimes brings one piece of that news into the next reply.",
   "origin": "local",
   "permissions": ["routes", "llm", "fs", "hooks"],
+  "routes": ["/meanwhile"],
   "priority": 36
 }

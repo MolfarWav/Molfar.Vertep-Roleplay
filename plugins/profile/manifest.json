@@ -1,11 +1,12 @@
 {
   "name": "Card profile",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Helps you write a character's profile, summary and personas, create new characters and plan group scenes; you accept or discard each draft.",
   "origin": "local",
   "permissions": [
     "routes",
     "llm",
     "fs"
-  ]
+  ],
+  "routes": ["/profile"]
 }

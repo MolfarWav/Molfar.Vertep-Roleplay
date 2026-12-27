@@ -1,7 +1,8 @@
 {
   "name": "Polish message",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Polishes your draft with the chat's own model before you send it, keeping your language and what you meant; you decide what to send.",
   "origin": "local",
-  "permissions": ["routes", "llm", "fs"]
+  "permissions": ["routes", "llm", "fs"],
+  "routes": ["/polish"]
 }
