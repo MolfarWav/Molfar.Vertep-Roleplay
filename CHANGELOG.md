@@ -12,6 +12,7 @@ Small things from the issue list: tags, the places map, a chat's own memory sett
 - New: the list of a chat's maps opens from an empty map and from Settings, Chat behaviour.
 - New: **Import chat reads a text log with the name on its own line and the words below it** (Molfar.Vertep#291). Each name must come at least twice.
 - New: the quick styles of the background set also stand under "Look of the pictures" (Molfar.Vertep#562).
+- Fixed: **the gear in the model list opens the model settings again** (Molfar.Vertep#750). Since 4.229.0 it did nothing, and so did every other way to them from a chat.
 - Fixed: **a chat's own Litopys settings now change its prompt** (Molfar.Vertep#378). Recent messages, the way old messages leave the prompt, and the messages kept after the scenes changed only what the chat's record showed; the prompt followed the settings of all chats. A chat with its own values may send more or fewer old messages from the next reply.
 - Fixed: "Send finished scenes as chapters instead" in the request-size window changes the chat's own setting when it has one.
 - Fixed: Help, the guide and the screens name the menus of the chat header as they are now.
