@@ -3,13 +3,16 @@
  * embedders and the search words (issue #216, research). Nothing here ships: it is a measuring tool.
  *
  *   1. RECALL_DUMP=/tmp/texts.json bun test test/rp-recall-mrr-bench.test.ts     (writes the texts the bench will ask for)
- *   2. bun scripts/recall-embed.ts <preset> /tmp/texts.json [--lib <path to @huggingface/transformers>] [--dtype q8] [--tag <name>]
+ *   2. bun scripts/recall-embed.ts <preset> /tmp/texts.json [--lib <path to @huggingface/transformers>] [--dtype q8] [--tag <name>] [--batch 16]
  *   3. bun test test/rp-recall-mrr-bench.test.ts                                  (prints one more row per vector file)
  *
  * The model runs through transformers.js (ONNX runtime on the CPU). The library is not a dependency of the app, so install it somewhere
  * else (`bun add @huggingface/transformers` in a scratch folder) and point `--lib` at its folder. Models download from Hugging Face on
  * first use into ~/.hfcache. Output: test/fixtures/recall-vec/<tag>.json (gitignored: some MB per model), plus <tag>.meta.txt with
  * the timing and the memory the run took.
+ *
+ * Texts of one batch are padded to its longest, so long texts need a small `--batch` (1 for the uncut windows of
+ * `scripts/chapter-gate-stand.ts`) or the run asks for more memory than the machine has.
  *
  * A document (fact, chapter) and a query (the scan window of a reply) are embedded with the model's own recommended prefix or prompt;
  * `--raw` drops them, which is what Litopys does today (`host.llm.embed` sends the text as it is).
@@ -50,10 +53,11 @@ if (raw) args.splice(args.indexOf("--raw"), 1);
 const lib = flag("lib") ?? "@huggingface/transformers";
 const dtypeArg = flag("dtype");
 const tagArg = flag("tag");
+const BATCH = Math.max(1, Math.floor(Number(flag("batch"))) || 16);
 const [presetName, textsFile] = args;
 const preset = presetName ? PRESETS[presetName] : undefined;
 if (!preset || !textsFile) {
-  console.error(`usage: bun scripts/recall-embed.ts <${Object.keys(PRESETS).join("|")}> <texts.json> [--lib dir] [--dtype q8|q4|fp16|fp32] [--tag name] [--raw]`);
+  console.error(`usage: bun scripts/recall-embed.ts <${Object.keys(PRESETS).join("|")}> <texts.json> [--lib dir] [--dtype q8|q4|fp16|fp32] [--tag name] [--batch 16] [--raw]`);
   process.exit(1);
 }
 const dtype = dtypeArg ?? preset.dtype ?? "q8";
@@ -78,7 +82,6 @@ if (preset.pooled) {
 } else extractor = await tf.pipeline("feature-extraction", preset.model, { dtype, device: "cpu" });
 const loadMs = Date.now() - t0;
 
-const BATCH = 16;
 async function run(texts: string[], pre: string) {
   const out: Record<string, number[]> = {};
   for (let i = 0; i < texts.length; i += BATCH) {

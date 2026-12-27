@@ -2825,6 +2825,12 @@ function turnLabels(labels, sp, a) {
   return out;
 }
 
+/** The text a reply's meaning search is made of: the player's pending words, then the last 4 messages, uncut. On a send the staged
+ *  message is the player's own, so those words stand in it twice. The calibration stand (scripts/chapter-gate-stand.ts) uses it too. */
+export function scanEmbedTextOf(staged, text) {
+  return (text ? text + "\n" : "") + staged.slice(-4).map((m) => m.text || "").join("\n");
+}
+
 /** The embed pass of a reply op. When Litopys vectors or vectorized entries
  *  exist, the scan window (pending user text + the last 4 messages) is embedded
  *  first: returns { pending } (the caller marks the chat generating and returns
@@ -2832,7 +2838,7 @@ function turnLabels(labels, sp, a) {
  *  runtime allows 3 passes: embed, model request, commit. */
 export function semanticPrep(host, fsx, meta, staged, text, req) {
   if (host.llm.embed && embedCap(fsx)) {
-    const scanEmbedText = (text ? text + "\n" : "") + staged.slice(-4).map((m) => m.text || "").join("\n");
+    const scanEmbedText = scanEmbedTextOf(staged, text);
     const personaIds = (() => {
       const pid = meta.personaId || (() => { try { return JSON.parse(fsx.read("settings.json")).personaId; } catch { return null; } })();
       let p = null;
