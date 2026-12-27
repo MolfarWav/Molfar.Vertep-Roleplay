@@ -126,7 +126,9 @@ preview panel on desktop; rows, a bottom bar (Select, Folders, Tags, New) and a 
 the pure parts, sort, filter, the one-line summary and the profile fill count, are `lib/persona-list.ts`). A persona's `tags`
 are names; their colours, order and "folder" flag live in the same `tags` list as the characters' tags, told apart by
 `Tag.scope === 'persona'` (Characters ignores scoped tags). A folder is a persona tag with `asFolder`, a persona sits in every
-folder it has a tag for. The shared tag manager is `components/tags/tag-manager.tsx`. "N chats" on the preview sets
+folder it has a tag for. The shared tag manager is `components/tags/tag-manager.tsx`. Its top block (`tag-twins.tsx`, pure
+parts in `lib/tag-twins.ts`) merges tags that differ only in letter case: it rewrites the tags of the cards or personas, a few saves at a
+time (`lib/save-in-turn.ts`), and its toast undoes it. "N chats" on the preview sets
 `chatsPersonaFilter` (not saved) and opens Chats, which shows a removable "Persona: name" chip. "Open" shows the persona's page.
 The persona's page (`persona-page.tsx`, keyed by persona id) is a hero (`persona-hero.tsx`: portrait, inline name, pronouns, title, tag editor,
 Generate image, Use) over seven tabs (`persona-tabs.tsx`; sections and their tones in `lib/persona-page.ts`: Core, Profile n/9 (a persona has no Cognition section), Bindings, Lorebooks,

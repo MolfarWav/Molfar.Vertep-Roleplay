@@ -1,5 +1,5 @@
 // "What fired" (#253): one panel for what went into the prompt of the chat's last reply and, counted, of the whole chat. It replaces
-// the old "Lorebook activity" sheet (a dry run of the next reply) and opens from the chat header's Fired button.
+// the old "Lorebook activity" sheet (a dry run of the next reply) and opens from the chat header's Story menu (What fired).
 // Tabs are the sources (lorebooks, Litopys, Data Bank, vectors); each source keeps its hue. The data is
 // `fired-log/<chatId>.json` (engine plugin), `litopys/fired/<chatId>.json` and the memory trace; the rows are the ones the
 // Canvas memory view and the lorebook panel already draw.

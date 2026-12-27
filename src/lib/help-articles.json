@@ -696,8 +696,8 @@
         "uk": "Персона — це ви в грі: ім'я, займенники й опис. «Грати цією персоною» робить її типовою й одразу перемикає на неї відкритий чат."
       },
       "where": {
-        "en": "Personas section in the menu; the chat header pill (preset, persona, model).",
-        "uk": "Розділ «Персони» в меню; плашка в шапці чату (пресет, персона, модель)."
+        "en": "Personas section in the menu; in a chat, the header’s Generation menu, Persona (on a phone: Menu).",
+        "uk": "Розділ «Персони» в меню; у чаті — меню «Генерація» в шапці, «Персона» (на телефоні: «Меню»)."
       },
       "details": {
         "en": "What it is for. The persona is your side of the story: the model sees the persona's name and description wherever a prompt says {{user}}.\n\nHow to use it. New persona: name, pronouns, a title, a description, an avatar, a dialogue colour. Press \"Use this persona\" on one: it becomes the default, and the chat you have open switches to it immediately. The five questions on the Personas page rewrite the description for you.\n\nBindings. Binding mode \"Lock to character\" starts new chats with this persona only for the characters you tick; \"Lock to chat\" is saved but changes nothing here; Auto-lock sorts it out when two personas claim one character.\n\nWhat it does not do. Deleting a persona does not delete chats: \"Their avatar and description go with them, chats keep their messages.\" A persona can carry lorebooks: they are always in scope for that persona's chats.\n\nOne thing that surprises people. The identity note (\"what I want from stories\") is private: it never reaches the model.",
@@ -1551,7 +1551,7 @@
         {
           "path": "src/lib/guide-tips.ts",
           "lines": "1780-1780",
-          "quote": "World in the chat header (on a phone: Menu) switches on a game master for this chat."
+          "quote": "World in the chat header’s Story menu (on a phone: Menu) switches on a game master for this chat."
         },
         {
           "path": "plugins/world/plugin.js",
@@ -1785,8 +1785,8 @@
         "uk": "Світ → вкладка Тла (у чаті) або тека збереженого світу."
       },
       "details": {
-        "en": "Link a folder from the Backgrounds library. Pick places from the cards or add them by hand. The DM plans names, prompts and tags for each place; you review the plan before anything is drawn. Once accepted, images are drawn one by one (each uses the image model set for the world or the app).\n\nOld images are named by a vision model: it suggests English names and tags; you confirm before anything is renamed. All new images are stored as WebP for a smaller size. Tools > Backgrounds can convert old formats.\n\nIf the chat has “Change the background by scene” turned on, the Dashboard’s reader picks from the world’s folder the image that fits the place and mood of the current reply. Nothing outside this changes the background.",
-        "uk": "Привʼяжіть теку з бібліотеки Тла. Оберіть місця з карток або додайте вручну. Майстер планує імена, промпти й теги для кожного місця; ви перевіряєте план до малювання. Після прийняття зображення малюються одне за одним. Кожне використовує модель зображень світу чи застосунку.\n\nСтарі зображення називаються моделлю зору: вона пропонує англійські імена й теги; ви підтверджуєте перед перейменуванням. Усі нові зображення зберігаються як WebP — менший розмір. «Інструменти > Тла» вміє перетворювати старі формати кнопкою «Перетворити на WebP».\n\nКоли в чаті ввімкнено «Змінювати тло за сценою», читач Дашборду сам обирає зображення з теки світу. Воно пасує місцю й настрою поточної відповіді. Нічого поза цим не змінює тло."
+        "en": "Link a folder from the Backgrounds library. Pick places from the cards or add them by hand. The DM plans names, prompts and tags for each place; you review the plan before anything is drawn. Once accepted, images are drawn one by one (each uses the image model set for the world or the app).\n\nOld images are named by a vision model: it suggests English names and tags; you confirm before anything is renamed. All new images are stored as WebP for a smaller size. Tools > Backgrounds can convert old formats.\n\nIf the chat has “Change the background by scene” turned on, the Dashboard’s reader picks from the world’s folder the image that fits the place and mood of the current reply. Nothing outside this changes the background.\n\n“Look of the pictures” gives every drawn background of the chat the same look. Type a few English words or press the quick styles under the field, such as “Painterly” or “Anime”.",
+        "uk": "Привʼяжіть теку з бібліотеки Тла. Оберіть місця з карток або додайте вручну. Майстер планує імена, промпти й теги для кожного місця; ви перевіряєте план до малювання. Після прийняття зображення малюються одне за одним. Кожне використовує модель зображень світу чи застосунку.\n\nСтарі зображення називаються моделлю зору: вона пропонує англійські імена й теги; ви підтверджуєте перед перейменуванням. Усі нові зображення зберігаються як WebP — менший розмір. «Інструменти > Тла» вміє перетворювати старі формати кнопкою «Перетворити на WebP».\n\nКоли в чаті ввімкнено «Змінювати тло за сценою», читач Дашборду сам обирає зображення з теки світу. Воно пасує місцю й настрою поточної відповіді. Нічого поза цим не змінює тло.\n\n«Вигляд картинок» дає всім намальованим тлам чату однаковий вигляд. Впишіть кілька англійських слів або натисніть швидкі стилі під полем, як-от «Живопис» чи «Аніме»."
       },
       "related": [
         "kb.world-dm",
@@ -2582,8 +2582,8 @@
         "uk": "Усередині пресету: розділи з перемикачами, групи, що йдуть одним блоком, змінні для вибору на чат, семплери й підгляд підсумкового запиту. Вбудовані пресети — лише для читання."
       },
       "where": {
-        "en": "Presets page; chat top pill; Prompt peek.",
-        "uk": "Сторінка «Пресети»; верхня плашка чату; «Підглянути промпт»."
+        "en": "Presets page; the chat header’s Generation menu, Preset; Prompt peek.",
+        "uk": "Сторінка «Пресети»; меню «Генерація» в шапці чату, «Пресет»; «Підглянути промпт»."
       },
       "details": {
         "en": "The Prompt manager lists the sections of the instructions; each can be switched off. Sections that share a group are sent as one block, optionally wrapped in tags named after the group, so the model sees where, say, the lore starts and ends. A condition can turn a section on or off by a variable: on when the variable is set, the opposite with a negation, or when it equals a value. Variables are the options the player picks per chat — a choice from a list, a toggle, a number or free text. Each chat remembers its picks, and a new chat with the same character starts from them. Samplers like temperature are the preset's generation settings. On engines with model parameters the model's values win, and the preset fills only what the model leaves unset — unless the override switch in the editor is on. Utility prompts drive app features such as the summary. Stock presets are read-only: copy one to edit its text. Export saves a preset as a file that keeps its variables, groups and conditions, so importing it on another computer gives the same switches. A SillyTavern preset arrives with its pick lists as variables. Its variables work as in SillyTavern, nested macros too. A block its author marks \"do not touch\" shows a lock, and the author's explanation of a block shows above its text. Prompt peek shows the final request this preset builds for a chat. Rules can depend on app features such as the Dashboard or dice. The chat's Preset panel then shows a \"Works with\" line. The built-in Sola V5 Flame (Vertep) is Sola, the preset by Pyrxpia (pyrxpia.github.io/sola-hub), ported with her permission: pick Sola's Mind, point of view, reply length, story language and modules in Choices. The length you pick also goes to the model as one plain note at the end of the request. A model that skips Sola's planning sheet still gets it, and it overrides length limits in a card. Her HUD, chatterbox and footnotes show as folded blocks under a reply, and she reads the Dashboard, Litopys and the World DM notes as her own. It is a big preset, heavy for small free models. A chat's Preset tab keeps saved setups: your choices for that preset under a name. Load one with a tap, save the chat's choices under a new name (the same name updates it), and star the one new chats with that preset start from. Setups travel with the preset's Export and Import.",
@@ -2916,16 +2916,16 @@
         "uk": "Теги й теки"
       },
       "aliases": {
-        "en": "tags tag folder folders chats card label filter hide hidden visible manager sort organize group",
-        "uk": "теги тег теки тека чати картка мітка фільтр приховати видимий керувати групувати впорядкувати"
+        "en": "tags tag folder folders chats card label filter hide hidden visible manager sort organize group merge duplicate same letter case",
+        "uk": "теги тег теки тека чати картка мітка фільтр приховати видимий керувати групувати впорядкувати об’єднати однакові дублікати"
       },
       "short": {
         "en": "Tags are labels on your cards, set in the card and in the tag manager. Chats can go into folders on the Chats page.",
         "uk": "Теги — це мітки на картках: їх задають у полі картки та в керуванні тегами. Чати можна складати в теки на сторінці «Чати»."
       },
       "details": {
-        "en": "In a card, type tags into the field labelled “Tags (comma separated)”, with a comma between them.\n\nIn the tag manager, a tag whose visibility is switched off leaves the Filter of the Characters page.\n\nOn the Characters page, a tag ticked as a folder in the tag manager shows as a folder in the row above the list, with a count. A card can sit in several folders: Move to folder in its ⋯ menu (or in the selection bar) adds one, and No folder takes them all off. New folder makes a tag and ticks it as a folder at once.\n\nFolders hold chats. On the Chats page, press Filter, then \"New chat folder\", and name it; it opens at once. Deleting a folder does not delete its chats: they stay, just without a folder.",
-        "uk": "На картці впишіть теги в поле «Теги (через кому)», через коми.\n\nУ «Керувати тегами» тег, у якого вимкнено видимість, зникає з «Фільтра» на сторінці персонажів.\n\nНа сторінці персонажів тег, позначений у «Керувати тегами» як папка, показується папкою в рядку над списком, з кількістю. Картка може бути в кількох папках. «Перенести до папки» в її меню ⋯ (або в панелі вибору) додає одну, а «Без папки» прибирає всі. «Нова папка» створює тег і одразу позначає його папкою.\n\nТеки складаються з чатів. На сторінці «Чати» натисніть «Фільтр», потім «Нова тека чатів» і введіть назву: тека одразу відкриється. Видалення теки не видаляє її чати: вони лишаються без теки."
+        "en": "In a card, type tags into the field labelled “Tags (comma separated)”, with a comma between them.\n\nIn the tag manager, a tag whose visibility is switched off leaves the Filter of the Characters page.\n\nTags that differ only in capital letters, such as “academy” and “Academy”, stand at the top of the tag manager. Merge changes the cards to the spelling most of them use. It says first how many cards change, and Undo in the message afterwards puts the tags back. The tag manager of Personas does the same for personas.\n\nOn the Characters page, a tag ticked as a folder in the tag manager shows as a folder in the row above the list, with a count. A card can sit in several folders: Move to folder in its ⋯ menu (or in the selection bar) adds one, and No folder takes them all off. New folder makes a tag and ticks it as a folder at once.\n\nFolders hold chats. On the Chats page, press Filter, then \"New chat folder\", and name it; it opens at once. Deleting a folder does not delete its chats: they stay, just without a folder.",
+        "uk": "На картці впишіть теги в поле «Теги (через кому)», через коми.\n\nУ «Керувати тегами» тег, у якого вимкнено видимість, зникає з «Фільтра» на сторінці персонажів.\n\nТеги, що різняться лише великими літерами, як-от «маги» і «Маги», стоять угорі вікна. «Об’єднати» ставить на картки те написання, яке трапляється найчастіше. Спершу вікно скаже, скільки карток зміниться, а «Скасувати» в повідомленні після цього повертає теги. У персон усе так само.\n\nНа сторінці персонажів тег, позначений у «Керувати тегами» як папка, показується папкою в рядку над списком, з кількістю. Картка може бути в кількох папках. «Перенести до папки» в її меню ⋯ (або в панелі вибору) додає одну, а «Без папки» прибирає всі. «Нова папка» створює тег і одразу позначає його папкою.\n\nТеки складаються з чатів. На сторінці «Чати» натисніть «Фільтр», потім «Нова тека чатів» і введіть назву: тека одразу відкриється. Видалення теки не видаляє її чати: вони лишаються без теки."
       },
       "related": [
         "help.characters",
@@ -2962,6 +2962,11 @@
           "path": "src/components/views/characters-view.tsx",
           "lines": "301-301",
           "quote": "characters.folders.move"
+        },
+        {
+          "path": "src/lib/tag-twins.ts",
+          "lines": "1-1",
+          "quote": "Tags that differ only in letter case"
         }
       ],
       "where": {
@@ -3617,12 +3622,12 @@
         "uk": "підключення профіль профілі модель перемкнути швидкий перемикач зірка улюблені вкладка"
       },
       "short": {
-        "en": "The Model tab in the chat header lists your starred models first, as quick switches. Picking one changes the model of this chat only.",
-        "uk": "Вкладка «Модель» у шапці чату спершу показує ваші моделі із зіркою. Вибір змінює модель лише цього чату."
+        "en": "Model, in the chat header’s Generation menu, lists your starred models first, as quick switches. Picking one changes the model of this chat only.",
+        "uk": "«Модель» у меню «Генерація» в шапці чату спершу показує ваші моделі із зіркою. Вибір змінює модель лише цього чату."
       },
       "where": {
-        "en": "The chat header pill (on a phone: Menu), then the Model tab.",
-        "uk": "Плашка в шапці чату (на телефоні: «Меню»), далі вкладка «Модель»."
+        "en": "The chat header’s Generation menu (on a phone: Menu), then Model.",
+        "uk": "Меню «Генерація» в шапці чату (на телефоні: «Меню»), далі «Модель»."
       },
       "details": {
         "en": "Star models in the main Settings, under Connections and models. Starred models show up in the Model tab as quick switches.\n\nPicking a model changes the model of this chat only. Other chats keep their own.",
@@ -4400,12 +4405,12 @@
         "uk": "несе промпт що йде пам’ять звички персона світ передісторія літопис дашборд сказане нотатка історії токени перемикач частини бюджет"
       },
       "short": {
-        "en": "The \"~N tok\" button in the chat header opens what the chat carries: each part that goes into the prompt besides the history, with a switch per part.",
-        "uk": "Кнопка «~N ток.» у шапці чату відкриває «Що несе цей чат»: кожна частина промпту, окрім історії, має перемикач."
+        "en": "“What this chat carries”, in the chat header’s Story menu, lists each part that goes into the prompt besides the history, with a switch per part.",
+        "uk": "«Що несе цей чат» у меню «Історія» в шапці чату: кожна частина промпту, окрім історії, має перемикач."
       },
       "where": {
-        "en": "The \"~N tok\" button in the chat header; it appears only when the chat carries something. On a phone, the same row sits in the chat menu.",
-        "uk": "Кнопка «~N ток.» у шапці чату; з’являється, лише коли чат щось несе. На телефоні той самий рядок є в меню чату."
+        "en": "The chat header’s Story menu; it appears only when the chat carries something. On a phone, it is the \"~N tok\" button in Menu.",
+        "uk": "Меню «Історія» в шапці чату; з’являється, лише коли чат щось несе. На телефоні це кнопка «~N ток.» у меню."
       },
       "details": {
         "en": "What it is for. Besides the history, the model gets more from this chat: the card’s memory and habits, persona and world memory, the backstory of an earlier chat, Litopys, the Dashboard, what characters said, and the World DM event. Each part is listed with its size, and only the parts this chat has are shown.\n\nSwitches. Each part has a switch. Off means this chat leaves that part out of the prompt. The card and other chats do not change. The total, \"About N tok\", counts only the parts that are on. The numbers are estimates.\n\nShared memory starts off. A persona’s or a world’s memory stays off in a chat until you switch it on, and its row says \"Off in this chat until you turn it on\".\n\nShow lines. Several rows, memory and habits among them, have \"Show lines\", which shows the exact text that goes into the prompt; \"Hide lines\" folds it again. The backstory and World DM rows have their own show button.\n\nPortrait blocks. Under the portrait row you choose which blocks of the character’s portrait this chat uses. It changes only this chat; the blocks stay as they are.\n\nAuthor’s note and card. The last row has no switch. \"Open\" takes you to the Author’s note.\n\nLinks. Some rows lead on: \"Edit in the card\", \"Edit in the Library\", \"Edit in the persona\", \"Edit in the world\", \"Open that chat\" and \"Open dashboard\".",

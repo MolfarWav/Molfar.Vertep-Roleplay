@@ -179,6 +179,7 @@ const EXTRAS: SearchItem[] = [
   extra('appearance', 'quote-color', 'stg.prose.quotes', 'color quotes dialogue колір репліки діалог'),
   extra('appearance', 'italics-color', 'stg.prose.italics', 'color italics narration колір курсив дії'),
   extra('appearance', 'css-editor', 'stg.sec.css', 'css style власний код apply застосувати стиль'),
+  extra('chat', 'place-map-levels', 'stg.placeMapLevels', 'map maps level places country city plan карта карти мапа рівні місця місто країна', 'stg.placeMapLevels.hint'),
   extra('studio-import', 'import-presets', 'stg.import.presets', 'preset пресет'),
   extra('studio-import', 'import-characters', 'stg.import.characters', 'character card png персонаж картка'),
   extra('studio-import', 'import-regex', 'stg.import.regex', 'regex регулярні вирази'),

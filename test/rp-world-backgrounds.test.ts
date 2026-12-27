@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'bun:test'
 import type { BackgroundItem } from '../src/lib/types'
+import { DICTIONARIES } from '../src/lib/i18n'
 
 // the helpers import engine.ts, which reads the frame URL at load
 ;(globalThis as { location?: unknown }).location ??= { pathname: '/app/u/roleplay/', origin: 'http://localhost' }
-const { addWords, convertCandidates, findByName, isSnake, looksUnnamed, mergeTags, parseTags, pickerGroups, pictureOf, placeTags, sceneBackgroundId, toSnake, uniqueName } = await import('../src/lib/world-backgrounds')
+const { STYLE_CHIPS, addWords, convertCandidates, findByName, isSnake, looksUnnamed, mergeTags, parseTags, pickerGroups, pictureOf, placeTags, sceneBackgroundId, toSnake, uniqueName } = await import('../src/lib/world-backgrounds')
 
 const bg = (o: Partial<BackgroundItem>): BackgroundItem => ({ id: 'x', name: 'x', url: '', type: 'image', folderId: null, fitting: 'cover', ...o })
 
@@ -28,6 +29,10 @@ describe('world backgrounds helpers', () => {
     expect(addWords('', 'pixel art')).toBe('pixel art')
     expect(addWords('warm light', 'pixel art')).toBe('warm light, pixel art')
     expect(addWords('warm light, pixel art', 'pixel art')).toBe('warm light, pixel art')
+  })
+  it('every quick style has a name in both languages, and all of them fit the field of the chat’s look (200)', () => {
+    for (const c of STYLE_CHIPS) for (const lang of ['en', 'uk'] as const) expect(DICTIONARIES[lang][`world.bg.style.${c.id}` as keyof typeof DICTIONARIES.en], `${lang} ${c.id}`).toBeTruthy()
+    expect(STYLE_CHIPS.reduce((field, c) => addWords(field, c.words), '').length).toBeLessThanOrEqual(200)
   })
   it('finds a background by name in a folder', () => {
     const list = [bg({ id: 'a', name: 'Tavern_Night', folderId: 'f1' }), bg({ id: 'b', name: 'tavern_night', folderId: 'f2' })]
