@@ -10,7 +10,6 @@ import { useT } from '@/hooks/use-t';
 import { resolveLanguage, type MsgKey } from '@/lib/i18n';
 import { useApp } from '@/lib/store';
 import {
-  STYLE_CHIPS,
   PLACE_CHIPS,
   addWords,
   mergeTags,
@@ -34,6 +33,7 @@ import {
   type WorldPlace,
   type WorldRef,
 } from '@/lib/world';
+import { StyleChips } from './style-chips';
 import { WorldErrorCard } from './world-controls';
 import { ImageModelDialog } from './world-image-model';
 
@@ -472,20 +472,7 @@ export function MakeSet({
                   onChange={(e) => setDirection(e.target.value)}
                   className="h-10 md:h-9"
                 />
-                <div className="flex flex-wrap gap-2">
-                  {STYLE_CHIPS.map((chip) => (
-                    <Button
-                      key={chip.id}
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="max-md:h-10"
-                      onClick={() => setDirection((prev) => addWords(prev, chip.words))}
-                    >
-                      {t(`world.bg.style.${chip.id}` as MsgKey)}
-                    </Button>
-                  ))}
-                </div>
+                <StyleChips onAdd={(words) => setDirection((prev) => addWords(prev, words))} />
               </div>
 
               {!only && <div className="space-y-2">

@@ -3,6 +3,8 @@
 // caller's `w-full sm:max-w-md` could not replace them and the World DM sheet stayed 384 px wide (and 3/4 of a phone).
 import { describe, expect, it } from "bun:test";
 
+// the sheet pulls in the engine client, which reads location at load: set it first
+(globalThis as unknown as { location: unknown }).location ??= { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
 const { sheetClasses } = await import("../src/components/ui/sheet");
 
 const has = (cls: string, c: string) => cls.split(/\s+/).includes(c);

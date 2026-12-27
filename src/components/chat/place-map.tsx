@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { ArrowCounterClockwise, ArrowLeft, ArrowsOutCardinal, CaretDown, Check, CornersOut, DotsThree, EyeSlash, GearSix, ImageSquare, ListChecks, LockSimple, LockSimpleOpen, MapTrifold, Minus, NavigationArrow, Path, PencilSimple, Plus, Sparkle, Stack, Trash, UploadSimple, X } from '@phosphor-icons/react'
+import { Archive, ArrowCounterClockwise, ArrowLeft, ArrowsOutCardinal, CaretDown, Check, CornersOut, DotsThree, EyeSlash, GearSix, ImageSquare, ListChecks, LockSimple, LockSimpleOpen, MapTrifold, Minus, NavigationArrow, Path, PencilSimple, Plus, Sparkle, Stack, Trash, UploadSimple, X } from '@phosphor-icons/react'
 import { useDashMaybe } from '@/components/dashboard/dash-context'
 import { useConfirm } from '@/components/ui/confirm'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import { MapGenerateDialog } from '@/components/chat/map-generate-dialog'
 import { MapLevelsDialog } from '@/components/chat/map-levels-dialog'
 import { MapHiddenDialog } from '@/components/chat/map-hidden-dialog'
 import { MapPlacesDialog } from '@/components/chat/map-places-dialog'
+import { PlaceAddDialog } from '@/components/chat/place-add-dialog'
 import { PlaceIconDialog } from '@/components/chat/place-icon-dialog'
 import { PlaceTravelDialog, type TravelSent } from '@/components/chat/place-travel-dialog'
 import { limitArea, stageArea, useComposer } from '@/components/chat/expression-panel'
@@ -23,11 +24,13 @@ import { loadLevel, saveLevel } from '@/lib/place-map-level'
 import { placeKind } from '@/lib/place-kinds'
 import { defaultMapKey, hasMap, mapPackUrl, useMapPacks } from '@/lib/map-packs'
 import { placeIconPath, usePlaceIconIndex } from '@/lib/place-icons'
-import { setPlaceMapOpen } from '@/lib/place-map-open'
+import { askMapLevels, setPlaceMapOpen, useMapLevelsAsked } from '@/lib/place-map-open'
 import { loadLock, saveLock } from '@/lib/place-map-lock'
+import { placeWithRooms, putBack, sceneRetired, takeOut, type EditRecord } from '@/lib/place-story'
 import { useApp } from '@/lib/store'
 import type { Chat } from '@/lib/types'
-import { askRoadName, loadWorld, loadWorldHere, peekWorld, useWorldLive, type WorldRecord } from '@/lib/world'
+import { ApiError } from '@/lib/engine'
+import { askRoadName, editWorldRecord, loadWorld, loadWorldHere, peekWorld, useWorldLive, type WorldRecord } from '@/lib/world'
 import { isRevealed, markRevealed, needsGate } from '@/lib/world-reveal'
 import { storeBackground } from '@/lib/webp'
 import { cn } from '@/lib/utils'
@@ -36,6 +39,8 @@ const NAME = 'map'
 const storage = (): Storage | null => { try { return localStorage } catch { return null } }
 /** How far a press may wander and still be a tap on the chip (px). */
 const TAP_SLOP = 8
+/** How long the toast with Undo stays after a place left the story. */
+const UNDO_MS = 15_000
 
 /**
  * The places map (Molfar.Vertep#454): a floating window over the chat, folded into a round chip, that shows the places of the
@@ -354,7 +359,58 @@ export function PlaceMap({ chat }: { chat: Chat }) {
       action: { label: t('placeMap.spreadUndo'), onClick: () => { const back = setHidden(latestFull(), ids, false); if (back) { pendingFull.current = back; updateChat(chat.id, { placeMap: back }) } } },
     })
   }
+  // out of the story (#521): the World records of the place and its rooms are retired, so the DM does not write them again; the undo gives back their full text
+  const edit: EditRecord = (op, record) => editWorldRecord(chat.id, op, record)
+  /** the book after a change made here, and the World's own counts (the chip shows only while the book has places) */
+  const keepBook = (next: WorldRecord[]) => {
+    // a toast's Undo may come when another chat is open: its book stays
+    setBook((b) => (!b || b.chatId === chat.id ? { chatId: chat.id, records: next } : b))
+    void loadWorld(chat.id).catch(() => {})
+  }
+  const worldFail = (e: unknown) => {
+    toast.error(e instanceof ApiError && e.status === 409 ? t('world.rec.clash') : t('placeMap.worldFail', { message: e instanceof Error ? e.message : String(e) }))
+    setRetry((n) => n + 1)
+  }
+  const outOfStory = async (id: string, name: string) => {
+    const was = placeWithRooms(records ?? [], id)
+    if (!was.length) return
+    const parts = [t('placeMap.outBody')]
+    if (was.length > 1) parts.push(t('placeMap.outRooms', { n: was.length - 1 }))
+    if ((view?.deck ?? 0) > 0) parts.push(t('placeMap.outDeck'))
+    if (!(await confirm({ title: t('placeMap.outTitle', { name }), description: parts.join(' '), actionLabel: t('placeMap.outGo'), destructive: false }))) return
+    try {
+      keepBook(await takeOut(edit, was))
+    } catch (e) { worldFail(e); return }
+    setSelectedId(null)
+    toast.success(t('placeMap.outDone', { name }), {
+      duration: UNDO_MS,
+      action: { label: t('placeMap.spreadUndo'), onClick: () => { putBack(edit, was).then(keepBook, worldFail) } },
+    })
+  }
+  // the story's place is not in the book: add it with a short form, or bring it back when it is there but out of the story
+  const [addOpen, setAddOpen] = useState(false)
+  useEffect(() => { setAddOpen(false) }, [chat.id])
+  const goneHere = useMemo(() => sceneRetired(records ?? [], sceneText), [records, sceneText])
+  const addPlace = async (record: Partial<WorldRecord>): Promise<boolean> => {
+    try {
+      keepBook(await edit('add', record))
+      toast.success(t('placeMap.addDone', { name: record.name ?? '' }))
+      return true
+    } catch (e) { worldFail(e); return false }
+  }
+  const bringBack = (r: WorldRecord) => {
+    edit('restore', { id: r.id }).then((next) => { keepBook(next); toast.success(t('placeMap.backDone', { name: r.name })) }, worldFail)
+  }
   const [levelsOpen, setLevelsOpen] = useState(false)
+  // Settings > Chat behaviour asked for the list of maps: the window opens with it, once the places are read
+  const levelsAsked = useMapLevelsAsked() === chat.id
+  useEffect(() => {
+    if (!levelsAsked || !visible || !records) return
+    askMapLevels(null)
+    fold(false)
+    setLevelsOpen(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelsAsked, visible, records])
   const [placesOpen, setPlacesOpen] = useState(false)
   const [generateOpen, setGenerateOpen] = useState(false)
   const [levelMenu, setLevelMenu] = useState(false)
@@ -587,9 +643,20 @@ export function PlaceMap({ chat }: { chat: Chat }) {
         )}
 
         {!hereEff && sceneText && (
-          <p className="shrink-0 truncate border-b border-border bg-muted/40 px-3 py-1 text-xs text-muted-foreground" title={t('placeMap.sceneUnknown', { name: sceneText })} data-testid="place-map-scene">
-            {t('placeMap.sceneUnknown', { name: sceneText })}
-          </p>
+          <div className="flex shrink-0 items-center gap-2 border-b border-border bg-muted/40 px-3 py-1.5" data-testid="place-map-scene">
+            <p className="line-clamp-4 min-w-0 flex-1 break-words text-xs text-muted-foreground" title={sceneText}>
+              {t(goneHere ? 'placeMap.sceneGone' : 'placeMap.sceneUnknown', { name: sceneText })}
+            </p>
+            {records && !locked && (goneHere ? (
+              <Button variant="outline" size="sm" className="max-md:h-10" onClick={() => bringBack(goneHere)} data-testid="place-map-bring-back">
+                <ArrowCounterClockwise className="size-4" aria-hidden="true" />{t('world.rec.restore')}
+              </Button>
+            ) : (
+              <Button variant="outline" size="sm" className="max-md:h-10" onClick={() => setAddOpen(true)} data-testid="place-map-add-here">
+                <Plus className="size-4" aria-hidden="true" />{t('placeMap.addHere')}
+              </Button>
+            ))}
+          </div>
         )}
 
         {selected && !connectFrom && (
@@ -677,6 +744,15 @@ export function PlaceMap({ chat }: { chat: Chat }) {
                       <Path className={cn('size-4 shrink-0', TONES.teal.ink)} weight="bold" aria-hidden="true" />{t('placeMap.connect')}
                     </Button>
                   )}
+                  {selectedRecord && (
+                    <Button variant="ghost" size="sm" className="h-auto justify-start gap-2 whitespace-normal py-2 text-left max-md:min-h-11" onClick={() => { setMoreOpen(false); void outOfStory(selected.id, selected.name) }} data-testid="place-map-out">
+                      <Archive className={cn('size-4 shrink-0', TONES.amber.ink)} weight="duotone" aria-hidden="true" />
+                      <span className="flex min-w-0 flex-col">
+                        {t('placeMap.out')}
+                        <span className="text-caption font-normal text-muted-foreground">{t('placeMap.outHint')}</span>
+                      </span>
+                    </Button>
+                  )}
                 </PopoverContent>
               </Popover>
             )}
@@ -720,7 +796,7 @@ export function PlaceMap({ chat }: { chat: Chat }) {
             />
           )}
           {records && !locked && nodes.length === 0 && (
-            <div className="absolute inset-x-3 top-3 z-10 flex flex-col items-start gap-2 rounded-md border border-border bg-card/95 p-3 shadow-md" data-testid="place-map-empty">
+            <div className="absolute inset-x-3 top-3 z-10 flex max-h-[calc(100%-1.5rem)] flex-col items-start gap-2 overflow-y-auto rounded-md border border-border bg-card/95 p-3 shadow-md" data-testid="place-map-empty">
               <p className="text-sm font-medium">{t('placeMap.emptyTitle', { name: info.name })}</p>
               <p className="text-xs text-muted-foreground">{t('placeMap.emptyBody')}</p>
               <Button size="sm" className="max-md:min-h-10" onClick={() => setPlacesOpen(true)} data-testid="place-map-empty-add">
@@ -734,6 +810,10 @@ export function PlaceMap({ chat }: { chat: Chat }) {
                   </Button>
                 </>
               )}
+              <p className="text-xs text-muted-foreground">{t('placeMap.emptyLevels')}</p>
+              <Button variant="outline" size="sm" className="max-md:min-h-10" onClick={() => setLevelsOpen(true)} data-testid="place-map-empty-levels">
+                <Stack className="size-4" aria-hidden="true" />{t('placeMap.levelsOpen')}
+              </Button>
             </div>
           )}
           <span
@@ -753,6 +833,7 @@ export function PlaceMap({ chat }: { chat: Chat }) {
           </span>
         </div>
       </div>
+      {addOpen && <PlaceAddDialog scene={sceneText} open={addOpen} onOpenChange={setAddOpen} onAdd={addPlace} />}
       {galleryOpen && packs && (
         <MapGalleryDialog packs={packs} current={pictureKey && hasMap(pictureKey, packs) && !(chosen && ('id' in chosen || 'none' in chosen)) ? pictureKey : null} open={galleryOpen} onOpenChange={setGalleryOpen} onPick={pickReady} />
       )}

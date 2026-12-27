@@ -7,9 +7,31 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.229.1'
+export const APP_VERSION = '4.230.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.tag-twins',
+    since: '4.230.0',
+    help: 'characters',
+    keywords: { en: 'tags merge capital letters same tag twice duplicate manage filter', uk: 'теги об’єднати великі літери той самий тег двічі дублікат керування фільтр' },
+    title: { en: 'One tag, two spellings: merge them', uk: 'Один тег у двох написаннях: об’єднайте' },
+    body: {
+      en: 'Characters, Filter, Manage tags now shows tags that differ only in capital letters ("academy" and "Academy") with a Merge button. It keeps the spelling most cards use, asks first and can be undone. Personas have the same.',
+      uk: '«Персонажі», «Фільтр», «Керування тегами» тепер показує теги, що різняться лише великими літерами («academy» і «Academy»), з кнопкою «Об’єднати». Лишається написання, яке має більше карток; спершу застосунок питає, а дію можна скасувати. У персон так само.',
+    },
+  },
+  {
+    id: 'new.place-story',
+    since: '4.230.0',
+    help: 'world',
+    keywords: { en: 'places map out of the story retire add place missing bring back maps of this chat', uk: 'мапа місць поза історією прибрати додати місце бракує повернути мапи цього чату' },
+    title: { en: 'Places map: take a place out, add a missing one', uk: 'Мапа місць: прибрати місце, додати те, якого бракує' },
+    body: {
+      en: 'The menu of a place on the map has Out of the story: the World stops writing about it, and Undo brings it back whole. When the story stands somewhere the map does not know, a button adds that place.',
+      uk: 'У меню місця на мапі є «Вивести з історії»: світ більше про нього не пише, а «Скасувати» повертає його цілим. Коли історія стоїть там, де мапа місця не знає, кнопка додає це місце.',
+    },
+  },
   {
     id: 'new.whole-app-ukrainian',
     since: '4.229.0',
@@ -836,8 +858,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'places map levels several maps country city dungeon scale hours days taxi metro draw map image model spread places story is here mark road event', uk: 'мапа місць рівні кілька мап країна місто підземелля масштаб години дні таксі метро намалювати мапу модель зображень розкласти місця історія тут позначка подія дороги' },
     title: { en: 'Several maps, and drawing a map', uk: 'Кілька мап і малювання мапи' },
     body: {
-      en: 'A chat can now have several maps (a country, a city, a dungeon), each with its own picture, places and roads: open the places map, then the gear and Maps of this chat. The scale sets the trip time (minutes, hours or days), and travel gains taxi and metro. The gear can also draw a map with your image model, spread the places over the picture, and a place’s menu can mark by hand where the story is.',
-      uk: 'У чаті тепер може бути кілька мап (країна, місто, підземелля), кожна зі своєю картинкою, місцями й дорогами: відкрийте мапу місць, потім шестірню й «Карти цього чату». Масштаб визначає час подорожі (хвилини, години чи дні), а ще з’явилися таксі й метро. Шестірня також малює мапу вашою моделлю зображень і розкладає місця по картинці, а в меню місця можна вручну позначити, де зараз історія.',
+      en: 'A chat can now have several maps (a country, a city, a dungeon), each with its own picture, places and roads: open the places map, then the gear and Maps of this chat (Settings > Chat behaviour has a button for the same list). The scale sets the trip time (minutes, hours or days), and travel gains taxi and metro. The gear can also draw a map with your image model, spread the places over the picture, and a place’s menu can mark by hand where the story is.',
+      uk: 'У чаті тепер може бути кілька мап (країна, місто, підземелля), кожна зі своєю картинкою, місцями й дорогами: відкрийте мапу місць, потім шестірню й «Карти цього чату» (той самий список відкриває кнопка в Налаштуваннях, розділ «Поведінка чату»). Масштаб визначає час подорожі (хвилини, години чи дні), а ще з’явилися таксі й метро. Шестірня також малює мапу вашою моделлю зображень і розкладає місця по картинці, а в меню місця можна вручну позначити, де зараз історія.',
     },
   },
   {
@@ -855,11 +877,11 @@ const HAND_TIPS: Tip[] = [
     id: 'new.places-map',
     since: '4.140.0',
     help: 'world',
-    keywords: { en: 'places map world dm roads travel icons ready maps gallery picture rename lock road event minutes street', uk: 'мапа місць world dm дороги подорож іконки готові мапи галерея картинка перейменувати замок подія в дорозі хвилини вулиця' },
+    keywords: { en: 'places map world dm roads travel icons ready maps gallery picture rename lock road event minutes street remove retire gone hide add missing place', uk: 'мапа місць world dm дороги подорож іконки готові мапи галерея картинка перейменувати замок подія в дорозі хвилини вулиця прибрати вивести сховати додати місце' },
     title: { en: 'The places map', uk: 'Мапа місць' },
     body: {
-      en: 'When a chat has places in its World book, a round map button appears at the bottom left of the chat. The map shows the places as painted icons on a ready plan, draws the roads the story walked (or ones you draw), and a tap on a place lets you rename it on the map, change its icon, or go there: your move goes into the chat with a hidden instruction for the reply. Everything is free of model calls unless you press Ask the model.',
-      uk: 'Коли в книзі World чату є місця, унизу зліва в чаті з’являється кругла кнопка мапи. Мапа показує місця намальованими іконками на готовому плані, малює дороги, якими йшла історія (або ті, що ви провели), а дотик до місця дозволяє перейменувати його на мапі, змінити іконку чи піти туди: ваш хід іде в чат із прихованою вказівкою для відповіді. Без вашого натискання «Спитати модель» жодних викликів моделі немає.',
+      en: 'When a chat has places in its World book, a round map button appears at the bottom left of the chat. The map shows the places as painted icons on a ready plan, draws the roads the story walked (or ones you draw), and a tap on a place lets you rename it on the map, change its icon, take it out of the story when it is gone for good, or go there: your move goes into the chat with a hidden instruction for the reply. Everything is free of model calls unless you press Ask the model.',
+      uk: 'Коли в книзі World чату є місця, унизу зліва в чаті з’являється кругла кнопка мапи. Мапа показує місця намальованими іконками на готовому плані, малює дороги, якими йшла історія (або ті, що ви провели), а дотик до місця дозволяє перейменувати його на мапі, змінити іконку, вивести з історії, коли його більше не буде, чи піти туди: ваш хід іде в чат із прихованою вказівкою для відповіді. Без вашого натискання «Спитати модель» жодних викликів моделі немає.',
     },
   },
   {
@@ -1135,8 +1157,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'background place draw look style setting tags medieval fantasy picture world backgrounds scene 402 credits', uk: 'тло місце малювати вигляд стиль сетинг теги середньовіччя фентезі картинка світ тла сцена 402 кредити' },
     title: { en: 'Set the look of drawn backgrounds', uk: 'Вигляд намальованих тл' },
     body: {
-      en: 'In World > Backgrounds, Look of the pictures takes a few English words (medieval fantasy, candlelight) that are added to every background drawn for the chat. The Draw places that have no picture switch is now always listed there, greyed out with the reason while something is missing. A place with a person\'s name in it ("Lyra\'s private quarters") is described in the story\'s own setting, and a drawing no longer fails with 402 on an account that has credit.',
-      uk: 'У World > Backgrounds поле «Вигляд картинок» бере кілька англійських слів (medieval fantasy, candlelight), які додаються до кожного тла чату. Перемикач «Малювати місця, яких немає в теці» тепер завжди видно, сірим із причиною, поки чогось бракує. Місце з іменем людини в назві («Lyra\'s private quarters») описується в сетингу самої історії, а малювання більше не падає з помилкою 402 на рахунку з кредитами.',
+      en: 'In World > Backgrounds, Look of the pictures takes a few English words (medieval fantasy, candlelight) that are added to every background drawn for the chat; the quick styles under the field (Painterly, Anime, Photo and more) add theirs. The Draw places that have no picture switch is now always listed there, greyed out with the reason while something is missing. A place with a person\'s name in it ("Lyra\'s private quarters") is described in the story\'s own setting, and a drawing no longer fails with 402 on an account that has credit.',
+      uk: 'У World > Backgrounds поле «Вигляд картинок» бере кілька англійських слів (medieval fantasy, candlelight), які додаються до кожного тла чату; швидкі стилі під полем («Живопис», «Аніме», «Фото» та інші) додають свої. Перемикач «Малювати місця, яких немає в теці» тепер завжди видно, сірим із причиною, поки чогось бракує. Місце з іменем людини в назві («Lyra\'s private quarters») описується в сетингу самої історії, а малювання більше не падає з помилкою 402 на рахунку з кредитами.',
     },
   },
   {
@@ -1599,8 +1621,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'home' },
     title: { en: 'See what the cache saved', uk: 'Видно, скільки взято з кешу' },
     body: {
-      en: 'The i in a chat\u2019s header shows how much of the last reply\u2019s prompt the provider read from its cache. A cached prompt is cheaper and faster. The Dashboard and Litopys notes now sit below the history, so more of it stays cached.',
-      uk: 'Кнопка i в шапці чату показує, яку частину промпта останньої відповіді провайдер узяв із кешу. Закешований промпт дешевший і швидший. Нотатки Дашборда й Літопису тепер стоять під історією, тож у кеші її лишається більше.',
+      en: 'Chat info, in the Usage menu of a chat\u2019s header, shows how much of the last reply\u2019s prompt the provider read from its cache. A cached prompt is cheaper and faster. The Dashboard and Litopys notes now sit below the history, so more of it stays cached.',
+      uk: '«Про чат» у меню «Витрати» в шапці чату показує, яку частину промпта останньої відповіді провайдер узяв із кешу. Закешований промпт дешевший і швидший. Нотатки Дашборда й Літопису тепер стоять під історією, тож у кеші її лишається більше.',
     },
   },
   // ── What's new: Polish my message
@@ -1832,8 +1854,8 @@ const HAND_TIPS: Tip[] = [
     help: 'chat',
     title: { en: 'Preset, persona and model of a chat', uk: 'Пресет, персона й модель чату' },
     body: {
-      en: 'The pill at the top of a chat (inside the Menu on a phone) switches the preset, your persona and the model for this chat. A change applies from the next reply.',
-      uk: 'Плашка вгорі чату (на телефоні в меню «Меню») перемикає пресет, вашу персону й модель для цього чату. Зміна діє з наступної відповіді.',
+      en: 'The Generation menu in a chat’s header (on a phone: Menu) switches the preset, your persona, the model and the agents for this chat. A change applies from the next reply.',
+      uk: 'Меню «Генерація» в шапці чату (на телефоні: «Меню») перемикає пресет, вашу персону, модель і агентів для цього чату. Зміна діє з наступної відповіді.',
     },
     keywords: { en: 'model preset persona switch connection api', uk: 'модель пресет персона перемкнути підключення' },
   },
@@ -1988,8 +2010,8 @@ const HAND_TIPS: Tip[] = [
     help: 'story',
     title: { en: 'World DM', uk: 'Майстер світу' },
     body: {
-      en: 'World in the chat header (on a phone: Menu) switches on a game master for this chat. It keeps the people and places of the story in the chat’s own lorebook, and from Living world up it moves the world and brings events into the next reply. A story chat starts at the Chronicler level; pick Off to switch it off.',
-      uk: '«Світ» у шапці чату (на телефоні: Меню) вмикає майстра гри для цього чату. Він записує людей і місця історії у власний лорбук чату, а від рівня «Живий світ» рухає світ і приносить події в наступну відповідь. Чат історії починає з рівня «Хроніст»; щоб вимкнути, оберіть «Вимкнено».',
+      en: 'World in the chat header’s Story menu (on a phone: Menu) switches on a game master for this chat. It keeps the people and places of the story in the chat’s own lorebook, and from Living world up it moves the world and brings events into the next reply. A story chat starts at the Chronicler level; pick Off to switch it off.',
+      uk: '«Світ» у меню «Історія» в шапці чату (на телефоні: Меню) вмикає майстра гри для цього чату. Він записує людей і місця історії у власний лорбук чату, а від рівня «Живий світ» рухає світ і приносить події в наступну відповідь. Чат історії починає з рівня «Хроніст»; щоб вимкнути, оберіть «Вимкнено».',
     },
     keywords: { en: 'dm game master gm world lorebook events fronts chaos storyteller director anime fantasy awakening isekai magic', uk: 'майстер гри дм світ лорбук події фронти хаос оповідач режисер аніме фентезі пробудження ісекай магія' },
   },
@@ -2000,8 +2022,8 @@ const HAND_TIPS: Tip[] = [
     help: 'story',
     title: { en: 'Author’s note', uk: 'Нотатка автора' },
     body: {
-      en: 'Note in the chat header (on a phone: Menu) is the author’s note: text added to the request for this chat, at a depth you choose (messages from the end) and with a role. Use it to steer the scene.',
-      uk: '«Нотатка» у шапці чату (на телефоні: Меню) — нотатка автора: текст, який додається до запиту для цього чату на обраній глибині (повідомлень від кінця) і з обраною роллю. Ним зручно скеровувати сцену.',
+      en: 'Author’s note, in the chat header’s Story menu (on a phone: Menu), is text added to the request for this chat, at a depth you choose (messages from the end) and with a role. Use it to steer the scene.',
+      uk: '«Нотатка автора» в меню «Історія» в шапці чату (на телефоні: Меню) — це текст, який додається до запиту для цього чату на обраній глибині (повідомлень від кінця) і з обраною роллю. Ним зручно скеровувати сцену.',
     },
     keywords: { en: 'authors note a/n steer instruction depth', uk: 'нотатка автора інструкція глибина' },
   },
@@ -2171,8 +2193,8 @@ const HAND_TIPS: Tip[] = [
     help: 'setup',
     title: { en: 'Presets', uk: 'Пресети' },
     body: {
-      en: 'A preset is the set of instructions and settings the model gets with every reply. Pick one for a chat from its top pill, or make one the default for new chats. Stock presets are read-only: create an editable copy.',
-      uk: 'Пресет — набір інструкцій і налаштувань, які модель отримує з кожною відповіддю. Виберіть його для чату на верхній плашці або зробіть типовим для нових чатів. Стандартні пресети лише для читання: створіть редаговану копію.',
+      en: 'A preset is the set of instructions and settings the model gets with every reply. Pick one for a chat in the Generation menu of its header (on a phone: Menu), or make one the default for new chats. Stock presets are read-only: create an editable copy.',
+      uk: 'Пресет — набір інструкцій і налаштувань, які модель отримує з кожною відповіддю. Виберіть його для чату в меню «Генерація» в його шапці (на телефоні: «Меню») або зробіть типовим для нових чатів. Стандартні пресети лише для читання: створіть редаговану копію.',
     },
     keywords: { en: 'prompt template instruct system prompt sillytavern', uk: 'промпт шаблон системний промпт' },
   },

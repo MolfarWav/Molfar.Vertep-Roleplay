@@ -468,6 +468,8 @@ interface AppState {
   updateTag: (id: ID, patch: Partial<Tag>) => void
   addTag: (name: string, scope?: 'persona') => void
   deleteTag: (id: ID) => void
+  /** replaces the whole tag list (both sections'): a merge of spellings and its undo change several tags at once */
+  setTags: (tags: Tag[]) => void
   resetAll: () => void
 }
 
@@ -2803,6 +2805,7 @@ export const useApp = create<AppState>()(
       updateTag: (id, patch) => { bumpMutate(); set((s) => ({ tags: s.tags.map((t) => (t.id === id ? { ...t, ...patch } : t)) })) },
       addTag: (name, scope) => { bumpMutate(); set((s) => ({ tags: [...s.tags, { id: uid('tag'), name, color: '#7fb8d9', textColor: '#111318', visible: true, asFolder: false, order: s.tags.length, ...(scope ? { scope } : {}) }] })) },
       deleteTag: (id) => { bumpMutate(); set((s) => ({ tags: s.tags.filter((t) => t.id !== id) })) },
+      setTags: (tags) => { bumpMutate(); set({ tags }) },
       resetAll: () => {
         // Settings only, as the confirm dialog says. What the user made stays: shortcuts, tags, folders, backgrounds,
         // connection profiles, own themes, and the pieces of work that live in the settings bag (canvas boards, voices).

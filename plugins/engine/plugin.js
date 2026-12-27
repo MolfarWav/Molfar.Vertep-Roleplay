@@ -2825,6 +2825,12 @@ function turnLabels(labels, sp, a) {
   return out;
 }
 
+/** The text a reply's meaning search is made of: the player's pending words, then the last 4 messages, uncut. On a send the staged
+ *  message is the player's own, so those words stand in it twice. The calibration stand (scripts/chapter-gate-stand.ts) uses it too. */
+export function scanEmbedTextOf(staged, text) {
+  return (text ? text + "\n" : "") + staged.slice(-4).map((m) => m.text || "").join("\n");
+}
+
 /** The embed pass of a reply op. When Litopys vectors or vectorized entries
  *  exist, the scan window (pending user text + the last 4 messages) is embedded
  *  first: returns { pending } (the caller marks the chat generating and returns
@@ -2832,7 +2838,7 @@ function turnLabels(labels, sp, a) {
  *  runtime allows 3 passes: embed, model request, commit. */
 export function semanticPrep(host, fsx, meta, staged, text, req) {
   if (host.llm.embed && embedCap(fsx)) {
-    const scanEmbedText = (text ? text + "\n" : "") + staged.slice(-4).map((m) => m.text || "").join("\n");
+    const scanEmbedText = scanEmbedTextOf(staged, text);
     const personaIds = (() => {
       const pid = meta.personaId || (() => { try { return JSON.parse(fsx.read("settings.json")).personaId; } catch { return null; } })();
       let p = null;
@@ -3703,13 +3709,10 @@ function litSceneEnds(st, line) {
   }
   return [...ends].sort((a, b) => a - b);
 }
-function litCoveredCount(st, line) {
-  const ends = litSceneEnds(st, line);
-  return ends.length ? ends[ends.length - 1] : 0;
-}
 /** Litopys's settings that decide the cut. cutMode "fit" (default): the window decides how much of what
  *  chapters cover leaves the prompt. "scenes": whole scenes leave as soon as a chapter holds them, and
- *  `sceneKeep` (2 and up) direct messages stay after the last one. */
+ *  `sceneKeep` (2 and up) direct messages stay after the last one. These are the global ones; `litopysOwnCut`
+ *  lays a chat's own over them. */
 function litopysCutConfig(fsx) {
   let cfg = {};
   try { const c = JSON.parse(fsx.read("litopys/config.json")); if (c && typeof c === "object") cfg = c; } catch {}
@@ -3723,25 +3726,37 @@ function litopysCutConfig(fsx) {
     keep: Number.isFinite(k) ? Math.min(100000, Math.max(2, Math.round(k))) : 2,
   };
 }
-/** How many of the line's first messages Litopys holds as chapters and the prompt may drop; 0 when Litopys is
- *  off. In "fit" mode this is a ceiling (outside the last `recentMessages`); in "scenes" mode it is the cut
- *  itself: the end of the last whole scene that leaves `sceneKeep` messages after it. */
+/** The cut settings of one chat: the global ones with the chat's own (`config` of its Litopys record, #122) over them.
+ *  A copy of the cut's part of plugins/litopys `cleanChatConfig`, clamps and all; change both, or the prompt and the
+ *  Litopys insert cut at different messages. `recentTokens` has no setting of a chat's own. */
+function litopysOwnCut(c, st) {
+  const own = st && st.config;
+  if (!own || typeof own !== "object" || Array.isArray(own)) return c;
+  const out = { ...c };
+  const int = (v, dflt) => (v !== "" && Number.isFinite(Number(v)) ? Math.round(Number(v)) : dflt);
+  if (own.recentMessages !== undefined && own.recentMessages !== null) out.recent = Math.min(200, Math.max(6, int(own.recentMessages, 100)));
+  if (own.sceneKeep !== undefined && own.sceneKeep !== null) out.keep = Math.min(100000, Math.max(2, int(own.sceneKeep, 2)));
+  if (own.cutMode === "scenes" || own.cutMode === "fit") out.scenes = own.cutMode === "scenes";
+  return out;
+}
+/** What Litopys lets the prompt drop of this chat, from one read of its settings and its record: `count`, how many of
+ *  the line's first messages it holds as chapters and the prompt may leave out (0 when Litopys is off), `scenes`, the
+ *  mode this chat is in, and `ends`, the ends of the scenes its chapters hold. In "fit" mode the count is a ceiling
+ *  (outside the last `recentMessages`); in "scenes" mode it is the cut itself: the end of the last whole scene that
+ *  leaves `sceneKeep` messages after it. */
 function litopysCut(fsx, chatId, line) {
-  const c = litopysCutConfig(fsx);
-  if (c.off) return 0;
+  const none = { count: 0, scenes: false, ends: [] };
+  const base = litopysCutConfig(fsx);
+  if (base.off) return none;
   let st = null;
   try { st = JSON.parse(fsx.read("litopys/chats/" + chatId + ".json")); } catch {}
-  if (!st) return 0;
-  if (c.scenes) {
-    const limit = line.length - c.keep;
-    const ends = litSceneEnds(st, line).filter((e) => e <= limit);
-    return ends.length ? ends[ends.length - 1] : 0;
-  }
-  return Math.max(0, Math.min(litCoveredCount(st, line), line.length - litopysRecent(line, c)));
-}
-/** The ends of the scenes this chat's chapters hold. */
-function litopysEnds(fsx, chatId, line) {
-  try { return litSceneEnds(JSON.parse(fsx.read("litopys/chats/" + chatId + ".json")), line); } catch { return []; }
+  if (!st || typeof st !== "object") return none;
+  const c = litopysOwnCut(base, st);
+  const ends = litSceneEnds(st, line);
+  const limit = line.length - (c.scenes ? c.keep : litopysRecent(line, c));
+  const held = c.scenes ? ends.filter((e) => e <= limit) : ends;
+  const last = held.length ? held[held.length - 1] : 0;
+  return { count: Math.max(0, Math.min(last, limit)), scenes: c.scenes, ends };
 }
 /** How many of the newest messages stay as the direct tail: `recent`, or the newest that fit `recentTokens` (at least 2, at most 200).
  *  A copy of plugins/litopys `recentCount`; change both. */
@@ -6526,11 +6541,11 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
   const msgTokens = (m) => estimateTokens(m.content) + 4;
   const fixedTokens = () => before.concat(extras, after).reduce((a, m) => a + msgTokens(m), 0);
   // Litopys's cut is a ceiling: only as many covered messages leave as the window needs
-  const litCeiling = isOff("plugin:litopys") ? 0 : litopysCut(fsx, meta.id, litLine);
+  const lit = isOff("plugin:litopys") ? { count: 0, scenes: false, ends: [] } : litopysCut(fsx, meta.id, litLine);
+  const litCeiling = lit.count;
   const rawTokens = (m) => estimateTokens((prefixNames && m.name ? m.name + ": " : "") + (m.text || "")) + 4;
-  const litScenes = litCeiling > 0 && litopysCutConfig(fsx).scenes;
-  const litCut = litScenes ? litCeiling : litCeiling > 0
-    ? litopysFitCut(litLine, litopysEnds(fsx, meta.id, litLine), litCeiling, fixedTokens() + litLine.reduce((a, m) => a + rawTokens(m), 0) - budget, rawTokens)
+  const litCut = lit.scenes ? litCeiling : litCeiling > 0
+    ? litopysFitCut(litLine, lit.ends, litCeiling, fixedTokens() + litLine.reduce((a, m) => a + rawTokens(m), 0) - budget, rawTokens)
     : 0;
   if (isOff("plugin:litopys")) {
     omit("memory", "Litopys", "off for this chat", undefined, "plugin:litopys");
@@ -6622,7 +6637,7 @@ function assemble(fsx, meta, msgs, speaker, pendingUserText, opts) {
     omit("memory", "World memory", "off for this chat", undefined, "plugin:worldmemory");
   }
   if (litCut > 0) {
-    omit("memory", litCut + " messages kept as Litopys chapters", litScenes ? "whole scenes the chapters hold; the Litopys insert carries them" : "the window has no room for them; the Litopys insert carries them", undefined, "history");
+    omit("memory", litCut + " messages kept as Litopys chapters", lit.scenes ? "whole scenes the chapters hold; the Litopys insert carries them" : "the window has no room for them; the Litopys insert carries them", undefined, "history");
   }
 
   // compact chat history: the visible chat collapses into ONE message of the
@@ -9183,7 +9198,7 @@ const toolX = (r) => ({
     if (!op && req.method === "GET") {
       // litopysCut: how many of the first messages the prompt leaves to Litopys now (the UI marks them)
       const line = litopysLine(chat.msgs);
-      const count = litopysCut(fsx, meta.id, line);
+      const { count } = litopysCut(fsx, meta.id, line);
       const litCut = { count, upTo: count > 0 ? line[count - 1].id : null };
       const out = { meta: { ...meta, litopysCut: litCut, promptCut: lastPromptCut(fsx, meta.id, line) }, members: members.map((m) => ({ id: m.id, name: m.name })) };
       // ?tail=N: the newest N messages only (Molfar.Vertep#537), with where they start in the chat, how many it has, and

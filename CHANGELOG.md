@@ -2,6 +2,22 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.230.0 (2026-12-27)
+
+Small things from the issue list: tags, the places map, a chat's own memory settings.
+
+- New: **Manage tags merges tags that differ only in capital letters** (Molfar.Vertep#712), for characters and for personas. It keeps the spelling most cards use, says how many cards change, and can be undone.
+- New: **Out of the story, on the places map** (Molfar.Vertep#521). It retires a place and its rooms in the World book, so the World stops writing about them; Undo brings them back with their text.
+- New: on the places map, "Add this place" when the story stands somewhere the World book does not know, or "Bring back" when that place was retired.
+- New: the list of a chat's maps opens from an empty map and from Settings, Chat behaviour.
+- New: **Import chat reads a text log with the name on its own line and the words below it** (Molfar.Vertep#291). Each name must come at least twice.
+- New: the quick styles of the background set also stand under "Look of the pictures" (Molfar.Vertep#562).
+- Fixed: **the gear in the model list opens the model settings again** (Molfar.Vertep#750). Since 4.229.0 it did nothing, and so did every other way to them from a chat.
+- Fixed: **a chat's own Litopys settings now change its prompt** (Molfar.Vertep#378). Recent messages, the way old messages leave the prompt, and the messages kept after the scenes changed only what the chat's record showed; the prompt followed the settings of all chats. A chat with its own values may send more or fewer old messages from the next reply.
+- Fixed: "Send finished scenes as chapters instead" in the request-size window changes the chat's own setting when it has one.
+- Fixed: Help, the guide and the screens name the menus of the chat header as they are now.
+- For developers: `rp-world-stage2` and `ui-sheet-width` load alone and with `--parallel` (Molfar.Vertep#674); `scripts/chapter-gate-stand.ts` scans the engine's own window and prints the margin and the cosine (Molfar.Vertep#300).
+
 ## 4.229.1 (2026-12-27)
 
 Faster requests (Molfar.Vertep#741). Plugins: all thirteen get a patch version.

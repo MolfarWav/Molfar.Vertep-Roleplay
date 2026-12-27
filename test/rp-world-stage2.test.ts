@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test'
-import { blockPatch, draftOf, dirtyBlocks, eventBlockOk, isDirty } from '../src/lib/world-profiles'
-import { countByKind, filterRecords, parseAliases } from '../src/lib/world-records'
 import type { WorldProfile, WorldRecord } from '../src/lib/world'
+
+// the engine client reads location at load, and static imports run before any line here: set it, then import
+(globalThis as unknown as { location: unknown }).location ??= { pathname: '/app/u/roleplay/', origin: 'http://x', hash: '', search: '' }
+const { blockPatch, draftOf, dirtyBlocks, eventBlockOk, isDirty } = await import('../src/lib/world-profiles')
+const { countByKind, filterRecords, parseAliases } = await import('../src/lib/world-records')
 
 const profile = (over: Partial<WorldProfile> = {}): WorldProfile => ({
   id: 'p-slow', builtIn: false, base: 'director', name: 'Slow', description: 'd',

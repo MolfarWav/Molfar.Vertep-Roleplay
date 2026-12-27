@@ -429,7 +429,7 @@ saved since then covers is left out). Reading code: `takenIdx`, `freeRuns`, `sug
 
 **Settings for one chat (#122).** `litopys/chats/<chatId>.json`, key `config`, optional: only what the chat sets for itself,
 laid over `litopys/config.json` wherever the plugin works on that chat (the worker's tick, the insert, the chat's view, a
-rebuild, the pin limit of facts and proposals).
+rebuild, the pin limit of facts and proposals), and in the engine plugin's cut (`litopysOwnCut`: `recentMessages`, `cutMode`, `sceneKeep`).
 `{ "scene": { "minMessages": 1-40, "maxMessages": 10-200 }, "recentMessages": 6-200, "pinLimit": 1-20, "cutMode": "fit"|"scenes", "sceneKeep": 2+, "autoScenes": true }`.
 `autoScenes` (#354) is the chat's own switch (no global one; kept only when `true`) that lets the worker start the "Suggested scenes"
 job below by itself: on a tick with no chapter work left, when 20 or more messages are in no scene (`AUTO_SUGGEST_FREE`), no job is

@@ -1,6 +1,6 @@
 {
   "name": "Vertep",
-  "version": "4.229.1",
+  "version": "4.230.0",
   "engine": ">=1.0.0",
   "kind": "app",
   "settingsView": "settings",

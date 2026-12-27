@@ -683,7 +683,12 @@ export function CharactersView({ mode }: { mode: 'characters' | 'groups' }) {
         </DialogContent>
       </Dialog>
 
-      <TagManager open={tagManagerOpen} onOpenChange={setTagManagerOpen} tags={tags} usage={(name) => characters.filter((c) => c.tags.includes(name)).length} />
+      <TagManager open={tagManagerOpen} onOpenChange={setTagManagerOpen} tags={tags} usage={(name) => characters.filter((c) => c.tags.includes(name)).length}
+        onMerged={(gone, keep) => {
+          setTagFilter((f) => [...new Set(f.map((x) => (gone.includes(x) ? keep : x)))])
+          setFolderChoice((f) => (f !== null && gone.includes(f) ? keep : f))
+          setPage(0)
+        }} />
       <DeleteCardDialog id={confirmDelete} onClose={() => setConfirmDelete(null)} />
 
       <AlertDialog open={!!convertTarget} onOpenChange={(o) => !o && setConvertTarget(null)}>
