@@ -7,9 +7,31 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.229.0'
+export const APP_VERSION = '4.230.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.tag-twins',
+    since: '4.230.0',
+    help: 'characters',
+    keywords: { en: 'tags merge capital letters same tag twice duplicate manage filter', uk: 'теги об’єднати великі літери той самий тег двічі дублікат керування фільтр' },
+    title: { en: 'One tag, two spellings: merge them', uk: 'Один тег у двох написаннях: об’єднайте' },
+    body: {
+      en: 'Characters, Filter, Manage tags now shows tags that differ only in capital letters ("academy" and "Academy") with a Merge button. It keeps the spelling most cards use, asks first and can be undone. Personas have the same.',
+      uk: '«Персонажі», «Фільтр», «Керування тегами» тепер показує теги, що різняться лише великими літерами («academy» і «Academy»), з кнопкою «Об’єднати». Лишається написання, яке має більше карток; спершу застосунок питає, а дію можна скасувати. У персон так само.',
+    },
+  },
+  {
+    id: 'new.place-story',
+    since: '4.230.0',
+    help: 'world',
+    keywords: { en: 'places map out of the story retire add place missing bring back maps of this chat', uk: 'мапа місць поза історією прибрати додати місце бракує повернути мапи цього чату' },
+    title: { en: 'Places map: take a place out, add a missing one', uk: 'Мапа місць: прибрати місце, додати те, якого бракує' },
+    body: {
+      en: 'The menu of a place on the map has Out of the story: the World stops writing about it, and Undo brings it back whole. When the story stands somewhere the map does not know, a button adds that place.',
+      uk: 'У меню місця на мапі є «Вивести з історії»: світ більше про нього не пише, а «Скасувати» повертає його цілим. Коли історія стоїть там, де мапа місця не знає, кнопка додає це місце.',
+    },
+  },
   {
     id: 'new.whole-app-ukrainian',
     since: '4.229.0',
