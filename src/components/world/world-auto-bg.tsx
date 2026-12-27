@@ -3,6 +3,7 @@
 // is applied after each Dashboard update (see applySceneBackground).
 
 import { useEffect, useMemo, useState } from 'react'
+import { toast } from 'sonner'
 import { Switch } from '@/components/ui/switch'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -11,6 +12,11 @@ import { j } from '@/lib/engine'
 import { useApp } from '@/lib/store'
 import { loadWorldBackgrounds } from '@/lib/world'
 import { ImageModelSection } from '@/components/world/world-image-model'
+import { StyleChips } from '@/components/world/style-chips'
+import { addWords } from '@/lib/world-backgrounds'
+
+/** How long the look may be: it goes into every drawn background's prompt. */
+const STYLE_MAX = 200
 
 /** worldFolderId: the world's folder as the Backgrounds tab knows it right now (it can link one
  *  while this is open); without it the folder is read once from the engine. */
@@ -49,11 +55,17 @@ export function AutoBackground({ chatId, compact, worldFolderId }: { chatId: str
   const sceneOn = auto?.on === true
   const hasFolder = bgFolders.length > 0
   const drawOn = auto?.draw === true
-  // the look of drawn backgrounds ("medieval fantasy, candlelight"): saved when the field loses focus, one write instead of one per key
-  const saveStyle = () => {
-    const style = styleText.replace(/\s+/g, ' ').trim()
+  // the look of drawn backgrounds ("medieval fantasy, candlelight"): saved when the field loses focus, one write instead of one per key; a chip saves at once
+  const saveStyle = (text = styleText) => {
+    const style = text.replace(/\s+/g, ' ').trim()
     if (style === (auto?.style ?? '')) return
     updateChat(chatId, { autoBackground: { ...(auto ?? { on: false, folderId: defaultFolder() }), style: style || undefined } })
+  }
+  const addStyle = (words: string) => {
+    const next = addWords(styleText, words)
+    if (next.length > STYLE_MAX) { toast.info(t('world.bg.styleFull', { n: STYLE_MAX })); return }
+    setStyleText(next)
+    saveStyle(next)
   }
   const setDraw = (draw: boolean) => auto && updateChat(chatId, { autoBackground: { ...auto, draw } })
 
@@ -104,20 +116,23 @@ export function AutoBackground({ chatId, compact, worldFolderId }: { chatId: str
             </span>
             <Switch checked={drawOn && imageOn} disabled={!sceneOn || !hasFolder || !imageOn} onCheckedChange={setDraw} aria-label={t('world.bg.drawMissing')} data-testid="auto-background-draw" />
           </div>
-          <label className="flex flex-col gap-1 text-sm">
-            <span>{t('world.bg.style')}</span>
-            <Input
-              className="h-10 md:h-9"
-              value={styleText}
-              maxLength={200}
-              placeholder={t('world.bg.stylePh')}
-              onChange={(e) => setStyleText(e.target.value)}
-              onBlur={saveStyle}
-              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-              data-testid="auto-background-style"
-            />
+          <div className="flex flex-col gap-2 text-sm">
+            <label className="flex flex-col gap-1">
+              <span>{t('world.bg.style')}</span>
+              <Input
+                className="h-10 md:h-9"
+                value={styleText}
+                maxLength={STYLE_MAX}
+                placeholder={t('world.bg.stylePh')}
+                onChange={(e) => setStyleText(e.target.value)}
+                onBlur={() => saveStyle()}
+                onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+                data-testid="auto-background-style"
+              />
+            </label>
+            <StyleChips onAdd={addStyle} />
             <span className="text-xs text-muted-foreground">{t('world.bg.styleHint')}</span>
-          </label>
+          </div>
           {!sceneOn && <p className="text-xs text-muted-foreground" data-testid="auto-background-draw-need-scene">{t('world.bg.drawNeedScene')}</p>}
           {sceneOn && !hasFolder && <p className="text-xs text-muted-foreground" data-testid="auto-background-draw-need-folder">{t('world.bg.drawNeedFolder')}</p>}
           {sceneOn && hasFolder && !imageOn && <p className="text-xs text-muted-foreground" data-testid="auto-background-draw-off">{t('world.bg.drawNoImage')}</p>}
