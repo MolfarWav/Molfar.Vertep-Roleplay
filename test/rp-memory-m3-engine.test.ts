@@ -425,9 +425,15 @@ describe("a chat's own cut settings lie over the global ones (Molfar.Vertep#378)
   const has = (contents: string[], i: number) => contents.some((c) => hasNum(c, `user turn #${i}`));
   /** The cut the Litopys plugin works out for the same chat (its view of the record). */
   const litCutOf = async (id: string, m: ReturnType<typeof mockHost>) => {
-    // a copy of its own: rp-memory-m2-kit changes the defaults of the shared one for the whole process
-    const lit = (await import(litopysUrl + "?own-cut")) as { handleRoute: Function };
-    return lit.handleRoute({ method: "GET", path: "/litopys/chat", query: { chatId: id } }, m.host).json.cut;
+    const lit = (await import(litopysUrl)) as { handleRoute: Function; DEFAULT_CONFIG: { recentMessages: number } };
+    // rp-memory-m2-kit lowers this default for the whole process; the engine's own is the shipped 100
+    const was = lit.DEFAULT_CONFIG.recentMessages;
+    lit.DEFAULT_CONFIG.recentMessages = 100;
+    try {
+      return lit.handleRoute({ method: "GET", path: "/litopys/chat", query: { chatId: id } }, m.host).json.cut;
+    } finally {
+      lit.DEFAULT_CONFIG.recentMessages = was;
+    }
   };
   const own = (id: string, config: unknown) => writeJson(`litopys/chats/${id}.json`, { ...(readJson(`litopys/chats/${id}.json`) as object), config });
 
