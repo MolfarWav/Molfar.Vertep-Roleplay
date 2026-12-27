@@ -1,8 +1,9 @@
 {
   "name": "Letters from cards",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Lets a character you have not talked to for a while write you a short letter in character, within daily and per-card limits.",
   "origin": "local",
   "permissions": ["routes", "llm", "fs"],
+  "routes": ["/letters"],
   "priority": 30
 }

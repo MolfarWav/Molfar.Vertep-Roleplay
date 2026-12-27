@@ -1,9 +1,10 @@
 {
   "name": "Relationship dashboard",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Tracks how each character feels about you (trust, comfort, attraction and more) and shows it on the Dashboard.",
   "origin": "local",
   "permissions": ["routes", "llm", "fs", "schedule", "hooks"],
+  "routes": ["/dashboard"],
   "schedule": { "intervalMs": 60000 },
   "priority": 20,
   "limits": { "executionMs": 30000 }
