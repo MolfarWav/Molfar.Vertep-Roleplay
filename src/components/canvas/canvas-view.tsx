@@ -8,6 +8,7 @@ import { linkArchivedLine, noteLinkArchived, unarchiveChats } from '@/lib/archiv
 import { historyOf, commit, undo as undoHistory, redo as redoHistory, layoutForest, canConnect, connect as applyConnect, removeEdge, removeNode, moveNode } from '@/canvas-kit/graph'
 import type { CanvasNode, Graph, History } from '@/canvas-kit/graph'
 import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useRelativeTime, useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -448,7 +449,7 @@ function CanvasBody() {
       // the prompt board keeps its own undo
       if (board !== 'links') return
       const target = e.target as HTMLElement
-      if (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA') return
+      if (target.tagName === 'INPUT' || target.getAttribute('role') === 'combobox' || target.tagName === 'TEXTAREA') return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault()
         if (e.shiftKey) handleRedo()
@@ -801,20 +802,17 @@ function CanvasBody() {
                       {chat.name && <div className="truncate text-xs text-muted-foreground">{chat.name}</div>}
                     </div>
                     <label className="text-xs font-medium text-muted-foreground" htmlFor={`continues-${chat.id}`}>{t('canvas.continues')}</label>
-                    <select
-                      id={`continues-${chat.id}`}
-                      className="w-full rounded-md border border-border bg-background px-2 py-2 text-sm"
-                      value={parentId || ''}
-                      onChange={(e) => handleListChange(chat.id, e.target.value || null)}
-                      aria-label={`${t('canvas.continues')} ${chat.title}`}
-                    >
-                      <option value="">{t('canvas.continuesNone')}</option>
-                      {validParents.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.title}
-                        </option>
-                      ))}
-                    </select>
+                    <Select value={parentId || ''} onValueChange={(v) => handleListChange(chat.id, v || null)}>
+                      <SelectTrigger className="w-full min-w-0 data-[size=default]:h-10" id={`continues-${chat.id}`} aria-label={`${t('canvas.continues')} ${chat.title}`}><SelectValue /></SelectTrigger>
+                      <SelectContent wide>
+                        <SelectItem value="">{t('canvas.continuesNone')}</SelectItem>
+                        {validParents.map((p) => (
+                          <SelectItem key={p.id} value={p.id}>
+                            {p.title}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 )
               })}

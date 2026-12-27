@@ -5966,13 +5966,13 @@
         },
         {
           "path": "src/components/settings/memory-summary-section.tsx",
-          "lines": "287-287",
-          "quote": "<option value=\"ask\">{t('lit.set.arcAsk')}</option>"
+          "lines": "288-288",
+          "quote": "<SelectItem value=\"ask\">{t('lit.set.arcAsk')}</SelectItem>"
         },
         {
           "path": "src/components/settings/memory-summary-section.tsx",
-          "lines": "289-289",
-          "quote": "<option value=\"off\">{t('lit.set.arcOff')}</option>"
+          "lines": "290-290",
+          "quote": "<SelectItem value=\"off\">{t('lit.set.arcOff')}</SelectItem>"
         },
         {
           "path": "plugins/litopys/plugin.js",
@@ -6418,8 +6418,8 @@
         },
         {
           "path": "src/components/canvas/forge/agent-form.tsx",
-          "lines": "78-78",
-          "quote": "<option value=\"after\">"
+          "lines": "79-79",
+          "quote": "<SelectItem value=\"after\">"
         },
         {
           "path": "src/lib/i18n.ts",

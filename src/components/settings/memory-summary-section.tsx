@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -274,20 +275,21 @@ export function MemorySummarySection({ inDialog = false }: { inDialog?: boolean 
       <SettingsBlock tone="scene" icon={TreeStructure} title={t('lit.blk.arcs')} hint={t('lit.blk.arcsHint')} summary={cfg.arcMode === 'off' ? modeText : t('lit.sum.arcs', { mode: modeText, n: cfg.arcThreshold || 2 * cfg.budget })}>
         <Field>
           <FieldLabel htmlFor="lit-arc-mode" className="font-medium">{t('lit.set.arcMode')}</FieldLabel>
-          <select
-            id="lit-arc-mode"
+          <Select
             value={cfg.arcMode}
-            onChange={(e) => {
-              const v = e.target.value as LitConfig['arcMode']
+            onValueChange={(picked) => {
+              const v = picked as LitConfig['arcMode']
               setCfg({ ...cfg, arcMode: v })
               save({ arcMode: v })
             }}
-            className="min-h-10 w-56 rounded-md border border-border bg-background px-2 py-1.5 text-sm md:min-h-8"
           >
-            <option value="ask">{t('lit.set.arcAsk')}</option>
-            <option value="auto">{t('lit.set.arcAuto')}</option>
-            <option value="off">{t('lit.set.arcOff')}</option>
-          </select>
+            <SelectTrigger className="w-56 max-w-full max-md:data-[size=default]:h-10" id="lit-arc-mode"><SelectValue /></SelectTrigger>
+            <SelectContent wide>
+              <SelectItem value="ask">{t('lit.set.arcAsk')}</SelectItem>
+              <SelectItem value="auto">{t('lit.set.arcAuto')}</SelectItem>
+              <SelectItem value="off">{t('lit.set.arcOff')}</SelectItem>
+            </SelectContent>
+          </Select>
           <p className="text-xs text-muted-foreground">{t(cfg.arcMode === 'off' ? 'lit.set.arcOffHint' : 'lit.set.arcHint')}</p>
         </Field>
         {cfg.arcMode !== 'off' && switchRow('lit-arc-when-needed', t('lit.set.arcWhenNeeded'), t('lit.set.arcWhenNeededHint'), cfg.arcsWhenNeeded !== false, (v) => save({ arcsWhenNeeded: v }))}
@@ -320,20 +322,21 @@ export function MemorySummarySection({ inDialog = false }: { inDialog?: boolean 
         {cfg.castKnowledge !== false && switchRow('lit-hidden-plan', t('lit.set.hiddenPlan'), t('lit.set.hiddenPlanHint'), cfg.hiddenPlan === true, (v) => save({ hiddenPlan: v }))}
         <Field>
           <FieldLabel htmlFor="lit-presence-cut" className="font-medium">{t('lit.set.presenceCut')}</FieldLabel>
-          <select
-            id="lit-presence-cut"
+          <Select
             value={cfg.presenceCut ?? 'groups'}
-            onChange={(e) => {
-              const v = e.target.value as 'groups' | 'all' | 'off'
+            onValueChange={(picked) => {
+              const v = picked as 'groups' | 'all' | 'off'
               setCfg({ ...cfg, presenceCut: v })
               save({ presenceCut: v })
             }}
-            className="min-h-10 w-56 rounded-md border border-border bg-background px-2 py-1.5 text-sm md:min-h-8"
           >
-            <option value="groups">{t('lit.set.presenceGroups')}</option>
-            <option value="all">{t('lit.set.presenceAll')}</option>
-            <option value="off">{t('lit.set.presenceOff')}</option>
-          </select>
+            <SelectTrigger className="w-56 max-w-full max-md:data-[size=default]:h-10" id="lit-presence-cut"><SelectValue /></SelectTrigger>
+            <SelectContent wide>
+              <SelectItem value="groups">{t('lit.set.presenceGroups')}</SelectItem>
+              <SelectItem value="all">{t('lit.set.presenceAll')}</SelectItem>
+              <SelectItem value="off">{t('lit.set.presenceOff')}</SelectItem>
+            </SelectContent>
+          </Select>
           <p className="text-xs text-muted-foreground">{t('lit.set.presenceCutHint')}</p>
         </Field>
         {switchRow('lit-remote-note', t('lit.set.remoteNote'), t('lit.set.remoteNoteHint'), cfg.remoteNote !== false, (v) => save({ remoteNote: v }))}

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowsLeftRight, CaretRight, Fire, LinkSimple, ListBullets, 
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useT } from '@/hooks/use-t'
 import type { DashView, Edge } from '@/lib/dashboard'
@@ -181,22 +182,28 @@ export function ChoosePair({ people, focus, onChoose }: { people: readonly strin
 
   return (
     <form onSubmit={submit} className="flex min-w-0 flex-col gap-3">
-      <label className="grid min-w-0 gap-1 text-sm">
+      <div className="grid min-w-0 gap-1 text-sm">
         {t('dash.pair.from')}
-        <select value={from} className={pairSelect} onChange={(event) => {
-          const name = event.target.value
+        <Select value={from} onValueChange={(name) => {
+          if (!name) return
           setFrom(name)
           if (to === name) setTo(people.find((candidate) => candidate !== name) ?? '')
         }}>
-          {people.map((name) => <option key={name}>{name}</option>)}
-        </select>
-      </label>
-      <label className="grid min-w-0 gap-1 text-sm">
+          <SelectTrigger className={cn(pairSelect, 'w-full')} aria-label={t('dash.pair.from')}><SelectValue /></SelectTrigger>
+          <SelectContent wide>
+            {people.map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="grid min-w-0 gap-1 text-sm">
         {t('dash.pair.to')}
-        <select value={to} className={pairSelect} onChange={(event) => setTo(event.target.value)}>
-          {people.filter((name) => name !== from).map((name) => <option key={name}>{name}</option>)}
-        </select>
-      </label>
+        <Select value={to} onValueChange={(name) => { if (name) setTo(name) }}>
+          <SelectTrigger className={cn(pairSelect, 'w-full')} aria-label={t('dash.pair.to')}><SelectValue /></SelectTrigger>
+          <SelectContent wide>
+            {people.filter((name) => name !== from).map((name) => <SelectItem key={name} value={name}>{name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
       <div><Button size="lg" type="submit" className="rounded-none">{t('dash.pair.choose')}</Button></div>
     </form>
   )

@@ -122,6 +122,8 @@ Rules: at most three levels on a screen (title, heading, row); `uppercase tracki
   violet = story / people, pink = plot, teal = place, amber = thing / warning, slate = neutral. A tone is always paired with
   an icon or a word, never colour alone. No hex in new code; the tones are Tailwind palette classes as today.
 - Touch: 40 px minimum on a phone (rows 48, fold header 48, switch hit area 40 via the extended `::after`).
+- One drop-down: `ui/select`, never a native `<select>` (`test/ui-one-select.test.ts`). `wide` on `SelectContent` when a row may be
+  longer than the button. The button's height is set as `data-[size=default]:h-9`: a bare `h-9` loses to the default.
 
 ### 2.3 Shared pieces (specs)
 

@@ -2,6 +2,7 @@
 // closeness). Used on the profile's Options card and in the chat's World DM panel. It draws no card of its own: the caller's card holds
 // it, and it renders a fragment of rows. What the world does by itself is not here: LifeFields sits with the events.
 import type { ReactNode } from 'react'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Fold } from '@/components/ui/fold'
 import { NumControl, SettingRow } from '@/components/ui/setting-row'
@@ -12,8 +13,6 @@ import { WORLD_DICE_STAT_CHOICES, WORLD_DICE_TILTS, WORLD_DICE_WHENS, type World
 import { diceSummary } from './world-summaries'
 
 const MODES = ['off', 'flavour', 'strict'] as const satisfies readonly WorldDiceMode[]
-
-const SELECT = 'h-10 rounded-lg border border-input bg-transparent px-2.5 text-body outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 md:h-8'
 
 /** One choice of three with a line that explains the picked one. */
 function Choice<V extends string>({ label, value, options, hint, disabled, onPick, testid }: {
@@ -130,14 +129,20 @@ export function DiceFields({ mode, stat, chance, tilt, pace, when = 'tense', fit
             flat
           >
             <SettingRow label={t('world.opt.diceStat')} info={t('world.opt.diceStatHint')}>
-              <select value={stat} disabled={disabled} onChange={(e) => onChange({ diceStat: e.target.value as WorldDiceStat })} aria-label={t('world.opt.diceStat')} className={SELECT}>
-                {WORLD_DICE_STAT_CHOICES.map((s) => <option key={s} value={s}>{t(`world.opt.diceStat.${s}` as MsgKey)}</option>)}
-              </select>
+              <Select value={stat} disabled={disabled} onValueChange={(v) => onChange({ diceStat: v as WorldDiceStat })}>
+                <SelectTrigger className="max-w-full text-body max-md:data-[size=default]:h-10" aria-label={t('world.opt.diceStat')}><SelectValue /></SelectTrigger>
+                <SelectContent wide>
+                  {WORLD_DICE_STAT_CHOICES.map((s) => <SelectItem key={s} value={s}>{t(`world.opt.diceStat.${s}` as MsgKey)}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </SettingRow>
             <SettingRow label={t('world.opt.diceTilt')} info={t('world.opt.diceTiltHint')}>
-              <select value={tilt} disabled={disabled} onChange={(e) => onChange({ diceTilt: e.target.value as WorldDiceTilt })} aria-label={t('world.opt.diceTilt')} className={SELECT}>
-                {WORLD_DICE_TILTS.map((v) => <option key={v} value={v}>{t(`world.opt.diceTilt.${v}` as MsgKey)}</option>)}
-              </select>
+              <Select value={tilt} disabled={disabled} onValueChange={(v) => onChange({ diceTilt: v as WorldDiceTilt })}>
+                <SelectTrigger className="max-w-full text-body max-md:data-[size=default]:h-10" aria-label={t('world.opt.diceTilt')}><SelectValue /></SelectTrigger>
+                <SelectContent wide>
+                  {WORLD_DICE_TILTS.map((v) => <SelectItem key={v} value={v}>{t(`world.opt.diceTilt.${v}` as MsgKey)}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </SettingRow>
             <SettingRow label={t('world.opt.diceChance')} info={t('world.opt.diceChanceHint')} off={when === 'ask'} status={when === 'ask' ? t('world.opt.diceChance.ask') : undefined}>
               <NumControl label={t('world.opt.diceChance')} value={chance} min={1} max={100} disabled={disabled} onCommit={(n) => onChange({ diceChance: n })} />

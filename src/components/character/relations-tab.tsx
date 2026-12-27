@@ -20,6 +20,7 @@ import {
 import { useApp } from '@/lib/store'
 import type { Character, Lorebook } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { TabBlocks } from '@/components/ui/tab-blocks'
 import type { LayoutMode } from '@/components/ui/layout-grid'
 
@@ -206,13 +207,16 @@ function PeopleBar({ loreChoices, onAdd }: { loreChoices: string[]; onAdd: (name
         <Button type="submit" variant="outline" disabled={!name.trim()} className={cn('max-md:min-h-10')}><Plus aria-hidden="true" />{t('ct.rel.addPerson')}</Button>
       </form>
       {loreChoices.length > 0 && (
-        <label className="grid min-w-0 gap-1 text-xs font-semibold">
+        <div className="grid min-w-0 gap-1 text-xs font-semibold">
           {t('ct.rel.fromLore')}
-          <select className={pairSelect} value="" onChange={(e) => { if (e.target.value) onAdd(e.target.value) }}>
-            <option value="">{t('ct.rel.fromLoreNone')}</option>
-            {loreChoices.map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </label>
+          <Select value="" onValueChange={(v) => { if (v) onAdd(v) }}>
+            <SelectTrigger className={cn(pairSelect, 'rounded-lg')} aria-label={t('ct.rel.fromLore')}><SelectValue /></SelectTrigger>
+            <SelectContent wide>
+              <SelectItem value="">{t('ct.rel.fromLoreNone')}</SelectItem>
+              {loreChoices.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
       )}
     </div>
   )

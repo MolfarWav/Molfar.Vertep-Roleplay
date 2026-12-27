@@ -3,6 +3,7 @@ import { Plus, Trash } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useT } from '@/hooks/use-t'
 import { CUSTOM_CALENDAR_LIMITS, type CustomCalendar, type CustomDate } from '@/lib/dashboard'
 
@@ -115,21 +116,27 @@ export function CalendarDialog({ open, onOpenChange, current, today, busy, onSav
             <label className="flex flex-col gap-1"><span className="font-medium">{t('dash.cal.day')}</span>
               <input type="number" inputMode="numeric" min={1} value={d} className={`${field} tabular-nums`} onChange={(e) => setD(e.target.value)} />
             </label>
-            <label className="flex flex-col gap-1"><span className="font-medium">{t('dash.cal.month')}</span>
-              <select value={m} className={field} onChange={(e) => setM(e.target.value)}>
-                {rows.map((r, i) => <option key={i} value={i + 1}>{r.name.trim() || t('dash.cal.monthN', { n: i + 1 })}</option>)}
-              </select>
-            </label>
+            <div className="flex flex-col gap-1"><span className="font-medium">{t('dash.cal.month')}</span>
+              <Select value={m} onValueChange={(v) => { if (v) setM(v) }}>
+                <SelectTrigger className="w-full min-w-0 data-[size=default]:h-9 max-md:data-[size=default]:h-10" aria-label={t('dash.cal.month')}><SelectValue /></SelectTrigger>
+                <SelectContent wide>
+                  {rows.map((r, i) => <SelectItem key={i} value={String(i + 1)}>{r.name.trim() || t('dash.cal.monthN', { n: i + 1 })}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
             <label className="flex flex-col gap-1"><span className="font-medium">{t('dash.cal.year')}</span>
               <input type="number" inputMode="numeric" value={y} className={`${field} tabular-nums`} onChange={(e) => setY(e.target.value)} />
             </label>
           </div>
           {names.length > 0 && (
-            <label className="flex flex-col gap-1 text-xs"><span className="font-medium">{t('dash.cal.weekdayToday')}</span>
-              <select value={wd} className={field} onChange={(e) => setWd(e.target.value)}>
-                {names.map((w, i) => <option key={i} value={i}>{w}</option>)}
-              </select>
-            </label>
+            <div className="flex flex-col gap-1 text-xs"><span className="font-medium">{t('dash.cal.weekdayToday')}</span>
+              <Select value={wd} onValueChange={(v) => { if (v) setWd(v) }}>
+                <SelectTrigger className="w-full min-w-0 data-[size=default]:h-9 max-md:data-[size=default]:h-10" aria-label={t('dash.cal.weekdayToday')}><SelectValue /></SelectTrigger>
+                <SelectContent wide>
+                  {names.map((w, i) => <SelectItem key={i} value={String(i)}>{w}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
           )}
           <p className="text-xs text-muted-foreground">{t('dash.cal.todayHint')}</p>
         </section>

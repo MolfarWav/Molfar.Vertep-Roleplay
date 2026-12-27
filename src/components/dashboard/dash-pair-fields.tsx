@@ -4,13 +4,17 @@ import { useEffect, useId, useRef } from 'react'
 import { Plus, X } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 import type { MsgKey } from '@/lib/i18n'
 import { PAIR_FEELS, PAIR_RUNGS, PAIR_TIES_MAX, PAIR_TIE_LABEL_CHARS, PAIR_TIE_TYPES, pairFeelWord, type PairTieType } from '@/lib/pair-ties.js'
 import { rungKey, tieKey } from './dash-pair-data'
 
-export const pairSelect = 'h-8 min-w-0 max-w-full border border-input bg-background px-2 text-foreground focus-visible:outline-2 focus-visible:outline-ring max-md:h-10'
+/** The button of a select in the pair windows (square, like the Dashboard around it). */
+export const pairSelect = 'min-w-0 max-w-full rounded-none font-normal text-foreground max-md:data-[size=default]:h-10'
+/** The type select of each tie row, in order, inside `data-tie-list`. */
+export const TIE_SELECT = '[data-slot="select-trigger"]'
 const TIE_TYPES = Object.keys(PAIR_TIE_TYPES) as PairTieType[]
 /** A tie being edited: a new one has no type yet, so nothing is chosen for the player. */
 export type DraftTie = { id: number; type: PairTieType | ''; label?: string }
@@ -58,7 +62,7 @@ export function TiesField({ ties, onChange, missing = false, errorId, soft = fal
   useEffect(() => {
     if (!focusNewTie.current) return
     focusNewTie.current = false
-    const selects = tieList.current?.querySelectorAll('select')
+    const selects = tieList.current?.querySelectorAll<HTMLElement>(TIE_SELECT)
     selects?.[selects.length - 1]?.focus()
   }, [ties.length])
   return (
@@ -69,14 +73,15 @@ export function TiesField({ ties, onChange, missing = false, errorId, soft = fal
           const inverse = tie.type ? PAIR_TIE_TYPES[tie.type].inverse : undefined
           return (
             <div key={tie.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1">
-              <select
-                className={cn(pairSelect, soft && 'rounded-lg')} aria-label={t('dash.pair.tieType', { n: index + 1 })} value={tie.type}
-                aria-invalid={missing && !tie.type ? true : undefined} aria-describedby={missing && !tie.type ? errorId : undefined}
-                onChange={(event) => onChange(ties.map((current, i) => i === index ? { id: tie.id, type: event.target.value as PairTieType } : current))}
-              >
-                {!tie.type && <option value="" disabled>{t('dash.pair.tieChoose')}</option>}
-                {TIE_TYPES.map((type) => <option key={type} value={type}>{t(tieKey({ type }))}</option>)}
-              </select>
+              <Select value={tie.type} onValueChange={(type) => onChange(ties.map((current, i) => i === index ? { id: tie.id, type: type as PairTieType } : current))}>
+                <SelectTrigger
+                  className={cn(pairSelect, 'w-full', soft && 'rounded-lg')} aria-label={t('dash.pair.tieType', { n: index + 1 })}
+                  aria-invalid={missing && !tie.type ? true : undefined} aria-describedby={missing && !tie.type ? errorId : undefined}
+                ><SelectValue placeholder={t('dash.pair.tieChoose')} /></SelectTrigger>
+                <SelectContent wide>
+                  {TIE_TYPES.map((type) => <SelectItem key={type} value={type}>{t(tieKey({ type }))}</SelectItem>)}
+                </SelectContent>
+              </Select>
               <Button
                 variant="ghost" size="icon" type="button" className={cn(square, 'max-md:size-10')}
                 aria-label={t('dash.pair.removeTie', { n: index + 1 })}

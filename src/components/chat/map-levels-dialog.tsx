@@ -3,6 +3,7 @@ import { Plus, Trash } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { TONES } from '@/components/ui/tone'
 import { useT } from '@/hooks/use-t'
 import { MAIN_LEVEL, MAX_LEVELS, SCALES, levelIds, levelInfo, type MapScale, type PlaceMapData } from '@/lib/place-map'
@@ -73,18 +74,16 @@ export function MapLevelsDialog({ open, onOpenChange, data, current, places, onR
                 </div>
                 <p className="text-xs text-muted-foreground">{t(`placeMap.scaleHint.${info.scale}`)}</p>
                 {id !== MAIN_LEVEL && (
-                  <label className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <span className="shrink-0">{t('placeMap.levelPlan')}</span>
-                    <select
-                      className="h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm text-foreground max-md:h-10"
-                      value={info.plan ?? ''}
-                      onChange={(e) => onPlan(id, e.target.value || null)}
-                      data-testid="map-level-plan"
-                    >
-                      <option value="">{t('placeMap.levelPlanNone')}</option>
-                      {places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                    </select>
-                  </label>
+                    <Select value={info.plan ?? ''} onValueChange={(v) => onPlan(id, v || null)}>
+                      <SelectTrigger className="min-w-0 flex-1 text-foreground max-md:data-[size=default]:h-10" aria-label={t('placeMap.levelPlan')} data-testid="map-level-plan"><SelectValue /></SelectTrigger>
+                      <SelectContent wide>
+                        <SelectItem value="">{t('placeMap.levelPlanNone')}</SelectItem>
+                        {places.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 )}
               </li>
             )

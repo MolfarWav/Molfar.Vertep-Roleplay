@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { ClockCounterClockwise, CircleNotch, Play, Warning, Check } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
+import { SelectItem } from '@/components/ui/select'
 import { useT } from '@/hooks/use-t'
 import { useApp } from '@/lib/store'
 import { cn } from '@/lib/utils'
-import { NativeSelect } from './card-form'
+import { FormSelect } from './card-form'
 import type { AgentRun } from '@/lib/agents'
 import type { Dry } from './try-panel'
 
@@ -45,9 +46,9 @@ export function ChatTrial({ dry, calls, titleOf }: { dry: Dry; calls: number; ti
         <>
           <p className="text-caption text-muted-foreground">{t('fg.chat.lead')}</p>
           <div className="flex flex-col gap-2">
-            <NativeSelect value={pick} onChange={setChosen} label={t('fg.chat.pick')}>
-              {list.map((c) => <option key={c.id} value={c.id}>{label(c)}</option>)}
-            </NativeSelect>
+            <FormSelect value={pick} onChange={setChosen} label={t('fg.chat.pick')}>
+              {list.map((c) => <SelectItem key={c.id} value={c.id}>{label(c)}</SelectItem>)}
+            </FormSelect>
             <Button variant="outline" size="sm" className="self-start max-md:h-10" disabled={!pick || busy !== null} onClick={() => void fromChat(pick)} data-testid="try-chat-fill">
               {busy === 'probe' && <CircleNotch className="size-3.5 animate-spin" aria-hidden="true" />}
               {t(mark ? 'fg.chat.refill' : 'fg.chat.fill')}
@@ -102,9 +103,9 @@ export function ChatTrial({ dry, calls, titleOf }: { dry: Dry; calls: number; ti
               ) : (
                 <>
                   <p className="text-caption text-muted-foreground">{t('fg.log.lead')}</p>
-                  <NativeSelect value={String(logRuns.indexOf(run))} onChange={setRunPick} label={t('fg.log.pick')}>
-                    {logRuns.map((r, i) => <option key={`${r.key}-${r.at}`} value={String(i)}>{runLabel(r)}</option>)}
-                  </NativeSelect>
+                  <FormSelect value={String(logRuns.indexOf(run))} onChange={setRunPick} label={t('fg.log.pick')}>
+                    {logRuns.map((r, i) => <SelectItem key={`${r.key}-${r.at}`} value={String(i)}>{runLabel(r)}</SelectItem>)}
+                  </FormSelect>
                   <Button variant="outline" size="sm" className="self-start max-md:h-10" disabled={busy !== null} onClick={() => fromLog(run)} data-testid="try-log-use">
                     <ClockCounterClockwise className="size-3.5" aria-hidden="true" />{t('fg.log.use')}
                   </Button>

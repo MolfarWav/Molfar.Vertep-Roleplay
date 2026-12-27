@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { ChatPicker } from '@/components/canvas/chat-picker'
 import { MemoryTraceView } from '@/components/canvas/memory-trace'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { useT } from '@/hooks/use-t'
@@ -489,7 +490,7 @@ export function PromptBoard({ chatId, chats, onPickChat, editable, phoneList }: 
     const onKey = (e: KeyboardEvent) => {
       if (!boardRef.current?.contains(e.target as Node)) return
       const target = e.target as HTMLElement
-      if (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA') return
+      if (target.tagName === 'INPUT' || target.getAttribute('role') === 'combobox' || target.tagName === 'TEXTAREA') return
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault()
         if (e.shiftKey) redo()
@@ -1200,16 +1201,14 @@ function DetailsPanel({ item, t, showText, setShowText, history, setHistory, edi
           </div>
           <div className="field">
             <label className="text-xs font-medium">{t('canvas.prompt.history.only')}</label>
-            <select
-              className="mt-1 h-8 w-full rounded-md border border-border bg-background px-2 text-sm"
-              value={history.only}
-              onChange={e => setHistory({ only: e.target.value as PromptBoardHistory['only'] })}
-              disabled={!editable}
-            >
-              <option value="all">{t('canvas.prompt.history.onlyAll')}</option>
-              <option value="user">{t('canvas.prompt.history.onlyUser')}</option>
-              <option value="char">{t('canvas.prompt.history.onlyChar')}</option>
-            </select>
+            <Select value={history.only} disabled={!editable} onValueChange={(v) => setHistory({ only: v as PromptBoardHistory['only'] })}>
+              <SelectTrigger className="mt-1 w-full max-md:data-[size=default]:h-10" aria-label={t('canvas.prompt.history.only')}><SelectValue /></SelectTrigger>
+              <SelectContent wide>
+                <SelectItem value="all">{t('canvas.prompt.history.onlyAll')}</SelectItem>
+                <SelectItem value="user">{t('canvas.prompt.history.onlyUser')}</SelectItem>
+                <SelectItem value="char">{t('canvas.prompt.history.onlyChar')}</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium">{t('canvas.prompt.history.thinking')}</span>
