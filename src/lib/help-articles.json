@@ -2916,16 +2916,16 @@
         "uk": "Теги й теки"
       },
       "aliases": {
-        "en": "tags tag folder folders chats card label filter hide hidden visible manager sort organize group",
-        "uk": "теги тег теки тека чати картка мітка фільтр приховати видимий керувати групувати впорядкувати"
+        "en": "tags tag folder folders chats card label filter hide hidden visible manager sort organize group merge duplicate same letter case",
+        "uk": "теги тег теки тека чати картка мітка фільтр приховати видимий керувати групувати впорядкувати об’єднати однакові дублікати"
       },
       "short": {
         "en": "Tags are labels on your cards, set in the card and in the tag manager. Chats can go into folders on the Chats page.",
         "uk": "Теги — це мітки на картках: їх задають у полі картки та в керуванні тегами. Чати можна складати в теки на сторінці «Чати»."
       },
       "details": {
-        "en": "In a card, type tags into the field labelled “Tags (comma separated)”, with a comma between them.\n\nIn the tag manager, a tag whose visibility is switched off leaves the Filter of the Characters page.\n\nOn the Characters page, a tag ticked as a folder in the tag manager shows as a folder in the row above the list, with a count. A card can sit in several folders: Move to folder in its ⋯ menu (or in the selection bar) adds one, and No folder takes them all off. New folder makes a tag and ticks it as a folder at once.\n\nFolders hold chats. On the Chats page, press Filter, then \"New chat folder\", and name it; it opens at once. Deleting a folder does not delete its chats: they stay, just without a folder.",
-        "uk": "На картці впишіть теги в поле «Теги (через кому)», через коми.\n\nУ «Керувати тегами» тег, у якого вимкнено видимість, зникає з «Фільтра» на сторінці персонажів.\n\nНа сторінці персонажів тег, позначений у «Керувати тегами» як папка, показується папкою в рядку над списком, з кількістю. Картка може бути в кількох папках. «Перенести до папки» в її меню ⋯ (або в панелі вибору) додає одну, а «Без папки» прибирає всі. «Нова папка» створює тег і одразу позначає його папкою.\n\nТеки складаються з чатів. На сторінці «Чати» натисніть «Фільтр», потім «Нова тека чатів» і введіть назву: тека одразу відкриється. Видалення теки не видаляє її чати: вони лишаються без теки."
+        "en": "In a card, type tags into the field labelled “Tags (comma separated)”, with a comma between them.\n\nIn the tag manager, a tag whose visibility is switched off leaves the Filter of the Characters page.\n\nTags that differ only in capital letters, such as “academy” and “Academy”, stand at the top of the tag manager. Merge changes the cards to the spelling most of them use. It says first how many cards change, and Undo in the message afterwards puts the tags back. The tag manager of Personas does the same for personas.\n\nOn the Characters page, a tag ticked as a folder in the tag manager shows as a folder in the row above the list, with a count. A card can sit in several folders: Move to folder in its ⋯ menu (or in the selection bar) adds one, and No folder takes them all off. New folder makes a tag and ticks it as a folder at once.\n\nFolders hold chats. On the Chats page, press Filter, then \"New chat folder\", and name it; it opens at once. Deleting a folder does not delete its chats: they stay, just without a folder.",
+        "uk": "На картці впишіть теги в поле «Теги (через кому)», через коми.\n\nУ «Керувати тегами» тег, у якого вимкнено видимість, зникає з «Фільтра» на сторінці персонажів.\n\nТеги, що різняться лише великими літерами, як-от «маги» і «Маги», стоять угорі вікна. «Об’єднати» ставить на картки те написання, яке трапляється найчастіше. Спершу вікно скаже, скільки карток зміниться, а «Скасувати» в повідомленні після цього повертає теги. У персон усе так само.\n\nНа сторінці персонажів тег, позначений у «Керувати тегами» як папка, показується папкою в рядку над списком, з кількістю. Картка може бути в кількох папках. «Перенести до папки» в її меню ⋯ (або в панелі вибору) додає одну, а «Без папки» прибирає всі. «Нова папка» створює тег і одразу позначає його папкою.\n\nТеки складаються з чатів. На сторінці «Чати» натисніть «Фільтр», потім «Нова тека чатів» і введіть назву: тека одразу відкриється. Видалення теки не видаляє її чати: вони лишаються без теки."
       },
       "related": [
         "help.characters",
@@ -2962,6 +2962,11 @@
           "path": "src/components/views/characters-view.tsx",
           "lines": "301-301",
           "quote": "characters.folders.move"
+        },
+        {
+          "path": "src/lib/tag-twins.ts",
+          "lines": "1-1",
+          "quote": "Tags that differ only in letter case"
         }
       ],
       "where": {
