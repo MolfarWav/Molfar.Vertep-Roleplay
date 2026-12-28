@@ -306,7 +306,7 @@ describe('card operations', () => {
     expect(JSON.parse(f['lorebooks/harbour.json']!)).toEqual(book())
     // a new entry that could never fire, an unknown key, a uid that is not there
     expect(previewOf(f, [{ op: 'add', entry: { content: 'No keys.' } }], 'harbour', 'lorebook').status).toBe(422)
-    expect(previewOf(f, [{ op: 'add', entry: { content: 'x', keys: ['x'], probability: 5 } }], 'harbour', 'lorebook').status).toBe(400)
+    expect(previewOf(f, [{ op: 'add', entry: { content: 'x', keys: ['x'], color: 'red' } }], 'harbour', 'lorebook').status).toBe(400)
     expect(previewOf(f, [{ op: 'delete', uid: 9 }], 'harbour', 'lorebook').status).toBe(422)
   })
 
@@ -325,6 +325,52 @@ describe('card operations', () => {
     commit(f, [{ field: 'books.linked', op: 'remove', value: done.bookId }])
     expect(call(f, 'POST', '/card-ops/undo', { v: 1, undoId: done.undoId }).json).toEqual({ ok: true, removed: done.bookId })
     expect(f[`lorebooks/${done.bookId}.json`]).toBeUndefined()
+  })
+
+  // #643: a whole book goes through the user's yes, so a new entry takes what a hand-written file could hold
+  it('sets the conditions, the secret and the timing of an entry, and clears them again', () => {
+    const f = files()
+    const entry = {
+      title: 'The heir', keys: ['Vera'], content: 'Vera is the lost heir.', position: 'at_depth', depth: 2, role: 'system', latch: true, sticky: 3, probability: 80,
+      secret: { knownBy: ['Mira'], cover: 'Vera is a cook.', reveal: ['lost heir'] },
+      moreKeys: [{ logic: 'NOT_ANY', keys: ['kitchen'] }], sceneFilter: { places: ['Palace'], times: ['Night'] },
+    }
+    const add = previewOf(f, [{ op: 'add', entry }], 'harbour', 'lorebook').json
+    call(f, 'POST', '/card-ops/apply', { v: 1, previewId: add.previewId })
+    const made = () => JSON.parse(f['lorebooks/harbour.json']!).entries.find((e: any) => e.title === 'The heir')
+    expect(made()).toMatchObject({ ...entry, sceneFilter: { places: ['Palace'], placesExclude: false, times: ['night'], present: [] } })
+    const uid = made().uid
+    const clear = previewOf(f, [{ uid, field: 'secret', value: null, mode: 'set' }, { uid, field: 'sceneFilter', value: null, mode: 'set' }, { uid, field: 'latch', value: false, mode: 'set' }], 'harbour', 'lorebook').json
+    const done = call(f, 'POST', '/card-ops/apply', { v: 1, previewId: clear.previewId }).json
+    expect('secret' in made() || 'sceneFilter' in made()).toBe(false)
+    expect(made().moreKeys).toEqual(entry.moreKeys)
+    expect(call(f, 'POST', '/card-ops/undo', { v: 1, undoId: done.undoId }).status).toBe(200)
+    expect(made().secret).toEqual(entry.secret)
+    // a word out of place is refused, never dropped in silence
+    const bad = (extra: object) => previewOf(f, [{ op: 'add', entry: { content: 'x', keys: ['x'], ...extra } }], 'harbour', 'lorebook').status
+    for (const extra of [{ position: 'top' }, { probability: 0 }, { secret: { who: ['Mira'] } }, { secret: 'yes' }, { moreKeys: [{ logic: 'OR', keys: ['a'] }] }, { moreKeys: [] },
+      { sceneFilter: { times: ['noonish'] } }, { sceneFilter: {} }, { sceneFilter: { places: 'Palace' } }, { latch: 'yes' }]) expect({ extra, status: bad(extra) }).toEqual({ extra, status: 400 })
+    expect(previewOf(f, [{ uid, field: 'content', value: null, mode: 'set' }], 'harbour', 'lorebook').status).toBe(400)
+  })
+
+  it('makes a whole world in one step, and the card names its entries', () => {
+    const f = files()
+    const changes = Array.from({ length: 100 }, (_, i) => ({ op: 'add', entry: { title: `Place number ${i + 1} of the long coast`, keys: [`place${i + 1}`, `the old name of place ${i + 1}`], content: 'A place on the coast.', folder: 'Places' } }))
+    const p = call(f, 'POST', '/card-ops/preview', { v: 1, target: { kind: 'new-lorebook', name: 'Coast' }, changes })
+    expect(p.status).toBe(200)
+    expect(p.json.diff).toHaveLength(101)
+    const ask = handleRoute({ method: 'POST', path: '/card-ops/apply', query: {}, body: { v: 1, previewId: p.json.previewId }, from: 'agent' }, memHost(f)) as { status: number; json: any }
+    expect(ask.status).toBe(428)
+    expect(ask.json.confirm.question).toBe('Create the lorebook "Coast" with 100 entries?')
+    const detail: string = ask.json.confirm.detail
+    expect(detail.startsWith('+ Place number 1 of the long coast (place1, the old name of place 1)\n')).toBe(true)
+    // the engine cuts a card at 4000 characters: the count of the rest must survive that
+    expect(detail.length).toBeLessThan(4000)
+    const shown = detail.split('\n').length - 1
+    expect(detail.endsWith(`... and ${100 - shown} more`)).toBe(true)
+    const done = call(f, 'POST', '/card-ops/apply', { v: 1, previewId: p.json.previewId }).json
+    expect(JSON.parse(f[`lorebooks/${done.bookId}.json`]!).entries).toHaveLength(100)
+    expect(call(f, 'POST', '/card-ops/preview', { v: 1, target: { kind: 'new-lorebook', name: 'Coast' }, changes: [...changes, changes[0]] }).status).toBe(400)
   })
 
   it('links only a book that is there and is not a chat world', () => {

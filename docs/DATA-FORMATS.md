@@ -763,9 +763,9 @@ Links live on the card (or the group) only; the book's old `linkedCharacterIds` 
 | `matchSources` | `{ description, personality, scenario, persona }`: also scan these texts for keys. |
 | `automationId` | SillyTavern's quick-reply automation id. Kept for import and export; Roleplay does not run it. |
 
-A new book: write the book with `"entries": []`, then add every entry with ONE json_set
-(`{ pointer: "/entries", op: "append", value: {…} }` per entry), then append the id to the
-character's `/studio/linkedLorebookIds`.
+The built-in agent never writes a book's file: a new book, and every edit, goes through the card operations
+(`/card-ops/preview` and `/card-ops/apply`, skill `lorebook-craft`), which show the user the change and write on
+their yes (Molfar.Vertep#643).
 
 ## World DM: `data/world/`
 

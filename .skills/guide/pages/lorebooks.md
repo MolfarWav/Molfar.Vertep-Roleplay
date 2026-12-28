@@ -42,4 +42,4 @@ Import takes the app's own files and SillyTavern World Info files; entries with 
 
 ## Molfar and your books
 
-**+**, **Create with Molfar** above the book list builds a book with you. Molfar can also add, change and delete entries, make a book and link it. He shows such a change in his chat and writes only when you press **Apply**; for a shared book the card names how many other cards, groups, personas and chats it reaches. Undo asks too. A chat's world book is edited in the World tab. A large job, such as a whole world, he may write straight to the file; his reply says what changed. See [[characters]], [[vertep:molfar]].
+**+**, **Create with Molfar** above the book list builds a book with you. Molfar can also add, change and delete entries, make a book and link it. He shows such a change in his chat and writes only when you press **Apply**; for a shared book the card names how many other cards, groups, personas and chats it reaches. Undo asks too. A chat's world book is edited in the World tab. A whole new book is one such card, with the list of its entries, up to 100 at once. See [[characters]], [[vertep:molfar]].

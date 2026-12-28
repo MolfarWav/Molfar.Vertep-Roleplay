@@ -138,8 +138,9 @@ keep every other value of the card, and can undo. Plan mode allows only the GETs
    An engine older than the card writes at once: then show the `diff` and get the user's yes before apply.
 Lorebooks: `GET /card-ops/lore?bookId=<id>&q=<word>` finds entries, `&uids=1,2` reads them, `&check=1`
 reports entries that can never fire and keys that fire several. Preview with `"kind": "lorebook"`, `base`
-from that answer, changes `{ "uid": 2, "field": "keys", "value": ["fog"] }` (content, title, memo, folder,
-keys, secondaryKeys, enabled, order, status), `{ "op": "add", "entry": { "title", "keys", "content", … } }`
+from that answer, up to 100 changes `{ "uid": 2, "field": "keys", "value": ["fog"] }` (any field of an
+entry in DATA-FORMATS except the speaker, tag and trigger filters, `matchSources` and the overrides; `"value": null`
+clears an optional one), `{ "op": "add", "entry": { "title", "keys", "content", … } }`
 (the next free uid; an entry that could never fire is refused) or `{ "op": "delete", "uid": 2 }`.
 `affects` lists the other cards using the book, `affectsAlso` the groups, personas and chats (and `global`
 for a book in every chat): the user's card names them too.
@@ -151,7 +152,8 @@ adds a proposal the user confirms in the Memory tab; `{ "op": "edit", "id": "k3"
 and `{ "op": "remove", "id": "k3" }` touch an accepted habit only with `"mode": "set"`, after the user agrees.
 To see what a line of text would actually trigger, `POST /wi-test`. Agent drafts are checked, without
 running them, by `GET /agents/drafts`.
-Not covered, use the calls below or the editor: the avatar, removing a cast member or a soul, a book's settings.
+Not covered: the avatar and removing a cast member or a soul (the calls below or the editor); a book's name and
+settings (the user sets them in the book's settings; never write the book's file).
 
 ## The calls
 1. Read: ONE `json_get` with every pointer you need, for example
@@ -159,16 +161,13 @@ Not covered, use the calls below or the editor: the avatar, removing a cast memb
    A value too big comes back as its shape: ask again for the part you need. If a linked book
    matters, json_get its `/entries` in the same reply.
 2. Write the new texts in your head, in the card's language.
-3. A new lorebook: `write_file` a small book with `"entries": []` (`settings` copied from
-   `_example.json`), then ONE `json_set` with `{ pointer: "/entries", op: "append", value: {...} }`
-   per entry (`uid` 1, 2, 3…, `enabled: true` as a boolean). A change to one entry:
-   `json_set` on `/entries/<index>/<field>`; never renumber `uid`. Ukrainian and Russian keys: one
-   base form each, word forms match on their own (DATA-FORMATS, `keys`).
-   A big book may file its entries with an optional `folder` string per entry (DATA-FORMATS, `folder`),
-   a path of up to three levels such as `Places/Taverns`: it only tidies the Entries tab, and it is not `group`.
-4. ONE `json_set` on the card with every field change, plus the link when a book is new:
-   `{ pointer: "/studio/linkedLorebookIds", op: "append", value: "<book id>" }` (json_set creates a
-   missing `studio`; the book's own `linkedCharacterIds` is display only).
+3. A lorebook, new or existing, never goes through these calls: use the card operations above, which ask the
+   user once for the whole change. Ukrainian and Russian keys: one base form each, word forms match on their
+   own (DATA-FORMATS, `keys`). A big book may file its entries with an optional `folder` string per entry
+   (DATA-FORMATS, `folder`), a path of up to three levels such as `Places/Taverns`: it only tidies the Entries
+   tab, and it is not `group`.
+4. ONE `json_set` on the card with every field change. A new book is linked with `books.linked` (above); the
+   book's own `linkedCharacterIds` is display only.
 5. Report what changed. json_set and write_file commit on their own and open chats pick the change
    up within a second: do not read the file back or check with git. A write_file refusal means the
    JSON text is broken: fix the text, never patch the file afterwards.

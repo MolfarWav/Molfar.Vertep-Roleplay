@@ -16,8 +16,8 @@ Without this skill, imported cards carry platform-specific syntax that this app 
 6. Plan the adaptation against `references/adaptation-checklist.md`. Do not read more files.
 7. Write:
    - New card: one write_file of a small JSON at `apps/roleplay/data/characters/<id>/card.json`. Fields go at the TOP level, not under `data`. Use a short id based on the character name.
-   - New lorebook: one write_file of `apps/roleplay/data/lorebooks/<id>.json` with `"entries": []`, then ONE json_set appending every entry, then append the book id to the card's `/studio/linkedLorebookIds`.
-   - Existing card or book: ONE json_set with all edits.
+   - New lorebook: never write its file. Send the whole book as one `new-lorebook` preview and apply of the card operations (skill `edit-large-card`, "Lorebooks"): the user confirms it on one card. Then link it with `books.linked`.
+   - Existing card: ONE json_set with all edits. Existing book: one `lorebook` preview and apply with all edits, as above.
 8. Keep unknown top-level fields and `extensions` of an imported card. Never strip them.
    Structured sources (a JanitorAI sheet, a plain-text sheet with "Eyes:", "Fears:" lines) map best into the
    Profile tab's fields (`extensions.molfar_profile`, DATA-FORMATS "The profile"): fill the fields, put prose
