@@ -4,33 +4,36 @@ description: Use when creating, expanding, fixing or planning a Roleplay loreboo
 ---
 # Lorebook Craft
 
-Without a plan, lorebooks become a pile of isolated nouns: entries that never fire, duplicate facts spread across files, and hidden truth leaking into every message. This skill builds and fixes lorebooks as one system: plan the entries first, write them in one or two tool calls, check consistency in the head.
+Without a plan, lorebooks become a pile of isolated nouns: entries that never fire, duplicate facts spread across files, and hidden truth leaking into every message. This skill builds and fixes lorebooks as one system: plan the entries first, send them as one change the user confirms, check consistency in the head.
 
 ## Procedure
 
 1. **Plan in the head before touching files.** Decide: new book or existing, which character links to it, and the entry list with purpose, anchors, and visibility. For a big world, show the user a short outline (entry titles only) and let them confirm. Never read app source code to do this.
 
-2. **Load format details only when needed.** The fields this procedure touches: `entries`, `settings`, `uid`, `keys`, `status`, `content`, `position`, `order`, `secondaryKeys`, `group`, `folder`, `secret`, `sticky`, `cooldown`, recursion flags, `/studio/linkedLorebookIds` on the card. For any other field, or to check what one of these means, `read_file` `apps/roleplay/docs/DATA-FORMATS.md` once.
+2. **Load format details only when needed.** The fields this procedure touches: `entries`, `settings`, `uid`, `keys`, `status`, `content`, `position`, `depth`, `order`, `secondaryKeys`, `group`, `folder`, `secret`, `sticky`, `cooldown`, recursion flags, `/studio/linkedLorebookIds` on the card. For any other field, or to check what one of these means, `read_file` `apps/roleplay/docs/DATA-FORMATS.md` once.
 
-3. **New book — write a small skeleton, then append entries.**
-   - One `json_get` on `apps/roleplay/data/lorebooks/_example.json` for `/settings`.
-   - One `write_file` to `apps/roleplay/data/lorebooks/<id>.json`: `id`, `name`, `globalActive: false`, `entries: []`, `settings` from the example.
-   - One `json_set` with one `append` to `/entries` per planned entry.
-   - A book of about 30 entries or more: give each entry a `folder` (a short name such as `Places`, `05 - Characters`, or a path such as `Places/Taverns`, at most three levels) in the same append. Folders only tidy the Entries tab; they never change when an entry fires, and they are not `group`.
-   - One `json_set` to append the book id to `apps/roleplay/data/characters/<character-id>/card.json` at `/studio/linkedLorebookIds`.
+3. **Every write goes through the user's yes.** Never write a lorebook file yourself (`write_file`, `edit_file`, `json_set`, a script), not even a new one or a whole world. Send the change with `app_request` (app `roleplay`): `POST /card-ops/preview`, then `POST /card-ops/apply` with `{ "v": 1, "previewId": "…" }`. The engine shows the user a card with the change and writes on their yes. On "Not sent" nothing was written: ask what to change, do not send the same thing again.
 
-4. **Existing book — read entries, then edit in one call.**
-   - One `json_get` on `apps/roleplay/data/lorebooks/<id>.json` for `/entries` (or the shape if the book is huge).
-   - One `json_set` with all edits as `/entries/<index>/<field>` pointers.
+4. **New book: one card for the whole book.**
+   - Preview `{ "v": 1, "target": { "kind": "new-lorebook", "name": "…" }, "changes": [ { "op": "add", "entry": {…} }, … ] }`, every planned entry in this one call, up to 100. A bigger world: the first 100 with the book, the rest as changes to it.
+   - An entry needs `content`, and `keys` unless its `status` is `constant` or `vectorized`. It may carry any field of step 2; what you leave out gets the app's defaults. No `uid`: the book numbers its entries.
+   - A book of about 30 entries or more: give each entry a `folder` (a short name such as `Places`, `05 - Characters`, or a path such as `Places/Taverns`, at most three levels). Folders only tidy the Entries tab; they never change when an entry fires, and they are not `group`.
+   - Apply answers the `bookId`. Link it: `GET /card-ops/outline?characterId=<id>` for the card's `revision`, then preview and apply `{ "field": "books.linked", "op": "add", "value": "<bookId>" }` on the card.
 
-5. **For architecture-heavy work**, load a reference before planning:
+5. **Existing book: one card for all its edits.**
+   - Read with one `json_get` on `apps/roleplay/data/lorebooks/<id>.json` for `/entries` (or the shape if the book is huge). Reading a file is fine; writing it is not.
+   - `GET /card-ops/lore?bookId=<id>&check=1` gives the `revision` and the entries that can never fire.
+   - Preview with `"target": { "kind": "lorebook", "id": "<id>" }`, `"base": "<revision>"` and up to 100 changes: `{ "uid": 2, "field": "content", "value": "…", "mode": "set" }` (`"value": null` clears an optional field), `{ "op": "add", "entry": {…} }`, `{ "op": "delete", "uid": 2 }`.
+   - The book's own settings (scan depth, budget) and its name have no operation: tell the user what to set in the book's settings.
+
+6. **For architecture-heavy work**, load a reference before planning:
    - New substantial world: `references/world-spine.md`, then `references/entry-plan.md`.
    - Expanding or auditing an existing world: `references/consistency.md`, then `references/entry-plan.md`.
    - Fixing a flat or non-firing book: `references/entry-plan.md` only.
 
-6. **Run the final checklist in the head** (no tool calls). Fix problems by editing the entry plan, not by adding more entries.
+7. **Run the final checklist in the head** (no tool calls). Fix problems by editing the entry plan, not by adding more entries.
 
-7. **Tell the user briefly** what changed and what to try in a chat.
+8. **Tell the user briefly** what changed and what to try in a chat.
 
 ## Craft rules
 

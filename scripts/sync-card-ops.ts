@@ -14,7 +14,7 @@ import path from 'node:path'
 
 const root = new URL('../', import.meta.url)
 const read = (rel: string) => fs.readFileSync(new URL(rel, root), 'utf8').replace(/\r\n/g, '\n')
-export const SOURCES = ['src/lib/card-ops.ts', 'src/lib/card-relations.ts', 'src/lib/pair-ties.js', 'src/lib/profile.ts']
+export const SOURCES = ['src/lib/card-ops.ts', 'src/lib/card-relations.ts', 'src/lib/lore-conditions.ts', 'src/lib/pair-ties.js', 'src/lib/profile.ts']
 export const PLUGIN = 'plugins/studio-cards/plugin.js'
 export const BEGIN = '// ==== BEGIN GENERATED: src/lib/card-ops.ts (bun scripts/sync-card-ops.ts) ===='
 export const END = '// ==== END GENERATED: card-ops ===='
