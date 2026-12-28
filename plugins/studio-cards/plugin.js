@@ -12,7 +12,8 @@
  *   POST /card-ops/preview {v:1, target, base, changes}  -> {previewId, diff}; writes nothing
  *          target {kind:"card", id}: {field, subject?, from?, to?, value, mode?}, or a list op {field, op, value?, subject?}
  *            on books.linked (add|remove), profile.cast (add), soul (add), gallery (add|remove), sprite (add|remove)
- *          target {kind:"lorebook", id}: {uid, field, value, mode?}, {op:"add", entry}, {op:"delete", uid}
+ *          target {kind:"lorebook", id}: {uid, field, value, mode?}, {op:"add", entry}, {op:"delete", uid}; up to 100
+ *            (value null clears an optional field)
  *          target {kind:"new-lorebook", name} (no base): [{op:"add", entry}...] or none -> bookId
  *          target {kind:"habits", id: characterId}: {op:"add", name, rule, when?} (a proposal), {op:"edit", id, ...},
  *            {op:"remove", id}
@@ -26,7 +27,7 @@
  */
 
 // ==== BEGIN GENERATED: src/lib/card-ops.ts (bun scripts/sync-card-ops.ts) ====
-// sources=1f7e46edf80b7bdc block=bcc654ae08dc283f
+// sources=5b4a883fb765f2ef block=e6ce40363f2a093b
 // src/lib/pair-ties.js
 var PAIR_RUNGS = ["stranger", "slight", "acquaintance", "penfriend", "friend", "close", "confidant"];
 var PAIR_TIE_TYPES = {
@@ -607,9 +608,38 @@ function saveDirection(stated, shown, from, to, change) {
   return next;
 }
 
+// src/lib/lore-conditions.ts
+var MORE_KEYS_MAX = 4;
+var SCENE_BANDS = ["dawn", "morning", "late morning", "day", "evening", "night"];
+var LOGICS = ["AND_ANY", "AND_ALL", "NOT_ANY", "NOT_ALL"];
+var words = (v) => Array.isArray(v) ? v.filter((x) => typeof x === "string").map((x) => x.trim()).filter(Boolean) : [];
+var sceneFilterEmpty = (f) => !f || !(f.places.length || f.present.length || f.times.length || f.weather.length);
+function cleanMoreKeys(v) {
+  if (!Array.isArray(v))
+    return;
+  const out = v.filter((b) => !!b && typeof b === "object" && !Array.isArray(b)).slice(0, MORE_KEYS_MAX).map((b) => ({ logic: LOGICS.includes(b.logic) ? b.logic : "AND_ANY", keys: words(b.keys) }));
+  return out.length ? out : undefined;
+}
+function cleanSceneFilter(v) {
+  if (!v || typeof v !== "object" || Array.isArray(v))
+    return;
+  const o = v;
+  const f = {
+    places: words(o.places),
+    placesExclude: o.placesExclude === true,
+    present: words(o.present),
+    presentExclude: o.presentExclude === true,
+    times: SCENE_BANDS.filter((b) => words(o.times).some((x) => x.toLowerCase() === b)),
+    weather: words(o.weather),
+    weatherExclude: o.weatherExclude === true
+  };
+  return sceneFilterEmpty(f) ? undefined : f;
+}
+
 // src/lib/card-ops.ts
 var MAX_CHANGES = 8;
 var MAX_READS = 8;
+var MAX_BOOK_CHANGES = 100;
 var MAX_TEXT = 20000;
 var MAX_ITEMS = 40;
 var MAX_ITEM = 300;
@@ -927,8 +957,8 @@ function readCardFields(card, refs) {
     return { ...ref, missing: isEmpty(value), ...clipped(value, SHOWN_TEXT) };
   });
 }
-function changesOf(changes, keys) {
-  const list = Array.isArray(changes) && changes.length && changes.length <= MAX_CHANGES ? changes : fail(`changes is a list of 1 to ${MAX_CHANGES}`);
+function changesOf(changes, keys, max = MAX_CHANGES) {
+  const list = Array.isArray(changes) && changes.length && changes.length <= max ? changes : fail(`changes is a list of 1 to ${max}`);
   return list.map((raw) => {
     const c = onlyKeys(raw, keys, "change");
     if (c.mode !== undefined && c.mode !== "fill" && c.mode !== "set")
@@ -1140,6 +1170,7 @@ function undoPlan(card, undo) {
   }
   return next;
 }
+var MESSAGES = { min: 0, max: 9999 };
 var ENTRY_FIELDS = {
   content: "text",
   title: "text",
@@ -1148,9 +1179,40 @@ var ENTRY_FIELDS = {
   keys: "list",
   secondaryKeys: "list",
   enabled: "bool",
-  order: "order",
-  status: "status"
+  order: { min: -1e5, max: 1e5 },
+  status: ["normal", "constant", "vectorized"],
+  keysRegex: "bool",
+  selectiveLogic: ["AND_ANY", "AND_ALL", "NOT_ANY", "NOT_ALL"],
+  moreKeys: "moreKeys",
+  sceneFilter: "sceneFilter",
+  position: ["before_char", "after_char", "before_em", "after_em", "before_an", "after_an", "at_depth"],
+  depth: MESSAGES,
+  role: ["system", "user", "assistant"],
+  probability: { min: 1, max: 100 },
+  group: "text",
+  groupWeight: MESSAGES,
+  groupPrioritize: "bool",
+  sticky: MESSAGES,
+  cooldown: MESSAGES,
+  delay: MESSAGES,
+  latch: "bool",
+  secret: "secret",
+  nonRecursable: "bool",
+  preventFurtherRecursion: "bool",
+  delayUntilRecursion: "bool",
+  ignoreBudget: "bool"
 };
+var CLEARED = {
+  memo: "",
+  folder: undefined,
+  secondaryKeys: [],
+  group: "",
+  probability: undefined,
+  moreKeys: undefined,
+  sceneFilter: undefined,
+  secret: undefined
+};
+var has = (bag, key) => Object.prototype.hasOwnProperty.call(bag, key);
 var entriesOf = (book) => listOf(book.entries).filter(isBag);
 var badRegex = (key) => {
   const literal = /^\/(.*)\/([a-z]*)$/s.exec(key);
@@ -1217,14 +1279,54 @@ function readEntries(book, uids) {
     return Object.fromEntries([["uid", uid], ...Object.keys(ENTRY_FIELDS).filter((k) => entry[k] !== undefined).map((k) => [k, clipped(entry[k], SHOWN_TEXT).value])]);
   });
 }
-var NEW_ENTRY_KEYS = ["title", "content", "keys", "secondaryKeys", "memo", "folder", "status", "order", "enabled"];
 var entrySummary = (e) => ({ title: str(e.title).slice(0, 80), keys: listOf(e.keys).slice(0, 8), status: str(e.status) || "normal", length: str(e.content).length });
+var wordsIn = (bag, key, field) => bag[key] === undefined || Array.isArray(bag[key]) && !bag[key].length ? [] : listValue(bag[key], `${field}.${key}`);
 function entryValue(field, value) {
-  const kind = Object.prototype.hasOwnProperty.call(ENTRY_FIELDS, field) ? ENTRY_FIELDS[field] : fail(`Unknown entry field "${field}"`);
-  return kind === "list" ? listValue(value, field) : kind === "bool" ? typeof value === "boolean" ? value : fail(`${field} is true or false`) : kind === "order" ? intValue(value, field, -1e5, 1e5) : kind === "status" ? ["normal", "constant", "vectorized"].includes(value) ? value : fail("status is normal, constant or vectorized") : textValue(value, field);
+  const kind = has(ENTRY_FIELDS, field) ? ENTRY_FIELDS[field] : fail(`Unknown entry field "${field}"`);
+  if (Array.isArray(kind))
+    return kind.includes(value) ? value : fail(`${field} is one of ${kind.join(", ")}`);
+  if (kind === "list")
+    return listValue(value, field);
+  if (kind === "bool")
+    return typeof value === "boolean" ? value : fail(`${field} is true or false`);
+  if (kind === "text")
+    return textValue(value, field);
+  if (kind === "secret") {
+    const v = onlyKeys(value, ["knownBy", "cover", "reveal", "happens"], field);
+    return {
+      knownBy: wordsIn(v, "knownBy", field),
+      cover: v.cover === undefined || v.cover === "" ? "" : textValue(v.cover, `${field}.cover`),
+      reveal: wordsIn(v, "reveal", field),
+      ...v.happens === undefined ? {} : { happens: textValue(v.happens, `${field}.happens`, 160) }
+    };
+  }
+  if (kind === "moreKeys") {
+    if (!Array.isArray(value) || !value.length || value.length > MORE_KEYS_MAX)
+      fail(`${field} takes a list of 1 to ${MORE_KEYS_MAX} blocks {logic, keys}`);
+    for (const raw of value) {
+      const block = onlyKeys(raw, ["logic", "keys"], field);
+      entryValue("selectiveLogic", block.logic);
+      listValue(block.keys, `${field}.keys`);
+    }
+    return cleanMoreKeys(value);
+  }
+  if (kind === "sceneFilter") {
+    const v = onlyKeys(value, ["places", "placesExclude", "present", "presentExclude", "times", "weather", "weatherExclude"], field);
+    for (const key of ["places", "present", "weather"]) {
+      wordsIn(v, key, field);
+      if (v[`${key}Exclude`] !== undefined && typeof v[`${key}Exclude`] !== "boolean")
+        fail(`${field}.${key}Exclude is true or false`);
+    }
+    const bad = wordsIn(v, "times", field).find((t) => !SCENE_BANDS.includes(t.toLowerCase()));
+    if (bad)
+      fail(`${field}.times is a list of ${SCENE_BANDS.join(", ")}`);
+    return cleanSceneFilter(v) ?? fail(`${field} needs at least one place, name, time or weather`);
+  }
+  const range = kind;
+  return intValue(value, field, range.min, range.max);
 }
 function newEntry(uid, raw) {
-  const input = onlyKeys(raw, NEW_ENTRY_KEYS, "entry");
+  const input = onlyKeys(raw, Object.keys(ENTRY_FIELDS), "entry");
   if (input.content === undefined)
     fail("A new entry needs content");
   const named = Object.fromEntries(Object.entries(input).map(([k, v]) => [k, entryValue(k, v)]));
@@ -1260,7 +1362,7 @@ function planBook(book, changes) {
   const seen = new Set;
   let nextUid = entriesOf(book).reduce((n, e) => typeof e.uid === "number" && e.uid >= n ? e.uid + 1 : n, 1);
   const existing = (uid) => entriesOf(book).find((e) => e.uid === uid) ?? fail(`No entry ${String(uid)} in this book.`, 422);
-  for (const change of changesOf(changes, ["uid", "field", "value", "mode", "op", "entry"])) {
+  for (const change of changesOf(changes, ["uid", "field", "value", "mode", "op", "entry"], MAX_BOOK_CHANGES)) {
     const { uid, field, value, mode } = change;
     const op = change.op;
     if (op === "add") {
@@ -1287,14 +1389,18 @@ function planBook(book, changes) {
     seen.add(`${String(uid)}|${field}`);
     const entry = changed.get(uid) ?? clone(existing(uid));
     const before = entry[field];
-    if (mode === "fill" && !isEmpty(before) && Object.prototype.hasOwnProperty.call(ENTRY_FIELDS, field))
+    if (mode === "fill" && !isEmpty(before) && has(ENTRY_FIELDS, field))
       fail(`${field} is not empty. Use mode "set" to replace it, after the user agrees.`, 422);
-    const after = entryValue(field, value);
-    if (equal(before, after))
+    const cleared = value === null && has(CLEARED, field);
+    const after = cleared ? clone(CLEARED[field]) : entryValue(field, value);
+    if (equal(before, after) || cleared && isEmpty(before))
       continue;
-    entry[field] = after;
+    if (after === undefined)
+      delete entry[field];
+    else
+      entry[field] = after;
     changed.set(uid, entry);
-    diff.push({ uid, field, before: clipped(before, SHOWN_DIFF).value, after });
+    diff.push({ uid, field, before: clipped(before, SHOWN_DIFF).value, after: after ?? null });
   }
   if (!diff.length)
     fail("Nothing would change.", 422);
@@ -1675,6 +1781,14 @@ function planOf(fs, kind, value, record) {
   return planNewBook(record.name, record.changes);
 }
 
+/** A big lorebook change answers with its values cut short: the preview is kept already, and an answer over the
+ *  limit would lose its id. */
+function shortDiff(diff) {
+  if (JSON.stringify(diff).length < MAX_REPLY / 2) return diff;
+  const cut = (v) => (v === null || v === undefined ? null : v.title !== undefined ? { title: v.title } : shortValue(v).slice(0, 40));
+  return diff.map((d) => ({ uid: d.uid, field: d.field, ...(d.op ? { op: d.op } : {}), before: cut(d.before), after: cut(d.after) }));
+}
+
 function preview(fs, body) {
   exactKeys(body, ["v", "target", "base", "changes"], "request");
   if (body.v !== 1) throw new CardOpError("Unsupported request version");
@@ -1686,7 +1800,7 @@ function preview(fs, body) {
     const plan = planNewBook(target.name, body.changes);
     const id = "book_" + Math.random().toString(36).slice(2, 10);
     const previewId = keep(fs, "preview", { kind: "new-lorebook", id, name: target.name, changes: body.changes, now });
-    return { previewId, bookId: id, diff: plan.diff };
+    return { previewId, bookId: id, diff: shortDiff(plan.diff) };
   }
   if (target.name !== undefined) throw new CardOpError('target: unknown key "name"');
   const id = idOf(target.id, "target.id");
@@ -1699,7 +1813,7 @@ function preview(fs, body) {
   return {
     previewId,
     revision,
-    diff: plan.diff,
+    diff: target.kind === "lorebook" ? shortDiff(plan.diff) : plan.diff,
     ...(plan.derived && plan.derived.length ? { alsoRewrites: plan.derived } : {}),
     ...(shared.length > 1 ? { affects: shared.slice(0, 8), affectsCount: shared.length } : {}),
     ...(Object.keys(others).length ? { affectsAlso: others } : {}),
@@ -1778,7 +1892,10 @@ const shortValue = (v) => {
   const text = typeof v === "string" ? v : JSON.stringify(v);
   return text.length > 160 ? text.slice(0, 157) + "..." : text;
 };
+/** A whole entry in one line, for a book: its title (or first keys) and what sets it off. */
+const entryLine = (e) => (e.title || "(no title)") + (e.status === "constant" ? " [always on]" : e.keys && e.keys.length ? " (" + e.keys.slice(0, 4).join(", ") + (e.keys.length > 4 ? ", ..." : "") + ")" : "");
 function diffLine(d) {
+  if (d.field === "entry") return d.op === "add" ? "+ " + entryLine(d.after).slice(0, 160) : "- " + entryLine(d.before).slice(0, 160);
   const where = [d.field, d.subject, d.uid !== undefined ? "entry " + d.uid : undefined, d.id, d.from && d.to ? d.from + " -> " + d.to : undefined]
     .filter((x) => x !== undefined && x !== "")
     .join(" / ");
@@ -1786,9 +1903,17 @@ function diffLine(d) {
   if (d.op === "remove" || d.op === "delete") return "- " + where + ": " + shortValue(d.before);
   return "~ " + where + ": " + shortValue(d.before) + "  =>  " + shortValue(d.after);
 }
-const MAX_CARD_LINES = 40;
+const MAX_CARD_LINES = 100;
+/** The engine cuts a card's detail at 4000 characters: stop before that, so the count and the footer stay on it. */
+const MAX_CARD_TEXT = 3600;
 function cardDetail(lines, footer) {
-  const shown = lines.slice(0, MAX_CARD_LINES);
+  const shown = [];
+  let size = 0;
+  for (const line of lines.slice(0, MAX_CARD_LINES)) {
+    size += line.length + 1;
+    if (size > MAX_CARD_TEXT && shown.length) break;
+    shown.push(line);
+  }
   if (lines.length > shown.length) shown.push("... and " + (lines.length - shown.length) + " more");
   return [...shown, ...(footer ? ["", footer] : [])].join("\n");
 }
@@ -1806,8 +1931,9 @@ function confirmFor(fs, action, body) {
     exactKeys(body, ["v", "previewId"], "request");
     const wanted = held(fs, "preview", body.previewId);
     if (wanted.kind === "new-lorebook") {
-      const { diff } = planNewBook(wanted.name, wanted.changes);
-      return { question: 'Create the lorebook "' + String(wanted.name).slice(0, 80) + '" with ' + diff.length + (diff.length === 1 ? " entry?" : " entries?"), detail: cardDetail(diff.map(diffLine)), yes: "Create", no: "Skip" };
+      const entries = planNewBook(wanted.name, wanted.changes).diff.filter((d) => d.field === "entry");
+      const n = entries.length;
+      return { question: 'Create the lorebook "' + String(wanted.name).slice(0, 80) + '" with ' + n + (n === 1 ? " entry?" : " entries?"), ...(n ? { detail: cardDetail(entries.map(diffLine)) } : {}), yes: "Create", no: "Skip" };
     }
     const { value, revision } = load(fs, wanted.kind, wanted.id);
     if (revision !== wanted.base) throw new CardOpError("The " + wanted.kind + " changed after the preview. Nothing was written; read it again.", 409);

@@ -5,6 +5,7 @@
 // of this file (`bun scripts/sync-card-ops.ts` after any change here).
 
 import { relationsOf, saveDirection, samePerson, withRelations } from '@/lib/card-relations'
+import { cleanMoreKeys, cleanSceneFilter, MORE_KEYS_MAX, SCENE_BANDS } from '@/lib/lore-conditions'
 import { applyProfile, normalizeProfile, profileName, profileOutOfDate, summaryFits, summaryOn, summaryText, textHash, LIST_FIELDS, PROFILE_VERSION, SECTION_FIELDS, withProfile, type Profile } from '@/lib/profile'
 
 type Bag = Record<string, unknown>
@@ -12,6 +13,8 @@ export type Json = Record<string, unknown>
 
 const MAX_CHANGES = 8
 const MAX_READS = 8
+/** A lorebook takes more in one go: a whole new book is one card for the user (#643). */
+const MAX_BOOK_CHANGES = 100
 const MAX_TEXT = 20_000
 const MAX_ITEMS = 40
 const MAX_ITEM = 300
@@ -369,8 +372,8 @@ export interface PlanOptions {
   book?: (id: string) => Json | null
 }
 
-function changesOf(changes: unknown, keys: string[]): Change[] {
-  const list = Array.isArray(changes) && changes.length && changes.length <= MAX_CHANGES ? changes : fail(`changes is a list of 1 to ${MAX_CHANGES}`)
+function changesOf(changes: unknown, keys: string[], max = MAX_CHANGES): Change[] {
+  const list = Array.isArray(changes) && changes.length && changes.length <= max ? changes : fail(`changes is a list of 1 to ${max}`)
   return (list as unknown[]).map((raw) => {
     const c = onlyKeys(raw, keys, 'change')
     if (c.mode !== undefined && c.mode !== 'fill' && c.mode !== 'set') fail('mode is fill or set')
@@ -577,9 +580,23 @@ export function undoPlan(card: Json, undo: Undo): Json {
 
 // ---------- lorebooks ----------
 
-const ENTRY_FIELDS: Record<string, 'text' | 'list' | 'bool' | 'order' | 'status'> = {
-  content: 'text', title: 'text', memo: 'text', folder: 'text', keys: 'list', secondaryKeys: 'list', enabled: 'bool', order: 'order', status: 'status',
+type EntryKind = 'text' | 'list' | 'bool' | 'secret' | 'moreKeys' | 'sceneFilter' | readonly string[] | { min: number; max: number }
+const MESSAGES = { min: 0, max: 9999 }
+/** The entry fields an operation may set, with what each takes: a list of words is a choice, a pair a whole number. */
+const ENTRY_FIELDS: Record<string, EntryKind> = {
+  content: 'text', title: 'text', memo: 'text', folder: 'text', keys: 'list', secondaryKeys: 'list', enabled: 'bool',
+  order: { min: -100_000, max: 100_000 }, status: ['normal', 'constant', 'vectorized'],
+  keysRegex: 'bool', selectiveLogic: ['AND_ANY', 'AND_ALL', 'NOT_ANY', 'NOT_ALL'], moreKeys: 'moreKeys', sceneFilter: 'sceneFilter',
+  position: ['before_char', 'after_char', 'before_em', 'after_em', 'before_an', 'after_an', 'at_depth'], depth: MESSAGES, role: ['system', 'user', 'assistant'],
+  probability: { min: 1, max: 100 }, group: 'text', groupWeight: MESSAGES, groupPrioritize: 'bool',
+  sticky: MESSAGES, cooldown: MESSAGES, delay: MESSAGES, latch: 'bool', secret: 'secret',
+  nonRecursable: 'bool', preventFurtherRecursion: 'bool', delayUntilRecursion: 'bool', ignoreBudget: 'bool',
 }
+/** Fields a change may clear with `null`, and what an entry without them stores (undefined: the key goes away). */
+const CLEARED: Record<string, unknown> = {
+  memo: '', folder: undefined, secondaryKeys: [], group: '', probability: undefined, moreKeys: undefined, sceneFilter: undefined, secret: undefined,
+}
+const has = (bag: object, key: string): boolean => Object.prototype.hasOwnProperty.call(bag, key)
 const entriesOf = (book: Json): Bag[] => listOf(book.entries).filter(isBag)
 
 const badRegex = (key: string): boolean => {
@@ -655,22 +672,52 @@ export interface BookPlan {
   diff: { uid: unknown; field: string; op?: 'add' | 'delete'; before: unknown; after: unknown }[]
 }
 
-const NEW_ENTRY_KEYS = ['title', 'content', 'keys', 'secondaryKeys', 'memo', 'folder', 'status', 'order', 'enabled']
 const entrySummary = (e: Bag) => ({ title: str(e.title).slice(0, 80), keys: listOf(e.keys).slice(0, 8), status: str(e.status) || 'normal', length: str(e.content).length })
 
-/** The checked value of one entry field. */
+/** A list of names or words inside a structured field; absent or empty = none. */
+const wordsIn = (bag: Bag, key: string, field: string): string[] => (bag[key] === undefined || (Array.isArray(bag[key]) && !(bag[key] as unknown[]).length) ? [] : listValue(bag[key], `${field}.${key}`))
+
+/** The checked value of one entry field. A structured field with a word out of place is refused, not repaired: the
+ *  app would drop that part silently and the entry would fire where nobody meant it to. */
 function entryValue(field: string, value: unknown): unknown {
-  const kind = Object.prototype.hasOwnProperty.call(ENTRY_FIELDS, field) ? ENTRY_FIELDS[field]! : fail(`Unknown entry field "${field}"`)
-  return kind === 'list' ? listValue(value, field)
-    : kind === 'bool' ? (typeof value === 'boolean' ? value : fail(`${field} is true or false`))
-    : kind === 'order' ? intValue(value, field, -100_000, 100_000)
-    : kind === 'status' ? (['normal', 'constant', 'vectorized'].includes(value as string) ? value : fail('status is normal, constant or vectorized'))
-    : textValue(value, field)
+  const kind = has(ENTRY_FIELDS, field) ? ENTRY_FIELDS[field]! : fail(`Unknown entry field "${field}"`)
+  if (Array.isArray(kind)) return kind.includes(value as string) ? value : fail(`${field} is one of ${kind.join(', ')}`)
+  if (kind === 'list') return listValue(value, field)
+  if (kind === 'bool') return typeof value === 'boolean' ? value : fail(`${field} is true or false`)
+  if (kind === 'text') return textValue(value, field)
+  if (kind === 'secret') {
+    const v = onlyKeys(value, ['knownBy', 'cover', 'reveal', 'happens'], field)
+    return {
+      knownBy: wordsIn(v, 'knownBy', field), cover: v.cover === undefined || v.cover === '' ? '' : textValue(v.cover, `${field}.cover`), reveal: wordsIn(v, 'reveal', field),
+      ...(v.happens === undefined ? {} : { happens: textValue(v.happens, `${field}.happens`, 160) }),
+    }
+  }
+  if (kind === 'moreKeys') {
+    if (!Array.isArray(value) || !value.length || value.length > MORE_KEYS_MAX) fail(`${field} takes a list of 1 to ${MORE_KEYS_MAX} blocks {logic, keys}`)
+    for (const raw of value as unknown[]) {
+      const block = onlyKeys(raw, ['logic', 'keys'], field)
+      entryValue('selectiveLogic', block.logic)
+      listValue(block.keys, `${field}.keys`)
+    }
+    return cleanMoreKeys(value)
+  }
+  if (kind === 'sceneFilter') {
+    const v = onlyKeys(value, ['places', 'placesExclude', 'present', 'presentExclude', 'times', 'weather', 'weatherExclude'], field)
+    for (const key of ['places', 'present', 'weather']) {
+      wordsIn(v, key, field)
+      if (v[`${key}Exclude`] !== undefined && typeof v[`${key}Exclude`] !== 'boolean') fail(`${field}.${key}Exclude is true or false`)
+    }
+    const bad = wordsIn(v, 'times', field).find((t) => !(SCENE_BANDS as readonly string[]).includes(t.toLowerCase()))
+    if (bad) fail(`${field}.times is a list of ${SCENE_BANDS.join(', ')}`)
+    return cleanSceneFilter(v) ?? fail(`${field} needs at least one place, name, time or weather`)
+  }
+  const range = kind as { min: number; max: number }
+  return intValue(value, field, range.min, range.max)
 }
 
 /** A new entry in the stored shape, as the editor's New entry makes it, with what the change names. */
 function newEntry(uid: number, raw: unknown): Bag {
-  const input = onlyKeys(raw, NEW_ENTRY_KEYS, 'entry')
+  const input = onlyKeys(raw, Object.keys(ENTRY_FIELDS), 'entry')
   if (input.content === undefined) fail('A new entry needs content')
   const named = Object.fromEntries(Object.entries(input).map(([k, v]) => [k, entryValue(k, v)]))
   const entry: Bag = {
@@ -693,7 +740,7 @@ export function planBook(book: Json, changes: unknown): BookPlan {
   const seen = new Set<string>()
   let nextUid = entriesOf(book).reduce((n, e) => (typeof e.uid === 'number' && e.uid >= n ? e.uid + 1 : n), 1)
   const existing = (uid: unknown): Bag => entriesOf(book).find((e) => e.uid === uid) ?? fail(`No entry ${String(uid)} in this book.`, 422)
-  for (const change of changesOf(changes, ['uid', 'field', 'value', 'mode', 'op', 'entry']) as unknown as (Change & { uid: unknown; op?: string; entry?: unknown })[]) {
+  for (const change of changesOf(changes, ['uid', 'field', 'value', 'mode', 'op', 'entry'], MAX_BOOK_CHANGES) as unknown as (Change & { uid: unknown; op?: string; entry?: unknown })[]) {
     const { uid, field, value, mode } = change
     const op = change.op as string | undefined
     if (op === 'add') {
@@ -716,12 +763,14 @@ export function planBook(book: Json, changes: unknown): BookPlan {
     seen.add(`${String(uid)}|${field}`)
     const entry = changed.get(uid) ?? clone(existing(uid))
     const before = entry[field]
-    if (mode === 'fill' && !isEmpty(before) && Object.prototype.hasOwnProperty.call(ENTRY_FIELDS, field)) fail(`${field} is not empty. Use mode "set" to replace it, after the user agrees.`, 422)
-    const after = entryValue(field, value)
-    if (equal(before, after)) continue
-    entry[field] = after
+    if (mode === 'fill' && !isEmpty(before) && has(ENTRY_FIELDS, field)) fail(`${field} is not empty. Use mode "set" to replace it, after the user agrees.`, 422)
+    const cleared = value === null && has(CLEARED, field)
+    const after = cleared ? clone(CLEARED[field]) : entryValue(field, value)
+    if (equal(before, after) || (cleared && isEmpty(before))) continue
+    if (after === undefined) delete entry[field]
+    else entry[field] = after
     changed.set(uid, entry)
-    diff.push({ uid, field, before: clipped(before, SHOWN_DIFF).value, after })
+    diff.push({ uid, field, before: clipped(before, SHOWN_DIFF).value, after: after ?? null })
   }
   if (!diff.length) fail('Nothing would change.', 422)
   return { entries: [...changed.values(), ...added], removed, diff }
@@ -775,7 +824,7 @@ export function undoBook(book: Json, undo: BookUndo): Json {
   return { ...book, entries }
 }
 
-/** A new book as the app's New lorebook makes it (without its id), with up to 8 new entries. */
+/** A new book as the app's New lorebook makes it (without its id), with up to 100 new entries. */
 export function planNewBook(name: unknown, changes: unknown): { book: Json; diff: BookPlan['diff'] } {
   const title = oneLine(name, 'name', 120)
   const empty: Json = {

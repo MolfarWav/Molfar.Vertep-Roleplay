@@ -7,7 +7,7 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.230.0'
+export const APP_VERSION = '4.231.0'
 
 const HAND_TIPS: Tip[] = [
   {
@@ -1435,8 +1435,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'home' },
     title: { en: 'Profiles for the World DM, and its records in your hands', uk: 'Профілі для майстра світу і його записи у ваших руках' },
     body: {
-      en: 'In World, the Profiles tab holds the built-in DMs and your own: open one, change its prompts, roll a block back to the default. A chat picks its profile in the DM sheet. The Records tab of a chat lets you read, write, retire and delete what the DM recorded.',
-      uk: 'У «Світі» вкладка «Профілі» містить вбудованих майстрів і ваших власних: відкрийте будь-якого, змініть його промпти, поверніть блок до типового. Чат обирає профіль у панелі майстра. Вкладка «Записи» чату дає читати, писати, відправляти в минуле й видаляти те, що записав майстер.',
+      en: 'Game Master, under Game setup, holds the built-in DMs and your own: open one, change its prompts, roll a block back to the default. A chat picks its profile in the DM sheet. The Records tab of a chat lets you read, write, retire and delete what the DM recorded.',
+      uk: '«Майстер гри» в групі «Налаштувати гру» містить вбудованих майстрів і ваших власних. Відкрийте будь-якого, змініть його промпти, поверніть блок до типового. Чат обирає профіль у панелі майстра. Вкладка «Записи» чату дає читати, писати, відправляти в минуле й видаляти те, що записав майстер.',
     },
   },
   {
@@ -1445,8 +1445,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'home' },
     title: { en: 'Start a world, save it, play in it again', uk: 'Почніть світ, збережіть його, грайте в ньому знову' },
     body: {
-      en: 'In World, a chat\u2019s Start tab drafts records and fronts from its cards or a short interview; you remove what you do not want and accept the rest. Save a world to the Worlds tab and start new chats in it: the DM drafts the chat\u2019s scenario and first message, and you edit them before it begins.',
-      uk: 'У «Світі» вкладка «Старт» чату складає чернетку записів і фронтів із його карток або короткого інтерв’ю; ви прибираєте зайве й приймаєте решту. Збережіть світ на вкладці «Світи» й починайте в ньому нові чати: майстер пише сценарій і перше повідомлення чату, а ви правите їх до початку.',
+      en: 'In a chat\u2019s World, Build world drafts records and fronts from its cards or a short interview; you remove what you do not want and accept the rest. Save the world and start new chats in it: the DM drafts the chat\u2019s scenario and first message, and you edit them before it begins.',
+      uk: 'У «Світі» чату кнопка «Побудувати світ» складає чернетку записів і фронтів із його карток або короткого інтерв’ю; ви прибираєте зайве й приймаєте решту. Збережіть світ і починайте в ньому нові чати: майстер пише сценарій і перше повідомлення чату, а ви правите їх до початку.',
     },
   },
   // ── What's new: the world builds from the story, the wider Dashboard (#176)
@@ -1654,8 +1654,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'characters', list: true },
     title: { en: 'Memory that follows the character', uk: 'Пам\'ять, що йде за персонажем' },
     body: {
-      en: 'A chat linked to an earlier one starts with its Dashboard. In a card\'s Memory tab add a finished chat to the character\'s memory and write or confirm its habits: short rules for how the character acts. Habits are also earned in play: Litopys notices a habit that shows in two scenes, and the Library\'s chat record has a Habits tab for them.',
-      uk: 'Чат, пов\'язаний із попереднім, починається з його Дашборду. У вкладці Memory картки додайте завершений чат до пам\'яті персонажа й напишіть чи підтвердьте його навички: короткі правила, як персонаж діє. Навички ще й здобуваються в грі: Літопис помічає звичку, що проявилась у двох сценах, а в записі чату в Бібліотеці є вкладка «Навички».',
+      en: 'A chat linked to an earlier one starts with its Dashboard. In a card\'s Memory tab write or confirm the character\'s habits: short rules for how the character acts. A finished chat goes into the memory of a persona or a saved world, under Memory across chats. Habits are also earned in play: Litopys notices a habit that shows in two scenes.',
+      uk: 'Чат, пов’язаний із попереднім, починається з його Дашборду. У вкладці «Пам’ять» картки напишіть чи підтвердьте звички персонажа: короткі правила, як він діє. Завершений чат іде в пам’ять персони чи збереженого світу, у розділ «Пам’ять між чатами». Звички ще й здобуваються в грі: Літопис помічає ту, що проявилась у двох сценах.',
     },
   },
   // ── What's new: imports with progress, Dashboard colours, narrator cards
@@ -1819,8 +1819,8 @@ const HAND_TIPS: Tip[] = [
     help: 'chat',
     title: { en: 'See what the model received', uk: 'Побачити, що отримала модель' },
     body: {
-      en: 'Prompt peek, under More > Technical on a message, shows the request behind that reply, and Generation data shows its model, tokens, cost and time. Presets and the Canvas show the same for the next reply.',
-      uk: 'Пункт «Підглянути промпт» (меню «Ще» > «Технічне») показує запит, з якого з’явилась відповідь, а «Дані генерації» — модель, токени, вартість і час. «Пресети» й «Полотно» показують те саме для наступної відповіді.',
+      en: 'Prompt peek, under More > Technical on a message, puts the prompt together as it stands at that message, and Generation data shows the reply’s model, tokens, cost and time. Presets and the Canvas show the prompt of the next reply.',
+      uk: 'Пункт «Підглянути промпт» (меню «Ще» > «Технічне») збирає промпт таким, яким він є на цьому повідомленні. «Дані генерації» показують модель, токени, вартість і час відповіді. «Пресети» й Canvas показують промпт наступної відповіді.',
     },
     keywords: { en: 'prompt context tokens debug request cost', uk: 'промпт контекст токени налагодження запит вартість' },
   },
@@ -1964,8 +1964,8 @@ const HAND_TIPS: Tip[] = [
     help: 'story',
     title: { en: 'Overview or Details', uk: 'Огляд чи Деталі' },
     body: {
-      en: 'Overview shows a chat’s story as a timeline of chapters with its characters beside it. Details shows the same record as tabs: Chapters, Facts, Proposals and Activity. Both edit the same record.',
-      uk: '«Огляд» показує історію чату стрічкою розділів із персонажами поруч. «Деталі» — той самий запис вкладками: «Розділи», «Факти», «Пропозиції» та «Журнал». Обидва змінюють один і той самий запис.',
+      en: 'Overview shows a chat’s story as a timeline of chapters with its characters beside it. Details shows the same record as tabs, from Chapters and Facts to Habits and Settings. Both edit the same record.',
+      uk: '«Огляд» показує історію чату стрічкою розділів із персонажами поруч. «Деталі» показують той самий запис вкладками: від «Розділів» і «Фактів» до «Звичок» і «Налаштувань». Обидва змінюють один запис.',
     },
   },
   {
@@ -1998,8 +1998,8 @@ const HAND_TIPS: Tip[] = [
     help: 'story',
     title: { en: 'Memory of this chat', uk: 'Пам’ять цього чату' },
     body: {
-      en: 'Memory in the chat header’s Story menu (on a phone: Menu) opens the Library record of this chat in a side panel: chapters, facts and proposals, with an option to rebuild it from scratch.',
-      uk: '«Пам’ять» у меню «Історія» в шапці чату (на телефоні: Меню) відкриває запис цього чату з Бібліотеки в бічній панелі: розділи, факти й пропозиції, а також перебудову з нуля.',
+      en: 'Memory in the chat header’s Story menu (on a phone: Menu) opens the Library record of this chat in a window: chapters, facts and proposals, with an option to rebuild it from scratch.',
+      uk: '«Пам’ять» у меню «Історія» в шапці чату (на телефоні: Меню) відкриває запис цього чату з Бібліотеки у вікні: розділи, факти й пропозиції, а також перебудову з нуля.',
     },
     keywords: { en: 'memory summary litopys rebuild', uk: 'памʼять підсумок літопис перебудувати' },
   },
@@ -2084,8 +2084,8 @@ const HAND_TIPS: Tip[] = [
     help: 'characters',
     title: { en: 'Groups', uk: 'Групи' },
     body: {
-      en: 'Groups have their own section in the menu, right after Characters. A group puts several characters into one chat. Create one with New group; its editor has Overview, Members, Scene, Turns, Lore and Chats.',
-      uk: 'Групи мають власний розділ у меню, одразу після «Персонажів». Група збирає кількох персонажів в один чат. Створіть її кнопкою «Нова група»; у редакторі є вкладки: огляд, учасники, сцена, черги, книги, чати.',
+      en: 'Groups have their own section in the menu, right after Characters. A group puts several characters into one chat. Create one with New group; its editor has Overview, Members, Scene, Turns, Direction, Lore and Chats.',
+      uk: 'Групи мають власний розділ у меню, одразу після «Персонажів». Група збирає кількох персонажів в один чат. Створіть її кнопкою «Нова група»; у редакторі є вкладки: огляд, учасники, сцена, черги, режисура, книги, чати.',
     },
     keywords: { en: 'multi character party ensemble group chat', uk: 'кілька персонажів компанія ансамбль груповий чат' },
   },
@@ -2108,7 +2108,7 @@ const HAND_TIPS: Tip[] = [
     title: { en: 'Your persona', uk: 'Ваша персона' },
     body: {
       en: 'A persona is who you play: name, pronouns and description. “Use this persona” makes it your default and switches the open chat to it. To start new chats with it for certain characters, set Binding mode to “Lock to character” and tick those characters.',
-      uk: 'Персона — це ви в грі: імʼя, займенники й опис. Кнопка «Грати цією персоною» робить її типовою й перемикає на неї відкритий чат. Щоб нові чати з певними персонажами починались із неї, оберіть Binding mode «Прив’язати до персонажа» і позначте цих персонажів.',
+      uk: 'Персона — це ви в грі: імʼя, займенники й опис. Кнопка «Грати цією персоною» робить її типовою й перемикає на неї відкритий чат. Щоб нові чати з певними персонажами починались із неї, оберіть «Режим прив’язки»: «Прив’язати до персонажа» і позначте цих персонажів.',
     },
     keywords: { en: 'user profile me player self', uk: 'профіль користувача я гравець' },
   },
