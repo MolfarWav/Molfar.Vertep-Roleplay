@@ -1015,7 +1015,7 @@
         {
           "path": "src/lib/guide-tips.ts",
           "lines": "2087-2087",
-          "quote": "A group puts several characters into one chat. Create one with New group; its editor has Overview, Members, Scene, Turns, Lore and Chats."
+          "quote": "A group puts several characters into one chat. Create one with New group; its editor has Overview, Members, Scene, Turns, Direction, Lore and Chats."
         },
         {
           "path": "docs/DATA-FORMATS.md",
@@ -1596,7 +1596,7 @@
         {
           "path": "src/lib/guide-tips.ts",
           "lines": "2001-2001",
-          "quote": "Memory in the chat header’s Story menu (on a phone: Menu) opens the Library record of this chat in a side panel: chapters, facts and proposals, with an option t"
+          "quote": "opens the Library record of this chat in a window: chapters, facts and proposals, with an option to rebuild it from scratch."
         },
         {
           "path": "CHANGELOG.md",
@@ -2275,7 +2275,7 @@
         {
           "path": "src/lib/guide-tips.ts",
           "lines": "1438-1438",
-          "quote": "In World, the Profiles tab holds the built-in DMs and your own: open one, change its prompts, roll a block back to the default."
+          "quote": "Game Master, under Game setup, holds the built-in DMs and your own: open one, change its prompts, roll a block back to the default."
         },
         {
           "path": "src/components/world/world-common.tsx",
@@ -2352,7 +2352,7 @@
         {
           "path": "src/lib/guide-tips.ts",
           "lines": "1448-1448",
-          "quote": "Start tab drafts records and fronts from its cards or a short interview"
+          "quote": "Build world drafts records and fronts from its cards or a short interview"
         },
         {
           "path": "src/lib/i18n.ts",
@@ -2816,7 +2816,7 @@
         {
           "path": "src/lib/guide-tips.ts",
           "lines": "1822-1822",
-          "quote": "shows the request behind that reply, and Generation data shows its model, tokens, cost and time"
+          "quote": "puts the prompt together as it stands at that message, and Generation data shows the reply’s model, tokens, cost and time"
         },
         {
           "path": "src/components/chat/prompt-peek-dialog.tsx",

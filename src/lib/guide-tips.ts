@@ -1445,8 +1445,8 @@ const HAND_TIPS: Tip[] = [
     open: { view: 'home' },
     title: { en: 'Start a world, save it, play in it again', uk: 'Почніть світ, збережіть його, грайте в ньому знову' },
     body: {
-      en: 'In World, a chat\u2019s Start tab drafts records and fronts from its cards or a short interview; you remove what you do not want and accept the rest. Save a world to the Worlds tab and start new chats in it: the DM drafts the chat\u2019s scenario and first message, and you edit them before it begins.',
-      uk: 'У «Світі» вкладка «Старт» чату складає чернетку записів і фронтів із його карток або короткого інтерв’ю; ви прибираєте зайве й приймаєте решту. Збережіть світ на вкладці «Світи» й починайте в ньому нові чати: майстер пише сценарій і перше повідомлення чату, а ви правите їх до початку.',
+      en: 'In a chat\u2019s World, Build world drafts records and fronts from its cards or a short interview; you remove what you do not want and accept the rest. Save the world and start new chats in it: the DM drafts the chat\u2019s scenario and first message, and you edit them before it begins.',
+      uk: 'У «Світі» чату кнопка «Побудувати світ» складає чернетку записів і фронтів із його карток або короткого інтерв’ю; ви прибираєте зайве й приймаєте решту. Збережіть світ і починайте в ньому нові чати: майстер пише сценарій і перше повідомлення чату, а ви правите їх до початку.',
     },
   },
   // ── What's new: the world builds from the story, the wider Dashboard (#176)

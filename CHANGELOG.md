@@ -9,7 +9,7 @@ Molfar asks before he writes a lorebook, and the Help articles match the app aga
 - Changed: **Molfar writes lorebooks only after your Apply** (Molfar.Vertep#643). "Create with Molfar" and the tidy-up of an imported book wrote straight to the file. A whole new book is now one card with the list of its entries, up to 100 at once, and all edits of a book are one card too.
 - Changed: Molfar's lorebook changes can also set an entry's place in the prompt, extra key blocks, scene conditions, secret, chance and timing. A book's name and settings stay yours to change.
 - Fixed: the card for a new book counted the book itself as one more entry.
-- Fixed: **the Help articles tell the truth again** (Molfar.Vertep#507). All 93 were read against the code and 78 corrected in English and Ukrainian: buttons and tabs that moved or are gone, wrong defaults, labels that differed from the screen. Five short tips too.
+- Fixed: **the Help articles tell the truth again** (Molfar.Vertep#507). All 93 were read against the code and 78 corrected in English and Ukrainian: buttons and tabs that moved or are gone, wrong defaults, labels that differed from the screen. Six short tips too.
 - For developers: `test/rp-help-sources.test.ts` fails when the code an article quotes is gone, or an article is over its limits. The card operations take up to 100 lorebook changes; `value: null` clears an optional entry field.
 
 ## 4.230.0 (2026-12-27)
