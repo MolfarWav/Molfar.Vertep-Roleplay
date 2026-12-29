@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.233.0'
+export const APP_VERSION = '4.234.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.deep-lore-folders',
+    since: '4.234.0',
+    help: 'world',
+    keywords: { en: 'lorebook folder folders nested deep levels inside tidy big book', uk: 'лорбук папка папки вкладені глибокі рівні всередині впорядкувати великий' },
+    title: { en: 'Lorebook folders go deeper', uk: 'Папки лорбука стали глибшими' },
+    body: {
+      en: 'A lorebook folder can now hold folders up to 16 levels deep, not 3 (folder menu > New folder inside, or type Places/Taverns/Cellars). Past the third level the tree indents less, and a folder names the ones above it.',
+      uk: 'Папки лорбука тепер вкладаються до 16 рівнів, а не до 3 (меню папки > нова папка всередині, або впишіть Місця/Таверни/Підвали). Після третього рівня дерево відступає менше, а папка показує шлях до себе.',
+    },
+  },
   {
     id: 'new.same-news',
     since: '4.233.0',
@@ -1168,8 +1179,8 @@ const HAND_TIPS: Tip[] = [
     keywords: { en: 'lorebook folder folders nested group tidy entries drag drop colour color drawer chat css style stylesheet scroll phone', uk: 'лорбук папка папки вкладені групи впорядкувати записи перетягнути колір дровер css чату стиль прокрутка телефон' },
     title: { en: 'Folders in lorebooks, and Chat CSS', uk: 'Папки в лорбуках і CSS чату' },
     body: {
-      en: 'A lorebook can have folders, up to three levels deep (New folder, or type Places/Taverns). Drag an entry onto a folder, give a folder a colour, or use Select several > Move to folder. An entry opens in a drawer on the right, and a long entry no longer traps scrolling on a phone. In a chat, the ⋮ menu > Chat CSS styles that one chat.',
-      uk: 'У лорбуку можуть бути папки до трьох рівнів (New folder, або впишіть Місця/Таверни). Перетягніть запис на папку, дайте папці колір або скористайтеся Select several > Move to folder. Запис відкривається в дровері справа, а довгий запис більше не блокує прокрутку на телефоні. У чаті меню ⋮ > «CSS чату» стилізує саме цей чат.',
+      en: 'A lorebook can have folders, and folders inside folders (New folder, or type Places/Taverns). Drag an entry onto a folder, give a folder a colour, or use Select several > Move to folder. An entry opens in a drawer on the right, and a long entry no longer traps scrolling on a phone. In a chat, the ⋮ menu > Chat CSS styles that one chat.',
+      uk: 'У лорбуку можуть бути папки, і папки в папках (New folder, або впишіть Місця/Таверни). Перетягніть запис на папку, дайте папці колір або скористайтеся Select several > Move to folder. Запис відкривається в дровері справа, а довгий запис більше не блокує прокрутку на телефоні. У чаті меню ⋮ > «CSS чату» стилізує саме цей чат.',
     },
   },
   {

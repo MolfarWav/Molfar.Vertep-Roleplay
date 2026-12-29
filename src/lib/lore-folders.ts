@@ -1,5 +1,5 @@
-// Folders on a book's Entries tab. A folder is only a label: the entry's optional `folder` string, a path of up to three
-// names joined by "/" ("Places/Taverns"). Nothing else knows about it: not the prompt engine, not the order of the
+// Folders on a book's Entries tab. A folder is only a label: the entry's optional `folder` string, a path of names
+// joined by "/" ("Places/Taverns"), up to FOLDER_DEPTH_MAX of them. Nothing else knows about it: not the prompt engine, not the order of the
 // entries, not their `group` (one entry fires per group). A folder exists while an entry carries its path (or a path
 // below it), or while the book's optional `folders` list names it (so a new folder can start empty). A parent folder
 // exists as soon as one below it does. There are no ids to keep in step: the path is the folder.
@@ -9,13 +9,15 @@ import { estimateTokens } from './tokens'
 /** One level's name: at most 60 characters. */
 export const FOLDER_NAME_MAX = 60
 export const FOLDER_SEP = '/'
-/** How many levels a folder path may have. */
-export const FOLDER_DEPTH_MAX = 3
+/** How many levels a folder path may have. Deep enough that nobody runs into it while sorting a book by hand; it only
+ *  keeps a stored path bounded (a pasted or imported path with hundreds of slashes is cut here). The tree stops
+ *  indenting after a few levels (`entry-tree.tsx`), so depth costs no width on a phone. */
+export const FOLDER_DEPTH_MAX = 16
 /** The longest whole path (what a text box takes). */
 export const FOLDER_PATH_MAX = FOLDER_NAME_MAX * FOLDER_DEPTH_MAX + FOLDER_DEPTH_MAX - 1
 
 /** A folder path the way it is stored: levels joined by "/" (a backslash counts as a slash), each level one line of at
- *  most 60 characters, empty levels dropped, at most three levels. Empty means "no folder". */
+ *  most 60 characters, empty levels dropped, at most FOLDER_DEPTH_MAX levels. Empty means "no folder". */
 export function cleanFolder(name: unknown): string {
   if (typeof name !== 'string') return ''
   return name

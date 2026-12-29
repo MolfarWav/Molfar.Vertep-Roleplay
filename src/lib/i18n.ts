@@ -17031,7 +17031,7 @@ const uk: Record<MsgKey, string> = {
   'lore.folder.moveMany': 'Перемістити записів: {n} до…',
   'lore.folder.newLabel': 'Назва папки',
   'lore.folder.pathHint': 'Напишіть / , щоб покласти папку в іншу (Місця/Таверни). Не більше {n} рівнів.',
-  'lore.folder.tooDeep': 'Папка може йти не глибше ніж на {n} рівні.',
+  'lore.folder.tooDeep': 'Папка може мати щонайбільше {n} рівнів вкладення.',
   'lore.folder.newInside': 'Нова папка в «{name}»',
   'lore.folder.addInside': 'Нова папка всередині',
   'lore.folder.newPlaceholder': 'Назва нової папки',

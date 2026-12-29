@@ -6,7 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 (globalThis as unknown as { location: unknown }).location = { pathname: "/app/u/roleplay/", origin: "http://x", hash: "", search: "" };
 const F = await import("../src/lib/lore-folders");
 const { lorebookToEngine, engineLorebookToUI } = await import("../src/lib/engine");
-const { EntryTree, visibleEntries } = await import("../src/components/lore/entry-tree");
+const { EntryTree, visibleEntries, nestClass } = await import("../src/components/lore/entry-tree");
+const { pickLabel } = await import("../src/components/lore/folder-dialogs");
 type Entry = import("../src/lib/types").LoreEntry;
 
 const entry = (id: string, over: Partial<Entry> = {}) => ({
@@ -24,11 +25,14 @@ const book = (entries: Entry[]) => ({
 }) as unknown as import("../src/lib/types").Lorebook;
 
 describe("folder names", () => {
-  it("keeps one line per level, at most 60 characters a level, at most three levels", () => {
+  it("keeps one line per level, at most 60 characters a level, at most FOLDER_DEPTH_MAX levels", () => {
     expect(F.cleanFolder("  05 - Characters  ")).toBe("05 - Characters");
     expect(F.cleanFolder("a/b\\c")).toBe("a/b/c");
     expect(F.cleanFolder(" a // b / ")).toBe("a/b");
-    expect(F.cleanFolder("a/b/c/d/e")).toBe("a/b/c");
+    expect(F.cleanFolder("a/b/c/d/e")).toBe("a/b/c/d/e");
+    const twenty = Array.from({ length: 20 }, (_, i) => `L${i + 1}`);
+    expect(F.FOLDER_DEPTH_MAX).toBe(16);
+    expect(F.cleanFolder(twenty.join("/"))).toBe(twenty.slice(0, 16).join("/"));
     expect(F.cleanFolder("/")).toBe("");
     expect(F.cleanFolder("two\n lines")).toBe("two lines");
     expect(F.cleanFolder("x".repeat(100))).toHaveLength(60);
@@ -338,5 +342,41 @@ describe("nested folders", () => {
     const ids = (open: string[]) => visibleEntries(tree, (n) => open.includes(n), () => 50).map((e) => e.id).sort();
     expect(ids(["Places/Taverns"])).toEqual(["e6"]);
     expect(ids(["Places", "Places/Taverns"])).toEqual(["e2", "e1", "e6"].sort());
+  });
+});
+
+describe("deep folders", () => {
+  const path = (n: number) => Array.from({ length: n }, (_, i) => `L${i + 1}`).join("/");
+  const deep = [entry("d1", { folder: path(8) }), entry("d2", { folder: path(2) })];
+
+  it("a path deeper than three levels survives the book file and the folder list", () => {
+    const back = engineLorebookToUI(lorebookToEngine(book(deep)) as never, "b");
+    expect(back.entries.map((e) => e.folder)).toEqual([path(8), path(2)]);
+    expect(F.cleanFolderList([path(10)])).toEqual([path(10)]);
+    const list = F.listFolders(deep);
+    expect(list.map((f) => f.name)).toEqual(Array.from({ length: 8 }, (_, i) => path(i + 1)));
+    expect(list[0]!.total).toBe(2);
+  });
+
+  it("the tree opens all the way down and a deep folder names the ones above it", () => {
+    const html = renderToStaticMarkup(<EntryTree {...treeProps({ tree: F.buildTree(deep, deep), isOpen: () => true })} />);
+    expect(html).toContain(`data-folder="${path(8)}"`);
+    expect(html).toContain('data-row="d1"');
+    expect(html).toContain("L1 / L2 / L3 / L4 / L5 / L6 / L7");
+    // a folder at the third level (depth 2) has no trail yet
+    expect(html.match(/data-testid="folder-trail"/g)?.length).toBe(5);
+  });
+
+  it("the indent stops growing, first on a phone, then on a desktop", () => {
+    expect(nestClass(0)).toContain("ml-3");
+    expect(nestClass(4)).toContain("ml-1.5");
+    expect(nestClass(7)).toContain("ml-0");
+    expect(nestClass(7)).toContain("md:ml-2");
+    expect(nestClass(12)).toBe("ml-0");
+  });
+
+  it("Move to folder names the parent too once the indent stops", () => {
+    expect(pickLabel("A/B")).toBe("B");
+    expect(pickLabel(path(9))).toBe("L8 / L9");
   });
 });

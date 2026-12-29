@@ -7176,7 +7176,7 @@ export function cleanLore(raw) {
   if (Number.isFinite(Number(raw.sticky)) && Number(raw.sticky) > 0) out.sticky = Math.min(LORE_STICKY_MAX, Math.round(Number(raw.sticky)));
   if (raw.order !== undefined && raw.order !== null && Number.isFinite(Number(raw.order)) && Math.round(Number(raw.order)) !== 100) out.order = clamp(Math.round(Number(raw.order)), 0, LORE_ORDER_MAX);
   if (raw.ignoreBudget === true) out.ignoreBudget = true;
-  const folder = str(raw.folder).replace(/\\/g, "/").split("/").map((p) => cut(p.trim(), 60)).filter(Boolean).slice(0, 3).join("/");
+  const folder = str(raw.folder).replace(/\\/g, "/").split("/").map((p) => cut(p.trim(), 60)).filter(Boolean).slice(0, 16).join("/"); // FOLDER_DEPTH_MAX in src/lib/lore-folders.ts
   if (folder) out.folder = folder;
   return Object.keys(out).length ? out : undefined;
 }
