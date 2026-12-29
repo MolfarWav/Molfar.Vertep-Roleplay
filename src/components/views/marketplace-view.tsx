@@ -17,6 +17,7 @@ import { InfoTip } from '@/components/ui/info-tip'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { useApp } from '@/lib/store'
+import { cardHasSprites } from '@/lib/expressions'
 import { SectionPage, PaneTitle } from '@/components/shell/section-page'
 import { cn } from '@/lib/utils'
 import { Markdown } from '@/components/markdown'
@@ -493,6 +494,13 @@ export function MarketplaceView() {
   const trToken = useRef(0)
   /** Where each installed card landed, for "Open". */
   const installedIds = useRef(new Map<string, string>())
+  /** The Emotions badge: the site's own flag, or, once the card is downloaded, the sprites the card itself brought (#432). */
+  const emotionsOf = (item: MarketplaceItem): boolean => {
+    if (item.hasEmotions) return true
+    const id = installedIds.current.get(keyOf(item))
+    const card = id ? characters.find((c) => c.id === id) : undefined
+    return !!card && cardHasSprites(card)
+  }
 
   const setSource = (v: SourceId) => {
     if (v === source) return
@@ -1186,7 +1194,7 @@ export function MarketplaceView() {
                     {item.creator && <span className="line-clamp-1 text-caption text-muted-foreground">{t('u.marketplaceView.by')} {item.creator}</span>}
                     <span className="line-clamp-2 text-xs text-muted-foreground">{item.tagline || item.description}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
-                      <FeatureBadges item={item} />
+                      <FeatureBadges item={{ ...item, hasEmotions: emotionsOf(item) }} />
                       {item.topics.slice(0, 3).map((t) => <Badge key={t} variant="secondary" className="text-caption">{t}</Badge>)}
                     </span>
                     {(item.downloads > 0 || item.favorites > 0) && (
@@ -1246,7 +1254,7 @@ export function MarketplaceView() {
                       {detail.ratingCount > 0 && (
                         <span>{detail.rating.toFixed(1)} ★ ({fmtCount(detail.ratingCount)})</span>
                       )}
-                      <FeatureBadges item={detail} />
+                      <FeatureBadges item={{ ...detail, hasEmotions: emotionsOf(detail) }} />
                       {(detail.linkedBooks ?? 0) > 0 && (
                         <span title={t('u.marketplaceView.wyvernLorebooksNotReadable')}>{t('u.marketplaceView.linkedBook', { n: detail.linkedBooks ?? 0 })} {t('u.marketplaceView.notImported')}</span>
                       )}

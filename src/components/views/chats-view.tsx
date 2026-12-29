@@ -15,6 +15,7 @@ import {
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Archive, ArrowLeft, CaretRight } from '@phosphor-icons/react'
 import { isArchived, suggestArchive } from '@/lib/archive'
+import { rowPersonaName } from '@/lib/chat-persona'
 import { ArchiveDialog } from '@/components/chats/archive-dialog'
 import { useApp } from '@/lib/store'
 import { useRelativeTime, useT } from '@/hooks/use-t'
@@ -216,6 +217,11 @@ export function ChatsView() {
             {chat.pinned && <PushPin className="size-3.5 text-when-pinned" weight="fill" aria-label={t('chats.when.pinned')} />}
             <span className="font-medium text-foreground/85">{ago(chat.updatedAt)}</span>
             <span className="text-foreground/65">{t('chats.msgs', { n: sizeOf(chat) })}</span>
+            {rowPersonaName(chat, personas) && (
+              <span className="max-w-28 truncate text-foreground/65" data-testid="chat-row-persona">
+                <span className="sr-only">{t('home.persona')}: </span>{rowPersonaName(chat, personas)}
+              </span>
+            )}
           </span>
         </button>
       </li>

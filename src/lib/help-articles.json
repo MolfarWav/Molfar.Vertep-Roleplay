@@ -199,12 +199,12 @@
         },
         {
           "path": "src/components/views/characters-view.tsx",
-          "lines": "453-453",
+          "lines": "454-454",
           "quote": "accept=\".png,.json\""
         },
         {
           "path": "src/components/views/characters-view.tsx",
-          "lines": "127-127",
+          "lines": "128-128",
           "quote": "const urls = urlValue.split('\\n').map((l) => l.trim()).filter((l) => l.startsWith('http'))"
         },
         {
@@ -224,7 +224,7 @@
         },
         {
           "path": "src/components/views/characters-view.tsx",
-          "lines": "159-159",
+          "lines": "160-160",
           "quote": "/** Real export: V2 PNG card with the JSON spliced into a tEXt chunk. */"
         },
         {
@@ -270,32 +270,32 @@
       "sources": [
         {
           "path": "src/components/views/marketplace-view.tsx",
-          "lines": "35-35",
+          "lines": "36-36",
           "quote": "One marketplace listing, normalized by the plugin from whatever the"
         },
         {
           "path": "src/components/views/marketplace-view.tsx",
-          "lines": "90-90",
+          "lines": "91-91",
           "quote": "The first three are catalogs the engine plugin reads;"
         },
         {
           "path": "src/components/views/marketplace-view.tsx",
-          "lines": "107-107",
+          "lines": "108-108",
           "quote": "Sources with the tag picker."
         },
         {
           "path": "src/components/views/marketplace-view.tsx",
-          "lines": "106-106",
+          "lines": "107-107",
           "quote": "const isAdultSource = (s: SourceId): s is AdultSource => s === 'risurealm' || s === 'charavault' || s === 'janny'"
         },
         {
           "path": "src/components/views/marketplace-view.tsx",
-          "lines": "193-193",
+          "lines": "194-194",
           "quote": "Adult cards are hidden by default; the user opts into including them."
         },
         {
           "path": "src/components/views/marketplace-view.tsx",
-          "lines": "80-80",
+          "lines": "81-81",
           "quote": "RisuRealm: only the author's description; the card comes with the download"
         },
         {
@@ -351,7 +351,7 @@
       "sources": [
         {
           "path": "src/components/views/characters-view.tsx",
-          "lines": "62-62",
+          "lines": "63-63",
           "quote": "The Characters section, or the Groups section: the same"
         },
         {
@@ -371,7 +371,7 @@
         },
         {
           "path": "src/components/views/characters-view.tsx",
-          "lines": "368-368",
+          "lines": "369-369",
           "quote": "{t('characters.selectMode')}"
         }
       ]
@@ -3886,12 +3886,12 @@
         },
         {
           "path": "src/components/views/characters-view.tsx",
-          "lines": "257-257",
+          "lines": "258-258",
           "quote": "meta.get(name)?.visible !== false"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "114-114",
+          "lines": "115-115",
           "quote": "setActiveFolderId(addFolder(name, 'chats'))"
         },
         {
@@ -3906,7 +3906,7 @@
         },
         {
           "path": "src/components/views/characters-view.tsx",
-          "lines": "308-308",
+          "lines": "309-309",
           "quote": "characters.folders.move"
         },
         {
@@ -4002,7 +4002,7 @@
       },
       "details": {
         "en": "Provider has three choices: “Off”, “System (Web Speech)” (the browser’s own voices) and “Engine” (voices through the engine). Off is the default.\n\nAuto-play new replies reads each new reply once it has finished. It does not start while a reply is still streaming, and opening a chat does not read its last reply again.\n\nOnly narrate quotes reads just the speech: text in quotation marks (\"straight\", “curly”, „low“ or «angle») and dialogue lines that open with a dash, without the narrator's words between the dashes. A reply with no speech is read in full.\n\nA new workspace starts with “Only narrate quotes”, “Skip *asterisked* text” and “Skip code blocks” switched on, so that text is skipped unless you turn those off.\n\nTest voice reads one fixed line; Stop ends any speech that is playing.",
-        "uk": "«Провайдер» має три варіанти: «Вимкнено», «Системний (Web Speech)» (голоси браузера) і «Рушій» (голоси через рушій). Типово вимкнено.\n\n«Автовідтворення нових відповідей» озвучує кожну нову відповідь, щойно вона закінчилась. Поки відповідь пишеться, озвучення не починається. Коли ви відкриваєте чат, його остання відповідь знову не читається.\n\n«Озвучувати лише цитати» читає лише мовлення: текст у лапках (прямих, фігурних, „низьких“ чи «ялинках») і репліки, що починаються з тире, без слів оповідача між тире. Відповідь без мовлення читається повністю.\n\nУ новому робочому просторі ввімкнено «Озвучувати лише цитати», «Пропускати *текст у зірочках*» і «Пропускати блоки коду». Щоб чути й такий текст, вимкніть їх.\n\n«Перевірити голос» читає один сталий рядок, а «Зупинити» обриває озвучення."
+        "uk": "«Провайдер» має три варіанти: «Вимкнено», «Системний (Web Speech)» (голоси браузера) і «Рушій» (голоси через рушій). Типово вимкнено.\n\n«Автовідтворення нових відповідей» озвучує кожну нову відповідь, щойно вона закінчилась. Поки відповідь пишеться, озвучення не починається. Коли ви відкриваєте чат, його остання відповідь знову не читається.\n\n«Озвучувати лише цитати» читає лише мовлення. Це текст у лапках (прямих, фігурних, „низьких“ чи «ялинках») і репліки після тире, без слів оповідача між тире. Відповідь без мовлення читається повністю.\n\nУ новому робочому просторі ввімкнено «Озвучувати лише цитати», «Пропускати *текст у зірочках*» і «Пропускати блоки коду». Щоб чути й такий текст, вимкніть їх.\n\n«Перевірити голос» читає один сталий рядок, а «Зупинити» обриває озвучення."
       },
       "related": [
         "help.message-menu",
@@ -4953,7 +4953,7 @@
         },
         {
           "path": "src/components/views/characters-view.tsx",
-          "lines": "753-753",
+          "lines": "754-754",
           "quote": "/** Straight into a new chat with this card: the loud button on every card. */"
         },
         {
@@ -5181,8 +5181,8 @@
         "uk": "Меню → Чати."
       },
       "details": {
-        "en": "The shelf. Each character or group has one cover. Under the name you see how many chats there are and when you last played. Covers with a pinned chat carry a pin and come first.\n\nContinue. The round button on the picture opens the newest chat you have written in.\n\nThe popup. Press the cover to see its chats. \"Where you stopped\" shows the last messages of the chosen chat. Pick another in the list below, then press \"Continue chat\". New chat, Pin, Archive and the ⋯ menu (rename, branch, delete and more) are there too. \"Story and settings\" opens the story so far, the persona, the preset, the model and the lorebooks.\n\nNot started. Chats where you have written nothing are folded there under \"Not started (N)\", with \"Delete all not started\".\n\nSearch and Filter. Search looks in titles, character names and previews. Filter holds the order (Recent, Most messages, By name), Character, Persona and \"New chat folder\". A chosen filter stands above the shelf; tap it to remove it.\n\nKind and folders. All, One-on-one and Groups show how many chats each holds. Your folders follow (see Tags and folders).\n\nArchive. This button appears when there are archived chats and shows only them.\n\nSelect. The shelf becomes a list of single chats: tap them to tick them. The bar at the bottom has \"Select all\", \"Move to…\" (only with folders), \"Archive\" and \"Delete\". Delete always asks first and cannot be undone.\n\nNew chat. It opens a picker of characters; with none yet it offers to create or import one.",
-        "uk": "Полиця. Кожен персонаж чи група має одну обкладинку. Під іменем видно, скільки є чатів і коли ви грали востаннє. Шпилька на обкладинці означає, що один із чатів закріплено; такі обкладинки йдуть першими.\n\nПродовжити. Кругла кнопка на картинці відкриває найновіший чат, у якому ви писали.\n\nВікно чатів. Натисніть обкладинку, щоб побачити її чати. «Де ви зупинились» показує останні повідомлення вибраного чату. Виберіть інший у списку нижче й натисніть «Продовжити чат». Там само є новий чат, закріплення, архів і меню ⋯ (перейменувати, гілка, видалити та інше). «Історія й налаштування» відкриває історію досі, персону, пресет, модель і лорбуки.\n\nНе розпочаті. Чати, де ви ще нічого не написали, згорнуті в тому вікні в «Не розпочаті (N)». Там є кнопка «Видалити всі не розпочаті».\n\nПошук і фільтр. Пошук дивиться назви чатів, імена персонажів і рядки попереднього перегляду. «Фільтр» містить порядок («Нещодавні», «Найбільше повідомлень», «За назвою»), «Персонаж», «Персона» та «Нова тека чатів». Вибраний фільтр стоїть над полицею; торкніться його, щоб прибрати.\n\nТип і теки. «Усі», «Один на один» і «Групи» показують, скільки чатів у кожному. Далі йдуть ваші теки (див. «Теги й теки»).\n\nАрхів. Ця кнопка з’являється, коли є архівні чати, і показує лише їх.\n\nВибір. «Вибрати» перетворює полицю на список окремих чатів: торкайтеся їх, щоб позначити. Унизу є «Вибрати всі», «Перемістити…» (лише коли є теки), «В архів» і «Видалити». «Видалити» завжди спершу питає, і скасувати це не можна.\n\nНовий чат. Кнопка відкриває вибір персонажа. Якщо персонажів ще немає, пропонує створити чи імпортувати."
+        "en": "The shelf. One cover per character or group. Under the name you see how many chats there are and when you last played. Covers with a pinned chat carry a pin and come first.\n\nContinue. The round button on the picture opens the newest chat you have written in.\n\nThe popup. Press the cover to see its chats. \"Where you stopped\" shows the last messages of the chosen chat. Pick another in the list below, then press \"Continue chat\". With several personas, each row names its persona. New chat, Pin, Archive and the ⋯ menu (rename, branch, delete and more) are there too. \"Story and settings\" opens the story so far, the persona, the preset, the model and the lorebooks.\n\nNot started. Chats where you have written nothing are folded there under \"Not started (N)\", with \"Delete all not started\".\n\nSearch and Filter. Search reads titles, character names and previews. Filter holds the order (Recent, Most messages, By name), Character, Persona and \"New chat folder\". A chosen filter stands above the shelf; tap to remove it.\n\nKind and folders. All, One-on-one and Groups show how many chats each holds. Your folders follow (see Tags and folders).\n\nArchive. Shown when there are archived chats; it lists only them.\n\nSelect. The shelf becomes a list of single chats: tap them to tick them. The bar at the bottom has \"Select all\", \"Move to…\" (only with folders), \"Archive\" and \"Delete\". Delete asks first and cannot be undone.\n\nNew chat. A picker of characters; with none it offers to create or import one.",
+        "uk": "Полиця. Кожен персонаж чи група має одну обкладинку. Під іменем видно, скільки є чатів і коли ви грали востаннє. Шпилька на обкладинці означає, що один із чатів закріплено; такі обкладинки йдуть першими.\n\nПродовжити. Кругла кнопка на картинці відкриває найновіший чат, у якому ви писали.\n\nВікно чатів. Натисніть обкладинку, щоб побачити її чати. «Де ви зупинились» показує останні повідомлення вибраного чату. Виберіть інший у списку нижче й натисніть «Продовжити чат». Якщо персон кілька, кожен рядок називає персону свого чату. Там само є новий чат, закріплення, архів і меню ⋯ (перейменувати, гілка, видалити та інше). «Історія й налаштування» відкриває історію досі, персону, пресет, модель і лорбуки.\n\nНе розпочаті. Чати, де ви ще нічого не написали, згорнуті в тому вікні в «Не розпочаті (N)». Там є кнопка «Видалити всі не розпочаті».\n\nПошук і фільтр. Пошук дивиться назви чатів, імена персонажів і рядки попереднього перегляду. «Фільтр» містить порядок («Нещодавні», «Найбільше повідомлень», «За назвою»), «Персонаж», «Персона» та «Нова тека чатів». Вибраний фільтр стоїть над полицею; торкніться його, щоб прибрати.\n\nТип і теки. «Усі», «Один на один» і «Групи» показують, скільки чатів у кожному. Далі йдуть ваші теки (див. «Теги й теки»).\n\nАрхів. Ця кнопка з’являється, коли є архівні чати, і показує лише їх.\n\nВибір. «Вибрати» перетворює полицю на список окремих чатів: торкайтеся їх, щоб позначити. Унизу є «Вибрати всі», «Перемістити…» (лише коли є теки), «В архів» і «Видалити». «Видалити» завжди спершу питає, і скасувати це не можна.\n\nНовий чат. Кнопка відкриває вибір персонажа. Якщо персонажів ще немає, пропонує створити чи імпортувати."
       },
       "related": [
         "kb.tags-folders",
@@ -5192,7 +5192,7 @@
       "sources": [
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "234-234",
+          "lines": "240-240",
           "quote": "placeholder={t('chats.search')}"
         },
         {
@@ -5232,12 +5232,12 @@
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "138-138",
+          "lines": "139-139",
           "quote": "c.title.toLowerCase().includes(q) || !!owner?.name.toLowerCase().includes(q)"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "134-134",
+          "lines": "135-135",
           "quote": "(kind === 'group') === !!byId.get(c.characterId)?.isGroup"
         },
         {
@@ -5272,7 +5272,7 @@
         },
         {
           "path": "src/components/chats/chat-stack-dialog.tsx",
-          "lines": "224-224",
+          "lines": "230-230",
           "quote": "onClick={() => openChat(chat.id)}"
         },
         {
@@ -5282,7 +5282,7 @@
         },
         {
           "path": "src/components/chats/chat-stack-dialog.tsx",
-          "lines": "320-320",
+          "lines": "326-326",
           "quote": "<Fold id=\"chat-stack-more\""
         },
         {
@@ -5292,12 +5292,12 @@
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "244-244",
+          "lines": "250-250",
           "quote": "{selecting ? t('chats.done') : t('chats.select')}"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "396-396",
+          "lines": "402-402",
           "quote": "{t('chats.selected', { n: picked.size })}"
         },
         {
@@ -5312,12 +5312,12 @@
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "410-410",
+          "lines": "416-416",
           "quote": "{t('chats.noFolder')}</DropdownMenuItem>"
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "426-426",
+          "lines": "432-432",
           "quote": "onClick={() => setConfirmIds([...picked])}"
         },
         {
@@ -5332,7 +5332,7 @@
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "237-237",
+          "lines": "243-243",
           "quote": "onClick={() => setPicking(true)}"
         },
         {
@@ -5352,7 +5352,7 @@
         },
         {
           "path": "src/components/views/chats-view.tsx",
-          "lines": "247-247",
+          "lines": "253-253",
           "quote": "{(archivedCount > 0 || showArchive) && ("
         },
         {
@@ -6775,8 +6775,8 @@
         "uk": "Налаштування Roleplay, далі «Вигляд» або «Поведінка чату»."
       },
       "details": {
-        "en": "Appearance is one page in blocks.\n\n- “Language and theme”: the interface language and the colour theme.\n- “Chat text”: “Chat font”, “Text size” (70 to 150 percent), line and paragraph spacing, “Speech in quotes”.\n- “Layout”: “Chat width” (Full, Comfortable or Compact), interface and avatar size, space between messages, “Hide avatars”, “Lines between days” and “Fewer animations”.\n\nText colours and custom CSS are folded at the end of the page. Each block has its own “Defaults” button. It works at once, and the notice offers Undo. Your language stays as it is. A chat sample on the page shows every change.\n\nChat behaviour, under “What stands under messages”: time, “Price of the reply and the chat”, token counts, cached tokens, “Model badge”, how long the reply took, the “Edited” mark, what changed, and “All message buttons at once”. A new install shows only the time, the price and what changed. “Message numbers” is under “More”.\n\n“Character sprites” is under “Pictures and the map”. The chat’s “Display settings” changes the same chat width and text size.",
-        "uk": "«Вигляд» — одна сторінка з блоками.\n\n- «Мова й тема»: мова інтерфейсу й кольорова тема.\n- «Текст у чаті»: «Шрифт чату», «Розмір тексту» (70–150 відсотків), відстань між рядками й абзацами, «Репліки в лапках».\n- «Макет»: «Ширина чату», розмір інтерфейсу й аватарів, відступи між повідомленнями. Там же «Ховати аватари», «Розділювачі днів» і «Менше анімацій».\n\nКольори тексту й власний CSS згорнуті в кінці сторінки. Кожен блок має свою кнопку «Типові». Вона діє одразу, а сповіщення дає змогу скасувати. Мова лишається як є. Зразок чату на сторінці показує кожну зміну.\n\n«Поведінка чату», група «Що видно під повідомленнями»: час, «Вартість відповіді та чату», кількість токенів, токени з кешу. Ще там «Значок моделі», «Скільки писалася відповідь», позначка «змінено», що змінилося й «Усі кнопки повідомлення одразу». Нова установка показує лише час, вартість і те, що змінилося. «Номери повідомлень» стоять у групі «Ще».\n\n«Спрайти персонажів» стоять у групі «Картинки й карта». Вікно «Налаштування вигляду» в чаті змінює ту саму ширину й розмір тексту."
+        "en": "Appearance is one page in blocks.\n\n- “Language and theme”: the interface language and the colour theme.\n- “Chat text”: “Chat font”, “Text size” (70 to 150 percent), line and paragraph spacing, “Speech in quotes”.\n- “Layout”: “Chat width” (Full, Comfortable or Compact), interface and avatar size, space between messages, “Hide avatars”, “Lines between days” and “Fewer animations”.\n\nText colours and custom CSS are folded at the end of the page. Each block has its own “Defaults” button. It works at once, and the notice offers Undo. Your language stays as it is. A chat sample on the page shows every change.\n\nChat behaviour, under “What stands under messages”: time, “Price of the reply and the chat”, token counts, cached tokens, “Model badge”, how long the reply took, the “Edited” mark, what changed, “All message buttons at once” and “Version arrows on every reply”. A new install shows only the time, the price and what changed. “Message numbers” is under “More”.\n\n“Character sprites” is under “Pictures and the map”. The chat’s “Display settings” changes the same chat width and text size.",
+        "uk": "«Вигляд» — одна сторінка з блоками.\n\n- «Мова й тема»: мова інтерфейсу й кольорова тема.\n- «Текст у чаті»: «Шрифт чату», «Розмір тексту» (70–150 відсотків), відстань між рядками й абзацами, «Репліки в лапках».\n- «Макет»: «Ширина чату», розмір інтерфейсу й аватарів, відступи між повідомленнями. Там же «Ховати аватари», «Розділювачі днів» і «Менше анімацій».\n\nКольори тексту й власний CSS згорнуті в кінці сторінки. Кожен блок має свою кнопку «Типові». Вона діє одразу, а сповіщення дає змогу скасувати. Мова лишається як є. Зразок чату на сторінці показує кожну зміну.\n\n«Поведінка чату», група «Що видно під повідомленнями»: час, «Вартість відповіді та чату», кількість токенів, токени з кешу. Ще там «Значок моделі», «Скільки писалася відповідь», позначка «змінено», що змінилося й «Усі кнопки повідомлення одразу». Там же «Стрілки варіантів під кожною відповіддю». Нова установка показує лише час, вартість і те, що змінилося. «Номери повідомлень» стоять у групі «Ще».\n\n«Спрайти персонажів» стоять у групі «Картинки й карта». Вікно «Налаштування вигляду» в чаті змінює ту саму ширину й розмір тексту."
       },
       "related": [
         "kb.themes",
