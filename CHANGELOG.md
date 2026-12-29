@@ -2,6 +2,12 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.231.1 (2026-12-29)
+
+One line under a reply on a phone.
+
+- Fixed: **on a phone, the "What changed in this reply" button stays on the line of the reply's actions.** It used to wrap to a line of its own under the swipe arrows and the actions. The actions now take the room that is left, and their buttons give some of it up first (40 px down to 32 px wide, still 40 px tall). Only a screen too narrow even for that wraps the button below. Desktop is unchanged.
+
 ## 4.231.0 (2026-12-28)
 
 Molfar asks before he writes a lorebook, and the Help articles match the app again.
