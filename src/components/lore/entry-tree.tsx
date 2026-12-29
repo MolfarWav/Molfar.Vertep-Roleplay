@@ -15,6 +15,18 @@ export const LORE_DRAG = 'application/x-lore-entry-ids'
 /** How many entries of one folder show before "Show more". */
 export const FOLDER_PAGE = 50
 
+/** The indent of a folder's content, by the folder's depth (0 = a top folder). The first levels step in fully, the next
+ *  ones by half, and past that a phone stops stepping in (a desktop a few levels later), so a deep tree never pushes
+ *  the rows off a narrow screen. A folder that deep names the folders above it in its head instead (`FolderHead`). */
+export function nestClass(depth: number): string {
+  if (depth < 3) return 'ml-3 border-l md:ml-4'
+  if (depth < 6) return 'ml-1.5 border-l md:ml-3'
+  if (depth < 10) return 'ml-0 md:ml-2 md:border-l'
+  return 'ml-0'
+}
+/** From this depth on, a folder's head names the folders above it. */
+export const TRAIL_FROM = 3
+
 /** A folder shows its content when it and every folder above it are open. */
 const shown = (name: string, isOpen: (name: string) => boolean) => isOpen(name) && folderAncestors(name).every(isOpen)
 
@@ -102,7 +114,7 @@ export function EntryTree({ tree, searching, isOpen, onToggle, limitOf, onMore, 
           onRemove={() => onRemove(f.name)}
         />
         {open && (
-          <ul id={listId} className="mt-1 ml-3 flex flex-col border-l border-border md:ml-4">
+          <ul id={listId} className={cn('mt-1 flex flex-col border-border', nestClass(folderDepth(f.name)))}>
             {f.total === 0 && <li className="px-1 py-2 text-caption text-muted-foreground">{t('lore.folder.emptyHint')}</li>}
             {f.entries.slice(0, lim).map(renderRow)}
             {more(f.name, lim, f.entries.length)}
@@ -187,6 +199,11 @@ function FolderHead({ f, tone, open, listId, searching, matches, selecting, chec
         <CaretRight className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90')} aria-hidden="true" />
         <Icon className={cn('size-5 shrink-0', tone ? TONES[tone].ink : 'text-amber-500')} weight="fill" aria-hidden="true" />
         <span className="flex min-w-0 flex-1 flex-col">
+          {folderDepth(f.name) >= TRAIL_FROM && (
+            <span className="truncate text-caption text-muted-foreground" data-testid="folder-trail">
+              {folderAncestors(f.name).map(folderLeaf).join(' / ')}
+            </span>
+          )}
           <span className="truncate text-body font-medium" title={f.name}>{folderLeaf(f.name)}</span>
           <span className="text-caption text-muted-foreground">
             {f.total === 0 ? t('lore.folder.empty') : (

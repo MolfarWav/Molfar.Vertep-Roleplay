@@ -5,9 +5,16 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { useT } from '@/hooks/use-t'
 import { TONES } from '@/components/ui/tone'
-import { FOLDER_DEPTH_MAX, FOLDER_PATH_MAX, FOLDER_SEP, FOLDER_TONES, cleanFolder, folderDepth, folderLeaf, inFolder, resolveFolderName, type FolderInfo, type FolderTone } from '@/lib/lore-folders'
+import { FOLDER_DEPTH_MAX, FOLDER_PATH_MAX, FOLDER_SEP, FOLDER_TONES, cleanFolder, folderDepth, folderLeaf, folderParent, inFolder, resolveFolderName, type FolderInfo, type FolderTone } from '@/lib/lore-folders'
 import type { MsgKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+
+/** The list in "Move to folder" steps in at most this many levels, so a deep folder keeps room for its name. */
+const PICK_INDENT_MAX = 5
+/** A row's name in "Move to folder": the folder's own name; below the last indent step the one above it is named too
+ *  ("Taverns / Cellar"), since the indent no longer shows where it sits. */
+export const pickLabel = (name: string): string =>
+  folderDepth(name) > PICK_INDENT_MAX ? `${folderLeaf(folderParent(name))} / ${folderLeaf(name)}` : folderLeaf(name)
 
 /**
  * "Move to folder": the book's folders as a list, "No folder" on top, and a box to start a new one. The same dialog
@@ -49,10 +56,10 @@ export function MoveToFolderDialog({ open, onOpenChange, title, folders, current
             </Button>
           </li>
           {folders.map((f) => (
-            <li key={f.name} style={{ paddingLeft: `${folderDepth(f.name) * 16}px` }}>
+            <li key={f.name} style={{ paddingLeft: `${Math.min(folderDepth(f.name), PICK_INDENT_MAX) * 14}px` }}>
               <Button variant="outline" size="sm" className={row} onClick={() => pick(f.name)} aria-current={current === f.name ? 'true' : undefined} title={f.name}>
                 <FolderSimple className="size-4 shrink-0" weight="fill" aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate text-left">{folderLeaf(f.name)}</span>
+                <span className="min-w-0 flex-1 truncate text-left">{pickLabel(f.name)}</span>
                 <span className="shrink-0 text-caption text-muted-foreground">{f.total}</span>
                 {current === f.name && <Check className="size-4 shrink-0" aria-hidden="true" />}
               </Button>
