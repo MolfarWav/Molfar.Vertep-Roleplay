@@ -3,7 +3,7 @@
  * one model call each, filed as a draft; the group file is never written here.
  */
 import { describe, expect, it } from "bun:test";
-import { cleanSceneText, handleRoute, membersText, sceneModel } from "../plugins/profile/plugin.js";
+import { cleanSceneText, handleRoute, membersText, NEWS_MAX_MEMBERS, sceneModel } from "../plugins/profile/plugin.js";
 
 function memHost(files: Record<string, string> = {}) {
   const results: Record<string, unknown> = {};
@@ -147,5 +147,59 @@ describe("which model writes the scene", () => {
     files["chats/c.meta.json"] = JSON.stringify({ groupId: "other", model: "c/else", updatedAt: 9 });
     files["chats/d.meta.json"] = JSON.stringify({ groupId: "spring", updatedAt: 9 });
     expect(sceneModel(m.host.fs, "spring")).toBe("c/prose");
+  });
+});
+
+describe("POST /profile/group-news (#404)", () => {
+  const req = (body: unknown) => ({ method: "POST", path: "/profile/group-news", query: {}, body });
+
+  it("asks each unmuted member once with the chat model and saves nothing", () => {
+    const m = memHost(seed());
+    const before = JSON.stringify(m.files);
+    const body = { groupId: "spring", news: "The mill burned down last night." };
+    const first = handleRoute(req(body), m.host) as { __llmPending?: boolean };
+    expect(first.__llmPending).toBe(true);
+    expect(m.requests.map((r) => r.key)).toEqual(["news:odarka", "news:chuh"]);
+    for (const r of m.requests) expect(r.spec.model).toBe("c/chat");
+    const odarka = m.requests[0]!.spec.messages[0].content as string;
+    expect(odarka).toContain("You are Odarka.");
+    expect(odarka).toContain("The village witch");
+    expect(odarka).not.toContain("A forest giant.");
+    expect(odarka).toContain("Also present: Chuhaister.");
+    expect(odarka).toContain("The mill burned down last night.");
+    m.results["news:odarka"] = { text: "**Odarka:** *She snorts.* \"About time.\"", model: "c/chat" };
+    m.results["news:chuh"] = { error: "429 rate limited" };
+    const out = handleRoute(req(body), m.host) as { json: { ok: boolean; replies: Record<string, unknown>[]; model: string } };
+    expect(out.json.ok).toBe(true);
+    expect(out.json.model).toBe("c/chat");
+    expect(out.json.replies).toEqual([
+      { id: "odarka", name: "Odarka", text: "*She snorts.* \"About time.\"" },
+      { id: "chuh", name: "Chuhaister", error: "429 rate limited" },
+    ]);
+    expect(m.requests.length).toBe(2);
+    expect(JSON.stringify(m.files)).toBe(before);
+  });
+
+  it("needs the news, and caps the calls", () => {
+    const m = memHost(seed());
+    expect((handleRoute(req({ groupId: "spring", news: "  " }), m.host) as { status: number }).status).toBe(400);
+    const ids = Array.from({ length: NEWS_MAX_MEMBERS + 3 }, (_, i) => "m" + i);
+    m.files["groups/spring.json"] = JSON.stringify({ ...group, memberIds: ids, mutedIds: [] });
+    for (const id of ids) m.files["characters/" + id + "/card.json"] = JSON.stringify({ name: "N" + id });
+    handleRoute(req({ groupId: "spring", news: "Hi" }), m.host);
+    expect(m.requests.length).toBe(NEWS_MAX_MEMBERS);
+    for (const r of m.requests) m.results[r.key] = { text: "ok" };
+    const out = handleRoute(req({ groupId: "spring", news: "Hi" }), m.host) as { json: { left: number } };
+    expect(out.json.left).toBe(3);
+  });
+});
+
+describe("Same news panel (#404)", () => {
+  it("counts one call per active member, with the plugin's cap", async () => {
+    const ui = await import("../src/lib/same-news");
+    expect(ui.NEWS_MAX_MEMBERS).toBe(NEWS_MAX_MEMBERS);
+    expect(ui.newsCalls(0)).toBe(0);
+    expect(ui.newsCalls(3)).toBe(3);
+    expect(ui.newsCalls(40)).toBe(NEWS_MAX_MEMBERS);
   });
 });
