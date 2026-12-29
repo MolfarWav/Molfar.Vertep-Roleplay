@@ -9381,6 +9381,17 @@ const toolX = (r) => ({
       for (const k of OLD_MEMORY_KEYS) delete nmeta[k];
       delete nmeta.transcript;
       const msgs = chat.msgs.slice(0, idx + 1).map((m) => ({ ...m }));
+      // "Branch" on one version of a reply (the swipe list): the branch ends on that version (Molfar.Vertep#759)
+      const want = Number.isInteger(b.swipe) ? b.swipe : null;
+      if (want !== null) {
+        const msg = msgs[msgs.length - 1];
+        const swipes = msg.swipes && msg.swipes.length ? msg.swipes : [msg.text];
+        if (!(want >= 0 && want < swipes.length)) return err(400, "swipe index out of range");
+        if (want !== (msg.swipe || 0)) {
+          const text = expandMacros(String(swipes[want]), transcriptMacros(msgs, { userName: chatUserName(fsx, meta), charName: msg.name, personaText: "", chatId: nid, vars: nmeta.chatVars || (nmeta.chatVars = {}) }));
+          msgs[msgs.length - 1] = { ...msg, text, swipe: want, swipes, translation: undefined, extra: moveSwipe(msg, swipes.length, want) };
+        }
+      }
       // preset notes go along only where their message did
       if (Array.isArray(nmeta.presetNotes)) {
         const kept = new Set(msgs.map((m) => m.id));

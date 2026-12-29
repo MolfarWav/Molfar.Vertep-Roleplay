@@ -78,7 +78,7 @@ export function ModelPaletteGroups({ value, onPick, onSettings }: {
   const others = models.filter((m) => !quickRefs.has(m.ref))
   return (
     <>
-      <CommandGroup heading={`★ Quick switch · ${quick.length}`} className="flex flex-col gap-0.5">
+      <CommandGroup heading={t('u.modelPalette.quick', { n: quick.length })} className="flex flex-col gap-0.5">
         {quick.length === 0 && (
           <div className="px-2 py-1.5 text-caption text-muted-foreground">{t('u.modelPalette.starModelsInSettings')}</div>
         )}
@@ -99,7 +99,7 @@ export function ModelPaletteGroups({ value, onPick, onSettings }: {
         })}
       </CommandGroup>
       {others.length > 0 && (
-        <CommandGroup heading={`Models · ${others.length}`} className="flex flex-col gap-0.5">
+        <CommandGroup heading={t('u.modelPalette.models', { n: others.length })} className="flex flex-col gap-0.5">
           {others.slice(0, GROUP_CAP).map((m) => {
             const active = m.ref === current?.ref
             return (

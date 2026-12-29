@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowClockwise, ArrowCounterClockwise, CaretDown, CaretLeft, Check, DotsThreeVertical, FloppyDisk, PencilSimple, Play, Plus, Robot, Trash, UploadSimple, Warning } from '@phosphor-icons/react'
 import { toast } from 'sonner'
-import { AGENT_BOARD, AGENT_CARDS } from '@/canvas-kit/boards/agent'
+import { AGENT_BOARD } from '@/canvas-kit/boards/agent'
+import { cardLabel, cardTitle } from '@/components/canvas/forge/card-label'
 import { commit, fromFile, historyOf, redo, removeNode, undo } from '@/canvas-kit/graph'
 import type { Graph, History } from '@/canvas-kit/graph'
 import { Button } from '@/components/ui/button'
@@ -363,7 +364,7 @@ export function AgentForge() {
         <PopoverContent align="end" className="max-h-[70dvh] w-72 overflow-y-auto p-1.5">
           {CARD_ORDER.map((type) => (
             <button key={type} type="button" className="flex w-full flex-col gap-0.5 rounded-md px-2.5 py-2 text-left hover:bg-accent max-md:min-h-11" onClick={() => addCard(type)}>
-              <span className="text-sm font-medium">{AGENT_CARDS[type]?.label ?? type}</span>
+              <span className="text-sm font-medium">{cardLabel(t, type)}</span>
               <span className="text-caption leading-snug text-muted-foreground">{t(`fg.hint.${type}` as MsgKey)}</span>
             </button>
           ))}
@@ -439,8 +440,8 @@ export function AgentForge() {
                     <li key={n.id}>
                       <button type="button" onClick={() => pick(n.id)} className={cn('flex min-h-12 w-full items-center gap-2 rounded-md border px-3 py-2 text-left', i?.errors ? 'border-destructive/50' : 'border-border')} data-testid={`forge-card-${n.id}`}>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm font-medium">{n.title}</span>
-                          <span className="block truncate text-caption text-muted-foreground">{AGENT_CARDS[n.type]?.label ?? n.type}</span>
+                          <span className="block truncate text-sm font-medium">{cardTitle(t, n)}</span>
+                          <span className="block truncate text-caption text-muted-foreground">{cardLabel(t, n.type)}</span>
                         </span>
                         {i?.errors ? <span className="shrink-0 text-caption text-destructive">{t('fg.badge.errors', { n: i.errors })}</span> : null}
                       </button>

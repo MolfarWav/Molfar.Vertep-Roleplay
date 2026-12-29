@@ -183,3 +183,12 @@ describe("the messages", () => {
     expect(none.directions).toBeUndefined();
   });
 });
+
+describe("the + menu's Stage direction (Molfar.Vertep#759)", () => {
+  it('puts one space after a word, none after a space, and selects the inside', () => {
+    expect(client.insertDirectionAt("He walks", 8, 8)).toEqual({ value: "He walks [[]]", select: [11, 11] })
+    expect(client.insertDirectionAt("Hi ", 3, 3)).toEqual({ value: "Hi [[]]", select: [5, 5] })
+    expect(client.insertDirectionAt("", 0, 0)).toEqual({ value: "[[]]", select: [2, 2] })
+    expect(client.insertDirectionAt("go slow now", 3, 7)).toEqual({ value: "go [[slow]] now", select: [5, 9] })
+  })
+})

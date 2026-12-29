@@ -50,7 +50,7 @@ interface Row {
   index: number | null
 }
 
-const CACHE_WORD: Record<CacheState, string> = { cached: 'cached', partial: 'partly cached', new: 'full price' }
+const CACHE_WORD = { cached: 'peek.cache.cached', partial: 'peek.cache.partly', new: 'peek.cache.full' } as const satisfies Record<CacheState, MsgKey>
 const CACHE_TINT: Record<CacheState, string> = {
   cached: 'bg-teal-500/15 text-teal-700 dark:text-teal-300',
   partial: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
@@ -83,7 +83,7 @@ function SourceRow({ row, active, onPick, total, cacheState }: { row: Row; activ
         {!part.located ? (
           <Badge variant="outline" className="px-1 py-0 text-caption font-normal">{t('u.promptSources.notFound')}</Badge>
         ) : null}
-        {cacheState ? <span className={cn('rounded px-1.5 text-caption font-medium', CACHE_TINT[cacheState])} data-testid="part-cache">{CACHE_WORD[cacheState]}</span> : null}
+        {cacheState ? <span className={cn('rounded px-1.5 text-caption font-medium', CACHE_TINT[cacheState])} data-testid="part-cache">{t(CACHE_WORD[cacheState])}</span> : null}
       </span>
       <span className="whitespace-nowrap text-right text-muted-foreground">
         {formatTokens(row.tokens)} · {pct(row.tokens / total)}%
