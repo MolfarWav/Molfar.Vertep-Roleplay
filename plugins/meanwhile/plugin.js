@@ -3559,6 +3559,13 @@ const registryOf = (fsx, chatId) => {
   const reg = readJson(fsx, "registry/" + chatId.replace(/[^\w-]/g, "_") + ".json", null);
   return registryIndex(isObj(reg) ? reg.entities : [], isObj(reg) ? reg.apart : []);
 };
+/** The app's one model for background helpers (settings.json `ui.helperModel`, Molfar.Vertep#570), '' when not set.
+ *  A helper's own field comes before it; once it is set, no helper borrows another one's model any more. */
+const helperModelOf = (fsx) => {
+  const s = readJson(fsx, "settings.json", null);
+  const m = isObj(s) && isObj(s.ui) && typeof s.ui.helperModel === "string" ? s.ui.helperModel.trim() : "";
+  return /^\S{1,200}$/.test(m) ? m : "";
+};
 
 function readChat(fsx, chatId) {
   const meta = readJson(fsx, "chats/" + chatId + ".meta.json", null);
@@ -3568,7 +3575,7 @@ function readChat(fsx, chatId) {
   return { meta, msgs };
 }
 
-/** The model in force and where it comes from: this plugin's, else the World's, the Dashboard sensor's, Litopys's, the chat's, the app's. */
+/** The model in force and where it comes from: this plugin's, else the helper model (#570), else the World's, the Dashboard sensor's, Litopys's, the chat's, the app's. */
 export function modelFor(fsx, cfg, meta) {
   const world = readJson(fsx, "world/config.json", null);
   const dash = readJson(fsx, "dashboard/config.json", null);
@@ -3576,6 +3583,7 @@ export function modelFor(fsx, cfg, meta) {
   const settings = readJson(fsx, "settings.json", null);
   const list = [
     ["meanwhile", cfg.model],
+    ["helper", helperModelOf(fsx)],
     ["world", isObj(world) ? world.model : ""],
     ["sensor", isObj(dash) ? dash.sensorModel : ""],
     ["litopys", isObj(lit) ? lit.model : ""],

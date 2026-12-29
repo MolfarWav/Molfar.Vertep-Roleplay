@@ -69,6 +69,7 @@ export type OpenWorldSettings = (focus?: 'build') => void
 
 export const FROM_KEY: Record<WorldModelFrom, MsgKey> = {
   world: 'world.from.world',
+  helper: 'world.from.helper',
   sensor: 'world.from.sensor',
   litopys: 'world.from.litopys',
   chat: 'world.from.chat',

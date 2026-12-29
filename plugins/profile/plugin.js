@@ -97,6 +97,13 @@ const readJson = (fsx, path, dflt) => {
   }
 };
 const MODEL_REF = /^[^\s]{1,200}$/;
+/** The app's one model for background helpers (settings.json `ui.helperModel`, Molfar.Vertep#570), '' when not set.
+ *  A helper's own field comes before it; once it is set, no helper borrows another one's model any more. */
+const helperModelOf = (fsx) => {
+  const s = readJson(fsx, "settings.json", null);
+  const m = isObj(s) && isObj(s.ui) && typeof s.ui.helperModel === "string" ? s.ui.helperModel.trim() : "";
+  return /^\S{1,200}$/.test(m) ? m : "";
+};
 
 /** {kind, id} from a body or a query; null when neither id is valid. */
 function targetOf(v) {
@@ -278,6 +285,8 @@ export function resolveTaskModel(fsx, characterId, pick) {
   const ui = isObj(settings) && isObj(settings.ui) ? settings.ui : {};
   const app = isObj(ui.cardTasks) ? str(ui.cardTasks.model) : "";
   if (app) return { model: app, source: "app" };
+  const helper = helperModelOf(fsx);
+  if (helper) return { model: helper, source: "helper" };
   const dash = readJson(fsx, "dashboard/config.json", null);
   const sensor = str(isObj(dash) ? dash.sensorModel : "");
   if (sensor) return { model: sensor, source: "sensor" };

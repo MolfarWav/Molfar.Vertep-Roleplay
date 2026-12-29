@@ -1816,6 +1816,13 @@ const readJson = (fsx, path, dflt) => {
   }
 };
 const writeJson = (fsx, path, v) => fsx.write(path, JSON.stringify(v, null, 2));
+/** The app's one model for background helpers (settings.json `ui.helperModel`, Molfar.Vertep#570), '' when not set.
+ *  A helper's own field comes before it; once it is set, no helper borrows another one's model any more. */
+const helperModelOf = (fsx) => {
+  const s = readJson(fsx, "settings.json", null);
+  const m = isObj(s) && isObj(s.ui) && typeof s.ui.helperModel === "string" ? s.ui.helperModel.trim() : "";
+  return /^\S{1,200}$/.test(m) ? m : "";
+};
 
 // ---------- config (all chats) ----------
 export function loadConfig(fsx) {
@@ -4635,7 +4642,7 @@ function firstModel(list) {
 
 /**
  * Who plays the DM after replies (user, 2026-10-19): the World's own play model, else the
- * Dashboard sensor's (fast and cheap already), else Litopys's, else the chat's, else the app's default.
+ * helper model (#570), else the Dashboard sensor's (fast and cheap already), else Litopys's, else the chat's, else the app's default.
  */
 export function playModel(fsx, cfg, meta) {
   const dash = readJson(fsx, "dashboard/config.json", null);
@@ -4643,6 +4650,7 @@ export function playModel(fsx, cfg, meta) {
   const settings = readJson(fsx, "settings.json", null);
   return firstModel([
     ["world", cfg.model],
+    ["helper", helperModelOf(fsx)],
     ["sensor", isObj(dash) ? dash.sensorModel : ""],
     ["litopys", isObj(lit) ? lit.model : ""],
     ["chat", meta && meta.model],
@@ -4650,10 +4658,10 @@ export function playModel(fsx, cfg, meta) {
   ]);
 }
 
-/** Who builds worlds (start, remix): the World's build model, else the chat's, else the app's default. */
+/** Who builds worlds (start, remix): the World's build model, else the helper model (#570), else the chat's, else the app's default. */
 export function buildModel(fsx, cfg, meta) {
   const settings = readJson(fsx, "settings.json", null);
-  return firstModel([["world", cfg.buildModel], ["chat", meta && meta.model], ["default", isObj(settings) ? settings.model : ""]]);
+  return firstModel([["world", cfg.buildModel], ["helper", helperModelOf(fsx)], ["chat", meta && meta.model], ["default", isObj(settings) ? settings.model : ""]]);
 }
 
 export function dmModel(fsx, cfg, meta) {

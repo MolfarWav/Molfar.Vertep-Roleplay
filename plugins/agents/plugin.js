@@ -2177,6 +2177,13 @@ const readJsonAt = (fsx, path, dflt) => {
 };
 const writeJsonAt = (fsx, path, v) => fsx.write(path, JSON.stringify(v, null, 2) + "\n");
 const agentPath = (id) => "agents/" + id + ".vertep-agent.json";
+/** The app's one model for background helpers (settings.json `ui.helperModel`, Molfar.Vertep#570), '' when not set.
+ *  A helper's own field comes before it; once it is set, no helper borrows another one's model any more. */
+const helperModelOf = (fsx) => {
+  const s = readJsonAt(fsx, "settings.json", null);
+  const m = isObj(s) && isObj(s.ui) && typeof s.ui.helperModel === "string" ? s.ui.helperModel.trim() : "";
+  return /^\S{1,200}$/.test(m) ? m : "";
+};
 
 // ---------- which agents a chat uses (the same rules as the engine's resolveChatAgents) ----------
 
@@ -2496,7 +2503,7 @@ export function modelFor(fsx, meta, role, agentId) {
   const cfg = readJsonAt(fsx, "agents/config.json", {});
   const dash = readJsonAt(fsx, "dashboard/config.json", null);
   const settings = readJsonAt(fsx, "settings.json", null);
-  const list = [ownOf(cfg, agentId).models[role], isObj(cfg.models) ? cfg.models[role] : "", cfg.model, isObj(dash) ? dash.sensorModel : "", meta && meta.model, isObj(settings) ? settings.model : ""];
+  const list = [ownOf(cfg, agentId).models[role], isObj(cfg.models) ? cfg.models[role] : "", cfg.model, helperModelOf(fsx), isObj(dash) ? dash.sensorModel : "", meta && meta.model, isObj(settings) ? settings.model : ""];
   const hit = list.find((m) => AG_MODEL.test(str(m)));
   return hit ? str(hit) : "";
 }

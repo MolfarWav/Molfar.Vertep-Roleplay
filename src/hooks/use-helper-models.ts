@@ -36,6 +36,7 @@ type Missing = { dashboard: boolean; profile: boolean; world: boolean; meanwhile
 export function useHelperModels(chatModel = '', refreshKey = 0, override?: Partial<HelperModelInputs>): HelperModelsState {
   const appDefault = useApp((s) => str(s.model))
   const cardTasks = useApp((s) => str(s.settings.cardTasks?.model))
+  const helper = useApp((s) => str(s.settings.helperModel))
   const [fields, setFields] = useState<Partial<HelperModelInputs> | null>(null)
   const [missing, setMissing] = useState<Missing | null>(null)
   const [failed, setFailed] = useState(false)
@@ -76,12 +77,12 @@ export function useHelperModels(chatModel = '', refreshKey = 0, override?: Parti
 
   const rows = useMemo(() => {
     if (!fields || !missing) return []
-    const inputs: HelperModelInputs = { ...EMPTY_INPUTS, ...fields, appDefault, cardTasks, chat: chatModel.trim(), ...override }
+    const inputs: HelperModelInputs = { ...EMPTY_INPUTS, ...fields, appDefault, cardTasks, helper, chat: chatModel.trim(), ...override }
     return resolveHelperModels(inputs).filter((r) => {
       const plugin = PLUGIN_OF[r.id]
       return !plugin || !missing[plugin]
     })
-  }, [fields, missing, appDefault, cardTasks, chatModel, override?.sensor])
+  }, [fields, missing, appDefault, cardTasks, helper, chatModel, override?.sensor])
 
   return { rows, loading: !fields && !failed, failed }
 }
