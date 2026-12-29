@@ -2,6 +2,13 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.234.0 (2026-12-29)
+
+Lorebook folders inside folders, as deep as a big book needs.
+
+- Changed: **lorebook folders can go 16 levels deep instead of 3.** "New folder inside" stays in a folder's menu down to the 16th level, and a typed or imported path like `Places/Taverns/Cellars/Wine` is kept whole instead of being cut to three levels (the World DM's lorebook records too). Past the third level the Entries tree indents less, on a phone it stops indenting after six levels, and a folder from the fourth level on shows the folders above it in its head. "Move to folder" keeps its indent short and names a deep folder's parent.
+- Checked: typecheck, the folder tests (paths of 8 and 20 levels, the book file, the tree) and the whole suite (the 6 known failures of a full run only); not checked: a browser, a phone.
+
 ## 4.233.0 (2026-12-29)
 
 Group voices side by side, rumours that follow friendships, a room off one map, and Tidy facts on its own with "Only risky ones".

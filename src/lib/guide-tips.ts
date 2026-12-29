@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.233.0'
+export const APP_VERSION = '4.234.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.deep-lore-folders',
+    since: '4.234.0',
+    help: 'world',
+    keywords: { en: 'lorebook folder folders nested deep levels inside tidy big book', uk: 'лорбук папка папки вкладені глибокі рівні всередині впорядкувати великий' },
+    title: { en: 'Lorebook folders go deeper', uk: 'Папки лорбука стали глибшими' },
+    body: {
+      en: 'A lorebook folder can now hold folders up to 16 levels deep, not 3 (folder menu > New folder inside, or type Places/Taverns/Cellars). Past the third level the tree indents less, and a folder names the ones above it.',
+      uk: 'Папки лорбука тепер вкладаються до 16 рівнів, а не до 3 (меню папки > нова папка всередині, або впишіть Місця/Таверни/Підвали). Після третього рівня дерево відступає менше, а папка показує шлях до себе.',
+    },
+  },
   {
     id: 'new.same-news',
     since: '4.233.0',
