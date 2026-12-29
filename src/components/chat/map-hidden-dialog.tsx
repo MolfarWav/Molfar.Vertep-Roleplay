@@ -8,15 +8,17 @@ import type { PlaceRow } from '@/lib/place-map'
 /**
  * Which places show on the maps (Molfar.Vertep#504 follow-up, the map's "Hide places"). Untick a place or a room to hide it from every map;
  * the World book and the story keep it, and ticking it again puts it back where it stood. A room of a hidden place is hidden with it.
- * Every tick is kept at once; there is no Save.
+ * Every tick is kept at once; there is no Save. A room hidden from this map only (#521) carries a "Show here" button.
  */
-export function MapHiddenDialog({ open, onOpenChange, rows, onChange, onShowAll }: {
+export function MapHiddenDialog({ open, onOpenChange, rows, onChange, onShowAll, onShowHere }: {
   open: boolean
   onOpenChange: (v: boolean) => void
   rows: PlaceRow[]
   /** hide (true) or show (false) one place */
   onChange: (id: string, hide: boolean) => void
   onShowAll: () => void
+  /** show again on this map a place hidden from it alone */
+  onShowHere?: (id: string) => void
 }) {
   const t = useT()
   const [q, setQ] = useState('')
@@ -54,7 +56,11 @@ export function MapHiddenDialog({ open, onOpenChange, rows, onChange, onShowAll 
                 <span className="min-w-0 flex-1 break-words text-sm">
                   {p.name}
                   {p.spot && p.parentName && <span className="text-xs text-muted-foreground"> · {t('placeMap.hiddenIn', { name: p.parentName })}</span>}
+                  {p.hiddenHere && !p.hidden && <span className="block text-xs text-muted-foreground">{t('placeMap.hiddenHereTag')}</span>}
                 </span>
+                {p.hiddenHere && !p.hidden && onShowHere && (
+                  <Button variant="outline" size="sm" className="shrink-0 max-md:min-h-10" onClick={(e) => { e.preventDefault(); onShowHere(p.id) }} data-testid="map-hidden-show-here">{t('placeMap.showHere')}</Button>
+                )}
               </label>
             </li>
           ))}

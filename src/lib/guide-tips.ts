@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.232.0'
+export const APP_VERSION = '4.233.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.same-news',
+    since: '4.233.0',
+    help: 'characters',
+    keywords: { en: 'group members same news different reaction compare voices sound alike', uk: 'група учасники та сама новина різні реакції порівняти голоси звучать однаково' },
+    title: { en: 'Do your group members sound different?', uk: 'Чи звучать учасники групи по-різному?' },
+    body: {
+      en: 'The group editor, Members, has Same news, different reaction: write one piece of news and each member answers it once, side by side. One model call per member, and nothing is saved.',
+      uk: 'У редакторі групи, «Учасники», є «Та сама новина — різні реакції»: напишіть одну новину, і кожен учасник відповість на неї один раз, поруч з іншими. Один виклик моделі на учасника, нічого не зберігається.',
+    },
+  },
   {
     id: 'new.helper-model',
     since: '4.232.0',

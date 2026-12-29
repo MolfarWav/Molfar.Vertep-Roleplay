@@ -74,6 +74,7 @@ import { CharacterBooks } from '@/components/character/character-books'
 import { OpeningGenerator, ScenarioGenerator, useSceneDraft } from '@/components/groups/scene-generate'
 import { AnswerBackField, DynamicsFields, VoiceFields } from '@/components/groups/dynamics-fields'
 import { GroupDirectionTab } from '@/components/groups/group-direction'
+import { SameNews } from '@/components/groups/same-news'
 import type { Character, Chat, GroupConfig, GroupMemberSettings } from '@/lib/types'
 
 const COLORS = ['#e06c75', '#e5c07b', '#98c379', '#56b6c2', '#61afef', '#c678dd', '#d19a66', '#abb2bf']
@@ -796,6 +797,9 @@ export function GroupEditor({ group, onClose }: { group: Character; onClose: () 
               </AlertDialogContent>
             </AlertDialog>
                 </div>
+              ) },
+              { id: 'news', label: t('group.news.title'), content: (
+                <SameNews groupId={group.id} activeMembers={members.filter((m) => !(g.mutedIds ?? []).includes(m.id)).length} />
               ) },
             ]} />
           </TabsContent>

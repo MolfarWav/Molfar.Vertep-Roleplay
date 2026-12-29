@@ -73,6 +73,8 @@ export interface PlaceMapData {
   icons?: Record<string, string>
   /** places the player hid from every map, by place record id (a whole place takes its rooms along); the World book and the story keep them, their positions stay */
   hidden?: string[]
+  /** rooms (or places) the player hid from one map only, by level id (`main` = the first map); the other maps still show them (#521) */
+  hiddenOn?: Record<string, string[]>
 }
 
 export const emptyMap = (): PlaceMapData => ({ v: 1, nodes: {}, routes: [] })
@@ -208,7 +210,16 @@ export function cleanPlaceMap(v: unknown): PlaceMapData | null {
     const hidden = [...new Set(raw.hidden.filter((id): id is string => typeof id === 'string' && !!id && id.length <= 80))].slice(0, MAX_NODES)
     if (hidden.length) out.hidden = hidden
   }
-  return Object.keys(out.nodes).length || out.hidden || out.routes.length || out.picture || out.at || out.here || out.labels || out.icons || out.levels || out.name || out.scale ? out : null
+  if (raw.hiddenOn && typeof raw.hiddenOn === 'object' && !Array.isArray(raw.hiddenOn)) {
+    const on: Record<string, string[]> = {}
+    for (const [lv, ids] of Object.entries(raw.hiddenOn as Record<string, unknown>)) {
+      if (!lv || lv.length > 80 || !Array.isArray(ids)) continue
+      const list = [...new Set(ids.filter((id): id is string => typeof id === 'string' && !!id && id.length <= 80))].slice(0, MAX_NODES)
+      if (list.length) on[lv] = list
+    }
+    if (Object.keys(on).length) out.hiddenOn = on
+  }
+  return Object.keys(out.nodes).length || out.hidden || out.hiddenOn || out.routes.length || out.picture || out.at || out.here || out.labels || out.icons || out.levels || out.name || out.scale ? out : null
 }
 
 export interface MapNode {
@@ -446,15 +457,37 @@ export function setHidden(data: PlaceMapData | null, ids: readonly string[], hid
   return next.length ? { ...rest, hidden: next } : rest
 }
 
-export interface PlaceRow { id: string; name: string; emoji: string; spot: boolean; parentName: string | null; /** hidden because its whole place is */ viaParent: boolean; hidden: boolean }
+export interface PlaceRow { id: string; name: string; emoji: string; spot: boolean; parentName: string | null; /** hidden because its whole place is */ viaParent: boolean; hidden: boolean; /** hidden from the map `placeRows` was asked about only (#521) */ hiddenHere: boolean }
 
-/** Every active place for the "which places show" list: a whole place, then its rooms; `hidden` is what the maps do with it now. */
-export function placeRows(records: WorldRecord[], data: PlaceMapData | null): PlaceRow[] {
+/** What the player hid from one map only (#521). */
+export const hiddenOnIds = (data: PlaceMapData | null, level: string): Set<string> => new Set(data?.hiddenOn?.[level] ?? [])
+
+/** Hide places from one map only (`hide` true) or show them there again; the other maps are not touched. Returns the same object when nothing changes. */
+export function setHiddenOn(data: PlaceMapData | null, level: string, ids: readonly string[], hide: boolean): PlaceMapData | null {
+  const base = data ?? emptyMap()
+  const cur = base.hiddenOn?.[level] ?? []
+  const set = new Set(cur)
+  for (const id of ids) {
+    if (hide) set.add(id)
+    else set.delete(id)
+  }
+  const next = [...set].slice(-MAX_NODES)
+  if (next.length === cur.length && next.every((id, i) => id === cur[i])) return data
+  const { [level]: _old, ...others } = base.hiddenOn ?? {}
+  const on = next.length ? { ...others, [level]: next } : others
+  const { hiddenOn: _h, ...rest } = base
+  return Object.keys(on).length ? { ...rest, hiddenOn: on } : rest
+}
+
+/** Every active place for the "which places show" list: a whole place, then its rooms; `hidden` is what the maps do with it now,
+ *  `hiddenHere` whether map `level` alone leaves it out. */
+export function placeRows(records: WorldRecord[], data: PlaceMapData | null, level = MAIN_LEVEL): PlaceRow[] {
   const own = new Set(data?.hidden ?? [])
+  const here = hiddenOnIds(data, level)
   const nameOf = (r: WorldRecord) => cleanLabel(data?.labels?.[r.id]) ?? r.name
   const row = (r: WorldRecord, spot: boolean, parent: WorldRecord | null): PlaceRow => {
     const viaParent = !!parent && own.has(parent.id) && !own.has(r.id)
-    return { id: r.id, name: nameOf(r), emoji: placeKind(r.name, ...(r.aliases ?? [])).emoji, spot, parentName: parent ? nameOf(parent) : null, viaParent, hidden: own.has(r.id) || viaParent }
+    return { id: r.id, name: nameOf(r), emoji: placeKind(r.name, ...(r.aliases ?? [])).emoji, spot, parentName: parent ? nameOf(parent) : null, viaParent, hidden: own.has(r.id) || viaParent, hiddenHere: here.has(r.id) }
   }
   const out: PlaceRow[] = []
   for (const root of buildPlaceTree(records, null).roots) {
@@ -511,6 +544,8 @@ export function layoutLevels(allRecords: WorldRecord[], data: PlaceMapData | nul
     const memberIds = new Set(members.map((r) => r.id))
     const keep = new Set(memberIds)
     if (scaleOf(id) === 'town') for (const m of memberIds) for (const s of spotsOf.get(m) ?? []) keep.add(s)
+    // what the player hid from this map only (#521): left out here, kept on the other maps
+    for (const off of data?.hiddenOn?.[id] ?? []) keep.delete(off)
     const sub = ids.length > 1 ? records.filter((r) => keep.has(r.id)) : records
     const lay = layoutMap(sub, slice, hereId && keep.has(hereId) ? hereId : null)
     // the story's place on a map that does not hold it: the place this level's plan stands for
@@ -590,7 +625,8 @@ export function removeLevel(data: PlaceMapData | null, id: string): PlaceMapData
   if (!data?.levels?.some((l) => l.id === id)) return data
   const levels = data.levels.filter((l) => l.id !== id)
   const { levels: _l, ...rest } = data
-  return levels.length ? { ...rest, levels } : rest
+  const gone = setHiddenOn(rest, id, data.hiddenOn?.[id] ?? [], false) ?? rest
+  return levels.length ? { ...gone, levels } : gone
 }
 
 /**
