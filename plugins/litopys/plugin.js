@@ -9010,7 +9010,8 @@ export function consolidateNewCount(st) {
 
 /** Does the chat's Consolidate run by itself now: switched on, enough new facts, no run or proposal of its own waiting. */
 export function autoConsolidateDue(st, cfg) {
-  const on = cfg && (cfg.autoConsolidate === true || (cfg.autoConsolidate == null && cfg.proposals === "quiet"));
+  // on by default with quiet proposals and with the risky-only ones, as the switch shows (owner, #759 item 1)
+  const on = cfg && (cfg.autoConsolidate === true || (cfg.autoConsolidate == null && (cfg.proposals === "quiet" || cfg.proposals === "risky")));
   if (!on || !st || isObj(st.rebuild)) return false;
   if (isObj(st.consolidate) && st.consolidate.state === "working") return false;
   if (arr(st.proposals).some((p) => isObj(p) && p.status === "pending" && p.origin === "consolidate")) return false;
