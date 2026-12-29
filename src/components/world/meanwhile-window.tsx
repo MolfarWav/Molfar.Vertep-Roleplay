@@ -42,7 +42,7 @@ import { carrierLine, comingText, dueText, effectLine, logLine, newsLogLine, new
 
 export type MeanwhileTab = 'now' | 'rumours' | 'settings' | 'log'
 
-const FROM_KEY = { meanwhile: 'world.mw.from.meanwhile', world: 'world.mw.from.world', sensor: 'world.mw.from.sensor', litopys: 'world.mw.from.litopys', chat: 'world.mw.from.chat', default: 'world.mw.from.default', none: 'world.mw.from.none' } as const
+const FROM_KEY = { meanwhile: 'world.mw.from.meanwhile', helper: 'world.mw.from.helper', world: 'world.mw.from.world', sensor: 'world.mw.from.sensor', litopys: 'world.mw.from.litopys', chat: 'world.mw.from.chat', default: 'world.mw.from.default', none: 'world.mw.from.none' } as const
 const STATUS_TONE: Record<NewsStatus, ToneName | undefined> = { way: 'pink', wait: 'amber', told: 'emerald', secret: 'sky', draft: undefined, gone: undefined }
 const TRUTH_TONE = { true: 'emerald', twisted: 'amber', false: 'orange' } as const
 const TOUCH = 'max-md:min-h-11'

@@ -19,12 +19,14 @@ export interface CardTasks {
   maxOutput?: number
 }
 
-export type ModelSource = 'card' | 'app' | 'sensor' | 'default' | 'none'
+export type ModelSource = 'card' | 'app' | 'helper' | 'sensor' | 'default' | 'none'
 
-/** Which model runs a card's task, and why. `pick` is the editor's unsaved choice for this card. */
-export function resolveCardModel(pick: string | undefined, app: string | undefined, sensor: string | undefined, fallback: string | null | undefined): { model: string; source: ModelSource } {
+/** Which model runs a card's task, and why. `pick` is the editor's unsaved choice for this card; `helper` the app's
+ *  helper model (#570), tried before the sensor's. */
+export function resolveCardModel(pick: string | undefined, app: string | undefined, sensor: string | undefined, fallback: string | null | undefined, helper?: string): { model: string; source: ModelSource } {
   if (pick) return { model: pick, source: 'card' }
   if (app) return { model: app, source: 'app' }
+  if (helper?.trim()) return { model: helper.trim(), source: 'helper' }
   if (sensor) return { model: sensor, source: 'sensor' }
   if (fallback) return { model: fallback, source: 'default' }
   return { model: '', source: 'none' }

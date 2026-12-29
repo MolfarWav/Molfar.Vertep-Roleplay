@@ -20,6 +20,7 @@ import {
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Textarea } from '@/components/ui/textarea'
 import { loadForExport, loadOwnBooks, useApp } from '@/lib/store'
+import { cardHasSprites } from '@/lib/expressions'
 import { useGuidePlace } from '@/components/guide/place'
 import type { Character, Chat } from '@/lib/types'
 import { SectionPage } from '@/components/shell/section-page'
@@ -57,7 +58,7 @@ const cardTokens = (c: Character) => (c.stub ? c.tokens ?? 0 : estimateTokens(c.
 /** The card has a lorebook of its own or a linked one (books that were deleted do not count). */
 const hasBookIn = (c: Character, bookIds: Set<string>) => (!!c.embeddedLorebookId && bookIds.has(c.embeddedLorebookId)) || c.linkedLorebookIds.some((id) => bookIds.has(id))
 /** The card has sprites: a summary carries their count, a whole card the list. */
-const hasSprites = (c: Character) => (c.stub ? (c.spriteCount ?? 0) > 0 : c.expressions.some((e) => !!e.url))
+const hasSprites = (c: Character) => cardHasSprites(c)
 
 /** The Characters section, or the Groups section: the same
  *  page over one kind of card each, so a group is found in the menu rather

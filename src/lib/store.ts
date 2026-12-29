@@ -333,8 +333,10 @@ interface AppState {
    *  result comes back to the composer as a fill (never sent), with an Undo for the draft */
   polishDraft: (chatId: ID, text: string) => void
   continueReply: (chatId: ID) => void
-  forkChat: (chatId: ID, messageId: ID) => Promise<ID>
-  forkAndOpen: (chatId: ID, messageId: ID) => Promise<void>
+  /** `swipe`: the version of that message the branch starts from (absent = the one shown) */
+  forkChat: (chatId: ID, messageId: ID, swipe?: number) => Promise<ID>
+  /** never throws: a fork that fails says so in a toast, and nothing opens */
+  forkAndOpen: (chatId: ID, messageId: ID, swipe?: number) => Promise<void>
   /** resolves to whether the engine took the change */
   updateChat: (chatId: ID, patch: Partial<Chat>) => Promise<boolean>
   /** opts: the preset and picks the new-chat step chose (absent = the character's memory, else the default preset) */
@@ -1868,9 +1870,9 @@ export const useApp = create<AppState>()(
         const lastAsst = [...(chat?.messages ?? [])].reverse().find((m) => m.role === 'assistant' && !m.picture)
         void runGeneration(set, get, chatId, 'continue', {}, lastAsst ? { regenerateInto: lastAsst.id } : undefined)
       },
-      forkChat: async (chatId, messageId) => {
+      forkChat: async (chatId, messageId, swipe) => {
         const r = await j<{ meta: EngineChatMeta; messages: EngineMessage[] }>(`/chats/${encodeURIComponent(chatId)}/fork`, {
-          method: 'POST', body: JSON.stringify({ messageId }),
+          method: 'POST', body: JSON.stringify(Number.isInteger(swipe) ? { messageId, swipe } : { messageId }),
         })
         bumpMutate()
         const forked = uiChat(get, r.meta, r.messages ?? [])
@@ -1878,9 +1880,14 @@ export const useApp = create<AppState>()(
         toast.success(tNow('st.forked'))
         return forked.id
       },
-      forkAndOpen: async (chatId, messageId) => {
-        const id = await get().forkChat(chatId, messageId)
-        get().openChat(id)
+      forkAndOpen: async (chatId, messageId, swipe) => {
+        // forkChat says "Forked" itself once the branch exists (Molfar.Vertep#759)
+        try {
+          const id = await get().forkChat(chatId, messageId, swipe)
+          get().openChat(id)
+        } catch (e) {
+          toast.error(String((e as Error).message ?? e))
+        }
       },
       updateChat: (chatId, patch) => {
         bumpMutate()

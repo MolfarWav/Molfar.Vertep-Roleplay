@@ -24,7 +24,7 @@ import { useApp } from "@/lib/store"
 import { useFinePointer, useLastPointer, useTouchUi } from "@/hooks/use-touch-ui"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { uid } from "@/lib/tokens"
-import { splitDirections } from "@/lib/stage-directions"
+import { insertDirectionAt, splitDirections } from "@/lib/stage-directions"
 import { fileToRawDataUrl, j, storeAttachmentAsset } from "@/lib/engine"
 import { COMPOSER_INSERT } from "@/lib/agents"
 import { cn } from "@/lib/utils"
@@ -382,14 +382,12 @@ export function Composer({ chatId }: { chatId: ID }) {
     const el = textareaRef.current
     const from = el?.selectionStart ?? value.length
     const to = el?.selectionEnd ?? from
-    const lead = from > 0 && !/s/.test(value[from - 1] ?? "") ? " " : ""
-    const picked = value.slice(from, to)
-    const open = from + lead.length + 2
-    setValue(`${value.slice(0, from)}${lead}[[${picked}]]${value.slice(to)}`)
+    const next = insertDirectionAt(value, from, to)
+    setValue(next.value)
     // after the menu has closed and handed the focus back, put it in the box
     setTimeout(() => {
       el?.focus()
-      el?.setSelectionRange(open, open + picked.length)
+      el?.setSelectionRange(...next.select)
     }, 60)
   }
 

@@ -9,11 +9,13 @@
 export type HelperId = 'sensor' | 'soul' | 'cardTasks' | 'worldPlay' | 'worldBuild' | 'meanwhile' | 'direction' | 'library' | 'letters' | 'agents'
 
 /** Where a model comes from: the helper's own field, the app-wide Card tasks field, or another helper's field. */
-export type ModelSrc = 'own' | 'app' | 'sensor' | 'world' | 'litopys' | 'chat' | 'default' | 'none'
+export type ModelSrc = 'own' | 'app' | 'helper' | 'sensor' | 'world' | 'litopys' | 'chat' | 'default' | 'none'
 
 /** Every field a chain reads, as the app has it; '' = not set. `chat` is the model of one chat when it is known. */
 export interface HelperModelInputs {
   appDefault: string
+  /** the app's one model for background helpers (#570): right after a helper's own fields, before any borrowed one */
+  helper: string
   chat: string
   sensor: string
   cardTasks: string
@@ -29,7 +31,7 @@ export interface HelperModelInputs {
 }
 
 export const EMPTY_INPUTS: HelperModelInputs = {
-  appDefault: '', chat: '', sensor: '', cardTasks: '', worldPlay: '', worldBuild: '', meanwhile: '', direction: '', library: '', letters: '', agents: '',
+  appDefault: '', helper: '', chat: '', sensor: '', cardTasks: '', worldPlay: '', worldBuild: '', meanwhile: '', direction: '', library: '', letters: '', agents: '',
 }
 
 export interface HelperRow {
@@ -58,26 +60,28 @@ function walk(steps: { source: ModelSrc; model: string; chat?: boolean }[]): { m
 }
 
 const HELPERS: { id: HelperId; scope: 'all' | 'chat'; perItem: boolean; steps: (i: HelperModelInputs) => { source: ModelSrc; model: string; chat?: boolean }[] }[] = [
-  // Dashboard sensor: its own, else the chat's (plugins/relations `sensorModel`)
-  { id: 'sensor', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.sensor }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
+  // Every chain tries the helper model (#570) right after the helper's own fields, so while it is set nothing borrows the
+  // sensor's or another helper's model, and while it is empty every chain is what it was.
+  // Dashboard sensor: its own, else the chat's (plugins/relations `askSensor`)
+  { id: 'sensor', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.sensor }, { source: 'helper', model: i.helper }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
   // Soul rating: the card's own, Card tasks, sensor, chat, default (plugins/relations `soulModel`)
-  { id: 'soul', scope: 'all', perItem: true, steps: (i) => [{ source: 'app', model: i.cardTasks }, { source: 'sensor', model: i.sensor }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
+  { id: 'soul', scope: 'all', perItem: true, steps: (i) => [{ source: 'app', model: i.cardTasks }, { source: 'helper', model: i.helper }, { source: 'sensor', model: i.sensor }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
   // Structure it, Fill empty: the card's own, Card tasks, sensor, default (plugins/profile `resolveTaskModel`)
-  { id: 'cardTasks', scope: 'all', perItem: true, steps: (i) => [{ source: 'app', model: i.cardTasks }, { source: 'sensor', model: i.sensor }, { source: 'default', model: i.appDefault }] },
+  { id: 'cardTasks', scope: 'all', perItem: true, steps: (i) => [{ source: 'app', model: i.cardTasks }, { source: 'helper', model: i.helper }, { source: 'sensor', model: i.sensor }, { source: 'default', model: i.appDefault }] },
   // World DM after replies: World, sensor, Library, chat, default (plugins/world `playModel`)
-  { id: 'worldPlay', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.worldPlay }, { source: 'sensor', model: i.sensor }, { source: 'litopys', model: i.library }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
+  { id: 'worldPlay', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.worldPlay }, { source: 'helper', model: i.helper }, { source: 'sensor', model: i.sensor }, { source: 'litopys', model: i.library }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
   // World build: World's build model, chat, default (plugins/world `buildModel`)
-  { id: 'worldBuild', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.worldBuild }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
+  { id: 'worldBuild', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.worldBuild }, { source: 'helper', model: i.helper }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
   // Meanwhile: its own, World, sensor, Library, chat, default (plugins/meanwhile `modelFor`)
-  { id: 'meanwhile', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.meanwhile }, { source: 'world', model: i.worldPlay }, { source: 'sensor', model: i.sensor }, { source: 'litopys', model: i.library }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
-  // Direction: its own, nothing else: an empty field means it does not run (plugins/direction)
+  { id: 'meanwhile', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.meanwhile }, { source: 'helper', model: i.helper }, { source: 'world', model: i.worldPlay }, { source: 'sensor', model: i.sensor }, { source: 'litopys', model: i.library }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
+  // Direction: its own, nothing else, not even the helper model: an empty field means it does not run (plugins/direction)
   { id: 'direction', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.direction }] },
   // Library (Litopys): its own, else the chat's (plugins/litopys)
-  { id: 'library', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.library }, { source: 'chat', model: i.chat, chat: true }] },
+  { id: 'library', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.library }, { source: 'helper', model: i.helper }, { source: 'chat', model: i.chat, chat: true }] },
   // Letters: its own, Library, default (plugins/letters `letterModelSource`)
-  { id: 'letters', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.letters }, { source: 'litopys', model: i.library }, { source: 'default', model: i.appDefault }] },
+  { id: 'letters', scope: 'all', perItem: false, steps: (i) => [{ source: 'own', model: i.letters }, { source: 'helper', model: i.helper }, { source: 'litopys', model: i.library }, { source: 'default', model: i.appDefault }] },
   // Agents: the agent's own role model, the Agents model, sensor, chat, default (plugins/agents `modelFor`)
-  { id: 'agents', scope: 'all', perItem: true, steps: (i) => [{ source: 'own', model: i.agents }, { source: 'sensor', model: i.sensor }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
+  { id: 'agents', scope: 'all', perItem: true, steps: (i) => [{ source: 'own', model: i.agents }, { source: 'helper', model: i.helper }, { source: 'sensor', model: i.sensor }, { source: 'chat', model: i.chat, chat: true }, { source: 'default', model: i.appDefault }] },
 ]
 
 /** The helper's model in force and where it comes from, for every helper, in the order the page lists them. */

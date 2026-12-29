@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { MagnifyingGlass } from '@phosphor-icons/react'
 import { AGENT_CARDS } from '@/canvas-kit/boards/agent'
+import { cardLabel } from '@/components/canvas/forge/card-label'
 import { SHOW_BY_KIND } from '@/canvas-kit/boards/agent-check.js'
 import { Input } from '@/components/ui/input'
 import { useT } from '@/hooks/use-t'
@@ -27,7 +28,7 @@ export function Palette({ onAdd }: { onAdd: (type: string) => void }) {
   const needle = q.trim().toLowerCase()
   const groups = GROUPS.map((g) => ({
     ...g,
-    types: g.types.filter((type) => !needle || `${AGENT_CARDS[type]?.label} ${t(`fg.hint.${type}` as MsgKey)}`.toLowerCase().includes(needle)),
+    types: g.types.filter((type) => !needle || `${AGENT_CARDS[type]?.label} ${cardLabel(t, type)} ${t(`fg.hint.${type}` as MsgKey)}`.toLowerCase().includes(needle)),
   })).filter((g) => g.types.length)
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2.5" data-testid="forge-palette">
@@ -49,7 +50,7 @@ export function Palette({ onAdd }: { onAdd: (type: string) => void }) {
             >
               <i className="w-1.5 shrink-0 rounded-sm" style={{ background: `var(${AGENT_CARDS[type]?.colorVar ?? '--k-data'})` }} aria-hidden="true" />
               <span className="min-w-0 text-[13px] font-medium leading-tight">
-                {AGENT_CARDS[type]?.label ?? type}
+                {cardLabel(t, type)}
                 <small className="block text-caption font-normal leading-snug text-muted-foreground">{t(`fg.hint.${type}` as MsgKey)}</small>
               </span>
             </button>

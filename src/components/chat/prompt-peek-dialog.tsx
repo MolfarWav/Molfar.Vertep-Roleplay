@@ -15,7 +15,8 @@ type Preview = Awaited<ReturnType<typeof promptPreview>>
 
 /** The block's place against the cache cut: words, not only a colour. */
 function CacheTag({ state, within }: { state: CacheState; within: number }) {
-  const text = state === 'cached' ? 'cached' : state === 'partial' ? `cache ends ~${Math.round(within * 100)}% in` : 'full price'
+  const t = useT()
+  const text = state === 'cached' ? t('peek.cache.cached') : state === 'partial' ? t('peek.cache.endsIn', { n: Math.round(within * 100) }) : t('peek.cache.full')
   return (
     <span
       className={cn(

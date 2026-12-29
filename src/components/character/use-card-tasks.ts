@@ -20,6 +20,7 @@ export function useCardTasks(owner: TasksOwner) {
   const models = useApp((s) => s.models)
   const appModel = useApp((s) => s.settings.cardTasks?.model ?? '')
   const fallback = useApp((s) => s.model)
+  const helperModel = useApp((s) => s.settings.helperModel ?? '')
   const persona = typeof owner === 'string' ? null : owner
   const characterId = typeof owner === 'string' ? owner : null
   const ownerId = persona?.personaId ?? characterId ?? ''
@@ -58,7 +59,7 @@ export function useCardTasks(owner: TasksOwner) {
     setEditState(personaSaved ?? {})
   }, [personaSaved])
 
-  const resolved = useMemo(() => resolveCardModel(edit.model, appModel, sensor, fallback), [edit.model, appModel, sensor, fallback])
+  const resolved = useMemo(() => resolveCardModel(edit.model, appModel, sensor, fallback, helperModel), [edit.model, appModel, sensor, fallback, helperModel])
   const info = useMemo(() => models.find((m) => m.ref === resolved.model) ?? null, [models, resolved.model])
   const dirty = loaded && !persona && !sameTasks(saved, edit)
 

@@ -418,6 +418,24 @@ describe("rp studio engine: chats + swipes", () => {
     expect((after.json.messages as unknown[])).toHaveLength(5);
   }, 30_000);
 
+  it("a branch from one version of a message ends on that version (#759)", async () => {
+    const m = mockHost();
+    const made = await drive(engineUrl, { method: "POST", path: "/chats", body: { characterId: "aria" } }, m);
+    const id = (made.json.meta as { id: string }).id;
+    const greet = (made.json.messages as { id: string; swipes: string[]; swipe: number }[])[0]!;
+    expect(greet.swipes.length).toBeGreaterThan(2);
+    const fork = await drive(engineUrl, { method: "POST", path: `/chats/${id}/fork`, body: { messageId: greet.id, swipe: 2 } }, m);
+    expect(fork.status).toBe(201);
+    const f = (fork.json.messages as { text: string; swipe: number; swipes: string[] }[])[0]!;
+    expect(f.swipe).toBe(2);
+    expect(f.text).toBe((await drive(engineUrl, { method: "GET", path: `/chats/${(fork.json.meta as { id: string }).id}` }, m)).json.messages[0].swipes[2]);
+    // the original keeps the version it showed
+    const after = await drive(engineUrl, { method: "GET", path: `/chats/${id}` }, m);
+    expect((after.json.messages as { swipe: number }[])[0]!.swipe).toBe(greet.swipe);
+    const bad = await drive(engineUrl, { method: "POST", path: `/chats/${id}/fork`, body: { messageId: greet.id, swipe: 9 } }, m);
+    expect(bad.status).toBe(400);
+  }, 30_000);
+
   it("a card save without sprite images keeps the images already stored", async () => {
     const m = mockHost();
     const put = (studio: Record<string, unknown>) =>

@@ -592,3 +592,8 @@ export function parseEmotionAssetName(asset: string): { name: string; character?
   if (parts.length === 2) return { name: parts[1]!.trim(), ...outfitOf(parts[0]!) }
   return { name: parts.slice(2).join('__').trim(), character: parts[0]!.trim(), ...outfitOf(parts[1]!) }
 }
+
+/** Whether a card has sprites (an expression with a picture): a summary card counts them, a whole card lists them.
+ *  The Characters list and the Marketplace's Emotions badge read it (Molfar.Vertep#432). */
+export const cardHasSprites = (c: { stub?: true; spriteCount?: number; expressions: readonly { url: string | null }[] }): boolean =>
+  c.stub ? (c.spriteCount ?? 0) > 0 : c.expressions.some((e) => !!e.url)

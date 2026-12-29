@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CornersOut, Minus, Plus, X } from '@phosphor-icons/react'
 import { AGENT_BOARD, AGENT_CARDS } from '@/canvas-kit/boards/agent'
+import { cardLabel, cardTitle } from '@/components/canvas/forge/card-label'
 import { canConnect, connect, moveNode, removeEdge, splitEnd } from '@/canvas-kit/graph'
 import type { CanvasNode, Graph } from '@/canvas-kit/graph'
 import { Button } from '@/components/ui/button'
@@ -338,7 +339,7 @@ export function AgentBoard({ probe, graph, editable, onChange, onRemoveNode, sel
               role="button"
               tabIndex={-1}
               aria-pressed={selected}
-              aria-label={n.title}
+              aria-label={cardTitle(t, n)}
               className={cn(
                 'absolute select-none rounded-lg border bg-card shadow-md',
                 selected ? 'border-cta ring-2 ring-cta/60' : bad?.errors ? 'border-destructive' : 'border-border',
@@ -353,8 +354,8 @@ export function AgentBoard({ probe, graph, editable, onChange, onRemoveNode, sel
               style={{ left: at.x, top: at.y, width: W, height: h }}
             >
               <div className="flex items-center gap-2 rounded-t-lg border-b border-border pl-2.5 pr-2" style={{ height: HEAD, borderLeft: `5px solid ${color}` }}>
-                <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{n.title}</span>
-                <span className="shrink-0 text-caption text-muted-foreground">{calls ? t('fg.board.call', { n: calls }) : (AGENT_CARDS[n.type]?.label ?? n.type)}</span>
+                <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{cardTitle(t, n)}</span>
+                <span className="shrink-0 text-caption text-muted-foreground">{calls ? t('fg.board.call', { n: calls }) : cardLabel(t, n.type)}</span>
               </div>
               {rows > 0 ? (
                 <div className="relative" style={{ height: rows * ROW + PAD * 2, paddingTop: PAD }}>

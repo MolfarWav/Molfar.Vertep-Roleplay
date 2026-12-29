@@ -663,7 +663,7 @@ export const MessageRow = memo(function MessageRow({
       case 'translate': if (message.translation) setMessageTranslation(chat.id, message.id, null); else void translate(); break
       case 'speak': speak(); break
       case 'bookmark': toggleBookmark(chat.id, message.id, t('msg.bookmarkAt', { n: place })); break
-      case 'fork': void forkAndOpen(chat.id, message.id); toast.success(t('msg.branched')); break
+      case 'fork': void forkAndOpen(chat.id, message.id); break
       case 'genData': setGenOpen(true); break
       case 'peek': setPeekOpen(true); break
       case 'scene': setSceneOpen(true); break
@@ -1160,7 +1160,7 @@ export const MessageRow = memo(function MessageRow({
               // prefer the snapshot taken at generation time; the live preset
               // is only a fallback and says so
               const p = (swipe?.params ?? {}) as { temperature?: number; max_tokens?: number; params?: Record<string, number> }
-              const src = swipe?.params ? 'at generation' : 'current preset'
+              const src = swipe?.params ? t('u.messageRow.atGeneration') : t('u.messageRow.currentPreset')
               const topP = p.params?.top_p
               return (
                 <>
@@ -1192,7 +1192,7 @@ function SwipeCard({ chatId, messageId, index, active, content, model, onPick }:
         {active && <Badge variant="secondary">{t('u.messageRow.active')}</Badge>}
         <div className="ml-auto flex gap-1">
           <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={onPick}>{t('u.messageRow.use')}</Button>
-          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => { void forkAndOpen(chatId, messageId); toast.success(t('u.messageRow.branchedFromSwipe')) }}>{t('u.messageRow.branch')}</Button>
+          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => void forkAndOpen(chatId, messageId, index)}>{t('u.messageRow.branch')}</Button>
           <Button variant="ghost" size="sm" className="h-6 px-2 text-xs text-destructive" onClick={() => deleteSwipe(chatId, messageId, index)}>{t('u.messageRow.delete')}</Button>
         </div>
       </div>

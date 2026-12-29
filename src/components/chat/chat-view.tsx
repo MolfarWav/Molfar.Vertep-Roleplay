@@ -465,12 +465,20 @@ export function ChatView() {
   // TTS auto-play: speak each NEW assistant message once (not while streaming),
   // in the voice of whoever spoke it — a group turn is a different card than
   // the chat's own, and a per-character voice has to hold here too
-  const spokenRef = useRef<string | null>(null)
+  // What is already in a chat when it opens was not said just now, so it is not read aloud (Molfar.Vertep#759):
+  // the first look at a chat only notes its last message, and a transcript still loading waits for its messages.
+  const spokenRef = useRef<{ chat: string; msg: string | null } | null>(null)
   useEffect(() => {
-    if (!settings.tts.autoPlay || settings.tts.provider === 'None' || isStreaming || !chat) return
+    if (!chat) return
     const last = chat.messages[chat.messages.length - 1]
-    if (!last || last.role !== 'assistant' || spokenRef.current === last.id) return
-    spokenRef.current = last.id
+    if (spokenRef.current?.chat !== chat.id) {
+      if (!last && (chat.messageCount ?? 0) > 0) return
+      spokenRef.current = { chat: chat.id, msg: last?.id ?? null }
+      return
+    }
+    if (!settings.tts.autoPlay || settings.tts.provider === 'None' || isStreaming) return
+    if (!last || last.role !== 'assistant' || spokenRef.current.msg === last.id) return
+    spokenRef.current = { chat: chat.id, msg: last.id }
     const speaker = characters.find((c) => c.id === (last.characterId ?? chat.characterId))
     speakText(last.swipes[last.activeSwipe]?.content ?? '', voiceFor(settings.tts, speaker), `${chat.id}:${last.id}`)
       .catch((e: Error) => toast.error(t('ce.ttsFailed', { why: e.message })))

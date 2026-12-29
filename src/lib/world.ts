@@ -16,7 +16,7 @@ export type WorldCarrySource = 'sensor' | 'dm'
 export type WorldLevel = 'off' | 'chronicler' | 'living' | 'director' | 'antagonist' | 'anime' | 'fanservice' | 'chaos'
 
 /** Where a model in force comes from: the World's own setting, the Dashboard sensor's, Litopys's, the chat's, the app's default. */
-export type WorldModelFrom = 'world' | 'sensor' | 'litopys' | 'chat' | 'default'
+export type WorldModelFrom = 'world' | 'helper' | 'sensor' | 'litopys' | 'chat' | 'default'
 export interface WorldModelPick { model: string; from: WorldModelFrom }
 
 export interface WorldUsage { input: number; output: number; cost: number }
