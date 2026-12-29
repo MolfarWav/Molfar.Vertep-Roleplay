@@ -73,3 +73,33 @@ describe("hidden places", () => {
     expect(hid.nodes).toEqual(d.nodes);
   });
 });
+
+describe("hidden from one map only (#521)", () => {
+  it("is kept clean, set and unset per map, and the same object comes back when nothing changes", async () => {
+    const { setHiddenOn, hiddenOnIds } = await import("../src/lib/place-map");
+    expect(cleanPlaceMap({ hiddenOn: { main: ["a", "a", 3, ""], x: "no" } })?.hiddenOn).toEqual({ main: ["a"] });
+    const d = setHiddenOn(null, "main", [corridor.id], true)!;
+    expect([...hiddenOnIds(d, "main")]).toEqual([corridor.id]);
+    expect(hiddenOnIds(d, "other").size).toBe(0);
+    expect(setHiddenOn(d, "main", [corridor.id], true)).toBe(d);
+    expect(setHiddenOn(d, "main", [corridor.id], false)?.hiddenOn).toBeUndefined();
+  });
+
+  it("leaves a room off that map and keeps it on the others", async () => {
+    const { setHiddenOn, removeLevel } = await import("../src/lib/place-map");
+    const two = addLevel(setMembers(null, records, "main", [flat.id, park.id]), records, { name: "Flat plan", scale: "town" });
+    const lv = two.id!;
+    const both = setMembers(two.data, records, lv, [flat.id]);
+    const hid = setHiddenOn(both, "main", [kitchen.id], true)!;
+    const lays = layoutLevels(records, hid, null).layouts;
+    const on = (id: string) => lays.find((l) => l.id === id)!.nodes.map((x) => x.id);
+    expect(on("main")).not.toContain(kitchen.id);
+    expect(on("main")).toContain(corridor.id);
+    expect(on(lv)).toContain(kitchen.id);
+    expect(placeRows(records, hid, "main").find((r) => r.id === kitchen.id)).toMatchObject({ hidden: false, hiddenHere: true });
+    expect(placeRows(records, hid, lv).find((r) => r.id === kitchen.id)?.hiddenHere).toBe(false);
+    // a map that goes takes its own list with it
+    const gone = removeLevel(setHiddenOn(hid, lv, [corridor.id], true), lv);
+    expect(gone?.hiddenOn).toEqual({ main: [kitchen.id] });
+  });
+});
