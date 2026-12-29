@@ -7,9 +7,20 @@ import { mergeArticles, type ArticleEntry, type Tip, type Tour } from './guide'
 import articles from './help-articles.json'
 
 /** This build's version: keep equal to manifest.json (a test checks it). */
-export const APP_VERSION = '4.231.1'
+export const APP_VERSION = '4.232.0'
 
 const HAND_TIPS: Tip[] = [
+  {
+    id: 'new.helper-model',
+    since: '4.232.0',
+    help: 'setup',
+    keywords: { en: 'helper model helpers all one model background dashboard world library agents models page', uk: 'модель помічників помічники усі одна модель фонові дашборд світ бібліотека агенти сторінка моделі' },
+    title: { en: 'One model for all helpers', uk: 'Одна модель для всіх помічників' },
+    body: {
+      en: 'Game setup, Models has Helpers (all): one model for the Dashboard, the World, the Library, Meanwhile, Letters, Agents and Character writing. A helper with its own model keeps it. Left empty, nothing changes.',
+      uk: '«Налаштувати гру», «Моделі» має «Помічники (усі)»: одна модель для Дашборда, Світу, Бібліотеки, «Тим часом», Листів, Агентів і роботи з персонажами. Помічник із власною моделлю лишає її. Порожнє поле нічого не змінює.',
+    },
+  },
   {
     id: 'new.tag-twins',
     since: '4.230.0',

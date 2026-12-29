@@ -2,6 +2,21 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.232.0 (2026-12-29)
+
+One model for all helpers, the persona on chat rows, and the small bugs found while checking the Help articles.
+
+- New: **Helpers (all) on the Models page** (Molfar.Vertep#570). One model for every background helper: the Dashboard, the World (play and build), the Library, Meanwhile, Letters, Agents and Character writing. A helper's own model still comes first, and while this one is set no helper borrows the Dashboard's model any more. Left empty, every helper keeps its own fallbacks, so nothing changes after the update. Direction stays off until it has a model of its own.
+- New: **a chat's row in Chats names its persona** when you have more than one (Molfar.Vertep#432).
+- New: **the Marketplace's Emotions badge also shows after a download** when the card turns out to bring sprites, for sites that do not flag them (Molfar.Vertep#432).
+- New: **"Version arrows on every reply"** in Roleplay settings, Chat behaviour: the arrows and the counter under every reply, not only the newest (Molfar.Vertep#759).
+- Fixed: **"Only narrate quotes" reads curly quotes, „these“, «these» and dash dialogue**, without the narrator's words between the dashes. It used to know only straight quotes and read such replies in full (Molfar.Vertep#759).
+- Fixed: **auto-play no longer reads a chat's last reply again when you open the chat** (Molfar.Vertep#759).
+- Fixed: **"Branch" on one version of a reply starts the new chat on that version**; it used to take the version shown. "Branched" shows once the branch exists, and a failed branch says why (Molfar.Vertep#759).
+- Fixed: the + menu's Stage direction put a second space after a space and none after a word ending in "s" (Molfar.Vertep#759).
+- Fixed: English left in the Ukrainian interface: the hints of the Profile tab's buttons, the headings of the model list, the agent card names, the cache words of Prompt peek and the sampler source in Generation data. One Ukrainian name each for backgrounds (Тла), auto-lock and the Library's log (Molfar.Vertep#759).
+- For developers: `ui.helperModel` in `settings.json`; each plugin's chain reads it with its own `helperModelOf` (Litopys: `cfg.helperModel` from `loadConfig`, never stored, and `litModel`). `POST /chats/:id/fork` takes `swipe`. `spokenLines` in `src/lib/tts-clean.ts`, `insertDirectionAt` in `src/lib/stage-directions.ts`, `rowPersonaName` in `src/lib/chat-persona.ts`, `cardHasSprites` in `src/lib/expressions.ts`.
+
 ## 4.231.1 (2026-12-29)
 
 One line under a reply on a phone.
