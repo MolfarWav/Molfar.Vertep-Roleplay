@@ -2,6 +2,16 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.233.0 (2026-12-29)
+
+Group voices side by side, rumours that follow friendships, a room off one map, and Tidy facts on its own with "Only risky ones".
+
+- New: **Same news, different reaction** in the group editor's Members tab (Molfar.Vertep#404). Write one piece of news and each member who is not muted answers it once, side by side, with the model that writes this group's chats. The line under the button says how many model calls it takes (one per member, at most 12). Nothing is saved: it is a check that the members sound different.
+- New: **a rumour spreads by who the people are** (Molfar.Vertep#564). A talkative character (the Soul's introvert to extrovert scale) passes a rumour on more often, a quiet one less, and it goes first to the people the teller is close to on the Dashboard; strangers and enemies hear it less. A pass still makes one model call.
+- New: **hide a room on one map only** (Molfar.Vertep#521). With several maps, a room's menu has "Hide this room from this map only": it stays on the other maps. The list of hidden places marks it "hidden on this map" and has "Show here".
+- Changed: **Library, "Tidy facts automatically" is on by default with "Only risky ones" too**, as the switch already showed (Molfar.Vertep#759). With "Ask me first" it stays off unless you turn it on.
+- Checked: typecheck, the new tests and the whole suite (the 6 known failures of a full run only); not checked: a browser, a real model.
+
 ## 4.232.0 (2026-12-29)
 
 One model for all helpers, the persona on chat rows, and the small bugs found while checking the Help articles.
