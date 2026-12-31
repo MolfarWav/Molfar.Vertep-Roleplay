@@ -698,6 +698,16 @@ export function readJson(fsx, path, dflt) {
     return dflt;
   }
 }
+/** The app's one model for background helpers (settings.json `ui.helperModel`, Molfar.Vertep#570), '' when not set.
+ *  A helper's own field comes before it; once it is set, no helper borrows another one's model any more. */
+const helperModelOf = (fsx) => {
+  const s = readJson(fsx, "settings.json", null);
+  const m = isObj(s) && isObj(s.ui) && typeof s.ui.helperModel === "string" ? s.ui.helperModel.trim() : "";
+  return /^\S{1,200}$/.test(m) ? m : "";
+};
+
+/** The model Litopys asks: its own, else the helper model (#570, on a config from `loadConfig`), else the chat's. */
+export const litModel = (cfg, meta) => str(cfg && cfg.model) || str(cfg && cfg.helperModel) || str(meta && meta.model);
 
 export function isObj(v) {
   return v !== null && typeof v === "object" && !Array.isArray(v);
@@ -2293,6 +2303,8 @@ export function loadConfig(fsx) {
   const stored = storedConfig(fsx);
   const scene = { ...DEFAULT_CONFIG.scene, ...(isObj(stored.scene) ? stored.scene : {}) };
   const cfg = { ...DEFAULT_CONFIG, ...DEFAULT_PROMPTS, ...stored };
+  // derived, never stored (patchConfig starts from the stored file): the app's helper model (#570)
+  cfg.helperModel = helperModelOf(fsx);
   cfg.scene = {
     minMessages: clamp(scene.minMessages, 1, 40),
     maxMessages: clamp(scene.maxMessages, 10, 200),
@@ -3409,7 +3421,7 @@ export function knownFactsFor(facts, sceneText) {
 export function buildWorkerRequest(st, work, line, dash, cfg, meta, opts = {}) {
   const scene = work.scene;
   const who = opts.names || {};
-  const model = cfg.model && str(cfg.model) ? str(cfg.model) : meta && meta.model ? meta.model : "";
+  const model = litModel(cfg, meta);
   const parts = [];
 
   // Previous chapter
@@ -8062,7 +8074,7 @@ export function onTick(_ctx, host) {
           st.cut = { upTo, count: cut, at: now };
           changed = true;
         }
-        const model = str(chatCfg.model) || str(meta.model);
+        const model = litModel(chatCfg, meta);
         const works = workList(gen, line, dash, chatCfg, Infinity, model);
         const work = works[0] || null;
         // M4a+: closed scenes left, for the worker line and the chat list
@@ -8407,7 +8419,7 @@ export function arcKey(chatId, job) {
 }
 
 export function buildArcRequest(job, cfg, meta, who = {}) {
-  const model = cfg.model && str(cfg.model) ? str(cfg.model) : meta && meta.model ? meta.model : "";
+  const model = litModel(cfg, meta);
   const parts = job.chapters.map((ch, i) => "Chapter " + (i + 1) + (str(ch.label) ? ": " + str(ch.label) : "") + "\n" + str(ch.text));
   const systemPrompt =
     (cfg.arc || DEFAULT_PROMPTS.arc) + "\n\nSize: the arc text must be at most " + cfg.arcWords + " words.\n\nOutput shape\n" + ARC_SHAPE;
@@ -8794,7 +8806,7 @@ export function mergeAnchors(parts, anchorsOf) {
  * fold rule is added and the small facts are marked, so the model knows which may be folded.
  */
 export function buildConsolidateRequest(facts, cfg, meta, anchorsOf, who = {}, partsOf = null) {
-  const model = cfg && cfg.model && str(cfg.model) ? str(cfg.model) : meta && meta.model ? meta.model : "";
+  const model = litModel(cfg, meta);
   const fold = !!(cfg && cfg.foldFacts === true);
   const lines = facts.map((f) => {
     const at = typeof anchorsOf === "function" ? arr(anchorsOf(f)).map(anchorText).filter(Boolean).join("; ") : "";
@@ -8998,7 +9010,8 @@ export function consolidateNewCount(st) {
 
 /** Does the chat's Consolidate run by itself now: switched on, enough new facts, no run or proposal of its own waiting. */
 export function autoConsolidateDue(st, cfg) {
-  const on = cfg && (cfg.autoConsolidate === true || (cfg.autoConsolidate == null && cfg.proposals === "quiet"));
+  // on by default with quiet proposals and with the risky-only ones, as the switch shows (owner, #759 item 1)
+  const on = cfg && (cfg.autoConsolidate === true || (cfg.autoConsolidate == null && (cfg.proposals === "quiet" || cfg.proposals === "risky")));
   if (!on || !st || isObj(st.rebuild)) return false;
   if (isObj(st.consolidate) && st.consolidate.state === "working") return false;
   if (arr(st.proposals).some((p) => isObj(p) && p.status === "pending" && p.origin === "consolidate")) return false;
@@ -9084,7 +9097,7 @@ export function summaryRecord(st) {
 const summarySig = (parts) => fnv1a(parts.map((p) => p.label + "|" + p.text).join(String.fromCharCode(1)));
 
 export function buildSummaryRequest(parts, cfg, meta, who = {}) {
-  const model = cfg && cfg.model && str(cfg.model) ? str(cfg.model) : meta && meta.model ? meta.model : "";
+  const model = litModel(cfg, meta);
   const total = parts.reduce((n, p) => n + p.text.length, 0);
   // a long record is cut evenly, so the first and the last parts both reach the model
   const each = total > SUMMARY_CHARS ? Math.max(200, Math.floor(SUMMARY_CHARS / parts.length)) : Infinity;
@@ -11103,7 +11116,7 @@ export function freeRuns(st, line) {
 
 /** msgs: [{ no, name, text }] (no = the message's number in the line, from 1). */
 export function buildSuggestRequest(msgs, cfg, meta, who = {}) {
-  const model = cfg && cfg.model && str(cfg.model) ? str(cfg.model) : meta && meta.model ? meta.model : "";
+  const model = litModel(cfg, meta);
   const lines = msgs.map((m) => "#" + m.no + " [" + m.name + "] " + cutMiddle(str(m.text).replace(/\s+/g, " ").trim(), SUGGEST_MSG_CHARS));
   const req = {
     systemPrompt: SUGGEST_PROMPT + "\n\nOutput shape (JSON only)\n" + SUGGEST_SHAPE,
@@ -11519,7 +11532,7 @@ export function chatView(fsx, chatId) {
   const globalCfg = loadConfig(fsx);
   const cfg = withChatConfig(globalCfg, st);
   const gen = st ? (isObj(st.rebuild) ? st.rebuild : st) : null;
-  const model = str(cfg.model) || str(rc.meta.model);
+  const model = litModel(cfg, rc.meta);
   const next = gen ? countWork(gen, line, readDash(fsx, chatId), cfg, model) : 0;
   const chapters = [];
   for (const ch of st ? st.chapters : []) {
@@ -11604,11 +11617,13 @@ export function handleRoute(req, host) {
     return { status: 200, json: view };
   }
   // the config answers carry `custom`: which prompts differ from the default
+  // `helperModel` is the app's setting (#570), read into the config for the workers: the route answers only Litopys's own
   if (path === "/litopys/config" && req.method === "GET") {
-    return { status: 200, json: { ...loadConfig(fsx), custom: customPrompts(fsx) } };
+    const { helperModel: _app, ...cfg } = loadConfig(fsx);
+    return { status: 200, json: { ...cfg, custom: customPrompts(fsx) } };
   }
   if (path === "/litopys/config" && req.method === "PUT") {
-    const cfg = patchConfig(fsx, req.body || {});
+    const { helperModel: _app, ...cfg } = patchConfig(fsx, req.body || {});
     return { status: 200, json: { ...cfg, custom: customPrompts(fsx) } };
   }
   if (path === "/litopys/rebuild" && req.method === "POST") {
@@ -11647,7 +11662,7 @@ export function handleRoute(req, host) {
   if (path === "/litopys/habits" && req.method === "POST") return chatHabitRoute(fsx, req.body);
   if (path === "/litopys/config/prompts" && req.method === "DELETE") {
     const key = req.query && typeof req.query.key === "string" ? req.query.key : "";
-    const cfg = resetPrompts(fsx, key);
+    const { helperModel: _app, ...cfg } = resetPrompts(fsx, key);
     return { status: 200, json: { ...cfg, custom: customPrompts(fsx) } };
   }
   return null;

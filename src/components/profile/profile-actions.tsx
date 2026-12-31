@@ -9,7 +9,7 @@ import type { VisionModel } from '@/components/character/structure-draft'
  *  with a profile already there still learns that these fields write the text chats read (GitHub #530). */
 export function ProfileIntro({ mode, free, onFree }: { mode: 'character' | 'persona'; free: boolean; onFree: (on: boolean) => void }) {
   const t = useT()
-  const text = mode === 'persona' ? "the persona's description" : "the card's Description and Personality"
+  const text = mode === 'persona' ? t('u.profileActions.personaText') : t('u.profileActions.cardText')
   return (
     <div className="flex flex-col gap-2 rounded-lg border border-border p-3" data-testid="profile-intro">
       <p className="text-xs text-muted-foreground">
@@ -52,20 +52,20 @@ export function ProfileActions({ textModel, vision, hasPortrait, busy, structure
   extra?: ReactNode
 }) {
   const t = useT()
-  const text = textModel || 'no model set (see Models)'
-  const picture = vision.value === 'none'
-    ? ' The portrait is not sent (Models: Don\'t read).'
+  const text = textModel || t('u.profileActions.noModel')
+  const picture = ` ${vision.value === 'none'
+    ? t('u.profileActions.picNotSent')
     : !vision.active
-      ? ' No connected model reads pictures, so Appearance comes from the text.'
+      ? t('u.profileActions.picNoReader')
       : hasPortrait
-        ? ` Appearance reads the portrait with ${vision.named(vision.active)}.`
-        : ' This card has no portrait, so Appearance comes from the text.'
+        ? t('u.profileActions.picReads', { model: vision.named(vision.active) })
+        : t('u.profileActions.picNone')}`
   const readerName = vision.reader ? vision.named(vision.reader) : ''
   return (
     <div className="@container" data-testid="profile-actions">
       <div className="grid gap-3 @lg:grid-cols-3">
         {structure && (
-          <Cell hint={`${t('u.profileActions.structureHint')} ${t('u.profileActions.textModelLabel')} ${text}.${t('u.profileActions.reviewNote')}`}>
+          <Cell hint={`${t('u.profileActions.structureHint')} ${t('u.profileActions.textModelLabel')} ${text}. ${t('u.profileActions.reviewNote')}`}>
             <Button variant="outline" size="sm" className="w-fit max-md:h-10" disabled={busy} onClick={structure.run} title={t('ct.structureTip')}>
               {structure.busy ? <CircleNotch className="size-4 animate-spin" aria-hidden="true" /> : <MagicWand className="size-4" aria-hidden="true" />}
               {structure.busy ? (structure.progress ? t('ct.reading', structure.progress) : t('ct.readingBare')) : t('ct.structure')}

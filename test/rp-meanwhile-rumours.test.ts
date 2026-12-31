@@ -246,3 +246,34 @@ describe("a pass with a rumour", () => {
     expect(JSON.parse(files["meanwhile/state/" + CHAT + ".json"]!).rumours).toEqual([]);
   });
 });
+
+describe("spread by relation and talkativeness (#564)", () => {
+  const ties = mw.tiesOf([["p1", "p2"], ["p1", "p3"]]);
+
+  it("turns an edge and a soul into factors: warm and tied more, cold less, nothing known = 1", () => {
+    expect(mw.tieFactor(null)).toBe(1);
+    expect(mw.tieFactor({ feel: 50 })).toBe(1.5);
+    expect(mw.tieFactor({ feel: 50, ties: [{ type: "friend" }] })).toBe(1.8);
+    expect(mw.tieFactor({ feel: -100 })).toBe(0.4);
+    expect(mw.talkFactor(undefined)).toBe(1);
+    expect(mw.talkFactor(0)).toBe(0.5);
+    expect(mw.talkFactor(100)).toBe(1.5);
+  });
+
+  it("a talkative teller close to someone passes it on where the base would not, and tells the closest more often", () => {
+    // base 45 (local): a roll of 60 misses as before
+    expect(mw.planRumours({ rumours: [rumour()], events: [], facts: [], ties, present: new Set(), random: dice(60, 0, 50) }).hops).toEqual([]);
+    const tie = (a: string, b: string) => (a === "p1" && b === "p3" ? 1.8 : 1);
+    const plan = mw.planRumours({ rumours: [rumour()], events: [], facts: [], ties, tie, talk: () => 1.2, present: new Set(), random: dice(60, 50, 50) });
+    expect(plan.rolls[0]).toMatchObject({ kind: "spread", need: 95, got: 60, hit: true, base: 45, talk: 1.2, tie: 1.8 });
+    // weights 1 (p2) and 1.8 (p3): a draw of 0.505 of 2.8 lands on p2's share only below 1/2.8 = 0.36, so p3
+    expect(plan.hops[0]?.to).toBe("p3");
+  });
+
+  it("a quiet teller among cold ties rarely tells, never below the floor", () => {
+    const plan = mw.planRumours({ rumours: [rumour()], events: [], facts: [], ties, tie: () => 0.4, talk: () => 0.5, present: new Set(), random: dice(10) });
+    expect(plan.rolls[0]).toMatchObject({ need: 9, got: 10, hit: false });
+    const floor = mw.planRumours({ rumours: [rumour({ visibility: "secret" })], events: [], facts: [], ties, tie: () => 0.4, talk: () => 0.5, present: new Set(), random: dice(4, 0, 50) });
+    expect(floor.rolls[0]).toMatchObject({ need: 5, hit: true });
+  });
+});

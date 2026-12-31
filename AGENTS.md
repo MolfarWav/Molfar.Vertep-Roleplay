@@ -368,7 +368,7 @@ scroll; rare options folded under "More" like the lorebook entry editor.
 Lorebook entries (Lorebooks > a book > Entries): a flat paged list, or a tree once any entry has a `folder`
 (`lib/lore-folders.ts` is the pure logic, `components/lore/entry-tree.tsx` the tree, `folder-dialogs.tsx` Move and
 Rename, New folder). A folder is only the entry's optional `folder` string plus the book's optional `folders` list (so a folder can
-start empty), a path of up to three levels joined by `/` (`Places/Taverns`; a parent exists once a child does, the tree is built from the flat names in `lore-folders.ts`, `renamePath` moves a folder with everything below it), and an optional `folderTones` map (folder name to a tone name, cosmetic only): the prompt engine never reads any of them and it is not `group` (one entry fires per group). A row drags onto a folder or onto "No folder" with the mouse (`LORE_DRAG` in `entry-tree.tsx`); a phone uses Move to folder. An entry opens in a centered dialog over the book (`entry-editor.tsx`); its fields autosave and the layout adapts to the available width.
+start empty), a path of up to 16 levels joined by `/` (`FOLDER_DEPTH_MAX`; `Places/Taverns`; past the third level the tree indents less and a folder's head names the folders above it; a parent exists once a child does, the tree is built from the flat names in `lore-folders.ts`, `renamePath` moves a folder with everything below it), and an optional `folderTones` map (folder name to a tone name, cosmetic only): the prompt engine never reads any of them and it is not `group` (one entry fires per group). A row drags onto a folder or onto "No folder" with the mouse (`LORE_DRAG` in `entry-tree.tsx`); a phone uses Move to folder. An entry opens in a centered dialog over the book (`entry-editor.tsx`); its fields autosave and the layout adapts to the available width.
 
 Chat CSS: a chat's own stylesheet, `css` in the chat meta (`chat/chat-css-sheet.tsx`, Chat menu > Chat CSS; `scopeChatCss` in
 `lib/scope-css.ts` scopes it to `[data-chat-id]`, the chat view's root; it mounts after the character's CSS).
@@ -405,6 +405,9 @@ a tip in the same change; without one, nobody finds it.
   the body and the long text. A change to a feature that has an article updates the
   article and its `sources` in the same change; `node scripts/validate-help.mjs
   src/lib/help-articles.json --repo . --fix-lines` re-finds moved line numbers.
+  `test/rp-help-sources.test.ts` fails when code an article quotes is gone or an
+  article is over its limits (Molfar.Vertep#507): read that article in en and uk,
+  fix what is no longer true, cite the new code. Never just swap the quote.
 - The user guide: `.skills/guide/pages/*.md` (one page per part of the app:
   what it is, when to use it, how it fits with the rest; format in the engine's
   `.fork/handoff/guide/FORMAT.md`). Users read it in the shell (Help > Guide) and

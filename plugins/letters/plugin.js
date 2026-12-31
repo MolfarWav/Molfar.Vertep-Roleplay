@@ -685,6 +685,13 @@ const readJson = (fsx, path, dflt) => {
   }
 };
 const dayOf = (now) => new Date(now).toISOString().slice(0, 10);
+/** The app's one model for background helpers (settings.json `ui.helperModel`, Molfar.Vertep#570), '' when not set.
+ *  A helper's own field comes before it; once it is set, no helper borrows another one's model any more. */
+const helperModelOf = (fsx) => {
+  const s = readJson(fsx, "settings.json", null);
+  const m = isObj(s) && isObj(s.ui) && typeof s.ui.helperModel === "string" ? s.ui.helperModel.trim() : "";
+  return /^\S{1,200}$/.test(m) ? m : "";
+};
 
 /** A stored or posted config, cleaned: every value inside its range, anything else the default. */
 export function cleanConfig(raw) {
@@ -700,9 +707,12 @@ export function cleanConfig(raw) {
 
 export const readConfig = (fsx) => cleanConfig(readJson(fsx, CONFIG_FILE, {}));
 
-/** Which model writes and why: the config's, else Litopys', else the app's default. {model, source} with source config | litopys | app | none. */
+/** Which model writes and why: the config's, else the helper model (#570), else Litopys', else the app's default.
+ *  {model, source} with source config | helper | litopys | app | none. */
 export function letterModelSource(fsx, config) {
   if (config.model) return { model: config.model, source: "config" };
+  const helper = helperModelOf(fsx);
+  if (helper) return { model: helper, source: "helper" };
   const lit = readJson(fsx, "litopys/config.json", null);
   if (isObj(lit) && MODEL_REF.test(str(lit.model))) return { model: str(lit.model), source: "litopys" };
   const settings = readJson(fsx, "settings.json", null);

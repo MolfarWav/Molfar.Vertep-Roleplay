@@ -75,7 +75,7 @@ describe("cleanLore", () => {
     expect(l.moreKeys).toHaveLength(4);
     expect(l.moreKeys![0]).toEqual({ logic: "AND_ANY", keys: ["a"] });
     expect(l.sceneFilter).toEqual({ places: ["Inn"], placesExclude: true, present: [], presentExclude: false, times: ["night"], weather: [], weatherExclude: false });
-    expect(l).toMatchObject({ latch: true, sticky: 3, order: 150, ignoreBudget: true, folder: "Places/Taverns/A" });
+    expect(l).toMatchObject({ latch: true, sticky: 3, order: 150, ignoreBudget: true, folder: "Places/Taverns/A/B/C/D" });
   });
   it("a scene filter with no list says nothing", () => {
     expect(cleanLore({ sceneFilter: { places: [], placesExclude: true } })).toBeUndefined();

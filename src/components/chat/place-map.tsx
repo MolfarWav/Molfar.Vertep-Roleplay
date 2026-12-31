@@ -19,7 +19,7 @@ import { limitArea, stageArea, useComposer } from '@/components/chat/expression-
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useT } from '@/hooks/use-t'
 import { CHIP, boxRect, dragTo, loadBox, resizeTo, saveBox, setFolded, type FloatBox } from '@/lib/float-box'
-import { MAIN_LEVEL, addLevel, cleanLabel, handHere, hiddenIds, layoutLevels, levelIds, levelInfo, levelOfPlan, levelSlice, moveNode, parentLevel, placeRows, putSlice, removeLevel, roadsOf, routeOf, setHandHere, setHidden, setIcon, setLevelInfo, setMembers, setRouteInfo, spreadPositions, stepRoute, toggleRoute, visibleRoutes, wholePlaces, type PlaceMapData } from '@/lib/place-map'
+import { MAIN_LEVEL, addLevel, cleanLabel, handHere, hiddenIds, hiddenOnIds, layoutLevels, levelIds, levelInfo, levelOfPlan, levelSlice, moveNode, parentLevel, placeRows, putSlice, removeLevel, roadsOf, routeOf, setHandHere, setHidden, setHiddenOn, setIcon, setLevelInfo, setMembers, setRouteInfo, spreadPositions, stepRoute, toggleRoute, visibleRoutes, wholePlaces, type PlaceMapData } from '@/lib/place-map'
 import { loadLevel, saveLevel } from '@/lib/place-map-level'
 import { placeKind } from '@/lib/place-kinds'
 import { defaultMapKey, hasMap, mapPackUrl, useMapPacks } from '@/lib/map-packs'
@@ -346,7 +346,7 @@ export function PlaceMap({ chat }: { chat: Chat }) {
   // the maps of the chat: the places that can stand on one, the dialogs and what they change
   const hiddenSet = useMemo(() => hiddenIds(records ?? [], baseFull), [records, baseFull])
   const wholes = useMemo(() => (records ? wholePlaces(records, null).filter((r) => !hiddenSet.has(r.id)).map((r) => ({ id: r.id, name: cleanLabel(baseFull?.labels?.[r.id]) ?? r.name, emoji: placeKind(r.name, ...(r.aliases ?? [])).emoji })) : []), [records, baseFull?.labels, hiddenSet])
-  const rows = useMemo(() => (records ? placeRows(records, baseFull) : []), [records, baseFull])
+  const rows = useMemo(() => (records ? placeRows(records, baseFull, level) : []), [records, baseFull, level])
   const [hiddenOpen, setHiddenOpen] = useState(false)
   // hide places from every map: the toast takes it back, the World book and the story are not touched
   const hidePlaces = (ids: string[], name: string) => {
@@ -357,6 +357,18 @@ export function PlaceMap({ chat }: { chat: Chat }) {
     setSelectedId(null)
     toast(t('placeMap.hiddenDone', { name }), {
       action: { label: t('placeMap.spreadUndo'), onClick: () => { const back = setHidden(latestFull(), ids, false); if (back) { pendingFull.current = back; updateChat(chat.id, { placeMap: back }) } } },
+    })
+  }
+  // hide from this map only (#521): the other maps still show it; the toast takes it back
+  const hideHere = (id: string, name: string) => {
+    const lv = level
+    const next = setHiddenOn(latestFull(), lv, [id], true)
+    if (!next) return
+    pendingFull.current = next
+    updateChat(chat.id, { placeMap: next })
+    setSelectedId(null)
+    toast(t('placeMap.hiddenHereDone', { name }), {
+      action: { label: t('placeMap.spreadUndo'), onClick: () => { const back = setHiddenOn(latestFull(), lv, [id], false); if (back) { pendingFull.current = back; updateChat(chat.id, { placeMap: back }) } } },
     })
   }
   // out of the story (#521): the World records of the place and its rooms are retired, so the DM does not write them again; the undo gives back their full text
@@ -739,6 +751,11 @@ export function PlaceMap({ chat }: { chat: Chat }) {
                   <Button variant="ghost" size="sm" className="h-auto justify-start gap-2 whitespace-normal py-2 text-left max-md:min-h-11" onClick={() => { setMoreOpen(false); hidePlaces([selected.id], selected.name) }} data-testid="place-map-hide">
                     <EyeSlash className={cn('size-4 shrink-0', TONES.orange.ink)} aria-hidden="true" />{selected.spot ? t('placeMap.hideRoom') : t('placeMap.hidePlace')}
                   </Button>
+                  {selected.spot && several && (
+                    <Button variant="ghost" size="sm" className="h-auto justify-start gap-2 whitespace-normal py-2 text-left max-md:min-h-11" onClick={() => { setMoreOpen(false); hideHere(selected.id, selected.name) }} data-testid="place-map-hide-here">
+                      <EyeSlash className={cn('size-4 shrink-0', TONES.orange.ink)} aria-hidden="true" />{t('placeMap.hideHere')}
+                    </Button>
+                  )}
                   {!selected.spot && nodes.some((n) => !n.spot && n.id !== selected.id) && (
                     <Button variant="ghost" size="sm" className="h-auto justify-start gap-2 whitespace-normal py-2 text-left max-md:min-h-11" onClick={() => { setMoreOpen(false); setConnectFrom(selected.id) }} data-testid="place-map-connect">
                       <Path className={cn('size-4 shrink-0', TONES.teal.ink)} weight="bold" aria-hidden="true" />{t('placeMap.connect')}
@@ -870,6 +887,7 @@ export function PlaceMap({ chat }: { chat: Chat }) {
           rows={rows}
           onChange={(id, hide) => { const next = setHidden(latestFull(), [id], hide); if (next) { pendingFull.current = next; updateChat(chat.id, { placeMap: next }) } }}
           onShowAll={() => { const next = setHidden(latestFull(), baseFull?.hidden ?? [], false); if (next) { pendingFull.current = next; updateChat(chat.id, { placeMap: next }) } }}
+          onShowHere={(id) => { const next = setHiddenOn(latestFull(), level, [id], false); if (next) { pendingFull.current = next; updateChat(chat.id, { placeMap: next }) } }}
         />
       )}
       {placesOpen && (

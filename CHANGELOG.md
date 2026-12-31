@@ -2,6 +2,54 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.234.0 (2026-12-29)
+
+Lorebook folders inside folders, as deep as a big book needs.
+
+- Changed: **lorebook folders can go 16 levels deep instead of 3.** "New folder inside" stays in a folder's menu down to the 16th level, and a typed or imported path like `Places/Taverns/Cellars/Wine` is kept whole instead of being cut to three levels (the World DM's lorebook records too). Past the third level the Entries tree indents less, on a phone it stops indenting after six levels, and a folder from the fourth level on shows the folders above it in its head. "Move to folder" keeps its indent short and names a deep folder's parent.
+- Checked: typecheck, the folder tests (paths of 8 and 20 levels, the book file, the tree) and the whole suite (the 6 known failures of a full run only); not checked: a browser, a phone.
+
+## 4.233.0 (2026-12-29)
+
+Group voices side by side, rumours that follow friendships, a room off one map, and Tidy facts on its own with "Only risky ones".
+
+- New: **Same news, different reaction** in the group editor's Members tab (Molfar.Vertep#404). Write one piece of news and each member who is not muted answers it once, side by side, with the model that writes this group's chats. The line under the button says how many model calls it takes (one per member, at most 12). Nothing is saved: it is a check that the members sound different.
+- New: **a rumour spreads by who the people are** (Molfar.Vertep#564). A talkative character (the Soul's introvert to extrovert scale) passes a rumour on more often, a quiet one less, and it goes first to the people the teller is close to on the Dashboard; strangers and enemies hear it less. A pass still makes one model call.
+- New: **hide a room on one map only** (Molfar.Vertep#521). With several maps, a room's menu has "Hide this room from this map only": it stays on the other maps. The list of hidden places marks it "hidden on this map" and has "Show here".
+- Changed: **Library, "Tidy facts automatically" is on by default with "Only risky ones" too**, as the switch already showed (Molfar.Vertep#759). With "Ask me first" it stays off unless you turn it on.
+- Checked: typecheck, the new tests and the whole suite (the 6 known failures of a full run only); not checked: a browser, a real model.
+
+## 4.232.0 (2026-12-29)
+
+One model for all helpers, the persona on chat rows, and the small bugs found while checking the Help articles.
+
+- New: **Helpers (all) on the Models page** (Molfar.Vertep#570). One model for every background helper: the Dashboard, the World (play and build), the Library, Meanwhile, Letters, Agents and Character writing. A helper's own model still comes first, and while this one is set no helper borrows the Dashboard's model any more. Left empty, every helper keeps its own fallbacks, so nothing changes after the update. Direction stays off until it has a model of its own.
+- New: **a chat's row in Chats names its persona** when you have more than one (Molfar.Vertep#432).
+- New: **the Marketplace's Emotions badge also shows after a download** when the card turns out to bring sprites, for sites that do not flag them (Molfar.Vertep#432).
+- New: **"Version arrows on every reply"** in Roleplay settings, Chat behaviour: the arrows and the counter under every reply, not only the newest (Molfar.Vertep#759).
+- Fixed: **"Only narrate quotes" reads curly quotes, „these“, «these» and dash dialogue**, without the narrator's words between the dashes. It used to know only straight quotes and read such replies in full (Molfar.Vertep#759).
+- Fixed: **auto-play no longer reads a chat's last reply again when you open the chat** (Molfar.Vertep#759).
+- Fixed: **"Branch" on one version of a reply starts the new chat on that version**; it used to take the version shown. "Branched" shows once the branch exists, and a failed branch says why (Molfar.Vertep#759).
+- Fixed: the + menu's Stage direction put a second space after a space and none after a word ending in "s" (Molfar.Vertep#759).
+- Fixed: English left in the Ukrainian interface: the hints of the Profile tab's buttons, the headings of the model list, the agent card names, the cache words of Prompt peek and the sampler source in Generation data. One Ukrainian name each for backgrounds (Тла), auto-lock and the Library's log (Molfar.Vertep#759).
+- For developers: `ui.helperModel` in `settings.json`; each plugin's chain reads it with its own `helperModelOf` (Litopys: `cfg.helperModel` from `loadConfig`, never stored, and `litModel`). `POST /chats/:id/fork` takes `swipe`. `spokenLines` in `src/lib/tts-clean.ts`, `insertDirectionAt` in `src/lib/stage-directions.ts`, `rowPersonaName` in `src/lib/chat-persona.ts`, `cardHasSprites` in `src/lib/expressions.ts`.
+
+## 4.231.1 (2026-12-29)
+
+One line under a reply on a phone.
+
+- Fixed: **on a phone, the "What changed in this reply" button stays on the line of the reply's actions.** It used to wrap to a line of its own under the swipe arrows and the actions. The actions now take the room that is left, and their buttons give some of it up first (40 px down to 32 px wide, still 40 px tall). Only a screen too narrow even for that wraps the button below. Desktop is unchanged.
+
+## 4.231.0 (2026-12-28)
+
+Molfar asks before he writes a lorebook, and the Help articles match the app again.
+
+- Changed: **Molfar writes lorebooks only after your Apply** (Molfar.Vertep#643). "Create with Molfar" and the tidy-up of an imported book wrote straight to the file. A whole new book is now one card with the list of its entries, up to 100 at once, and all edits of a book are one card too.
+- Changed: Molfar's lorebook changes can also set an entry's place in the prompt, extra key blocks, scene conditions, secret, chance and timing. A book's name and settings stay yours to change.
+- Fixed: the card for a new book counted the book itself as one more entry.
+- Fixed: **the Help articles tell the truth again** (Molfar.Vertep#507). All 93 were read against the code and 78 corrected in English and Ukrainian: buttons and tabs that moved or are gone, wrong defaults, labels that differed from the screen. Six short tips too.
+- For developers: `test/rp-help-sources.test.ts` fails when the code an article quotes is gone, or an article is over its limits. The card operations take up to 100 lorebook changes; `value: null` clears an optional entry field.
+
 ## 4.230.0 (2026-12-27)
 
 Small things from the issue list: tags, the places map, a chat's own memory settings.

@@ -27,3 +27,13 @@ export function withDirections(text: string, directions: readonly string[]): str
   const tail = directions.map((d) => `[[${d}]]`).join(' ')
   return [String(text ?? '').trim(), tail].filter(Boolean).join(' ')
 }
+
+/** The + menu's "Stage direction": [[ ]] around the selection (or empty at the caret), with one space before it
+ *  when the text before is a word, never a second one after a space (Molfar.Vertep#759). The range to select
+ *  is the text inside the brackets. */
+export function insertDirectionAt(value: string, from: number, to: number): { value: string; select: [number, number] } {
+  const lead = from > 0 && !/\s/.test(value[from - 1] ?? '') ? ' ' : ''
+  const picked = value.slice(from, to)
+  const open = from + lead.length + 2
+  return { value: `${value.slice(0, from)}${lead}[[${picked}]]${value.slice(to)}`, select: [open, open + picked.length] }
+}

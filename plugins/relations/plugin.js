@@ -1670,6 +1670,14 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const arr = (v) => (Array.isArray(v) ? v : []);
 const str = (v) => (typeof v === "string" ? v.trim() : "");
+/** The app's one model for background helpers (settings.json `ui.helperModel`, Molfar.Vertep#570), '' when not set.
+ *  A helper's own field comes before it; once it is set, no helper borrows another one's model any more. */
+const helperModelOf = (fsx) => {
+  const s = readJson(fsx, "settings.json", null);
+  const m = isObj(s) && isObj(s.ui) && typeof s.ui.helperModel === "string" ? s.ui.helperModel.trim() : "";
+  return /^\S{1,200}$/.test(m) ? m : "";
+};
+
 // ==== BEGIN GENERATED: src/lib/entity-registry.js (bun scripts/sync-registry.ts) ====
 /**
  * Entity registry: one id per person (later thing and place) in a chat. Design: docs/ENTITY-REGISTRY.md.
@@ -5991,7 +5999,7 @@ function finishLeakCheck(host, input) {
 
 /** Fast mode: the small call made only when step A found candidates. */
 function askLeakCheck(host, ctx) {
-  const model = str(ctx.cfg.sensorModel) || str(ctx.meta.model);
+  const model = str(ctx.cfg.sensorModel) || helperModelOf(ctx.fsx) || str(ctx.meta.model);
   host.llm.request("leak", {
     ...(model ? { model } : {}),
     systemPrompt: "You check a roleplay for one kind of mistake: a character acting on a secret they do not know. Answer with JSON only.",
@@ -10459,12 +10467,12 @@ function soulUser(fsx, cardId, opts) {
   return sections.join("\n\n");
 }
 
-/** Who rates: the card's own model for its tasks, else the app-wide Card tasks model, else the sensor model, else the chat's model, else the app's default model. */
+/** Who rates: the card's own model for its tasks, else the app-wide Card tasks model, else the helper model (#570), else the sensor model, else the chat's model, else the app's default model. */
 export function soulModel(fsx, cfg, meta, cardId) {
   const settings = readJson(fsx, "settings.json", null);
   const own = cardId && /^[A-Za-z0-9_-]{1,120}$/.test(String(cardId)) ? readJson(fsx, "characters/" + cardId + "/card-tasks.json", null) : null;
   const ui = isObj(settings) && isObj(settings.ui) ? settings.ui : {};
-  return (isObj(own) ? str(own.model) : "") || (isObj(ui.cardTasks) ? str(ui.cardTasks.model) : "") || str(cfg.sensorModel) || str(meta && meta.model) || (isObj(settings) ? str(settings.model) : "");
+  return (isObj(own) ? str(own.model) : "") || (isObj(ui.cardTasks) ? str(ui.cardTasks.model) : "") || helperModelOf(fsx) || str(cfg.sensorModel) || str(meta && meta.model) || (isObj(settings) ? str(settings.model) : "");
 }
 
 /** The preset a chat replies with (the default preset when there is no chat), as the chat plugin picks it. */
@@ -10688,7 +10696,7 @@ function planUpdate(fsx, chatId, op, asked) {
 }
 
 function askSensor(host, ctx, key) {
-  const model = str(ctx.cfg.sensorModel) || str(ctx.meta.model);
+  const model = str(ctx.cfg.sensorModel) || helperModelOf(ctx.fsx) || str(ctx.meta.model);
   // what the model is given, kept for the debug record of the second pass (building it again costs the whole scan of the replies)
   ctx.sensorText = expandNamesFor(ctx.fsx, ctx.meta, sensorUser(ctx));
   ctx.watch = watchedHappenings(ctx.fsx, ctx.meta, ctx.state);

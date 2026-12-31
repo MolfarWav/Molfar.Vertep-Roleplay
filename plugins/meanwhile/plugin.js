@@ -2650,6 +2650,33 @@ export function circlesOf({ world, index, stands, cards }) {
 }
 
 const roll = (random) => Math.floor((typeof random === "function" ? random() : Math.random()) * 100);
+
+// #564: who passes a rumour on, and to whom, follows the people. A carrier's chance is the subject's base (SPREAD) times how talkative
+// they are and how close they stand to the one they would tell; with nothing known about either, it is the base, as before.
+export const SPREAD_MIN = 5;
+export const SPREAD_CAP = 95;
+const TIE_MIN = 0.4;
+const TIE_MAX = 2;
+/** How readily `from` tells `to`, from the Dashboard's edge between them: warm and tied (family, friend) more, cold less; 1 = nothing known. */
+export function tieFactor(edge) {
+  if (!isObj(edge)) return 1;
+  const feel = Number(edge.feel);
+  const f = 1 + (Number.isFinite(feel) ? Math.max(-60, Math.min(100, feel)) / 100 : 0) + (arr(edge.ties).length ? 0.3 : 0);
+  return Math.round(Math.max(TIE_MIN, Math.min(TIE_MAX, f)) * 100) / 100;
+}
+/** How talkative a person is, from their soul's introvert-outgoing spectrum (0 to 100): 0.5 for the quietest, 1.5 for the most outgoing; 1 = no soul. */
+export function talkFactor(spectrum) {
+  const v = Number(spectrum);
+  return Number.isFinite(v) ? Math.round((0.5 + Math.max(0, Math.min(100, v)) / 100) * 100) / 100 : 1;
+}
+/** One of `list`, by weight (all equal = the same pick as `pickOne`, with one draw of `random`). */
+const pickWeighted = (list, weights, random) => {
+  const total = weights.reduce((n, w) => n + w, 0);
+  if (!(total > 0) || weights.every((w) => w === weights[0])) return pickOne(list, random);
+  let at = (typeof random === "function" ? random() : Math.random()) * total;
+  for (let i = 0; i < list.length; i++) if ((at -= weights[i]) < 0) return list[i];
+  return list[list.length - 1];
+};
 const pickOne = (list, random) => list[Math.min(list.length - 1, Math.floor((typeof random === "function" ? random() : Math.random()) * list.length))];
 
 /**
@@ -2662,7 +2689,10 @@ const pickOne = (list, random) => list[Math.min(list.length - 1, Math.floor((typ
  * hear it as they come by, without a roll (`joins`), and of those who heard it there one a pass may carry it outside. The person it is
  * about never hears it, nor does the place the scene is in (`scenePlace`): the player would have been there.
  */
-export function planRumours({ rumours, events, facts, ties, present, random, on = true, circles = [], scenePlace = "" }) {
+export function planRumours({ rumours, events, facts, ties, present, random, on = true, circles = [], scenePlace = "", tie = null, talk = null }) {
+  // #564: `tie(from, to)` and `talk(who)` are factors (1 = nothing known); absent, every pair spreads at the subject's base
+  const tieOf = (a, b) => (typeof tie === "function" ? Number(tie(a, b)) || 1 : 1);
+  const talkOf = (who) => (typeof talk === "function" ? Number(talk(who)) || 1 : 1);
   const plan = { hops: [], tells: [], joins: [], birth: null, fades: [], rolls: [] };
   if (!on) return plan;
   const here = present instanceof Set ? present : new Set();
@@ -2687,11 +2717,15 @@ export function planRumours({ rumours, events, facts, ties, present, random, on 
       if (here.has(c.who)) continue;
       const can = tellable(c.who);
       if (!can.length) continue;
+      // the teller's chance follows how talkative they are and the closest of the people they could tell; whom they tell, how close each is
+      const weights = can.map((p) => tieOf(c.who, p));
+      const chatty = talkOf(c.who);
+      const mine = Math.max(SPREAD_MIN, Math.min(SPREAD_CAP, Math.round(need * chatty * Math.max(...weights))));
       const got = roll(random);
-      const hit = got < need;
-      plan.rolls.push({ kind: "spread", rumour: r.id, who: c.who, need, got, hit });
+      const hit = got < mine;
+      plan.rolls.push({ kind: "spread", rumour: r.id, who: c.who, need: mine, got, hit, ...(mine !== need ? { base: need, talk: chatty, tie: Math.max(...weights) } : {}) });
       if (!hit) continue;
-      const to = pickOne(can, random);
+      const to = pickWeighted(can, weights, random);
       const tg = roll(random);
       const twist = tg < TWIST;
       plan.rolls.push({ kind: "twist", rumour: r.id, who: to, need: TWIST, got: tg, hit: twist });
@@ -3559,6 +3593,13 @@ const registryOf = (fsx, chatId) => {
   const reg = readJson(fsx, "registry/" + chatId.replace(/[^\w-]/g, "_") + ".json", null);
   return registryIndex(isObj(reg) ? reg.entities : [], isObj(reg) ? reg.apart : []);
 };
+/** The app's one model for background helpers (settings.json `ui.helperModel`, Molfar.Vertep#570), '' when not set.
+ *  A helper's own field comes before it; once it is set, no helper borrows another one's model any more. */
+const helperModelOf = (fsx) => {
+  const s = readJson(fsx, "settings.json", null);
+  const m = isObj(s) && isObj(s.ui) && typeof s.ui.helperModel === "string" ? s.ui.helperModel.trim() : "";
+  return /^\S{1,200}$/.test(m) ? m : "";
+};
 
 function readChat(fsx, chatId) {
   const meta = readJson(fsx, "chats/" + chatId + ".meta.json", null);
@@ -3568,7 +3609,7 @@ function readChat(fsx, chatId) {
   return { meta, msgs };
 }
 
-/** The model in force and where it comes from: this plugin's, else the World's, the Dashboard sensor's, Litopys's, the chat's, the app's. */
+/** The model in force and where it comes from: this plugin's, else the helper model (#570), else the World's, the Dashboard sensor's, Litopys's, the chat's, the app's. */
 export function modelFor(fsx, cfg, meta) {
   const world = readJson(fsx, "world/config.json", null);
   const dash = readJson(fsx, "dashboard/config.json", null);
@@ -3576,6 +3617,7 @@ export function modelFor(fsx, cfg, meta) {
   const settings = readJson(fsx, "settings.json", null);
   const list = [
     ["meanwhile", cfg.model],
+    ["helper", helperModelOf(fsx)],
     ["world", isObj(world) ? world.model : ""],
     ["sensor", isObj(dash) ? dash.sensorModel : ""],
     ["litopys", isObj(lit) ? lit.model : ""],
@@ -3727,7 +3769,17 @@ export function gatherInput(fsx, chatId, state, cfg, due, msgs = []) {
   const idOfName = (n) => [...byPerson({ [str(n)]: 1 }, index, personIds).keys()][0] || "";
   const related = arr(last.edges).filter(isObj).map((e) => [idOfName(e.from), idOfName(e.to)]).filter(([a, b]) => a && b);
   const ties = tiesOf([...active.map((e) => [...e.who, ...e.witnesses]), ...byPlace.values(), ...together.values(), ...related, ...circles.filter((c) => c.kind === "group").map((c) => c.people), ...facts.map((x) => x.knowers)].map((g) => g.filter((id) => !index.isPlayer(id))));
-  return { input, doubles: doubles.slice(0, 6), ctx: { index, present, script: scriptOf(prose), fronts: fronts.map((x) => str(x.id)), open: input.open }, people: npcs.length + absent.length, movers: [...input.npcs, ...input.absent].filter((p) => p.plan), pairs: meetPairs([...input.npcs, ...input.absent].map((p) => p.id), standing(state.events, index, snaps, msgs, personIds), state.events), facts, ties, circles, scenePlace: placeIdOf(index, isObj(last.clock) ? last.clock.place : "") };
+  // #564: how close two people stand (the Dashboard's edges) and how talkative a card's person is (their soul)
+  const edgeOf = new Map();
+  for (const e of arr(last.edges).filter(isObj)) {
+    const a = idOfName(e.from);
+    const b = idOfName(e.to);
+    if (a && b) edgeOf.set(a + "\n" + b, e);
+  }
+  const talky = talkOfCards(fsx, index);
+  const tie = (a, b) => tieFactor(edgeOf.get(a + "\n" + b));
+  const talk = (who) => talky.get(who) ?? 1;
+  return { input, doubles: doubles.slice(0, 6), ctx: { index, present, script: scriptOf(prose), fronts: fronts.map((x) => str(x.id)), open: input.open }, people: npcs.length + absent.length, movers: [...input.npcs, ...input.absent].filter((p) => p.plan), pairs: meetPairs([...input.npcs, ...input.absent].map((p) => p.id), standing(state.events, index, snaps, msgs, personIds), state.events), facts, ties, tie, talk, circles, scenePlace: placeIdOf(index, isObj(last.clock) ? last.clock.place : "") };
 }
 
 /** The registry id of a place by its words, "" when no place goes by them. */
@@ -3737,6 +3789,21 @@ const placeIdOf = (index, words) => {
 };
 
 /** The tags of the chat's cards with the people each card brought: a tag "group: <name>" puts them in that group. */
+/** Registry id -> how talkative (talkFactor) for the people of a card that has a soul for them (`extensions.molfar_soul.characters`, by name). */
+function talkOfCards(fsx, index) {
+  const out = new Map();
+  for (const e of index.byId.values()) {
+    if (e.kind !== "person" || e.src !== "card" || str(e.merged) || !/^[\w-]+$/.test(str(e.card))) continue;
+    const c = readJson(fsx, "characters/" + str(e.card) + "/card.json", null);
+    const souls = isObj(c) && isObj(c.extensions) && isObj(c.extensions.molfar_soul) && isObj(c.extensions.molfar_soul.characters) ? c.extensions.molfar_soul.characters : {};
+    const name = str(e.name).toLowerCase();
+    const soul = Object.entries(souls).find(([n]) => str(n).toLowerCase() === name)?.[1];
+    const v = isObj(soul) && isObj(soul.spectra) ? soul.spectra.introvert_extrovert : undefined;
+    if (v !== undefined) out.set(str(e.id), talkFactor(v));
+  }
+  return out;
+}
+
 function cardTags(fsx, index) {
   const by = new Map();
   for (const e of index.byId.values()) if (e.kind === "person" && e.src === "card" && !str(e.merged) && /^[\w-]+$/.test(str(e.card))) by.set(str(e.card), [...(by.get(str(e.card)) || []), str(e.id)]);
@@ -3814,7 +3881,7 @@ function runRoute(req, host) {
     const pick = modelFor(fsx, cfg, chat.meta);
     if (!pick.model) return ok({ ok: false, reason: "no-model" });
     // S3: the code rolls the rumours first; the model only writes the words a roll asked for
-    const plan = planRumours({ rumours: state.rumours, events: state.events, facts: g.facts, ties: g.ties, present: g.ctx.present, on: cfg.rumours, circles: g.circles, scenePlace: g.scenePlace, random: typeof host.random === "function" ? host.random : undefined });
+    const plan = planRumours({ rumours: state.rumours, events: state.events, facts: g.facts, ties: g.ties, tie: g.tie, talk: g.talk, present: g.ctx.present, on: cfg.rumours, circles: g.circles, scenePlace: g.scenePlace, random: typeof host.random === "function" ? host.random : undefined });
     // #675: one step of one absent person's own plan, rolled here too
     const lastPlan = state.log.slice().reverse().find((l) => isObj(l.plan) && !l.undone);
     const own = cfg.plans ? rollPlan({ people: g.movers, last: lastPlan ? str(lastPlan.plan.who) : "", ...(typeof host.random === "function" ? { random: host.random } : {}) }) : null;

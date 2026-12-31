@@ -39,3 +39,21 @@ describe('cleanedText (what TTS reads)', () => {
     expect(cleanedText('i <3 you', noQuotes)).toBe('i <3 you')
   })
 })
+
+describe('only narrate quotes: every usual quote mark and dash dialogue (Molfar.Vertep#759)', () => {
+  it('reads curly quotes, the low-high pair and guillemets', () => {
+    expect(cleanedText('“Stay,” she said.', all)).toBe('Stay,')
+    expect(cleanedText('Вона сказала: „Лишайся“. А він: «Ні».', all)).toBe('Лишайся. Ні')
+    expect(cleanedText('«Привіт», — каже вона. "And you?"', all)).toBe('Привіт. And you?')
+  })
+
+  it('reads dash dialogue without the narrator’s asides', () => {
+    const text = 'Вона підвелася.\n— Ходімо, — сказала вона. — Вже пізно.\n— Гаразд.'
+    expect(cleanedText(text, all)).toBe('Ходімо, Вже пізно.. Гаразд.')
+  })
+
+  it('a line with quote marks is read by its quotes, and text with no speech is read in full', () => {
+    expect(cleanedText('— «Так», — кивнула вона.', all)).toBe('Так')
+    expect(cleanedText('Вона мовчала.', all)).toBe('Вона мовчала.')
+  })
+})

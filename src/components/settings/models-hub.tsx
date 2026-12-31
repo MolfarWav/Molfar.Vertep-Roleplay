@@ -127,12 +127,13 @@ export function ModelsHub() {
   }, [t])
 
   const effective = useMemo(() => resolveHelperModels({
-    appDefault: model ?? '', chat: '', sensor: dash?.sensorModel ?? '', cardTasks: settings.cardTasks?.model ?? '',
+    appDefault: model ?? '', helper: settings.helperModel ?? '', chat: '', sensor: dash?.sensorModel ?? '', cardTasks: settings.cardTasks?.model ?? '',
     worldPlay: world?.model ?? '', worldBuild: world?.buildModel ?? '', meanwhile: meanwhile?.model ?? '',
     direction, library: lit?.model ?? '', letters, agents,
-  }), [model, dash, settings.cardTasks, world, meanwhile, direction, lit, letters, agents])
+  }), [model, settings.helperModel, dash, settings.cardTasks, world, meanwhile, direction, lit, letters, agents])
   // where a borrowed model comes from: the card of this page that holds it
   const sources: Partial<Record<ModelSrc, { card: string; label: string }>> = {
+    helper: { card: 'helper', label: t('mh.helper') },
     sensor: { card: 'dashboard', label: t('mh.dashboard') },
     world: { card: 'world-play', label: t('mh.world') },
     litopys: { card: 'chronicle', label: t('mh.chronicle') },
@@ -176,6 +177,7 @@ export function ModelsHub() {
       <fieldset disabled={loading || !!saving} className="min-w-0">
         <LayoutGrid mode={layout} columns={3} items={[
           { id: 'default', span: 1, label: t('mh.default'), content: <ModelRow id="default" title={t('mh.default')} description={t('mh.defaultDesc')} icon={Cpu} tone="text-sky-600 dark:text-sky-400" value={model ?? ''} onChange={(v) => void save('default', () => setModel(v || null))} allowDefault={false} required={!auto} now={auto ? { text: t('mh.nowFirst', { model: shortModel(auto) }) } : { text: t('mh.nothing'), bad: true }} busy={saving === 'default'} /> },
+          { id: 'helper', span: 1, label: t('mh.helper'), content: <ModelRow id="helper" title={t('mh.helper')} description={t('mh.helperDesc')} icon={Sparkle} tone="text-teal-600 dark:text-teal-400" value={settings.helperModel ?? ''} onChange={(v) => void save('helper', async () => { updateSettings({ helperModel: v }) })} busy={saving === 'helper'} /> },
           { id: 'card-tasks', span: 1, label: t('mh.card'), content: <ModelRow id="card-tasks" title={t('mh.card')} description={t('mh.cardDesc')} icon={Brain} tone="text-violet-600 dark:text-violet-400" value={settings.cardTasks?.model ?? ''} onChange={(v) => void save('card-tasks', async () => { updateSettings({ cardTasks: { model: v } }) })} now={nowOf('cardTasks')} extra={<>
             {soulDiffers && <p className="mt-1 text-xs text-muted-foreground">{t('mh.soulNow', { model: nowOf('soul').text })}</p>}
             {link(t('mh.openCharacters'), () => setView('characters'))}

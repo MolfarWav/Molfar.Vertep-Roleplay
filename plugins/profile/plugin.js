@@ -79,6 +79,7 @@
  * the user accepts or discards; the plugin never writes the group file.
  *   POST   /profile/group-scene {groupId, mode?: "cards" | "wild", wish?}  the shared scenario
  *   POST   /profile/group-opening {groupId, scenario?, wish?}  one opening, from the scenario
+ *   POST   /profile/group-news {groupId, news}  each unmuted member reacts once; nothing is saved (#404)
  *          (the editor's text, else the group's saved one)
  * Both file data/profile-drafts/group-<groupId>.json {kind: "scenario" | "opening", text}.
  */
@@ -97,6 +98,13 @@ const readJson = (fsx, path, dflt) => {
   }
 };
 const MODEL_REF = /^[^\s]{1,200}$/;
+/** The app's one model for background helpers (settings.json `ui.helperModel`, Molfar.Vertep#570), '' when not set.
+ *  A helper's own field comes before it; once it is set, no helper borrows another one's model any more. */
+const helperModelOf = (fsx) => {
+  const s = readJson(fsx, "settings.json", null);
+  const m = isObj(s) && isObj(s.ui) && typeof s.ui.helperModel === "string" ? s.ui.helperModel.trim() : "";
+  return /^\S{1,200}$/.test(m) ? m : "";
+};
 
 /** {kind, id} from a body or a query; null when neither id is valid. */
 function targetOf(v) {
@@ -278,6 +286,8 @@ export function resolveTaskModel(fsx, characterId, pick) {
   const ui = isObj(settings) && isObj(settings.ui) ? settings.ui : {};
   const app = isObj(ui.cardTasks) ? str(ui.cardTasks.model) : "";
   if (app) return { model: app, source: "app" };
+  const helper = helperModelOf(fsx);
+  if (helper) return { model: helper, source: "helper" };
   const dash = readJson(fsx, "dashboard/config.json", null);
   const sensor = str(isObj(dash) ? dash.sensorModel : "");
   if (sensor) return { model: sensor, source: "sensor" };
@@ -1462,9 +1472,10 @@ function loadGroup(req, fsx) {
   if (!isObj(group)) return { fail: ok({ error: "no such group" }, 404) };
   const muted = new Set(Array.isArray(group.mutedIds) ? group.mutedIds.map(String) : []);
   const ids = (Array.isArray(group.memberIds) ? group.memberIds.map(String) : []).filter((m) => CARD_ID.test(m) && !muted.has(m));
-  const cards = ids.map((m) => readJson(fsx, "characters/" + m + "/card.json", null)).filter(isObj);
+  const members = ids.map((m) => ({ id: m, card: readJson(fsx, "characters/" + m + "/card.json", null) })).filter((m) => isObj(m.card));
+  const cards = members.map((m) => m.card);
   if (!cards.length) return { fail: ok({ error: "the group has no active members" }, 400) };
-  return { id, group, cards, b };
+  return { id, group, cards, members, b };
 }
 
 /** The model that writes this group's prose writes its scene: the model set on the group's
@@ -1544,6 +1555,66 @@ function openingRoute(req, host) {
     return { __llmPending: true, stash: {} };
   }
   return fileSceneDraft(fsx, id, "opening", r, {});
+}
+
+/** "Same news, different reaction" (#404): one call per member, at most this many. */
+export const NEWS_MAX_MEMBERS = 12;
+
+export const NEWS_SYSTEM = [
+  "You play one member of a group roleplay. The user tells the group a piece of news.",
+  "Write only this member's first reaction to it: what they say and do, true to their personality, their past and how they feel about it.",
+  "Roleplay style: actions in *asterisks*, speech in \"quotes\". 40 to 120 words.",
+  "Never write what the user or the other members do, say, think or feel.",
+  "Write in the language of the news.",
+  "Reply with the reaction text only.",
+].join("\n");
+
+const newsKey = (memberId) => "news:" + memberId;
+
+/** Each unmuted member reacts once to the same news, with the group's chat model. The replies
+ *  come back side by side; no chat, draft or group file is written (#404). */
+function newsRoute(req, host) {
+  const fsx = host.fs;
+  const { id, group, members, b, fail } = loadGroup(req, fsx);
+  if (fail) return fail;
+  const news = cut(str(b.news), 1500);
+  if (!news) return ok({ error: "news required" }, 400);
+  const who = members.slice(0, NEWS_MAX_MEMBERS);
+  const model = sceneModel(fsx, id);
+  const scenario = cut(str(group.scenario), 1500);
+  const results = host.llm.results;
+  if (who.some((m) => !results[newsKey(m.id)])) {
+    const names = who.map((m) => str(m.card.name) || "unnamed");
+    for (const m of who) {
+      if (results[newsKey(m.id)]) continue;
+      const name = str(m.card.name) || "unnamed";
+      const others = names.filter((n) => n !== name);
+      const content = [
+        "You are " + name + ".",
+        membersText([m.card]),
+        scenario ? "The group's scenario:\n" + scenario : "",
+        others.length ? "Also present: " + others.join(", ") + "." : "",
+        "The news the user tells the group:\n" + news,
+      ].filter(Boolean).join("\n\n");
+      host.llm.request(newsKey(m.id), {
+        ...(model ? { model } : {}),
+        systemPrompt: NEWS_SYSTEM,
+        messages: [{ role: "user", content }],
+        presetParams: { temperature: 0.9, max_tokens: 600 },
+      });
+    }
+    return { __llmPending: true, stash: {} };
+  }
+  const replies = who.map((m) => {
+    const r = results[newsKey(m.id)];
+    const name = str(m.card.name) || "unnamed";
+    const bad = !isObj(r) || r.error || r.model === "error";
+    // small models often start with the speaker's name as a label
+    const label = new RegExp("^\\**" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*(?::\\s*\\**|\\**\\s*:)\\s*", "i");
+    const text = bad ? "" : cut(cleanSceneText(r.text).replace(label, "").trim(), 3000);
+    return { id: m.id, name, ...(text ? { text } : { error: bad && isObj(r) && r.error ? String(r.error) : "the model returned nothing" }) };
+  });
+  return ok({ ok: true, replies, ...(model ? { model } : {}), ...(members.length > who.length ? { left: members.length - who.length } : {}) });
 }
 
 /** GET: the card's own settings and the model that will run. PUT: save them (a model, and the input and output sizes). */
@@ -1717,6 +1788,7 @@ export function handleRoute(req, host) {
   if (path === "/profile/create/lorebook" && req.method === "POST") return createLorebookRoute(req, host);
   if (path === "/profile/group-scene" && req.method === "POST") return sceneRoute(req, host);
   if (path === "/profile/group-opening" && req.method === "POST") return openingRoute(req, host);
+  if (path === "/profile/group-news" && req.method === "POST") return newsRoute(req, host);
   if (path === "/profile/draft" && (req.method === "GET" || req.method === "DELETE")) return draftRoute(req, host.fs);
   if (path === "/profile/card-tasks" && (req.method === "GET" || req.method === "PUT")) return cardTasksRoute(req, host.fs);
   return ok({ error: "not found" }, 404);

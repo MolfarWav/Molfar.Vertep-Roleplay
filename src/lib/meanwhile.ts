@@ -6,7 +6,7 @@ import { create } from 'zustand'
 import { ApiError, j } from './engine'
 
 export type MeanwhileSpoilers = 'none' | 'hints' | 'all'
-export type MeanwhileModelFrom = 'meanwhile' | 'world' | 'sensor' | 'litopys' | 'chat' | 'default' | 'none'
+export type MeanwhileModelFrom = 'meanwhile' | 'helper' | 'world' | 'sensor' | 'litopys' | 'chat' | 'default' | 'none'
 
 export interface MeanwhileConfig {
   enabled: boolean

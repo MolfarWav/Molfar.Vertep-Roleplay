@@ -197,9 +197,11 @@ describe("automatic Consolidate", () => {
   const cfgOf = (o: Record<string, unknown> = {}) => ({ ...L.DEFAULT_CONFIG, arcMode: "off", ...o });
   const facts = (n: number) => ({ ...L.emptyChat("t"), facts: Array.from({ length: n }, (_, i) => fact(i + 1, "x" + i)) });
 
-  it("is off by default and on with quiet proposals, unless the setting says otherwise", () => {
-    expect(L.autoConsolidateDue(facts(40), cfgOf())).toBe(false);
+  it("is off with Ask first and on with quiet or risky-only proposals, unless the setting says otherwise (#759)", () => {
+    expect(L.autoConsolidateDue(facts(40), cfgOf({ proposals: "ask" }))).toBe(false);
     expect(L.autoConsolidateDue(facts(40), cfgOf({ proposals: "quiet" }))).toBe(true);
+    expect(L.autoConsolidateDue(facts(40), cfgOf({ proposals: "risky" }))).toBe(true);
+    expect(L.autoConsolidateDue(facts(40), cfgOf({ proposals: "risky", autoConsolidate: false }))).toBe(false);
     expect(L.autoConsolidateDue(facts(40), cfgOf({ proposals: "quiet", autoConsolidate: false }))).toBe(false);
     expect(L.autoConsolidateDue(facts(40), cfgOf({ proposals: "ask", autoConsolidate: true }))).toBe(true);
   });

@@ -23,6 +23,7 @@ import { ChatRecordSheet } from '@/components/library/chat-record-sheet'
 import { DEFAULT_AVATAR, cn } from '@/lib/utils'
 import type { Character, Chat } from '@/lib/types'
 import { messageTotal } from '@/lib/chat-page'
+import { rowPersonaName } from '@/lib/chat-persona'
 import { isNotStarted } from '@/lib/chat-list'
 import { useAttention } from '@/lib/attention'
 import { NeedsYouBadge } from '@/components/shell/needs-you-badge'
@@ -172,6 +173,11 @@ function ChatPanel({ chat, chats, onSelect, onClose, onDelete, onDeleteMany, onR
             </span>
             {(waiting[c.id] ?? 0) > 0 && <NeedsYouBadge count={waiting[c.id]!} />}
             {c.branches.length > 0 && <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground" title={t('chats.panel.branches')}><GitBranch className="size-3.5" aria-label={t('chats.panel.branches')} />{c.branches.length}</span>}
+            {rowPersonaName(c, personas) && (
+              <span className="max-w-28 shrink-0 truncate text-xs text-muted-foreground" data-testid="chat-row-persona">
+                <span className="sr-only">{t('home.persona')}: </span>{rowPersonaName(c, personas)}
+              </span>
+            )}
             <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{t('chats.msgs', { n: messageTotal(c) })} · {ago(c.updatedAt)}</span>
           </button>
         </li>
