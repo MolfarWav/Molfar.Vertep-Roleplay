@@ -5,9 +5,10 @@ import { Plus, Trash } from '@phosphor-icons/react'
 import { DASH_FIELDS, DASH_WRITE_FIELDS } from '@/canvas-kit/boards/agent-check.js'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SelectGroup, SelectItem, SelectLabel } from '@/components/ui/select'
 import { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
-import { Field, NativeSelect, NumberBox } from './card-form'
+import { Field, FormSelect, NumberBox } from './card-form'
 
 type Params = Record<string, unknown>
 type Spec = { as: 'text' | 'number'; char?: true }
@@ -26,14 +27,15 @@ function groups(list: Record<string, Spec>): { key: MsgKey; fields: string[] }[]
 export function DashFieldSelect({ value, list, label, onChange }: { value: string; list: Record<string, Spec>; label: string; onChange: (field: string) => void }) {
   const t = useT()
   return (
-    <NativeSelect value={value in list ? value : ''} label={label} onChange={onChange}>
-      <option value="">{t('fg.pick')}</option>
+    <FormSelect value={value in list ? value : ''} label={label} onChange={onChange}>
+      <SelectItem value="">{t('fg.pick')}</SelectItem>
       {groups(list).map((g) => (
-        <optgroup key={g.key} label={t(g.key)}>
-          {g.fields.map((f) => <option key={f} value={f}>{f}</option>)}
-        </optgroup>
+        <SelectGroup key={g.key}>
+          <SelectLabel>{t(g.key)}</SelectLabel>
+          {g.fields.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+        </SelectGroup>
       ))}
-    </NativeSelect>
+    </FormSelect>
   )
 }
 

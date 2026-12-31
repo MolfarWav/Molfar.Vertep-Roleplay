@@ -2,6 +2,7 @@ import { forwardRef, useState, useEffect } from 'react'
 import { Plus, LinkSimple, CaretLeft, MagnifyingGlass } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { useT } from '@/hooks/use-t'
 import type { LitChatItem } from '@/components/library/litopys-api'
@@ -102,15 +103,14 @@ export const ChatShelf = forwardRef<HTMLDivElement, ChatShelfProps>(({
             className="h-8 pl-7 text-sm"
           />
         </div>
-        <select
-          value={sort}
-          onChange={e => setSort(e.target.value as SortMode)}
-          className="h-8 w-full rounded-md border bg-background px-2 text-sm"
-        >
-          <option value="recent">{t('canvas.shelf.sortRecent')}</option>
-          <option value="title">{t('canvas.shelf.sortTitle')}</option>
-          <option value="character">{t('canvas.shelf.sortCharacter')}</option>
-        </select>
+        <Select value={sort} onValueChange={(v) => setSort(v as SortMode)}>
+          <SelectTrigger className="w-full" aria-label={t('canvas.shelf.sort')}><SelectValue /></SelectTrigger>
+          <SelectContent wide>
+            <SelectItem value="recent">{t('canvas.shelf.sortRecent')}</SelectItem>
+            <SelectItem value="title">{t('canvas.shelf.sortTitle')}</SelectItem>
+            <SelectItem value="character">{t('canvas.shelf.sortCharacter')}</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <div className="relative flex-1 overflow-y-auto">

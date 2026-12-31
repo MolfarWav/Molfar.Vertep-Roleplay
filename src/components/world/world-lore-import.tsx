@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { CircleNotch, MagicWand, UploadSimple } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useT } from '@/hooks/use-t'
 import { bookEntryCount, importLorebookFiles } from '@/lib/engine'
 import { useImportProgress } from '@/lib/import-progress'
@@ -142,16 +143,13 @@ export function WorldLoreImport({ worldId, blocked, submitLabel, onSubmit }: {
       <div className="flex flex-col gap-1.5 text-sm">
         <span className="font-medium" id="lore-import-book">{t('world.import.book')}</span>
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={bookId}
-            onChange={(e) => setBookId(e.target.value)}
-            aria-labelledby="lore-import-book"
-            className="h-10 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm md:h-9"
-            data-testid="lore-import-pick"
-          >
-            <option value="">{t('world.import.pick')}</option>
-            {shelf.map((b) => <option key={b.id} value={b.id}>{b.name} · {t('world.import.entries', { n: bookEntryCount(b) })}</option>)}
-          </select>
+          <Select value={bookId} onValueChange={(v) => setBookId(v ?? '')}>
+            <SelectTrigger className="min-w-0 flex-1 data-[size=default]:h-9 max-md:data-[size=default]:h-10" aria-labelledby="lore-import-book" data-testid="lore-import-pick"><SelectValue /></SelectTrigger>
+            <SelectContent wide>
+              <SelectItem value="">{t('world.import.pick')}</SelectItem>
+              {shelf.map((b) => <SelectItem key={b.id} value={b.id}>{`${b.name} · ${t('world.import.entries', { n: bookEntryCount(b) })}`}</SelectItem>)}
+            </SelectContent>
+          </Select>
           <Button variant="outline" className="max-md:h-10" onClick={() => fileRef.current?.click()} data-testid="lore-import-upload">
             <UploadSimple aria-hidden="true" />
             {t('world.import.upload')}
@@ -200,18 +198,18 @@ export function WorldLoreImport({ worldId, blocked, submitLabel, onSubmit }: {
                     {fixed ? (
                       <span className="shrink-0 text-xs text-muted-foreground sm:w-44 sm:text-right">{fixed}</span>
                     ) : (
-                      <select
+                      <Select
                         value={kind}
-                        onChange={(ev) => {
+                        onValueChange={(v) => {
                           touched.current.add(e.uid)
-                          setKinds((cur) => ({ ...cur, [e.uid]: ev.target.value as LoreImportKind }))
+                          setKinds((cur) => ({ ...cur, [e.uid]: v as LoreImportKind }))
                         }}
-                        aria-labelledby={`lore-import-${e.uid}`}
-                        className={cn('h-10 shrink-0 rounded-md border border-border bg-background px-2 text-sm sm:h-9 sm:w-44', kind === 'lore' && 'text-muted-foreground')}
-                        data-testid="lore-import-kind"
                       >
-                        {LORE_IMPORT_KINDS.map((k) => <option key={k} value={k}>{t(KIND_LABEL[k])}</option>)}
-                      </select>
+                        <SelectTrigger className={cn('shrink-0 max-sm:w-full sm:w-44 data-[size=default]:h-9 max-md:data-[size=default]:h-10', kind === 'lore' && 'text-muted-foreground')} aria-labelledby={`lore-import-${e.uid}`} data-testid="lore-import-kind"><SelectValue /></SelectTrigger>
+                        <SelectContent wide>
+                          {LORE_IMPORT_KINDS.map((k) => <SelectItem key={k} value={k}>{t(KIND_LABEL[k])}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
                     )}
                   </li>
                 )

@@ -7,6 +7,7 @@ import { commit, fromFile, historyOf, redo, removeNode, undo } from '@/canvas-ki
 import type { Graph, History } from '@/canvas-kit/graph'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useConfirm } from '@/components/ui/confirm'
 import { InstalledAgent } from '@/components/chat/agents-panel'
@@ -336,16 +337,13 @@ export function AgentForge() {
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{cur.title}</span>
         ) : (
           <>
-            <select
-              value={cur.name}
-              onChange={(e) => void openDraft(e.target.value)}
-              aria-label={t('fg.switch')}
-              data-testid="forge-pick"
-              className="h-8 w-44 min-w-0 shrink truncate rounded-md border border-border bg-background px-2 text-sm font-semibold"
-            >
-              {!drafts.some((d) => d.name === cur.name) && <option value={cur.name}>{cur.title}</option>}
-              {drafts.map((d) => <option key={d.name} value={d.name}>{d.name === cur.name ? cur.title : d.title}</option>)}
-            </select>
+            <Select value={cur.name} onValueChange={(v) => { if (v) void openDraft(v) }}>
+              <SelectTrigger className="w-44 min-w-0 shrink font-semibold" aria-label={t('fg.switch')} data-testid="forge-pick"><SelectValue /></SelectTrigger>
+              <SelectContent wide>
+                {!drafts.some((d) => d.name === cur.name) && <SelectItem value={cur.name}>{cur.title}</SelectItem>}
+                {drafts.map((d) => <SelectItem key={d.name} value={d.name}>{d.name === cur.name ? cur.title : d.title}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </>
         )}
       </div>

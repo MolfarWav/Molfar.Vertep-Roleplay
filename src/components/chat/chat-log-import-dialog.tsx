@@ -4,6 +4,7 @@ import { ArrowSquareIn } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useT } from '@/hooks/use-t'
@@ -137,9 +138,12 @@ export function ChatLogImportDialog({
             <div className="grid gap-1.5 sm:grid-cols-2">
               <div className="flex flex-col gap-1">
                 <label htmlFor="chatlog-me" className="text-sm font-medium">{t('chatlog.me')}</label>
-                <select id="chatlog-me" value={me} onChange={(e) => setMe(e.target.value)} className="min-h-10 rounded-md border border-border bg-background px-2 py-1.5 text-sm md:min-h-8">
-                  {parsed.speakers.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
-                </select>
+                <Select value={me} onValueChange={(v) => { if (v) setMe(v) }}>
+                  <SelectTrigger className="w-full min-w-0 max-md:data-[size=default]:h-10" id="chatlog-me"><SelectValue /></SelectTrigger>
+                  <SelectContent wide>
+                    {parsed.speakers.map((s) => <SelectItem key={s.name} value={s.name}>{s.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="flex flex-col gap-1">
                 <label htmlFor="chatlog-title" className="text-sm font-medium">{t('chatlog.chatTitle')}</label>

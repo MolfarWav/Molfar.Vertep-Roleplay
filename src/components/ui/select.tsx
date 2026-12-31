@@ -18,19 +18,44 @@ function collectItems(node: React.ReactNode, out: Record<string, React.ReactNode
 }
 
 /**
+ * True while the rows of a list are being replaced. Base UI answers a changed number of rows by picking the first
+ * value the select ever had (or null) when it cannot find the present one, and right after a pick it still looks for
+ * the old one: a select whose rows depend on another field would write a choice nobody made.
+ */
+function useRowsSettling(rows: string) {
+  const settling = React.useRef(false)
+  // an insertion effect runs before the layout effects in which Base UI recounts its rows; all of that is one task
+  React.useInsertionEffect(() => {
+    settling.current = true
+    const id = setTimeout(() => { settling.current = false }, 0)
+    return () => clearTimeout(id)
+  }, [rows])
+  return settling
+}
+
+/**
  * Base UI's Select.Root labels the trigger from its `items` map. Deriving it
  * from the items actually rendered keeps every call site free of a second,
  * hand-maintained copy of the same labels.
+ * The value changes only when a person changes it (see `useRowsSettling`).
  */
-function Select({ items, children, ...props }: SelectPrimitive.Root.Props<string>) {
+function Select({ items, children, onValueChange, ...props }: SelectPrimitive.Root.Props<string>) {
   const derived = React.useMemo(() => {
     if (items) return items
     const map: Record<string, React.ReactNode> = {}
     collectItems(children, map)
     return map
   }, [items, children])
+  const settling = useRowsSettling(Object.keys(derived).join("\n"))
   return (
-    <SelectPrimitive.Root items={derived} {...props}>
+    <SelectPrimitive.Root
+      items={derived}
+      onValueChange={(value, details) => {
+        if (settling.current && details.reason === "none") return details.cancel()
+        onValueChange?.(value, details)
+      }}
+      {...props}
+    >
       {children}
     </SelectPrimitive.Root>
   )
@@ -85,16 +110,18 @@ function SelectTrigger({
   )
 }
 
+/** `wide`: the list is as wide as its longest row (up to the screen), for rows longer than the button that opens it. */
 function SelectContent({
   className,
   children,
+  wide = false,
   side = "bottom",
   sideOffset = 4,
-  align = "center",
+  align = wide ? "start" : "center",
   alignOffset = 0,
-  alignItemWithTrigger = true,
+  alignItemWithTrigger = !wide,
   ...props
-}: SelectPrimitive.Popup.Props &
+}: SelectPrimitive.Popup.Props & { wide?: boolean } &
   Pick<
     SelectPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
@@ -112,7 +139,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
-          className={cn("relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+          className={cn("relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", wide && "max-h-[min(var(--available-height),24rem)] w-auto min-w-[max(9rem,var(--anchor-width))] max-w-[min(26rem,calc(100vw-2rem))] [&_[data-slot=select-item]>*]:shrink [&_[data-slot=select-item]>*]:break-words [&_[data-slot=select-item]>*]:whitespace-normal", className )}
           {...props}
         >
           <SelectScrollUpButton />
@@ -146,7 +173,7 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none max-md:min-h-10 focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
         className
       )}
       {...props}

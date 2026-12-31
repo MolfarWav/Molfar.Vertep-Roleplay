@@ -163,7 +163,7 @@ function ProposalCard({ p, disabled, writing, onAnswer, onWrite }: { p: LearnPro
       <p className="text-body font-medium">{evidenceHead(t, p)}</p>
       {p.ev.names.length > 0 && <p className="text-caption text-muted-foreground">{verb}: {p.ev.names.join(', ')}</p>}
       <p className="text-caption text-muted-foreground">{p.ev.manual ? t('world.mem.threshold.manual', { days: p.ev.days }) : t('world.mem.threshold', { min: p.ev.min, thr: p.ev.thr, days: p.ev.days })}</p>
-      {words && p.state === 'ready' && <blockquote className="rounded-md border-l-2 border-amber-500/60 bg-background/50 px-3 py-2 text-body" data-testid="memory-rule-text">{p.text}</blockquote>}
+      {words && p.state === 'ready' && <blockquote className="rounded-md border border-amber-500/40 bg-background/50 px-3 py-2 text-body" data-testid="memory-rule-text">{p.text}</blockquote>}
       {words && p.state !== 'ready' && (
         <div className="flex flex-wrap items-center gap-2" data-testid="memory-writing" aria-live="polite">
           {writing || p.state === 'pending' ? (

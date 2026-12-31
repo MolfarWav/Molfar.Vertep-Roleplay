@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { FloppyDisk, LockSimple, LockSimpleOpen } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { useT } from '@/hooks/use-t'
 import { useApp } from '@/lib/store'
@@ -110,15 +111,12 @@ export function SlotControls({ name, item, act }: { name: string; item: DashItem
   const toggle = (s: ItemState) => void run({ op: 'item-state', name, id: item.id, state: states.includes(s) ? states.filter((x) => x !== s) : [...states, s] })
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-1 pl-2" data-testid="dash-item-slot">
-      <select
-        value={slot}
-        disabled={busy}
-        onChange={(e) => void run({ op: 'item-slot', name, id: item.id, slot: e.target.value })}
-        aria-label={t('dash.outfit.slotLabel', { item: item.text })}
-        className="h-7 min-w-0 rounded-none border border-border bg-card px-1 text-caption max-md:h-9"
-      >
-        {SLOTS.filter((s) => s !== 'held').map((s) => <option key={s} value={s}>{t(SLOT_MSG[s])}</option>)}
-      </select>
+      <Select value={slot} disabled={busy} onValueChange={(v) => void run({ op: 'item-slot', name, id: item.id, slot: v })}>
+        <SelectTrigger size="sm" className="min-w-0 max-w-full text-caption data-[size=sm]:rounded-none max-md:data-[size=sm]:h-10" aria-label={t('dash.outfit.slotLabel', { item: item.text })}><SelectValue /></SelectTrigger>
+        <SelectContent wide>
+          {SLOTS.filter((s) => s !== 'held').map((s) => <SelectItem key={s} value={s}>{t(SLOT_MSG[s])}</SelectItem>)}
+        </SelectContent>
+      </Select>
       {ITEM_STATES.map((s) => (
         <button
           key={s}

@@ -7197,13 +7197,13 @@
         },
         {
           "path": "src/components/settings/memory-summary-section.tsx",
-          "lines": "287-287",
-          "quote": "<option value=\"ask\">{t('lit.set.arcAsk')}</option>"
+          "lines": "288-288",
+          "quote": "<SelectItem value=\"ask\">{t('lit.set.arcAsk')}</SelectItem>"
         },
         {
           "path": "src/components/settings/memory-summary-section.tsx",
-          "lines": "289-289",
-          "quote": "<option value=\"off\">{t('lit.set.arcOff')}</option>"
+          "lines": "290-290",
+          "quote": "<SelectItem value=\"off\">{t('lit.set.arcOff')}</SelectItem>"
         },
         {
           "path": "plugins/litopys/plugin.js",
@@ -7477,8 +7477,8 @@
         "uk": "«Налаштувати гру» → «Агенти», потім «Новий агент»."
       },
       "details": {
-        "en": "A card is one box on the board. It does one job: it reads part of the chat, asks the model a question, works a value out in code, keeps a value in the agent's memory, or shows a result. Its coloured bar shows its kind. A card that asks the model says \"1 call\" in its header.\n\nA wire joins an output dot on the right of one card to an input dot on the left of another. An input takes one wire, and a wire joins only two dots of the same kind: text, number, \"yes or no\" or \"a go signal\". A go signal is drawn as a diamond; the others are round. On a computer, hover a name on a card to see its kind.\n\nA filled dot has a wire; a hollow dot is free. An input that needs a wire and has none shows a dashed amber ring. In the Try tab a wire turns green when a value passes it, and a label on it shows the value.\n\nThe check runs on every change. \"Passes the check\" means no problems are left. Only problems block \"Install\"; warnings do not. \"N model calls per run\" adds up the \"Ask the model\" cards: an agent makes up to that many calls each time it runs.\n\nThe Agent tab sets when it runs. \"Runs\" offers \"After every reply\" in this version; an agent set to another timing waits. \"Every Nth reply\" runs it on every Nth reply only, which divides the cost. \"Only when these words appear\" runs it only when a listed word is in the latest messages (two, unless you change it).\n\nThe Try tab runs one made-up turn. Unless you run it with a model, none is called, and nothing is written to a chat or to the agent.",
-        "uk": "Картка — це одна коробочка на полотні. Вона робить одне: читає частину чату, ставить моделі питання, рахує значення кодом, зберігає значення в пам’яті агента або показує результат. Смужка збоку показує її вид. Картка, що питає модель, пише у заголовку «1 виклик».\n\nДріт з’єднує точку виходу справа від однієї картки з точкою входу зліва від іншої. Тягніть від точки виходу до точки входу. До одного входу йде один дріт. Дріт з’єднує лише дві точки одного виду: текст, число, так чи ні або сигнал «вперед». Сигнал малюється ромбом, решта — колом. На комп’ютері наведіть вказівник на назву на картці, щоб побачити вид.\n\nЗаповнена точка має дріт, порожниста — вільна. Обов’язковий вхід без дроту має пунктирне бурштинове кільце. У вкладці «Спроба» дріт стає зеленим, коли ним іде значення, і на ньому видно це значення.\n\nПеревірка працює після кожної зміни. «Перевірку пройдено» означає, що проблем не лишилося. Лише проблеми блокують «Встановити», зауваження не блокують. Рядок «1 звернення до моделі за запуск» рахує картки «Спитати модель»: стільки викликів агент робить за кожен запуск.\n\nРозділ «Коли він працює» є у вкладці «Агент». У полі «Запуск» є лише «Після кожної відповіді»: інший час у цій версії не працює, і агент чекає. «Кожна N-та відповідь» запускає його лише на кожній N-й відповіді, тож коштує менше. «Лише коли є ці слова» запускає його, коли в останніх повідомленнях є слово зі списку (типово дивиться два).\n\nВкладка «Спроба» проганяє один пробний хід. Доки ви не запустите його з моделлю, модель не викликається, і в чат чи в агента нічого не пишеться."
+        "en": "A card is one box on the board. It does one job: it reads part of the chat, asks the model a question, works a value out in code, keeps a value in the agent's memory, or shows a result. Header colour shows its kind. A card that asks the model says \"1 call\" in its header.\n\nA wire joins an output dot on the right of one card to an input dot on the left of another. An input takes one wire, and a wire joins only two dots of the same kind: text, number, \"yes or no\" or \"a go signal\". A go signal is drawn as a diamond; the others are round. On a computer, hover a name on a card to see its kind.\n\nA filled dot has a wire; a hollow dot is free. An input that needs a wire and has none shows a dashed amber ring. In the Try tab a wire turns green when a value passes it, and a label on it shows the value.\n\nThe check runs on every change. \"Passes the check\" means no problems are left. Only problems block \"Install\"; warnings do not. \"N model calls per run\" adds up the \"Ask the model\" cards: an agent makes up to that many calls each time it runs.\n\nThe Agent tab sets when it runs. \"Runs\" offers \"After every reply\" in this version; an agent set to another timing waits. \"Every Nth reply\" runs it on every Nth reply only, which divides the cost. \"Only when these words appear\" runs it only when a listed word is in the latest messages (two, unless you change it).\n\nThe Try tab runs one made-up turn. Unless you run it with a model, none is called, and nothing is written to a chat or to the agent.",
+        "uk": "Картка — це одна коробочка на полотні. Вона робить одне: читає частину чату, ставить моделі питання, рахує значення кодом, зберігає значення в пам’яті агента або показує результат. Колір заголовка — її вид. Картка, що питає модель, пише у заголовку «1 виклик».\n\nДріт з’єднує точку виходу справа від однієї картки з точкою входу зліва від іншої. Тягніть від точки виходу до точки входу. До одного входу йде один дріт. Дріт з’єднує лише дві точки одного виду: текст, число, так чи ні або сигнал «вперед». Сигнал малюється ромбом, решта — колом. На комп’ютері наведіть вказівник на назву на картці, щоб побачити вид.\n\nЗаповнена точка має дріт, порожниста — вільна. Обов’язковий вхід без дроту має пунктирне бурштинове кільце. У вкладці «Спроба» дріт стає зеленим, коли ним іде значення, і на ньому видно це значення.\n\nПеревірка працює після кожної зміни. «Перевірку пройдено» означає, що проблем не лишилося. Лише проблеми блокують «Встановити», зауваження не блокують. Рядок «1 звернення до моделі за запуск» рахує картки «Спитати модель»: стільки викликів агент робить за кожен запуск.\n\nРозділ «Коли він працює» є у вкладці «Агент». У полі «Запуск» є лише «Після кожної відповіді»: інший час у цій версії не працює, і агент чекає. «Кожна N-та відповідь» запускає його лише на кожній N-й відповіді, тож коштує менше. «Лише коли є ці слова» запускає його, коли в останніх повідомленнях є слово зі списку (типово дивиться два).\n\nВкладка «Спроба» проганяє один пробний хід. Доки ви не запустите його з моделлю, модель не викликається, і в чат чи в агента нічого не пишеться."
       },
       "related": [
         "kb.forge-cards",
@@ -7520,7 +7520,7 @@
         {
           "path": "src/components/canvas/forge/agent-board.tsx",
           "lines": "356-356",
-          "quote": "style={{ height: HEAD, borderLeft:"
+          "quote": "style={{ height: HEAD, background:"
         },
         {
           "path": "src/components/canvas/forge/agent-board.tsx",
@@ -7649,8 +7649,8 @@
         },
         {
           "path": "src/components/canvas/forge/agent-form.tsx",
-          "lines": "78-78",
-          "quote": "<option value=\"after\">"
+          "lines": "79-79",
+          "quote": "<SelectItem value=\"after\">"
         },
         {
           "path": "src/lib/i18n.ts",

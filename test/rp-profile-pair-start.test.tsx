@@ -38,7 +38,7 @@ describe("the Dashboard's pair editor still has its two controls", () => {
     const html = renderToStaticMarkup(<PairEditor from="A" to="B" pending={false} onSave={() => {}} onCancel={() => {}} edge={{ from: "A", to: "B", role: "", warmth: "", rung: 3, ties: [{ type: "sibling" }] } as never} />);
     expect(html.split('type="radio"').length - 1).toBe(7);
     expect(html).toContain("data-tie-list");
-    expect(html).toContain("<select");
+    expect(html).toContain('role="combobox"');
     expect(html).toContain('data-testid="dash-pair-edit"');
   });
 });

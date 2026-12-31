@@ -4,7 +4,7 @@ import { useT } from '@/hooks/use-t'
 import type { Edge } from '@/lib/dashboard'
 import { pairCleanTies, type PairTie } from '@/lib/pair-ties.js'
 import { mirrorBlocked, mirrorChange, tieKey } from './dash-pair-data'
-import { FeelField, RungField, TiesField, pairSelect, type DraftTie } from './dash-pair-fields'
+import { FeelField, RungField, TIE_SELECT, TiesField, pairSelect, type DraftTie } from './dash-pair-fields'
 
 export { pairSelect }
 
@@ -44,7 +44,7 @@ export function PairEditor({ edge, other, from, to, pending, serverError, card =
       setError(t('dash.pair.tieTypeRequired'))
       setMissingTies(true)
       const index = ties.findIndex((tie) => !tie.type)
-      form.current?.querySelector('[data-tie-list]')?.querySelectorAll('select')[index]?.focus()
+      form.current?.querySelector('[data-tie-list]')?.querySelectorAll<HTMLElement>(TIE_SELECT)[index]?.focus()
       return
     }
     const clean = pairCleanTies(ties)

@@ -197,16 +197,13 @@ function Body({ files, owners, choices, existing, outfits, onCancel, onConfirm }
                       </div>
                       <div className="flex min-w-0 flex-col gap-1">
                         <Label className="text-xs" htmlFor={`sprite-view-${gid}`}>{t('spriteDlg.view')}</Label>
-                        <select
-                          id={`sprite-view-${gid}`}
-                          value={g.view}
-                          onChange={(e) => setItems((list) => setGroup(list, g.ids, { view: e.target.value }))}
-                          data-testid="sprite-batch-view"
-                          className="h-8 w-full min-w-0 cursor-pointer rounded-lg border border-input bg-transparent px-2 text-sm max-md:h-10"
-                        >
-                          <option value="">{t('sprites.view.none')}</option>
-                          {SPRITE_VIEWS.map((o) => <option key={o} value={o}>{t(`sprites.view.${o}`)}</option>)}
-                        </select>
+                        <Select value={g.view} onValueChange={(v) => setItems((list) => setGroup(list, g.ids, { view: v ?? '' }))}>
+                          <SelectTrigger className="w-full min-w-0 max-md:data-[size=default]:h-10" id={`sprite-view-${gid}`} data-testid="sprite-batch-view"><SelectValue /></SelectTrigger>
+                          <SelectContent wide>
+                            <SelectItem value="">{t('sprites.view.none')}</SelectItem>
+                            {SPRITE_VIEWS.map((o) => <SelectItem key={o} value={o}>{t(`sprites.view.${o}`)}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">

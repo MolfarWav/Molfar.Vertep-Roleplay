@@ -4,13 +4,14 @@ import { templateProblems } from '@/canvas-kit/boards/agent-check'
 import { slotsFor } from '@/lib/agent-template'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SelectItem } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
 import type { MsgKey } from '@/lib/i18n'
 import { dragItems, droppedItems, fieldsFor, GRID, gridFields, HTML_HEIGHT, MAX_ACTIONS, MAX_PANELS, MAX_WIDGETS, moveItem, newPanel, newWidget, PANEL_PLACE_LIST, setWidgetKind, starterTemplate, WIDGET_KINDS } from '@/lib/forge'
 import { useDragList } from '@/lib/drag-list'
-import { Field, NativeSelect, NumberBox } from './card-form'
+import { Field, FormSelect, NumberBox } from './card-form'
 import { PanelPreview } from './panel-preview'
 
 type Obj = Record<string, any>
@@ -72,9 +73,9 @@ function PanelCard({ id, p, at, count, state, full, dragging, grip, onPanel, onM
         {count > 1 && <Grip handle={grip} />}
         <Input value={String(p.title ?? '')} aria-label={t('fg.panel.title')} className="min-w-[9rem] flex-1 max-md:h-10" onChange={(e) => onPanel({ title: e.target.value })} />
         <div className="w-40 shrink-0">
-          <NativeSelect value={String(p.place ?? 'float')} label={t('fg.panel.place')} onChange={(place) => onPanel({ place })}>
-            {PANEL_PLACE_LIST.map((pl) => <option key={pl} value={pl}>{t(`fg.place.${pl}` as MsgKey)}</option>)}
-          </NativeSelect>
+          <FormSelect value={String(p.place ?? 'float')} label={t('fg.panel.place')} onChange={(place) => onPanel({ place })}>
+            {PANEL_PLACE_LIST.map((pl) => <SelectItem key={pl} value={pl}>{t(`fg.place.${pl}` as MsgKey)}</SelectItem>)}
+          </FormSelect>
         </div>
         <Mover at={at} count={count} onMove={onMove} />
         <Button variant="ghost" size="icon" className="shrink-0 max-md:size-10" aria-label={t('fg.panel.remove')} onClick={onRemove}>
@@ -91,10 +92,10 @@ function PanelCard({ id, p, at, count, state, full, dragging, grip, onPanel, onM
         })}
       </div>
       {widgets.length < MAX_WIDGETS && (
-        <NativeSelect value="" label={t('fg.widget.add')} onChange={(kind) => kind && onPanel({ widgets: [...widgets, newWidget(kind, state)] })}>
-          <option value="">{t('fg.widget.add')}</option>
-          {WIDGET_KINDS.map((k) => <option key={k} value={k}>{t(`fg.wk.${k}` as MsgKey)}</option>)}
-        </NativeSelect>
+        <FormSelect value="" label={t('fg.widget.add')} onChange={(kind) => kind && onPanel({ widgets: [...widgets, newWidget(kind, state)] })}>
+          <SelectItem value="">{t('fg.widget.add')}</SelectItem>
+          {WIDGET_KINDS.map((k) => <SelectItem key={k} value={k}>{t(`fg.wk.${k}` as MsgKey)}</SelectItem>)}
+        </FormSelect>
       )}
       <PanelPreview panel={p} state={state} full={full} />
     </div>
@@ -127,9 +128,9 @@ function WidgetRow({ id, w, state, dragging, grip, onChange, onRemove, at, count
         {count > 1 && <Grip handle={grip} />}
         {known ? (
           <div className="min-w-[13rem] flex-1">
-            <NativeSelect value={kind} label={t('fg.widget.kind')} onChange={(k) => onChange(setWidgetKind(w, k, state))}>
-              {WIDGET_KINDS.map((k) => <option key={k} value={k}>{t(`fg.wk.${k}` as MsgKey)}</option>)}
-            </NativeSelect>
+            <FormSelect value={kind} label={t('fg.widget.kind')} onChange={(k) => onChange(setWidgetKind(w, k, state))}>
+              {WIDGET_KINDS.map((k) => <SelectItem key={k} value={k}>{t(`fg.wk.${k}` as MsgKey)}</SelectItem>)}
+            </FormSelect>
           </div>
         ) : <span className="flex-1 self-center text-xs text-muted-foreground">{t('fg.widget.other', { kind })}</span>}
         <Mover at={at} count={count} onMove={onMove} />
@@ -167,10 +168,10 @@ function WidgetRow({ id, w, state, dragging, grip, onChange, onRemove, at, count
             <Input value={String(w.label ?? '')} className="max-md:h-10" onChange={(e) => onChange({ ...w, label: e.target.value })} />
           </Field>
           <Field label={t('fg.widget.field')} hint={fields.length ? undefined : t('fg.widget.noField')}>
-            <NativeSelect value={bind} onChange={(b) => onChange({ ...w, bind: b, ...(kind === 'table' ? { columns: Object.keys(state[b]?.item ?? {}).slice(0, 3) } : {}) })}>
-              {!fields.includes(bind) && <option value={bind}>{bind || t('fg.pick')}</option>}
-              {fields.map((f) => <option key={f} value={f}>{f}</option>)}
-            </NativeSelect>
+            <FormSelect value={bind} onChange={(b) => onChange({ ...w, bind: b, ...(kind === 'table' ? { columns: Object.keys(state[b]?.item ?? {}).slice(0, 3) } : {}) })}>
+              {!fields.includes(bind) && <SelectItem value={bind}>{bind || t('fg.pick')}</SelectItem>}
+              {fields.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+            </FormSelect>
           </Field>
           {kind === 'table' && (
             <Field label={t('fg.widget.columns')}>
@@ -236,10 +237,10 @@ function HtmlForm({ w, state, onChange }: { w: Obj; state: State; onChange: (w: 
       {model && (
         <>
           <Field label={t('fg.html.field')} hint={textFields.length ? t('fg.html.fieldHint') : t('fg.html.noField')}>
-            <NativeSelect value={String(w.bind ?? '')} onChange={(b) => onChange({ ...w, bind: b })} invalid={!textFields.includes(String(w.bind ?? ''))}>
-              {!textFields.includes(String(w.bind ?? '')) && <option value={String(w.bind ?? '')}>{String(w.bind || t('fg.pick'))}</option>}
-              {textFields.map((f) => <option key={f} value={f}>{f}</option>)}
-            </NativeSelect>
+            <FormSelect value={String(w.bind ?? '')} onChange={(b) => onChange({ ...w, bind: b })} invalid={!textFields.includes(String(w.bind ?? ''))}>
+              {!textFields.includes(String(w.bind ?? '')) && <SelectItem value={String(w.bind ?? '')}>{String(w.bind || t('fg.pick'))}</SelectItem>}
+              {textFields.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+            </FormSelect>
           </Field>
           <details className="rounded-md border border-border bg-background p-2 text-xs" data-testid="forge-html-tip">
             <summary className="cursor-pointer select-none text-caption font-medium">{t('fg.html.tip')}</summary>
@@ -289,10 +290,10 @@ function GridForm({ w, state, onChange, fields }: { w: Obj; state: State; onChan
   const setLegend = (i: number, patch: Obj) => onChange({ ...w, legend: legend.map((l, k) => (k === i ? { ...l, ...patch } : l)) })
   const pick = (key: 'x' | 'y' | 'cell', type: 'number' | 'text') => (
     <Field label={t(`fg.grid.${key}` as MsgKey)}>
-      <NativeSelect value={String(w[key] ?? '')} onChange={(v) => onChange({ ...w, [key]: v })}>
-        {!ofType(type).includes(String(w[key])) && <option value={String(w[key] ?? '')}>{String(w[key] || t('fg.pick'))}</option>}
-        {ofType(type).map((f) => <option key={f} value={f}>{f}</option>)}
-      </NativeSelect>
+      <FormSelect value={String(w[key] ?? '')} onChange={(v) => onChange({ ...w, [key]: v })}>
+        {!ofType(type).includes(String(w[key])) && <SelectItem value={String(w[key] ?? '')}>{String(w[key] || t('fg.pick'))}</SelectItem>}
+        {ofType(type).map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+      </FormSelect>
     </Field>
   )
   return (
@@ -301,10 +302,10 @@ function GridForm({ w, state, onChange, fields }: { w: Obj; state: State; onChan
         <Input value={String(w.label ?? '')} className="max-md:h-10" onChange={(e) => onChange({ ...w, label: e.target.value })} />
       </Field>
       <Field label={t('fg.grid.list')} hint={fields.length ? t('fg.grid.listHint') : t('fg.grid.noList')}>
-        <NativeSelect value={bind} onChange={(b) => onChange({ ...w, bind: b, ...(gridFields(state[b]) ?? {}) })}>
-          {!fields.includes(bind) && <option value={bind}>{bind || t('fg.pick')}</option>}
-          {fields.map((f) => <option key={f} value={f}>{f}</option>)}
-        </NativeSelect>
+        <FormSelect value={bind} onChange={(b) => onChange({ ...w, bind: b, ...(gridFields(state[b]) ?? {}) })}>
+          {!fields.includes(bind) && <SelectItem value={bind}>{bind || t('fg.pick')}</SelectItem>}
+          {fields.map((f) => <SelectItem key={f} value={f}>{f}</SelectItem>)}
+        </FormSelect>
       </Field>
       <div className="grid grid-cols-2 gap-1.5">
         <Field label={t('fg.grid.cols')}><NumberBox value={w.cols} min={1} max={GRID.max} label={t('fg.grid.cols')} onChange={(v) => onChange({ ...w, cols: v })} /></Field>
@@ -330,9 +331,9 @@ function GridForm({ w, state, onChange, fields }: { w: Obj; state: State; onChan
           </div>
           <div className="flex gap-1.5">
             <div className="min-w-0 flex-1">
-              <NativeSelect value={String(l.tone ?? 'muted')} label={t('fg.grid.tone')} onChange={(tone) => setLegend(i, { tone })}>
-                {GRID.tones.map((tn) => <option key={tn} value={tn}>{t(`fg.grid.tone.${tn}` as MsgKey)}</option>)}
-              </NativeSelect>
+              <FormSelect value={String(l.tone ?? 'muted')} label={t('fg.grid.tone')} onChange={(tone) => setLegend(i, { tone })}>
+                {GRID.tones.map((tn) => <SelectItem key={tn} value={tn}>{t(`fg.grid.tone.${tn}` as MsgKey)}</SelectItem>)}
+              </FormSelect>
             </div>
             <Input value={String(l.mark ?? '')} maxLength={2} placeholder={t('fg.grid.mark')} aria-label={t('fg.grid.mark')} className="w-20 shrink-0 max-md:h-10" onChange={(e) => setLegend(i, { mark: e.target.value || undefined })} />
             <Button variant="ghost" size="icon" className="shrink-0 max-md:size-10" aria-label={t('fg.grid.remove')} disabled={legend.length < 2} onClick={() => onChange({ ...w, legend: legend.filter((_, k) => k !== i) })}>

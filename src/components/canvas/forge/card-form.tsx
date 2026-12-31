@@ -5,6 +5,7 @@ import { DASH_FIELDS, DICE_DIES, DICE_WHATS, INSERT_POSITIONS, diceType } from '
 import type { CanvasNode, Graph } from '@/canvas-kit/graph'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/hooks/use-t'
@@ -16,8 +17,6 @@ import { cn } from '@/lib/utils'
 type Params = Record<string, unknown>
 export type StateFields = Record<string, { type: string; item?: Record<string, string> }>
 
-const box = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm max-md:h-10'
-
 export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
@@ -28,11 +27,13 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   )
 }
 
-export function NativeSelect({ value, onChange, children, label, invalid }: { value: string; onChange: (v: string) => void; children: React.ReactNode; label?: string; invalid?: boolean }) {
+/** The select of a card's form: its rows are `SelectItem`s. */
+export function FormSelect({ value, onChange, children, label, invalid }: { value: string; onChange: (v: string) => void; children: React.ReactNode; label?: string; invalid?: boolean }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label} aria-invalid={invalid || undefined} className={cn(box, invalid && 'border-destructive')}>
-      {children}
-    </select>
+    <Select value={value} onValueChange={(v) => { if (v !== null) onChange(v) }}>
+      <SelectTrigger aria-label={label} aria-invalid={invalid || undefined} className="w-full min-w-0 data-[size=default]:h-9 max-md:data-[size=default]:h-10"><SelectValue /></SelectTrigger>
+      <SelectContent wide>{children}</SelectContent>
+    </Select>
   )
 }
 
@@ -85,9 +86,9 @@ export function ShapeEditor({ shape, onChange, kinds = ['text', 'number', 'bool'
           <div key={name} className="flex flex-col gap-1.5 rounded-md border border-border p-2">
             <div className="flex gap-1.5">
               <Input defaultValue={name} aria-label={t('fg.shape.name')} className="max-md:h-10" onBlur={(e) => { const v = e.target.value.replace(/[^A-Za-z0-9_-]/g, ''); if (v && v !== name && !(v in shape)) rename(name, v); else e.target.value = name }} />
-              <NativeSelect value={kind} label={t('fg.shape.kind')} onChange={(k) => respec(name, k === 'enum' ? 'enum:a|b' : k)}>
-                {kinds.map((k) => <option key={k} value={k}>{t(`fg.shape.${k}` as MsgKey)}</option>)}
-              </NativeSelect>
+              <FormSelect value={kind} label={t('fg.shape.kind')} onChange={(k) => respec(name, k === 'enum' ? 'enum:a|b' : k)}>
+                {kinds.map((k) => <SelectItem key={k} value={k}>{t(`fg.shape.${k}` as MsgKey)}</SelectItem>)}
+              </FormSelect>
               <Button variant="ghost" size="icon" className="shrink-0 max-md:size-10" aria-label={t('fg.shape.remove')} disabled={rows.length < 2} onClick={() => { const { [name]: _gone, ...rest } = shape; onChange(rest) }}>
                 <Trash className="size-4" aria-hidden="true" />
               </Button>
@@ -191,11 +192,11 @@ function RulesEditor({ params, onChange }: { params: Params; onChange: (p: Param
   return (
     <div className="flex flex-col gap-2">
       <Field label={t('fg.if.match')}>
-        <NativeSelect value={String(params.match ?? 'all')} onChange={(m) => write(rows, m)}>
-          <option value="all">{t('fg.if.all')}</option>
-          <option value="any">{t('fg.if.any')}</option>
-          <option value="none">{t('fg.if.none')}</option>
-        </NativeSelect>
+        <FormSelect value={String(params.match ?? 'all')} onChange={(m) => write(rows, m)}>
+          <SelectItem value="all">{t('fg.if.all')}</SelectItem>
+          <SelectItem value="any">{t('fg.if.any')}</SelectItem>
+          <SelectItem value="none">{t('fg.if.none')}</SelectItem>
+        </FormSelect>
       </Field>
       {rows.map((r, i) => {
         const from = r.left?.from
@@ -233,9 +234,9 @@ function RulesEditor({ params, onChange }: { params: Params; onChange: (p: Param
         return (
           <div key={i} className="flex flex-col gap-1.5 rounded-md border border-border p-2">
             <div className="flex gap-1.5">
-              <NativeSelect value={String(from)} label={t('fg.if.reads')} onChange={reads}>
-                {READS.map((k) => <option key={k} value={k}>{t(`fg.if.reads.${k}` as MsgKey)}</option>)}
-              </NativeSelect>
+              <FormSelect value={String(from)} label={t('fg.if.reads')} onChange={reads}>
+                {READS.map((k) => <SelectItem key={k} value={k}>{t(`fg.if.reads.${k}` as MsgKey)}</SelectItem>)}
+              </FormSelect>
               {from !== 'wire' && remove}
             </div>
             {from === 'wire' && (
@@ -246,11 +247,11 @@ function RulesEditor({ params, onChange }: { params: Params; onChange: (p: Param
                   const inputsNext = inputs.map((x) => (x.id === r.left.port ? { ...x, id: v } : x))
                   onChange({ ...params, rows: rows.map((x) => (x.left.port === r.left.port ? { ...x, left: { from: 'wire', port: v } } : x)), inputs: inputsNext })
                 }} />
-                <NativeSelect value={type} label={t('fg.if.kind')} onChange={(k) => setType(r.left.port ?? '', k)}>
-                  <option value="text">{t('fg.shape.text')}</option>
-                  <option value="number">{t('fg.shape.number')}</option>
-                  <option value="flag">{t('fg.shape.bool')}</option>
-                </NativeSelect>
+                <FormSelect value={type} label={t('fg.if.kind')} onChange={(k) => setType(r.left.port ?? '', k)}>
+                  <SelectItem value="text">{t('fg.shape.text')}</SelectItem>
+                  <SelectItem value="number">{t('fg.shape.number')}</SelectItem>
+                  <SelectItem value="flag">{t('fg.shape.bool')}</SelectItem>
+                </FormSelect>
                 {remove}
               </div>
             )}
@@ -266,23 +267,23 @@ function RulesEditor({ params, onChange }: { params: Params; onChange: (p: Param
               </>
             )}
             {from === 'chat' && (
-              <NativeSelect value={String(r.left.what)} label={t('fg.if.chatWhat')} onChange={(what) => setLeft({ from: 'chat', what })}>
-                {CHAT_WHATS.map((w) => <option key={w} value={w}>{t(`fg.if.chat.${w}` as MsgKey)}</option>)}
-              </NativeSelect>
+              <FormSelect value={String(r.left.what)} label={t('fg.if.chatWhat')} onChange={(what) => setLeft({ from: 'chat', what })}>
+                {CHAT_WHATS.map((w) => <SelectItem key={w} value={w}>{t(`fg.if.chat.${w}` as MsgKey)}</SelectItem>)}
+              </FormSelect>
             )}
             {from === 'dice' && (
               <div className="flex flex-col gap-1.5">
-                <NativeSelect value={String(r.left.die)} label={t('fg.if.die')} onChange={(die) => setLeft({ ...r.left, die })}>
-                  {DICE_DIES.map((d: string) => <option key={d} value={d}>{t(`fg.if.die.${d}` as MsgKey)}</option>)}
-                </NativeSelect>
-                <NativeSelect value={String(r.left.what)} label={t('fg.if.diceWhat')} onChange={(what) => setLeft({ ...r.left, what })}>
-                  {Object.keys(DICE_WHATS).map((w) => <option key={w} value={w}>{t(`fg.if.dice.${w}` as MsgKey)}</option>)}
-                </NativeSelect>
+                <FormSelect value={String(r.left.die)} label={t('fg.if.die')} onChange={(die) => setLeft({ ...r.left, die })}>
+                  {DICE_DIES.map((d: string) => <SelectItem key={d} value={d}>{t(`fg.if.die.${d}` as MsgKey)}</SelectItem>)}
+                </FormSelect>
+                <FormSelect value={String(r.left.what)} label={t('fg.if.diceWhat')} onChange={(what) => setLeft({ ...r.left, what })}>
+                  {Object.keys(DICE_WHATS).map((w) => <SelectItem key={w} value={w}>{t(`fg.if.dice.${w}` as MsgKey)}</SelectItem>)}
+                </FormSelect>
               </div>
             )}
-            <NativeSelect value={r.op} label={t('fg.if.op')} onChange={(op) => write(rows.map((x, k) => (k === i ? (NO_RIGHT.has(op) ? { left: x.left, op } : { ...x, op, right: { value: op === 'between' ? [0, 1] : op === 'in' ? [] : type === 'number' ? 0 : '' } }) : x)))}>
-              {ops.map((op) => <option key={op} value={op}>{t(`fg.op.${op}` as MsgKey)}</option>)}
-            </NativeSelect>
+            <FormSelect value={r.op} label={t('fg.if.op')} onChange={(op) => write(rows.map((x, k) => (k === i ? (NO_RIGHT.has(op) ? { left: x.left, op } : { ...x, op, right: { value: op === 'between' ? [0, 1] : op === 'in' ? [] : type === 'number' ? 0 : '' } }) : x)))}>
+              {ops.map((op) => <SelectItem key={op} value={op}>{t(`fg.op.${op}` as MsgKey)}</SelectItem>)}
+            </FormSelect>
             {!NO_RIGHT.has(r.op) && (
               <Input
                 key={`${i}-${from}-${r.op}-${r.left.field ?? r.left.what ?? r.left.die ?? r.left.port}`}
@@ -299,11 +300,11 @@ function RulesEditor({ params, onChange }: { params: Params; onChange: (p: Param
       <Button variant="outline" size="sm" className="self-start max-md:h-10" onClick={fresh}><Plus className="size-3.5" aria-hidden="true" />{t('fg.if.add')}</Button>
       <div className="flex flex-col gap-2 rounded-md border border-border p-2" data-testid="if-fire">
         <Field label={t('fg.if.fire')}>
-          <NativeSelect value={fire} onChange={setFire}>
-            <option value="every">{t('fg.if.fire.every')}</option>
-            <option value="edge">{t('fg.if.fire.edge')}</option>
-            <option value="once">{t('fg.if.fire.once')}</option>
-          </NativeSelect>
+          <FormSelect value={fire} onChange={setFire}>
+            <SelectItem value="every">{t('fg.if.fire.every')}</SelectItem>
+            <SelectItem value="edge">{t('fg.if.fire.edge')}</SelectItem>
+            <SelectItem value="once">{t('fg.if.fire.once')}</SelectItem>
+          </FormSelect>
         </Field>
         <Field label={t('fg.if.cooldown')}>
           <IntBox value={cooldown} min={0} max={COOLDOWN_MAX} label={t('fg.if.cooldown')} className="w-28" onChange={setCooldown} />
@@ -432,21 +433,21 @@ function CutForm({ p, set }: { p: Params; set: (patch: Params) => void }) {
     <>
       <div className="grid grid-cols-2 gap-2">
         <Field label={t('fg.cut.keep')}>
-          <NativeSelect value={p.keep === 'last' ? 'last' : 'first'} label={t('fg.cut.keep')} onChange={(keep) => set({ keep })}>
-            <option value="first">{t('fg.cut.first')}</option>
-            <option value="last">{t('fg.cut.last')}</option>
-          </NativeSelect>
+          <FormSelect value={p.keep === 'last' ? 'last' : 'first'} label={t('fg.cut.keep')} onChange={(keep) => set({ keep })}>
+            <SelectItem value="first">{t('fg.cut.first')}</SelectItem>
+            <SelectItem value="last">{t('fg.cut.last')}</SelectItem>
+          </FormSelect>
         </Field>
         <Field label={t('fg.cut.n')}>
           <IntBox value={typeof p.n === 'number' ? p.n : 50} min={1} max={20000} label={t('fg.cut.n')} onChange={(n) => set({ n })} />
         </Field>
       </div>
       <Field label={t('fg.cut.unit')}>
-        <NativeSelect value={['chars', 'words', 'lines'].includes(String(p.unit)) ? String(p.unit) : 'words'} label={t('fg.cut.unit')} onChange={(unit) => set({ unit })}>
-          <option value="chars">{t('fg.cut.chars')}</option>
-          <option value="words">{t('fg.cut.words')}</option>
-          <option value="lines">{t('fg.cut.lines')}</option>
-        </NativeSelect>
+        <FormSelect value={['chars', 'words', 'lines'].includes(String(p.unit)) ? String(p.unit) : 'words'} label={t('fg.cut.unit')} onChange={(unit) => set({ unit })}>
+          <SelectItem value="chars">{t('fg.cut.chars')}</SelectItem>
+          <SelectItem value="words">{t('fg.cut.words')}</SelectItem>
+          <SelectItem value="lines">{t('fg.cut.lines')}</SelectItem>
+        </FormSelect>
       </Field>
     </>
   )
@@ -475,9 +476,9 @@ function ScriptPorts({ list, label, hint, addLabel, minRows, onChange }: { list:
                 else e.target.value = x.id
               }} />
             <div className="w-28 shrink-0">
-              <NativeSelect value={x.type} label={t('fg.script.type')} onChange={(type) => onChange(list.map((y, k) => (k === i ? { ...y, type } : y)))}>
-                {['text', 'number', 'flag'].map((k) => <option key={k} value={k}>{t(`fg.script.type.${k}` as MsgKey)}</option>)}
-              </NativeSelect>
+              <FormSelect value={x.type} label={t('fg.script.type')} onChange={(type) => onChange(list.map((y, k) => (k === i ? { ...y, type } : y)))}>
+                {['text', 'number', 'flag'].map((k) => <SelectItem key={k} value={k}>{t(`fg.script.type.${k}` as MsgKey)}</SelectItem>)}
+              </FormSelect>
             </div>
             <Button variant="ghost" size="icon" className="shrink-0 max-md:size-10" aria-label={t('fg.script.remove', { name: x.id })} disabled={list.length <= minRows} onClick={() => onChange(list.filter((_, k) => k !== i))}>
               <Trash className="size-4" aria-hidden="true" />
@@ -590,10 +591,10 @@ export function CardForm({ node, graph, fields, problems = [], onParams, onTitle
     const names = fieldsOf(...types)
     return (
       <Field label={t('fg.state.field')} hint={names.length ? undefined : t('fg.state.noFields')}>
-        <NativeSelect value={String(p.field ?? '')} onChange={(f) => set({ field: f, ...(extra ? extra(f) : {}) })}>
-          <option value="">{t('fg.pick')}</option>
-          {names.map((n) => <option key={n} value={n}>{n}</option>)}
-        </NativeSelect>
+        <FormSelect value={String(p.field ?? '')} onChange={(f) => set({ field: f, ...(extra ? extra(f) : {}) })}>
+          <SelectItem value="">{t('fg.pick')}</SelectItem>
+          {names.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}
+        </FormSelect>
       </Field>
     )
   }
@@ -676,11 +677,11 @@ export function CardForm({ node, graph, fields, problems = [], onParams, onTitle
             <Textarea value={String(p.prompt ?? '')} rows={6} onChange={(e) => set({ prompt: e.target.value })} />
           </Field>
           <Field label={t('fg.ask.answer')}>
-            <NativeSelect value={answer.as} onChange={(as) => set({ answer: as === 'json' ? { as, shape: answer.shape ?? { value: 'text' } } : { as } })}>
-              <option value="text">{t('fg.ask.asText')}</option>
-              <option value="yesno">{t('fg.ask.asYesno')}</option>
-              <option value="json">{t('fg.ask.asJson')}</option>
-            </NativeSelect>
+            <FormSelect value={answer.as} onChange={(as) => set({ answer: as === 'json' ? { as, shape: answer.shape ?? { value: 'text' } } : { as } })}>
+              <SelectItem value="text">{t('fg.ask.asText')}</SelectItem>
+              <SelectItem value="yesno">{t('fg.ask.asYesno')}</SelectItem>
+              <SelectItem value="json">{t('fg.ask.asJson')}</SelectItem>
+            </FormSelect>
           </Field>
           {answer.as === 'json' && (
             <Field label={t('fg.ask.shape')} hint={t('fg.ask.shapeHint')}>
@@ -734,19 +735,19 @@ export function CardForm({ node, graph, fields, problems = [], onParams, onTitle
         <>
           {stateField(['list'], (f) => ({ item: fields[f]?.item ?? {}, key: undefined }))}
           <Field label={t('fg.list.op')}>
-            <NativeSelect value={String(p.op ?? 'add')} onChange={(op) => set({ op })}>
-              <option value="add">{t('fg.list.add')}</option>
-              <option value="update">{t('fg.list.update')}</option>
-              <option value="upsert">{t('fg.list.upsert')}</option>
-              <option value="remove">{t('fg.list.remove')}</option>
-            </NativeSelect>
+            <FormSelect value={String(p.op ?? 'add')} onChange={(op) => set({ op })}>
+              <SelectItem value="add">{t('fg.list.add')}</SelectItem>
+              <SelectItem value="update">{t('fg.list.update')}</SelectItem>
+              <SelectItem value="upsert">{t('fg.list.upsert')}</SelectItem>
+              <SelectItem value="remove">{t('fg.list.remove')}</SelectItem>
+            </FormSelect>
           </Field>
           {p.op !== 'add' && (
             <Field label={t('fg.list.key')} hint={t('fg.list.keyHint')}>
-              <NativeSelect value={String(p.key ?? '')} onChange={(key) => set({ key })}>
-                <option value="">{t('fg.pick')}</option>
-                {Object.keys((p.item ?? {}) as object).map((k) => <option key={k} value={k}>{k}</option>)}
-              </NativeSelect>
+              <FormSelect value={String(p.key ?? '')} onChange={(key) => set({ key })}>
+                <SelectItem value="">{t('fg.pick')}</SelectItem>
+                {Object.keys((p.item ?? {}) as object).map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}
+              </FormSelect>
             </Field>
           )}
         </>
@@ -757,15 +758,15 @@ export function CardForm({ node, graph, fields, problems = [], onParams, onTitle
       {node.type === 'agent.output' && (
         <>
           <Field label={t('fg.out.kind')}>
-            <NativeSelect value={kind} onChange={(k) => { const { show: _s, position: _p, ...rest } = p; onParams({ ...rest, kind: k }) }}>
-              {OUTPUT_KINDS.map((k) => <option key={k} value={k}>{t(`fg.kind.${k}` as MsgKey)}</option>)}
-            </NativeSelect>
+            <FormSelect value={kind} onChange={(k) => { const { show: _s, position: _p, ...rest } = p; onParams({ ...rest, kind: k }) }}>
+              {OUTPUT_KINDS.map((k) => <SelectItem key={k} value={k}>{t(`fg.kind.${k}` as MsgKey)}</SelectItem>)}
+            </FormSelect>
           </Field>
           <Field label={t('fg.out.show')} hint={t('fg.out.showHint')}>
-            <NativeSelect value={String(p.show ?? '')} onChange={(show) => { const { show: _s, ...rest } = p; onParams(show ? { ...rest, show } : rest) }}>
-              <option value="">{t('fg.out.default', { place: t(`fg.place.${places[0] ?? 'log'}` as MsgKey) })}</option>
-              {places.map((pl) => <option key={pl} value={pl}>{t(`fg.place.${pl}` as MsgKey)}</option>)}
-            </NativeSelect>
+            <FormSelect value={String(p.show ?? '')} onChange={(show) => { const { show: _s, ...rest } = p; onParams(show ? { ...rest, show } : rest) }}>
+              <SelectItem value="">{t('fg.out.default', { place: t(`fg.place.${places[0] ?? 'log'}` as MsgKey) })}</SelectItem>
+              {places.map((pl) => <SelectItem key={pl} value={pl}>{t(`fg.place.${pl}` as MsgKey)}</SelectItem>)}
+            </FormSelect>
           </Field>
           {kind === 'note' && (
             <Field label={t('fg.out.noteTitle')}>
@@ -778,9 +779,9 @@ export function CardForm({ node, graph, fields, problems = [], onParams, onTitle
                 <Input value={String(p.label ?? '')} className="max-md:h-10" onChange={(e) => set({ label: e.target.value })} />
               </Field>
               <Field label={t('fg.out.position')} hint={t('fg.out.positionHint')}>
-                <NativeSelect value={String(p.position ?? 'after-history')} onChange={(position) => { const { position: _p, ...rest } = p; onParams(position === 'after-history' ? rest : { ...rest, position }) }}>
-                  {INSERT_POSITIONS.map((pos) => <option key={pos} value={pos}>{t(`fg.out.pos.${pos}` as MsgKey)}</option>)}
-                </NativeSelect>
+                <FormSelect value={String(p.position ?? 'after-history')} onChange={(position) => { const { position: _p, ...rest } = p; onParams(position === 'after-history' ? rest : { ...rest, position }) }}>
+                  {INSERT_POSITIONS.map((pos) => <SelectItem key={pos} value={pos}>{t(`fg.out.pos.${pos}` as MsgKey)}</SelectItem>)}
+                </FormSelect>
               </Field>
             </>
           )}
@@ -804,10 +805,10 @@ export function CardForm({ node, graph, fields, problems = [], onParams, onTitle
             const current = choices.find((c) => c.wired)?.end ?? ''
             return (
               <Field key={port.id} label={`${port.label ?? port.id}${port.optional ? ` (${t('fg.optional')})` : ''}`}>
-                <NativeSelect value={current} label={port.id} invalid={!port.optional && !current} onChange={(from) => onGraph(setWire(graph, end, from || null).graph)}>
-                  <option value="">{port.optional ? t('fg.wires.none') : t('fg.wires.pick')}</option>
-                  {choices.map((c) => <option key={c.end} value={c.end}>{c.label}</option>)}
-                </NativeSelect>
+                <FormSelect value={current} label={port.id} invalid={!port.optional && !current} onChange={(from) => onGraph(setWire(graph, end, from || null).graph)}>
+                  <SelectItem value="">{port.optional ? t('fg.wires.none') : t('fg.wires.pick')}</SelectItem>
+                  {choices.map((c) => <SelectItem key={c.end} value={c.end}>{c.label}</SelectItem>)}
+                </FormSelect>
               </Field>
             )
           })}

@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { InfoTip } from '@/components/ui/info-tip'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   QUEST_KINDS,
   questFull,
@@ -27,14 +28,17 @@ const THREAD_MAX = 200
 // text buttons and icon buttons get a thumb-sized target on a phone (below 768 px)
 const TOUCH = 'max-md:min-h-10'
 const TOUCH_ICON = 'max-md:size-10'
-const SELECT = 'h-7 rounded-none border border-input bg-background px-1.5 text-xs max-md:h-10'
+const SELECT = 'max-w-full text-xs data-[size=sm]:rounded-none max-md:data-[size=sm]:h-10'
 
 function KindSelect({ value, onChange, label }: { value: QuestKind; onChange: (k: QuestKind) => void; label: string }) {
   const t = useT()
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value as QuestKind)} aria-label={label} className={SELECT}>
-      {QUEST_KINDS.map((k) => <option key={k} value={k}>{t(`dash.quest.kind.${k}`)}</option>)}
-    </select>
+    <Select value={value} onValueChange={(v) => onChange(v as QuestKind)}>
+      <SelectTrigger size="sm" className={SELECT} aria-label={label}><SelectValue /></SelectTrigger>
+      <SelectContent wide>
+        {QUEST_KINDS.map((k) => <SelectItem key={k} value={k}>{t(`dash.quest.kind.${k}`)}</SelectItem>)}
+      </SelectContent>
+    </Select>
   )
 }
 

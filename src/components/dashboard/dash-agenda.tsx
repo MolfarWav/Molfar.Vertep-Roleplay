@@ -9,6 +9,7 @@ import { ArrowCounterClockwise, Check, Compass, PencilSimple, Plus, X } from '@p
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { useT } from '@/hooks/use-t'
 import { agendaOf, AGENDA_OPEN_MAX, agendaOpen, canEditNotes, type AgendaLogLine, type AgendaPlan, type DashView } from '@/lib/dashboard'
@@ -21,7 +22,7 @@ import { Box, MARK } from './dash-common'
 const FIELD = 'rounded-none'
 const TOUCH = 'max-md:min-h-10'
 const TOUCH_ICON = 'max-md:size-10'
-const SELECT = 'h-7 rounded-none border border-input bg-background px-1.5 text-xs max-md:h-10'
+const SELECT = 'max-w-full text-xs data-[size=sm]:rounded-none max-md:data-[size=sm]:h-10'
 const TEXT_MAX = 140
 const HORIZONS = ['today', 'week', 'arc'] as const
 type Horizon = (typeof HORIZONS)[number]
@@ -89,9 +90,12 @@ function PlanForm({ initial, busy, error, onSave, onCancel, aboutBlocked, label 
         <Input value={f.doneWhen} onChange={(e) => setF({ ...f, doneWhen: e.target.value })} maxLength={100} placeholder={t('dash.plans.doneWhenPh')} className={cn(FIELD, 'h-7 text-xs text-foreground max-md:h-10')} />
       </label>
       <div className="flex flex-wrap items-center gap-3">
-        <select value={f.horizon} onChange={(e) => setF({ ...f, horizon: e.target.value as Horizon })} aria-label={t('dash.plans.horizon')} className={SELECT}>
-          {HORIZONS.map((h) => <option key={h} value={h}>{t(HORIZON_KEY[h])}</option>)}
-        </select>
+        <Select value={f.horizon} onValueChange={(v) => setF({ ...f, horizon: v as Horizon })}>
+          <SelectTrigger size="sm" className={SELECT} aria-label={t('dash.plans.horizon')}><SelectValue /></SelectTrigger>
+          <SelectContent wide>
+            {HORIZONS.map((h) => <SelectItem key={h} value={h}>{t(HORIZON_KEY[h])}</SelectItem>)}
+          </SelectContent>
+        </Select>
         <label className="flex items-center gap-2 text-xs">
           <Switch checked={f.about} disabled={aboutBlocked && !f.about} onCheckedChange={(v) => setF({ ...f, about: v })} aria-label={t('dash.plans.aboutYouSwitch')} />
           {t('dash.plans.aboutYouSwitch')}

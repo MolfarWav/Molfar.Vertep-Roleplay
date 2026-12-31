@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { Check, PencilSimple, Plus, Robot, Star, Trash, Warning } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { InfoTip } from '@/components/ui/info-tip'
 import { useConfirm } from '@/components/ui/confirm'
@@ -176,16 +177,13 @@ export function AgentSets({ onOpenAgents }: { onOpenAgents: () => void }) {
             <p className="text-xs text-muted-foreground">{t('as.lead')}</p>
             <div className="flex items-center gap-2">
               <label className="sr-only" htmlFor="as-pick">{t('as.pick')}</label>
-              <select
-                id="as-pick"
-                data-testid="as-pick"
-                value={pickId ?? ''}
-                onChange={(e) => void pick(e.target.value)}
-                className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm md:w-64 md:flex-none max-md:h-10"
-              >
-                {sets.length === 0 && <option value="">{t('as.noSets')}</option>}
-                {sets.map((s) => <option key={s.id} value={s.id}>{s.name}{s.id === defaultSet ? ` · ${t('ag.sets.default')}` : ''}</option>)}
-              </select>
+              <Select value={pickId ?? ''} onValueChange={(v) => { if (v) void pick(v) }}>
+                <SelectTrigger className="min-w-0 flex-1 md:w-64 md:flex-none data-[size=default]:h-9 max-md:data-[size=default]:h-10" id="as-pick" data-testid="as-pick"><SelectValue /></SelectTrigger>
+                <SelectContent wide>
+                  {sets.length === 0 && <SelectItem value="">{t('as.noSets')}</SelectItem>}
+                  {sets.map((s) => <SelectItem key={s.id} value={s.id}>{s.id === defaultSet ? `${s.name} · ${t('ag.sets.default')}` : s.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
               {dirty && <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-caption text-amber-600 dark:text-amber-400" data-testid="as-dirty">{t('as.dirty')}</span>}
               <span className="flex-1 max-md:hidden" />
               {saved && <Button size="sm" className="shrink-0 max-md:h-10" disabled={!dirty || busy || !name.trim()} onClick={() => void persist(saved.id, name.trim(), items)} data-testid="as-save">{t('as.save')}</Button>}
@@ -283,11 +281,12 @@ export function AgentSets({ onOpenAgents }: { onOpenAgents: () => void }) {
                           {c && <p className="text-caption text-muted-foreground">{t('as.cost', { time: seconds(c.ms), n: c.calls })}{c.known ? '' : ' ?'}</p>}
                           <div className="flex items-center gap-2">
                             <label className="sr-only" htmlFor={`as-lane-${it.agent}`}>{t('as.moveTo', { name: nameOf(it.agent) })}</label>
-                            <select id={`as-lane-${it.agent}`} data-testid={`as-move-${it.agent}`} value={l}
-                              onChange={(e) => setItems((list) => putInLane(list, it.agent, e.target.value as Lane))}
-                              className="h-8 min-w-0 flex-1 rounded-md border border-border bg-background px-1.5 text-xs max-md:h-10">
-                              {LANES.map((x) => <option key={x} value={x}>{t(`as.lane.${x}` as MsgKey)}</option>)}
-                            </select>
+                            <Select value={l} onValueChange={(v) => setItems((list) => putInLane(list, it.agent, v as Lane))}>
+                              <SelectTrigger className="min-w-0 flex-1 text-xs max-md:data-[size=default]:h-10" id={`as-lane-${it.agent}`} data-testid={`as-move-${it.agent}`}><SelectValue /></SelectTrigger>
+                              <SelectContent wide>
+                                {LANES.map((x) => <SelectItem key={x} value={x}>{t(`as.lane.${x}` as MsgKey)}</SelectItem>)}
+                              </SelectContent>
+                            </Select>
                             <Button variant="ghost" size="icon-sm" className="max-md:size-10" aria-label={t('as.takeOut', { name: nameOf(it.agent) })} title={t('as.takeOut', { name: nameOf(it.agent) })} onClick={() => setItems((list) => list.filter((x) => x.agent !== it.agent))}>
                               <Trash className="size-3.5" aria-hidden="true" />
                             </Button>

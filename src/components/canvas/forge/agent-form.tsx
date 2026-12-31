@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { Plus, Trash } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SelectItem } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/hooks/use-t'
 import { cn } from '@/lib/utils'
-import { Field, NativeSelect, NumberBox, ShapeEditor } from './card-form'
+import { Field, FormSelect, NumberBox, ShapeEditor } from './card-form'
 import { PanelsForm } from './panels-form'
 
 type Agent = Record<string, any>
@@ -74,10 +75,10 @@ export function AgentForm({ agent, title, onAgent, onTitle, onRename, installed 
           <p className="text-caption leading-snug text-amber-600 dark:text-amber-400">{t('fg.trigger.notYet', { when: trigger.when })}</p>
         ) : null}
         <Field label={t('fg.trigger.when')}>
-          <NativeSelect value={trigger.when} onChange={(when) => setTrigger({ when })}>
-            <option value="after">{t('fg.trigger.after')}</option>
-            {trigger.when !== 'after' && <option value={trigger.when}>{trigger.when}</option>}
-          </NativeSelect>
+          <FormSelect value={trigger.when} onChange={(when) => setTrigger({ when })}>
+            <SelectItem value="after">{t('fg.trigger.after')}</SelectItem>
+            {trigger.when !== 'after' && <SelectItem value={trigger.when}>{trigger.when}</SelectItem>}
+          </FormSelect>
         </Field>
         <Field label={t('fg.trigger.every')} hint={t('fg.trigger.everyHint')}>
           <NumberBox value={trigger.everyN ?? 1} min={1} max={50} onChange={(n) => setTrigger({ everyN: n ?? 1 })} />
@@ -106,12 +107,12 @@ export function AgentForm({ agent, title, onAgent, onTitle, onRename, installed 
           <div key={name} className="flex flex-col gap-1.5 rounded-md border border-border p-2">
             <div className="flex gap-1.5">
               <Input defaultValue={name} aria-label={t('fg.state.name')} className="max-md:h-10" onBlur={(e) => { if (!renameField(name, e.target.value)) e.target.value = name }} />
-              <NativeSelect value={f.type} label={t('fg.state.type')} onChange={(type) => typed(name, type)}>
-                <option value="number">{t('fg.shape.number')}</option>
-                <option value="text">{t('fg.shape.text')}</option>
-                <option value="flag">{t('fg.shape.bool')}</option>
-                <option value="list">{t('fg.state.list')}</option>
-              </NativeSelect>
+              <FormSelect value={f.type} label={t('fg.state.type')} onChange={(type) => typed(name, type)}>
+                <SelectItem value="number">{t('fg.shape.number')}</SelectItem>
+                <SelectItem value="text">{t('fg.shape.text')}</SelectItem>
+                <SelectItem value="flag">{t('fg.shape.bool')}</SelectItem>
+                <SelectItem value="list">{t('fg.state.list')}</SelectItem>
+              </FormSelect>
               <Button variant="ghost" size="icon" className="shrink-0 max-md:size-10" aria-label={t('fg.state.remove')} onClick={() => { const { [name]: _gone, ...rest } = state; setState(rest) }}>
                 <Trash className="size-4" aria-hidden="true" />
               </Button>

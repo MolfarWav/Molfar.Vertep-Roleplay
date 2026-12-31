@@ -18,6 +18,7 @@ import {
 } from '@/lib/expressions'
 import { mergeSprites } from '@/lib/sprite-batch'
 import type { Character } from '@/lib/types'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { TabBlocks } from '@/components/ui/tab-blocks'
 import type { LayoutMode } from '@/components/ui/layout-grid'
 import { useUk } from '@/components/ui/layout-grid'
@@ -236,17 +237,13 @@ export function SpritesPanel({ c, up, cRef, layout }: { c: Character; up: (patch
         <div key={v || 'none'} className="flex flex-col gap-1.5" data-testid="sprite-view">
           <div className="flex flex-wrap items-center gap-2">
             {(views.length > 1 || v) && <h4 className="text-xs font-medium text-muted-foreground">{t(`sprites.view.${v || 'none'}` as 'sprites.view.none')}</h4>}
-            <select
-              value={v}
-              onChange={(e) => setView(character, outfit, v, e.target.value)}
-              aria-label={t('sprites.viewSetAria', { n: group.length })}
-              title={t('sprites.viewSetAria', { n: group.length })}
-              data-testid="sprite-view-set"
-              className="h-7 cursor-pointer rounded-md border border-border bg-background px-1.5 text-xs text-foreground max-md:h-10 max-md:text-sm"
-            >
-              <option value="">{t('sprites.view.none')}</option>
-              {SPRITE_VIEWS.map((o) => <option key={o} value={o}>{t(`sprites.view.${o}`)}</option>)}
-            </select>
+            <Select value={v} onValueChange={(to) => setView(character, outfit, v, to ?? '')}>
+              <SelectTrigger size="sm" className="text-xs max-md:data-[size=sm]:h-10" aria-label={t('sprites.viewSetAria', { n: group.length })} title={t('sprites.viewSetAria', { n: group.length })} data-testid="sprite-view-set"><SelectValue /></SelectTrigger>
+              <SelectContent wide>
+                <SelectItem value="">{t('sprites.view.none')}</SelectItem>
+                {SPRITE_VIEWS.map((o) => <SelectItem key={o} value={o}>{t(`sprites.view.${o}`)}</SelectItem>)}
+              </SelectContent>
+            </Select>
           </div>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">{group.map(cell)}</div>
         </div>

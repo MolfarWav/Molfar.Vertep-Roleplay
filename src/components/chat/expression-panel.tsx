@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { X, ArrowsOutLineVertical, GearSix, DotsSixVertical, Plus, PushPin, Trash } from '@phosphor-icons/react'
 import { useDashMaybe } from '@/components/dashboard/dash-context'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { useApp } from '@/lib/store'
 import { DEFAULT_OUTFIT, DEFAULT_PLACE_VIEW, SPRITE_VIEWS, placeKey, placeView, viewOf, type MoodRead, type SpritePlace, type SpriteView } from '@/lib/expressions'
@@ -323,7 +324,7 @@ function CastStrip({ members, shown, keys, said, outfits, view, moodOf, pinned, 
 }
 
 /** The outfit and view pickers at the foot of a sprite window. */
-const switchClass = 'pointer-events-auto h-8 min-w-0 max-w-full cursor-pointer rounded-full border border-border/60 bg-background/85 px-2 text-xs text-foreground shadow backdrop-blur max-md:h-10 max-md:text-sm'
+const switchClass = 'pointer-events-auto min-w-0 max-w-full rounded-full border-border/60 bg-background/85 text-xs text-foreground shadow backdrop-blur dark:bg-background/85 dark:hover:bg-background max-md:text-sm max-md:data-[size=default]:h-10'
 
 /**
  * One sprite window: drag it anywhere, resize it from its lower corner, fold it into a small chip (a click on the
@@ -550,34 +551,25 @@ function SpriteWindow({ chatId, win, member, said, outfits, view, mood, hideEmpt
             </div>
             {controls && (
               <>
+                {/* a press on a switch or in its list must not drag the window */}
                 {/* the outfit and the view: each only when this character has more than one; the choice is kept for this chat */}
                 {picked && (picked.outfits.length > 1 || picked.views.length > 1) && (
-                  <div className="pointer-events-none absolute bottom-1 left-1 flex max-w-[calc(100%-3rem)] flex-wrap gap-1">
+                  <div onPointerDown={(e) => e.stopPropagation()} className="pointer-events-none absolute bottom-1 left-1 flex max-w-[calc(100%-3rem)] flex-wrap gap-1">
                     {picked.outfits.length > 1 && (
-                      <select
-                        value={picked.outfit}
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onChange={(e) => setSpriteOutfit(chatId, member.outfitKey, e.target.value)}
-                        aria-label={t('sprites.outfitSwitchAria', { name: who })}
-                        title={t('sprites.outfitSwitchAria', { name: who })}
-                        data-testid="outfit-switch"
-                        className={cn(switchClass, loose && !phone && 'opacity-60 hover:opacity-100 focus-visible:opacity-100')}
-                      >
-                        {picked.outfits.map((o) => <option key={o} value={o}>{o.toLowerCase() === DEFAULT_OUTFIT ? t('sprites.outfitDefault') : o}</option>)}
-                      </select>
+                      <Select value={picked.outfit} onValueChange={(v) => { if (v) setSpriteOutfit(chatId, member.outfitKey, v) }}>
+                        <SelectTrigger className={cn(switchClass, loose && !phone && 'opacity-60 hover:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100')} aria-label={t('sprites.outfitSwitchAria', { name: who })} title={t('sprites.outfitSwitchAria', { name: who })} data-testid="outfit-switch"><SelectValue /></SelectTrigger>
+                        <SelectContent wide>
+                          {picked.outfits.map((o) => <SelectItem key={o} value={o}>{o.toLowerCase() === DEFAULT_OUTFIT ? t('sprites.outfitDefault') : o}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
                     )}
                     {picked.views.length > 1 && (
-                      <select
-                        value={picked.view}
-                        onPointerDown={(e) => e.stopPropagation()}
-                        onChange={(e) => setSpriteView(chatId, member.outfitKey, e.target.value || null)}
-                        aria-label={t('sprites.viewSwitchAria', { name: who })}
-                        title={t('sprites.viewSwitchAria', { name: who })}
-                        data-testid="view-switch"
-                        className={cn(switchClass, loose && !phone && 'opacity-60 hover:opacity-100 focus-visible:opacity-100')}
-                      >
-                        {picked.views.map((v) => <option key={v || 'none'} value={v}>{t(`sprites.view.${v || 'none'}` as 'sprites.view.none')}</option>)}
-                      </select>
+                      <Select value={picked.view} onValueChange={(v) => setSpriteView(chatId, member.outfitKey, v || null)}>
+                        <SelectTrigger className={cn(switchClass, loose && !phone && 'opacity-60 hover:opacity-100 focus-visible:opacity-100 data-[popup-open]:opacity-100')} aria-label={t('sprites.viewSwitchAria', { name: who })} title={t('sprites.viewSwitchAria', { name: who })} data-testid="view-switch"><SelectValue /></SelectTrigger>
+                        <SelectContent wide>
+                          {picked.views.map((v) => <SelectItem key={v || 'none'} value={v}>{t(`sprites.view.${v || 'none'}` as 'sprites.view.none')}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
                     )}
                   </div>
                 )}
@@ -666,7 +658,7 @@ function WindowControls({ t, grip, faint, startDrag, menu, onFold, onResizeStart
   )
 }
 
-const selectClass = 'h-8 min-w-0 flex-1 cursor-pointer rounded-md border border-border bg-background px-2 text-xs text-foreground max-md:h-10 max-md:text-sm'
+const selectClass = 'min-w-0 flex-1 text-xs max-md:text-sm max-md:data-[size=default]:h-10'
 const smallBtn = 'inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs text-foreground hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50 max-md:h-10 max-md:text-sm'
 
 /** The one menu every window's gear opens: all the windows, who each shows, and how they are laid out. */
@@ -687,18 +679,16 @@ function StageMenu({ chat, layout, members, current, phone, update, area }: {
   const settings = useApp((s) => s.settings)
   const hasViews = members.some((m) => m.card.expressions.some((e) => e.url && viewOf(e)))
   const viewRow = (which: SpritePlace, setting: string | undefined) => (
-    <label className="flex items-center gap-2 text-xs">
+    <div className="flex items-center gap-2 text-xs">
       <span className="w-24 shrink-0 text-muted-foreground">{t(`sprites.place.${which}`)}</span>
-      <select
-        value={viewOf({ view: chat.spriteViews?.[placeKey(which)] })}
-        onChange={(e) => setSpriteView(chat.id, placeKey(which), e.target.value || null)}
-        className={selectClass}
-        data-testid={`stage-view-${which}`}
-      >
-        <option value="">{t('sprites.place.asSettings', { view: t(`sprites.view.${viewOf({ view: setting }) || DEFAULT_PLACE_VIEW[which]}`) })}</option>
-        {SPRITE_VIEWS.map((v) => <option key={v} value={v}>{t(`sprites.view.${v}`)}</option>)}
-      </select>
-    </label>
+      <Select value={viewOf({ view: chat.spriteViews?.[placeKey(which)] })} onValueChange={(v) => setSpriteView(chat.id, placeKey(which), v || null)}>
+        <SelectTrigger className={selectClass} aria-label={t(`sprites.place.${which}`)} data-testid={`stage-view-${which}`}><SelectValue /></SelectTrigger>
+        <SelectContent wide>
+          <SelectItem value="">{t('sprites.place.asSettings', { view: t(`sprites.view.${viewOf({ view: setting }) || DEFAULT_PLACE_VIEW[which]}`) })}</SelectItem>
+          {SPRITE_VIEWS.map((v) => <SelectItem key={v} value={v}>{t(`sprites.view.${v}`)}</SelectItem>)}
+        </SelectContent>
+      </Select>
+    </div>
   )
   return (
     <div className="flex flex-col gap-2.5" data-testid="stage-menu">
@@ -729,14 +719,17 @@ function StageMenu({ chat, layout, members, current, phone, update, area }: {
         </label>
       )}
       <div className="flex flex-col gap-1">
-        <label className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-2 text-xs">
           <span className="w-14 shrink-0 text-muted-foreground">{t('sprites.win.place')}</span>
-          <select value={shownPlace} onChange={(e) => update((l) => ({ ...l, place: e.target.value as StagePlace }))} className={selectClass} data-testid="stage-place">
-            <option value="front">{t('sprites.win.placeFront')}</option>
-            <option value="behind">{t('sprites.win.placeBehind')}</option>
-            {!phone && <option value="reserve">{t('sprites.win.placeReserve')}</option>}
-          </select>
-        </label>
+          <Select value={shownPlace} onValueChange={(v) => update((l) => ({ ...l, place: v as StagePlace }))}>
+            <SelectTrigger className={selectClass} aria-label={t('sprites.win.place')} data-testid="stage-place"><SelectValue /></SelectTrigger>
+            <SelectContent wide>
+              <SelectItem value="front">{t('sprites.win.placeFront')}</SelectItem>
+              <SelectItem value="behind">{t('sprites.win.placeBehind')}</SelectItem>
+              {!phone && <SelectItem value="reserve">{t('sprites.win.placeReserve')}</SelectItem>}
+            </SelectContent>
+          </Select>
+        </div>
         {shownPlace !== 'front' && <p className="text-xs text-muted-foreground">{t(phone ? 'sprites.win.placeHintPhone' : 'sprites.win.placeHint')}</p>}
         {shownPlace === 'behind' && (
           <label className="flex items-center gap-2 text-xs">
@@ -769,18 +762,17 @@ function StageMenu({ chat, layout, members, current, phone, update, area }: {
                 </button>
               )}
             </div>
-            <label className="flex items-center gap-2 text-xs">
+            <div className="flex items-center gap-2 text-xs">
               <span className="w-14 shrink-0 text-muted-foreground">{t('sprites.win.who')}</span>
-              <select
-                value={w.who === 'speaker' || w.who === 'auto' || members.some((m) => m.key === w.who) ? w.who : 'auto'}
-                onChange={(e) => update((l) => patchWindow(l, w.id, { who: e.target.value }))}
-                className={selectClass}
-              >
-                <option value="speaker">{t('sprites.win.whoSpeaker')}</option>
-                <option value="auto">{t('sprites.win.whoAuto')}</option>
-                {members.map((m) => <option key={m.key} value={m.key}>{m.name}</option>)}
-              </select>
-            </label>
+              <Select value={w.who === 'speaker' || w.who === 'auto' || members.some((m) => m.key === w.who) ? w.who : 'auto'} onValueChange={(v) => { if (v) update((l) => patchWindow(l, w.id, { who: v })) }}>
+                <SelectTrigger className={selectClass} aria-label={t('sprites.win.who')}><SelectValue /></SelectTrigger>
+                <SelectContent wide>
+                  <SelectItem value="speaker">{t('sprites.win.whoSpeaker')}</SelectItem>
+                  <SelectItem value="auto">{t('sprites.win.whoAuto')}</SelectItem>
+                  {members.map((m) => <SelectItem key={m.key} value={m.key}>{m.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
             <label className="flex items-center justify-between gap-2 text-xs">
               <span>{t('sprites.win.transparent')}</span>
               <Switch size="sm" checked={w.transparent} onCheckedChange={(v) => update((l) => patchWindow(l, w.id, { transparent: v }))} aria-label={t('sprites.win.transparent')} />

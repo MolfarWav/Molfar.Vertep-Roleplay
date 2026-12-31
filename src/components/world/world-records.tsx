@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useT } from '@/hooks/use-t'
@@ -28,13 +29,13 @@ import { FolderNames, LoreFold, LoreTags, TryButton } from './world-record-lore'
 const NO_FOLDER = '__none__'
 const PLAN_LEVELS = ['living', 'director', 'antagonist', 'anime', 'fanservice', 'chaos']
 
-/** The stripe on the left of a card, in its type's colour. */
-const STRIPE: Record<WorldKind, string> = {
-  person: 'border-l-pink-500',
-  place: 'border-l-teal-500',
-  group: 'border-l-violet-500',
-  thing: 'border-l-amber-500',
-  fact: 'border-l-sky-500',
+/** A card in its type's colour: the border and a faint wash, beside the word on its chip. */
+const CARD_TONE: Record<WorldKind, string> = {
+  person: 'border-pink-500/35 bg-pink-500/[0.06]',
+  place: 'border-teal-500/40 bg-teal-500/[0.06]',
+  group: 'border-violet-500/35 bg-violet-500/[0.06]',
+  thing: 'border-amber-500/40 bg-amber-500/[0.06]',
+  fact: 'border-sky-500/35 bg-sky-500/[0.06]',
 }
 const ARCHIVE_TONE = 'border-slate-500/40 bg-slate-500/10 text-slate-700 dark:text-slate-300'
 
@@ -445,7 +446,7 @@ function RecordCard({ r, editing, busy, onEdit, onCancel, onSave, onOp, onPin, p
   const past = r.status === 'past'
   const dormant = r.status === 'dormant'
   return (
-    <li className={cn('rounded-md border border-l-4 border-border bg-card p-3 text-sm', STRIPE[r.kind], (past || dormant) && 'bg-muted/40')} data-testid="world-record" data-status={r.status}>
+    <li className={cn('rounded-md border p-3 text-sm', CARD_TONE[r.kind], (past || dormant) && 'bg-muted/40')} data-testid="world-record" data-status={r.status}>
       <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', past && 'opacity-70')}>
         <button type="button" className="min-w-0 break-words text-left font-medium hover:underline" onClick={onEdit} disabled={busy}>{r.name}</button>
         <KindChip kind={r.kind} />
@@ -497,15 +498,13 @@ function RecordCard({ r, editing, busy, onEdit, onCancel, onSave, onOp, onPin, p
       {r.kind === 'fact' && !past && !dormant && (
         <div className="mt-2 flex flex-col gap-1.5 rounded-md border border-sky-500/30 bg-sky-500/5 p-2" data-testid="note-actions">
           <div className="flex flex-wrap items-center gap-1.5">
-            <select
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-              aria-label={t('world.notes.foldPick')}
-              className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 text-sm max-md:h-10"
-            >
-              <option value="">{t('world.notes.foldPick')}</option>
-              {foldTargets.map((x) => <option key={x.id} value={x.id}>{x.name} · {t(`world.kind.${x.kind}` as MsgKey)}</option>)}
-            </select>
+            <Select value={target} onValueChange={(v) => setTarget(v ?? '')}>
+              <SelectTrigger className="min-w-0 flex-1 data-[size=default]:h-9 max-md:data-[size=default]:h-10" aria-label={t('world.notes.foldPick')}><SelectValue /></SelectTrigger>
+              <SelectContent wide>
+                <SelectItem value="">{t('world.notes.foldPick')}</SelectItem>
+                {foldTargets.map((x) => <SelectItem key={x.id} value={x.id}>{`${x.name} · ${t(`world.kind.${x.kind}` as MsgKey)}`}</SelectItem>)}
+              </SelectContent>
+            </Select>
             <Button variant="outline" size="sm" className="max-md:h-10" disabled={busy || !target} onClick={() => onFold(target)} data-testid="note-fold">{t('world.notes.foldGo')}</Button>
           </div>
           {canLit && (
@@ -683,17 +682,14 @@ export function WorldRecords({ wref, gated, initial, initialKind }: {
           <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('world.rec.search')} aria-label={t('world.rec.search')} className="h-10 pl-8 md:h-9" />
         </div>
         {folderNames.length > 0 && (
-          <select
-            value={folder}
-            onChange={(e) => setFolder(e.target.value)}
-            aria-label={t('world.lore.folderFilter')}
-            className="h-10 min-w-0 max-w-40 rounded-md border border-border bg-background px-2 text-sm md:h-9"
-            data-testid="records-folder-filter"
-          >
-            <option value="">{t('world.lore.folderAll')}</option>
-            {folderNames.map((n) => <option key={n} value={n}>{n}</option>)}
-            <option value={NO_FOLDER}>{t('world.lore.folderNone')}</option>
-          </select>
+          <Select value={folder} onValueChange={(v) => setFolder(v ?? '')}>
+            <SelectTrigger className="min-w-0 max-w-40 data-[size=default]:h-9 max-md:data-[size=default]:h-10" aria-label={t('world.lore.folderFilter')} data-testid="records-folder-filter"><SelectValue /></SelectTrigger>
+            <SelectContent wide>
+              <SelectItem value="">{t('world.lore.folderAll')}</SelectItem>
+              {folderNames.map((n) => <SelectItem key={n} value={n}>{n}</SelectItem>)}
+              <SelectItem value={NO_FOLDER}>{t('world.lore.folderNone')}</SelectItem>
+            </SelectContent>
+          </Select>
         )}
         <TryButton wkey={wkey} />
         <Button onClick={() => { setAdding(true); setEditingId(null) }} disabled={adding} className="max-md:h-10">

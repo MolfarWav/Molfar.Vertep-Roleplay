@@ -353,7 +353,7 @@ export function AgentBoard({ probe, graph, editable, onChange, onRemoveNode, sel
               )}
               style={{ left: at.x, top: at.y, width: W, height: h }}
             >
-              <div className="flex items-center gap-2 rounded-t-lg border-b border-border pl-2.5 pr-2" style={{ height: HEAD, borderLeft: `5px solid ${color}` }}>
+              <div className="flex items-center gap-2 rounded-t-lg border-b border-border pl-3 pr-2" style={{ height: HEAD, background: `color-mix(in srgb, ${color} 18%, transparent)` }}>
                 <span className="min-w-0 flex-1 truncate text-[13px] font-semibold">{cardTitle(t, n)}</span>
                 <span className="shrink-0 text-caption text-muted-foreground">{calls ? t('fg.board.call', { n: calls }) : cardLabel(t, n.type)}</span>
               </div>
