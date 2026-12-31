@@ -2,6 +2,14 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.235.0 (2026-12-31)
+
+One look for every drop-down, and no more stripes on the edge of a card (Molfar.Vertep#659).
+
+- Changed: **every drop-down is the app's own list.** 31 of them, in the agent board, the Dashboard's pair windows, the sprite windows, World and Settings, still opened the system's list. Long rows get a wider list, and a press on the outfit switch of a sprite window does not drag the window.
+- Changed: **a card's kind is a tint or its header's colour**, not a stripe on its edge: World cards, the agent board, the Library's character card.
+- Checked: typecheck, the whole suite; in a browser: an agent card's conditions (the type, then the operator), ties in the pair editor, the outfit switch, a list inside a popover, 390 px. Not checked: a real phone, a real model.
+
 ## 4.234.0 (2026-12-29)
 
 Lorebook folders inside folders, as deep as a big book needs.
