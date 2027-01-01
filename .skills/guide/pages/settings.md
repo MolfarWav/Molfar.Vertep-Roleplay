@@ -34,6 +34,8 @@ The **Tools** section is a row of tabs, grouped as Tools for the model (plugin p
 - **Plugins**: shows which plugins run behind the app and what each may do. Installing, enabling and disabling happen with the Plugins button in Molfar Vertep, not here.
 - **Tool Calling** (in Tools for the model): lets the model use tools while writing. Dice Roller and Picture are built in and stay off until you switch them on.
 
+To change colours, text or blocks in your own words, with a preview, use **Change with Molfar**: [[look]].
+
 Also: **Shortcuts** holds quick replies, which can run by themselves on events; in Appearance a theme changes the palette at once, text colours recolour speech and narration, and Custom CSS is applied last. One chat can have its own CSS too: in the chat, the **⋮** menu > **Chat CSS** (on a phone: **Menu** > **Looks**). It shows as you type, applies to that chat only and wins over the global Custom CSS and the character's CSS.
 
 Back to the [[index]].
