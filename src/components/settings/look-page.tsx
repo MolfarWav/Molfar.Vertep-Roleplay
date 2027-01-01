@@ -1,10 +1,11 @@
 // Settings, "Appearance": everything about how the app looks on one page (audit RPB-12). Coloured blocks with their own
 // "Defaults", the rare things (text colours, custom CSS) folded at the end, and a live chat sample that stays in sight.
 import { useState, type ReactNode } from 'react'
-import { ArrowCounterClockwise, CaretDown, Check, Layout, Palette, Sparkle, TextAa, type Icon } from '@phosphor-icons/react'
+import { ArrowCounterClockwise, CaretDown, Check, Layout, MagicWand, Palette, Sparkle, TextAa, Trash, type Icon } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { SaveBar } from '@/components/character/save-bar'
 import { Markdown } from '@/components/markdown'
+import { LookHelper, useOpenChatId } from '@/components/molfar/look-helper'
 import { CustomCssSection, useCssDraft } from '@/components/settings/custom-css-section'
 import { ProseColorsSection } from '@/components/settings/prose-colors-section'
 import { Button } from '@/components/ui/button'
@@ -12,7 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useT } from '@/hooks/use-t'
 import type { MsgKey } from '@/lib/i18n'
-import { defaultSettings } from '@/lib/seed'
+import { defaultSettings, seedThemes } from '@/lib/seed'
 import { CONTROL_SECTIONS, type ControlDef } from '@/lib/settings-index'
 import { useApp } from '@/lib/store'
 import type { AppSettings, ThemePreset } from '@/lib/types'
@@ -66,6 +67,8 @@ export function LookPage({ renderControl, extraOpen, onExtraOpen, detailRef }: {
   const isMobile = useIsMobile()
   const [defaults] = useState(defaultSettings)
   const css = useCssDraft()
+  const [molfar, setMolfar] = useState(false)
+  const chatId = useOpenChatId()
 
   const resetButton = (id: string) => {
     const keys = (RESET[id] ?? []).filter((k) => settings[k] !== defaults[k])
@@ -94,7 +97,13 @@ export function LookPage({ renderControl, extraOpen, onExtraOpen, detailRef }: {
             return (
               <Block key={g.labelKey} id={g.labelKey} icon={look.icon} tone={look.tone} reset={resetButton(g.labelKey)}>
                 {g.keys.flatMap((k) => LOOK.controls.filter((c) => c.key === k)).map(renderControl)}
+                {g.labelKey === 'stg.group.theme' && <div className="flex flex-wrap items-center gap-2 border-t border-border/60 py-2">
+                  <p className="min-w-0 flex-1 basis-56 text-caption text-muted-foreground">{t('look.menu.hint')}</p>
+                  <Button variant="tonal" size="sm" className="max-md:h-10" data-testid="look-open-settings" data-set="look-molfar" onClick={() => setMolfar(true)}><MagicWand weight="duotone" aria-hidden="true" />{t('look.open')}</Button>
+                  <LookHelper open={molfar} onOpenChange={setMolfar} start="newTheme" chatId={chatId} />
+                </div>}
                 {g.labelKey === 'stg.group.theme' && <Themes themes={themes} active={settings.activeThemeId} onPick={(id) => updateSettings({ activeThemeId: id })} />}
+                {g.labelKey === 'stg.group.theme' && <DropTheme theme={themes.find((x) => x.id === settings.activeThemeId)} />}
               </Block>
             )
           })}
@@ -149,6 +158,27 @@ function Themes({ themes, active, onPick }: { themes: ThemePreset[]; active: str
         </button>
       ))}
     </div>
+  )
+}
+
+/** Under the cards, for a theme the user made: the only kind that can go. Undo puts it back where it was. */
+function DropTheme({ theme }: { theme: ThemePreset | undefined }) {
+  const t = useT()
+  const [busy, setBusy] = useState(false)
+  if (!theme || theme.builtin || seedThemes.some((s) => s.id === theme.id)) return null
+  const drop = async () => {
+    const { dropTheme, saveTheme, updateSettings } = useApp.getState()
+    setBusy(true)
+    const gone = await dropTheme(theme.id)
+    setBusy(false)
+    if (!gone) return
+    updateSettings({ activeThemeId: defaultSettings().activeThemeId })
+    toast.success(t('look.theme.deleted', { name: theme.name }), { action: { label: t('tr.field.undo'), onClick: () => void saveTheme(theme).then((ok) => { if (ok) updateSettings({ activeThemeId: theme.id }) }) } })
+  }
+  return (
+    <Button variant="ghost" size="sm" className="mb-2 max-w-full text-destructive max-md:h-10" disabled={busy} onClick={() => void drop()} data-testid="theme-delete">
+      <Trash aria-hidden="true" /><span className="truncate">{t('look.theme.delete', { name: theme.name })}</span>
+    </Button>
   )
 }
 

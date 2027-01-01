@@ -11,6 +11,10 @@ import { DashTabs, DashTop, SinceRow, HerePanel, NotesPanel, PersonPanel, Quests
 import { clampStripWidth, STRIP_DEFAULT, STRIP_MAX, STRIP_MIN, stripWeatherSize } from '@/lib/dash-strip-width'
 import { WindowTools } from '@/components/ui/window-tools'
 import { LayoutBar, LayoutGrid, useLayoutMode, useUk, type LayoutItem } from '@/components/ui/layout-grid'
+import { HiddenRow } from '@/components/molfar/hidden-row'
+import { restoreHidden } from '@/lib/look/commit'
+import { NoteBlocks, useChatLook } from '@/lib/look/preview'
+import { useApp } from '@/lib/store'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { DISPOSITION } from '@/lib/soul'
 import { outfitOf } from '@/lib/dash-outfit'
@@ -18,7 +22,7 @@ import { sinceChanges } from '@/lib/dash-changes'
 import { SignedBar } from './dash-bars'
 import { Constellation } from './constellation'
 import { useChangeSummary } from './change-chips'
-import { PIN_BLOCKS, type DashPin } from './dash-pins'
+import { PIN_BLOCKS, STRIP_LAYOUT, type DashPin } from './dash-pins'
 import { useMeanwhileLine } from './dash-meanwhile'
 import { MeanwhileWindow } from '@/components/world/meanwhile-window'
 import { useMeanwhile } from '@/lib/meanwhile'
@@ -155,7 +159,10 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
     setOpen(true)
   }, [tabAsk])
   const summary = useChangeSummary()
-  const layout = useLayoutMode('scene.strip.v3')
+  const layout = useLayoutMode(STRIP_LAYOUT)
+  // what this chat puts away (chat meta `look`), on top of what the device's layout does
+  const chat = useApp((s) => s.chats.find((c) => c.id === chatId))
+  const away = useChatLook(chat)?.hidden ?? []
   // a block's side pulled past the panel pulls the panel with it
   const widthBefore = useRef<number | null>(null)
   const widen = (extra: number, final: boolean) => {
@@ -249,6 +256,7 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
       </PinRow>
     )),
   ]
+  const awayHere = blocks.filter((b) => away.includes('strip-' + b.id))
   return (
     <aside className="relative flex h-full shrink-0 flex-col border-l border-border bg-card" style={{ width }} aria-label={t('dash.title')} data-testid="dash-strip">
       <StripHandle width={width} onWidth={onWidth} />
@@ -285,7 +293,9 @@ export function DashStrip({ pins, chatId, view, here, focus, onFocus, onOpen, on
       <ScrollArea className="min-h-0 flex-1">
         <div className="flex flex-col" style={{ width: width - 1 }}>
           {view.inherit && <CarriedBanner chatId={chatId} inherit={view.inherit} className="m-3" />}
-          <LayoutGrid mode={layout} items={blocks} columns={24} compactAt={0} onWiden={widen} className={cn('gap-0 pb-2 empty:hidden', layout.editing && 'px-1.5')} />
+          <LayoutGrid mode={layout} items={away.length ? blocks.filter((b) => !away.includes('strip-' + b.id)) : blocks} columns={24} compactAt={0} onWiden={widen} className={cn('gap-0 pb-2 empty:hidden', layout.editing && 'px-1.5')} />
+          <NoteBlocks ids={blocks.map((b) => 'strip-' + b.id)} />
+          {awayHere.length > 0 && <HiddenRow here names={awayHere.map((b) => b.label)} className="mx-2 mt-0 mb-2" onRestore={() => void restoreHidden(chatId)} />}
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogContent className="flex max-h-[92dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(1080px,94vw)]">
               <div className="flex shrink-0 items-center gap-2 border-b px-4 py-2 pr-12">

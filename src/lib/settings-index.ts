@@ -178,6 +178,7 @@ const extra = (section: string, row: string, labelKey: MsgKey, words: string, hi
 const EXTRAS: SearchItem[] = [
   extra('appearance', 'appearance-reset', 'stg.look.restore', 'reset default скинути типові'),
   extra('appearance', 'theme', 'stg.themes.pick', 'theme dark light color colour night day тема темна світла кольори палітра'),
+  extra('appearance', 'look-molfar', 'look.open', 'molfar model own theme new colours hide block молфар модель власна нова тема кольори сховати блок'),
   extra('appearance', 'quote-color', 'stg.prose.quotes', 'color quotes dialogue колір репліки діалог'),
   extra('appearance', 'italics-color', 'stg.prose.italics', 'color italics narration колір курсив дії'),
   extra('appearance', 'css-editor', 'stg.sec.css', 'css style власний код apply застосувати стиль'),

@@ -7,6 +7,8 @@ import { fmtValue } from '@/lib/agent-template'
 import { cn } from '@/lib/utils'
 import { GridWidget } from './agent-grid'
 import { TemplateFrame } from './agent-html'
+import { useHiddenHere, useNoteBlocks } from '@/lib/look/preview'
+import { useApp } from '@/lib/store'
 
 const CHOICE_BOTTOM = new Set<string | undefined>([undefined, 'bottom'])
 const FLOAT_ONLY = new Set<string | undefined>(['float'])
@@ -191,7 +193,9 @@ export function AgentBars({ chatId }: { chatId: string }) {
     place,
     parts: sets.flatMap((set) => set.panels.filter((p) => placeOf(set, p) === place).flatMap((p) => p.widgets.map((w, i) => ({ key: `${set.agent}-${p.id}-${i}`, w, set })))),
   })).filter((b) => b.parts.length)
-  if (!bars.length) return null
+  const away = useHiddenHere(useApp((s) => s.chats.find((c) => c.id === chatId)), 'bars')
+  useNoteBlocks(bars.length ? ['bars'] : [])
+  if (!bars.length || away) return null
   return (
     <div className="relative z-10 flex flex-col border-b border-border bg-card" data-testid="agent-bars">
       {bars.map((b) => (

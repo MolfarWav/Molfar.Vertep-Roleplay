@@ -1,21 +1,10 @@
 
 import { useEffect } from 'react'
 import { useApp } from '@/lib/store'
-import { hexLuminance, legibleFill } from '@/lib/utils'
+import { paletteVars } from '@/lib/look/palette'
+import { useLookPreview } from '@/lib/look/preview'
+import { hexLuminance } from '@/lib/utils'
 import type { AppSettings } from '@/lib/types'
-
-/** Blend two hex colors; t=0 → a, t=1 → b. Used to derive readable
- *  foreground counterparts from the active palette. */
-function mix(a: string, b: string, t: number): string {
-  const pa = parseInt(a.slice(1), 16)
-  const pb = parseInt(b.slice(1), 16)
-  const ch = (shift: number) => {
-    const va = (pa >> shift) & 0xff
-    const vb = (pb >> shift) & 0xff
-    return Math.round(va + (vb - va) * t)
-  }
-  return `#${[16, 8, 0].map((s) => ch(s).toString(16).padStart(2, '0')).join('')}`
-}
 
 /**
  * Applies the active theme preset, UI scale, and custom CSS to the DOM.
@@ -52,6 +41,8 @@ export function ThemeApplier() {
   const italicsColor = useApp((s) => s.settings.italicsColor)
   const themes = useApp((s) => s.themes)
   const updateSettings = useApp((s) => s.updateSettings)
+  /** a theme being tried in "Change with Molfar": drawn instead of the active one, never saved from here */
+  const preview = useLookPreview((s) => s.theme)
 
   // Quote emphasis (plain / bold / glow / underline) is a class on <html> so
   // the rule lives in CSS and stays overridable from the Custom CSS editor.
@@ -63,71 +54,27 @@ export function ThemeApplier() {
     return () => root.classList.remove(...all)
   }, [quoteStyle])
 
-  // dark/light mode class
+  // dark/light mode class; a previewed theme brings its own side without touching the saved one
+  const mode = preview ? (hexLuminance(preview.colors.chatBg) < 0.5 ? 'dark' : 'light') : themeMode
   useEffect(() => {
     const root = document.documentElement
-    root.classList.toggle('dark', themeMode === 'dark')
-    root.classList.toggle('light', themeMode === 'light')
-  }, [themeMode])
+    root.classList.toggle('dark', mode === 'dark')
+    root.classList.toggle('light', mode === 'light')
+  }, [mode])
 
   // theme preset -> CSS variable overrides
   useEffect(() => {
     const root = document.documentElement
     const theme = themes.find((t) => t.id === activeThemeId)
-    const keys = [
-      '--background', '--foreground', '--card', '--card-foreground', '--popover', '--popover-foreground',
-      '--primary', '--primary-foreground', '--cta', '--cta-foreground', '--ring', '--secondary', '--secondary-foreground',
-      '--muted', '--muted-foreground', '--accent', '--accent-foreground', '--border', '--input',
-      '--tap-italics', '--tap-quotes', '--tap-main-text',
-      '--tap-h1', '--tap-h2', '--tap-h3',
-    ]
-    if (!theme) {
-      keys.forEach((k) => root.style.removeProperty(k))
-      return
+    const colors = preview?.colors ?? theme?.colors
+    if (!colors) return
+    const vars = paletteVars(colors, preview?.own ?? { quoteColor, italicsColor })
+    for (const [key, value] of Object.entries(vars)) {
+      if (value) root.style.setProperty(key, value)
+      else root.style.removeProperty(key)
     }
-    const c = theme.colors
-    root.style.setProperty('--background', c.chatBg)
-    root.style.setProperty('--foreground', c.mainText)
-    root.style.setProperty('--card', c.uiBg)
-    root.style.setProperty('--card-foreground', c.mainText)
-    root.style.setProperty('--popover', c.uiBg)
-    root.style.setProperty('--popover-foreground', c.mainText)
-    root.style.setProperty('--primary', c.accent)
-    root.style.setProperty('--ring', c.accent)
-    root.style.setProperty('--secondary', c.userTint)
-    root.style.setProperty('--muted', c.charTint)
-    root.style.setProperty('--border', c.borders)
-    root.style.setProperty('--input', c.borders)
-    // Foreground COUNTERPARTS are derived from the palette itself, never left
-    // at the base-theme value: the base pair is only correct for its own mode,
-    // and a dark palette applied over the light base produced dark-on-dark
-    // hovers (menu items) and unreadable muted text. Deriving keeps every
-    // pair consistent for ANY preset, including user-authored ones.
-    root.style.setProperty('--primary-foreground', c.chatBg)
-    // second accent: absent on a preset = the accent, so older themes look as before
-    // the page colour is its text: a light accent on a light page is darkened until it reads (4.5:1)
-    root.style.setProperty('--cta', legibleFill(c.cta || c.accent, c.chatBg))
-    root.style.setProperty('--cta-foreground', c.chatBg)
-    root.style.setProperty('--secondary-foreground', c.mainText)
-    root.style.setProperty('--muted-foreground', mix(c.mainText, c.chatBg, 0.35))
-    // accent needs to be visible against the card it hovers on (userTint is
-    // often nearly identical to uiBg) — nudge it toward the text color
-    root.style.setProperty('--accent', mix(c.userTint, c.mainText, 0.1))
-    root.style.setProperty('--accent-foreground', c.mainText)
-    // Roleplay prose colors: *actions* and "spoken dialogue".
-    root.style.setProperty('--tap-italics', italicsColor || c.italics)
-    root.style.setProperty('--tap-quotes', quoteColor || c.quotes)
-    root.style.setProperty('--tap-main-text', c.mainText)
-    // Optional per-level heading colors — presets without them keep
-    // inherited heading colors, so existing themes render unchanged.
-    if (c.heading1) root.style.setProperty('--tap-h1', c.heading1)
-    else root.style.removeProperty('--tap-h1')
-    if (c.heading2) root.style.setProperty('--tap-h2', c.heading2)
-    else root.style.removeProperty('--tap-h2')
-    if (c.heading3) root.style.setProperty('--tap-h3', c.heading3)
-    else root.style.removeProperty('--tap-h3')
-    return () => keys.forEach((k) => root.style.removeProperty(k))
-  }, [activeThemeId, themes, themeMode, quoteColor, italicsColor])
+    return () => Object.keys(vars).forEach((k) => root.style.removeProperty(k))
+  }, [activeThemeId, themes, themeMode, quoteColor, italicsColor, preview])
 
   // ui scale + reduced motion
   useEffect(() => {

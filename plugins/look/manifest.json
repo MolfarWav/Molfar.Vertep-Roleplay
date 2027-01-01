@@ -1,0 +1,8 @@
+{
+  "name": "Look helper",
+  "version": "1.0.0",
+  "description": "Turns a wish about colours, text size or blocks on the screen into a short list of changes you preview first; it gets your request and the current look, never the chat.",
+  "origin": "local",
+  "permissions": ["routes", "llm", "fs"],
+  "routes": ["/look"]
+}

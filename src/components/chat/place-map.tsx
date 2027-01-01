@@ -27,6 +27,7 @@ import { placeIconPath, usePlaceIconIndex } from '@/lib/place-icons'
 import { askMapLevels, setPlaceMapOpen, useMapLevelsAsked } from '@/lib/place-map-open'
 import { loadLock, saveLock } from '@/lib/place-map-lock'
 import { placeWithRooms, putBack, sceneRetired, takeOut, type EditRecord } from '@/lib/place-story'
+import { useHiddenHere, useNoteBlocks } from '@/lib/look/preview'
 import { useApp } from '@/lib/store'
 import type { Chat } from '@/lib/types'
 import { ApiError } from '@/lib/engine'
@@ -51,6 +52,8 @@ const UNDO_MS = 15_000
 export function PlaceMap({ chat }: { chat: Chat }) {
   const t = useT()
   const show = useApp((s) => s.settings.showPlaceMap !== false)
+  // put away in this chat (#630): not drawn, while the route tracker below goes on
+  const away = useHiddenHere(chat, 'map')
   const updateChat = useApp((s) => s.updateChat)
   const backgrounds = useApp((s) => s.backgrounds)
   const view = useWorldLive((s) => s.views[chat.id])
@@ -168,7 +171,8 @@ export function PlaceMap({ chat }: { chat: Chat }) {
   const phoneRef = useRef(phone)
   phoneRef.current = phone
 
-  const visible = show && places > 0
+  const visible = show && places > 0 && !away
+  useNoteBlocks(show && places > 0 ? ['map'] : [])
   const open = visible && !box.folded
   useEffect(() => {
     setPlaceMapOpen(open)

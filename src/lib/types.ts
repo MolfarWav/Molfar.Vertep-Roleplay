@@ -344,6 +344,8 @@ export interface Chat {
   autoBackground?: { on: boolean; folderId: ID; draw?: boolean; style?: string } | null
   /** This chat's own CSS (Chat menu > Chat CSS), scoped to this chat's view; applied after the global Custom CSS and the character's CSS. */
   css?: string
+  /** This chat's own colours, text sizes, font and the blocks put away in it (chat meta `look`, #630); absent = the app's look. */
+  look?: import('./look/ops').ChatLook | null
   fieldVariantSelection: { desc?: ID; personality?: ID; scenario?: ID }
   /** From the chat list meta: what a chat shows BEFORE its transcript loads.
    *  `messages` is empty until the chat is opened, so lists read these two
@@ -855,6 +857,8 @@ export interface ModelInfo {
   reasoning: boolean
   /** The model reads pictures (engine catalog); false or missing: text only. */
   images?: boolean
+  /** Where it runs, from its endpoint (engine #627): this computer or the home network, or a provider. Absent = not known. */
+  location?: 'local' | 'remote'
   /** USD per million tokens, as the engine reports them (the user's own price
    *  table first, then the catalog). null when nobody knows this model's
    *  rates — spend for it is unknown, not free. */

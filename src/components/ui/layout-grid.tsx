@@ -7,17 +7,15 @@ import { useIsDesktop } from '@/hooks/use-mobile'
 import { beginSession, cancelSession, endSession, layoutChanged, remember, restoreDefaults, sessionState, undoStep, useLayoutVersion } from '@/lib/layout-history'
 import { resolveLanguage } from '@/lib/i18n'
 import { arrangement, dragFree, fitFree, layoutOrder, MIN_BLOCK_HEIGHT, moveBlock, toFront, type Arrangement, type FreeRect } from '@/lib/layout-state'
+import { layoutKey, loadLayout } from '@/lib/layout-store'
+import { LK_VIEWS } from '@/lib/look/pack.js'
+import { useLookPreview, useNoteLayout } from '@/lib/look/preview'
+import { HiddenRow } from '@/components/molfar/hidden-row'
+import { LookButton } from '@/components/molfar/look-button'
 import { useT } from '@/hooks/use-t'
 
-const keyFor = (id: string) => 'vertep.layout.v2.' + id
-function load(id: string) {
-  try {
-    const json = localStorage.getItem(keyFor(id))
-    if (json) return arrangement(JSON.parse(json))
-    if (id.startsWith('scene.')) return arrangement(JSON.parse(localStorage.getItem('rp.dashCardLayouts') || '{}')[id.slice(6)])
-  } catch { /* Storage is optional. */ }
-  return arrangement(null)
-}
+const keyFor = layoutKey
+const load = loadLayout
 
 const SWITCHES = ['.accordion', '.stack', '.free']
 const isSwitch = (key: string) => SWITCHES.some(suffix => key.endsWith(suffix))
@@ -72,6 +70,7 @@ export function LayoutBar({ mode, className, children }: { mode: LayoutMode; cla
   return <div className={cn('flex flex-wrap items-center justify-end gap-1 border-b border-border bg-card px-2 py-1', className)} data-layout-toolbar={mode.id}>
     <span className="mr-auto text-caption text-muted-foreground">{t('u.layoutGrid.dragToRearrange')}</span>
     {children}
+    <LookButton view={mode.id} />
     <LayoutHistoryButtons mode={mode} />
     <Button type="button" variant="outline" size="sm" onClick={mode.toggle}
       className="shrink-0 gap-1.5 border-cta/70 text-cta hover:bg-cta/10 hover:text-cta"><Check />{t('u.layoutGrid.done')}</Button>
@@ -101,6 +100,7 @@ export function LayoutToolbar({ mode, className, children }: { mode: LayoutMode;
         <CaretDown />{t('u.layoutGrid.accordion')}
       </Button>
       {children}
+      <LookButton view={mode.id} />
       <LayoutHistoryButtons mode={mode} />
     </>}
     <Button type="button" variant="outline" size="sm" aria-pressed={mode.editing} onClick={mode.toggle}
@@ -111,6 +111,7 @@ export function LayoutToolbar({ mode, className, children }: { mode: LayoutMode;
   </div>
 }
 
+const without = ({ hidden: _hidden, ...rest }: Arrangement): Arrangement => rest
 const flip = (ids: string[], id: string) => ids.includes(id) ? ids.filter(v => v !== id) : [...ids, id]
 const tool = 'inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-cta [&_svg]:size-4'
 const GAP = 12
@@ -128,7 +129,7 @@ const EDGES: { edge: Exclude<Edge, ''>; className: string }[] = [
  * `onWiden` hears how far a side of a block is pulled past the edge of the grid, so the panel around it can grow:
  * the left side only, or the right one too with `widenRight` (a panel that is not held by the window's edge).
  */
-export function LayoutGrid({ mode, items, columns = 4, compactAt = 580, className, onWiden, widenRight }: {
+export function LayoutGrid({ mode, items: given, columns = 4, compactAt = 580, className, onWiden, widenRight }: {
   mode: LayoutMode; items: LayoutItem[]; columns?: number; compactAt?: number; className?: string
   onWiden?: (extra: number, final: boolean) => void
   widenRight?: boolean
@@ -136,7 +137,13 @@ export function LayoutGrid({ mode, items, columns = 4, compactAt = 580, classNam
   const t = useT()
   const uk = useUk()
   const { id: scope, editing, stacked } = mode
-  const [state, setState] = useState(() => load(scope))
+  const [stored, setState] = useState(() => load(scope))
+  // what "Change with Molfar" is trying here stands in for the stored arrangement; nothing is dragged meanwhile
+  const tried = useLookPreview((s) => (s.layout?.view === scope ? s.layout.state : null))
+  const state = tried ?? stored
+  useNoteLayout(scope, given, Object.hasOwn(LK_VIEWS, scope))
+  const away = state.hidden ?? []
+  const items = away.length ? given.filter((i) => !away.includes(i.id)) : given
   // the drag handlers live on the window and must see the newest places
   const latest = useRef(state)
   latest.current = state
@@ -304,7 +311,8 @@ export function LayoutGrid({ mode, items, columns = 4, compactAt = 580, classNam
     }
   }
 
-  return <div ref={grid} data-layout-grid={scope} data-layout-free={placed || undefined}
+  const gone = given.filter((i) => away.includes(i.id))
+  return <><div ref={grid} data-layout-grid={scope} data-layout-free={placed || undefined}
     className={cn('relative isolate min-w-0', !placed && 'grid items-start gap-3', className)}
     style={placed ? { height } : { gridTemplateColumns: 'repeat(' + (single ? 1 : columns) + ', minmax(0, 1fr))' }}>
     {editing && compact && mode.free && <p className="col-span-full text-xs text-muted-foreground max-md:hidden">
@@ -350,4 +358,8 @@ export function LayoutGrid({ mode, items, columns = 4, compactAt = 580, classNam
       </section>
     })}
   </div>
+  {/* not a block: whatever is put away, the way back stays */}
+  {gone.length > 0 && <HiddenRow names={gone.map((i) => i.label)} onRestore={() => commit(without(latest.current))} />}
+  </>
 }
+

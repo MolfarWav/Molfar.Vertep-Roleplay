@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Clock, Flag, Heart, Hourglass, MapPin, Notebook, PushPin, Sparkle, TShirt, UsersThree, Pulse } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { useT } from '@/hooks/use-t'
+import { layoutChanged } from '@/lib/layout-history'
+import { loadLayout, saveLayout } from '@/lib/layout-store'
 import { cn } from '@/lib/utils'
 import { TONE } from './dash-common'
 
@@ -21,6 +23,8 @@ export type DashPin = keyof typeof PIN_BLOCKS
 const ALL_PINS = Object.keys(PIN_BLOCKS) as DashPin[]
 const DEFAULTS: DashPin[] = ['clock', 'people', 'changes', 'attitude', 'quests']
 const KEY = 'rp.dashStripPins'
+/** The strip's "Customize layout" scope (dash-strip.tsx). */
+export const STRIP_LAYOUT = 'scene.strip.v3'
 
 function readPins(): DashPin[] {
   try {
@@ -34,6 +38,10 @@ function readPins(): DashPin[] {
 export function useStripPins() {
   const [pins, setPins] = useState(readPins)
   const save = (next: DashPin[]) => {
+    // a block put away in the strip's layout ("Change with Molfar") and pinned again is wanted back
+    const now = loadLayout(STRIP_LAYOUT)
+    const back = (now.hidden ?? []).filter((id) => next.includes(id as DashPin) && !pins.includes(id as DashPin))
+    if (back.length) { saveLayout(STRIP_LAYOUT, { ...now, hidden: now.hidden!.filter((id) => !back.includes(id)) }); layoutChanged() }
     setPins(next)
     try { localStorage.setItem(KEY, JSON.stringify(next)) } catch { /* Keep the current session usable. */ }
   }

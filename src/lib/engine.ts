@@ -21,6 +21,7 @@ import { cleanMoreKeys, cleanSceneFilter } from './lore-conditions'
 import { beginImport } from './import-progress'
 import { viewOf } from './expressions'
 import { cleanWardrobe, cleanWardrobes } from './wardrobe'
+import { cleanChatLook } from './look/validate'
 import { cleanScenarioPlace } from './scenario-place'
 import { t } from './i18n'
 import { defaultSamplers, DEFAULT_COMPACT_HISTORY, EMPTY_PROMPT_FORMAT, GENERATION_TYPES } from './seed'
@@ -110,6 +111,8 @@ export interface EngineChatMeta {
   autoBackground?: { on: boolean; folderId: string; draw?: boolean; style?: string } | null
   /** this chat's own CSS */
   css?: string | null
+  /** this chat's own look (#630) */
+  look?: unknown
   temporary?: boolean
   litopysCut?: { count: number; upTo: string | null }
   /** where the last real prompt's history started (messages before it were cut), null before any */
@@ -201,6 +204,8 @@ export interface EngineModel {
   /** takes pictures as input (from the engine catalog) */
   images?: boolean
   pricing: ModelPricing | null
+  /** Where the model runs, from its endpoint; absent on an older engine, null when not known. */
+  location?: 'local' | 'remote' | null
   /** How the model's prompt cache is held (engine 1.16.6+); absent on an older engine. */
   cache?: 'default' | 'long' | 'keepalive'
 }
@@ -339,6 +344,7 @@ export async function fetchModels(): Promise<{ models: ModelInfo[]; favorites: M
       maxOut: 0,
       reasoning: m.reasoning,
       images: m.images === true,
+      ...(m.location === 'local' || m.location === 'remote' ? { location: m.location } : {}),
       pricing: m.pricing ?? null,
     })) }
   } catch { return { models: [], favorites: [] } }
@@ -1122,6 +1128,7 @@ export function engineChatToUI(meta: EngineChatMeta, msgs: EngineMessage[]): Cha
     backgroundId: meta.backgroundId ?? null,
     ...(meta.autoBackground && typeof meta.autoBackground === 'object' ? { autoBackground: meta.autoBackground } : {}),
     ...(typeof meta.css === 'string' && meta.css.trim() ? { css: meta.css } : {}),
+    ...(cleanChatLook(meta.look) ? { look: cleanChatLook(meta.look) } : {}),
     fieldVariantSelection: meta.fieldVariantSelection ?? {},
     // carried so an unloaded chat still renders a preview and a count; a
     // loaded transcript makes them redundant
@@ -1147,6 +1154,7 @@ export function chatPatchOf(p: Partial<Chat>): Record<string, unknown> {
   if ('backgroundId' in p) out.backgroundId = p.backgroundId
   if ('autoBackground' in p) out.autoBackground = p.autoBackground ?? null
   if ('css' in p) out.css = p.css?.trim() ? p.css : null
+  if ('look' in p) out.look = cleanChatLook(p.look)
   if ('fieldVariantSelection' in p) out.fieldVariantSelection = p.fieldVariantSelection
   if ('turns' in p) out.turns = p.turns && Object.keys(p.turns).length ? p.turns : null
   if ('spriteOutfits' in p) out.spriteOutfits = p.spriteOutfits && Object.keys(p.spriteOutfits).length ? p.spriteOutfits : null
