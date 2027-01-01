@@ -69,7 +69,7 @@ export async function openShellApp(id: string): Promise<void> {
 
 /** The engine refuses shell actions to a copy of Roleplay it does not count as official (restored from a backup, a folder
  *  brought over by hand, an edited copy): its bare "not allowed for this app" told the user nothing. Updating cannot
- *  help an edited copy, so the message names the switch that does (engine 1.37, Molfar.Vertep#783). */
+ *  help an edited copy, so the message names the switch that does (engine 1.36.1, Molfar.Vertep#783). */
 function shellRefusal(e: unknown, where: 'molfar' | 'apps' | 'settings'): Error {
   const msg = e instanceof Error ? e.message : typeof e === 'string' ? e : 'Rejected'
   if (msg === 'not allowed for this app') return new Error(t('br.refused', undefined, { where: t(`br.where.${where}`) }))
