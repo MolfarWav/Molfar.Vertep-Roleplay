@@ -339,7 +339,8 @@ apps/roleplay/
 │                       studio-cards/ — field-level card and lorebook reads and
 │                       edits (/card-ops). Its core is src/lib/card-ops.ts; after
 │                       changing that or profile.ts, card-relations.ts,
-│                       pair-ties.js run `bun scripts/sync-card-ops.ts`
+│                       pair-ties.js run `bun scripts/sync-card-ops.ts`;
+│                       look/ — "Change with Molfar" asks the model here
 └─ data/                characters/, presets/, personas/, settings.json
 ```
 
@@ -372,6 +373,13 @@ start empty), a path of up to 16 levels joined by `/` (`FOLDER_DEPTH_MAX`; `Plac
 
 Chat CSS: a chat's own stylesheet, `css` in the chat meta (`chat/chat-css-sheet.tsx`, Chat menu > Chat CSS; `scopeChatCss` in
 `lib/scope-css.ts` scopes it to `[data-chat-id]`, the chat view's root; it mounts after the character's CSS).
+
+Change with Molfar (#630): a request in words or a ready example becomes a short list of typed changes, shown on the
+screen before anything is stored (`components/molfar/look-helper.tsx`, rules in `lib/look/`, model call in
+`plugins/look`). Three places: this chat (`look` in the chat meta), a layout on this device, a new theme. What may
+change is the table in `lib/look/pack.js`: after editing it run `bun scripts/sync-look.ts`. A block added to a
+`LayoutGrid` gets a row in `LK_VIEWS` there. `molfar/helper-dialog.tsx` and `lib/molfar/helper-run.ts` are the window and
+the one-call runner for other helpers of this kind. Format: `docs/DATA-FORMATS.md`, "Chat look"; links: `docs/COUPLINGS.md`.
 
 ## The in-app guide
 
