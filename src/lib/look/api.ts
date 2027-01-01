@@ -18,7 +18,7 @@ export async function proposeLook(request: string, caps: LookCaps, signal: Abort
   }
 }
 
-/** The ref of the model that would answer, '' = none is set up; null = could not ask. */
+/** The ref of the model that would answer, '' = none is chosen (the first one offered answers, as in a chat); null = could not ask. */
 export async function fetchLookModel(): Promise<string | null> {
   try { return (await j<{ model?: string }>('/look/model')).model ?? '' } catch { return null }
 }

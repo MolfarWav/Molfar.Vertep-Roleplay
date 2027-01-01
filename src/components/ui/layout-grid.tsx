@@ -155,6 +155,8 @@ export function LayoutGrid({ mode, items: given, columns = 4, compactAt = 580, c
   const desktop = useIsDesktop()
   const stop = useRef(() => {})
   const change = (next: Arrangement) => {
+    // a preview is never stored, whatever is pressed while it is on
+    if (tried) return
     latest.current = next
     setState(next)
     try { localStorage.setItem(keyFor(scope), JSON.stringify(next)) } catch { /* session only */ }
@@ -359,7 +361,7 @@ export function LayoutGrid({ mode, items: given, columns = 4, compactAt = 580, c
     })}
   </div>
   {/* not a block: whatever is put away, the way back stays */}
-  {gone.length > 0 && <HiddenRow names={gone.map((i) => i.label)} onRestore={() => commit(without(latest.current))} />}
+  {gone.length > 0 && <HiddenRow className="mx-2 mb-2" names={gone.map((i) => i.label)} onRestore={() => commit(without(latest.current))} />}
   </>
 }
 

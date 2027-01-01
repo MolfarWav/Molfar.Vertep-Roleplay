@@ -1,7 +1,7 @@
 /**
  * Look helper (#630): the model side of "Change with Molfar".
  *
- *   GET  /look/model    { model }   the model that would answer, '' when none is set up
+ *   GET  /look/model    { model }   the model that would answer, '' = none is chosen: the engine takes the first it offers
  *   POST /look/propose  { task, request, caps }   one bounded model call
  *     -> { ok: true, reply, model } | { ok: false, code, error }
  *
@@ -46,16 +46,18 @@ function proposeRoute(req, host) {
   const r = host.llm.results.look;
   if (!r) {
     const model = lookModel(host.fs);
-    if (!model) return ok({ ok: false, code: "no-model", error: "no model is set up" });
     host.llm.request("look", {
-      model,
+      ...(model ? { model } : {}),
       systemPrompt: LK_SYSTEM,
       messages: [{ role: "user", content: lkMessage(b.request, caps) }],
       presetParams: { temperature: 0.4, max_tokens: 1500 },
     });
     return { __llmPending: true, stash: {} };
   }
-  if (r.error) return ok({ ok: false, code: "model", error: text(r.error.message) || text(r.error) || "the model call failed" });
+  if (r.error) {
+    const error = text(r.error.message) || text(r.error) || "the model call failed";
+    return ok({ ok: false, code: /no model(s are available| providers? configured|s? configured)/i.test(error) ? "no-model" : "model", error });
+  }
   const parsed = readReply(r.text);
   const reply = parsed ? lkCleanReply(parsed, caps) : { error: "shape" };
   if (reply.error) return ok({ ok: false, code: "format", error: reply.error });

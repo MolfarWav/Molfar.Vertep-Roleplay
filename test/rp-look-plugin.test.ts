@@ -95,12 +95,13 @@ describe("the request", () => {
     }
   });
 
-  it("the helpers' model, else the default; with none it says so and asks nobody", () => {
+  it("the helpers' model, else the default; with neither the engine picks, and no model at all has its own name", () => {
     expect(lookModel(host({ "settings.json": JSON.stringify({ model: "c/default", ui: { helperModel: "c/help" } }) }).h.fs)).toBe("c/help");
     expect(lookModel(host().h.fs)).toBe("c/default");
     const none = host({});
-    expect((handleRoute(post(ask("x")), none.h) as { json: unknown }).json).toMatchObject({ ok: false, code: "no-model" });
-    expect(none.requests).toHaveLength(0);
+    handleRoute(post(ask("x")), none.h);
+    expect("model" in none.requests[0]!.spec).toBe(false);
+    expect(answer(ask("x"), { error: "no models configured: add a connection" })).toMatchObject({ ok: false, code: "no-model" });
     expect((handleRoute({ method: "GET", path: "/look/model" }, none.h) as { json: unknown }).json).toEqual({ model: "" });
   });
 });

@@ -24,6 +24,7 @@ import type { LookProposal, LookScope } from '@/lib/look/ops'
 import { LK_NAME_MAX, LK_REQUEST_MAX, LK_SIZES } from '@/lib/look/pack.js'
 import { clearPreview, showPreview, useLookPlaces } from '@/lib/look/preview'
 import { readable, reviewOf, type Review, type ReviewRow } from '@/lib/look/review'
+import { replyRef } from '@/lib/reply-model'
 import { useApp } from '@/lib/store'
 import { cn } from '@/lib/utils'
 
@@ -33,6 +34,7 @@ export const useOpenChatId = () => useApp((s) => (s.view === 'chat' ? s.activeCh
 type Answer =
   | { kind: 'review'; review: Review; cannot?: string }
   | { kind: 'same' }
+  | { kind: 'undone' }
   | { kind: 'question'; question: string; choices: { label: string; pick: () => void }[] }
   | { kind: 'scope'; scope: LookScope }
   | { kind: 'unsupported'; reason: string }
@@ -138,7 +140,7 @@ function LookWindow({ onClose, start, view: from, chatId }: { onClose: () => voi
     const v = r.value
     if (v.kind === 'proposal') look(v.proposal, v.cannot)
     else if (v.kind === 'question') setAnswer({ kind: 'question', question: v.question, choices: v.choices.map((x) => ({ label: x, pick: () => void ask(`${words.slice(0, LK_REQUEST_MAX - 90)} (${x})`, where) })) })
-    else setAnswer(v)
+    else setAnswer(v.kind === 'scope' ? { kind: 'scope', scope: v.scope } : { kind: 'unsupported', reason: v.reason })
   }
 
   const moveTo = (next: LookScope) => {
@@ -171,12 +173,13 @@ function LookWindow({ onClose, start, view: from, chatId }: { onClose: () => voi
     setSaving(true)
     const ok = await takeBack(kept)
     setSaving(false)
-    if (ok) { lastKept = null; setKept(null); toast.success(t('look.undone')) } else if (kept.scope === 'layout') toast.error(t('look.notSaved'))
+    if (ok) { lastKept = null; setKept(null); setAnswer({ kind: 'undone' }) } else if (kept.scope === 'layout') toast.error(t('look.notSaved'))
   }
   const canReset = resetRows(scope, chatId, view, ids).length > 0
   const hidden = caps.blocks.filter((b) => b.hidden)
 
-  const info = models.find((m) => m.ref === model)
+  const ref = model === null ? null : replyRef(model, models)
+  const info = models.find((m) => m.ref === ref)
   const where = info?.location === 'local' ? t('look.model.local') : info?.location === 'remote' ? t('look.model.remote') : ''
   const quick = examplesFor(Object.fromEntries(scopes.map((s) => [s, capsOf(ctx, s)!])), capsOf(ctx, 'newTheme')!.colors.chatBg || '#000000')
   const cardTalk = scope === 'chat' && !!card?.colors?.dialogue && !!review?.rows.some((r) => r.kind === 'color' && r.what === 'quotes')
@@ -187,24 +190,25 @@ function LookWindow({ onClose, start, view: from, chatId }: { onClose: () => voi
       open
       onOpenChange={(o) => { if (!o) onClose() }}
       testId="look-helper"
+      answerKey={answer ?? kept}
       title={t('look.title')}
       hint={t('look.hint')}
       returnFocus={() => [...document.querySelectorAll<HTMLElement>('[data-look-return]')].find((el) => el.offsetParent !== null) ?? null}
       scope={
         <div className="flex flex-col gap-1.5">
           <span className="text-body font-medium">{t('look.where')}</span>
-          <Segmented label={t('look.where')} value={scope} onChange={moveTo} className="w-full [&>button]:flex-1 [&>button]:px-1.5 [&>button]:whitespace-normal"
-            options={scopes.map((s) => ({ id: s, label: t(`look.scope.${s}`) }))} />
+          {scopes.length === 1 ? <span className="text-body">{t(`look.scope.${scope}`)}</span> : <Segmented label={t('look.where')} value={scope} onChange={moveTo} className="w-full [&>button]:flex-1 [&>button]:px-1.5 [&>button]:whitespace-normal"
+            options={scopes.map((s) => ({ id: s, label: t(`look.scope.${s}`) }))} />}
           <p className="text-caption text-muted-foreground">{t(`look.scope.${scope}.hint`)}</p>
         </div>
       }
       request={{
         label: t('look.ask'), placeholder: t(`look.ask.${scope}`), value: request, max: LK_REQUEST_MAX, onChange: setRequest,
         onAsk: () => void ask(request), busy: run.busy, onStop: run.stop,
-        blocked: model === '' ? t('look.model.none') : '',
+        blocked: model !== null && !ref ? t('look.model.none') : '',
         note: (
           <span className="flex min-w-0 items-start gap-1" data-testid="look-model">
-            <span className="min-w-0 flex-1 wrap-anywhere">{model ? t('look.model.by', { model: info?.id ?? model }) : t('look.model.helper')}{where && ` · ${where}`}<br />{t('look.model.cost')}</span>
+            <span className="min-w-0 flex-1 wrap-anywhere">{ref ? t('look.model.by', { model: info?.id ?? ref }) : t('look.model.helper')}{where && ` · ${where}`} · {t('look.model.cost')}</span>
             <InfoTip label={t('look.sent.label')}>{t('look.sent')}</InfoTip>
           </span>
         ),
@@ -241,6 +245,7 @@ function LookWindow({ onClose, start, view: from, chatId }: { onClose: () => voi
         </p>
       )}
       {answer?.kind === 'same' && <p className="text-body">{t('look.same')}</p>}
+      {answer?.kind === 'undone' && <p className="text-body">{t('look.undone')}</p>}
       {answer?.kind === 'unsupported' && <p className="flex items-start gap-2 text-body" data-testid="look-cannot"><Warning className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" /><span>{t('look.cannot')} {answer.reason}</span></p>}
       {answer?.kind === 'failed' && (
         <div className="flex flex-col items-start gap-2" data-testid="look-failed">
@@ -269,6 +274,11 @@ function LookWindow({ onClose, start, view: from, chatId }: { onClose: () => voi
             <h3 className="min-w-0 flex-1 text-body font-semibold">{t('look.review')}</h3>
             <Button variant="ghost" size="sm" className="max-md:h-10" aria-pressed={old} onClick={() => setOld(!old)} data-testid="look-before">{old ? <EyeSlash aria-hidden="true" /> : <Eye aria-hidden="true" />}{t(old ? 'look.showNew' : 'look.showOld')}</Button>
           </div>
+          {review.proposal.scope === 'newTheme' && (
+            <label className="flex flex-col gap-1 text-body">{t('look.theme.name')}
+              <Input value={name} maxLength={LK_NAME_MAX} onChange={(e) => setName(e.target.value)} className="h-9 max-md:h-10" />
+            </label>
+          )}
           <ul className="flex flex-col divide-y divide-border rounded-xl border border-border bg-card">
             {review.rows.map((r, i) => <Row key={i} row={r} label={label} />)}
           </ul>
@@ -282,11 +292,6 @@ function LookWindow({ onClose, start, view: from, chatId }: { onClose: () => voi
           {review.ownOff.length > 0 && <p className="text-caption text-muted-foreground">{t('look.ownOff', { what: review.ownOff.map((id) => t(`look.token.${id}`)).join(', ') })}</p>}
           {cardTalk && <p className="text-caption text-muted-foreground">{t('look.cardTalk')}</p>}
           {css && <p className="text-caption text-muted-foreground">{t('look.css')}</p>}
-          {review.proposal.scope === 'newTheme' && (
-            <label className="flex flex-col gap-1 text-body font-medium">{t('look.theme.name')}
-              <Input value={name} maxLength={LK_NAME_MAX} onChange={(e) => setName(e.target.value)} className="h-9 font-normal max-md:h-10" />
-            </label>
-          )}
         </section>
       )}
       {!review && hidden.length > 0 && (
