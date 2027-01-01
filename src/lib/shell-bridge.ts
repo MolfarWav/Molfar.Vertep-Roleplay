@@ -41,7 +41,7 @@ export async function askMolfar(text: string): Promise<void> {
   try {
     await fn(draft)
   } catch (e) {
-    throw shellRefusal(e, 'Molfar')
+    throw shellRefusal(e, 'molfar')
   }
 }
 
@@ -63,18 +63,16 @@ export async function openShellApp(id: string): Promise<void> {
   try {
     await fn(id)
   } catch (e) {
-    throw shellRefusal(e, 'other apps')
+    throw shellRefusal(e, 'apps')
   }
 }
 
-/** The engine refuses shell actions to a copy of Roleplay it does not count as
- *  official (restored from a backup file, or installed from another source):
- *  its bare "not allowed for this app" told the user nothing. */
-function shellRefusal(e: unknown, where: string): Error {
+/** The engine refuses shell actions to a copy of Roleplay it does not count as official (restored from a backup, a folder
+ *  brought over by hand, an edited copy): its bare "not allowed for this app" told the user nothing. Updating cannot
+ *  help an edited copy, so the message names the switch that does (engine 1.37, Molfar.Vertep#783). */
+function shellRefusal(e: unknown, where: 'molfar' | 'apps' | 'settings'): Error {
   const msg = e instanceof Error ? e.message : typeof e === 'string' ? e : 'Rejected'
-  if (msg === 'not allowed for this app') {
-    return new Error(`This copy of Roleplay is not marked official (restored from a backup or installed from another source), so it cannot open ${where} for you. Open it from the top menu, or update Roleplay in My apps to make it official again.`)
-  }
+  if (msg === 'not allowed for this app') return new Error(t('br.refused', undefined, { where: t(`br.where.${where}`) }))
   return e instanceof Error ? e : new Error(msg)
 }
 
@@ -89,7 +87,7 @@ export async function openModelSettings(ref?: string | null): Promise<void> {
   try {
     await fn(ref ?? undefined)
   } catch (e) {
-    throw shellRefusal(e, 'Settings')
+    throw shellRefusal(e, 'settings')
   }
 }
 
@@ -116,7 +114,7 @@ export async function openSettingsTab(tab: 'api' | 'models' | 'memory' | 'backup
   try {
     await fn(tab)
   } catch (e) {
-    throw shellRefusal(e, 'Settings')
+    throw shellRefusal(e, 'settings')
   }
 }
 
