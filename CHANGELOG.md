@@ -2,6 +2,14 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
+## 4.235.1 (2027-01-01)
+
+Sliders in a window no longer fail in Firefox, and a copy that may not open Settings says what helps.
+
+- Fixed: **dragging a slider in an open window in Firefox** (Chat display, for example) could stop with "hasAttribute is not a function" and lose the press (Molfar.Vertep#782). The cause was in the window library, `@base-ui/react`; its 1.10.0 has the fix.
+- Changed: **a copy of Roleplay that Molfar Vertep does not count as official names the switch that helps** when it cannot open Settings or Molfar (Molfar.Vertep#783): Home, the app's page, "Links to Settings and Molfar", from engine 1.37. Until now it said to update the app, which cannot help an edited copy. The message is in Ukrainian too.
+- Checked: typecheck, the whole suite; in Chromium: the crash made on purpose with the old library and gone with the new one, a slider in Chat display. Not checked: Firefox itself, a phone.
+
 ## 4.235.0 (2026-12-31)
 
 One look for every drop-down, and no more stripes on the edge of a card (Molfar.Vertep#659).
