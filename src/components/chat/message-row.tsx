@@ -34,6 +34,7 @@ import { messageActions, type MessageActionId } from '@/lib/message-actions'
 import { hideEchoedName } from '@/lib/echo-name'
 import { useT } from '@/hooks/use-t'
 import { useTouchUi } from '@/hooks/use-touch-ui'
+import { useHiddenHere } from '@/lib/look/preview'
 import { useApp } from '@/lib/store'
 import { PendingReply } from '@/components/chat/pending-reply'
 import { useDisplayTexts, type DisplayScript } from '@/hooks/use-display-texts'
@@ -632,7 +633,8 @@ export const MessageRow = memo(function MessageRow({
 
   const spacing = settings.messageSpacing
   const rowPad = spacing === 'compact' ? 'py-1' : spacing === 'cozy' ? 'py-2' : 'py-3'
-  const showPortrait = !isUser && !settings.hideAvatars
+  const portraitsAway = useHiddenHere(chat, 'portraits')
+  const showPortrait = !isUser && !settings.hideAvatars && !portraitsAway
   const speakerId = speaker && 'id' in speaker ? speaker.id : (message.characterId ?? chat.characterId)
   const speakerColors = speaker && 'colors' in speaker ? speaker.colors : character.colors
   const nameColor = isUser ? 'var(--tap-quotes)' : readableNameColor(speakerColors.name)

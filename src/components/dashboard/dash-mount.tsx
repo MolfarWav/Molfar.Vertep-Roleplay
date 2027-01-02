@@ -5,7 +5,7 @@
 // the first load is running: chats without the plugin do not shift.
 
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowClockwise, CaretLeft, CaretRight, GearSix } from '@phosphor-icons/react'
+import { ArrowClockwise, CaretLeft, CaretRight, EyeSlash, GearSix } from '@phosphor-icons/react'
 import { PlaceHelp } from '@/components/guide/place-help'
 import { Button } from '@/components/ui/button'
 import { useConfirm } from '@/components/ui/confirm'
@@ -23,6 +23,8 @@ import { DashPhoneBar, DashPhoneSheet } from './dash-phone'
 import { DashSettings } from './dash-settings'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useStripPins } from './dash-pins'
+import { restoreHidden } from '@/lib/look/commit'
+import { NoteBlocks, useHiddenHere } from '@/lib/look/preview'
 import { DashStrip } from './dash-strip'
 import type { DashTabId } from './dash-tabs'
 import { clampStripWidth, readFullscreen, readStripWidth, writeFullscreen, writeStripWidth } from '@/lib/dash-strip-width'
@@ -168,6 +170,19 @@ function EmptySettingsSheet({ chatId, open, onClose, side }: { chatId: string; o
   )
 }
 
+/** In place of a panel put away in this chat ("Change with Molfar"): a thin edge that brings it back. */
+function HiddenRail({ chatId }: { chatId: string }) {
+  const t = useT()
+  return (
+    <button type="button" data-testid="hidden-rail" onClick={() => void restoreHidden(chatId)} title={t('look.hidden.restore')}
+      aria-label={`${t('look.hidden.restore')}: ${t('dash.title')}`}
+      className="hidden h-full w-7 shrink-0 flex-col items-center gap-2 border-l border-border bg-card py-3 text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset lg:flex">
+      <EyeSlash className="size-4 shrink-0" aria-hidden="true" />
+      <span className="overflow-hidden text-caption whitespace-nowrap" style={{ writingMode: 'vertical-rl' }}>{t('look.hidden.restore')}</span>
+    </button>
+  )
+}
+
 export function DashStripMount({ chatId }: { chatId: string }) {
   const dash = useContext(DashCtx)
   // an archived chat (#263) has nothing to build: its empty dashboard shows no bar
@@ -176,6 +191,7 @@ export function DashStripMount({ chatId }: { chatId: string }) {
   const avatars = useAvatars(chatId, dash?.view?.order)
   const portrait = usePortraitEdit(avatars)
   const userName = useUserName(chatId)
+  const away = useHiddenHere(useApp((s) => s.chats.find((c) => c.id === chatId)), 'dashboard')
   const [chosen, setExpanded] = useState(readExpanded)
   const pinState = useStripPins()
   const [wideOpen, setWideOpen] = useState(false)
@@ -196,7 +212,8 @@ export function DashStripMount({ chatId }: { chatId: string }) {
   useDashOpenRequest(true, (target) => {
     setSettings(false)
     if (dash?.status === 'empty') { setExpanded(true); writeExpanded(true); return }
-    if (!target) { setWideOpen(true); return }
+    // put away in this chat, the strip cannot show the tab: the full one opens
+    if (!target || away) { setWideOpen(true); return }
     // the chip of a change opens the strip on its tab, the way the Dashboard's own chip does
     setExpanded(true)
     writeExpanded(true)
@@ -214,6 +231,7 @@ export function DashStripMount({ chatId }: { chatId: string }) {
   const expanded = chosen ?? dash.status !== 'empty'
   const toggle = () => { writeExpanded(!expanded); setExpanded(!expanded) }
 
+  if (dash.status === 'empty' && away) return <><NoteBlocks ids={['dashboard']} /><HiddenRail chatId={chatId} /></>
   if (dash.status === 'empty') {
     if (!expanded) {
       return (
@@ -254,7 +272,8 @@ export function DashStripMount({ chatId }: { chatId: string }) {
   if (!view || !dash.focus) return null
   return (
     <div className="hidden h-full shrink-0 lg:block">
-      <DashStrip
+      <NoteBlocks ids={['dashboard']} />
+      {away ? <HiddenRail chatId={chatId} /> : <DashStrip
         pins={pinState.pins}
         chatId={chatId}
         view={view}
@@ -275,7 +294,7 @@ export function DashStripMount({ chatId }: { chatId: string }) {
         width={width}
         onWidth={changeWidth}
         tabAsk={tabAsk}
-      />
+      />}
       {/* inside the full dashboard while it is open, so its focus trap does not hold the dialog */}
       {!wideOpen && portrait.dialog}
       <Dialog
@@ -345,6 +364,7 @@ export function DashPhoneMount({ chatId }: { chatId: string }) {
   const avatars = useAvatars(chatId, dash?.view?.order)
   const portrait = usePortraitEdit(avatars)
   const userName = useUserName(chatId)
+  const away = useHiddenHere(useApp((s) => s.chats.find((c) => c.id === chatId)), 'dashboard')
   const [open, setOpen] = useState(false)
   const [settings, setSettings] = useState(false)
   // the tab the sheet opens on: the one a change under the newest reply asked for, else Person
@@ -389,7 +409,8 @@ export function DashPhoneMount({ chatId }: { chatId: string }) {
   if (!view || !dash.focus) return null
   return (
     <div className="lg:hidden">
-      <DashPhoneBar chatId={chatId} view={view} focus={dash.focus} onOpen={() => setOpen(true)} />
+      <NoteBlocks ids={['dashboard']} />
+      {!away && <DashPhoneBar chatId={chatId} view={view} focus={dash.focus} onOpen={() => setOpen(true)} />}
       <Dialog
         open={open}
         onOpenChange={(o) => {

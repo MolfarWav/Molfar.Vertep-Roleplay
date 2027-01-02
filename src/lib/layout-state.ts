@@ -9,6 +9,8 @@ export interface Arrangement {
   rects: Record<string, FreeRect>
   /** free mode stacking: the last is in front */
   front: string[]
+  /** blocks put away (#630): not drawn, offered back under the blocks. Absent = none. */
+  hidden?: string[]
 }
 
 export type FreeRect = { x: number; y: number; w: number; h: number }
@@ -83,7 +85,7 @@ export function arrangement(raw: unknown): Arrangement {
     if (r && [r.x, r.y, r.w, r.h].every(Number.isFinite)) rects[id] = fitFree(r)
   }
   return { order: list(data.order), pins: list(data.pins), folded: list(data.folded), accordions: list(data.accordions), sizes,
-    rects, front: list(data.front) }
+    rects, front: list(data.front), ...(list(data.hidden).length ? { hidden: list(data.hidden) } : {}) }
 }
 
 export function layoutOrder(state: Arrangement, ids: string[]): string[] {

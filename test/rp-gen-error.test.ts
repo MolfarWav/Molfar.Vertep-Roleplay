@@ -1,9 +1,12 @@
 /** A failed reply from a model that refuses tools says so and names the way out (Molfar.Vertep#306). */
-import { describe, expect, it, mock } from "bun:test";
+import { afterAll, describe, expect, it, spyOn } from "bun:test";
+import { toast } from "sonner";
+import { toolsRefused, toastGenerationError } from "../src/lib/gen-error";
 
 const calls: { fn: string; args: unknown[] }[] = [];
-mock.module("sonner", () => ({ toast: { error: (...args: unknown[]) => { calls.push({ fn: "error", args }) } } }));
-const { toolsRefused, toastGenerationError } = await import("../src/lib/gen-error");
+// A spy, not mock.module: a mocked module stays mocked for every file that runs after this one.
+const error = spyOn(toast, "error").mockImplementation((...args: unknown[]) => { calls.push({ fn: "error", args }); return 0 });
+afterAll(() => error.mockRestore());
 
 describe("a model that cannot use tools", () => {
   it.each([

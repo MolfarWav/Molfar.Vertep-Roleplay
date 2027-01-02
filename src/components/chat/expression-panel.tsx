@@ -4,6 +4,7 @@ import { useDashMaybe } from '@/components/dashboard/dash-context'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
+import { useHiddenHere, useNoteBlocks } from '@/lib/look/preview'
 import { useApp } from '@/lib/store'
 import { DEFAULT_OUTFIT, DEFAULT_PLACE_VIEW, SPRITE_VIEWS, placeKey, placeView, viewOf, type MoodRead, type SpritePlace, type SpriteView } from '@/lib/expressions'
 import { keepMoods, moodFor, moodsOf, useSpriteMoods } from '@/lib/sprite-moods'
@@ -97,7 +98,8 @@ export function useComposer(phone: boolean): { top: number | null; logTop: numbe
 export function ExpressionPanel({ chat }: { chat: Chat }) {
   const characters = useApp((s) => s.characters)
   const loadCharacter = useApp((s) => s.loadCharacter)
-  const show = useApp((s) => s.settings.showExpressionSprites !== false)
+  const on = useApp((s) => s.settings.showExpressionSprites !== false)
+  const show = !useHiddenHere(chat, 'sprites') && on
   const windowSetting = useApp((s) => s.settings.spriteWindowView)
   const avatarSetting = useApp((s) => s.settings.spriteAvatarView)
   const dash = useDashMaybe()
@@ -162,6 +164,7 @@ export function ExpressionPanel({ chat }: { chat: Chat }) {
 
   // where the windows sit against the chat text; a phone has no room for the strip, so it shows that choice in front
   const place: StagePlace = phoneVisiblePlace(phone, layout.place)
+  useNoteBlocks(on && members.length > 0 ? ['sprites'] : [])
   const strip = place === 'reserve' && show && members.length > 0
   // the strip: as tall as the tallest window that shows, never more than 60% of the chat
   const reserve = !strip ? 0 : Math.min(

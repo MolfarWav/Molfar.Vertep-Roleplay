@@ -62,6 +62,7 @@ Three helpers watch the story and cost extra model calls, so it is worth knowing
 - [[lorebooks]] and [[lorebook-entries]]: what a lorebook is, how its entries reach a reply, and every setting.
 - [[canvas]]: chat links, the prompt board and the agent forge.
 - [[long-chats]]: why a long chat gets slow or costly, what cuts it, and how to carry a story into a new chat.
+- [[look]]: another colour, larger text or fewer blocks in your own words, for one chat, this device or as a new theme.
 - [[settings]]: where each setting lives.
 
 New to Molfar Vertep itself? Start with [[vertep:first-steps]] and the [[vertep:glossary]].

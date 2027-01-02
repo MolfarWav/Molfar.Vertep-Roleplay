@@ -339,6 +339,12 @@ interface AppState {
   forkAndOpen: (chatId: ID, messageId: ID, swipe?: number) => Promise<void>
   /** resolves to whether the engine took the change */
   updateChat: (chatId: ID, patch: Partial<Chat>) => Promise<boolean>
+  /** This chat's own look (#630), null = the app's. Saved first, shown after: false = not saved, and nothing changed here. */
+  setChatLook: (chatId: ID, look: Chat['look']) => Promise<boolean>
+  /** Add a theme to the library, and to the disk before anyone may switch to it. false = not saved, nothing changed here. */
+  saveTheme: (theme: ThemePreset) => Promise<boolean>
+  /** Take a theme of the user's own out of the library. false = not saved, it is still there. */
+  dropTheme: (id: ID) => Promise<boolean>
   /** opts: the preset and picks the new-chat step chose (absent = the character's memory, else the default preset) */
   newChat: (charId: ID, greetingIndex?: number, opts?: { presetId?: ID; presetVars?: Record<string, string | string[]>; turns?: ChatTurns; agents?: AgentBindingOpt; personaId?: ID | null; model?: string; direction?: boolean }) => Promise<ID>
   /** `continues`: the chat this one picks up (#262); the step always opens, preselected on it */
@@ -1907,6 +1913,21 @@ export const useApp = create<AppState>()(
           }
         })()
       },
+      setChatLook: async (chatId, look) => {
+        bumpMutate()
+        try {
+          await j(`/chats/${encodeURIComponent(chatId)}`, { method: 'PATCH', body: JSON.stringify(chatPatchOf({ look })) })
+        } catch (e) {
+          toast.error(String((e as Error).message ?? e))
+          return false
+        }
+        // a snapshot asked for while this was on its way may be older
+        bumpMutate()
+        set((s) => ({ chats: s.chats.map((c) => (c.id === chatId ? { ...c, look: look ?? null } : c)) }))
+        return true
+      },
+      saveTheme: (theme) => putThemes([...get().themes, theme]),
+      dropTheme: (id) => putThemes(get().themes.filter((x) => x.id !== id || x.builtin)),
       setChatPreset: async (chatId, body) => {
         const before = get().chats.find((c) => c.id === chatId)
         if (!before) return
@@ -3780,6 +3801,20 @@ const libraryJson = (): string =>
  *  writes. */
 let libraryOnDisk: string | null = null
 let libraryTimer: ReturnType<typeof setTimeout> | undefined
+/** The themes written at once, with the rest of the library as it is: the store changes only after the disk has them. */
+async function putThemes(themes: ThemePreset[]): Promise<boolean> {
+  clearTimeout(libraryTimer)
+  const body = JSON.stringify(Object.fromEntries(LIB_KEYS.map((k) => [k, k === 'themes' ? themes : useApp.getState()[k]])))
+  try {
+    await j('/library', { method: 'PUT', body })
+  } catch (e) {
+    toast.error(String((e as Error).message ?? e))
+    return false
+  }
+  libraryOnDisk = body
+  useApp.setState({ themes })
+  return true
+}
 useApp.subscribe((s, prev) => {
   if (!LIB_KEYS.some((k) => s[k] !== prev[k])) return
   clearTimeout(libraryTimer)

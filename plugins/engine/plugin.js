@@ -5175,6 +5175,35 @@ function cleanChatCss(v) {
   return v.slice(0, 20000);
 }
 
+/** A chat's own look (#630), cleaned like `lkCleanChatLook` in src/lib/look/pack.js (a test keeps the two in step):
+ *  text colours, three sizes, a font and the blocks put away in this chat. null when nothing is left. */
+const LOOK_COLOR_IDS = ["mainText", "quotes", "italics", "heading1", "heading2", "heading3"];
+const LOOK_SIZE_RANGE = { fontScale: [70, 150], lineSpacing: [110, 220], paragraphSpacing: [0, 32] };
+const LOOK_FONT_IDS = ["noto-serif", "noto", "system", "inter", "georgia", "times", "verdana", "jetbrains"];
+const LOOK_BLOCK_IDS = ["dashboard", "strip-clock", "strip-people", "strip-changes", "strip-attitude", "strip-quests", "strip-meanwhile",
+  "strip-here", "strip-mood", "strip-outfit", "strip-notes", "sprites", "map", "bars", "portraits", "days"];
+export function cleanLookMeta(v) {
+  const obj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
+  const raw = obj(v);
+  const colors = {};
+  const sizes = {};
+  for (const id of LOOK_COLOR_IDS) {
+    const c = obj(raw.colors)[id];
+    if (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)) colors[id] = c.toLowerCase();
+  }
+  for (const [id, [min, max]] of Object.entries(LOOK_SIZE_RANGE)) {
+    const n = obj(raw.sizes)[id];
+    if (Number.isInteger(n) && n >= min && n <= max) sizes[id] = n;
+  }
+  const hidden = [...new Set(Array.isArray(raw.hidden) ? raw.hidden.filter((id) => LOOK_BLOCK_IDS.includes(id)) : [])];
+  const look = { v: 1 };
+  if (Object.keys(colors).length) look.colors = colors;
+  if (Object.keys(sizes).length) look.sizes = sizes;
+  if (LOOK_FONT_IDS.includes(raw.font)) look.font = raw.font;
+  if (hidden.length) look.hidden = hidden;
+  return Object.keys(look).length > 1 ? look : null;
+}
+
 /** A chat's sprite views: { speaker: "portrait" | "bust" | "full" }, other values dropped; null when empty. */
 function cleanSpriteViews(v) {
   if (!v || typeof v !== "object" || Array.isArray(v)) return null;
@@ -9225,7 +9254,7 @@ const toolX = (r) => ({
       const same = (x, y) => JSON.stringify(x ?? null) === JSON.stringify(y ?? null);
       const keys = ["title", "presetId", "personaId", "model", "authorNote", "lorebookIds", "userName", "characterId", "groupId",
         "authorNoteObject", "folderId", "pinned", "archived", "chatTags", "backgroundId", "autoBackground", "temporary",
-        "fieldVariantSelection", "parentChatId", "parentMessageId", "spriteOutfits", "spriteViews", "wardrobes", "placeMap", "css"];
+        "fieldVariantSelection", "parentChatId", "parentMessageId", "spriteOutfits", "spriteViews", "wardrobes", "placeMap", "css", "look"];
       // spriteOutfits: the outfit each speaker's sprite wears in this chat, { voiceName | "": outfit }; null or {} clears it
       if ("spriteOutfits" in b) b.spriteOutfits = cleanSpriteOutfits(b.spriteOutfits);
       // spriteViews: the view each speaker's sprite shows in this chat, same keys; null or {} clears it
@@ -9236,6 +9265,8 @@ const toolX = (r) => ({
       if ("placeMap" in b) b.placeMap = cleanPlaceMapMeta(b.placeMap);
       // css: this chat's own stylesheet (the chat view scopes it to the chat); a string up to 20000 characters, null or blank clears it
       if ("css" in b) b.css = cleanChatCss(b.css);
+      // look: this chat's own colours, sizes, font and put-away blocks (#630); null or nothing valid clears it
+      if ("look" in b) b.look = cleanLookMeta(b.look);
       // turns: the chat's own turn settings, replaced whole; null or {} = follow the group
       const turns = "turns" in b ? cleanTurns(b.turns) : undefined;
       const turnsSame = turns === undefined || same(turns, meta.turns);

@@ -21,6 +21,7 @@ Answer from these pages, not from the code. Read the page that fits:
 - `world-dm`: the World DM and world profiles
 - `places-map`: the floating map of a chat's places: roads, rearranging, a map picture of your own
 - `agents`: agents and the agent forge
+- `look`: "Change with Molfar": colours, text size, hidden blocks for one chat, this device's layout or a new theme
 - `settings`: where Roleplay's settings are
 
 For the detail of one screen, the app's Help articles: `src/lib/help-articles.json`,

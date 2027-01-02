@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Archive, PaintBrush, Stack, ArrowLeft, MagnifyingGlass, Note, Lightning, GitBranch, GearSix, X, CaretUp, CaretDown, CaretRight, BookmarkSimple, Brain, UserPlus, DotsThreeVertical, DownloadSimple, Info, PencilSimple, ImageSquare, MapTrifold, UserSquare, Trash, ArrowRight, ChatCenteredText, FolderOpen, GlobeHemisphereWest, List, Palette, LinkSimple, Gauge, type Icon as PhosphorIcon, House, SquaresFour } from '@phosphor-icons/react'
+import { Archive, PaintBrush, Stack, ArrowLeft, MagnifyingGlass, Note, Lightning, GitBranch, GearSix, X, CaretUp, CaretDown, CaretRight, BookmarkSimple, Brain, UserPlus, DotsThreeVertical, DownloadSimple, Info, PencilSimple, ImageSquare, MapTrifold, UserSquare, Trash, ArrowRight, ChatCenteredText, FolderOpen, GlobeHemisphereWest, List, Palette, LinkSimple, Gauge, type Icon as PhosphorIcon, House, SquaresFour, MagicWand, Eye } from '@phosphor-icons/react'
 import { ColorMenu, type ColorAction, type ColorSection } from '@/components/ui/color-menu'
 import { LayoutBar, useLayoutMode } from '@/components/ui/layout-grid'
 import { AddDivider } from '@/components/ui/sortable-row'
@@ -40,6 +40,11 @@ import { headerTint } from '@/components/chat/header-tint'
 import { useAvatarExtra } from '@/components/chat/use-avatar-extra'
 import type { ToneName } from '@/components/ui/tone'
 import { cssAttrValue, scopeChatCss, scopeCss } from '@/lib/scope-css'
+import { LookHelper } from '@/components/molfar/look-helper'
+import { PROSE_FONTS } from '@/components/theme-applier'
+import { restoreHidden, takeBack } from '@/lib/look/commit'
+import { chatColorVars } from '@/lib/look/palette'
+import { useChatLook, useNoteBlocks } from '@/lib/look/preview'
 import { ChatCssSheet } from '@/components/chat/chat-css-sheet'
 import { toast } from 'sonner'
 import { MessageRow } from './message-row'
@@ -232,6 +237,7 @@ export function ChatView() {
   const [displayOpen, setDisplayOpen] = useState(false)
   const [voicesOpen, setVoicesOpen] = useState(false)
   const [cssOpen, setCssOpen] = useState(false)
+  const [lookOpen, setLookOpen] = useState(false)
 
   const [backgroundsOpen, setBackgroundsOpen] = useState(false)
   /** the CSS being typed in the Chat CSS sheet, shown in the chat before it is saved (null = what is saved) */
@@ -744,9 +750,23 @@ export function ChatView() {
     if (!chat || !character) closeChat()
   }, [chat, character, closeChat])
 
+  // this chat's own look (#630), or the one being tried in "Change with Molfar"
+  const ownLook = useChatLook(chat ?? undefined)
+  useNoteBlocks(chat ? [...(settings.hideAvatars ? [] : ['portraits']), ...(settings.dayDividers ? ['days'] : [])] : [])
+
   if (!chat || !character) {
     return <ChatsView />
   }
+  const put = (id: string) => ownLook?.hidden?.includes(id) ?? false
+  const textSize = ownLook?.sizes?.fontScale ?? settings.fontScale
+  const lookVars = {
+    ...chatColorVars(ownLook?.colors),
+    ...(ownLook?.sizes?.fontScale ? { '--prose-scale': String(ownLook.sizes.fontScale / 100) } : {}),
+    ...(ownLook?.sizes?.lineSpacing ? { '--prose-line-height': String(ownLook.sizes.lineSpacing / 100) } : {}),
+    ...(ownLook?.sizes?.paragraphSpacing != null ? { '--prose-para-gap': `${ownLook.sizes.paragraphSpacing}px` } : {}),
+    ...(ownLook?.font ? { '--prose-font': PROSE_FONTS.find((f) => f.id === ownLook.font)?.stack } : {}),
+  }
+  const hiddenHere = chat.look?.hidden?.length ?? 0
 
   // One shared column width for the log AND the composer, so a narrower chat
   // stays centred in the pane instead of hugging a screen corner. The
@@ -818,6 +838,8 @@ export function ChatView() {
     { guide: 'menu.tools', groups: [
       { id: 'story', title: t('chat.menu.group.story'), tone: 'violet', actions: remainingActions.filter((a) => !looks.includes(a.key)).map(colorAction) },
       { id: 'look', title: t('chat.menu.group.look'), tone: 'pink', actions: [
+        { key: 'molfar', icon: <MagicWand />, label: t('look.open'), hint: t('look.menu.hint'), onSelect: () => setLookOpen(true), testId: 'chat-look-open' },
+        ...(hiddenHere ? [{ key: 'restore', icon: <Eye />, label: t('look.hidden.restore'), hint: t('look.hidden.here', { n: hiddenHere }), onSelect: () => void restoreHidden(chat.id).then((a) => a && toast.success(t('look.hidden.restored'), { action: { label: t('tr.field.undo'), onClick: () => void takeBack(a) } })), testId: 'chat-look-restore' }] : []),
         ...remainingActions.filter((a) => looks.includes(a.key)).map(colorAction),
         ...onScreen,
       ] },
@@ -840,7 +862,7 @@ export function ChatView() {
   const manage = groupsOf(1)
   const phoneGroups = [
     { id: 'story', tile: { testId: 'phone-story', tone: 'violet' as const, icon: <GitBranch />, title: storyGroup!.title, sections: [{ groups: [storyGroup!] }] } },
-    { id: 'look', tile: { testId: 'phone-look', tone: 'pink' as const, icon: <Palette />, title: lookGroup!.title, sections: [{ groups: [lookGroup!] }] } },
+    { id: 'look', tile: { testId: 'phone-look', tone: 'pink' as const, icon: <Palette />, title: lookGroup!.title, ...(hiddenHere ? { value: t('look.hidden.count', { n: hiddenHere }) } : {}), sections: [{ groups: [lookGroup!] }] } },
     { id: 'manage', tile: { testId: 'phone-manage', tone: 'teal' as const, icon: <ChatCenteredText />, title: manage[0]!.title, sections: [{ groups: manage }] } },
   ]
   const chatContext = lastInput != null && windowKnown ? { used: lastInput, total: contextSize } : null
@@ -853,7 +875,7 @@ export function ChatView() {
 
   return (
     <DashProvider chatId={chat.id}>
-    <div className="relative flex h-full min-h-0 flex-col" data-chat-id={chat.id} style={{ '--chat-max': chatMax } as React.CSSProperties}>
+    <div className="relative flex h-full min-h-0 flex-col" data-chat-id={chat.id} style={{ '--chat-max': chatMax, ...lookVars } as React.CSSProperties}>
       {bg && (
         <div
           aria-hidden="true"
@@ -925,7 +947,7 @@ export function ChatView() {
                     sections={chatSections}
                     aside={<PlaceHelp place="chat.menu" />}
                     trigger={
-                      <Button data-guide="chat.menu" variant="outline" size="icon-sm" aria-label={t('chat.header.tools')}>
+                      <Button data-guide="chat.menu" data-look-return variant="outline" size="icon-sm" aria-label={t('chat.header.tools')}>
                         <DotsThreeVertical aria-hidden="true" />
                       </Button>
                     }
@@ -983,7 +1005,7 @@ export function ChatView() {
         </div>
         {requestSize.level === 'over' && <RequestSizeButton rs={requestSize} compact />}
         <WorldStatusButton phone chatId={chat.id} onClick={() => { closeDrawer(); setWorldOpen(true) }} />
-        <Button variant="outline" className="h-10 shrink-0 gap-1.5 px-3" onClick={() => { closeDrawer(); setMenuOpen(true) }} aria-haspopup="dialog">
+        <Button data-look-return variant="outline" className="h-10 shrink-0 gap-1.5 px-3" onClick={() => { closeDrawer(); setMenuOpen(true) }} aria-haspopup="dialog">
           <List className="size-4.5" aria-hidden="true" /> {t('chat.header.menu')}
         </Button>
       </nav>
@@ -1098,10 +1120,10 @@ export function ChatView() {
       <div className="flex min-w-0 flex-1 flex-col">
       {/* `data-chat-log` lets the composer scroll-compensate this pane as the
           textarea grows upward, so the message you're reading stays put. */}
-      <div ref={scrollRef} data-chat-log data-pinned="true" onScroll={onScroll} className="relative z-10 mb-[var(--stage-reserve,0px)] min-h-0 flex-1 overflow-y-auto overflow-x-clip overscroll-contain [overflow-anchor:none] [-webkit-overflow-scrolling:touch]" style={{ fontSize: `${settings.fontScale}%` }}>
+      <div ref={scrollRef} data-chat-log data-pinned="true" onScroll={onScroll} className="relative z-10 mb-[var(--stage-reserve,0px)] min-h-0 flex-1 overflow-y-auto overflow-x-clip overscroll-contain [overflow-anchor:none] [-webkit-overflow-scrolling:touch]" style={{ fontSize: `${textSize}%` }}>
         <div
           className={cn('chat-column flex flex-col gap-1 py-3', look === 'stage' ? 'look-stage px-3 sm:px-6 lg:px-8' : 'px-2 sm:px-4')}
-          data-no-av={settings.hideAvatars ? '' : undefined}
+          data-no-av={settings.hideAvatars || put('portraits') ? '' : undefined}
           style={{
             // the ornament images, as CSS masks (a root url(/...) in the stylesheet breaks under a base path)
             '--orn-url': `url("${import.meta.env.BASE_URL}divider-mute.svg")`,
@@ -1132,7 +1154,7 @@ export function ChatView() {
           {chat.messages.slice(startIdx).map((msg, sliceIdx) => {
             const i = startIdx + sliceIdx
             const prev = i > 0 ? chat.messages[i - 1] : null
-            const showDay = settings.dayDividers && (!prev || new Date(prev.timestamp).toDateString() !== new Date(msg.timestamp).toDateString())
+            const showDay = settings.dayDividers && !put('days') && (!prev || new Date(prev.timestamp).toDateString() !== new Date(msg.timestamp).toDateString())
             return (
               <div key={msg.id} className="contents">
                 {showDay && (
@@ -1377,6 +1399,7 @@ export function ChatView() {
       </Dialog>
 
       <ChatCssSheet open={cssOpen} onOpenChange={setCssOpen} saved={chat.css ?? ''} onDraft={setCssDraft} onSave={(css) => updateChat(chat.id, { css })} />
+      <LookHelper open={lookOpen} onOpenChange={setLookOpen} start="chat" chatId={chat.id} />
       <VoiceColorsDialog chatId={chat.id} cardColor={!!character.colors?.dialogue} open={voicesOpen} onOpenChange={setVoicesOpen} />
 
       {/* Display settings */}
