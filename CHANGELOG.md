@@ -8,7 +8,7 @@ Say how it should look, see it at once, keep it or not (Molfar.Vertep#630).
 
 - Added: **Change with Molfar.** Say how a chat, a layout or the whole app should look ("warmer dialogue", "hide the quest strip here", "a dark forest theme"), see it at once, then keep it or not. A change can stay in one chat, in the layout on this device, or become a new theme beside your present one. Ready examples work without a model; your own words take one call, which gets your request and the current look, never messages or cards. Hard-to-read text is pointed out and mended in one press. Undo, Reset and Restore hidden bring things back.
 - Added: themes you made can be deleted.
-- Checked: typecheck, the whole suite (the 6 known failures of a full run only), and in Chromium with a stand-in model on a desktop and at 390 px. Not checked: a real model, a real phone, other browsers, a backup restore, translations by a native speaker.
+- Checked: typecheck, the whole suite (7828 pass, and the 6 known failures of a full run are gone: two test files left their stand-ins behind for the files after them), and in Chromium with a stand-in model on a desktop and at 390 px. Not checked: a real model, a real phone, other browsers, a backup restore, translations by a native speaker.
 
 ## 4.235.2 (2027-01-01)
 
