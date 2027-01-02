@@ -2,7 +2,7 @@
 
 Changes on top of upstream Roleplay 4.18.2 (`b509845`).
 
-## Unreleased
+## 4.236.0 (2027-01-02)
 
 Say how it should look, see it at once, keep it or not (Molfar.Vertep#630).
 
